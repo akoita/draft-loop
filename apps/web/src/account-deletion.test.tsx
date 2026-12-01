@@ -1,13 +1,12 @@
+import { ApiRequestError } from "@draft-loop/client-core/api-client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-
 import {
   AccountDeletionPanel,
   accountDeletedNotice,
   accountDeletionRefusal,
   isAccountDeletionConfirmed,
 } from "./account-deletion.js";
-import { ApiRequestError } from "./api-client.js";
 
 describe("account deletion", () => {
   it("asks for the sign-in address typed back and says what goes", () => {

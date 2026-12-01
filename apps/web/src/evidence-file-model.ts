@@ -1,7 +1,6 @@
+import type { ApiClient, ApiSchemas } from "@draft-loop/client-core/api-client";
 import { formatDateTime } from "@draft-loop/ui/locale-format";
 import { t } from "@lingui/core/macro";
-
-import type { ApiClient, ApiSchemas } from "./api-client.js";
 import type { ScreeningStatus } from "./screening-model.js";
 
 type KnowledgeSource = ApiSchemas["KnowledgeSource"];

@@ -1,8 +1,7 @@
+import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
 import type { BridgeCommand } from "@draft-loop/ui/bridge";
 import { defaultExportTemplate } from "@draft-loop/ui/export-template";
 import { t } from "@lingui/core/macro";
-
-import { type ApiClient, ApiRequestError } from "./api-client.js";
 import { refuse } from "./bridge-refusal.js";
 
 type ReviewDispatch = Extract<BridgeCommand, { type: "review.dispatch" }>["input"];

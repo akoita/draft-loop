@@ -1,4 +1,4 @@
-import type { ApiInput, ApiSchemas } from "./api-client.js";
+import type { ApiInput, ApiSchemas } from "@draft-loop/client-core/api-client";
 
 export type Brief = ApiSchemas["Opportunity"]["brief"];
 export type Requirement = Brief["requirements"][number];

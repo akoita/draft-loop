@@ -1,5 +1,5 @@
+import { ApiRequestError, type ApiSchemas } from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
-import { ApiRequestError, type ApiSchemas } from "./api-client.js";
 import { describeActionError } from "./consent-model.js";
 
 /** The media types the API takes for a candidate source, by file extension. */

@@ -1,6 +1,6 @@
 // The screen's client and the models behind its screens, without React. The worker's exit test
 // drives them against the API and Postgres, as the screen does in a browser.
-export * from "./api-client.js";
+export * from "@draft-loop/client-core/api-client";
 export * from "./applications.js";
 export * from "./brief-model.js";
 export * from "./consent-model.js";

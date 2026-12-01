@@ -1,7 +1,6 @@
+import type { ApiClient } from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-
-import type { ApiClient } from "./api-client.js";
 import { feedbackReference } from "./feedback-model.js";
 import { FeedbackReplies, FeedbackReplyForm, replyToFeedback } from "./operator-feedback-reply.js";
 import { UsageFunnelSection } from "./operator-funnel.js";

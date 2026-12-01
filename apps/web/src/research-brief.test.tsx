@@ -1,7 +1,6 @@
+import { ApiRequestError } from "@draft-loop/client-core/api-client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-
-import { ApiRequestError } from "./api-client.js";
 import { ResearchBriefView, type ResearchBriefViewProps } from "./research-brief.js";
 import {
   type ResearchBrief,

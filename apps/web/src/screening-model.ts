@@ -1,5 +1,10 @@
+import {
+  type ApiClient,
+  ApiRequestError,
+  type ApiSchemas,
+  describeError,
+} from "@draft-loop/client-core/api-client";
 import { plural, t } from "@lingui/core/macro";
-import { type ApiClient, ApiRequestError, type ApiSchemas, describeError } from "./api-client.js";
 import { canManageMembers } from "./records-model.js";
 
 /** The record's latest screening status of one job source or knowledge source version. */

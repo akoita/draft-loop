@@ -1,8 +1,7 @@
+import type { ApiClient } from "@draft-loop/client-core/api-client";
 import { workspaceSetupPresets } from "@draft-loop/ui/workspace-setup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-
-import type { ApiClient } from "./api-client.js";
 import { WorkspaceStep, WorkspaceStepView, type WorkspaceStepViewProps } from "./workspace.js";
 
 const unusedClient: ApiClient = {

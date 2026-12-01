@@ -1,11 +1,10 @@
+import type { ApiClient } from "@draft-loop/client-core/api-client";
 import {
   type ScreenLanguage,
   ScreenLanguageChoiceListener,
   useScreenLocale,
 } from "@draft-loop/ui/i18n";
 import { type ReactNode, useCallback, useEffect, useRef } from "react";
-
-import type { ApiClient } from "./api-client.js";
 import { savedLanguage } from "./screen-language-choice.js";
 
 /** The member's saved screen language, or null when they saved none or it cannot be read. */

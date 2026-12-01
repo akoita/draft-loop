@@ -1,4 +1,4 @@
-import type { ApiClient } from "./api-client.js";
+import type { ApiClient } from "@draft-loop/client-core/api-client";
 import { defaultHostedKnowledgeBaseName } from "./knowledge-bridge.js";
 
 /**

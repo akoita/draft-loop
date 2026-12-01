@@ -1,6 +1,5 @@
+import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
 import { describe, expect, it } from "vitest";
-
-import { type ApiClient, ApiRequestError } from "./api-client.js";
 import {
   allowInterviewProviders,
   careerInterviewProblem,

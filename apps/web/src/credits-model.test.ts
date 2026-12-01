@@ -1,6 +1,9 @@
+import {
+  type ApiClient,
+  ApiRequestError,
+  type ApiSchemas,
+} from "@draft-loop/client-core/api-client";
 import { describe, expect, it } from "vitest";
-
-import { type ApiClient, ApiRequestError, type ApiSchemas } from "./api-client.js";
 import {
   balanceChip,
   balanceChipShort,

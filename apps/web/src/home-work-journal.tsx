@@ -1,8 +1,7 @@
+import type { ApiClient } from "@draft-loop/client-core/api-client";
 import { workJournalFragment, workJournalPanelId } from "@draft-loop/ui/shared-link";
 import { pendingNoteCountLimit, WorkJournalPending } from "@draft-loop/ui/work-journal-pending";
 import { useEffect, useState } from "react";
-
-import type { ApiClient } from "./api-client.js";
 import { useRecordId } from "./record-context.js";
 
 export interface HomeWorkJournalProps {

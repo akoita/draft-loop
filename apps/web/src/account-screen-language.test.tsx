@@ -1,3 +1,4 @@
+import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
 import {
   type ScreenLanguage,
   ScreenLanguageChoiceListener,
@@ -6,14 +7,12 @@ import {
 } from "@draft-loop/ui/i18n";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-
 import {
   accountLanguageToApply,
   accountLanguageToSave,
   readAccountScreenLanguage,
   saveAccountScreenLanguage,
 } from "./account-screen-language.js";
-import { type ApiClient, ApiRequestError } from "./api-client.js";
 
 function fakeClient(answers: Record<string, () => unknown>): ApiClient & { calls: unknown[] } {
   const calls: unknown[] = [];

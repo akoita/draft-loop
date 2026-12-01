@@ -1,3 +1,4 @@
+import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
 import type { BridgeCommand } from "@draft-loop/ui/bridge";
 import type { AnnotatedDraftView } from "@draft-loop/ui/cover-letter-annotated-contract";
 import type {
@@ -5,8 +6,6 @@ import type {
   OwnCoverLetterView,
 } from "@draft-loop/ui/cover-letter-kit-contract";
 import { t } from "@lingui/core/macro";
-
-import { type ApiClient, ApiRequestError } from "./api-client.js";
 import {
   type ApplicationMaterialDraft,
   applicationMaterialFileName,

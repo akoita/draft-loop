@@ -16,6 +16,7 @@
     "api-types": "tsx src/write-api-types.ts"
   },
   "dependencies": {
+    "@draft-loop/client-core": "workspace:*",
     "@draft-loop/domain": "workspace:*",
     "@draft-loop/ui": "workspace:*",
     "@draft-loop/user-guide": "workspace:*",

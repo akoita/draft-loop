@@ -1,4 +1,4 @@
-import type { ApiSchemas } from "./api-client.js";
+import type { ApiSchemas } from "@draft-loop/client-core/api-client";
 import type { Brief } from "./brief-model.js";
 import type { ConsentEntry, Consents } from "./consent-model.js";
 import type { Run } from "./run-model.js";

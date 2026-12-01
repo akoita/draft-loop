@@ -1,7 +1,6 @@
+import { type ApiClient, type ApiSchemas, describeError } from "@draft-loop/client-core/api-client";
 import { formatDateTime } from "@draft-loop/ui/locale-format";
 import { t } from "@lingui/core/macro";
-
-import { type ApiClient, type ApiSchemas, describeError } from "./api-client.js";
 
 type Me = ApiSchemas["Me"];
 export type WaitlistEntry = ApiSchemas["BetaWaitlistEntry"];

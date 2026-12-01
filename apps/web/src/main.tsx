@@ -1,8 +1,9 @@
+import { type ApiSchemas, createApiClient } from "@draft-loop/client-core/api-client";
+import { signInSecurityUrl } from "@draft-loop/client-core/oidc-model";
+import { createOidcSession } from "@draft-loop/client-core/oidc-session";
 import { currentScreenLanguage, type ScreenLocale, ScreensI18nProvider } from "@draft-loop/ui/i18n";
 import { type ReactNode, StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
-
-import { type ApiSchemas, createApiClient } from "./api-client.js";
 import { App } from "./app.js";
 import { desktopSignIn, withDesktopSignIn } from "./desktop-sign-in.js";
 import { installErrorReporting, sendErrorReport } from "./error-reporting.js";
@@ -15,8 +16,6 @@ import {
   welcomeFromHash,
 } from "./invite-link.js";
 import { NewReleaseWatch } from "./new-release.js";
-import { signInSecurityUrl } from "./oidc-model.js";
-import { createOidcSession } from "./oidc-session.js";
 import { OidcApp, type ScreenNavigation } from "./oidc-sign-in.js";
 import {
   desktopScreenLanguage,

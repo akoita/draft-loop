@@ -1,5 +1,10 @@
+import {
+  type ApiInput,
+  ApiRequestError,
+  type ApiSchemas,
+  describeError,
+} from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
-import { type ApiInput, ApiRequestError, type ApiSchemas, describeError } from "./api-client.js";
 import { canManageMembers } from "./records-model.js";
 
 type Me = ApiSchemas["Me"];

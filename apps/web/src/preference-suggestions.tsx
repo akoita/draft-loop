@@ -1,3 +1,4 @@
+import { type ApiClient, describeError } from "@draft-loop/client-core/api-client";
 import {
   type PreferenceDecision,
   PreferenceSuggestionsPanel,
@@ -5,8 +6,6 @@ import {
 } from "@draft-loop/ui/preference-suggestions-panel";
 import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useState } from "react";
-
-import { type ApiClient, describeError } from "./api-client.js";
 import { useRecordId } from "./record-context.js";
 
 /** Sends one decision to its route; resolves with a problem to show, or undefined once saved. */

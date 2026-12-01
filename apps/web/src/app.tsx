@@ -1,10 +1,14 @@
+import {
+  type ApiClient,
+  ApiRequestError,
+  type ApiSchemas,
+} from "@draft-loop/client-core/api-client";
 import { DisplayPreferenceProvider } from "@draft-loop/ui/display-preference";
 import { type HostPanels, HostPanelsContext } from "@draft-loop/ui/host-panels";
 import { ScreenLanguageMenu } from "@draft-loop/ui/screen-language";
 import { HeaderThemeToggle } from "@draft-loop/ui/theme";
 import { t } from "@lingui/core/macro";
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { type ApiClient, ApiRequestError, type ApiSchemas } from "./api-client.js";
 import { useDisplayPreference } from "./display-preference.js";
 import { type ServerRelease, WebHelpMenu } from "./help-menu.js";
 import { OperatorButton, OperatorPage } from "./operator.js";

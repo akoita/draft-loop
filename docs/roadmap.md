@@ -462,6 +462,11 @@ cost per run recorded (#1357). Phase 0 (#1347) merged the same day.
   and shipped in v0.9.0. The v0.8 local engine was retired on 2026-11-04
   ([milestone 67](https://github.com/akoita/draft-loop/milestone/67),
   #2117–#2119).
+- **Phone app ([milestone 113](https://github.com/akoita/draft-loop/milestone/113),
+  #3356–#3360).** A client of the server for Android and iOS beside the web
+  and the desktop. The first sprint shares the web's client logic through
+  `packages/client-core`, adds the app, its sign-in and a read-only
+  applications list. Planned 2026-12-01; not started.
 - **Release sprint** ([milestone 66](https://github.com/akoita/draft-loop/milestone/66),
   #2103–#2105, admitted 2026-11-03) ships both: next steps printed by
   `draft-loop-server up`, the work journal in the record archive and the notes

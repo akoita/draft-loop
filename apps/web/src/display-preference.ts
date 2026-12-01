@@ -1,6 +1,5 @@
+import type { ApiClient, ApiSchemas } from "@draft-loop/client-core/api-client";
 import { useCallback, useEffect, useRef, useState } from "react";
-
-import type { ApiClient, ApiSchemas } from "./api-client.js";
 
 /** How the screens show themselves (#2788): Guided, the simple view or Show everything. */
 export type DisplayPreference = ApiSchemas["MemberDisplayPreference"];

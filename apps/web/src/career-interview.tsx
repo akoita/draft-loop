@@ -1,3 +1,9 @@
+import {
+  type ApiClient,
+  ApiRequestError,
+  type ApiSchemas,
+  describeError,
+} from "@draft-loop/client-core/api-client";
 import type { CareerInterviewLiveVoice } from "@draft-loop/ui/career-interview-live";
 import type {
   CareerInterviewAction,
@@ -13,8 +19,6 @@ import { useScreenLocale } from "@draft-loop/ui/i18n";
 import type { SpeechInput } from "@draft-loop/ui/speech-to-text";
 import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-
-import { type ApiClient, ApiRequestError, type ApiSchemas, describeError } from "./api-client.js";
 import { firstInterviewBase } from "./career-interview-first-base.js";
 import type { ConsentProvider } from "./consent-model.js";
 import {

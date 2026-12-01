@@ -1,6 +1,5 @@
+import type { ApiClient } from "@draft-loop/client-core/api-client";
 import type { BridgeCommand } from "@draft-loop/ui/bridge";
-
-import type { ApiClient } from "./api-client.js";
 
 /** The run trace command the hosted service serves (#2693). */
 export const hostedRunTraceCapabilities = ["run.trace"] as const;

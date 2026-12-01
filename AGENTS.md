@@ -149,6 +149,10 @@ The full guide is the agent-toolkit `document-software` skill
 - `packages/ui` owns the screens the desktop and the web share and the
   capability port they reach their host through. It runs in a browser: it
   never imports Electron, Node built-ins, provider SDKs or server packages.
+- `packages/client-core` owns the client logic the web and the phone app
+  share: the typed API client and its generated types, sign-in sessions,
+  refusal texts and the feedback context. It never imports React, the DOM,
+  Node built-ins or server packages, so a phone host can load it.
 - `packages/review-state` projects a run into the shared screens' review state
   on the server side, for the hosted API. It fills
   `packages/ui`'s view models but never goes into a browser bundle.
@@ -169,6 +173,10 @@ The full guide is the agent-toolkit `document-software` skill
 - `apps/mcp` is the agent channel's MCP server (ADR 0011, D17), over stdio or
   HTTP: an HTTP client of the API that depends only on `packages/schemas`. It
   holds no domain logic, and the desktop and the CLI never depend on it.
+- `apps/mobile` is the phone client for Android and iOS: an HTTP client of
+  the API over `packages/client-core` and `packages/schemas`. It holds no
+  domain logic and never imports engine, storage, provider or server
+  packages; the desktop and the CLI never depend on it.
 - `apps/desktop-client` is the desktop client (ADR 0011, D9): an Electron
   shell over a Redakloop server's own web screen. It holds no domain logic and
   never depends on engine, storage, provider or server packages.

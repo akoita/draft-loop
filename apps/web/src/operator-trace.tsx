@@ -1,8 +1,7 @@
+import type { ApiClient, ApiSchemas } from "@draft-loop/client-core/api-client";
+import { ApiRequestError } from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
 import { type FormEvent, useEffect, useId, useState } from "react";
-
-import type { ApiClient, ApiSchemas } from "./api-client.js";
-import { ApiRequestError } from "./api-client.js";
 
 export type OperatorRunTrace = ApiSchemas["OperatorRunTrace"];
 type Span = OperatorRunTrace["spans"][number];

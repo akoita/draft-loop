@@ -245,6 +245,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@draft-loop/client-core':
+        specifier: workspace:*
+        version: link:../../packages/client-core
       '@draft-loop/domain':
         specifier: workspace:*
         version: link:../../packages/domain
@@ -415,6 +418,12 @@ importers:
       '@draft-loop/schemas':
         specifier: workspace:*
         version: link:../schemas
+
+  packages/client-core:
+    dependencies:
+      '@lingui/core':
+        specifier: 6.10.1
+        version: 6.10.1(@babel/core@8.0.7)
 
   packages/domain: {}
 

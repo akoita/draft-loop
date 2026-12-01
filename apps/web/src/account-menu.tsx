@@ -1,8 +1,7 @@
+import type { ApiSchemas } from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
 import type { ReactNode } from "react";
-
 import { AccountPageButton } from "./account-page.js";
-import type { ApiSchemas } from "./api-client.js";
 import { LegalLinks } from "./landing.js";
 import { useFoldingMenu } from "./menu-fold.js";
 import { OperatorButton } from "./operator.js";

@@ -1,8 +1,7 @@
+import type { ApiClient, ApiSchemas } from "@draft-loop/client-core/api-client";
 import type { StartDialogContext } from "@draft-loop/ui/host-panels";
 import { t } from "@lingui/core/macro";
 import { useEffect, useState } from "react";
-
-import type { ApiClient, ApiSchemas } from "./api-client.js";
 import { ConsentView, useConsents } from "./consent.js";
 import { transmissionBlockedReason } from "./consent-model.js";
 import { CreditBalance, RunEstimateLine } from "./credits.js";

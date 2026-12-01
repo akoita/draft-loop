@@ -1,7 +1,6 @@
+import type { ApiSchemas } from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
 import { useState } from "react";
-
-import type { ApiSchemas } from "./api-client.js";
 import { canOperate } from "./operator-model.js";
 
 type Me = ApiSchemas["Me"];

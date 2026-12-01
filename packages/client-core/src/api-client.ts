@@ -138,7 +138,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       const headers: Record<string, string> = { ...request.header };
       // Only public routes, such as how to sign in, are called without a credential.
       if (options.token !== undefined) headers.authorization = `Bearer ${options.token}`;
-      let body: BodyInit | undefined;
+      let body: Blob | string | undefined;
       if (request.body instanceof Blob) {
         body = request.body;
         headers["content-type"] = request.contentType ?? "application/octet-stream";
@@ -179,7 +179,9 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       return (await response.blob()) as never;
     },
     openSocket(path, input, protocol) {
-      const base = new URL(baseUrl === "" ? globalThis.location.href : baseUrl);
+      // A browser resolves a relative base against the page; a phone host always passes one.
+      const page = (globalThis as { location?: { href: string } }).location?.href;
+      const base = new URL(baseUrl === "" && page !== undefined ? page : baseUrl);
       const url = new URL(operationUrl(path, input), base);
       url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
       const protocols =

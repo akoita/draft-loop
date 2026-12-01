@@ -1,6 +1,6 @@
+import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
 import { useState } from "react";
-import { type ApiClient, ApiRequestError } from "./api-client.js";
 import { redeemInvite, signUpRefusal } from "./beta-sign-up-model.js";
 import { legalLinks } from "./landing.js";
 import { PreferencesBar } from "./shell-actions.js";

@@ -1,7 +1,6 @@
+import type { ApiSchemas } from "@draft-loop/client-core/api-client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-
-import type { ApiSchemas } from "./api-client.js";
 import { BaseRules, type BaseRulesProps, PrivateSectionsPanel } from "./private-sections.js";
 import { defaultRuleForm } from "./sensitivity-model.js";
 

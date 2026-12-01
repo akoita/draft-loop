@@ -1,7 +1,6 @@
+import type { ApiClient, ApiSchemas } from "@draft-loop/client-core/api-client";
 import { createCapabilityPort } from "@draft-loop/ui/bridge";
 import { describe, expect, it } from "vitest";
-
-import type { ApiClient, ApiSchemas } from "./api-client.js";
 import { createHttpBridge } from "./http-bridge.js";
 
 const workspaceId = "owner";

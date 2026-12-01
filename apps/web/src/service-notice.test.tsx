@@ -1,7 +1,6 @@
+import { refusalText } from "@draft-loop/client-core/refusal-text";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-
-import { refusalText } from "./refusal-text.js";
 import { ServiceNoticeBanner } from "./service-notice.js";
 import {
   NOTICE_ACTIVE_CHECK_INTERVAL_MS,

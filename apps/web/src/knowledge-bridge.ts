@@ -1,8 +1,11 @@
+import {
+  type ApiClient,
+  ApiRequestError,
+  type ApiSchemas,
+} from "@draft-loop/client-core/api-client";
 import type { BridgeCommand } from "@draft-loop/ui/bridge";
 import { knowledgeFileImportCancelledMessage } from "@draft-loop/ui/knowledge-cancel";
 import { t } from "@lingui/core/macro";
-
-import { type ApiClient, ApiRequestError, type ApiSchemas } from "./api-client.js";
 import { Refusal, refuse } from "./bridge-refusal.js";
 import { pastedSourceSuffix } from "./evidence-file-model.js";
 import {

@@ -1,11 +1,10 @@
+import type { ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
 import { App } from "@draft-loop/ui/app";
 import { createCapabilityPort } from "@draft-loop/ui/bridge";
 import { createBridgeReviewPort } from "@draft-loop/ui/native";
 import { startViewForFragment } from "@draft-loop/ui/shared-link";
 import { t } from "@lingui/core/macro";
 import { type ReactNode, useMemo, useRef, useState } from "react";
-
-import type { ApiClient, ApiRequestError } from "./api-client.js";
 import { describeStartError } from "./credits-model.js";
 import { createHttpBridge } from "./http-bridge.js";
 import { QuarantineRefusalPanel } from "./screening.js";

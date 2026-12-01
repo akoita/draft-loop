@@ -1,6 +1,5 @@
+import { ApiRequestError } from "@draft-loop/client-core/api-client";
 import { describe, expect, it, vi } from "vitest";
-
-import { ApiRequestError } from "./api-client.js";
 import { decidePreferenceSuggestion } from "./preference-suggestions.js";
 
 const id = "preference-0123456789abcdef";

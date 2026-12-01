@@ -1,6 +1,5 @@
+import type { ApiClient } from "@draft-loop/client-core/api-client";
 import type { BridgeCommand } from "@draft-loop/ui/bridge";
-
-import type { ApiClient } from "./api-client.js";
 
 /** The application folder commands the hosted service serves, in the port's order. */
 export const hostedApplicationFolderCapabilities = [

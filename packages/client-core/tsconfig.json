@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    // A phone host has no DOM: the package checks against the language and the runtime globals
+    // (fetch, URL, WebSocket, Web Crypto) only, so a DOM-only API fails the typecheck.
+    "lib": ["ES2024"],
+    "outDir": "dist/types",
+    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.tsbuildinfo"
+  },
+  "include": ["src/**/*.ts"]
+}

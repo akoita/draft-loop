@@ -1,7 +1,6 @@
+import { type ApiClient, describeError } from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
 import { useId, useState } from "react";
-
-import { type ApiClient, describeError } from "./api-client.js";
 import type { FeedbackNote } from "./operator-model.js";
 
 /** The longest reply the API takes (#2878). */

@@ -1,4 +1,10 @@
 import {
+  type ApiClient,
+  ApiRequestError,
+  type ApiSchemas,
+  describeError,
+} from "@draft-loop/client-core/api-client";
+import {
   codingAgentsFragment,
   workJournalFragment,
   workJournalPanelId,
@@ -11,8 +17,6 @@ import { workJournalRefusal } from "@draft-loop/ui/work-journal-model";
 import { WorkJournalPanel } from "@draft-loop/ui/work-journal-panel";
 import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useRef, useState } from "react";
-
-import { type ApiClient, ApiRequestError, type ApiSchemas, describeError } from "./api-client.js";
 import { useRecordId } from "./record-context.js";
 
 /**

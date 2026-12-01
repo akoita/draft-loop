@@ -1,7 +1,6 @@
+import type { ApiClient, ApiSchemas } from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
 import { useEffect, useState } from "react";
-
-import type { ApiClient, ApiSchemas } from "./api-client.js";
 
 export type UsageFunnelReport = ApiSchemas["UsageFunnel"];
 type Step = UsageFunnelReport["cohort"][number]["step"];

@@ -1,7 +1,6 @@
+import type { ApiClient } from "@draft-loop/client-core/api-client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-
-import type { ApiClient } from "./api-client.js";
 import { webHostPanels } from "./web-host-panels.js";
 
 const unusedClient: ApiClient = {

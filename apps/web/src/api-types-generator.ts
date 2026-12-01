@@ -5,7 +5,9 @@ import { fileURLToPath } from "node:url";
 export const openApiDocumentPath = fileURLToPath(
   new URL("../../api/openapi.json", import.meta.url),
 );
-export const apiTypesPath = fileURLToPath(new URL("./api-types.generated.ts", import.meta.url));
+export const apiTypesPath = fileURLToPath(
+  new URL("../../../packages/client-core/src/api-types.generated.ts", import.meta.url),
+);
 
 interface JsonSchema {
   readonly $ref?: string;
