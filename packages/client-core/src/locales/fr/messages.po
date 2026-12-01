@@ -2262,6 +2262,10 @@ msgstr "Vérification que les filiations du rédacteur et du relecteur diffèren
 msgid "Checking your documents…"
 msgstr "Vérification de vos documents…"
 
+#: apps/mobile/src/sign-in-screen.tsx
+msgid "Checking your sign-in"
+msgstr "Vérification de votre connexion"
+
 #: packages/ui/src/cover-letter-check-panel.tsx
 #: packages/ui/src/start-confirmation.tsx
 msgid "Checking…"
@@ -7523,6 +7527,10 @@ msgstr "Redakloop / Politique de rédaction"
 msgid "Redakloop application data"
 msgstr "Données de candidature Redakloop"
 
+#: apps/mobile/src/sign-in-flow.ts
+msgid "Redakloop cannot be reached. Check your connection, then try again."
+msgstr "Redakloop est injoignable. Vérifiez votre connexion, puis réessayez."
+
 #: apps/web/src/credits-model.ts
 msgid "Redakloop cannot price one of the workspace's models yet. Choose another preset or model."
 msgstr "Redakloop ne peut pas encore chiffrer l’un des modèles de l’espace de travail. Choisissez un autre préréglage ou modèle."
@@ -9034,6 +9042,7 @@ msgstr "Panneau latéral de {width} pixels de large"
 msgid "Side projects"
 msgstr "Projets personnels"
 
+#: apps/mobile/src/sign-in-screen.tsx
 #: apps/web/src/oidc-sign-in.tsx
 #: apps/web/src/sign-in.tsx
 msgid "Sign in"
@@ -9055,6 +9064,11 @@ msgstr "Connectez-vous avec l’adresse e-mail à laquelle votre invitation a é
 msgid "Sign in with the owner token of this deployment. It stays in this tab until you close it."
 msgstr "Connectez-vous avec le jeton propriétaire de ce déploiement. Il reste dans cet onglet jusqu’à sa fermeture."
 
+#: apps/mobile/src/sign-in-screen.tsx
+msgid "Sign in with your Redakloop account to see your applications."
+msgstr "Connectez-vous avec votre compte Redakloop pour voir vos candidatures."
+
+#: apps/mobile/src/home-screen.tsx
 #: apps/web/src/beta-sign-up.tsx
 #: apps/web/src/shell-actions.tsx
 msgid "Sign out"
@@ -9092,6 +9106,10 @@ msgstr "Connecté depuis l’assistant"
 #: apps/web/src/oidc-sign-in.tsx
 msgid "Signing in"
 msgstr "Connexion"
+
+#: apps/mobile/src/sign-in-screen.tsx
+msgid "Signing in…"
+msgstr "Connexion…"
 
 #: packages/ui/src/display-preference.tsx
 msgid "Simple"
@@ -10912,6 +10930,10 @@ msgstr "Cette version du profil ne contient aucun fait."
 msgid "This recovery is not available on the hosted service yet. Stop the run and start a new one."
 msgstr "Cette reprise n’est pas encore disponible sur le service hébergé. Arrêtez l’exécution et lancez-en une nouvelle."
 
+#: apps/mobile/src/sign-in-flow.ts
+msgid "This Redakloop server does not offer sign-in from the phone app. Use the web app instead."
+msgstr "Ce serveur Redakloop ne propose pas la connexion depuis l'application mobile. Utilisez plutôt l'application web."
+
 #: packages/ui/src/review-footer.tsx
 msgid "This review has ended. Start a new review from Run details to revise again."
 msgstr "Cette relecture est terminée. Lancez une nouvelle relecture depuis Détails de l’exécution pour réviser de nouveau."
@@ -11172,6 +11194,7 @@ msgstr "Envoi approuvé"
 msgid "trust and policy summary"
 msgstr "résumé de confiance et de politique"
 
+#: apps/mobile/src/sign-in-screen.tsx
 #: packages/ui/src/job-description-panel.tsx
 #: packages/ui/src/job-requirements-extraction.tsx
 #: packages/ui/src/opportunity-brief-review.tsx
@@ -12080,6 +12103,10 @@ msgstr "Vous"
 #: apps/web/src/beta-sign-up.tsx
 msgid "You are signed in, but this sign-in has no Redakloop account yet. Enter the invite code you received by email to create it."
 msgstr "Vous êtes connecté, mais cette connexion n'a pas encore de compte Redakloop. Saisissez le code d'invitation reçu par email pour le créer."
+
+#: apps/mobile/src/home-screen.tsx
+msgid "You are signed in. Your applications will appear here."
+msgstr "Votre connexion est active. Vos candidatures apparaîtront ici."
 
 #: packages/ui/src/help-ask.tsx
 msgid "You asked:"

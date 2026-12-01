@@ -35,6 +35,7 @@ interface TokenCall {
 /** A synthetic provider: its discovery document and a token endpoint that answers in turn. */
 function provider(answers: Array<Response | (() => Response)>) {
   const tokenCalls: TokenCall[] = [];
+  const revocations: Array<Record<string, string>> = [];
   let discoveries = 0;
   const fetch: typeof globalThis.fetch = async (input, init) => {
     const url = String(input);
@@ -45,7 +46,12 @@ function provider(answers: Array<Response | (() => Response)>) {
         authorization_endpoint: `${issuer}/protocol/openid-connect/auth`,
         token_endpoint: `${issuer}/protocol/openid-connect/token`,
         end_session_endpoint: `${issuer}/protocol/openid-connect/logout`,
+        revocation_endpoint: `${issuer}/protocol/openid-connect/revoke`,
       });
+    }
+    if (url === `${issuer}/protocol/openid-connect/revoke`) {
+      revocations.push(Object.fromEntries(new URLSearchParams(String(init?.body))));
+      return new Response(null, { status: 200 });
     }
     if (url === `${issuer}/protocol/openid-connect/token`) {
       tokenCalls.push({
@@ -61,11 +67,12 @@ function provider(answers: Array<Response | (() => Response)>) {
   return {
     fetch,
     tokenCalls,
+    revocations,
     discoveries: () => discoveries,
   };
 }
 
-function setup(answers: Array<Response | (() => Response)> = []) {
+function setup(answers: Array<Response | (() => Response)> = [], revokeOnSignOut = false) {
   const storage = memoryStorage();
   const lasting = memoryStorage();
   const stub = provider(answers);
@@ -81,6 +88,7 @@ function setup(answers: Array<Response | (() => Response)> = []) {
       lastingStorage: () => lasting,
       now: () => clock.now,
       wait: async (ms) => void waits.push(ms),
+      ...(revokeOnSignOut ? { revokeOnSignOut } : {}),
     });
   const waits: number[] = [];
   return { storage, lasting, stub, clock, waits, session: make(), make };
@@ -508,6 +516,25 @@ describe("sign-out", () => {
     const next = context.make();
     expect(next.takeNotice()).toBe(signInNotices().notMember);
     expect(next.takeNotice()).toBeUndefined();
+  });
+
+  it("revokes the refresh token at the provider for a host that keeps it (#3359)", async () => {
+    const context = setup([tokens("access-1", "refresh-1")], true);
+    const session = await signIn(context);
+
+    await session.signOut();
+
+    expect(context.stub.revocations).toEqual([
+      { client_id: "draft-loop-web", token: "refresh-1", token_type_hint: "refresh_token" },
+    ]);
+    expect(session.isSignedIn()).toBe(false);
+  });
+
+  it("revokes nothing unless the host asks", async () => {
+    const context = setup([tokens("access-1", "refresh-1")]);
+    await (await signIn(context)).signOut();
+
+    expect(context.stub.revocations).toEqual([]);
   });
 
   it("only forgets the tokens when the provider cannot be reached", async () => {

@@ -11,6 +11,8 @@ export interface ProviderEndpoints {
   readonly tokenEndpoint: string;
   /** Where to end the provider's session; some providers publish none. */
   readonly endSessionEndpoint?: string;
+  /** Where to revoke a token (RFC 7009); some providers publish none. */
+  readonly revocationEndpoint?: string;
 }
 
 /** The tokens of one sign-in, kept in the tab's session storage. */
@@ -78,10 +80,12 @@ export function parseDiscovery(document: unknown, issuer: string): ProviderEndpo
   if (!isEndpoint(authorize, issuer) || !isEndpoint(token, issuer))
     throw new Error(t`The identity provider publishes no usable sign-in endpoints.`);
   const endSession = fields.end_session_endpoint;
+  const revocation = fields.revocation_endpoint;
   return {
     authorizationEndpoint: authorize,
     tokenEndpoint: token,
     ...(isEndpoint(endSession, issuer) ? { endSessionEndpoint: endSession } : {}),
+    ...(isEndpoint(revocation, issuer) ? { revocationEndpoint: revocation } : {}),
   };
 }
 
@@ -168,6 +172,18 @@ export function refreshBody(input: {
     grant_type: "refresh_token",
     client_id: input.clientId,
     refresh_token: input.refreshToken,
+  });
+}
+
+/** The request revoking a refresh token at the provider (RFC 7009), form-encoded. */
+export function revocationBody(input: {
+  readonly clientId: string;
+  readonly refreshToken: string;
+}): URLSearchParams {
+  return new URLSearchParams({
+    client_id: input.clientId,
+    token: input.refreshToken,
+    token_type_hint: "refresh_token",
   });
 }
 
