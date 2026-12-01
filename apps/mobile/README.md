@@ -4,8 +4,9 @@ The Android and iOS client of a Redakloop server, built with Expo (React Native)
 client of the API over `packages/client-core`, like the web app. This page is for a developer who
 wants to run it or change it.
 
-Today a member signs in with their Redakloop account and stays signed in across restarts. The
-applications list (#3360) comes next.
+A member signs in with their Redakloop account, stays signed in across restarts, and sees their
+applications read-only: the same names, statuses, order and folders as the web's Home. Pull down
+to refresh.
 
 ## How it fits in the repository
 
@@ -84,8 +85,36 @@ EXPO_PUBLIC_API_URL=https://your-server.example pnpm --dir apps/mobile start
 Press `a` to open the Android emulator. If the phone cannot reach your computer, add `--tunnel`.
 
 Expo Go can show the screens but cannot finish a sign-in: the provider returns to the app's own
-scheme, which only a build of this app claims. Sign in from a development or internal build
-(#3360). Without `EXPO_PUBLIC_API_URL`, the app says the server offers no phone sign-in.
+scheme, which only a build of this app claims. Sign in from an internal build (below). Without
+`EXPO_PUBLIC_API_URL`, the app says the server offers no phone sign-in.
+
+## Build an internal Android app
+
+An internal build is an APK that installs on your own phones, outside Google Play. Expo's build
+service (EAS, free tier) makes it from the `internal` profile in `eas.json`.
+
+One-time setup, with your Expo account:
+
+```sh
+cd apps/mobile
+npx --yes eas-cli@27.10.0 login
+npx --yes eas-cli@27.10.0 init
+npx --yes eas-cli@27.10.0 env:create --environment preview \
+  --name EXPO_PUBLIC_API_URL --value https://your-staging-server.example --visibility plaintext
+```
+
+`init` links the app to an Expo project and writes its id into `app.json`: commit that change.
+The server address stays in Expo's environment, not in this repository.
+
+Each build:
+
+```sh
+pnpm --dir apps/mobile build:android:internal
+```
+
+The command prints a link and a QR code when the build is done, usually in 10 to 20 minutes.
+Open it on the phone, allow the install from that source, then sign in with your staging
+account. If the build fails, its log is on the build's page at expo.dev.
 
 ## Check it
 

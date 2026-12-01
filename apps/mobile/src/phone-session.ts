@@ -1,6 +1,6 @@
-import type { ApiSchemas } from "@draft-loop/client-core/api-client";
+import type { ApiClient, ApiSchemas } from "@draft-loop/client-core/api-client";
 import { createApiClient } from "@draft-loop/client-core/api-client";
-import { createOidcSession } from "@draft-loop/client-core/oidc-session";
+import { createOidcSession, signedInClient } from "@draft-loop/client-core/oidc-session";
 import { currentScreenLanguage } from "@draft-loop/client-core/screen-locale";
 import * as Crypto from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
@@ -25,9 +25,17 @@ const phoneCrypto = {
  * Asks the server how it signs people in and builds the phone's sign-in on it. Tokens live in
  * secure storage across restarts, and sign-out revokes the refresh token at the provider.
  */
-export async function loadSignIn(
-  apiUrl: string,
-): Promise<{ flow?: SignInFlow; state: SignInState }> {
+export interface LoadedSignIn {
+  readonly flow?: SignInFlow;
+  readonly state: SignInState;
+  /**
+   * The API client for the signed-in member: it refreshes the token and calls `onEnd` with the
+   * notice when the sign-in ends, such as an expired one.
+   */
+  readonly client?: (onEnd: (notice: string) => void) => ApiClient;
+}
+
+export async function loadSignIn(apiUrl: string): Promise<LoadedSignIn> {
   let config: ApiSchemas["AuthConfig"];
   try {
     config = await createApiClient({ baseUrl: apiUrl }).call("GET /v1/auth/config", {});
@@ -56,5 +64,11 @@ export async function loadSignIn(
     openAuthSession: (url, redirectUri) =>
       WebBrowser.openAuthSessionAsync(url, redirectUri, { preferEphemeralSession: true }),
   });
-  return { flow, state: flow.opened() };
+  const client = (onEnd: (notice: string) => void) =>
+    signedInClient(
+      session,
+      (token) => createApiClient({ baseUrl: apiUrl, token }),
+      (notice) => onEnd(notice),
+    );
+  return { flow, state: flow.opened(), client };
 }

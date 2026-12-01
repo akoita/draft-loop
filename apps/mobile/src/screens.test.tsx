@@ -1,7 +1,6 @@
 import { activateScreenLocale } from "@draft-loop/client-core/screen-locale";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { HomeScreen } from "./home-screen";
 import { SignInScreen } from "./sign-in-screen";
 import { paletteFor } from "./theme";
 
@@ -69,15 +68,6 @@ describe("the sign-in screen (#3359)", () => {
       <SignInScreen state={{ kind: "signedOut" }} onSignIn={jest.fn()} onRetry={jest.fn()} />,
     );
     expect(screen.getByRole("button", { name: "Se connecter" })).toBeOnTheScreen();
-  });
-});
-
-describe("the signed-in home", () => {
-  it("signs out", async () => {
-    const signOut = jest.fn();
-    await inFrame(<HomeScreen onSignOut={signOut} />);
-    await fireEvent.press(screen.getByRole("button", { name: "Sign out" }));
-    expect(signOut).toHaveBeenCalledTimes(1);
   });
 });
 
