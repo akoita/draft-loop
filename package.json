@@ -11,6 +11,8 @@
     "overrides": {
       "@electron/rebuild": "4.2.0",
       "@xmldom/xmldom": "0.9.12",
+      "cross-spawn@6": "6.0.7",
+      "cross-spawn@7": "7.1.2",
       "fast-uri@3": "3.1.9",
       "glob@10": "14.0.3",
       "glob@13": "14.0.3",
