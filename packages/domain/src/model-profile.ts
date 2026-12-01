@@ -13,6 +13,18 @@ export const modelProfileEfforts = [
 ] as const;
 export type ModelProfileEffort = (typeof modelProfileEfforts)[number];
 
+/** The reasoning levels a person may choose; `provider-default` stays a profile-only setting. */
+export const choosableModelProfileEfforts = ["low", "medium", "high", "xhigh", "max"] as const;
+export type ChoosableModelProfileEffort = (typeof choosableModelProfileEfforts)[number];
+
+export function isChoosableModelProfileEffort(
+  value: unknown,
+): value is ChoosableModelProfileEffort {
+  return (
+    typeof value === "string" && (choosableModelProfileEfforts as readonly string[]).includes(value)
+  );
+}
+
 export const modelProfileThinkingModes = ["provider-default", "disabled", "budgeted"] as const;
 export type ModelProfileThinkingMode = (typeof modelProfileThinkingModes)[number];
 

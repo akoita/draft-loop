@@ -126,6 +126,7 @@
   "dependencies": {
     "@draft-loop/application": "workspace:*",
     "@draft-loop/artifacts": "workspace:*",
+    "@draft-loop/client-core": "workspace:*",
     "@draft-loop/domain": "workspace:*",
     "@draft-loop/providers": "workspace:*",
     "@draft-loop/user-guide": "workspace:*",

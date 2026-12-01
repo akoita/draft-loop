@@ -474,15 +474,15 @@ msgstr "{chunks, plural, one {Aucune correspondance lexicale ; # extrait de repl
 msgid "{chunks} from {sources}"
 msgstr "{chunks} issus de {sources}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# accepted blocking finding} other {# accepted blocking findings}}"
 msgstr "{count, plural, one {# constat bloquant accepté} other {# constats bloquants acceptés}}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# blocking finding} other {# blocking findings}}"
 msgstr "{count, plural, one {# constat bloquant} other {# constats bloquants}}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# chunk} other {# chunks}}"
 msgstr "{count, plural, one {# fragment} other {# fragments}}"
 
@@ -490,43 +490,43 @@ msgstr "{count, plural, one {# fragment} other {# fragments}}"
 msgid "{count, plural, one {# credit} other {# credits}}"
 msgstr "{count, plural, one {# crédit} other {# crédits}}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# day} other {# days}}"
 msgstr "{count, plural, one {# jour} other {# jours}}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# document} other {# documents}}"
 msgstr "{count, plural, one {# document} other {# documents}}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# excerpt} other {# excerpts}}"
 msgstr "{count, plural, one {# extrait} other {# extraits}}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# fact} other {# facts}}"
 msgstr "{count, plural, one {# fait} other {# faits}}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {# fichier} other {# fichiers}}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# hour} other {# hours}}"
 msgstr "{count, plural, one {# heure} other {# heures}}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# issue} other {# issues}}"
 msgstr "{count, plural, one {# problème} other {# problèmes}}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# élément} other {# éléments}}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# minute} other {# minutes}}"
 msgstr "{count, plural, one {# minute} other {# minutes}}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# model} other {# models}}"
 msgstr "{count, plural, one {# modèle} other {# modèles}}"
 
@@ -534,11 +534,11 @@ msgstr "{count, plural, one {# modèle} other {# modèles}}"
 msgid "{count, plural, one {# new source} other {# new sources}}"
 msgstr "{count, plural, one {# nouvelle source} other {# nouvelles sources}}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# requirement} other {# requirements}}"
 msgstr "{count, plural, one {# exigence} other {# exigences}}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# responsibility} other {# responsibilities}}"
 msgstr "{count, plural, one {# responsabilité} other {# responsabilités}}"
 
@@ -546,23 +546,23 @@ msgstr "{count, plural, one {# responsabilité} other {# responsabilités}}"
 msgid "{count, plural, one {# retired source} other {# retired sources}}"
 msgstr "{count, plural, one {# source retirée} other {# sources retirées}}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# round} other {# rounds}}"
 msgstr "{count, plural, one {# tour} other {# tours}}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# run} other {# runs}}"
 msgstr "{count, plural, one {# exécution} other {# exécutions}}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# second} other {# seconds}}"
 msgstr "{count, plural, one {# seconde} other {# secondes}}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# source file} other {# source files}}"
 msgstr "{count, plural, one {# fichier source} other {# fichiers sources}}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# source} other {# sources}}"
 msgstr "{count, plural, one {# source} other {# sources}}"
 
@@ -570,7 +570,7 @@ msgstr "{count, plural, one {# source} other {# sources}}"
 msgid "{count, plural, one {# updated source} other {# updated sources}}"
 msgstr "{count, plural, one {# source mise à jour} other {# sources mises à jour}}"
 
-#: packages/ui/src/counted-nouns.ts
+#: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# warning} other {# warnings}}"
 msgstr "{count, plural, one {# avertissement} other {# avertissements}}"
 
@@ -1425,7 +1425,7 @@ msgid "all"
 msgstr "tout"
 
 #: apps/web/src/operator.tsx
-#: packages/ui/src/home-list-model.ts
+#: packages/client-core/src/home-list-model.ts
 msgid "All"
 msgstr "Tout"
 
@@ -1684,7 +1684,7 @@ msgstr "Approuver avec dérogation"
 msgid "Approve with override…"
 msgstr "Approuver avec dérogation…"
 
-#: packages/ui/src/home-model.ts
+#: packages/client-core/src/application-list-model.ts
 msgid "Approved"
 msgstr "Approuvée"
 
@@ -2502,7 +2502,7 @@ msgstr "Projet de code"
 msgid "Collapse all"
 msgstr "Tout replier"
 
-#: packages/ui/src/home-model.ts
+#: packages/client-core/src/application-list-model.ts
 #: packages/ui/src/review.tsx
 msgid "Collecting inputs"
 msgstr "Collecte des entrées"
@@ -2973,7 +2973,7 @@ msgstr "Politique de données"
 msgid "Data sent to providers acknowledged"
 msgstr "Envoi des données aux fournisseurs pris en compte"
 
-#: packages/ui/src/home-list-model.ts
+#: packages/client-core/src/home-list-model.ts
 msgid "Date created"
 msgstr "Date de création"
 
@@ -3069,7 +3069,7 @@ msgid "Delete my account…"
 msgstr "Supprimer mon compte…"
 
 #. placeholder {0}: folder.name
-#: packages/ui/src/home-folder-model.ts
+#: packages/client-core/src/home-folder-model.ts
 msgid "Delete the folder “{0}”? {what} No application is deleted."
 msgstr "Supprimer le dossier « {0} » ? {what} Aucune candidature n’est supprimée."
 
@@ -3382,7 +3382,7 @@ msgstr "Rédigé par"
 msgid "Drafted by {0} on {1}. Read each paragraph, then write it your way in the box beside it. Only your version is saved and downloaded. Underlined phrases are generic: leave them out of yours."
 msgstr "Rédigé par {0} le {1}. Lisez chaque paragraphe, puis écrivez-le à votre façon dans la case à côté. Seule votre version est enregistrée et téléchargée. Les expressions soulignées sont génériques : laissez-les de côté."
 
-#: packages/ui/src/home-model.ts
+#: packages/client-core/src/application-list-model.ts
 msgid "Drafting"
 msgstr "En rédaction"
 
@@ -3751,7 +3751,7 @@ msgid "Export…"
 msgstr "Exporter…"
 
 #: apps/web/src/operator-funnel.tsx
-#: packages/ui/src/home-model.ts
+#: packages/client-core/src/application-list-model.ts
 msgid "Exported"
 msgstr "Exportée"
 
@@ -4631,7 +4631,7 @@ msgstr "Import…"
 msgid "In progress"
 msgstr "En cours"
 
-#: packages/ui/src/home-model.ts
+#: packages/client-core/src/application-list-model.ts
 msgid "In review"
 msgstr "En relecture"
 
@@ -4768,7 +4768,7 @@ msgstr "est sous"
 msgid "Issues by severity and status"
 msgstr "Problèmes par gravité et état"
 
-#: packages/ui/src/home-folder-model.ts
+#: packages/client-core/src/home-folder-model.ts
 msgid "It is empty."
 msgstr "Il est vide."
 
@@ -4782,11 +4782,11 @@ msgstr "Elle réunit des faits de postes différents."
 msgid "Item {0}"
 msgstr "Élément {0}"
 
-#: packages/ui/src/home-folder-model.ts
+#: packages/client-core/src/home-folder-model.ts
 msgid "Its {held} applications move to No folder."
 msgstr "Ses {held} candidatures passent dans Sans dossier."
 
-#: packages/ui/src/home-folder-model.ts
+#: packages/client-core/src/home-folder-model.ts
 msgid "Its 1 application moves to No folder."
 msgstr "Sa candidature passe dans Sans dossier."
 
@@ -4972,28 +4972,28 @@ msgstr "Langue"
 msgid "Large knowledge bases are processed in parts, so this can take several minutes. Keep Redakloop open."
 msgstr "Les grandes bases de connaissances sont traitées par parties, ce qui peut prendre plusieurs minutes. Gardez Redakloop ouvert."
 
+#: packages/client-core/src/home-list-model.ts
 #: packages/ui/src/home-applications-view.tsx
-#: packages/ui/src/home-list-model.ts
 msgid "Last activity"
 msgstr "Dernière activité"
 
 #. placeholder {0}: countedNouns.day(Math.floor(elapsed / day))
 #. placeholder {0}: countedNouns.hour(Math.floor(elapsed / hour))
 #. placeholder {0}: countedNouns.minute(Math.floor(elapsed / minute))
-#: packages/ui/src/home-model.ts
+#: packages/client-core/src/application-list-model.ts
 msgid "Last activity {0} ago"
 msgstr "Dernière activité il y a {0}"
 
-#: packages/ui/src/home-model.ts
+#: packages/client-core/src/application-list-model.ts
 msgid "Last activity just now"
 msgstr "Dernière activité à l’instant"
 
 #. placeholder {0}: new Date(updatedAt).toISOString().slice(0, 10)
-#: packages/ui/src/home-model.ts
+#: packages/client-core/src/application-list-model.ts
 msgid "Last activity on {0}"
 msgstr "Dernière activité le {0}"
 
-#: packages/ui/src/home-model.ts
+#: packages/client-core/src/application-list-model.ts
 msgid "Last activity unknown"
 msgstr "Dernière activité inconnue"
 
@@ -5491,7 +5491,7 @@ msgid "move"
 msgstr "déplacer"
 
 #. placeholder {0}: folder.name
-#: packages/ui/src/home-folder-model.ts
+#: packages/client-core/src/home-folder-model.ts
 msgid "Move to {0}"
 msgstr "Déplacer vers {0}"
 
@@ -5505,7 +5505,7 @@ msgstr "Aller au document en relecture"
 
 #. placeholder {0}: application.name
 #. placeholder {1}: folder.name
-#: packages/ui/src/home-folder-model.ts
+#: packages/client-core/src/home-folder-model.ts
 msgid "Moved \"{0}\" to {1}."
 msgstr "« {0} » déplacée vers {1}."
 
@@ -5518,7 +5518,7 @@ msgstr "Ma recherche d’emploi"
 msgid "Name"
 msgstr "Nom"
 
-#: packages/ui/src/home-list-model.ts
+#: packages/client-core/src/home-list-model.ts
 msgid "Name (A to Z)"
 msgstr "Nom (A à Z)"
 
@@ -5935,7 +5935,7 @@ msgstr "Aucun constat n’attend d’action pour l’instant."
 msgid "No findings yet: the critique has not run"
 msgstr "Pas encore de constats : la critique n’a pas eu lieu"
 
-#: packages/ui/src/home-folder-model.ts
+#: packages/client-core/src/home-folder-model.ts
 #: packages/ui/src/new-application-form.tsx
 msgid "No folder"
 msgstr "Sans dossier"
@@ -6046,7 +6046,7 @@ msgstr "Aucune exigence évaluée"
 msgid "No requirements were found in this job text"
 msgstr "Aucune exigence n’a été trouvée dans ce texte d’offre"
 
-#: packages/ui/src/home-model.ts
+#: packages/client-core/src/application-list-model.ts
 msgid "No requirements yet"
 msgstr "Pas encore d’exigences"
 
@@ -6078,7 +6078,7 @@ msgstr "Plus de révision disponible : utilisez Rejeter ou Passer outre"
 msgid "No rules: every section can be used."
 msgstr "Aucune règle : toutes les sections peuvent être utilisées."
 
-#: packages/ui/src/home-model.ts
+#: packages/client-core/src/application-list-model.ts
 msgid "No runs yet"
 msgstr "Aucune exécution"
 
@@ -7685,7 +7685,7 @@ msgstr "Retirer l’accès de {0}"
 msgid "Remove fact"
 msgstr "Retirer le fait"
 
-#: packages/ui/src/home-folder-model.ts
+#: packages/client-core/src/home-folder-model.ts
 msgid "Remove from folder"
 msgstr "Retirer du dossier"
 
@@ -8170,7 +8170,7 @@ msgstr "La progression de la relecture n’a pas pu être actualisée."
 msgid "Review requirements"
 msgstr "Relire les exigences"
 
-#: packages/ui/src/home-model.ts
+#: packages/client-core/src/application-list-model.ts
 #: packages/ui/src/workspace-activity.tsx
 msgid "Review running"
 msgstr "Relecture en cours"
@@ -9288,8 +9288,8 @@ msgstr "Démarrage de la relecture…"
 msgid "Starting review… Elapsed"
 msgstr "Démarrage de la relecture… Écoulé"
 
+#: packages/client-core/src/home-list-model.ts
 #: packages/ui/src/home-applications-view.tsx
-#: packages/ui/src/home-list-model.ts
 #: packages/ui/src/profile-status-view.tsx
 #: packages/ui/src/profile.tsx
 msgid "Status"
@@ -11136,7 +11136,7 @@ msgid "Too many requests; retry later."
 msgstr "Trop de requêtes ; réessayez plus tard."
 
 #. placeholder {0}: application.name
-#: packages/ui/src/home-folder-model.ts
+#: packages/client-core/src/home-folder-model.ts
 msgid "Took \"{0}\" out of its folder."
 msgstr "« {0} » retirée de son dossier."
 
@@ -11458,7 +11458,7 @@ msgid "Using reviewed requirements: brief v{0} · {1} · {2} critical{responsibi
 msgstr "Exigences relues utilisées : brief v{0} · {1} · {2} critiques{responsibilities}"
 
 #. placeholder {0}: chosen.runNumber
-#: packages/ui/src/home-model.ts
+#: packages/client-core/src/application-list-model.ts
 msgid "Using Run {0}"
 msgstr "Exécution {0} utilisée"
 

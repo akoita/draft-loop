@@ -12,9 +12,49 @@
       "types": "./src/api-types.generated.ts",
       "import": "./src/api-types.generated.ts"
     },
+    "./application-contract": {
+      "types": "./src/application-contract.ts",
+      "import": "./src/application-contract.ts"
+    },
+    "./application-folder-contract": {
+      "types": "./src/application-folder-contract.ts",
+      "import": "./src/application-folder-contract.ts"
+    },
+    "./application-list-model": {
+      "types": "./src/application-list-model.ts",
+      "import": "./src/application-list-model.ts"
+    },
+    "./application-run-list": {
+      "types": "./src/application-run-list.ts",
+      "import": "./src/application-run-list.ts"
+    },
+    "./application-run-order": {
+      "types": "./src/application-run-order.ts",
+      "import": "./src/application-run-order.ts"
+    },
+    "./counted-nouns": {
+      "types": "./src/counted-nouns.ts",
+      "import": "./src/counted-nouns.ts"
+    },
+    "./elapsed-duration": {
+      "types": "./src/elapsed-duration.ts",
+      "import": "./src/elapsed-duration.ts"
+    },
     "./feedback-context": {
       "types": "./src/feedback-context.ts",
       "import": "./src/feedback-context.ts"
+    },
+    "./home-folder-model": {
+      "types": "./src/home-folder-model.ts",
+      "import": "./src/home-folder-model.ts"
+    },
+    "./home-list-model": {
+      "types": "./src/home-list-model.ts",
+      "import": "./src/home-list-model.ts"
+    },
+    "./locale-format": {
+      "types": "./src/locale-format.ts",
+      "import": "./src/locale-format.ts"
     },
     "./oidc-model": {
       "types": "./src/oidc-model.ts",
@@ -40,6 +80,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@draft-loop/domain": "workspace:*",
     "@lingui/core": "6.10.1"
   }
 }

@@ -5,8 +5,12 @@ import { describe, expect, it } from "vitest";
 
 const sourceDirectory = dirname(fileURLToPath(import.meta.url));
 
-/** What a module here may import: its own modules and the message macro. */
-const allowed = [/^\.\/[a-z0-9.-]+\.js$/u, /^@lingui\/core(?:\/macro)?$/u];
+/** What a module here may import: its own modules, the domain contracts and Lingui's core. */
+const allowed = [
+  /^\.\/[a-z0-9.-]+\.js$/u,
+  /^@draft-loop\/domain(?:\/[a-z0-9-]+)?$/u,
+  /^@lingui\/core(?:\/macro)?$/u,
+];
 
 /** Browser-only globals a phone host does not have. */
 const browserGlobals = /\b(?:window|document|navigator|localStorage|sessionStorage)\s*[.[]/u;
@@ -17,7 +21,7 @@ const sources = () =>
     .map((file) => ({ file, text: readFileSync(join(sourceDirectory, file), "utf8") }));
 
 describe("the client core package boundary (#3356)", () => {
-  it("imports only its own modules and the message macro, never React, Node or server packages", () => {
+  it("imports only its own modules, the domain and Lingui, never React, Node or server packages", () => {
     const offenders = sources().flatMap(({ file, text }) =>
       [...text.matchAll(/(?:from|import)\s+"([^"]+)"/gu)]
         .map((match) => match[1] as string)
