@@ -1,0 +1,5 @@
+# Expo's local state and generated files
+.expo/
+expo-env.d.ts
+android/
+ios/

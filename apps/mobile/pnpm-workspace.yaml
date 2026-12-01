@@ -1,0 +1,5 @@
+# The phone app is its own pnpm project: Expo needs Babel 7 and its own React Native toolchain,
+# which the main workspace's hoisted Babel 8 would break. It links the client core from the
+# main workspace, whose install provides that package's own dependencies.
+packages:
+  - "."

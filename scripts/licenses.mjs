@@ -54,6 +54,9 @@ export function findWorkspaceManifests(root = rootDir) {
     }
     for (const entry of entries.sort((left, right) => left.name.localeCompare(right.name))) {
       if (!entry.isDirectory()) continue;
+      // A folder with its own pnpm workspace is a separate project with its own install (the
+      // phone app): its job audits it with `node scripts/licenses.mjs <folder>`.
+      if (existsSync(join(groupDir, entry.name, "pnpm-workspace.yaml"))) continue;
       const pkgPath = join(groupDir, entry.name, "package.json");
       requireFile(pkgPath, `Workspace package manifest for ${group}/${entry.name}`);
       manifests.push(pkgPath);
@@ -214,13 +217,19 @@ export function isLicenseAllowed(licenseStr, allowed = ALLOWED_LICENSES) {
   }
 }
 
-export function auditLicenses(root = rootDir, allowed = ALLOWED_LICENSES) {
+/**
+ * @param {{ standalone?: boolean }} [options] standalone audits one project's own manifest
+ *   against its own install, for a project outside the main workspace.
+ */
+export function auditLicenses(root = rootDir, allowed = ALLOWED_LICENSES, options = {}) {
   const issues = [];
   const auditedDependencies = [];
   let directDeps;
 
   try {
-    const manifests = findWorkspaceManifests(root);
+    const manifests = options.standalone
+      ? [join(root, "package.json")]
+      : findWorkspaceManifests(root);
     directDeps = extractDirectDependencies(manifests);
   } catch (error) {
     issues.push({
@@ -261,7 +270,11 @@ export function auditLicenses(root = rootDir, allowed = ALLOWED_LICENSES) {
 }
 
 if (process.argv[1] === __filename) {
-  const result = auditLicenses();
+  const project = process.argv[2];
+  const result =
+    project === undefined
+      ? auditLicenses()
+      : auditLicenses(join(process.cwd(), project), ALLOWED_LICENSES, { standalone: true });
   console.log(
     `Audited ${result.auditedDependencies.length} direct dependencies for license compliance.`,
   );

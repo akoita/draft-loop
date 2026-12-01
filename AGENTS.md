@@ -174,9 +174,10 @@ The full guide is the agent-toolkit `document-software` skill
 - `apps/mcp` is the agent channel's MCP server (ADR 0011, D17), over stdio or
   HTTP: an HTTP client of the API that depends only on `packages/schemas`. It
   holds no domain logic, and the desktop and the CLI never depend on it.
-- `apps/mobile` is the phone client for Android and iOS: an HTTP client of
-  the API over `packages/client-core` and `packages/schemas`. It holds no
-  domain logic and never imports engine, storage, provider or server
+- `apps/mobile` is the phone client for Android and iOS (Expo): an HTTP
+  client of the API over `packages/client-core` and `packages/schemas`. It is
+  its own pnpm project with its own lockfile, outside the main workspace. It
+  holds no domain logic and never imports engine, storage, provider or server
   packages; the desktop and the CLI never depend on it.
 - `apps/desktop-client` is the desktop client (ADR 0011, D9): an Electron
   shell over a Redakloop server's own web screen. It holds no domain logic and

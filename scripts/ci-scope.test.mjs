@@ -13,6 +13,8 @@ const workspace = new Map([
   ["apps/api", ["apps/web", "packages/review-state", "packages/storage-postgres"]],
   ["apps/worker", ["apps/api"]],
   ["apps/cli", ["packages/domain"]],
+  ["packages/client-core", ["packages/domain"]],
+  ["apps/mobile", ["packages/client-core"]],
 ]);
 
 describe("CI change scope", () => {
@@ -92,6 +94,18 @@ describe("CI change scope", () => {
     }
   });
 
+  it("tests the phone app in its own job, for its changes and the packages it links", () => {
+    const own = classifyChanges(["apps/mobile/src/home-screen.tsx"], workspace);
+    assert.equal(own.runAll, false);
+    assert.equal(own.mobile, true);
+    assert.deepEqual(own.packages, []);
+    const linked = classifyChanges(["packages/client-core/src/api-client.ts"], workspace);
+    assert.equal(linked.mobile, true);
+    assert.deepEqual(linked.packages, ["packages/client-core"]);
+    assert.equal(classifyChanges(["apps/cli/src/main.ts"], workspace).mobile, false);
+    assert.equal(classifyChanges([], workspace).mobile, true);
+  });
+
   it("runs everything when the change list is empty", () => {
     assert.equal(classifyChanges([], workspace).runAll, true);
   });
@@ -102,6 +116,7 @@ describe("CI change scope", () => {
     assert.match(outputs, /^packages=apps\/cli$/mu);
     assert.match(outputs, /^server_storage=false$/mu);
     assert.match(outputs, /^shards=\[1\]$/mu);
+    assert.match(outputs, /^mobile=false$/mu);
     assert.match(formatOutputs(classifyChanges([], workspace)), /^shards=\[1,2,3\]$/mu);
   });
 

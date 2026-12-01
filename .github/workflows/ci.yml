@@ -22,6 +22,7 @@ jobs:
       shards: ${{ steps.scope.outputs.shards }}
       server_storage: ${{ steps.scope.outputs.server_storage }}
       self_hosted: ${{ steps.scope.outputs.self_hosted }}
+      mobile: ${{ steps.scope.outputs.mobile }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -124,6 +125,44 @@ jobs:
         if: matrix.shard == 1
         run: pnpm test:release
 
+  # The phone app (apps/mobile) is its own pnpm project with Babel 7 and Jest. The main install
+  # provides the linked client core's own dependencies. No native build runs here.
+  mobile:
+    name: Phone app
+    needs: scope
+    if: needs.scope.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          version: 10.18.3
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            apps/mobile/pnpm-lock.yaml
+      - name: Install the main workspace
+        run: pnpm install --frozen-lockfile
+      - name: Install the phone app
+        working-directory: apps/mobile
+        run: pnpm install --frozen-lockfile
+      - name: Check dependency licenses
+        run: node scripts/licenses.mjs apps/mobile
+      - name: Typecheck
+        working-directory: apps/mobile
+        run: pnpm typecheck
+      - name: Test
+        working-directory: apps/mobile
+        run: pnpm test --ci
+
   # Static analysis of the code and the workflows. Fails on any CodeQL error-level result, and
   # uploads the results to code scanning so they show on the pull request.
   codeql:
@@ -223,7 +262,7 @@ jobs:
   # The required check. It always reports, so a job skipped by scope never blocks a merge.
   validate:
     name: validate
-    needs: [scope, static-checks, tests, server-storage, codeql, workflow-audit, image-scan]
+    needs: [scope, static-checks, tests, server-storage, mobile, codeql, workflow-audit, image-scan]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -235,6 +274,8 @@ jobs:
           TESTS_NEEDED: ${{ needs.scope.outputs.tests }}
           STORAGE: ${{ needs.server-storage.result }}
           STORAGE_NEEDED: ${{ needs.scope.outputs.server_storage }}
+          MOBILE: ${{ needs.mobile.result }}
+          MOBILE_NEEDED: ${{ needs.scope.outputs.mobile }}
           CODEQL: ${{ needs.codeql.result }}
           CODEQL_NEEDED: ${{ needs.scope.outputs.docs_only != 'true' }}
           WORKFLOWS: ${{ needs.workflow-audit.result }}
@@ -253,6 +294,7 @@ jobs:
           check "Static checks" true "$STATIC"
           check "Tests" "$TESTS_NEEDED" "$TESTS"
           check "Server storage" "$STORAGE_NEEDED" "$STORAGE"
+          check "Phone app" "$MOBILE_NEEDED" "$MOBILE"
           check "CodeQL" "$CODEQL_NEEDED" "$CODEQL"
           check "Workflow audit" true "$WORKFLOWS"
           check "Image scan" "$IMAGES_NEEDED" "$IMAGES"
