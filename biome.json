@@ -46,7 +46,7 @@
       "!pnpm-lock.yaml",
       "!apps/api/openapi.json",
       "!packages/client-core/src/api-types.generated.ts",
-      "!packages/ui/src/locales/*/messages.ts"
+      "!packages/client-core/src/locales/*/messages.ts"
     ]
   }
 }

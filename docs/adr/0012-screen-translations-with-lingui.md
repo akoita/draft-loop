@@ -18,7 +18,7 @@ The shared screens use [Lingui](https://lingui.dev) 6, pinned exactly.
 | Part | Where |
 | --- | --- |
 | Messages in code | `t` from `@lingui/core/macro`, source English text as the message |
-| Catalogs | `packages/ui/src/locales/<locale>/messages.po`, compiled to a committed `messages.ts` |
+| Catalogs | `packages/client-core/src/locales/<locale>/messages.po`, compiled to a committed `messages.ts` |
 | Configuration | `lingui.config.ts` at the repository root, covering `packages/ui` and `apps/web` |
 | Macro build step | `packages/ui/lingui-macro.mjs`: Babel runs only on files that import a macro |
 | Active locale | `packages/ui/src/i18n.tsx`: English at import; the host passes a locale to `ScreensI18nProvider` |

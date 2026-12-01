@@ -68,6 +68,10 @@
       "types": "./src/refusal-text.ts",
       "import": "./src/refusal-text.ts"
     },
+    "./screen-locale": {
+      "types": "./src/screen-locale.ts",
+      "import": "./src/screen-locale.ts"
+    },
     "./token-store": {
       "types": "./src/token-store.ts",
       "import": "./src/token-store.ts"
