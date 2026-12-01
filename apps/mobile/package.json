@@ -8,7 +8,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "test": "jest",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build:android:internal": "npx --yes eas-cli@27.10.0 build --profile internal --platform android"
   },
   "dependencies": {
     "@draft-loop/client-core": "link:../../packages/client-core",
@@ -44,6 +45,7 @@
     ],
     "moduleNameMapper": {
       "^@draft-loop/client-core/(.*)$": "<rootDir>/../../packages/client-core/src/$1",
+      "^@draft-loop/domain/(.*)$": "<rootDir>/../../packages/domain/src/$1",
       "^@lingui/core$": "<rootDir>/node_modules/@lingui/core/dist/index.mjs",
       "^(\\.{1,2}/.*)\\.js$": "$1"
     },

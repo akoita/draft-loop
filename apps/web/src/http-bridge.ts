@@ -5,14 +5,11 @@ import {
   type ApiSchemas,
   describeError,
 } from "@draft-loop/client-core/api-client";
+import { applicationSummary } from "@draft-loop/client-core/application-summary";
 import { deriveModelLineage } from "@draft-loop/domain";
 import type { ApplicationSummaryView } from "@draft-loop/ui/application-contract";
 import { maximumApplicationJobTextLength } from "@draft-loop/ui/application-job-contract";
-import {
-  chosenApplicationRun,
-  newestApplicationRunId,
-  runEndedBeforeApproval,
-} from "@draft-loop/ui/application-run-order";
+import { newestApplicationRunId } from "@draft-loop/ui/application-run-order";
 import type {
   BridgeCapability,
   BridgeCommand,
@@ -183,36 +180,7 @@ function apiProfileReference(reference: {
   return reference.effort === undefined ? exact : { ...exact, effort: reference.effort };
 }
 
-/** The API's application in the screens' summary, ordered as the desktop host orders runs. */
-export function applicationSummary(application: Application): ApplicationSummaryView {
-  const chosenRun = chosenApplicationRun(application.runs, application.chosenRunId);
-  const latestRunId = newestApplicationRunId(application.runs);
-  const latestRun = application.runs.find((run) => run.id === latestRunId);
-  return {
-    id: application.id,
-    name: application.name,
-    jobSourceKind: application.jobSourceKind,
-    status: application.status as ApplicationSummaryView["status"],
-    isDefault: application.isDefault,
-    ...(application.jobMissing ? { jobMissing: true } : {}),
-    createdAt: application.createdAt,
-    updatedAt: application.updatedAt,
-    runCount: application.runs.length,
-    briefCount: application.briefs.length,
-    exportCount: application.exportCount,
-    latestRunId,
-    ...(latestRun !== undefined && runEndedBeforeApproval(latestRun.state)
-      ? { latestRunEnded: true }
-      : {}),
-    archivedAt: application.archivedAt,
-    ...(application.folderId === null ? {} : { folderId: application.folderId }),
-    modelProfiles: application.modelProfiles,
-    nameChosen: application.nameChosen,
-    suggestedName: application.suggestedName,
-    ...(chosenRun === undefined ? {} : { chosenRun }),
-    ...(application.language === null ? {} : { language: application.language }),
-  };
-}
+export { applicationSummary };
 
 /** Desktop and hosted runs share their states, except that queued work reads as drafting. */
 function runStatus(workspaceId: string, run: ApiSchemas["Run"] | undefined): RunStatus {

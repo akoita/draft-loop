@@ -32,6 +32,10 @@
       "types": "./src/application-run-order.ts",
       "import": "./src/application-run-order.ts"
     },
+    "./application-summary": {
+      "types": "./src/application-summary.ts",
+      "import": "./src/application-summary.ts"
+    },
     "./counted-nouns": {
       "types": "./src/counted-nouns.ts",
       "import": "./src/counted-nouns.ts"

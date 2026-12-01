@@ -1589,6 +1589,7 @@ msgstr "Application plan"
 msgid "Application: {applicationName}"
 msgstr "Application: {applicationName}"
 
+#: apps/mobile/src/applications-screen.tsx
 #: packages/ui/src/career-flow.tsx
 #: packages/ui/src/career-page-tabs.tsx
 #: packages/ui/src/home.tsx
@@ -5189,6 +5190,10 @@ msgstr "Loading the version…"
 msgid "Loading the writing policy…"
 msgstr "Loading the writing policy…"
 
+#: apps/mobile/src/applications-screen.tsx
+msgid "Loading your applications"
+msgstr "Loading your applications"
+
 #: packages/ui/src/profile-status-view.tsx
 msgid "Loading your profile…"
 msgstr "Loading your profile…"
@@ -5803,6 +5808,10 @@ msgstr "No agent is connected yet. Connect one below."
 #: packages/ui/src/home.tsx
 msgid "No application matches this search or filter."
 msgstr "No application matches this search or filter."
+
+#: apps/mobile/src/applications-screen.tsx
+msgid "No applications yet. Add one on the web, and it shows here."
+msgstr "No applications yet. Add one on the web, and it shows here."
 
 #: packages/ui/src/home.tsx
 msgid "No applications yet. Start a new application for the job you are applying for. It uses your career profile and evidence."
@@ -9074,7 +9083,7 @@ msgstr "Sign in with the owner token of this deployment. It stays in this tab un
 msgid "Sign in with your Redakloop account to see your applications."
 msgstr "Sign in with your Redakloop account to see your applications."
 
-#: apps/mobile/src/home-screen.tsx
+#: apps/mobile/src/applications-screen.tsx
 #: apps/web/src/beta-sign-up.tsx
 #: apps/web/src/shell-actions.tsx
 msgid "Sign out"
@@ -11200,6 +11209,7 @@ msgstr "Transmission approved"
 msgid "trust and policy summary"
 msgstr "trust and policy summary"
 
+#: apps/mobile/src/applications-screen.tsx
 #: apps/mobile/src/sign-in-screen.tsx
 #: packages/ui/src/job-description-panel.tsx
 #: packages/ui/src/job-requirements-extraction.tsx
@@ -12110,10 +12120,6 @@ msgstr "You"
 msgid "You are signed in, but this sign-in has no Redakloop account yet. Enter the invite code you received by email to create it."
 msgstr "You are signed in, but this sign-in has no Redakloop account yet. Enter the invite code you received by email to create it."
 
-#: apps/mobile/src/home-screen.tsx
-msgid "You are signed in. Your applications will appear here."
-msgstr "You are signed in. Your applications will appear here."
-
 #: packages/ui/src/help-ask.tsx
 msgid "You asked:"
 msgstr "You asked:"
@@ -12198,6 +12204,10 @@ msgstr "Your account stays and you are still signed in. Start again, or sign out
 #: packages/ui/src/career-interview-panel.tsx
 msgid "Your answer"
 msgstr "Your answer"
+
+#: apps/mobile/src/applications-screen.tsx
+msgid "Your applications cannot be read right now. Pull down or try again in a moment."
+msgstr "Your applications cannot be read right now. Pull down or try again in a moment."
 
 #: packages/ui/src/career-page-tabs.tsx
 #: packages/ui/src/career-panel.tsx
@@ -12476,6 +12486,7 @@ msgstr "Your voice goes to {0} to become text."
 msgid "Your work history"
 msgstr "Your work history"
 
+#: apps/mobile/src/applications-screen.tsx
 #: apps/web/src/workspace-model.ts
 msgid "Your workspace"
 msgstr "Your workspace"

@@ -10,6 +10,9 @@ export interface Palette {
   readonly textMuted: string;
   readonly accent: string;
   readonly accentInk: string;
+  /** A status that waits on the person, such as a review. */
+  readonly attention: string;
+  readonly danger: string;
 }
 
 export const palettes: Readonly<Record<"light" | "dark", Palette>> = {
@@ -21,6 +24,8 @@ export const palettes: Readonly<Record<"light" | "dark", Palette>> = {
     textMuted: "#b8c2cc",
     accent: "#2fd0b8",
     accentInk: "#05231e",
+    attention: "#f2b54a",
+    danger: "#ff7a7a",
   },
   light: {
     background: "#dfe4ea",
@@ -30,6 +35,8 @@ export const palettes: Readonly<Record<"light" | "dark", Palette>> = {
     textMuted: "#323b46",
     accent: "#0c7261",
     accentInk: "#f2fbf8",
+    attention: "#8a5300",
+    danger: "#b42318",
   },
 };
 
