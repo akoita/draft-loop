@@ -12,7 +12,7 @@ export default defineConfig({
   fallbackLocales: { default: "en" },
   catalogs: [
     {
-      path: "<rootDir>/packages/ui/src/locales/{locale}/messages",
+      path: "<rootDir>/packages/client-core/src/locales/{locale}/messages",
       include: [
         "<rootDir>/packages/ui/src",
         "<rootDir>/packages/client-core/src",

@@ -5,9 +5,11 @@ import { describe, expect, it } from "vitest";
 
 const sourceDirectory = dirname(fileURLToPath(import.meta.url));
 
-/** What a module here may import: its own modules, the domain contracts and Lingui's core. */
+/** What a module here may import: its own modules and catalogs, the domain contracts and Lingui's core. */
 const allowed = [
   /^\.\/[a-z0-9.-]+\.js$/u,
+  // The compiled screen translations (#3363).
+  /^\.\/locales\/[a-z]+\/messages\.js$/u,
   /^@draft-loop\/domain(?:\/[a-z0-9-]+)?$/u,
   /^@lingui\/core(?:\/macro)?$/u,
 ];

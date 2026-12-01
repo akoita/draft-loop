@@ -11,7 +11,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..");
-const localesDir = join(rootDir, "packages/ui/src/locales");
+const localesDir = join(rootDir, "packages/client-core/src/locales");
 const lingui = join(rootDir, "node_modules/.bin/lingui");
 
 function compiledCatalogs() {

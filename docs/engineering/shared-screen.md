@@ -106,7 +106,7 @@ Every visible string uses the Lingui macros, for example
 pnpm i18n:extract
 ```
 
-Translate each new entry in `packages/ui/src/locales/fr/messages.po`, then
+Translate each new entry in `packages/client-core/src/locales/fr/messages.po`, then
 compile and check:
 
 ```sh

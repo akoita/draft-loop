@@ -151,9 +151,9 @@ The full guide is the agent-toolkit `document-software` skill
   never imports Electron, Node built-ins, provider SDKs or server packages.
 - `packages/client-core` owns the client logic the web and the phone app
   share: the typed API client and its generated types, sign-in sessions,
-  refusal texts, the feedback context and the applications list's view
-  models. It never imports React, the DOM, Node built-ins or server packages,
-  so a phone host can load it.
+  refusal texts, the feedback context, the applications list's view models
+  and the screens' translation catalogs. It never imports React, the DOM, Node
+  built-ins or server packages, so a phone host can load it.
 - `packages/review-state` projects a run into the shared screens' review state
   on the server side, for the hosted API. It fills
   `packages/ui`'s view models but never goes into a browser bundle.

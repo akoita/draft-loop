@@ -13,9 +13,8 @@ const sourceDirectory = dirname(fileURLToPath(import.meta.url));
 const allowedRuntimeImports: readonly RegExp[] = [
   /^\.\/[a-z0-9-]+\.js$/u,
   /^react(?:-dom)?(?:\/.*)?$/u,
-  // The screens' translations (ADR 0012): browser-only runtime and the compiled catalogs.
+  // The screens' translations (ADR 0012): browser-only runtime; the catalogs are in client-core.
   /^@lingui\/(?:core|react)(?:\/macro)?$/u,
-  /^\.\/locales\/[a-z]+\/messages\.js$/u,
   /^@draft-loop\/domain(?:\/[a-z-]+)?$/u,
   // The client logic shared with the phone app (#3357); its own test keeps it browser-free.
   /^@draft-loop\/client-core\/[a-z-]+$/u,
