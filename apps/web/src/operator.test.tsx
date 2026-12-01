@@ -1,10 +1,9 @@
+import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
 import { ScreensI18nProvider } from "@draft-loop/ui/i18n";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-
 import { AccountMenu } from "./account-menu.js";
-import { type ApiClient, ApiRequestError } from "./api-client.js";
 import {
   FeedbackSection,
   InvitesSection,

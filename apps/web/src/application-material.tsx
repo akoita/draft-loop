@@ -1,3 +1,4 @@
+import type { ApiClient } from "@draft-loop/client-core/api-client";
 import { CoverLetterAnnotatedScreen } from "@draft-loop/ui/cover-letter-annotated-screen";
 import { CoverLetterCheckPanel } from "@draft-loop/ui/cover-letter-check-panel";
 import { CoverLetterHelpChoice } from "@draft-loop/ui/cover-letter-help";
@@ -17,8 +18,6 @@ import {
 import { openApplicationPanelEvent } from "@draft-loop/ui/host-panels";
 import { t } from "@lingui/core/macro";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-
-import type { ApiClient } from "./api-client.js";
 import {
   type ApplicationMaterialDraft,
   type ApplicationMaterialGuidance,

@@ -1,6 +1,10 @@
+import {
+  type ApiClient,
+  ApiRequestError,
+  type ApiSchemas,
+} from "@draft-loop/client-core/api-client";
 import { formatDate, formatEuros, formatLocale } from "@draft-loop/ui/locale-format";
 import { plural, t } from "@lingui/core/macro";
-import { type ApiClient, ApiRequestError, type ApiSchemas } from "./api-client.js";
 import { describeActionError } from "./consent-model.js";
 
 export type MemberCredits = ApiSchemas["MemberCredits"];

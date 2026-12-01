@@ -1,7 +1,10 @@
+import {
+  type ApiClient,
+  ApiRequestError,
+  type ApiSchemas,
+} from "@draft-loop/client-core/api-client";
 import { createCapabilityPort } from "@draft-loop/ui/bridge";
 import { describe, expect, it, vi } from "vitest";
-
-import { type ApiClient, ApiRequestError, type ApiSchemas } from "./api-client.js";
 import { createHttpBridge, hostedBridgeCapabilities } from "./http-bridge.js";
 import { syntheticBrief, syntheticRun } from "./test-fixtures.js";
 

@@ -1,7 +1,6 @@
+import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-
-import { type ApiClient, ApiRequestError } from "./api-client.js";
 import {
   QuarantineList,
   ReleaseDialog,

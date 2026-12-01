@@ -1,6 +1,5 @@
+import type { ApiClient, ApiSchemas } from "@draft-loop/client-core/api-client";
 import type { HostPanels } from "@draft-loop/ui/host-panels";
-
-import type { ApiClient, ApiSchemas } from "./api-client.js";
 import { ApplicationMaterialSection } from "./application-material.js";
 import { CodingAgentsSection } from "./coding-agents.js";
 import { EvidenceAdvanced } from "./evidence-advanced.js";

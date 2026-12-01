@@ -1,6 +1,5 @@
+import type { ApiClient } from "@draft-loop/client-core/api-client";
 import type { BridgeCommand, CoverLetterCheckView } from "@draft-loop/ui/bridge";
-
-import type { ApiClient } from "./api-client.js";
 
 /** Check my letter (#3280) over the hosted API. */
 export const hostedCoverLetterCheckCapabilities = ["application.check-cover-letter"] as const;

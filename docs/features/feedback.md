@@ -139,7 +139,7 @@ a job description.
 
 `pnpm exec vitest run apps/api/src/feedback-routes.test.ts` covers the routes,
 the context's bounds and triage. `pnpm exec vitest run
-apps/web/src/feedback.test.tsx apps/web/src/feedback-context.test.ts` covers
+apps/web/src/feedback.test.tsx packages/client-core/src/feedback-context.test.ts` covers
 the dialog, its fold and the error ring buffer. `pnpm exec vitest run
 apps/mcp/src/operator-feedback.test.ts` covers the operator's tools. The
 Postgres store, its triage policy and its erasure are tested in

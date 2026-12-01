@@ -1,7 +1,6 @@
+import { type ApiClient, ApiRequestError, describeError } from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
 import { type FormEvent, useState } from "react";
-
-import { type ApiClient, ApiRequestError, describeError } from "./api-client.js";
 import { DangerDialog } from "./danger-dialog.js";
 
 export interface AccountDeletionProps {

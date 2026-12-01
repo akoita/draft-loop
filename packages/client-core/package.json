@@ -1,0 +1,45 @@
+{
+  "name": "@draft-loop/client-core",
+  "version": "0.9.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./api-client": {
+      "types": "./src/api-client.ts",
+      "import": "./src/api-client.ts"
+    },
+    "./api-types": {
+      "types": "./src/api-types.generated.ts",
+      "import": "./src/api-types.generated.ts"
+    },
+    "./feedback-context": {
+      "types": "./src/feedback-context.ts",
+      "import": "./src/feedback-context.ts"
+    },
+    "./oidc-model": {
+      "types": "./src/oidc-model.ts",
+      "import": "./src/oidc-model.ts"
+    },
+    "./oidc-session": {
+      "types": "./src/oidc-session.ts",
+      "import": "./src/oidc-session.ts"
+    },
+    "./refusal-text": {
+      "types": "./src/refusal-text.ts",
+      "import": "./src/refusal-text.ts"
+    },
+    "./token-store": {
+      "types": "./src/token-store.ts",
+      "import": "./src/token-store.ts"
+    }
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@lingui/core": "6.10.1"
+  }
+}

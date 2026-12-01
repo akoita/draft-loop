@@ -998,7 +998,7 @@ msgstr "A contract with the candidate"
 msgid "A cover letter or an interview preparation guide for this application, when you need them. Your CV does not depend on them."
 msgstr "A cover letter or an interview preparation guide for this application, when you need them. Your CV does not depend on them."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "A credential is required."
 msgstr "A credential is required."
 
@@ -1422,7 +1422,7 @@ msgstr "Agents cannot add notes yet."
 msgid "AI draft: rewrite before sending"
 msgstr "AI draft: rewrite before sending"
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "AI features are paused for a short while. They come back on their own; your work is saved."
 msgstr "AI features are paused for a short while. They come back on their own; your work is saved."
 
@@ -2198,7 +2198,7 @@ msgstr "Change where a fact may be used"
 msgid "Changes are made on the latest run."
 msgstr "Changes are made on the latest run."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "Changes are paused for planned maintenance. They come back on their own; reading and downloading still work."
 msgstr "Changes are paused for planned maintenance. They come back on their own; reading and downloading still work."
 
@@ -3207,7 +3207,7 @@ msgid "Disconnect {name}? Its token stops working now."
 msgstr "Disconnect {name}? Its token stops working now."
 
 #. placeholder {0}: response.status
-#: apps/web/src/oidc-session.ts
+#: packages/client-core/src/oidc-session.ts
 msgid "Discovery answered {0}."
 msgstr "Discovery answered {0}."
 
@@ -6105,19 +6105,19 @@ msgstr "No sent evidence for {0}"
 msgid "No sentence of the guide about you was supported by your career record, so it was refused. Add facts to your record, or allow more of them for interviews."
 msgstr "No sentence of the guide about you was supported by your career record, so it was refused. Add facts to your record, or allow more of them for interviews."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "No such job brief."
 msgstr "No such job brief."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "No such route."
 msgstr "No such route."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "No such run."
 msgstr "No such run."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "No such workspace."
 msgstr "No such workspace."
 
@@ -7592,7 +7592,7 @@ msgstr "Redakloop takes PDF, DOCX, Markdown and text files, and pull request lis
 msgid "Redakloop's model budget for this month is used up, so new runs cannot start. They open again on the 1st of next month."
 msgstr "Redakloop's model budget for this month is used up, so new runs cannot start. They open again on the 1st of next month."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "Redakloop's server did not answer (error {status}). It recovers on its own within a minute; try again then. Nothing you saved is lost."
 msgstr "Redakloop's server did not answer (error {status}). It recovers on its own within a minute; try again then. Nothing you saved is lost."
 
@@ -9066,7 +9066,7 @@ msgstr "Sign in with the owner token of this deployment. It stays in this tab un
 msgid "Sign out"
 msgstr "Sign out"
 
-#: apps/web/src/oidc-session.ts
+#: packages/client-core/src/oidc-session.ts
 msgid "Sign-in could not be completed. Try again."
 msgstr "Sign-in could not be completed. Try again."
 
@@ -9654,7 +9654,7 @@ msgstr "That usage level was not saved. Try again."
 msgid "The"
 msgstr "The"
 
-#: apps/web/src/api-client.ts
+#: packages/client-core/src/api-client.ts
 msgid "The {name} path parameter is missing."
 msgstr "The {name} path parameter is missing."
 
@@ -9663,11 +9663,11 @@ msgid "The AI drafts a letter from your career record. Each paragraph gets a not
 msgstr "The AI drafts a letter from your career record. Each paragraph gets a note: why it is there, which fact backs it, and a prompt to say it your way. You write your version beside it. Only your version is saved and downloaded."
 
 #. placeholder {0}: response.status
-#: apps/web/src/api-client.ts
+#: packages/client-core/src/api-client.ts
 msgid "The API answered {0}."
 msgstr "The API answered {0}."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "The API answered {status}."
 msgstr "The API answered {status}."
 
@@ -10048,31 +10048,31 @@ msgstr "The hosted service starts a run from the reviewed requirements."
 msgid "The hosted service takes a job as the application's own job or pasted text."
 msgstr "The hosted service takes a job as the application's own job or pasted text."
 
-#: apps/web/src/oidc-session.ts
+#: packages/client-core/src/oidc-session.ts
 msgid "The identity provider cannot be reached. Try again later."
 msgstr "The identity provider cannot be reached. Try again later."
 
-#: apps/web/src/oidc-model.ts
+#: packages/client-core/src/oidc-model.ts
 msgid "The identity provider did not say when the token expires."
 msgstr "The identity provider did not say when the token expires."
 
-#: apps/web/src/oidc-session.ts
+#: packages/client-core/src/oidc-session.ts
 msgid "The identity provider did not sign you in. Try again."
 msgstr "The identity provider did not sign you in. Try again."
 
-#: apps/web/src/oidc-model.ts
+#: packages/client-core/src/oidc-model.ts
 msgid "The identity provider names another issuer."
 msgstr "The identity provider names another issuer."
 
-#: apps/web/src/oidc-model.ts
+#: packages/client-core/src/oidc-model.ts
 msgid "The identity provider publishes no usable sign-in endpoints."
 msgstr "The identity provider publishes no usable sign-in endpoints."
 
-#: apps/web/src/oidc-model.ts
+#: packages/client-core/src/oidc-model.ts
 msgid "The identity provider sent a token the API does not take."
 msgstr "The identity provider sent a token the API does not take."
 
-#: apps/web/src/oidc-model.ts
+#: packages/client-core/src/oidc-model.ts
 msgid "The identity provider sent no access token."
 msgstr "The identity provider sent no access token."
 
@@ -10116,7 +10116,7 @@ msgstr "the job brief"
 msgid "The job brief"
 msgstr "The job brief"
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "The job brief has a newer version; reload it."
 msgstr "The job brief has a newer version; reload it."
 
@@ -10345,7 +10345,7 @@ msgstr "The profile pair could not be applied. Your draft is unchanged."
 msgid "The provider could not be reached."
 msgstr "The provider could not be reached."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "The request could not be processed."
 msgstr "The request could not be processed."
 
@@ -10464,7 +10464,7 @@ msgstr "The run history could not be compacted. It was not changed."
 msgid "The run is {0}, not awaiting approval."
 msgstr "The run is {0}, not awaiting approval."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "The run is still being saved; retry in a moment."
 msgstr "The run is still being saved; retry in a moment."
 
@@ -10510,7 +10510,7 @@ msgstr "The server adds its version and your organisation's plan. Never included
 msgid "The server refused the edit. Check the title, summary and technologies."
 msgstr "The server refused the edit. Check the title, summary and technologies."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "The server stopped waiting before this finished (error 504). It does not recover on its own: try again. Nothing you saved is lost."
 msgstr "The server stopped waiting before this finished (error 504). It does not recover on its own: try again. Nothing you saved is lost."
 
@@ -10522,7 +10522,7 @@ msgstr "The service cannot be reached. Check your connection and reload the page
 msgid "The service cannot be reached. Your work is saved; try again in a moment."
 msgstr "The service cannot be reached. Your work is saved; try again in a moment."
 
-#: apps/web/src/api-client.ts
+#: packages/client-core/src/api-client.ts
 msgid "The service could not be reached. Check your connection and try again."
 msgstr "The service could not be reached. Check your connection and try again."
 
@@ -10584,11 +10584,11 @@ msgid "The token could not be created. {0}"
 msgstr "The token could not be created. {0}"
 
 #. placeholder {0}: response.status
-#: apps/web/src/oidc-session.ts
+#: packages/client-core/src/oidc-session.ts
 msgid "The token endpoint answered {0}."
 msgstr "The token endpoint answered {0}."
 
-#: apps/web/src/oidc-session.ts
+#: packages/client-core/src/oidc-session.ts
 msgid "The token endpoint cannot be reached."
 msgstr "The token endpoint cannot be reached."
 
@@ -10700,7 +10700,7 @@ msgstr "These sentences of the first draft read as machine-written; this version
 msgid "This account already exists. Reload the page."
 msgstr "This account already exists. Reload the page."
 
-#: apps/web/src/oidc-session.ts
+#: packages/client-core/src/oidc-session.ts
 msgid "This account is not a member of an organisation yet. Ask your organisation's owner for an invite."
 msgstr "This account is not a member of an organisation yet. Ask your organisation's owner for an invite."
 
@@ -10716,11 +10716,11 @@ msgstr "This action is not available in this version of Redakloop."
 msgid "This application could not be researched."
 msgstr "This application could not be researched."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "This application has used the {limit} drafts, guides and research runs its credit covers."
 msgstr "This application has used the {limit} drafts, guides and research runs its credit covers."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "This application has used the drafts, guides and research runs its credit covers."
 msgstr "This application has used the drafts, guides and research runs its credit covers."
 
@@ -11029,7 +11029,7 @@ msgstr "This service runs Anthropic, OpenAI and its own local models only."
 msgid "This session has enough topics. Finish or set one aside first."
 msgstr "This session has enough topics. Finish or set one aside first."
 
-#: apps/web/src/oidc-session.ts
+#: packages/client-core/src/oidc-session.ts
 msgid "This sign-in was not started from this tab. Sign in again."
 msgstr "This sign-in was not started from this tab. Sign in again."
 
@@ -11137,7 +11137,7 @@ msgstr "Too many attempts from this connection. Wait an hour, then try again."
 msgid "Too many attempts. Wait 15 minutes, then try again."
 msgstr "Too many attempts. Wait 15 minutes, then try again."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "Too many requests; retry later."
 msgstr "Too many requests; retry later."
 
@@ -12127,7 +12127,7 @@ msgstr "You give the documents, Redakloop builds the facts, and every applicatio
 msgid "You have done every step. For your next job, start again at Add the job you want."
 msgstr "You have done every step. For your next job, start again at Add the job you want."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "You have sent the most notes a member can send in 24 hours. Try again later."
 msgstr "You have sent the most notes a member can send in 24 hours. Try again later."
 
@@ -12347,7 +12347,7 @@ msgstr "Your organisation has no plan yet."
 msgid "Your organisation has no plan yet. Ask the owner to choose one."
 msgstr "Your organisation has no plan yet. Ask the owner to choose one."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "Your organisation has other members, so this needs a sign-in with a second factor. Set up a passkey or an authenticator app under Sign-in security in the account menu, sign in again and retry."
 msgstr "Your organisation has other members, so this needs a sign-in with a second factor. Set up a passkey or an authenticator app under Sign-in security in the account menu, sign in again and retry."
 
@@ -12359,7 +12359,7 @@ msgstr "Your paragraph {number}"
 msgid "Your pitch"
 msgstr "Your pitch"
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "Your plan allows {limit} interview turns, drafts and profile updates a day, and today's are used. They come back at midnight UTC."
 msgstr "Your plan allows {limit} interview turns, drafts and profile updates a day, and today's are used. They come back at midnight UTC."
 
@@ -12376,7 +12376,7 @@ msgstr "Your plan does not include these models. Choose one of its presets to st
 msgid "Your plan has unlimited credits."
 msgstr "Your plan has unlimited credits."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "Your plan's interview turns, drafts and profile updates for today are used. They come back at midnight UTC."
 msgstr "Your plan's interview turns, drafts and profile updates for today are used. They come back at midnight UTC."
 
@@ -12428,7 +12428,7 @@ msgstr "Your reference:"
 msgid "Your replies"
 msgstr "Your replies"
 
-#: apps/web/src/oidc-session.ts
+#: packages/client-core/src/oidc-session.ts
 msgid "Your sign-in has expired. Sign in again."
 msgstr "Your sign-in has expired. Sign in again."
 

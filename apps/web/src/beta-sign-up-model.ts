@@ -1,5 +1,5 @@
+import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
-import { type ApiClient, ApiRequestError } from "./api-client.js";
 
 /** What the sign-up screen says for each refusal, and whether trying again can help. */
 export interface SignUpRefusal {

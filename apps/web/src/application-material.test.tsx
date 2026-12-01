@@ -1,8 +1,7 @@
+import { ApiRequestError } from "@draft-loop/client-core/api-client";
 import { HostApplicationPanel, HostPanelsContext } from "@draft-loop/ui/host-panels";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-
-import { ApiRequestError } from "./api-client.js";
 import {
   ApplicationMaterialView,
   type ApplicationMaterialViewProps,

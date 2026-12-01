@@ -1,6 +1,5 @@
+import type { ApiClient } from "@draft-loop/client-core/api-client";
 import { describe, expect, it } from "vitest";
-
-import type { ApiClient } from "./api-client.js";
 import {
   accountDisplayPreferenceToSave,
   browserDisplayPreference,

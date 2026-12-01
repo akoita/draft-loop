@@ -992,7 +992,7 @@ msgstr "Un contrat avec le candidat"
 msgid "A cover letter or an interview preparation guide for this application, when you need them. Your CV does not depend on them."
 msgstr "Une lettre de motivation ou un guide de préparation d’entretien pour cette candidature, quand vous en avez besoin. Votre CV n’en dépend pas."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "A credential is required."
 msgstr "Un identifiant est requis."
 
@@ -1416,7 +1416,7 @@ msgstr "Les agents ne peuvent pas encore ajouter de notes."
 msgid "AI draft: rewrite before sending"
 msgstr "Brouillon IA : à réécrire avant l’envoi"
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "AI features are paused for a short while. They come back on their own; your work is saved."
 msgstr "Les fonctions d’IA sont en pause pour un court moment. Elles reviennent d’elles-mêmes ; votre travail est enregistré."
 
@@ -2192,7 +2192,7 @@ msgstr "Changer où un fait peut être utilisé"
 msgid "Changes are made on the latest run."
 msgstr "Les modifications se font sur la dernière exécution."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "Changes are paused for planned maintenance. They come back on their own; reading and downloading still work."
 msgstr "Les modifications sont suspendues pour une maintenance planifiée. Elles reviennent d’elles-mêmes ; la lecture et les téléchargements fonctionnent toujours."
 
@@ -3201,7 +3201,7 @@ msgid "Disconnect {name}? Its token stops working now."
 msgstr "Déconnecter {name} ? Son jeton cesse de fonctionner dès maintenant."
 
 #. placeholder {0}: response.status
-#: apps/web/src/oidc-session.ts
+#: packages/client-core/src/oidc-session.ts
 msgid "Discovery answered {0}."
 msgstr "La découverte a répondu {0}."
 
@@ -6099,19 +6099,19 @@ msgstr "Aucune preuve envoyée pour {0}"
 msgid "No sentence of the guide about you was supported by your career record, so it was refused. Add facts to your record, or allow more of them for interviews."
 msgstr "Aucune phrase du guide à votre sujet n’était appuyée par votre parcours : il a donc été refusé. Ajoutez des faits à votre parcours, ou autorisez-en davantage pour les entretiens."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "No such job brief."
 msgstr "Ce brief d’offre n’existe pas."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "No such route."
 msgstr "Cette route n’existe pas."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "No such run."
 msgstr "Cette exécution n’existe pas."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "No such workspace."
 msgstr "Cet espace de travail n’existe pas."
 
@@ -7586,7 +7586,7 @@ msgstr "Redakloop accepte les fichiers PDF, DOCX, Markdown et texte, ainsi que l
 msgid "Redakloop's model budget for this month is used up, so new runs cannot start. They open again on the 1st of next month."
 msgstr "Le budget de modèles de Redakloop pour ce mois est épuisé : aucune nouvelle exécution ne peut démarrer. Elles reprennent le 1er du mois prochain."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "Redakloop's server did not answer (error {status}). It recovers on its own within a minute; try again then. Nothing you saved is lost."
 msgstr "Le serveur de Redakloop n'a pas répondu (erreur {status}). Il se rétablit seul en moins d'une minute ; réessayez alors. Rien de ce que vous avez enregistré n'est perdu."
 
@@ -9060,7 +9060,7 @@ msgstr "Connectez-vous avec le jeton propriétaire de ce déploiement. Il reste 
 msgid "Sign out"
 msgstr "Se déconnecter"
 
-#: apps/web/src/oidc-session.ts
+#: packages/client-core/src/oidc-session.ts
 msgid "Sign-in could not be completed. Try again."
 msgstr "La connexion n’a pas pu aboutir. Réessayez."
 
@@ -9648,7 +9648,7 @@ msgstr "Ce niveau d’utilisation n’a pas été enregistré. Réessayez."
 msgid "The"
 msgstr "Le"
 
-#: apps/web/src/api-client.ts
+#: packages/client-core/src/api-client.ts
 msgid "The {name} path parameter is missing."
 msgstr "Le paramètre de chemin {name} est manquant."
 
@@ -9657,11 +9657,11 @@ msgid "The AI drafts a letter from your career record. Each paragraph gets a not
 msgstr "L’IA rédige une lettre à partir de votre parcours. Chaque paragraphe reçoit une note : pourquoi il est là, quel fait l’appuie, et une piste pour le dire à votre façon. Vous écrivez votre version à côté. Seule votre version est enregistrée et téléchargée."
 
 #. placeholder {0}: response.status
-#: apps/web/src/api-client.ts
+#: packages/client-core/src/api-client.ts
 msgid "The API answered {0}."
 msgstr "L’API a répondu {0}."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "The API answered {status}."
 msgstr "L’API a répondu {status}."
 
@@ -10042,31 +10042,31 @@ msgstr "Le service hébergé lance une exécution à partir des exigences relues
 msgid "The hosted service takes a job as the application's own job or pasted text."
 msgstr "Le service hébergé prend une offre comme offre propre à la candidature ou comme texte collé."
 
-#: apps/web/src/oidc-session.ts
+#: packages/client-core/src/oidc-session.ts
 msgid "The identity provider cannot be reached. Try again later."
 msgstr "Le fournisseur d’identité est injoignable. Réessayez plus tard."
 
-#: apps/web/src/oidc-model.ts
+#: packages/client-core/src/oidc-model.ts
 msgid "The identity provider did not say when the token expires."
 msgstr "Le fournisseur d’identité n’a pas indiqué quand le jeton expire."
 
-#: apps/web/src/oidc-session.ts
+#: packages/client-core/src/oidc-session.ts
 msgid "The identity provider did not sign you in. Try again."
 msgstr "Le fournisseur d’identité ne vous a pas connecté. Réessayez."
 
-#: apps/web/src/oidc-model.ts
+#: packages/client-core/src/oidc-model.ts
 msgid "The identity provider names another issuer."
 msgstr "Le fournisseur d’identité indique un autre émetteur."
 
-#: apps/web/src/oidc-model.ts
+#: packages/client-core/src/oidc-model.ts
 msgid "The identity provider publishes no usable sign-in endpoints."
 msgstr "Le fournisseur d’identité ne publie aucun point de connexion utilisable."
 
-#: apps/web/src/oidc-model.ts
+#: packages/client-core/src/oidc-model.ts
 msgid "The identity provider sent a token the API does not take."
 msgstr "Le fournisseur d’identité a envoyé un jeton que l’API n’accepte pas."
 
-#: apps/web/src/oidc-model.ts
+#: packages/client-core/src/oidc-model.ts
 msgid "The identity provider sent no access token."
 msgstr "Le fournisseur d’identité n’a envoyé aucun jeton d’accès."
 
@@ -10110,7 +10110,7 @@ msgstr "le brief du poste"
 msgid "The job brief"
 msgstr "Le brief de l’offre"
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "The job brief has a newer version; reload it."
 msgstr "Le brief de l’offre a une version plus récente ; rechargez-le."
 
@@ -10339,7 +10339,7 @@ msgstr "La paire de profils n’a pas pu être appliquée. Votre brouillon est i
 msgid "The provider could not be reached."
 msgstr "Le fournisseur est injoignable."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "The request could not be processed."
 msgstr "La requête n’a pas pu être traitée."
 
@@ -10458,7 +10458,7 @@ msgstr "L’historique des exécutions n’a pas pu être compacté. Il n’a pa
 msgid "The run is {0}, not awaiting approval."
 msgstr "L’exécution est {0}, pas en attente d’approbation."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "The run is still being saved; retry in a moment."
 msgstr "L’exécution est encore en cours d’enregistrement ; réessayez dans un instant."
 
@@ -10504,7 +10504,7 @@ msgstr "Le serveur ajoute sa version et l’offre de votre organisation. Jamais 
 msgid "The server refused the edit. Check the title, summary and technologies."
 msgstr "Le serveur a refusé la modification. Vérifiez le titre, le résumé et les technologies."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "The server stopped waiting before this finished (error 504). It does not recover on its own: try again. Nothing you saved is lost."
 msgstr "Le serveur a cessé d'attendre avant la fin (erreur 504). Cela ne se rétablit pas seul : réessayez. Rien de ce que vous avez enregistré n'est perdu."
 
@@ -10516,7 +10516,7 @@ msgstr "Le service est injoignable. Vérifiez votre connexion et rechargez la pa
 msgid "The service cannot be reached. Your work is saved; try again in a moment."
 msgstr "Le service est injoignable. Votre travail est enregistré ; réessayez dans un instant."
 
-#: apps/web/src/api-client.ts
+#: packages/client-core/src/api-client.ts
 msgid "The service could not be reached. Check your connection and try again."
 msgstr "Le service n’a pas pu être joint. Vérifiez votre connexion et réessayez."
 
@@ -10578,11 +10578,11 @@ msgid "The token could not be created. {0}"
 msgstr "Le jeton n'a pas pu être créé. {0}"
 
 #. placeholder {0}: response.status
-#: apps/web/src/oidc-session.ts
+#: packages/client-core/src/oidc-session.ts
 msgid "The token endpoint answered {0}."
 msgstr "Le point d’accès des jetons a répondu {0}."
 
-#: apps/web/src/oidc-session.ts
+#: packages/client-core/src/oidc-session.ts
 msgid "The token endpoint cannot be reached."
 msgstr "Le point de terminaison des jetons est injoignable."
 
@@ -10694,7 +10694,7 @@ msgstr "Ces phrases du premier brouillon semblaient écrites par une machine ; c
 msgid "This account already exists. Reload the page."
 msgstr "Ce compte existe déjà. Rechargez la page."
 
-#: apps/web/src/oidc-session.ts
+#: packages/client-core/src/oidc-session.ts
 msgid "This account is not a member of an organisation yet. Ask your organisation's owner for an invite."
 msgstr "Ce compte n’est encore membre d’aucune organisation. Demandez une invitation au propriétaire de votre organisation."
 
@@ -10710,11 +10710,11 @@ msgstr "Cette action n’est pas disponible dans cette version de Redakloop."
 msgid "This application could not be researched."
 msgstr "La recherche sur cette candidature n'a pas pu être faite."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "This application has used the {limit} drafts, guides and research runs its credit covers."
 msgstr "Cette candidature a utilisé les {limit} brouillons, guides et recherches que son crédit couvre."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "This application has used the drafts, guides and research runs its credit covers."
 msgstr "Cette candidature a utilisé les brouillons, guides et recherches que son crédit couvre."
 
@@ -11023,7 +11023,7 @@ msgstr "Ce service n’utilise que des modèles Anthropic, OpenAI et ses propres
 msgid "This session has enough topics. Finish or set one aside first."
 msgstr "Cette session a assez de sujets. Terminez-en un ou mettez-le de côté d’abord."
 
-#: apps/web/src/oidc-session.ts
+#: packages/client-core/src/oidc-session.ts
 msgid "This sign-in was not started from this tab. Sign in again."
 msgstr "Cette connexion n’a pas été lancée depuis cet onglet. Reconnectez-vous."
 
@@ -11131,7 +11131,7 @@ msgstr "Trop de tentatives depuis cette connexion. Attendez une heure, puis rée
 msgid "Too many attempts. Wait 15 minutes, then try again."
 msgstr "Trop de tentatives. Attendez 15 minutes, puis réessayez."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "Too many requests; retry later."
 msgstr "Trop de requêtes ; réessayez plus tard."
 
@@ -12121,7 +12121,7 @@ msgstr "Vous fournissez les documents, Redakloop en tire les faits, et chaque ca
 msgid "You have done every step. For your next job, start again at Add the job you want."
 msgstr "Vous avez fait toutes les étapes. Pour votre prochain poste, reprenez à Ajoutez le poste visé."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "You have sent the most notes a member can send in 24 hours. Try again later."
 msgstr "Vous avez envoyé le nombre maximal de notes autorisé en 24 heures. Réessayez plus tard."
 
@@ -12341,7 +12341,7 @@ msgstr "Votre organisation n’a pas encore d’offre."
 msgid "Your organisation has no plan yet. Ask the owner to choose one."
 msgstr "Votre organisation n’a pas encore d’offre. Demandez au propriétaire d’en choisir une."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "Your organisation has other members, so this needs a sign-in with a second factor. Set up a passkey or an authenticator app under Sign-in security in the account menu, sign in again and retry."
 msgstr "Votre organisation compte d’autres membres : cette action demande une connexion avec un second facteur. Configurez une clé d’accès ou une application d’authentification dans Sécurité de connexion, depuis le menu du compte, reconnectez-vous et réessayez."
 
@@ -12353,7 +12353,7 @@ msgstr "Votre paragraphe {number}"
 msgid "Your pitch"
 msgstr "Votre pitch"
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "Your plan allows {limit} interview turns, drafts and profile updates a day, and today's are used. They come back at midnight UTC."
 msgstr "Votre offre permet {limit} échanges d’entretien, brouillons et mises à jour de profil par jour, et ceux d’aujourd’hui sont utilisés. Ils reviennent à minuit UTC."
 
@@ -12370,7 +12370,7 @@ msgstr "Votre offre n’inclut pas ces modèles. Choisissez l’un de ses prér�
 msgid "Your plan has unlimited credits."
 msgstr "Votre offre dispose de crédits illimités."
 
-#: apps/web/src/refusal-text.ts
+#: packages/client-core/src/refusal-text.ts
 msgid "Your plan's interview turns, drafts and profile updates for today are used. They come back at midnight UTC."
 msgstr "Les échanges d’entretien, brouillons et mises à jour de profil de votre offre pour aujourd’hui sont utilisés. Ils reviennent à minuit UTC."
 
@@ -12422,7 +12422,7 @@ msgstr "Votre référence :"
 msgid "Your replies"
 msgstr "Vos réponses"
 
-#: apps/web/src/oidc-session.ts
+#: packages/client-core/src/oidc-session.ts
 msgid "Your sign-in has expired. Sign in again."
 msgstr "Votre session a expiré. Reconnectez-vous."
 

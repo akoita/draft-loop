@@ -1,4 +1,4 @@
-import type { ApiClient, ApiSchemas } from "./api-client.js";
+import type { ApiClient, ApiSchemas } from "@draft-loop/client-core/api-client";
 
 type Application = ApiSchemas["Application"];
 

@@ -1,5 +1,5 @@
+import type { ApiSchemas } from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
-import type { ApiSchemas } from "./api-client.js";
 import type { Brief } from "./brief-model.js";
 
 export type Run = ApiSchemas["Run"];

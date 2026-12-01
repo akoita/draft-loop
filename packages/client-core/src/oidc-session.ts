@@ -18,7 +18,7 @@ import {
   refreshBody,
   type SignInTokens,
 } from "./oidc-model.js";
-import { createTokenStore } from "./session.js";
+import { createTokenStore, type KeyValueStorage } from "./token-store.js";
 
 /** What the sign-in screen tells the person when a session ends or a sign-in fails. */
 export const signInNotices = () =>
@@ -50,12 +50,12 @@ export interface OidcSessionOptions {
   readonly fetch: typeof fetch;
   readonly crypto: Pick<Crypto, "getRandomValues" | "subtle">;
   /** The tab's session storage; never local storage, so tokens end with the tab. */
-  readonly storage: () => Storage | undefined;
+  readonly storage: () => KeyValueStorage | undefined;
   /**
    * The browser's lasting storage, holding only a marker that this browser signed in before, so a
    * new tab can ask the provider whether its session is still open. Never tokens.
    */
-  readonly lastingStorage?: () => Storage | undefined;
+  readonly lastingStorage?: () => KeyValueStorage | undefined;
   readonly now: () => number;
   /** The screen's language when the person signs in (`en`, `fr`), passed as `ui_locales`. */
   readonly uiLocale?: () => string | undefined;

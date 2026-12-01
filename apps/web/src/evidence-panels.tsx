@@ -1,9 +1,8 @@
+import { type ApiClient, type ApiSchemas, describeError } from "@draft-loop/client-core/api-client";
 import { knowledgeBaseDisplayName } from "@draft-loop/ui/career-evidence";
 import { countedNouns } from "@draft-loop/ui/counted-nouns";
 import { t } from "@lingui/core/macro";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-
-import { type ApiClient, type ApiSchemas, describeError } from "./api-client.js";
 import { CareerInterviewSection } from "./career-interview.js";
 import { ConsentStep } from "./consent.js";
 import {

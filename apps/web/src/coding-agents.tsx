@@ -1,3 +1,4 @@
+import type { ApiClient } from "@draft-loop/client-core/api-client";
 import { AgentSetup } from "@draft-loop/ui/agent-setup";
 import type { AgentTokenView } from "@draft-loop/ui/agent-setup-model";
 import type { AssistantConnectionView } from "@draft-loop/ui/connected-agents";
@@ -10,8 +11,6 @@ import {
 import { WorkJournalIntake } from "@draft-loop/ui/work-journal-intake";
 import { pendingNoteCountLimit } from "@draft-loop/ui/work-journal-pending";
 import { useCallback, useEffect, useState } from "react";
-
-import type { ApiClient } from "./api-client.js";
 import { useRecordId } from "./record-context.js";
 import { workJournalProblem } from "./work-journal.js";
 

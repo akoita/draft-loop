@@ -1,9 +1,12 @@
+import {
+  type ApiClient,
+  ApiRequestError,
+  type ApiSchemas,
+} from "@draft-loop/client-core/api-client";
 import { createCapabilityPort } from "@draft-loop/ui/bridge";
 import { activateScreenLocale } from "@draft-loop/ui/i18n";
 import { isKnowledgeOperationCancelled } from "@draft-loop/ui/knowledge-cancel";
 import { afterEach, describe, expect, it, vi } from "vitest";
-
-import { type ApiClient, ApiRequestError, type ApiSchemas } from "./api-client.js";
 import { createHttpBridge } from "./http-bridge.js";
 import { hostedKnowledgeStoreId, type PickFile } from "./knowledge-bridge.js";
 

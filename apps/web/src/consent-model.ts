@@ -1,6 +1,11 @@
+import {
+  type ApiInput,
+  ApiRequestError,
+  type ApiSchemas,
+  describeError,
+} from "@draft-loop/client-core/api-client";
 import { formatDateTime, formatList } from "@draft-loop/ui/locale-format";
 import { t } from "@lingui/core/macro";
-import { type ApiInput, ApiRequestError, type ApiSchemas, describeError } from "./api-client.js";
 
 export type ConsentEntry = ApiSchemas["ConsentEntry"];
 export type Consents = ApiSchemas["Consents"];

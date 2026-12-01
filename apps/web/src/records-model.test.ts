@@ -1,6 +1,5 @@
+import type { ApiSchemas } from "@draft-loop/client-core/api-client";
 import { describe, expect, it } from "vitest";
-
-import type { ApiSchemas } from "./api-client.js";
 import {
   accountLabel,
   assignableMembers,

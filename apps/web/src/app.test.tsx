@@ -1,12 +1,11 @@
+import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
+import type { OidcSession } from "@draft-loop/client-core/oidc-session";
 import { ScreensI18nProvider } from "@draft-loop/ui/i18n";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-
-import { type ApiClient, ApiRequestError } from "./api-client.js";
 import { App, ownerClient, Shell } from "./app.js";
 import { BetaSignUpView } from "./beta-sign-up.js";
-import type { OidcSession } from "./oidc-session.js";
 import { OidcApp, OidcSignIn, type ScreenNavigation } from "./oidc-sign-in.js";
 import { createTokenStore } from "./session.js";
 import { ServiceUnreachable, SignIn } from "./sign-in.js";

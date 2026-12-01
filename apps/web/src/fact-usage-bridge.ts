@@ -1,6 +1,5 @@
+import type { ApiClient } from "@draft-loop/client-core/api-client";
 import type { BridgeCommand } from "@draft-loop/ui/bridge";
-
-import type { ApiClient } from "./api-client.js";
 
 /** The usage level commands the hosted service serves (#2259). */
 export const hostedFactUsageCapabilities = ["fact-usage.get", "fact-usage.set"] as const;

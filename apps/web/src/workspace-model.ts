@@ -1,3 +1,4 @@
+import type { ApiInput } from "@draft-loop/client-core/api-client";
 import {
   defaultWorkspaceSetupRounds,
   initialSetupPresetId,
@@ -5,8 +6,6 @@ import {
   type WorkspaceSetupPreset,
 } from "@draft-loop/ui/workspace-setup-model";
 import { t } from "@lingui/core/macro";
-
-import type { ApiInput } from "./api-client.js";
 
 /**
  * The owner token works in one workspace (ADR 0011, phase 1); sign-in mode chooses among the

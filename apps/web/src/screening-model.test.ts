@@ -1,6 +1,9 @@
+import {
+  type ApiClient,
+  ApiRequestError,
+  type ApiSchemas,
+} from "@draft-loop/client-core/api-client";
 import { describe, expect, it, vi } from "vitest";
-
-import { type ApiClient, ApiRequestError, type ApiSchemas } from "./api-client.js";
 import {
   canReleaseScreening,
   type QuarantinedMaterial,

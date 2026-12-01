@@ -1,6 +1,5 @@
+import type { ApiClient } from "@draft-loop/client-core/api-client";
 import { describe, expect, it } from "vitest";
-
-import type { ApiClient } from "./api-client.js";
 import { firstInterviewBase } from "./career-interview-first-base.js";
 
 /** A client that lists the given bases and records what is created and selected. */

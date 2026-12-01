@@ -13,7 +13,11 @@ export default defineConfig({
   catalogs: [
     {
       path: "<rootDir>/packages/ui/src/locales/{locale}/messages",
-      include: ["<rootDir>/packages/ui/src", "<rootDir>/apps/web/src"],
+      include: [
+        "<rootDir>/packages/ui/src",
+        "<rootDir>/packages/client-core/src",
+        "<rootDir>/apps/web/src",
+      ],
       exclude: ["**/*.test.ts", "**/*.test.tsx", "**/node_modules/**"],
     },
   ],

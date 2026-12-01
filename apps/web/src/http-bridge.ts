@@ -1,3 +1,10 @@
+import {
+  type ApiClient,
+  ApiRequestError,
+  type ApiResponse,
+  type ApiSchemas,
+  describeError,
+} from "@draft-loop/client-core/api-client";
 import { deriveModelLineage } from "@draft-loop/domain";
 import type { ApplicationSummaryView } from "@draft-loop/ui/application-contract";
 import { maximumApplicationJobTextLength } from "@draft-loop/ui/application-job-contract";
@@ -20,14 +27,6 @@ import {
   projectOpportunityRecord,
 } from "@draft-loop/ui/opportunity-projection";
 import { t } from "@lingui/core/macro";
-
-import {
-  type ApiClient,
-  ApiRequestError,
-  type ApiResponse,
-  type ApiSchemas,
-  describeError,
-} from "./api-client.js";
 import {
   createApplicationFolderAnswers,
   hostedApplicationFolderCapabilities,

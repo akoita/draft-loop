@@ -1,7 +1,11 @@
+import {
+  ApiRequestError,
+  type ApiSchemas,
+  describeError,
+} from "@draft-loop/client-core/api-client";
+import { refusalText } from "@draft-loop/client-core/refusal-text";
 import { t } from "@lingui/core/macro";
-import { ApiRequestError, type ApiSchemas, describeError } from "./api-client.js";
 import { interviewGuideMarkdown } from "./interview-guide-model.js";
-import { refusalText } from "./refusal-text.js";
 
 /**
  * The web's application material (#2217): what the prepare panel says before the first draft,

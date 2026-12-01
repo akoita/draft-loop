@@ -1,7 +1,6 @@
+import { type ApiClient, describeError } from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
-
-import { type ApiClient, describeError } from "./api-client.js";
 import {
   currentFeedbackPage,
   type FeedbackClientContext,

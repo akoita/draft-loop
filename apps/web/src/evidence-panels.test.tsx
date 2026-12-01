@@ -1,7 +1,6 @@
+import type { ApiClient, ApiSchemas } from "@draft-loop/client-core/api-client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-
-import type { ApiClient, ApiSchemas } from "./api-client.js";
 import { ConsentPanel } from "./consent.js";
 import type { Consents } from "./consent-model.js";
 import { FileChecksPanel, type FileGroup } from "./evidence-panels.js";

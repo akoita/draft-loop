@@ -1,5 +1,5 @@
+import type { ApiInput, ApiSchemas } from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
-import type { ApiInput, ApiSchemas } from "./api-client.js";
 
 type Me = ApiSchemas["Me"];
 type OrganisationMember = ApiSchemas["OrganisationMember"];

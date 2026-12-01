@@ -1,6 +1,5 @@
+import type { ApiClient } from "@draft-loop/client-core/api-client";
 import type { HelpSupport } from "@draft-loop/ui/help-panel";
-
-import type { ApiClient } from "./api-client.js";
 
 /**
  * The support assistant's routes for the Help panel (#2883), on the record the screen shows.

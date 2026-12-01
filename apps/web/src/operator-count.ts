@@ -1,6 +1,5 @@
+import type { ApiClient, ApiSchemas } from "@draft-loop/client-core/api-client";
 import { useEffect, useState } from "react";
-
-import type { ApiClient, ApiSchemas } from "./api-client.js";
 import { canOperate, readNewFeedbackCount } from "./operator-model.js";
 
 /** How often the count of new feedback notes is read again while the screen stays open. */

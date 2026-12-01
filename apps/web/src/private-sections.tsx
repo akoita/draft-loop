@@ -1,8 +1,7 @@
+import type { ApiClient, ApiSchemas } from "@draft-loop/client-core/api-client";
 import { knowledgeBaseDisplayName } from "@draft-loop/ui/career-evidence";
 import { t } from "@lingui/core/macro";
 import { type FormEvent, type ReactNode, useEffect } from "react";
-
-import type { ApiClient, ApiSchemas } from "./api-client.js";
 import { useSensitivityRules } from "./sensitivity.js";
 import {
   pullRequestRepositoryOfRule,

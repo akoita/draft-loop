@@ -1,6 +1,9 @@
+import {
+  ApiRequestError,
+  type ApiSchemas,
+  describeError,
+} from "@draft-loop/client-core/api-client";
 import { plural, t } from "@lingui/core/macro";
-
-import { ApiRequestError, type ApiSchemas, describeError } from "./api-client.js";
 
 /**
  * The research brief in the Prepare panel (#2545): what the approval names, how a run's state

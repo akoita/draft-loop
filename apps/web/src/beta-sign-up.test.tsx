@@ -1,7 +1,6 @@
+import { ApiRequestError } from "@draft-loop/client-core/api-client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-
-import { ApiRequestError } from "./api-client.js";
 import { BetaSignUpView } from "./beta-sign-up.js";
 import { acceptedTermsVersion, redeemInvite, signUpRefusal } from "./beta-sign-up-model.js";
 

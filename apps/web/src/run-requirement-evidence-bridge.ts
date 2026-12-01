@@ -1,6 +1,5 @@
+import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
 import type { BridgeCommand } from "@draft-loop/ui/bridge";
-
-import { type ApiClient, ApiRequestError } from "./api-client.js";
 
 /** The requirement evidence command the hosted service serves (#3011). */
 export const hostedRunRequirementEvidenceCapabilities = ["run.requirement-evidence"] as const;

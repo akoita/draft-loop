@@ -12,7 +12,7 @@ flowchart LR
   schema["packages/schemas<br/>Zod contract"] --> service["packages/application<br/>ApplicationService method"]
   service --> route["apps/api/src/FEATURE-routes.ts<br/>Fastify route"]
   route --> openapi["apps/api/openapi.json"]
-  openapi --> web["apps/web api-types.generated.ts"]
+  openapi --> web["packages/client-core api-types.generated.ts"]
   route --> mcp["apps/mcp tool (optional)"]
 ```
 

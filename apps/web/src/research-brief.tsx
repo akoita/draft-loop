@@ -1,7 +1,6 @@
+import type { ApiClient } from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
 import { useEffect, useState } from "react";
-
-import type { ApiClient } from "./api-client.js";
 import { useRecordId } from "./record-context.js";
 import {
   type ResearchBrief,

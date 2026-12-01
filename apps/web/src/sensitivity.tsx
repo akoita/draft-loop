@@ -1,6 +1,5 @@
+import { type ApiClient, describeError } from "@draft-loop/client-core/api-client";
 import { useEffect, useState } from "react";
-
-import { type ApiClient, describeError } from "./api-client.js";
 import {
   allowRepositoryRequest,
   defaultRuleForm,

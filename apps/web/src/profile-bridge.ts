@@ -1,4 +1,10 @@
 import {
+  type ApiClient,
+  type ApiInput,
+  ApiRequestError,
+  type ApiSchemas,
+} from "@draft-loop/client-core/api-client";
+import {
   type BridgeCommand,
   canonicalCandidateProfileGenerationCancelledMessage,
 } from "@draft-loop/ui/bridge";
@@ -6,8 +12,6 @@ import { projectReviewedCanonicalCandidateProfileCatalog } from "@draft-loop/ui/
 import { projectProfileFreshness } from "@draft-loop/ui/profile-freshness-projection";
 import { projectCanonicalCandidateProfileRecord } from "@draft-loop/ui/profile-projection";
 import { t } from "@lingui/core/macro";
-
-import { type ApiClient, type ApiInput, ApiRequestError, type ApiSchemas } from "./api-client.js";
 import { refuse } from "./bridge-refusal.js";
 import { isConsentProvider } from "./consent-model.js";
 import { addTransmissionProviders } from "./transmission-grant.js";

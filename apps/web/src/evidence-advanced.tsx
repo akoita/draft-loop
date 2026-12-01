@@ -1,7 +1,6 @@
+import type { ApiClient, ApiSchemas } from "@draft-loop/client-core/api-client";
 import { plural } from "@lingui/core/macro";
 import { useCallback, useEffect, useState } from "react";
-
-import type { ApiClient, ApiSchemas } from "./api-client.js";
 import { PrivateSections } from "./private-sections.js";
 import { useRecordId } from "./record-context.js";
 import { activeBases } from "./sources-model.js";

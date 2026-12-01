@@ -1,6 +1,5 @@
+import { createApiClient } from "@draft-loop/client-core/api-client";
 import { useEffect, useState } from "react";
-
-import { createApiClient } from "./api-client.js";
 import { nextCheckMs, noticeMessage, type ServiceNotice } from "./service-notice-model.js";
 
 /** Reads the current notice; a failed read keeps what the tab already shows. */

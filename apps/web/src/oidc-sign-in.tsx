@@ -1,17 +1,17 @@
-import { t } from "@lingui/core/macro";
-import { useEffect, useMemo, useState } from "react";
-import { AccountScreenLanguage } from "./account-screen-language.js";
-import type { ApiClient } from "./api-client.js";
-import { Shell } from "./app.js";
-import { BetaSignUp } from "./beta-sign-up.js";
-import { Landing } from "./landing.js";
-import { readAuthorizationResponse } from "./oidc-model.js";
+import type { ApiClient } from "@draft-loop/client-core/api-client";
+import { readAuthorizationResponse } from "@draft-loop/client-core/oidc-model";
 import {
   type OidcSession,
   SignInEndedError,
   signedInClient,
   signInNotices,
-} from "./oidc-session.js";
+} from "@draft-loop/client-core/oidc-session";
+import { t } from "@lingui/core/macro";
+import { useEffect, useMemo, useState } from "react";
+import { AccountScreenLanguage } from "./account-screen-language.js";
+import { Shell } from "./app.js";
+import { BetaSignUp } from "./beta-sign-up.js";
+import { Landing } from "./landing.js";
 import { forgetMember, isReturningMember, rememberMember } from "./returning-member.js";
 import { PreferencesBar } from "./shell-actions.js";
 

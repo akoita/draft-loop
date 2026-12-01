@@ -1,7 +1,6 @@
+import { type ApiClient, type ApiSchemas, describeError } from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
-
-import { type ApiClient, type ApiSchemas, describeError } from "./api-client.js";
 import {
   basisLabel,
   type ConsentBasis,

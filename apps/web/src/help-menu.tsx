@@ -1,10 +1,9 @@
+import type { ApiClient } from "@draft-loop/client-core/api-client";
 import { HelpDialog, HelpIcon } from "@draft-loop/ui/help-panel";
 import { currentScreenLanguage } from "@draft-loop/ui/i18n";
 import { formatDate } from "@draft-loop/ui/locale-format";
 import { t } from "@lingui/core/macro";
 import { useContext, useMemo, useState } from "react";
-
-import type { ApiClient } from "./api-client.js";
 import { useFeedbackDialog } from "./feedback.js";
 import { guidePagePaths } from "./guide-page.js";
 import { webHelpSupport } from "./help-support.js";
