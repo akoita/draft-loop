@@ -67,6 +67,29 @@ describe("supply chain and license compliance quality gates", () => {
     }
   });
 
+  test("leaves a separate pnpm project to its own audit against its own install", async () => {
+    const root = await createAuditWorkspace();
+    const phone = join(root, "apps", "phone");
+    try {
+      await mkdir(join(phone, "node_modules", "gpl-package"), { recursive: true });
+      await writeFile(join(phone, "pnpm-workspace.yaml"), 'packages: ["."]\n');
+      await writeFile(
+        join(phone, "package.json"),
+        JSON.stringify({ dependencies: { "gpl-package": "1.0.0" } }),
+      );
+      await writeFile(
+        join(phone, "node_modules", "gpl-package", "package.json"),
+        JSON.stringify({ version: "1.0.0", license: "GPL-3.0-only" }),
+      );
+      assert.equal(auditLicenses(root).valid, true);
+      const own = auditLicenses(phone, undefined, { standalone: true });
+      assert.equal(own.valid, false);
+      assert.match(own.issues[0]?.reason ?? "", /Disallowed license/u);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   test("fails closed when a workspace manifest cannot be parsed", async () => {
     const root = await createAuditWorkspace();
     try {

@@ -3,6 +3,8 @@ import { defineConfig } from "vitest/config";
 import { linguiMacro } from "./packages/ui/lingui-macro.mjs";
 
 const testExclusions = [
+  // The phone app runs its own Jest suite in its own project (apps/mobile/README.md).
+  "apps/mobile/**",
   "**/node_modules/**",
   "**/dist/**",
   "**/scripts/**",

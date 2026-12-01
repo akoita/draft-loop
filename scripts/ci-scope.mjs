@@ -75,6 +75,10 @@ const serverStoragePackages = [
 
 const selfHostedPackages = ["apps/api", "apps/worker", "apps/page-fetcher", "apps/web"];
 
+// The phone app is its own pnpm project with its own Jest suite: the Phone app job tests it, for
+// its own changes and for changes to the packages it links.
+const mobileApp = "apps/mobile";
+
 function packageDirectory(path) {
   const match = /^(apps|packages)\/([^/]+)\//u.exec(path);
   return match ? `${match[1]}/${match[2]}` : undefined;
@@ -92,6 +96,7 @@ export function classifyChanges(paths, workspace) {
     packages: [],
     serverStorage: false,
     selfHosted: false,
+    mobile: false,
   };
   if (paths.length === 0) {
     return everything(result);
@@ -123,14 +128,22 @@ export function classifyChanges(paths, workspace) {
 
   const affected = withDependents(changed, workspace);
   result.tests = true;
-  result.packages = [...affected].sort();
+  result.mobile = affected.has(mobileApp);
+  result.packages = [...affected].filter((directory) => directory !== mobileApp).sort();
   result.serverStorage = serverStoragePackages.some((directory) => affected.has(directory));
   result.selfHosted ||= selfHostedPackages.some((directory) => affected.has(directory));
   return result;
 }
 
 function everything(result) {
-  return { ...result, runAll: true, tests: true, serverStorage: true, selfHosted: true };
+  return {
+    ...result,
+    runAll: true,
+    tests: true,
+    serverStorage: true,
+    selfHosted: true,
+    mobile: true,
+  };
 }
 
 function withDependents(changed, workspace) {
@@ -195,6 +208,7 @@ export function formatOutputs(result) {
     `shards=${JSON.stringify(result.runAll ? [1, 2, 3] : [1])}`,
     `server_storage=${result.serverStorage}`,
     `self_hosted=${result.selfHosted}`,
+    `mobile=${result.mobile}`,
   ].join("\n");
 }
 

@@ -18,4 +18,12 @@ export default [
       "no-console": "off",
     },
   },
+  {
+    // Metro and Babel read the phone app's config files as CommonJS in Node.
+    files: ["apps/mobile/*.config.js"],
+    languageOptions: {
+      sourceType: "commonjs",
+      globals: { require: "readonly", module: "writable", __dirname: "readonly" },
+    },
+  },
 ];

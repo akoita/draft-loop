@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Redakloop",
+    "slug": "redakloop",
+    "scheme": "redakloop",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-router"],
+    "android": {
+      "package": "com.redakloop.app"
+    },
+    "ios": {
+      "bundleIdentifier": "com.redakloop.app",
+      "supportsTablet": true
+    },
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
