@@ -1,8 +1,17 @@
-import type { ModelProfile, ModelProfileEffort } from "@draft-loop/domain/model-profile";
+import {
+  type ChoosableModelProfileEffort,
+  choosableModelProfileEfforts,
+  isChoosableModelProfileEffort,
+  type ModelProfile,
+  type ModelProfileEffort,
+} from "@draft-loop/domain/model-profile";
 
-/** The reasoning levels a person may choose; `provider-default` stays a profile-only setting. */
-export const choosableModelProfileEfforts = ["low", "medium", "high", "xhigh", "max"] as const;
-export type ChoosableModelProfileEffort = (typeof choosableModelProfileEfforts)[number];
+// The choosable levels are a domain concept, so the phone client can read them (#3357).
+export {
+  type ChoosableModelProfileEffort,
+  choosableModelProfileEfforts,
+  isChoosableModelProfileEffort,
+};
 
 const claudeEffortPage = "https://platform.claude.com/docs/en/build-with-claude/effort";
 
@@ -103,12 +112,4 @@ export function applyModelProfileEffort(
   if (!isChoosableModelProfileEffort(effort)) return undefined;
   if (!allowedModelProfileEfforts(profile).includes(effort)) return undefined;
   return { ...profile, runtime: { ...profile.runtime, effort } };
-}
-
-export function isChoosableModelProfileEffort(
-  value: unknown,
-): value is ChoosableModelProfileEffort {
-  return (
-    typeof value === "string" && (choosableModelProfileEfforts as readonly string[]).includes(value)
-  );
 }

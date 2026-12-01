@@ -423,6 +423,9 @@ importers:
 
   packages/client-core:
     dependencies:
+      '@draft-loop/domain':
+        specifier: workspace:*
+        version: link:../domain
       '@lingui/core':
         specifier: 6.10.1
         version: 6.10.1(@babel/core@8.0.7)
@@ -689,6 +692,9 @@ importers:
       '@draft-loop/artifacts':
         specifier: workspace:*
         version: link:../artifacts
+      '@draft-loop/client-core':
+        specifier: workspace:*
+        version: link:../client-core
       '@draft-loop/domain':
         specifier: workspace:*
         version: link:../domain

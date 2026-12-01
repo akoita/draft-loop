@@ -17,6 +17,8 @@ const allowedRuntimeImports: readonly RegExp[] = [
   /^@lingui\/(?:core|react)(?:\/macro)?$/u,
   /^\.\/locales\/[a-z]+\/messages\.js$/u,
   /^@draft-loop\/domain(?:\/[a-z-]+)?$/u,
+  // The client logic shared with the phone app (#3357); its own test keeps it browser-free.
+  /^@draft-loop\/client-core\/[a-z-]+$/u,
   /^@draft-loop\/application\/model-profile-(?:budget|catalog|selection)$/u,
   /^@draft-loop\/application\/model-profiles$/u,
   // The writing rules' phrase lists (#3281): plain data and string functions, no import.
