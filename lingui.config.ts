@@ -17,6 +17,8 @@ export default defineConfig({
         "<rootDir>/packages/ui/src",
         "<rootDir>/packages/client-core/src",
         "<rootDir>/apps/web/src",
+        "<rootDir>/apps/mobile/src",
+        "<rootDir>/apps/mobile/app",
       ],
       exclude: ["**/*.test.ts", "**/*.test.tsx", "**/node_modules/**"],
     },

@@ -13,4 +13,25 @@ config.resolver.nodeModulesPaths = [
   path.join(workspaceRoot, "node_modules"),
 ];
 
+// One Lingui runtime for the app and the client core: two copies would hold two active locales.
+// The client core imports its TypeScript modules as `./name.js`, as Node's ESM resolution wants;
+// Metro finds them by the name without the extension.
+const appOrigin = path.join(projectRoot, "package.json");
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (moduleName === "@lingui/core")
+    return context.resolveRequest(
+      { ...context, originModulePath: appOrigin },
+      moduleName,
+      platform,
+    );
+  if (moduleName.startsWith(".") && moduleName.endsWith(".js")) {
+    try {
+      return context.resolveRequest(context, moduleName, platform);
+    } catch {
+      return context.resolveRequest(context, moduleName.slice(0, -3), platform);
+    }
+  }
+  return context.resolveRequest(context, moduleName, platform);
+};
+
 module.exports = config;

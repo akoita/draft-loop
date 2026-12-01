@@ -16,6 +16,7 @@ import {
   randomValue,
   readAuthorizationResponse,
   refreshBody,
+  revocationBody,
   type SignInTokens,
 } from "./oidc-model.js";
 import { createTokenStore, type KeyValueStorage } from "./token-store.js";
@@ -61,6 +62,11 @@ export interface OidcSessionOptions {
   readonly uiLocale?: () => string | undefined;
   /** Waits between refresh attempts while the provider wakes; defaults to a timer. */
   readonly wait?: (ms: number) => Promise<void>;
+  /**
+   * Revokes the refresh token at the provider on sign-out (RFC 7009), for a host that keeps it
+   * past a tab's life, such as a phone's secure storage. A revocation that fails is not retried.
+   */
+  readonly revokeOnSignOut?: boolean;
 }
 
 /** One tab's sign-in through the identity provider. */
@@ -345,6 +351,7 @@ export function createOidcSession(options: OidcSessionOptions): OidcSession {
     },
 
     async signOut(notice) {
+      const refreshToken = storedTokens()?.refreshToken;
       session.clear();
       signedInBefore.clear();
       let found: ProviderEndpoints;
@@ -352,6 +359,21 @@ export function createOidcSession(options: OidcSessionOptions): OidcSession {
         found = await providerEndpoints();
       } catch {
         return undefined;
+      }
+      if (
+        options.revokeOnSignOut === true &&
+        refreshToken !== undefined &&
+        found.revocationEndpoint !== undefined
+      ) {
+        try {
+          await options.fetch(found.revocationEndpoint, {
+            method: "POST",
+            headers: { "content-type": "application/x-www-form-urlencoded" },
+            body: revocationBody({ clientId: options.clientId, refreshToken }).toString(),
+          });
+        } catch {
+          // The tokens are already gone here; the provider ends the session when it expires.
+        }
       }
       const url = endSessionUrl(found, options.clientId, options.redirectUri);
       if (url !== undefined && notice !== undefined) noticeStore.write(notice);

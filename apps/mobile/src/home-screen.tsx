@@ -1,13 +1,10 @@
-import { formatElapsedDuration } from "@draft-loop/client-core/elapsed-duration";
-import { StyleSheet, Text, useColorScheme, View } from "react-native";
+import { t } from "@lingui/core/macro";
+import { Pressable, StyleSheet, Text, useColorScheme, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { paletteFor } from "./theme";
 
-/**
- * The placeholder home screen until sign-in (#3359) and the applications list (#3360) land. It
- * reads one helper from the client core so the workspace wiring is exercised from the start.
- */
-export function HomeScreen({ startedAt, now }: { startedAt: number; now: () => number }) {
+/** The signed-in home until the applications list lands (#3360). */
+export function HomeScreen({ onSignOut }: { readonly onSignOut: () => void }) {
   const palette = paletteFor(useColorScheme());
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: palette.background }]}>
@@ -18,11 +15,15 @@ export function HomeScreen({ startedAt, now }: { startedAt: number; now: () => n
           Redakloop
         </Text>
         <Text style={[styles.body, { color: palette.textMuted }]}>
-          Your applications will appear here once you sign in.
+          {t`You are signed in. Your applications will appear here.`}
         </Text>
-        <Text style={[styles.meta, { color: palette.accent }]}>
-          Opened {formatElapsedDuration(now() - startedAt)} ago
-        </Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={onSignOut}
+          style={[styles.button, { borderColor: palette.border }]}
+        >
+          <Text style={[styles.buttonText, { color: palette.text }]}>{t`Sign out`}</Text>
+        </Pressable>
       </View>
     </SafeAreaView>
   );
@@ -30,8 +31,15 @@ export function HomeScreen({ startedAt, now }: { startedAt: number; now: () => n
 
 const styles = StyleSheet.create({
   screen: { flex: 1, padding: 16, justifyContent: "center" },
-  card: { borderRadius: 12, borderWidth: 1, padding: 20, gap: 8 },
+  card: { borderRadius: 12, borderWidth: 1, padding: 20, gap: 12 },
   title: { fontSize: 24, fontWeight: "600" },
   body: { fontSize: 16, lineHeight: 22 },
-  meta: { fontSize: 14 },
+  button: {
+    borderRadius: 8,
+    borderWidth: 1,
+    minHeight: 48,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  buttonText: { fontSize: 16, fontWeight: "600" },
 });
