@@ -24,8 +24,8 @@ describe("server images workflow", () => {
     assert.deepEqual([...new Set(secrets)], ["GITHUB_TOKEN"]);
   });
 
-  it("publishes the three self-hosted images by version, never as latest", () => {
-    assert.match(workflow, /app: \[api, worker, page-fetcher\]/u);
+  it("publishes the self-hosted images by version, never as latest", () => {
+    assert.match(workflow, /app: \[api, worker, page-fetcher, mcp\]/u);
     assert.match(workflow, /file: apps\/\$\{\{ matrix\.app \}\}\/Dockerfile/u);
     assert.match(
       workflow,
