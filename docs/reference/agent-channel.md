@@ -328,30 +328,30 @@ applications, read the job description one keeps, and add one. With
 `drafts:read`, it reads what the candidate already exported or saved. No tool
 returns a run's open draft, its findings or career evidence.
 
-| Tool                       | Scope               | What it does                                                                                                                     |
-| -------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `list_applications`        | `applications:read` | Lists applications with status, folder, latest run and `next_step`; archived on request                                          |
-| `get_application`          | `applications:read` | Reads one application by id                                                                                                      |
-| `get_job_text`             | `applications:read` | Reads the job text an application keeps, or its page's address and copy                                                          |
-| `get_run_status`           | `applications:read` | Says where a CV run stands and what waits for the candidate                                                                      |
-| `add_job`                  | `jobs:write`        | Adds an application from a job description pasted as text                                                                        |
-| `get_cv`                   | `drafts:read`       | Reads the newest Markdown export of the CV the application uses                                                                  |
-| `list_materials`           | `drafts:read`       | Lists saved cover letters, interview guides and question sets, without text                                                      |
-| `get_material`             | `drafts:read`       | Reads one saved letter, guide or question set, without its cited facts or a guide's never-say list                               |
-| `get_requirement_evidence` | `drafts:read`       | Lists which of the candidate's sources support each job requirement of a run, with lines, match type and grade, never their text |
-| `estimate_run`             | `runs:start`        | Prices a run and says what remains of the token's monthly spend cap                                                              |
-| `start_cv_run`             | `runs:start`        | Starts a CV run on the newest reviewed brief, within the cap                                                                     |
-| `draft_cover_letter`       | `runs:start`        | Drafts and saves a cover letter, within the cap                                                                                  |
-| `draft_interview_prep`     | `runs:start`        | Drafts and saves interview questions with talking points, within the cap                                                         |
-| `get_cover_letter_kit` | `runs:start` | Prepares and saves a cover letter writing kit with its cited facts, never a letter, within the cap |
-| `check_cover_letter` | `runs:start` | Checks a letter the candidate wrote: unsupported claims, unanswered requirements, machine-sounding wording; stores nothing, within the cap |
-| `send_feedback`            | `journal`           | Passes the candidate's own note about Redakloop to the people who run it                                                         |
-| `add_project`              | `evidence:write`    | Files a project card about one repository, pending the candidate's approval                                                      |
-| `get_profile`              | `profile:suggest`   | Reads the reviewed career profile with fact ids, without the facts marked never-say                                              |
-| `suggest_profile_update`   | `profile:suggest`   | Files one change to the profile with the words behind it, pending the candidate's decision                                       |
-| `list_profile_suggestions` | `profile:suggest`   | Lists the suggestions this token filed and their status                                                                          |
-| `search_help`              | `journal`           | Searches Redakloop's user guide, in English or French, for how a feature works                                                   |
-| `service_notice`           | none (public)       | Says whether planned maintenance is coming or under way, and until when changes are paused                                       |
+| Tool                       | Scope               | What it does                                                                                                                               |
+| -------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `list_applications`        | `applications:read` | Lists applications with status, folder, latest run and `next_step`; archived on request                                                    |
+| `get_application`          | `applications:read` | Reads one application by id                                                                                                                |
+| `get_job_text`             | `applications:read` | Reads the job text an application keeps, or its page's address and copy                                                                    |
+| `get_run_status`           | `applications:read` | Says where a CV run stands and what waits for the candidate                                                                                |
+| `add_job`                  | `jobs:write`        | Adds an application from a job description pasted as text                                                                                  |
+| `get_cv`                   | `drafts:read`       | Reads the newest Markdown export of the CV the application uses                                                                            |
+| `list_materials`           | `drafts:read`       | Lists saved cover letters, interview guides and question sets, without text                                                                |
+| `get_material`             | `drafts:read`       | Reads one saved letter, guide or question set, without its cited facts or a guide's never-say list                                         |
+| `get_requirement_evidence` | `drafts:read`       | Lists which of the candidate's sources support each job requirement of a run, with lines, match type and grade, never their text           |
+| `estimate_run`             | `runs:start`        | Prices a run and says what remains of the token's monthly spend cap                                                                        |
+| `start_cv_run`             | `runs:start`        | Starts a CV run on the newest reviewed brief, within the cap                                                                               |
+| `draft_cover_letter`       | `runs:start`        | Drafts and saves a cover letter, within the cap                                                                                            |
+| `draft_interview_prep`     | `runs:start`        | Drafts and saves interview questions with talking points, within the cap                                                                   |
+| `get_cover_letter_kit`     | `runs:start`        | Prepares and saves a cover letter writing kit with its cited facts, never a letter, within the cap                                         |
+| `check_cover_letter`       | `runs:start`        | Checks a letter the candidate wrote: unsupported claims, unanswered requirements, machine-sounding wording; stores nothing, within the cap |
+| `send_feedback`            | `journal`           | Passes the candidate's own note about Redakloop to the people who run it                                                                   |
+| `add_project`              | `evidence:write`    | Files a project card about one repository, pending the candidate's approval                                                                |
+| `get_profile`              | `profile:suggest`   | Reads the reviewed career profile with fact ids, without the facts marked never-say                                                        |
+| `suggest_profile_update`   | `profile:suggest`   | Files one change to the profile with the words behind it, pending the candidate's decision                                                 |
+| `list_profile_suggestions` | `profile:suggest`   | Lists the suggestions this token filed and their status                                                                                    |
+| `search_help`              | `journal`           | Searches Redakloop's user guide, in English or French, for how a feature works                                                             |
+| `service_notice`           | none (public)       | Says whether planned maintenance is coming or under way, and until when changes are paused                                                 |
 
 With the operator's credential, the server's owner token, the server also
 offers `list_feedback` and `triage_feedback`: list members' notes by status and
@@ -505,6 +505,9 @@ sequenceDiagram
   `apps/mcp/src/tool-scopes.ts`; the API still checks every call.
 - **A dead token** answers `401` with `invalid_token`, so the assistant
   refreshes it. An account without a workspace answers `403`.
+- **Image.** `apps/mcp/Dockerfile` builds the server for a deployment. It
+  listens on port 8080 on every interface and needs `DRAFT_LOOP_SERVER_URL`,
+  the API's public address, beside the two settings above.
 - **Identity provider.** It needs one confidential client per assistant with
   that assistant's redirect address, PKCE with S256, refresh tokens, two
   audiences on the token (the API's and the `DRAFT_LOOP_MCP_PUBLIC_URL`) and

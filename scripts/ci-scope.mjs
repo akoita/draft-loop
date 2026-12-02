@@ -73,7 +73,7 @@ const serverStoragePackages = [
   "apps/worker",
 ];
 
-const selfHostedPackages = ["apps/api", "apps/worker", "apps/page-fetcher", "apps/web"];
+const selfHostedPackages = ["apps/api", "apps/worker", "apps/page-fetcher", "apps/web", "apps/mcp"];
 
 // The phone app is its own pnpm project with its own Jest suite: the Phone app job tests it, for
 // its own changes and for changes to the packages it links.
