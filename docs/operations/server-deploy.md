@@ -11,7 +11,7 @@ repository holds the Terraform, the deploy workflow and every cloud identifier
 
 ```mermaid
 flowchart LR
-    T[Tag server-vX.Y.Z<br/>on a green main commit] --> B[Build API, worker,<br/>page fetcher images]
+    T[Tag server-vX.Y.Z<br/>on a green main commit] --> B[Build API, worker,<br/>page fetcher, MCP images]
     B --> M[Migrate and deploy staging]
     M --> S{Synthetic smoke}
     S -- fails --> X[Release stops]
@@ -47,7 +47,7 @@ Each server tag also publishes the self-hosted stack's images from the
 
 | Fact       | Value                                                                                        |
 | ---------- | -------------------------------------------------------------------------------------------- |
-| Images     | `ghcr.io/akoita/draft-loop-api`, `-worker` and `-page-fetcher`                               |
+| Images     | `ghcr.io/akoita/draft-loop-api`, `-worker`, `-page-fetcher` and `-mcp`                       |
 | Tags       | The version without its prefix (`server-v0.12.0` gives `0.12.0`)                             |
 | Platforms  | `linux/amd64` and `linux/arm64`                                                              |
 | Contents   | Code and the pinned embedding model only; no data, keys or settings                          |
@@ -74,18 +74,19 @@ Latest, so it never takes that place from a desktop release.
 
 ![Hosted service as built: clients reach the API on Cloud Run, which signs people in through a self-hosted Keycloak, screens intake, answers the support assistant and queues ids for the worker; the worker runs through the model gateway; data lives in Cloud SQL Postgres with pgvector and Cloud Storage; Brevo sends email and Stripe sells credit packs.](../assets/hosted-service-architecture.svg)
 
-| Part         | Runs as                                     | Notes                                                                                                                            |
-| ------------ | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| API          | Cloud Run service                           | Scales to zero; serves the `/v1` API, the web screen at `/` and the public pages                                                 |
-| Sign-in      | Keycloak on a Cloud Run service             | Scales to zero; its own database on the same Cloud SQL instance; self-registration closed, so only invited people get an account |
-| Page fetcher | Cloud Run service, internal ingress         | Fetches approved job pages for the API; no database, secret or candidate material                                                |
-| Worker       | Cloud Run job                               | Drains the queue, then exits (D4). The API starts it after each queued run, and a Cloud Scheduler sweep every 10 minutes         |
-| Migrations   | Cloud Run job, from the worker image        | Runs before each deploy as the schema owner                                                                                      |
-| Database     | Cloud SQL for PostgreSQL 16 with `pgvector` | Private IP only; automated backups, point-in-time recovery and a backup before each deploy                                       |
-| Objects      | One Cloud Storage bucket per environment    | Encrypted with a customer-managed key                                                                                            |
-| Secrets      | Secret Manager in `europe-west1`            | Owner token, provider keys, the mail key, Keycloak's secrets, migration login                                                    |
-| Monitoring   | Cloud Logging and Monitoring                | A dashboard, an uptime check on `/v1/health`, and the alerts in [Alert lines](#alert-lines)                                      |
-| Email        | Brevo, in the EU                            | Invites, waitlist confirmation, inactivity warnings, maintenance notices, and Keycloak's sign-in mail over SMTP                  |
+| Part         | Runs as                                     | Notes                                                                                                                                                                                 |
+| ------------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API          | Cloud Run service                           | Scales to zero; serves the `/v1` API, the web screen at `/` and the public pages                                                                                                      |
+| Sign-in      | Keycloak on a Cloud Run service             | Scales to zero; its own database on the same Cloud SQL instance; self-registration closed, so only invited people get an account                                                      |
+| Page fetcher | Cloud Run service, internal ingress         | Fetches approved job pages for the API; no database, secret or candidate material                                                                                                     |
+| MCP server   | Cloud Run service on its own host           | Scales to zero; the agent tools for assistants that connect by address ([agent channel](../reference/agent-channel.md#with-oauth-sign-in)); no database, secret or candidate material |
+| Worker       | Cloud Run job                               | Drains the queue, then exits (D4). The API starts it after each queued run, and a Cloud Scheduler sweep every 10 minutes                                                              |
+| Migrations   | Cloud Run job, from the worker image        | Runs before each deploy as the schema owner                                                                                                                                           |
+| Database     | Cloud SQL for PostgreSQL 16 with `pgvector` | Private IP only; automated backups, point-in-time recovery and a backup before each deploy                                                                                            |
+| Objects      | One Cloud Storage bucket per environment    | Encrypted with a customer-managed key                                                                                                                                                 |
+| Secrets      | Secret Manager in `europe-west1`            | Owner token, provider keys, the mail key, Keycloak's secrets, migration login                                                                                                         |
+| Monitoring   | Cloud Logging and Monitoring                | A dashboard, an uptime check on `/v1/health`, and the alerts in [Alert lines](#alert-lines)                                                                                           |
+| Email        | Brevo, in the EU                            | Invites, waitlist confirmation, inactivity warnings, maintenance notices, and Keycloak's sign-in mail over SMTP                                                                       |
 
 Staging and production run in sign-in mode
 ([smoke in sign-in mode](#smoke-in-sign-in-mode)). In owner-token mode, the
@@ -107,6 +108,7 @@ firewall policy drops and logs everything else:
 | API          | Google APIs, the page fetcher, Keycloak, and Vertex AI for screening and the support assistant. Brevo's API where a sender is set, Stripe where payments are on, and the direct Claude API only where its fallback is on |
 | Sign-in      | Its database through a Cloud SQL Auth Proxy sidecar, and Brevo's SMTP relay for sign-in mail                                                                                                                             |
 | Page fetcher | The only part that reaches public web servers: port 443 only, never a private address. Its account holds no role, and only the API's identity may call it                                                                |
+| MCP server   | The API and Keycloak at their public addresses. Its account holds no role; every call carries the signed-in person's own token                                                                                           |
 
 ## Settings
 

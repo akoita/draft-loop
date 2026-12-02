@@ -224,6 +224,7 @@ jobs:
           - { name: api, dockerfile: apps/api/Dockerfile }
           - { name: worker, dockerfile: apps/worker/Dockerfile }
           - { name: page-fetcher, dockerfile: apps/page-fetcher/Dockerfile }
+          - { name: mcp, dockerfile: apps/mcp/Dockerfile }
           - { name: keycloak, dockerfile: deploy/keycloak/Dockerfile }
     env:
       TRIVY_VERSION: 0.76.1

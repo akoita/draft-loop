@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [api, worker, page-fetcher]
+        app: [api, worker, page-fetcher, mcp]
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
     steps:
