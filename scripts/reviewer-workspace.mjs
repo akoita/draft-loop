@@ -112,7 +112,8 @@ export async function resetReviewerWorkspace(options, dependencies = {}) {
   const expectStatus = (result, allowed, what) => {
     if (!allowed.includes(result.status)) {
       throw new Error(
-        `${what} answered ${result.status}: ${result.body?.error?.code ?? "no code"}.`,
+        `${what} answered ${result.status}: ${result.body?.error?.code ?? "no code"}` +
+          (result.body?.error?.message ? ` (${result.body.error.message})` : "."),
       );
     }
     return result.body;
@@ -270,7 +271,7 @@ export async function resetReviewerWorkspace(options, dependencies = {}) {
     await member(
       "POST",
       `${workspacePath}/runs`,
-      { opportunityBrief: briefs[0] },
+      { applicationId: applications[0], opportunityBrief: briefs[0] },
       { "idempotency-key": `${workspaceId}-cv` },
     ),
     [201],

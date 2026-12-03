@@ -102,6 +102,12 @@ describe("reviewer workspace", () => {
       name: reviewerJobs[0].name,
       jobText: reviewerJobs[0].posting,
     });
+    // A brief that belongs to an application runs only under that application.
+    const run = api.calls.find((call) => call.pathname.endsWith("/runs"));
+    assert.deepEqual(JSON.parse(run.body), {
+      applicationId: "app-1",
+      opportunityBrief: { briefId: "brief-1", version: 3 },
+    });
     const decisions = api.calls
       .filter((call) => call.pathname.includes("/findings/"))
       .map((call) => JSON.parse(call.body).decision);
