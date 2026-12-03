@@ -4,13 +4,15 @@ import { join, resolve } from "node:path";
 import process from "node:process";
 import { parseArgs } from "node:util";
 
-import { nineResponsibilityPosting } from "./brief-extraction-check-case.js";
+import { briefExtractionCheckCases } from "./brief-extraction-check-case.js";
 import { type BriefCoverageEntry, responsibilityCoverage } from "./brief-extraction-coverage.js";
 import { economyDefaultModelPair } from "./default-model-selection.js";
 import { opportunityExtractionMaxOutputTokens } from "./glm-provider-routing.js";
 import {
   createProviderOpportunityExtractionPort,
+  type OpportunityExtractionPromptVersion,
   opportunityExtractionPromptVersion,
+  opportunityExtractionPromptVersions,
 } from "./local-extraction-ports.js";
 import {
   type OpportunityExtractionPort,
@@ -19,21 +21,24 @@ import {
 import { catalogModelPricing } from "./provider-model-pricing.js";
 
 /*
- * `pnpm eval:brief-extraction` (#3387): extracts a brief from the fictional nine-responsibility
+ * `pnpm eval:brief-extraction` (#3387): extracts a brief from a fictional nine-responsibility
  * posting on a live model, several times, and reports which listed responsibilities each brief
  * leaves out. Manual and paid; it never runs in hosted CI. It sends only the fictional posting.
  *
- *   pnpm eval:brief-extraction --repetitions 5 --cap-usd 0.25 --out ~/draft-loop-eval/brief
+ *   pnpm eval:brief-extraction --case long --repetitions 5 --cap-usd 0.25 --out ~/draft-loop-eval/brief
  *
- * It refuses to start when the calls could cost more than the cap at the model's catalog price,
- * and exits 1 when a call fails, or a brief leaves a listed responsibility out or states one the
- * posting lacks.
+ * --prompt-versions takes a comma-separated list to compare, each run --repetitions times; it
+ * defaults to the version the service uses. The command refuses to start when the calls could
+ * cost more than the cap at the model's catalog price, and exits 1 when a call fails, or a brief
+ * on the service's version leaves a listed responsibility out or states one the posting lacks.
  */
 
 const { values } = parseArgs({
   options: {
     company: { type: "string" },
     model: { type: "string" },
+    case: { type: "string", default: "long" },
+    "prompt-versions": { type: "string", default: opportunityExtractionPromptVersion },
     repetitions: { type: "string", default: "5" },
     "cap-usd": { type: "string", default: "0.25" },
     out: { type: "string" },
@@ -48,8 +53,19 @@ const capUsd = Number(values["cap-usd"]);
 if (!Number.isInteger(repetitions) || repetitions < 1)
   throw new Error("--repetitions must be 1 or more.");
 if (!(capUsd > 0)) throw new Error("--cap-usd must be above zero.");
+if (!Object.hasOwn(briefExtractionCheckCases, values.case)) {
+  throw new Error(`--case must be one of: ${Object.keys(briefExtractionCheckCases).join(", ")}.`);
+}
+const { text, responsibilities } =
+  briefExtractionCheckCases[values.case as keyof typeof briefExtractionCheckCases];
+const promptVersions = values["prompt-versions"].split(",").map((version) => {
+  const known = opportunityExtractionPromptVersions.find((candidate) => candidate === version);
+  if (known === undefined) {
+    throw new Error(`--prompt-versions takes: ${opportunityExtractionPromptVersions.join(", ")}.`);
+  }
+  return known;
+});
 
-const { text, responsibilities } = nineResponsibilityPosting;
 const pricing = catalogModelPricing({
   company,
   modelId,
@@ -63,99 +79,113 @@ const boundUsd =
   ((text.length / 3 + 4_000) * pricing.inputUsdPerMillionTokens +
     opportunityExtractionMaxOutputTokens(company) * pricing.outputUsdPerMillionTokens) /
   1_000_000;
-if (boundUsd * repetitions > capUsd) {
+const calls = repetitions * promptVersions.length;
+if (boundUsd * calls > capUsd) {
   throw new Error(
-    `${repetitions} calls could cost US$${(boundUsd * repetitions).toFixed(2)}, above the US$${capUsd} cap.`,
+    `${calls} calls could cost US$${(boundUsd * calls).toFixed(2)}, above the US$${capUsd} cap.`,
   );
 }
 
 let spentUsd = 0;
 let lastError: unknown;
-const providerPort = createProviderOpportunityExtractionPort(
-  { authorCompany: company, authorModel: modelId },
-  {
-    allowProviderData: true,
-    providerClientFactories: {
-      meter: (call) => {
-        spentUsd += call.estimatedUsd ?? boundUsd;
+// The extraction turns any failure into an issue; keep the provider's error to say why.
+function portFor(promptVersion: OpportunityExtractionPromptVersion): OpportunityExtractionPort {
+  const providerPort = createProviderOpportunityExtractionPort(
+    { authorCompany: company, authorModel: modelId },
+    {
+      allowProviderData: true,
+      promptVersion,
+      providerClientFactories: {
+        meter: (call) => {
+          spentUsd += call.estimatedUsd ?? boundUsd;
+        },
       },
     },
-  },
-);
-// The extraction turns any failure into an issue; keep the provider's error to say why.
-const port: OpportunityExtractionPort = {
-  extract: async (request) => {
-    try {
-      return await providerPort.extract(request);
-    } catch (error) {
-      lastError = error;
-      throw error;
-    }
-  },
-};
+  );
+  return {
+    extract: async (request) => {
+      try {
+        return await providerPort.extract(request);
+      } catch (error) {
+        lastError = error;
+        throw error;
+      }
+    },
+  };
+}
 const out = values.out === undefined ? undefined : resolve(values.out);
 if (out !== undefined) mkdirSync(out, { recursive: true });
 
 process.stdout.write(
-  `brief extraction: ${company}:${modelId}, ${opportunityExtractionPromptVersion}, ${repetitions} calls, cap US$${capUsd}\n`,
+  `brief extraction: ${company}:${modelId}, case ${values.case}, ${calls} calls, cap US$${capUsd}\n`,
 );
-let failures = 0;
+let serviceFailures = 0;
 let failedCalls = 0;
-for (let index = 1; index <= repetitions; index += 1) {
-  lastError = undefined;
-  const result = await processOpportunityExtraction(port, {
-    operationId: `brief-extraction-check-${index}`,
-    sources: [
-      {
-        id: "job-posting",
-        classification: "job-posting",
-        status: "available",
-        mediaType: "text/plain",
-        checksum: createHash("sha256").update(text, "utf8").digest("hex"),
-        text,
-      },
-    ],
-  });
-  if (out !== undefined) {
-    writeFileSync(join(out, `extraction-${index}.json`), `${JSON.stringify(result, null, 2)}\n`);
+versions: for (const promptVersion of promptVersions) {
+  const port = portFor(promptVersion);
+  let failures = 0;
+  for (let index = 1; index <= repetitions; index += 1) {
+    lastError = undefined;
+    const result = await processOpportunityExtraction(port, {
+      operationId: `brief-extraction-check-${index}`,
+      sources: [
+        {
+          id: "job-posting",
+          classification: "job-posting",
+          status: "available",
+          mediaType: "text/plain",
+          checksum: createHash("sha256").update(text, "utf8").digest("hex"),
+          text,
+        },
+      ],
+    });
+    if (out !== undefined) {
+      writeFileSync(
+        join(out, `${promptVersion}-${index}.json`),
+        `${JSON.stringify(result, null, 2)}\n`,
+      );
+    }
+    if (result.issues.some(({ code }) => code === "extraction-failure")) {
+      failedCalls += 1;
+      const reason =
+        lastError instanceof Error
+          ? `${lastError.name}: ${lastError.message}`
+          : "the model's answer did not fit the extraction schema";
+      process.stdout.write(
+        `${promptVersion} call ${index}: the extraction failed (${reason}); stopping\n`,
+      );
+      break versions;
+    }
+    const entries: BriefCoverageEntry[] = [
+      ...result.responsibilities.map(({ text: entryText, excerpt }) => ({
+        kind: "responsibility" as const,
+        text: entryText,
+        ...(excerpt === undefined ? {} : { excerpt }),
+      })),
+      ...result.requirements.map(({ text: entryText, excerpt }) => ({
+        kind: "requirement" as const,
+        text: entryText,
+        ...(excerpt === undefined ? {} : { excerpt }),
+      })),
+    ];
+    const coverage = responsibilityCoverage(text, responsibilities, entries);
+    if (!coverage.ok) failures += 1;
+    const byQuote = coverage.accounted.filter(({ by }) => by === "quote").length;
+    const asRequirement = coverage.accounted.filter(
+      ({ entryKind }) => entryKind === "requirement",
+    ).length;
+    const report = [
+      `${promptVersion} call ${index}: ${result.responsibilities.length} responsibilities, ${result.requirements.length} requirements, ${result.priorities.length} priorities`,
+      `accounted ${coverage.accounted.length} of ${responsibilities.length} (${byQuote} by quote only, ${asRequirement} as requirements)`,
+      `left out: ${coverage.unaccounted.join(", ") || "none"}`,
+      `not in the posting: ${coverage.unsupported.length}`,
+    ];
+    process.stdout.write(`${report.join("; ")}\n`);
   }
-  if (result.issues.some(({ code }) => code === "extraction-failure")) {
-    failedCalls += 1;
-    const reason =
-      lastError instanceof Error
-        ? `${lastError.name}: ${lastError.message}`
-        : "the model's answer did not fit the extraction schema";
-    process.stdout.write(`call ${index}: the extraction failed (${reason}); stopping\n`);
-    break;
-  }
-  const entries: BriefCoverageEntry[] = [
-    ...result.responsibilities.map(({ text: entryText, excerpt }) => ({
-      kind: "responsibility" as const,
-      text: entryText,
-      ...(excerpt === undefined ? {} : { excerpt }),
-    })),
-    ...result.requirements.map(({ text: entryText, excerpt }) => ({
-      kind: "requirement" as const,
-      text: entryText,
-      ...(excerpt === undefined ? {} : { excerpt }),
-    })),
-  ];
-  const coverage = responsibilityCoverage(text, responsibilities, entries);
-  if (!coverage.ok) failures += 1;
-  const byQuote = coverage.accounted.filter(({ by }) => by === "quote").length;
-  const asRequirement = coverage.accounted.filter(
-    ({ entryKind }) => entryKind === "requirement",
-  ).length;
-  const report = [
-    `call ${index}: ${result.responsibilities.length} responsibilities, ${result.requirements.length} requirements`,
-    `accounted ${coverage.accounted.length} of ${responsibilities.length} (${byQuote} by quote only, ${asRequirement} as requirements)`,
-    `left out: ${coverage.unaccounted.join(", ") || "none"}`,
-    `not in the posting: ${coverage.unsupported.length}`,
-    `issues: ${result.issues.map(({ code }) => code).join(", ") || "none"}`,
-  ];
-  process.stdout.write(`${report.join("; ")}\n`);
+  process.stdout.write(`${promptVersion}: ${failures} of ${repetitions} briefs failed the check\n`);
+  if (promptVersion === opportunityExtractionPromptVersion) serviceFailures += failures;
 }
 process.stdout.write(
-  `brief extraction: ${failures} briefs failed the check, ${failedCalls} calls failed; estimated US$${spentUsd.toFixed(4)}\n`,
+  `brief extraction: ${failedCalls} calls failed; estimated US$${spentUsd.toFixed(4)}\n`,
 );
-if (failures > 0 || failedCalls > 0) process.exitCode = 1;
+if (serviceFailures > 0 || failedCalls > 0) process.exitCode = 1;

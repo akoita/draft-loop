@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { nineResponsibilityPosting } from "./brief-extraction-check-case.js";
+import {
+  briefExtractionCheckCases,
+  nineResponsibilityPosting,
+} from "./brief-extraction-check-case.js";
 import { type BriefCoverageEntry, responsibilityCoverage } from "./brief-extraction-coverage.js";
 
 const { text, responsibilities, qualifications } = nineResponsibilityPosting;
@@ -97,5 +100,24 @@ describe("responsibility coverage of an extracted brief", () => {
       excerpt: line,
     }));
     expect(coverage(entries).unaccounted).toHaveLength(9);
+  });
+});
+
+describe("the longer fictional posting", () => {
+  const long = briefExtractionCheckCases.long;
+
+  it("has a real posting's shape: nine responsibilities, six qualifications, long sections", () => {
+    expect(long.responsibilities).toHaveLength(9);
+    expect(long.qualifications).toHaveLength(6);
+    for (const { line } of long.responsibilities) expect(long.text).toContain(`- ${line}`);
+    expect(long.text.length).toBeGreaterThan(4_000);
+  });
+
+  it("tells its nine responsibilities apart although several share a theme", () => {
+    const entries: BriefCoverageEntry[] = long.responsibilities
+      .filter(({ id }) => id !== "rota-indicators" && id !== "contract-data-review")
+      .map(({ line }) => ({ kind: "responsibility", text: line, excerpt: line }));
+    const result = responsibilityCoverage(long.text, long.responsibilities, entries);
+    expect(result.unaccounted).toEqual(["rota-indicators", "contract-data-review"]);
   });
 });
