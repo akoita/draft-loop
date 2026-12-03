@@ -253,6 +253,11 @@ msgstr "{0, plural, one {# appel au modèle} other {# appels au modèle}}"
 msgid "{0, plural, one {# model call} other {about # model calls}}"
 msgstr "{0, plural, one {# appel au modèle} other {environ # appels au modèle}}"
 
+#. placeholder {0}: summary.otherBlockingCount
+#: packages/ui/src/approval-set-aside.tsx
+msgid "{0, plural, one {# other blocking finding is not listed here. It is in the findings list.} other {# other blocking findings are not listed here. They are in the findings list.}}"
+msgstr "{0, plural, one {# autre constat bloquant ne figure pas ici. Il est dans la liste des constats.} other {# autres constats bloquants ne figurent pas ici. Ils sont dans la liste des constats.}}"
+
 #. placeholder {0}: state.setup.selectedEvidenceChunkCount
 #. placeholder {1}: state.setup.selectedEvidenceSourceCount
 #: packages/ui/src/review.tsx
@@ -585,6 +590,10 @@ msgstr "{count, plural, one {Marquer # lacune confirmée comme connue} other {Ma
 #: apps/web/src/research-brief-model.ts
 msgid "{count, plural, one {Show # fact about the employer} other {Show # facts about the employer}}"
 msgstr "{count, plural, one {Afficher # fait sur l’employeur} other {Afficher # faits sur l’employeur}}"
+
+#: packages/ui/src/approval-set-aside.tsx
+msgid "{count, plural, one {This draft is not ready, and # blocking finding about left-out content was set aside:} other {This draft is not ready, and # blocking findings about left-out content were set aside:}}"
+msgstr "{count, plural, one {Ce brouillon n’est pas prêt, et # constat bloquant sur un contenu laissé de côté a été écarté :} other {Ce brouillon n’est pas prêt, et # constats bloquants sur des contenus laissés de côté ont été écartés :}}"
 
 #: packages/ui/src/job-ad-instructions-notice.tsx
 msgid "{count, plural, one {This job ad has # instruction written for AI tools} other {This job ad has # instructions written for AI tools}}"
@@ -1685,6 +1694,10 @@ msgstr "Approuver avec dérogation"
 msgid "Approve with override…"
 msgstr "Approuver avec dérogation…"
 
+#: packages/ui/src/approval-set-aside.tsx
+msgid "Approve without this content"
+msgstr "Approuver sans ce contenu"
+
 #: packages/client-core/src/application-list-model.ts
 msgid "Approved"
 msgstr "Approuvée"
@@ -1915,6 +1928,10 @@ msgstr "Retour à la dernière exécution"
 #: apps/web/src/operator.tsx
 msgid "Back to Redakloop"
 msgstr "Retour à Redakloop"
+
+#: packages/ui/src/approval-set-aside.tsx
+msgid "Back to review"
+msgstr "Revenir à la relecture"
 
 #: packages/ui/src/career-interview-live.tsx
 msgid "Back to writing"
@@ -2225,6 +2242,10 @@ msgstr "Vérifiez les faits ci-dessous, puis marquez le profil comme relu pour q
 #: apps/web/src/application-material.tsx
 msgid "Check these numbers: none of the sources states {0}."
 msgstr "Vérifiez ces chiffres : aucune source n'indique {0}."
+
+#: packages/ui/src/approval-set-aside.tsx
+msgid "Check what approving sets aside"
+msgstr "Vérifier ce que l’approbation écarte"
 
 #: packages/ui/src/start-confirmation.tsx
 msgid "Check what the run will use. No provider call is made until you start."
@@ -3691,6 +3712,10 @@ msgstr "état de la recherche des éléments"
 #: packages/ui/src/review-run-status.ts
 msgid "Evidence will be indexed when the review starts"
 msgstr "Les éléments seront indexés au démarrage de la relecture"
+
+#: packages/ui/src/approval-set-aside.tsx
+msgid "Evidence:"
+msgstr "Preuve :"
 
 #: packages/ui/src/review.tsx
 msgid "Exactly what may be transmitted"
@@ -6043,6 +6068,10 @@ msgstr "Pas encore de profil"
 msgid "No public API rate is available for this registered role."
 msgstr "Aucun tarif public d’API n’est disponible pour ce rôle enregistré."
 
+#: packages/ui/src/approval-set-aside.tsx
+msgid "No reason was recorded."
+msgstr "Aucun motif n’a été enregistré."
+
 #: apps/web/src/operator-trace.tsx
 msgid "No request id recorded."
 msgstr "Aucun identifiant de requête enregistré."
@@ -7643,6 +7672,10 @@ msgstr "Rejeter"
 #: packages/ui/src/profile-fact-suggestions.tsx
 msgid "Rejected. Redakloop will not suggest that change again."
 msgstr "Refusée. Redakloop ne suggérera plus cette modification."
+
+#: packages/ui/src/approval-set-aside.tsx
+msgid "Rejecting a finding is your call, and a finding can be wrong. If you approve, the draft is recorded as approved without this content and can be exported as it is."
+msgstr "Rejeter un constat est votre décision, et un constat peut être erroné. Si vous approuvez, le brouillon est enregistré comme approuvé sans ce contenu et peut être exporté tel quel."
 
 #: apps/web/src/screening.tsx
 msgid "Release"
@@ -12167,6 +12200,14 @@ msgstr "Vous avez des modifications non enregistrées. Choisissez Abandonner les
 msgid "You have unsaved changes. Save them before marking the brief reviewed."
 msgstr "Vous avez des modifications non enregistrées. Enregistrez-les avant de marquer le brief comme relu."
 
+#: packages/ui/src/approval-set-aside.tsx
+msgid "You overrode it."
+msgstr "Vous y avez dérogé."
+
+#: packages/ui/src/approval-set-aside.tsx
+msgid "You rejected it."
+msgstr "Vous l’avez rejeté."
+
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "You said"
 msgstr "Vous avez dit"
@@ -12430,6 +12471,11 @@ msgstr "Votre question"
 #: packages/ui/src/help-ask.tsx
 msgid "Your question could not be sent. Try again in a moment."
 msgstr "Votre question n’a pas pu être envoyée. Réessayez dans un instant."
+
+#. placeholder {0}: finding.reason
+#: packages/ui/src/approval-set-aside.tsx
+msgid "Your reason: {0}"
+msgstr "Votre motif : {0}"
 
 #: packages/ui/src/career-interview-model.ts
 msgid "Your record is empty, so let's begin with the basics. Which would you like to start with?"

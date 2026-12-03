@@ -23,7 +23,10 @@ source-only CLI has its own review and export commands
    line; tap it for the rounds.
 2. Decide each finding, or edit a block directly.
 3. Approve the draft, or ask for another round; a worker drafts it. You can
-   pause, resume or stop a run.
+   pause, resume or stop a run. When the draft is not ready and you rejected
+   or overrode a blocking finding about left-out content, approving first
+   lists each such finding with your decision and reason. Select **Approve
+   without this content** to go ahead, or **Back to review**.
 4. Export the approved draft as Markdown, DOCX or PDF, from the `classic`,
    `compact` or `modern` template (`modern` is the default). **Preview**
    (Alt+P) shows the exact file first, page by page, with the page count

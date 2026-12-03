@@ -259,6 +259,11 @@ msgstr "{0, plural, one {# model call} other {# model calls}}"
 msgid "{0, plural, one {# model call} other {about # model calls}}"
 msgstr "{0, plural, one {# model call} other {about # model calls}}"
 
+#. placeholder {0}: summary.otherBlockingCount
+#: packages/ui/src/approval-set-aside.tsx
+msgid "{0, plural, one {# other blocking finding is not listed here. It is in the findings list.} other {# other blocking findings are not listed here. They are in the findings list.}}"
+msgstr "{0, plural, one {# other blocking finding is not listed here. It is in the findings list.} other {# other blocking findings are not listed here. They are in the findings list.}}"
+
 #. placeholder {0}: state.setup.selectedEvidenceChunkCount
 #. placeholder {1}: state.setup.selectedEvidenceSourceCount
 #: packages/ui/src/review.tsx
@@ -591,6 +596,10 @@ msgstr "{count, plural, one {Mark # confirmed gap as known} other {Mark # confir
 #: apps/web/src/research-brief-model.ts
 msgid "{count, plural, one {Show # fact about the employer} other {Show # facts about the employer}}"
 msgstr "{count, plural, one {Show # fact about the employer} other {Show # facts about the employer}}"
+
+#: packages/ui/src/approval-set-aside.tsx
+msgid "{count, plural, one {This draft is not ready, and # blocking finding about left-out content was set aside:} other {This draft is not ready, and # blocking findings about left-out content were set aside:}}"
+msgstr "{count, plural, one {This draft is not ready, and # blocking finding about left-out content was set aside:} other {This draft is not ready, and # blocking findings about left-out content were set aside:}}"
 
 #: packages/ui/src/job-ad-instructions-notice.tsx
 msgid "{count, plural, one {This job ad has # instruction written for AI tools} other {This job ad has # instructions written for AI tools}}"
@@ -1691,6 +1700,10 @@ msgstr "Approve with override"
 msgid "Approve with override…"
 msgstr "Approve with override…"
 
+#: packages/ui/src/approval-set-aside.tsx
+msgid "Approve without this content"
+msgstr "Approve without this content"
+
 #: packages/client-core/src/application-list-model.ts
 msgid "Approved"
 msgstr "Approved"
@@ -1921,6 +1934,10 @@ msgstr "Back to latest run"
 #: apps/web/src/operator.tsx
 msgid "Back to Redakloop"
 msgstr "Back to Redakloop"
+
+#: packages/ui/src/approval-set-aside.tsx
+msgid "Back to review"
+msgstr "Back to review"
 
 #: packages/ui/src/career-interview-live.tsx
 msgid "Back to writing"
@@ -2231,6 +2248,10 @@ msgstr "Check the facts below, then mark the profile reviewed so applications ca
 #: apps/web/src/application-material.tsx
 msgid "Check these numbers: none of the sources states {0}."
 msgstr "Check these numbers: none of the sources states {0}."
+
+#: packages/ui/src/approval-set-aside.tsx
+msgid "Check what approving sets aside"
+msgstr "Check what approving sets aside"
 
 #: packages/ui/src/start-confirmation.tsx
 msgid "Check what the run will use. No provider call is made until you start."
@@ -3697,6 +3718,10 @@ msgstr "evidence retrieval status"
 #: packages/ui/src/review-run-status.ts
 msgid "Evidence will be indexed when the review starts"
 msgstr "Evidence will be indexed when the review starts"
+
+#: packages/ui/src/approval-set-aside.tsx
+msgid "Evidence:"
+msgstr "Evidence:"
 
 #: packages/ui/src/review.tsx
 msgid "Exactly what may be transmitted"
@@ -6049,6 +6074,10 @@ msgstr "No profile yet"
 msgid "No public API rate is available for this registered role."
 msgstr "No public API rate is available for this registered role."
 
+#: packages/ui/src/approval-set-aside.tsx
+msgid "No reason was recorded."
+msgstr "No reason was recorded."
+
 #: apps/web/src/operator-trace.tsx
 msgid "No request id recorded."
 msgstr "No request id recorded."
@@ -7649,6 +7678,10 @@ msgstr "Reject"
 #: packages/ui/src/profile-fact-suggestions.tsx
 msgid "Rejected. Redakloop will not suggest that change again."
 msgstr "Rejected. Redakloop will not suggest that change again."
+
+#: packages/ui/src/approval-set-aside.tsx
+msgid "Rejecting a finding is your call, and a finding can be wrong. If you approve, the draft is recorded as approved without this content and can be exported as it is."
+msgstr "Rejecting a finding is your call, and a finding can be wrong. If you approve, the draft is recorded as approved without this content and can be exported as it is."
 
 #: apps/web/src/screening.tsx
 msgid "Release"
@@ -12173,6 +12206,14 @@ msgstr "You have unsaved changes. Choose Discard changes to close without saving
 msgid "You have unsaved changes. Save them before marking the brief reviewed."
 msgstr "You have unsaved changes. Save them before marking the brief reviewed."
 
+#: packages/ui/src/approval-set-aside.tsx
+msgid "You overrode it."
+msgstr "You overrode it."
+
+#: packages/ui/src/approval-set-aside.tsx
+msgid "You rejected it."
+msgstr "You rejected it."
+
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "You said"
 msgstr "You said"
@@ -12436,6 +12477,11 @@ msgstr "Your question"
 #: packages/ui/src/help-ask.tsx
 msgid "Your question could not be sent. Try again in a moment."
 msgstr "Your question could not be sent. Try again in a moment."
+
+#. placeholder {0}: finding.reason
+#: packages/ui/src/approval-set-aside.tsx
+msgid "Your reason: {0}"
+msgstr "Your reason: {0}"
 
 #: packages/ui/src/career-interview-model.ts
 msgid "Your record is empty, so let's begin with the basics. Which would you like to start with?"
