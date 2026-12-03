@@ -462,6 +462,22 @@ is stored for its round only, recorded as a revision decision and with the
 round's `run.author-input` event, and shown in Run details. A run that started
 before directions existed refuses one rather than ignoring it.
 
+### Evidence sent to each call
+
+Each plan, writer and critic call appends a `run.call-evidence` event to run
+history (#3386). It holds references only, never evidence text.
+
+| Field | Meaning |
+| --- | --- |
+| `call`, `role`, `round` | `plan`, `writer` or `critic`, the model that made it, and the round; the plan step has no round |
+| `sources[].sourceId`, `version` | One pinned source version: its hashed id and version checksum |
+| `sources[].itemIds` | The chunks and profile facts sent from that version |
+| `sources[].whole`, `itemCount` | On a full-source run: the whole version was sent, so ids are not listed |
+
+A profile fact's id is derived from its profile id, profile version and fact
+id, and it sits under the source version its quote cites. The counts in
+`run.author-input` are unchanged. A failed write never fails the call.
+
 ### Output ceiling
 
 `cli-author-v17` and later state and send a 32,768-token ceiling for the structured

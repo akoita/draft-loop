@@ -45,6 +45,7 @@ import {
 } from "./critic-run-prefix.js";
 import type { PreferredRequirementEvidence } from "./requirement-achievement-plan.js";
 import { responseExecution } from "./response-execution.js";
+import { type RecordCallEvidence, reportCallEvidence } from "./run-call-evidence.js";
 
 /**
  * The plan is a short decision; this cap keeps the whole step cheap and bounded. A selected model
@@ -68,6 +69,8 @@ export interface ProviderApplicationPlannerDependencies {
   readonly userError: (message: string) => Error;
   /** Keeps the plan in run history; a failure is dropped and never fails the run. */
   readonly record?: (runId: string, state: ApplicationPlanState) => Promise<void>;
+  /** Records which evidence each plan call was sent, as references (#3386). */
+  readonly recordCallEvidence?: RecordCallEvidence | undefined;
   /** The map's candidates per requirement, so the plan call shares the drafting prefix (#2983). */
   readonly preferredEvidence?: () => Promise<PreferredRequirementEvidence | undefined>;
   /** The map's candidates for the critic's review, so it shares the critiques' prefix (#2983). */
@@ -178,6 +181,12 @@ export function createProviderApplicationPlanner(
       dataPolicy: deps.dataPolicy(identity.company),
       ...(request.signal === undefined ? {} : { signal: request.signal }),
     };
+    await reportCallEvidence(deps.recordCallEvidence, {
+      runId: request.runId,
+      call: "plan",
+      role,
+      retrievedEvidence,
+    });
     const response = await adapter.execute(modelRequest);
     return {
       response,

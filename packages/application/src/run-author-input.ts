@@ -192,10 +192,14 @@ export function runAuthorInputRecorder(
 /** The author's run-scoped dependencies from the run recorders: its input record and map use. */
 export function authorRecorderDependencies(
   recorders: RunRecorders | undefined,
-): Pick<ProviderAuthorAgentDependencies, "recordAuthorInput" | "preferredEvidence"> {
+): Pick<
+  ProviderAuthorAgentDependencies,
+  "recordAuthorInput" | "preferredEvidence" | "recordCallEvidence"
+> {
   if (recorders === undefined) return {};
   return {
     recordAuthorInput: recorders.recordAuthorInput,
+    recordCallEvidence: recorders.recordCallEvidence,
     ...(recorders.preferredEvidence === undefined
       ? {}
       : { preferredEvidence: recorders.preferredEvidence }),

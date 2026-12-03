@@ -22,6 +22,7 @@ import type { RunCriticFallback } from "./critic-fallback.js";
 import type { ProviderCriticAgentDependencies } from "./provider-critic-agent.js";
 import type { PreferredRequirementEvidence } from "./requirement-achievement-plan.js";
 import type { RecordAuthorInput } from "./run-author-input.js";
+import type { RecordCallEvidence } from "./run-call-evidence.js";
 import type { RequirementEvidenceGradeHook } from "./run-requirement-evidence-grade.js";
 
 export const applicationPlanEventType = "run.application-plan";
@@ -46,6 +47,8 @@ export interface RunAgents {
 /** What a run records while it works: its author input and, when it plans, its application plan. */
 export interface RunRecorders {
   readonly recordAuthorInput: RecordAuthorInput;
+  /** Records which evidence each plan, writer and critic call was sent (#3386). */
+  readonly recordCallEvidence?: RecordCallEvidence;
   /** Absent turns the plan step off for the run. */
   readonly recordApplicationPlan?: (runId: string, state: ApplicationPlanState) => Promise<void>;
   /** Receives the run's content-free spans; absent records none. */
@@ -90,6 +93,7 @@ export function recordedApplicationPlanner(
     ...deps,
     userError: (message) => new CliUserError(message),
     record: recorders.recordApplicationPlan,
+    recordCallEvidence: recorders.recordCallEvidence,
     ...(recorders.preferredEvidence === undefined
       ? {}
       : { preferredEvidence: recorders.preferredEvidence }),
@@ -102,8 +106,9 @@ export function recordedApplicationPlanner(
 /** The critic's run-scoped dependencies from the run recorders: the map's grade and its use. */
 export function criticRecorderDependencies(
   recorders: RunRecorders | undefined,
-): Pick<ProviderCriticAgentDependencies, "evidenceGrade" | "mapEvidence"> {
+): Pick<ProviderCriticAgentDependencies, "evidenceGrade" | "mapEvidence" | "recordCallEvidence"> {
   return {
+    recordCallEvidence: recorders?.recordCallEvidence,
     ...(recorders?.evidenceGrade === undefined ? {} : { evidenceGrade: recorders.evidenceGrade }),
     ...(recorders?.criticMapEvidence === undefined
       ? {}
