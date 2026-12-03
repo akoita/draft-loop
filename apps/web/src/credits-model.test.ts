@@ -103,6 +103,27 @@ describe("run estimate", () => {
     expect(estimateNotes(syntheticEstimate)).toEqual([]);
   });
 
+  it("notes the recorded evaluation of a writer below the recall bar (#3388)", () => {
+    const [note, ...rest] = estimateNotes({
+      ...syntheticEstimate,
+      writerRecall: {
+        authorModelId: "writer-a",
+        criticModelId: "critic-a",
+        rounds: 1,
+        date: "2026-10-30",
+        recalled: 9,
+        total: 34,
+        recallPercent: 26,
+        barPercent: 85,
+        differs: ["rounds"],
+        alternativeAuthorModelIds: [],
+      },
+    });
+    expect(rest).toEqual([]);
+    expect(note).toContain("stated 9 of 34 reference accomplishments (26%). The bar is 85%.");
+    expect(note).toContain("This run uses a different number of rounds");
+  });
+
   it("adds no note in owner-token mode, where the estimate has no plan or balance", () => {
     const { plan: _plan, balance: _balance, ...bare } = syntheticEstimate;
     expect(estimateNotes(bare)).toEqual([]);

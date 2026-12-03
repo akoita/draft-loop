@@ -60,6 +60,10 @@
       "types": "./src/locale-format.ts",
       "import": "./src/locale-format.ts"
     },
+    "./writer-recall-note": {
+      "types": "./src/writer-recall-note.ts",
+      "import": "./src/writer-recall-note.ts"
+    },
     "./i18n": {
       "types": "./src/i18n.tsx",
       "import": "./src/i18n.tsx"

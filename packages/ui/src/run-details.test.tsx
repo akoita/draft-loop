@@ -529,3 +529,27 @@ describe("Claude's refusal fallback on Run details (#3120)", () => {
     expect(drawerOf(render(fixture))).not.toContain("declined the");
   });
 });
+
+describe("the recorded evaluation of the run's writer (#3388)", () => {
+  it("shows for a writer below the recall bar and says how the run differs", async () => {
+    const { WriterRecallNote } = await import("./run-details.js");
+    const html = renderToStaticMarkup(
+      <WriterRecallNote
+        recorded={{ author: "claude-haiku-5-5", critic: "gpt-6-luna" }}
+        rounds={1}
+      />,
+    );
+    expect(html).toContain("stated 9 of 34 reference accomplishments (26%). The bar is 85%.");
+    expect(html).toContain("This run uses a different critic, so its result may differ.");
+  });
+
+  it("shows nothing for a writer without a record or for a run with no recorded models", async () => {
+    const { WriterRecallNote } = await import("./run-details.js");
+    expect(
+      renderToStaticMarkup(
+        <WriterRecallNote recorded={{ author: "claude-opus-5-5", critic: "x" }} rounds={1} />,
+      ),
+    ).toBe("");
+    expect(renderToStaticMarkup(<WriterRecallNote recorded={null} rounds={1} />)).toBe("");
+  });
+});

@@ -68,6 +68,16 @@ later drafts are scored against the same list.
 | 2026-10-30 | F   | Claude Haiku 5.5 author and Claude Sonnet 5.5 critic, self-hosted stack, 1 round, US$2 limit | 9 / 34 (26%)  | 8 / 13 / 11 / 13                 | 0     | 495 words against 1,615                      | Not recorded         |
 | 2026-10-30 | G   | Anthropic-only Standard pair (Claude Opus 5.5 author, Claude Sonnet 5.5 critic v6), self-hosted stack, ready after round 1, US$4 limit | 19 / 34 (56%) | 11 / 12 / 11 / 12                | 0     | 1,931 words against 1,540; passes every check | Not recorded        |
 
+### Records the screens read
+
+A row whose writer scored below the 85% recall bar can be shown to the person
+before a run. Copy the row into `writerRecallRecords` in
+`packages/domain/src/writer-recall-record.ts`: writer model, critic model,
+rounds, prompt versions where recorded, date and result. The run estimate
+(screen, API and `estimate_run`) and Run details then show one note for that
+writer and say when the running configuration differs. The note names another
+writer only when that writer's own latest record meets the bar.
+
 ### Baseline observations, reference A
 
 - The 17 missed accomplishments are concentrated in the candidate's most

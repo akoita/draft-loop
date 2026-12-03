@@ -264,6 +264,11 @@ msgstr "{0, plural, one {# autre constat bloquant ne figure pas ici. Il est dans
 msgid "{0, plural, one {# relevant excerpt} other {# relevant excerpts}} selected from {1, plural, one {# career-evidence source} other {# career-evidence sources}}"
 msgstr "{0, plural, one {# extrait pertinent sélectionné} other {# extraits pertinents sélectionnés}} dans {1, plural, one {# source d’éléments de parcours} other {# sources d’éléments de parcours}}"
 
+#. placeholder {0}: view.rounds
+#: packages/ui/src/writer-recall-note.ts
+msgid "{0, plural, one {# round} other {# rounds}}"
+msgstr "{0, plural, one {# tour} other {# tours}}"
+
 #. placeholder {0}: theme.proofCount
 #: packages/ui/src/run-details.tsx
 msgid "{0, plural, one {# supporting accomplishment} other {# supporting accomplishments}}"
@@ -1105,6 +1110,10 @@ msgstr "Un fichier PDF, DOCX, Markdown ou texte brut. Seul son texte est conserv
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "A question from the critic on an application"
 msgstr "Une question du relecteur sur une candidature"
+
+#: packages/ui/src/writer-recall-note.ts
+msgid "A recorded evaluation met the bar with this writer: {names}."
+msgstr "Une évaluation enregistrée a atteint le seuil avec ce rédacteur : {names}."
 
 #: packages/ui/src/opportunity-brief-review-model.ts
 msgid "A requirement can be at most {maximumRequirementTextLength} characters."
@@ -4656,6 +4665,10 @@ msgstr "Importer une politique propre à l’opportunité ne modifie pas la poli
 #: packages/ui/src/home.tsx
 msgid "Importing…"
 msgstr "Import…"
+
+#: packages/ui/src/writer-recall-note.ts
+msgid "In a recorded evaluation on {date}, a CV written by {author} (critic {critic}, {rounds}) stated {recalled} of {total} reference accomplishments ({recallPercent}%). The bar is {barPercent}%."
+msgstr "Lors d’une évaluation enregistrée le {date}, un CV rédigé par {author} (relecteur {critic}, {rounds}) a repris {recalled} des {total} réalisations de référence ({recallPercent} %). Le seuil est de {barPercent} %."
 
 #: packages/ui/src/home-model.ts
 msgid "In progress"
@@ -11025,6 +11038,18 @@ msgstr "Cette exécution demande plus de crédits"
 #: apps/web/src/credits-model.ts
 msgid "This run uses {0}."
 msgstr "Cette exécution utilise {0}."
+
+#: packages/ui/src/writer-recall-note.ts
+msgid "This run uses a different critic and number of rounds, so its result may differ."
+msgstr "Cette exécution utilise un autre relecteur et un autre nombre de tours : son résultat peut différer."
+
+#: packages/ui/src/writer-recall-note.ts
+msgid "This run uses a different critic, so its result may differ."
+msgstr "Cette exécution utilise un autre relecteur : son résultat peut différer."
+
+#: packages/ui/src/writer-recall-note.ts
+msgid "This run uses a different number of rounds, so its result may differ."
+msgstr "Cette exécution utilise un autre nombre de tours : son résultat peut différer."
 
 #. placeholder {0}: parts.length > 0 ? parts.join(t` and `) : t`material the run would use`
 #: apps/web/src/screening-model.ts

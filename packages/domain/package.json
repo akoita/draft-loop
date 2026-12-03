@@ -35,6 +35,10 @@
       "types": "./src/run-span.ts",
       "import": "./src/run-span.ts"
     },
+    "./writer-recall-record": {
+      "types": "./src/writer-recall-record.ts",
+      "import": "./src/writer-recall-record.ts"
+    },
     "./fact-usage": {
       "types": "./src/fact-usage.ts",
       "import": "./src/fact-usage.ts"
