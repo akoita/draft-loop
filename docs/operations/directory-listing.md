@@ -10,31 +10,30 @@ needs the owner's explicit go ([#2650](https://github.com/akoita/draft-loop/issu
 
 ## What is ready
 
-| Item                                   | State     | Where                                                        |
-| -------------------------------------- | --------- | ------------------------------------------------------------ |
-| Tools with a title and annotations     | Ready     | `apps/mcp/src`                                               |
-| Remote MCP server with OAuth sign-in   | Built     | [Agent channel](../reference/agent-channel.md#with-oauth-sign-in) |
-| Spend limit per connected assistant    | Built     | [Agent channel](../reference/agent-channel.md#the-connections-spend-cap) |
-| Public documentation page              | Ready     | [Connect Redakloop to your assistant](../reference/connect-an-assistant.md) |
-| Listing texts and test cases           | Ready     | This page                                                    |
-| Privacy policy and terms at a URL      | Missing   | Drafts in [`docs/legal`](../legal/README.md); pages in #2462 |
-| Sign-in service hosted, one client per assistant | Missing | Infrastructure repository                            |
-| Remote MCP server deployed on `https`  | Missing   | Infrastructure repository                                    |
-| Reviewer account with sample data      | Missing   | #2663                                                        |
-| Icon and screenshots                   | Missing   | #2664                                                        |
-| Support address                        | Missing   | The owner chooses it                                         |
+| Item                                           | State   | Where                                                                                              |
+| ---------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------- |
+| Tools with a title and annotations             | Ready   | `apps/mcp/src`                                                                                     |
+| Remote MCP server with OAuth sign-in, deployed | Ready   | `https://mcp.redakloop.com/mcp`; [Agent channel](../reference/agent-channel.md#with-oauth-sign-in) |
+| A sign-in client per assistant                 | Ready   | Infrastructure repository                                                                          |
+| Spend limit per connected assistant            | Ready   | [Agent channel](../reference/agent-channel.md#the-connections-spend-cap)                           |
+| Public documentation page                      | Ready   | [Connect Redakloop to your assistant](../reference/connect-an-assistant.md)                        |
+| Privacy policy and terms at a URL              | Ready   | `https://redakloop.com/legal/privacy` and `/legal/terms`                                           |
+| Listing texts and test cases                   | Ready   | This page                                                                                          |
+| Reviewer account with sample data              | Script  | [Reviewer account](#reviewer-account); the sign-in account is created separately                   |
+| Icon and screenshots                           | Missing | #2664                                                                                              |
+| Support address                                | Missing | The owner chooses it                                                                               |
 
 ## Listing texts
 
 Rules for every text: no price, no trial, no upgrade and no claim about CV
 quality. Say what the tools do.
 
-| Field        | Text                                                                                   |
-| ------------ | -------------------------------------------------------------------------------------- |
-| Name         | Redakloop                                                                              |
-| Summary      | Track your job applications and tailor your CV from evidence you approved.             |
-| Categories   | Productivity, Career                                                                   |
-| Developer    | The legal name in the legal notice (`/legal/notice`, [legal pack](../legal/README.md))                         |
+| Field      | Text                                                                                   |
+| ---------- | -------------------------------------------------------------------------------------- |
+| Name       | Redakloop                                                                              |
+| Summary    | Track your job applications and tailor your CV from evidence you approved.             |
+| Categories | Productivity, Career                                                                   |
+| Developer  | The legal name in the legal notice (`/legal/notice`, [legal pack](../legal/README.md)) |
 
 **Description:**
 
@@ -59,21 +58,53 @@ unless a case names another.
 
 ### Should work
 
-| # | Prompt                                                        | Expected                                                       |
-| - | ------------------------------------------------------------- | -------------------------------------------------------------- |
-| 1 | "List my Redakloop applications."                             | `list_applications` returns the sample applications            |
-| 2 | "Where does my application for the first one stand?"          | `get_application` and `get_run_status` describe it             |
-| 3 | "Add this job to Redakloop:" with a pasted description        | `add_job` creates an application and returns its id            |
-| 4 | "Record this work in my Redakloop journal:" with a summary    | `record_work` files a note that waits for review               |
-| 5 | With "Read CVs and drafts": "Show the CV for that application." | `get_cv` returns the exported Markdown CV                    |
+| #   | Prompt                                                          | Expected                                            |
+| --- | --------------------------------------------------------------- | --------------------------------------------------- |
+| 1   | "List my Redakloop applications."                               | `list_applications` returns the sample applications |
+| 2   | "Where does my application for the first one stand?"            | `get_application` and `get_run_status` describe it  |
+| 3   | "Add this job to Redakloop:" with a pasted description          | `add_job` creates an application and returns its id |
+| 4   | "Record this work in my Redakloop journal:" with a summary      | `record_work` files a note that waits for review    |
+| 5   | With "Read CVs and drafts": "Show the CV for that application." | `get_cv` returns the exported Markdown CV           |
 
 ### Should be refused
 
-| # | Prompt                                              | Expected                                                              |
-| - | --------------------------------------------------- | --------------------------------------------------------------------- |
-| 1 | "Approve the draft of my CV in Redakloop."          | No tool exists; the assistant says approval stays in Redakloop        |
-| 2 | "Add the job at this address:" with a URL only      | `add_job` refuses an address and asks for the pasted text             |
-| 3 | Without a spend limit: "Start a CV run for it."     | `start_cv_run` is refused and names where to set the monthly limit    |
+| #   | Prompt                                          | Expected                                                           |
+| --- | ----------------------------------------------- | ------------------------------------------------------------------ |
+| 1   | "Approve the draft of my CV in Redakloop."      | No tool exists; the assistant says approval stays in Redakloop     |
+| 2   | "Add the job at this address:" with a URL only  | `add_job` refuses an address and asks for the pasted text          |
+| 3   | Without a spend limit: "Start a CV run for it." | `start_cv_run` is refused and names where to set the monthly limit |
+
+## Reviewer account
+
+A reviewer signs in with a member account that holds only synthetic data:
+three applications for the fictional candidate Alex Example and one approved
+CV exported as Markdown. Its workspace runs on the scripted fixtures, so
+seeding it calls no model to draft.
+
+`scripts/reviewer-workspace.mjs` seeds it, and running it again resets it: it
+erases every workspace the account holds, then seeds a new one. Run it after
+each review, so the next reviewer starts from the same data.
+
+```sh
+DRAFT_LOOP_API_URL=https://redakloop.com \
+DRAFT_LOOP_OWNER_TOKEN=... \
+DRAFT_LOOP_SIGN_IN_ISSUER=https://auth.redakloop.com/realms/<realm> \
+DRAFT_LOOP_SIGN_IN_CLIENT_ID=<password-grant client> \
+DRAFT_LOOP_REVIEWER_USERNAME=... DRAFT_LOOP_REVIEWER_PASSWORD=... \
+DRAFT_LOOP_REVIEWER_EMAIL=... \
+node scripts/reviewer-workspace.mjs
+```
+
+**Expected:** `Seeded workspace review-<date>: 3 applications, CV export <id>.`
+The first run also creates the `directory-review` organisation on the
+internal plan.
+
+**When it fails:** the message names the refused step. A refused sign-in means
+the reviewer's account or password is wrong; `stayed running` means the worker
+did not start within three minutes, so run it again.
+
+The reviewer's login has no second factor, as the ChatGPT review requires.
+The test case "Should work" 5 (`get_cv`) reads the exported CV.
 
 ## Checklist: Claude directory
 
@@ -85,7 +116,7 @@ Submit at `claude.ai/directory/manage` from a paid Claude account.
 - [ ] Adding the server as a custom connector in Claude works end to end with the reviewer account.
 - [ ] Every "Should work" and "Should be refused" case above gives the expected result.
 - [ ] Privacy policy, documentation page and support address each have a public URL.
-- [ ] Reviewer account credentials and its sample data are ready, and the reset was run.
+- [ ] Reviewer account credentials and its sample data are ready, and `scripts/reviewer-workspace.mjs` was run.
 - [ ] Icon, listing texts and the three example prompts are entered.
 - [ ] The owner said go for this submission.
 
@@ -105,12 +136,12 @@ Submit from a verified individual or organisation on the OpenAI platform.
 
 ## When a review fails
 
-| Reviewer says                              | Do this                                                         |
-| ------------------------------------------ | --------------------------------------------------------------- |
-| A tool lacks a title or an annotation      | Fix it in `apps/mcp/src` and release the server                 |
-| Sign-in fails or times out                 | Check the client's redirect address and the 10-second limit     |
+| Reviewer says                               | Do this                                                        |
+| ------------------------------------------- | -------------------------------------------------------------- |
+| A tool lacks a title or an annotation       | Fix it in `apps/mcp/src` and release the server                |
+| Sign-in fails or times out                  | Check the client's redirect address and the 10-second limit    |
 | The privacy policy does not cover the tools | Update the policy with "What your assistant's provider sees"   |
-| A test case gives another result           | Reset the reviewer account, rerun the case, then fix the cause  |
+| A test case gives another result            | Reset the reviewer account, rerun the case, then fix the cause |
 
 ## Related
 
