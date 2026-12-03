@@ -12,7 +12,10 @@ import {
   createProviderOpportunityExtractionPort,
   opportunityExtractionPromptVersion,
 } from "./local-extraction-ports.js";
-import { processOpportunityExtraction } from "./opportunity-extraction.js";
+import {
+  type OpportunityExtractionPort,
+  processOpportunityExtraction,
+} from "./opportunity-extraction.js";
 import { catalogModelPricing } from "./provider-model-pricing.js";
 
 /*
@@ -67,7 +70,8 @@ if (boundUsd * repetitions > capUsd) {
 }
 
 let spentUsd = 0;
-const port = createProviderOpportunityExtractionPort(
+let lastError: unknown;
+const providerPort = createProviderOpportunityExtractionPort(
   { authorCompany: company, authorModel: modelId },
   {
     allowProviderData: true,
@@ -78,6 +82,17 @@ const port = createProviderOpportunityExtractionPort(
     },
   },
 );
+// The extraction turns any failure into an issue; keep the provider's error to say why.
+const port: OpportunityExtractionPort = {
+  extract: async (request) => {
+    try {
+      return await providerPort.extract(request);
+    } catch (error) {
+      lastError = error;
+      throw error;
+    }
+  },
+};
 const out = values.out === undefined ? undefined : resolve(values.out);
 if (out !== undefined) mkdirSync(out, { recursive: true });
 
@@ -87,6 +102,7 @@ process.stdout.write(
 let failures = 0;
 let failedCalls = 0;
 for (let index = 1; index <= repetitions; index += 1) {
+  lastError = undefined;
   const result = await processOpportunityExtraction(port, {
     operationId: `brief-extraction-check-${index}`,
     sources: [
@@ -105,8 +121,12 @@ for (let index = 1; index <= repetitions; index += 1) {
   }
   if (result.issues.some(({ code }) => code === "extraction-failure")) {
     failedCalls += 1;
-    process.stdout.write(`call ${index}: the extraction failed; no brief to check\n`);
-    continue;
+    const reason =
+      lastError instanceof Error
+        ? `${lastError.name}: ${lastError.message}`
+        : "the model's answer did not fit the extraction schema";
+    process.stdout.write(`call ${index}: the extraction failed (${reason}); stopping\n`);
+    break;
   }
   const entries: BriefCoverageEntry[] = [
     ...result.responsibilities.map(({ text: entryText, excerpt }) => ({
@@ -136,6 +156,6 @@ for (let index = 1; index <= repetitions; index += 1) {
   process.stdout.write(`${report.join("; ")}\n`);
 }
 process.stdout.write(
-  `brief extraction: ${failures} of ${repetitions - failedCalls} briefs failed the check, ${failedCalls} calls failed; estimated US$${spentUsd.toFixed(4)}\n`,
+  `brief extraction: ${failures} briefs failed the check, ${failedCalls} calls failed; estimated US$${spentUsd.toFixed(4)}\n`,
 );
 if (failures > 0 || failedCalls > 0) process.exitCode = 1;
