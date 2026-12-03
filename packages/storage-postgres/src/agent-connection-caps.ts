@@ -50,6 +50,17 @@ export function createAgentConnectionCapStore(client: SqlSession): AgentConnecti
         [workspaceId, clientId, at],
       );
     },
+    adopt: async (input) => {
+      const cap = requireAgentConnectionCap(input);
+      const rows = await client.query(
+        `INSERT INTO agent_connection_caps (workspace_id, client_id, monthly_cap_cents, updated_at)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (tenant_id, workspace_id, client_id) DO NOTHING
+         RETURNING 1`,
+        [cap.workspaceId, cap.clientId, cap.monthlyCapCents, cap.updatedAt],
+      );
+      return rows.length > 0;
+    },
     get: async (workspaceId, clientId) => {
       const [row] = await client.query(
         `SELECT ${columns} FROM agent_connection_caps WHERE workspace_id = $1 AND client_id = $2`,
@@ -66,8 +77,13 @@ export function createAgentConnectionCapStore(client: SqlSession): AgentConnecti
       return rows.map(capOf);
     },
     remove: async (workspaceId, clientId) => {
+      // The row stays without a cap, so the connection is still listed and gets no default.
       const rows = await client.query(
-        `DELETE FROM agent_connection_caps WHERE workspace_id = $1 AND client_id = $2 RETURNING 1`,
+        `UPDATE agent_connection_caps
+            SET monthly_cap_cents = NULL, spend_month = NULL, spent_cents = 0,
+                spend_keys = '{}'::jsonb
+          WHERE workspace_id = $1 AND client_id = $2 AND monthly_cap_cents IS NOT NULL
+          RETURNING 1`,
         [workspaceId, clientId],
       );
       return rows.length > 0;

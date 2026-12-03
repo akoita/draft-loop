@@ -493,8 +493,8 @@ sequenceDiagram
   `jobs:write`. `drafts:read`, `runs:start`, `evidence:write` and
   `profile:suggest` are granted only when the person adds them.
 - **Runs and drafts.** With `runs:start`, the assistant starts them within
-  [the connection's spend cap](#the-connections-spend-cap). Without a cap, the
-  tool tells the person to set one in Settings > Agents.
+  [the connection's spend cap](#the-connections-spend-cap): $5 a month by
+  default, which the person changes or removes in Settings > Agents.
 - **Workspace.** The tools act in the signed-in person's workspace. A person
   who reaches several gets the first by id; choosing one is not built.
 - **Token check.** Before any tool runs, the server checks the token itself:
@@ -560,15 +560,17 @@ its own client. The API treats that token as an **agent grant**:
   `draftloop:<scope>`, such as `draftloop:applications:read`. A token of any
   client other than the web screen's is a grant, even with no scope.
 - **Spending needs a cap.** A grant with `runs:start` starts a run or a draft
-  only within the monthly cap its person set for that assistant in the
-  workspace. Without a cap it answers `429`, like a token past its cap.
+  only within the monthly cap that assistant has in the workspace. After the
+  person removes the cap it answers `429`, like a token past its cap.
 
 ### The connection's spend cap
 
-The person sets the cap in **Settings > Agents**, on the
-assistant's row of **Connected agents**. An assistant that asks to spend
-without a cap is refused and listed there, waiting for a limit, so nobody
-types its id. One cap holds for one workspace and one assistant client.
+The first time an assistant asks to spend in a workspace, its connection
+gets a $5 monthly cap, so it works at once within a small limit. The person
+changes the cap in **Settings > Agents**, on the assistant's row of
+**Connected agents**. After the person removes it, the assistant is refused
+and stays listed there without a cap, and never gets the default again. One
+cap holds for one workspace and one assistant client.
 
 The screen calls these routes from the person's own sign-in; an assistant
 never reaches them.

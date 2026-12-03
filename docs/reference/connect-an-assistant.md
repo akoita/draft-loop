@@ -53,15 +53,13 @@ The assistant can never do these, whatever you grant:
 
 ## Spending
 
-Starting a CV run or a draft costs model usage on your account. An assistant
-starts none until you set its monthly limit:
+Starting a CV run or a draft costs model usage on your account. The first
+time your assistant starts one, it gets a limit of $5 a month. To change it:
 
-1. Ask your assistant to start something once. Without a limit it is refused,
-   and it then appears in Redakloop.
-2. In Redakloop, open **Settings > Agents**. Under **Connected
-   agents**, find your assistant's row: it says "No limit yet".
-3. Select **Set a limit**, type a monthly limit in US dollars and select
-   **Save limit**.
+1. In Redakloop, open **Settings > Agents**.
+2. Under **Connected agents**, find your assistant's row.
+3. Change its monthly limit in US dollars and save it, or remove it. Without
+   a limit the assistant starts nothing, and it gets no new default.
 
 Each run
 counts at your workspace's cost limit per run, and each draft at its cost
@@ -95,13 +93,13 @@ disconnect.
 
 ## When it fails
 
-| The assistant says                     | What to do                                     |
-| -------------------------------------- | ---------------------------------------------- |
-| It was not granted a permission        | Connect again and add that permission          |
-| It has no monthly spend cap            | Set its limit in Settings > Agents             |
-| It reached its monthly cap             | Raise the limit, or wait for next month        |
-| The account has no Redakloop workspace | Sign up in Redakloop first, then connect again |
-| It needs an export to read your CV     | Approve the CV and export it in Redakloop      |
+| The assistant says                     | What to do                                          |
+| -------------------------------------- | --------------------------------------------------- |
+| It was not granted a permission        | Connect again and add that permission               |
+| It has no monthly spend cap            | Set its limit in Settings > Agents (you removed it) |
+| It reached its monthly cap             | Raise the limit, or wait for next month             |
+| The account has no Redakloop workspace | Sign up in Redakloop first, then connect again      |
+| It needs an export to read your CV     | Approve the CV and export it in Redakloop           |
 
 ## Related
 
