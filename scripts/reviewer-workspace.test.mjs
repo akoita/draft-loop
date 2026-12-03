@@ -97,6 +97,11 @@ describe("reviewer workspace", () => {
       if (call.pathname.startsWith("/v1/operator/")) assert.equal(call.token, "Bearer owner");
       else if (call.pathname.startsWith("/v1/")) assert.equal(call.token, "Bearer member");
     }
+    const added = api.calls.find((call) => call.pathname.endsWith("/applications"));
+    assert.deepEqual(JSON.parse(added.body), {
+      name: reviewerJobs[0].name,
+      jobText: reviewerJobs[0].posting,
+    });
     const decisions = api.calls
       .filter((call) => call.pathname.includes("/findings/"))
       .map((call) => JSON.parse(call.body).decision);
