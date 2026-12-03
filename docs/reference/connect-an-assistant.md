@@ -4,10 +4,9 @@ This page is for a candidate who wants Claude, ChatGPT or another assistant to
 work with their Redakloop account. It says what the assistant can do, what it
 sees, and how to stop it.
 
-**Status:** the connection is built and tested in the code. The hosted
-service does not offer it yet, because its sign-in service and its MCP server
-are not deployed. Today it works with a
-[self-hosted server](agent-channel.md#set-it-up) and an agent token.
+The hosted service exposes Redakloop at `https://mcp.redakloop.com/mcp`.
+Your assistant needs a configured OAuth connection. A
+[self-hosted server](agent-channel.md#set-it-up) uses an agent token.
 
 ## How it works
 

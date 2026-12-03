@@ -127,12 +127,45 @@ Submit from a verified individual or organisation on the OpenAI platform.
 - [ ] Every item of the Claude checklist that is not specific to Claude.
 - [ ] The sign-in service has a client for ChatGPT with its redirect address.
 - [ ] The server's domain is verified on the OpenAI platform.
-- [ ] The plugin ZIP holds `plugin.json` and `mcp.json` pointing at the production address.
+- [ ] The ZIP built from [the ChatGPT plugin package](../../plugins/redakloop-chatgpt) imports and connects to production.
 - [ ] The reviewer login needs no sign-up and no second factor.
 - [ ] A video walkthrough of the test cases is recorded.
 - [ ] No text in the plugin or the listing sells a plan, shows a price or promotes an upgrade.
 - [ ] Availability for users in the European Economic Area is checked on OpenAI's own pages.
 - [ ] The owner said go for this submission.
+
+### Package and test privately
+
+To test the hosted tools in ChatGPT, open [ChatGPT Plugins](https://chatgpt.com/plugins)
+in the account you will use for the test. Find the existing Redakloop MCP
+connection or choose **+ > Add custom MCP server**. Use
+`https://mcp.redakloop.com/mcp`, choose OAuth, and enter the deployed
+`redakloop-chatgpt` client ID and its secret in ChatGPT's connection form.
+Sign in to Redakloop and check that `list_applications` appears in the plugin's
+tools. Install the plugin, then select **@Redakloop** in a new conversation and
+ask it to list the reviewer account's three sample applications.
+
+If ChatGPT opens a prompt but cannot access Redakloop, check the plugin's tool
+list and sign-in state. The prompt can appear before the tools are connected.
+See [OpenAI's private testing instructions](https://developers.openai.com/plugins/deploy/connect-chatgpt).
+
+### Package for the Developer Portal
+
+From the repository root, create a ZIP:
+
+```sh
+package_dir=$(mktemp -d)
+(cd plugins/redakloop-chatgpt && zip -r "$package_dir/redakloop-chatgpt.zip" plugin.json mcp.json assets)
+printf '%s\n' "$package_dir/redakloop-chatgpt.zip"
+```
+
+In the OpenAI Developer Portal, upload the ZIP and open **MCPs**. Select
+**Connect** for Redakloop and enter the deployed `redakloop-chatgpt` client's
+secret in the portal's OAuth field. Confirm that the callback shown for the
+connection is registered in the identity provider. Sign in with the reviewer
+account and check that `list_applications` returns the three sample applications.
+If sign-in fails, check the callback, client secret and requested scopes.
+See [OpenAI's connection instructions](https://developers.openai.com/plugins/deploy/submission#mcp).
 
 ## When a review fails
 
