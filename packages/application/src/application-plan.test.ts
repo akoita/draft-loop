@@ -361,7 +361,8 @@ describe("provider application planner", () => {
   it("caps the plan at its own budget, or at the selected profile's budget", async () => {
     const legacy = plannerWith([aliased(plan)]);
     await legacy.planner.plan(request(legacy.context));
-    expect(legacy.requests[0]?.maxOutputTokens).toBe(4_096);
+    // Room for a writer that thinks before it answers: 4,096 stopped one call in five (#3390).
+    expect(legacy.requests[0]?.maxOutputTokens).toBe(16_384);
 
     // Profile-aware adapters reject a request budget that differs from the profile's.
     const profiled = plannerWith([aliased(plan)], { runtime: { maxOutputTokens: 32_768 } });
