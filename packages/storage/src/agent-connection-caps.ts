@@ -46,10 +46,18 @@ export interface AgentConnectionCapStore {
    * list and sets its limit there; a connection already kept is left as it is.
    */
   note(workspaceId: string, clientId: string, at: string): Promise<void>;
+  /**
+   * Gives a connection the workspace has never kept its first cap, the default; false, changing
+   * nothing, when the workspace keeps it already, with a cap or after its cap was removed.
+   */
+  adopt(cap: AgentConnectionCapInput): Promise<boolean>;
   get(workspaceId: string, clientId: string): Promise<AgentConnectionCap | undefined>;
   /** A workspace's caps, by client id. */
   list(workspaceId: string): Promise<readonly AgentConnectionCap[]>;
-  /** Removes a cap and its spend; false when the workspace holds none for the client. */
+  /**
+   * Removes a cap and its spend; false when the workspace holds none for the client. The
+   * connection stays listed without a cap, so it starts nothing and gets no default again.
+   */
   remove(workspaceId: string, clientId: string): Promise<boolean>;
   /**
    * Reserves `cents` against the connection's cap for `month`, once per `key`. Atomic, so two
@@ -124,6 +132,13 @@ export function createMemoryAgentConnectionCapStore(): AgentConnectionCapStore {
       const id = idOf(workspaceId, clientId);
       if (!caps.has(id)) caps.set(id, { workspaceId, clientId, updatedAt: at });
     },
+    adopt: async (input) => {
+      const cap = requireAgentConnectionCap(input);
+      const id = idOf(cap.workspaceId, cap.clientId);
+      if (caps.has(id)) return false;
+      caps.set(id, cap);
+      return true;
+    },
     get: async (workspaceId, clientId) => caps.get(idOf(workspaceId, clientId)),
     list: async (workspaceId) =>
       [...caps.values()]
@@ -131,8 +146,11 @@ export function createMemoryAgentConnectionCapStore(): AgentConnectionCapStore {
         .sort((a, b) => a.clientId.localeCompare(b.clientId)),
     remove: async (workspaceId, clientId) => {
       const id = idOf(workspaceId, clientId);
+      const cap = caps.get(id);
+      if (cap?.monthlyCapCents === undefined) return false;
       keys.delete(id);
-      return caps.delete(id);
+      caps.set(id, { workspaceId, clientId, updatedAt: cap.updatedAt });
+      return true;
     },
     reserveSpend: async ({ workspaceId, clientId, month, key, cents }) => {
       const id = idOf(workspaceId, clientId);

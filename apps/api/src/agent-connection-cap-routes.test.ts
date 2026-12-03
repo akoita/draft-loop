@@ -275,32 +275,47 @@ describe("assistant connection caps", () => {
     ]);
   });
 
-  it("refuses a connection without a cap, and one cap never serves another assistant", async () => {
+  it("gives a new connection the default cap, and refuses one whose cap was removed", async () => {
     const api = await signInApi(createMemoryAgentConnectionCapStore());
     await setCap(api, 5);
+    const other = await assistant("draftloop:runs:start", "another-assistant");
 
-    const other = await start(
-      api,
-      await assistant("draftloop:runs:start", "another-assistant"),
-      "key-00000001",
-    );
-    expect(other.statusCode).toBe(429);
-    expect(other.json().error.message).toContain("no monthly spend cap");
-    expect(other.json().error.message).toContain('"another-assistant"');
-    // The assistant now waits in the list, without a cap, for the person to set one (#2785).
-    const listed = await api.inject({ method: "GET", url: connections, headers: await person() });
+    // A connection that never spent before starts within the default $5 cap (owner, 2026-12-03).
+    expect((await start(api, other, "key-00000001")).statusCode).toBe(201);
+    let listed = await api.inject({ method: "GET", url: connections, headers: await person() });
     expect(listed.json().connections).toEqual([
-      expect.objectContaining({ client_id: "another-assistant", spent_this_month_usd: 0 }),
+      expect.objectContaining({
+        client_id: "another-assistant",
+        monthly_cap_usd: 5,
+        spent_this_month_usd: 2,
+      }),
       expect.objectContaining({ client_id: "assistant", monthly_cap_usd: 5 }),
     ]);
+
+    // Once the person removes its cap it starts nothing, and waits in the list (#2785).
+    const removed = await api.inject({
+      method: "DELETE",
+      url: `${connections}?client_id=another-assistant`,
+      headers: await person(),
+    });
+    expect(removed.statusCode).toBe(204);
+    const refused = await start(api, other, "key-00000002");
+    expect(refused.statusCode).toBe(429);
+    expect(refused.json().error.message).toContain("no monthly spend cap");
+    expect(refused.json().error.message).toContain('"another-assistant"');
+    listed = await api.inject({ method: "GET", url: connections, headers: await person() });
+    expect(listed.json().connections[0]).toMatchObject({
+      client_id: "another-assistant",
+      spent_this_month_usd: 0,
+    });
     expect(listed.json().connections[0]).not.toHaveProperty("monthly_cap_usd");
     const unscoped = await start(
       api,
       await assistant("draftloop:applications:read"),
-      "key-00000002",
+      "key-00000003",
     );
     expect(unscoped.statusCode).toBe(403);
-    expect(begun).toEqual([]);
+    expect(begun).toHaveLength(1);
   });
 
   it("tells the assistant what it may still spend in the estimate", async () => {

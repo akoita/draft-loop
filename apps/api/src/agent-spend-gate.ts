@@ -57,10 +57,18 @@ export interface AgentSpendGateOptions {
   readonly budgetCeiling: RunBudgetCeiling;
   /** The most one draft of application material may spend, in US dollars. */
   readonly draftMaxCostUsd?: number;
+  /**
+   * The monthly cap, in US dollars, a connection gets the first time it asks to spend, so a new
+   * assistant works within a small limit at once; the person changes or removes it in Settings.
+   */
+  readonly defaultConnectionCapUsd?: number;
   readonly now?: () => Date;
 }
 
 const usd = (cents: number) => cents / 100;
+
+/** A new assistant connection's monthly cap until the person changes it (owner, 2026-12-03). */
+export const defaultAgentConnectionCapUsd = 5;
 
 /** Dollars to whole cents, rounded up so a reservation never falls short of the limit. */
 export function centsOf(amountUsd: number): number {
@@ -81,6 +89,8 @@ interface Ledger {
   reserve(month: string, key: string, cents: number): Promise<AgentSpendOutcome>;
   /** Lists a connection without a cap in Settings, where its limit is set (#2785). */
   noteWithoutCap?(): Promise<void>;
+  /** Gives a connection never seen before its default cap; true when it did. */
+  adoptDefault?(): Promise<boolean>;
   release(month: string, key: string, cents: number): Promise<void>;
 }
 
@@ -98,6 +108,7 @@ export function registerAgentSpendGate(
     return centsOf(workspace.maxCostUsd ?? options.budgetCeiling.maxCostUsd);
   };
   const draftCents = centsOf(options.draftMaxCostUsd ?? defaultApplicationMaterialMaxCostUsd);
+  const defaultCapCents = centsOf(options.defaultConnectionCapUsd ?? defaultAgentConnectionCapUsd);
   const find = async (
     request: FastifyRequest,
     workspaceId: string,
@@ -119,6 +130,13 @@ export function registerAgentSpendGate(
         release: (month, key, cents) =>
           caps.releaseSpend({ workspaceId, clientId, month, key, cents }),
         noteWithoutCap: () => caps.note(workspaceId, clientId, now().toISOString()),
+        adoptDefault: () =>
+          caps.adopt({
+            workspaceId,
+            clientId,
+            monthlyCapCents: defaultCapCents,
+            updatedAt: now().toISOString(),
+          }),
       };
     }
     const tokens = options.tokensFor?.(request);
@@ -149,7 +167,11 @@ export function registerAgentSpendGate(
     const key = `${rule.charge}:${typeof idempotencyKey === "string" ? idempotencyKey : request.id}`;
     const cents =
       rule.charge === "run" ? await runCents(options.workspaceRoot(token.workspaceId)) : draftCents;
-    const outcome = await ledger.reserve(month, key, cents);
+    let outcome = await ledger.reserve(month, key, cents);
+    if (outcome.outcome === "no_cap" && (await ledger.adoptDefault?.()) === true) {
+      request.log.info({ agentTokenId: token.id }, "agent connection given the default cap");
+      outcome = await ledger.reserve(month, key, cents);
+    }
     if (outcome.outcome === "reserved") {
       held.set(request, { id: token.id, release: () => ledger.release(month, key, cents) });
       request.log.info(

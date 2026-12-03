@@ -96,6 +96,10 @@ export async function expectAgentConnectionCapStore(
   expect(await store.reserveSpend({ ...reservation, key: "run:key-5" })).toEqual({
     outcome: "no_cap",
   });
+  // The connection stays listed without a cap, and gets no default again.
+  expect(await store.get("owner", "assistant-a")).toEqual({ ...assistant, updatedAt: later });
+  expect(await store.adopt({ ...assistant, monthlyCapCents: 500, updatedAt: later })).toBe(false);
+  expect((await store.get("owner", "assistant-a"))?.monthlyCapCents).toBeUndefined();
   // Setting it again starts with no spend: removal erased it.
   expect(
     (await store.set({ ...assistant, monthlyCapCents: 500, updatedAt: later })).spend,
@@ -121,6 +125,26 @@ export async function expectAgentConnectionCapStore(
     "assistant-b",
     "assistant-n",
   ]);
+  // A connection never kept takes the default once; one already kept, noted or capped, does not.
+  expect(
+    await store.adopt({
+      workspaceId: "owner",
+      clientId: "assistant-d",
+      monthlyCapCents: 500,
+      updatedAt: later,
+    }),
+  ).toBe(true);
+  expect((await store.get("owner", "assistant-d"))?.monthlyCapCents).toBe(500);
+  expect(
+    await store.adopt({
+      workspaceId: "owner",
+      clientId: "assistant-n",
+      monthlyCapCents: 500,
+      updatedAt: later,
+    }),
+  ).toBe(false);
+  expect((await store.get("owner", "assistant-n"))?.monthlyCapCents).toBeUndefined();
+  if (other !== undefined) expect(await other.get("owner", "assistant-d")).toBeUndefined();
   // Its limit is then set on its row like any other.
   expect(
     (
