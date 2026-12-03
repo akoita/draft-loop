@@ -183,25 +183,47 @@ export function createDraftsApi(call: WorkspaceApiCall): DraftsApi {
       const { exports } = (await call(`/runs/${pathId(runId, "run")}/exports`, {
         method: "GET",
       })) as { readonly exports: readonly ExportBody[] };
-      const markdown = exports
-        .filter((entry) => entry.format === "markdown")
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
-      if (markdown === undefined) {
+      const newest = (entries: readonly ExportBody[]) =>
+        [...entries].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+      const runPath = `/runs/${pathId(runId, "run")}`;
+      const markdown = newest(exports.filter((entry) => entry.format === "markdown"));
+      if (markdown !== undefined) {
+        const text = (await call(
+          `${runPath}/exports/${pathId(markdown.id, "export")}/content`,
+          { method: "GET" },
+          "text",
+        )) as string;
+        return {
+          application_id: applicationId,
+          run_id: runId,
+          export_id: markdown.id,
+          exported_at: markdown.createdAt,
+          markdown: text,
+        };
+      }
+      // Exported only as Word or PDF: the same approved draft, rendered as Markdown and stored
+      // nowhere. A CV the candidate never exported stays unread (#2569).
+      const exported = newest(exports);
+      if (exported === undefined) {
         throw new WorkJournalApiError(
-          "no_markdown_export",
-          "This CV has no Markdown export; the candidate approves the draft and exports it as Markdown in Redakloop.",
+          "not_exported",
+          "This CV has not been exported yet; the candidate approves the draft and exports it in Redakloop.",
         );
       }
       const text = (await call(
-        `/runs/${pathId(runId, "run")}/exports/${pathId(markdown.id, "export")}/content`,
-        { method: "GET" },
+        `${runPath}/export-preview`,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ format: "markdown" }),
+        },
         "text",
       )) as string;
       return {
         application_id: applicationId,
         run_id: runId,
-        export_id: markdown.id,
-        exported_at: markdown.createdAt,
+        export_id: exported.id,
+        exported_at: exported.createdAt,
         markdown: text,
       };
     },
@@ -223,7 +245,7 @@ export function createDraftsApi(call: WorkspaceApiCall): DraftsApi {
 }
 
 export const getCvDescription =
-  "Read the CV the candidate approved and exported as Markdown for one job application: the newest Markdown export of the run the application uses. Without one, the candidate exports it in Redakloop; never write or change a CV here. Needs the drafts:read scope.";
+  "Read, as Markdown, the CV the candidate approved and exported for one job application: the newest Markdown export of the run the application uses, or, when it was exported only as Word or PDF, the same approved draft rendered as Markdown. A CV never exported is not readable; the candidate exports it in Redakloop. Never write or change a CV here. Needs the drafts:read scope.";
 
 export const listMaterialsDescription =
   "List the cover letters, interview preparation guides and interview question sets the candidate saved for one job application, newest first: id, kind, date and whether they edited it. It returns no text; call get_material for one. Needs the drafts:read scope.";

@@ -29,13 +29,13 @@ An assistant cannot create a Redakloop account. Sign up in Redakloop first.
 
 ## What each permission allows
 
-| Permission              | Asked by default | The assistant can                                                              |
-| ----------------------- | ---------------- | ------------------------------------------------------------------------------ |
-| Work journal            | Yes              | Record notable work as a note you review, and list its notes by title          |
-| Read applications       | Yes              | List your job applications, read a job description and follow a CV run         |
-| Add jobs                | Yes              | Add a job application from a job description you paste                         |
-| Read CVs and drafts     | No               | Read a CV you exported and your saved cover letters and interview preparation  |
-| Start runs and drafts   | No               | Start a CV run and draft a cover letter or interview questions, within a limit |
+| Permission            | Asked by default | The assistant can                                                              |
+| --------------------- | ---------------- | ------------------------------------------------------------------------------ |
+| Work journal          | Yes              | Record notable work as a note you review, and list its notes by title          |
+| Read applications     | Yes              | List your job applications, read a job description and follow a CV run         |
+| Add jobs              | Yes              | Add a job application from a job description you paste                         |
+| Read CVs and drafts   | No               | Read a CV you exported and your saved cover letters and interview preparation  |
+| Start runs and drafts | No               | Start a CV run and draft a cover letter or interview questions, within a limit |
 
 The tool behind each permission is listed in the
 [agent channel reference](agent-channel.md#job-applications-and-runs).
@@ -85,7 +85,7 @@ under its own privacy terms.
 
 | To                               | Do this                                                                |
 | -------------------------------- | ---------------------------------------------------------------------- |
-| Stop the assistant from spending | In Settings > Agents, select **Stop spending** for it        |
+| Stop the assistant from spending | In Settings > Agents, select **Stop spending** for it                  |
 | Change what it may do            | Disconnect it in your assistant, then connect again with other choices |
 | Disconnect it                    | Remove Redakloop in your assistant's connector settings                |
 
@@ -95,13 +95,13 @@ disconnect.
 
 ## When it fails
 
-| The assistant says                         | What to do                                                |
-| ------------------------------------------ | --------------------------------------------------------- |
-| It was not granted a permission            | Connect again and add that permission                     |
-| It has no monthly spend cap                | Set its limit in Settings > Agents              |
-| It reached its monthly cap                 | Raise the limit, or wait for next month                   |
-| The account has no Redakloop workspace     | Sign up in Redakloop first, then connect again            |
-| It needs a Markdown export to read your CV | Export the CV as Markdown in Redakloop                    |
+| The assistant says                     | What to do                                     |
+| -------------------------------------- | ---------------------------------------------- |
+| It was not granted a permission        | Connect again and add that permission          |
+| It has no monthly spend cap            | Set its limit in Settings > Agents             |
+| It reached its monthly cap             | Raise the limit, or wait for next month        |
+| The account has no Redakloop workspace | Sign up in Redakloop first, then connect again |
+| It needs an export to read your CV     | Approve the CV and export it in Redakloop      |
 
 ## Related
 

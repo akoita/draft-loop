@@ -335,7 +335,7 @@ returns a run's open draft, its findings or career evidence.
 | `get_job_text`             | `applications:read` | Reads the job text an application keeps, or its page's address and copy                                                                    |
 | `get_run_status`           | `applications:read` | Says where a CV run stands and what waits for the candidate                                                                                |
 | `add_job`                  | `jobs:write`        | Adds an application from a job description pasted as text                                                                                  |
-| `get_cv`                   | `drafts:read`       | Reads the newest Markdown export of the CV the application uses                                                                            |
+| `get_cv`                   | `drafts:read`       | Reads the exported CV the application uses, as Markdown                                                                                    |
 | `list_materials`           | `drafts:read`       | Lists saved cover letters, interview guides and question sets, without text                                                                |
 | `get_material`             | `drafts:read`       | Reads one saved letter, guide or question set, without its cited facts or a guide's never-say list                                         |
 | `get_requirement_evidence` | `drafts:read`       | Lists which of the candidate's sources support each job requirement of a run, with lines, match type and grade, never their text           |
@@ -374,8 +374,11 @@ exporting and every setting stay with the candidate in Redakloop. A token
 without the scope a tool needs is refused with a message naming that scope,
 its name on the token form, and where to create a new token.
 
-`get_cv` needs a Markdown export. When the CV has none, the agent asks the
-candidate to export it in Redakloop; it never exports or writes one itself.
+`get_cv` reads only a CV the candidate exported. It returns the newest
+Markdown export, or renders the same approved draft as Markdown when the CV
+was exported only as Word or PDF; nothing is saved. When the CV was never
+exported, the agent asks the candidate to export it in Redakloop; it never
+exports or writes one itself.
 The material route returns the cited facts too, so a `drafts:read` token can
 read them by calling the API directly; the tools leave them out.
 
