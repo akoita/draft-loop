@@ -46,6 +46,7 @@ import {
   requirementsWithoutEvidence,
 } from "./requirement-achievement-plan.js";
 import { responseExecution } from "./response-execution.js";
+import { type RecordCallEvidence, reportCallEvidence } from "./run-call-evidence.js";
 
 /** What one author step was given, handed to the optional recorder before the provider call. */
 export interface AuthorInputRecord {
@@ -76,6 +77,8 @@ export interface ProviderAuthorAgentDependencies {
   readonly userError: (message: string) => Error;
   /** Records the step's input in run history; a failure is dropped and never fails the run. */
   readonly recordAuthorInput?: (input: AuthorInputRecord) => Promise<void>;
+  /** Records which evidence the step sent, as references (#3386). */
+  readonly recordCallEvidence?: RecordCallEvidence | undefined;
   /** The map's candidates per requirement, when the writer use is on (#2983). */
   readonly preferredEvidence?: () => Promise<PreferredRequirementEvidence | undefined>;
 }
@@ -132,6 +135,13 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
       } catch {
         // Run history is best-effort here: the draft matters more than the record of its input.
       }
+      await reportCallEvidence(deps.recordCallEvidence, {
+        runId,
+        call: "writer",
+        role: "author",
+        round,
+        retrievedEvidence,
+      });
       const revisionKey = authorRevisionKey(runId, round);
       const promptVersion = context.modelConfiguration.author.promptTemplateVersion;
       const maxOutputTokens = context.modelConfiguration.author.profile?.runtime.maxOutputTokens;

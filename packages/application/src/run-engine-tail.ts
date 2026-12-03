@@ -3,6 +3,7 @@ import type { AuditTrailStoragePort, RetrievalPort } from "@draft-loop/storage";
 import type { CandidateKnowledgeSensitivityExclusions } from "./candidate-knowledge-sensitivity-exclusion.js";
 import { type RunRecorders, runRecorders } from "./run-application-plan.js";
 import { type RunAuthorInputTotalsSource, runAuthorInputRecorder } from "./run-author-input.js";
+import { type RunCallEvidenceModeSource, runCallEvidenceRecorder } from "./run-call-evidence.js";
 import { createRunCoverageJudgementPlanner } from "./run-coverage-judgement.js";
 import type { RunOptions } from "./run-model-profiles.js";
 import {
@@ -28,6 +29,7 @@ export function runEngineTail(
   options: RunOptions,
   retrieval:
     | (RunAuthorInputTotalsSource &
+        RunCallEvidenceModeSource &
         Parameters<typeof runRequirementEvidenceGradeHook>[0] & { readonly port: RetrievalPort })
     | undefined,
   withheld: CandidateKnowledgeSensitivityExclusions | undefined,
@@ -44,13 +46,16 @@ export function runEngineTail(
     withheld,
     createRunCoverageJudgementPlanner({ root }),
     withEvidenceGrade(
-      runRecorders(
-        storage,
-        workspaceId,
-        runAuthorInputRecorder(storage, workspaceId, retrieval),
-        options.applicationPlan,
-        options.tracer,
-      ),
+      {
+        ...runRecorders(
+          storage,
+          workspaceId,
+          runAuthorInputRecorder(storage, workspaceId, retrieval),
+          options.applicationPlan,
+          options.tracer,
+        ),
+        recordCallEvidence: runCallEvidenceRecorder(storage, workspaceId, retrieval),
+      },
       runRequirementEvidenceGradeHook(retrieval, storage, workspaceId),
       preferredEvidenceFromMap(retrieval?.requirementEvidenceMap),
       criticEvidenceFromMap(retrieval?.requirementEvidenceMap),

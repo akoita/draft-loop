@@ -48,6 +48,7 @@ import * as providerArtifactInput from "./provider-artifact-input.js";
 import type { PreferredRequirementEvidence } from "./requirement-achievement-plan.js";
 import type { GradedRequirementEvidenceMap } from "./requirement-evidence-grade.js";
 import { responseExecution } from "./response-execution.js";
+import { type RecordCallEvidence, reportCallEvidence } from "./run-call-evidence.js";
 import { criticOutputBudget } from "./run-model-profiles.js";
 import {
   gradeRunRequirementEvidence,
@@ -74,6 +75,8 @@ export interface ProviderCriticAgentDependencies {
   readonly criticModel: string;
   /** Build the user-facing error raised when no candidate evidence was retrieved. */
   readonly userError: (message: string) => Error;
+  /** Records which evidence the critique was sent, as references (#3386). */
+  readonly recordCallEvidence?: RecordCallEvidence | undefined;
   /** Grades the run's requirement-evidence map on the first round (#2996); absent grades none. */
   readonly evidenceGrade?: RequirementEvidenceGradeHook | undefined;
   /**
@@ -137,6 +140,13 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
       if (prefix.input.achievementPlan.status === "no-evidence") {
         throw deps.userError("Critique requires retrieved candidate evidence.");
       }
+      await reportCallEvidence(deps.recordCallEvidence, {
+        runId,
+        call: "critic",
+        role: "critic",
+        round,
+        retrievedEvidence,
+      });
       const request: ModelRequest<JsonObject> = {
         contextSnapshotId: context.id,
         model: context.modelConfiguration.critic,
