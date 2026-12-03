@@ -1,5 +1,6 @@
 import type { ApplicationService } from "@draft-loop/application";
 import type { RunCreditEstimateInput } from "@draft-loop/application/run-credit-estimate";
+import { type WriterRecallNote, writerRecallNote } from "@draft-loop/domain/writer-recall-record";
 import { creditPackIds, planCatalog, resolveEntitlements } from "@draft-loop/schemas/entitlements";
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
@@ -136,6 +137,29 @@ const runEstimateSchema = z
       .optional()
       .describe(
         "Sign-in mode, for a member: the day's runs against the plan's daily limit (#3126).",
+      ),
+    writerRecall: z
+      .object({
+        authorModelId: z.string(),
+        criticModelId: z.string().describe("The critic of the evaluated configuration."),
+        rounds: z.number().int().describe("The rounds the evaluated run completed."),
+        authorPromptVersion: z.string().optional(),
+        criticPromptVersion: z.string().optional(),
+        date: z.string().describe("The day the draft was scored, YYYY-MM-DD."),
+        recalled: z.number().int(),
+        total: z.number().int(),
+        recallPercent: z.number().int(),
+        barPercent: z.number().int(),
+        differs: z
+          .array(z.enum(["critic", "rounds"]))
+          .describe("How this run's configuration differs from the evaluated one."),
+        alternativeAuthorModelIds: z
+          .array(z.string())
+          .describe("Writer models whose own recorded evaluation meets the bar; often none."),
+      })
+      .optional()
+      .describe(
+        "Present when the writer scored below the recall bar in a recorded evaluation (#3388). A recorded result, not a prediction; it refuses nothing.",
       ),
     balance: z
       .object({
@@ -300,7 +324,13 @@ export function registerRunEstimateRoute(
         throw new EntitlementRefusedError({ code: "model_tier_unknown", role: pricing.role });
       }
       const { estimate, authorTier, criticTier } = pricing;
+      const recall = writerRecallNote({
+        authorModelId: pricing.authorModelId,
+        criticModelId: pricing.criticModelId,
+        rounds: workspace.maxRounds,
+      });
       const view = {
+        ...(recall === undefined ? {} : { writerRecall: writerRecallView(recall) }),
         credits: estimate.credits,
         estimateVersion: estimate.version,
         basis: estimate.basis,
@@ -349,6 +379,18 @@ export function registerRunEstimateRoute(
       };
     },
   );
+}
+
+/** The recorded evaluation as the estimate carries it: figures only, no reference identity. */
+function writerRecallView(note: WriterRecallNote) {
+  const { reference: _reference, ...record } = note.record;
+  return {
+    ...record,
+    recallPercent: note.recallPercent,
+    barPercent: note.barPercent,
+    differs: [...note.differs],
+    alternativeAuthorModelIds: [...note.alternativeAuthorModelIds],
+  };
 }
 
 /** The day's started runs against the plan's limit, when the ledger can count them. */

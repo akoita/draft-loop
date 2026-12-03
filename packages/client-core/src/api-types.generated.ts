@@ -1349,6 +1349,20 @@ export interface ApiSchemas {
       readonly limit: number | null;
       readonly resetsAt: string;
     };
+    readonly writerRecall?: {
+      readonly authorModelId: string;
+      readonly criticModelId: string;
+      readonly rounds: number;
+      readonly authorPromptVersion?: string;
+      readonly criticPromptVersion?: string;
+      readonly date: string;
+      readonly recalled: number;
+      readonly total: number;
+      readonly recallPercent: number;
+      readonly barPercent: number;
+      readonly differs: readonly ("critic" | "rounds")[];
+      readonly alternativeAuthorModelIds: readonly (string)[];
+    };
     readonly balance?: {
       readonly unlimited: boolean;
       readonly remaining: number | null;

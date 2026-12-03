@@ -3,6 +3,7 @@ import type {
   ModelProfileReferences,
   WorkspaceDescriptor,
 } from "@draft-loop/application";
+import { defaultModelProfileRegistry } from "@draft-loop/application/model-profiles";
 import {
   estimateRunCredits,
   type RunCreditEstimate,
@@ -24,6 +25,9 @@ export type RunPricing =
       readonly status: "priced";
       readonly authorTier: RunCreditEstimateInput["authorTier"];
       readonly criticTier: RunCreditEstimateInput["criticTier"];
+      /** The models the priced pair runs on. */
+      readonly authorModelId: string;
+      readonly criticModelId: string;
       readonly estimate: RunCreditEstimate;
     }
   | { readonly status: "tier_unknown"; readonly role: "author" | "critic" };
@@ -50,10 +54,19 @@ export async function priceRun(
     configured: { author: request.workspace.author, critic: request.workspace.critic },
   });
   if (tiers.status === "unknown") return { status: "tier_unknown", role: tiers.role };
+  // The tiers resolved, so a named profile is registered and its model is known.
+  const modelId = (role: "author" | "critic"): string => {
+    const reference = modelProfiles?.[role];
+    return reference === undefined
+      ? request.workspace[role].model
+      : defaultModelProfileRegistry.resolve(reference.id, reference.version, role).modelId;
+  };
   return {
     status: "priced",
     authorTier: tiers.authorTier,
     criticTier: tiers.criticTier,
+    authorModelId: modelId("author"),
+    criticModelId: modelId("critic"),
     estimate: estimateRunCredits({
       authorTier: tiers.authorTier,
       criticTier: tiers.criticTier,

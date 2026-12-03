@@ -78,6 +78,31 @@ function parsed(result: Awaited<ReturnType<Client["callTool"]>>) {
 }
 
 describe("run tools", () => {
+  it("passes on the recorded evaluation of a writer below the recall bar (#3388)", async () => {
+    const { config } = scripted({
+      [`GET ${base}/runs/estimate`]: json({
+        ...estimate,
+        writerRecall: {
+          authorModelId: "writer-a",
+          criticModelId: "critic-a",
+          rounds: 1,
+          date: "2026-10-30",
+          recalled: 9,
+          total: 34,
+          recallPercent: 26,
+          barPercent: 85,
+          differs: ["critic", "rounds"],
+          alternativeAuthorModelIds: [],
+        },
+      }),
+    });
+    const client = await connect(config);
+    const priced = await client.callTool({ name: "estimate_run", arguments: {} });
+    expect((priced.structuredContent as { writer_recall_note: string }).writer_recall_note).toBe(
+      "In a recorded evaluation on 2026-10-30, a CV written by writer-a (critic critic-a, 1 round) stated 9 of 34 reference accomplishments (26%). The bar is 85%. This run uses a different critic and number of rounds, so its result may differ. This is a recorded result, not a prediction; it blocks nothing.",
+    );
+  });
+
   it("price a run with what remains of the token's monthly cap", async () => {
     const { config, requests } = scripted({
       [`GET ${base}/runs/estimate?applicationId=app_fixture_0001`]: json(estimate),
@@ -99,6 +124,7 @@ describe("run tools", () => {
         run_reserves_usd: 2,
       },
       within_cap: false,
+      writer_recall_note: null,
     });
     expect(requests).toHaveLength(1);
     const { tools } = await client.listTools();

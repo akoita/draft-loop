@@ -6409,6 +6409,85 @@
               "resetsAt"
             ]
           },
+          "writerRecall": {
+            "description": "Present when the writer scored below the recall bar in a recorded evaluation (#3388). A recorded result, not a prediction; it refuses nothing.",
+            "type": "object",
+            "properties": {
+              "authorModelId": {
+                "type": "string"
+              },
+              "criticModelId": {
+                "type": "string",
+                "description": "The critic of the evaluated configuration."
+              },
+              "rounds": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "The rounds the evaluated run completed."
+              },
+              "authorPromptVersion": {
+                "type": "string"
+              },
+              "criticPromptVersion": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "description": "The day the draft was scored, YYYY-MM-DD."
+              },
+              "recalled": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "recallPercent": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "barPercent": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "differs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "critic",
+                    "rounds"
+                  ]
+                },
+                "description": "How this run's configuration differs from the evaluated one."
+              },
+              "alternativeAuthorModelIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Writer models whose own recorded evaluation meets the bar; often none."
+              }
+            },
+            "required": [
+              "authorModelId",
+              "criticModelId",
+              "rounds",
+              "date",
+              "recalled",
+              "total",
+              "recallPercent",
+              "barPercent",
+              "differs",
+              "alternativeAuthorModelIds"
+            ]
+          },
           "balance": {
             "description": "Sign-in mode, for a member.",
             "type": "object",
@@ -17179,6 +17258,86 @@
               "used",
               "limit",
               "resetsAt"
+            ],
+            "additionalProperties": false
+          },
+          "writerRecall": {
+            "description": "Present when the writer scored below the recall bar in a recorded evaluation (#3388). A recorded result, not a prediction; it refuses nothing.",
+            "type": "object",
+            "properties": {
+              "authorModelId": {
+                "type": "string"
+              },
+              "criticModelId": {
+                "type": "string",
+                "description": "The critic of the evaluated configuration."
+              },
+              "rounds": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "The rounds the evaluated run completed."
+              },
+              "authorPromptVersion": {
+                "type": "string"
+              },
+              "criticPromptVersion": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "description": "The day the draft was scored, YYYY-MM-DD."
+              },
+              "recalled": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "recallPercent": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "barPercent": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "differs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "critic",
+                    "rounds"
+                  ]
+                },
+                "description": "How this run's configuration differs from the evaluated one."
+              },
+              "alternativeAuthorModelIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Writer models whose own recorded evaluation meets the bar; often none."
+              }
+            },
+            "required": [
+              "authorModelId",
+              "criticModelId",
+              "rounds",
+              "date",
+              "recalled",
+              "total",
+              "recallPercent",
+              "barPercent",
+              "differs",
+              "alternativeAuthorModelIds"
             ],
             "additionalProperties": false
           },

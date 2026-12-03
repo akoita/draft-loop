@@ -4,6 +4,7 @@ import {
   type ApiSchemas,
 } from "@draft-loop/client-core/api-client";
 import { formatDate, formatEuros, formatLocale } from "@draft-loop/ui/locale-format";
+import { writerRecallSentence } from "@draft-loop/ui/writer-recall-note";
 import { plural, t } from "@lingui/core/macro";
 import { describeActionError } from "./consent-model.js";
 
@@ -170,6 +171,8 @@ export function estimateNotes(estimate: RunEstimate, clock: ClockOptions = {}): 
         : t`There are not enough credits left for this run. You have ${creditCount(balance.remaining)}.`,
     );
   }
+  // A recorded result about the chosen writer; it refuses nothing (#3388).
+  if (estimate.writerRecall !== undefined) notes.push(writerRecallSentence(estimate.writerRecall));
   return notes;
 }
 

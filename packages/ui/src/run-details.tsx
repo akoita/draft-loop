@@ -18,6 +18,7 @@ import { plural, t } from "@lingui/core/macro";
  * header button.
  */
 
+import { writerRecallNote } from "@draft-loop/domain/writer-recall-record";
 import { type JSX, type ReactNode, type RefObject, useEffect, useId, useRef } from "react";
 import { countedNouns } from "./counted-nouns.js";
 import { DisplayFold } from "./display-fold.js";
@@ -51,6 +52,7 @@ import {
 } from "./run-requirement-evidence.js";
 import { type LoadRunTrace, RunSteps } from "./run-steps.js";
 import { plainStopReason } from "./stop-reason.js";
+import { writerRecallSentence } from "./writer-recall-note.js";
 
 /** The time a direction was given, in the reader's locale; the recorded text when unreadable. */
 function formatDirectionTime(createdAt: string): string {
@@ -319,6 +321,35 @@ export function RefusalFallbackNote({
 }
 
 /** The trust and policy facts: identities with lineage, data and writing policy, evidence. */
+/** The recorded evaluation of this run's writer, when it scored below the recall bar (#3388). */
+export function WriterRecallNote({
+  recorded,
+  rounds,
+}: {
+  readonly recorded: RecordedRunModels | null;
+  readonly rounds: number;
+}): JSX.Element | null {
+  if (recorded === null || recorded.author === "") return null;
+  const note = writerRecallNote({
+    authorModelId: recorded.author,
+    ...(recorded.critic === "" ? {} : { criticModelId: recorded.critic }),
+    rounds,
+  });
+  if (note === undefined) return null;
+  const { reference: _reference, ...record } = note.record;
+  return (
+    <p className="setup-note">
+      {writerRecallSentence({
+        ...record,
+        recallPercent: note.recallPercent,
+        barPercent: note.barPercent,
+        differs: note.differs,
+        alternativeAuthorModelIds: note.alternativeAuthorModelIds,
+      })}
+    </p>
+  );
+}
+
 function RunTrustFacts({ state }: { readonly state: ReviewScreenState }): JSX.Element {
   const evidenceMode = runEvidenceModeDisplay(state.evidenceMode);
   const authorInput = runAuthorInputDisplay(state.authorInput);
@@ -370,6 +401,7 @@ function RunTrustFacts({ state }: { readonly state: ReviewScreenState }): JSX.El
       </div>
       <CriticFallbackNote fallback={state.criticFallback ?? null} />
       <RefusalFallbackNote fallbacks={state.refusalFallbacks ?? []} />
+      <WriterRecallNote recorded={recorded} rounds={state.round} />
       {configuredDiffers ? (
         <p className="setup-note">
           {t`New runs use:`} {configuredAuthor.model} → {configuredCritic.model}

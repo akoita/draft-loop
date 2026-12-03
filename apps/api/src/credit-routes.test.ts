@@ -384,6 +384,30 @@ describe("GET /v1/workspaces/:workspaceId/runs/estimate", () => {
     });
   });
 
+  it("carries the recorded evaluation of a writer below the recall bar (#3388)", async () => {
+    scenario.workspace = {
+      ...workspace,
+      author: { company: "anthropic", model: "claude-haiku-5-5" },
+    } as WorkspaceDescriptor;
+    const server = await api();
+
+    const { status, body } = await get(server, "/v1/workspaces/r1/runs/estimate");
+
+    expect(status).toBe(200);
+    expect((body as { writerRecall?: unknown }).writerRecall).toEqual({
+      authorModelId: "claude-haiku-5-5",
+      criticModelId: "claude-sonnet-5-5",
+      rounds: 1,
+      date: "2026-10-30",
+      recalled: 9,
+      total: 34,
+      recallPercent: 26,
+      barPercent: 85,
+      differs: ["critic", "rounds"],
+      alternativeAuthorModelIds: [],
+    });
+  });
+
   it("follows the workspace's round limit", async () => {
     scenario.workspace = { ...workspace, maxRounds: 5 } as WorkspaceDescriptor;
     const server = await api();

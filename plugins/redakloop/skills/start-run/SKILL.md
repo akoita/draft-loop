@@ -8,7 +8,7 @@ description: Start a Redakloop CV run for one job application once the candidate
 Use this only when the candidate asks you to start a CV run for one application. A run spends money.
 
 1. Call `list_applications` and find the application by name or id. If several match, ask which one.
-2. Call `estimate_run` with its id. Tell the candidate what one run reserves, what remains of the token's monthly cap, and the run's round limit.
+2. Call `estimate_run` with its id. Tell the candidate what one run reserves, what remains of the token's monthly cap, and the run's round limit. If `writer_recall_note` is not null, tell them what it says in full: it is a recorded result about the chosen writer, not a prediction, and it blocks nothing.
 3. If `within_cap` is false, stop: say the cap is spent until next month, or the candidate creates a token with a higher limit.
 4. Ask the candidate to confirm. Start nothing without a clear yes.
 5. Call `start_cv_run` once. Never call it again for the same request, even after an error that looks temporary; tell the candidate instead.

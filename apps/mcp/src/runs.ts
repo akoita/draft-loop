@@ -26,6 +26,11 @@ export interface AgentRunEstimate {
   readonly spend: AgentSpend | null;
   /** Whether what remains of the cap covers one more run. */
   readonly within_cap: boolean;
+  /**
+   * A recorded evaluation in which the chosen writer scored below the recall bar, to pass on to
+   * the candidate; null when there is none. A recorded result, not a prediction.
+   */
+  readonly writer_recall_note: string | null;
 }
 
 export interface AgentStartedRun {
@@ -47,6 +52,18 @@ interface EstimateBody {
   readonly maxRounds: number;
   readonly authorTier: string;
   readonly criticTier: string;
+  readonly writerRecall?: {
+    readonly authorModelId: string;
+    readonly criticModelId: string;
+    readonly rounds: number;
+    readonly date: string;
+    readonly recalled: number;
+    readonly total: number;
+    readonly recallPercent: number;
+    readonly barPercent: number;
+    readonly differs: readonly ("critic" | "rounds")[];
+    readonly alternativeAuthorModelIds: readonly string[];
+  };
   readonly agentSpend?: {
     readonly monthlyCapUsd: number;
     readonly spentThisMonthUsd: number;
@@ -84,6 +101,25 @@ function capFinal(error: unknown): never {
   throw error;
 }
 
+/** The recorded evaluation in one English note, as the screens word it. */
+export function writerRecallNoteText(recall: EstimateBody["writerRecall"]): string | null {
+  if (recall === undefined) return null;
+  const rounds = `${recall.rounds} ${recall.rounds === 1 ? "round" : "rounds"}`;
+  const differs = recall.differs
+    .map((difference) => (difference === "critic" ? "critic" : "number of rounds"))
+    .join(" and ");
+  return [
+    `In a recorded evaluation on ${recall.date}, a CV written by ${recall.authorModelId} (critic ${recall.criticModelId}, ${rounds}) stated ${recall.recalled} of ${recall.total} reference accomplishments (${recall.recallPercent}%). The bar is ${recall.barPercent}%.`,
+    ...(differs === "" ? [] : [`This run uses a different ${differs}, so its result may differ.`]),
+    ...(recall.alternativeAuthorModelIds.length === 0
+      ? []
+      : [
+          `A recorded evaluation met the bar with this writer: ${recall.alternativeAuthorModelIds.join(", ")}.`,
+        ]),
+    "This is a recorded result, not a prediction; it blocks nothing.",
+  ].join(" ");
+}
+
 export function createRunsApi(call: WorkspaceApiCall): RunsApi {
   return {
     estimate: async (applicationId) => {
@@ -105,6 +141,7 @@ export function createRunsApi(call: WorkspaceApiCall): RunsApi {
                 run_reserves_usd: spend.runReservesUsd,
               },
         within_cap: spend !== undefined && spend.remainingUsd >= spend.runReservesUsd,
+        writer_recall_note: writerRecallNoteText(body.writerRecall),
       };
     },
     start: async (applicationId) => {
@@ -143,7 +180,7 @@ export function createRunsApi(call: WorkspaceApiCall): RunsApi {
 }
 
 export const estimateRunDescription =
-  "Price a CV run on the workspace's current settings before starting one: the most credits it can need, its round limit, and what remains of this agent token's monthly spend cap with what one run reserves against it. It starts nothing and costs nothing. Needs the runs:start scope.";
+  "Price a CV run on the workspace's current settings before starting one: the most credits it can need, its round limit, what remains of this agent token's monthly spend cap with what one run reserves against it, and writer_recall_note when the chosen writer scored below the recall bar in a recorded evaluation (tell the candidate; it blocks nothing). It starts nothing and costs nothing. Needs the runs:start scope.";
 
 export const startCvRunDescription =
   "Start a CV run for one job application, on the job requirements the candidate reviewed, with the models they chose. It spends money: call estimate_run first, start a run only when the candidate asked for one, and never start the same run twice. It reserves the workspace's per-run cost limit against this token's monthly cap and is refused past it. The candidate approves the draft in Redakloop. Needs the runs:start scope.";
@@ -188,6 +225,7 @@ export function registerRunTools(server: McpServer, api: RunsApi, failure: Failu
         critic_tier: z.string(),
         spend: spendSchema.nullable(),
         within_cap: z.boolean(),
+        writer_recall_note: z.string().nullable(),
       }),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },

@@ -43,6 +43,12 @@ source-only CLI has its own review and export commands
 | Run budget | Round, cost and duration limits for new runs, under the deployment's ceiling; an estimate shows before a run starts |
 | Autopilot  | On: keeps revising through blocking findings up to the round limit, pausing early only when needed. Off: pauses after a round with a blocking finding. Either way, a round with only warnings revises on its own until the draft is ready or the round limit is reached |
 
+When the chosen writer scored below the recall bar in a recorded evaluation,
+the estimate and Run details say so in one note: what was evaluated, when, the
+result, and whether this run's critic or rounds differ. It is a recorded
+result from the [parity page](../evaluation/manual-parity.md), not a
+prediction, and it blocks nothing.
+
 ### When a model call fails
 
 The failure card says what the run needs from you. Stop always ends the run,
