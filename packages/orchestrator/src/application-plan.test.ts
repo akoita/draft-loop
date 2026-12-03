@@ -11,6 +11,7 @@ import {
   createOrchestrationEngine,
   InMemoryRunStore,
 } from "./index.js";
+import { createMemoryRunTracer } from "./run-tracing.js";
 
 const timestamp = "2026-10-15T10:00:00.000Z";
 const checksum = "a".repeat(64);
@@ -143,7 +144,10 @@ function harness(options: {
   readonly unpricedPlan?: boolean;
   /** The revision broke the plan's checks, so the planner returns the reviewed plan. */
   readonly rejectRevision?: boolean;
+  /** The plan call itself fails, as a call stopped at its output cap does. */
+  readonly failPlan?: boolean;
 }) {
+  const tracer = createMemoryRunTracer();
   const calls: string[] = [];
   const authorRequests: AuthorRequest[] = [];
   const criticRequests: CriticRequest[] = [];
@@ -152,6 +156,7 @@ function harness(options: {
     applies: () => options.applies ?? true,
     plan: async () => {
       calls.push("plan");
+      if (options.failPlan === true) throw { code: "invalid-response" };
       const planned = execution(plan("Payments first"), "anthropic", "author-test");
       return options.unpricedPlan === true
         ? { ...planned, route: "vertex-ai", estimatedUsd: null }
@@ -191,6 +196,7 @@ function harness(options: {
       },
     },
     planner,
+    tracer,
     store: new InMemoryRunStore(),
     now: () => timestamp,
   });
@@ -204,7 +210,7 @@ function harness(options: {
         ...(options.maxCostUsd === undefined ? {} : { maxCostUsd: options.maxCostUsd }),
       },
     });
-  return { engine, calls, authorRequests, criticRequests, start };
+  return { engine, calls, authorRequests, criticRequests, start, tracer };
 }
 
 describe("application plan step", () => {
@@ -295,6 +301,29 @@ describe("application plan step", () => {
     expect(calls.filter((call) => call === "plan")).toHaveLength(1);
     expect(resumed.applicationPlan?.review?.verdict).toBe("accept");
     expect(resumed.artifact).not.toBeNull();
+  });
+
+  it("names the failed plan call on the step's span, apart from a failed draft (#3390)", async () => {
+    const failedPlan = harness({ failPlan: true });
+    await failedPlan.start();
+    const planSpan = failedPlan.tracer
+      .spans()
+      .find(({ name, status }) => name === "invoke_agent" && status === "error");
+    expect(planSpan?.attributes["draftloop.step"]).toBe("author");
+    expect(planSpan?.attributes["draftloop.plan_call"]).toBe("plan");
+
+    const failedReview = harness({ failReviewOnce: true });
+    await failedReview.start();
+    const reviewSpan = failedReview.tracer
+      .spans()
+      .find(({ name, status }) => name === "invoke_agent" && status === "error");
+    expect(reviewSpan?.attributes["draftloop.plan_call"]).toBe("review");
+
+    const drafted = harness({});
+    await drafted.start();
+    for (const span of drafted.tracer.spans()) {
+      expect(span.attributes).not.toHaveProperty("draftloop.plan_call");
+    }
   });
 
   it("does not plan when the planner does not apply, and leaves requests unchanged", async () => {

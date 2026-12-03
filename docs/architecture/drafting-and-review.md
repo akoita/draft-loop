@@ -462,6 +462,13 @@ is stored for its round only, recorded as a revision decision and with the
 round's `run.author-input` event, and shown in Run details. A run that started
 before directions existed refuses one rather than ignoring it.
 
+### Plan call output cap
+
+A plan call sends its model profile's output budget. A run without a profile
+sends 16,384 tokens: the plan is about 1,200 tokens, and a writer that thinks
+first can spend 3,000 more. The
+[plan output check](../evaluation/plan-output-check.md) measures it.
+
 ### Run record
 
 `GET /v1/workspaces/:workspaceId/runs/:runId/record` returns what a run

@@ -35,6 +35,7 @@ export const runSpanAttributeNames = [
   "draftloop.estimated_usd",
   "draftloop.failure_stage",
   "draftloop.failure_reason",
+  "draftloop.plan_call",
   "draftloop.retrieved_chunks",
   "draftloop.retrieved_sources",
   "draftloop.revision.mode",

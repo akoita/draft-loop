@@ -48,10 +48,12 @@ import { responseExecution } from "./response-execution.js";
 import { type RecordCallEvidence, reportCallEvidence } from "./run-call-evidence.js";
 
 /**
- * The plan is a short decision; this cap keeps the whole step cheap and bounded. A selected model
- * profile fixes the request budget instead, since profile-aware adapters reject any other value.
+ * The output cap of a plan call made without a model profile. The plan itself is short, about
+ * 1,200 tokens, but a writer that thinks before it answers spent up to 3,000 more: at 4,096 one
+ * call in five stopped at the cap on a large evidence set (#3390). A selected model profile fixes
+ * the request budget instead, since profile-aware adapters reject any other value.
  */
-const planOutputTokens = 4_096;
+export const planOutputTokens = 16_384;
 
 export interface ProviderApplicationPlannerDependencies {
   readonly promptContext: ContextSnapshot;
