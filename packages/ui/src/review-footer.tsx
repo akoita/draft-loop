@@ -25,6 +25,13 @@ import {
   type ApprovalReadinessBlocker,
   formatApprovalReadinessBlocker,
 } from "./approval-readiness.js";
+import {
+  ApprovalSetAsideConfirm,
+  type ApprovalSetAsideConfirmation,
+  ApprovalSetAsideSummary,
+  approvalSetAsideFormId,
+} from "./approval-set-aside.js";
+import type { ApprovalSetAside } from "./approval-set-aside-model.js";
 import { countedNouns } from "./counted-nouns.js";
 import { relevanceScope } from "./coverage-kinds.js";
 import { formatElapsedDuration } from "./elapsed-duration.js";
@@ -347,6 +354,8 @@ export interface ReviewFooterProps {
     readonly disabled: boolean;
     readonly onSubmit: (reason: string) => void;
   } | null;
+  /** The check before approving a draft that is not ready with "left out" findings set aside. */
+  readonly setAside?: ApprovalSetAsideConfirmation | null;
   readonly revision: {
     readonly disabled: boolean;
     readonly onRequest: () => void;
@@ -396,7 +405,13 @@ export const gateBarHeightVariable = "--gate-bar-height";
 type ApprovalOverride = NonNullable<ReviewFooterProps["override"]>;
 
 /** The reason field for approving past failing final CV checks; Enter approves like the button. */
-export function ApprovalOverrideEditor({ override }: { readonly override: ApprovalOverride }) {
+export function ApprovalOverrideEditor({
+  override,
+  setAside = null,
+}: {
+  readonly override: ApprovalOverride;
+  readonly setAside?: ApprovalSetAside | null;
+}) {
   const submit = () => {
     const reason = override.reason.trim();
     if (override.disabled || reason === "") return;
@@ -408,6 +423,7 @@ export function ApprovalOverrideEditor({ override }: { readonly override: Approv
       id={approvalOverrideFormId}
       aria-label={t`Approve past final CV checks`}
     >
+      {setAside === null ? null : <ApprovalSetAsideSummary summary={setAside} />}
       <label className="rationale-input-label">
         <span>{t`Reason for approving anyway (required)`}</span>
         <input
@@ -477,6 +493,7 @@ export function ReviewFooter({
   recovery,
   approve,
   override,
+  setAside = null,
   revision,
   exportAction,
 }: ReviewFooterProps): JSX.Element {
@@ -578,6 +595,9 @@ export function ReviewFooter({
                   title={t`Approve artifact (Alt+A)`}
                   disabled={approve.disabled}
                   onClick={approve.onApprove}
+                  {...(setAside === null
+                    ? {}
+                    : { "aria-expanded": setAside.open, "aria-controls": approvalSetAsideFormId })}
                 >
                   {t`Approve artifact`}
                   <kbd>Alt+A</kbd>
@@ -594,7 +614,10 @@ export function ReviewFooter({
                 )}
               </div>
               {override === null || !override.open ? null : (
-                <ApprovalOverrideEditor override={override} />
+                <ApprovalOverrideEditor override={override} setAside={setAside?.summary ?? null} />
+              )}
+              {setAside === null || !setAside.open || approve.disabled ? null : (
+                <ApprovalSetAsideConfirm confirmation={setAside} />
               )}
               <div className="revision-request">
                 {revision.unavailableReason == null ? (

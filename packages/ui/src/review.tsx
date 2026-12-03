@@ -20,6 +20,7 @@ import {
 import { applicationStepStates, jobStepOffersExtraction } from "./application-steps-model.js";
 import { approvalAttemptNeedsGate, useApprovalGateFocus } from "./approval-gate-focus.js";
 import { approvalReadinessForArtifact, approvalReadinessGuidance } from "./approval-readiness.js";
+import { approvalSetAside } from "./approval-set-aside-model.js";
 import { AutopilotToggle } from "./autopilot-toggle.js";
 import { CompareSplitHandle, useCompareSplit } from "./compare-split.js";
 import { countedNouns } from "./counted-nouns.js";
@@ -1254,7 +1255,7 @@ export function ReviewWorkspace({
     pending: pendingReviewAction !== null,
     expandGate,
   });
-  const approveArtifact = useCallback((): void => {
+  const approveNow = useCallback((): void => {
     attemptApproval();
     onAction(
       knownGapOverride === null
@@ -1262,6 +1263,17 @@ export function ReviewWorkspace({
         : { type: "approve", readinessOverrideRationale: knownGapOverride },
     );
   }, [attemptApproval, knownGapOverride, onAction]);
+  // A draft that is not ready shows the "left out" findings it sets aside before it approves
+  // (#3389); the button and Alt+A both open that step, and its own button approves.
+  const setAside = useMemo(
+    () => approvalSetAside(approvalReadiness, state.findings, state.artifact.claims),
+    [approvalReadiness, state.findings, state.artifact.claims],
+  );
+  const [setAsideOpenRunId, setSetAsideOpenRunId] = useState<string | null>(null);
+  const approveArtifact = useCallback((): void => {
+    if (setAside === null) approveNow();
+    else setSetAsideOpenRunId(state.runId);
+  }, [approveNow, setAside, state.runId]);
   const locateDraftBlock = (blockId: string): void => {
     draftBlockShellRefs.current
       .get(blockId)
@@ -4045,6 +4057,17 @@ export function ReviewWorkspace({
               disabled: !canApprove || pendingReviewAction !== null,
               onApprove: approveArtifact,
             }}
+            setAside={
+              setAside === null
+                ? null
+                : {
+                    summary: setAside,
+                    open: setAsideOpenRunId === state.runId,
+                    onOpenChange: (open) => setSetAsideOpenRunId(open ? state.runId : null),
+                    disabled: !canApprove || pendingReviewAction !== null,
+                    onConfirm: approveNow,
+                  }
+            }
             override={
               canOverrideReadiness
                 ? {

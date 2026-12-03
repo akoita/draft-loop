@@ -4458,6 +4458,38 @@ input[type="text"].workspace-title-input {
   margin-top: var(--space-3);
 }
 
+/* What approving a draft that is not ready sets aside (#3389). */
+.set-aside-summary {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.set-aside-summary p {
+  margin: 0;
+}
+
+.set-aside-heading {
+  font-weight: 600;
+}
+
+.set-aside-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.set-aside-list li > span {
+  display: block;
+}
+
+.set-aside-decision,
+.set-aside-evidence,
+.set-aside-other {
+  color: var(--text-2);
+}
+
 .rationale-input-label {
   display: grid;
   gap: var(--space-1);
