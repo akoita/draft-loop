@@ -10979,6 +10979,323 @@
         ],
         "additionalProperties": false
       },
+      "RunRecordInput": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "applicationPlan": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "object",
+                    "properties": {
+                      "themes": {
+                        "minItems": 3,
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 120
+                            },
+                            "rationale": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 300
+                            },
+                            "requirementIds": {
+                              "maxItems": 8,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "evidenceChunkIds": {
+                              "maxItems": 6,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "gap": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "rationale",
+                            "requirementIds",
+                            "evidenceChunkIds",
+                            "gap"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "leads": {
+                        "type": "object",
+                        "properties": {
+                          "summaryAngle": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 300
+                          },
+                          "coreAreas": {
+                            "minItems": 3,
+                            "maxItems": 5,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 120
+                                },
+                                "themeRank": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 5
+                                }
+                              },
+                              "required": [
+                                "text",
+                                "themeRank"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "summaryAngle",
+                          "coreAreas"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "cuts": {
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "action": {
+                              "type": "string",
+                              "enum": [
+                                "drop",
+                                "compress"
+                              ]
+                            },
+                            "target": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "reason": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            }
+                          },
+                          "required": [
+                            "action",
+                            "target",
+                            "reason"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "themes",
+                      "leads",
+                      "cuts"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "review": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "verdict": {
+                            "type": "string",
+                            "enum": [
+                              "accept",
+                              "revise"
+                            ]
+                          },
+                          "points": {
+                            "maxItems": 5,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 240
+                                },
+                                "themeRank": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 5
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "text",
+                                "themeRank"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "verdict",
+                          "points"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "revised": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "plan",
+                  "review",
+                  "revised"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rounds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "state": {
+                  "type": "string"
+                },
+                "findings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "code": {
+                        "type": "string"
+                      },
+                      "category": {
+                        "type": "string"
+                      },
+                      "severity": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "decision": {
+                        "type": "string",
+                        "enum": [
+                          "pending",
+                          "accepted",
+                          "rejected",
+                          "deferred",
+                          "overridden"
+                        ]
+                      },
+                      "requirementId": {
+                        "type": "string"
+                      },
+                      "sectionId": {
+                        "type": "string"
+                      },
+                      "claimId": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "code",
+                      "category",
+                      "severity",
+                      "message",
+                      "decision"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "number",
+                "state",
+                "findings"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "promptVersions": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "author": {
+                    "type": "string"
+                  },
+                  "critic": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "author",
+                  "critic"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "runId",
+          "applicationPlan",
+          "rounds",
+          "promptVersions"
+        ],
+        "additionalProperties": false
+      },
       "CareerProfileCancelInput": {
         "type": "object",
         "properties": {
@@ -21521,6 +21838,323 @@
         ],
         "additionalProperties": false
       },
+      "RunRecord": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "applicationPlan": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "object",
+                    "properties": {
+                      "themes": {
+                        "minItems": 3,
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 120
+                            },
+                            "rationale": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 300
+                            },
+                            "requirementIds": {
+                              "maxItems": 8,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "evidenceChunkIds": {
+                              "maxItems": 6,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "gap": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "rationale",
+                            "requirementIds",
+                            "evidenceChunkIds",
+                            "gap"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "leads": {
+                        "type": "object",
+                        "properties": {
+                          "summaryAngle": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 300
+                          },
+                          "coreAreas": {
+                            "minItems": 3,
+                            "maxItems": 5,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 120
+                                },
+                                "themeRank": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 5
+                                }
+                              },
+                              "required": [
+                                "text",
+                                "themeRank"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "summaryAngle",
+                          "coreAreas"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "cuts": {
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "action": {
+                              "type": "string",
+                              "enum": [
+                                "drop",
+                                "compress"
+                              ]
+                            },
+                            "target": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "reason": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            }
+                          },
+                          "required": [
+                            "action",
+                            "target",
+                            "reason"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "themes",
+                      "leads",
+                      "cuts"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "review": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "verdict": {
+                            "type": "string",
+                            "enum": [
+                              "accept",
+                              "revise"
+                            ]
+                          },
+                          "points": {
+                            "maxItems": 5,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 240
+                                },
+                                "themeRank": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 5
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "text",
+                                "themeRank"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "verdict",
+                          "points"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "revised": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "plan",
+                  "review",
+                  "revised"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rounds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "state": {
+                  "type": "string"
+                },
+                "findings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "code": {
+                        "type": "string"
+                      },
+                      "category": {
+                        "type": "string"
+                      },
+                      "severity": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "decision": {
+                        "type": "string",
+                        "enum": [
+                          "pending",
+                          "accepted",
+                          "rejected",
+                          "deferred",
+                          "overridden"
+                        ]
+                      },
+                      "requirementId": {
+                        "type": "string"
+                      },
+                      "sectionId": {
+                        "type": "string"
+                      },
+                      "claimId": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "code",
+                      "category",
+                      "severity",
+                      "message",
+                      "decision"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "number",
+                "state",
+                "findings"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "promptVersions": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "author": {
+                    "type": "string"
+                  },
+                  "critic": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "author",
+                  "critic"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "runId",
+          "applicationPlan",
+          "rounds",
+          "promptVersions"
+        ],
+        "additionalProperties": false
+      },
       "CareerProfileCancel": {
         "type": "object",
         "properties": {
@@ -24557,6 +25191,64 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RunRequirementEvidence"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspaces/{workspaceId}/runs/{runId}/record": {
+      "get": {
+        "summary": "Read the plan, each round's findings and the prompt versions of a run",
+        "description": "What the run recorded about how it worked: the application plan the draft followed with its review, the findings of every round with the person's decision on each, and the prompt versions of the writer and the critic. A part the run did not record is `null` or empty. 404 for an unknown run.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "runId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunRecord"
                 }
               }
             }

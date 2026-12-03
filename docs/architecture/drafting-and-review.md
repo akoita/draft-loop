@@ -462,6 +462,20 @@ is stored for its round only, recorded as a revision decision and with the
 round's `run.author-input` event, and shown in Run details. A run that started
 before directions existed refuses one rather than ignoring it.
 
+### Run record
+
+`GET /v1/workspaces/:workspaceId/runs/:runId/record` returns what a run
+recorded about how it worked (#3391). It reads run history and records nothing.
+
+| Part | Content | When absent |
+| --- | --- | --- |
+| `applicationPlan` | The plan the draft followed, its review and whether it was revised | `null` for a run that did not plan |
+| `rounds` | Every round in order, each with its findings and the person's decision on each | A finding without a decision is `pending` |
+| `promptVersions` | The writer's and the critic's prompt versions | `null` without a recorded context |
+
+Whoever can read the run can read its record. An agent token cannot: the route
+is people only. An unknown run, or a run of another workspace, answers 404.
+
 ### Evidence sent to each call
 
 Each plan, writer and critic call appends a `run.call-evidence` event to run

@@ -142,6 +142,7 @@ import type { ResearchRuns } from "./research-runs.js";
 import { registerResponseCompression } from "./response-compression.js";
 import { registerReviewRoutes } from "./review-routes.js";
 import { registerReviewStateRoutes } from "./review-state-routes.js";
+import { registerRunRecordRoutes } from "./run-record-routes.js";
 import { registerRunRequirementEvidenceRoutes } from "./run-requirement-evidence-routes.js";
 import { type RunSpansFor, registerRunTraceRoutes } from "./run-trace-routes.js";
 import { registerSecondFactorGate } from "./second-factor-gate.js";
@@ -729,6 +730,10 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
       });
     }
     registerRunRequirementEvidenceRoutes(app, {
+      service: application.service,
+      workspaceRoot: application.workspaceRoot,
+    });
+    registerRunRecordRoutes(app, {
       service: application.service,
       workspaceRoot: application.workspaceRoot,
     });

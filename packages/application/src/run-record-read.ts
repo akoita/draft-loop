@@ -1,0 +1,124 @@
+import { resolve } from "node:path";
+
+import type { ContextSnapshot } from "@draft-loop/domain";
+import { createStorageRunStore } from "@draft-loop/orchestrator";
+import { contextSnapshotSchema } from "@draft-loop/schemas";
+import type { RunRecord, RunRecordFinding } from "@draft-loop/schemas/run-record";
+import type { DecisionRecord, FindingRecord } from "@draft-loop/storage";
+
+import { readWorkspace } from "./local.js";
+import { storageFactory } from "./local-storage-factory.js";
+import {
+  applicationPlanEventType,
+  parseRunApplicationPlanPayload,
+} from "./run-application-plan.js";
+
+export interface RunRecordCommand {
+  readonly root: string;
+  readonly runId: string;
+}
+
+const decisions: ReadonlySet<string> = new Set(["accepted", "rejected", "deferred", "overridden"]);
+
+/** A finding's place in its round: both id forms end with its index and its code. */
+function findingPlace(id: string): string | undefined {
+  return /:(\d+:[^:]+)$/u.exec(id)?.[1];
+}
+
+/**
+ * The person's latest decision per finding, keyed by round and the finding's place in it. A
+ * decision names its finding by the reviewed draft, a saved finding by its round; both carry the
+ * finding's index and code, and the decision record carries the round.
+ */
+export function decisionsByRoundPlace(
+  records: readonly DecisionRecord[],
+): ReadonlyMap<string, RunRecordFinding["decision"]> {
+  const latest = new Map<string, RunRecordFinding["decision"]>();
+  const ordered = [...records].sort((left, right) => left.createdAt.localeCompare(right.createdAt));
+  for (const { roundId, payload } of ordered) {
+    if (roundId === null) continue;
+    if (typeof payload !== "object" || payload === null || Array.isArray(payload)) continue;
+    const { action, findingId, decision } = payload as Readonly<Record<string, unknown>>;
+    if (action !== "finding-decision" || typeof findingId !== "string") continue;
+    if (typeof decision !== "string" || !decisions.has(decision)) continue;
+    const place = findingPlace(findingId);
+    if (place === undefined) continue;
+    latest.set(`${roundId}|${place}`, decision as RunRecordFinding["decision"]);
+  }
+  return latest;
+}
+
+function recordFinding(
+  finding: FindingRecord,
+  decided: ReadonlyMap<string, RunRecordFinding["decision"]>,
+): RunRecordFinding {
+  const place = findingPlace(finding.id);
+  return {
+    id: finding.id,
+    code: finding.code,
+    category: finding.category,
+    severity: finding.severity,
+    message: finding.message,
+    decision:
+      (place === undefined ? undefined : decided.get(`${finding.roundId}|${place}`)) ?? "pending",
+    ...(finding.requirementId === null ? {} : { requirementId: finding.requirementId }),
+    ...(finding.sectionId === null ? {} : { sectionId: finding.sectionId }),
+    ...(finding.claimId === null ? {} : { claimId: finding.claimId }),
+  };
+}
+
+/**
+ * What one run recorded about how it worked (#3391): its application plan, each round's findings
+ * with the person's decisions, and its prompt versions. Resolves to `undefined` for an unknown run
+ * or one of another workspace. Reads only what the run already recorded.
+ */
+export async function readRunRecord(command: RunRecordCommand): Promise<RunRecord | undefined> {
+  const root = resolve(command.root);
+  const config = await readWorkspace(root);
+  const factory = storageFactory();
+  if (factory.hasHistory !== undefined && !(await factory.hasHistory(root))) return undefined;
+  const storage = await factory.open(root);
+  try {
+    const snapshot = await createStorageRunStore(storage).loadRun(command.runId);
+    if (snapshot === undefined || snapshot.workspaceId !== config.id) return undefined;
+    const contextRecord = await storage.getContextSnapshot(snapshot.contextSnapshotId);
+    const context =
+      contextRecord === undefined
+        ? undefined
+        : (contextSnapshotSchema.parse(contextRecord.payload) as unknown as ContextSnapshot);
+    const planEvent = await storage.auditEvents.findLatestAuditEvent({
+      workspaceId: config.id,
+      eventType: applicationPlanEventType,
+      entityType: "run",
+      entityId: snapshot.runId,
+    });
+    const plan =
+      planEvent === undefined ? undefined : parseRunApplicationPlanPayload(planEvent.payload);
+    const decided = decisionsByRoundPlace(await storage.listDecisions(snapshot.runId));
+    const findings = await storage.listFindings(snapshot.runId);
+    const rounds = [...(await storage.listRounds(snapshot.runId))]
+      .sort((left, right) => left.number - right.number)
+      .map(({ id, number, state }) => ({
+        number,
+        state,
+        findings: findings
+          .filter(({ roundId }) => roundId === id)
+          .map((finding) => recordFinding(finding, decided)),
+      }));
+    return {
+      runId: snapshot.runId,
+      applicationPlan:
+        plan === undefined ? null : { plan: plan.plan, review: plan.review, revised: plan.revised },
+      rounds,
+      promptVersions:
+        context === undefined
+          ? null
+          : {
+              author: context.modelConfiguration.author.promptTemplateVersion,
+              critic: context.modelConfiguration.critic.promptTemplateVersion,
+            },
+    };
+  } finally {
+    await storage.close();
+  }
+}
