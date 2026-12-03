@@ -1377,6 +1377,59 @@ export interface ApiSchemas {
   "RunExports": {
     readonly exports: readonly (ApiSchemas["RunExport"])[];
   };
+  "RunRecord": {
+    readonly runId: string;
+    readonly applicationPlan: {
+      readonly plan: {
+        readonly themes: readonly ({
+          readonly title: string;
+          readonly rationale: string;
+          readonly requirementIds: readonly (string)[];
+          readonly evidenceChunkIds: readonly (string)[];
+          readonly gap: boolean;
+        })[];
+        readonly leads: {
+          readonly summaryAngle: string;
+          readonly coreAreas: readonly ({
+            readonly text: string;
+            readonly themeRank: number;
+          })[];
+        };
+        readonly cuts: readonly ({
+          readonly action: "drop" | "compress";
+          readonly target: string;
+          readonly reason: string;
+        })[];
+      };
+      readonly review: {
+        readonly verdict: "accept" | "revise";
+        readonly points: readonly ({
+          readonly text: string;
+          readonly themeRank: number | null;
+        })[];
+      } | null;
+      readonly revised: boolean;
+    } | null;
+    readonly rounds: readonly ({
+      readonly number: number;
+      readonly state: string;
+      readonly findings: readonly ({
+        readonly id: string;
+        readonly code: string;
+        readonly category: string;
+        readonly severity: string;
+        readonly message: string;
+        readonly decision: "pending" | "accepted" | "rejected" | "deferred" | "overridden";
+        readonly requirementId?: string;
+        readonly sectionId?: string;
+        readonly claimId?: string;
+      })[];
+    })[];
+    readonly promptVersions: {
+      readonly author: string;
+      readonly critic: string;
+    } | null;
+  };
   "RunRequirementEvidence": {
     readonly runId: string;
     readonly mode: "semantic" | "keyword";
@@ -2136,6 +2189,13 @@ export interface ApiOperations {
       readonly runId: string;
     };
     readonly response: ApiSchemas["RunRequirementEvidence"];
+  };
+  "GET /v1/workspaces/{workspaceId}/runs/{runId}/record": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly runId: string;
+    };
+    readonly response: ApiSchemas["RunRecord"];
   };
   "GET /v1/workspaces/{workspaceId}/runs/estimate": {
     readonly path: {

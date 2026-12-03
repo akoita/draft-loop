@@ -12,6 +12,7 @@ import type {
   AuthorAdjudicationDecisionInput,
   IndependentReadinessReport,
 } from "@draft-loop/schemas";
+import type { RunRecord } from "@draft-loop/schemas/run-record";
 import type { RunRequirementEvidence } from "@draft-loop/schemas/run-requirement-evidence";
 import type {
   CanonicalCandidateProfileVersionRecord,
@@ -70,6 +71,7 @@ import type {
 import type { RunInputs } from "./run-inputs-read.js";
 import type { RunModels } from "./run-models-read.js";
 import type { ReleasePauseCommand } from "./run-pause-release.js";
+import type { RunRecordCommand } from "./run-record-read.js";
 import type { RunReview, RunReviewCommand } from "./run-review.js";
 import type { ImportApplicationCommand } from "./workspace-application-import.js";
 import type {
@@ -626,6 +628,8 @@ export interface ApplicationDriver {
   readonly readRunApplicationPlan?: (
     command: StatusCommand,
   ) => Promise<RunApplicationPlan | undefined>;
+  /** The plan, each round's findings and the prompt versions a run recorded (#3391). */
+  readonly readRunRecord?: (command: RunRecordCommand) => Promise<RunRecord | undefined>;
   /** The author and critic models a run was configured with; `undefined` without a context. */
   readonly readRunModels?: (command: StatusCommand) => Promise<RunModels | undefined>;
   /** Which retrieved evidence each author call cited, from the saved run alone (#2010). */
@@ -897,6 +901,10 @@ export function createApplicationService(driver: ApplicationDriver): Application
       driver.readRunApplicationPlan === undefined
         ? undefined
         : driver.readRunApplicationPlan({ ...command, root: requireRoot(command.root) }),
+    readRunRecord: async (command) =>
+      driver.readRunRecord === undefined
+        ? undefined
+        : driver.readRunRecord({ ...command, root: requireRoot(command.root) }),
     readRunModels: async (command) =>
       driver.readRunModels === undefined
         ? undefined
@@ -1173,6 +1181,7 @@ export {
   runQuality,
   runQualitySpanAttributes,
 } from "./run-quality.js";
+export { type RunRecordCommand, readRunRecord } from "./run-record-read.js";
 export {
   readRunRequirementEvidence,
   runRequirementEvidence,

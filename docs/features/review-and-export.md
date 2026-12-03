@@ -84,6 +84,7 @@ executed since traces were recorded. It never shows draft or career material.
 | API    | `/v1/workspaces/{id}/writing-policy`, `/v1/workspaces/{id}/preference-suggestions`                       |
 | API    | `/v1/workspaces/{id}/models`, `.../budget`, `.../autopilot`, `.../runs/estimate`                         |
 | API    | `GET .../runs/{runId}/trace` (the steps a run executed; content-free, people only)                        |
+| API    | `GET .../runs/{runId}/record` (the plan, each round's findings and the prompt versions; people only)      |
 | MCP    | none yet; run status is planned in [#2440](https://github.com/akoita/draft-loop/issues/2440)             |
 
 ## Limits
