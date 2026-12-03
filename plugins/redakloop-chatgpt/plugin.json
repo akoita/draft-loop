@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "redakloop-chatgpt",
+  "version": "0.1.0",
+  "description": "Work with your Redakloop job applications, CV runs and work journal.",
+  "author": { "name": "Redakloop contributors" },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Redakloop",
+        "shortDescription": "Job applications and CVs",
+        "longDescription": "List your Redakloop applications, follow a CV run, add a job from its pasted description, and record notable work for your review. With your permission, Redakloop can also share exported CVs and saved drafts or start a CV run. Approvals and exports stay in Redakloop. A Redakloop account is required.",
+        "developerName": "Redakloop contributors",
+        "category": "Productivity",
+        "defaultPrompt": "List my job applications in Redakloop and show me what needs my attention.",
+        "websiteURL": "https://redakloop.com",
+        "privacyPolicyURL": "https://redakloop.com/legal/privacy",
+        "termsOfServiceURL": "https://redakloop.com/legal/terms",
+        "logo": "./assets/mark.svg",
+        "composerIcon": "./assets/mark.svg"
+      }
+    }
+  }
+}

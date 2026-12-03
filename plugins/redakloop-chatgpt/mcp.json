@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "redakloop": {
+      "type": "streamable-http",
+      "url": "https://mcp.redakloop.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "provided",
+              "clientId": "redakloop-chatgpt",
+              "tokenEndpointAuthMethod": "client_secret_post"
+            },
+            "defaultScopes": [
+              "draftloop:journal",
+              "draftloop:applications:read",
+              "draftloop:jobs:write"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
