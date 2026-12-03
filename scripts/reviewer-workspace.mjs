@@ -215,7 +215,10 @@ export async function resetReviewerWorkspace(options, dependencies = {}) {
   const briefs = [];
   for (const [index, job] of reviewerJobs.entries()) {
     const application = expectStatus(
-      await member("POST", `${workspacePath}/applications`, { name: job.name }),
+      await member("POST", `${workspacePath}/applications`, {
+        name: job.name,
+        jobText: job.posting,
+      }),
       [201],
       `Adding ${job.name}`,
     );
@@ -287,14 +290,18 @@ export async function resetReviewerWorkspace(options, dependencies = {}) {
     "Reading the review",
   );
   for (const finding of review.findings ?? []) {
-    expectStatus(
-      await member("PUT", `${runPath}/findings/${encodeURIComponent(finding.id)}/decision`, {
+    const decide = () =>
+      member("PUT", `${runPath}/findings/${encodeURIComponent(finding.id)}/decision`, {
         decision: finding.severity === "error" ? "overridden" : "accepted",
         rationale: "Synthetic reviewer account: checked against the source.",
-      }),
-      [200],
-      "Deciding a finding",
-    );
+      });
+    // While the run's draft history is still being saved, a decision answers a retryable 409.
+    let decided = await decide();
+    if (decided.status === 409 && decided.body?.error?.code === "not_ready") {
+      await wait(1_000);
+      decided = await decide();
+    }
+    expectStatus(decided, [200], "Deciding a finding");
   }
   let approved = await member("POST", `${runPath}/approve`, {});
   if (approved.status === 409 && approved.body?.error?.code === "readiness_blocked") {
