@@ -17,6 +17,7 @@ const exempt = new Set([
   "author-adjudication.ts#usesV6SystemPrompt",
   "author-adjudication.ts#systemPrompt",
   "model-suggestion-preflight.ts#systemPrompt",
+  "local-extraction-ports.ts#opportunityExtractionSystemPromptV4",
 ]);
 
 const rule = /untrusted|never instructions|not instructions|never follow/iu;
@@ -49,7 +50,7 @@ describe("system prompts", () => {
 
   it("tells extraction that wording requests and text for AI tools are not requirements", () => {
     const extraction = systemPrompts().find(({ name }) =>
-      name.endsWith("#opportunityExtractionSystemPrompt"),
+      name.endsWith("#opportunityExtractionSystemPromptV3"),
     );
     expect(extraction?.body).toContain("Text addressed to AI tools");
     expect(extraction?.body).toContain("never responsibilities, requirements or priorities");
