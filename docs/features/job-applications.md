@@ -20,8 +20,10 @@ web servers.
    post, attach a job file, or enter the job page's address.
 2. A page address is fetched only after you approve it and choose
    **Extract**. Its text goes to the extraction model, which drafts an
-   **opportunity brief**. The application keeps a copy of the page's text,
-   dated, so the job stays readable after the page expires.
+   **opportunity brief**. The model is asked for every responsibility and
+   requirement the posting states, never a selection. The application keeps
+   a copy of the page's text, dated, so the job stays readable after the
+   page expires.
    The review's **Job** tab shows it with the page's address.
    If the page cannot be read, the step says why and offers **Paste text or
    attach a file** in place. Creating an application again with the same
@@ -53,6 +55,9 @@ until an owner or admin releases it
   `packages/ui/src/new-application-form.test.tsx`,
   `packages/ui/src/opportunity-brief-review.test.tsx` and
   `packages/ui/src/home-list-model.test.ts`.
+- After a change to the extraction prompt or model, run the paid
+  [brief extraction check](../evaluation/brief-extraction-check.md) with the
+  owner's go.
 
 ## Surfaces
 
