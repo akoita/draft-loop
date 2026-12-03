@@ -68,6 +68,27 @@ export function planStepFailure(error: unknown, role: "author" | "critic"): unkn
   return error;
 }
 
+/** Marks which call of the plan step failed, so its failures can be counted apart (#3390). */
+function planCallFailure(error: unknown, call: ApplicationPlanStepName): unknown {
+  if (typeof error === "object" && error !== null) {
+    try {
+      return Object.assign(error, { planStepCall: call });
+    } catch {
+      return error;
+    }
+  }
+  return error;
+}
+
+/** The call of the plan step that failed: the plan, its review or its revision. */
+export function planStepFailureCall(error: unknown): ApplicationPlanStepName | undefined {
+  const call =
+    typeof error === "object" && error !== null
+      ? (error as { readonly planStepCall?: unknown }).planStepCall
+      : undefined;
+  return call === "plan" || call === "review" || call === "revision" ? call : undefined;
+}
+
 /** The role whose model failed the plan step, when the failure says so. */
 export function planStepFailureRole(error: unknown): "author" | "critic" | undefined {
   const role =
@@ -172,11 +193,15 @@ export async function advanceApplicationPlan(
   if (state === null) {
     const stopped = exhaustedBeforeCall();
     if (stopped !== undefined) return stopped;
-    const execution = await input.planner.plan({
-      ...common,
-      ...remainingCostField(snapshot),
-      executionId: executionId("plan"),
-    });
+    const execution = await input.planner
+      .plan({
+        ...common,
+        ...remainingCostField(snapshot),
+        executionId: executionId("plan"),
+      })
+      .catch((error: unknown) => {
+        throw planCallFailure(error, "plan");
+      });
     state = {
       schemaVersion: 1,
       plan: execution.output,
@@ -198,7 +223,7 @@ export async function advanceApplicationPlan(
         plan: state.plan,
       });
     } catch (error) {
-      throw planStepFailure(error, "critic");
+      throw planCallFailure(planStepFailure(error, "critic"), "review");
     }
     state = {
       ...state,
@@ -211,13 +236,17 @@ export async function advanceApplicationPlan(
   if (review !== null && review.verdict === "revise" && state.revisedPlan === null) {
     const stopped = exhaustedBeforeCall();
     if (stopped !== undefined) return stopped;
-    const execution = await input.planner.revise({
-      ...common,
-      ...remainingCostField(snapshot),
-      executionId: executionId("revision"),
-      plan: state.plan,
-      review,
-    });
+    const execution = await input.planner
+      .revise({
+        ...common,
+        ...remainingCostField(snapshot),
+        executionId: executionId("revision"),
+        plan: state.plan,
+        review,
+      })
+      .catch((error: unknown) => {
+        throw planCallFailure(error, "revision");
+      });
     state = {
       ...state,
       revisedPlan: execution.output,

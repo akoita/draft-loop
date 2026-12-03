@@ -409,6 +409,10 @@ nothing.
 - **Failure reason.** A failed attempt also carries the first diagnostic code
   in `draftloop.failure_reason`, such as `max_tokens`, so an output-limit stop
   is told apart from other invalid responses.
+- **Plan call.** The plan step runs inside the first author attempt. When one
+  of its calls fails, the attempt carries `draftloop.plan_call`: `plan`,
+  `review` or `revision`. The daily digest counts those failures as
+  `plan-plan`, `plan-review` and `plan-revision`, apart from a failed draft.
 - **Content-free.** Only listed attribute names are kept, and a string value
   must be a short identifier, so a prompt or a draft sentence is dropped.
 - **Names.** Attributes follow the OpenTelemetry GenAI conventions where one

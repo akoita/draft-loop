@@ -154,4 +154,28 @@ describe("cover letter help in the digest (#3282)", () => {
     );
     expect(digest.coverLetters.editedShare).toBe(1);
   });
+
+  it("counts a failed plan call apart from a failed draft of the same model (#3390)", () => {
+    const outputLimit = {
+      "draftloop.step": "author",
+      "gen_ai.request.model": "economy-author",
+      "error.type": "invalid-response",
+      "draftloop.failure_reason": "max_tokens",
+    } as const;
+    const digest = buildQualityDigest({
+      day: "2026-12-03",
+      organisations: 1,
+      spans: [
+        agent("run-1", "error", { ...outputLimit, "draftloop.plan_call": "plan" }),
+        agent("run-2", "error", { ...outputLimit, "draftloop.plan_call": "plan" }),
+        agent("run-3", "error", outputLimit),
+      ],
+    });
+    expect(digest.failures.map(({ step, count }) => ({ step, count }))).toEqual([
+      { step: "plan-plan", count: 2 },
+      { step: "author", count: 1 },
+    ]);
+    // Attempts still count by the step the span ran in.
+    expect(digest.attempts).toEqual([{ step: "author", model: "economy-author", ok: 0, error: 3 }]);
+  });
 });

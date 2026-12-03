@@ -64,6 +64,7 @@ import {
   type ApplicationPlanner,
   advanceApplicationPlan,
   needsApplicationPlan,
+  planStepFailureCall,
   planStepFailureRole,
 } from "./application-plan.js";
 import {
@@ -2262,6 +2263,7 @@ export function createOrchestrationEngine(
         failedCall,
       };
       await options.store.saveExecution(failedExecution);
+      const failedPlanCall = planStepFailureCall(error);
       agentSpan.setAttributes({
         ...executionSpanAttributes(failedExecution),
         "error.type": failure.code,
@@ -2272,6 +2274,8 @@ export function createOrchestrationEngine(
         ...(failure.diagnostics?.[0] === undefined
           ? {}
           : { "draftloop.failure_reason": failure.diagnostics[0].code }),
+        // A failure of the plan step names its call, so it is counted apart from drafts (#3390).
+        ...(failedPlanCall === undefined ? {} : { "draftloop.plan_call": failedPlanCall }),
       });
       agentSpan.end("error");
       return recordFailure(

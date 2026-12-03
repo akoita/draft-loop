@@ -152,14 +152,19 @@ export function buildQualityDigest(input: {
     }
 
     if (span.status !== "error") continue;
+    // A failed call of the plan step is its own pattern, apart from the draft step it runs in.
+    const planCall = a["draftloop.plan_call"];
+    const failedStep = typeof planCall === "string" ? `plan-${planCall}` : step;
     const errorType = text(a["error.type"], "unknown");
     const failureStage =
       typeof a["draftloop.failure_stage"] === "string" ? a["draftloop.failure_stage"] : null;
     const failureReason =
       typeof a["draftloop.failure_reason"] === "string" ? a["draftloop.failure_reason"] : null;
-    const key = [step, model, errorType, failureStage ?? "", failureReason ?? ""].join("\u0000");
+    const key = [failedStep, model, errorType, failureStage ?? "", failureReason ?? ""].join(
+      "\u0000",
+    );
     const failure = failures.get(key) ?? {
-      step,
+      step: failedStep,
       model,
       errorType,
       failureStage,
