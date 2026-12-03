@@ -117,13 +117,38 @@ describe("draft read tools", () => {
     await client.close();
   });
 
-  it("say the candidate exports the CV in Redakloop when no Markdown export exists", async () => {
-    const { config } = scripted({
+  it("render the approved CV as Markdown when it was exported only as PDF", async () => {
+    const { config, requests } = scripted({
       [`GET ${base}/applications/app_fixture_0001`]: json({
         ...application,
         chosenRunId: "run_old",
       }),
       [`GET ${base}/runs/run_old/exports`]: json({ exports: [exports.exports[0]] }),
+      [`POST ${base}/runs/run_old/export-preview`]: () =>
+        new Response("# A fictional CV\n", { headers: { "content-type": "text/markdown" } }),
+    });
+    const client = await connect(config);
+    const cv = parsed(
+      await client.callTool({ name: "get_cv", arguments: { application_id: "app_fixture_0001" } }),
+    );
+    expect(cv).toEqual({
+      application_id: "app_fixture_0001",
+      run_id: "run_old",
+      export_id: "exp_pdf",
+      exported_at: "2026-11-07T12:00:00.000Z",
+      markdown: "# A fictional CV\n",
+    });
+    expect(requests.at(-1)).toBe(`POST ${base}/runs/run_old/export-preview`);
+    await client.close();
+  });
+
+  it("say the candidate exports the CV in Redakloop when it was never exported", async () => {
+    const { config, requests } = scripted({
+      [`GET ${base}/applications/app_fixture_0001`]: json({
+        ...application,
+        chosenRunId: "run_old",
+      }),
+      [`GET ${base}/runs/run_old/exports`]: json({ exports: [] }),
     });
     const client = await connect(config);
     const refused = await client.callTool({
@@ -131,7 +156,8 @@ describe("draft read tools", () => {
       arguments: { application_id: "app_fixture_0001" },
     });
     expect(refused.isError).toBe(true);
-    expect(parsed(refused).error).toMatchObject({ code: "no_markdown_export", retryable: false });
+    expect(parsed(refused).error).toMatchObject({ code: "not_exported", retryable: false });
+    expect(requests.some((request) => request.includes("export-preview"))).toBe(false);
     await client.close();
   });
 

@@ -58,6 +58,9 @@ export const agentRoutes: Readonly<Record<string, AgentRouteRule>> = {
   // What the candidate already exported or saved, never a run's open draft or findings (#2569).
   [`GET ${workspace}/runs/:runId/exports`]: { scope: "drafts:read" },
   [`GET ${workspace}/runs/:runId/exports/:exportId/content`]: { scope: "drafts:read" },
+  // The approved draft rendered on request and stored nowhere; get_cv reads it as Markdown only
+  // for a CV the candidate already exported in another format.
+  [`POST ${workspace}/runs/:runId/export-preview`]: { scope: "drafts:read" },
   [`GET ${workspace}/applications/:applicationId/material`]: { scope: "drafts:read" },
   // Names the candidate's sources and lines per requirement, never quotes them (#3010).
   [`GET ${workspace}/runs/:runId/requirement-evidence`]: { scope: "drafts:read" },
@@ -235,7 +238,6 @@ export const humanOnlyRoutes: readonly string[] = [
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/suggestions/:suggestionId/reject",
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/suggestions/accept",
   "POST /v1/workspaces/:workspaceId/runs/:runId/approve",
-  "POST /v1/workspaces/:workspaceId/runs/:runId/export-preview",
   "POST /v1/workspaces/:workspaceId/runs/:runId/exports",
   "POST /v1/workspaces/:workspaceId/runs/:runId/pause",
   "POST /v1/workspaces/:workspaceId/runs/:runId/resume",
