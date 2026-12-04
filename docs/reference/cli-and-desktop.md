@@ -409,10 +409,14 @@ derived from them, never stored:
 | Status       | Meaning                                                            |
 | ------------ | ------------------------------------------------------------------ |
 | `collecting` | No run yet: the job and profile inputs are still being collected   |
-| `drafting`   | Every run is still collecting, ingesting or drafting               |
+| `drafting`   | The newest run is collecting, ingesting or drafting                |
 | `in-review`  | A run is past drafting, including paused, stopped or out of budget |
 | `approved`   | A run was approved                                                 |
 | `exported`   | An export completed                                                |
+
+A review in progress on the newest run comes first. An approved or exported
+application shows `drafting` or `in-review` while a new review runs, and returns
+to its earlier status if that review stops without an approval.
 
 ```sh
 pnpm --filter @draft-loop/cli start application list ./workspace
