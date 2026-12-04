@@ -73,6 +73,7 @@ describe("the daily quality digest (#2916)", () => {
     expect(digest).toEqual({
       day: "2026-11-16",
       organisations: 2,
+      syntheticOrganisations: 0,
       runs: 4,
       estimatedUsd: 0.15,
       attempts: [

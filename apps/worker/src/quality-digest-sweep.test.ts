@@ -72,6 +72,42 @@ describe("the daily quality digest sweep (#2916)", () => {
     ]);
   });
 
+  it("leaves the synthetic smoke and reviewer organisations out of the digest (#3444)", async () => {
+    const spansBetween = vi.fn(async (organisationId: string) => [
+      {
+        runId: `${organisationId}-run`,
+        name: "invoke_agent" as const,
+        status: "ok" as const,
+        attributes: { "draftloop.step": "author" },
+      },
+    ]);
+    const outcomesBetween = vi.fn(async () => ({ events: [], runPairs: [] }));
+    const coverLetterUseBetween = vi.fn(async () => noCoverLetterUse);
+
+    const digest = await sweepQualityDigest(
+      {
+        claimDay: async () => true,
+        save: async () => undefined,
+        digestsBetween: async () => [],
+        organisationsActiveSince: async () => ["directory-review", "org-a", "smoke"],
+        spansBetween,
+        outcomesBetween,
+        feedbackNotesBetween: async () => 0,
+        coverLetterUseBetween,
+        coverLetterChecksBetween: async () => 0,
+        listInsights: async () => [],
+        saveInsights: async () => undefined,
+        log: () => undefined,
+      },
+      { now },
+    );
+
+    for (const read of [spansBetween, outcomesBetween, coverLetterUseBetween]) {
+      expect(read.mock.calls.map((call) => call[0])).toEqual(["org-a"]);
+    }
+    expect(digest).toMatchObject({ organisations: 1, syntheticOrganisations: 2, runs: 1 });
+  });
+
   it("does nothing when another start already claimed the day", async () => {
     const organisationsActiveSince = vi.fn(async () => []);
     const log = vi.fn();

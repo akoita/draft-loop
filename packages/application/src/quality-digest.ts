@@ -54,6 +54,8 @@ export interface QualityDigest {
   /** The UTC day the digest covers, as YYYY-MM-DD. */
   readonly day: string;
   readonly organisations: number;
+  /** Synthetic organisations the sweep left out (#3444): the deploy smoke and the directory reviewer. */
+  readonly syntheticOrganisations: number;
   readonly runs: number;
   readonly estimatedUsd: number;
   readonly attempts: readonly QualityDigestAttempts[];
@@ -106,6 +108,8 @@ function median(values: readonly number[]): number {
 export function buildQualityDigest(input: {
   readonly day: string;
   readonly organisations: number;
+  /** Synthetic organisations left out of the spans and outcomes (#3444); none when omitted. */
+  readonly syntheticOrganisations?: number;
   readonly spans: readonly QualityDigestSpan[];
   /** The day's member outcomes; none when the sweep read none. */
   readonly outcomes?: DigestOutcomes;
@@ -180,6 +184,7 @@ export function buildQualityDigest(input: {
   return {
     day: input.day,
     organisations: input.organisations,
+    syntheticOrganisations: input.syntheticOrganisations ?? 0,
     runs: runs.size,
     estimatedUsd: Math.round(estimatedUsd * 10_000) / 10_000,
     attempts: [...attempts.values()].sort(
