@@ -334,37 +334,37 @@ candidate's reason. It can also ask for another round, pause, resume or
 stop the run. An agent records at most 200 decisions an hour. No tool
 returns career evidence, and approving stays with the candidate.
 
-| Tool                       | Scope               | What it does                                                                                                                               |
-| -------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `list_applications`        | `applications:read` | Lists applications with status, folder, latest run and `next_step`; archived on request                                                    |
-| `get_application`          | `applications:read` | Reads one application by id                                                                                                                |
-| `get_job_text`             | `applications:read` | Reads the job text an application keeps, or its page's address and copy                                                                    |
-| `get_run_status`           | `applications:read` | Says where a CV run stands and what waits for the candidate                                                                                |
-| `get_credits`              | `applications:read` | Says how many credits are left this period and, for a run, what it cost; buying stays in Redakloop |
-| `add_job`                  | `jobs:write`        | Adds an application from a job description pasted as text                                                                                  |
-| `get_cv`                   | `drafts:read`       | Reads the exported CV the application uses, as Markdown                                                                                    |
-| `list_materials`           | `drafts:read`       | Lists saved cover letters, interview guides and question sets, without text                                                                |
-| `get_material`             | `drafts:read`       | Reads one saved letter, guide or question set, without its cited facts or a guide's never-say list                                         |
-| `get_requirement_evidence` | `drafts:read`       | Lists which of the candidate's sources support each job requirement of a run, with lines, match type and grade, never their text           |
+| Tool                       | Scope               | What it does                                                                                                                                 |
+| -------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_applications`        | `applications:read` | Lists applications with status, folder, latest run and `next_step`; archived on request                                                      |
+| `get_application`          | `applications:read` | Reads one application by id                                                                                                                  |
+| `get_job_text`             | `applications:read` | Reads the job text an application keeps, or its page's address and copy                                                                      |
+| `get_run_status`           | `applications:read` | Says where a CV run stands and what waits for the candidate                                                                                  |
+| `get_credits`              | `applications:read` | Says how many credits are left this period and, for a run, what it cost; buying stays in Redakloop                                           |
+| `add_job`                  | `jobs:write`        | Adds an application from a job description pasted as text                                                                                    |
+| `get_cv`                   | `drafts:read`       | Reads the exported CV the application uses, as Markdown                                                                                      |
+| `list_materials`           | `drafts:read`       | Lists saved cover letters, interview guides and question sets, without text                                                                  |
+| `get_material`             | `drafts:read`       | Reads one saved letter, guide or question set, without its cited facts or a guide's never-say list                                           |
+| `get_requirement_evidence` | `drafts:read`       | Lists which of the candidate's sources support each job requirement of a run, with lines, match type and grade, never their text             |
 | `get_review`               | `review:read`       | Says whether a run can be approved and why not, lists findings needing a decision (blocking first) and the draft under review with block ids |
-| `decide_findings`          | `review:decide`     | Records the candidate's accept, reject, defer, known-gap or reopen decisions on findings, with their reason for reject and known gap |
-| `edit_draft_block`         | `review:decide`     | Replaces one block of the draft under review at the candidate's request; the critic does not review it |
-| `request_revision`         | `review:decide`     | Asks for another round with the candidate's direction; reserves a run's cost limit against the spend cap |
-| `pause_run`, `resume_run`  | `review:decide`     | Pauses a working run or resumes a paused one |
-| `stop_run`                 | `review:decide`     | Stops a run for good, after the candidate confirms |
-| `estimate_run`             | `runs:start`        | Prices a run, says what remains of the token's monthly spend cap, and passes on a recorded evaluation of the writer below the recall bar                                                                        |
-| `start_cv_run`             | `runs:start`        | Starts a CV run on the newest reviewed brief, within the cap                                                                               |
-| `draft_cover_letter`       | `runs:start`        | Drafts and saves a cover letter, within the cap                                                                                            |
-| `draft_interview_prep`     | `runs:start`        | Drafts and saves interview questions with talking points, within the cap                                                                   |
-| `get_cover_letter_kit`     | `runs:start`        | Prepares and saves a cover letter writing kit with its cited facts, never a letter, within the cap                                         |
-| `check_cover_letter`       | `runs:start`        | Checks a letter the candidate wrote: unsupported claims, unanswered requirements, machine-sounding wording; stores nothing, within the cap |
-| `send_feedback`            | `journal`           | Passes the candidate's own note about Redakloop to the people who run it                                                                   |
-| `add_project`              | `evidence:write`    | Files a project card about one repository, pending the candidate's approval                                                                |
-| `get_profile`              | `profile:suggest`   | Reads the reviewed career profile with fact ids, without the facts marked never-say                                                        |
-| `suggest_profile_update`   | `profile:suggest`   | Files one change to the profile with the words behind it, pending the candidate's decision                                                 |
-| `list_profile_suggestions` | `profile:suggest`   | Lists the suggestions this token filed and their status                                                                                    |
-| `search_help`              | `journal`           | Searches Redakloop's user guide, in English or French, for how a feature works                                                             |
-| `service_notice`           | none (public)       | Says whether planned maintenance is coming or under way, and until when changes are paused                                                 |
+| `decide_findings`          | `review:decide`     | Records the candidate's accept, reject, defer, known-gap or reopen decisions on findings, with their reason for reject and known gap         |
+| `edit_draft_block`         | `review:decide`     | Replaces one block of the draft under review at the candidate's request; the critic does not review it                                       |
+| `request_revision`         | `review:decide`     | Asks for another round with the candidate's direction; reserves a run's cost limit against the spend cap                                     |
+| `pause_run`, `resume_run`  | `review:decide`     | Pauses a working run or resumes a paused one                                                                                                 |
+| `stop_run`                 | `review:decide`     | Stops a run for good, after the candidate confirms                                                                                           |
+| `estimate_run`             | `runs:start`        | Prices a run, says what remains of the token's monthly spend cap, and passes on a recorded evaluation of the writer below the recall bar     |
+| `start_cv_run`             | `runs:start`        | Starts a CV run on the newest reviewed brief, within the cap                                                                                 |
+| `draft_cover_letter`       | `runs:start`        | Drafts and saves a cover letter, within the cap                                                                                              |
+| `draft_interview_prep`     | `runs:start`        | Drafts and saves interview questions with talking points, within the cap                                                                     |
+| `get_cover_letter_kit`     | `runs:start`        | Prepares and saves a cover letter writing kit with its cited facts, never a letter, within the cap                                           |
+| `check_cover_letter`       | `runs:start`        | Checks a letter the candidate wrote: unsupported claims, unanswered requirements, machine-sounding wording; stores nothing, within the cap   |
+| `send_feedback`            | `journal`           | Passes the candidate's own note about Redakloop to the people who run it                                                                     |
+| `add_project`              | `evidence:write`    | Files a project card about one repository, pending the candidate's approval                                                                  |
+| `get_profile`              | `profile:suggest`   | Reads the reviewed career profile with fact ids, without the facts marked never-say                                                          |
+| `suggest_profile_update`   | `profile:suggest`   | Files one change to the profile with the words behind it, pending the candidate's decision                                                   |
+| `list_profile_suggestions` | `profile:suggest`   | Lists the suggestions this token filed and their status                                                                                      |
+| `search_help`              | `journal`           | Searches Redakloop's user guide, in English or French, for how a feature works                                                               |
+| `service_notice`           | none (public)       | Says whether planned maintenance is coming or under way, and until when changes are paused                                                   |
 
 ### The run card in ChatGPT and Claude
 
@@ -375,9 +375,14 @@ approval. While the run works, the card asks for `get_run_status` every 5
 seconds, for at most 30 minutes, since the server cannot post into the chat
 between turns. When the run stops working, it tells the assistant where the
 run stands. The card is the `ui://redakloop/run-card.html` resource: one
-self-contained page that loads nothing from another origin and decides
-nothing. **Open in Redakloop** opens the app. Other hosts keep the text
-answer.
+self-contained page that loads nothing from another origin. **Open in
+Redakloop** opens the app. Other hosts keep the text answer.
+
+On a run waiting for approval, each finding has **Accept**, **Reject**,
+**Defer** and, when it blocks, **Known gap** buttons. Reject and Known gap
+ask for the candidate's reason first. A button calls `decide_findings`, so it
+needs the `review:decide` scope, and redraws the review. The card never
+approves: approval stays in Redakloop.
 
 With the operator's credential, the server's owner token, the server also
 offers `list_feedback` and `triage_feedback`: list members' notes by status and

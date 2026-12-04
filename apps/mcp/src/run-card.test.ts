@@ -38,6 +38,10 @@ describe("run card (#3408)", () => {
     const html = String((page as { text?: string }).text);
     expect(html).toContain('"appUrl":"https://app.example.test/"');
     expect(html).toContain("ui/initialize");
+    expect(html).toContain('name: "decide_findings"');
+    expect(html).not.toMatch(/name: "approve/u);
+    // Hosts sandbox the card without allow-forms, so a <form> submission would be blocked.
+    expect(html).not.toContain('createElement("form")');
     expect(html).not.toMatch(/<script[^>]+src=|<link[^>]+href=|fetch\(/u);
     await client.close();
   });
