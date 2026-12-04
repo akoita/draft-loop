@@ -12377,6 +12377,34 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   font-size: var(--text-sm);
 }
 
+/* Download report on the Findings tab (#3423): a disclosure whose buttons stay in the page flow. */
+.findings-report-download {
+  margin-block: var(--space-2);
+}
+
+.findings-report-download summary {
+  width: fit-content;
+  padding-block: var(--space-2);
+  cursor: pointer;
+  color: var(--text-2);
+}
+
+.findings-report-download-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.findings-report-download-items > p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.findings-report-download-hint {
+  color: var(--text-3);
+}
+
 /* Phones: every control a finger taps gets at least 44px of hit area (#2948). Buttons, selects
    and disclosure summaries grow; text-like actions keep their look and gain the area through
    vertical padding that a matching negative margin takes back out of the layout. Links inside a

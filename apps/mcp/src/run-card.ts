@@ -73,6 +73,17 @@ footer { display: flex; justify-content: space-between; align-items: center; gap
 button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 8px 14px;
   background: var(--accent); color: var(--accent-fg); cursor: pointer; }
 .live { color: var(--muted); font-size: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.actions button, .reason button { font-size: 12px; padding: 4px 10px; background: transparent;
+  color: var(--fg); border: 1px solid var(--line); }
+.actions button:hover, .reason button:hover { border-color: var(--accent); }
+.reason { display: flex; gap: 6px; margin-top: 6px; }
+.reason input { flex: 1; min-width: 0; font: inherit; font-size: 13px; padding: 4px 8px;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+.decided { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.status { color: var(--muted); font-size: 12px; min-height: 1em; margin: 6px 0 0; }
+.status.error { color: var(--block); }
+#more { background: transparent; color: var(--accent); border: 0; padding: 6px 0; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -87,14 +98,23 @@ button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding
   </div>
   <div class="reasons" id="reasons" hidden></div>
   <ul id="findings"></ul>
-  <p class="more" id="more" hidden></p>
+  <button id="more" type="button" hidden></button>
+  <p class="status" id="status" role="status"></p>
 </div>
 <p class="meta" id="next"></p>
 <footer><span class="live" id="live"></span><button id="open" type="button">Open in Redakloop</button></footer>
 <script>
 (() => {
   const settings = ${settings};
-  const shown = 6;
+  let shown = 6;
+  let latest = null;
+  let busy = false;
+  const choices = [
+    ["accept", "Accept", false],
+    ["reject", "Reject", true],
+    ["known_gap", "Known gap", true],
+    ["defer", "Defer", false],
+  ];
   let nextId = 1;
   const pending = new Map();
   let runId = null;
@@ -148,22 +168,105 @@ button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding
     reasons.hidden = result.blocked_because.length === 0;
     const list = byId("findings");
     list.replaceChildren();
+    const deciding = result.state === "awaiting-approval";
     for (const finding of result.findings.slice(0, shown)) {
       const item = document.createElement("li");
       const tag = document.createElement("span");
       tag.className = "tag " + (finding.blocking ? "blocking" : "warning");
       tag.textContent = finding.blocking ? "Blocking" : finding.severity;
       item.append(tag, document.createTextNode(finding.message));
+      if (finding.decision !== "pending") {
+        const decided = document.createElement("span");
+        decided.className = "decided";
+        decided.textContent = "(" + finding.decision + ")";
+        item.append(decided);
+      }
+      if (deciding) item.append(actionsFor(finding));
       list.append(item);
     }
-    const open = result.counts.blocking_open + result.counts.warnings_open;
-    const hiddenCount = Math.max(result.findings.length, open) - Math.min(shown, result.findings.length);
-    byId("more").hidden = hiddenCount <= 0;
-    text("more", hiddenCount > 0 ? "and " + hiddenCount + " more in Redakloop" : "");
+    const more = byId("more");
+    const left = result.findings.length - shown;
+    more.hidden = left <= 0;
+    more.textContent = left > 0 ? "Show " + Math.min(left, 6) + " more" : "";
+  }
+
+  /** The decision buttons of one finding; a rejection or a known gap first asks for the reason. */
+  function actionsFor(finding) {
+    const row = document.createElement("div");
+    row.className = "actions";
+    for (const [decision, label, needsReason] of choices) {
+      if (decision === "known_gap" && !finding.blocking) continue;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.addEventListener("click", () => {
+        if (!needsReason) return decide(finding.finding_id, decision);
+        // No <form>: hosts sandbox the card without allow-forms, which blocks a submission.
+        const form = document.createElement("div");
+        form.className = "reason";
+        const input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 2000;
+        input.placeholder = "Your reason";
+        input.setAttribute("aria-label", label + ": your reason");
+        const save = document.createElement("button");
+        save.type = "button";
+        save.textContent = "Save reason";
+        form.append(input, save);
+        const submit = () => {
+          if (input.value.trim() !== "") decide(finding.finding_id, decision, input.value.trim());
+        };
+        save.addEventListener("click", submit);
+        input.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") submit();
+        });
+        row.replaceWith(form);
+        input.focus();
+      });
+      row.append(button);
+    }
+    return row;
+  }
+
+  function status(message, failed) {
+    const element = byId("status");
+    element.textContent = message;
+    element.className = failed ? "status error" : "status";
+  }
+
+  async function decide(findingId, decision, reason) {
+    if (busy || runId === null) return;
+    busy = true;
+    status("Saving…", false);
+    try {
+      const answer = await request("tools/call", {
+        name: "decide_findings",
+        arguments: { run_id: runId, decisions: [{ finding_id: findingId, decision, ...(reason ? { reason } : {}) }] },
+      });
+      const outcome = answer && answer.structuredContent && answer.structuredContent.outcomes
+        ? answer.structuredContent.outcomes[0] : null;
+      if (!outcome || !outcome.recorded) {
+        const message = outcome && outcome.error ? outcome.error
+          : (answer && answer.content && answer.content[0] && answer.content[0].text) || "Not saved.";
+        status(message, true);
+      } else {
+        status("Saved. You can change it until you approve.", false);
+      }
+      const fresh = await request("tools/call", {
+        name: "get_review",
+        arguments: { run_id: runId, include_draft: false },
+      });
+      if (fresh && fresh.structuredContent) draw(fresh.structuredContent);
+    } catch (error) {
+      status((error && error.message) || "Not saved; try again or decide in Redakloop.", true);
+    } finally {
+      busy = false;
+    }
   }
 
   function draw(result) {
     if (!result || typeof result.run_id !== "string") return;
+    latest = result;
     runId = result.run_id;
     badge(result);
     text("meta", "Round " + result.round + (result.current_step ? " · " + words(result.current_step) : ""));
@@ -172,7 +275,7 @@ button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding
       text("meta", "Round " + result.round + " · " + result.finding_count + " findings recorded");
     }
     text("next", result.state === "awaiting-approval"
-      ? "Decide the findings and approve the draft in Redakloop."
+      ? "Decide findings here or ask me; approve the draft in Redakloop."
       : result.next_step || "");
     schedule(result.state);
   }
@@ -230,6 +333,11 @@ button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding
       clearTimeout(timer);
       send({ id: message.id, result: {} });
     }
+  });
+
+  byId("more").addEventListener("click", () => {
+    shown += 6;
+    if (latest) draw(latest);
   });
 
   byId("open").addEventListener("click", () => {

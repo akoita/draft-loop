@@ -515,7 +515,8 @@ each round counts the findings that are gone. Evidence is named by source and
 line range only: the report holds no draft text and no evidence excerpt. CSV
 fields that start like a formula are prefixed with `'`.
 
-Access follows the run record: people only for now.
+On the web, **Download report** on the Findings tab saves the same report in
+any format (#3423). Access follows the run record: people only for now.
 
 ### Evidence sent to each call
 
