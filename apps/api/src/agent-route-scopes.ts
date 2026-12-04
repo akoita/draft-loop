@@ -56,6 +56,9 @@ export const agentRoutes: Readonly<Record<string, AgentRouteRule>> = {
   [`GET ${workspace}/applications/:applicationId`]: { scope: "applications:read" },
   [`GET ${workspace}/applications/:applicationId/job`]: { scope: "applications:read" },
   [`GET ${workspace}/runs/:runId`]: { scope: "applications:read" },
+  // The credit balance and what a run cost (#3407): amounts only. Buying stays with the person.
+  [`GET ${workspace}/credits`]: { scope: "applications:read" },
+  [`GET ${workspace}/runs/:runId/usage`]: { scope: "applications:read" },
   // What the candidate already exported or saved, never a run's open draft or findings (#2569).
   [`GET ${workspace}/runs/:runId/exports`]: { scope: "drafts:read" },
   [`GET ${workspace}/runs/:runId/exports/:exportId/content`]: { scope: "drafts:read" },
@@ -186,7 +189,6 @@ export const humanOnlyRoutes: readonly string[] = [
   "GET /v1/workspaces/:workspaceId/review-state",
   "GET /v1/workspaces/:workspaceId/runs/:runId/record",
   "GET /v1/workspaces/:workspaceId/runs/:runId/trace",
-  "GET /v1/workspaces/:workspaceId/runs/:runId/usage",
   "GET /v1/workspaces/:workspaceId/screening",
   "GET /v1/workspaces/:workspaceId/work-journal/intake",
   "GET /v1/workspaces/:workspaceId/work-journal/notes/:noteId",

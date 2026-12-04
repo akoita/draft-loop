@@ -71,11 +71,12 @@ A plan sets these entitlements:
 | Screen | Credits and consent                                                           |
 | Screen | **Buy credits** beside the balance, when the service sells packs              |
 | API    | `GET /v1/organisation/credits`, `GET /v1/workspaces/{id}/runs/estimate`       |
+| API    | `GET /v1/workspaces/{id}/credits` (balance only, for agents too)               |
 | API    | `POST /v1/organisation/credit-purchases` (opens a hosted checkout)            |
 | API    | `POST /v1/payments/events` (the payment provider's signed events)             |
 | API    | `/v1/operator/organisations/{id}/plan`, `.../credit-grants`, `.../credits`    |
 | API    | `GET /v1/usage`, `GET /v1/workspaces/{id}/runs/{runId}/usage` (cost by model) |
-| MCP    | none                                                                          |
+| MCP    | `get_credits` (balance and a run's cost; no prices)                            |
 
 ## Limits
 

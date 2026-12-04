@@ -15,6 +15,7 @@ export const toolScopes: Readonly<Record<string, string | null>> = {
   get_application: "applications:read",
   get_job_text: "applications:read",
   get_run_status: "applications:read",
+  get_credits: "applications:read",
   add_job: "jobs:write",
   get_cv: "drafts:read",
   list_materials: "drafts:read",

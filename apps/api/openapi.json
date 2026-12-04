@@ -10836,6 +10836,73 @@
           "agent_tokens"
         ]
       },
+      "WorkspaceCreditsInput": {
+        "type": "object",
+        "properties": {
+          "unlimited": {
+            "type": "boolean",
+            "description": "An unlimited plan: nothing is refused for credits."
+          },
+          "remaining": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Credits a run may still reserve; null when unlimited."
+          },
+          "allowance": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The period's credits; null when unlimited."
+          },
+          "used": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Credits of the period's allowance already used or reserved."
+          },
+          "reserved": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Credits held by runs still in flight."
+          },
+          "periodEnd": {
+            "description": "The UTC date the period ends, exclusive.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "warning": {
+            "type": "boolean",
+            "description": "True once at least 80% of the allowance is used."
+          }
+        },
+        "required": [
+          "unlimited",
+          "remaining",
+          "allowance",
+          "used",
+          "reserved",
+          "periodEnd",
+          "warning"
+        ]
+      },
       "WritingPolicyVersionInput": {
         "type": "object",
         "properties": {
@@ -21772,6 +21839,74 @@
         "required": [
           "enabled",
           "agent_tokens"
+        ],
+        "additionalProperties": false
+      },
+      "WorkspaceCredits": {
+        "type": "object",
+        "properties": {
+          "unlimited": {
+            "type": "boolean",
+            "description": "An unlimited plan: nothing is refused for credits."
+          },
+          "remaining": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Credits a run may still reserve; null when unlimited."
+          },
+          "allowance": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The period's credits; null when unlimited."
+          },
+          "used": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Credits of the period's allowance already used or reserved."
+          },
+          "reserved": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Credits held by runs still in flight."
+          },
+          "periodEnd": {
+            "description": "The UTC date the period ends, exclusive.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "warning": {
+            "type": "boolean",
+            "description": "True once at least 80% of the allowance is used."
+          }
+        },
+        "required": [
+          "unlimited",
+          "remaining",
+          "allowance",
+          "used",
+          "reserved",
+          "periodEnd",
+          "warning"
         ],
         "additionalProperties": false
       },
