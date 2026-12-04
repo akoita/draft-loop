@@ -25,7 +25,7 @@ export {
   type MailSender,
 } from "@draft-loop/mail";
 
-export type MailTemplateId = "beta_inactivity_warning";
+export type MailTemplateId = "beta_inactivity_warning" | "run_awaiting_approval";
 
 /** The worker's logged sender, typed to the worker's templates. */
 export function loggedMailSender(send: MailSender, log: MailLog) {

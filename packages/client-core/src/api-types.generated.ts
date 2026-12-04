@@ -951,6 +951,9 @@ export interface ApiSchemas {
       readonly seats: number | null;
     };
   };
+  "MemberApprovalEmail": {
+    readonly enabled: boolean;
+  };
   "MemberCredits": {
     readonly organisationId: string;
     readonly planId: string;
@@ -1508,6 +1511,27 @@ export interface ApiSchemas {
       readonly author: string;
       readonly critic: string;
     } | null;
+    readonly writerCalls: readonly ({
+      readonly round: number;
+      readonly step: "author" | "revision";
+      readonly status: string;
+      readonly attempt?: number;
+      readonly revisionMode?: string;
+      readonly draftSizes?: {
+        readonly proposedSections: number;
+        readonly proposedBlocks: number;
+        readonly keptSections: number;
+        readonly keptBlocks: number;
+        readonly removedBlocks: number;
+        readonly shortenedBlocks: number;
+        readonly omittedRequiredSections: number;
+        readonly revisedRejectedProposal: boolean;
+      };
+      readonly diagnosticCounts?: readonly ({
+        readonly code: string;
+        readonly count: number;
+      })[];
+    })[];
   };
   "RunRequirementEvidence": {
     readonly runId: string;
@@ -3481,6 +3505,15 @@ export interface ApiOperations {
       readonly guideHidden: boolean;
     };
     readonly response: ApiSchemas["MemberDisplayPreference"];
+  };
+  "GET /v1/me/approval-email": {
+    readonly response: ApiSchemas["MemberApprovalEmail"];
+  };
+  "PUT /v1/me/approval-email": {
+    readonly body: {
+      readonly enabled: boolean;
+    };
+    readonly response: ApiSchemas["MemberApprovalEmail"];
   };
   "GET /v1/me/screen-language": {
     readonly response: ApiSchemas["MemberScreenLanguage"];

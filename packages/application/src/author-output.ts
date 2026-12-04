@@ -31,6 +31,7 @@ import {
   proposalIssueCode,
   proposalIssues,
 } from "./author-diagnostic-counts.js";
+import { proposalSizeCounts } from "./author-draft-sizes.js";
 import { completeAuthorEvidenceCitations } from "./author-evidence-completion.js";
 import { groundAuthorProposal } from "./author-grounded-filter.js";
 import { completeCvProposalIssues } from "./complete-cv.js";
@@ -95,7 +96,10 @@ export function invalidAuthorProposalError(
     return withBilledUsage(error, billed);
   }
   const failureStage = proposalFailureStage(error);
-  const diagnosticCounts = proposalDiagnosticCounts(error);
+  const diagnosticCounts = [
+    ...proposalDiagnosticCounts(error),
+    ...proposalSizeCounts(response.output),
+  ];
   return new ProviderAdapterError(
     response.provider,
     "invalid-response",

@@ -285,6 +285,8 @@ export interface AgentExecution<T> {
   readonly patchRejection?: string;
   /** How many edits of a used patch were left out because they failed on their own (#2846). */
   readonly droppedRevisionEdits?: number;
+  /** Content-free sizes of a full author proposal and of what grounding kept (#3418). */
+  readonly draftSizes?: AuthorDraftSizes;
 }
 
 export interface AuthorRequest {
@@ -381,6 +383,27 @@ export interface ExecutionRecord<T = DraftArtifact | Critique> {
   readonly findingClassification?: RevisionFindingClassification;
   /** How an author revision was produced; absent on a first draft and on runs that predate patches. */
   readonly revisionMode?: AuthorRevisionMode;
+  /** Sizes of a completed full author proposal (#3418); absent on patches and older runs. */
+  readonly draftSizes?: AuthorDraftSizes;
+  /**
+   * Issue counts of a failed call's rejected response, with the rejected proposal's
+   * `proposed_sections` and `proposed_blocks` (#3418); absent on other failures and older runs.
+   */
+  readonly diagnosticCounts?: readonly RunErrorDiagnosticCount[];
+}
+
+/** Content-free sizes of one full author proposal and of the draft built from it (#3418). */
+export interface AuthorDraftSizes {
+  readonly proposedSections: number;
+  readonly proposedBlocks: number;
+  readonly keptSections: number;
+  readonly keptBlocks: number;
+  readonly removedBlocks: number;
+  readonly shortenedBlocks: number;
+  /** Required sections the proposal left out although the evidence supports them. */
+  readonly omittedRequiredSections: number;
+  /** Whether the call revised a remembered rejected proposal instead of starting over. */
+  readonly revisedRejectedProposal: boolean;
 }
 
 /**
@@ -2169,6 +2192,7 @@ export function createOrchestrationEngine(
         ...(coverageJudgement === undefined ? {} : { coverageJudgement }),
         ...(findingClassification === undefined ? {} : { findingClassification }),
         ...(execution.revisionMode === undefined ? {} : { revisionMode: execution.revisionMode }),
+        ...(execution.draftSizes === undefined ? {} : { draftSizes: execution.draftSizes }),
       };
       await options.store.saveExecution(record);
       completedExecutionSaved = true;
@@ -2261,6 +2285,9 @@ export function createOrchestrationEngine(
         maxAttempts: MAX_ORCHESTRATION_ATTEMPTS,
         retryable: failure.retryable,
         failedCall,
+        ...(failure.diagnosticCounts === undefined || failure.diagnosticCounts.length === 0
+          ? {}
+          : { diagnosticCounts: failure.diagnosticCounts }),
       };
       await options.store.saveExecution(failedExecution);
       const failedPlanCall = planStepFailureCall(error);

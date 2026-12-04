@@ -479,6 +479,19 @@ recorded about how it worked (#3391). It reads run history and records nothing.
 | `applicationPlan` | The plan the draft followed, its review and whether it was revised             | `null` for a run that did not plan        |
 | `rounds`          | Every round in order, each with its findings and the person's decision on each | A finding without a decision is `pending` |
 | `promptVersions`  | The writer's and the critic's prompt versions                                  | `null` without a recorded context         |
+| `writerCalls`     | Every writer call in order, with its round, status and content-free sizes      | Sizes absent on runs that predate them    |
+
+Each writer call carries counts only, never draft text (#3418):
+
+- `draftSizes`, on a completed full proposal: the proposed sections and blocks,
+  what grounding kept, removed or shortened, the required sections left out, and
+  whether the call revised a rejected proposal.
+- `diagnosticCounts`, on a rejected response: its issue counts, plus
+  `proposed_sections` and `proposed_blocks` for the proposal's size.
+- `revisionMode`, on a revision: `patch`, `full` or `patch-fallback`.
+
+Comparing a rejected call's `proposed_blocks` with the next call's `keptBlocks`
+shows whether a retry wrote a much shorter draft.
 
 Whoever can read the run can read its record. An agent token cannot: the route
 is people only. An unknown run, or a run of another workspace, answers 404.

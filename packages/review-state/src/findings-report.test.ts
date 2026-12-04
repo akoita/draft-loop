@@ -62,6 +62,7 @@ const record: RunRecord = {
     },
   ],
   promptVersions: { author: "author-v1", critic: "critic-v1" },
+  writerCalls: [],
 };
 
 const report = buildFindingsReport({

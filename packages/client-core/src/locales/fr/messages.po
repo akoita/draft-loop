@@ -3597,6 +3597,14 @@ msgstr "Écoulé"
 msgid "Email address"
 msgstr "Adresse e-mail"
 
+#: packages/ui/src/approval-email-setting.tsx
+msgid "Email me"
+msgstr "M'envoyer un e-mail"
+
+#: packages/ui/src/approval-email-setting.tsx
+msgid "Email when a run waits for approval"
+msgstr "E-mail quand une génération attend votre validation"
+
 #. placeholder {0}: when(reply.sentAt)
 #: apps/web/src/operator-feedback-reply.tsx
 msgid "Emailed {0}"
@@ -6462,6 +6470,7 @@ msgstr "sur {0} et {1}"
 msgid "Of the step before"
 msgstr "De l’étape précédente"
 
+#: packages/ui/src/approval-email-setting.tsx
 #: packages/ui/src/start-advanced-options.tsx
 #: packages/ui/src/work-journal-intake.tsx
 #: packages/ui/src/workspace-setup.tsx
@@ -6484,6 +6493,7 @@ msgstr "Les plus anciennes d’abord : l'ordre des demandes."
 msgid "Omission"
 msgstr "Omission"
 
+#: packages/ui/src/approval-email-setting.tsx
 #: packages/ui/src/start-advanced-options.tsx
 #: packages/ui/src/start-confirmation.tsx
 #: packages/ui/src/work-journal-intake.tsx
@@ -9502,6 +9512,10 @@ msgstr "Arrêtez la relecture avant de changer de modèles."
 msgid "Stop the run first. A run in this job search is queued or running: pause it or stop it for good in its review, then try again."
 msgstr "Arrêtez d’abord la génération. Une génération est en attente ou en cours : mettez-la en pause ou arrêtez-la définitivement depuis sa relecture, puis réessayez."
 
+#: packages/ui/src/approval-email-setting.tsx
+msgid "Stop these emails"
+msgstr "Arrêter ces e-mails"
+
 #: packages/ui/src/next-step.ts
 msgid "Stopped"
 msgstr "Arrêtée"
@@ -11338,6 +11352,10 @@ msgstr "Désactiver le mode démo"
 msgid "Turn demo mode on"
 msgstr "Activer le mode démo"
 
+#: packages/ui/src/approval-email-setting.tsx
+msgid "Turn it on to get one email each time a CV run reaches the approval step, such as a run your assistant started. It holds a link, nothing from your documents."
+msgstr "Activez-le pour recevoir un e-mail chaque fois qu'une génération de CV arrive à l'étape de validation, par exemple une génération lancée par votre assistant. Il contient un lien, rien de vos documents."
+
 #: packages/ui/src/work-journal-panel.tsx
 msgid "Turn on in Settings"
 msgstr "Activer dans les Réglages"
@@ -12259,6 +12277,10 @@ msgstr "Vous avez modifié 1 fait dans ce CV. L’enregistrer dans votre profil 
 #: packages/ui/src/career-interview-model.ts
 msgid "You chose to talk about: {title}"
 msgstr "Vous avez choisi de parler de : {title}"
+
+#: packages/ui/src/approval-email-setting.tsx
+msgid "You get one email each time a CV run reaches the approval step, with a link to Redakloop and nothing from your documents."
+msgstr "Vous recevez un e-mail chaque fois qu'une génération de CV arrive à l'étape de validation, avec un lien vers Redakloop et rien de vos documents."
 
 #: packages/ui/src/career-flow.tsx
 msgid "You give the documents, Redakloop builds the facts, and every application reuses them."

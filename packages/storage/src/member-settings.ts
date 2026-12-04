@@ -64,4 +64,13 @@ export interface MemberSettingsStore {
   readonly saveDisplayPreference: (
     key: MemberSettingsKey & { readonly preference: MemberDisplayPreference },
   ) => Promise<void>;
+  /** Whether the member asked for an email when a run waits for approval (#3409); off by default. */
+  readonly readApprovalEmail: (key: MemberSettingsKey) => Promise<boolean>;
+  /**
+   * Turns the approval email on or off. Throws a `TenantDirectoryError` with `member_not_found`
+   * when the organisation has no such member.
+   */
+  readonly saveApprovalEmail: (
+    key: MemberSettingsKey & { readonly enabled: boolean },
+  ) => Promise<void>;
 }
