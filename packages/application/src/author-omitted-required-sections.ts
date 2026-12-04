@@ -4,6 +4,8 @@ import type { AuthorArtifactProposal } from "@draft-loop/schemas";
 
 import { requiredSectionProposalIssues } from "./required-section-evidence.js";
 
+export const omittedRequiredSectionCode = "required-section-evidence-omitted";
+
 type OutputFinding = NonNullable<AgentExecution<unknown>["outputFindings"]>[number];
 
 /**
@@ -29,7 +31,7 @@ export function omittedRequiredSectionFindings(
   sections: readonly string[],
 ): readonly OutputFinding[] {
   return sections.map((section) => ({
-    code: "required-section-evidence-omitted",
+    code: omittedRequiredSectionCode,
     category: "coverage",
     severity: "error",
     message: `The draft leaves out the ${section} section although your career evidence supports it. Request a revision to add it.`,
