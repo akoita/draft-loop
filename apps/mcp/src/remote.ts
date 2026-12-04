@@ -22,6 +22,7 @@ import { createProfileApi } from "./profile.js";
 import { createProjectsApi } from "./projects.js";
 import { remoteTokenChecker } from "./remote-token.js";
 import { createReviewApi } from "./review.js";
+import { registerRunCard } from "./run-card.js";
 import { createRunsApi } from "./runs.js";
 import { createWorkJournalMcpServer } from "./server.js";
 import { createServiceNoticeApi } from "./service-notice.js";
@@ -139,7 +140,7 @@ export function createDraftLoopMcpServer(
   options: { readonly operator?: boolean } = {},
 ): McpServer {
   const call = createWorkspaceApiCall(config);
-  return createWorkJournalMcpServer(
+  const server = createWorkJournalMcpServer(
     createWorkJournalApi(config),
     createApplicationsApi(call),
     createDraftsApi(call),
@@ -154,6 +155,8 @@ export function createDraftLoopMcpServer(
     createReviewApi(call),
     createCreditsApi(call),
   );
+  registerRunCard(server, config.baseUrl);
+  return server;
 }
 
 function bearerToken(request: IncomingMessage): string | undefined {

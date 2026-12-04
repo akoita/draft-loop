@@ -357,6 +357,19 @@ deciding findings, editing and approving stay with the candidate.
 | `search_help`              | `journal`           | Searches Redakloop's user guide, in English or French, for how a feature works                                                             |
 | `service_notice`           | none (public)       | Says whether planned maintenance is coming or under way, and until when changes are paused                                                 |
 
+### The run card in ChatGPT and Claude
+
+In an assistant that supports MCP Apps, such as ChatGPT or Claude,
+`get_run_status` and `get_review` also show a card: the run's state and
+round and, from a review, the findings left to decide and what blocks
+approval. While the run works, the card asks for `get_run_status` every 5
+seconds, for at most 30 minutes, since the server cannot post into the chat
+between turns. When the run stops working, it tells the assistant where the
+run stands. The card is the `ui://redakloop/run-card.html` resource: one
+self-contained page that loads nothing from another origin and decides
+nothing. **Open in Redakloop** opens the app. Other hosts keep the text
+answer.
+
 With the operator's credential, the server's owner token, the server also
 offers `list_feedback` and `triage_feedback`: list members' notes by status and
 link each to a GitHub issue ([Feedback](../features/feedback.md)). It never
