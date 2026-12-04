@@ -12,6 +12,7 @@ import {
   startConfiguredCloudSqlProxy,
 } from "@draft-loop/storage-postgres";
 
+import { approvalEmailNotifier } from "./approval-email-wiring.js";
 import { runBetaRetention } from "./beta-retention-wiring.js";
 import { openTenantBlobs } from "./blob-backend.js";
 import { claudeRefusalFallbackSetting } from "./claude-refusal-fallback.js";
@@ -134,6 +135,15 @@ const companyConsentFor = config.requireConsent
 const { criticFallback } = config;
 // A job queued before its record was erased ends without touching the record.
 const recordErased = tenantRecordErased({ tenancy, serviceFor, workspaceRoot });
+// The approval email (#3429) goes to members who asked for it; without a mail sender, nobody.
+const approvalEmail =
+  mail === undefined
+    ? undefined
+    : approvalEmailNotifier({
+        databaseUrl: config.databaseUrl,
+        databaseSchema: config.databaseSchema,
+        mail,
+      });
 
 const worker = await startWorker({
   queue: {
@@ -208,6 +218,8 @@ const worker = await startWorker({
       console.info(logLine("INFO", "run job finished", runOutcomeFields(job, outcome, run)));
       const quality = runQualityFields(job, outcome, run, before);
       if (quality !== undefined) console.info(logLine("INFO", runQualityMessage, quality));
+      // Beside the job, never in its way: the notifier logs its own failures.
+      if (approvalEmail !== undefined) void approvalEmail(job, run, before);
     },
   },
   // A live brief saved before screening is extracted here, once the API queues it (ADR 0011, D9).

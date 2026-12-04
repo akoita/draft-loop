@@ -20,12 +20,23 @@ const members = ["member-north", "member-other"];
 function memorySettings(): MemberSettingsStore & {
   saved: Map<string, MemberScreenLanguage>;
   displays: Map<string, MemberDisplayPreference>;
+  approvalEmails: Map<string, boolean>;
 } {
   const saved = new Map<string, MemberScreenLanguage>();
   const displays = new Map<string, MemberDisplayPreference>();
+  const approvalEmails = new Map<string, boolean>();
   return {
     saved,
     displays,
+    approvalEmails,
+    readApprovalEmail: async ({ organisationId, memberId }) =>
+      approvalEmails.get(`${organisationId}/${memberId}`) ?? false,
+    saveApprovalEmail: async ({ organisationId, memberId, enabled }) => {
+      if (!members.includes(memberId)) {
+        throw new TenantDirectoryError("member_not_found", "No such member.");
+      }
+      approvalEmails.set(`${organisationId}/${memberId}`, enabled);
+    },
     readDisplayPreference: async ({ organisationId, memberId }) =>
       displays.get(`${organisationId}/${memberId}`) ?? defaultMemberDisplayPreference,
     saveDisplayPreference: async ({ organisationId, memberId, preference }) => {
@@ -220,6 +231,62 @@ describe("/v1/me/display-preference", () => {
     const response = await server.inject({
       method: "GET",
       url: "/v1/me/display-preference",
+      headers: { authorization: `Bearer ${ownerToken}` },
+    });
+    expect(response.statusCode).toBe(404);
+  });
+});
+
+describe("/v1/me/approval-email", () => {
+  it("is off until the member turns it on, and turns off again", async () => {
+    const settings = memorySettings();
+    const server = await api(settings);
+    const authorization = await signIn("member-north");
+
+    const before = await server.inject({
+      method: "GET",
+      url: "/v1/me/approval-email",
+      headers: { authorization },
+    });
+    expect(before.statusCode).toBe(200);
+    expect(before.json()).toEqual({ enabled: false });
+
+    for (const enabled of [true, false]) {
+      const saved = await server.inject({
+        method: "PUT",
+        url: "/v1/me/approval-email",
+        headers: { authorization },
+        payload: { enabled },
+      });
+      expect(saved.statusCode).toBe(200);
+      expect(saved.json()).toEqual({ enabled });
+      expect(settings.approvalEmails.get("org-north/member-north")).toBe(enabled);
+    }
+  });
+
+  it("refuses a body that is not a switch, a lost member and the owner token", async () => {
+    const server = await api(memorySettings());
+    const malformed = await server.inject({
+      method: "PUT",
+      url: "/v1/me/approval-email",
+      headers: { authorization: await signIn("member-north") },
+      payload: { enabled: "yes" },
+    });
+    expect(malformed.statusCode).toBe(400);
+    const gone = await server.inject({
+      method: "PUT",
+      url: "/v1/me/approval-email",
+      headers: { authorization: await signIn("member-gone") },
+      payload: { enabled: true },
+    });
+    expect(gone.statusCode).toBe(404);
+    await server.close();
+    app = undefined;
+
+    const owner = await api(memorySettings(), "owner");
+    const response = await owner.inject({
+      method: "GET",
+      url: "/v1/me/approval-email",
       headers: { authorization: `Bearer ${ownerToken}` },
     });
     expect(response.statusCode).toBe(404);

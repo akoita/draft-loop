@@ -84,5 +84,28 @@ export function createPostgresMemberSettings(client: SqlClient): MemberSettingsS
           [key.memberId, preference.mode, preference.guideHidden],
         );
       }),
+    readApprovalEmail: (key) =>
+      asOrganisation(client, key, async (executor) => {
+        const [row] = await executor.query(
+          "SELECT approval_email FROM member_settings WHERE member_id = $1",
+          [key.memberId],
+        );
+        return row?.approval_email === true;
+      }),
+    saveApprovalEmail: ({ enabled, ...key }) =>
+      asOrganisation(client, key, async (executor) => {
+        const member = await executor.query("SELECT 1 FROM organisation_members WHERE id = $1", [
+          key.memberId,
+        ]);
+        if (member.length === 0) {
+          throw new TenantDirectoryError("member_not_found", "No such member.");
+        }
+        await executor.query(
+          `INSERT INTO member_settings (member_id, approval_email) VALUES ($1, $2)
+           ON CONFLICT (tenant_id, member_id)
+           DO UPDATE SET approval_email = EXCLUDED.approval_email, updated_at = now()`,
+          [key.memberId, enabled === true],
+        );
+      }),
   };
 }
