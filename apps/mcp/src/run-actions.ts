@@ -1,0 +1,175 @@
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
+
+import { WorkJournalApiError, type WorkspaceApiCall } from "./client.js";
+
+/**
+ * The agent channel's run actions (#3412): another round with the candidate's direction, a
+ * pause, a resume or a stop, each only when the candidate asked. They need the `review:decide`
+ * scope; a revision reserves a run's cost limit against the agent's monthly spend cap. Approving
+ * stays with the candidate in Redakloop.
+ */
+
+export type RunAction = "revision" | "pause" | "resume" | "stop";
+
+export interface AgentRunAction {
+  readonly run_id: string;
+  readonly state: string;
+  readonly round: number;
+  readonly next_step: string;
+}
+
+export interface RunActionsApi {
+  act(runId: string, action: RunAction, direction?: string): Promise<AgentRunAction>;
+}
+
+interface RunBody {
+  readonly runId: string;
+  readonly state: string;
+  readonly round: number;
+}
+
+const runIdPattern = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u;
+
+const nextSteps: Readonly<Record<RunAction, string>> = {
+  revision: "A new round is queued; follow it with get_run_status.",
+  pause: "The run is paused; resume_run continues it.",
+  resume: "The run continues from its current step; follow it with get_run_status.",
+  stop: "The run is stopped for good; its last draft can still be read.",
+};
+
+/** One key per run, action and round, so a retried call never asks for two rounds. */
+const idempotencyKey = (runId: string, action: RunAction, round: number) =>
+  `agent-${action}-${round}-${runId}`.slice(0, 128);
+
+export function createRunActionsApi(call: WorkspaceApiCall): RunActionsApi {
+  return {
+    act: async (runId, action, direction) => {
+      if (!runIdPattern.test(runId)) {
+        throw new WorkJournalApiError("invalid_id", "That is not a Redakloop run id.", ["run_id"]);
+      }
+      const path = `/runs/${encodeURIComponent(runId)}`;
+      const queued = action === "revision" || action === "resume";
+      const current = queued ? ((await call(path, { method: "GET" })) as RunBody) : undefined;
+      const body = (await call(`${path}/${action}`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          ...(current === undefined
+            ? {}
+            : { "idempotency-key": idempotencyKey(runId, action, current.round) }),
+        },
+        body: JSON.stringify(
+          action === "revision" && direction !== undefined ? { candidateDirection: direction } : {},
+        ),
+      })) as RunBody;
+      return {
+        run_id: body.runId,
+        state: body.state,
+        round: body.round,
+        next_step: nextSteps[action],
+      };
+    },
+  };
+}
+
+export const requestRevisionDescription =
+  "Ask for another round on a run waiting for approval, only when the candidate asked: the author revises the draft for the findings the candidate accepted, with their optional direction in a sentence or two. It reserves a run's cost limit against your monthly spend cap. The run's round limit applies; when none is left, say so. Needs the review:decide scope.";
+export const pauseRunDescription =
+  "Pause a run that is drafting, reviewing or revising, only when the candidate asked; a step already running finishes. Needs the review:decide scope.";
+export const resumeRunDescription =
+  "Resume a run the candidate paused, only when they asked; a worker continues it from its current step. Needs the review:decide scope.";
+export const stopRunDescription =
+  "Stop a run for good, only when the candidate asked in so many words; confirm with them first, since a stopped run never resumes. Its last draft stays readable. Needs the review:decide scope.";
+
+const outputSchema = z.object({
+  run_id: z.string(),
+  state: z.string(),
+  round: z.number().int(),
+  next_step: z.string(),
+});
+
+type Failure = (error: unknown) => {
+  isError: boolean;
+  content: { type: "text"; text: string }[];
+};
+
+/** Registers the run action tools on the server. */
+export function registerRunActionTools(
+  server: McpServer,
+  api: RunActionsApi,
+  failure: Failure,
+): void {
+  const respond = async (run: () => Promise<AgentRunAction>) => {
+    try {
+      const structured = { ...(await run()) };
+      return {
+        structuredContent: structured,
+        content: [{ type: "text" as const, text: JSON.stringify(structured) }],
+      };
+    } catch (error) {
+      return failure(error);
+    }
+  };
+  const runId = z.string().min(1).max(128);
+  const annotations = (destructive: boolean) => ({
+    readOnlyHint: false,
+    destructiveHint: destructive,
+    idempotentHint: true,
+    openWorldHint: false,
+  });
+
+  server.registerTool(
+    "request_revision",
+    {
+      title: "Ask for another round",
+      description: requestRevisionDescription,
+      inputSchema: z.object({
+        run_id: runId,
+        direction: z
+          .string()
+          .trim()
+          .min(1)
+          .max(1_000)
+          .optional()
+          .describe("The candidate's short direction for the author, never new career facts."),
+      }),
+      outputSchema,
+      annotations: annotations(false),
+    },
+    ({ run_id, direction }) => respond(() => api.act(run_id, "revision", direction)),
+  );
+  server.registerTool(
+    "pause_run",
+    {
+      title: "Pause a run",
+      description: pauseRunDescription,
+      inputSchema: z.object({ run_id: runId }),
+      outputSchema,
+      annotations: annotations(false),
+    },
+    ({ run_id }) => respond(() => api.act(run_id, "pause")),
+  );
+  server.registerTool(
+    "resume_run",
+    {
+      title: "Resume a run",
+      description: resumeRunDescription,
+      inputSchema: z.object({ run_id: runId }),
+      outputSchema,
+      annotations: annotations(false),
+    },
+    ({ run_id }) => respond(() => api.act(run_id, "resume")),
+  );
+  server.registerTool(
+    "stop_run",
+    {
+      title: "Stop a run for good",
+      description: stopRunDescription,
+      inputSchema: z.object({ run_id: runId }),
+      outputSchema,
+      annotations: annotations(true),
+    },
+    ({ run_id }) => respond(() => api.act(run_id, "stop")),
+  );
+}

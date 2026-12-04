@@ -23,6 +23,7 @@ import { createProjectsApi } from "./projects.js";
 import { remoteTokenChecker } from "./remote-token.js";
 import { createReviewApi } from "./review.js";
 import { createReviewDecisionsApi } from "./review-decisions.js";
+import { createRunActionsApi } from "./run-actions.js";
 import { registerRunCard } from "./run-card.js";
 import { createRunsApi } from "./runs.js";
 import { createWorkJournalMcpServer } from "./server.js";
@@ -158,6 +159,7 @@ export function createDraftLoopMcpServer(
     createReviewApi(call),
     createCreditsApi(call),
     createReviewDecisionsApi(call),
+    createRunActionsApi(call),
   );
   registerRunCard(server, config.baseUrl);
   return server;

@@ -330,7 +330,8 @@ applications, read the job description one keeps, and add one. With
 findings and why approval is blocked. With `review:decide`, it records the
 decisions and edits the candidate asks for: each is logged as the agent's,
 can be changed until approval, and a rejection or a known gap carries the
-candidate's reason. An agent records at most 200 decisions an hour. No tool
+candidate's reason. It can also ask for another round, pause, resume or
+stop the run. An agent records at most 200 decisions an hour. No tool
 returns career evidence, and approving stays with the candidate.
 
 | Tool                       | Scope               | What it does                                                                                                                               |
@@ -348,6 +349,9 @@ returns career evidence, and approving stays with the candidate.
 | `get_review`               | `review:read`       | Says whether a run can be approved and why not, lists findings needing a decision (blocking first) and the draft under review with block ids |
 | `decide_findings`          | `review:decide`     | Records the candidate's accept, reject, defer, known-gap or reopen decisions on findings, with their reason for reject and known gap |
 | `edit_draft_block`         | `review:decide`     | Replaces one block of the draft under review at the candidate's request; the critic does not review it |
+| `request_revision`         | `review:decide`     | Asks for another round with the candidate's direction; reserves a run's cost limit against the spend cap |
+| `pause_run`, `resume_run`  | `review:decide`     | Pauses a working run or resumes a paused one |
+| `stop_run`                 | `review:decide`     | Stops a run for good, after the candidate confirms |
 | `estimate_run`             | `runs:start`        | Prices a run, says what remains of the token's monthly spend cap, and passes on a recorded evaluation of the writer below the recall bar                                                                        |
 | `start_cv_run`             | `runs:start`        | Starts a CV run on the newest reviewed brief, within the cap                                                                               |
 | `draft_cover_letter`       | `runs:start`        | Drafts and saves a cover letter, within the cap                                                                                            |
