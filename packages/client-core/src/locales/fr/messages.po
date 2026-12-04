@@ -172,6 +172,10 @@ msgstr "« {word} » est un mot que l'offre demande aux outils d'IA d'ajouter. G
 msgid "(default)"
 msgstr "(par défaut)"
 
+#: packages/ui/src/draft-version-export.ts
+msgid "(edited)"
+msgstr "(modifié)"
+
 #: packages/ui/src/review.tsx
 msgid "(reviewer), for at most"
 msgstr "(relecteur), pour au plus"
@@ -2736,9 +2740,19 @@ msgstr "Copié"
 msgid "Copied from the job ad"
 msgstr "Copié de l'offre d'emploi"
 
+#: packages/ui/src/draft-version-actions.tsx
+msgid "Copied."
+msgstr "Copié."
+
 #: packages/ui/src/agent-setup.tsx
+#: packages/ui/src/draft-version-actions.tsx
 msgid "Copy"
 msgstr "Copier"
+
+#. placeholder {0}: artifact.version
+#: packages/ui/src/draft-version-actions.tsx
+msgid "Copy or download v{0}"
+msgstr "Copier ou télécharger la v{0}"
 
 #: packages/ui/src/agent-setup.tsx
 msgid "Copy the configuration into your agent."
@@ -2747,6 +2761,10 @@ msgstr "Copiez la configuration dans votre agent."
 #: packages/ui/src/agent-setup.tsx
 msgid "Copy token"
 msgstr "Copier le jeton"
+
+#: packages/ui/src/draft-version-actions.tsx
+msgid "Copying failed; use Download instead."
+msgstr "La copie a échoué ; utilisez Télécharger."
 
 #: packages/ui/src/run-details.tsx
 msgid "core areas"
@@ -3300,6 +3318,7 @@ msgid "Done speaking"
 msgstr "J’ai fini de parler"
 
 #: apps/web/src/evidence-panels.tsx
+#: packages/ui/src/draft-version-actions.tsx
 msgid "Download"
 msgstr "Télécharger"
 
@@ -3402,6 +3421,11 @@ msgstr "Ébauche en relecture"
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Draft v{0}"
 msgstr "Brouillon v{0}"
+
+#. placeholder {0}: artifact.version
+#: packages/ui/src/draft-version-export.ts
+msgid "Draft v{0}, not approved. Run {runId}, copied at {madeAt}."
+msgstr "Brouillon v{0}, non approuvé. Exécution {runId}, copiée le {madeAt}."
 
 #. placeholder {0}: freshness.version ?? profile.version
 #. placeholder {0}: profile.version
@@ -4129,6 +4153,10 @@ msgstr "Par exemple : l'équipe de recrutement"
 msgid "For example: they asked me to prepare a short case"
 msgstr "Par exemple : on m’a demandé de préparer un court cas pratique"
 
+#: packages/ui/src/draft-version-actions.tsx
+msgid "For investigation: the file says it is a draft, not approved. Exporting the CV is still the Export step."
+msgstr "Pour analyse : le fichier indique qu'il s'agit d'un brouillon non approuvé. L'export du CV reste l'étape Exporter."
+
 #: packages/ui/src/findings-report-download.tsx
 msgid "for tools and agents"
 msgstr "pour les outils et les agents"
@@ -4138,6 +4166,7 @@ msgid "Formal"
 msgstr "Formel"
 
 #: apps/web/src/interview-guide.tsx
+#: packages/ui/src/draft-version-actions.tsx
 msgid "Format"
 msgstr "Format"
 
@@ -5355,6 +5384,7 @@ msgstr "Marquer comme relu"
 msgid "Mark the job brief reviewed before starting a run."
 msgstr "Marquez le brief de l’offre comme relu avant de lancer une exécution."
 
+#: packages/ui/src/draft-version-actions.tsx
 #: packages/ui/src/findings-report-download.tsx
 msgid "Markdown"
 msgstr "Markdown"
@@ -7018,6 +7048,10 @@ msgstr "Choisissez vous-même le rédacteur et le relecteur."
 #: apps/web/src/landing.tsx
 msgid "Places open in small groups, so we can help each tester well. Access opens soon: join the waitlist and we will email you when your place is ready."
 msgstr "Les places ouvrent par petits groupes, pour bien accompagner chaque testeur. L'accès ouvre bientôt : inscrivez-vous sur la liste d'attente et nous vous écrirons par e-mail dès que votre place sera prête."
+
+#: packages/ui/src/draft-version-actions.tsx
+msgid "Plain text"
+msgstr "Texte brut"
 
 #: apps/web/src/operator.tsx
 msgid "Plan"
@@ -12025,6 +12059,10 @@ msgstr "Pourquoi il est là"
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Will acknowledge on save"
 msgstr "Prise en compte à l’enregistrement"
+
+#: packages/ui/src/draft-version-actions.tsx
+msgid "With my unsaved edits"
+msgstr "Avec mes modifications non enregistrées"
 
 #: packages/ui/src/run-switcher.tsx
 msgid "with…"
