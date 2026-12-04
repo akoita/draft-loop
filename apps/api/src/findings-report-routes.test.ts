@@ -31,6 +31,7 @@ const record = {
     { number: 2, state: "awaiting-approval", findings: [] },
   ],
   promptVersions: { author: "cli-author-v17", critic: "cli-critic-v9" },
+  writerCalls: [],
 };
 
 function scriptedService(methods: Partial<ApplicationService>): ApplicationService {
