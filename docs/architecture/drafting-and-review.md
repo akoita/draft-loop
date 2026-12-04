@@ -412,12 +412,12 @@ words ("cinq ans") must be supported by a cited fact, as English ones are.
 Length follows the writing policy's `Page target`. A one-page CV is a shorter
 text, not the same text printed smaller.
 
-| | Two pages, or no target | One page |
-| --- | --- | --- |
-| Summary | 2 to 3 sentences | 2 to 3 lines |
-| Bullets | About 16 to 20, roughly 1,400 to 1,700 words in all | 6 to 9, at most 3 per role, only for the 2 or 3 most relevant roles |
-| Other roles | Full entries | Role line and a one-line context paragraph |
-| Labelled paragraphs | As needed | 2 or 3 in Core areas; one or two lines for Skills, Education and Certifications |
+|                     | Two pages, or no target                             | One page                                                                        |
+| ------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Summary             | 2 to 3 sentences                                    | 2 to 3 lines                                                                    |
+| Bullets             | About 16 to 20, roughly 1,400 to 1,700 words in all | 6 to 9, at most 3 per role, only for the 2 or 3 most relevant roles             |
+| Other roles         | Full entries                                        | Role line and a one-line context paragraph                                      |
+| Labelled paragraphs | As needed                                           | 2 or 3 in Core areas; one or two lines for Skills, Education and Certifications |
 
 Every role keeps its title, employer and dates at any length. When the evidence
 holds more job-relevant achievements than fit, the author keeps the
@@ -474,11 +474,11 @@ first can spend 3,000 more. The
 `GET /v1/workspaces/:workspaceId/runs/:runId/record` returns what a run
 recorded about how it worked (#3391). It reads run history and records nothing.
 
-| Part | Content | When absent |
-| --- | --- | --- |
-| `applicationPlan` | The plan the draft followed, its review and whether it was revised | `null` for a run that did not plan |
-| `rounds` | Every round in order, each with its findings and the person's decision on each | A finding without a decision is `pending` |
-| `promptVersions` | The writer's and the critic's prompt versions | `null` without a recorded context |
+| Part              | Content                                                                        | When absent                               |
+| ----------------- | ------------------------------------------------------------------------------ | ----------------------------------------- |
+| `applicationPlan` | The plan the draft followed, its review and whether it was revised             | `null` for a run that did not plan        |
+| `rounds`          | Every round in order, each with its findings and the person's decision on each | A finding without a decision is `pending` |
+| `promptVersions`  | The writer's and the critic's prompt versions                                  | `null` without a recorded context         |
 
 Whoever can read the run can read its record. An agent token cannot: the route
 is people only. An unknown run, or a run of another workspace, answers 404.
@@ -488,12 +488,12 @@ is people only. An unknown run, or a run of another workspace, answers 404.
 Each plan, writer and critic call appends a `run.call-evidence` event to run
 history (#3386). It holds references only, never evidence text.
 
-| Field | Meaning |
-| --- | --- |
-| `call`, `role`, `round` | `plan`, `writer` or `critic`, the model that made it, and the round; the plan step has no round |
-| `sources[].sourceId`, `version` | One pinned source version: its hashed id and version checksum |
-| `sources[].itemIds` | The chunks and profile facts sent from that version |
-| `sources[].whole`, `itemCount` | On a full-source run: the whole version was sent, so ids are not listed |
+| Field                           | Meaning                                                                                         |
+| ------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `call`, `role`, `round`         | `plan`, `writer` or `critic`, the model that made it, and the round; the plan step has no round |
+| `sources[].sourceId`, `version` | One pinned source version: its hashed id and version checksum                                   |
+| `sources[].itemIds`             | The chunks and profile facts sent from that version                                             |
+| `sources[].whole`, `itemCount`  | On a full-source run: the whole version was sent, so ids are not listed                         |
 
 A profile fact's id is derived from its profile id, profile version and fact
 id, and it sits under the source version its quote cites. The counts in
@@ -511,23 +511,23 @@ tokens, states and sends its own cap instead (#1966).
 
 ### Author prompt versions
 
-| Version | What it added | Output ceiling | Issue |
-| --- | --- | --- | --- |
-| v1, v2 | First prompts | 8,192 | |
-| v3 | Compact schema-only JSON | 16,384 | |
-| v4, v5 | Output ceiling raised | 32,768 | |
-| v6 | Concise professional prose | 32,768 | |
-| v7 | Writing for the job, Core areas | 32,768 | |
-| v8 | Requirement coverage input on revisions | 32,768 | |
-| v9 | Candidate directions | 32,768 | |
-| v10 | Targeted revisions (patches) | 32,768 | #1112 |
-| v11 | Application plan | 32,768 | #1304 |
-| v12 | Fuller bullets, labelled Core areas (superseded by v13) | 32,768 | #1338 |
-| v13 | Context paragraphs and labelled lines | 32,768 | #1341 |
-| v14 | Length by page target | 32,768 | #1364 |
-| v15 | Each part of the CV has one job | 32,768 | #1860 |
-| v16 | One statement per bullet, placeholder header | 32,768 | #1875 |
-| v17 | Full first draft at two-page length | 32,768 | #1971 |
+| Version | What it added                                           | Output ceiling | Issue |
+| ------- | ------------------------------------------------------- | -------------- | ----- |
+| v1, v2  | First prompts                                           | 8,192          |       |
+| v3      | Compact schema-only JSON                                | 16,384         |       |
+| v4, v5  | Output ceiling raised                                   | 32,768         |       |
+| v6      | Concise professional prose                              | 32,768         |       |
+| v7      | Writing for the job, Core areas                         | 32,768         |       |
+| v8      | Requirement coverage input on revisions                 | 32,768         |       |
+| v9      | Candidate directions                                    | 32,768         |       |
+| v10     | Targeted revisions (patches)                            | 32,768         | #1112 |
+| v11     | Application plan                                        | 32,768         | #1304 |
+| v12     | Fuller bullets, labelled Core areas (superseded by v13) | 32,768         | #1338 |
+| v13     | Context paragraphs and labelled lines                   | 32,768         | #1341 |
+| v14     | Length by page target                                   | 32,768         | #1364 |
+| v15     | Each part of the CV has one job                         | 32,768         | #1860 |
+| v16     | One statement per bullet, placeholder header            | 32,768         | #1875 |
+| v17     | Full first draft at two-page length                     | 32,768         | #1971 |
 
 ## Grounding checks
 
@@ -566,9 +566,14 @@ confined to individual blocks, the draft keeps the blocks that pass:
 - the kept draft is checked again with the same rules, and carries one
   content-free `ungrounded-author-content-dropped` warning with the counts.
 
+A required section the author's own proposal leaves out, although the evidence
+supports it, does not fail the step. The draft is kept and carries one blocking
+`required-section-evidence-omitted` finding for each such section. A targeted
+revision cannot add a section, so that draft is revised as a full proposal.
+
 The author step still fails with the original diagnostics when a failure is not
-confined to a block, such as a required section losing all its content, or when
-no section would remain.
+confined to a block, such as a repair emptying a required section, or when no
+section would remain.
 
 ### Dates and employers
 
@@ -605,7 +610,7 @@ cited evidence.
   before a platform name yields two protected names, and a claim-start label
   ending in `MVP:` keeps both the project name and the stage.
 - **Appositives and employers.** `Built <name>, a Java Model-Driven Engineering
-  tool` separates the product, language and descriptor. A sentence opening
+tool` separates the product, language and descriptor. A sentence opening
   `At <Employer>, <lowercase action> ...` with one capitalized token protects
   that employer name only in that exact structure.
 - **Whole tokens.** A standalone mixed-case name needs whole-token support:
@@ -652,10 +657,10 @@ exists, and never trigger a provider call or change retry behaviour. On POSIX,
 directories are mode `0700` and files `0600`; the caller owns retention and
 deletion.
 
-| Capture | Option | What it writes |
-| --- | --- | --- |
-| Rejected author proposal | `authorProposalCaptureDirectory` | A new private folder with `replay.json`: the proposal, the exact `buildAuthorArtifact` inputs, provider and model identity, and sanitized diagnostics. Existing captures are never overwritten. |
-| Unknown Claude error category | `localClaudeCategoryCaptureParent` | A `categories.json` file in an unpredictable private folder, holding only an unrecognized `subtype` or `terminal_reason` string (at most 128 bytes, or nothing). |
+| Capture                       | Option                             | What it writes                                                                                                                                                                                  |
+| ----------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rejected author proposal      | `authorProposalCaptureDirectory`   | A new private folder with `replay.json`: the proposal, the exact `buildAuthorArtifact` inputs, provider and model identity, and sanitized diagnostics. Existing captures are never overwritten. |
+| Unknown Claude error category | `localClaudeCategoryCaptureParent` | A `categories.json` file in an unpredictable private folder, holding only an unrecognized `subtype` or `terminal_reason` string (at most 128 bytes, or nothing).                                |
 
 - **Proposal captures hold sensitive candidate material and paths,** so keep
   them outside shared repositories. Replay one by passing its
@@ -736,13 +741,13 @@ Prometheus, OpenTelemetry, or Datadog.` is covered by a block naming one of
 them.
 
 - **Conditions stay in every branch.** `Production experience with Prometheus or
-  OpenTelemetry.` still needs production wording in the same block, and one
+OpenTelemetry.` still needs production wording in the same block, and one
   block must satisfy the half-token rule for one branch on its own.
 - **Closed grammar.** It reads `A or B` and comma lists ending in `or`, with up
   to five single-word alternatives and exactly one `or`.
 - **Not recognized,** so matched as usual: compound `and` conditions, `and/or`,
   several enumerations, and multi-word alternatives such as `Google Cloud or
-  AWS`. A capitalized word beside the list is read as a possible multi-word
+AWS`. A capitalized word beside the list is read as a possible multi-word
   alternative and stops the rule.
 
 ### Organisation-maturity qualifiers
@@ -805,12 +810,12 @@ flowchart LR
 
 The critique reviews the draft three ways, and a fourth for a CV not in English:
 
-| Review | What it asks | Finding codes |
-| --- | --- | --- |
-| Claims | Is each claim supported by its cited evidence, with the right attribution, work maturity and credential scope? Does the CV omit a dated employment gap the sources state? | Factuality findings; a coverage warning with the source id for an omitted gap |
-| Editorial | Is the CV ready to send? | `editorial-source-note`, `editorial-fragment`, `editorial-negative-aside`, `editorial-missing-evidence` |
-| Emphasis | Does the CV lead with the job's central themes? | `emphasis-theme-buried`, `emphasis-padding`, `emphasis-order`, `emphasis-theme-gap` |
-| Language | For a CV not in English: is it all in its language, and does each translated claim stay within its source? | `language` (warning), `translation-fidelity` (factuality error) |
+| Review    | What it asks                                                                                                                                                              | Finding codes                                                                                           |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Claims    | Is each claim supported by its cited evidence, with the right attribution, work maturity and credential scope? Does the CV omit a dated employment gap the sources state? | Factuality findings; a coverage warning with the source id for an omitted gap                           |
+| Editorial | Is the CV ready to send?                                                                                                                                                  | `editorial-source-note`, `editorial-fragment`, `editorial-negative-aside`, `editorial-missing-evidence` |
+| Emphasis  | Does the CV lead with the job's central themes?                                                                                                                           | `emphasis-theme-buried`, `emphasis-padding`, `emphasis-order`, `emphasis-theme-gap`                     |
+| Language  | For a CV not in English: is it all in its language, and does each translated claim stay within its source?                                                                | `language` (warning), `translation-fidelity` (factuality error)                                         |
 
 The language review is added only for a document language other than English
 (#2319). It follows the run's cached prefix as a call instruction, so English
@@ -893,19 +898,19 @@ billed. A run with no candidate chunks skips the check.
 New runs use `cli-critic-v12`. A resumed run keeps the prompt and omission check
 it started with.
 
-| Version | What it added | Issue |
-| --- | --- | --- |
-| v1, v2 | Claim review | |
-| v3 | Dated employment gaps in the claim review | |
-| v4 | Editorial review | |
-| v5 | Job emphasis review | |
-| v6 | Compact evidence table | #1986 |
-| v7 | Omission review inside the critique | #2026 |
-| v8 | Omission review focused on theme-cited chunks | #2031 |
-| v9 | Omission check as its own call, over theme-cited chunks | #2039 |
-| v10 | Check over every retrieved chunk; every omission blocks | #2046 |
-| v11 | Each finding names its claim, section or requirement in its own fields, so a revision can target it | #2232 |
-| v12 | A role-neutral example in the employment-gap rule | #3090 |
+| Version | What it added                                                                                       | Issue |
+| ------- | --------------------------------------------------------------------------------------------------- | ----- |
+| v1, v2  | Claim review                                                                                        |       |
+| v3      | Dated employment gaps in the claim review                                                           |       |
+| v4      | Editorial review                                                                                    |       |
+| v5      | Job emphasis review                                                                                 |       |
+| v6      | Compact evidence table                                                                              | #1986 |
+| v7      | Omission review inside the critique                                                                 | #2026 |
+| v8      | Omission review focused on theme-cited chunks                                                       | #2031 |
+| v9      | Omission check as its own call, over theme-cited chunks                                             | #2039 |
+| v10     | Check over every retrieved chunk; every omission blocks                                             | #2046 |
+| v11     | Each finding names its claim, section or requirement in its own fields, so a revision can target it | #2232 |
+| v12     | A role-neutral example in the employment-gap rule                                                   | #3090 |
 
 ### Fallback critic
 
@@ -934,8 +939,8 @@ A server turns it on with `DRAFT_LOOP_CLAUDE_REFUSAL_FALLBACK=<model>` on the wo
 unless the model is a Claude Haiku or Sonnet model with known rates that an author may fall
 back to:
 
-| Author | Fallback | Fallback rates per million tokens |
-| --- | --- | --- |
+| Author              | Fallback          | Fallback rates per million tokens      |
+| ------------------- | ----------------- | -------------------------------------- |
 | `claude-sonnet-5-5` | `claude-sonnet-5` | $2 input, $10 output, $0.20 cache read |
 
 No profile offers the fallback model, so no run can choose it. Its rates sit apart from
@@ -946,11 +951,11 @@ direct Claude route: the self-hosted `direct` routes, or the hosted route's opt-
 API fallback. Claude on Vertex AI stays without it until a live check shows Vertex accepts
 the fallback credit.
 
-| Control | Effect |
-| --- | --- |
-| Run budget and spend pool | Both calls count in the run's cost, so the run's budget bounds the retry |
-| `{"refusalFallback":"off"}` in the model call switch | Stops the retry within a minute; other calls go on |
-| `{"modelCalls":"paused"}` in the model call switch | Pauses model calls and stops the retry |
+| Control                                              | Effect                                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------------------------ |
+| Run budget and spend pool                            | Both calls count in the run's cost, so the run's budget bounds the retry |
+| `{"refusalFallback":"off"}` in the model call switch | Stops the retry within a minute; other calls go on                       |
+| `{"modelCalls":"paused"}` in the model call switch   | Pauses model calls and stops the retry                                   |
 
 The worker reads the same switch secret as the API, `DRAFT_LOOP_MODEL_CALLS_SECRET`. A
 secret it cannot read keeps the fallback on and logs a warning, as the API keeps calls
@@ -961,20 +966,20 @@ running.
 Validators that need no model add these findings. They never block approval
 unless the table says so.
 
-| Code | Raised when |
-| --- | --- |
-| Duplicate checks | A block or claim is duplicated, or a phrase of three or more words repeats back to back in one block, which usually means overlapping quotes were stitched |
-| `editorial-source-note` | A block calls the candidate "he", "she" or "the candidate", or says "labelled as such", so the warning does not depend on the critic |
-| `editorial-fragment` | A bullet opens with a lowercase letter (except a known name such as `iOS` or `npm`), ends on a dangling connector, or joins two statements of three or more words with a semicolon |
-| `editorial-negative-aside` | A role's context line, the paragraph under its header, adds a status caveat such as "staging", "prototype" or "not in production" (#2908) |
-| `editorial-fragment` (summary) | A summary paragraph is three or more short phrases joined by semicolons instead of sentences (#2908) |
-| `editorial-project-name` | The summary or Core areas names a project or product that the cited evidence gives only as a project title (a bold name, a `project` heading or a Projects line), and the draft never gives as an employer, skill or qualification; one warning per block (#3160) |
-| `duplicate-content` (Core areas) | A Core areas line shares at least 70% of its content word pairs with an Experience or Projects bullet (#2908) |
-| `dense-bullet-series` | More than 4 bullets in a row, a section of 4 or more one-line bullets, or adjacent bullets where either has under about 30 words; one warning per run of bullets, asking to expand an item or move it into the context paragraph, never to join facts with semicolons (#1874) |
-| `repeated-fact` | The same fact is in more than one section: the shorter of two claims has at least four content words and the longer holds at least 80% of them, after dropping function words and endings (#1859) |
-| `missing-cv-header` | A CV with an experience section has no header or an empty one, or the header still shows placeholders (one finding per block, #1878). A warning during the loop, an **error at approval** (#1902): the candidate replaces the placeholders or overrides with a reason, and the export prints a `Header warning:` line |
-| `unlabelled-skills-line` | A Skills section has `Label: items` lines and a line without a label |
-| `wrong-language` | A section of 80 or more characters clearly reads as another language than the artifact's `language`, by an offline function-word guess (#2318). An **error** when the whole draft's prose reads as that other language, a warning for a stray section; the header and short sections such as skill lists are left alone |
+| Code                             | Raised when                                                                                                                                                                                                                                                                                                             |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Duplicate checks                 | A block or claim is duplicated, or a phrase of three or more words repeats back to back in one block, which usually means overlapping quotes were stitched                                                                                                                                                              |
+| `editorial-source-note`          | A block calls the candidate "he", "she" or "the candidate", or says "labelled as such", so the warning does not depend on the critic                                                                                                                                                                                    |
+| `editorial-fragment`             | A bullet opens with a lowercase letter (except a known name such as `iOS` or `npm`), ends on a dangling connector, or joins two statements of three or more words with a semicolon                                                                                                                                      |
+| `editorial-negative-aside`       | A role's context line, the paragraph under its header, adds a status caveat such as "staging", "prototype" or "not in production" (#2908)                                                                                                                                                                               |
+| `editorial-fragment` (summary)   | A summary paragraph is three or more short phrases joined by semicolons instead of sentences (#2908)                                                                                                                                                                                                                    |
+| `editorial-project-name`         | The summary or Core areas names a project or product that the cited evidence gives only as a project title (a bold name, a `project` heading or a Projects line), and the draft never gives as an employer, skill or qualification; one warning per block (#3160)                                                       |
+| `duplicate-content` (Core areas) | A Core areas line shares at least 70% of its content word pairs with an Experience or Projects bullet (#2908)                                                                                                                                                                                                           |
+| `dense-bullet-series`            | More than 4 bullets in a row, a section of 4 or more one-line bullets, or adjacent bullets where either has under about 30 words; one warning per run of bullets, asking to expand an item or move it into the context paragraph, never to join facts with semicolons (#1874)                                           |
+| `repeated-fact`                  | The same fact is in more than one section: the shorter of two claims has at least four content words and the longer holds at least 80% of them, after dropping function words and endings (#1859)                                                                                                                       |
+| `missing-cv-header`              | A CV with an experience section has no header or an empty one, or the header still shows placeholders (one finding per block, #1878). A warning during the loop, an **error at approval** (#1902): the candidate replaces the placeholders or overrides with a reason, and the export prints a `Header warning:` line   |
+| `unlabelled-skills-line`         | A Skills section has `Label: items` lines and a line without a label                                                                                                                                                                                                                                                    |
+| `wrong-language`                 | A section of 80 or more characters clearly reads as another language than the artifact's `language`, by an offline function-word guess (#2318). An **error** when the whole draft's prose reads as that other language, a warning for a stray section; the header and short sections such as skill lists are left alone |
 
 The CV shape checks (`missing-cv-header`, `unlabelled-skills-line`, #1862) do
 not apply to letters or application answers.
@@ -1095,11 +1100,11 @@ matched by `findingIdentity`: `normalizedCode|targetKind|locator`.
 After the critic reviews the revised artifact, the orchestrator stores a
 content-free `findingClassification`:
 
-| Class | Meaning |
-| --- | --- |
-| `persisting` | An accepted finding whose identity the pass raises again |
-| `resolved` | An accepted finding the pass does not raise again |
-| `new` | A finding that matches no adjudicated finding |
+| Class          | Meaning                                                                    |
+| -------------- | -------------------------------------------------------------------------- |
+| `persisting`   | An accepted finding whose identity the pass raises again                   |
+| `resolved`     | An accepted finding the pass does not raise again                          |
+| `new`          | A finding that matches no adjudicated finding                              |
 | Not classified | A recurring rejected or nuanced finding, which is a preserved disagreement |
 
 The key is positional and code-based, so a reworded code, or a revision that
@@ -1118,13 +1123,13 @@ different companies, and both model versions are recorded in run history.
 The rules run after each critic pass, in
 `packages/orchestrator/src/consensus-stop.ts` (#1113):
 
-| Reason | When |
-| --- | --- |
-| `consensus-ready` | No blocking finding, the rubric is met, and the previous round's blocking findings are resolved |
-| `ready` | Ready, with nothing resolved this round |
-| `stable-convergence` | Scores stop moving between rounds |
+| Reason                | When                                                                                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `consensus-ready`     | No blocking finding, the rubric is met, and the previous round's blocking findings are resolved                                                                                 |
+| `ready`               | Ready, with nothing resolved this round                                                                                                                                         |
+| `stable-convergence`  | Scores stop moving between rounds                                                                                                                                               |
 | `persisting-findings` | A blocking finding with the same identity blocked two rounds in a row; the run pauses for the candidate, autopilot included, and records the identities in `persistingFindings` |
-| Limits | The round, cost or time limit, or a stop by the person |
+| Limits                | The round, cost or time limit, or a stop by the person                                                                                                                          |
 
 Which findings count:
 
@@ -1237,10 +1242,10 @@ flowchart LR
 
 ### Layout profiles
 
-| Profile | Used by | Look |
-| --- | --- | --- |
+| Profile                       | Used by         | Look                                                                                                                                                          |
+| ----------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `standard-two-page` (default) | Classic, Modern | 9 pt body at 11 pt leading, 10.5 pt bold headings with a rule, a 16 pt title, 12 mm side and 10 mm top and bottom margins; about 2,000 words fit on two pages |
-| `compact-one-page` | Compact | One-page density, unembedded Helvetica in the PDF |
+| `compact-one-page`            | Compact         | One-page density, unembedded Helvetica in the PDF                                                                                                             |
 
 The profile is recorded with the source-content and rendered-byte checksums
 and applied the same way to HTML, PDF and DOCX.
@@ -1266,7 +1271,7 @@ The layout reads structure from the blocks without editing their text:
   before the first `|` reads as a name and the rest holds an email, phone or
   profile address (`header-lines.ts`, #1931).
 - **Role headers.** In Experience and Projects, a paragraph directly followed by
-  bullets, or with a ` | ` segment and followed by a plain paragraph, is a role
+  bullets, or with a `|` segment and followed by a plain paragraph, is a role
   header (`role-header.ts`). It is bold with extra space before it, except under
   a section heading. A trailing month-year or year range is right-aligned on the
   same line, and a line too long to share its row with the dates falls back to
@@ -1277,7 +1282,7 @@ The layout reads structure from the blocks without editing their text:
   most five words and 40 characters, with a letter, not a URL scheme or a time)
   draws the label bold.
 - **Compact lists.** Three or more consecutive one-line bullets are drawn as one
-  wrapped paragraph joined by ` · ` (`minCompactListItems` in
+  wrapped paragraph joined by `·` (`minCompactListItems` in
   `compact-list.ts`). A run with a two-line bullet stays bullets.
 
 The PDF tags label, compact and title lines with marked content, and the DOCX
@@ -1286,7 +1291,7 @@ bullets, rejoin labels, and read a wrapped headline as one title (#1929).
 
 Role headers use PDF font resource `F3`, a second name for the bold face of `F2`
 on the same embedded file, so the inspectors read them as body text, not
-sections. The ` | ` before a right-aligned date is not drawn; the inspectors
+sections. The `|` before a right-aligned date is not drawn; the inspectors
 restore it, so content integrity compares role lines like any paragraph.
 
 ### Templates
@@ -1297,11 +1302,11 @@ and line height, spacing, heading rule and case, name and body alignment, the
 role context-line style and an optional accent colour. Every value is bounded,
 and enums accept only what the renderer draws.
 
-| Template | Profile | Notes |
-| --- | --- | --- |
-| `modern` | `standard-two-page` | The export default. Left-aligned name, uppercase headings and role dates in a teal accent, justified text, labelled paragraphs with a hanging indent, an italic (slanted Carlito) context line under each role (#1329) |
-| `classic` | `standard-two-page` | The renderer's fallback when no template is named |
-| `compact` | `compact-one-page` | Chosen by default for a one-page run |
+| Template  | Profile             | Notes                                                                                                                                                                                                                  |
+| --------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `modern`  | `standard-two-page` | The export default. Left-aligned name, uppercase headings and role dates in a teal accent, justified text, labelled paragraphs with a hanging indent, an italic (slanted Carlito) context line under each role (#1329) |
+| `classic` | `standard-two-page` | The renderer's fallback when no template is named                                                                                                                                                                      |
+| `compact` | `compact-one-page`  | Chosen by default for a one-page run                                                                                                                                                                                   |
 
 `profileFromTemplate` (`templates.ts`) derives the profile all formats share.
 Settings a template does not carry (font names, wrapping caps, preview spacing,
@@ -1357,10 +1362,10 @@ It covers visible-content integrity, section and block order, active-content
 signatures and PDF page counts. Markdown uses deterministic QA; PDF and DOCX use
 controlled byte inspectors.
 
-| Failure | Result |
-| --- | --- |
-| Content integrity, active content, clipped text, blank page, orphaned section start | The export stops before any file is written |
-| Page fit only (PDF) | The file is written, the report keeps `passed: false`, and one `Length warning:` line gives the real page count |
+| Failure                                                                             | Result                                                                                                          |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Content integrity, active content, clipped text, blank page, orphaned section start | The export stops before any file is written                                                                     |
+| Page fit only (PDF)                                                                 | The file is written, the report keeps `passed: false`, and one `Length warning:` line gives the real page count |
 
 DOCX and Markdown write the same length warning from their length estimate.
 

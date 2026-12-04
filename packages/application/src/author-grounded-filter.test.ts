@@ -94,6 +94,7 @@ describe("filterGroundedAuthorProposal", () => {
       proposal: input,
       removedBlocks: 0,
       shortenedBlocks: 0,
+      omittedRequiredSections: [],
     });
   });
 

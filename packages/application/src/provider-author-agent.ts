@@ -15,6 +15,7 @@ import { proposalIssues } from "./author-diagnostic-counts.js";
 import { createAuthorEvidenceAliases } from "./author-evidence-aliases.js";
 import { ungroundedAuthorContentFindings } from "./author-grounded-filter.js";
 import { createAuthorGroundingGuide } from "./author-grounding.js";
+import { omittedRequiredSectionFindings } from "./author-omitted-required-sections.js";
 import {
   authorRevisionKey,
   forgetAuthorRevision,
@@ -302,7 +303,10 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
           }),
       );
       forgetAuthorRevision(revisionKey);
-      const outputFindings = ungroundedAuthorContentFindings(grounded);
+      const outputFindings = [
+        ...ungroundedAuthorContentFindings(grounded),
+        ...omittedRequiredSectionFindings(grounded.omittedRequiredSections),
+      ];
       return {
         ...responseExecution(response, grounded.artifact),
         ...(outputFindings.length === 0 ? {} : { outputFindings }),
