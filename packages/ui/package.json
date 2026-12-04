@@ -96,6 +96,10 @@
       "types": "./src/work-journal-panel.tsx",
       "import": "./src/work-journal-panel.tsx"
     },
+    "./approval-email-setting": {
+      "types": "./src/approval-email-setting.tsx",
+      "import": "./src/approval-email-setting.tsx"
+    },
     "./work-journal-intake": {
       "types": "./src/work-journal-intake.tsx",
       "import": "./src/work-journal-intake.tsx"

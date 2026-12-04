@@ -3603,6 +3603,14 @@ msgstr "Elapsed"
 msgid "Email address"
 msgstr "Email address"
 
+#: packages/ui/src/approval-email-setting.tsx
+msgid "Email me"
+msgstr "Email me"
+
+#: packages/ui/src/approval-email-setting.tsx
+msgid "Email when a run waits for approval"
+msgstr "Email when a run waits for approval"
+
 #. placeholder {0}: when(reply.sentAt)
 #: apps/web/src/operator-feedback-reply.tsx
 msgid "Emailed {0}"
@@ -6468,6 +6476,7 @@ msgstr "of {0} and {1}"
 msgid "Of the step before"
 msgstr "Of the step before"
 
+#: packages/ui/src/approval-email-setting.tsx
 #: packages/ui/src/start-advanced-options.tsx
 #: packages/ui/src/work-journal-intake.tsx
 #: packages/ui/src/workspace-setup.tsx
@@ -6490,6 +6499,7 @@ msgstr "Oldest first: the order people asked in."
 msgid "Omission"
 msgstr "Omission"
 
+#: packages/ui/src/approval-email-setting.tsx
 #: packages/ui/src/start-advanced-options.tsx
 #: packages/ui/src/start-confirmation.tsx
 #: packages/ui/src/work-journal-intake.tsx
@@ -9508,6 +9518,10 @@ msgstr "Stop the review before changing models."
 msgid "Stop the run first. A run in this job search is queued or running: pause it or stop it for good in its review, then try again."
 msgstr "Stop the run first. A run in this job search is queued or running: pause it or stop it for good in its review, then try again."
 
+#: packages/ui/src/approval-email-setting.tsx
+msgid "Stop these emails"
+msgstr "Stop these emails"
+
 #: packages/ui/src/next-step.ts
 msgid "Stopped"
 msgstr "Stopped"
@@ -11344,6 +11358,10 @@ msgstr "Turn demo mode off"
 msgid "Turn demo mode on"
 msgstr "Turn demo mode on"
 
+#: packages/ui/src/approval-email-setting.tsx
+msgid "Turn it on to get one email each time a CV run reaches the approval step, such as a run your assistant started. It holds a link, nothing from your documents."
+msgstr "Turn it on to get one email each time a CV run reaches the approval step, such as a run your assistant started. It holds a link, nothing from your documents."
+
 #: packages/ui/src/work-journal-panel.tsx
 msgid "Turn on in Settings"
 msgstr "Turn on in Settings"
@@ -12265,6 +12283,10 @@ msgstr "You changed 1 fact in this CV. Save it to your profile?"
 #: packages/ui/src/career-interview-model.ts
 msgid "You chose to talk about: {title}"
 msgstr "You chose to talk about: {title}"
+
+#: packages/ui/src/approval-email-setting.tsx
+msgid "You get one email each time a CV run reaches the approval step, with a link to Redakloop and nothing from your documents."
+msgstr "You get one email each time a CV run reaches the approval step, with a link to Redakloop and nothing from your documents."
 
 #: packages/ui/src/career-flow.tsx
 msgid "You give the documents, Redakloop builds the facts, and every application reuses them."

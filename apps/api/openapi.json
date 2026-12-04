@@ -7511,6 +7511,18 @@
           "createdAt"
         ]
       },
+      "MemberApprovalEmailInput": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the member gets an email when a run of theirs waits for approval: the application's name and a link, never its material. Off by default."
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
       "MemberDisplayPreferenceInput": {
         "type": "object",
         "properties": {
@@ -18903,6 +18915,19 @@
           "sizeBytes",
           "checksum",
           "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "MemberApprovalEmail": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the member gets an email when a run of theirs waits for approval: the application's name and a link, never its material. Off by default."
+          }
+        },
+        "required": [
+          "enabled"
         ],
         "additionalProperties": false
       },
@@ -36908,6 +36933,110 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MemberDisplayPreference"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/approval-email": {
+      "get": {
+        "summary": "Read whether the caller gets an email when a run waits for approval",
+        "description": "Owner-token mode has no members and sends no email, so the route answers 404 there.",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberApprovalEmail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Turn the caller's approval email on or off",
+        "description": "Owner-token mode has no members and sends no email, so the route answers 404 there.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean",
+                    "description": "Whether the member gets an email when a run of theirs waits for approval: the application's name and a link, never its material. Off by default."
+                  }
+                },
+                "required": [
+                  "enabled"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberApprovalEmail"
                 }
               }
             }
