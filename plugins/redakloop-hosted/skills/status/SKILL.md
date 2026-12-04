@@ -1,0 +1,20 @@
+---
+name: status
+description: Say where one Redakloop job application and its CV run stand, and what the candidate does next in Redakloop.
+---
+
+# Application status
+
+Use this when the candidate asks about one application, by name or id.
+
+1. Call `list_applications` and find the application by name or id. If several match, ask which one.
+2. Call `get_application` for it.
+3. If it has a latest run, call `get_run_status` with that run's id.
+4. Tell the candidate its status, the run's state and round, and how many findings wait. Repeat `next_step` in your own words.
+5. Call `get_job_text` only if the candidate asks about the job itself, and quote it rather than summarising it.
+
+Approving the draft, deciding findings and exporting are the candidate's, in Redakloop.
+
+## When a call is refused
+
+A refusal that names the `applications:read` scope means the candidate did not allow it when they signed in. Tell them to sign in to Redakloop again from this agent and allow it.

@@ -25,7 +25,7 @@ flowchart LR
    - **ChatGPT:** **Plugins**, **+**, then **Add custom MCP server**.
    - **Claude app:** **Connectors** in its settings, then **Add custom
      connector**.
-   - **Claude Code:** `claude mcp add --transport http redakloop https://mcp.redakloop.com/mcp`.
+   - **Claude Code and Codex:** run the command in the table below.
 
    Choose OAuth if asked, and leave the client ID and secret empty.
 
@@ -34,6 +34,20 @@ flowchart LR
 4. Ask in plain words, such as "list my job applications in Redakloop".
 
 An assistant cannot create a Redakloop account. Sign up in Redakloop first.
+
+### Claude Code and Codex in one command
+
+| Agent                   | Command                                                                                                     |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Claude Code, plugin     | `/plugin install redakloop-hosted --marketplace akoita/draft-loop`, then `/mcp` and **Authenticate**        |
+| Claude Code, tools only | `claude mcp add --transport http redakloop https://mcp.redakloop.com/mcp`, then `/mcp` and **Authenticate** |
+| Codex                   | `codex mcp add redakloop --url https://mcp.redakloop.com/mcp`, then `codex mcp login redakloop`             |
+
+The plugin also adds the Redakloop skills, such as `/redakloop-hosted:status`.
+On Claude Code before 2.1.275, run `/plugin marketplace add akoita/draft-loop`
+first, then `/plugin install redakloop-hosted@redakloop`. A browser opens on
+the Redakloop sign-in page; on a machine without one, Codex takes
+`codex mcp login redakloop --no-browser` and prints the address to open.
 
 ## What each permission allows
 

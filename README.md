@@ -93,6 +93,18 @@ same. The [self-hosted server](docs/operations/self-hosted.md) guide covers
 settings, upgrades, backup and restore, privacy, and moving a desktop
 workspace to the server.
 
+With an account at redakloop.com, connect Claude Code with one line, then sign
+in from `/mcp`:
+
+```text
+/plugin install redakloop-hosted --marketplace akoita/draft-loop
+```
+
+Codex takes `codex mcp add redakloop --url https://mcp.redakloop.com/mcp`,
+then `codex mcp login redakloop`. ChatGPT and the Claude app add Redakloop by
+its address; [Connect Redakloop to your assistant](docs/reference/connect-an-assistant.md)
+gives every step.
+
 On the self-hosted server, your agent, such as Claude Code or Codex, can work with Redakloop through
 the `redakloop-mcp` MCP server. It records notable work it helped ship, lists
 your job applications, adds a job you pasted and follows a CV run; approvals
