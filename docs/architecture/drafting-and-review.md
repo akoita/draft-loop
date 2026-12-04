@@ -483,6 +483,27 @@ recorded about how it worked (#3391). It reads run history and records nothing.
 Whoever can read the run can read its record. An agent token cannot: the route
 is people only. An unknown run, or a run of another workspace, answers 404.
 
+### Findings report
+
+`GET /v1/workspaces/:workspaceId/runs/:runId/findings-report` returns a run's
+findings report at any moment of the run (#3421): running, paused or done. It
+is built from the run record, the run's coverage and its requirement-evidence
+map, and records nothing.
+
+| `format` | Content | Use |
+| --- | --- | --- |
+| `json` (default) | The full report, schema `FindingsReport` in `@draft-loop/schemas/findings-report` | Tools and agents |
+| `markdown` | Summary, coverage, rounds and each round's findings as tables | Reading, pasting into a chat |
+| `csv` | One row per finding per round | A spreadsheet |
+
+The summary counts the latest round with findings, as the Findings tab does.
+Each finding says whether it is `new` or `carried` from the round before, and
+each round counts the findings that are gone. Evidence is named by source and
+line range only: the report holds no draft text and no evidence excerpt. CSV
+fields that start like a formula are prefixed with `'`.
+
+Access follows the run record: people only for now.
+
 ### Evidence sent to each call
 
 Each plan, writer and critic call appends a `run.call-evidence` event to run

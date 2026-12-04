@@ -114,6 +114,10 @@
     "./run-record": {
       "types": "./src/run-record.ts",
       "import": "./src/run-record.ts"
+    },
+    "./findings-report": {
+      "types": "./src/findings-report.ts",
+      "import": "./src/findings-report.ts"
     }
   },
   "files": [
