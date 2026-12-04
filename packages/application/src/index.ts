@@ -481,6 +481,8 @@ export type RecordReviewDecisionCommand =
       readonly targetId: string;
       readonly decision: FindingDecision;
       readonly rationale?: string;
+      /** Who decided, as the decision log records it; the person's own review by default. */
+      readonly actor?: `agent:${string}`;
     }
   | {
       readonly root: string;
@@ -488,6 +490,7 @@ export type RecordReviewDecisionCommand =
       readonly kind: "edit";
       readonly targetId: string;
       readonly replacementText: string;
+      readonly actor?: `agent:${string}`;
     };
 
 export interface ApplicationDriver {

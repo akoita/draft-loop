@@ -28,6 +28,7 @@ const agentScopeNames: Readonly<Record<AgentTokenScope, string>> = {
   "evidence:write": "File project cards",
   "profile:suggest": "Read the profile and suggest updates",
   "review:read": "Read reviews",
+  "review:decide": "Decide findings",
 };
 
 /** Keys are `METHOD /route/:param`, as Fastify names a route. */
@@ -71,6 +72,18 @@ export const agentRoutes: Readonly<Record<string, AgentRouteRule>> = {
   // A run's review: the draft waiting for approval and its findings, read only (#3406). Every
   // decision on it, the edits and the approval stay with the person.
   [`GET ${workspace}/runs/:runId/review`]: { scope: "review:read" },
+  // The candidate's decisions on findings and their block edits, asked of their agent (#3410).
+  // A rejection or a known gap carries the reason; approving stays with the person.
+  [`PUT ${workspace}/runs/:runId/findings/:findingId/decision`]: {
+    scope: "review:decide",
+    allows: (request) => {
+      const body = request.body as { readonly decision?: unknown; readonly rationale?: unknown };
+      const needsReason = body?.decision === "rejected" || body?.decision === "overridden";
+      return !needsReason || (typeof body.rationale === "string" && body.rationale.trim() !== "");
+    },
+    refusal: "An agent records a rejection or a known gap with the candidate's reason (rationale).",
+  },
+  [`PUT ${workspace}/runs/:runId/edits/:blockId`]: { scope: "review:decide" },
   // Runs within the token's monthly spend cap (#2599), on a brief the person reviewed; the
   // models, the career profile and every decision on the draft stay with the person.
   [`GET ${workspace}/runs/estimate`]: { scope: "runs:start" },
@@ -266,8 +279,6 @@ export const humanOnlyRoutes: readonly string[] = [
   "PUT /v1/workspaces/:workspaceId/writing-samples",
   "PUT /v1/workspaces/:workspaceId/knowledge-selection",
   "PUT /v1/workspaces/:workspaceId/members/:memberId",
-  "PUT /v1/workspaces/:workspaceId/runs/:runId/edits/:blockId",
-  "PUT /v1/workspaces/:workspaceId/runs/:runId/findings/:findingId/decision",
   "PUT /v1/workspaces/:workspaceId/work-journal/intake",
   "PUT /v1/workspaces/:workspaceId/writing-policy",
 ];

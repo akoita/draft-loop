@@ -153,7 +153,7 @@ describe("AgentSetup", () => {
     expect(html).toContain('id="coding-agents"');
     expect(html).toContain("<h3>Agents</h3>");
     expect(html).toContain('<details class="agent-setup" open="">');
-    expect(html.match(/type="checkbox"/gu)).toHaveLength(8);
+    expect(html.match(/type="checkbox"/gu)).toHaveLength(9);
     expect(html.match(/checked=""/gu)).toHaveLength(3);
     // Starting runs spends money: never ticked unasked, and its limit shows once it is ticked.
     expect(html).not.toMatch(/checked=""[^>]*\/> Start CV runs/u);

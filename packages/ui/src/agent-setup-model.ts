@@ -46,7 +46,8 @@ export type AgentScope =
   | "runs:start"
   | "evidence:write"
   | "profile:suggest"
-  | "review:read";
+  | "review:read"
+  | "review:decide";
 
 export const agentScopes: readonly AgentScope[] = [
   "journal",
@@ -57,6 +58,7 @@ export const agentScopes: readonly AgentScope[] = [
   "evidence:write",
   "profile:suggest",
   "review:read",
+  "review:decide",
 ];
 
 /**
@@ -89,6 +91,8 @@ export function agentScopeLabel(scope: AgentScope): string {
       return t`Read your reviewed career profile, except facts you marked never to say, and suggest updates that wait for your decision`;
     case "review:read":
       return t`Read a CV run's review: the draft waiting for your approval, its findings and what blocks approval`;
+    case "review:decide":
+      return t`Decide findings and edit the draft for you when you ask, with a reason; approving stays with you`;
   }
 }
 
@@ -111,6 +115,8 @@ export function agentScopeName(scope: AgentScope): string {
       return t`Suggest profile updates`;
     case "review:read":
       return t`Read reviews`;
+    case "review:decide":
+      return t`Decide findings`;
   }
 }
 

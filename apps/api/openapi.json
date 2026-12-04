@@ -1937,9 +1937,10 @@
                 "runs:start",
                 "evidence:write",
                 "profile:suggest",
-                "review:read"
+                "review:read",
+                "review:decide"
               ],
-              "description": "journal: record work and list note titles. applications:read: list and read job applications and run state. jobs:write: add a job application from pasted job text. drafts:read: read a run's exports and the saved cover letters and interview questions. runs:start: price and start CV runs on a reviewed brief, and draft cover letters and interview questions, within the token's monthly spend cap. evidence:write: file project cards about code repositories, which wait for the candidate's approval. profile:suggest: read the reviewed career profile and suggest updates, which wait for the candidate's decision. review:read: read a run's review, the draft waiting for approval and its findings; decisions stay with the candidate."
+              "description": "journal: record work and list note titles. applications:read: list and read job applications and run state. jobs:write: add a job application from pasted job text. drafts:read: read a run's exports and the saved cover letters and interview questions. runs:start: price and start CV runs on a reviewed brief, and draft cover letters and interview questions, within the token's monthly spend cap. evidence:write: file project cards about code repositories, which wait for the candidate's approval. profile:suggest: read the reviewed career profile and suggest updates, which wait for the candidate's decision. review:read: read a run's review, the draft waiting for approval and its findings. review:decide: record the candidate's decisions on findings, with a reason for a rejection or a known gap, and edit blocks of the draft; approval stays with the candidate."
             },
             "description": "What the token may do."
           },
@@ -1996,9 +1997,10 @@
                 "runs:start",
                 "evidence:write",
                 "profile:suggest",
-                "review:read"
+                "review:read",
+                "review:decide"
               ],
-              "description": "journal: record work and list note titles. applications:read: list and read job applications and run state. jobs:write: add a job application from pasted job text. drafts:read: read a run's exports and the saved cover letters and interview questions. runs:start: price and start CV runs on a reviewed brief, and draft cover letters and interview questions, within the token's monthly spend cap. evidence:write: file project cards about code repositories, which wait for the candidate's approval. profile:suggest: read the reviewed career profile and suggest updates, which wait for the candidate's decision. review:read: read a run's review, the draft waiting for approval and its findings; decisions stay with the candidate."
+              "description": "journal: record work and list note titles. applications:read: list and read job applications and run state. jobs:write: add a job application from pasted job text. drafts:read: read a run's exports and the saved cover letters and interview questions. runs:start: price and start CV runs on a reviewed brief, and draft cover letters and interview questions, within the token's monthly spend cap. evidence:write: file project cards about code repositories, which wait for the candidate's approval. profile:suggest: read the reviewed career profile and suggest updates, which wait for the candidate's decision. review:read: read a run's review, the draft waiting for approval and its findings. review:decide: record the candidate's decisions on findings, with a reason for a rejection or a known gap, and edit blocks of the draft; approval stays with the candidate."
             },
             "description": "What the token may do."
           },
@@ -13581,9 +13583,10 @@
                 "runs:start",
                 "evidence:write",
                 "profile:suggest",
-                "review:read"
+                "review:read",
+                "review:decide"
               ],
-              "description": "journal: record work and list note titles. applications:read: list and read job applications and run state. jobs:write: add a job application from pasted job text. drafts:read: read a run's exports and the saved cover letters and interview questions. runs:start: price and start CV runs on a reviewed brief, and draft cover letters and interview questions, within the token's monthly spend cap. evidence:write: file project cards about code repositories, which wait for the candidate's approval. profile:suggest: read the reviewed career profile and suggest updates, which wait for the candidate's decision. review:read: read a run's review, the draft waiting for approval and its findings; decisions stay with the candidate."
+              "description": "journal: record work and list note titles. applications:read: list and read job applications and run state. jobs:write: add a job application from pasted job text. drafts:read: read a run's exports and the saved cover letters and interview questions. runs:start: price and start CV runs on a reviewed brief, and draft cover letters and interview questions, within the token's monthly spend cap. evidence:write: file project cards about code repositories, which wait for the candidate's approval. profile:suggest: read the reviewed career profile and suggest updates, which wait for the candidate's decision. review:read: read a run's review, the draft waiting for approval and its findings. review:decide: record the candidate's decisions on findings, with a reason for a rejection or a known gap, and edit blocks of the draft; approval stays with the candidate."
             },
             "description": "What the token may do."
           },
@@ -13641,9 +13644,10 @@
                 "runs:start",
                 "evidence:write",
                 "profile:suggest",
-                "review:read"
+                "review:read",
+                "review:decide"
               ],
-              "description": "journal: record work and list note titles. applications:read: list and read job applications and run state. jobs:write: add a job application from pasted job text. drafts:read: read a run's exports and the saved cover letters and interview questions. runs:start: price and start CV runs on a reviewed brief, and draft cover letters and interview questions, within the token's monthly spend cap. evidence:write: file project cards about code repositories, which wait for the candidate's approval. profile:suggest: read the reviewed career profile and suggest updates, which wait for the candidate's decision. review:read: read a run's review, the draft waiting for approval and its findings; decisions stay with the candidate."
+              "description": "journal: record work and list note titles. applications:read: list and read job applications and run state. jobs:write: add a job application from pasted job text. drafts:read: read a run's exports and the saved cover letters and interview questions. runs:start: price and start CV runs on a reviewed brief, and draft cover letters and interview questions, within the token's monthly spend cap. evidence:write: file project cards about code repositories, which wait for the candidate's approval. profile:suggest: read the reviewed career profile and suggest updates, which wait for the candidate's decision. review:read: read a run's review, the draft waiting for approval and its findings. review:decide: record the candidate's decisions on findings, with a reason for a rejection or a known gap, and edit blocks of the draft; approval stays with the candidate."
             },
             "description": "What the token may do."
           },
@@ -29790,6 +29794,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         }
       }
@@ -29890,6 +29904,16 @@
             }
           },
           "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
             "description": "Default Response",
             "content": {
               "application/json": {
@@ -35400,7 +35424,7 @@
     "/v1/workspaces/{workspaceId}/agent-tokens": {
       "post": {
         "summary": "Issue an agent token",
-        "description": "A token for an agent that reaches only the routes its scopes admit in this workspace: journal (record_work, list_work), applications:read (applications and run state), jobs:write (a job application from pasted text) drafts:read (a run's exports and the saved cover letters and interview questions), runs:start (price and start CV runs, and draft cover letters and interview questions, within monthly_cap_usd, which it requires) evidence:write (add_project: project cards that wait for the candidate's approval) profile:suggest (get_profile, suggest_profile_update, list_profile_suggestions: changes that wait for the candidate's decision) and review:read (get_review: a run's draft under review and its findings, read only). Approvals, decisions, consent and settings stay with the person. It expires after expires_in_days (90 by default, at most 365). A workspace holds at most 20 active tokens (409 agent_token_limit); revoke one first. The secret is in this answer only.",
+        "description": "A token for an agent that reaches only the routes its scopes admit in this workspace: journal (record_work, list_work), applications:read (applications and run state), jobs:write (a job application from pasted text) drafts:read (a run's exports and the saved cover letters and interview questions), runs:start (price and start CV runs, and draft cover letters and interview questions, within monthly_cap_usd, which it requires) evidence:write (add_project: project cards that wait for the candidate's approval) profile:suggest (get_profile, suggest_profile_update, list_profile_suggestions: changes that wait for the candidate's decision) review:read (get_review: a run's draft under review and its findings, read only) and review:decide (decide_findings, edit_draft_block: decisions the candidate asked for, recorded as the agent's; never the approval). Approvals, consent and settings stay with the person. It expires after expires_in_days (90 by default, at most 365). A workspace holds at most 20 active tokens (409 agent_token_limit); revoke one first. The secret is in this answer only.",
         "requestBody": {
           "required": true,
           "content": {
@@ -35423,7 +35447,7 @@
                   "scopes": {
                     "description": "What the token may do; [\"journal\"] by default.",
                     "minItems": 1,
-                    "maxItems": 8,
+                    "maxItems": 9,
                     "type": "array",
                     "items": {
                       "type": "string",
@@ -35435,9 +35459,10 @@
                         "runs:start",
                         "evidence:write",
                         "profile:suggest",
-                        "review:read"
+                        "review:read",
+                        "review:decide"
                       ],
-                      "description": "journal: record work and list note titles. applications:read: list and read job applications and run state. jobs:write: add a job application from pasted job text. drafts:read: read a run's exports and the saved cover letters and interview questions. runs:start: price and start CV runs on a reviewed brief, and draft cover letters and interview questions, within the token's monthly spend cap. evidence:write: file project cards about code repositories, which wait for the candidate's approval. profile:suggest: read the reviewed career profile and suggest updates, which wait for the candidate's decision. review:read: read a run's review, the draft waiting for approval and its findings; decisions stay with the candidate."
+                      "description": "journal: record work and list note titles. applications:read: list and read job applications and run state. jobs:write: add a job application from pasted job text. drafts:read: read a run's exports and the saved cover letters and interview questions. runs:start: price and start CV runs on a reviewed brief, and draft cover letters and interview questions, within the token's monthly spend cap. evidence:write: file project cards about code repositories, which wait for the candidate's approval. profile:suggest: read the reviewed career profile and suggest updates, which wait for the candidate's decision. review:read: read a run's review, the draft waiting for approval and its findings. review:decide: record the candidate's decisions on findings, with a reason for a rejection or a known gap, and edit blocks of the draft; approval stays with the candidate."
                     }
                   },
                   "monthly_cap_usd": {

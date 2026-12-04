@@ -15,7 +15,9 @@
  * `runs:start` (#2599) prices and starts CV runs within the token's monthly spend cap;
  * `evidence:write` (#2895) files project cards that wait for the candidate's approval;
  * `profile:suggest` (#3072) reads the reviewed career profile and files suggested updates;
- * `review:read` (#3406) reads a run's review: the draft under review and its findings.
+ * `review:read` (#3406) reads a run's review: the draft under review and its findings;
+ * `review:decide` (#3410) records the candidate's decisions on findings and their block edits,
+ * never the approval.
  */
 export const agentTokenScopes = [
   "journal",
@@ -26,6 +28,7 @@ export const agentTokenScopes = [
   "evidence:write",
   "profile:suggest",
   "review:read",
+  "review:decide",
 ] as const;
 export type AgentTokenScope = (typeof agentTokenScopes)[number];
 

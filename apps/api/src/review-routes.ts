@@ -5,6 +5,7 @@ import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 
+import { agentDecisionActor, createAgentDecisionLimit } from "./agent-decision-limit.js";
 import { apiError, apiErrorSchema, RunQueueUnavailableError } from "./errors.js";
 import type { IdempotencyStore } from "./idempotency.js";
 import {
@@ -21,6 +22,8 @@ export interface ReviewRoutesOptions {
   readonly enqueueRun: (workspaceId: string, runId: string) => Promise<void>;
   /** Where approval edits that change a profile fact file suggestions (#3167). */
   readonly factSuggestions?: FactSuggestionStore;
+  /** How many review decisions one agent records an hour (#3410); 200 by default. */
+  readonly agentDecisionsPerHour?: number;
 }
 
 const identifierSchema = z
@@ -188,7 +191,12 @@ const notFound = (what: string) => apiError("not_found", `No such ${what}.`);
 const errorResponses = { 400: apiErrorSchema, 404: apiErrorSchema, 422: apiErrorSchema };
 const actionResponses = { 200: runViewSchema, 409: apiErrorSchema, ...errorResponses };
 const queuedActionResponses = { ...actionResponses, 503: apiErrorSchema };
-const decisionResponses = { 200: runReviewSchema, 409: apiErrorSchema, ...errorResponses };
+const decisionResponses = {
+  200: runReviewSchema,
+  409: apiErrorSchema,
+  429: apiErrorSchema,
+  ...errorResponses,
+};
 
 /**
  * The review of a hosted run (ADR 0011, D9): what the person reads before deciding findings and
@@ -197,6 +205,9 @@ const decisionResponses = { 200: runReviewSchema, 409: apiErrorSchema, ...errorR
 export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRoutesOptions): void {
   const app = parent.withTypeProvider<ZodTypeProvider>();
   const { service, workspaceRoot, idempotency, enqueueRun, factSuggestions } = options;
+  const agentDecisions = createAgentDecisionLimit(
+    options.agentDecisionsPerHour === undefined ? {} : { perHour: options.agentDecisionsPerHour },
+  );
 
   /**
    * Runs a state change once per Idempotency-Key, then queues the run. Queueing stays outside the
@@ -262,8 +273,10 @@ export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRou
         response: decisionResponses,
       },
     },
-    async (request) => {
+    async (request, reply) => {
       const { workspaceId, runId, findingId } = request.params;
+      if (!agentDecisions.admit(request, reply)) return reply;
+      const actor = agentDecisionActor(request);
       await service.recordReviewDecision({
         root: workspaceRoot(workspaceId),
         runId,
@@ -271,6 +284,7 @@ export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRou
         targetId: findingId,
         decision: request.body.decision,
         ...(request.body.rationale === undefined ? {} : { rationale: request.body.rationale }),
+        ...(actor === undefined ? {} : { actor }),
       });
       const review = await reviewAfter(workspaceId, runId);
       const finding = review.findings.find((candidate) => candidate.id === findingId);
@@ -283,6 +297,7 @@ export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRou
           category: finding?.category,
           findingSeverity: finding?.severity,
           decision: request.body.decision,
+          byAgent: actor !== undefined,
         },
         "finding decided",
       );
@@ -302,14 +317,17 @@ export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRou
         response: decisionResponses,
       },
     },
-    async (request) => {
+    async (request, reply) => {
       const { workspaceId, runId, blockId } = request.params;
+      if (!agentDecisions.admit(request, reply)) return reply;
+      const actor = agentDecisionActor(request);
       await service.recordReviewDecision({
         root: workspaceRoot(workspaceId),
         runId,
         kind: "edit",
         targetId: blockId,
         replacementText: request.body.text,
+        ...(actor === undefined ? {} : { actor }),
       });
       return reviewAfter(workspaceId, runId);
     },

@@ -104,7 +104,6 @@ describe("agent route scopes", () => {
   it("keep decisions, consent, settings and tokens human-only", () => {
     for (const route of [
       "POST /v1/workspaces/:workspaceId/runs/:runId/approve",
-      "PUT /v1/workspaces/:workspaceId/runs/:runId/findings/:findingId/decision",
       "POST /v1/workspaces/:workspaceId/consents",
       "POST /v1/workspaces/:workspaceId/agent-tokens",
       "PUT /v1/workspaces/:workspaceId/budget",
@@ -198,14 +197,14 @@ describe("agent route scopes", () => {
     const allowed = await agentWith(["review:read"]);
     const read = await app.inject({ method: "GET", url, headers: allowed.headers });
     expect(read.statusCode).not.toBe(403);
-    // Every decision on the review stays with the person.
+    // Decisions and edits need their own scope (#3410); the approval stays with the person.
     for (const route of [
       "PUT /v1/workspaces/:workspaceId/runs/:runId/findings/:findingId/decision",
       "PUT /v1/workspaces/:workspaceId/runs/:runId/edits/:blockId",
-      "POST /v1/workspaces/:workspaceId/runs/:runId/approve",
     ]) {
-      expect(humanOnlyRoutes, route).toContain(route);
+      expect(agentRoutes[route]?.scope, route).toBe("review:decide");
     }
+    expect(humanOnlyRoutes).toContain("POST /v1/workspaces/:workspaceId/runs/:runId/approve");
   });
 
   it("refuse an unknown scope at issue", async () => {
