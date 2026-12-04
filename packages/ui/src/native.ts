@@ -73,6 +73,10 @@ import {
   type FactUsageCapabilities,
 } from "./fact-usage-capabilities.js";
 import {
+  createFindingsReportCapabilities,
+  type FindingsReportCapabilities,
+} from "./findings-report-capabilities.js";
+import {
   createFixtureReviewPort,
   type ReviewAction,
   type ReviewScreenPort,
@@ -337,6 +341,8 @@ export interface HostApplicationCapabilities {
   readonly applicationFolders?: ApplicationFolderCapabilities;
   /** Reads a run's trace for Run details; absent on a host that records none. */
   readonly runTrace?: RunTraceCapabilities;
+  /** Saves a run's findings report as a file (#3423); absent on a host without it. */
+  readonly findingsReport?: FindingsReportCapabilities;
   /** Reads which evidence supports each requirement of a run; absent on a host without it. */
   readonly runRequirementEvidence?: RunRequirementEvidenceCapabilities;
   /** The cover letter writing kit and the person's own letter (#3279); absent without them. */
@@ -451,6 +457,7 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
   const factUsage = createFactUsageCapabilities(capabilityPort, unwrap);
   const factSuggestions = createFactSuggestionCapabilities(capabilityPort, unwrap);
   const runTrace = createRunTraceCapabilities(capabilityPort, unwrap);
+  const findingsReport = createFindingsReportCapabilities(capabilityPort, unwrap);
   const runRequirementEvidence = createRunRequirementEvidenceCapabilities(capabilityPort, unwrap);
   const coverLetterKit = createCoverLetterKitCapabilities(capabilityPort, unwrap);
   return {
@@ -618,6 +625,7 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
     ...(factUsage === undefined ? {} : { factUsage }),
     ...(factSuggestions === undefined ? {} : { factSuggestions }),
     ...(runTrace === undefined ? {} : { runTrace }),
+    ...(findingsReport === undefined ? {} : { findingsReport }),
     ...(runRequirementEvidence === undefined ? {} : { runRequirementEvidence }),
     ...(coverLetterKit === undefined ? {} : { coverLetterKit }),
     ...(capabilityPort.hasCapability("application.delete")

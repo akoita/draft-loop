@@ -163,6 +163,12 @@ import {
   validateFactUsageSetInput,
 } from "./fact-usage-contract.js";
 import { normalizeFindingRequirement } from "./finding-requirement.js";
+import {
+  type FindingsReportDownloadInput,
+  type FindingsReportDownloadResult,
+  normalizeFindingsReportDownloadResult,
+  validateFindingsReportDownloadInput,
+} from "./findings-report-contract.js";
 import type {
   CriticFallbackView,
   IndependentReviewView,
@@ -306,6 +312,11 @@ export type {
   FactUsageSetInput,
   FactUsageView,
 } from "./fact-usage-contract.js";
+export type {
+  FindingsReportDownloadInput,
+  FindingsReportDownloadResult,
+  FindingsReportFormat,
+} from "./findings-report-contract.js";
 export type {
   ModelProfileSupportInput,
   ModelProfileSupportResult,
@@ -2621,6 +2632,7 @@ export interface BridgeCommandInputMap {
   "fact-suggestions.accept": FactSuggestionAcceptInput;
   "fact-suggestions.reject": FactSuggestionRejectInput;
   "run.trace": RunTraceInput;
+  "run.findings-report": FindingsReportDownloadInput;
   "run.requirement-evidence": RunRequirementEvidenceInput;
   "cover-letter-kit.load": CoverLetterKitScopeInput;
   "cover-letter-kit.prepare": CoverLetterKitScopeInput;
@@ -2723,6 +2735,7 @@ export interface BridgeCommandOutputMap {
   "fact-suggestions.accept": FactSuggestionAcceptResult;
   "fact-suggestions.reject": FactSuggestionRejectResult;
   "run.trace": RunTraceResult;
+  "run.findings-report": FindingsReportDownloadResult;
   "run.requirement-evidence": RunRequirementEvidenceResult;
   "cover-letter-kit.load": CoverLetterKitLoadResult;
   "cover-letter-kit.prepare": CoverLetterKitPrepareResult;
@@ -4845,6 +4858,11 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
       };
     case "run.trace":
       return { type: "run.trace", input: validateRunTraceInput(command.input) ?? invalidInput() };
+    case "run.findings-report":
+      return {
+        type: "run.findings-report",
+        input: validateFindingsReportDownloadInput(command.input) ?? invalidInput(),
+      };
     case "run.requirement-evidence":
       return {
         type: "run.requirement-evidence",
@@ -6920,6 +6938,8 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
       return normalizeFactSuggestionRejectResult(value) ?? invalidInput();
     case "run.trace":
       return normalizeRunTraceResult(value) ?? invalidInput();
+    case "run.findings-report":
+      return normalizeFindingsReportDownloadResult(value) ?? invalidInput();
     case "run.requirement-evidence":
       return normalizeRunRequirementEvidenceResult(value) ?? invalidInput();
     case "cover-letter-kit.load":

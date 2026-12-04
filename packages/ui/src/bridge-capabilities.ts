@@ -79,6 +79,7 @@ export const bridgeCapabilities = [
   "run.resume",
   "run.stop",
   "run.trace",
+  "run.findings-report",
   "run.requirement-evidence",
   "cover-letter-kit.load",
   "cover-letter-kit.prepare",

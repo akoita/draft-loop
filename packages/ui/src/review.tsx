@@ -62,6 +62,7 @@ import {
 } from "./finding-decision-hint.js";
 import { findingProgressLine } from "./finding-progress.js";
 import { findingTitle } from "./finding-title.js";
+import { type DownloadFindingsReport, FindingsReportDownload } from "./findings-report-download.js";
 import {
   executionLine,
   footerRunningRound,
@@ -243,6 +244,8 @@ interface ReviewWorkspaceProps {
   readonly onSaveJobCopy?: (text?: string) => Promise<ApplicationJobResult>;
   /** Reads a run's trace for the Steps section of Run details; without it there is none. */
   readonly onLoadRunTrace?: LoadRunTrace;
+  /** Saves the run's findings report as a file (#3423); without it there is no Download report. */
+  readonly onDownloadFindingsReport?: DownloadFindingsReport;
   /** Reads which evidence supports each requirement of a run, for Run details. */
   readonly onLoadRunRequirementEvidence?: LoadRunRequirementEvidence;
   readonly errorMessage?: string | null;
@@ -936,6 +939,7 @@ export function ReviewWorkspace({
   onReadJob,
   onSaveJobCopy,
   onLoadRunTrace,
+  onDownloadFindingsReport,
   onLoadRunRequirementEvidence,
   errorMessage,
   startDisabledReason = null,
@@ -3570,6 +3574,12 @@ export function ReviewWorkspace({
                         : t`${queueCounts.blocking} blocking · ${countedNouns.warning(queueCounts.warnings)}`}
                   </span>
                 </div>
+                {onDownloadFindingsReport !== undefined && state.runId !== "pending" ? (
+                  <FindingsReportDownload
+                    runId={state.runId}
+                    onDownload={onDownloadFindingsReport}
+                  />
+                ) : null}
                 <fieldset className="finding-filters">
                   <legend className="sr-only">{t`Finding filters`}</legend>
                   {findingQueueFilters().map((filter) => {

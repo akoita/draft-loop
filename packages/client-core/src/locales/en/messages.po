@@ -2937,6 +2937,10 @@ msgstr "Critique completed"
 msgid "critique findings"
 msgstr "critique findings"
 
+#: packages/ui/src/findings-report-download.tsx
+msgid "CSV"
+msgstr "CSV"
+
 #: packages/ui/src/display-preference.tsx
 msgid "Current"
 msgstr "Current"
@@ -3326,6 +3330,10 @@ msgstr "Download or delete this candidate's data"
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Download PDF"
 msgstr "Download PDF"
+
+#: packages/ui/src/findings-report-download.tsx
+msgid "Download report"
+msgstr "Download report"
 
 #: apps/web/src/application-material.tsx
 #: packages/ui/src/cover-letter-annotated-screen.tsx
@@ -4091,6 +4099,10 @@ msgstr "Follow system"
 msgid "For a 15 to 30 minute screen: the key points, your pitch, weak points and six likely questions. About US$0.10 to 0.15, at most US$0.20."
 msgstr "For a 15 to 30 minute screen: the key points, your pitch, weak points and six likely questions. About US$0.10 to 0.15, at most US$0.20."
 
+#: packages/ui/src/findings-report-download.tsx
+msgid "for a spreadsheet"
+msgstr "for a spreadsheet"
+
 #: apps/web/src/interview-guide-model.ts
 msgid "For an interview of an hour or more: adds the market, a requirement matrix, stories, twelve questions and a checklist. About US$0.30 to 0.40, at most US$0.40."
 msgstr "For an interview of an hour or more: adds the market, a requirement matrix, stories, twelve questions and a checklist. About US$0.30 to 0.40, at most US$0.40."
@@ -4114,6 +4126,10 @@ msgstr "For example: the hiring team"
 #: apps/web/src/interview-guide.tsx
 msgid "For example: they asked me to prepare a short case"
 msgstr "For example: they asked me to prepare a short case"
+
+#: packages/ui/src/findings-report-download.tsx
+msgid "for tools and agents"
+msgstr "for tools and agents"
 
 #: apps/web/src/application-material-model.ts
 msgid "Formal"
@@ -4919,6 +4935,10 @@ msgstr "Joined {0}"
 msgid "Joining"
 msgstr "Joining"
 
+#: packages/ui/src/findings-report-download.tsx
+msgid "JSON"
+msgstr "JSON"
+
 #: packages/ui/src/application-name.tsx
 msgid "Keep “"
 msgstr "Keep “"
@@ -5332,6 +5352,10 @@ msgstr "Mark reviewed"
 #: apps/web/src/run-model.ts
 msgid "Mark the job brief reviewed before starting a run."
 msgstr "Mark the job brief reviewed before starting a run."
+
+#: packages/ui/src/findings-report-download.tsx
+msgid "Markdown"
+msgstr "Markdown"
 
 #: packages/ui/src/writing-policy-history.tsx
 msgid "Marked lines differ from the active version: + only in this version, − only in the active one."
@@ -10105,6 +10129,10 @@ msgstr "The final CV checks fail only on the gaps you marked as known. Approving
 msgid "The finding decisions could not be completed."
 msgstr "The finding decisions could not be completed."
 
+#: packages/ui/src/findings-report-download.tsx
+msgid "The findings, decisions and coverage as they stand now, without the draft's text."
+msgstr "The findings, decisions and coverage as they stand now, without the draft's text."
+
 #: packages/ui/src/next-step.ts
 msgid "The first draft is being written. Open the application to follow it."
 msgstr "The first draft is being written. Open the application to follow it."
@@ -10437,6 +10465,10 @@ msgstr "The profile pair could not be applied. Your draft is unchanged."
 #: packages/ui/src/app.tsx
 msgid "The provider could not be reached."
 msgstr "The provider could not be reached."
+
+#: packages/ui/src/findings-report-download.tsx
+msgid "The report could not be downloaded. Try again in a moment."
+msgstr "The report could not be downloaded. Try again in a moment."
 
 #: packages/client-core/src/refusal-text.ts
 msgid "The request could not be processed."
@@ -11214,6 +11246,10 @@ msgstr "Title (optional)"
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "To check claims, allow sending career material to Anthropic in your consent settings. The other checks ran."
 msgstr "To check claims, allow sending career material to Anthropic in your consent settings. The other checks ran."
+
+#: packages/ui/src/findings-report-download.tsx
+msgid "to read or paste into a chat"
+msgstr "to read or paste into a chat"
 
 #. placeholder {0}: formatDate(row.token.expires_at) ?? ""
 #: packages/ui/src/connected-agents.tsx
