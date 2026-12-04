@@ -12,6 +12,7 @@ import {
   createAuthorAdjudicationPrompt,
 } from "./author-adjudication.js";
 import { proposalIssues } from "./author-diagnostic-counts.js";
+import { authorDraftSizes } from "./author-draft-sizes.js";
 import { createAuthorEvidenceAliases } from "./author-evidence-aliases.js";
 import { ungroundedAuthorContentFindings } from "./author-grounded-filter.js";
 import { createAuthorGroundingGuide } from "./author-grounding.js";
@@ -303,6 +304,14 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
           }),
       );
       forgetAuthorRevision(revisionKey);
+      const draftSizes = authorDraftSizes({
+        proposal: response.output,
+        artifact: grounded.artifact,
+        removedBlocks: grounded.removedBlocks,
+        shortenedBlocks: grounded.shortenedBlocks,
+        omittedRequiredSections: grounded.omittedRequiredSections,
+        revisedRejectedProposal: revision !== undefined,
+      });
       const outputFindings = [
         ...ungroundedAuthorContentFindings(grounded),
         ...omittedRequiredSectionFindings(grounded.omittedRequiredSections),
@@ -310,6 +319,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
       return {
         ...responseExecution(response, grounded.artifact),
         ...(outputFindings.length === 0 ? {} : { outputFindings }),
+        draftSizes,
         ...(currentArtifact === null
           ? {}
           : {

@@ -1,9 +1,13 @@
 import { resolve } from "node:path";
 
 import type { ContextSnapshot } from "@draft-loop/domain";
-import { createStorageRunStore } from "@draft-loop/orchestrator";
+import { createStorageRunStore, type ExecutionRecord } from "@draft-loop/orchestrator";
 import { contextSnapshotSchema } from "@draft-loop/schemas";
-import type { RunRecord, RunRecordFinding } from "@draft-loop/schemas/run-record";
+import type {
+  RunRecord,
+  RunRecordFinding,
+  RunRecordWriterCall,
+} from "@draft-loop/schemas/run-record";
 import type { DecisionRecord, FindingRecord } from "@draft-loop/storage";
 
 import { readWorkspace } from "./local.js";
@@ -67,6 +71,28 @@ function recordFinding(
   };
 }
 
+/** The writer calls of a run's history in order, with their content-free sizes (#3418). */
+export function writerCalls(history: readonly ExecutionRecord[]): RunRecordWriterCall[] {
+  return history.flatMap((record): RunRecordWriterCall[] => {
+    if (record.step !== "author" && record.step !== "revision") return [];
+    return [
+      {
+        round: record.round,
+        step: record.step,
+        status: record.status,
+        ...(record.attempt === undefined ? {} : { attempt: record.attempt }),
+        ...(record.revisionMode === undefined ? {} : { revisionMode: record.revisionMode }),
+        ...(record.draftSizes === undefined ? {} : { draftSizes: { ...record.draftSizes } }),
+        ...(record.diagnosticCounts === undefined
+          ? {}
+          : {
+              diagnosticCounts: record.diagnosticCounts.map(({ code, count }) => ({ code, count })),
+            }),
+      },
+    ];
+  });
+}
+
 /**
  * What one run recorded about how it worked (#3391): its application plan, each round's findings
  * with the person's decisions, and its prompt versions. Resolves to `undefined` for an unknown run
@@ -117,6 +143,7 @@ export async function readRunRecord(command: RunRecordCommand): Promise<RunRecor
               author: context.modelConfiguration.author.promptTemplateVersion,
               critic: context.modelConfiguration.critic.promptTemplateVersion,
             },
+      writerCalls: writerCalls(snapshot.executionHistory),
     };
   } finally {
     await storage.close();
