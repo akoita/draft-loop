@@ -34,10 +34,14 @@ export interface ConnectedAgentsProps {
   readonly onRemoveAssistant?: (clientId: string) => Promise<string | undefined>;
 }
 
+/** A client the assistant registered itself (#3404), which the identity provider names by a UUID. */
+const registeredClientId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+
 /** A readable name for an assistant's client, which the identity provider names by id. */
 export function assistantName(clientId: string): string {
   if (/claude|anthropic/iu.test(clientId)) return "Claude";
   if (/chatgpt|openai/iu.test(clientId)) return "ChatGPT";
+  if (registeredClientId.test(clientId)) return t`Connected assistant`;
   try {
     return new URL(clientId).hostname;
   } catch {

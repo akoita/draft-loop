@@ -5,7 +5,8 @@ work with their Redakloop account. It says what the assistant can do, what it
 sees, and how to stop it.
 
 The hosted service exposes Redakloop at `https://mcp.redakloop.com/mcp`.
-Your assistant needs a configured OAuth connection. A
+You need only that address: the assistant registers its own OAuth client and
+sends you to the Redakloop sign-in page. A
 [self-hosted server](agent-channel.md#set-it-up) uses an agent token.
 
 ## How it works
@@ -19,7 +20,15 @@ flowchart LR
   use --> decide[Approve and export in Redakloop]
 ```
 
-1. Add Redakloop in your assistant's connector settings.
+1. Add Redakloop in your assistant's connector settings, with the address
+   above:
+   - **ChatGPT:** **Plugins**, **+**, then **Add custom MCP server**.
+   - **Claude app:** **Connectors** in its settings, then **Add custom
+     connector**.
+   - **Claude Code:** `claude mcp add --transport http redakloop https://mcp.redakloop.com/mcp`.
+
+   Choose OAuth if asked, and leave the client ID and secret empty.
+
 2. Sign in with your Redakloop account. The assistant never sees your password.
 3. Choose what the assistant may do. Each choice is a permission below.
 4. Ask in plain words, such as "list my job applications in Redakloop".
@@ -56,7 +65,8 @@ Starting a CV run or a draft costs model usage on your account. The first
 time your assistant starts one, it gets a limit of $5 a month. To change it:
 
 1. In Redakloop, open **Settings > Agents**.
-2. Under **Connected agents**, find your assistant's row.
+2. Under **Connected agents**, find your assistant's row. An assistant that
+   registered itself is named **Connected assistant**.
 3. Change its monthly limit in US dollars and save it, or remove it. Without
    a limit the assistant starts nothing, and it gets no new default.
 

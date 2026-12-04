@@ -2686,6 +2686,10 @@ msgstr ""
 msgid "Connected agents"
 msgstr ""
 
+#: packages/ui/src/connected-agents.tsx
+msgid "Connected assistant"
+msgstr ""
+
 #: packages/ui/src/agent-setup.tsx
 msgid "Connecting an agent to the hosted service is not available yet. It works today with a self-hosted server."
 msgstr ""

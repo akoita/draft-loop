@@ -24,6 +24,7 @@ describe("connected agents", () => {
       "assistant.example.test",
     );
     expect(assistantName("other-client")).toBe("other-client");
+    expect(assistantName("878b1a27-44c1-4bc8-ad6e-0b2805a6f6dc")).toBe("Connected assistant");
   });
 
   it("shows each token's scopes, spending and a way to disconnect it, in one table", () => {
