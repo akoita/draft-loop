@@ -2931,6 +2931,10 @@ msgstr "Critique terminée"
 msgid "critique findings"
 msgstr "constats de la critique"
 
+#: packages/ui/src/findings-report-download.tsx
+msgid "CSV"
+msgstr "CSV"
+
 #: packages/ui/src/display-preference.tsx
 msgid "Current"
 msgstr "Actuel"
@@ -3320,6 +3324,10 @@ msgstr "Télécharger ou supprimer les données de ce candidat"
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Download PDF"
 msgstr "Télécharger en PDF"
+
+#: packages/ui/src/findings-report-download.tsx
+msgid "Download report"
+msgstr "Télécharger le rapport"
 
 #: apps/web/src/application-material.tsx
 #: packages/ui/src/cover-letter-annotated-screen.tsx
@@ -4085,6 +4093,10 @@ msgstr "Suivre le système"
 msgid "For a 15 to 30 minute screen: the key points, your pitch, weak points and six likely questions. About US$0.10 to 0.15, at most US$0.20."
 msgstr "Pour un premier appel de 15 à 30 minutes : les points clés, votre pitch, vos points faibles et six questions probables. Environ 0,10 à 0,15 $ US, au plus 0,20 $ US."
 
+#: packages/ui/src/findings-report-download.tsx
+msgid "for a spreadsheet"
+msgstr "pour un tableur"
+
 #: apps/web/src/interview-guide-model.ts
 msgid "For an interview of an hour or more: adds the market, a requirement matrix, stories, twelve questions and a checklist. About US$0.30 to 0.40, at most US$0.40."
 msgstr "Pour un entretien d’une heure ou plus : ajoute le marché, une grille des exigences, des récits, douze questions et une liste de contrôle. Environ 0,30 à 0,40 $ US, au plus 0,40 $ US."
@@ -4108,6 +4120,10 @@ msgstr "Par exemple : l'équipe de recrutement"
 #: apps/web/src/interview-guide.tsx
 msgid "For example: they asked me to prepare a short case"
 msgstr "Par exemple : on m’a demandé de préparer un court cas pratique"
+
+#: packages/ui/src/findings-report-download.tsx
+msgid "for tools and agents"
+msgstr "pour les outils et les agents"
 
 #: apps/web/src/application-material-model.ts
 msgid "Formal"
@@ -4913,6 +4929,10 @@ msgstr "Inscrit le {0}"
 msgid "Joining"
 msgstr "Inscription en cours"
 
+#: packages/ui/src/findings-report-download.tsx
+msgid "JSON"
+msgstr "JSON"
+
 #: packages/ui/src/application-name.tsx
 msgid "Keep “"
 msgstr "Garder « "
@@ -5326,6 +5346,10 @@ msgstr "Marquer comme relu"
 #: apps/web/src/run-model.ts
 msgid "Mark the job brief reviewed before starting a run."
 msgstr "Marquez le brief de l’offre comme relu avant de lancer une exécution."
+
+#: packages/ui/src/findings-report-download.tsx
+msgid "Markdown"
+msgstr "Markdown"
 
 #: packages/ui/src/writing-policy-history.tsx
 msgid "Marked lines differ from the active version: + only in this version, − only in the active one."
@@ -10099,6 +10123,10 @@ msgstr "Les vérifications finales du CV n’échouent que sur les lacunes que v
 msgid "The finding decisions could not be completed."
 msgstr "Les décisions sur les constats n’ont pas pu aboutir."
 
+#: packages/ui/src/findings-report-download.tsx
+msgid "The findings, decisions and coverage as they stand now, without the draft's text."
+msgstr "Les constats, décisions et couverture tels qu'ils sont maintenant, sans le texte du brouillon."
+
 #: packages/ui/src/next-step.ts
 msgid "The first draft is being written. Open the application to follow it."
 msgstr "Le premier brouillon est en cours de rédaction. Ouvrez la candidature pour le suivre."
@@ -10431,6 +10459,10 @@ msgstr "La paire de profils n’a pas pu être appliquée. Votre brouillon est i
 #: packages/ui/src/app.tsx
 msgid "The provider could not be reached."
 msgstr "Le fournisseur est injoignable."
+
+#: packages/ui/src/findings-report-download.tsx
+msgid "The report could not be downloaded. Try again in a moment."
+msgstr "Le rapport n'a pas pu être téléchargé. Réessayez dans un instant."
 
 #: packages/client-core/src/refusal-text.ts
 msgid "The request could not be processed."
@@ -11208,6 +11240,10 @@ msgstr "Titre (facultatif)"
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "To check claims, allow sending career material to Anthropic in your consent settings. The other checks ran."
 msgstr "Pour vérifier les affirmations, autorisez l'envoi de vos éléments de carrière à Anthropic dans vos consentements. Les autres vérifications ont été faites."
+
+#: packages/ui/src/findings-report-download.tsx
+msgid "to read or paste into a chat"
+msgstr "à lire ou à coller dans une discussion"
 
 #. placeholder {0}: formatDate(row.token.expires_at) ?? ""
 #: packages/ui/src/connected-agents.tsx

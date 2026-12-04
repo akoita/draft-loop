@@ -2937,6 +2937,10 @@ msgstr ""
 msgid "critique findings"
 msgstr ""
 
+#: packages/ui/src/findings-report-download.tsx
+msgid "CSV"
+msgstr ""
+
 #: packages/ui/src/display-preference.tsx
 msgid "Current"
 msgstr ""
@@ -3325,6 +3329,10 @@ msgstr ""
 #: packages/ui/src/cover-letter-annotated-screen.tsx
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Download PDF"
+msgstr ""
+
+#: packages/ui/src/findings-report-download.tsx
+msgid "Download report"
 msgstr ""
 
 #: apps/web/src/application-material.tsx
@@ -4091,6 +4099,10 @@ msgstr ""
 msgid "For a 15 to 30 minute screen: the key points, your pitch, weak points and six likely questions. About US$0.10 to 0.15, at most US$0.20."
 msgstr ""
 
+#: packages/ui/src/findings-report-download.tsx
+msgid "for a spreadsheet"
+msgstr ""
+
 #: apps/web/src/interview-guide-model.ts
 msgid "For an interview of an hour or more: adds the market, a requirement matrix, stories, twelve questions and a checklist. About US$0.30 to 0.40, at most US$0.40."
 msgstr ""
@@ -4113,6 +4125,10 @@ msgstr ""
 
 #: apps/web/src/interview-guide.tsx
 msgid "For example: they asked me to prepare a short case"
+msgstr ""
+
+#: packages/ui/src/findings-report-download.tsx
+msgid "for tools and agents"
 msgstr ""
 
 #: apps/web/src/application-material-model.ts
@@ -4918,6 +4934,10 @@ msgstr ""
 msgid "Joining"
 msgstr ""
 
+#: packages/ui/src/findings-report-download.tsx
+msgid "JSON"
+msgstr ""
+
 #: packages/ui/src/application-name.tsx
 msgid "Keep “"
 msgstr ""
@@ -5330,6 +5350,10 @@ msgstr ""
 
 #: apps/web/src/run-model.ts
 msgid "Mark the job brief reviewed before starting a run."
+msgstr ""
+
+#: packages/ui/src/findings-report-download.tsx
+msgid "Markdown"
 msgstr ""
 
 #: packages/ui/src/writing-policy-history.tsx
@@ -10104,6 +10128,10 @@ msgstr ""
 msgid "The finding decisions could not be completed."
 msgstr ""
 
+#: packages/ui/src/findings-report-download.tsx
+msgid "The findings, decisions and coverage as they stand now, without the draft's text."
+msgstr ""
+
 #: packages/ui/src/next-step.ts
 msgid "The first draft is being written. Open the application to follow it."
 msgstr ""
@@ -10435,6 +10463,10 @@ msgstr ""
 
 #: packages/ui/src/app.tsx
 msgid "The provider could not be reached."
+msgstr ""
+
+#: packages/ui/src/findings-report-download.tsx
+msgid "The report could not be downloaded. Try again in a moment."
 msgstr ""
 
 #: packages/client-core/src/refusal-text.ts
@@ -11212,6 +11244,10 @@ msgstr ""
 
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "To check claims, allow sending career material to Anthropic in your consent settings. The other checks ran."
+msgstr ""
+
+#: packages/ui/src/findings-report-download.tsx
+msgid "to read or paste into a chat"
 msgstr ""
 
 #. placeholder {0}: formatDate(row.token.expires_at) ?? ""

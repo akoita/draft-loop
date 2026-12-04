@@ -1,5 +1,6 @@
 import type { ModelProfileReferences } from "@draft-loop/application/model-profile-selection";
 import { t } from "@lingui/core/macro";
+import type { FindingsReportFormat } from "./findings-report-contract.js";
 // English is active before the first render; a host may switch it with ScreensI18nProvider.
 import "./i18n.js";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -1054,6 +1055,16 @@ export function App({
         ? undefined
         : (runId: string) => runTraceCapabilities.getRunTrace(activeWorkspaceId, runId),
     [runTraceCapabilities, activeWorkspaceId],
+  );
+  const findingsReportCapabilities = activePort.findingsReport;
+  /** Saves a run's findings report as a file; undefined on a host without it (#3423). */
+  const downloadFindingsReport = useMemo(
+    () =>
+      findingsReportCapabilities === undefined || activeWorkspaceId === null
+        ? undefined
+        : (runId: string, format: FindingsReportFormat) =>
+            findingsReportCapabilities.download(activeWorkspaceId, runId, format),
+    [findingsReportCapabilities, activeWorkspaceId],
   );
   const requirementEvidenceCapabilities = activePort.runRequirementEvidence;
   /** Reads a run's requirement evidence for Run details; undefined on a host without it. */
@@ -2536,6 +2547,9 @@ export function App({
         ? {}
         : { onSaveJobCopy: activePort.saveApplicationJobCopy })}
       {...(loadRunTrace === undefined ? {} : { onLoadRunTrace: loadRunTrace })}
+      {...(downloadFindingsReport === undefined
+        ? {}
+        : { onDownloadFindingsReport: downloadFindingsReport })}
       {...(loadRunRequirementEvidence === undefined
         ? {}
         : { onLoadRunRequirementEvidence: loadRunRequirementEvidence })}

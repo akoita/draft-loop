@@ -50,6 +50,11 @@ import {
   hostedFactUsageCapabilities,
   isFactUsageCommand,
 } from "./fact-usage-bridge.js";
+import {
+  createFindingsReportAnswers,
+  hostedFindingsReportCapabilities,
+  isFindingsReportCommand,
+} from "./findings-report-bridge.js";
 import { existingJobPageApplication } from "./job-page-duplicate.js";
 import {
   createKnowledgeAnswers,
@@ -114,6 +119,7 @@ export const hostedBridgeCapabilities = [
   "run.resume",
   "run.stop",
   ...hostedRunTraceCapabilities,
+  ...hostedFindingsReportCapabilities,
   ...hostedRunRequirementEvidenceCapabilities,
   ...hostedCoverLetterKitCapabilities,
   "review.load",
@@ -260,6 +266,7 @@ export function createHttpBridge(options: HttpBridgeOptions): NativeBridge {
   const answerCoverLetterCheck = createCoverLetterCheckAnswers(client);
   const answerFactSuggestions = createFactSuggestionAnswers(client);
   const answerRunTrace = createRunTraceAnswers(client);
+  const answerFindingsReport = createFindingsReportAnswers(client, options.download ?? saveFile);
   const answerRequirementEvidence = createRunRequirementEvidenceAnswers(client);
   const reviewAction = createReviewActions(client, idempotencyKey, options.download ?? saveFile);
   const answerCoverLetterKit = createCoverLetterKitAnswers(client, options.download ?? saveFile);
@@ -316,6 +323,7 @@ export function createHttpBridge(options: HttpBridgeOptions): NativeBridge {
     if (isCoverLetterCheckCommand(command)) return answerCoverLetterCheck(command);
     if (isFactSuggestionCommand(command)) return answerFactSuggestions(command);
     if (isRunTraceCommand(command)) return answerRunTrace(command);
+    if (isFindingsReportCommand(command)) return answerFindingsReport(command);
     if (isRunRequirementEvidenceCommand(command)) return answerRequirementEvidence(command);
     if (isCoverLetterKitCommand(command)) return answerCoverLetterKit(command);
     switch (command.type) {
