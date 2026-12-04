@@ -144,6 +144,55 @@ describe("findings report route", () => {
     expect(readRunRecord).not.toHaveBeenCalled();
   });
 
+  it("downloads the run for analysis as a zip with the report and every draft version", async () => {
+    const draft = (version: number, text: string) => ({
+      id: `artifact-${version}`,
+      version,
+      createdAt: "2026-12-04T00:00:00.000Z",
+      sections: [
+        {
+          id: "s1",
+          title: "Summary",
+          blocks: [{ id: "b1", type: "paragraph", text, claimIds: [] }],
+        },
+      ],
+      claims: [],
+      decisions: [],
+    });
+    await build(
+      reads({
+        status: (async () => ({
+          ...snapshot,
+          executionHistory: [
+            { step: "author", output: draft(1, "First fictional summary.") },
+            { step: "revision", output: draft(2, "Second fictional summary.") },
+          ],
+        })) as never,
+      }),
+    );
+    const response = await app.inject({
+      method: "GET",
+      url: "/v1/workspaces/workspace-1/runs/run-1/analysis",
+      headers: { authorization },
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.headers["content-type"]).toBe("application/zip");
+    expect(response.headers["content-disposition"]).toContain("analysis-run-1.zip");
+    const body = response.rawPayload;
+    expect(body.subarray(0, 2).toString()).toBe("PK");
+    for (const name of [
+      "README.md",
+      "findings-report.md",
+      "findings.csv",
+      "findings-report.json",
+      "drafts/v1.md",
+      "drafts/v2.md",
+      "changes/v1-to-v2.diff",
+    ]) {
+      expect(body.includes(Buffer.from(name))).toBe(true);
+    }
+  });
+
   it("refuses a caller without a token", async () => {
     await build({});
     expect((await app.inject({ method: "GET", url })).statusCode).toBe(401);

@@ -4,7 +4,8 @@
  * bridge; the report itself goes straight from the host to the person's file.
  */
 
-export const findingsReportFormats = ["markdown", "csv", "json"] as const;
+/** `zip` is the run for analysis: the report, every draft version and the changes between them. */
+export const findingsReportFormats = ["markdown", "csv", "json", "zip"] as const;
 export type FindingsReportFormat = (typeof findingsReportFormats)[number];
 
 export interface FindingsReportDownloadInput {
