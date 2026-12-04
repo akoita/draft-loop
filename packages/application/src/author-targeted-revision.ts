@@ -71,6 +71,10 @@ function patchWith(
     if (grounded.removedBlocks > 0 || grounded.shortenedBlocks > 0) {
       return { ok: false, reason: "ungrounded-edit" };
     }
+    // A patch cannot add a section, so a draft missing a required one goes to the full revision.
+    if (grounded.omittedRequiredSections.length > 0) {
+      return { ok: false, reason: "invalid-artifact" };
+    }
     return { ok: true, artifact: grounded.artifact, edits: applied.edits };
   } catch {
     return { ok: false, reason: "invalid-artifact" };

@@ -2,6 +2,7 @@ import type { ScoredEvidenceChunk } from "@draft-loop/domain";
 import type { AgentExecution } from "@draft-loop/orchestrator";
 import type { AuthorArtifactProposal } from "@draft-loop/schemas";
 
+import { omittedRequiredSections } from "./author-omitted-required-sections.js";
 import { type CompleteCvProposalIssue, completeCvProposalIssues } from "./complete-cv.js";
 
 type ProposalSection = AuthorArtifactProposal["sections"][number];
@@ -14,6 +15,11 @@ export interface GroundedAuthorProposal {
   readonly removedBlocks: number;
   /** Blocks whose text was reduced to their own grounded substantive claims, less failing ones. */
   readonly shortenedBlocks: number;
+  /**
+   * Required sections the author's own proposal left out although the evidence supports them.
+   * The draft is kept without them and the caller reports each one (#3415).
+   */
+  readonly omittedRequiredSections: readonly string[];
 }
 
 /**
@@ -124,9 +130,11 @@ export interface GroundedFilterFailure {
  * `completeCvProposalIssues` rules until it passes. Only block-scoped failures
  * are repaired, by dropping failing claims, shortening or removing the affected
  * blocks; nothing is rewritten with new wording. Sections left without blocks
- * are removed. Returns a failure with its reason when an issue cannot be
- * confined to a block or when no section would remain, so the caller keeps
- * failing closed and can say why.
+ * are removed. A required section the author's own proposal left out does not
+ * fail the proposal: it is named in the result so the caller can report it. A
+ * required section that only a repair would empty still fails. Returns a failure
+ * with its reason when an issue cannot be confined to a block or when no
+ * section would remain, so the caller keeps failing closed and can say why.
  */
 export function groundAuthorProposal(
   proposal: AuthorArtifactProposal,
@@ -136,10 +144,17 @@ export function groundAuthorProposal(
   let current = proposal;
   let removedBlocks = 0;
   const shortened = new Set<ProposalBlock>();
+  const omitted = omittedRequiredSections(proposal, requiredSections, retrievedEvidence);
+  const checkedSections = requiredSections.filter((section) => !omitted.includes(section));
   for (;;) {
-    const issues = completeCvProposalIssues(current, retrievedEvidence, requiredSections);
+    const issues = completeCvProposalIssues(current, retrievedEvidence, checkedSections);
     if (issues.length === 0) {
-      return { proposal: current, removedBlocks, shortenedBlocks: shortened.size };
+      return {
+        proposal: current,
+        removedBlocks,
+        shortenedBlocks: shortened.size,
+        omittedRequiredSections: omitted,
+      };
     }
     const repairs = blockRepairs(current, issues, shortened);
     if ("unconfined" in repairs) return { failed: true, reason: repairs.unconfined };

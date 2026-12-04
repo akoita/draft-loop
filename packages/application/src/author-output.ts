@@ -248,6 +248,8 @@ export interface GroundedAuthorArtifact {
   readonly artifact: DraftArtifact;
   readonly removedBlocks: number;
   readonly shortenedBlocks: number;
+  /** Required sections the author left out of the kept draft; see `GroundedAuthorProposal`. */
+  readonly omittedRequiredSections: readonly string[];
 }
 
 /**
@@ -296,7 +298,12 @@ function buildArtifact(
   );
   const grounded =
     groundingIssues.length === 0
-      ? { proposal: completedProposal, removedBlocks: 0, shortenedBlocks: 0 }
+      ? {
+          proposal: completedProposal,
+          removedBlocks: 0,
+          shortenedBlocks: 0,
+          omittedRequiredSections: [],
+        }
       : keepGroundedBlocks
         ? groundAuthorProposal(completedProposal, retrievedEvidence, requiredSections)
         : undefined;
@@ -330,7 +337,7 @@ function buildArtifact(
       })),
     ]);
   }
-  const { proposal, removedBlocks, shortenedBlocks } = grounded;
+  const { proposal, removedBlocks, shortenedBlocks, omittedRequiredSections } = grounded;
   const evidenceByClaim = normalizeEvidence(proposal, options.context, retrievedEvidence);
   const executionHash = executionDigest(options.executionId);
   const claimCount = proposal.sections.reduce(
@@ -404,7 +411,7 @@ function buildArtifact(
       options.currentArtifact === null || options.currentArtifact === undefined
         ? createArtifact(input)
         : createArtifactVersion(options.currentArtifact, input);
-    return { artifact, removedBlocks, shortenedBlocks };
+    return { artifact, removedBlocks, shortenedBlocks, omittedRequiredSections };
   } catch {
     throw new z.ZodError([
       {
