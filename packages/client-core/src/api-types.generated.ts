@@ -767,6 +767,71 @@ export interface ApiSchemas {
     readonly status: "new" | "triaged" | "issue" | "closed";
     readonly issueUrl?: string | null;
   };
+  "FindingsReport": {
+    readonly version: 1;
+    readonly runId: string;
+    readonly generatedAt: string;
+    readonly run: {
+      readonly state: string;
+      readonly round: number;
+      readonly updatedAt: string;
+    };
+    readonly models: {
+      readonly author: {
+        readonly company: string;
+        readonly modelId: string;
+      };
+      readonly critic: {
+        readonly company: string;
+        readonly modelId: string;
+      };
+    } | null;
+    readonly promptVersions: {
+      readonly author: string;
+      readonly critic: string;
+    } | null;
+    readonly summary: {
+      readonly findings: number;
+      readonly blocking: number;
+      readonly warnings: number;
+      readonly open: number;
+      readonly decisions: Record<string, never>;
+      readonly categories: Record<string, never>;
+    };
+    readonly coverage: readonly ({
+      readonly requirementId: string;
+      readonly text?: string;
+      readonly kind?: string;
+      readonly status?: string;
+      readonly rationale?: string;
+      readonly evidence: readonly ({
+        readonly source?: string;
+        readonly lineStart?: number;
+        readonly lineEnd?: number;
+        readonly grade?: string;
+      })[];
+    })[];
+    readonly rounds: readonly ({
+      readonly number: number;
+      readonly state: string;
+      readonly findings: number;
+      readonly blocking: number;
+      readonly gone: number;
+    })[];
+    readonly findings: readonly ({
+      readonly round: number;
+      readonly id: string;
+      readonly severity: string;
+      readonly category: string;
+      readonly code: string;
+      readonly message: string;
+      readonly decision: "pending" | "accepted" | "rejected" | "deferred" | "overridden";
+      readonly requirementId?: string;
+      readonly sectionId?: string;
+      readonly claimId?: string;
+      readonly change: "new" | "carried";
+    })[];
+  };
   "GrantedCredits": {
     readonly grant: {
       readonly sequence: number;
@@ -2210,6 +2275,16 @@ export interface ApiOperations {
       readonly runId: string;
     };
     readonly response: ApiSchemas["RunRecord"];
+  };
+  "GET /v1/workspaces/{workspaceId}/runs/{runId}/findings-report": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly runId: string;
+    };
+    readonly query?: {
+      readonly format?: "json" | "markdown" | "csv";
+    };
+    readonly response: ApiSchemas["FindingsReport"] | string;
   };
   "GET /v1/workspaces/{workspaceId}/runs/estimate": {
     readonly path: {

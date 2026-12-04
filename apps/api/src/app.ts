@@ -83,6 +83,7 @@ import { registerFactUsageRoutes } from "./fact-usage-routes.js";
 import type { FeedbackReplyMailer } from "./feedback-reply-mail.js";
 import { registerFeedbackReplyRoutes } from "./feedback-reply-routes.js";
 import { type FeedbackRoutesOptions, registerFeedbackRoutes } from "./feedback-routes.js";
+import { registerFindingsReportRoutes } from "./findings-report-routes.js";
 import { registerHelpRoutes } from "./help-routes.js";
 import { createMemoryIdempotencyStore, type IdempotencyStore } from "./idempotency.js";
 import type { IdentityAccounts } from "./identity-accounts.js";
@@ -734,6 +735,10 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
       workspaceRoot: application.workspaceRoot,
     });
     registerRunRecordRoutes(app, {
+      service: application.service,
+      workspaceRoot: application.workspaceRoot,
+    });
+    registerFindingsReportRoutes(app, {
       service: application.service,
       workspaceRoot: application.workspaceRoot,
     });
