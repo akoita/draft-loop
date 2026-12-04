@@ -57,6 +57,8 @@ export interface AgentSetupProps {
   readonly onRevoke: (tokenId: string) => Promise<string | undefined>;
   /** The "Accept notes from agents" switch (#2625), from a host that serves the work journal. */
   readonly workJournal?: ReactNode;
+  /** The "Email when a run waits for approval" switch (#3409), from a host with signed-in members. */
+  readonly approvalEmail?: ReactNode;
   /**
    * Assistants that signed in (#2657), from a host that keeps their spend limits; listed with the
    * tokens under Connected agents (#2785).
@@ -88,6 +90,7 @@ export function AgentSetup({
   onRevoke,
   open = false,
   workJournal,
+  approvalEmail,
   assistants,
   onSetAssistantLimit,
   onRemoveAssistant,
@@ -109,6 +112,7 @@ export function AgentSetup({
         {t`Let Claude Code, Codex or another agent work with Redakloop for you. Approvals, review decisions and settings always stay with you here.`}
       </p>
       {workJournal}
+      {approvalEmail}
     </>
   );
   const active = tokens === undefined ? undefined : activeAgentTokens(tokens);

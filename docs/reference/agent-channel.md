@@ -384,6 +384,15 @@ ask for the candidate's reason first. A button calls `decide_findings`, so it
 needs the `review:decide` scope, and redraws the review. The card never
 approves: approval stays in Redakloop.
 
+### The approval email
+
+A run an assistant started can reach the approval step while nobody looks.
+A signed-in member can turn on **Email when a run waits for approval** in
+Settings, Agents (`PUT /v1/me/approval-email`). The worker then sends one
+email each time a run of their organisation reaches approval: the round and a
+link, never the run's material. It is off by default, needs the deployment's
+mail sender, and the email links back to the setting.
+
 With the operator's credential, the server's owner token, the server also
 offers `list_feedback` and `triage_feedback`: list members' notes by status and
 link each to a GitHub issue ([Feedback](../features/feedback.md)). It never
