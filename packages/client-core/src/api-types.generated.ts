@@ -951,6 +951,9 @@ export interface ApiSchemas {
       readonly seats: number | null;
     };
   };
+  "MemberApprovalEmail": {
+    readonly enabled: boolean;
+  };
   "MemberCredits": {
     readonly organisationId: string;
     readonly planId: string;
@@ -3481,6 +3484,15 @@ export interface ApiOperations {
       readonly guideHidden: boolean;
     };
     readonly response: ApiSchemas["MemberDisplayPreference"];
+  };
+  "GET /v1/me/approval-email": {
+    readonly response: ApiSchemas["MemberApprovalEmail"];
+  };
+  "PUT /v1/me/approval-email": {
+    readonly body: {
+      readonly enabled: boolean;
+    };
+    readonly response: ApiSchemas["MemberApprovalEmail"];
   };
   "GET /v1/me/screen-language": {
     readonly response: ApiSchemas["MemberScreenLanguage"];

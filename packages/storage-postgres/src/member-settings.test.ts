@@ -123,4 +123,36 @@ describe.runIf(connectionString !== undefined)("Postgres member settings", () =>
       ).rejects.toMatchObject({ name: "TenantDirectoryError", code: "member_not_found" });
     });
   });
+
+  it("keeps each member's approval email choice, off by default", async () => {
+    await withDirectory(async (directory) => {
+      await directory.createOrganisation({
+        organisationId: "org-north",
+        name: "North Coaching",
+        firstOwnerEmail: "owner@north.example.test",
+      });
+      const coach = await directory.inviteMember({
+        organisationId: "org-north",
+        email: "coach@north.example.test",
+        role: "member",
+      });
+      const settings = directory.memberSettings;
+      const coachKey = { organisationId: "org-north", memberId: coach.memberId };
+
+      await expect(settings.readApprovalEmail(coachKey)).resolves.toBe(false);
+      await settings.saveScreenLanguage({ ...coachKey, language: "fr" });
+      await settings.saveApprovalEmail({ ...coachKey, enabled: true });
+      await expect(settings.readApprovalEmail(coachKey)).resolves.toBe(true);
+      await expect(settings.readScreenLanguage(coachKey)).resolves.toBe("fr");
+      await settings.saveApprovalEmail({ ...coachKey, enabled: false });
+      await expect(settings.readApprovalEmail(coachKey)).resolves.toBe(false);
+      await expect(
+        settings.saveApprovalEmail({
+          organisationId: "org-north",
+          memberId: "member-missing",
+          enabled: true,
+        }),
+      ).rejects.toMatchObject({ name: "TenantDirectoryError", code: "member_not_found" });
+    });
+  });
 });
