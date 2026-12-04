@@ -165,6 +165,7 @@ import type { WaitlistConfirmMailer } from "./waitlist-confirm-mail.js";
 import { contentSecurityPolicy, registerWebScreen } from "./web-screen.js";
 import { registerWorkJournalRoutes, type SourceEvidenceKinds } from "./work-journal-routes.js";
 import { createWorkJournalSignInChecks } from "./work-journal-sign-in.js";
+import { registerWorkspaceCreditsRoute } from "./workspace-credits-route.js";
 import { type KnowledgeStoreAddress, registerWorkspaceRoutes } from "./workspace-routes.js";
 import { registerWritingPolicyRoutes } from "./writing-policy-routes.js";
 import { registerWritingSamplesRoutes } from "./writing-samples-routes.js";
@@ -1119,6 +1120,9 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
             },
           }),
     });
+  }
+  if (entitlementsFor !== undefined && auth.mode === "oidc") {
+    registerWorkspaceCreditsRoute(app, { entitlementsFor });
   }
   if (entitlementsFor !== undefined) {
     registerMemberCreditsRoute(app, {

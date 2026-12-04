@@ -362,6 +362,42 @@ describe("GET /v1/organisation/credits", () => {
   });
 });
 
+describe("GET /v1/workspaces/:workspaceId/credits (#3407)", () => {
+  it("shows the balance only: no plan, no prices, no packs", async () => {
+    scenario.balance = balance(3, { reserved: 1, remaining: 6 });
+    const server = await api();
+
+    const response = await get(server, "/v1/workspaces/r1/credits");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      unlimited: false,
+      remaining: 6,
+      allowance: 10,
+      used: 4,
+      reserved: 1,
+      periodEnd: "2026-11-01",
+      warning: false,
+    });
+  });
+
+  it("refuses an organisation without a plan", async () => {
+    scenario.assignment = undefined;
+    const server = await api();
+
+    const response = await get(server, "/v1/workspaces/r1/credits");
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe("plan_required");
+  });
+
+  it("is not served in owner-token mode", async () => {
+    const server = await api("owner");
+
+    expect((await get(server, "/v1/workspaces/r1/credits", "owner")).status).toBe(404);
+  });
+});
+
 describe("GET /v1/workspaces/:workspaceId/runs/estimate", () => {
   it("prices the workspace's settings and tells a member the plan and balance cover it", async () => {
     const server = await api();

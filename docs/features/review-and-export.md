@@ -15,6 +15,12 @@ On every server: self-hosted, hosted and the desktop client over it. The
 source-only CLI has its own review and export commands
 ([CLI and desktop reference](../reference/cli-and-desktop.md)).
 
+An agent or assistant you connected with the **Read reviews** scope reads a
+run's review with `get_review`: the draft waiting for approval, its findings
+and what blocks approval, so it can explain them in the chat
+([agent channel](../reference/agent-channel.md#job-applications-and-runs)).
+Deciding, editing and approving stay with you here.
+
 ## How to use it
 
 1. Open the run. The header's stage track names who works each step, round

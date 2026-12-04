@@ -12,6 +12,7 @@ import {
   defaultServerWorkspace,
   type WorkJournalApiConfig,
 } from "./client.js";
+import { createCreditsApi } from "./credits.js";
 import { createDraftsApi } from "./drafts.js";
 import { createFeedbackApi } from "./feedback.js";
 import { createHelpApi } from "./help.js";
@@ -20,6 +21,8 @@ import { createOperatorFeedbackApi } from "./operator-feedback.js";
 import { createProfileApi } from "./profile.js";
 import { createProjectsApi } from "./projects.js";
 import { remoteTokenChecker } from "./remote-token.js";
+import { createReviewApi } from "./review.js";
+import { registerRunCard } from "./run-card.js";
 import { createRunsApi } from "./runs.js";
 import { createWorkJournalMcpServer } from "./server.js";
 import { createServiceNoticeApi } from "./service-notice.js";
@@ -49,16 +52,19 @@ export const remoteScopes = [
   "draftloop:runs:start",
   "draftloop:evidence:write",
   "draftloop:profile:suggest",
+  "draftloop:review:read",
 ] as const;
 /**
  * Granted only when the person adds them: reading drafts, spending within a cap (#2658),
- * filing project cards (#2895), and reading the profile to suggest updates (#3072).
+ * filing project cards (#2895), reading the profile to suggest updates (#3072), and reading a
+ * run's review (#3406).
  */
 const remoteOptInScopes: ReadonlySet<string> = new Set([
   "draftloop:drafts:read",
   "draftloop:runs:start",
   "draftloop:evidence:write",
   "draftloop:profile:suggest",
+  "draftloop:review:read",
 ]);
 /** What a connection asks for unless the client names scopes. */
 export const remoteDefaultScopes = remoteScopes.filter((scope) => !remoteOptInScopes.has(scope));
@@ -134,7 +140,7 @@ export function createDraftLoopMcpServer(
   options: { readonly operator?: boolean } = {},
 ): McpServer {
   const call = createWorkspaceApiCall(config);
-  return createWorkJournalMcpServer(
+  const server = createWorkJournalMcpServer(
     createWorkJournalApi(config),
     createApplicationsApi(call),
     createDraftsApi(call),
@@ -146,7 +152,11 @@ export function createDraftLoopMcpServer(
     options.operator === true ? createOperatorFeedbackApi(config) : undefined,
     createServiceNoticeApi(config),
     createProfileApi(call),
+    createReviewApi(call),
+    createCreditsApi(call),
   );
+  registerRunCard(server, config.baseUrl);
+  return server;
 }
 
 function bearerToken(request: IncomingMessage): string | undefined {
