@@ -84,6 +84,12 @@ export const agentRoutes: Readonly<Record<string, AgentRouteRule>> = {
     refusal: "An agent records a rejection or a known gap with the candidate's reason (rationale).",
   },
   [`PUT ${workspace}/runs/:runId/edits/:blockId`]: { scope: "review:decide" },
+  // Another round, a pause, a resume or a stop the candidate asked for (#3412). A revision
+  // reserves a run's cost limit against the agent's monthly spend cap, as a start does.
+  [`POST ${workspace}/runs/:runId/revision`]: { scope: "review:decide", charge: "run" },
+  [`POST ${workspace}/runs/:runId/pause`]: { scope: "review:decide" },
+  [`POST ${workspace}/runs/:runId/resume`]: { scope: "review:decide" },
+  [`POST ${workspace}/runs/:runId/stop`]: { scope: "review:decide" },
   // Runs within the token's monthly spend cap (#2599), on a brief the person reviewed; the
   // models, the career profile and every decision on the draft stay with the person.
   [`GET ${workspace}/runs/estimate`]: { scope: "runs:start" },
@@ -258,10 +264,6 @@ export const humanOnlyRoutes: readonly string[] = [
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/suggestions/accept",
   "POST /v1/workspaces/:workspaceId/runs/:runId/approve",
   "POST /v1/workspaces/:workspaceId/runs/:runId/exports",
-  "POST /v1/workspaces/:workspaceId/runs/:runId/pause",
-  "POST /v1/workspaces/:workspaceId/runs/:runId/resume",
-  "POST /v1/workspaces/:workspaceId/runs/:runId/revision",
-  "POST /v1/workspaces/:workspaceId/runs/:runId/stop",
   "POST /v1/workspaces/:workspaceId/screening/:resultId/release",
   "POST /v1/workspaces/:workspaceId/work-journal/notes/:noteId/review",
   "PUT /v1/me/display-preference",

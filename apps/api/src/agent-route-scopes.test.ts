@@ -204,6 +204,11 @@ describe("agent route scopes", () => {
     ]) {
       expect(agentRoutes[route]?.scope, route).toBe("review:decide");
     }
+    // Another round spends: it reserves against the agent's cap like a start (#3412).
+    expect(agentRoutes["POST /v1/workspaces/:workspaceId/runs/:runId/revision"]).toEqual({
+      scope: "review:decide",
+      charge: "run",
+    });
     expect(humanOnlyRoutes).toContain("POST /v1/workspaces/:workspaceId/runs/:runId/approve");
   });
 
