@@ -12,6 +12,7 @@ import {
   defaultServerWorkspace,
   type WorkJournalApiConfig,
 } from "./client.js";
+import { createCreditsApi } from "./credits.js";
 import { createDraftsApi } from "./drafts.js";
 import { createFeedbackApi } from "./feedback.js";
 import { createHelpApi } from "./help.js";
@@ -151,6 +152,7 @@ export function createDraftLoopMcpServer(
     createServiceNoticeApi(config),
     createProfileApi(call),
     createReviewApi(call),
+    createCreditsApi(call),
   );
 }
 

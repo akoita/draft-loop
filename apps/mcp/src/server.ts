@@ -9,6 +9,7 @@ import { z } from "zod";
 
 import { type ApplicationsApi, registerApplicationTools } from "./applications.js";
 import { type WorkJournalApi, WorkJournalApiError } from "./client.js";
+import { type CreditsApi, registerCreditTools } from "./credits.js";
 import { type DraftsApi, registerDraftTools } from "./drafts.js";
 import { type FeedbackApi, registerFeedbackTools } from "./feedback.js";
 import { type HelpApi, registerHelpTools } from "./help.js";
@@ -41,6 +42,7 @@ export const serverInstructions = [
   "send_feedback passes the candidate's own note about Redakloop to the people who run it, only when they ask.",
   "search_help and draftloop://help/guide/en (or /fr) hold Redakloop's user guide: answer the candidate's questions about using Redakloop from it.",
   "A refusal coded service_maintenance means Redakloop paused changes for planned maintenance: service_notice says until when; tell the candidate and wait instead of retrying.",
+  "get_credits says how many credits are left and what a run cost; buying credits stays in Redakloop.",
   "get_review reads a run's review: whether the candidate can approve it, why not in plain words, each finding and the draft under review, so you can explain it and help them decide.",
   "Approving a draft, deciding findings, exporting and every setting stay with the candidate in Redakloop: say what waits for them instead of trying.",
   "A refusal that names a missing scope means the candidate must create a token with it under Agents in Redakloop's Settings.",
@@ -163,6 +165,8 @@ export function createWorkJournalMcpServer(
   profile?: ProfileApi,
   /** A run's review: draft, findings and why approval is blocked (#3406). */
   review?: ReviewApi,
+  /** The credit balance and a run's cost (#3407). */
+  credits?: CreditsApi,
 ): McpServer {
   const server = new McpServer(
     { name: "redakloop", version: serverVersion },
@@ -235,6 +239,7 @@ export function createWorkJournalMcpServer(
   if (serviceNotice !== undefined) registerServiceNoticeTools(server, serviceNotice, failure);
   if (profile !== undefined) registerProfileTools(server, profile, failure);
   if (review !== undefined) registerReviewTools(server, review, failure);
+  if (credits !== undefined) registerCreditTools(server, credits, failure);
 
   server.registerResource(
     "work-journal-guide",
