@@ -90,6 +90,9 @@ export const agentRoutes: Readonly<Record<string, AgentRouteRule>> = {
   [`POST ${workspace}/runs/:runId/pause`]: { scope: "review:decide" },
   [`POST ${workspace}/runs/:runId/resume`]: { scope: "review:decide" },
   [`POST ${workspace}/runs/:runId/stop`]: { scope: "review:decide" },
+  // The findings report (#3424): findings, decisions, coverage and evidence references, never
+  // the draft's text or an evidence excerpt.
+  [`GET ${workspace}/runs/:runId/findings-report`]: { scope: "review:read" },
   // Runs within the token's monthly spend cap (#2599), on a brief the person reviewed; the
   // models, the career profile and every decision on the draft stay with the person.
   [`GET ${workspace}/runs/estimate`]: { scope: "runs:start" },
@@ -208,7 +211,6 @@ export const humanOnlyRoutes: readonly string[] = [
   "GET /v1/workspaces/:workspaceId/profiles/:profileId/versions",
   "GET /v1/workspaces/:workspaceId/review-state",
   "GET /v1/workspaces/:workspaceId/runs/:runId/record",
-  "GET /v1/workspaces/:workspaceId/runs/:runId/findings-report",
   "GET /v1/workspaces/:workspaceId/runs/:runId/trace",
   "GET /v1/workspaces/:workspaceId/screening",
   "GET /v1/workspaces/:workspaceId/work-journal/intake",

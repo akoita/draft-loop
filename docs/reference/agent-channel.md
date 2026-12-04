@@ -347,6 +347,7 @@ returns career evidence, and approving stays with the candidate.
 | `get_material`             | `drafts:read`       | Reads one saved letter, guide or question set, without its cited facts or a guide's never-say list                                           |
 | `get_requirement_evidence` | `drafts:read`       | Lists which of the candidate's sources support each job requirement of a run, with lines, match type and grade, never their text             |
 | `get_review`               | `review:read`       | Says whether a run can be approved and why not, lists findings needing a decision (blocking first) and the draft under review with block ids |
+| `get_findings_report`      | `review:read`       | Gives every round's findings, decisions and coverage with evidence references, as JSON or Markdown, at any moment of a run; no draft text |
 | `decide_findings`          | `review:decide`     | Records the candidate's accept, reject, defer, known-gap or reopen decisions on findings, with their reason for reject and known gap         |
 | `edit_draft_block`         | `review:decide`     | Replaces one block of the draft under review at the candidate's request; the critic does not review it                                       |
 | `request_revision`         | `review:decide`     | Asks for another round with the candidate's direction; reserves a run's cost limit against the spend cap                                     |

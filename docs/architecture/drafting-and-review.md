@@ -516,7 +516,8 @@ line range only: the report holds no draft text and no evidence excerpt. CSV
 fields that start like a formula are prefixed with `'`.
 
 On the web, **Download report** on the Findings tab saves the same report in
-any format (#3423). Access follows the run record: people only for now.
+any format (#3423). An agent reads it with `get_findings_report` under the
+`review:read` scope (#3424), as JSON or Markdown.
 
 ### Evidence sent to each call
 
