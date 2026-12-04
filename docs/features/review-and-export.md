@@ -83,6 +83,17 @@ failed call names its error type, and a retry shows its attempt number. The
 section appears once the run is not executing, and only for a run the server
 executed since traces were recorded. It never shows draft or career material.
 
+## Copy a draft version
+
+Above the draft, **Copy or download vN** copies or saves the version on screen
+as Markdown or plain text, at any time before approval. With **Compare**
+open, the previous version has the same control (#3425).
+
+- The copy starts with "Draft vN, not approved", the run and the time, so it is
+  never mistaken for the final CV.
+- Unsaved edits are left out unless you tick **With my unsaved edits**.
+- No template is applied: to get the CV as a file, approve it and use Export.
+
 ## How to test it
 
 - Walk steps 4 and 5 of the [local server stack](../operations/local-server-stack.md);

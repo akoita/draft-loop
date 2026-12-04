@@ -178,6 +178,10 @@ msgstr ""
 msgid "(default)"
 msgstr ""
 
+#: packages/ui/src/draft-version-export.ts
+msgid "(edited)"
+msgstr ""
+
 #: packages/ui/src/review.tsx
 msgid "(reviewer), for at most"
 msgstr ""
@@ -2747,8 +2751,18 @@ msgstr ""
 msgid "Copied from the job ad"
 msgstr ""
 
+#: packages/ui/src/draft-version-actions.tsx
+msgid "Copied."
+msgstr ""
+
 #: packages/ui/src/agent-setup.tsx
+#: packages/ui/src/draft-version-actions.tsx
 msgid "Copy"
+msgstr ""
+
+#. placeholder {0}: artifact.version
+#: packages/ui/src/draft-version-actions.tsx
+msgid "Copy or download v{0}"
 msgstr ""
 
 #: packages/ui/src/agent-setup.tsx
@@ -2757,6 +2771,10 @@ msgstr ""
 
 #: packages/ui/src/agent-setup.tsx
 msgid "Copy token"
+msgstr ""
+
+#: packages/ui/src/draft-version-actions.tsx
+msgid "Copying failed; use Download instead."
 msgstr ""
 
 #: packages/ui/src/run-details.tsx
@@ -3311,6 +3329,7 @@ msgid "Done speaking"
 msgstr ""
 
 #: apps/web/src/evidence-panels.tsx
+#: packages/ui/src/draft-version-actions.tsx
 msgid "Download"
 msgstr ""
 
@@ -3412,6 +3431,11 @@ msgstr ""
 #. placeholder {0}: record.version
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Draft v{0}"
+msgstr ""
+
+#. placeholder {0}: artifact.version
+#: packages/ui/src/draft-version-export.ts
+msgid "Draft v{0}, not approved. Run {runId}, copied at {madeAt}."
 msgstr ""
 
 #. placeholder {0}: freshness.version ?? profile.version
@@ -4140,6 +4164,10 @@ msgstr ""
 msgid "For example: they asked me to prepare a short case"
 msgstr ""
 
+#: packages/ui/src/draft-version-actions.tsx
+msgid "For investigation: the file says it is a draft, not approved. Exporting the CV is still the Export step."
+msgstr ""
+
 #: packages/ui/src/findings-report-download.tsx
 msgid "for tools and agents"
 msgstr ""
@@ -4149,6 +4177,7 @@ msgid "Formal"
 msgstr ""
 
 #: apps/web/src/interview-guide.tsx
+#: packages/ui/src/draft-version-actions.tsx
 msgid "Format"
 msgstr ""
 
@@ -5365,6 +5394,7 @@ msgstr ""
 msgid "Mark the job brief reviewed before starting a run."
 msgstr ""
 
+#: packages/ui/src/draft-version-actions.tsx
 #: packages/ui/src/findings-report-download.tsx
 msgid "Markdown"
 msgstr ""
@@ -7031,6 +7061,10 @@ msgstr ""
 
 #: apps/web/src/landing.tsx
 msgid "Places open in small groups, so we can help each tester well. Access opens soon: join the waitlist and we will email you when your place is ready."
+msgstr ""
+
+#: packages/ui/src/draft-version-actions.tsx
+msgid "Plain text"
 msgstr ""
 
 #: apps/web/src/operator.tsx
@@ -12042,6 +12076,10 @@ msgstr ""
 
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Will acknowledge on save"
+msgstr ""
+
+#: packages/ui/src/draft-version-actions.tsx
+msgid "With my unsaved edits"
 msgstr ""
 
 #: packages/ui/src/run-switcher.tsx
