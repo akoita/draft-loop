@@ -14,6 +14,7 @@ import {
 import { proposalIssues } from "./author-diagnostic-counts.js";
 import { authorDraftSizes } from "./author-draft-sizes.js";
 import { createAuthorEvidenceAliases } from "./author-evidence-aliases.js";
+import { revisionNeedsFullRewrite } from "./author-full-rewrite.js";
 import { ungroundedAuthorContentFindings } from "./author-grounded-filter.js";
 import { createAuthorGroundingGuide } from "./author-grounding.js";
 import { omittedRequiredSectionFindings } from "./author-omitted-required-sections.js";
@@ -34,6 +35,7 @@ import {
   droppedRevisionEditFindings,
   withAddedUsage,
 } from "./author-targeted-revision.js";
+import { thinRetryFindings } from "./author-thin-retry.js";
 import { guardCallCost } from "./call-cost-guard.js";
 import { withDocumentLanguage } from "./document-language-instruction.js";
 import { modelFacingRunEvidence } from "./model-facing-evidence.js";
@@ -218,13 +220,15 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
 
       // A revision of an existing draft asks for block-level edits when the recorded prompt version
       // states them. A patch that cannot be used falls back to the full-proposal revision below,
-      // within this same attempt; a retry after a rejection always revises the full proposal.
+      // within this same attempt; a retry after a rejection always revises the full proposal, and
+      // so does a revision of a draft that misses most of what it should hold (#3417).
       let patchResponse: ModelResponse<JsonObject> | undefined;
       let patchRejection: string | undefined;
       if (
         currentArtifact !== null &&
         retryFeedback === undefined &&
-        authorPromptSupportsTargetedRevision(promptVersion)
+        authorPromptSupportsTargetedRevision(promptVersion) &&
+        !revisionNeedsFullRewrite({ findings, requirementCoverage, currentArtifact })
       ) {
         patchResponse = await callAuthor(
           createAuthorAdjudicationPrompt(
@@ -315,6 +319,9 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
       const outputFindings = [
         ...ungroundedAuthorContentFindings(grounded),
         ...omittedRequiredSectionFindings(grounded.omittedRequiredSections),
+        ...(revision === undefined
+          ? []
+          : thinRetryFindings(revision.rejectedProposal, grounded.artifact)),
       ];
       return {
         ...responseExecution(response, grounded.artifact),

@@ -503,11 +503,11 @@ findings report at any moment of the run (#3421): running, paused or done. It
 is built from the run record, the run's coverage and its requirement-evidence
 map, and records nothing.
 
-| `format` | Content | Use |
-| --- | --- | --- |
-| `json` (default) | The full report, schema `FindingsReport` in `@draft-loop/schemas/findings-report` | Tools and agents |
-| `markdown` | Summary, coverage, rounds and each round's findings as tables | Reading, pasting into a chat |
-| `csv` | One row per finding per round | A spreadsheet |
+| `format`         | Content                                                                           | Use                          |
+| ---------------- | --------------------------------------------------------------------------------- | ---------------------------- |
+| `json` (default) | The full report, schema `FindingsReport` in `@draft-loop/schemas/findings-report` | Tools and agents             |
+| `markdown`       | Summary, coverage, rounds and each round's findings as tables                     | Reading, pasting into a chat |
+| `csv`            | One row per finding per round                                                     | A spreadsheet                |
 
 The summary counts the latest round with findings, as the Findings tab does.
 Each finding says whether it is `new` or `carried` from the round before, and
@@ -605,6 +605,12 @@ A required section the author's own proposal leaves out, although the evidence
 supports it, does not fail the step. The draft is kept and carries one blocking
 `required-section-evidence-omitted` finding for each such section. A targeted
 revision cannot add a section, so that draft is revised as a full proposal.
+
+A retry after a rejected proposal is compared with that proposal (#3416). When
+the rejected proposal had at least 6 blocks and the retry keeps fewer than half
+of them, the draft carries one blocking `thin-draft` finding with both counts.
+The comparison needs the rejected proposal in process memory, so it is skipped
+after a restart.
 
 The author step still fails with the original diagnostics when a failure is not
 confined to a block, such as a repair emptying a required section, or when no
@@ -1052,6 +1058,14 @@ A revision answers with block-level edits instead of a whole new proposal
 (#1112). A full rewrite costs output tokens, can change blocks nobody flagged,
 and can drop a line that covered a requirement. First drafts and retries after
 a rejection still use the full proposal.
+
+A revision skips the patch and asks for a full proposal when the draft misses
+most of what it should hold (#3417). Any of these triggers it:
+
+- a blocking `thin-draft` or `required-section-evidence-omitted` finding;
+- more than half of at least 3 judged requirements are uncovered;
+- at least 3 `coverage-omitted-accomplishment` findings, and at least half as
+  many as the draft has blocks.
 
 - **The patch** is `{edits: [...]}`: each edit replaces, inserts or deletes one
   block, carries the complete new block for a replace or insert, and names the
