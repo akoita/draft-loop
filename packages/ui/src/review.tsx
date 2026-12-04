@@ -28,6 +28,7 @@ import { RequirementCoveragePanel } from "./coverage-panel.js";
 import { DisplayFold, useDisplayFold } from "./display-fold.js";
 import { savingEditsBlocker, useDraftEditBuffer } from "./draft-edit-buffer.js";
 import { BlockRedline, type DraftBlockPair, pairDraftSections } from "./draft-redline.js";
+import { DraftVersionActions } from "./draft-version-actions.js";
 import { DraftWidthHandle, draftWidthStyle, useDraftWidth } from "./draft-width.js";
 import {
   chosenRunAllowsAction,
@@ -3222,6 +3223,13 @@ export function ReviewWorkspace({
                         ? t`You can edit the draft once this round finishes.`
                         : t`Edits you make here are applied when you approve; the critic has not reviewed them.`}
               </span>
+              {state.runId === "pending" ? null : (
+                <DraftVersionActions
+                  artifact={state.artifact}
+                  runId={state.runId}
+                  {...(draftEditable && draftEdits.unsaved ? { unsavedText: draftEdits.text } : {})}
+                />
+              )}
             </div>
 
             <div
@@ -3243,6 +3251,9 @@ export function ReviewWorkspace({
                       {state.previousArtifact.version}
                     </span>
                   </div>
+                  {state.runId === "pending" ? null : (
+                    <DraftVersionActions artifact={state.previousArtifact} runId={state.runId} />
+                  )}
                   <article className="artifact-pane previous-pane">
                     {state.previousArtifact.sections.map((section) => (
                       <section className="artifact-section" key={section.id}>

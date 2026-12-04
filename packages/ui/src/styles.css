@@ -12405,6 +12405,43 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   color: var(--text-3);
 }
 
+/* Copy or download a draft version (#3425): a disclosure in the page flow above the draft. */
+.draft-version-actions {
+  margin-block: var(--space-2);
+}
+
+.draft-version-actions summary {
+  width: fit-content;
+  padding-block: var(--space-2);
+  cursor: pointer;
+  color: var(--text-2);
+}
+
+.draft-version-actions-items {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.draft-version-actions-items > p {
+  margin: 0;
+}
+
+.draft-version-format {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.draft-version-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 /* Phones: every control a finger taps gets at least 44px of hit area (#2948). Buttons, selects
    and disclosure summaries grow; text-like actions keep their look and gain the area through
    vertical padding that a matching negative margin takes back out of the layout. Links inside a
