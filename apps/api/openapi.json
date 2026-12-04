@@ -26596,6 +26596,64 @@
         }
       }
     },
+    "/v1/workspaces/{workspaceId}/runs/{runId}/analysis": {
+      "get": {
+        "summary": "Download a run for analysis as one zip",
+        "description": "Every draft version the writer produced as Markdown, what changed between consecutive versions, and the findings report as Markdown, CSV and JSON, as they stand now. Each draft is marked as not approved; the person's edits, which apply at approval, are not in it. 404 for an unknown run.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "runId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The bundle, as application/zip.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "The bundle, as application/zip."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/workspaces/{workspaceId}/runs/estimate": {
       "get": {
         "summary": "Estimate the credits a run on the workspace's settings would reserve",

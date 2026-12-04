@@ -211,6 +211,8 @@ export const humanOnlyRoutes: readonly string[] = [
   "GET /v1/workspaces/:workspaceId/profiles/:profileId/versions",
   "GET /v1/workspaces/:workspaceId/review-state",
   "GET /v1/workspaces/:workspaceId/runs/:runId/record",
+  // Holds every draft version, so it stays with the person, like the open draft (#2569).
+  "GET /v1/workspaces/:workspaceId/runs/:runId/analysis",
   "GET /v1/workspaces/:workspaceId/runs/:runId/trace",
   "GET /v1/workspaces/:workspaceId/screening",
   "GET /v1/workspaces/:workspaceId/work-journal/intake",

@@ -516,7 +516,12 @@ line range only: the report holds no draft text and no evidence excerpt. CSV
 fields that start like a formula are prefixed with `'`.
 
 On the web, **Download report** on the Findings tab saves the same report in
-any format (#3423). An agent reads it with `get_findings_report` under the
+any format (#3423). Its **Everything for analysis** choice saves
+`GET .../runs/:runId/analysis`, a zip with the report in all three formats,
+every draft version the writer produced (`drafts/vN.md`, marked as not
+approved, without the person's edits) and what changed between consecutive
+versions (`changes/vA-to-vB.diff`, block by block) (#3426). The zip holds draft
+text, so it stays people only. An agent reads it with `get_findings_report` under the
 `review:read` scope (#3424), as JSON or Markdown.
 
 ### Evidence sent to each call

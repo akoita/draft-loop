@@ -93,6 +93,9 @@ open, the previous version has the same control (#3425).
   never mistaken for the final CV.
 - Unsaved edits are left out unless you tick **With my unsaved edits**.
 - No template is applied: to get the CV as a file, approve it and use Export.
+- For every version at once, use **Download report**, then
+  **Everything for analysis** on the Findings tab: a zip with each version,
+  what changed between them and the findings report.
 
 ## How to test it
 

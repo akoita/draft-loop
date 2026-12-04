@@ -1140,6 +1140,10 @@ msgstr "Une relecture est déjà en cours."
 msgid "A technology I have not used"
 msgstr "Une technologie que je n’ai pas utilisée"
 
+#: packages/ui/src/findings-report-download.tsx
+msgid "a zip with the report, every draft version and what changed"
+msgstr "un zip avec le rapport, chaque version du brouillon et ce qui a changé"
+
 #. placeholder {0}: formatEstimatedUsd(entry.estimatedUsd)
 #. placeholder {0}: formatEstimatedUsd(total)
 #: packages/ui/src/run-steps.tsx
@@ -3735,6 +3739,10 @@ msgstr "Chaque section repliée s’ouvre d’emblée : rien n’est caché derr
 #: apps/web/src/records.tsx
 msgid "Everyone in your team can already open it."
 msgstr "Toute votre équipe peut déjà l’ouvrir."
+
+#: packages/ui/src/findings-report-download.tsx
+msgid "Everything for analysis"
+msgstr "Tout pour l'analyse"
 
 #: apps/web/src/screening.tsx
 msgid "Everything is released. Start the run again."
@@ -10185,8 +10193,8 @@ msgid "The finding decisions could not be completed."
 msgstr "Les décisions sur les constats n’ont pas pu aboutir."
 
 #: packages/ui/src/findings-report-download.tsx
-msgid "The findings, decisions and coverage as they stand now, without the draft's text."
-msgstr "Les constats, décisions et couverture tels qu'ils sont maintenant, sans le texte du brouillon."
+msgid "The findings, decisions and coverage as they stand now, without the draft's text. The zip adds every draft version, marked as not approved."
+msgstr "Les constats, décisions et couverture tels qu'ils sont maintenant, sans le texte du brouillon. Le zip ajoute chaque version du brouillon, marquée comme non approuvée."
 
 #: packages/ui/src/next-step.ts
 msgid "The first draft is being written. Open the application to follow it."
