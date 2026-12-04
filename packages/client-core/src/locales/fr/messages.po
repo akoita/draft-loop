@@ -7319,6 +7319,10 @@ msgid "Re-extract all sources"
 msgstr "Réextraire toutes les sources"
 
 #: packages/ui/src/agent-setup-model.ts
+msgid "Read a CV run's review: the draft waiting for your approval, its findings and what blocks approval"
+msgstr "Lire la relecture d’un CV : le brouillon qui attend votre approbation, ses constats et ce qui bloque l’approbation"
+
+#: packages/ui/src/agent-setup-model.ts
 msgid "Read applications"
 msgstr "Lire les candidatures"
 
@@ -7341,6 +7345,10 @@ msgstr "Lu depuis le texte de l’offre (pas de brief d’exigences)"
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Read from the page's job posting data."
 msgstr "Lu dans les données d’annonce de la page."
+
+#: packages/ui/src/agent-setup-model.ts
+msgid "Read reviews"
+msgstr "Lire les relectures"
 
 #: packages/ui/src/screen-hint.tsx
 msgid "Read the draft and each finding. Accept or reject each one, then select Approve artifact."

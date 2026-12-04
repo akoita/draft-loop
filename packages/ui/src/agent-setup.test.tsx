@@ -153,7 +153,7 @@ describe("AgentSetup", () => {
     expect(html).toContain('id="coding-agents"');
     expect(html).toContain("<h3>Agents</h3>");
     expect(html).toContain('<details class="agent-setup" open="">');
-    expect(html.match(/type="checkbox"/gu)).toHaveLength(7);
+    expect(html.match(/type="checkbox"/gu)).toHaveLength(8);
     expect(html.match(/checked=""/gu)).toHaveLength(3);
     // Starting runs spends money: never ticked unasked, and its limit shows once it is ticked.
     expect(html).not.toMatch(/checked=""[^>]*\/> Start CV runs/u);
@@ -164,6 +164,9 @@ describe("AgentSetup", () => {
     // Reading the profile shares it with the agent: opt-in as well (#3072).
     expect(html).not.toMatch(/checked=""[^>]*\/> Read your reviewed career profile/u);
     expect(html).toContain("Read your reviewed career profile");
+    // Reading a review shares the draft and its findings with the agent: opt-in too (#3406).
+    expect(html).not.toMatch(/checked=""[^>]*\/> Read a CV run&#x27;s review/u);
+    expect(html).toMatch(/Read a CV run(&#x27;|')s review/u);
     expect(html).toMatch(/checked=""[^>]*\/> Record notable work/u);
     expect(html).toContain("See your job applications");
     expect(html).toContain("Add a job application from a pasted job description");

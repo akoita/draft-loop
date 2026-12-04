@@ -7324,6 +7324,10 @@ msgid "Re-extract all sources"
 msgstr ""
 
 #: packages/ui/src/agent-setup-model.ts
+msgid "Read a CV run's review: the draft waiting for your approval, its findings and what blocks approval"
+msgstr ""
+
+#: packages/ui/src/agent-setup-model.ts
 msgid "Read applications"
 msgstr ""
 
@@ -7345,6 +7349,10 @@ msgstr ""
 
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Read from the page's job posting data."
+msgstr ""
+
+#: packages/ui/src/agent-setup-model.ts
+msgid "Read reviews"
 msgstr ""
 
 #: packages/ui/src/screen-hint.tsx
