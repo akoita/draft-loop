@@ -2,6 +2,11 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import { WorkJournalApiError, type WorkspaceApiCall } from "./client.js";
+import {
+  createFindingsReportApi,
+  type FindingsReportApi,
+  registerFindingsReportTool,
+} from "./findings-report.js";
 import { runCardToolMeta } from "./run-card.js";
 
 /**
@@ -65,7 +70,7 @@ export interface AgentReview {
   readonly next_step: string;
 }
 
-export interface ReviewApi {
+export interface ReviewApi extends Partial<FindingsReportApi> {
   review(
     runId: string,
     options: { readonly findings: ReviewFindingFilter; readonly includeDraft: boolean },
@@ -238,6 +243,8 @@ const idPattern = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u;
 
 export function createReviewApi(call: WorkspaceApiCall): ReviewApi {
   return {
+    // The findings report (#3424) reads under the same review:read scope.
+    ...createFindingsReportApi(call),
     review: async (runId, options) => {
       if (!idPattern.test(runId)) {
         throw new WorkJournalApiError("invalid_id", "That is not a Redakloop run id.", ["run_id"]);
@@ -313,6 +320,10 @@ type Failure = (error: unknown) => {
 
 /** Registers the review read tool on the server. */
 export function registerReviewTools(server: McpServer, api: ReviewApi, failure: Failure): void {
+  const { findingsReport } = api;
+  if (findingsReport !== undefined) {
+    registerFindingsReportTool(server, { findingsReport }, failure);
+  }
   server.registerTool(
     "get_review",
     {

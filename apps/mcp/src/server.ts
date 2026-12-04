@@ -45,7 +45,7 @@ export const serverInstructions = [
   "search_help and draftloop://help/guide/en (or /fr) hold Redakloop's user guide: answer the candidate's questions about using Redakloop from it.",
   "A refusal coded service_maintenance means Redakloop paused changes for planned maintenance: service_notice says until when; tell the candidate and wait instead of retrying.",
   "get_credits says how many credits are left and what a run cost; buying credits stays in Redakloop.",
-  "get_review reads a run's review: whether the candidate can approve it, why not in plain words, each finding and the draft under review, so you can explain it and help them decide.",
+  "get_review reads a run's review: whether the candidate can approve it, why not in plain words, each finding and the draft under review, so you can explain it and help them decide; get_findings_report gives every round's findings, decisions and coverage as JSON or Markdown, for analysis at any moment of a run.",
   "When the candidate asks, decide_findings records their decisions on findings (a reason in their words for reject and known_gap) and edit_draft_block replaces a block of the draft; request_revision, pause_run, resume_run and stop_run act on the run; say what you will record before calling, and never decide on your own judgment.",
   "Approving a draft, exporting and every setting stay with the candidate in Redakloop: say what waits for them instead of trying.",
   "A refusal that names a missing scope means the candidate must create a token with it under Agents in Redakloop's Settings.",
