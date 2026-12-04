@@ -38,6 +38,11 @@ describe("deriveApplicationStatus", () => {
     };
     for (const state of workflowStates) {
       expect(deriveApplicationStatus([{ state }], false), state).toBe(expected[state]);
+    }
+  });
+
+  it("stays exported after a completed export unless its only run is back in progress", () => {
+    for (const state of ["stopped", "budget-exhausted", "approved", "exported"]) {
       expect(deriveApplicationStatus([{ state }], true), state).toBe("exported");
     }
   });
@@ -68,6 +73,53 @@ describe("deriveApplicationStatus", () => {
   });
 });
 
+describe("a new review on an application that already has an outcome", () => {
+  const exported = { state: "exported", startedAt: "2026-11-01T10:00:00.000Z" };
+  const later = "2026-12-01T10:00:00.000Z";
+
+  it("shows the new review while it is in progress", () => {
+    for (const state of ["collecting", "ingesting", "drafting"]) {
+      expect(deriveApplicationStatus([exported, { state, startedAt: later }], true), state).toBe(
+        "drafting",
+      );
+    }
+    for (const state of ["reviewing", "revising", "awaiting-approval", "paused"]) {
+      expect(deriveApplicationStatus([exported, { state, startedAt: later }], true), state).toBe(
+        "in-review",
+      );
+    }
+  });
+
+  it("returns to the earlier outcome when the new review ends without one", () => {
+    for (const state of ["stopped", "budget-exhausted"]) {
+      expect(deriveApplicationStatus([exported, { state, startedAt: later }], true), state).toBe(
+        "exported",
+      );
+    }
+    expect(
+      deriveApplicationStatus(
+        [
+          { state: "approved", startedAt: exported.startedAt },
+          { state: "stopped", startedAt: later },
+        ],
+        false,
+      ),
+    ).toBe("approved");
+  });
+
+  it("reads the newest run by its start time, whatever the order of the list", () => {
+    expect(deriveApplicationStatus([{ state: "drafting", startedAt: later }, exported], true)).toBe(
+      "drafting",
+    );
+    expect(
+      deriveApplicationStatus(
+        [exported, { state: "drafting", startedAt: "2026-10-01T10:00:00.000Z" }],
+        true,
+      ),
+    ).toBe("exported");
+  });
+});
+
 describe("application stage", () => {
   const base = { status: "in-review", runCount: 2, exportCount: 0, newestRunEnded: false } as const;
 
@@ -77,6 +129,12 @@ describe("application stage", () => {
     expect(applicationStage(base)).toBe("reviewing");
     expect(applicationStage({ ...base, newestRunEnded: true })).toBe("review-ended");
     expect(applicationStage({ ...base, status: "approved", newestRunEnded: true })).toBe("export");
-    expect(applicationStage({ ...base, exportCount: 1 })).toBe("done");
+    expect(applicationStage({ ...base, status: "exported" })).toBe("done");
+    expect(applicationStage({ ...base, status: "approved", exportCount: 1 })).toBe("done");
+  });
+
+  it("follows a new review on an application that was already downloaded", () => {
+    expect(applicationStage({ ...base, status: "drafting", exportCount: 1 })).toBe("drafting");
+    expect(applicationStage({ ...base, exportCount: 1 })).toBe("reviewing");
   });
 });
