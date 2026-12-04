@@ -151,6 +151,25 @@ export const frenchHelpGuide: HelpGuide = {
       },
     },
     {
+      id: "assistant-apps",
+      title: "Utiliser Redakloop depuis ChatGPT ou Claude",
+      paragraphs: [
+        "Vous pouvez connecter Redakloop à ChatGPT ou à l’application Claude et demander simplement, par exemple « liste mes candidatures Redakloop » ou « rédige un CV pour l’offre de designer produit ». L’assistant indique le coût avant de lancer une rédaction et peut la suivre pour vous.",
+        "Pour le connecter, ajoutez un connecteur personnalisé dans votre assistant. Dans ChatGPT, ouvrez Plugins, sélectionnez + puis Add custom MCP server. Dans Claude, ouvrez Connecteurs dans ses paramètres puis sélectionnez Ajouter un connecteur personnalisé. Sur redakloop.com, l’adresse du serveur est https://mcp.redakloop.com/mcp. Pendant le test gratuit, demandez les informations de connexion avec Envoyer un avis.",
+        "Connectez-vous avec votre compte Redakloop et choisissez ce que l’assistant peut faire. Il ne peut jamais valider, exporter ni modifier un brouillon : cela reste entre vos mains, dans Redakloop. Chaque assistant reçoit une limite de dépense mensuelle, que vous changez dans Réglages, Agents. Pour le déconnecter, retirez le connecteur dans votre assistant.",
+      ],
+      keywords: [
+        "ChatGPT",
+        "Claude",
+        "connecteur",
+        "OAuth",
+        "MCP",
+        "assistant",
+        "plugin",
+        "limite de dépense",
+      ],
+    },
+    {
       id: "credits",
       title: "Offres et crédits",
       paragraphs: [
