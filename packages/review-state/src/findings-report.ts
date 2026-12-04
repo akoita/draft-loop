@@ -140,11 +140,12 @@ export function buildFindingsReport(input: FindingsReportInput): FindingsReport 
   };
 }
 
-/** One line of a Markdown table cell: pipes escaped, line breaks folded. */
+/** One line of a Markdown table cell: backslashes and pipes escaped, line breaks folded. */
 function cell(value: string | number | undefined): string {
   return String(value ?? "")
+    .replaceAll("\\", "\\\\")
+    .replaceAll("|", "\\|")
     .replace(/\r?\n/gu, " ")
-    .replace(/\|/gu, "\\|")
     .trim();
 }
 

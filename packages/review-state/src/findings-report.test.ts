@@ -21,7 +21,7 @@ const record: RunRecord = {
           code: "unsupported-claim",
           category: "factuality",
           severity: "blocking",
-          message: "A fictional claim has no source.",
+          message: "A fictional claim has no source C:\\path.",
           decision: "accepted",
           claimId: "c1",
         },
@@ -167,6 +167,7 @@ describe("findings report", () => {
     expect(markdown).toContain("2 findings: 1 blocking, 1 warnings, 1 awaiting a decision.");
     expect(markdown).toContain("No evidence found for: fictional \\| skill");
     expect(markdown).toContain("cv.md l.3-5 (supports)");
+    expect(markdown).toContain("no source C:\\\\path.");
     expect(markdown).toContain("## Round 2 findings");
   });
 
