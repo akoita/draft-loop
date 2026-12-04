@@ -2,6 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import { WorkJournalApiError, type WorkspaceApiCall } from "./client.js";
+import { runCardToolMeta } from "./run-card.js";
 
 /**
  * The agent channel's application tools (ADR 0011 D17, #2440): list and read the candidate's job
@@ -417,6 +418,8 @@ export function registerApplicationTools(
       inputSchema: z.object({ run_id: z.string().min(1).max(192) }),
       outputSchema: runStatusSchema,
       annotations: { readOnlyHint: true, openWorldHint: false },
+      // Hosts with MCP Apps draw the run card (#3408); others keep the text.
+      _meta: runCardToolMeta,
     },
     async ({ run_id }) => {
       try {

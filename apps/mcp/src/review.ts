@@ -2,6 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import { WorkJournalApiError, type WorkspaceApiCall } from "./client.js";
+import { runCardToolMeta } from "./run-card.js";
 
 /**
  * The agent channel's read tool for a run's review (#3406): the draft under review, its findings
@@ -332,6 +333,7 @@ export function registerReviewTools(server: McpServer, api: ReviewApi, failure: 
       }),
       outputSchema: reviewOutputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false },
+      _meta: runCardToolMeta,
     },
     async ({ run_id, findings, include_draft }) => {
       try {
