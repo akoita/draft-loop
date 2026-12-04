@@ -11436,13 +11436,126 @@
                 "type": "null"
               }
             ]
+          },
+          "writerCalls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "round": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "step": {
+                  "type": "string",
+                  "enum": [
+                    "author",
+                    "revision"
+                  ]
+                },
+                "status": {
+                  "type": "string"
+                },
+                "attempt": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "revisionMode": {
+                  "type": "string"
+                },
+                "draftSizes": {
+                  "type": "object",
+                  "properties": {
+                    "proposedSections": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "proposedBlocks": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "keptSections": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "keptBlocks": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "removedBlocks": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "shortenedBlocks": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "omittedRequiredSections": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "revisedRejectedProposal": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "proposedSections",
+                    "proposedBlocks",
+                    "keptSections",
+                    "keptBlocks",
+                    "removedBlocks",
+                    "shortenedBlocks",
+                    "omittedRequiredSections",
+                    "revisedRejectedProposal"
+                  ],
+                  "additionalProperties": false
+                },
+                "diagnosticCounts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "count"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "round",
+                "step",
+                "status"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
           "runId",
           "applicationPlan",
           "rounds",
-          "promptVersions"
+          "promptVersions",
+          "writerCalls"
         ],
         "additionalProperties": false
       },
@@ -22447,13 +22560,126 @@
                 "type": "null"
               }
             ]
+          },
+          "writerCalls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "round": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "step": {
+                  "type": "string",
+                  "enum": [
+                    "author",
+                    "revision"
+                  ]
+                },
+                "status": {
+                  "type": "string"
+                },
+                "attempt": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "revisionMode": {
+                  "type": "string"
+                },
+                "draftSizes": {
+                  "type": "object",
+                  "properties": {
+                    "proposedSections": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "proposedBlocks": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "keptSections": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "keptBlocks": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "removedBlocks": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "shortenedBlocks": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "omittedRequiredSections": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "revisedRejectedProposal": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "proposedSections",
+                    "proposedBlocks",
+                    "keptSections",
+                    "keptBlocks",
+                    "removedBlocks",
+                    "shortenedBlocks",
+                    "omittedRequiredSections",
+                    "revisedRejectedProposal"
+                  ],
+                  "additionalProperties": false
+                },
+                "diagnosticCounts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "count"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "round",
+                "step",
+                "status"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
           "runId",
           "applicationPlan",
           "rounds",
-          "promptVersions"
+          "promptVersions",
+          "writerCalls"
         ],
         "additionalProperties": false
       },

@@ -6,7 +6,7 @@ import type { DecisionRecord } from "@draft-loop/storage";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApplicationService } from "./index.js";
 import { createLocalApplicationDriver } from "./local.js";
-import { decisionsByRoundPlace, readRunRecord } from "./run-record-read.js";
+import { decisionsByRoundPlace, readRunRecord, writerCalls } from "./run-record-read.js";
 
 function decision(
   createdAt: string,
@@ -69,6 +69,53 @@ describe("run record decisions", () => {
   });
 });
 
+describe("run record writer calls", () => {
+  it("keeps author and revision calls in order with their sizes and drops critic calls", () => {
+    const base = { runId: "run-1", contextSnapshotId: "context-1", provider: "fake" };
+    const calls = writerCalls([
+      {
+        ...base,
+        id: "e1",
+        round: 1,
+        step: "author",
+        status: "failed",
+        attempt: 1,
+        diagnosticCounts: [
+          { code: "required_section_evidence_omitted", count: 1 },
+          { code: "proposed_blocks", count: 24 },
+        ],
+      },
+      {
+        ...base,
+        id: "e2",
+        round: 1,
+        step: "author",
+        status: "completed",
+        draftSizes: {
+          proposedSections: 3,
+          proposedBlocks: 4,
+          keptSections: 3,
+          keptBlocks: 4,
+          removedBlocks: 0,
+          shortenedBlocks: 0,
+          omittedRequiredSections: 0,
+          revisedRejectedProposal: true,
+        },
+      },
+      { ...base, id: "e3", round: 1, step: "critic", status: "completed" },
+      { ...base, id: "e4", round: 2, step: "revision", status: "completed", revisionMode: "patch" },
+    ] as unknown as Parameters<typeof writerCalls>[0]);
+    expect(calls.map(({ round, step, status }) => `${round}:${step}:${status}`)).toEqual([
+      "1:author:failed",
+      "1:author:completed",
+      "2:revision:completed",
+    ]);
+    expect(calls[0]?.diagnosticCounts).toHaveLength(2);
+    expect(calls[1]?.draftSizes?.revisedRejectedProposal).toBe(true);
+    expect(calls[2]?.revisionMode).toBe("patch");
+  });
+});
+
 describe("run record reader", () => {
   const roots: string[] = [];
 
@@ -102,6 +149,7 @@ describe("run record reader", () => {
     );
     expect(record?.promptVersions?.author).not.toBe("");
     expect(record?.promptVersions?.critic).not.toBe("");
+    expect(record?.writerCalls[0]?.step).toBe("author");
     const total = record?.rounds.reduce((sum, round) => sum + round.findings.length, 0) ?? 0;
     expect(total).toBeGreaterThanOrEqual(snapshot.findings.length);
     for (const round of record?.rounds ?? []) {
