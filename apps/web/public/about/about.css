@@ -250,7 +250,7 @@ h3 {
 .meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 32px;
+  gap: 24px;
   padding-top: 24px;
   border-top: 1px solid var(--border);
 }
@@ -542,6 +542,128 @@ h3 {
 }
 
 /* Narrow screens */
+
+/* Works in your assistant: an example chat drawn in the page's own colours, not a copy of any
+   assistant's screen. */
+.assist {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.steps {
+  margin: 24px 0 16px;
+  padding-left: 1.2rem;
+  color: var(--text-2);
+}
+
+.steps li {
+  margin: 8px 0;
+}
+
+.steps strong {
+  color: var(--text-1);
+}
+
+.assist .actions {
+  margin-top: 24px;
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--desk);
+  color: var(--desk-text-1);
+  font-size: 0.92rem;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+.chat p {
+  margin: 0;
+}
+
+.chat .bubble {
+  align-self: flex-end;
+  max-width: 80%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #2a3039;
+}
+
+.chat .said {
+  color: var(--desk-text-2);
+}
+
+.run-card {
+  padding: 16px;
+  border: 1px solid var(--desk-border);
+  border-radius: 10px;
+  background: var(--desk-surface);
+}
+
+.chat .run-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pill {
+  padding: 2px 10px;
+  border: 1px solid var(--signal-teal);
+  border-radius: 999px;
+  color: var(--signal-teal);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.run-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.run-steps li {
+  position: relative;
+  padding: 4px 0 4px 24px;
+  color: var(--desk-text-2);
+}
+
+.run-steps li::before {
+  content: "";
+  position: absolute;
+  top: 11px;
+  left: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #3a414b;
+}
+
+.run-steps li.done::before {
+  background: var(--signal-teal);
+}
+
+.run-steps li.now {
+  color: var(--desk-text-1);
+  font-weight: 600;
+}
+
+.run-steps li.now::before {
+  border: 2px solid var(--signal-teal);
+  background: transparent;
+}
+
+.chat figcaption {
+  color: var(--desk-text-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
 
 @media (max-width: 960px) {
   .top-nav {

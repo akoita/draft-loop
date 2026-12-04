@@ -106,7 +106,7 @@ export const supportGoldenSet: readonly SupportGoldenQuestion[] = [
     id: "en-mcp",
     language: "en",
     question: "How do I connect Claude or Codex through MCP?",
-    expect: { sections: ["agents"] },
+    expect: { sections: ["agents", "connect-agent", "assistant-apps"] },
   },
   {
     id: "en-token",

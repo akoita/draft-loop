@@ -6,7 +6,7 @@ status: partial
 
 A member opens and searches a user guide from the **Help** button in the
 header of every screen. The guide walks the first journey (career evidence, a
-job, a draft, review and export, Prepare), then covers Display, agents, plans
+job, a draft, review and export, Prepare), then covers Display, agents, using it from ChatGPT or Claude, plans
 and credits, privacy, and what to do when something goes wrong. Its Advanced
 sections, at the end, cover connecting an agent and its permissions, how a
 draft is written and checked, private sections and screening, the data
@@ -61,13 +61,13 @@ Each question is a paid model call, so the server bounds it before any call.
 Over a limit, the member gets the matching guide sections and a sentence that
 says which limit applies and when it lifts, in English or French.
 
-| Limit | Default | Setting |
-| --- | --- | --- |
-| Question length | 1,000 characters | Fixed |
-| Questions per member in any minute | 5 | `DRAFT_LOOP_SUPPORT_MEMBER_QUESTIONS_PER_MINUTE` |
-| Questions per member per UTC day | 20 | `DRAFT_LOOP_SUPPORT_MEMBER_DAILY_QUESTIONS` |
-| Estimated cost of all members per UTC day | US$2 | `DRAFT_LOOP_SUPPORT_DAILY_COST_USD` |
-| Model calls per question, output per call | 4 calls, 1,200 tokens | Fixed |
+| Limit                                     | Default               | Setting                                          |
+| ----------------------------------------- | --------------------- | ------------------------------------------------ |
+| Question length                           | 1,000 characters      | Fixed                                            |
+| Questions per member in any minute        | 5                     | `DRAFT_LOOP_SUPPORT_MEMBER_QUESTIONS_PER_MINUTE` |
+| Questions per member per UTC day          | 20                    | `DRAFT_LOOP_SUPPORT_MEMBER_DAILY_QUESTIONS`      |
+| Estimated cost of all members per UTC day | US$2                  | `DRAFT_LOOP_SUPPORT_DAILY_COST_USD`              |
+| Model calls per question, output per call | 4 calls, 1,200 tokens | Fixed                                            |
 
 In sign-in mode the daily counts live in Postgres, so a restart or a second
 API instance never resets them. The per-minute window stays in each
@@ -114,18 +114,18 @@ pnpm test:support:live
 
 ## Surfaces
 
-| Surface | What it does |
-| --- | --- |
-| Web header: **Help** menu | **Quick help** opens the guide in a modal side sheet. The menu also opens the public **User guide** and **About Redakloop** pages in a new tab, **Send feedback** in sign-in mode, and the legal pages |
-| Public pages `/guide/`, `/guide/fr/` | The whole guide for visitors, with an EN and FR switch; written by the web build (`apps/web/src/guide-page.ts`) |
-| `GET /v1/help`, `GET /v1/workspaces/:workspaceId/help` | The guide or a search of it, `language` `en` or `fr`, `q` up to 200 characters |
-| MCP `search_help` (scope `journal`) | Searches the guide for an agent |
-| MCP resources `draftloop://help/guide/en`, `/fr` | The whole guide as Markdown |
-| `POST /v1/workspaces/:workspaceId/support/conversations` and `…/:conversationId/messages` | The support assistant: answers a question from the guide and the member's plan, credits, runs and next step, or returns the matching sections |
-| `…/:conversationId/handoff` | Hands the conversation to a person as a support ticket, with the member's consent; see [Feedback](feedback.md) |
-| `packages/support` | The assistant's answering loop, read tools, limits and golden set |
-| `packages/user-guide/src/guide-en.ts`, `guide-fr.ts` | The guide's text, one module per language |
-| `packages/user-guide/src/search.ts` | Word search over the guide, shared by the browser, the API and MCP |
+| Surface                                                                                   | What it does                                                                                                                                                                                           |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Web header: **Help** menu                                                                 | **Quick help** opens the guide in a modal side sheet. The menu also opens the public **User guide** and **About Redakloop** pages in a new tab, **Send feedback** in sign-in mode, and the legal pages |
+| Public pages `/guide/`, `/guide/fr/`                                                      | The whole guide for visitors, with an EN and FR switch; written by the web build (`apps/web/src/guide-page.ts`)                                                                                        |
+| `GET /v1/help`, `GET /v1/workspaces/:workspaceId/help`                                    | The guide or a search of it, `language` `en` or `fr`, `q` up to 200 characters                                                                                                                         |
+| MCP `search_help` (scope `journal`)                                                       | Searches the guide for an agent                                                                                                                                                                        |
+| MCP resources `draftloop://help/guide/en`, `/fr`                                          | The whole guide as Markdown                                                                                                                                                                            |
+| `POST /v1/workspaces/:workspaceId/support/conversations` and `…/:conversationId/messages` | The support assistant: answers a question from the guide and the member's plan, credits, runs and next step, or returns the matching sections                                                          |
+| `…/:conversationId/handoff`                                                               | Hands the conversation to a person as a support ticket, with the member's consent; see [Feedback](feedback.md)                                                                                         |
+| `packages/support`                                                                        | The assistant's answering loop, read tools, limits and golden set                                                                                                                                      |
+| `packages/user-guide/src/guide-en.ts`, `guide-fr.ts`                                      | The guide's text, one module per language                                                                                                                                                              |
+| `packages/user-guide/src/search.ts`                                                       | Word search over the guide, shared by the browser, the API and MCP                                                                                                                                     |
 
 ## Limits
 
