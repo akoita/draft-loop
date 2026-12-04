@@ -19,6 +19,7 @@ import { type ProfileApi, registerProfileTools } from "./profile.js";
 import { type ProjectsApi, registerProjectTools } from "./projects.js";
 import { registerApplicationPrompts } from "./prompts.js";
 import { type ReviewApi, registerReviewTools } from "./review.js";
+import { type ReviewDecisionsApi, registerReviewDecisionTools } from "./review-decisions.js";
 import { type RunsApi, registerRunTools } from "./runs.js";
 import { registerServiceNoticeTools, type ServiceNoticeApi } from "./service-notice.js";
 
@@ -44,7 +45,8 @@ export const serverInstructions = [
   "A refusal coded service_maintenance means Redakloop paused changes for planned maintenance: service_notice says until when; tell the candidate and wait instead of retrying.",
   "get_credits says how many credits are left and what a run cost; buying credits stays in Redakloop.",
   "get_review reads a run's review: whether the candidate can approve it, why not in plain words, each finding and the draft under review, so you can explain it and help them decide.",
-  "Approving a draft, deciding findings, exporting and every setting stay with the candidate in Redakloop: say what waits for them instead of trying.",
+  "When the candidate asks, decide_findings records their decisions on findings (a reason in their words for reject and known_gap) and edit_draft_block replaces a block of the draft; say what you will record before calling, and never decide on your own judgment.",
+  "Approving a draft, exporting and every setting stay with the candidate in Redakloop: say what waits for them instead of trying.",
   "A refusal that names a missing scope means the candidate must create a token with it under Agents in Redakloop's Settings.",
 ].join(" ");
 
@@ -167,6 +169,8 @@ export function createWorkJournalMcpServer(
   review?: ReviewApi,
   /** The credit balance and a run's cost (#3407). */
   credits?: CreditsApi,
+  /** The candidate's decisions on findings and block edits, asked of the agent (#3410). */
+  reviewDecisions?: ReviewDecisionsApi,
 ): McpServer {
   const server = new McpServer(
     { name: "redakloop", version: serverVersion },
@@ -240,6 +244,9 @@ export function createWorkJournalMcpServer(
   if (profile !== undefined) registerProfileTools(server, profile, failure);
   if (review !== undefined) registerReviewTools(server, review, failure);
   if (credits !== undefined) registerCreditTools(server, credits, failure);
+  if (reviewDecisions !== undefined) {
+    registerReviewDecisionTools(server, reviewDecisions, failure);
+  }
 
   server.registerResource(
     "work-journal-guide",

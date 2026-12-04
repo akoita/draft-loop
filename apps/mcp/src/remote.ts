@@ -22,6 +22,7 @@ import { createProfileApi } from "./profile.js";
 import { createProjectsApi } from "./projects.js";
 import { remoteTokenChecker } from "./remote-token.js";
 import { createReviewApi } from "./review.js";
+import { createReviewDecisionsApi } from "./review-decisions.js";
 import { registerRunCard } from "./run-card.js";
 import { createRunsApi } from "./runs.js";
 import { createWorkJournalMcpServer } from "./server.js";
@@ -53,11 +54,12 @@ export const remoteScopes = [
   "draftloop:evidence:write",
   "draftloop:profile:suggest",
   "draftloop:review:read",
+  "draftloop:review:decide",
 ] as const;
 /**
  * Granted only when the person adds them: reading drafts, spending within a cap (#2658),
  * filing project cards (#2895), reading the profile to suggest updates (#3072), and reading a
- * run's review (#3406).
+ * run's review (#3406) and deciding its findings (#3410).
  */
 const remoteOptInScopes: ReadonlySet<string> = new Set([
   "draftloop:drafts:read",
@@ -65,6 +67,7 @@ const remoteOptInScopes: ReadonlySet<string> = new Set([
   "draftloop:evidence:write",
   "draftloop:profile:suggest",
   "draftloop:review:read",
+  "draftloop:review:decide",
 ]);
 /** What a connection asks for unless the client names scopes. */
 export const remoteDefaultScopes = remoteScopes.filter((scope) => !remoteOptInScopes.has(scope));
@@ -154,6 +157,7 @@ export function createDraftLoopMcpServer(
     createProfileApi(call),
     createReviewApi(call),
     createCreditsApi(call),
+    createReviewDecisionsApi(call),
   );
   registerRunCard(server, config.baseUrl);
   return server;

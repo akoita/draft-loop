@@ -3016,6 +3016,14 @@ msgstr "Envoi des données aux fournisseurs pris en compte"
 msgid "Date created"
 msgstr "Date de création"
 
+#: packages/ui/src/agent-setup-model.ts
+msgid "Decide findings"
+msgstr "Trancher les constats"
+
+#: packages/ui/src/agent-setup-model.ts
+msgid "Decide findings and edit the draft for you when you ask, with a reason; approving stays with you"
+msgstr "Trancher les constats et modifier le brouillon à votre demande, avec une raison ; l’approbation reste à vous"
+
 #: packages/ui/src/first-run-question.tsx
 msgid "Decide later"
 msgstr "Décider plus tard"

@@ -1,12 +1,18 @@
 import { type ApplicationService, RunActionError, type RunReview } from "@draft-loop/application";
 import { type RunSnapshot, RunTransitionError } from "@draft-loop/orchestrator";
 import {
+  type AgentTokenScope,
+  type AgentTokenStore,
+  createMemoryAgentTokenStore,
+} from "@draft-loop/storage/agent-tokens";
+import {
   createMemoryFactSuggestionStore,
   type FactSuggestionStore,
 } from "@draft-loop/storage/fact-suggestions";
 import type { FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { agentTokenHash, newAgentToken } from "./agent-token-auth.js";
 import { buildApi } from "./app.js";
 
 const ownerToken = "owner-token-for-tests-0123456789abcdef";
@@ -100,10 +106,12 @@ async function build(
   service: Partial<ApplicationService>,
   enqueueRun: (workspaceId: string, runId: string) => Promise<void> = async () => undefined,
   factSuggestions?: FactSuggestionStore,
+  agentTokens?: AgentTokenStore,
 ): Promise<void> {
   logs = [];
   app = await buildApi({
     ownerToken,
+    ...(agentTokens === undefined ? {} : { agentTokens }),
     logger: { level: "info", stream: { write: (line: string) => logs.push(line) } },
     application: {
       service: service as ApplicationService,
@@ -189,6 +197,91 @@ describe("run review", () => {
     });
 
     expect(response.statusCode).toBe(401);
+  });
+});
+
+/** An agent token for workspace-1 with these scopes, stored in a fresh store. */
+async function agentWith(scopes: readonly AgentTokenScope[]) {
+  const store = createMemoryAgentTokenStore();
+  const issued = newAgentToken();
+  await store.insert({
+    id: issued.id,
+    workspaceId: "workspace-1",
+    label: "Assistant",
+    createdAt: new Date().toISOString(),
+    expiresAt: new Date(Date.now() + 30 * 86_400_000).toISOString(),
+    scopes,
+    secretHash: agentTokenHash(issued.token),
+  });
+  return { store, id: issued.id, headers: { authorization: `Bearer ${issued.token}` } };
+}
+
+describe("review decisions by an agent (#3410)", () => {
+  const findingId = "run-1:finding:0123456789abcdef:0:unsupported-claim";
+  const decisionUrl = `/v1/workspaces/workspace-1/runs/run-1/findings/${encodeURIComponent(findingId)}/decision`;
+
+  it("records the decision as the agent's, with the candidate's reason", async () => {
+    const agent = await agentWith(["review:decide"]);
+    const recordReviewDecision = vi.fn(async () => undefined);
+    await build(
+      { recordReviewDecision, readRunReview: async () => syntheticReview },
+      undefined,
+      undefined,
+      agent.store,
+    );
+
+    const response = await app.inject({
+      method: "PUT",
+      url: decisionUrl,
+      headers: agent.headers,
+      payload: { decision: "overridden", rationale: "No team of that size; known gap." },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(recordReviewDecision).toHaveBeenCalledWith(
+      expect.objectContaining({ decision: "overridden", actor: `agent:${agent.id}` }),
+    );
+  });
+
+  it("refuses a rejection without the candidate's reason", async () => {
+    const decider = await agentWith(["review:decide"]);
+    const recordReviewDecision = vi.fn(async () => undefined);
+    await build(
+      { recordReviewDecision, readRunReview: async () => syntheticReview },
+      undefined,
+      undefined,
+      decider.store,
+    );
+
+    const unreasoned = await app.inject({
+      method: "PUT",
+      url: decisionUrl,
+      headers: decider.headers,
+      payload: { decision: "rejected" },
+    });
+    expect(unreasoned.statusCode).toBe(403);
+    expect(unreasoned.json().error.message).toContain("reason");
+    expect(recordReviewDecision).not.toHaveBeenCalled();
+  });
+
+  it("never lets an agent approve", async () => {
+    const agent = await agentWith(["review:read", "review:decide"]);
+    const approveRun = vi.fn();
+    await build(
+      { approveRun, readRunReview: async () => syntheticReview } as Partial<ApplicationService>,
+      undefined,
+      undefined,
+      agent.store,
+    );
+
+    const response = await app.inject({
+      method: "POST",
+      url: "/v1/workspaces/workspace-1/runs/run-1/approve",
+      headers: agent.headers,
+      payload: {},
+    });
+    expect(response.statusCode).toBe(403);
+    expect(approveRun).not.toHaveBeenCalled();
   });
 });
 

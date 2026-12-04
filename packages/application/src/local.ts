@@ -1726,7 +1726,7 @@ export async function recordReviewDecision(command: RecordReviewDecisionCommand)
         command.kind === "edit"
           ? "Candidate edited an artifact block in the desktop review."
           : (command.rationale ?? `Candidate marked the finding as ${command.decision}.`),
-      actor: "user:desktop",
+      actor: command.actor ?? "user:desktop",
       createdAt,
       payload:
         command.kind === "edit"
