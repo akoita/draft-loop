@@ -27,6 +27,7 @@ const agentScopeNames: Readonly<Record<AgentTokenScope, string>> = {
   "runs:start": "Start runs and drafts",
   "evidence:write": "File project cards",
   "profile:suggest": "Read the profile and suggest updates",
+  "review:read": "Read reviews",
 };
 
 /** Keys are `METHOD /route/:param`, as Fastify names a route. */
@@ -64,6 +65,9 @@ export const agentRoutes: Readonly<Record<string, AgentRouteRule>> = {
   [`GET ${workspace}/applications/:applicationId/material`]: { scope: "drafts:read" },
   // Names the candidate's sources and lines per requirement, never quotes them (#3010).
   [`GET ${workspace}/runs/:runId/requirement-evidence`]: { scope: "drafts:read" },
+  // A run's review: the draft waiting for approval and its findings, read only (#3406). Every
+  // decision on it, the edits and the approval stay with the person.
+  [`GET ${workspace}/runs/:runId/review`]: { scope: "review:read" },
   // Runs within the token's monthly spend cap (#2599), on a brief the person reviewed; the
   // models, the career profile and every decision on the draft stay with the person.
   [`GET ${workspace}/runs/estimate`]: { scope: "runs:start" },
@@ -181,7 +185,6 @@ export const humanOnlyRoutes: readonly string[] = [
   "GET /v1/workspaces/:workspaceId/profiles/:profileId/versions",
   "GET /v1/workspaces/:workspaceId/review-state",
   "GET /v1/workspaces/:workspaceId/runs/:runId/record",
-  "GET /v1/workspaces/:workspaceId/runs/:runId/review",
   "GET /v1/workspaces/:workspaceId/runs/:runId/trace",
   "GET /v1/workspaces/:workspaceId/runs/:runId/usage",
   "GET /v1/workspaces/:workspaceId/screening",

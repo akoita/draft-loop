@@ -509,6 +509,14 @@ cost per run recorded (#1357). Phase 0 (#1347) merged the same day.
 - **Agents read your exported CV and saved drafts** (#2569). A `drafts:read`
   scope, never ticked by default, lets an agent read the CV exported as
   Markdown and the saved cover letters and interview questions.
+- **Review and decide from your assistant**
+  ([milestone 114](https://github.com/akoita/draft-loop/milestone/114),
+  #3406–#3413, admitted 2026-12-04). An assistant reads a run's review
+  (`review:read`, `get_review`) and the credit balance, shows the review as a
+  card in the chat (MCP Apps), and emails the person when a run waits for
+  them. Then, with `review:decide`, it decides findings, edits blocks and asks
+  for a revision. Approval and export from the chat need the person's own
+  click and follow in a later milestone.
 - **Agents start runs within a monthly spend cap** (#2599–#2602, in
   progress). A `runs:start` scope, never ticked by default, carries a monthly
   US dollar cap; each run reserves the workspace's per-run cost limit

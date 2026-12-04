@@ -20,8 +20,8 @@ The channel is `redakloop-mcp`, a stdio MCP server that calls the
 [self-hosted server](../operations/self-hosted.md)'s API with an agent token.
 An agent token reaches one workspace, and only the scopes ticked when it was
 created: `journal` (file notes and list their titles), `applications:read`,
-`jobs:write`, `drafts:read`, `runs:start`, `evidence:write` and
-`profile:suggest`. Every other route refuses it.
+`jobs:write`, `drafts:read`, `runs:start`, `evidence:write`,
+`profile:suggest` and `review:read`. Every other route refuses it.
 Candidate data stays on your machine. Without the self-hosted stack, there is
 nothing for it to call: the CLI-only path is not served.
 
@@ -325,8 +325,10 @@ answers `previously_rejected`.
 
 With the matching scopes, the agent can also see the candidate's job
 applications, read the job description one keeps, and add one. With
-`drafts:read`, it reads what the candidate already exported or saved. No tool
-returns a run's open draft, its findings or career evidence.
+`drafts:read`, it reads what the candidate already exported or saved. With
+`review:read`, it reads a run's review: the draft waiting for approval, its
+findings and why approval is blocked. No tool returns career evidence, and
+deciding findings, editing and approving stay with the candidate.
 
 | Tool                       | Scope               | What it does                                                                                                                               |
 | -------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -339,6 +341,7 @@ returns a run's open draft, its findings or career evidence.
 | `list_materials`           | `drafts:read`       | Lists saved cover letters, interview guides and question sets, without text                                                                |
 | `get_material`             | `drafts:read`       | Reads one saved letter, guide or question set, without its cited facts or a guide's never-say list                                         |
 | `get_requirement_evidence` | `drafts:read`       | Lists which of the candidate's sources support each job requirement of a run, with lines, match type and grade, never their text           |
+| `get_review`               | `review:read`       | Says whether a run can be approved and why not, lists findings needing a decision (blocking first) and the draft under review with block ids |
 | `estimate_run`             | `runs:start`        | Prices a run, says what remains of the token's monthly spend cap, and passes on a recorded evaluation of the writer below the recall bar                                                                        |
 | `start_cv_run`             | `runs:start`        | Starts a CV run on the newest reviewed brief, within the cap                                                                               |
 | `draft_cover_letter`       | `runs:start`        | Drafts and saves a cover letter, within the cap                                                                                            |
@@ -490,8 +493,9 @@ sequenceDiagram
 ```
 
 - **Default scopes.** The server asks for `journal`, `applications:read` and
-  `jobs:write`. `drafts:read`, `runs:start`, `evidence:write` and
-  `profile:suggest` are granted only when the person adds them.
+  `jobs:write`. `drafts:read`, `runs:start`, `evidence:write`,
+  `profile:suggest` and `review:read` are granted only when the person adds
+  them.
 - **Runs and drafts.** With `runs:start`, the assistant starts them within
   [the connection's spend cap](#the-connections-spend-cap): $5 a month by
   default, which the person changes or removes in Settings > Agents.

@@ -184,11 +184,28 @@ describe("agent route scopes", () => {
     expect(
       agentRoutes["GET /v1/workspaces/:workspaceId/applications/:applicationId/material"]?.scope,
     ).toBe("drafts:read");
-    expect(agentRoutes["GET /v1/workspaces/:workspaceId/runs/:runId/review"]).toBeUndefined();
-    expect(humanOnlyRoutes).toContain("GET /v1/workspaces/:workspaceId/runs/:runId/review");
     expect(humanOnlyRoutes).toContain(
       "GET /v1/workspaces/:workspaceId/applications/:applicationId/material/:materialId/document",
     );
+  });
+
+  it("read a run's review only with review:read, which no token gets unasked (#3406)", async () => {
+    const reader = await agentWith(["applications:read", "drafts:read"]);
+    const url = "/v1/workspaces/owner/runs/run-1/review";
+    const refused = await app.inject({ method: "GET", url, headers: reader.headers });
+    expect(refused.statusCode).toBe(403);
+    expect(refused.json().error.message).toContain('"review:read" scope');
+    const allowed = await agentWith(["review:read"]);
+    const read = await app.inject({ method: "GET", url, headers: allowed.headers });
+    expect(read.statusCode).not.toBe(403);
+    // Every decision on the review stays with the person.
+    for (const route of [
+      "PUT /v1/workspaces/:workspaceId/runs/:runId/findings/:findingId/decision",
+      "PUT /v1/workspaces/:workspaceId/runs/:runId/edits/:blockId",
+      "POST /v1/workspaces/:workspaceId/runs/:runId/approve",
+    ]) {
+      expect(humanOnlyRoutes, route).toContain(route);
+    }
   });
 
   it("refuse an unknown scope at issue", async () => {
