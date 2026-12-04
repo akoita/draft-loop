@@ -3022,6 +3022,14 @@ msgstr "Data sent to providers acknowledged"
 msgid "Date created"
 msgstr "Date created"
 
+#: packages/ui/src/agent-setup-model.ts
+msgid "Decide findings"
+msgstr "Decide findings"
+
+#: packages/ui/src/agent-setup-model.ts
+msgid "Decide findings and edit the draft for you when you ask, with a reason; approving stays with you"
+msgstr "Decide findings and edit the draft for you when you ask, with a reason; approving stays with you"
+
 #: packages/ui/src/first-run-question.tsx
 msgid "Decide later"
 msgstr "Decide later"

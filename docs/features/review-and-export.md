@@ -19,7 +19,9 @@ An agent or assistant you connected with the **Read reviews** scope reads a
 run's review with `get_review`: the draft waiting for approval, its findings
 and what blocks approval, so it can explain them in the chat
 ([agent channel](../reference/agent-channel.md#job-applications-and-runs)).
-Deciding, editing and approving stay with you here.
+With **Decide findings**, it also records the decisions and edits you ask for,
+each logged as the agent's and changeable until you approve. Approving stays
+with you here.
 
 ## How to use it
 

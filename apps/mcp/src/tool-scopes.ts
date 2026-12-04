@@ -32,6 +32,8 @@ export const toolScopes: Readonly<Record<string, string | null>> = {
   suggest_profile_update: "profile:suggest",
   list_profile_suggestions: "profile:suggest",
   get_review: "review:read",
+  decide_findings: "review:decide",
+  edit_draft_block: "review:decide",
   service_notice: null,
   list_feedback: null,
   triage_feedback: null,

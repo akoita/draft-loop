@@ -3022,6 +3022,14 @@ msgstr ""
 msgid "Date created"
 msgstr ""
 
+#: packages/ui/src/agent-setup-model.ts
+msgid "Decide findings"
+msgstr ""
+
+#: packages/ui/src/agent-setup-model.ts
+msgid "Decide findings and edit the draft for you when you ask, with a reason; approving stays with you"
+msgstr ""
+
 #: packages/ui/src/first-run-question.tsx
 msgid "Decide later"
 msgstr ""
