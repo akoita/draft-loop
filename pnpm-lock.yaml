@@ -596,6 +596,9 @@ importers:
       '@draft-loop/providers':
         specifier: workspace:*
         version: link:../providers
+      '@draft-loop/schemas':
+        specifier: workspace:*
+        version: link:../schemas
       '@draft-loop/ui':
         specifier: workspace:*
         version: link:../ui

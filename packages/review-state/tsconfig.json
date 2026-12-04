@@ -10,6 +10,7 @@
     { "path": "../application" },
     { "path": "../orchestrator" },
     { "path": "../providers" },
+    { "path": "../schemas" },
     { "path": "../ui" }
   ]
 }
