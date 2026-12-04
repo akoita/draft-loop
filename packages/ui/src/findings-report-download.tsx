@@ -15,6 +15,11 @@ export function findingsReportChoices(): readonly {
     { format: "markdown", label: t`Markdown`, hint: t`to read or paste into a chat` },
     { format: "csv", label: t`CSV`, hint: t`for a spreadsheet` },
     { format: "json", label: t`JSON`, hint: t`for tools and agents` },
+    {
+      format: "zip",
+      label: t`Everything for analysis`,
+      hint: t`a zip with the report, every draft version and what changed`,
+    },
   ];
 }
 
@@ -48,7 +53,7 @@ export function FindingsReportDownload({
     <details className="findings-report-download">
       <summary>{t`Download report`}</summary>
       <div className="findings-report-download-items">
-        <p className="setup-note">{t`The findings, decisions and coverage as they stand now, without the draft's text.`}</p>
+        <p className="setup-note">{t`The findings, decisions and coverage as they stand now, without the draft's text. The zip adds every draft version, marked as not approved.`}</p>
         {findingsReportChoices().map((choice) => (
           <button
             key={choice.format}

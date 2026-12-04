@@ -2310,6 +2310,13 @@ export interface ApiOperations {
     };
     readonly response: ApiSchemas["FindingsReport"] | string;
   };
+  "GET /v1/workspaces/{workspaceId}/runs/{runId}/analysis": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly runId: string;
+    };
+    readonly response: Blob;
+  };
   "GET /v1/workspaces/{workspaceId}/runs/estimate": {
     readonly path: {
       readonly workspaceId: string;

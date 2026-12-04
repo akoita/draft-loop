@@ -15,6 +15,7 @@ describe("Download report", () => {
       "markdown",
       "csv",
       "json",
+      "zip",
     ]);
     for (const label of ["Markdown", "CSV", "JSON"]) expect(markup).toContain(label);
   });

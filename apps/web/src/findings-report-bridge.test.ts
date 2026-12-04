@@ -61,3 +61,25 @@ describe("findings report over HTTP", () => {
     expect(result.ok).toBe(false);
   });
 });
+
+describe("run for analysis over HTTP", () => {
+  it("downloads the zip from the analysis route", async () => {
+    const calls: string[] = [];
+    const saved: string[] = [];
+    const client: ApiClient = {
+      call: async (operation) => {
+        calls.push(operation);
+        return new Blob(["PK"], { type: "application/zip" }) as never;
+      },
+    };
+    const port = createCapabilityPort(
+      createHttpBridge({ client, download: (_bytes, name) => saved.push(name) }),
+    );
+    await port.execute({
+      type: "run.findings-report",
+      input: { workspaceId: "owner", runId: "run-1", format: "zip" },
+    });
+    expect(calls).toEqual(["GET /v1/workspaces/{workspaceId}/runs/{runId}/analysis"]);
+    expect(saved).toEqual(["analysis-run-1.zip"]);
+  });
+});
