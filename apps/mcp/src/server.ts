@@ -20,6 +20,7 @@ import { type ProjectsApi, registerProjectTools } from "./projects.js";
 import { registerApplicationPrompts } from "./prompts.js";
 import { type ReviewApi, registerReviewTools } from "./review.js";
 import { type ReviewDecisionsApi, registerReviewDecisionTools } from "./review-decisions.js";
+import { type RunActionsApi, registerRunActionTools } from "./run-actions.js";
 import { type RunsApi, registerRunTools } from "./runs.js";
 import { registerServiceNoticeTools, type ServiceNoticeApi } from "./service-notice.js";
 
@@ -45,7 +46,7 @@ export const serverInstructions = [
   "A refusal coded service_maintenance means Redakloop paused changes for planned maintenance: service_notice says until when; tell the candidate and wait instead of retrying.",
   "get_credits says how many credits are left and what a run cost; buying credits stays in Redakloop.",
   "get_review reads a run's review: whether the candidate can approve it, why not in plain words, each finding and the draft under review, so you can explain it and help them decide.",
-  "When the candidate asks, decide_findings records their decisions on findings (a reason in their words for reject and known_gap) and edit_draft_block replaces a block of the draft; say what you will record before calling, and never decide on your own judgment.",
+  "When the candidate asks, decide_findings records their decisions on findings (a reason in their words for reject and known_gap) and edit_draft_block replaces a block of the draft; request_revision, pause_run, resume_run and stop_run act on the run; say what you will record before calling, and never decide on your own judgment.",
   "Approving a draft, exporting and every setting stay with the candidate in Redakloop: say what waits for them instead of trying.",
   "A refusal that names a missing scope means the candidate must create a token with it under Agents in Redakloop's Settings.",
 ].join(" ");
@@ -171,6 +172,8 @@ export function createWorkJournalMcpServer(
   credits?: CreditsApi,
   /** The candidate's decisions on findings and block edits, asked of the agent (#3410). */
   reviewDecisions?: ReviewDecisionsApi,
+  /** Another round, a pause, a resume or a stop the candidate asked for (#3412). */
+  runActions?: RunActionsApi,
 ): McpServer {
   const server = new McpServer(
     { name: "redakloop", version: serverVersion },
@@ -247,6 +250,7 @@ export function createWorkJournalMcpServer(
   if (reviewDecisions !== undefined) {
     registerReviewDecisionTools(server, reviewDecisions, failure);
   }
+  if (runActions !== undefined) registerRunActionTools(server, runActions, failure);
 
   server.registerResource(
     "work-journal-guide",

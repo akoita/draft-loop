@@ -20,7 +20,8 @@ run's review with `get_review`: the draft waiting for approval, its findings
 and what blocks approval, so it can explain them in the chat
 ([agent channel](../reference/agent-channel.md#job-applications-and-runs)).
 With **Decide findings**, it also records the decisions and edits you ask for,
-each logged as the agent's and changeable until you approve. Approving stays
+each logged as the agent's and changeable until you approve, and asks for
+another round or pauses, resumes or stops the run. Approving stays
 with you here.
 
 ## How to use it
