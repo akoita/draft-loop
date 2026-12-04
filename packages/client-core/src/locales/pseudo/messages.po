@@ -325,6 +325,11 @@ msgstr ""
 msgid "{0, plural, one {Suggested from # run} other {Suggested from # runs}}"
 msgstr ""
 
+#. placeholder {0}: input.decidedBlocking
+#: packages/ui/src/approval-readiness-next-step.ts
+msgid "{0, plural, one {Your decision on # blocking finding is recorded, but the draft has not changed, so these checks still fail.} other {Your decisions on # blocking findings are recorded, but the draft has not changed, so these checks still fail.}}"
+msgstr ""
+
 #. placeholder {0}: status.displayName
 #: packages/ui/src/career-evidence.ts
 msgid "{0} · {documents}"
@@ -6166,6 +6171,10 @@ msgstr ""
 msgid "No reviewed profiles are available in this workspace."
 msgstr ""
 
+#: packages/ui/src/approval-readiness-next-step.ts
+msgid "No revision is left in this run: start a new review, or use Approve with override and give your reason."
+msgstr ""
+
 #: packages/ui/src/review-footer.tsx
 msgid "No revision left"
 msgstr ""
@@ -7884,6 +7893,10 @@ msgstr ""
 #. placeholder {0}: countedNouns.acceptedBlockingFinding(acceptedBlockingFindings.length)
 #: packages/ui/src/review.tsx
 msgid "Request a revision for {0}, or reject or override the finding if it does not apply."
+msgstr ""
+
+#: packages/ui/src/approval-readiness-next-step.ts
+msgid "Request a revision to change the draft, or use Approve with override and give your reason."
 msgstr ""
 
 #: apps/web/src/operator-trace.tsx

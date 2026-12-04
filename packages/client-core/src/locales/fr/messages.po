@@ -319,6 +319,11 @@ msgstr "{0, plural, one {Relit # source} other {Relit # sources}}"
 msgid "{0, plural, one {Suggested from # run} other {Suggested from # runs}}"
 msgstr "{0, plural, one {Suggéré à partir de # exécution} other {Suggéré à partir de # exécutions}}"
 
+#. placeholder {0}: input.decidedBlocking
+#: packages/ui/src/approval-readiness-next-step.ts
+msgid "{0, plural, one {Your decision on # blocking finding is recorded, but the draft has not changed, so these checks still fail.} other {Your decisions on # blocking findings are recorded, but the draft has not changed, so these checks still fail.}}"
+msgstr "{0, plural, one {Votre décision sur # constat bloquant est enregistrée, mais le brouillon n’a pas changé : ces contrôles échouent donc toujours.} other {Vos décisions sur # constats bloquants sont enregistrées, mais le brouillon n’a pas changé : ces contrôles échouent donc toujours.}}"
+
 #. placeholder {0}: status.displayName
 #: packages/ui/src/career-evidence.ts
 msgid "{0} · {documents}"
@@ -6161,6 +6166,10 @@ msgstr "Pas encore de profil professionnel relu. Générez-en un et relisez-le u
 msgid "No reviewed profiles are available in this workspace."
 msgstr "Aucun profil relu n’est disponible dans cet espace de travail."
 
+#: packages/ui/src/approval-readiness-next-step.ts
+msgid "No revision is left in this run: start a new review, or use Approve with override and give your reason."
+msgstr "Aucune révision ne reste dans cette exécution : lancez une nouvelle relecture, ou utilisez Approuver avec dérogation en donnant votre raison."
+
 #: packages/ui/src/review-footer.tsx
 msgid "No revision left"
 msgstr "Plus de révision disponible"
@@ -7880,6 +7889,10 @@ msgstr "Réponse au membre"
 #: packages/ui/src/review.tsx
 msgid "Request a revision for {0}, or reject or override the finding if it does not apply."
 msgstr "Demandez une révision pour {0}, ou rejetez ou levez le constat s’il ne s’applique pas."
+
+#: packages/ui/src/approval-readiness-next-step.ts
+msgid "Request a revision to change the draft, or use Approve with override and give your reason."
+msgstr "Demandez une révision pour modifier le brouillon, ou utilisez Approuver avec dérogation en donnant votre raison."
 
 #: apps/web/src/operator-trace.tsx
 msgid "Request id {requestId}."

@@ -325,6 +325,11 @@ msgstr "{0, plural, one {Reads # source again} other {Reads # sources again}}"
 msgid "{0, plural, one {Suggested from # run} other {Suggested from # runs}}"
 msgstr "{0, plural, one {Suggested from # run} other {Suggested from # runs}}"
 
+#. placeholder {0}: input.decidedBlocking
+#: packages/ui/src/approval-readiness-next-step.ts
+msgid "{0, plural, one {Your decision on # blocking finding is recorded, but the draft has not changed, so these checks still fail.} other {Your decisions on # blocking findings are recorded, but the draft has not changed, so these checks still fail.}}"
+msgstr "{0, plural, one {Your decision on # blocking finding is recorded, but the draft has not changed, so these checks still fail.} other {Your decisions on # blocking findings are recorded, but the draft has not changed, so these checks still fail.}}"
+
 #. placeholder {0}: status.displayName
 #: packages/ui/src/career-evidence.ts
 msgid "{0} · {documents}"
@@ -6167,6 +6172,10 @@ msgstr "No reviewed career profile yet. Generate and review one once, and every 
 msgid "No reviewed profiles are available in this workspace."
 msgstr "No reviewed profiles are available in this workspace."
 
+#: packages/ui/src/approval-readiness-next-step.ts
+msgid "No revision is left in this run: start a new review, or use Approve with override and give your reason."
+msgstr "No revision is left in this run: start a new review, or use Approve with override and give your reason."
+
 #: packages/ui/src/review-footer.tsx
 msgid "No revision left"
 msgstr "No revision left"
@@ -7886,6 +7895,10 @@ msgstr "Reply to the member"
 #: packages/ui/src/review.tsx
 msgid "Request a revision for {0}, or reject or override the finding if it does not apply."
 msgstr "Request a revision for {0}, or reject or override the finding if it does not apply."
+
+#: packages/ui/src/approval-readiness-next-step.ts
+msgid "Request a revision to change the draft, or use Approve with override and give your reason."
+msgstr "Request a revision to change the draft, or use Approve with override and give your reason."
 
 #: apps/web/src/operator-trace.tsx
 msgid "Request id {requestId}."
