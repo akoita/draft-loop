@@ -38,6 +38,10 @@ with you here.
    or overrode a blocking finding about left-out content, approving first
    lists each such finding with your decision and reason. Select **Approve
    without this content** to go ahead, or **Back to review**.
+   A decision is recorded but does not change the draft. When the final
+   checks still fail, one line says how many blocking findings you decided
+   and what can change the outcome: a revision while rounds remain, a new
+   review at the round limit, or **Approve with override** with your reason.
 4. Export the approved draft as Markdown, DOCX or PDF, from the `classic`,
    `compact` or `modern` template (`modern` is the default). **Preview**
    (Alt+P) shows the exact file first, page by page, with the page count
@@ -48,10 +52,10 @@ with you here.
    your review choices. An accepted one joins the writing policy, which keeps
    every version. The policy's History tab shows how many runs suggested it.
 
-| Setting    | What it does                                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------------------------------------- |
-| Model pair | Author and critic model versions from two different companies, per workspace or per application                     |
-| Run budget | Round, cost and duration limits for new runs, under the deployment's ceiling; an estimate shows before a run starts |
+| Setting    | What it does                                                                                                                                                                                                                                                            |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Model pair | Author and critic model versions from two different companies, per workspace or per application                                                                                                                                                                         |
+| Run budget | Round, cost and duration limits for new runs, under the deployment's ceiling; an estimate shows before a run starts                                                                                                                                                     |
 | Autopilot  | On: keeps revising through blocking findings up to the round limit, pausing early only when needed. Off: pauses after a round with a blocking finding. Either way, a round with only warnings revises on its own until the draft is ready or the round limit is reached |
 
 When the chosen writer scored below the recall bar in a recorded evaluation,
@@ -117,8 +121,8 @@ open, the previous version has the same control (#3425).
 | API    | `.../runs/{runId}/exports`, `.../exports/{exportId}/content`, `.../export-preview` (saves nothing)       |
 | API    | `/v1/workspaces/{id}/writing-policy`, `/v1/workspaces/{id}/preference-suggestions`                       |
 | API    | `/v1/workspaces/{id}/models`, `.../budget`, `.../autopilot`, `.../runs/estimate`                         |
-| API    | `GET .../runs/{runId}/trace` (the steps a run executed; content-free, people only)                        |
-| API    | `GET .../runs/{runId}/record` (the plan, each round's findings and the prompt versions; people only)      |
+| API    | `GET .../runs/{runId}/trace` (the steps a run executed; content-free, people only)                       |
+| API    | `GET .../runs/{runId}/record` (the plan, each round's findings and the prompt versions; people only)     |
 | MCP    | none yet; run status is planned in [#2440](https://github.com/akoita/draft-loop/issues/2440)             |
 
 ## Limits

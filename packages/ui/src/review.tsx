@@ -20,6 +20,10 @@ import {
 import { applicationStepStates, jobStepOffersExtraction } from "./application-steps-model.js";
 import { approvalAttemptNeedsGate, useApprovalGateFocus } from "./approval-gate-focus.js";
 import { approvalReadinessForArtifact, approvalReadinessGuidance } from "./approval-readiness.js";
+import {
+  approvalReadinessNextStep,
+  decidedBlockingFindings,
+} from "./approval-readiness-next-step.js";
 import { approvalSetAside } from "./approval-set-aside-model.js";
 import { AutopilotToggle } from "./autopilot-toggle.js";
 import { CompareSplitHandle, useCompareSplit } from "./compare-split.js";
@@ -4044,6 +4048,12 @@ export function ReviewWorkspace({
                   <p>
                     {t`Final CV checks block approval:`}{" "}
                     {formatReadinessBlockers(approvalReadiness.blockers).join("; ")}.
+                  </p>
+                  <p>
+                    {approvalReadinessNextStep({
+                      decidedBlocking: decidedBlockingFindings(state.findings),
+                      revisionAvailable: !roundLimitReached,
+                    })}
                   </p>
                   <p>{approvalReadinessGuidance}</p>
                 </div>
