@@ -3065,6 +3065,10 @@ msgstr ""
 msgid "Decide later"
 msgstr ""
 
+#: packages/ui/src/work-journal-model.ts
+msgid "Decided"
+msgstr ""
+
 #: packages/ui/src/review.tsx
 msgid "Decision for"
 msgstr ""
@@ -3219,6 +3223,10 @@ msgstr ""
 #: packages/ui/src/model-preset-cards.tsx
 #: packages/ui/src/start-confirmation.tsx
 msgid "Development"
+msgstr ""
+
+#: packages/ui/src/work-journal-model.ts
+msgid "Diagnosed"
 msgstr ""
 
 #: apps/web/src/operator-trace.tsx
@@ -4125,6 +4133,10 @@ msgstr ""
 
 #: packages/ui/src/review.tsx
 msgid "Fix this, then resume the review, or stop it without losing history."
+msgstr ""
+
+#: packages/ui/src/work-journal-model.ts
+msgid "Fixed, no pull request"
 msgstr ""
 
 #. placeholder {0}: signals || "injection"
@@ -9079,6 +9091,10 @@ msgstr ""
 msgid "Set this topic aside"
 msgstr ""
 
+#: packages/ui/src/work-journal-model.ts
+msgid "Set up"
+msgstr ""
+
 #: apps/web/src/account-menu.tsx
 msgid "Set up a passkey or an authenticator app for the step after your password"
 msgstr ""
@@ -10151,6 +10167,10 @@ msgstr ""
 
 #: packages/ui/src/work-journal-model.ts
 msgid "The edit looks like it holds a key or password. Remove it and save again."
+msgstr ""
+
+#: packages/ui/src/work-journal-model.ts
+msgid "The edit names an internal address, host or cloud resource. Describe it in general terms and save again."
 msgstr ""
 
 #: packages/ui/src/opportunity-brief-review-model.ts
@@ -11730,6 +11750,10 @@ msgstr ""
 msgid "Verbosity"
 msgstr ""
 
+#: packages/ui/src/work-journal-model.ts
+msgid "Verified by: {verifiedBy}"
+msgstr ""
+
 #: apps/web/src/beta-sign-up-model.ts
 msgid "Verify your email address with the sign-in provider, then try again."
 msgstr ""
@@ -12118,6 +12142,10 @@ msgstr ""
 #: packages/ui/src/source-evidence-kind-contract.ts
 #: packages/ui/src/work-journal-panel.tsx
 msgid "Work journal"
+msgstr ""
+
+#: packages/ui/src/work-journal-model.ts
+msgid "Work that did not ship needs a line on how it was verified."
 msgstr ""
 
 #: packages/ui/src/profile.tsx
