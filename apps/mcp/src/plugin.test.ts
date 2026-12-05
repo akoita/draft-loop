@@ -82,6 +82,7 @@ describe("the Redakloop Claude Code plugin", () => {
     const manifest = await json(join(plugin, ".claude-plugin", "plugin.json"));
     expect(marketplace.name).toBe("redakloop");
     expect(marketplace.plugins).toEqual([
+      expect.objectContaining({ name: "redakloop-hosted", source: "./plugins/redakloop-hosted" }),
       expect.objectContaining({ name: manifest.name, source: "./plugins/redakloop" }),
     ]);
     expect(manifest.name).toBe("redakloop");
@@ -176,6 +177,59 @@ describe("the Redakloop Claude Code plugin", () => {
       const text = await readFile(join(plugin, "skills", skill, "SKILL.md"), "utf8");
       expect(text.match(/^name: (.+)$/mu)?.[1], skill).toBe(skill);
       expect(skill).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u);
+    }
+  });
+});
+
+/**
+ * The hosted plugin (#3445): the same skills for an account at redakloop.com, reached through the
+ * remote MCP server. The agent registers itself and the person signs in once (#3404), so the
+ * plugin holds no command, token or hook that needs a local install.
+ */
+describe("the Redakloop hosted plugin", () => {
+  const hosted = join(repository, "plugins", "redakloop-hosted");
+  const address = "https://mcp.redakloop.com/mcp";
+
+  it("connects to the hosted MCP server by its address, with nothing to install", async () => {
+    expect(await json(join(hosted, ".mcp.json"))).toEqual({
+      mcpServers: { redakloop: { type: "http", url: address } },
+    });
+    expect(await json(join(hosted, "mcp.json"))).toEqual({
+      $schema: agentPlugins.mcpSchema,
+      mcpServers: { redakloop: { type: "streamable-http", url: address } },
+    });
+    expect((await readdir(hosted)).sort()).toEqual([
+      ".claude-plugin",
+      ".mcp.json",
+      "mcp.json",
+      "plugin.json",
+      "skills",
+    ]);
+  });
+
+  it("has one manifest for Claude Code and Agent Plugins 1.0.0", async () => {
+    const portable = await json(join(hosted, "plugin.json"));
+    const claude = await json(join(hosted, ".claude-plugin", "plugin.json"));
+    for (const field of Object.keys(portable)) {
+      expect(agentPlugins.manifestFields, field).toContain(field);
+    }
+    const { $schema: schema, ...portableFields } = portable;
+    expect(schema).toBe(agentPlugins.pluginSchema);
+    expect(portableFields).toEqual(claude);
+    expect(claude.name).toBe("redakloop-hosted");
+    expect(String(claude.name)).toMatch(agentPlugins.namePattern);
+  });
+
+  it("ships the self-hosted plugin's skills, recovering by signing in again instead of a token", async () => {
+    const offered = new Set(await toolNames());
+    const skills = (await readdir(join(hosted, "skills"))).sort();
+    expect(skills).toEqual((await readdir(join(plugin, "skills"))).sort());
+    for (const skill of skills) {
+      const text = await readFile(join(hosted, "skills", skill, "SKILL.md"), "utf8");
+      expect(text.match(/^name: (.+)$/mu)?.[1], skill).toBe(skill);
+      expect(text, skill).not.toMatch(/save-token|agent token/u);
+      const named = [...text.matchAll(/\b[Cc]all `([a-z_]+)`/gu)].map((match) => match[1] ?? "");
+      for (const tool of named) expect(offered, `${skill} names ${tool}`).toContain(tool);
     }
   });
 });

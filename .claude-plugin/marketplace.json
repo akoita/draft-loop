@@ -1,10 +1,18 @@
 {
   "name": "redakloop",
-  "owner": { "name": "Redakloop contributors" },
+  "owner": {
+    "name": "Redakloop contributors"
+  },
   "metadata": {
-    "description": "Connect Claude Code, Codex or another agent to your own Redakloop server."
+    "description": "Connect Claude Code, Codex or another agent to Redakloop: your account at redakloop.com, or your own server."
   },
   "plugins": [
+    {
+      "name": "redakloop-hosted",
+      "source": "./plugins/redakloop-hosted",
+      "description": "Your Redakloop account at redakloop.com: see your job applications, add a job, follow a CV run and record notable work. You sign in once; approvals stay in Redakloop.",
+      "category": "productivity"
+    },
     {
       "name": "redakloop",
       "source": "./plugins/redakloop",

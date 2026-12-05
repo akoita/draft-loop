@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "redakloop": {
+      "type": "http",
+      "url": "https://mcp.redakloop.com/mcp"
+    }
+  }
+}
