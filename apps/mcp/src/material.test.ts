@@ -70,8 +70,9 @@ describe("drafting tools", () => {
     const client = await connect(config);
     const { tools } = await client.listTools();
     for (const name of ["draft_cover_letter", "draft_interview_prep"]) {
-      const guidance = tools.find((tool) => tool.name === name)?.inputSchema.properties
-        ?.guidance as { type?: string; $ref?: string } | undefined;
+      const guidance = tools.find((tool) => tool.name === name)?.inputSchema.properties?.guidance as
+        | { type?: string; $ref?: string }
+        | undefined;
       expect(guidance?.type).toBe("object");
       expect(guidance?.$ref).toBeUndefined();
     }
