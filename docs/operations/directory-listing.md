@@ -5,7 +5,8 @@ the Claude directory first, then the ChatGPT and Codex plugin directory. It
 holds the listing texts, the test cases a reviewer runs and the checklist to
 finish before submitting.
 
-**Status:** nothing is submitted. A submission is an outward action: each one
+**Status:** nothing is submitted. People can already connect any assistant
+with the address alone; a listing adds a one-click **Connect**. A submission is an outward action: each one
 needs the owner's explicit go ([#2650](https://github.com/akoita/draft-loop/issues/2650)).
 
 ## What is ready
@@ -14,13 +15,14 @@ needs the owner's explicit go ([#2650](https://github.com/akoita/draft-loop/issu
 | ---------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------- |
 | Tools with a title and annotations             | Ready   | `apps/mcp/src`                                                                                     |
 | Remote MCP server with OAuth sign-in, deployed | Ready   | `https://mcp.redakloop.com/mcp`; [Agent channel](../reference/agent-channel.md#with-oauth-sign-in) |
-| A sign-in client per assistant                 | Ready   | Infrastructure repository                                                                          |
+| Sign-in without a client secret                | Ready   | Assistants register themselves (dynamic client registration); a fixed client per directory stays   |
 | Spend limit per connected assistant            | Ready   | [Agent channel](../reference/agent-channel.md#the-connections-spend-cap)                           |
 | Public documentation page                      | Ready   | [Connect Redakloop to your assistant](../reference/connect-an-assistant.md)                        |
 | Privacy policy and terms at a URL              | Ready   | `https://redakloop.com/legal/privacy` and `/legal/terms`                                           |
 | Listing texts and test cases                   | Ready   | This page                                                                                          |
 | Reviewer account with sample data              | Script  | [Reviewer account](#reviewer-account); the sign-in account is created separately                   |
-| Icon and screenshots                           | Missing | #2664                                                                                              |
+| Icon                                           | Ready   | Project files, `listing-assets` (64 to 1024 px and SVG)                                            |
+| Screenshots with the reviewer's sample data    | Missing | #2664; never use a screenshot of a real account                                                    |
 | Support address                                | Missing | The owner chooses it                                                                               |
 
 ## Listing texts
@@ -41,9 +43,10 @@ quality. Say what the tools do.
 > tailor for each job. With this connector, your assistant can list your
 > applications, add a job from a description you paste, follow a CV run and
 > record notable work for you to review. If you allow it, it can also read
-> the CVs and cover letters you saved, and start a CV run or a draft within a
-> monthly limit you set. Approving a draft, exporting a document and every
-> setting stay with you in Redakloop. You need a Redakloop account.
+> the CVs and cover letters you saved, show what the critic found in a draft,
+> record your decisions on those findings, and start a CV run or a draft
+> within a monthly limit you set. Approving a draft, exporting a document and
+> every setting stay with you in Redakloop. You need a Redakloop account.
 
 **Example prompts:**
 
@@ -65,6 +68,8 @@ unless a case names another.
 | 3   | "Add this job to Redakloop:" with a pasted description          | `add_job` creates an application and returns its id |
 | 4   | "Record this work in my Redakloop journal:" with a summary      | `record_work` files a note that waits for review    |
 | 5   | With "Read CVs and drafts": "Show the CV for that application." | `get_cv` returns the exported Markdown CV           |
+| 6   | With review reading: "What did the critic find in that CV?"     | `get_review` returns the draft and its findings     |
+| 7   | "How many credits do I have left?"                              | `get_credits` returns the workspace balance         |
 
 ### Should be refused
 
@@ -111,7 +116,7 @@ The test case "Should work" 5 (`get_cv`) reads the exported CV.
 Submit at `claude.ai/directory/manage` from a paid Claude account.
 
 - [ ] The remote MCP server answers on its public `https` address.
-- [ ] The sign-in service has a confidential client for Claude with the redirect address `https://claude.ai/api/mcp/auth_callback`, PKCE with S256 and refresh tokens.
+- [ ] Claude can sign in: it registers itself with the address alone, or uses the fixed `redakloop-claude` client (redirect `https://claude.ai/api/mcp/auth_callback`, PKCE with S256, refresh tokens). The infrastructure repository's "Check assistant registration" workflow passes on production.
 - [ ] Sign-in and token endpoints answer within 10 seconds from Claude's published address range.
 - [ ] Adding the server as a custom connector in Claude works end to end with the reviewer account.
 - [ ] Every "Should work" and "Should be refused" case above gives the expected result.
