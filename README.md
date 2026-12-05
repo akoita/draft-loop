@@ -106,9 +106,15 @@ its address; [Connect Redakloop to your assistant](docs/reference/connect-an-ass
 gives every step.
 
 On the self-hosted server, your agent, such as Claude Code or Codex, can work with Redakloop through
-the `redakloop-mcp` MCP server. It records notable work it helped ship, lists
-your job applications, adds a job you pasted and follows a CV run; approvals
-stay with you. In Claude Code, install the plugin from this repository:
+the `redakloop-mcp` MCP server. It lists your job applications, adds a job
+you pasted and follows a CV run; approvals stay with you.
+
+Your agent also keeps your work journal: the features you shipped, and the
+work that never became a pull request, such as a slow query you traced, a
+load balancer timeout you explained or a sign-in setup you got working. Each
+note says what the work came to and how it was checked, and waits for your
+review before it becomes CV evidence. Say "journal this" at any time, or let
+the plugin's hook ask after long work that ends with "it works". In Claude Code, install the plugin from this repository:
 
 ```text
 /plugin marketplace add akoita/draft-loop

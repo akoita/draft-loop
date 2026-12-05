@@ -16,7 +16,7 @@
     {
       "name": "redakloop",
       "source": "./plugins/redakloop",
-      "description": "Record notable work as career evidence, see your job applications, add a job and follow a CV run in your Redakloop server. Approvals stay in Redakloop.",
+      "description": "Record notable work as career evidence, including fixes, diagnoses and setups that never became a pull request; see your job applications, add a job and follow a CV run in your Redakloop server. Approvals stay in Redakloop.",
       "category": "productivity"
     }
   ]

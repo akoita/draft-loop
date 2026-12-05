@@ -517,6 +517,13 @@ cost per run recorded (#1357). Phase 0 (#1347) merged the same day.
   them. Then, with `review:decide`, it decides findings, edits blocks and asks
   for a revision. Approval and export from the chat need the person's own
   click and follow in a later milestone.
+- **Journal the work that never became a pull request**
+  ([milestone 116](https://github.com/akoita/draft-loop/milestone/116),
+  #3450–#3454, #3458, admitted 2026-12-05). Notes carry an outcome (`fixed`,
+  `diagnosed`, `configured`, `decided`) with a proof line that caps the CV
+  verb. The Stop hook adds a checkpoint after long concluded work, Codex gets
+  the hook, "journal this" runs `/log-session`, and the inbox shows each
+  outcome. No paid model run. The Settings switch (#3458) follows.
 - **Agents start runs within a monthly spend cap** (#2599–#2602, in
   progress). A `runs:start` scope, never ticked by default, carries a monthly
   US dollar cap; each run reserves the workspace's per-run cost limit
