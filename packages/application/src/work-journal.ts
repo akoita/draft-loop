@@ -70,6 +70,10 @@ const refusalMessages: Readonly<Record<WorkJournalRefusalCode, string>> = {
   link_not_https: "Every link must be an https address.",
   metric_without_how_measured: "Every metric needs how_measured.",
   amend_not_pending: "Only a pending note can be amended.",
+  outcome_without_proof:
+    "Work that did not ship needs verified_by: one sentence on how the fix, cause, setup or decision was checked.",
+  internal_identifier:
+    "The note names an internal address, host or cloud resource; describe the system in general terms and send it again.",
 };
 
 const projectCardRefusalMessages: Readonly<Record<ProjectCardRefusalCode, string>> = {

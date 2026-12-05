@@ -1799,6 +1799,8 @@ export interface ApiSchemas {
           readonly description: string;
           readonly how_measured?: string;
         })[];
+        readonly outcome?: "shipped" | "fixed" | "diagnosed" | "configured" | "decided";
+        readonly verified_by?: string;
       };
       readonly dedupe_key: string;
       readonly possible_duplicate_of: readonly (string)[];
@@ -1881,6 +1883,8 @@ export interface ApiSchemas {
         readonly description: string;
         readonly how_measured?: string;
       })[];
+      readonly outcome?: "shipped" | "fixed" | "diagnosed" | "configured" | "decided";
+      readonly verified_by?: string;
     };
   } | {
     readonly action: "merge";
@@ -3042,6 +3046,8 @@ export interface ApiOperations {
         readonly description: string;
         readonly how_measured?: string;
       })[];
+      readonly outcome?: "shipped" | "fixed" | "diagnosed" | "configured" | "decided";
+      readonly verified_by?: string;
       readonly dedupe_key?: string;
       readonly amends?: string;
       readonly dry_run?: boolean;
@@ -3135,6 +3141,8 @@ export interface ApiOperations {
           readonly description: string;
           readonly how_measured?: string;
         })[];
+        readonly outcome?: "shipped" | "fixed" | "diagnosed" | "configured" | "decided";
+        readonly verified_by?: string;
       };
       readonly dedupe_key: string;
       readonly possible_duplicate_of: readonly (string)[];
@@ -3213,6 +3221,8 @@ export interface ApiOperations {
           readonly description: string;
           readonly how_measured?: string;
         })[];
+        readonly outcome?: "shipped" | "fixed" | "diagnosed" | "configured" | "decided";
+        readonly verified_by?: string;
       };
       readonly dedupe_key: string;
       readonly possible_duplicate_of: readonly (string)[];

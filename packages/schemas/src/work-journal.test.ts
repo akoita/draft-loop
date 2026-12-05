@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   checkWorkJournalNoteContent,
   checkWorkJournalNoteInput,
+  containsInternalIdentifier,
   containsSecretLikeContent,
   isLikelyWorkJournalDuplicate,
   type WorkJournalNoteContent,
@@ -71,6 +72,65 @@ describe("work journal note contract", () => {
       links: [{ kind: "commit", url: "http://git.example.test/fernhill/bookings/commit/abc" }],
     });
     expect(result).toEqual({ ok: false, code: "link_not_https", fields: ["links.0.url"] });
+  });
+
+  it("accepts work without a pull request when it says how it was verified", () => {
+    const result = checkWorkJournalNoteInput({
+      ...note,
+      title: "Traced intermittent gateway timeouts on a load-balanced API",
+      category: "performance",
+      links: [],
+      outcome: "diagnosed",
+      verified_by: "reproduced with 200 concurrent requests and confirmed in the access logs",
+    });
+    expect(result.ok).toBe(true);
+  });
+
+  it.each(["fixed", "diagnosed", "configured", "decided"])(
+    "refuses %s work without verified_by",
+    (outcome) => {
+      expect(checkWorkJournalNoteInput({ ...note, outcome })).toEqual({
+        ok: false,
+        code: "outcome_without_proof",
+        fields: ["verified_by"],
+      });
+    },
+  );
+
+  it("keeps shipped work and notes without an outcome free of verified_by", () => {
+    expect(checkWorkJournalNoteInput({ ...note, outcome: "shipped" }).ok).toBe(true);
+    expect(checkWorkJournalNoteInput(note).ok).toBe(true);
+  });
+
+  it.each([
+    ["an IPv4 address", { summary: `${note.summary} The pool at 10.12.0.7 timed out.` }],
+    ["a private host name", { title: "Fixed timeouts on db-primary.corp" }],
+    ["a cluster service name", { technologies: ["api.payments.svc"] }],
+    [
+      "a cloud resource path",
+      { summary: `${note.summary} See projects/fernhill-prod/instances/main.` },
+    ],
+    [
+      "a service account",
+      { verified_by: "signed in as deployer@fernhill-ops.iam.gserviceaccount.com" },
+    ],
+  ])("refuses %s as internal_identifier", (_label, change) => {
+    const result = checkWorkJournalNoteInput({
+      ...note,
+      outcome: "configured",
+      verified_by: "a live sign-in succeeded end to end",
+      ...change,
+    });
+    expect(result).toEqual({ ok: false, code: "internal_identifier", fields: [] });
+  });
+
+  it("does not read version numbers or links as internal identifiers", () => {
+    expect(
+      containsInternalIdentifier({
+        summary: "Upgraded Node 24.22.1 and Postgres 16.4 without downtime.",
+        links: [{ kind: "document", url: "https://wiki.corp/notes" }],
+      }),
+    ).toBe(false);
   });
 
   it("refuses a metric without how_measured", () => {

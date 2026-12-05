@@ -209,6 +209,8 @@ const workJournalStatus: Readonly<Record<WorkJournalErrorCode, number>> = {
   link_not_https: 422,
   metric_without_how_measured: 422,
   amend_not_pending: 409,
+  outcome_without_proof: 422,
+  internal_identifier: 422,
   not_consented: 403,
   rate_limited: 429,
   note_not_found: 404,

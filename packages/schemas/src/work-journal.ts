@@ -47,6 +47,21 @@ export const workJournalLinkKinds = [
 ] as const;
 export type WorkJournalLinkKind = (typeof workJournalLinkKinds)[number];
 
+/**
+ * What the work came to (#3450). `shipped` is merged or released work, and a note without an
+ * outcome is `shipped`. The others are work that never became a pull request: a fix applied and
+ * verified, a cause found and confirmed, a setup that works end to end, a decision written down.
+ * The outcome caps the CV claim: a diagnosis never reads as "built".
+ */
+export const workJournalOutcomes = [
+  "shipped",
+  "fixed",
+  "diagnosed",
+  "configured",
+  "decided",
+] as const;
+export type WorkJournalOutcome = (typeof workJournalOutcomes)[number];
+
 export const workJournalProjectVisibilities = ["public", "private", "unknown"] as const;
 export type WorkJournalProjectVisibility = (typeof workJournalProjectVisibilities)[number];
 
@@ -63,6 +78,8 @@ export const workJournalRefusalCodes = [
   "link_not_https",
   "metric_without_how_measured",
   "amend_not_pending",
+  "outcome_without_proof",
+  "internal_identifier",
 ] as const;
 export type WorkJournalRefusalCode = (typeof workJournalRefusalCodes)[number];
 
@@ -183,6 +200,10 @@ export const workJournalNoteContentSchema = z
       .refine((roles) => new Set(roles).size === roles.length, "roles must be unique"),
     links: z.array(workJournalLinkSchema).max(workJournalLimits.linksMax).default([]),
     metrics: z.array(workJournalMetricSchema).max(workJournalLimits.metricsMax).default([]),
+    /** Absent means `shipped`, so notes filed before #3450 read as they did. */
+    outcome: z.enum(workJournalOutcomes).optional(),
+    /** How the outcome was checked, in one plain sentence; required unless the work shipped. */
+    verified_by: line(10, 300).optional(),
   })
   .strict();
 export type WorkJournalNoteContent = z.infer<typeof workJournalNoteContentSchema>;
@@ -344,6 +365,41 @@ function refusal(error: z.ZodError): {
   return { code: "invalid_note", fields: fields(error.issues) };
 }
 
+/**
+ * Names of a system's insides that a note must describe in general terms instead (#3450): IPv4
+ * addresses, private host names, cloud resource paths and service account addresses. Links are
+ * not checked: they are stored, never fetched, and withheld for a private project.
+ */
+const internalIdentifierPatterns: readonly RegExp[] = [
+  /\b(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}\b/u,
+  /\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:internal|local|localdomain|corp|lan|intranet|intra|svc)\b/iu,
+  /\bprojects\/[a-z][a-z0-9-]{4,}\/(?:locations|zones|regions|instances|secrets|topics|subscriptions|databases|services)\b/iu,
+  /\barn:aws[a-z-]*:[a-z0-9-]+:/iu,
+  /\/subscriptions\/[0-9a-f-]{36}\//iu,
+  /[a-z0-9._-]+@[a-z0-9-]+\.iam\.gserviceaccount\.com\b/iu,
+];
+
+/** The note's own words, without its links: the fields an internal name could hide in. */
+function noteWords(input: unknown): string[] {
+  if (input === null || typeof input !== "object") return [];
+  const { links: _links, ...rest } = input as Record<string, unknown>;
+  return strings(rest);
+}
+
+/** Whether a note's words name an internal host, address or cloud resource. */
+export function containsInternalIdentifier(input: unknown): boolean {
+  return noteWords(input).some((item) =>
+    internalIdentifierPatterns.some((pattern) => pattern.test(item)),
+  );
+}
+
+/** The outcome a note stands for: a note without one shipped. */
+export function workJournalNoteOutcome(
+  content: Pick<WorkJournalNoteContent, "outcome">,
+): WorkJournalOutcome {
+  return content.outcome ?? "shipped";
+}
+
 function check<Schema extends z.ZodType>(
   schema: Schema,
   input: unknown,
@@ -352,6 +408,11 @@ function check<Schema extends z.ZodType>(
     return { ok: false, code: "secret_like_content", fields: [] };
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { ok: false, ...refusal(parsed.error) };
+  const note = parsed.data as WorkJournalNoteContent;
+  if (workJournalNoteOutcome(note) !== "shipped" && note.verified_by === undefined)
+    return { ok: false, code: "outcome_without_proof", fields: ["verified_by"] };
+  if (containsInternalIdentifier(note))
+    return { ok: false, code: "internal_identifier", fields: [] };
   return { ok: true, note: parsed.data };
 }
 
