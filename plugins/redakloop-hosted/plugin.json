@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "redakloop-hosted",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "See your job applications, add a job, start and follow a CV run within a monthly spend limit, and record notable work as career evidence, in your Redakloop account at redakloop.com. You sign in once; approvals stay in Redakloop.",
   "author": {
     "name": "Redakloop contributors"

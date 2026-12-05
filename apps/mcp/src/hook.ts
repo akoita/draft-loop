@@ -8,6 +8,7 @@ import {
   parseTranscript,
   repositoryOptedOut,
 } from "./checkpoint.js";
+import { asClaudeTranscript } from "./codex-hook.js";
 
 /**
  * The Claude Code Stop hook (#2025, #2555, #3309). When the turn just ended merged work and never
@@ -128,7 +129,8 @@ export async function runStopHook(
   }
   if (active === true || typeof transcriptPath !== "string") return "";
   if (await repositoryOptedOut(typeof cwd === "string" ? cwd : undefined)) return "";
-  const transcript = await readFile(transcriptPath, "utf8").catch(() => "");
+  // A Codex rollout reads as a Claude Code transcript (#3452).
+  const transcript = asClaudeTranscript(await readFile(transcriptPath, "utf8").catch(() => ""));
   if (turnNeedsAdvice(transcript)) {
     return mode === "advise"
       ? JSON.stringify({ systemMessage: stopHookAdvice })

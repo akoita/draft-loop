@@ -2,8 +2,8 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-
 import { configFromEnvironment } from "./client.js";
+import { codexTrustLine } from "./codex-hook.js";
 import { stopHookAdvice, turnNeedsAdvice } from "./hook.js";
 import {
   instructionsSnippet,
@@ -44,11 +44,19 @@ describe("redakloop-mcp init", () => {
       tokenPath: join(root, "agent-token"),
     });
 
-    expect(lines.slice(0, 3)).toEqual([
+    expect(lines.slice(0, 5)).toEqual([
       "updated: .codex/AGENTS.md",
       "created: .agents/skills/log-work/SKILL.md",
+      "created: .agents/skills/log-session/SKILL.md",
       "created: .agents/skills/add-project/SKILL.md",
+      "created: .codex/hooks.json",
     ]);
+    expect(lines).toContain(codexTrustLine);
+    expect(JSON.parse(await readFile(join(root, ".codex", "hooks.json"), "utf8"))).toEqual({
+      hooks: {
+        Stop: [{ hooks: [{ type: "command", command: "redakloop-mcp hook stop", timeout: 30 }] }],
+      },
+    });
     expect(lines.join("\n")).not.toContain("agent token");
     const agents = await readFile(join(root, ".codex", "AGENTS.md"), "utf8");
     expect(agents).toBe(`# My rules\n\nBe brief.\n\n${instructionsSnippet}\n`);
@@ -60,7 +68,7 @@ describe("redakloop-mcp init", () => {
     );
 
     const again = await runInit(root, parsed);
-    expect(again.slice(0, 3).every((line) => line.startsWith("unchanged:"))).toBe(true);
+    expect(again.slice(0, 5).every((line) => line.startsWith("unchanged:"))).toBe(true);
   });
 
   it("refuses --user for hosts other than Codex", () => {
@@ -80,6 +88,7 @@ describe("redakloop-mcp init", () => {
       "updated: .mcp.json",
       "updated: CLAUDE.md",
       "created: .claude/skills/log-work/SKILL.md",
+      "created: .claude/skills/log-session/SKILL.md",
       "created: .claude/skills/add-project/SKILL.md",
       "created: .claude/settings.json",
       expect.stringContaining("Accept notes from agents"),
@@ -102,7 +111,7 @@ describe("redakloop-mcp init", () => {
 
     // A second run changes nothing and adds no second snippet or hook.
     const again = await runInit(root, claude);
-    expect(again.slice(0, 5).every((line) => line.startsWith("unchanged:"))).toBe(true);
+    expect(again.slice(0, 6).every((line) => line.startsWith("unchanged:"))).toBe(true);
   });
 
   it("replaces the server and hook it wrote under its name before the rename", async () => {
@@ -129,14 +138,25 @@ describe("redakloop-mcp init", () => {
   });
 
   it("sets up Codex with a marked config block and the skill under .agents", () => {
+    const otherHook = { hooks: { Stop: [{ hooks: [{ type: "command", command: "notify" }] }] } };
     const files = planInit({ host: "codex", command: "redakloop-mcp", hook: false }, (path) =>
-      path === ".codex/config.toml" ? 'model = "fixture"\n' : undefined,
+      path === ".codex/config.toml"
+        ? 'model = "fixture"\n'
+        : path === ".codex/hooks.json"
+          ? JSON.stringify(otherHook)
+          : undefined,
     );
     expect(files.map((file) => file.path)).toEqual([
       ".codex/config.toml",
+      ".codex/hooks.json",
       "AGENTS.md",
       ".agents/skills/log-work/SKILL.md",
+      ".agents/skills/log-session/SKILL.md",
       ".agents/skills/add-project/SKILL.md",
+    ]);
+    expect(JSON.parse(files[1]?.content ?? "").hooks.Stop).toEqual([
+      { hooks: [{ type: "command", command: "notify" }] },
+      { hooks: [{ type: "command", command: "redakloop-mcp hook stop", timeout: 30 }] },
     ]);
     expect(files[0]?.content).toBe(
       [
@@ -158,7 +178,7 @@ describe("redakloop-mcp init", () => {
     const written = files.map((file) => file.content).join("\n");
     expect(written).not.toMatch(/\/home\/|\/Users\/|[A-Z]:\\|Bearer|-----BEGIN/u);
     expect(logWorkSkill).toContain("list_work");
-    expect(instructionsSnippet.split("\n")).toHaveLength(9);
+    expect(instructionsSnippet.split("\n")).toHaveLength(10);
   });
 
   it("refuses an unknown host and a hook outside Claude Code", () => {

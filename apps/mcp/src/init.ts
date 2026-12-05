@@ -1,6 +1,5 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-
 import {
   agentTokenLabel,
   isAgentToken,
@@ -9,6 +8,8 @@ import {
   saveAgentToken,
 } from "./agent-token.js";
 import { defaultServerUrl, defaultServerWorkspace } from "./client.js";
+import { codexTrustLine, mergeCodexHooks } from "./codex-hook.js";
+import { logSessionSkill } from "./log-session-skill.js";
 import { addProjectSkill } from "./projects.js";
 
 /**
@@ -52,11 +53,12 @@ export const instructionsSnippet = [
   snippetStart,
   "## Redakloop work journal",
   "",
-  "- After a merge or release a hiring manager would care about, call `record_work` once per user-visible feature; skip typo fixes, dependency bumps and work in progress.",
-  "- Write the summary in plain words: the problem, what shipped, and the outcome or scale; library names go in `technologies`.",
-  "- Call `list_work` first so the same work is not recorded twice, and use `amends` to correct a pending note.",
-  "- Never include keys, tokens, passwords, customer or personal data, or private document text; set `visibility` to `private` for a private project.",
-  "- State the candidate's role as it was; the candidate reviews every note in Redakloop.",
+  "- When work a hiring manager would ask about is resolved or understood, with or without a pull request, call `record_work` once per topic: shipped, a fix verified, a root cause confirmed, a setup working end to end, or a decision written down. Skip chores, open work and work the candidate only watched.",
+  "- Set `outcome`, and `verified_by` in one sentence unless it shipped; set `dedupe_key` to `topic:<repository>/<short-slug>`.",
+  "- Write the summary in plain words: the problem, what was done, and the outcome or scale; library names go in `technologies`.",
+  "- Call `list_work` first so the same work is not recorded twice, and use `amends` to grow a pending note on the same topic.",
+  "- Never include keys, tokens, passwords, customer or personal data, private document text, host names, IP addresses, cloud resource names or log lines; set `visibility` to `private` unless the repository is public.",
+  '- State the candidate\'s role as it was; the candidate reviews every note in Redakloop. "Journal this" runs `/log-session`.',
   snippetEnd,
 ].join("\n");
 
@@ -185,6 +187,16 @@ function withBlock(text: string | undefined, start: string, end: string, block: 
   return `${current}${separator}${block}\n`;
 }
 
+/** Codex's Stop hook (#3452), merged into the hooks it already has. */
+function codexHooksFile(
+  options: InitOptions,
+  read: (path: string) => string | undefined,
+): { path: string; content: string } {
+  const path = ".codex/hooks.json";
+  const merged = mergeCodexHooks(parseJson(path, read(path)), options.command);
+  return { path, content: `${JSON.stringify(merged, null, 2)}\n` };
+}
+
 /** The files `init` writes for a host, merged into what the project already holds. */
 export function planInit(
   options: InitOptions,
@@ -198,7 +210,9 @@ export function planInit(
       content: withBlock(read(path), snippetStart, snippetEnd, instructionsSnippet),
     });
     files.push({ path: ".agents/skills/log-work/SKILL.md", content: logWorkSkill });
+    files.push({ path: ".agents/skills/log-session/SKILL.md", content: logSessionSkill });
     files.push({ path: ".agents/skills/add-project/SKILL.md", content: addProjectSkill });
+    files.push(codexHooksFile(options, read));
     return withChanges(files, read);
   }
   const instructions = options.host === "claude-code" ? "CLAUDE.md" : "AGENTS.md";
@@ -208,6 +222,7 @@ export function planInit(
   if (options.host === "codex") {
     const path = ".codex/config.toml";
     files.push({ path, content: withBlock(read(path), codexStart, codexEnd, codexBlock(options)) });
+    files.push(codexHooksFile(options, read));
   }
   files.push({
     path: instructions,
@@ -215,6 +230,7 @@ export function planInit(
   });
   const skillFolder = options.host === "claude-code" ? ".claude/skills" : ".agents/skills";
   files.push({ path: `${skillFolder}/log-work/SKILL.md`, content: logWorkSkill });
+  files.push({ path: `${skillFolder}/log-session/SKILL.md`, content: logSessionSkill });
   files.push({ path: `${skillFolder}/add-project/SKILL.md`, content: addProjectSkill });
   if (options.host === "claude-code" && options.hook) {
     const path = ".claude/settings.json";
@@ -251,8 +267,9 @@ gets ${initDefaultScopes.join(", ")} unless --scope names scopes from: ${initSco
 It always keeps the work journal, which the skill and hook need; drafts:read, which lets the
 agent read exported CVs and saved drafts, is only given when named.
 
-With --user, Codex gets the work journal rule in ~/.codex/AGENTS.md and the skills in
-~/.agents/skills for every project; it issues no token and leaves ~/.codex/config.toml alone.`;
+With --user, Codex gets the work journal rule in ~/.codex/AGENTS.md, the skills in
+~/.agents/skills and the Stop hook in ~/.codex/hooks.json for every project; it issues no token
+and leaves ~/.codex/config.toml alone. Codex runs the hook once you trust it with /hooks.`;
 
 export interface InitArguments extends InitOptions {
   readonly dryRun: boolean;
@@ -386,6 +403,9 @@ export async function runInit(
     "AGENTS.md",
     ".claude/skills/log-work/SKILL.md",
     ".agents/skills/log-work/SKILL.md",
+    ".claude/skills/log-session/SKILL.md",
+    ".agents/skills/log-session/SKILL.md",
+    ".codex/hooks.json",
     ".claude/skills/add-project/SKILL.md",
     ".agents/skills/add-project/SKILL.md",
     ".claude/settings.json",
@@ -411,6 +431,7 @@ export async function runInit(
       (file) => `${options.dryRun ? `would be ${file.change}` : file.change}: ${file.path}`,
     ),
     ...token.lines,
+    ...(options.host === "codex" ? [codexTrustLine] : []),
     // Only when the server did not say the switch is already on (#2170).
     ...(token.intakeOn === true ? [] : [intakeLine]),
   ];
