@@ -102,7 +102,7 @@ export function createCreditsApi(call: WorkspaceApiCall): CreditsApi {
 }
 
 export const getCreditsDescription =
-  "Read how many credits the candidate's organisation has left this period (null on a server that keeps none) and, given a run_id, what that run cost in US dollars of model calls. low is true once 80% of the allowance is used. Buying credits stays with the candidate in Redakloop: never quote prices or plans. Needs the applications:read scope.";
+  "Read how many credits the candidate's organisation has left this period (null on a server that keeps none) and, given a run_id, what that run cost in US dollars of model calls. low is true once what is left, granted credits included, is at most the last 20% of the period's allowance. Buying credits stays with the candidate in Redakloop: never quote prices or plans. Needs the applications:read scope.";
 
 type Failure = (error: unknown) => {
   isError: boolean;

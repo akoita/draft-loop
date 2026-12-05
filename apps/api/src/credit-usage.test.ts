@@ -31,6 +31,24 @@ describe("the warning threshold", () => {
     expect(creditUsage(balance(allowance, used)).warning).toBe(warning);
   });
 
+  it("is not low while granted credits remain beyond the used allowance", () => {
+    // An allowance of 3 used up with 18 granted credits left: the person has plenty to run on.
+    const withGrants = balance(3, 3, { grantsRemaining: 18, remaining: 18 });
+    expect(creditUsage(withGrants)).toEqual({ used: 3, allowanceWarning: true, warning: false });
+    // Down to the last granted credit, it is low again.
+    const lastGrant = balance(5, 5, { grantsRemaining: 1, remaining: 1 });
+    expect(creditUsage(lastGrant).warning).toBe(true);
+  });
+
+  it("still logs the allowance crossing when grants remain", () => {
+    expect(
+      creditCrossings(
+        balance(5, 3, { grantsRemaining: 10, remaining: 12 }),
+        balance(5, 4, { grantsRemaining: 10, remaining: 11 }),
+      ).warning,
+    ).toBe(true);
+  });
+
   it("crosses once, between the balance before and after", () => {
     expect(creditCrossings(balance(5, 3), balance(5, 4))).toEqual({
       warning: true,

@@ -159,6 +159,37 @@ describe("application tools", () => {
     await client.close();
   });
 
+  it("leave out the empty default application, as Home does", async () => {
+    const emptyDefault = {
+      ...application,
+      id: "default",
+      name: "Default application",
+      status: "collecting",
+      isDefault: true,
+      jobMissing: true,
+      runs: [],
+      nextStage: "start-review",
+    };
+    const usedDefault = { ...emptyDefault, jobMissing: false };
+    const { config } = scriptedServer({
+      [`GET ${base}/applications`]: json({ applications: [emptyDefault, application] }),
+    });
+    const client = await connect(config);
+    const listed = parsed(await client.callTool({ name: "list_applications", arguments: {} }));
+    expect(
+      listed.applications.map((entry: { application_id: string }) => entry.application_id),
+    ).toEqual(["app_fixture_0001"]);
+    await client.close();
+
+    const withJob = scriptedServer({
+      [`GET ${base}/applications`]: json({ applications: [usedDefault] }),
+    });
+    const second = await connect(withJob.config);
+    const kept = parsed(await second.callTool({ name: "list_applications", arguments: {} }));
+    expect(kept.applications).toHaveLength(1);
+    await second.close();
+  });
+
   it("add a job from pasted text only, as the API's create body", async () => {
     const { config, requests } = scriptedServer({
       [`POST ${base}/applications`]: json(application, 201),

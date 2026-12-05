@@ -22,7 +22,11 @@ const workspaceCreditsSchema = z
     used: z.number().int().describe("Credits of the period's allowance already used or reserved."),
     reserved: z.number().int().describe("Credits held by runs still in flight."),
     periodEnd: z.string().nullable().describe("The UTC date the period ends, exclusive."),
-    warning: z.boolean().describe("True once at least 80% of the allowance is used."),
+    warning: z
+      .boolean()
+      .describe(
+        "True once what a run can still draw on, grants included, is at most the last 20% of the allowance.",
+      ),
   })
   .meta({ id: "WorkspaceCredits" });
 

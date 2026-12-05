@@ -89,6 +89,19 @@ interface ApplicationBody {
   }[];
   readonly exportCount: number;
   readonly nextStage: string;
+  /** The application a workspace is always read as; Home hides it while it is empty. */
+  readonly isDefault?: boolean;
+  /** True when the default application's workspace has no job text. */
+  readonly jobMissing?: boolean;
+}
+
+/**
+ * Whether an agent lists the application: Home leaves out the default application while its
+ * workspace has no job text and it has no runs, an empty card no one made, so an agent leaves it
+ * out too instead of telling the candidate to start a review on it.
+ */
+function listedLikeHome(body: ApplicationBody): boolean {
+  return !(body.isDefault === true && body.jobMissing === true && body.runs.length === 0);
 }
 
 interface RunBody {
@@ -192,7 +205,7 @@ export function createApplicationsApi(call: WorkspaceApiCall): ApplicationsApi {
       const body = (await call("/applications", { method: "GET" })) as {
         readonly applications?: readonly ApplicationBody[];
       };
-      return (body.applications ?? []).map(applicationOf);
+      return (body.applications ?? []).filter(listedLikeHome).map(applicationOf);
     },
     get: async (applicationId) =>
       applicationOf(
