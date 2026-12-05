@@ -3,6 +3,7 @@ import { text } from "node:stream/consumers";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 
 import { defaultAgentTokenPath, saveTokenFromInput } from "./agent-token.js";
+import { defaultCheckpointPath, fileCheckpointState, journalScope } from "./checkpoint.js";
 import { configFromEnvironment, createWorkJournalApi } from "./client.js";
 import { journalHookMode, runStopHook } from "./hook.js";
 import { parseInitArguments, runInit } from "./init.js";
@@ -32,7 +33,10 @@ if (command === "init") {
 } else if (command === "hook" && rest[0] === "stop") {
   // The hook never fails the turn: any problem prints nothing.
   const mode = journalHookMode(process.env.REDAKLOOP_JOURNAL_HOOK);
-  const output = await runStopHook(await text(process.stdin), mode).catch(() => "");
+  const output = await runStopHook(await text(process.stdin), mode, {
+    scope: journalScope(process.env.REDAKLOOP_JOURNAL_SCOPE),
+    state: fileCheckpointState(defaultCheckpointPath()),
+  }).catch(() => "");
   if (output !== "") process.stdout.write(`${output}\n`);
 } else if (command === "hook" && rest[0] === "session-start") {
   // Like the Stop hook, it never fails the session: any problem prints nothing.

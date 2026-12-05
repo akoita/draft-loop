@@ -232,6 +232,23 @@ add-repo` or `git log`, reads only allowlisted files, shows the card, and
   The hook never fails the turn and never continues it twice. Every note it
   leads to still waits for the candidate's review.
 
+  With `REDAKLOOP_JOURNAL_SCOPE=skills` (the default) the hook also takes a
+  **checkpoint** for work without a pull request. It asks when, since the
+  session's last checkpoint, there were at least 20 tool calls over at least
+  20 minutes, the journal was not checked, and the last exchange shows
+  closure: the person says it works or is fixed, or the agent states a
+  confirmed cause or a working setup. The agent then applies the guide's four
+  tests and records, amends or ends silently. A session is asked at most once
+  an hour; the times are kept in
+  `$XDG_STATE_HOME/redakloop/journal-checkpoints.json` (default
+  `~/.local/state`). `REDAKLOOP_JOURNAL_SCOPE=merges` keeps only the merge
+  trigger, and `advise` shows the person a line suggesting "journal this".
+
+  Two switches leave work out. A `<!-- redakloop:journal off -->` line in a
+  repository's `AGENTS.md` or `CLAUDE.md` silences both triggers there, for
+  employer or client code. "Don't journal this session" in the session
+  silences the checkpoint until it ends.
+
 - **The SessionStart hook** (the plugin only) runs when a Claude Code session
   starts or is cleared in a git repository. It counts first-parent commits on
   the default branch since the newest note for the project, named after the

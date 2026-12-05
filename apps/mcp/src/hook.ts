@@ -1,11 +1,21 @@
 import { readFile } from "node:fs/promises";
 
+import {
+  type CheckpointState,
+  checkpointDue,
+  checkpointReason,
+  type JournalScope,
+  parseTranscript,
+  repositoryOptedOut,
+} from "./checkpoint.js";
+
 /**
  * The Claude Code Stop hook (#2025, #2555, #3309). When the turn just ended merged work and never
  * looked at the work journal, it hands the work back to the agent once (`record`, the default), or
  * shows the person one advisory line (`advise`), or stays quiet (`off`). It never calls a tool by
  * itself, and a note still waits for the candidate's review. A push to a feature branch, or
- * merging main into one, is not shipped work.
+ * merging main into one, is not shipped work. With the `skills` scope (#3451) it also asks after
+ * long work that ended in closure, without a merge (see `checkpoint.ts`).
  */
 
 /** How the hook reacts to unrecorded merged work, from `REDAKLOOP_JOURNAL_HOOK`. */
@@ -83,25 +93,55 @@ export function turnNeedsAdvice(transcript: string): boolean {
   return shipped && !recorded;
 }
 
+/** How the hook reads the session beyond its transcript (#3451). */
+export interface StopHookOptions {
+  readonly scope?: JournalScope;
+  /** Each session's last checkpoint; without it, no checkpoint is taken. */
+  readonly state?: CheckpointState;
+  readonly now?: () => number;
+}
+
 /** What the hook prints for its input: a JSON line for the agent or the person, or nothing. */
 export async function runStopHook(
   input: string,
   mode: JournalHookMode = "record",
+  options: StopHookOptions = {},
 ): Promise<string> {
   if (mode === "off") return "";
   let transcriptPath: unknown;
   let active: unknown;
+  let sessionId: unknown;
+  let cwd: unknown;
   try {
-    const parsed = JSON.parse(input) as { transcript_path?: unknown; stop_hook_active?: unknown };
+    const parsed = JSON.parse(input) as {
+      transcript_path?: unknown;
+      stop_hook_active?: unknown;
+      session_id?: unknown;
+      cwd?: unknown;
+    };
     transcriptPath = parsed.transcript_path;
     active = parsed.stop_hook_active;
+    sessionId = parsed.session_id;
+    cwd = parsed.cwd;
   } catch {
     return "";
   }
   if (active === true || typeof transcriptPath !== "string") return "";
+  if (await repositoryOptedOut(typeof cwd === "string" ? cwd : undefined)) return "";
   const transcript = await readFile(transcriptPath, "utf8").catch(() => "");
-  if (!turnNeedsAdvice(transcript)) return "";
+  if (turnNeedsAdvice(transcript)) {
+    return mode === "advise"
+      ? JSON.stringify({ systemMessage: stopHookAdvice })
+      : JSON.stringify({ decision: "block", reason: stopHookRecordReason });
+  }
+  const scope = options.scope ?? "skills";
+  if (scope !== "skills" || options.state === undefined || typeof sessionId !== "string") return "";
+  const now = options.now?.() ?? Date.now();
+  if (!(await checkpointDue(parseTranscript(transcript), sessionId, options.state, now))) return "";
   return mode === "advise"
-    ? JSON.stringify({ systemMessage: stopHookAdvice })
-    : JSON.stringify({ decision: "block", reason: stopHookRecordReason });
+    ? JSON.stringify({ systemMessage: checkpointAdvice })
+    : JSON.stringify({ decision: "block", reason: checkpointReason });
 }
+
+export const checkpointAdvice =
+  'This session looks like it resolved or explained something. If it proves a skill, say "journal this" to file it in your Redakloop work journal.';
