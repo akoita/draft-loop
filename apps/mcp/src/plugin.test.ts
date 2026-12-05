@@ -8,6 +8,7 @@ import { createApplicationsApi } from "./applications.js";
 import { createWorkJournalApi, createWorkspaceApiCall } from "./client.js";
 import { createDraftsApi } from "./drafts.js";
 import { logWorkSkill } from "./init.js";
+import { logSessionSkill } from "./log-session-skill.js";
 import { createMaterialApi } from "./material.js";
 import { addProjectSkill, createProjectsApi } from "./projects.js";
 import { createRunsApi } from "./runs.js";
@@ -112,9 +113,13 @@ describe("the Redakloop Claude Code plugin", () => {
     expect(await readFile(join(plugin, "skills", "add-project", "SKILL.md"), "utf8")).toBe(
       addProjectSkill,
     );
+    expect(await readFile(join(plugin, "skills", "log-session", "SKILL.md"), "utf8")).toBe(
+      logSessionSkill,
+    );
     expect((await readdir(join(plugin, "skills"))).sort()).toEqual([
       "add-project",
       "applications",
+      "log-session",
       "log-work",
       "start-run",
       "status",
@@ -122,6 +127,7 @@ describe("the Redakloop Claude Code plugin", () => {
     ]);
     for (const skill of [
       "log-work",
+      "log-session",
       "add-project",
       "tailor-cv",
       "applications",

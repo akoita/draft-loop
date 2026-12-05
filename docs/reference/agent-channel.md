@@ -156,15 +156,19 @@ in `DRAFT_LOOP_SERVER_TOKEN` as before, which still works.
 Codex reads a project's `.codex/config.toml` only in a trusted project; copy
 the marked block into `~/.codex/config.toml` otherwise.
 
-Codex has no hooks the plugin can ship, so its rule is how it learns when to
-record. To give it the rule in every project, not one, run:
+`init --host codex` also adds the Stop hook to `.codex/hooks.json`. Codex runs
+it only after you trust it: type `/hooks` in Codex and trust
+`redakloop-mcp hook stop`. The hook reads Codex's transcript and behaves as it
+does in Claude Code. To give Codex the rule, the skills and the hook in every
+project, not one, run:
 
 ```text
 redakloop-mcp init --host codex --user
 ```
 
-It merges the work journal rule into `~/.codex/AGENTS.md` and writes the
-`/log-work` and `/add-project` skills to `~/.agents/skills`. It issues no token
+It merges the work journal rule into `~/.codex/AGENTS.md`, writes the
+`/log-work`, `/log-session` and `/add-project` skills to `~/.agents/skills`,
+and adds the Stop hook to `~/.codex/hooks.json`. It issues no token
 and leaves `~/.codex/config.toml` alone, so the server entry you copied from
 Settings stays the only one. Running it again changes nothing.
 
@@ -206,8 +210,13 @@ curl -s -H "authorization: Bearer $DRAFT_LOOP_SERVER_TOKEN" "http://127.0.0.1:80
 Run `init` again to issue a new one. The
 [agent token audit](../security/agent-token-audit.md) lists every rule.
 
-### The `/log-work` skill and the Stop hook
+### The `/log-work` and `/log-session` skills and the Stop hook
 
+- **`/log-session`** ("journal this") records what the current session
+  resolved or explained, with or without a pull request: one note per topic
+  that passes the guide's four tests, with its `outcome` and `verified_by`,
+  amending a pending note on the same topic. `init` writes it for every host,
+  and both plugins ship it.
 - **`/log-work`** takes an optional date range, lists what was merged on the
   default branch from the local git history, and records each notable piece
   once, after `list_work` shows it is not already recorded.
@@ -217,7 +226,8 @@ Run `init` again to issue a new one. The
 add-repo` or `git log`, reads only allowlisted files, shows the card, and
   calls `add_project` after the candidate says yes. `init` writes it beside
   `/log-work` for Claude Code and Codex.
-- **The Stop hook** (Claude Code only: the plugin, or `init --hook`) fires
+- **The Stop hook** (Claude Code: the plugin, or `init --hook`; Codex:
+  `init --host codex`) fires
   when a turn merged work without calling `record_work` or `list_work`:
   `gh pr merge`, a push to `main` or `master`, or a `merge_pull_request` tool
   call. A push to a feature branch stays quiet. What it does depends on
