@@ -65,6 +65,20 @@ function parsed(result: Awaited<ReturnType<Client["callTool"]>>) {
 }
 
 describe("drafting tools", () => {
+  it("type the guidance parameter inline, so directories see an object", async () => {
+    const { config } = scripted(json(letter));
+    const client = await connect(config);
+    const { tools } = await client.listTools();
+    for (const name of ["draft_cover_letter", "draft_interview_prep"]) {
+      const guidance = tools.find((tool) => tool.name === name)?.inputSchema.properties?.guidance as
+        | { type?: string; $ref?: string }
+        | undefined;
+      expect(guidance?.type).toBe("object");
+      expect(guidance?.$ref).toBeUndefined();
+    }
+    await client.close();
+  });
+
   it("draft a cover letter with the candidate's guidance, returned without citations", async () => {
     const { config, requests } = scripted(json(letter));
     const client = await connect(config);

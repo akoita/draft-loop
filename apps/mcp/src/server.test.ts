@@ -83,6 +83,7 @@ describe("Redakloop MCP server", () => {
     });
     expect(record?.description).toContain("Never include");
     expect(tools.find((tool) => tool.name === "list_work")?.annotations?.readOnlyHint).toBe(true);
+    for (const tool of tools) expect(tool.annotations?.title).toBe(tool.title);
     expect(client.getInstructions()).toBe(serverInstructions);
 
     const guide = await client.readResource({ uri: "draftloop://work-journal/guide" });

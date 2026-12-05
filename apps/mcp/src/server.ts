@@ -204,6 +204,7 @@ export function createWorkJournalMcpServer(
     { name: "redakloop", version: serverVersion },
     { instructions: serverInstructions },
   );
+  titleEveryToolAnnotation(server);
 
   server.registerTool(
     "record_work",
@@ -300,4 +301,29 @@ export function createWorkJournalMcpServer(
   );
 
   return server;
+}
+
+/**
+ * Copies each tool's title into `annotations.title` too. Directories such as Claude's read the
+ * human-readable name from the annotations, while older clients read the top-level title, so
+ * every tool registered on this server carries both.
+ */
+export function titleEveryToolAnnotation(server: McpServer): void {
+  const register = server.registerTool.bind(server) as (
+    name: string,
+    config: { title?: string; annotations?: Record<string, unknown> },
+    callback: unknown,
+  ) => unknown;
+  server.registerTool = ((
+    name: string,
+    config: { title?: string; annotations?: Record<string, unknown> },
+    callback: unknown,
+  ) =>
+    register(
+      name,
+      config.title === undefined
+        ? config
+        : { ...config, annotations: { title: config.title, ...config.annotations } },
+      callback,
+    )) as typeof server.registerTool;
 }
