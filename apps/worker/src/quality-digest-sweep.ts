@@ -30,6 +30,16 @@ const dayMs = 24 * 60 * 60 * 1000;
 /** The most organisations one digest reads. */
 export const maximumDigestOrganisations = 500;
 
+/**
+ * Organisations whose runs are synthetic, left out of the digest so they never move member quality
+ * or its trend (#3444): the deploy smoke's member and the directory reviewer's workspace
+ * (docs/operations/directory-listing.md). Both run scripted fixtures, not models.
+ */
+export const syntheticDigestOrganisations: ReadonlySet<string> = new Set([
+  "smoke",
+  "directory-review",
+]);
+
 export type QualityDigestPorts = Pick<
   QualityDigests,
   | "claimDay"
@@ -57,7 +67,8 @@ export async function sweepQualityDigest(
   const day = from.toISOString().slice(0, 10);
   if (!(await ports.claimDay(day, options.now))) return undefined;
 
-  const organisations = await ports.organisationsActiveSince(from, maximumDigestOrganisations);
+  const active = await ports.organisationsActiveSince(from, maximumDigestOrganisations);
+  const organisations = active.filter((id) => !syntheticDigestOrganisations.has(id));
   const spans = [];
   const events: DigestOutcomeEvent[] = [];
   const runPairs: DigestRunPair[] = [];
@@ -74,6 +85,7 @@ export async function sweepQualityDigest(
   const digest = buildQualityDigest({
     day,
     organisations: organisations.length,
+    syntheticOrganisations: active.length - organisations.length,
     spans,
     outcomes: digestOutcomes({
       events,

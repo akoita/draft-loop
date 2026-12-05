@@ -34,14 +34,14 @@ flowchart TB
   P -->|owner says yes| O[Issue, synthetic eval case, severity change or dismissal]
 ```
 
-| Part      | What it does                                                                             | Where                                                 |
-| --------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Signals   | Spans per author, critic, revision and retrieval call; one log line per finding decision | [Run traces](runtime-and-trust.md#run-traces)         |
+| Part      | What it does                                                                                                                                                                                | Where                                                 |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Signals   | Spans per author, critic, revision and retrieval call; one log line per finding decision                                                                                                    | [Run traces](runtime-and-trust.md#run-traces)         |
 | Digest    | Reduces one UTC day of spans to counts, codes, model ids and sample run ids, plus output quality by model pair, member outcomes, cover letter help, step latency, and week-over-week trends | `packages/application/src/quality-digest.ts`          |
-| Ledger    | Tracks each pattern's status across days                                                 | `packages/application/src/quality-insights.ts`        |
-| Sweep     | Builds the digest, updates the ledger, logs both                                         | `apps/worker/src/quality-digest-sweep.ts`             |
-| Storage   | `quality_digests`, `quality_insights` and `cover_letter_check_counts`, deployment-wide, content-free | `packages/storage-postgres/src/quality-digests.ts`    |
-| Diagnosis | Verifies patterns, cites code, proposes outputs                                          | An operator's scheduled agent; not in this repository |
+| Ledger    | Tracks each pattern's status across days                                                                                                                                                    | `packages/application/src/quality-insights.ts`        |
+| Sweep     | Builds the digest, updates the ledger, logs both                                                                                                                                            | `apps/worker/src/quality-digest-sweep.ts`             |
+| Storage   | `quality_digests`, `quality_insights` and `cover_letter_check_counts`, deployment-wide, content-free                                                                                        | `packages/storage-postgres/src/quality-digests.ts`    |
+| Diagnosis | Verifies patterns, cites code, proposes outputs                                                                                                                                             | An operator's scheduled agent; not in this repository |
 
 ## One day
 
@@ -58,7 +58,7 @@ sequenceDiagram
   alt day already claimed
     PG-->>W: no row inserted, stop
   else first start of the day
-    W->>PG: organisations active yesterday
+    W->>PG: organisations active yesterday, less the synthetic ones
     loop each organisation, as that tenant
       W->>PG: its spans that started yesterday
       W->>PG: its decided findings, exports, refunds, stopped runs
@@ -74,6 +74,10 @@ sequenceDiagram
 - **Once a day.** The worker already starts every 10 minutes. The first start
   after midnight UTC claims the previous day by inserting its row, so only one
   start builds it.
+- **Members only.** The sweep skips the synthetic organisations, the deploy
+  smoke's `smoke` and the directory reviewer's `directory-review`, so their
+  scripted runs never move quality or its trend (#3444). The digest's
+  `syntheticOrganisations` counts how many it skipped.
 - **Tenant isolation.** Spans are read one organisation at a time, acting as
   that organisation, so row-level security still applies. Only counts leave.
 - **Member outcomes.** The digest's `outcomes` count, per author and critic
@@ -91,14 +95,14 @@ sequenceDiagram
 
 ### Cover letter fields
 
-| Field           | What it counts                                                                                                       |
-| --------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `kits`          | Writing kits saved                                                                                                   |
-| `checks`        | Letters Check my letter checked, from `cover_letter_check_counts`, a date and a number                               |
-| `fullDrafts`    | Full letters a model drafted, not based on another version                                                           |
-| `letters`       | Applications with a cover letter version saved that day                                                              |
-| `editedLetters` | Of those, the ones whose newest version that day the candidate edited                                                |
-| `editedShare`   | `editedLetters / letters`, to four places; `null` on a day with no letter                                            |
+| Field           | What it counts                                                                         |
+| --------------- | -------------------------------------------------------------------------------------- |
+| `kits`          | Writing kits saved                                                                     |
+| `checks`        | Letters Check my letter checked, from `cover_letter_check_counts`, a date and a number |
+| `fullDrafts`    | Full letters a model drafted, not based on another version                             |
+| `letters`       | Applications with a cover letter version saved that day                                |
+| `editedLetters` | Of those, the ones whose newest version that day the candidate edited                  |
+| `editedShare`   | `editedLetters / letters`, to four places; `null` on a day with no letter              |
 
 - **Full drafts and the risk choice.** The one-time "I accept the risk"
   choice is kept in the browser, not on the server. The web drafts a full
