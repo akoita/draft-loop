@@ -1753,6 +1753,7 @@ export interface ApiSchemas {
   };
   "WorkJournalIntake": {
     readonly enabled: boolean;
+    readonly accepts_without_pull_request: boolean;
     readonly changed_at?: string;
     readonly agent_tokens: boolean;
   };
@@ -3278,7 +3279,8 @@ export interface ApiOperations {
       readonly workspaceId: string;
     };
     readonly body: {
-      readonly enabled: boolean;
+      readonly enabled?: boolean;
+      readonly accepts_without_pull_request?: boolean;
     };
     readonly response: ApiSchemas["WorkJournalIntake"];
   };

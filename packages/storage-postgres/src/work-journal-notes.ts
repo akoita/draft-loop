@@ -1,6 +1,7 @@
 import type { WorkJournalStoredNote } from "@draft-loop/schemas/work-journal";
 import {
   requireStoredWorkJournalNote,
+  type WorkJournalIntake,
   type WorkJournalNoteStore,
   WorkJournalStoreError,
 } from "@draft-loop/storage/work-journal-notes";
@@ -164,21 +165,43 @@ export function createWorkJournalNoteStore(client: SqlSession): WorkJournalNoteS
       }),
     intake: async (workspaceId) => {
       const [row] = await client.query(
-        "SELECT enabled, changed_at FROM work_journal_intake WHERE workspace_id = $1",
+        "SELECT enabled, accepts_without_pr, changed_at FROM work_journal_intake WHERE workspace_id = $1",
         [workspaceId],
       );
       return row === undefined
-        ? { enabled: false }
-        : { enabled: row.enabled === true, changedAt: String(row.changed_at) };
+        ? { enabled: false, acceptsWithoutPullRequest: true }
+        : intakeOf(row);
     },
     setIntake: async (workspaceId, enabled, at) => {
-      await client.query(
+      const [row] = await client.query(
         `INSERT INTO work_journal_intake (workspace_id, enabled, changed_at) VALUES ($1, $2, $3)
          ON CONFLICT (tenant_id, workspace_id)
-         DO UPDATE SET enabled = EXCLUDED.enabled, changed_at = EXCLUDED.changed_at`,
+         DO UPDATE SET enabled = EXCLUDED.enabled, changed_at = EXCLUDED.changed_at
+         RETURNING enabled, accepts_without_pr, changed_at`,
         [workspaceId, enabled, at],
       );
-      return { enabled, changedAt: at };
+      return intakeOf(row);
     },
+    setAcceptsWithoutPullRequest: async (workspaceId, accepts, at) => {
+      const [row] = await client.query(
+        `INSERT INTO work_journal_intake (workspace_id, enabled, accepts_without_pr, changed_at)
+         VALUES ($1, false, $2, $3)
+         ON CONFLICT (tenant_id, workspace_id)
+         DO UPDATE SET accepts_without_pr = EXCLUDED.accepts_without_pr,
+           changed_at = EXCLUDED.changed_at
+         RETURNING enabled, accepts_without_pr, changed_at`,
+        [workspaceId, accepts, at],
+      );
+      return intakeOf(row);
+    },
+  };
+}
+
+/** The intake switches a row holds; a row written before migration 65 accepts work without a PR. */
+function intakeOf(row: Record<string, unknown> | undefined): WorkJournalIntake {
+  return {
+    enabled: row?.enabled === true,
+    acceptsWithoutPullRequest: row?.accepts_without_pr !== false,
+    ...(row?.changed_at === undefined ? {} : { changedAt: String(row.changed_at) }),
   };
 }

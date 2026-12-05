@@ -48,7 +48,8 @@ You need a running [self-hosted server](../operations/self-hosted.md) and
 
 The Agents section of Settings on Home shows the first two and
 holds the **Accept notes from agents** button; the Work journal panel links
-to it.
+to it. Once notes are accepted, a second row, **Notes about work without a
+pull request**, is on by default; **Only shipped work** turns it off.
 
 1. Put `redakloop-mcp` on your `PATH` from a clone of this repository. Run the
    link from inside `apps/mcp`: `pnpm --dir apps/mcp link --global` links the
@@ -283,6 +284,10 @@ rule travels with the server, in the tool description, the
   `verified_by`, one sentence on how it was checked, or the server refuses
   it with `outcome_without_proof`. The approved source tells the writer the
   strongest verb allowed, so a diagnosis never reads as "built".
+- **The candidate can accept only shipped work.** With **Notes about work
+  without a pull request** off, the server refuses every other outcome with
+  `403` `outcome_not_accepted` and keeps the notes already waiting. The
+  setting is `accepts_without_pull_request` on the intake route.
 - **One note per topic.** `dedupe_key` is `topic:<repository>/<short-slug>`,
   and later work on the topic amends the pending note. A small unrelated
   change gets its own note or none, never a place in a bigger one.

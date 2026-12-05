@@ -44,9 +44,13 @@ export interface WorkJournalNoteQuery {
   readonly limit: number;
 }
 
-/** A workspace's "Accept notes from agents" switch. */
+/**
+ * A workspace's "Accept notes from agents" switch, and its "Accept notes about work without a
+ * pull request" switch (#3458), on by default, which lets notes about shipped work through alone.
+ */
 export interface WorkJournalIntake {
   readonly enabled: boolean;
+  readonly acceptsWithoutPullRequest: boolean;
   readonly changedAt?: string;
 }
 
@@ -77,6 +81,11 @@ export interface WorkJournalNoteStore {
   forgetDiscarded(before: string): Promise<number>;
   intake(workspaceId: string): Promise<WorkJournalIntake>;
   setIntake(workspaceId: string, enabled: boolean, at: string): Promise<WorkJournalIntake>;
+  setAcceptsWithoutPullRequest(
+    workspaceId: string,
+    accepts: boolean,
+    at: string,
+  ): Promise<WorkJournalIntake>;
 }
 
 /** Parses a note before it is stored or after it is read, so a store never holds a bad one. */
@@ -176,9 +185,17 @@ export function createMemoryWorkJournalNoteStore(): WorkJournalNoteStore {
       }
       return count;
     },
-    intake: async (workspaceId) => intakes.get(workspaceId) ?? { enabled: false },
+    intake: async (workspaceId) =>
+      intakes.get(workspaceId) ?? { enabled: false, acceptsWithoutPullRequest: true },
     setIntake: async (workspaceId, enabled, at) => {
-      const intake = { enabled, changedAt: at };
+      const acceptsWithoutPullRequest = intakes.get(workspaceId)?.acceptsWithoutPullRequest ?? true;
+      const intake = { enabled, acceptsWithoutPullRequest, changedAt: at };
+      intakes.set(workspaceId, intake);
+      return intake;
+    },
+    setAcceptsWithoutPullRequest: async (workspaceId, accepts, at) => {
+      const enabled = intakes.get(workspaceId)?.enabled ?? false;
+      const intake = { enabled, acceptsWithoutPullRequest: accepts, changedAt: at };
       intakes.set(workspaceId, intake);
       return intake;
     },

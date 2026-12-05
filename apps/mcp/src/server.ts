@@ -89,6 +89,7 @@ Record only when all four hold. Otherwise record nothing and say nothing.
 | decided | A design decision written down | designed, chose |
 
 Every outcome but shipped needs verified_by: one sentence on how it was checked.
+A refusal coded outcome_not_accepted means the candidate accepts only shipped work: keep the note for later or drop it, and tell the candidate.
 
 ## Record
 

@@ -1186,6 +1186,10 @@ msgstr "Tout accepter ignore les constats par mots-clés"
 msgid "Accept notes from agents"
 msgstr "Accepter les notes des agents"
 
+#: packages/ui/src/work-without-pull-request-setting.tsx
+msgid "Accept these notes"
+msgstr "Accepter ces notes"
+
 #: packages/ui/src/review.tsx
 msgid "Accepted · no revision left"
 msgstr "Accepté · aucune révision restante"
@@ -1430,6 +1434,14 @@ msgstr "Les agents peuvent ajouter des notes à votre journal de travail. Rien n
 #: packages/ui/src/work-journal-panel.tsx
 msgid "Agents can add notes."
 msgstr "Les agents peuvent ajouter des notes."
+
+#: packages/ui/src/work-without-pull-request-setting.tsx
+msgid "Agents can also note work that never became a pull request, such as a cause they diagnosed or a setup they checked with you. Each note says how it was verified."
+msgstr "Les agents peuvent aussi noter un travail qui n’est jamais devenu une pull request, comme une cause diagnostiquée ou une configuration vérifiée avec vous. Chaque note dit comment il a été vérifié."
+
+#: packages/ui/src/work-without-pull-request-setting.tsx
+msgid "Agents can note only work that shipped through a pull request. Turn this on to also get notes about causes diagnosed, setups and decisions, each with how it was verified."
+msgstr "Les agents ne peuvent noter que le travail livré par une pull request. Activez cette option pour recevoir aussi des notes sur des causes diagnostiquées, des configurations et des décisions, chacune avec la façon dont elle a été vérifiée."
 
 #: packages/ui/src/work-journal-panel.tsx
 msgid "Agents can record notable work you shipped. Each note waits here; only the notes you approve become career evidence."
@@ -6453,6 +6465,10 @@ msgstr "Note (facultatif)"
 msgid "Notes"
 msgstr "Notes"
 
+#: packages/ui/src/work-without-pull-request-setting.tsx
+msgid "Notes about work without a pull request"
+msgstr "Notes sur le travail sans pull request"
+
 #: apps/web/src/interview-guide.tsx
 msgid "Notes and what never to say (optional)"
 msgstr "Notes et ce qu’il ne faut jamais dire (facultatif)"
@@ -6532,6 +6548,7 @@ msgstr "De l’étape précédente"
 #: packages/ui/src/approval-email-setting.tsx
 #: packages/ui/src/start-advanced-options.tsx
 #: packages/ui/src/work-journal-intake.tsx
+#: packages/ui/src/work-without-pull-request-setting.tsx
 #: packages/ui/src/workspace-setup.tsx
 msgid "Off"
 msgstr "Désactivé"
@@ -6556,6 +6573,7 @@ msgstr "Omission"
 #: packages/ui/src/start-advanced-options.tsx
 #: packages/ui/src/start-confirmation.tsx
 #: packages/ui/src/work-journal-intake.tsx
+#: packages/ui/src/work-without-pull-request-setting.tsx
 #: packages/ui/src/workspace-setup.tsx
 msgid "On"
 msgstr "Activé"
@@ -6604,6 +6622,10 @@ msgstr "Seuls les propriétaires et administrateurs de votre organisation peuven
 #: apps/web/src/screening.tsx
 msgid "Only owners and admins of your organisation release quarantined material. Ask one of them, or replace the material."
 msgstr "Seuls les propriétaires et administrateurs de votre organisation libèrent un contenu en quarantaine. Demandez à l’un d’eux, ou remplacez le contenu."
+
+#: packages/ui/src/work-without-pull-request-setting.tsx
+msgid "Only shipped work"
+msgstr "Seulement le travail livré"
 
 #: packages/ui/src/job-requirements-extraction.tsx
 msgid "Only that page's text is sent. Your career evidence is not sent. Nothing is fetched or sent until you choose Extract."

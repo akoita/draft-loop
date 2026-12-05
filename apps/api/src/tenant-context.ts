@@ -211,6 +211,7 @@ const unavailableWorkJournal: WorkJournalService = {
   review: unavailable,
   intake: unavailable,
   setIntake: unavailable,
+  setAcceptsWithoutPullRequest: unavailable,
 };
 
 /**
