@@ -3,14 +3,16 @@
   "name": "redakloop-chatgpt",
   "version": "0.1.0",
   "description": "Work with your Redakloop job applications, CV runs and work journal.",
-  "author": { "name": "Redakloop contributors" },
+  "author": {
+    "name": "MAYA LABS"
+  },
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Redakloop",
         "shortDescription": "Job applications and CVs",
-        "longDescription": "List your Redakloop applications, follow a CV run, add a job from its pasted description, and record notable work for your review. With your permission, Redakloop can also share exported CVs and saved drafts or start a CV run. Approvals and exports stay in Redakloop. A Redakloop account is required.",
-        "developerName": "Redakloop contributors",
+        "longDescription": "List your Redakloop applications, follow a CV run, add a job from its pasted description, and record notable work for your review. With your permission, Redakloop can also share exported CVs and saved drafts, show what the critic found in a draft, record your decisions on those findings, or start a CV run within a monthly limit you set. Approvals and exports stay in Redakloop. A Redakloop account is required.",
+        "developerName": "MAYA LABS",
         "category": "Productivity",
         "defaultPrompt": "List my job applications in Redakloop and show me what needs my attention.",
         "websiteURL": "https://redakloop.com",
