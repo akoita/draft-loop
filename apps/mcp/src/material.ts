@@ -243,7 +243,10 @@ export function registerMaterialTools(server: McpServer, api: MaterialApi, failu
         description,
         inputSchema: z.object({
           application_id: z.string().min(1).max(192),
-          guidance: applicationMaterialGuidanceSchema
+          // A copy without the shared schema's id, so the tool's JSON Schema inlines the object
+          // and its type instead of a $ref that directories read as an untyped parameter.
+          guidance: z
+            .strictObject(applicationMaterialGuidanceSchema.shape)
             .optional()
             .describe("The candidate's wishes on emphasis, tone, length and addressee."),
         }),
