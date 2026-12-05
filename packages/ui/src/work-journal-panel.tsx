@@ -13,6 +13,7 @@ import {
   type WorkJournalTier,
   workJournalEditDraft,
   workJournalEditedContent,
+  workJournalOutcome,
   workJournalPeriod,
   workJournalProvenance,
   workJournalReviewItems,
@@ -121,6 +122,7 @@ export function WorkJournalNoteDetails({
   const { content } = note;
   const screening = workJournalScreening(note.screening);
   const provenance = workJournalProvenance(note, agentNames);
+  const outcome = workJournalOutcome(content);
   return (
     <div className="work-journal-note">
       <h3>{content.title}</h3>
@@ -128,12 +130,22 @@ export function WorkJournalNoteDetails({
         <span className={`screening screening-${screening.kind}`}>
           <span className="screening-label">{screening.label}</span>
         </span>{" "}
+        {outcome === null ? null : (
+          <>
+            <span
+              className={`screening work-journal-outcome work-journal-outcome-${outcome.outcome}`}
+            >
+              <span className="screening-label">{outcome.label}</span>
+            </span>{" "}
+          </>
+        )}
         <span className="muted">
           {workJournalPeriod(content.period)} · {content.project.name} ({content.project.visibility}
           )
         </span>
       </p>
       <p>{content.summary}</p>
+      {outcome?.proof == null ? null : <p className="work-journal-proof">{outcome.proof}</p>}
       {note.project_card === undefined ? null : <ProjectCardFacts card={note.project_card} />}
       {provenance === null ? null : <p className="muted">{provenance}</p>}
       <p className="muted">

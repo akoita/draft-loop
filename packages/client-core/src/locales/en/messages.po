@@ -3065,6 +3065,10 @@ msgstr "Decide findings and edit the draft for you when you ask, with a reason; 
 msgid "Decide later"
 msgstr "Decide later"
 
+#: packages/ui/src/work-journal-model.ts
+msgid "Decided"
+msgstr "Decided"
+
 #: packages/ui/src/review.tsx
 msgid "Decision for"
 msgstr "Decision for"
@@ -3220,6 +3224,10 @@ msgstr "Details"
 #: packages/ui/src/start-confirmation.tsx
 msgid "Development"
 msgstr "Development"
+
+#: packages/ui/src/work-journal-model.ts
+msgid "Diagnosed"
+msgstr "Diagnosed"
 
 #: apps/web/src/operator-trace.tsx
 msgid "did not finish"
@@ -4126,6 +4134,10 @@ msgstr "Fix the cause above, then retry. Retrying sends your selected career evi
 #: packages/ui/src/review.tsx
 msgid "Fix this, then resume the review, or stop it without losing history."
 msgstr "Fix this, then resume the review, or stop it without losing history."
+
+#: packages/ui/src/work-journal-model.ts
+msgid "Fixed, no pull request"
+msgstr "Fixed, no pull request"
 
 #. placeholder {0}: signals || "injection"
 #: apps/web/src/screening-model.ts
@@ -9080,6 +9092,10 @@ msgstr "Set the draft's length in the writing policy on the hosted service."
 msgid "Set this topic aside"
 msgstr "Set this topic aside"
 
+#: packages/ui/src/work-journal-model.ts
+msgid "Set up"
+msgstr "Set up"
+
 #: apps/web/src/account-menu.tsx
 msgid "Set up a passkey or an authenticator app for the step after your password"
 msgstr "Set up a passkey or an authenticator app for the step after your password"
@@ -10153,6 +10169,10 @@ msgstr "The draft is approved, so this run takes no more revisions."
 #: packages/ui/src/work-journal-model.ts
 msgid "The edit looks like it holds a key or password. Remove it and save again."
 msgstr "The edit looks like it holds a key or password. Remove it and save again."
+
+#: packages/ui/src/work-journal-model.ts
+msgid "The edit names an internal address, host or cloud resource. Describe it in general terms and save again."
+msgstr "The edit names an internal address, host or cloud resource. Describe it in general terms and save again."
 
 #: packages/ui/src/opportunity-brief-review-model.ts
 msgid "The employer can be at most {maximumRequirementTextLength} characters."
@@ -11731,6 +11751,10 @@ msgstr "Value to save"
 msgid "Verbosity"
 msgstr "Verbosity"
 
+#: packages/ui/src/work-journal-model.ts
+msgid "Verified by: {verifiedBy}"
+msgstr "Verified by: {verifiedBy}"
+
 #: apps/web/src/beta-sign-up-model.ts
 msgid "Verify your email address with the sign-in provider, then try again."
 msgstr "Verify your email address with the sign-in provider, then try again."
@@ -12120,6 +12144,10 @@ msgstr "Words it asks for:"
 #: packages/ui/src/work-journal-panel.tsx
 msgid "Work journal"
 msgstr "Work journal"
+
+#: packages/ui/src/work-journal-model.ts
+msgid "Work that did not ship needs a line on how it was verified."
+msgstr "Work that did not ship needs a line on how it was verified."
 
 #: packages/ui/src/profile.tsx
 msgid "Working on your profile…"

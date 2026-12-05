@@ -3059,6 +3059,10 @@ msgstr "Trancher les constats et modifier le brouillon à votre demande, avec un
 msgid "Decide later"
 msgstr "Décider plus tard"
 
+#: packages/ui/src/work-journal-model.ts
+msgid "Decided"
+msgstr "Décidé"
+
 #: packages/ui/src/review.tsx
 msgid "Decision for"
 msgstr "Décision pour"
@@ -3214,6 +3218,10 @@ msgstr "Détails"
 #: packages/ui/src/start-confirmation.tsx
 msgid "Development"
 msgstr "Développement"
+
+#: packages/ui/src/work-journal-model.ts
+msgid "Diagnosed"
+msgstr "Diagnostiqué"
 
 #: apps/web/src/operator-trace.tsx
 msgid "did not finish"
@@ -4120,6 +4128,10 @@ msgstr "Corrigez la cause ci-dessus, puis réessayez. Réessayer renvoie vos él
 #: packages/ui/src/review.tsx
 msgid "Fix this, then resume the review, or stop it without losing history."
 msgstr "Corrigez ceci, puis reprenez la relecture, ou arrêtez-la sans perdre l’historique."
+
+#: packages/ui/src/work-journal-model.ts
+msgid "Fixed, no pull request"
+msgstr "Corrigé, sans pull request"
 
 #. placeholder {0}: signals || "injection"
 #: apps/web/src/screening-model.ts
@@ -9074,6 +9086,10 @@ msgstr "Définissez la longueur de l’ébauche dans la politique de rédaction 
 msgid "Set this topic aside"
 msgstr "Mettre ce sujet de côté"
 
+#: packages/ui/src/work-journal-model.ts
+msgid "Set up"
+msgstr "Mis en place"
+
 #: apps/web/src/account-menu.tsx
 msgid "Set up a passkey or an authenticator app for the step after your password"
 msgstr "Configurez une clé d’accès ou une application d’authentification pour l’étape après votre mot de passe"
@@ -10147,6 +10163,10 @@ msgstr "L’ébauche est approuvée, cette exécution n’accepte donc plus de r
 #: packages/ui/src/work-journal-model.ts
 msgid "The edit looks like it holds a key or password. Remove it and save again."
 msgstr "La modification semble contenir une clé ou un mot de passe. Retirez-le et enregistrez de nouveau."
+
+#: packages/ui/src/work-journal-model.ts
+msgid "The edit names an internal address, host or cloud resource. Describe it in general terms and save again."
+msgstr "La modification nomme une adresse, un hôte ou une ressource cloud internes. Décrivez-les en termes généraux et enregistrez à nouveau."
 
 #: packages/ui/src/opportunity-brief-review-model.ts
 msgid "The employer can be at most {maximumRequirementTextLength} characters."
@@ -11725,6 +11745,10 @@ msgstr "Valeur à enregistrer"
 msgid "Verbosity"
 msgstr "Verbosité"
 
+#: packages/ui/src/work-journal-model.ts
+msgid "Verified by: {verifiedBy}"
+msgstr "Vérifié par : {verifiedBy}"
+
 #: apps/web/src/beta-sign-up-model.ts
 msgid "Verify your email address with the sign-in provider, then try again."
 msgstr "Vérifiez votre adresse e-mail auprès du service de connexion, puis réessayez."
@@ -12114,6 +12138,10 @@ msgstr "Mots demandés :"
 #: packages/ui/src/work-journal-panel.tsx
 msgid "Work journal"
 msgstr "Journal de travail"
+
+#: packages/ui/src/work-journal-model.ts
+msgid "Work that did not ship needs a line on how it was verified."
+msgstr "Un travail non livré doit dire en une ligne comment il a été vérifié."
 
 #: packages/ui/src/profile.tsx
 msgid "Working on your profile…"

@@ -26,6 +26,38 @@ export interface WorkJournalContent {
   readonly candidate_role: readonly WorkJournalRole[];
   readonly links: readonly { readonly kind: string; readonly url: string }[];
   readonly metrics: readonly { readonly description: string; readonly how_measured?: string }[];
+  /** What the work came to; absent means it shipped (#3450). */
+  readonly outcome?: WorkJournalOutcome | undefined;
+  /** How work that did not ship was checked. */
+  readonly verified_by?: string | undefined;
+}
+
+export type WorkJournalOutcome = "shipped" | "fixed" | "diagnosed" | "configured" | "decided";
+
+/** How a note without a pull request reads on the review list (#3453). */
+export interface WorkJournalOutcomeView {
+  readonly outcome: Exclude<WorkJournalOutcome, "shipped">;
+  readonly label: string;
+  /** "Verified by: ...", when the note says how. */
+  readonly proof: string | null;
+}
+
+const outcomeLabels = (): Readonly<Record<Exclude<WorkJournalOutcome, "shipped">, string>> => ({
+  fixed: t`Fixed, no pull request`,
+  diagnosed: t`Diagnosed`,
+  configured: t`Set up`,
+  decided: t`Decided`,
+});
+
+/** The outcome badge and proof line of work without a pull request; null for shipped work. */
+export function workJournalOutcome(content: WorkJournalContent): WorkJournalOutcomeView | null {
+  if (content.outcome === undefined || content.outcome === "shipped") return null;
+  const verifiedBy = content.verified_by;
+  return {
+    outcome: content.outcome,
+    label: outcomeLabels()[content.outcome],
+    proof: verifiedBy === undefined ? null : t`Verified by: ${verifiedBy}`,
+  };
 }
 
 /** A stored note, with only the fields the review shows or sends back. */
@@ -198,6 +230,8 @@ const refusals = (): Readonly<Record<string, string>> => ({
   approval_unavailable: t`This server cannot turn notes into career evidence yet.`,
   invalid_note: t`The server refused the edit. Check the title, summary and technologies.`,
   secret_like_content: t`The edit looks like it holds a key or password. Remove it and save again.`,
+  internal_identifier: t`The edit names an internal address, host or cloud resource. Describe it in general terms and save again.`,
+  outcome_without_proof: t`Work that did not ship needs a line on how it was verified.`,
 });
 
 /** What to tell the candidate when the API refuses a review, from its content-free code. */

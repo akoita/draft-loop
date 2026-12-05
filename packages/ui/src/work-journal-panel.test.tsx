@@ -5,6 +5,7 @@ import {
   type WorkJournalReviewNote,
   workJournalEditDraft,
   workJournalEditedContent,
+  workJournalOutcome,
   workJournalPeriod,
   workJournalProvenance,
   workJournalRefusal,
@@ -172,6 +173,43 @@ describe("work journal provenance", () => {
     screening: { verdict: "clear" },
     created_at: "2026-11-03T10:00:00.000Z",
   } as unknown as Parameters<typeof workJournalProvenance>[0];
+
+  it("shows the outcome and proof of work without a pull request, and nothing for shipped work", () => {
+    const diagnosed = note("wjn_d", {
+      content: {
+        ...note("wjn_d").content,
+        title: "Traced gateway timeouts on a load-balanced API",
+        links: [],
+        outcome: "diagnosed",
+        verified_by: "reproduced under load and confirmed in the access logs",
+      },
+    });
+    expect(workJournalOutcome(diagnosed.content)).toEqual({
+      outcome: "diagnosed",
+      label: "Diagnosed",
+      proof: "Verified by: reproduced under load and confirmed in the access logs",
+    });
+    expect(workJournalOutcome(note("wjn_a").content)).toBeNull();
+    expect(workJournalOutcome({ ...note("wjn_a").content, outcome: "shipped" })).toBeNull();
+
+    const html = renderToStaticMarkup(<WorkJournalPanel {...props} notes={[diagnosed]} />);
+    expect(html).toContain("work-journal-outcome-diagnosed");
+    expect(html).toContain("Verified by: reproduced under load and confirmed in the access logs");
+    expect(
+      renderToStaticMarkup(<WorkJournalPanel {...props} notes={[note("wjn_a")]} />),
+    ).not.toContain("work-journal-outcome");
+  });
+
+  it("keeps the outcome and proof through an edit", () => {
+    const content = {
+      ...note("wjn_a").content,
+      outcome: "fixed" as const,
+      verified_by: "load test passed",
+    };
+    const edited = workJournalEditedContent(content, workJournalEditDraft(content));
+    expect("content" in edited && edited.content.outcome).toBe("fixed");
+    expect("content" in edited && edited.content.verified_by).toBe("load test passed");
+  });
 
   it("names the filing and amending agent tokens, and nothing for an owner's note", () => {
     expect(workJournalProvenance(base)).toBeNull();
