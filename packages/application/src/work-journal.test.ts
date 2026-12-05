@@ -95,6 +95,30 @@ describe("work journal intake", () => {
     expect(await journal.list("owner")).toEqual([]);
   });
 
+  it("refuses work without a pull request once that switch is off, keeping waiting notes", async () => {
+    const journal = await enabled(setup().journal);
+    const fixed = {
+      ...note,
+      title: "Booking search timeouts fixed without a pull request",
+      outcome: "fixed",
+      verified_by: "The search answered within the timeout on ten runs after the change.",
+      links: [],
+    };
+    await journal.record("owner", fixed);
+    const off = await journal.setAcceptsWithoutPullRequest("owner", false);
+    expect(off).toMatchObject({ enabled: true, acceptsWithoutPullRequest: false });
+    await expect(
+      journal.record("owner", { ...fixed, title: "Another fix", dry_run: true }),
+    ).rejects.toMatchObject({ code: "outcome_not_accepted", fields: ["outcome"] });
+    await expect(journal.record("owner", note)).resolves.toMatchObject({ status: "pending" });
+    expect(await journal.list("owner")).toHaveLength(2);
+    // Turning intake off and on again keeps the choice.
+    await journal.setIntake("owner", false);
+    expect(await journal.setIntake("owner", true)).toMatchObject({
+      acceptsWithoutPullRequest: false,
+    });
+  });
+
   it("turning intake off deletes pending notes", async () => {
     const journal = await enabled(setup().journal);
     await journal.record("owner", note);

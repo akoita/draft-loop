@@ -11,6 +11,7 @@ import {
 } from "@draft-loop/ui/shared-link";
 import { WorkJournalIntake } from "@draft-loop/ui/work-journal-intake";
 import { pendingNoteCountLimit } from "@draft-loop/ui/work-journal-pending";
+import { WorkWithoutPullRequestSetting } from "@draft-loop/ui/work-without-pull-request-setting";
 import { useCallback, useEffect, useState } from "react";
 import { useRecordId } from "./record-context.js";
 import { workJournalProblem } from "./work-journal.js";
@@ -19,7 +20,8 @@ import { workJournalProblem } from "./work-journal.js";
  * The web host's Agents section in Settings (#2439): issues scoped agent tokens,
  * lists and revokes them where the server says it issues them. In both modes it holds the work
  * journal's "Accept notes from agents" switch (#2625, signed-in accounts since #2783), with a
- * link to the notes that wait. Signed-in accounts also see what their connected assistants may
+ * link to the notes that wait, and once it is on, the switch for notes about work without a pull
+ * request (#3458). Signed-in accounts also see what their connected assistants may
  * spend (#2657), where the server keeps those limits.
  */
 export function CodingAgentsSection({
@@ -36,6 +38,7 @@ export function CodingAgentsSection({
   const [served, setServed] = useState<boolean | undefined>(undefined);
   const [tokens, setTokens] = useState<readonly AgentTokenView[] | undefined>(undefined);
   const [intake, setIntake] = useState<boolean | undefined>(undefined);
+  const [withoutPullRequest, setWithoutPullRequest] = useState<boolean | undefined>(undefined);
   const [pending, setPending] = useState<number | undefined>(undefined);
   const [connections, setConnections] = useState<readonly AssistantConnectionView[] | undefined>(
     undefined,
@@ -58,6 +61,7 @@ export function CodingAgentsSection({
           path: { workspaceId },
         });
         setIntake(intake.enabled);
+        setWithoutPullRequest(intake.accepts_without_pull_request);
         setServed(intake.agent_tokens);
         void client
           .call("GET /v1/workspaces/{workspaceId}/work-journal/notes", {
@@ -117,36 +121,55 @@ export function CodingAgentsSection({
       tokens={tokens}
       workJournal={
         intake === undefined && served === false ? undefined : (
-          <WorkJournalIntake
-            enabled={intake}
-            pending={pending}
-            onSet={async (enabled) => {
-              try {
-                const saved = await client.call(
-                  "PUT /v1/workspaces/{workspaceId}/work-journal/intake",
-                  { path: { workspaceId }, body: { enabled } },
-                );
-                setIntake(saved.enabled);
-                return undefined;
-              } catch (error) {
-                return workJournalProblem(error);
+          <>
+            <WorkJournalIntake
+              enabled={intake}
+              pending={pending}
+              onSet={async (enabled) => {
+                try {
+                  const saved = await client.call(
+                    "PUT /v1/workspaces/{workspaceId}/work-journal/intake",
+                    { path: { workspaceId }, body: { enabled } },
+                  );
+                  setIntake(saved.enabled);
+                  return undefined;
+                } catch (error) {
+                  return workJournalProblem(error);
+                }
+              }}
+              onReview={
+                openEvidence === undefined
+                  ? undefined
+                  : () => {
+                      // The fragment makes the panel scroll into view once it reads its notes.
+                      window.history.replaceState(null, "", workJournalFragment);
+                      openEvidence();
+                      window.requestAnimationFrame(() =>
+                        document
+                          .getElementById(workJournalPanelId)
+                          ?.scrollIntoView?.({ block: "start" }),
+                      );
+                    }
               }
-            }}
-            onReview={
-              openEvidence === undefined
-                ? undefined
-                : () => {
-                    // The fragment makes the panel scroll into view once it reads its notes.
-                    window.history.replaceState(null, "", workJournalFragment);
-                    openEvidence();
-                    window.requestAnimationFrame(() =>
-                      document
-                        .getElementById(workJournalPanelId)
-                        ?.scrollIntoView?.({ block: "start" }),
+            />
+            {intake === true ? (
+              <WorkWithoutPullRequestSetting
+                accepted={withoutPullRequest}
+                onSet={async (accepted) => {
+                  try {
+                    const saved = await client.call(
+                      "PUT /v1/workspaces/{workspaceId}/work-journal/intake",
+                      { path: { workspaceId }, body: { accepts_without_pull_request: accepted } },
                     );
+                    setWithoutPullRequest(saved.accepts_without_pull_request);
+                    return undefined;
+                  } catch (error) {
+                    return workJournalProblem(error);
                   }
-            }
-          />
+                }}
+              />
+            ) : null}
+          </>
         )
       }
       approvalEmail={

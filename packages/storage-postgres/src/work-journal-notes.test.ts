@@ -44,13 +44,29 @@ describe.runIf(connectionString !== undefined)("Postgres work journal notes", ()
       const storeA = tenancy.forTenant("tenant-a").workJournalNotes;
       const storeB = tenancy.forTenant("tenant-b").workJournalNotes;
 
-      expect(await storeA.intake("owner")).toEqual({ enabled: false });
+      const off = { enabled: false, acceptsWithoutPullRequest: true };
+      expect(await storeA.intake("owner")).toEqual(off);
       await storeA.setIntake("owner", true, "2026-11-03T09:00:00.000Z");
       expect(await storeA.intake("owner")).toEqual({
         enabled: true,
+        acceptsWithoutPullRequest: true,
         changedAt: "2026-11-03T09:00:00.000Z",
       });
-      expect(await storeB.intake("owner")).toEqual({ enabled: false });
+      await storeA.setAcceptsWithoutPullRequest("owner", false, "2026-11-03T09:30:00.000Z");
+      await storeA.setIntake("owner", true, "2026-11-03T09:45:00.000Z");
+      expect(await storeA.intake("owner")).toEqual({
+        enabled: true,
+        acceptsWithoutPullRequest: false,
+        changedAt: "2026-11-03T09:45:00.000Z",
+      });
+      expect(await storeB.intake("owner")).toEqual(off);
+      expect(
+        await storeB.setAcceptsWithoutPullRequest("other", false, "2026-11-03T10:00:00.000Z"),
+      ).toEqual({
+        enabled: false,
+        acceptsWithoutPullRequest: false,
+        changedAt: "2026-11-03T10:00:00.000Z",
+      });
 
       const first = stored("wjn_fixture0001", { dedupe_key: "pr:fixture" });
       await storeA.insert(first);

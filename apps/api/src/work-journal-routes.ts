@@ -120,6 +120,11 @@ const reviewBody = z
 const intakeSchema = z
   .object({
     enabled: z.boolean(),
+    accepts_without_pull_request: z
+      .boolean()
+      .describe(
+        "Whether notes about work without a pull request (an outcome other than shipped) are accepted; on by default.",
+      ),
     changed_at: z.string().optional(),
     agent_tokens: z
       .boolean()
@@ -129,7 +134,24 @@ const intakeSchema = z
   })
   .meta({ id: "WorkJournalIntake" });
 
-const intakeBody = z.strictObject({ enabled: z.boolean() });
+const intakeBody = z
+  .strictObject({
+    enabled: z.boolean().optional(),
+    accepts_without_pull_request: z.boolean().optional(),
+  })
+  .refine((body) => body.enabled !== undefined || body.accepts_without_pull_request !== undefined, {
+    message: "Name enabled, accepts_without_pull_request or both.",
+  });
+
+const intakeView = (
+  intake: Awaited<ReturnType<WorkJournalService["intake"]>>,
+  agentTokens: boolean,
+) => ({
+  enabled: intake.enabled,
+  accepts_without_pull_request: intake.acceptsWithoutPullRequest,
+  ...(intake.changedAt === undefined ? {} : { changed_at: intake.changedAt }),
+  agent_tokens: agentTokens,
+});
 
 const errors = {
   400: apiErrorSchema,
@@ -192,7 +214,7 @@ export function registerWorkJournalRoutes(
       schema: {
         summary: "Record a note about notable work, pending the candidate's review",
         description:
-          "What the MCP tool record_work sends. The note waits in the candidate's Work journal inbox; nothing becomes career evidence until they approve it. Refusals are content-free codes: invalid_note, secret_like_content, link_not_https, metric_without_how_measured, amend_not_pending, outcome_without_proof (verified_by missing for work that did not ship), internal_identifier, not_consented (403) and rate_limited (429); in sign-in mode, storage_consent_required (409) without the record's material-storage consent. A repeat answers duplicate with the earlier note, and work the candidate discarded answers previously_discarded. dry_run validates without storing.",
+          "What the MCP tool record_work sends. The note waits in the candidate's Work journal inbox; nothing becomes career evidence until they approve it. Refusals are content-free codes: invalid_note, secret_like_content, link_not_https, metric_without_how_measured, amend_not_pending, outcome_without_proof (verified_by missing for work that did not ship), internal_identifier, not_consented (403), outcome_not_accepted (403: the candidate turned off notes about work without a pull request, so only shipped work is accepted) and rate_limited (429); in sign-in mode, storage_consent_required (409) without the record's material-storage consent. A repeat answers duplicate with the earlier note, and work the candidate discarded answers previously_discarded. dry_run validates without storing.",
         params: workspaceParams,
         headers: idempotencyHeaders,
         body: workJournalNoteInputSchema,
@@ -319,12 +341,7 @@ export function registerWorkJournalRoutes(
     async (request) => {
       const { workspaceId } = request.params;
       await requireWorkspace(workspaceId);
-      const intake = await journal.intake(workspaceId);
-      return {
-        enabled: intake.enabled,
-        ...(intake.changedAt === undefined ? {} : { changed_at: intake.changedAt }),
-        agent_tokens: options.agentTokens === true,
-      };
+      return intakeView(await journal.intake(workspaceId), options.agentTokens === true);
     },
   );
 
@@ -332,9 +349,10 @@ export function registerWorkJournalRoutes(
     "/v1/workspaces/:workspaceId/work-journal/intake",
     {
       schema: {
-        summary: 'Turn "Accept notes from agents" on or off',
+        summary:
+          'Turn "Accept notes from agents" or its work-without-a-pull-request switch on or off',
         description:
-          "Intake is off until the candidate turns it on. Turning it off refuses new notes and deletes the pending ones.",
+          "Intake is off until the candidate turns it on. Turning it off refuses new notes and deletes the pending ones. accepts_without_pull_request is on by default; off refuses new notes whose outcome is not shipped and keeps the pending ones.",
         params: workspaceParams,
         body: intakeBody,
         response: { 200: intakeSchema, ...errors },
@@ -343,14 +361,23 @@ export function registerWorkJournalRoutes(
     async (request) => {
       const { workspaceId } = request.params;
       await requireWorkspace(workspaceId);
-      if (request.body.enabled) await signIn?.requireStorageConsent(workspaceId);
-      const intake = await journal.setIntake(workspaceId, request.body.enabled);
-      request.log.info({ workspaceId, enabled: intake.enabled }, "work journal intake changed");
-      return {
-        enabled: intake.enabled,
-        ...(intake.changedAt === undefined ? {} : { changed_at: intake.changedAt }),
-        agent_tokens: options.agentTokens === true,
-      };
+      const { enabled, accepts_without_pull_request: accepts } = request.body;
+      if (enabled === true) await signIn?.requireStorageConsent(workspaceId);
+      let intake =
+        enabled === undefined ? undefined : await journal.setIntake(workspaceId, enabled);
+      if (accepts !== undefined) {
+        intake = await journal.setAcceptsWithoutPullRequest(workspaceId, accepts);
+      }
+      if (intake === undefined) intake = await journal.intake(workspaceId);
+      request.log.info(
+        {
+          workspaceId,
+          enabled: intake.enabled,
+          acceptsWithoutPullRequest: intake.acceptsWithoutPullRequest,
+        },
+        "work journal intake changed",
+      );
+      return intakeView(intake, options.agentTokens === true);
     },
   );
 }

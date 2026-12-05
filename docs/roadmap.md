@@ -523,7 +523,8 @@ cost per run recorded (#1357). Phase 0 (#1347) merged the same day.
   `diagnosed`, `configured`, `decided`) with a proof line that caps the CV
   verb. The Stop hook adds a checkpoint after long concluded work, Codex gets
   the hook, "journal this" runs `/log-session`, and the inbox shows each
-  outcome. No paid model run. The Settings switch (#3458) follows.
+  outcome. No paid model run. Settings > Agents can limit notes to shipped
+  work (#3458).
 - **Agents start runs within a monthly spend cap** (#2599–#2602, in
   progress). A `runs:start` scope, never ticked by default, carries a monthly
   US dollar cap; each run reserves the workspace's per-run cost limit

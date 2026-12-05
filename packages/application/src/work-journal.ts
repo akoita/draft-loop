@@ -23,6 +23,7 @@ import {
   workJournalDedupeKey,
   workJournalLimits,
   workJournalNoteListItem,
+  workJournalNoteOutcome,
 } from "@draft-loop/schemas/work-journal";
 import {
   type WorkJournalIntake,
@@ -44,6 +45,7 @@ export type WorkJournalErrorCode =
   | ProjectCardRefusalCode
   | "kinds_differ"
   | "not_consented"
+  | "outcome_not_accepted"
   | "rate_limited"
   | "note_not_found"
   | "note_not_pending"
@@ -206,6 +208,11 @@ export interface WorkJournalService {
   intake(workspaceId: string): Promise<WorkJournalIntake>;
   /** Turning intake off deletes the workspace's pending notes. */
   setIntake(workspaceId: string, enabled: boolean): Promise<WorkJournalIntake>;
+  /**
+   * Turns "Accept notes about work without a pull request" on or off (#3458). Off refuses new
+   * notes whose outcome is not `shipped`; notes already waiting stay for review.
+   */
+  setAcceptsWithoutPullRequest(workspaceId: string, accepts: boolean): Promise<WorkJournalIntake>;
 }
 
 function defaultNoteId(): string {
@@ -318,11 +325,26 @@ export function createWorkJournalService(options: WorkJournalServiceOptions): Wo
     }
   };
 
-  const requireConsent = async (workspaceId: string) => {
-    if (!(await store.intake(workspaceId)).enabled) {
+  const requireConsent = async (
+    workspaceId: string,
+    content?: Pick<WorkJournalNoteContent, "outcome">,
+  ) => {
+    const intake = await store.intake(workspaceId);
+    if (!intake.enabled) {
       throw new WorkJournalError(
         "not_consented",
         'The candidate has not turned on "Accept notes from agents" in Redakloop.',
+      );
+    }
+    if (
+      content !== undefined &&
+      workJournalNoteOutcome(content) !== "shipped" &&
+      !intake.acceptsWithoutPullRequest
+    ) {
+      throw new WorkJournalError(
+        "outcome_not_accepted",
+        'The candidate has turned off "Accept notes about work without a pull request"; record only shipped work.',
+        ["outcome"],
       );
     }
   };
@@ -485,7 +507,7 @@ export function createWorkJournalService(options: WorkJournalServiceOptions): Wo
       if (!checked.ok) {
         throw new WorkJournalError(checked.code, refusalMessages[checked.code], checked.fields);
       }
-      await requireConsent(workspaceId);
+      await requireConsent(workspaceId, checked.note);
       const { dedupe_key: _key, amends, dry_run: dryRun, ...content } = checked.note;
       if (dryRun === true) {
         return {
@@ -654,5 +676,8 @@ export function createWorkJournalService(options: WorkJournalServiceOptions): Wo
       if (!enabled) await store.deletePending(workspaceId);
       return intake;
     },
+
+    setAcceptsWithoutPullRequest: (workspaceId, accepts) =>
+      store.setAcceptsWithoutPullRequest(workspaceId, accepts, now()),
   };
 }

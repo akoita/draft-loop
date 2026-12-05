@@ -10867,6 +10867,10 @@
           "enabled": {
             "type": "boolean"
           },
+          "accepts_without_pull_request": {
+            "type": "boolean",
+            "description": "Whether notes about work without a pull request (an outcome other than shipped) are accepted; on by default."
+          },
           "changed_at": {
             "type": "string"
           },
@@ -10877,6 +10881,7 @@
         },
         "required": [
           "enabled",
+          "accepts_without_pull_request",
           "agent_tokens"
         ]
       },
@@ -22372,6 +22377,10 @@
           "enabled": {
             "type": "boolean"
           },
+          "accepts_without_pull_request": {
+            "type": "boolean",
+            "description": "Whether notes about work without a pull request (an outcome other than shipped) are accepted; on by default."
+          },
           "changed_at": {
             "type": "string"
           },
@@ -22382,6 +22391,7 @@
         },
         "required": [
           "enabled",
+          "accepts_without_pull_request",
           "agent_tokens"
         ],
         "additionalProperties": false
@@ -32615,7 +32625,7 @@
     "/v1/workspaces/{workspaceId}/work-journal/notes": {
       "post": {
         "summary": "Record a note about notable work, pending the candidate's review",
-        "description": "What the MCP tool record_work sends. The note waits in the candidate's Work journal inbox; nothing becomes career evidence until they approve it. Refusals are content-free codes: invalid_note, secret_like_content, link_not_https, metric_without_how_measured, amend_not_pending, outcome_without_proof (verified_by missing for work that did not ship), internal_identifier, not_consented (403) and rate_limited (429); in sign-in mode, storage_consent_required (409) without the record's material-storage consent. A repeat answers duplicate with the earlier note, and work the candidate discarded answers previously_discarded. dry_run validates without storing.",
+        "description": "What the MCP tool record_work sends. The note waits in the candidate's Work journal inbox; nothing becomes career evidence until they approve it. Refusals are content-free codes: invalid_note, secret_like_content, link_not_https, metric_without_how_measured, amend_not_pending, outcome_without_proof (verified_by missing for work that did not ship), internal_identifier, not_consented (403), outcome_not_accepted (403: the candidate turned off notes about work without a pull request, so only shipped work is accepted) and rate_limited (429); in sign-in mode, storage_consent_required (409) without the record's material-storage consent. A repeat answers duplicate with the earlier note, and work the candidate discarded answers previously_discarded. dry_run validates without storing.",
         "requestBody": {
           "required": true,
           "content": {
@@ -34621,8 +34631,8 @@
         }
       },
       "put": {
-        "summary": "Turn \"Accept notes from agents\" on or off",
-        "description": "Intake is off until the candidate turns it on. Turning it off refuses new notes and deletes the pending ones.",
+        "summary": "Turn \"Accept notes from agents\" or its work-without-a-pull-request switch on or off",
+        "description": "Intake is off until the candidate turns it on. Turning it off refuses new notes and deletes the pending ones. accepts_without_pull_request is on by default; off refuses new notes whose outcome is not shipped and keeps the pending ones.",
         "requestBody": {
           "required": true,
           "content": {
@@ -34632,11 +34642,11 @@
                 "properties": {
                   "enabled": {
                     "type": "boolean"
+                  },
+                  "accepts_without_pull_request": {
+                    "type": "boolean"
                   }
                 },
-                "required": [
-                  "enabled"
-                ],
                 "additionalProperties": false
               }
             }

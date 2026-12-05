@@ -104,6 +104,10 @@
       "types": "./src/work-journal-intake.tsx",
       "import": "./src/work-journal-intake.tsx"
     },
+    "./work-without-pull-request-setting": {
+      "types": "./src/work-without-pull-request-setting.tsx",
+      "import": "./src/work-without-pull-request-setting.tsx"
+    },
     "./work-journal-pending": {
       "types": "./src/work-journal-pending.tsx",
       "import": "./src/work-journal-pending.tsx"

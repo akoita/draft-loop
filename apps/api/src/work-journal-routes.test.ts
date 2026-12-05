@@ -93,6 +93,39 @@ describe("work journal routes", () => {
     });
   });
 
+  it("refuses work without a pull request once that switch is off, and keeps shipped work", async () => {
+    await build();
+    await enable();
+    const diagnosed = {
+      ...note,
+      title: "Slow booking search traced to a missing index",
+      outcome: "diagnosed",
+      verified_by: "The query plan showed a sequential scan; adding the index cut it to 40 ms.",
+      links: [],
+    };
+    const turnedOff = await app.inject({
+      method: "PUT",
+      url: intake,
+      headers: { authorization },
+      payload: { accepts_without_pull_request: false },
+    });
+    expect(turnedOff.json()).toMatchObject({ enabled: true, accepts_without_pull_request: false });
+    const refused = await post(diagnosed);
+    expect(refused.statusCode).toBe(403);
+    expect(refused.json().error.code).toBe("outcome_not_accepted");
+    expect(refused.body).not.toContain("booking search");
+    expect((await post(note)).statusCode).toBe(201);
+    const empty = await app.inject({
+      method: "PUT",
+      url: intake,
+      headers: { authorization },
+      payload: {},
+    });
+    expect(empty.statusCode).toBe(400);
+    const read = await app.inject({ method: "GET", url: intake, headers: { authorization } });
+    expect(read.json()).toMatchObject({ enabled: true, accepts_without_pull_request: false });
+  });
+
   it("refuses a secret-like note with a code and never logs the note's text", async () => {
     await build();
     await enable();

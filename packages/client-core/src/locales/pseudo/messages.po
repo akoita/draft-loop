@@ -1192,6 +1192,10 @@ msgstr ""
 msgid "Accept notes from agents"
 msgstr ""
 
+#: packages/ui/src/work-without-pull-request-setting.tsx
+msgid "Accept these notes"
+msgstr ""
+
 #: packages/ui/src/review.tsx
 msgid "Accepted · no revision left"
 msgstr ""
@@ -1435,6 +1439,14 @@ msgstr ""
 
 #: packages/ui/src/work-journal-panel.tsx
 msgid "Agents can add notes."
+msgstr ""
+
+#: packages/ui/src/work-without-pull-request-setting.tsx
+msgid "Agents can also note work that never became a pull request, such as a cause they diagnosed or a setup they checked with you. Each note says how it was verified."
+msgstr ""
+
+#: packages/ui/src/work-without-pull-request-setting.tsx
+msgid "Agents can note only work that shipped through a pull request. Turn this on to also get notes about causes diagnosed, setups and decisions, each with how it was verified."
 msgstr ""
 
 #: packages/ui/src/work-journal-panel.tsx
@@ -6458,6 +6470,10 @@ msgstr ""
 msgid "Notes"
 msgstr ""
 
+#: packages/ui/src/work-without-pull-request-setting.tsx
+msgid "Notes about work without a pull request"
+msgstr ""
+
 #: apps/web/src/interview-guide.tsx
 msgid "Notes and what never to say (optional)"
 msgstr ""
@@ -6537,6 +6553,7 @@ msgstr ""
 #: packages/ui/src/approval-email-setting.tsx
 #: packages/ui/src/start-advanced-options.tsx
 #: packages/ui/src/work-journal-intake.tsx
+#: packages/ui/src/work-without-pull-request-setting.tsx
 #: packages/ui/src/workspace-setup.tsx
 msgid "Off"
 msgstr ""
@@ -6561,6 +6578,7 @@ msgstr ""
 #: packages/ui/src/start-advanced-options.tsx
 #: packages/ui/src/start-confirmation.tsx
 #: packages/ui/src/work-journal-intake.tsx
+#: packages/ui/src/work-without-pull-request-setting.tsx
 #: packages/ui/src/workspace-setup.tsx
 msgid "On"
 msgstr ""
@@ -6608,6 +6626,10 @@ msgstr ""
 
 #: apps/web/src/screening.tsx
 msgid "Only owners and admins of your organisation release quarantined material. Ask one of them, or replace the material."
+msgstr ""
+
+#: packages/ui/src/work-without-pull-request-setting.tsx
+msgid "Only shipped work"
 msgstr ""
 
 #: packages/ui/src/job-requirements-extraction.tsx

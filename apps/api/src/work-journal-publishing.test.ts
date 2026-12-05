@@ -40,9 +40,10 @@ function fakeJournal(): WorkJournalService {
     listFull: vi.fn(async () => []),
     get: vi.fn(async () => storedNote),
     review: vi.fn(async () => storedNote),
-    intake: vi.fn(async () => ({ enabled: false })),
+    intake: vi.fn(async () => ({ enabled: false, acceptsWithoutPullRequest: true })),
     setIntake: vi.fn(async (_workspaceId: string, enabled: boolean) => ({
       enabled,
+      acceptsWithoutPullRequest: true,
       changedAt: "2026-01-01T00:00:00.000Z",
     })),
   } as unknown as WorkJournalService;
@@ -183,23 +184,32 @@ describe("work journal publishing", () => {
     const off = await server.inject({ url: "/v1/workspaces/workspace-1/work-journal/intake" });
     vi.mocked(journal.intake).mockResolvedValueOnce({
       enabled: true,
+      acceptsWithoutPullRequest: false,
       changedAt: "2026-01-02T00:00:00.000Z",
     } as never);
     const on = await server.inject({ url: "/v1/workspaces/workspace-1/work-journal/intake" });
 
     expect(note.json()).toEqual(storedNote);
     expect(journal.get).toHaveBeenCalledWith("workspace-1", noteId);
-    expect(off.json()).toEqual({ enabled: false, agent_tokens: false });
+    expect(off.json()).toEqual({
+      enabled: false,
+      accepts_without_pull_request: true,
+      agent_tokens: false,
+    });
     expect(on.json()).toEqual({
       agent_tokens: false,
       enabled: true,
+      accepts_without_pull_request: false,
       changed_at: "2026-01-02T00:00:00.000Z",
     });
   });
 
   it("answers an intake change without a change time when the journal gives none", async () => {
     const { server, journal } = build();
-    vi.mocked(journal.setIntake).mockResolvedValueOnce({ enabled: false } as never);
+    vi.mocked(journal.setIntake).mockResolvedValueOnce({
+      enabled: false,
+      acceptsWithoutPullRequest: true,
+    } as never);
 
     const response = await server.inject({
       method: "PUT",
@@ -207,6 +217,10 @@ describe("work journal publishing", () => {
       payload: { enabled: false },
     });
 
-    expect(response.json()).toEqual({ enabled: false, agent_tokens: false });
+    expect(response.json()).toEqual({
+      enabled: false,
+      accepts_without_pull_request: true,
+      agent_tokens: false,
+    });
   });
 });
