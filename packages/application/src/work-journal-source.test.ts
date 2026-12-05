@@ -55,6 +55,26 @@ describe("work journal source", () => {
     expect(markdown).toContain("2026-10-12 to 2026-10-30");
   });
 
+  it("states the outcome and its proof for work without a pull request", () => {
+    const markdown = renderWorkJournalMarkdown({
+      ...note,
+      content: {
+        ...note.content,
+        outcome: "diagnosed",
+        verified_by: "reproduced under load and confirmed in the logs",
+      },
+    });
+    expect(markdown.split("\n").filter((line) => line.startsWith("#"))).toContain("## Outcome");
+    expect(markdown).toContain("Claim diagnosed or investigated, not built, fixed or shipped.");
+    expect(markdown).toContain("- Verified by: reproduced under load and confirmed in the logs");
+  });
+
+  it("adds no outcome section for shipped work", () => {
+    expect(
+      renderWorkJournalMarkdown({ ...note, content: { ...note.content, outcome: "shipped" } }),
+    ).toBe(renderWorkJournalMarkdown(note));
+  });
+
   it("renders the same bytes for the same note", () => {
     expect(renderWorkJournalSource(note).bytes).toEqual(renderWorkJournalSource({ ...note }).bytes);
   });

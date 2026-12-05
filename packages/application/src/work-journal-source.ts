@@ -1,5 +1,5 @@
 import type { SourceSensitivityTier } from "@draft-loop/domain/source-sensitivity";
-import type { WorkJournalStoredNote } from "@draft-loop/schemas/work-journal";
+import type { WorkJournalOutcome, WorkJournalStoredNote } from "@draft-loop/schemas/work-journal";
 import type {
   AddedHostedKnowledgeSource,
   HostedKnowledgeIntake,
@@ -23,6 +23,21 @@ const roleLabels = {
   directed: "Directed",
   reviewed: "Reviewed",
 } as const;
+
+/**
+ * What each outcome of work without a pull request lets a CV say (#3450). A shipped note adds no
+ * section, so notes filed before outcomes existed render the same bytes.
+ */
+const outcomeLabels: Readonly<Record<Exclude<WorkJournalOutcome, "shipped">, string>> = {
+  fixed:
+    "Fixed: a fix was applied and verified, without a pull request. Claim fixed or resolved, not built or shipped.",
+  diagnosed:
+    "Diagnosed: the cause was found and confirmed; no change shipped. Claim diagnosed or investigated, not built, fixed or shipped.",
+  configured:
+    "Configured: a setup was made to work end to end. Claim set up or integrated, not built or shipped.",
+  decided:
+    "Decided: a design decision was made and written down. Claim designed or chose, not built or shipped.",
+};
 
 /**
  * The top heading; the note id keeps it unique in the knowledge base, so rules match one note.
@@ -72,6 +87,17 @@ export function renderWorkJournalMarkdown(note: WorkJournalStoredNote): string {
     "Candidate-provided evidence: a note recorded from an agent session and approved by the candidate.",
     "## Summary",
     plain(content.summary),
+    ...(content.outcome === undefined || content.outcome === "shipped"
+      ? []
+      : [
+          "## Outcome",
+          [
+            bullet(outcomeLabels[content.outcome]),
+            ...(content.verified_by === undefined
+              ? []
+              : [bullet(`Verified by: ${content.verified_by}`)]),
+          ].join("\n"),
+        ]),
     "## Technologies",
     content.technologies.map(bullet).join("\n"),
     "## Role",

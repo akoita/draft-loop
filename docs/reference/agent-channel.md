@@ -248,18 +248,27 @@ notes by title, dates, technologies and status, never summaries or links. The
 rule travels with the server, in the tool description, the
 `draftloop://work-journal/guide` resource and the `log-notable-work` prompt.
 
-- **One note per user-visible feature.** A small unrelated change gets its
-  own note or none, never a place in a bigger one.
-- **Summaries read as evidence:** the problem, what shipped in plain words,
+- **Resolved or understood, with or without a pull request.** A note
+  passes four tests: a skill a job asks for, closed with proof, the
+  candidate's own part, and not recorded yet.
+- **Outcome caps the claim.** `outcome` is `shipped` (the default), `fixed`,
+  `diagnosed`, `configured` or `decided`. Every outcome but `shipped` needs
+  `verified_by`, one sentence on how it was checked, or the server refuses
+  it with `outcome_without_proof`. The approved source tells the writer the
+  strongest verb allowed, so a diagnosis never reads as "built".
+- **One note per topic.** `dedupe_key` is `topic:<repository>/<short-slug>`,
+  and later work on the topic amends the pending note. A small unrelated
+  change gets its own note or none, never a place in a bigger one.
+- **Summaries read as evidence:** the problem, what was done in plain words,
   and the outcome or scale. Library names go in `technologies`.
-- **Record** shipped work a hiring manager would ask about: a merged feature,
-  integration or migration, an adopted technology, or a measured improvement
-  with how it was measured.
 - **Never record** typo fixes, formatting, dependency bumps, refactors without
-  an outcome, work in progress, or work the candidate did not take part in.
+  an outcome, open or abandoned work, or work the candidate did not take part
+  in.
 - **Never include** keys, tokens, passwords, connection strings, customer or
   personal data, or private document text. The server refuses a note that
-  looks like it holds a secret.
+  looks like it holds a secret, and refuses with `internal_identifier` a note
+  whose words name an IP address, a private host, a cloud resource path or a
+  service account. Work without a pull request defaults to `private`.
 - **The role is stated as it was:** designed, implemented, directed or
   reviewed.
 
@@ -347,7 +356,7 @@ returns career evidence, and approving stays with the candidate.
 | `get_material`             | `drafts:read`       | Reads one saved letter, guide or question set, without its cited facts or a guide's never-say list                                           |
 | `get_requirement_evidence` | `drafts:read`       | Lists which of the candidate's sources support each job requirement of a run, with lines, match type and grade, never their text             |
 | `get_review`               | `review:read`       | Says whether a run can be approved and why not, lists findings needing a decision (blocking first) and the draft under review with block ids |
-| `get_findings_report`      | `review:read`       | Gives every round's findings, decisions and coverage with evidence references, as JSON or Markdown, at any moment of a run; no draft text |
+| `get_findings_report`      | `review:read`       | Gives every round's findings, decisions and coverage with evidence references, as JSON or Markdown, at any moment of a run; no draft text    |
 | `decide_findings`          | `review:decide`     | Records the candidate's accept, reject, defer, known-gap or reopen decisions on findings, with their reason for reject and known gap         |
 | `edit_draft_block`         | `review:decide`     | Replaces one block of the draft under review at the candidate's request; the critic does not review it                                       |
 | `request_revision`         | `review:decide`     | Asks for another round with the candidate's direction; reserves a run's cost limit against the spend cap                                     |

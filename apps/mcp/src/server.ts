@@ -35,8 +35,8 @@ import { registerServiceNoticeTools, type ServiceNoticeApi } from "./service-not
 export const serverVersion = "0.2.0";
 
 export const serverInstructions = [
-  "Redakloop keeps the candidate's career evidence; record_work files a note about notable work you just helped ship, which waits for the candidate's review and never becomes a CV claim by itself.",
-  "Call it after a merge or release that a hiring manager would care about, never for routine fixes, and never include secrets, customer data or anything the candidate asked you to keep private.",
+  "Redakloop keeps the candidate's career evidence; record_work files a note about notable work the candidate did with you, which waits for their review and never becomes a CV claim by itself.",
+  "Call it when such work is resolved or understood, with or without a pull request: shipped, a fix verified, a root cause confirmed, a setup working end to end or a decision written down; never for routine chores or open work, and never with secrets, internal host or resource names, customer data or anything the candidate asked you to keep private.",
   "Read draftloop://work-journal/guide when unsure, and use list_work to avoid recording the same work twice.",
   "list_applications, get_application and get_run_status show the candidate's job applications and where their CV runs stand, each application with its next_step as Redakloop's screens name it; get_job_text reads the job description one keeps; get_cv, list_materials and get_material read the CV the candidate exported and the cover letters, interview preparation guides and interview questions they saved; get_requirement_evidence shows which of their sources support each requirement of a run; add_job adds an application from a job description the candidate pasted; estimate_run prices a CV run and start_cv_run starts one, draft_cover_letter and draft_interview_prep write and save a draft, get_cover_letter_kit prepares the material for the candidate to write their own letter, and check_cover_letter checks the letter they wrote without rewriting it, each within the token's monthly spend cap and only when the candidate asked.",
   "add_project files a project card about one code repository you read on the candidate's machine, counted from git and shown to the candidate first; it never takes code (draftloop://projects/guide).",
@@ -51,13 +51,14 @@ export const serverInstructions = [
   "A refusal that names a missing scope means the candidate must create a token with it under Agents in Redakloop's Settings.",
 ].join(" ");
 
-export const recordWorkDescription = `File a note about notable work you just helped the candidate ship, for their career evidence. The note waits in Redakloop's Work journal until the candidate approves, edits or discards it.
+export const recordWorkDescription = `File a note about notable work the candidate did with you, for their career evidence. The note waits in Redakloop's Work journal until the candidate approves, edits or discards it.
 
-Record when: a feature, integration or migration was merged or released; a named technology was adopted (for example a payments provider, a database, a protocol); a measured improvement landed (latency, cost, error rate), with how it was measured.
-One note per user-visible feature: do not fold unrelated small changes into a bigger note.
-Write the summary as career evidence a hiring manager reads: the problem in one sentence, what shipped in plain words, and the outcome or scale (users, languages, cost cap, error rate). Library and internal names go in technologies, not the summary.
-Never record: typo fixes, formatting, dependency bumps, refactors without an outcome, work still in progress, or work the candidate did not take part in.
-Never include: keys, tokens, passwords, connection strings, customer or personal data, or text from private documents. Links are stored and never fetched; a private project's repository is withheld from model providers.
+Record when the work is resolved or understood, with or without a pull request: a feature, integration or migration merged or released (outcome shipped); a fix applied and verified (fixed); a root cause found and confirmed (diagnosed); a setup made to work end to end, such as sign-in, a connector or a deployment (configured); a design decision written down (decided); a measured improvement, with how it was measured.
+Record only when all four hold: 1. it is a skill a job asks for (performance, scaling or load balancing, identity and auth, data, security, infrastructure, integrations, incidents, architecture); 2. it is closed with proof, given in verified_by unless it shipped; 3. the candidate framed the problem, chose between options or did hands-on steps, not only said "go"; 4. list_work shows no note on the topic. If any fails, record nothing and say nothing.
+One note per topic: set dedupe_key to topic:<repository or project>/<short-slug>, and use amends to grow a pending note when later work on the topic closes. Do not fold unrelated small changes into a bigger note.
+Write the summary as career evidence a hiring manager reads: the problem in one sentence, what was done in plain words, and the outcome or scale. Library and internal names go in technologies, not the summary.
+Never record: typo fixes, formatting, dependency bumps, refactors without an outcome, work still open or abandoned, or work the candidate did not take part in.
+Never include: keys, tokens, passwords, connection strings, customer or personal data, text from private documents, host names, IP addresses, cloud project, bucket or account names, log lines, or an employer's confidential incident details; describe the system's shape and scale instead. Work without a pull request defaults to visibility private unless the repository is public. Links are stored and never fetched; a private project's repository is withheld from model providers.
 candidate_role says what the candidate did: designed, implemented, directed or reviewed. Do not overstate it.
 Use amends with a note id to correct a pending note, and dry_run to check a note without storing it.`;
 
@@ -66,37 +67,61 @@ export const listWorkDescription =
 
 export const guideText = `# Redakloop work journal: what to record
 
-Record notable work that a hiring manager would ask about, once it has shipped. A note is evidence for the candidate to review, never a CV claim.
+Record notable work that a hiring manager would ask about, once it is resolved or understood. It need not end in a pull request: a bug hunted down, a performance problem explained, or a sign-in setup made to work proves a skill too. A note is evidence for the candidate to review, never a CV claim.
+
+## The four tests
+
+Record only when all four hold. Otherwise record nothing and say nothing.
+
+1. **A skill a job asks for:** performance, scaling or load balancing, identity and auth, data, security, infrastructure, integrations, incidents or architecture. Not chores such as rerunning CI or renaming.
+2. **Closed with proof:** shipped, or a fix verified, a cause confirmed, a setup working end to end, or a decision written down. Say how in verified_by.
+3. **The candidate's own part:** they framed the problem, chose between hypotheses or options, or did hands-on steps. Not only "go".
+4. **Not recorded yet:** call list_work first. Amend a pending note on the same topic instead of filing a second one.
+
+## Outcomes
+
+| outcome | When | The CV may say |
+| --- | --- | --- |
+| shipped (default) | Merged or released | built, shipped |
+| fixed | A fix applied and verified, no pull request | fixed, resolved |
+| diagnosed | A root cause found and confirmed | diagnosed, investigated |
+| configured | A setup working end to end | set up, integrated |
+| decided | A design decision written down | designed, chose |
+
+Every outcome but shipped needs verified_by: one sentence on how it was checked.
 
 ## Record
 
 1. "Added card payments with a hosted checkout and webhooks" after the pull request merged: category payments, technologies Stripe and TypeScript, role implemented.
 2. "Moved session storage from Redis to Postgres with no downtime" after the release: category migration, a metric only if it was measured, with how_measured.
-3. "Designed the event schema the three services now share" after the design was accepted and built: category design, role designed.
+3. "Traced slow search pages to a missing composite index" after the candidate and the agent profiled the query and confirmed the plan: outcome diagnosed, category performance, verified_by "query plan showed a sequential scan; the same query under the same load ran in 180 ms with the index on a copy".
+4. "Set up OAuth sign-in for assistant connectors against a self-hosted identity provider" once a live sign-in worked from both assistants: outcome configured, category security, verified_by "signed in and listed the tools from both assistants".
+5. "Chose Postgres full-text search with vectors over a separate search service" once the decision was written in an ADR: outcome decided, category design, role designed.
 
 ## Write the summary as evidence
 
-Say the problem, what shipped in plain words, and the outcome or scale. Library and internal names go in technologies, not the summary.
+Say the problem, what was done in plain words, and the outcome or scale. Library and internal names go in technologies, not the summary.
 
 - Good: "Candidates waited for a support agent to change plans. Added self-serve plan changes with prorated card charges; plan-change tickets fell by about half in the first month."
+- Good: "An API behind a load balancer dropped about 1% of requests at peak. Traced it to an idle timeout shorter than the upstream keep-alive and confirmed it under load."
 - Bad: "Wired the BillingService to the Stripe SDK via a new PlanChangeHandler and added a pg-boss job for proration." It names parts, not the problem or the result.
 
-## One note per feature
+## One note per topic
 
-Record one note per user-visible feature, integration or migration. A small unrelated change gets its own note, or none if it is not notable; never fold it into a bigger note.
+Record one note per feature, integration, migration or investigated problem. Set dedupe_key to topic:<repository or project>/<short-slug>; a later session on the same topic amends the pending note. A small unrelated change gets its own note, or none if it is not notable; never fold it into a bigger note.
 
 ## Do not record
 
 1. A typo fix, a lint fix or a dependency bump.
-2. Work that is still on a branch, or that was reverted.
+2. Work still on a branch without a verified result, an open investigation, or work that was reverted.
 3. Anything the candidate only watched, or a role larger than what they did.
 
 ## Never include
 
-Keys, tokens, passwords, connection strings, customer data, personal data or private document text. Links are stored, never fetched. For a private project, set visibility to private: its repository and links stay out of model input.
+Keys, tokens, passwords, connection strings, customer data, personal data or private document text. Host names, IP addresses, cloud project, bucket, instance or account names, log lines and an employer's confidential incident details: describe the system's shape and scale instead ("a Postgres-backed API at about 300 requests per second"). Links are stored, never fetched. Work without a pull request defaults to visibility private; for a private project its repository and links stay out of model input.
 `;
 
-export const logNotableWorkPrompt = `Look at what was merged or released in this session. If any of it is notable work by the record rule of draftloop://work-journal/guide, call list_work for the project first, then record_work once per user-visible feature that is not already recorded, with a summary that says the problem, what shipped and the outcome. Ask the candidate when their role or the project's visibility is unclear. If nothing is notable, record nothing and say so.`;
+export const logNotableWorkPrompt = `Look at what this session merged, released, fixed, diagnosed, set up or decided. If any of it passes the four tests of draftloop://work-journal/guide, call list_work for the project first, then record_work once per topic that is not already recorded, with its outcome, verified_by unless it shipped, and a summary that says the problem, what was done and the result. Ask the candidate when their role or the project's visibility is unclear. If nothing is notable, record nothing and say so.`;
 
 /**
  * What the agent is told when a call fails: the code, one sentence, and whether trying again later
