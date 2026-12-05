@@ -1,5 +1,6 @@
 import { helpGuideResponseSchema } from "@draft-loop/schemas/help-guide";
-import { helpGuide, searchHelpGuide } from "@draft-loop/user-guide";
+import { rankGuideSections } from "@draft-loop/support";
+import { type HelpGuide, helpGuide, searchHelpGuide } from "@draft-loop/user-guide";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
@@ -15,6 +16,16 @@ const guideQuery = z.strictObject({
     .optional()
     .describe("Words to search for; leave it out for the whole guide."),
 });
+
+/**
+ * The sections that answer a query: those matching every word, or, when a question in plain
+ * words matches none that way, the best three for its subject words, as the support assistant
+ * ranks them. An agent passes "how do I buy more credits" as readily as "credits".
+ */
+function sectionsFor(guide: HelpGuide, query: string) {
+  const strict = searchHelpGuide(guide, query);
+  return strict.length > 0 ? strict : rankGuideSections(guide, query);
+}
 
 type GuideRequest = FastifyRequest<{ Querystring: z.infer<typeof guideQuery> }>;
 
@@ -45,13 +56,11 @@ export function registerHelpRoutes(parent: FastifyInstance): void {
       language,
       intro: guide.intro,
       query,
-      sections: (query === null ? guide.sections : searchHelpGuide(guide, query)).map(
-        (section) => ({
-          id: section.id,
-          title: section.title,
-          paragraphs: [...section.paragraphs],
-        }),
-      ),
+      sections: (query === null ? guide.sections : sectionsFor(guide, query)).map((section) => ({
+        id: section.id,
+        title: section.title,
+        paragraphs: [...section.paragraphs],
+      })),
     });
   };
 
@@ -61,7 +70,7 @@ export function registerHelpRoutes(parent: FastifyInstance): void {
       schema: {
         summary: "Read or search the user guide",
         description:
-          "The guide the Help button shows, in English or French. With `q`, only the sections that match every word, best first; accents and case do not matter.",
+          'The guide the Help button shows, in English or French. With `q`, the sections that match every word, best first; when none does, the three that best match the query\'s subject words, without words such as "how" or "my". Accents and case do not matter.',
         querystring: guideQuery,
         response: responses,
       },

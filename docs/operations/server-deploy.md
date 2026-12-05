@@ -253,7 +253,7 @@ work the waitlist, invites and feedback
 - **Trail:** each write logs one `audit` line with ids, plan id, numbers and
   the reason code, and no free text.
 
-Members see the plan, limits, balance and an 80% `warning` at
+Members see the plan, limits, balance and a low-balance `warning` at
 `GET /v1/organisation/credits`. An organisation with no plan is refused with
 403 `plan_required`. Going past seats or the record limit answers 409
 `plan_limit_reached`.

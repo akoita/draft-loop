@@ -84,7 +84,9 @@ Each refusal by a limit logs a `support_limited` warning with the reason, the
 member id and the organisation id, never the question.
 
 An agent calls `search_help` with a question's words, or reads the whole
-guide from `draftloop://help/guide/en` or `/fr` as Markdown.
+guide from `draftloop://help/guide/en` or `/fr` as Markdown. When no section
+holds every word, as with a question in plain words, the API answers with the
+three sections that best match its subject words.
 
 ## How to test it
 

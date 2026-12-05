@@ -6220,7 +6220,7 @@
           },
           "warning": {
             "type": "boolean",
-            "description": "True once `used` is at least 80% of `allowance`."
+            "description": "True once `remaining`, grants included, is at most the last 20% of `allowance`."
           },
           "creditPacks": {
             "type": "array",
@@ -10939,7 +10939,7 @@
           },
           "warning": {
             "type": "boolean",
-            "description": "True once at least 80% of the allowance is used."
+            "description": "True once what a run can still draw on, grants included, is at most the last 20% of the allowance."
           }
         },
         "required": [
@@ -17641,7 +17641,7 @@
           },
           "warning": {
             "type": "boolean",
-            "description": "True once `used` is at least 80% of `allowance`."
+            "description": "True once `remaining`, grants included, is at most the last 20% of `allowance`."
           },
           "creditPacks": {
             "type": "array",
@@ -22450,7 +22450,7 @@
           },
           "warning": {
             "type": "boolean",
-            "description": "True once at least 80% of the allowance is used."
+            "description": "True once what a run can still draw on, grants included, is at most the last 20% of the allowance."
           }
         },
         "required": [
@@ -37718,7 +37718,7 @@
     "/v1/organisation/credits": {
       "get": {
         "summary": "Read the organisation's plan, limits and credit balance",
-        "description": "Any signed-in member may read it. `used` counts the period's allowance that finished runs settled and the part of `reserved` taken from it, so a started run counts at once. `warning` is true once `used` is at least 80% of `allowance`; it is never true on an unlimited plan or a zero allowance. An organisation with no plan answers 403 `plan_required`. Owner-token mode has no organisations: the route answers 404 there.",
+        "description": "Any signed-in member may read it. `used` counts the period's allowance that finished runs settled and the part of `reserved` taken from it, so a started run counts at once. `warning` is true once `remaining`, grants included, is at most the last 20% of `allowance`, so it is the allowance's 80% used only when no grant is left beyond it; it is never true on an unlimited plan or a zero allowance. An organisation with no plan answers 403 `plan_required`. Owner-token mode has no organisations: the route answers 404 there.",
         "responses": {
           "200": {
             "description": "Default Response",
@@ -40008,7 +40008,7 @@
     "/v1/help": {
       "get": {
         "summary": "Read or search the user guide",
-        "description": "The guide the Help button shows, in English or French. With `q`, only the sections that match every word, best first; accents and case do not matter.",
+        "description": "The guide the Help button shows, in English or French. With `q`, the sections that match every word, best first; when none does, the three that best match the query's subject words, without words such as \"how\" or \"my\". Accents and case do not matter.",
         "parameters": [
           {
             "schema": {

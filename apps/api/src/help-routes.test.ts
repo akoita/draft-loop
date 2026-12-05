@@ -80,6 +80,21 @@ describe("the user guide routes (#2881)", () => {
     });
   });
 
+  it("answer a question in plain words when no section matches every word", async () => {
+    const response = await app.inject({
+      method: "GET",
+      url: `/v1/help?q=${encodeURIComponent("how do I buy more credits")}`,
+      headers: owner,
+    });
+
+    expect(response.statusCode).toBe(200);
+    const sections = response.json().sections as { id: string }[];
+    expect(sections[0]?.id).toBe("credits");
+    expect(sections.length).toBeLessThanOrEqual(3);
+    const unknown = await app.inject({ method: "GET", url: "/v1/help?q=zebra", headers: owner });
+    expect(unknown.json().sections).toEqual([]);
+  });
+
   it("refuse a caller without a credential and an unknown language", async () => {
     expect((await app.inject({ method: "GET", url: "/v1/help" })).statusCode).toBe(401);
     const german = await app.inject({ method: "GET", url: "/v1/help?language=de", headers: owner });

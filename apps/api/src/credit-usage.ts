@@ -5,6 +5,17 @@ import type { FastifyBaseLogger } from "fastify";
 export const creditWarningPercent = 80;
 
 /**
+ * Whether the organisation is running low: what a run can still draw on, allowance and grants
+ * together, is at most the last 20% of the allowance. Without grants it is the allowance's 80%
+ * used; with grants left beyond that, the organisation is not low, so the screen and an agent do
+ * not say so while operator credits remain (an allowance of 3 used with 18 granted left is not
+ * low). A zero allowance never warns.
+ */
+function runningLow(remaining: number, allowance: number): boolean {
+  return allowance > 0 && remaining * 100 <= allowance * (100 - creditWarningPercent);
+}
+
+/**
  * How much of the period's allowance is committed.
  *
  * `used` is the credits of the current period's allowance that runs have settled plus the part of
@@ -16,12 +27,25 @@ export const creditWarningPercent = 80;
  */
 export function creditUsage(balance: CreditBalance): {
   readonly used: number;
+  /** The allowance's 80% is used, whatever grants remain: the operator's alert threshold. */
+  readonly allowanceWarning: boolean;
+  /** The balance is running low, grants included: what the member and an agent are told. */
   readonly warning: boolean;
 } {
-  if (balance.unlimited) return { used: balance.allowanceUsed + balance.reserved, warning: false };
+  if (balance.unlimited) {
+    return {
+      used: balance.allowanceUsed + balance.reserved,
+      allowanceWarning: false,
+      warning: false,
+    };
+  }
   const allowanceLeft = balance.remaining - balance.grantsRemaining;
   const used = Math.min(balance.allowance, Math.max(0, balance.allowance - allowanceLeft));
-  return { used, warning: reachesWarning(used, balance.allowance) };
+  return {
+    used,
+    allowanceWarning: reachesWarning(used, balance.allowance),
+    warning: runningLow(balance.remaining, balance.allowance),
+  };
 }
 
 /** Whether `used` is at least 80% of the allowance; whole numbers only, a zero allowance never warns. */
@@ -44,7 +68,7 @@ export interface CreditCrossings {
 export function creditCrossings(before: CreditBalance, after: CreditBalance): CreditCrossings {
   if (after.unlimited || before.unlimited) return { warning: false, exhausted: false };
   return {
-    warning: !creditUsage(before).warning && creditUsage(after).warning,
+    warning: !creditUsage(before).allowanceWarning && creditUsage(after).allowanceWarning,
     exhausted: before.remaining > 0 && after.remaining <= 0,
   };
 }

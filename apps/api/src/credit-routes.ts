@@ -70,7 +70,9 @@ const memberCreditsSchema = z
       .describe("What a new run can still draw on, allowance and grants; null when unlimited."),
     warning: z
       .boolean()
-      .describe(`True once \`used\` is at least ${creditWarningPercent}% of \`allowance\`.`),
+      .describe(
+        `True once \`remaining\`, grants included, is at most the last ${100 - creditWarningPercent}% of \`allowance\`.`,
+      ),
     creditPacks: z
       .array(
         z.object({
@@ -219,7 +221,7 @@ export function registerMemberCreditsRoute(
     {
       schema: {
         summary: "Read the organisation's plan, limits and credit balance",
-        description: `Any signed-in member may read it. \`used\` counts the period's allowance that finished runs settled and the part of \`reserved\` taken from it, so a started run counts at once. \`warning\` is true once \`used\` is at least ${creditWarningPercent}% of \`allowance\`; it is never true on an unlimited plan or a zero allowance. An organisation with no plan answers 403 \`plan_required\`. Owner-token mode has no organisations: the route answers 404 there.`,
+        description: `Any signed-in member may read it. \`used\` counts the period's allowance that finished runs settled and the part of \`reserved\` taken from it, so a started run counts at once. \`warning\` is true once \`remaining\`, grants included, is at most the last ${100 - creditWarningPercent}% of \`allowance\`, so it is the allowance's ${creditWarningPercent}% used only when no grant is left beyond it; it is never true on an unlimited plan or a zero allowance. An organisation with no plan answers 403 \`plan_required\`. Owner-token mode has no organisations: the route answers 404 there.`,
         response: { 200: memberCreditsSchema, 403: apiErrorSchema, 404: apiErrorSchema },
       },
     },

@@ -365,11 +365,11 @@ A job for a run with no reservation, as in owner-token mode, does nothing.
   `unlimited`. With no plan it answers 403 `plan_required`, and in owner-token
   mode 404.
 
-| Field      | Meaning                                                                                                                                                        |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `used`     | Credits finished runs settled from the allowance, plus the part of `reserved` taken from it, so a started run counts at once. Operator grants are not counted. |
-| `reserved` | The total held, from the allowance and grants                                                                                                                  |
-| `warning`  | True once `used` is at least 80% of `allowance`. Never true on an unlimited plan or a zero allowance, which answer `null` for `allowance` and `remaining`.     |
+| Field      | Meaning                                                                                                                                                                |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `used`     | Credits finished runs settled from the allowance, plus the part of `reserved` taken from it, so a started run counts at once. Operator grants are not counted.         |
+| `reserved` | The total held, from the allowance and grants                                                                                                                          |
+| `warning`  | True once `remaining`, grants included, is at most 20% of `allowance`: the allowance 80% used with no grant left. Never true on an unlimited plan or a zero allowance. |
 
 ### Credit alerts
 
