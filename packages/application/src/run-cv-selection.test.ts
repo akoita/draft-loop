@@ -1,0 +1,112 @@
+import type { ContextSnapshot } from "@draft-loop/domain";
+import type { JsonObject, ModelResponse } from "@draft-loop/providers";
+import { createMemoryAccomplishmentLedgerStore } from "@draft-loop/storage/accomplishment-ledgers";
+import { fixtureAccomplishmentLedger } from "@draft-loop/storage/accomplishment-ledgers-conformance";
+import { describe, expect, it } from "vitest";
+
+import {
+  cvSelectionEnabled,
+  cvSelectionEventType,
+  type RunCvSelectionHookDependencies,
+  runCvSelectionHook,
+} from "./run-cv-selection.js";
+import type { GradeCall } from "./run-requirement-evidence-grade.js";
+
+// Fictional roles, accomplishments and requirements only.
+const reference = { profileId: "profile-1", version: 5, checksum: "a".repeat(64) };
+const context = {
+  candidateProfileReference: reference,
+  requirements: [{ id: "r-billing", text: "Event sourcing for billing", priority: "critical" }],
+} as unknown as Pick<ContextSnapshot, "requirements" | "candidateProfileReference">;
+const facts = [
+  { id: "fact-role", subjectId: "employment-1", category: "role" as const, value: "Engineer" },
+  { id: "fact-date", subjectId: "employment-1", category: "date" as const, value: "2020 - 2024" },
+];
+const billed = {
+  usage: { inputTokens: 10, outputTokens: 5, totalTokens: 15 },
+  cost: { estimatedUsd: 0.002 },
+};
+const supports: GradeCall = async () =>
+  ({
+    output: {
+      grades: [{ requirementId: "r-billing", chunkId: "a1", grade: "supports", reason: "Did it." }],
+    },
+    ...billed,
+  }) as unknown as ModelResponse<JsonObject>;
+
+async function setup(ledgerProfileVersion?: number) {
+  const events: { eventType: string; entityId: string; payload: unknown }[] = [];
+  const accomplishmentLedgers = createMemoryAccomplishmentLedgerStore();
+  if (ledgerProfileVersion !== undefined) {
+    await accomplishmentLedgers.insert("ws", fixtureAccomplishmentLedger(1, ledgerProfileVersion));
+  }
+  const deps: RunCvSelectionHookDependencies = {
+    storage: {
+      appendAuditEvent: async (event) => {
+        events.push(event);
+        return event as never;
+      },
+      accomplishmentLedgers,
+    },
+    workspaceId: "ws",
+    context,
+    loadFacts: async () => facts,
+    now: () => "2026-12-06T10:00:00.000Z",
+  };
+  return { deps, events };
+}
+
+describe("run CV selection", () => {
+  it("is off unless the setting is on", async () => {
+    expect(cvSelectionEnabled({})).toBe(false);
+    expect(cvSelectionEnabled({ DRAFT_LOOP_CV_SELECTION: " ON " })).toBe(true);
+    const { deps } = await setup(5);
+    expect(runCvSelectionHook(deps, false)).toBeUndefined();
+  });
+
+  it("selects from the pinned version's ledger once, records it and returns the bill", async () => {
+    const { deps, events } = await setup(5);
+    const hook = runCvSelectionHook(deps, true);
+    let calls = 0;
+    const call: GradeCall = async (request) => {
+      calls += 1;
+      return supports(request);
+    };
+    expect(await hook?.select("run-1", call)).toEqual(billed);
+    expect(await hook?.select("run-1", call)).toBeUndefined();
+    expect(calls).toBe(1);
+    expect(events).toHaveLength(1);
+    expect(events[0]?.eventType).toBe(cvSelectionEventType);
+    expect(events[0]?.payload).toMatchObject({
+      status: "selected",
+      selection: {
+        ledger: { id: "ledger-1", version: 1 },
+        items: [{ entryId: "a1", tier: "must-include" }],
+      },
+    });
+  });
+
+  it("says why there is no selection when the ledger is missing or stale", async () => {
+    const missing = await setup();
+    await runCvSelectionHook(missing.deps, true)?.select("run-1", supports);
+    expect(missing.events[0]?.payload).toEqual({ status: "none", reason: "no-ledger" });
+    const stale = await setup(4);
+    await runCvSelectionHook(stale.deps, true)?.select("run-1", supports);
+    expect(stale.events[0]?.payload).toEqual({ status: "none", reason: "stale-ledger" });
+  });
+
+  it("records a failure without failing the run", async () => {
+    const { deps, events } = await setup(5);
+    const hook = runCvSelectionHook(
+      {
+        ...deps,
+        loadFacts: async () => {
+          throw new Error("profile changed");
+        },
+      },
+      true,
+    );
+    expect(await hook?.select("run-1", supports)).toBeUndefined();
+    expect(events[0]?.payload).toEqual({ status: "none", reason: "failed" });
+  });
+});

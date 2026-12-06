@@ -47,7 +47,7 @@ import {
 import * as providerArtifactInput from "./provider-artifact-input.js";
 import type { PreferredRequirementEvidence } from "./requirement-achievement-plan.js";
 import type { GradedRequirementEvidenceMap } from "./requirement-evidence-grade.js";
-import { responseExecution } from "./response-execution.js";
+import { responseExecution, withBilledCall } from "./response-execution.js";
 import { type RecordCallEvidence, reportCallEvidence } from "./run-call-evidence.js";
 import { criticOutputBudget } from "./run-model-profiles.js";
 import {
@@ -314,29 +314,5 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
       };
       return withBilledCall(responseExecution(response, merged), billed);
     },
-  };
-}
-
-const sumCounts = (left: number | undefined, right: number | undefined) =>
-  left === undefined && right === undefined ? undefined : (left ?? 0) + (right ?? 0);
-
-/** Add the check calls' tokens and cost to an execution, so the record carries every call. */
-function withBilledCall<T>(
-  execution: AgentExecution<T>,
-  call: Pick<ModelResponse<JsonObject>, "usage" | "cost">,
-): AgentExecution<T> {
-  const cached = sumCounts(execution.cachedInputTokens, call.usage.cachedInputTokens);
-  const written = sumCounts(execution.cacheWriteInputTokens, call.usage.cacheWriteInputTokens);
-  return {
-    ...execution,
-    inputTokens: execution.inputTokens + call.usage.inputTokens,
-    outputTokens: execution.outputTokens + call.usage.outputTokens,
-    totalTokens: execution.totalTokens + call.usage.totalTokens,
-    ...(cached === undefined ? {} : { cachedInputTokens: cached }),
-    ...(written === undefined ? {} : { cacheWriteInputTokens: written }),
-    estimatedUsd:
-      execution.estimatedUsd === null || call.cost.estimatedUsd === null
-        ? null
-        : execution.estimatedUsd + call.cost.estimatedUsd,
   };
 }

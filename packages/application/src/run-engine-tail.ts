@@ -1,16 +1,24 @@
+import type { ContextSnapshot } from "@draft-loop/domain";
 import type { CoverageJudgementPlanner } from "@draft-loop/orchestrator";
-import type { AuditTrailStoragePort, RetrievalPort } from "@draft-loop/storage";
+import type { RetrievalPort } from "@draft-loop/storage";
 import type { CandidateKnowledgeSensitivityExclusions } from "./candidate-knowledge-sensitivity-exclusion.js";
+import type { EmbeddingModelTier } from "./embedding-model-install.js";
+import {
+  openRunCrossEncoder,
+  requirementEvidenceRerankEnabled,
+} from "./requirement-evidence-rerank.js";
 import { type RunRecorders, runRecorders } from "./run-application-plan.js";
 import { type RunAuthorInputTotalsSource, runAuthorInputRecorder } from "./run-author-input.js";
 import { type RunCallEvidenceModeSource, runCallEvidenceRecorder } from "./run-call-evidence.js";
 import { createRunCoverageJudgementPlanner } from "./run-coverage-judgement.js";
+import { type RunCvSelectionHookDependencies, runCvSelectionHook } from "./run-cv-selection.js";
 import type { RunOptions } from "./run-model-profiles.js";
 import {
   type RequirementEvidenceGradeHook,
   runRequirementEvidenceGradeHook,
 } from "./run-requirement-evidence-grade.js";
 import { criticEvidenceFromMap, preferredEvidenceFromMap } from "./run-requirement-evidence-map.js";
+import { openRunEmbedder, runEmbeddingModelRoot } from "./run-semantic-retrieval.js";
 
 /** The trailing, run-scoped arguments of the engine factory, in its parameter order. */
 export type RunEngineTail = readonly [
@@ -30,11 +38,18 @@ export function runEngineTail(
   retrieval:
     | (RunAuthorInputTotalsSource &
         RunCallEvidenceModeSource &
-        Parameters<typeof runRequirementEvidenceGradeHook>[0] & { readonly port: RetrievalPort })
+        Parameters<typeof runRequirementEvidenceGradeHook>[0] & {
+          readonly port: RetrievalPort;
+          readonly selectionContext?: Pick<
+            ContextSnapshot,
+            "requirements" | "candidateProfileReference"
+          >;
+          readonly retrievalModelTier?: EmbeddingModelTier;
+        })
     | undefined,
   withheld: CandidateKnowledgeSensitivityExclusions | undefined,
   root: string,
-  storage: Pick<AuditTrailStoragePort, "appendAuditEvent">,
+  storage: RunCvSelectionHookDependencies["storage"],
   workspaceId: string,
 ): RunEngineTail {
   return [
@@ -55,6 +70,7 @@ export function runEngineTail(
           options.tracer,
         ),
         recordCallEvidence: runCallEvidenceRecorder(storage, workspaceId, retrieval),
+        ...withSelection(selectionHook(retrieval, storage, workspaceId)),
       },
       runRequirementEvidenceGradeHook(retrieval, storage, workspaceId),
       preferredEvidenceFromMap(retrieval?.requirementEvidenceMap),
@@ -62,6 +78,29 @@ export function runEngineTail(
       options.criticFallback,
     ),
   ];
+}
+
+/** The run's CV selection step (#3543) when the setting is on and the run pins a profile. */
+function selectionHook(
+  retrieval: Parameters<typeof runEngineTail>[1],
+  storage: RunCvSelectionHookDependencies["storage"],
+  workspaceId: string,
+) {
+  const context = retrieval?.selectionContext;
+  if (context?.candidateProfileReference === undefined) return undefined;
+  const tier = retrieval?.retrievalModelTier;
+  return runCvSelectionHook({
+    storage,
+    workspaceId,
+    context,
+    openEmbedder: async () => {
+      if (tier === undefined) return { unavailableReason: "no-model" as const };
+      const opened = await openRunEmbedder({ tier, modelRoot: runEmbeddingModelRoot() });
+      return opened.ok ? { embedder: opened.embedder } : { unavailableReason: "no-model" as const };
+    },
+    openEncoder: async () =>
+      requirementEvidenceRerankEnabled() ? openRunCrossEncoder() : undefined,
+  });
 }
 
 function withEvidenceGrade(
@@ -79,3 +118,6 @@ function withEvidenceGrade(
     ...(criticMapEvidence === undefined ? {} : { criticMapEvidence }),
   };
 }
+
+const withSelection = (cvSelection: RunRecorders["cvSelection"]) =>
+  cvSelection === undefined ? {} : { cvSelection };

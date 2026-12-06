@@ -124,7 +124,9 @@ export async function openRunCandidateRetrieval(
     ...semanticDependencies,
   });
   // Outermost, so the picks are added to the final selection, profile facts included.
-  return withRequirementPickedEvidence(mapped, context, {
+  const picked = withRequirementPickedEvidence(mapped, context, {
     useEvidenceMap: enabledRequirementEvidenceMapUses().has("fallback"),
   });
+  // The CV selection step (#3543) reads the job and the pinned profile from the run's context.
+  return { ...picked, selectionContext: context, retrievalModelTier: retrieval.modelTier };
 }

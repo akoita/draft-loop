@@ -88,6 +88,24 @@ and a core area that serves a gap.
 
 Evidence is sent under the same short aliases as drafting.
 
+### CV selection from the ledger
+
+With `DRAFT_LOOP_CV_SELECTION=on`, the plan step first selects from the
+accomplishment ledger of the run's pinned profile version
+(`packages/application/src/run-cv-selection.ts`). It is off by default until a
+paid measure decides.
+
+1. Requirements are matched to the entries the CV may use, with the same
+   hybrid retrieval and optional cross-encoder as the requirement-evidence map.
+2. The critic model grades the pairs in one call, billed on the plan review.
+3. A fixed rule places each entry in must-include, should-include or cut, with
+   its reason, inside the profile's role frame.
+
+A `run.cv-selection` event keeps the selection, or says why there is none:
+no pinned profile, no requirements, no ledger, a ledger of an older profile
+version, or a failure. The step never fails the run, and the plan and writer
+do not read the selection yet.
+
 ### Running and resuming
 
 `packages/orchestrator/src/application-plan.ts` runs the step through the

@@ -25,6 +25,7 @@ import {
   emphasisPlanThemeSourceInstructions,
   emphasisThemeSourceInstructions,
 } from "./critic-emphasis.js";
+import type { RunCvSelectionHook } from "./run-cv-selection.js";
 
 const chunkId = "c".repeat(64);
 const otherChunkId = "d".repeat(64);
@@ -233,7 +234,11 @@ describe("critic theme source", () => {
   });
 });
 
-function plannerWith(responses: JsonObject[], authorProfile?: unknown) {
+function plannerWith(
+  responses: JsonObject[],
+  authorProfile?: unknown,
+  cvSelection?: RunCvSelectionHook,
+) {
   const requests: ModelRequest<JsonObject>[] = [];
   const context = {
     id: "context-1",
@@ -274,6 +279,7 @@ function plannerWith(responses: JsonObject[], authorProfile?: unknown) {
     author: { company: "anthropic", modelId: "a" },
     critic: { company: "openai", modelId: "c" },
     userError: (message) => new Error(message),
+    ...(cvSelection === undefined ? {} : { cvSelection }),
   });
   return { planner, requests, context };
 }
@@ -368,6 +374,32 @@ describe("provider application planner", () => {
     const profiled = plannerWith([aliased(plan)], { runtime: { maxOutputTokens: 32_768 } });
     await profiled.planner.plan(request(profiled.context));
     expect(profiled.requests[0]?.maxOutputTokens).toBe(32_768);
+  });
+
+  it("selects before the plan on the critic model and bills it on the review (#3543)", async () => {
+    const order: string[] = [];
+    const cvSelection: RunCvSelectionHook = {
+      select: async (runId, call) => {
+        order.push(`select:${runId}`);
+        await call({ systemPrompt: "s", input: {}, outputSchema: {}, outputName: "grade" });
+        return {
+          usage: { inputTokens: 100, outputTokens: 10, totalTokens: 110 },
+          cost: { estimatedUsd: 0.5 },
+        };
+      },
+    };
+    const { planner, requests, context } = plannerWith(
+      [{}, aliased(plan), { verdict: "accept", points: [] }],
+      undefined,
+      cvSelection,
+    );
+    const planned = await planner.plan(request(context));
+    expect(order).toEqual(["select:run-1"]);
+    expect(requests.map(({ model }) => model.role)).toEqual(["critic", "author"]);
+    expect(planned.totalTokens).toBe(2);
+    const reviewed = await planner.review({ ...request(context), plan });
+    expect(reviewed.totalTokens).toBe(112);
+    expect(reviewed.estimatedUsd).toBeCloseTo(0.51);
   });
 
   it("has the critic model review the plan", async () => {
