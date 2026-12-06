@@ -7,6 +7,7 @@ import {
   activityNotices as noticesForActivity,
   withNotices,
 } from "./activity-notices-model.js";
+import { pageOutOfSight, sendBrowserNotices, useBrowserNotices } from "./browser-notices.js";
 import type { FindingsReportFormat } from "./findings-report-contract.js";
 // English is active before the first render; a host may switch it with ScreensI18nProvider.
 import "./i18n.js";
@@ -1711,15 +1712,23 @@ export function App({
         // The run's own refresh and the next activity read try again.
       });
   };
-  useWorkspaceActivity(activePort.activityFeed?.read, activeWorkspaceId, (events) => {
-    const added = noticesForActivity(events, {
-      applicationName: (applicationId) => applicationSummaries[applicationId]?.name ?? null,
-      applicationOfRun: (runId) => (runId === openRunId ? loadedApplicationId : null),
-    });
-    setActivityNotices((current) => withNotices(current, added));
-    setActivityRevision((current) => current + 1);
-    if (activityTouchesRun(events, openRunId)) reloadOpenReview();
-  });
+  // With browser notifications on (#3561), a hidden tab reads too and tells the system.
+  const [browserNotices] = useBrowserNotices();
+  useWorkspaceActivity(
+    activePort.activityFeed?.read,
+    activeWorkspaceId,
+    (events) => {
+      const added = noticesForActivity(events, {
+        applicationName: (applicationId) => applicationSummaries[applicationId]?.name ?? null,
+        applicationOfRun: (runId) => (runId === openRunId ? loadedApplicationId : null),
+      });
+      setActivityNotices((current) => withNotices(current, added));
+      setActivityRevision((current) => current + 1);
+      if (activityTouchesRun(events, openRunId)) reloadOpenReview();
+      if (pageOutOfSight()) sendBrowserNotices(added, openActivityNotice);
+    },
+    browserNotices === "on",
+  );
   const dismissActivityNotice = (key: string) =>
     setActivityNotices((current) => current.filter((notice) => notice.key !== key));
   /** Opens a notice's application on its run, reading the list when the screen has not yet. */

@@ -5,7 +5,11 @@ import type {
   WorkspaceActivityEvent,
   WorkspaceActivityReadResult,
 } from "./activity-feed-contract.js";
-import { type ActivityNotice, activityPollIntervalMs } from "./activity-notices-model.js";
+import {
+  type ActivityNotice,
+  activityPollIntervalMs,
+  hiddenActivityPollIntervalMs,
+} from "./activity-notices-model.js";
 
 /** Reads the workspace's activity after a cursor; null starts from now. */
 export type ReadWorkspaceActivity = (
@@ -16,13 +20,16 @@ export type ReadWorkspaceActivity = (
 /**
  * Reads the workspace's activity (#3560) every `activityPollIntervalMs` while the tab is visible,
  * and at once when it becomes visible or focused again, so an agent's change or a run reaching
- * approval shows without a reload. A hidden tab reads nothing. The first read only sets the
- * cursor, so opening the screen never replays older events. A failed read waits for the next one.
+ * approval shows without a reload. A hidden tab reads nothing, unless `whileHidden` (the person
+ * turned browser notifications on, #3561): then it reads every `hiddenActivityPollIntervalMs`.
+ * The first read only sets the cursor, so opening the screen never replays older events. A failed
+ * read waits for the next one.
  */
 export function useWorkspaceActivity(
   read: ReadWorkspaceActivity | undefined,
   workspaceId: string | null,
   onEvents: (events: readonly WorkspaceActivityEvent[]) => void,
+  whileHidden = false,
 ): void {
   const onEventsRef = useRef(onEvents);
   onEventsRef.current = onEvents;
@@ -31,8 +38,12 @@ export function useWorkspaceActivity(
     let active = true;
     let loading = false;
     let cursor: number | null = null;
+    let lastRead = 0;
     const poll = async () => {
-      if (loading || document.visibilityState === "hidden") return;
+      const hidden = document.visibilityState === "hidden";
+      if (loading || (hidden && !whileHidden)) return;
+      if (hidden && Date.now() - lastRead < hiddenActivityPollIntervalMs) return;
+      lastRead = Date.now();
       loading = true;
       try {
         const page = await read(workspaceId, cursor);
@@ -59,7 +70,7 @@ export function useWorkspaceActivity(
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("focus", onVisible);
     };
-  }, [read, workspaceId]);
+  }, [read, workspaceId, whileHidden]);
 }
 
 export interface ActivityNoticesProps {
