@@ -12405,41 +12405,130 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   color: var(--text-3);
 }
 
-/* Copy or download a draft version (#3425): a disclosure in the page flow above the draft. */
-.draft-version-actions {
-  margin-block: var(--space-2);
+/* Copy or download a draft version (#3425): a small pill of icon buttons in the column header. */
+.pane-heading-end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
-.draft-version-actions summary {
-  width: fit-content;
-  padding-block: var(--space-2);
-  cursor: pointer;
+.draft-version-actions {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-inline-size: 0;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px;
+  color: var(--text-3);
+  background: var(--surface);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+/* The icons stay faint until the column is in use; no opacity, so the open panel stays solid. */
+.diff-column:hover .draft-version-icon,
+.draft-version-actions:focus-within .draft-version-icon {
   color: var(--text-2);
 }
 
-.draft-version-actions-items {
-  display: grid;
-  gap: var(--space-2);
-  margin-top: var(--space-1);
-}
-
-.draft-version-actions-items > p {
-  margin: 0;
-}
-
-.draft-version-format {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
+.draft-version-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
   border: 0;
-  margin: 0;
+  border-radius: 999px;
   padding: 0;
+  color: var(--text-4);
+  background: transparent;
+  cursor: pointer;
+  list-style: none;
+  transition: color var(--dur-fast) var(--ease);
 }
 
-.draft-version-buttons {
+.draft-version-icon::-webkit-details-marker {
+  display: none;
+}
+
+.diff-column .draft-version-icon:hover,
+.draft-version-more[open] > .draft-version-icon {
+  color: var(--text-1);
+  background: var(--surface-3);
+}
+
+.draft-version-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.draft-version-panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  display: grid;
+  width: max-content;
+  max-width: min(280px, 80vw);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: var(--space-1);
+  color: var(--text-1);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  text-align: left;
+}
+
+.draft-version-panel > button,
+.draft-version-panel > label {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.draft-version-panel > button:hover,
+.draft-version-panel > label:hover {
+  background: var(--surface-3);
+}
+
+.draft-version-panel > hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: var(--space-1) 0;
+}
+
+.draft-version-panel > p {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  color: var(--text-3);
+  font-size: var(--text-micro);
+  line-height: 1.4;
+  white-space: normal;
+}
+
+.draft-version-status {
+  padding-inline: var(--space-2);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+/* Phones: each icon gets a finger-sized target (#2948). */
+@media (max-width: 640px) {
+  .draft-version-icon {
+    width: 40px;
+    height: 40px;
+  }
 }
 
 /* Phones: every control a finger taps gets at least 44px of hit area (#2948). Buttons, selects

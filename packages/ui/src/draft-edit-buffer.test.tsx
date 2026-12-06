@@ -109,7 +109,8 @@ describe("the draft's edit lock (#1925)", () => {
       <ReviewWorkspace state={fixture} onAction={() => undefined} />,
     );
     expect(html).toContain("editable</span>");
-    expect(html).toContain("Edits you make here are applied when you approve");
+    // The edit note waits for the first edit.
+    expect(html).not.toContain("Your edits apply when you approve");
   });
 
   it("locks the draft while a round runs", () => {
@@ -161,6 +162,6 @@ describe("the draft's edit lock (#1925)", () => {
     );
     expect(html).toContain("read-only</span>");
     expect(html).toContain("This draft is approved; edits are closed.");
-    expect(html).not.toContain("Edits you make here are applied when you approve");
+    expect(html).not.toContain("Your edits apply when you approve");
   });
 });

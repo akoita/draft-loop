@@ -61,8 +61,10 @@ describe("draft version export", () => {
     const plain = renderToStaticMarkup(
       <DraftVersionActions artifact={state.artifact} runId="run-1" />,
     );
-    expect(plain).toContain(`Copy or download v${state.artifact.version}`);
-    expect(plain).not.toContain("With my unsaved edits");
+    expect(plain).toContain(`aria-label="Copy v${state.artifact.version} as Markdown"`);
+    expect(plain).toContain(`aria-label="Download v${state.artifact.version} as Markdown"`);
+    expect(plain).toContain("Copy as plain text");
+    expect(plain).not.toContain("Include my unsaved edits");
     const editing = renderToStaticMarkup(
       <DraftVersionActions
         artifact={state.artifact}
@@ -70,11 +72,17 @@ describe("draft version export", () => {
         unsavedText={(_, saved) => saved}
       />,
     );
-    expect(editing).toContain("With my unsaved edits");
+    expect(editing).toContain("Include my unsaved edits");
   });
 
-  it("appears above the draft on the review screen", () => {
+  it("sits in the draft column's header, not in its own row above the draft", () => {
     const html = renderToStaticMarkup(<ReviewWorkspace state={state} onAction={() => undefined} />);
-    expect(html).toContain("draft-version-actions");
+    expect(html).toMatch(/class="pane-heading-end">.*?class="draft-version-actions"/s);
+    expect(html).not.toMatch(/doc-toolbar-note">[^<]*Copy or download/);
+  });
+
+  it("keeps the edit note out of the toolbar until the person edits", () => {
+    const html = renderToStaticMarkup(<ReviewWorkspace state={state} onAction={() => undefined} />);
+    expect(html).not.toContain("Edits you make here are applied when you approve");
   });
 });

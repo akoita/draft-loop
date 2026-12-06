@@ -2772,14 +2772,16 @@ msgid "Copied."
 msgstr "Copied."
 
 #: packages/ui/src/agent-setup.tsx
-#: packages/ui/src/draft-version-actions.tsx
 msgid "Copy"
 msgstr "Copy"
 
-#. placeholder {0}: artifact.version
 #: packages/ui/src/draft-version-actions.tsx
-msgid "Copy or download v{0}"
-msgstr "Copy or download v{0}"
+msgid "Copy as plain text"
+msgstr "Copy as plain text"
+
+#: packages/ui/src/draft-version-actions.tsx
+msgid "Copy or download v{version}"
+msgstr "Copy or download v{version}"
 
 #: packages/ui/src/agent-setup.tsx
 msgid "Copy the configuration into your agent."
@@ -2788,6 +2790,10 @@ msgstr "Copy the configuration into your agent."
 #: packages/ui/src/agent-setup.tsx
 msgid "Copy token"
 msgstr "Copy token"
+
+#: packages/ui/src/draft-version-actions.tsx
+msgid "Copy v{version} as Markdown"
+msgstr "Copy v{version} as Markdown"
 
 #: packages/ui/src/draft-version-actions.tsx
 msgid "Copying failed; use Download instead."
@@ -3353,9 +3359,12 @@ msgid "Done speaking"
 msgstr "Done speaking"
 
 #: apps/web/src/evidence-panels.tsx
-#: packages/ui/src/draft-version-actions.tsx
 msgid "Download"
 msgstr "Download"
+
+#: packages/ui/src/draft-version-actions.tsx
+msgid "Download as plain text (.txt)"
+msgstr "Download as plain text (.txt)"
 
 #: apps/web/src/record-actions.tsx
 msgid "Download everything"
@@ -3382,6 +3391,10 @@ msgstr "Download PDF"
 #: packages/ui/src/findings-report-download.tsx
 msgid "Download report"
 msgstr "Download report"
+
+#: packages/ui/src/draft-version-actions.tsx
+msgid "Download v{version} as Markdown"
+msgstr "Download v{version} as Markdown"
 
 #: apps/web/src/application-material.tsx
 #: packages/ui/src/cover-letter-annotated-screen.tsx
@@ -3627,10 +3640,6 @@ msgstr "Editing reviewed version {0}. Saving creates a new draft; this reviewed 
 #: packages/ui/src/writing-policy-editor.tsx
 msgid "Editing version {savedVersion}. Saving creates a new version and applies it to future runs; earlier versions stay in the history."
 msgstr "Editing version {savedVersion}. Saving creates a new version and applies it to future runs; earlier versions stay in the history."
-
-#: packages/ui/src/review.tsx
-msgid "Edits you make here are applied when you approve; the critic has not reviewed them."
-msgstr "Edits you make here are applied when you approve; the critic has not reviewed them."
 
 #: packages/ui/src/career-interview-model.ts
 msgid "Education and training"
@@ -4176,6 +4185,10 @@ msgstr "for a spreadsheet"
 msgid "For an interview of an hour or more: adds the market, a requirement matrix, stories, twelve questions and a checklist. About US$0.30 to 0.40, at most US$0.40."
 msgstr "For an interview of an hour or more: adds the market, a requirement matrix, stories, twelve questions and a checklist. About US$0.30 to 0.40, at most US$0.40."
 
+#: packages/ui/src/draft-version-actions.tsx
+msgid "For checking only: the file is marked as a draft. Export the CV from the Export step."
+msgstr "For checking only: the file is marked as a draft. Export the CV from the Export step."
+
 #: apps/web/src/records.tsx
 msgid "For example: Amina Diallo"
 msgstr "For example: Amina Diallo"
@@ -4196,10 +4209,6 @@ msgstr "For example: the hiring team"
 msgid "For example: they asked me to prepare a short case"
 msgstr "For example: they asked me to prepare a short case"
 
-#: packages/ui/src/draft-version-actions.tsx
-msgid "For investigation: the file says it is a draft, not approved. Exporting the CV is still the Export step."
-msgstr "For investigation: the file says it is a draft, not approved. Exporting the CV is still the Export step."
-
 #: packages/ui/src/findings-report-download.tsx
 msgid "for tools and agents"
 msgstr "for tools and agents"
@@ -4209,7 +4218,6 @@ msgid "Formal"
 msgstr "Formal"
 
 #: apps/web/src/interview-guide.tsx
-#: packages/ui/src/draft-version-actions.tsx
 msgid "Format"
 msgstr "Format"
 
@@ -4797,6 +4805,10 @@ msgstr "In use"
 #: packages/ui/src/cover-letter-annotated-screen.tsx
 msgid "In your own words: {percent}%"
 msgstr "In your own words: {percent}%"
+
+#: packages/ui/src/draft-version-actions.tsx
+msgid "Include my unsaved edits"
+msgstr "Include my unsaved edits"
 
 #: packages/ui/src/review.tsx
 msgid "Independence claim recorded"
@@ -5427,7 +5439,6 @@ msgstr "Mark reviewed"
 msgid "Mark the job brief reviewed before starting a run."
 msgstr "Mark the job brief reviewed before starting a run."
 
-#: packages/ui/src/draft-version-actions.tsx
 #: packages/ui/src/findings-report-download.tsx
 msgid "Markdown"
 msgstr "Markdown"
@@ -5645,6 +5656,10 @@ msgstr "more in the queue"
 #: packages/ui/src/model-profile-picker.tsx
 msgid "More reasoning usually costs more and can improve the draft or the review."
 msgstr "More reasoning usually costs more and can improve the draft or the review."
+
+#: packages/ui/src/draft-version-actions.tsx
+msgid "More ways to copy v{version}"
+msgstr "More ways to copy v{version}"
 
 #: packages/ui/src/advanced-options.tsx
 msgid "Most people never need these."
@@ -7105,10 +7120,6 @@ msgstr "Pick the writer and reviewer yourself."
 #: apps/web/src/landing.tsx
 msgid "Places open in small groups, so we can help each tester well. Access opens soon: join the waitlist and we will email you when your place is ready."
 msgstr "Places open in small groups, so we can help each tester well. Access opens soon: join the waitlist and we will email you when your place is ready."
-
-#: packages/ui/src/draft-version-actions.tsx
-msgid "Plain text"
-msgstr "Plain text"
 
 #: apps/web/src/operator.tsx
 msgid "Plan"
@@ -12133,10 +12144,6 @@ msgstr "Why it is there"
 msgid "Will acknowledge on save"
 msgstr "Will acknowledge on save"
 
-#: packages/ui/src/draft-version-actions.tsx
-msgid "With my unsaved edits"
-msgstr "With my unsaved edits"
-
 #: packages/ui/src/run-switcher.tsx
 msgid "with…"
 msgstr "with…"
@@ -12568,6 +12575,10 @@ msgstr "Your edit in review round {0} of an application"
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "Your edit while reviewing an application"
 msgstr "Your edit while reviewing an application"
+
+#: packages/ui/src/review.tsx
+msgid "Your edits apply when you approve; the critic won't review them."
+msgstr "Your edits apply when you approve; the critic won't review them."
 
 #: apps/web/src/waitlist-model.ts
 msgid "Your email address could not be confirmed just now. Open the link again in a few minutes."

@@ -40,7 +40,7 @@ describe("the candidate's edits at approval", () => {
       <ReviewWorkspace state={withEditedFirstBlock(fixture)} onAction={() => undefined} />,
     );
     expect(html).toContain('<span class="block-edited-flag">edited</span>');
-    expect(html).toContain("Edits you make here are applied when you approve");
+    expect(html).toContain("Your edits apply when you approve; the critic won&#x27;t review them.");
     expect(
       renderToStaticMarkup(<ReviewWorkspace state={fixture} onAction={() => undefined} />),
     ).not.toContain('<span class="block-edited-flag">edited</span>');
