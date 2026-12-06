@@ -656,6 +656,15 @@ of them, the draft carries one blocking `thin-draft` finding with both counts.
 The comparison needs the rejected proposal in process memory, so it is skipped
 after a restart.
 
+Every dated role of the run's reviewed profile appears in Experience (#3483).
+After each draft, full or patched, the author step reads the role frame and
+adds one blocking `experience-role-missing` finding for each dated role that no
+Experience block names. A role is named by every word of its employer, legal
+suffixes aside, or of its title when the profile gives no employer. Undated
+roles are skipped, and so is an employer the candidate's instructions name,
+since the words cannot say whether they asked to drop it. A run without a
+pinned profile, or whose profile cannot be read, checks nothing.
+
 The author step still fails with the original diagnostics when a failure is not
 confined to a block, such as a repair emptying a required section, or when no
 section would remain.

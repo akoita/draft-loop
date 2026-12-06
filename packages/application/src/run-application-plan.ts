@@ -21,6 +21,7 @@ import { CliUserError } from "./cli-user-error.js";
 import type { RunCriticFallback } from "./critic-fallback.js";
 import type { ProviderCriticAgentDependencies } from "./provider-critic-agent.js";
 import type { PreferredRequirementEvidence } from "./requirement-achievement-plan.js";
+import type { RoleFrame } from "./role-frame.js";
 import type { RecordAuthorInput } from "./run-author-input.js";
 import type { RecordCallEvidence } from "./run-call-evidence.js";
 import type { RunCvSelectionHook } from "./run-cv-selection.js";
@@ -62,6 +63,8 @@ export interface RunRecorders {
   readonly criticMapEvidence?: () => Promise<PreferredRequirementEvidence | undefined>;
   /** Selects from the profile's ledger before the plan (#3543); absent selects nothing. */
   readonly cvSelection?: RunCvSelectionHook;
+  /** The run's role frame for the writer's role presence check (#3483); absent checks none. */
+  readonly roleFrame?: () => Promise<RoleFrame | undefined>;
   /** The deployment's fallback critic (#3131); absent keeps the configured critic only. */
   readonly criticFallback?: RunCriticFallback;
 }

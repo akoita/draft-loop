@@ -1,0 +1,118 @@
+import type { ContextSnapshot } from "@draft-loop/domain";
+import type { AgentExecution } from "@draft-loop/orchestrator";
+import type { CanonicalCandidateProfileStoragePort } from "@draft-loop/storage";
+
+import { buildRoleFrame, type RoleFrame } from "./role-frame.js";
+import { loadPinnedProfile } from "./run-profile-fact-retrieval.js";
+
+type OutputFinding = NonNullable<AgentExecution<unknown>["outputFindings"]>[number];
+
+/*
+ * Every dated role appears in Experience (#3483). The role frame (#3536) lists each employment
+ * of the run's reviewed profile; after each draft, a dated role that no Experience block names
+ * is a blocking finding, so the revision restores it, at least as a role line. "Compress" never
+ * means "drop". A role is named when a block holds every word of its employer (legal suffixes
+ * aside), or of its title when the profile gives no employer. Undated roles are skipped, and so
+ * is a role whose employer the candidate's own instructions name, since the words alone cannot
+ * say whether they asked to drop it. A draft without an Experience section is left to the
+ * required-section check. No model call.
+ */
+
+export const missingRoleCode = "experience-role-missing";
+
+const legalSuffixes = new Set([
+  "sa",
+  "sas",
+  "sasu",
+  "sarl",
+  "inc",
+  "ltd",
+  "llc",
+  "gmbh",
+  "corp",
+  "plc",
+  "ag",
+  "bv",
+  "co",
+]);
+
+function words(text: string): string[] {
+  return (
+    text
+      .normalize("NFKD")
+      .replace(/\p{M}/gu, "")
+      .toLowerCase()
+      .match(/[\p{L}\p{N}]+/gu) ?? []
+  );
+}
+
+/** The words that name a role: its employer's, else its title's; empty when it has neither. */
+function nameWords(role: RoleFrame["roles"][number]): string[] {
+  const named = role.employer ?? role.role;
+  if (named === undefined) return [];
+  const all = words(named);
+  const kept = all.filter((word) => !legalSuffixes.has(word));
+  return kept.length === 0 ? all : kept;
+}
+
+function names(block: ReadonlySet<string>, wanted: readonly string[]): boolean {
+  return wanted.length > 0 && wanted.every((word) => block.has(word));
+}
+
+interface DraftShape {
+  readonly sections: readonly {
+    readonly kind: string;
+    readonly blocks: readonly { readonly text: string }[];
+  }[];
+}
+
+/** The blocking findings for dated roles of the frame that the draft's Experience leaves out. */
+export function missingRoleFindings(
+  frame: RoleFrame,
+  artifact: DraftShape,
+  candidateInstructions = "",
+): readonly OutputFinding[] {
+  const experience = artifact.sections.filter((section) => section.kind === "experience");
+  if (experience.length === 0) return [];
+  const blocks = experience.flatMap((section) =>
+    section.blocks.map((block) => new Set(words(block.text))),
+  );
+  const instructed = new Set(words(candidateInstructions));
+  const findings: OutputFinding[] = [];
+  for (const role of frame.roles) {
+    if (role.range === undefined) continue;
+    const wanted = nameWords(role);
+    if (wanted.length === 0) continue;
+    if (role.employer !== undefined && names(instructed, wanted)) continue;
+    if (blocks.some((block) => names(block, wanted))) continue;
+    const label = [role.role, role.employer].filter((part) => part !== undefined).join(", ");
+    findings.push({
+      code: missingRoleCode,
+      category: "coverage",
+      severity: "error",
+      message: `Experience leaves out your role ${label} (${role.dates}). Every dated role appears, at least as a role line: request a revision to restore it.`,
+    });
+  }
+  return findings;
+}
+
+/**
+ * The run's role frame, read once from the pinned reviewed profile; undefined when the run pins
+ * none or the read fails, so the check never fails a run.
+ */
+export function runRoleFrameLoader(
+  storage: Partial<Pick<CanonicalCandidateProfileStoragePort, "getCanonicalCandidateProfile">>,
+  workspaceId: string,
+  context: Pick<ContextSnapshot, "candidateProfileReference"> | undefined,
+): (() => Promise<RoleFrame | undefined>) | undefined {
+  const reference = context?.candidateProfileReference;
+  if (reference === undefined) return undefined;
+  let frame: Promise<RoleFrame | undefined> | undefined;
+  return () => {
+    frame ??= loadPinnedProfile(storage, workspaceId, reference).then(
+      (profile) => buildRoleFrame(profile.facts),
+      () => undefined,
+    );
+    return frame;
+  };
+}

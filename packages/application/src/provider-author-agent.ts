@@ -25,6 +25,7 @@ import {
   takeAuthorRevision,
 } from "./author-revision-memory.js";
 import { authorRevisionProposal, buildAuthorRevisionReport } from "./author-revision-report.js";
+import { missingRoleFindings } from "./author-role-presence.js";
 import {
   authorPromptCacheLifetime,
   authorRunOutputSchemas,
@@ -50,6 +51,7 @@ import {
   requirementsWithoutEvidence,
 } from "./requirement-achievement-plan.js";
 import { responseExecution } from "./response-execution.js";
+import type { RoleFrame } from "./role-frame.js";
 import { type RecordCallEvidence, reportCallEvidence } from "./run-call-evidence.js";
 
 /** What one author step was given, handed to the optional recorder before the provider call. */
@@ -85,6 +87,8 @@ export interface ProviderAuthorAgentDependencies {
   readonly recordCallEvidence?: RecordCallEvidence | undefined;
   /** The map's candidates per requirement, when the writer use is on (#2983). */
   readonly preferredEvidence?: () => Promise<PreferredRequirementEvidence | undefined>;
+  /** The run's role frame (#3483); absent checks no role presence. */
+  readonly roleFrame?: (() => Promise<RoleFrame | undefined>) | undefined;
 }
 
 /**
@@ -99,6 +103,12 @@ export interface ProviderAuthorAgentDependencies {
  */
 export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies): AuthorAgent {
   const { context } = deps;
+  const roleFindings = async (artifact: Parameters<typeof missingRoleFindings>[1]) => {
+    const frame = await deps.roleFrame?.();
+    return frame === undefined
+      ? []
+      : missingRoleFindings(frame, artifact, context.candidateInstructions);
+  };
   return {
     execute: async ({
       executionId,
@@ -260,7 +270,10 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         if (!patched.ok) patchRejection = patched.reason;
         if (patched.ok) {
           forgetAuthorRevision(revisionKey);
-          const droppedEditFindings = droppedRevisionEditFindings(patched.droppedEdits);
+          const droppedEditFindings = [
+            ...droppedRevisionEditFindings(patched.droppedEdits),
+            ...(await roleFindings(patched.artifact)),
+          ];
           return {
             ...responseExecution(patchResponse, patched.artifact),
             ...(droppedEditFindings.length === 0 ? {} : { outputFindings: droppedEditFindings }),
@@ -322,6 +335,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         ...(revision === undefined
           ? []
           : thinRetryFindings(revision.rejectedProposal, grounded.artifact)),
+        ...(await roleFindings(grounded.artifact)),
       ];
       return {
         ...responseExecution(response, grounded.artifact),

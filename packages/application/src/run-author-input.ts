@@ -194,7 +194,7 @@ export function authorRecorderDependencies(
   recorders: RunRecorders | undefined,
 ): Pick<
   ProviderAuthorAgentDependencies,
-  "recordAuthorInput" | "preferredEvidence" | "recordCallEvidence"
+  "recordAuthorInput" | "preferredEvidence" | "recordCallEvidence" | "roleFrame"
 > {
   if (recorders === undefined) return {};
   return {
@@ -203,6 +203,7 @@ export function authorRecorderDependencies(
     ...(recorders.preferredEvidence === undefined
       ? {}
       : { preferredEvidence: recorders.preferredEvidence }),
+    ...(recorders.roleFrame === undefined ? {} : { roleFrame: recorders.roleFrame }),
   };
 }
 
