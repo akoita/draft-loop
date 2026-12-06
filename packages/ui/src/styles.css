@@ -12531,6 +12531,45 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   }
 }
 
+.brief-reading-aspects {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.brief-reading-aspect dt {
+  color: var(--text-4);
+  font-size: var(--text-micro);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.brief-reading-aspect dd {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.brief-inferred-tag {
+  color: var(--text-4);
+  font-size: var(--text-micro);
+}
+
+.brief-reading-sentences {
+  margin-top: var(--space-2);
+}
+
+.brief-reading-group {
+  margin-top: var(--space-2);
+}
+
+.brief-reading-list {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
+  color: var(--text-2);
+  font-size: var(--text-xs);
+}
+
 /* Phones: every control a finger taps gets at least 44px of hit area (#2948). Buttons, selects
    and disclosure summaries grow; text-like actions keep their look and gain the area through
    vertical padding that a matching negative margin takes back out of the layout. Links inside a
@@ -12605,43 +12644,4 @@ body:has(.workspace-activity) .review-column > .claims-panel {
     flex-wrap: wrap;
     max-width: 100%;
   }
-}
-
-.brief-reading-aspects {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-}
-
-.brief-reading-aspect dt {
-  color: var(--text-4);
-  font-size: var(--text-micro);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
-}
-
-.brief-reading-aspect dd {
-  display: grid;
-  gap: var(--space-1);
-  margin: 0;
-}
-
-.brief-inferred-tag {
-  color: var(--text-4);
-  font-size: var(--text-micro);
-}
-
-.brief-reading-sentences {
-  margin-top: var(--space-2);
-}
-
-.brief-reading-group {
-  margin-top: var(--space-2);
-}
-
-.brief-reading-list {
-  margin: var(--space-1) 0 0;
-  padding-left: var(--space-4);
-  color: var(--text-2);
-  font-size: var(--text-xs);
 }
