@@ -92,7 +92,8 @@ import type { InviteMailer } from "./invite-mail.js";
 import { type KnowledgeOwnership, registerKnowledgeAccess } from "./knowledge-access.js";
 import { registerKnowledgeRoutes } from "./knowledge-routes.js";
 import { registerKnowledgeSourceFileRoutes } from "./knowledge-source-file-routes.js";
-import { type AccomplishmentLedgers, registerLedgerRoutes } from "./ledger-routes.js";
+import { type AccomplishmentLedgers, ledgersOf, registerLedgerRoutes } from "./ledger-routes.js";
+
 import { type LegalPublisher, registerLegalPages } from "./legal-pages.js";
 import {
   createMemoryLiveVoiceUsage,
@@ -732,6 +733,15 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
         workspaceRoot: application.workspaceRoot,
         store: application.factSuggestions,
         ...(application.factUsage === undefined ? {} : { factUsage: application.factUsage }),
+        ...(application.accomplishmentLedgers === undefined
+          ? {}
+          : {
+              // Read per request: a tenant's store exists only inside its request.
+              ledgers: {
+                newestForProfile: (workspaceId: string, profileId: string) =>
+                  ledgersOf(application).store.newestForProfile(workspaceId, profileId),
+              },
+            }),
       });
     }
     registerRunRequirementEvidenceRoutes(app, {

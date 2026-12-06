@@ -156,6 +156,147 @@ export interface ApiSchemas {
     readonly spent_this_month_usd: number;
     readonly updated_at: string;
   };
+  "AgentLedgerView": {
+    readonly ledger: {
+      readonly schemaVersion: 1;
+      readonly id: string;
+      readonly version: number;
+      readonly createdAt: string;
+      readonly profile: {
+        readonly id: string;
+        readonly version: number;
+        readonly checksum: string;
+      };
+      readonly entries: readonly ({
+        readonly id: string;
+        readonly subjectId: string;
+        readonly roleFactIds: readonly (string)[];
+        readonly action: {
+          readonly basis: "quoted";
+          readonly value: string;
+          readonly excerpt: string;
+          readonly source: {
+            readonly storeId: string;
+            readonly knowledgeBaseId: string;
+            readonly sourceId: string;
+            readonly versionId: string;
+            readonly kind: "candidate-provided" | "public-corroboration";
+          };
+        } | {
+          readonly basis: "inferred";
+          readonly value: string;
+          readonly readsFrom: {
+            readonly entryIds: readonly (string)[];
+            readonly factIds: readonly (string)[];
+          };
+        };
+        readonly part: {
+          readonly basis: "quoted";
+          readonly value: "owned" | "led" | "contributed";
+          readonly excerpt: string;
+          readonly source: {
+            readonly storeId: string;
+            readonly knowledgeBaseId: string;
+            readonly sourceId: string;
+            readonly versionId: string;
+            readonly kind: "candidate-provided" | "public-corroboration";
+          };
+        } | {
+          readonly basis: "inferred";
+          readonly value: "owned" | "led" | "contributed";
+          readonly readsFrom: {
+            readonly entryIds: readonly (string)[];
+            readonly factIds: readonly (string)[];
+          };
+        };
+        readonly scale: {
+          readonly basis: "quoted";
+          readonly value: string;
+          readonly excerpt: string;
+          readonly source: {
+            readonly storeId: string;
+            readonly knowledgeBaseId: string;
+            readonly sourceId: string;
+            readonly versionId: string;
+            readonly kind: "candidate-provided" | "public-corroboration";
+          };
+        } | {
+          readonly basis: "inferred";
+          readonly value: string;
+          readonly readsFrom: {
+            readonly entryIds: readonly (string)[];
+            readonly factIds: readonly (string)[];
+          };
+        } | null;
+        readonly outcome: {
+          readonly basis: "quoted";
+          readonly value: string;
+          readonly excerpt: string;
+          readonly source: {
+            readonly storeId: string;
+            readonly knowledgeBaseId: string;
+            readonly sourceId: string;
+            readonly versionId: string;
+            readonly kind: "candidate-provided" | "public-corroboration";
+          };
+        } | {
+          readonly basis: "inferred";
+          readonly value: string;
+          readonly readsFrom: {
+            readonly entryIds: readonly (string)[];
+            readonly factIds: readonly (string)[];
+          };
+        } | null;
+        readonly consequence: {
+          readonly basis: "quoted";
+          readonly value: string;
+          readonly excerpt: string;
+          readonly source: {
+            readonly storeId: string;
+            readonly knowledgeBaseId: string;
+            readonly sourceId: string;
+            readonly versionId: string;
+            readonly kind: "candidate-provided" | "public-corroboration";
+          };
+        } | {
+          readonly basis: "inferred";
+          readonly value: string;
+          readonly readsFrom: {
+            readonly entryIds: readonly (string)[];
+            readonly factIds: readonly (string)[];
+          };
+        } | null;
+        readonly skills: readonly ({
+          readonly basis: "quoted";
+          readonly value: string;
+          readonly excerpt: string;
+          readonly source: {
+            readonly storeId: string;
+            readonly knowledgeBaseId: string;
+            readonly sourceId: string;
+            readonly versionId: string;
+            readonly kind: "candidate-provided" | "public-corroboration";
+          };
+        } | {
+          readonly basis: "inferred";
+          readonly value: string;
+          readonly readsFrom: {
+            readonly entryIds: readonly (string)[];
+            readonly factIds: readonly (string)[];
+          };
+        })[];
+        readonly strength: "measured-outcome" | "stated-outcome" | "activity-only";
+      })[];
+      readonly patterns: readonly ({
+        readonly id: string;
+        readonly kind: "through-line" | "progression";
+        readonly text: string;
+        readonly entryIds: readonly (string)[];
+      })[];
+    };
+    readonly stale: boolean;
+    readonly withheld: number;
+  };
   "AgentProfileSuggestionList": {
     readonly suggestions: readonly ({
       readonly id: string;
@@ -2555,6 +2696,12 @@ export interface ApiOperations {
       readonly limit?: number;
     };
     readonly response: ApiSchemas["AgentProfileSuggestionList"];
+  };
+  "GET /v1/workspaces/{workspaceId}/agent-profile/ledger": {
+    readonly path: {
+      readonly workspaceId: string;
+    };
+    readonly response: ApiSchemas["AgentLedgerView"];
   };
   "GET /v1/workspaces/{workspaceId}/runs/{runId}/requirement-evidence": {
     readonly path: {

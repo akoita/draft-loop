@@ -1,4 +1,5 @@
 import type { ApplicationService } from "@draft-loop/application";
+import { agentLedgerView } from "@draft-loop/application/agent-ledger-view";
 import {
   AgentProfileSuggestionError,
   agentProfileView,
@@ -10,7 +11,12 @@ import type { FactUsageService } from "@draft-loop/application/fact-usage";
 import { canonicalCandidateProfileFactCategories } from "@draft-loop/domain";
 import { factSuggestionLimits, factSuggestionStatuses } from "@draft-loop/domain/fact-suggestion";
 import { emptyFactUsageSettings } from "@draft-loop/domain/fact-usage";
+import { accomplishmentLedgerSchema } from "@draft-loop/schemas/accomplishment-ledger";
 import { factSuggestionChangeSchema } from "@draft-loop/schemas/fact-suggestion";
+import {
+  type AccomplishmentLedgerStore,
+  accomplishmentLedgerIsStale,
+} from "@draft-loop/storage/accomplishment-ledgers";
 import type { FactSuggestionStore } from "@draft-loop/storage/fact-suggestions";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
@@ -28,6 +34,8 @@ export interface AgentProfileRoutesOptions {
   readonly workspaceRoot: (workspaceId: string) => string;
   readonly store: FactSuggestionStore;
   readonly factUsage?: FactUsageService;
+  /** The tenant's accomplishment ledgers (#3508); without them the ledger route is not served. */
+  readonly ledgers?: Pick<AccomplishmentLedgerStore, "newestForProfile">;
 }
 
 const params = z.strictObject({
@@ -103,6 +111,19 @@ const listSchema = z
   })
   .meta({ id: "AgentProfileSuggestionList" });
 
+const ledgerViewSchema = z
+  .object({
+    ledger: accomplishmentLedgerSchema,
+    stale: z
+      .boolean()
+      .describe("True when the candidate reviewed a newer profile version than the ledger's."),
+    withheld: z
+      .number()
+      .int()
+      .describe("Entries left out because they touch a fact the candidate marked never-say."),
+  })
+  .meta({ id: "AgentLedgerView" });
+
 const errors = {
   400: apiErrorSchema,
   403: apiErrorSchema,
@@ -121,7 +142,7 @@ export function registerAgentProfileRoutes(
   options: AgentProfileRoutesOptions,
 ): void {
   const app = parent.withTypeProvider<ZodTypeProvider>();
-  const { service, workspaceRoot, store, factUsage } = options;
+  const { service, workspaceRoot, store, factUsage, ledgers } = options;
 
   const reviewed = async (workspaceId: string) => {
     const root = workspaceRoot(workspaceId);
@@ -230,4 +251,40 @@ export function registerAgentProfileRoutes(
       ],
     }),
   );
+
+  if (ledgers !== undefined) {
+    app.get(
+      "/v1/workspaces/:workspaceId/agent-profile/ledger",
+      {
+        schema: {
+          summary: "Read the accomplishment ledger as an agent sees it",
+          description:
+            "What the MCP tool get_accomplishment_ledger reads: the newest ledger of the reviewed profile, every accomplishment with quoted or inferred fields, without entries that touch a never-say fact. stale is true when a newer profile version was reviewed. 404 no_reviewed_profile or no_ledger.",
+          params,
+          response: { 200: ledgerViewSchema, ...errors },
+        },
+      },
+      async (request, reply) => {
+        const { workspaceId } = request.params;
+        const { profile, usage } = await reviewed(workspaceId);
+        if (profile === undefined) {
+          return reply
+            .code(404)
+            .send(
+              apiError("no_reviewed_profile", "The candidate has no reviewed career profile yet."),
+            );
+        }
+        const ledger = await ledgers.newestForProfile(workspaceId, profile.id);
+        if (ledger === undefined) {
+          return reply
+            .code(404)
+            .send(
+              apiError("no_ledger", "The candidate's profile has no accomplishment ledger yet."),
+            );
+        }
+        const view = agentLedgerView(ledger, profile, usage);
+        return { ...view, stale: accomplishmentLedgerIsStale(ledger, profile.version) };
+      },
+    );
+  }
 }

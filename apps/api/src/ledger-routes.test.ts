@@ -1,6 +1,7 @@
 import type { ApplicationService } from "@draft-loop/application";
 import { createMemoryAccomplishmentLedgerStore } from "@draft-loop/storage/accomplishment-ledgers";
 import { fixtureAccomplishmentLedger } from "@draft-loop/storage/accomplishment-ledgers-conformance";
+import { createMemoryFactSuggestionStore } from "@draft-loop/storage/fact-suggestions";
 import type { FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -21,7 +22,14 @@ afterEach(async () => {
 const version = (number: number, status: "draft" | "reviewed") => ({
   workspaceId: "owner",
   checksum: "a".repeat(64),
-  profile: { id: "profile-1", version: number, status, facts: [] },
+  profile: {
+    id: "profile-1",
+    version: number,
+    status,
+    facts: [],
+    updatedAt: `2026-12-0${number}T10:00:00.000Z`,
+    ...(status === "reviewed" ? { reviewedAt: `2026-12-0${number}T10:00:00.000Z` } : {}),
+  },
 });
 
 async function api(versions: readonly ReturnType<typeof version>[]) {
@@ -43,11 +51,12 @@ async function api(versions: readonly ReturnType<typeof version>[]) {
       budgetCeiling: { maxRounds: 5, maxCostUsd: 3, maxDurationMs: 1_800_000 },
       monthUsage: async () => [],
       accomplishmentLedgers: ledgers,
+      factSuggestions: createMemoryFactSuggestionStore(),
     },
   });
   const server = app;
-  const call = async (method: "GET" | "POST") => {
-    const response = await server.inject({ method, url: path, headers: { authorization } });
+  const call = async (method: "GET" | "POST", url = path) => {
+    const response = await server.inject({ method, url, headers: { authorization } });
     return { status: response.statusCode, body: response.json() };
   };
   return { call, ledgers, store };
@@ -113,5 +122,18 @@ describe("accomplishment ledger routes", () => {
     ledgers.state.mockResolvedValue(undefined);
 
     expect((await call("GET")).status).toBe(404);
+  });
+
+  it("gives an agent the newest ledger of the reviewed profile, marked stale after a newer review", async () => {
+    const { call, store } = await api([version(3, "reviewed"), version(6, "reviewed")]);
+    const agentPath = "/v1/workspaces/owner/agent-profile/ledger";
+    expect((await call("GET", agentPath)).body.error.code).toBe("no_ledger");
+
+    const ledger = fixtureAccomplishmentLedger(1, 3);
+    await store.insert("owner", ledger);
+    expect(await call("GET", agentPath)).toEqual({
+      status: 200,
+      body: { ledger, stale: true, withheld: 0 },
+    });
   });
 });

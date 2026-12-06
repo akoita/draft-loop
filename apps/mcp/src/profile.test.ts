@@ -73,6 +73,59 @@ describe("career profile tools (#3072)", () => {
     await client.close();
   });
 
+  it("reads the accomplishment ledger as the API gives it", async () => {
+    const answer = {
+      ledger: {
+        schemaVersion: 1,
+        id: "ledger-1",
+        version: 1,
+        createdAt: "2026-12-06T10:00:00.000Z",
+        profile: { id: "profile-1", version: 3, checksum: "a".repeat(64) },
+        entries: [
+          {
+            id: "a1",
+            subjectId: "employment-1",
+            roleFactIds: ["fact-role"],
+            action: {
+              basis: "quoted",
+              value: "Moved billing to event sourcing",
+              excerpt: "Moved billing to event sourcing",
+              source: {
+                storeId: "store-1",
+                knowledgeBaseId: "kb-1",
+                sourceId: "cv",
+                versionId: "cv-v1",
+                kind: "candidate-provided",
+              },
+            },
+            part: {
+              basis: "inferred",
+              value: "led",
+              readsFrom: { entryIds: [], factIds: ["fact-role"] },
+            },
+            scale: null,
+            outcome: null,
+            consequence: null,
+            skills: [],
+            strength: "activity-only",
+          },
+        ],
+        patterns: [],
+      },
+      stale: false,
+      withheld: 1,
+    };
+    const { config, requests } = scripted(200, answer);
+    const client = await connect(config);
+    const read = await client.callTool({ name: "get_accomplishment_ledger", arguments: {} });
+    expect(read.isError).not.toBe(true);
+    expect(read.structuredContent).toEqual(answer);
+    expect(requests[0]?.line).toBe(
+      "GET http://127.0.0.1:8080/v1/workspaces/owner/agent-profile/ledger",
+    );
+    await client.close();
+  });
+
   it("files a suggestion and lists what it filed", async () => {
     const { config, requests } = scripted(201, {
       suggestionId: "fsg_fixture0001",
@@ -124,7 +177,12 @@ describe("career profile tools (#3072)", () => {
     const client = await connect(scripted(200, {}).config);
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name)).toEqual(
-      expect.arrayContaining(["get_profile", "suggest_profile_update", "list_profile_suggestions"]),
+      expect.arrayContaining([
+        "get_profile",
+        "suggest_profile_update",
+        "list_profile_suggestions",
+        "get_accomplishment_ledger",
+      ]),
     );
     expect(suggestProfileUpdateDescription).toContain("you never decide");
     expect(suggestProfileUpdateDescription).toContain("Never invent a fact");

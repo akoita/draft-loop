@@ -67,6 +67,10 @@
       "types": "./src/review-edit-suggestions.ts",
       "import": "./src/review-edit-suggestions.ts"
     },
+    "./agent-ledger-view": {
+      "types": "./src/agent-ledger-view.ts",
+      "import": "./src/agent-ledger-view.ts"
+    },
     "./agent-profile-suggestions": {
       "types": "./src/agent-profile-suggestions.ts",
       "import": "./src/agent-profile-suggestions.ts"
