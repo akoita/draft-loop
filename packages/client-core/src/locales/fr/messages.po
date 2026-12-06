@@ -2730,6 +2730,7 @@ msgid "contains"
 msgstr "contient"
 
 #: apps/web/src/operator.tsx
+#: packages/ui/src/opportunity-job-reading.ts
 msgid "Context"
 msgstr "Contexte"
 
@@ -3330,6 +3331,10 @@ msgstr "Les documents se trouvent dans Éléments de parcours. Le profil est rec
 msgid "does not support"
 msgstr "n’étaie pas"
 
+#: packages/ui/src/opportunity-job-reading.ts
+msgid "Domain"
+msgstr "Domaine"
+
 #: packages/ui/src/getting-started.tsx
 #: packages/ui/src/run-stage-track.tsx
 msgid "done"
@@ -3764,6 +3769,11 @@ msgstr "Tous les faits ont été retirés de ce brouillon. Restaurez-en au moins
 #: packages/ui/src/display-preference.tsx
 msgid "Every folded section starts open, so nothing is a click away."
 msgstr "Chaque section repliée s’ouvre d’emblée : rien n’est caché derrière un clic."
+
+#. placeholder {0}: reading.sentences.length
+#: packages/ui/src/opportunity-job-reading-view.tsx
+msgid "Every sentence of the job text, by kind ({0})"
+msgstr "Chaque phrase de l'offre, par type ({0})"
 
 #: apps/web/src/records.tsx
 msgid "Everyone in your team can already open it."
@@ -4249,6 +4259,7 @@ msgid "From the job page approved for this application. No copy of the page was 
 msgstr "Depuis la page de l’offre approuvée pour cette candidature. Aucune copie de la page n’a été enregistrée ; l’onglet Couverture liste les exigences qui en ont été extraites."
 
 #: packages/ui/src/opportunity-brief-review.tsx
+#: packages/ui/src/opportunity-job-reading-view.tsx
 msgid "From the job text"
 msgstr "D’après le texte de l’offre"
 
@@ -4647,6 +4658,10 @@ msgstr "Ce que chaque écran montre d’un coup. Le changement s’applique tout
 msgid "How much help do you want?"
 msgstr "Quelle aide voulez-vous ?"
 
+#: packages/ui/src/opportunity-job-reading-view.tsx
+msgid "How Redakloop read the job"
+msgstr "Comment Redakloop a lu l'offre"
+
 #: apps/web/src/private-sections.tsx
 msgid "How the heading matches"
 msgstr "Correspondance du titre"
@@ -4736,6 +4751,10 @@ msgstr "Scénario indicatif de coût en jetons au tarif public de l’API"
 #: packages/ui/src/work-journal-model.ts
 msgid "Implemented"
 msgstr "Réalisé"
+
+#: packages/ui/src/opportunity-job-reading-view.tsx
+msgid "Implied by the job text. Guidance only: they never count as requirements."
+msgstr "Sous-entendu par l'offre. Simple indication : jamais compté comme une exigence."
 
 #: packages/ui/src/start-advanced-options.tsx
 msgid "Import a policy version for this reviewed job without changing the workspace policy."
@@ -4831,6 +4850,10 @@ msgstr "La relecture indépendante n’était pas requise pour cette exécution 
 #: packages/ui/src/run-details.tsx
 msgid "Independent review was not required for this run; the claimed lineages differ."
 msgstr "La relecture indépendante n’était pas requise pour cette exécution ; les filiations revendiquées diffèrent."
+
+#: packages/ui/src/opportunity-job-reading-view.tsx
+msgid "Inferred"
+msgstr "Déduit"
 
 #: packages/ui/src/model-profile-budget.tsx
 msgid "Initial illustration: 10,000 input and 1,000 output tokens per call, with 2 author calls and 1 critic call. Edit every value to reflect your own scenario."
@@ -5539,6 +5562,10 @@ msgstr "Pull requests fusionnées : {merged}"
 msgid "Metadata review"
 msgstr "Relecture des métadonnées"
 
+#: packages/ui/src/opportunity-job-reading.ts
+msgid "Mission"
+msgstr "Mission"
+
 #: packages/ui/src/model-profile-budget.tsx
 #: packages/ui/src/model-profile-presentation.ts
 msgid "Mistral"
@@ -5681,6 +5708,10 @@ msgstr "Aller au document en relecture"
 #: packages/client-core/src/home-folder-model.ts
 msgid "Moved \"{0}\" to {1}."
 msgstr "« {0} » déplacée vers {1}."
+
+#: packages/ui/src/opportunity-job-reading.ts
+msgid "Must-haves"
+msgstr "Indispensables"
 
 #: apps/web/src/records-model.ts
 msgid "My job search"
@@ -5950,6 +5981,10 @@ msgstr "Étape suivante : démarrer une nouvelle relecture depuis Détails de l�
 #: packages/ui/src/review-work-tabs.tsx
 msgid "Next: wait for the review"
 msgstr "Étape suivante : attendre la relecture"
+
+#: packages/ui/src/opportunity-job-reading.ts
+msgid "Nice-to-haves"
+msgstr "Atouts"
 
 #: packages/ui/src/help-ask.tsx
 msgid "No"
@@ -6438,6 +6473,10 @@ msgstr "non enregistré pour {roleName}"
 #: packages/ui/src/run-details.tsx
 msgid "not required"
 msgstr "non requise"
+
+#: packages/ui/src/opportunity-job-reading.ts
+msgid "Not requirements"
+msgstr "Pas des exigences"
 
 #: packages/ui/src/cover-letter-annotated-screen.tsx
 #: packages/ui/src/cover-letter-kit-screen.tsx
@@ -8159,6 +8198,10 @@ msgstr "Résolu"
 msgid "response"
 msgstr "réponse"
 
+#: packages/ui/src/opportunity-job-reading.ts
+msgid "Responsibilities"
+msgstr "Responsabilités"
+
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Responsibilities ("
 msgstr "Responsabilités ("
@@ -8884,6 +8927,10 @@ msgstr "Enregistrement…"
 msgid "Say this your way"
 msgstr "Dites-le à votre façon"
 
+#: packages/ui/src/opportunity-job-reading.ts
+msgid "Scope"
+msgstr "Périmètre"
+
 #. placeholder {0}: candidate.score.toFixed(2)
 #: packages/ui/src/run-requirement-evidence.tsx
 msgid "score {0}"
@@ -9050,6 +9097,10 @@ msgstr "Votre réponse part dans un instant…"
 #: apps/web/src/feedback.tsx
 msgid "Sending…"
 msgstr "Envoi…"
+
+#: packages/ui/src/opportunity-job-reading.ts
+msgid "Seniority"
+msgstr "Niveau"
 
 #: packages/ui/src/work-journal-panel.tsx
 msgid "Sensitive"
@@ -10495,6 +10546,10 @@ msgstr "Ce plafond a été fixé par l'opérateur. Modifiez-le avec pnpm beta:ca
 #: packages/ui/src/opportunity-projection.ts
 msgid "The opportunity service returned an invalid fact."
 msgstr "Le service d’opportunités a renvoyé un fait invalide."
+
+#: packages/ui/src/opportunity-projection.ts
+msgid "The opportunity service returned an invalid job reading."
+msgstr "Le service des offres a renvoyé une lecture de l'offre invalide."
 
 #: packages/ui/src/opportunity-projection.ts
 msgid "The opportunity service returned an invalid record."
@@ -12133,6 +12188,10 @@ msgstr "Pourquoi une même filiation des deux côtés est-elle acceptable ? (obl
 #: packages/ui/src/cover-letter-annotated-screen.tsx
 msgid "Why it is there"
 msgstr "Pourquoi il est là"
+
+#: packages/ui/src/opportunity-brief-review.tsx
+msgid "Why this priority"
+msgstr "Pourquoi cette priorité"
 
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Will acknowledge on save"

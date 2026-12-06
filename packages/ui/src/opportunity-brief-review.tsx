@@ -30,6 +30,8 @@ import {
   savedBriefNote,
   setRequirementPriority,
 } from "./opportunity-brief-review-model.js";
+import { jobReadingReasonFor } from "./opportunity-job-reading.js";
+import { JobReadingSection } from "./opportunity-job-reading-view.js";
 import { useModalFocusTrap } from "./review.js";
 
 export type BriefLoad = "loading" | "failed" | "ready";
@@ -78,6 +80,17 @@ function BriefExcerpt({ excerpt }: { readonly excerpt: string | undefined }) {
   );
 }
 
+/** The job text's words behind a requirement's priority, when the brief's reading kept them. */
+function PriorityReason({ excerpt }: { readonly excerpt: string | undefined }) {
+  if (excerpt === undefined) return null;
+  return (
+    <figure className="brief-excerpt">
+      <figcaption className="brief-excerpt-label">{t`Why this priority`}</figcaption>
+      <blockquote className="brief-excerpt-quote">{excerpt}</blockquote>
+    </figure>
+  );
+}
+
 function RequirementRow({
   requirement,
   index,
@@ -121,6 +134,7 @@ function RequirementRow({
         <p className="brief-item-copy">{requirement.text}</p>
       )}
       <BriefExcerpt excerpt={requirement.excerpt} />
+      <PriorityReason excerpt={jobReadingReasonFor(record.jobReading, requirement.id)} />
       <p className="brief-source">
         <span>{t`Source`}</span> {describeBriefSources(record.sources, requirement.sourceIds)}
       </p>
@@ -293,6 +307,9 @@ export function OpportunityBriefReviewView(props: OpportunityBriefReviewViewProp
               <p className="error-banner" role="alert">
                 {notice.message}
               </p>
+            )}
+            {record.jobReading === undefined ? null : (
+              <JobReadingSection reading={record.jobReading} />
             )}
             <section aria-labelledby="brief-requirements-title">
               <h3 className="brief-heading" id="brief-requirements-title">

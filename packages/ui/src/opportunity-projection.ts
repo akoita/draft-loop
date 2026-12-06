@@ -6,6 +6,7 @@ import { t } from "@lingui/core/macro";
  */
 
 import type { OpportunityLatestBrief, OpportunityRecordResult } from "./bridge.js";
+import { normalizeJobReading } from "./opportunity-job-reading.js";
 
 /** How a host refuses a record it cannot project; it never returns. */
 export type ProjectionFailure = (message: string) => never;
@@ -194,6 +195,13 @@ export function projectOpportunityRecord(
     candidateInstructions: opportunityInstructions(brief.candidateInstructions, fail),
     issues: opportunityIssues(brief.issues, fail),
     ...(extraction === undefined ? {} : { extraction }),
+    ...(brief.jobReading === undefined || brief.jobReading === null
+      ? {}
+      : {
+          jobReading: normalizeJobReading(brief.jobReading, () =>
+            fail(t`The opportunity service returned an invalid job reading.`),
+          ),
+        }),
   };
 }
 

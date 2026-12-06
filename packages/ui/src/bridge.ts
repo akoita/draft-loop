@@ -199,6 +199,7 @@ import {
   type SavedModelProfilesResult,
   type SavedModelProfilesSaveInput,
 } from "./model-profile-bridge.js";
+import { type JobReadingResult, normalizeJobReading } from "./opportunity-job-reading.js";
 import { isPastedText } from "./pasted-evidence.js";
 import {
   parseReviewedCanonicalCandidateProfileCatalogInput,
@@ -2122,6 +2123,8 @@ export interface OpportunityRecordResult {
   readonly issues: readonly OpportunityIssueResult[];
   /** The service's own extraction of this version, as on `OpportunityLatestBrief`. */
   readonly extraction?: "pending" | "failed" | "limited";
+  /** How the brief read the whole posting; absent from a brief without a reading. */
+  readonly jobReading?: JobReadingResult;
 }
 
 export interface OpportunityListResult {
@@ -2217,6 +2220,7 @@ const opportunityRecordResultKeys = resultKeys<OpportunityRecordResult>()([
   "candidateInstructions",
   "issues",
   "extraction",
+  "jobReading",
 ]);
 const opportunityListResultKeys = resultKeys<OpportunityListResult>()([
   "workspaceId",
@@ -6520,6 +6524,9 @@ function normalizeOpportunityRecordResult(value: unknown): OpportunityRecordResu
     ...(result.extraction === undefined
       ? {}
       : { extraction: enumValue(result.extraction, ["pending", "failed", "limited"] as const) }),
+    ...(result.jobReading === undefined
+      ? {}
+      : { jobReading: normalizeJobReading(result.jobReading, invalidInput) }),
   };
 }
 
