@@ -218,7 +218,8 @@ person's choices only.
   (#3520), one job per version with one retry. The worker checks erasure, the
   author company's consent and the model call switch before any call, ends as
   `superseded` when a newer version was reviewed, and as `kept` when the
-  version already has its ledger. Nothing queues it yet (#3522).
+  version already has its ledger. `POST .../profiles/:profileId/ledger` queues
+  it, and `GET` reads the ledger and the build's state.
 - **Derivation routes.** `/v1/workspaces/:id/profiles/:profileId/derivation`
   starts (POST), reads (GET) and cancels (DELETE) a derivation. A start needs
   the record's transmission consent in sign-in mode. The profile's own routes

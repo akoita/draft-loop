@@ -1,6 +1,155 @@
 // Generated from apps/api/openapi.json by `pnpm --filter @draft-loop/web api-types`. Do not edit.
 
 export interface ApiSchemas {
+  "AccomplishmentLedgerView": {
+    readonly ledger?: {
+      readonly schemaVersion: 1;
+      readonly id: string;
+      readonly version: number;
+      readonly createdAt: string;
+      readonly profile: {
+        readonly id: string;
+        readonly version: number;
+        readonly checksum: string;
+      };
+      readonly entries: readonly ({
+        readonly id: string;
+        readonly subjectId: string;
+        readonly roleFactIds: readonly (string)[];
+        readonly action: {
+          readonly basis: "quoted";
+          readonly value: string;
+          readonly excerpt: string;
+          readonly source: {
+            readonly storeId: string;
+            readonly knowledgeBaseId: string;
+            readonly sourceId: string;
+            readonly versionId: string;
+            readonly kind: "candidate-provided" | "public-corroboration";
+          };
+        } | {
+          readonly basis: "inferred";
+          readonly value: string;
+          readonly readsFrom: {
+            readonly entryIds: readonly (string)[];
+            readonly factIds: readonly (string)[];
+          };
+        };
+        readonly part: {
+          readonly basis: "quoted";
+          readonly value: "owned" | "led" | "contributed";
+          readonly excerpt: string;
+          readonly source: {
+            readonly storeId: string;
+            readonly knowledgeBaseId: string;
+            readonly sourceId: string;
+            readonly versionId: string;
+            readonly kind: "candidate-provided" | "public-corroboration";
+          };
+        } | {
+          readonly basis: "inferred";
+          readonly value: "owned" | "led" | "contributed";
+          readonly readsFrom: {
+            readonly entryIds: readonly (string)[];
+            readonly factIds: readonly (string)[];
+          };
+        };
+        readonly scale: {
+          readonly basis: "quoted";
+          readonly value: string;
+          readonly excerpt: string;
+          readonly source: {
+            readonly storeId: string;
+            readonly knowledgeBaseId: string;
+            readonly sourceId: string;
+            readonly versionId: string;
+            readonly kind: "candidate-provided" | "public-corroboration";
+          };
+        } | {
+          readonly basis: "inferred";
+          readonly value: string;
+          readonly readsFrom: {
+            readonly entryIds: readonly (string)[];
+            readonly factIds: readonly (string)[];
+          };
+        } | null;
+        readonly outcome: {
+          readonly basis: "quoted";
+          readonly value: string;
+          readonly excerpt: string;
+          readonly source: {
+            readonly storeId: string;
+            readonly knowledgeBaseId: string;
+            readonly sourceId: string;
+            readonly versionId: string;
+            readonly kind: "candidate-provided" | "public-corroboration";
+          };
+        } | {
+          readonly basis: "inferred";
+          readonly value: string;
+          readonly readsFrom: {
+            readonly entryIds: readonly (string)[];
+            readonly factIds: readonly (string)[];
+          };
+        } | null;
+        readonly consequence: {
+          readonly basis: "quoted";
+          readonly value: string;
+          readonly excerpt: string;
+          readonly source: {
+            readonly storeId: string;
+            readonly knowledgeBaseId: string;
+            readonly sourceId: string;
+            readonly versionId: string;
+            readonly kind: "candidate-provided" | "public-corroboration";
+          };
+        } | {
+          readonly basis: "inferred";
+          readonly value: string;
+          readonly readsFrom: {
+            readonly entryIds: readonly (string)[];
+            readonly factIds: readonly (string)[];
+          };
+        } | null;
+        readonly skills: readonly ({
+          readonly basis: "quoted";
+          readonly value: string;
+          readonly excerpt: string;
+          readonly source: {
+            readonly storeId: string;
+            readonly knowledgeBaseId: string;
+            readonly sourceId: string;
+            readonly versionId: string;
+            readonly kind: "candidate-provided" | "public-corroboration";
+          };
+        } | {
+          readonly basis: "inferred";
+          readonly value: string;
+          readonly readsFrom: {
+            readonly entryIds: readonly (string)[];
+            readonly factIds: readonly (string)[];
+          };
+        })[];
+        readonly strength: "measured-outcome" | "stated-outcome" | "activity-only";
+      })[];
+      readonly patterns: readonly ({
+        readonly id: string;
+        readonly kind: "through-line" | "progression";
+        readonly text: string;
+        readonly entryIds: readonly (string)[];
+      })[];
+    };
+    readonly stale: boolean;
+    readonly reviewedVersion?: number;
+    readonly build?: {
+      readonly status: "pending";
+    } | {
+      readonly status: "done";
+      readonly outcome: string;
+    } | {
+      readonly status: "failed";
+    };
+  };
   "AgentConnectionCap": {
     readonly client_id: string;
     readonly monthly_cap_usd?: number;
@@ -2828,6 +2977,20 @@ export interface ApiOperations {
       readonly profileId: string;
     };
     readonly response: ApiSchemas["CareerProfileCancel"];
+  };
+  "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly profileId: string;
+    };
+    readonly response: ApiSchemas["AccomplishmentLedgerView"];
+  };
+  "GET /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly profileId: string;
+    };
+    readonly response: ApiSchemas["AccomplishmentLedgerView"];
   };
   "GET /v1/model-catalog": {
     readonly response: ApiSchemas["ModelCatalog"];

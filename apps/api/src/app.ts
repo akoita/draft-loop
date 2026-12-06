@@ -92,6 +92,7 @@ import type { InviteMailer } from "./invite-mail.js";
 import { type KnowledgeOwnership, registerKnowledgeAccess } from "./knowledge-access.js";
 import { registerKnowledgeRoutes } from "./knowledge-routes.js";
 import { registerKnowledgeSourceFileRoutes } from "./knowledge-source-file-routes.js";
+import { type AccomplishmentLedgers, registerLedgerRoutes } from "./ledger-routes.js";
 import { type LegalPublisher, registerLegalPages } from "./legal-pages.js";
 import {
   createMemoryLiveVoiceUsage,
@@ -245,6 +246,8 @@ export interface ApiOptions {
     readonly writingSamples?: WritingSamplesService;
     /** Suggested career profile updates (#3069); without them those routes are not served. */
     readonly factSuggestions?: FactSuggestionStore;
+    /** Accomplishment ledgers and their worker builds (#3522); without them those routes are not served. */
+    readonly accomplishmentLedgers?: AccomplishmentLedgers;
   };
   /**
    * The owner's agent tokens with one fixed `application` (#2159); with `tenants`, the owner
@@ -780,6 +783,13 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
       workspaceRoot: application.workspaceRoot,
       derivations: application.profileDerivations ?? noProfileDerivations,
     });
+    if (application.accomplishmentLedgers !== undefined) {
+      registerLedgerRoutes(app, {
+        service: application.service,
+        workspaceRoot: application.workspaceRoot,
+        ledgers: application.accomplishmentLedgers,
+      });
+    }
     registerModelCatalogRoutes(
       app,
       options.localModels === undefined ? {} : { localModels: options.localModels },

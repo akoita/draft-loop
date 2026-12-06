@@ -54,6 +54,7 @@ export type TenantApplication = Required<
     | "factUsage"
     | "writingSamples"
     | "factSuggestions"
+    | "accomplishmentLedgers"
     | "readableExports"
   >
 > &
@@ -75,6 +76,7 @@ export type TenantApplication = Required<
     | "factUsage"
     | "writingSamples"
     | "factSuggestions"
+    | "accomplishmentLedgers"
   >;
 
 /** How the API serves many tenants over shared pools (ADR 0011, D3 and D6). */
@@ -340,6 +342,11 @@ export function registerTenantApplications(
       const suggestions = current().factSuggestions;
       if (suggestions === undefined) throw new TenantContextMissingError();
       return suggestions;
+    }),
+    accomplishmentLedgers: forwarding(() => {
+      const ledgers = current().accomplishmentLedgers;
+      if (ledgers === undefined) throw new TenantContextMissingError();
+      return ledgers;
     }),
     ...(tenants.jobPageFetcher === undefined ? {} : { jobPageFetcher: tenants.jobPageFetcher }),
   };
