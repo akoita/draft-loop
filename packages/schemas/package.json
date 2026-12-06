@@ -122,6 +122,10 @@
     "./opportunity-extraction": {
       "types": "./src/opportunity-extraction.ts",
       "import": "./src/opportunity-extraction.ts"
+    },
+    "./opportunity-brief-job-reading": {
+      "types": "./src/opportunity-brief-job-reading.ts",
+      "import": "./src/opportunity-brief-job-reading.ts"
     }
   },
   "files": [

@@ -379,7 +379,7 @@ returns career evidence, and approving stays with the candidate.
 | -------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `list_applications`        | `applications:read` | Lists applications with status, folder, latest run and `next_step`; archived on request                                                      |
 | `get_application`          | `applications:read` | Reads one application by id                                                                                                                  |
-| `get_job_text`             | `applications:read` | Reads the job text an application keeps, or its page's address and copy                                                                      |
+| `get_job_text`             | `applications:read` | Reads the job text an application keeps, or its page's address and copy, with how the newest brief read the posting                          |
 | `get_run_status`           | `applications:read` | Says where a CV run stands and what waits for the candidate                                                                                  |
 | `get_credits`              | `applications:read` | Says how many credits are left this period and, for a run, what it cost; buying stays in Redakloop                                           |
 | `add_job`                  | `jobs:write`        | Adds an application from a job description pasted as text                                                                                    |
