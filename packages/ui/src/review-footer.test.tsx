@@ -161,6 +161,16 @@ describe("footerBlocker", () => {
       text: "Paused: the same blocking finding persisted for two rounds — decide it to continue",
       tone: "warning",
     });
+    // At the round limit no revision follows, so the line must not promise one (#3552).
+    expect(
+      footerBlocker(
+        { ...withReason("persisting-findings", fixture.findings), round: 2 },
+        null,
+        null,
+      ).text,
+    ).toBe(
+      "Paused: the same blocking finding came back and no revision is left — reject or override it to approve",
+    );
     // Once the reviewer has decided the finding, the usual line returns.
     const decided = fixture.findings.map((finding) => ({
       ...finding,

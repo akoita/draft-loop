@@ -7,6 +7,7 @@ import {
   BUDGET_REASON,
   CANCELLED_REASON,
   CONSENSUS_READY_REASON,
+  PERSISTING_FINDINGS_NO_REVISION_REASON,
   PERSISTING_FINDINGS_REASON,
   plainStopReason,
   ROUND_LIMIT_REASON,
@@ -42,6 +43,14 @@ describe("plainStopReason (#1110)", () => {
     expect(plainStopReason("persisting-findings", { stopReason: "application-ready" })).toBe(
       PERSISTING_FINDINGS_REASON(),
     );
+  });
+
+  it("says no revision is left when a finding persists at the round limit (#3552)", () => {
+    expect(plainStopReason("persisting-findings", { stopReason: "max-rounds" }, false)).toBe(
+      PERSISTING_FINDINGS_NO_REVISION_REASON(),
+    );
+    expect(PERSISTING_FINDINGS_NO_REVISION_REASON()).not.toContain("continue");
+    expect(plainStopReason("persisting-findings", null, true)).toBe(PERSISTING_FINDINGS_REASON());
   });
 
   it("words autopilot's conflict pause over the evaluation's continuable reasons (#2013)", () => {

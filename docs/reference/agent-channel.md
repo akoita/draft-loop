@@ -418,6 +418,11 @@ returns career evidence, and approving stays with the candidate.
 ### The run card in ChatGPT and Claude
 
 In an assistant that supports MCP Apps, such as ChatGPT or Claude,
+`get_run_status` gives three finding counts. `finding_count` is every recorded
+finding, `blocking_finding_count` those that block approval, and
+`review_finding_count` the entries the review screen lists, where a quality
+warning raised in several places counts once.
+
 `get_run_status` and `get_review` also show a card: the run's state and
 round and, from a review, the findings left to decide and what blocks
 approval. While the run works, the card asks for `get_run_status` every 5

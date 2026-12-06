@@ -68,7 +68,7 @@ import {
   revisionDirectionsUnavailableNote,
 } from "./revision-direction.js";
 import type { SendVerdict } from "./send-verdict.js";
-import { CONSENSUS_READY_REASON, PERSISTING_FINDINGS_REASON } from "./stop-reason.js";
+import { CONSENSUS_READY_REASON, plainStopReason } from "./stop-reason.js";
 import { submitOnEnter } from "./submit-on-enter.js";
 
 export type FooterBlockerKind =
@@ -215,7 +215,11 @@ export function footerBlocker(
     // The run paused because the same finding came back; say so until the reviewer decides it.
     const undecided = blocking.some((finding) => finding.decision === "pending");
     if (undecided && state.evaluation.stopReason === "persisting-findings") {
-      return { kind: "findings", text: PERSISTING_FINDINGS_REASON(), tone: "warning" };
+      return {
+        kind: "findings",
+        text: plainStopReason("persisting-findings", null, revisionLeft) ?? text,
+        tone: "warning",
+      };
     }
     return {
       kind: "findings",

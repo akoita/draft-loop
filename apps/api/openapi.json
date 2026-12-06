@@ -4660,7 +4660,20 @@
           "findingCount": {
             "type": "integer",
             "minimum": -9007199254740991,
-            "maximum": 9007199254740991
+            "maximum": 9007199254740991,
+            "description": "Every finding the run records."
+          },
+          "blockingFindingCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Recorded findings that block approval until the candidate decides them."
+          },
+          "reviewFindingCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Findings as the review screen lists them: a quality warning raised in several places counts once."
           },
           "hasDraft": {
             "type": "boolean"
@@ -4854,6 +4867,8 @@
           "totalCostUsd",
           "routes",
           "findingCount",
+          "blockingFindingCount",
+          "reviewFindingCount",
           "hasDraft",
           "startedAt",
           "updatedAt",
@@ -20077,7 +20092,20 @@
           "findingCount": {
             "type": "integer",
             "minimum": -9007199254740991,
-            "maximum": 9007199254740991
+            "maximum": 9007199254740991,
+            "description": "Every finding the run records."
+          },
+          "blockingFindingCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Recorded findings that block approval until the candidate decides them."
+          },
+          "reviewFindingCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Findings as the review screen lists them: a quality warning raised in several places counts once."
           },
           "hasDraft": {
             "type": "boolean"
@@ -20275,6 +20303,8 @@
           "totalCostUsd",
           "routes",
           "findingCount",
+          "blockingFindingCount",
+          "reviewFindingCount",
           "hasDraft",
           "startedAt",
           "updatedAt",

@@ -58,6 +58,8 @@ export const syntheticRun: Run = {
     { step: "critic", route: "openai-api" },
   ],
   findingCount: 0,
+  blockingFindingCount: 0,
+  reviewFindingCount: 0,
   hasDraft: true,
   startedAt: "2026-10-23T01:00:00.000Z",
   updatedAt: "2026-10-23T01:01:00.000Z",

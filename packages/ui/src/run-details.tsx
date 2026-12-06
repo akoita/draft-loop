@@ -634,7 +634,11 @@ export function RunDetailsDrawer({
   const startable = start !== null && canStartNewReview(state);
   const stopReason = runInProgress
     ? null
-    : plainStopReason(state.evaluation.stopReason, state.approvalReadiness ?? null);
+    : plainStopReason(
+        state.evaluation.stopReason,
+        state.approvalReadiness ?? null,
+        state.round < state.providerTransmissionPreflight.budget.maxRounds,
+      );
 
   return (
     <div className="run-details-layer" hidden={!open}>
