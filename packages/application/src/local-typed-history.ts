@@ -35,7 +35,7 @@ export async function saveTypedHistory(
   config: Pick<WorkspaceConfig, "id">,
   snapshot: RunSnapshot,
 ): Promise<void> {
-  const history = await prepareArtifactHistory(storage, config.id, snapshot);
+  const { rounds: history, revisions } = await prepareArtifactHistory(storage, config.id, snapshot);
   if ((await storage.getRun(snapshot.runId)) === undefined) {
     await storage.saveRun({
       id: snapshot.runId,
@@ -83,7 +83,6 @@ export async function saveTypedHistory(
       });
     }
   }
-  const roundId = `${snapshot.runId}:round:${snapshot.round}`;
   for (const executionRecord of snapshot.executionHistory) {
     if ((await storage.getExecution(executionRecord.id)) !== undefined) continue;
     await storage.saveExecution({
@@ -132,8 +131,30 @@ export async function saveTypedHistory(
       },
     });
   }
+  // Every round's findings, not only the last one's: an autopilot run critiques and revises
+  // several rounds inside one engine call, and only the final snapshot reaches this point. The
+  // findings of an earlier critique ride on the snapshot taken as its revision began (#3472).
+  // A round already saved when the run stopped for review keeps its findings as they were.
+  const saved = new Set((await storage.listFindings(snapshot.runId)).map(({ roundId }) => roundId));
+  for (const revision of revisions) {
+    const round = revision.round - 1;
+    if (round < 1 || saved.has(`${snapshot.runId}:round:${round}`)) continue;
+    await saveRoundFindings(storage, config, revision, round);
+  }
+  await saveRoundFindings(storage, config, snapshot, snapshot.round);
+}
+
+/** Save one round's critique findings once each, under the round they were raised in. */
+async function saveRoundFindings(
+  storage: HistoryStoragePort,
+  config: Pick<WorkspaceConfig, "id">,
+  snapshot: RunSnapshot,
+  round: number,
+): Promise<void> {
+  const roundId = `${snapshot.runId}:round:${round}`;
+  if ((await storage.getRound(roundId)) === undefined) return;
   for (const [findingIndex, finding] of snapshot.findings.entries()) {
-    const findingId = `${snapshot.runId}:round:${snapshot.round}:finding:${findingIndex}:${finding.code}`;
+    const findingId = `${snapshot.runId}:round:${round}:finding:${findingIndex}:${finding.code}`;
     if ((await storage.getFinding(findingId)) !== undefined) continue;
     await storage.saveFinding({
       id: findingId,

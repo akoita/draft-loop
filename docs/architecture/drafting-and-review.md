@@ -493,6 +493,11 @@ Each writer call carries counts only, never draft text (#3418):
 Comparing a rejected call's `proposed_blocks` with the next call's `keptBlocks`
 shows whether a retry wrote a much shorter draft.
 
+Each round keeps its own critique findings, also on autopilot, where several
+rounds run before anything is saved (#3472). A round's findings are taken from
+the snapshot saved as its revision began. Runs saved before this change may show
+findings for their last round only.
+
 Whoever can read the run can read its record. An agent token cannot: the route
 is people only. An unknown run, or a run of another workspace, answers 404.
 

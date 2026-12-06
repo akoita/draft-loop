@@ -35,16 +35,27 @@ function invalid(): never {
 }
 
 /** Validate the complete chain before writing, then replay immutable artifacts parent-first. */
+/**
+ * A run's stored snapshots: the latest of each round, and every snapshot taken as a revision
+ * began. A revision snapshot carries the findings of the critique before it, which belong to the
+ * round before its own (#3472).
+ */
+export interface ArtifactHistory {
+  readonly rounds: readonly RunSnapshot[];
+  readonly revisions: readonly RunSnapshot[];
+}
+
 export async function prepareArtifactHistory(
   storage: Pick<HistoryStoragePort, "listRunSnapshots"> &
     ArtifactHistoryStoragePort &
     Pick<StoragePort, "get">,
   workspaceId: string,
   snapshot: RunSnapshot,
-): Promise<readonly RunSnapshot[]> {
+): Promise<ArtifactHistory> {
   if (snapshot.workspaceId !== workspaceId) invalid();
   const artifacts = new Map<string, DraftArtifact>();
   const rounds = new Map<number, RunSnapshot>();
+  const revisions: RunSnapshot[] = [];
   const remember = (value: unknown): DraftArtifact => {
     const parsed = draftArtifactSchema.safeParse(value);
     if (!parsed.success) invalid();
@@ -78,6 +89,7 @@ export async function prepareArtifactHistory(
       invalid();
     if (historical.artifact !== null) remember(historical.artifact);
     if (historical.round <= snapshot.round) rounds.set(historical.round, historical);
+    if (historical.state === "revising") revisions.push(historical);
   }
   rounds.set(snapshot.round, snapshot);
   for (const execution of snapshot.executionHistory) {
@@ -116,5 +128,8 @@ export async function prepareArtifactHistory(
       payload: JSON.parse(JSON.stringify(item)) as JsonValue,
     });
   }
-  return [...rounds.values()].sort((left, right) => left.round - right.round);
+  return {
+    rounds: [...rounds.values()].sort((left, right) => left.round - right.round),
+    revisions,
+  };
 }
