@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   filterGroundedAuthorProposal,
   groundAuthorProposal,
+  opensAsSentence,
   ungroundedAuthorContentFindings,
 } from "./author-grounded-filter.js";
 import { completeCvProposalIssues } from "./complete-cv.js";
@@ -180,6 +181,35 @@ describe("filterGroundedAuthorProposal", () => {
       "Reduced processing time by 25 percent. Maintained deployment tooling",
     );
     expect(result?.shortenedBlocks).toBe(1);
+  });
+
+  it("removes a shortened block that would open mid-sentence (#3473)", () => {
+    const input = proposal([
+      grounded,
+      {
+        text: "Reduced costs by 60 percent and maintained deployment tooling",
+        claims: ["Reduced costs by 60 percent", "maintained deployment tooling"],
+        cite: "tools",
+      },
+    ]);
+
+    const result = filterGroundedAuthorProposal(input, evidence);
+
+    expect(result?.removedBlocks).toBe(1);
+    expect(result?.shortenedBlocks).toBe(0);
+    expect(result?.proposal.sections[1]?.blocks.map(({ text }) => text)).toEqual([grounded.text]);
+  });
+
+  it.each([
+    ["Maintained deployment tooling", true],
+    ["2021: cut processing time", true],
+    ["• Built the service", true],
+    ["maintained deployment tooling", false],
+    ["; maintained deployment tooling", false],
+    [", and reduced costs", false],
+    ["", false],
+  ])("reads %j as opening a sentence: %s", (text, expected) => {
+    expect(opensAsSentence(text)).toBe(expected);
   });
 
   it("removes a section left without blocks", () => {

@@ -114,6 +114,18 @@ function shortenedBlock(block: ProposalBlock, drop: ReadonlySet<number>): Propos
 }
 
 /**
+ * Whether block text opens as a sentence: its first letter or digit is not lower case and no
+ * joining punctuation comes before it. A shortened block whose first claim was a clause of a
+ * longer sentence fails this, and is removed instead of shown mid-sentence (#3473).
+ */
+export function opensAsSentence(text: string): boolean {
+  const opening = /^[\s"'“‘(\[*•–-]*(.)/u.exec(text)?.[1];
+  if (opening === undefined) return false;
+  if (/[;:,.)\]]/u.test(opening)) return false;
+  return !/\p{Ll}/u.test(opening);
+}
+
+/**
  * Why a rejected proposal could not be reduced to its grounded part, content-free: the code of
  * the first issue that no block repair can fix (such as an emptied required section), or
  * `no_section_left` when every section lost all its blocks.
@@ -169,8 +181,12 @@ export function groundAuthorProposal(
         } else if (repair?.kind === "shorten") {
           const replacement = shortenedBlock(block, repair.drop);
           shortened.delete(block);
-          shortened.add(replacement);
-          blocks.push(replacement);
+          if (opensAsSentence(block.text) && !opensAsSentence(replacement.text)) {
+            removedBlocks += 1;
+          } else {
+            shortened.add(replacement);
+            blocks.push(replacement);
+          }
         } else {
           blocks.push(block);
         }
