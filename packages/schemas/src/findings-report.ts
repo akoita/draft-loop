@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { runRecordFindingDecisions } from "./run-record.js";
+import { cvSelectionTiers } from "./cv-selection.js";
+import { cvSelectionAbsences, runRecordFindingDecisions } from "./run-record.js";
 
 /**
  * A run's findings report (#3421): what the critic found in every round, the person's decision on
@@ -58,6 +59,31 @@ export const findingsReportRoundSchema = z.strictObject({
   gone: z.number().int().nonnegative(),
 });
 
+/**
+ * The run's CV selection (#3544) by reference only: ledger entry ids, their tiers, the
+ * requirements they answer and the fixed reason. Entry words stay in the ledger.
+ */
+export const findingsReportCvSelectionSchema = z.discriminatedUnion("status", [
+  z.strictObject({
+    status: z.literal("selected"),
+    ledger: z.strictObject({ id: z.string(), version: z.number().int().positive() }),
+    /** Role subjects in CV order; undated ones follow the dated ones. */
+    roleOrder: z.array(z.string()),
+    items: z.array(
+      z.strictObject({
+        entryId: z.string(),
+        subjectId: z.string(),
+        tier: z.enum(cvSelectionTiers),
+        supports: z.array(z.string()),
+        partlySupports: z.array(z.string()),
+        reason: z.string(),
+      }),
+    ),
+    unansweredRequirementIds: z.array(z.string()),
+  }),
+  z.strictObject({ status: z.literal("none"), reason: z.enum(cvSelectionAbsences) }),
+]);
+
 export const findingsReportSchema = z.strictObject({
   version: z.literal(findingsReportVersion),
   runId: z.string(),
@@ -80,8 +106,11 @@ export const findingsReportSchema = z.strictObject({
   coverage: z.array(findingsReportCoverageSchema),
   rounds: z.array(findingsReportRoundSchema),
   findings: z.array(findingsReportFindingSchema),
+  /** Absent when the run did not run the selection step. */
+  cvSelection: findingsReportCvSelectionSchema.optional(),
 });
 
 export type FindingsReport = z.infer<typeof findingsReportSchema>;
 export type FindingsReportFinding = z.infer<typeof findingsReportFindingSchema>;
 export type FindingsReportCoverage = z.infer<typeof findingsReportCoverageSchema>;
+export type FindingsReportCvSelection = z.infer<typeof findingsReportCvSelectionSchema>;

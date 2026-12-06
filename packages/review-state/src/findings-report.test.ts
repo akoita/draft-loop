@@ -204,4 +204,67 @@ describe("findings report", () => {
     expect(omissions.rounds[1]).toMatchObject({ number: 2, blocking: 1, gone: 1 });
     expect(omissions.findings.at(-1)?.change).toBe("carried");
   });
+
+  it("carries the run's CV selection by reference, or why it has none (#3544)", () => {
+    const run = { state: "awaiting-approval", round: 1, updatedAt: "2026-12-04T00:00:00.000Z" };
+    const selected = buildFindingsReport({
+      record: {
+        ...record,
+        cvSelection: {
+          status: "selected",
+          selection: {
+            schemaVersion: 1,
+            createdAt: "2026-12-04T00:00:00.000Z",
+            ledger: { id: "ledger-1", version: 2 },
+            roles: [{ subjectId: "s1", role: "Fictional engineer", undated: false }],
+            items: [
+              {
+                entryId: "e2",
+                subjectId: "s1",
+                tier: "cut",
+                answers: [],
+                reason: "Answers no requirement of this job.",
+              },
+              {
+                entryId: "e1",
+                subjectId: "s1",
+                tier: "must-include",
+                answers: [
+                  { requirementId: "r1", support: "supports" },
+                  { requirementId: "r2", support: "partly-supports" },
+                ],
+                reason: "Supports a critical or high requirement.",
+              },
+            ],
+            unansweredRequirementIds: ["r3"],
+          },
+        },
+      },
+      run,
+      generatedAt: "2026-12-04T00:00:00.000Z",
+    });
+    expect(findingsReportSchema.safeParse(selected).success).toBe(true);
+    expect(selected.cvSelection).toMatchObject({
+      status: "selected",
+      roleOrder: ["s1"],
+      items: [
+        { entryId: "e2", tier: "cut" },
+        { entryId: "e1", supports: ["r1"], partlySupports: ["r2"] },
+      ],
+    });
+    // By reference only: role names stay in the profile, entry words in the ledger.
+    expect(JSON.stringify(selected)).not.toContain("Fictional engineer");
+    const markdown = findingsReportMarkdown(selected);
+    expect(markdown).toContain("## CV selection");
+    expect(markdown).toContain("must-include 1, should-include 0, cut 1");
+    expect(markdown.indexOf("| e1 |")).toBeLessThan(markdown.indexOf("| e2 |"));
+
+    const none = buildFindingsReport({
+      record: { ...record, cvSelection: { status: "none", reason: "stale-ledger" } },
+      run,
+      generatedAt: "2026-12-04T00:00:00.000Z",
+    });
+    expect(findingsReportMarkdown(none)).toContain("older profile version");
+    expect(buildFindingsReport({ record, run, generatedAt: "x" }).cvSelection).toBeUndefined();
+  });
 });
