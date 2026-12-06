@@ -61,7 +61,12 @@ export function approvalEmailNotifier(wiring: ApprovalEmailWiring) {
               const key = { organisationId, memberId: member.memberId };
               if (!(await opened.memberSettings.readApprovalEmail(key))) continue;
               const language = await opened.memberSettings.readScreenLanguage(key);
-              recipients.push({ email: member.email, locale: language === "fr" ? "fr" : "en" });
+              const secret = await opened.memberSettings.readApprovalEmailUnsubscribe(key);
+              recipients.push({
+                email: member.email,
+                locale: language === "fr" ? "fr" : "en",
+                ...(secret === undefined ? {} : { unsubscribe: { ...key, secret } }),
+              });
             }
             return recipients;
           },

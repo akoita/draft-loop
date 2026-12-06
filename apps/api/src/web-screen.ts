@@ -1,6 +1,7 @@
 import fastifyStatic from "@fastify/static";
 import type { FastifyInstance } from "fastify";
 
+import { approvalEmailUnsubscribePath } from "./approval-email-unsubscribe-routes.js";
 import { authConfigPath } from "./auth-config-routes.js";
 import { waitlistConfirmPath, waitlistPath } from "./beta-waitlist-routes.js";
 import { clientErrorsPath } from "./client-error-routes.js";
@@ -53,6 +54,8 @@ const publicApiRoutes: ReadonlySet<string> = new Set([
   waitlistConfirmPath,
   // The payment provider's events carry no credential; their signature is checked by the route.
   paymentEventsPath,
+  // The approval email's unsubscribe link: its secret is the proof (#3430).
+  approvalEmailUnsubscribePath,
 ]);
 
 /**

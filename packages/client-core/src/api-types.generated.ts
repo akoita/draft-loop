@@ -3899,6 +3899,22 @@ export interface ApiOperations {
     readonly contentType: "application/pdf" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document" | "text/markdown" | "text/plain";
     readonly response: ApiSchemas["Application"];
   };
+  "GET /v1/approval-email/unsubscribe": {
+    readonly query: {
+      readonly organisation: string;
+      readonly member: string;
+      readonly secret: string;
+    };
+    readonly response: void;
+  };
+  "POST /v1/approval-email/unsubscribe": {
+    readonly query: {
+      readonly organisation: string;
+      readonly member: string;
+      readonly secret: string;
+    };
+    readonly response: void;
+  };
   "POST /v1/payments/events": {
     readonly body: Record<string, never>;
     readonly response: ApiSchemas["PaymentEventReceipt"];

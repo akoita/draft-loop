@@ -432,8 +432,16 @@ A run an assistant started can reach the approval step while nobody looks.
 A signed-in member can turn on **Email when a run waits for approval** in
 Settings, Agents (`PUT /v1/me/approval-email`). The worker then sends one
 email each time a run of their organisation reaches approval: the round and a
-link, never the run's material. It is off by default, needs the deployment's
-mail sender, and the email links back to the setting.
+link, never the run's material. It is off by default and needs the
+deployment's mail sender.
+
+Each email carries a one-click unsubscribe link and the `List-Unsubscribe`
+headers mail clients show (RFC 8058). The link names the member and a random
+secret kept on their settings row, and works without a sign-in:
+
+- Opening it shows a page with one button, so a mail scanner changes nothing.
+- The button, or the mail client's one-click `POST`, turns the email off at
+  `POST /v1/approval-email/unsubscribe`. A link that matches no member answers 404.
 
 With the operator's credential, the server's owner token, the server also
 offers `list_feedback` and `triage_feedback`: list members' notes by status and

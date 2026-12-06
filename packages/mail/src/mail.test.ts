@@ -69,6 +69,24 @@ describe("the Brevo sender", () => {
     });
   });
 
+  it("passes a message's extra headers, such as a one-click unsubscribe", async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(new Response("{}", { status: 201 }));
+    const send = createBrevoMailSender({
+      from: "beta@mail.example.test",
+      apiKey: async () => "key-123",
+      fetch: fetchImpl,
+    });
+    const headers = {
+      "List-Unsubscribe": "<https://app.example.test/stop>",
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    };
+
+    await send({ to: "owner@example.test", subject: "Hi", text: "Body", headers });
+
+    const [, init] = fetchImpl.mock.calls[0] ?? [];
+    expect(JSON.parse(String(init?.body)).headers).toEqual(headers);
+  });
+
   it("rejects with the status only when Brevo refuses", async () => {
     const send = createBrevoMailSender({
       from: "beta@mail.example.test",

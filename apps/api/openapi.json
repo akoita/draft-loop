@@ -40681,6 +40681,90 @@
         }
       }
     },
+    "/v1/approval-email/unsubscribe": {
+      "get": {
+        "summary": "Show the approval email's unsubscribe page",
+        "description": "Public, from the approval email's link. Answers an HTML page with one button that posts to the same address; opening it changes nothing. 400 for a link that is not one.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,191}$"
+            },
+            "in": "query",
+            "name": "organisation",
+            "required": true,
+            "description": "The member's organisation id."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,191}$"
+            },
+            "in": "query",
+            "name": "member",
+            "required": true,
+            "description": "The member id."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32,128}$"
+            },
+            "in": "query",
+            "name": "secret",
+            "required": true,
+            "description": "The secret from the member's link."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "post": {
+        "summary": "Turn the approval email off from its unsubscribe link",
+        "description": "Public: the page's button and a mail client's one-click unsubscribe (RFC 8058) post here. Turns the member's approval email off when the secret is theirs, also when it was already off, and answers 200 with a short HTML page. 404 for a link that matches no member, 400 for one that is not a link.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,191}$"
+            },
+            "in": "query",
+            "name": "organisation",
+            "required": true,
+            "description": "The member's organisation id."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,191}$"
+            },
+            "in": "query",
+            "name": "member",
+            "required": true,
+            "description": "The member id."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32,128}$"
+            },
+            "in": "query",
+            "name": "secret",
+            "required": true,
+            "description": "The secret from the member's link."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/v1/payments/events": {
       "post": {
         "summary": "Receive a payment provider event",
