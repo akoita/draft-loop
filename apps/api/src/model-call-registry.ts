@@ -87,6 +87,16 @@ export const modelCallPaths: ReadonlyArray<ModelCallPath> = [
     reaches: ["apps/api/src/profile-routes.ts", "apps/worker/src/profile-derivation-handler.ts"],
   },
   {
+    id: "ledger-build",
+    routes: [{ method: "POST", url: `${workspace}/profiles/:profileId/ledger` }],
+    whilePaused: "refused",
+    limit: "The plan's model calls per day (model-call-gate.ts).",
+    costCap: `One call per profile subject, at most one build per reviewed profile version (one retry), bounded by ${outputTokens}.`,
+    killSwitch:
+      "A plan override of modelCallsPerDay for one organisation; the worker also ends a claimed build as paused while model calls are paused.",
+    reaches: ["apps/worker/src/ledger-build-handler.ts"],
+  },
+  {
     id: "career-interview",
     routes: [
       {

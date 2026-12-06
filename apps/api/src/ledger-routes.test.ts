@@ -1,0 +1,117 @@
+import type { ApplicationService } from "@draft-loop/application";
+import { createMemoryAccomplishmentLedgerStore } from "@draft-loop/storage/accomplishment-ledgers";
+import { fixtureAccomplishmentLedger } from "@draft-loop/storage/accomplishment-ledgers-conformance";
+import type { FastifyInstance } from "fastify";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { buildApi } from "./app.js";
+import type { AccomplishmentLedgers } from "./ledger-routes.js";
+
+const ownerToken = "owner-token-for-tests-0123456789abcdef";
+const authorization = `Bearer ${ownerToken}`;
+const path = "/v1/workspaces/owner/profiles/profile-1/ledger";
+
+let app: FastifyInstance | undefined;
+
+afterEach(async () => {
+  await app?.close();
+  app = undefined;
+});
+
+const version = (number: number, status: "draft" | "reviewed") => ({
+  workspaceId: "owner",
+  checksum: "a".repeat(64),
+  profile: { id: "profile-1", version: number, status, facts: [] },
+});
+
+async function api(versions: readonly ReturnType<typeof version>[]) {
+  const store = createMemoryAccomplishmentLedgerStore();
+  const ledgers = {
+    store,
+    queue: vi.fn<AccomplishmentLedgers["queue"]>(async () => true),
+    state: vi.fn<AccomplishmentLedgers["state"]>(async () => ({ status: "pending" as const })),
+  };
+  const service = {
+    listCanonicalCandidateProfileVersions: async () => versions,
+  } as unknown as ApplicationService;
+  app = await buildApi({
+    ownerToken,
+    application: {
+      service,
+      workspaceRoot: (workspaceId) => workspaceId,
+      enqueueRun: async () => undefined,
+      budgetCeiling: { maxRounds: 5, maxCostUsd: 3, maxDurationMs: 1_800_000 },
+      monthUsage: async () => [],
+      accomplishmentLedgers: ledgers,
+    },
+  });
+  const server = app;
+  const call = async (method: "GET" | "POST") => {
+    const response = await server.inject({ method, url: path, headers: { authorization } });
+    return { status: response.statusCode, body: response.json() };
+  };
+  return { call, ledgers, store };
+}
+
+describe("accomplishment ledger routes", () => {
+  it("queues a build of the newest reviewed version", async () => {
+    const { call, ledgers } = await api([version(2, "reviewed"), version(3, "draft")]);
+    const response = await call("POST");
+
+    expect(response).toEqual({
+      status: 202,
+      body: { stale: false, reviewedVersion: 2, build: { status: "pending" } },
+    });
+    expect(ledgers.queue).toHaveBeenCalledWith({
+      workspaceId: "owner",
+      profileId: "profile-1",
+      profileVersion: 2,
+    });
+  });
+
+  it("answers with the version's ledger and queues nothing when it exists", async () => {
+    const { call, ledgers, store } = await api([version(5, "reviewed")]);
+    const ledger = fixtureAccomplishmentLedger(2, 5);
+    await store.insert("owner", ledger);
+    const response = await call("POST");
+
+    expect(response).toEqual({
+      status: 200,
+      body: { ledger, stale: false, reviewedVersion: 5 },
+    });
+    expect(ledgers.queue).not.toHaveBeenCalled();
+  });
+
+  it("refuses a build before any version is reviewed", async () => {
+    const { call, ledgers } = await api([version(1, "draft")]);
+    const response = await call("POST");
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe("profile_not_reviewed");
+    expect(ledgers.queue).not.toHaveBeenCalled();
+  });
+
+  it("reads the stored ledger as stale after a newer review, with the new build's state", async () => {
+    const { call, store, ledgers } = await api([version(3, "reviewed"), version(6, "reviewed")]);
+    const ledger = fixtureAccomplishmentLedger(1, 3);
+    await store.insert("owner", ledger);
+    const response = await call("GET");
+
+    expect(response).toEqual({
+      status: 200,
+      body: { ledger, stale: true, reviewedVersion: 6, build: { status: "pending" } },
+    });
+    expect(ledgers.state).toHaveBeenCalledWith({
+      workspaceId: "owner",
+      profileId: "profile-1",
+      profileVersion: 6,
+    });
+  });
+
+  it("answers 404 with neither a ledger nor a build", async () => {
+    const { call, ledgers } = await api([version(1, "reviewed")]);
+    ledgers.state.mockResolvedValue(undefined);
+
+    expect((await call("GET")).status).toBe(404);
+  });
+});

@@ -84,6 +84,7 @@ sensitivity decides what may reach a model provider.
 | API    | `GET .../profiles/{profileId}/suggestions`, `POST .../suggestions/accept`  |
 | API    | `POST .../suggestions/{suggestionId}/reject`                               |
 | API    | `GET .../agent-profile`, `GET`/`POST .../agent-profile/suggestions`         |
+| API    | `POST`/`GET .../profiles/{profileId}/ledger` (hosted only)                 |
 | MCP    | `get_profile`, `suggest_profile_update`, `list_profile_suggestions`        |
 
 ## Limits
@@ -105,6 +106,13 @@ sensitivity decides what may reach a model provider.
   candidate role; coach decisions come with coach accounts.
 - One derivation runs per profile at a time; a second answers
   `409 derivation_running`.
+- The accomplishment ledger lists every accomplishment the newest reviewed
+  version supports, each field quoted from evidence or marked as an
+  inference. Only the hosted service keeps it. `POST .../ledger` queues a
+  build, one model call per profile subject, counted as one model call
+  outside a run; a version that has its ledger answers with it. `GET`
+  reads it, says whether a newer review made it stale, and where the build
+  stands. No screen shows it yet (#3507).
 - Derivation calls the writer's model, so in sign-in mode it needs the
   candidate record's consent to send material to the writer's company. On the
   web, ticking the send approval records that consent when it is missing, and
