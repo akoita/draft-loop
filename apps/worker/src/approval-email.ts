@@ -12,6 +12,29 @@ import type { MailLocale, MailMessage, MailTemplateId } from "./mail.js";
 export interface ApprovalEmailRecipient {
   readonly email: string;
   readonly locale: MailLocale;
+  /** The member's ids and unsubscribe secret, for the one-click link (#3430). */
+  readonly unsubscribe?: {
+    readonly organisationId: string;
+    readonly memberId: string;
+    readonly secret: string;
+  };
+}
+
+/** The API's public route that turns the email off from its link; kept equal to the API's. */
+export const approvalEmailUnsubscribePath = "/v1/approval-email/unsubscribe";
+
+/** The one-click unsubscribe link for one member. */
+export function approvalEmailUnsubscribeLink(
+  serviceUrl: string,
+  unsubscribe: NonNullable<ApprovalEmailRecipient["unsubscribe"]>,
+): string {
+  const base = serviceUrl.replace(/\/+$/u, "");
+  const query = new URLSearchParams({
+    organisation: unsubscribe.organisationId,
+    member: unsubscribe.memberId,
+    secret: unsubscribe.secret,
+  });
+  return `${base}${approvalEmailUnsubscribePath}?${query.toString()}`;
 }
 
 export interface ApprovalEmailPorts {
@@ -31,14 +54,18 @@ export function reachedApproval(
   return run?.state === "awaiting-approval" && before?.state !== "awaiting-approval";
 }
 
-/** The message: the round and two links, the run's review and the setting that stops it. */
+/**
+ * The message: the round and two links, the service and the one that stops the email. Without an
+ * unsubscribe link, the second goes to the setting.
+ */
 export function approvalWaitEmail(input: {
   readonly locale: MailLocale;
   readonly round: number;
   readonly serviceUrl: string;
+  readonly unsubscribeLink?: string;
 }): Pick<MailMessage, "subject" | "text"> {
   const base = input.serviceUrl.replace(/\/+$/u, "");
-  const settings = `${base}/#coding-agents`;
+  const settings = input.unsubscribeLink ?? `${base}/#coding-agents`;
   if (input.locale === "fr") {
     return {
       subject: "Un CV attend votre validation sur Redakloop",
@@ -81,12 +108,29 @@ export async function sendApprovalEmails(
 ): Promise<number> {
   let sent = 0;
   for (const recipient of await ports.recipients(job.tenantId)) {
+    const unsubscribeLink =
+      recipient.unsubscribe === undefined
+        ? undefined
+        : approvalEmailUnsubscribeLink(ports.serviceUrl, recipient.unsubscribe);
     const message = approvalWaitEmail({
       locale: recipient.locale,
       round: run.round,
       serviceUrl: ports.serviceUrl,
+      ...(unsubscribeLink === undefined ? {} : { unsubscribeLink }),
     });
-    if (await ports.send("run_awaiting_approval", { to: recipient.email, ...message })) sent += 1;
+    const headers =
+      unsubscribeLink === undefined
+        ? undefined
+        : {
+            "List-Unsubscribe": `<${unsubscribeLink}>`,
+            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+          };
+    const mail: MailMessage = {
+      to: recipient.email,
+      ...message,
+      ...(headers === undefined ? {} : { headers }),
+    };
+    if (await ports.send("run_awaiting_approval", mail)) sent += 1;
   }
   return sent;
 }

@@ -155,4 +155,56 @@ describe.runIf(connectionString !== undefined)("Postgres member settings", () =>
       ).rejects.toMatchObject({ name: "TenantDirectoryError", code: "member_not_found" });
     });
   });
+
+  it("turns the approval email off from the member's own unsubscribe secret only", async () => {
+    await withDirectory(async (directory) => {
+      await directory.createOrganisation({
+        organisationId: "org-north",
+        name: "North Coaching",
+        firstOwnerEmail: "owner@north.example.test",
+      });
+      const coach = await directory.inviteMember({
+        organisationId: "org-north",
+        email: "coach@north.example.test",
+        role: "member",
+      });
+      const other = await directory.inviteMember({
+        organisationId: "org-north",
+        email: "other@north.example.test",
+        role: "member",
+      });
+      const settings = directory.memberSettings;
+      const coachKey = { organisationId: "org-north", memberId: coach.memberId };
+      const otherKey = { organisationId: "org-north", memberId: other.memberId };
+
+      await expect(settings.readApprovalEmailUnsubscribe(coachKey)).resolves.toBeUndefined();
+      await settings.saveApprovalEmail({ ...coachKey, enabled: true });
+      await settings.saveApprovalEmail({ ...otherKey, enabled: true });
+      const secret = await settings.readApprovalEmailUnsubscribe(coachKey);
+      expect(secret).toMatch(/^[0-9a-f]{64}$/u);
+      const otherSecret = await settings.readApprovalEmailUnsubscribe(otherKey);
+      expect(otherSecret).not.toBe(secret);
+
+      await expect(
+        settings.unsubscribeApprovalEmail({ ...coachKey, secret: otherSecret ?? "" }),
+      ).resolves.toBe(false);
+      await expect(
+        settings.unsubscribeApprovalEmail({
+          organisationId: "org-elsewhere",
+          memberId: coach.memberId,
+          secret: secret ?? "",
+        }),
+      ).resolves.toBe(false);
+      await expect(settings.readApprovalEmail(coachKey)).resolves.toBe(true);
+      await expect(
+        settings.unsubscribeApprovalEmail({ ...coachKey, secret: secret ?? "" }),
+      ).resolves.toBe(true);
+      await expect(settings.readApprovalEmail(coachKey)).resolves.toBe(false);
+      await expect(settings.readApprovalEmail(otherKey)).resolves.toBe(true);
+      // A second click on the same link still answers that the email is off.
+      await expect(
+        settings.unsubscribeApprovalEmail({ ...coachKey, secret: secret ?? "" }),
+      ).resolves.toBe(true);
+    });
+  });
 });

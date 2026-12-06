@@ -9,6 +9,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 
 import { registerApprovalEmailRoutes } from "./approval-email-routes.js";
+import { registerApprovalEmailUnsubscribeRoutes } from "./approval-email-unsubscribe-routes.js";
 import { registerDisplayPreferenceRoutes } from "./display-preference-routes.js";
 import { apiError, apiErrorSchema } from "./errors.js";
 
@@ -41,6 +42,7 @@ export function registerMemberSettingsRoutes(
   const { memberSettings } = options;
   registerDisplayPreferenceRoutes(parent, memberSettings);
   registerApprovalEmailRoutes(parent, memberSettings);
+  registerApprovalEmailUnsubscribeRoutes(parent, memberSettings);
 
   app.get(
     "/v1/me/screen-language",

@@ -107,5 +107,24 @@ export function createPostgresMemberSettings(client: SqlClient): MemberSettingsS
           [key.memberId, enabled === true],
         );
       }),
+    readApprovalEmailUnsubscribe: (key) =>
+      asOrganisation(client, key, async (executor) => {
+        const [row] = await executor.query(
+          "SELECT approval_email_unsubscribe FROM member_settings WHERE member_id = $1 AND approval_email",
+          [key.memberId],
+        );
+        const secret = row?.approval_email_unsubscribe;
+        return typeof secret === "string" ? secret : undefined;
+      }),
+    unsubscribeApprovalEmail: ({ secret, ...key }) =>
+      asOrganisation(client, key, async (executor) => {
+        const rows = await executor.query(
+          `UPDATE member_settings SET approval_email = false, updated_at = now()
+           WHERE member_id = $1 AND approval_email_unsubscribe = $2
+           RETURNING member_id`,
+          [key.memberId, secret],
+        );
+        return rows.length > 0;
+      }),
   };
 }

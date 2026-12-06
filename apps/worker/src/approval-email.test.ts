@@ -29,6 +29,36 @@ describe("the approval email", () => {
     }
   });
 
+  it("links to a one-click unsubscribe and names it in the List-Unsubscribe headers", async () => {
+    const sent: MailMessage[] = [];
+    const secret = "c".repeat(64);
+    await sendApprovalEmails(
+      {
+        recipients: async () => [
+          {
+            email: "a@north.example.test",
+            locale: "en",
+            unsubscribe: { organisationId: "org-north", memberId: "member-a", secret },
+          },
+        ],
+        send: async (_template, message) => {
+          sent.push(message);
+          return true;
+        },
+        serviceUrl: "https://app.example.test/",
+      },
+      { tenantId: "org-north" },
+      { round: 1 },
+    );
+    const link = `https://app.example.test/v1/approval-email/unsubscribe?organisation=org-north&member=member-a&secret=${secret}`;
+    expect(sent[0]?.text).toContain(`To stop them: ${link}`);
+    expect(sent[0]?.text).not.toContain("#coding-agents");
+    expect(sent[0]?.headers).toEqual({
+      "List-Unsubscribe": `<${link}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    });
+  });
+
   it("emails each member who asked, in their language, and counts what went out", async () => {
     const sent: MailMessage[] = [];
     const count = await sendApprovalEmails(

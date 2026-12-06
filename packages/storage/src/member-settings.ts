@@ -73,4 +73,16 @@ export interface MemberSettingsStore {
   readonly saveApprovalEmail: (
     key: MemberSettingsKey & { readonly enabled: boolean },
   ) => Promise<void>;
+  /**
+   * The secret of the member's one-click unsubscribe link (#3430) while the approval email is
+   * on; `undefined` while it is off.
+   */
+  readonly readApprovalEmailUnsubscribe: (key: MemberSettingsKey) => Promise<string | undefined>;
+  /**
+   * Turns the approval email off from an unsubscribe link, without a sign-in. Resolves true when
+   * the secret is the member's, also when the email was already off, and false otherwise.
+   */
+  readonly unsubscribeApprovalEmail: (
+    key: MemberSettingsKey & { readonly secret: string },
+  ) => Promise<boolean>;
 }

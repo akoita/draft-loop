@@ -7,6 +7,7 @@ import { agentTokenSpendMigration } from "./agent-token-spend-migration.js";
 import { agentTokensMigration } from "./agent-tokens-migration.js";
 import { applicationFoldersMigration } from "./application-folders-migration.js";
 import { approvalEmailMigration } from "./approval-email-migration.js";
+import { approvalEmailUnsubscribeMigration } from "./approval-email-unsubscribe-migration.js";
 import { betaAccountCapMigration } from "./beta-account-cap-migration.js";
 import { betaInvitesMigration } from "./beta-invites-migration.js";
 import { betaTermsAcceptanceMigration } from "./beta-terms-acceptance-migration.js";
@@ -876,6 +877,7 @@ export const postgresMigrations: readonly PostgresMigration[] = [
   coverLetterChecksMigration,
   approvalEmailMigration,
   workJournalWithoutPullRequestMigration,
+  approvalEmailUnsubscribeMigration,
 ];
 
 /** Serializes concurrent migrators on one database; any constant shared by all of them works. */

@@ -14,6 +14,11 @@ export interface MailMessage {
   readonly to: string;
   readonly subject: string;
   readonly text: string;
+  /**
+   * Extra message headers, such as `List-Unsubscribe` and `List-Unsubscribe-Post` for a one-click
+   * unsubscribe (RFC 8058). Never personal data beyond what the message's own links carry.
+   */
+  readonly headers?: Readonly<Record<string, string>>;
 }
 
 /** Sends one message; rejects with `MailSendError` when the provider refuses it. */
@@ -108,6 +113,7 @@ export function createBrevoMailSender(options: BrevoMailOptions): MailSender {
           to: [{ email: message.to }],
           subject: message.subject,
           textContent: message.text,
+          ...(message.headers === undefined ? {} : { headers: message.headers }),
         }),
         signal: AbortSignal.timeout(options.timeoutMs ?? 15_000),
       });
