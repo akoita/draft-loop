@@ -63,6 +63,7 @@
     "test:profile-details:live": "tsx packages/application/src/profile-detail-live-check-command.ts",
     "eval:brief-extraction": "tsx packages/application/src/brief-extraction-check-command.ts",
     "eval:plan-output": "tsx packages/application/src/plan-output-check-command.ts",
+    "eval:case-pack": "tsx packages/evaluations/src/case-pack-score-command.ts",
     "eval:live": "tsx packages/evaluations/src/eval-live-command.ts",
     "eval:scores": "tsx packages/application/src/prompt-score-gate-command.ts",
     "eval:scores:record": "tsx packages/evaluations/src/prompt-scores-record-command.ts",
