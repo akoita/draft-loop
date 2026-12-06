@@ -17,6 +17,7 @@ import { checkDocumentLanguage, wrongLanguageMessage } from "./document-language
 import { findRepeatedFacts } from "./repeated-fact.js";
 import { findRepeatedPhrase } from "./repeated-phrase.js";
 import { isRequirementCoveredByBlock } from "./requirement-coverage.js";
+import { findRoleOrderIssues } from "./role-order.js";
 import { findSummaryProjectNames } from "./summary-project-names.js";
 
 export { alternativeRequirementBranches } from "./alternative-coverage.js";
@@ -644,6 +645,11 @@ export function validateDraftArtifact(
   // Internal project names in the summary or Core areas (#3160).
   for (const issue of findSummaryProjectNames(artifact)) {
     addIssue(issues, { ...issue, category: "quality", severity: "warning" });
+  }
+
+  // Experience newest first; an error so the revision reorders it (#3474).
+  for (const issue of findRoleOrderIssues(artifact)) {
+    addIssue(issues, { ...issue, category: "format", severity: "error" });
   }
 
   for (const { blocksApproval, ...issue } of findCvShapeIssues(artifact)) {
