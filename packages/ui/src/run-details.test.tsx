@@ -359,8 +359,13 @@ describe("RunDetailsDrawer", () => {
     expect(renderDrawer(withReason("consensus-ready"))).toContain(
       "Stopped: author and critic agree it&#x27;s ready",
     );
-    expect(renderDrawer(withReason("persisting-findings"))).toContain(
+    expect(renderDrawer({ ...withReason("persisting-findings"), round: 1 })).toContain(
       "Paused: the same blocking finding persisted for two rounds — decide it to continue",
+    );
+    // At the round limit no revision follows, so the drawer says so (#3552).
+    const limit = fixture.providerTransmissionPreflight.budget.maxRounds;
+    expect(renderDrawer({ ...withReason("persisting-findings"), round: limit })).toContain(
+      "Paused: the same blocking finding came back and no revision is left — reject or override it to approve",
     );
     expect(renderDrawer(withReason("blocked-findings"))).not.toContain("Paused:");
   });
