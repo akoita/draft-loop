@@ -480,8 +480,16 @@ run without a profile.
 An **accomplishment ledger** lists every accomplishment one reviewed profile
 version supports, so later steps choose from all of them, not from what a
 retrieval happened to return. The contract is
-`packages/schemas/src/accomplishment-ledger.ts`. Storage and the review
-screen are planned (#3505, #3507).
+`packages/schemas/src/accomplishment-ledger.ts`. Building it as a worker
+job and the review screen are planned (#3518, #3507).
+
+**Storage** (`packages/storage/src/accomplishment-ledgers.ts`) keeps each
+ledger version once, keyed by ledger id and version, with one ledger per
+profile version: in memory for tests, and in Postgres table
+`accomplishment_ledger_versions` for the hosted service. A ledger is stale
+when its profile has a newer version (`accomplishmentLedgerIsStale`); nothing
+is rewritten. Erasing a record or an organisation removes its ledgers, and the
+record archive includes them.
 
 **Derivation** (`accomplishment-ledger-derivation.ts`) makes one model call
 per subject, metered as `ledger-derivation`. Anthropic thinking is off: left

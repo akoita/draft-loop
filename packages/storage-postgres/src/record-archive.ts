@@ -232,6 +232,12 @@ const tableQueries: Readonly<
     `SELECT * FROM fact_suggestions WHERE workspace_id = $1 ORDER BY created_at, id COLLATE "C"`,
     [s.workspaceId],
   ],
+  // Accomplishment ledger versions, keyed like the suggestions.
+  accomplishment_ledger_versions: (s) => [
+    `SELECT * FROM accomplishment_ledger_versions WHERE workspace_id = $1
+     ORDER BY profile_id COLLATE "C", profile_version`,
+    [s.workspaceId],
+  ],
   // Saved cover letters and interview question sets, keyed like the career interview's sessions.
   application_material_drafts: (s) => [
     `SELECT * FROM application_material_drafts WHERE workspace_id = $1

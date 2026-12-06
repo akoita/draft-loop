@@ -7,5 +7,5 @@ export function sectionMarkdown(section: HelpSection): string {
 
 /** The whole guide as one Markdown page, for an agent to read (#2881). */
 export function guideMarkdown(guide: HelpGuide, title: string): string {
-  return [`# ${title}`, guide.intro, ...guide.sections.map(sectionMarkdown)].join("\n\n") + "\n";
+  return `${[`# ${title}`, guide.intro, ...guide.sections.map(sectionMarkdown)].join("\n\n")}\n`;
 }
