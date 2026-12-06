@@ -455,6 +455,44 @@ secret kept on their settings row, and works without a sign-in:
 - The button, or the mail client's one-click `POST`, turns the email off at
   `POST /v1/approval-email/unsubscribe`. A link that matches no member answers 404.
 
+### Live notices on the web screen
+
+While a Redakloop tab is visible, the screen learns within about ten seconds
+what an agent or the service did to the workspace's runs, without a reload.
+It reads the activity feed every ten seconds, and at once when the tab
+becomes visible again. A hidden tab reads nothing.
+
+| What happened                                                       | Who acted | What the screen does                                  |
+| ------------------------------------------------------------------- | --------- | ----------------------------------------------------- |
+| A run started, a job added, material drafted                        | agent     | A notice with **Open**; Home's list is read again     |
+| Findings decided, a draft edited, a revision, pause, resume or stop | agent     | A notice; the open review reloads when it is that run |
+| A run reached approval                                              | service   | A notice with **Review now**; the open review reloads |
+| A run ended on its budget or failed without recovering              | service   | A notice saying so; the open review reloads           |
+
+Notices stay until dismissed, at most four at a time, and many decisions on
+one run read as one notice that counts them. Your own changes make no notice.
+
+The feed is `GET /v1/workspaces/{workspaceId}/activity?after=`: people only,
+never an agent token. Without `after` it returns no events and the cursor to
+ask from next. An event holds ids, the kind, `agent` or `service` and the
+assistant's client id, never material. Events are kept seven days and erased
+with the record and the organisation.
+
+```mermaid
+sequenceDiagram
+  participant Agent as Assistant (MCP)
+  participant API
+  participant Worker
+  participant Feed as workspace_activity
+  participant Tab as Open web tab
+  Agent->>API: start_cv_run, decide_findings, ...
+  API->>Feed: one event per successful change
+  Worker->>Feed: run reached approval, budget or failed
+  Tab->>API: GET activity?after=cursor (every 10 s while visible)
+  API-->>Tab: new events and the next cursor
+  Tab->>Tab: notice, Home list, open review
+```
+
 With the operator's credential, the server's owner token, the server also
 offers `list_feedback` and `triage_feedback`: list members' notes by status and
 link each to a GitHub issue ([Feedback](../features/feedback.md)). It never

@@ -25,6 +25,11 @@ import {
 } from "@draft-loop/ui/opportunity-projection";
 import { t } from "@lingui/core/macro";
 import {
+  createActivityFeedAnswers,
+  hostedActivityFeedCapabilities,
+  isActivityFeedCommand,
+} from "./activity-feed-bridge.js";
+import {
   createApplicationFolderAnswers,
   hostedApplicationFolderCapabilities,
   isApplicationFolderCommand,
@@ -122,6 +127,7 @@ export const hostedBridgeCapabilities = [
   "run.stop",
   ...hostedRunTraceCapabilities,
   ...hostedFindingsReportCapabilities,
+  ...hostedActivityFeedCapabilities,
   ...hostedRunRequirementEvidenceCapabilities,
   ...hostedCoverLetterKitCapabilities,
   "review.load",
@@ -270,6 +276,7 @@ export function createHttpBridge(options: HttpBridgeOptions): NativeBridge {
   const answerLedger = createLedgerAnswers(client);
   const answerRunTrace = createRunTraceAnswers(client);
   const answerFindingsReport = createFindingsReportAnswers(client, options.download ?? saveFile);
+  const answerActivityFeed = createActivityFeedAnswers(client);
   const answerRequirementEvidence = createRunRequirementEvidenceAnswers(client);
   const reviewAction = createReviewActions(client, idempotencyKey, options.download ?? saveFile);
   const answerCoverLetterKit = createCoverLetterKitAnswers(client, options.download ?? saveFile);
@@ -328,6 +335,7 @@ export function createHttpBridge(options: HttpBridgeOptions): NativeBridge {
     if (isLedgerCommand(command)) return answerLedger(command);
     if (isRunTraceCommand(command)) return answerRunTrace(command);
     if (isFindingsReportCommand(command)) return answerFindingsReport(command);
+    if (isActivityFeedCommand(command)) return answerActivityFeed(command);
     if (isRunRequirementEvidenceCommand(command)) return answerRequirementEvidence(command);
     if (isCoverLetterKitCommand(command)) return answerCoverLetterKit(command);
     switch (command.type) {

@@ -469,6 +469,34 @@ msgstr "{0}: this run has used all {maximumRounds} rounds."
 msgid "{accepted, plural, one {# accepted blocking finding needs a revision} other {# accepted blocking findings need a revision}}"
 msgstr "{accepted, plural, one {# accepted blocking finding needs a revision} other {# accepted blocking findings need a revision}}"
 
+#: packages/ui/src/activity-notices-model.ts
+msgid "{agent} added a job"
+msgstr "{agent} added a job"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "{agent} asked for a revision"
+msgstr "{agent} asked for a revision"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "{agent} drafted application material"
+msgstr "{agent} drafted application material"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "{agent} paused a CV run"
+msgstr "{agent} paused a CV run"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "{agent} resumed a CV run"
+msgstr "{agent} resumed a CV run"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "{agent} started a CV run"
+msgstr "{agent} started a CV run"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "{agent} stopped a CV run"
+msgstr "{agent} stopped a CV run"
+
 #: packages/ui/src/run-steps.tsx
 msgid "{attemptCount, plural, one {# model call} other {# model calls}}"
 msgstr "{attemptCount, plural, one {# model call} other {# model calls}}"
@@ -498,6 +526,14 @@ msgstr "{chunks, plural, one {No lexical match; # bounded fallback excerpt selec
 #: packages/ui/src/run-evidence-mode-display.ts
 msgid "{chunks} from {sources}"
 msgstr "{chunks} from {sources}"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "{count, plural, one {{agent} decided # finding} other {{agent} decided # findings}}"
+msgstr "{count, plural, one {{agent} decided # finding} other {{agent} decided # findings}}"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "{count, plural, one {{agent} edited # draft block} other {{agent} edited # draft blocks}}"
+msgstr "{count, plural, one {{agent} edited # draft block} other {{agent} edited # draft blocks}}"
 
 #: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# accepted blocking finding} other {# accepted blocking findings}}"
@@ -835,6 +871,14 @@ msgstr "{name}: {action}"
 msgid "{name}: {detail}"
 msgstr "{name}: {detail}"
 
+#: packages/ui/src/activity-notices-model.ts
+msgid "{name}. It will not recover on its own. Open it to see why."
+msgstr "{name}. It will not recover on its own. Open it to see why."
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "{name}. Your turn: review the findings, then approve."
+msgstr "{name}. Your turn: review the findings, then approve."
+
 #: apps/web/src/credits-model.ts
 msgid "{needs}{has}. Ask the owner for more credits, or wait for the next period."
 msgstr "{needs}{has}. Ask the owner for more credits, or wait for the next period."
@@ -1032,6 +1076,18 @@ msgstr "A credential is required."
 #: apps/web/src/application-material.tsx
 msgid "A critic from another company is checking this letter for sentences that read as machine-written. A revised version opens here if it finds any."
 msgstr "A critic from another company is checking this letter for sentences that read as machine-written. A revised version opens here if it finds any."
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "A CV is ready for your review"
+msgstr "A CV is ready for your review"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "A CV run reached its budget"
+msgstr "A CV run reached its budget"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "A CV run stopped on an error"
+msgstr "A CV run stopped on an error"
 
 #: packages/ui/src/career-conversation-start.tsx
 msgid "A CV, a profile export or notes about your work."
@@ -1567,6 +1623,10 @@ msgstr "Always allow"
 #: packages/ui/src/run-cv-selection-view.tsx
 msgid "An accomplishment no longer in its list"
 msgstr "An accomplishment no longer in its list"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "An agent"
+msgstr "An agent"
 
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "An agent said"
@@ -3370,6 +3430,7 @@ msgid "Discovery answered {0}."
 msgstr "Discovery answered {0}."
 
 #: apps/web/src/shared-screens.tsx
+#: packages/ui/src/activity-notices.tsx
 #: packages/ui/src/preference-suggestions-panel.tsx
 msgid "Dismiss"
 msgstr "Dismiss"
@@ -5011,6 +5072,10 @@ msgstr "It is empty."
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "It joins facts from different roles."
 msgstr "It joins facts from different roles."
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "It will not recover on its own. Open it to see why."
+msgstr "It will not recover on its own. Open it to see why."
 
 #. placeholder {0}: index + 1
 #: apps/web/src/application-material.tsx
@@ -6694,6 +6759,10 @@ msgstr "Nothing was found to review. Extract again, or paste the job text into t
 msgid "Nothing was recorded. Try again."
 msgstr "Nothing was recorded. Try again."
 
+#: packages/ui/src/activity-notices.tsx
+msgid "Notifications"
+msgstr "Notifications"
+
 #: packages/ui/src/run-stage-track.tsx
 msgid "now"
 msgstr "now"
@@ -6831,6 +6900,7 @@ msgstr "Only the latest draft can be marked reviewed."
 msgid "open"
 msgstr "open"
 
+#: packages/ui/src/activity-notices.tsx
 #: packages/ui/src/home-applications-view.tsx
 #: packages/ui/src/home.tsx
 #: packages/ui/src/profile-issue-bulk-status.tsx
@@ -8564,6 +8634,10 @@ msgstr "Review notes ({pending} waiting)"
 #: packages/ui/src/work-journal-intake.tsx
 msgid "Review notes ({pendingNoteCountLimit} or more waiting)"
 msgstr "Review notes ({pendingNoteCountLimit} or more waiting)"
+
+#: packages/ui/src/activity-notices.tsx
+msgid "Review now"
+msgstr "Review now"
 
 #: packages/ui/src/home-model.ts
 #: packages/ui/src/profile-status.ts
@@ -13073,6 +13147,10 @@ msgstr "Your team has no candidate yet. Add the first one."
 #: packages/ui/src/run-stage-track.tsx
 msgid "Your turn: review the findings, then approve"
 msgstr "Your turn: review the findings, then approve"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "Your turn: review the findings, then approve."
+msgstr "Your turn: review the findings, then approve."
 
 #. placeholder {0}: voice.listener
 #: packages/ui/src/career-interview-live.tsx

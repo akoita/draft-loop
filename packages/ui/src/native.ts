@@ -4,6 +4,10 @@ import {
   createLedgerCapabilities,
   type LedgerCapabilities,
 } from "./accomplishment-ledger-capabilities.js";
+import {
+  type ActivityFeedCapabilities,
+  createActivityFeedCapabilities,
+} from "./activity-feed-capabilities.js";
 import type { ApplicationImportResult, ApplicationSummaryView } from "./application-contract.js";
 import {
   type ApplicationFolderCapabilities,
@@ -349,6 +353,8 @@ export interface HostApplicationCapabilities {
   readonly runTrace?: RunTraceCapabilities;
   /** Saves a run's findings report as a file (#3423); absent on a host without it. */
   readonly findingsReport?: FindingsReportCapabilities;
+  /** The workspace activity feed (#3560); absent on a host that keeps none. */
+  readonly activityFeed?: ActivityFeedCapabilities;
   /** Reads which evidence supports each requirement of a run; absent on a host without it. */
   readonly runRequirementEvidence?: RunRequirementEvidenceCapabilities;
   /** The cover letter writing kit and the person's own letter (#3279); absent without them. */
@@ -465,6 +471,7 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
   const ledger = createLedgerCapabilities(capabilityPort, unwrap);
   const runTrace = createRunTraceCapabilities(capabilityPort, unwrap);
   const findingsReport = createFindingsReportCapabilities(capabilityPort, unwrap);
+  const activityFeed = createActivityFeedCapabilities(capabilityPort, unwrap);
   const runRequirementEvidence = createRunRequirementEvidenceCapabilities(capabilityPort, unwrap);
   const coverLetterKit = createCoverLetterKitCapabilities(capabilityPort, unwrap);
   return {
@@ -634,6 +641,7 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
     ...(ledger === undefined ? {} : { ledger }),
     ...(runTrace === undefined ? {} : { runTrace }),
     ...(findingsReport === undefined ? {} : { findingsReport }),
+    ...(activityFeed === undefined ? {} : { activityFeed }),
     ...(runRequirementEvidence === undefined ? {} : { runRequirementEvidence }),
     ...(coverLetterKit === undefined ? {} : { coverLetterKit }),
     ...(capabilityPort.hasCapability("application.delete")
