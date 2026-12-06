@@ -65,6 +65,7 @@
     "eval:plan-output": "tsx packages/application/src/plan-output-check-command.ts",
     "eval:case-pack": "tsx packages/evaluations/src/case-pack-score-command.ts",
     "eval:ledger": "tsx packages/application/src/accomplishment-ledger-check-command.ts",
+    "eval:selection": "tsx packages/application/src/cv-selection-check-command.ts",
     "eval:live": "tsx packages/evaluations/src/eval-live-command.ts",
     "eval:scores": "tsx packages/application/src/prompt-score-gate-command.ts",
     "eval:scores:record": "tsx packages/evaluations/src/prompt-scores-record-command.ts",
