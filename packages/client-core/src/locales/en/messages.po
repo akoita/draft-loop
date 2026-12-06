@@ -3310,10 +3310,6 @@ msgstr "Directed"
 msgid "Directions for the author (optional)"
 msgstr "Directions for the author (optional)"
 
-#: packages/ui/src/review.tsx
-msgid "Disagreement ·"
-msgstr "Disagreement ·"
-
 #: packages/ui/src/work-journal-panel.tsx
 msgid "Discard"
 msgstr "Discard"
@@ -4137,10 +4133,6 @@ msgstr "Final CV checks run again on your edits"
 #: apps/web/src/interview-guide-model.ts
 msgid "Final round"
 msgstr "Final round"
-
-#: packages/ui/src/review.tsx
-msgid "finding"
-msgstr "finding"
 
 #: packages/ui/src/review.tsx
 msgid "finding decision"
@@ -12610,6 +12602,10 @@ msgstr "You changed 1 fact in this CV. Save it to your profile?"
 #: packages/ui/src/career-interview-model.ts
 msgid "You chose to talk about: {title}"
 msgstr "You chose to talk about: {title}"
+
+#: packages/ui/src/review.tsx
+msgid "You disputed this finding"
+msgstr "You disputed this finding"
 
 #: packages/ui/src/approval-email-setting.tsx
 msgid "You get one email each time a CV run reaches the approval step, with a link to Redakloop and nothing from your documents."
