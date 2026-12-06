@@ -23,6 +23,7 @@ import type { ProviderCriticAgentDependencies } from "./provider-critic-agent.js
 import type { PreferredRequirementEvidence } from "./requirement-achievement-plan.js";
 import type { RecordAuthorInput } from "./run-author-input.js";
 import type { RecordCallEvidence } from "./run-call-evidence.js";
+import type { RunCvSelectionHook } from "./run-cv-selection.js";
 import type { RequirementEvidenceGradeHook } from "./run-requirement-evidence-grade.js";
 
 export const applicationPlanEventType = "run.application-plan";
@@ -59,6 +60,8 @@ export interface RunRecorders {
   readonly preferredEvidence?: () => Promise<PreferredRequirementEvidence | undefined>;
   /** The map's candidates per requirement for the critic (#2983); absent uses words. */
   readonly criticMapEvidence?: () => Promise<PreferredRequirementEvidence | undefined>;
+  /** Selects from the profile's ledger before the plan (#3543); absent selects nothing. */
+  readonly cvSelection?: RunCvSelectionHook;
   /** The deployment's fallback critic (#3131); absent keeps the configured critic only. */
   readonly criticFallback?: RunCriticFallback;
 }
@@ -100,6 +103,7 @@ export function recordedApplicationPlanner(
     ...(recorders.criticMapEvidence === undefined
       ? {}
       : { criticMapEvidence: recorders.criticMapEvidence }),
+    ...(recorders.cvSelection === undefined ? {} : { cvSelection: recorders.cvSelection }),
   });
 }
 

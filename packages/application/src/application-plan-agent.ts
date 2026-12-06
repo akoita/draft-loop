@@ -1,5 +1,9 @@
 import type { ContextSnapshot } from "@draft-loop/domain";
-import type { ApplicationPlanner, ApplicationPlanRequest } from "@draft-loop/orchestrator";
+import type {
+  AgentExecution,
+  ApplicationPlanner,
+  ApplicationPlanRequest,
+} from "@draft-loop/orchestrator";
 import {
   type JsonObject,
   type ModelRequest,
@@ -44,8 +48,10 @@ import {
   criticStableInputMembers,
 } from "./critic-run-prefix.js";
 import type { PreferredRequirementEvidence } from "./requirement-achievement-plan.js";
-import { responseExecution } from "./response-execution.js";
+import { responseExecution, withBilledCall } from "./response-execution.js";
 import { type RecordCallEvidence, reportCallEvidence } from "./run-call-evidence.js";
+import type { CvSelectionBill, RunCvSelectionHook } from "./run-cv-selection.js";
+import { criticOutputBudget } from "./run-model-profiles.js";
 
 /**
  * The output cap of a plan call made without a model profile. The plan itself is short, about
@@ -77,6 +83,8 @@ export interface ProviderApplicationPlannerDependencies {
   readonly preferredEvidence?: () => Promise<PreferredRequirementEvidence | undefined>;
   /** The map's candidates for the critic's review, so it shares the critiques' prefix (#2983). */
   readonly criticMapEvidence?: () => Promise<PreferredRequirementEvidence | undefined>;
+  /** Selects from the profile's ledger before the plan (#3543); absent selects nothing. */
+  readonly cvSelection?: RunCvSelectionHook | undefined;
 }
 
 /** Whether runs recorded on this author prompt version plan; unknown versions do not. */
@@ -240,9 +248,49 @@ export function createProviderApplicationPlanner(
     throw invalidPlan(response, checked.message, checked.diagnostics);
   };
 
+  // The selection's grading call runs on the critic model, so its bill joins the plan review's
+  // record, which is the critic's call of the plan step.
+  const selectionBills = new Map<string, CvSelectionBill>();
+  const select = async (request: ApplicationPlanRequest) => {
+    const hook = deps.cvSelection;
+    if (hook === undefined) return;
+    let adapter: Awaited<ReturnType<typeof deps.createAdapter>>;
+    try {
+      adapter = guardCallCost(
+        await deps.createAdapter(deps.critic.company, deps.critic.modelId, "critic"),
+        request.remainingCostUsd,
+      );
+    } catch {
+      // The plan's own critic call reports an unusable critic; the selection never fails the run.
+      return;
+    }
+    const model = request.context.modelConfiguration.critic;
+    const bill = await hook.select(
+      request.runId,
+      (gradeCall) =>
+        adapter.execute({
+          contextSnapshotId: request.context.id,
+          model,
+          ...gradeCall,
+          maxOutputTokens: criticOutputBudget(model),
+          dataPolicy: deps.dataPolicy(deps.critic.company),
+          ...(request.signal === undefined ? {} : { signal: request.signal }),
+        }),
+      request.signal,
+    );
+    if (bill !== undefined) selectionBills.set(request.runId, bill);
+  };
+  const withSelectionBill = <T>(runId: string, execution: AgentExecution<T>): AgentExecution<T> => {
+    const bill = selectionBills.get(runId);
+    if (bill === undefined) return execution;
+    selectionBills.delete(runId);
+    return withBilledCall(execution, bill);
+  };
+
   return {
     applies: runPlansApplication,
     plan: async (request) => {
+      await select(request);
       const { response, output } = await call(
         "author",
         request,
@@ -280,7 +328,10 @@ export function createProviderApplicationPlanner(
           issues.map(({ code, path }) => ({ code, path })),
         );
       }
-      return responseExecution<ApplicationPlanReview>(response, parsed.data);
+      return withSelectionBill(
+        request.runId,
+        responseExecution<ApplicationPlanReview>(response, parsed.data),
+      );
     },
     revise: async (request) => {
       const { response, output } = await call(
