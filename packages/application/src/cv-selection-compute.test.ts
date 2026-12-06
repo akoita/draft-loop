@@ -83,6 +83,62 @@ describe("computeCvSelection", () => {
     expect(result.billed).toEqual(billed);
   });
 
+  it("grades unmatched entries against critical requirements once more (#3567)", async () => {
+    const inputs: JsonObject[] = [];
+    const result = await computeCvSelection({
+      ...base,
+      ledger: {
+        ...ledger,
+        entries: [...ledger.entries, entry("legacy", "Rebuilt a settlement engine")],
+      },
+      call: async (request) => {
+        inputs.push(request.input);
+        const breadth = inputs.length === 2;
+        return {
+          output: {
+            grades: breadth
+              ? [
+                  {
+                    requirementId: "r-lead",
+                    chunkId: "legacy",
+                    grade: "supports",
+                    reason: "Led it.",
+                  },
+                ]
+              : [{ requirementId: "r-lead", chunkId: "lead", grade: "supports", reason: "Led." }],
+          },
+          ...billed,
+        } as unknown as ModelResponse<JsonObject>;
+      },
+    });
+    expect(inputs).toHaveLength(2);
+    expect(inputs[1]).toMatchObject({
+      requirements: [{ id: "r-lead" }],
+      pairs: [{ requirementId: "r-lead", chunkId: "legacy" }],
+    });
+    const legacy = result.selection.items.find(({ entryId }) => entryId === "legacy");
+    expect(legacy?.tier).toBe("must-include");
+    expect(result.billed?.usage.inputTokens).toBe(200);
+  });
+
+  it("adds nothing from a failed breadth call", async () => {
+    let call = 0;
+    const result = await computeCvSelection({
+      ...base,
+      ledger: {
+        ...ledger,
+        entries: [...ledger.entries, entry("legacy", "Rebuilt a settlement engine")],
+      },
+      call: async (request) => {
+        call += 1;
+        if (call === 2) throw new Error("provider down");
+        return answering([])(request);
+      },
+    });
+    const legacy = result.selection.items.find(({ entryId }) => entryId === "legacy");
+    expect(legacy?.tier).toBe("cut");
+  });
+
   it("still selects, ungraded, when the grading call fails", async () => {
     const result = await computeCvSelection({
       ...base,

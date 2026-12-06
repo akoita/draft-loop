@@ -118,14 +118,15 @@ const selection = context.modelConfiguration.critic;
 const pricing = catalogModelPricing(selection);
 if (pricing === undefined) throw new Error(`No catalog price for ${company}:${modelId}.`);
 const outputCap = criticOutputBudget(selection);
-// A generous bound: at most 96 pairs of 1,200 characters at three characters a token, and a
-// full output.
-const boundUsd =
+// A generous bound per call: at most 96 pairs of 1,200 characters at three characters a token,
+// and a full output. The selection makes at most two calls: the grade and its breadth pass.
+const callBoundUsd =
   ((96 * 1_200) / 3 + 4_000) * (pricing.inputUsdPerMillionTokens / 1_000_000) +
   outputCap * (pricing.outputUsdPerMillionTokens / 1_000_000);
+const boundUsd = 2 * callBoundUsd;
 if (boundUsd > capUsd) {
   throw new Error(
-    `The grading call could cost US$${boundUsd.toFixed(2)}, above the US$${capUsd} cap.`,
+    `The grading calls could cost US$${boundUsd.toFixed(2)}, above the US$${capUsd} cap.`,
   );
 }
 
@@ -172,10 +173,10 @@ const computed = await computeCvSelection({
         maxOutputTokens: outputCap,
         dataPolicy: providerDataPolicy(company, true, authModes),
       });
-      spentUsd += response.cost.estimatedUsd ?? boundUsd;
+      spentUsd += response.cost.estimatedUsd ?? callBoundUsd;
       return response as typeof response & { output: JsonObject };
     } catch (error) {
-      spentUsd += boundUsd;
+      spentUsd += callBoundUsd;
       throw error;
     }
   },

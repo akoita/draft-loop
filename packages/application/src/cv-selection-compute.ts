@@ -1,8 +1,9 @@
 import type { CrossEncoder, TextEmbedder } from "@draft-loop/embeddings";
-import type { JsonObject, ModelResponse } from "@draft-loop/providers";
+import { addBilledUsage, type JsonObject, type ModelResponse } from "@draft-loop/providers";
 import type { AccomplishmentLedger } from "@draft-loop/schemas/accomplishment-ledger";
 import type { CvSelection } from "@draft-loop/schemas/cv-selection";
 
+import { selectionBreadthPass } from "./cv-selection-breadth.js";
 import { chooseCvSelection, type SelectionRequirement } from "./cv-selection-tiers.js";
 import { matchRequirementsToLedger } from "./ledger-requirement-match.js";
 import {
@@ -81,6 +82,17 @@ export async function computeCvSelection(
       graded = applyRequirementEvidenceGrades(match.map, undefined);
     }
   }
+  // Entries no requirement matched get one look against the critical requirements (#3567).
+  const breadth = await selectionBreadthPass({
+    graded,
+    usableEntryIds: match.usableEntryIds,
+    eligible: match.eligible,
+    requirements: request.requirements,
+    call: request.call,
+    signal: request.signal,
+  });
+  graded = breadth.graded;
+  if (breadth.billed !== undefined) billed = addBilledUsage(billed, breadth.billed);
   const selection = chooseCvSelection({
     ledger: request.ledger,
     usableEntryIds: match.usableEntryIds,

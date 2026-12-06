@@ -98,7 +98,10 @@ paid measure decides.
 1. Requirements are matched to the entries the CV may use, with the same
    hybrid retrieval and optional cross-encoder as the requirement-evidence map.
 2. The critic model grades the pairs in one call, billed on the plan review.
-3. A fixed rule places each entry in must-include, should-include or cut, with
+3. Entries no requirement matched are graded once more against the critical
+   requirements (#3567), so an older role's strength is read before it is cut.
+   A failed call adds nothing.
+4. A fixed rule places each entry in must-include, should-include or cut, with
    its reason, inside the profile's role frame.
 
 A `run.cv-selection` event keeps the selection, or says why there is none:
