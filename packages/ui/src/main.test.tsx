@@ -394,7 +394,17 @@ describe("desktop trust-centered review", () => {
     expect(html).toContain("Local only");
     expect(html).toContain("not-allowed");
     expect(state.providerTransmissionPreflight.dataClass).toBe("synthetic-demo-material");
-    expect(html).toContain("Disagreement · critic-only finding");
+    expect(html).not.toContain("critic-only");
+    const disputed = {
+      ...state,
+      findings: state.findings.map((finding) => ({
+        ...finding,
+        agreement: "user-disputed" as const,
+      })),
+    };
+    expect(
+      renderToStaticMarkup(<ReviewWorkspace state={disputed} onAction={() => undefined} />),
+    ).toContain("You disputed this finding");
     expect(html).toContain("Resolve or override 1 blocking finding before approval.");
     expect(html).toContain('disabled=""');
     // Export waits in one line until the draft is approved.

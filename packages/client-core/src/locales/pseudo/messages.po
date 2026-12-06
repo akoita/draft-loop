@@ -3339,10 +3339,6 @@ msgstr ""
 msgid "Directions for the author (optional)"
 msgstr ""
 
-#: packages/ui/src/review.tsx
-msgid "Disagreement ·"
-msgstr ""
-
 #: packages/ui/src/work-journal-panel.tsx
 msgid "Discard"
 msgstr ""
@@ -4165,10 +4161,6 @@ msgstr ""
 
 #: apps/web/src/interview-guide-model.ts
 msgid "Final round"
-msgstr ""
-
-#: packages/ui/src/review.tsx
-msgid "finding"
 msgstr ""
 
 #: packages/ui/src/review.tsx
@@ -12693,6 +12685,10 @@ msgstr ""
 
 #: packages/ui/src/career-interview-model.ts
 msgid "You chose to talk about: {title}"
+msgstr ""
+
+#: packages/ui/src/review.tsx
+msgid "You disputed this finding"
 msgstr ""
 
 #: packages/ui/src/approval-email-setting.tsx
