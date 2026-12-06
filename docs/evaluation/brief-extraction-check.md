@@ -4,8 +4,12 @@ For a developer who changes the job brief extraction prompt or its model.
 `pnpm eval:brief-extraction` shows whether an extracted brief keeps every
 responsibility a job posting lists (#3387).
 
-**Status:** `opportunity-extraction-v4` is the prompt in use. It kept all nine
-responsibilities in 6 of 6 briefs on the long case; v3 did in 4 of 6.
+**Status:** `opportunity-extraction-v5` is the prompt in use (2026-12-06). It
+makes the v4 brief, then a second call reads the whole posting (#3489). On the
+long case it kept all nine responsibilities in 9 of 9 briefs, and gave a full
+reading (45 of 45 sentences classed) in 8 of 9; the other brief was kept without
+a reading. v4 kept nine in 6 of 6, v3 in 4 of 6. Each v5 line also reports the
+reading, or why it was dropped or failed.
 
 ## Run it
 
@@ -19,7 +23,8 @@ pnpm eval:brief-extraction --case long --repetitions 6 --cap-usd 0.15 \
 
 - **Needs:** `ANTHROPIC_API_KEY` for the default model, the Economy writer.
   `--company` and `--model` pick another one.
-- **Expect:** one line per call and exit code 0. A call costs about one cent.
+- **Expect:** one line per call and exit code 0. A v5 brief costs about two
+  cents: the brief and the reading are two calls.
 - **Compare two prompts:** add
   `--prompt-versions opportunity-extraction-v3,opportunity-extraction-v4`.
   Each version runs `--repetitions` times.

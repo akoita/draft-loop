@@ -118,6 +118,10 @@
     "./findings-report": {
       "types": "./src/findings-report.ts",
       "import": "./src/findings-report.ts"
+    },
+    "./opportunity-extraction": {
+      "types": "./src/opportunity-extraction.ts",
+      "import": "./src/opportunity-extraction.ts"
     }
   },
   "files": [

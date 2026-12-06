@@ -2403,7 +2403,8 @@ describe("local application driver", () => {
         value: "Platform Engineer",
         sourceIds: ["job-source"],
       });
-      expect(transport).toHaveBeenCalledOnce();
+      // The brief, then the job reading (#3489).
+      expect(transport).toHaveBeenCalledTimes(2);
 
       const restarted = createLocalApplicationDriver({
         applicationPlan: false,

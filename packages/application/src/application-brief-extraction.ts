@@ -170,6 +170,8 @@ export async function extractApplicationBrief(
           requirements: [...extracted.requirements],
           priorities: [...extracted.priorities],
           issues: [...brief.issues, ...extracted.issues],
+          // A reading of older job text never outlives a new extraction.
+          jobReading: extracted.jobReading,
         },
         createdAt: command.createdAt ?? new Date().toISOString(),
       });

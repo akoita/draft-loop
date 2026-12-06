@@ -149,6 +149,7 @@ export type OpportunityDraftPatch = Partial<
     | "priorities"
     | "candidateInstructions"
     | "issues"
+    | "jobReading"
   >
 > & {
   /**
@@ -168,6 +169,7 @@ const editableOpportunityDraftFields = new Set([
   "priorities",
   "candidateInstructions",
   "issues",
+  "jobReading",
 ]);
 
 const opportunityIntakeIdentifierPattern = /^[A-Za-z0-9][A-Za-z0-9._-]*$/u;
@@ -794,6 +796,7 @@ export async function createOpportunityDraft(
     priorities: extracted?.priorities ?? [],
     candidateInstructions: candidate.instructions,
     issues: [...issues, ...candidate.issues, ...(extracted?.issues ?? [])],
+    ...(extracted?.jobReading === undefined ? {} : { jobReading: extracted.jobReading }),
   });
 }
 
@@ -823,6 +826,27 @@ function assertEditablePatch(patch: OpportunityDraftPatch): void {
   }
 }
 
+/**
+ * A job reading kept through an edit: reasons for requirements the edit removed are dropped,
+ * so editing the requirements never makes the brief invalid (#3489).
+ */
+function readingAfterEdit(
+  base: OpportunityBrief,
+  fields: Omit<OpportunityDraftPatch, "candidateEmployer">,
+): Partial<Pick<OpportunityBrief, "jobReading">> {
+  const reading = Object.hasOwn(fields, "jobReading") ? fields.jobReading : base.jobReading;
+  if (reading === undefined || fields.requirements === undefined) return {};
+  const kept = new Set(fields.requirements.map(({ id }) => id));
+  return {
+    jobReading: {
+      ...reading,
+      requirementReasons: reading.requirementReasons.filter(({ requirementId }) =>
+        kept.has(requirementId),
+      ),
+    },
+  };
+}
+
 /** Create a new immutable draft version without mutating the current brief. */
 export function editOpportunityDraft(
   current: OpportunityBrief,
@@ -840,6 +864,7 @@ export function editOpportunityDraft(
   return buildOpportunityBrief({
     ...base,
     ...fields,
+    ...readingAfterEdit(base, fields),
     ...(candidateEmployer === undefined
       ? {}
       : candidateEmployerFields(base, candidateEmployer, version, createdAt)),

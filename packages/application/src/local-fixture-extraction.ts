@@ -117,6 +117,7 @@ function fixtureOpportunityProposal(
     requirements,
     priorities: [],
     contradictions: [],
+    jobReading: null,
   };
 }
 

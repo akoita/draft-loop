@@ -12,6 +12,9 @@ import {
   opportunityBriefTextSchema,
   opportunityExtractionMaximumProposedExcerptLength,
 } from "./opportunity-brief-fields.js";
+import { opportunityExtractionJobReadingSchema } from "./opportunity-extraction-job-reading.js";
+
+export type { OpportunityExtractionJobReading } from "./opportunity-extraction-job-reading.js";
 
 const opportunityExtractionSourcedTextSchema = z.strictObject({
   value: opportunityBriefTextSchema,
@@ -77,19 +80,26 @@ export const opportunityExtractionProposalSchema = z.strictObject({
   contradictions: z
     .array(opportunityExtractionContradictionSchema)
     .max(opportunityBriefMaximumCollectionEntries),
+  // The job reading (#3489), asked for only by prompts that send numbered sentences.
+  jobReading: opportunityExtractionJobReadingSchema,
 });
 
 export type OpportunityExtractionProposal = z.infer<typeof opportunityExtractionProposalSchema>;
 
-/** Draft-7 JSON schema for the provider-facing opportunity extraction output. */
-const opportunityExtractionProposalJsonSchemaWithMeta = z.toJSONSchema(
-  opportunityExtractionProposalSchema,
-  { target: "draft-7" },
+function providerJsonSchema(schema: z.ZodType): Record<string, unknown> {
+  const { $schema: _metadata, ...value } = z.toJSONSchema(schema, { target: "draft-7" });
+  return value;
+}
+
+/** Draft-7 JSON schema for the provider-facing opportunity extraction output, without a reading. */
+export const opportunityExtractionProposalJsonSchema = providerJsonSchema(
+  opportunityExtractionProposalSchema.omit({ jobReading: true }),
 );
 
-const {
-  $schema: _opportunityExtractionProposalSchemaMetadata,
-  ...opportunityExtractionProposalJsonSchemaValue
-} = opportunityExtractionProposalJsonSchemaWithMeta;
-
-export const opportunityExtractionProposalJsonSchema = opportunityExtractionProposalJsonSchemaValue;
+/**
+ * The job reading's own output (#3489), asked for in a second call: with the brief's fields in
+ * one schema, a provider's strict mode compiles a grammar it refuses as too large.
+ */
+export const opportunityExtractionJobReadingJsonSchema = providerJsonSchema(
+  z.strictObject({ jobReading: opportunityExtractionJobReadingSchema.unwrap().unwrap() }),
+);
