@@ -31,7 +31,8 @@ const facts = [
   fact("fact-employer", "employer", "Example Ledger"),
 ];
 
-const field = (basis: string, value: string, excerpt = "", extra: object = {}) => ({
+const field = (name: string, basis: string, value: string, excerpt = "", extra: object = {}) => ({
+  name,
   basis,
   value,
   excerpt,
@@ -40,23 +41,36 @@ const field = (basis: string, value: string, excerpt = "", extra: object = {}) =
   factNumbers: [],
   ...extra,
 });
-const none = field("none", "");
 
-const proposedEntry = (overrides: object = {}) => ({
-  subjectNumber: 1,
-  roleFactNumbers: [1, 2],
-  action: field("quoted", "Moved billing to event sourcing", "Moved billing to event sourcing"),
-  part: field("inferred", "led", "", { factNumbers: [1] }),
-  scale: field("quoted", "40 clients", "for 40 clients"),
+const fields = {
+  action: field(
+    "action",
+    "quoted",
+    "Moved billing to event sourcing",
+    "Moved billing to event sourcing",
+  ),
+  part: field("part", "inferred", "led", "", { factNumbers: [1] }),
+  scale: field("scale", "quoted", "40 clients", "for 40 clients"),
   outcome: field(
+    "outcome",
     "quoted",
     "1200 fewer invoice errors a month",
     "Cut invoice errors by 1,200 a month",
   ),
-  consequence: field("inferred", "Fewer support calls", "", { entryNumbers: [1] }),
-  skills: [field("inferred", "Event sourcing", "", { entryNumbers: [1] })],
+  consequence: field("consequence", "inferred", "Fewer support calls", "", { entryNumbers: [1] }),
+  skill: field("skill", "inferred", "Event sourcing", "", { entryNumbers: [1] }),
+};
+
+const proposedEntry = (
+  overrides: Partial<Record<keyof typeof fields, object | null>> = {},
+  subjectNumber = 1,
+) => ({
+  subjectNumber,
+  roleFactNumbers: [1, 2],
   strength: "measured-outcome",
-  ...overrides,
+  fields: Object.entries({ ...fields, ...overrides }).flatMap(([, value]) =>
+    value === null ? [] : [value],
+  ),
 });
 
 async function derive(proposal: object) {
@@ -85,7 +99,7 @@ describe("deriving an accomplishment ledger", () => {
     const { ledger, notes, requests } = await derive({
       entries: [
         proposedEntry(),
-        proposedEntry({ action: field("quoted", "Moved billing", "Moved billing") }),
+        proposedEntry({ action: field("action", "quoted", "Moved billing", "Moved billing") }),
       ],
       patterns: [{ kind: "through-line", text: "Owns money flows", entryNumbers: [1, 2] }],
     });
@@ -116,17 +130,21 @@ describe("deriving an accomplishment ledger", () => {
     expect(notes).toMatchObject({ proposedEntries: 2, droppedEntries: 0, fieldsDropped: 0 });
   });
 
-  it("turns a misquoted action into an inference, drops an invented number and an unplaced entry", async () => {
+  it("turns a misquoted action into an inference, drops an invented number and a pattern over a missing entry", async () => {
     const { ledger, notes } = await derive({
       entries: [
         proposedEntry({
-          action: field("quoted", "Rebuilt billing", "Rebuilt the whole billing stack"),
-          outcome: field("quoted", "3000 fewer errors", "Cut invoice errors by 1,200 a month"),
-          scale: none,
+          action: field("action", "quoted", "Rebuilt billing", "Rebuilt the whole billing stack"),
+          outcome: field(
+            "outcome",
+            "quoted",
+            "3000 fewer errors",
+            "Cut invoice errors by 1,200 a month",
+          ),
+          scale: null,
         }),
-        proposedEntry({ subjectNumber: 9 }),
       ],
-      patterns: [{ kind: "progression", text: "Grew", entryNumbers: [1, 2] }],
+      patterns: [{ kind: "progression", text: "Grew", entryNumbers: [1, 5] }],
     });
     expect(ledger.entries).toHaveLength(1);
     expect(ledger.entries[0]).toMatchObject({
@@ -140,7 +158,7 @@ describe("deriving an accomplishment ledger", () => {
     });
     expect(ledger.patterns).toEqual([]);
     expect(notes).toMatchObject({
-      droppedEntries: 1,
+      droppedEntries: 0,
       quotesInferred: 1,
       fieldsDropped: 1,
       droppedPatterns: 1,

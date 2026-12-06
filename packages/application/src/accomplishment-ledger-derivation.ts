@@ -13,8 +13,10 @@ import {
   type AccomplishmentLedger,
   type AccomplishmentLedgerEntry,
   type AccomplishmentLedgerTextField,
+  type AccomplishmentPart,
   accomplishmentLedgerSchema,
   accomplishmentLedgerSchemaVersion,
+  accomplishmentParts,
   maximumAccomplishmentLedgerEntries,
   maximumAccomplishmentLedgerPatterns,
   maximumAccomplishmentLedgerReferences,
@@ -46,6 +48,8 @@ export interface AccomplishmentLedgerExtractionRequest {
     readonly value: string;
   }[];
   readonly sources: readonly { readonly number: number; readonly text: string }[];
+  /** The one subject whose accomplishments this call lists. */
+  readonly subjectNumber: number;
   readonly signal?: AbortSignal;
 }
 
@@ -89,7 +93,39 @@ export interface AccomplishmentLedgerDerivation {
   readonly notes: AccomplishmentLedgerDerivationNotes;
 }
 
-type ProposedField = AccomplishmentLedgerProposal["entries"][number]["action"];
+type ProposalField = AccomplishmentLedgerProposal["entries"][number]["fields"][number];
+type ProposedField = Omit<ProposalField, "name" | "basis"> & {
+  readonly basis: ProposalField["basis"] | "none";
+};
+
+const isPart = (value: string): value is AccomplishmentPart =>
+  (accomplishmentParts as readonly string[]).includes(value.trim());
+
+const noField: ProposedField = {
+  basis: "none",
+  value: "",
+  excerpt: "",
+  sourceNumber: 0,
+  entryNumbers: [],
+  factNumbers: [],
+};
+
+/** An entry's listed fields by name: the first of each, every skill, `none` when absent. */
+function entryFields(entry: AccomplishmentLedgerProposal["entries"][number]) {
+  const first = (name: ProposalField["name"]): ProposedField =>
+    entry.fields.find((field) => field.name === name) ?? noField;
+  return {
+    subjectNumber: entry.subjectNumber,
+    roleFactNumbers: entry.roleFactNumbers,
+    strength: entry.strength,
+    action: first("action"),
+    part: first("part"),
+    scale: first("scale"),
+    outcome: first("outcome"),
+    consequence: first("consequence"),
+    skills: entry.fields.filter((field) => field.name === "skill") as readonly ProposedField[],
+  };
+}
 
 const clip = (text: string) => text.trim().slice(0, maximumAccomplishmentLedgerTextLength);
 
@@ -127,7 +163,7 @@ export async function deriveAccomplishmentLedger(
   const { facts } = command.profile;
   const subjectIds = subjectsOf(facts);
   const placedFacts = facts.filter((fact) => fact.subjectId !== undefined);
-  const raw = await extractor.extract({
+  const request = {
     operationId: command.operationId,
     subjects: subjectIds.map((id, index) => ({
       number: index + 1,
@@ -142,8 +178,40 @@ export async function deriveAccomplishmentLedger(
     })),
     sources: command.sources.map((source, index) => ({ number: index + 1, text: source.text })),
     ...(command.signal === undefined ? {} : { signal: command.signal }),
-  });
-  const proposal = accomplishmentLedgerProposalSchema.parse(raw);
+  };
+  // One call per subject keeps each answer short enough to finish; entry numbers are local to
+  // a call, so they are shifted into one list here.
+  const entriesSoFar: AccomplishmentLedgerProposal["entries"][number][] = [];
+  const patternsSoFar: AccomplishmentLedgerProposal["patterns"][number][] = [];
+  for (const subject of request.subjects) {
+    command.signal?.throwIfAborted();
+    const answer = accomplishmentLedgerProposalSchema.parse(
+      await extractor.extract({
+        ...request,
+        operationId: `${command.operationId}-${subject.number}`,
+        subjectNumber: subject.number,
+      }),
+    );
+    const offset = entriesSoFar.length;
+    const shift = (numbers: readonly number[]) =>
+      numbers
+        .filter((number) => number >= 1 && number <= answer.entries.length)
+        .map((number) => number + offset);
+    for (const entry of answer.entries) {
+      entriesSoFar.push({
+        ...entry,
+        subjectNumber: subject.number,
+        fields: entry.fields.map((field) => ({
+          ...field,
+          entryNumbers: shift(field.entryNumbers),
+        })),
+      });
+    }
+    for (const pattern of answer.patterns) {
+      patternsSoFar.push({ ...pattern, entryNumbers: shift(pattern.entryNumbers) });
+    }
+  }
+  const proposal = { entries: entriesSoFar, patterns: patternsSoFar };
   const sourceTexts = new Map(
     command.sources.map((source) => [JSON.stringify(source.reference), uniform(source.text)]),
   );
@@ -161,7 +229,7 @@ export async function deriveAccomplishmentLedger(
   let quotesInferred = 0;
   let fieldsDropped = 0;
   let droppedEntries = 0;
-  const kept = proposal.entries.slice(0, maximumAccomplishmentLedgerEntries);
+  const kept = proposal.entries.slice(0, maximumAccomplishmentLedgerEntries).map(entryFields);
   droppedEntries += proposal.entries.length - kept.length;
   // Entry positions in the proposal, mapped to the ids of the entries that survive.
   const idAt = new Map<number, string>();
@@ -204,11 +272,7 @@ export async function deriveAccomplishmentLedger(
         (entryId) => entryId !== id,
       );
     /** A field as the ledger keeps it, or `undefined` when it has no honest ground. */
-    function mapField<Value>(
-      proposedField: ProposedField & { readonly value: Value },
-      value: Value,
-      required: boolean,
-    ) {
+    function mapField<Value>(proposedField: ProposedField, value: Value, required: boolean) {
       const inferred = () => {
         const readsFrom = {
           entryIds: entryIdsOf(proposedField.entryNumbers),
@@ -251,7 +315,9 @@ export async function deriveAccomplishmentLedger(
     const optional = (proposedField: ProposedField) => text(proposedField, false) ?? null;
     const action = text(proposed.action, true) as AccomplishmentLedgerTextField;
     const part =
-      mapField(proposed.part, proposed.part.value, true) ??
+      (isPart(proposed.part.value)
+        ? mapField(proposed.part, proposed.part.value, true)
+        : undefined) ??
       ({
         basis: "inferred",
         value: "contributed",

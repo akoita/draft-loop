@@ -484,16 +484,21 @@ retrieval happened to return. The contract is
 screen are planned (#3505, #3507).
 
 **Derivation** (`accomplishment-ledger-derivation.ts`) makes one model call
-per profile version, metered as `ledger-derivation`:
+per subject, metered as `ledger-derivation`. Anthropic thinking is off: left
+on, the economy model spent its whole output budget thinking.
 
 1. The app numbers the profile's subjects, placed facts and pinned sources
-   and sends them; the model answers with numbers, never ids.
+   and sends them; the model answers with numbers, never ids. Each entry's
+   fields are one repeated shape, which keeps the provider's grammar small.
 2. A quoted field must quote its source and hold no number its quote lacks.
 3. A failed action or part becomes an inference over the entry's role facts.
    A failed optional field with a number is dropped; without one it becomes
    an inference only when it names what it reads from.
 4. Entries without a known subject and patterns over fewer than two kept
    entries are dropped. The result passes `checkAccomplishmentLedger`.
+
+Patterns come from one subject's call, so a progression across roles is not
+found yet.
 
 | Part     | What it holds                                                                                          |
 | -------- | ------------------------------------------------------------------------------------------------------ |
