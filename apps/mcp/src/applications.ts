@@ -39,6 +39,10 @@ export interface AgentRunStatus {
   readonly current_step: string | null;
   readonly approval: string;
   readonly finding_count: number;
+  /** Findings that block approval until the candidate decides them. */
+  readonly blocking_finding_count: number;
+  /** Findings as the review screen lists them: a repeated quality warning counts once. */
+  readonly review_finding_count: number;
   readonly has_draft: boolean;
   readonly updated_at: string;
   readonly last_error: string | null;
@@ -117,6 +121,8 @@ interface RunBody {
   readonly currentStep: string | null;
   readonly approval: string;
   readonly findingCount: number;
+  readonly blockingFindingCount?: number;
+  readonly reviewFindingCount?: number;
   readonly hasDraft: boolean;
   readonly updatedAt: string;
   readonly lastError?: { readonly message?: string } | null;
@@ -189,6 +195,9 @@ function runOf(body: RunBody): AgentRunStatus {
     current_step: body.currentStep,
     approval: body.approval,
     finding_count: body.findingCount,
+    // A server older than these counts answers without them; the recorded count stands in.
+    blocking_finding_count: body.blockingFindingCount ?? 0,
+    review_finding_count: body.reviewFindingCount ?? body.findingCount,
     has_draft: body.hasDraft,
     updated_at: body.updatedAt,
     last_error: body.lastError?.message ?? null,
@@ -271,7 +280,7 @@ export const addJobDescription = `Add a job application to Redakloop from a job 
 Pass the job text exactly as the candidate gave it; never invent or summarise requirements. A job page address is refused: fetching a page needs the candidate's approval in Redakloop. Needs the jobs:write scope.`;
 
 export const getRunStatusDescription =
-  "Read where a CV run stands: state, round, current step, approval, finding count, whether a draft exists, and the candidate's next step. It never returns the draft. Needs the applications:read scope.";
+  "Read where a CV run stands: state, round, current step, approval, whether a draft exists, and the candidate's next step. finding_count is every recorded finding, blocking_finding_count those that block approval, and review_finding_count the entries the review screen lists, where a quality warning raised in several places counts once. It never returns the draft. Needs the applications:read scope.";
 
 const applicationSchema = z.object({
   application_id: z.string(),
@@ -309,6 +318,8 @@ const runStatusSchema = z.object({
   current_step: z.string().nullable(),
   approval: z.string(),
   finding_count: z.number().int(),
+  blocking_finding_count: z.number().int(),
+  review_finding_count: z.number().int(),
   has_draft: z.boolean(),
   updated_at: z.string(),
   last_error: z.string().nullable(),
