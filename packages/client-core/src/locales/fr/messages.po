@@ -870,6 +870,10 @@ msgstr "{pendingNoteCountLimit} notes du journal de travail ou plus attendent vo
 msgid "{remaining} of {0} left"
 msgstr "{remaining} sur {0} restants"
 
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "{requirement} (in part)"
+msgstr "{requirement} (en partie)"
+
 #. placeholder {0}: countedNouns.responsibility(selection.responsibilityCount)
 #: packages/ui/src/start-requirements-model.ts
 msgid "{requirements} · {0}"
@@ -1214,9 +1218,17 @@ msgstr "Accepté, mais aucune révision ne reste : passez à Rejeter ou Passer o
 msgid "Accepted. Your profile now holds the change."
 msgstr "Acceptée. Votre profil contient désormais la modification."
 
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "Accomplishment lists cannot be read here."
+msgstr "Les listes de réalisations ne sont pas lisibles ici."
+
 #: packages/ui/src/profile-ledger.tsx
 msgid "Accomplishments"
 msgstr "Réalisations"
+
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "Accomplishments selected"
+msgstr "Réalisations retenues"
 
 #: apps/web/src/account-page.tsx
 msgid "Account"
@@ -1546,6 +1558,10 @@ msgstr "Déjà invité ?"
 msgid "Always allow"
 msgstr "Toujours autoriser"
 
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "An accomplishment no longer in its list"
+msgstr "Une réalisation qui n’est plus dans sa liste"
+
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "An agent said"
 msgstr "Un agent a dit"
@@ -1596,6 +1612,10 @@ msgstr "Répondre maintenant"
 msgid "Answer:"
 msgstr "Réponse :"
 
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "Answers no requirement of this job."
+msgstr "Ne répond à aucune exigence de ce poste."
+
 #. placeholder {0}: formatList(numbers.map(String))
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Answers requirement {0}"
@@ -1606,6 +1626,11 @@ msgstr "Répond à l'exigence {0}"
 #: packages/ui/src/cover-letter-annotated-model.ts
 msgid "Answers requirement {0}: {1}"
 msgstr "Répond à l’exigence {0} : {1}"
+
+#. placeholder {0}: answers.join("; ")
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "Answers: {0}"
+msgstr "Répond à : {0}"
 
 #: apps/web/src/consent-model.ts
 #: packages/ui/src/app.tsx
@@ -2455,6 +2480,10 @@ msgstr "choisie"
 #: packages/ui/src/earlier-run-view.tsx
 msgid "chosen earlier run"
 msgstr "exécution antérieure choisie"
+
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "Chosen from your accomplishment list before drafting, for this job's requirements."
+msgstr "Choisies dans votre liste de réalisations avant la rédaction, selon les exigences de ce poste."
 
 #: packages/ui/src/profile.tsx
 msgid "CKB"
@@ -5242,6 +5271,10 @@ msgstr "L'a dirigé"
 msgid "Left out"
 msgstr "Retiré de la lettre"
 
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "Left out ({count})"
+msgstr "Écartées ({count})"
+
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Legacy evidence takes one URL at a time"
 msgstr "Les éléments hérités n’acceptent qu’une URL à la fois"
@@ -5523,6 +5556,10 @@ msgstr "Marquage comme relu…"
 msgid "matched by {0}"
 msgstr "trouvée par {0}"
 
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "Matched by retrieval only: grading was unavailable."
+msgstr "Rapprochée par la recherche seulement : l’évaluation n’était pas disponible."
+
 #: apps/web/src/screening-model.ts
 msgid "material the run would use"
 msgstr "des éléments que l’exécution utiliserait"
@@ -5766,6 +5803,10 @@ msgstr "Aller au document en relecture"
 #: packages/client-core/src/home-folder-model.ts
 msgid "Moved \"{0}\" to {1}."
 msgstr "« {0} » déplacée vers {1}."
+
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "Must include ({count})"
+msgstr "À inclure ({count})"
 
 #: packages/ui/src/opportunity-job-reading.ts
 msgid "Must-have"
@@ -6755,6 +6796,10 @@ msgstr "Seuls les propriétaires et administrateurs de votre organisation peuven
 msgid "Only owners and admins of your organisation release quarantined material. Ask one of them, or replace the material."
 msgstr "Seuls les propriétaires et administrateurs de votre organisation libèrent un contenu en quarantaine. Demandez à l’un d’eux, ou remplacez le contenu."
 
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "Only partly supports a medium or low requirement."
+msgstr "Ne démontre qu’en partie une exigence moyenne ou faible."
+
 #: packages/ui/src/work-without-pull-request-setting.tsx
 msgid "Only shipped work"
 msgstr "Seulement le travail livré"
@@ -7098,6 +7143,10 @@ msgstr "partie d’un identifiant de modèle"
 #: packages/ui/src/run-requirement-evidence.tsx
 msgid "partly supports"
 msgstr "étaie en partie"
+
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "Partly supports a critical or high requirement."
+msgstr "Démontre en partie une exigence critique ou importante."
 
 #: packages/ui/src/pasted-evidence-form.tsx
 msgid "Paste a CV, a profile summary or notes about your work. Leave out passwords and other people's personal data. It is checked for hidden instructions like any file."
@@ -8197,6 +8246,10 @@ msgstr "Exigences couvertes (évaluées)"
 msgid "Requirements for this run"
 msgstr "Exigences pour cette exécution"
 
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "Requirements no accomplishment answers"
+msgstr "Exigences auxquelles aucune réalisation ne répond"
+
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "Requirements not answered yet"
 msgstr "Exigences sans réponse pour l'instant"
@@ -9156,6 +9209,10 @@ msgstr "Sélectionné"
 msgid "Selected override"
 msgstr "Politique propre sélectionnée"
 
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "Selecting accomplishments failed. The run went on without a selection."
+msgstr "La sélection des réalisations a échoué. L’exécution a continué sans sélection."
+
 #: apps/web/src/feedback.tsx
 #: packages/ui/src/career-interview-panel.tsx
 msgid "Send"
@@ -9311,6 +9368,10 @@ msgstr "Filiation partagée passée outre sur justification enregistrée ; la cr
 msgid "Short"
 msgstr "Court"
 
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "Should include ({count})"
+msgstr "À inclure si possible ({count})"
+
 #: packages/ui/src/run-stage-track.tsx
 msgid "Show"
 msgstr "Afficher"
@@ -9405,6 +9466,10 @@ msgstr "{shown} affichés sur {total}"
 #: packages/ui/src/review.tsx
 msgid "shown"
 msgstr "affiché"
+
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "Shows a measured outcome in a listed role, though no requirement asks for it."
+msgstr "Montre un résultat chiffré dans un poste listé, même si aucune exigence ne le demande."
 
 #: packages/ui/src/cover-letter-annotated-model.ts
 msgid "Shows you know the employer, from a dated fact about them."
@@ -9903,6 +9968,18 @@ msgstr "Pris en charge avec la route d’authentification configurée"
 #: packages/ui/src/run-requirement-evidence.tsx
 msgid "supports"
 msgstr "étaie"
+
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "Supports a critical or high requirement."
+msgstr "Démontre une exigence critique ou importante."
+
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "Supports a medium or low requirement."
+msgstr "Démontre une exigence moyenne ou faible."
+
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "Supports a requirement with a measured outcome."
+msgstr "Démontre une exigence avec un résultat chiffré."
 
 #: packages/ui/src/run-comparison.tsx
 msgid "Swap sides"
@@ -10544,6 +10621,10 @@ msgstr "L’offre d’emploi ne contient aucun terme de poste exploitable"
 #: packages/ui/src/job-description-panel.tsx
 msgid "The job description is longer than shown here."
 msgstr "L’offre d’emploi est plus longue que ce qui est affiché ici."
+
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "The job has no requirements to select accomplishments for."
+msgstr "Le poste n’a pas d’exigences pour lesquelles choisir des réalisations."
 
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "The job lists no requirements to check against."
@@ -11365,6 +11446,10 @@ msgstr "Ceci réécrit l’historique des exécutions de cet espace de travail p
 #: packages/ui/src/run-requirement-evidence.tsx
 msgid "This run did not grade the sources."
 msgstr "Cette exécution n’a pas noté les sources."
+
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "This run did not use a reviewed career profile, so nothing was selected from your accomplishments."
+msgstr "Cette exécution n’a pas utilisé de profil professionnel relu : aucune réalisation n’a été choisie."
 
 #: packages/ui/src/review.tsx
 msgid "This run has no retry left. Stop it, then start a new review."
@@ -12650,6 +12735,10 @@ msgstr "Vous posez vos questions plus vite que je ne peux suivre. Attendez une m
 msgid "You've reached today's questions for the assistant. It answers again tomorrow."
 msgstr "Vous avez atteint les questions du jour pour l’assistant. Il répondra de nouveau demain."
 
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "Your accomplishment list belongs to an older version of your profile. Rebuild it on the Career profile screen."
+msgstr "Votre liste de réalisations correspond à une version plus ancienne de votre profil. Reconstruisez-la depuis l’écran Profil professionnel."
+
 #: packages/ui/src/profile-ledger.tsx
 msgid "Your accomplishments could not be loaded."
 msgstr "Vos réalisations n'ont pas pu être chargées."
@@ -12702,6 +12791,10 @@ msgstr "Votre entretien de parcours"
 #: packages/ui/src/profile-status-view.tsx
 msgid "Your career profile"
 msgstr "Votre profil professionnel"
+
+#: packages/ui/src/run-cv-selection-view.tsx
+msgid "Your career profile has no accomplishment list yet. Build it on the Career profile screen."
+msgstr "Votre profil professionnel n’a pas encore de liste de réalisations. Construisez-la depuis l’écran Profil professionnel."
 
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "Your career profile has no approved facts to check claims against yet."

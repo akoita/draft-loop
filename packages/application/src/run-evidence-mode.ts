@@ -7,6 +7,7 @@ import type { ApplicationDriver, StatusCommand } from "./index.js";
 import { type LocalApplicationDriverOptions, readWorkspace } from "./local.js";
 import { readRunApplicationPlan } from "./run-application-plan-read.js";
 import { readRunAuthorInput } from "./run-author-input-read.js";
+import { readRunCvSelection } from "./run-cv-selection-read.js";
 import { readRunEvidenceUsage } from "./run-evidence-usage.js";
 import { openRunHistory } from "./run-history-read.js";
 import { readRunInputs } from "./run-inputs-read.js";
@@ -98,6 +99,7 @@ export function withRunHistoryReaders(
     readRunAuthorInput: async (command) => readRunAuthorInput(command),
     readRunModels: async (command) => readRunModels(command),
     readRunRecord: async (command) => readRunRecord(command),
+    readRunCvSelection: async (command) => readRunCvSelection(command),
     readRunEvidenceUsage: async (command) => readRunEvidenceUsage(command),
     readRunInputs: async (command) => readRunInputs(command),
     readRunRequirementEvidence: async (command) => readRunRequirementEvidence(command),

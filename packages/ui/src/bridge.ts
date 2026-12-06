@@ -235,6 +235,7 @@ import { normalizeProviderRoutes } from "./provider-routes.js";
 import { maximumRevisionDirectionLength } from "./revision-direction.js";
 import { normalizeRunApplicationPlan } from "./run-application-plan.js";
 import { normalizeRunAuthorInput } from "./run-author-input.js";
+import { normalizeRunCvSelection } from "./run-cv-selection.js";
 import { normalizeRunEvidenceMode } from "./run-evidence-mode.js";
 import { normalizeRunInputs } from "./run-inputs.js";
 import {
@@ -1615,6 +1616,7 @@ const reviewScreenStateKeys = [
   "applicationRuns",
   "runInputs",
   "applicationPlan",
+  "cvSelection",
   "earlierRun",
   "profileSuggestions",
   "setup",
@@ -6180,6 +6182,10 @@ function normalizeReviewState(value: unknown): ReviewStateResult {
     value.applicationPlan === undefined || value.applicationPlan === null
       ? value.applicationPlan
       : (normalizeRunApplicationPlan(value.applicationPlan) ?? invalidInput());
+  const cvSelection =
+    value.cvSelection === undefined || value.cvSelection === null
+      ? value.cvSelection
+      : (normalizeRunCvSelection(value.cvSelection) ?? invalidInput());
   const runInputs =
     value.runInputs === undefined || value.runInputs === null
       ? value.runInputs
@@ -6325,6 +6331,7 @@ function normalizeReviewState(value: unknown): ReviewStateResult {
     ...(applicationRuns === undefined ? {} : { applicationRuns }),
     ...(runInputs === undefined ? {} : { runInputs }),
     ...(applicationPlan === undefined ? {} : { applicationPlan }),
+    ...(cvSelection === undefined ? {} : { cvSelection }),
     ...(providerRoutes === undefined ? {} : { providerRoutes }),
     ...(earlierRun === undefined ? {} : { earlierRun }),
     ...(profileSuggestions === undefined ? {} : { profileSuggestions }),

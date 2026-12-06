@@ -9,6 +9,7 @@ import type { FindingRequirement } from "./finding-requirement.js";
 import type { ProviderRoutesView } from "./provider-routes.js";
 import type { RunApplicationPlanView } from "./run-application-plan.js";
 import type { RunAuthorInputView } from "./run-author-input.js";
+import type { RunCvSelectionView } from "./run-cv-selection.js";
 import type { RunEvidenceModeView } from "./run-evidence-mode.js";
 import type { RunInputsView } from "./run-inputs.js";
 
@@ -389,6 +390,8 @@ export interface ReviewScreenState {
   readonly runInputs?: RunInputsView | null;
   /** The plan the run made before drafting (themes, what leads, what is cut); absent if it made none. */
   readonly applicationPlan?: RunApplicationPlanView | null;
+  /** The accomplishments the run selected from the ledger before drafting; absent if it did not. */
+  readonly cvSelection?: RunCvSelectionView | null;
   /** Set when this is an earlier run of the application: it is shown read-only. */
   readonly earlierRun?: EarlierRunView | null;
   /** Profile suggestions this run's approval edits filed that still wait (#3168); absent if none. */

@@ -45,6 +45,7 @@ import {
 } from "./review-run-status.js";
 import { runApplicationPlanDisplay } from "./run-application-plan.js";
 import { runAuthorInputDisplay } from "./run-author-input-display.js";
+import { RunCvSelectionFact } from "./run-cv-selection-view.js";
 import { runEvidenceModeDisplay } from "./run-evidence-mode-display.js";
 import {
   type LoadRunRequirementEvidence,
@@ -545,6 +546,7 @@ function RunTrustFacts({ state }: { readonly state: ReviewScreenState }): JSX.El
           )}
         </div>
       )}
+      <RunCvSelectionFact selection={state.cvSelection} />
     </section>
   );
 }

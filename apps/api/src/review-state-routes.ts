@@ -36,6 +36,7 @@ import type {
   WritingPolicyVersionMetadata,
 } from "@draft-loop/ui/model";
 import { type RunAuthorInputView, runAuthorInputView } from "@draft-loop/ui/run-author-input";
+import { type RunCvSelectionView, runCvSelectionView } from "@draft-loop/ui/run-cv-selection";
 import {
   normalizeRunEvidenceMode,
   type RunEvidenceModeView,
@@ -240,12 +241,16 @@ export function registerReviewStateRoutes(
     readonly evidenceMode: RunEvidenceModeView | null;
     readonly authorInput: RunAuthorInputView | null;
     readonly writingPolicy: RunWritingPolicyProjection | undefined;
+    readonly cvSelection: RunCvSelectionView | undefined;
   }> => {
     const mode = await service.readRunEvidenceMode?.({ root, runId });
     const input = await service.readRunAuthorInput?.({ root, runId });
     // The policy the run used, so its details never read "no policy" when one applied (#1968).
     const policy = await service.readRunWritingPolicy?.({ root, runId });
+    const selection = await service.readRunCvSelection?.({ root, runId });
     return {
+      cvSelection:
+        selection === undefined ? undefined : runCvSelectionView(selection, requirementTexts),
       writingPolicy: policy === undefined ? undefined : runPolicyView(policy),
       evidenceMode: mode === undefined ? null : (normalizeRunEvidenceMode(mode) ?? null),
       authorInput:
@@ -414,6 +419,7 @@ export function registerReviewStateRoutes(
           requirements,
         ),
         ...suggestions,
+        ...(details.cvSelection === undefined ? {} : { cvSelection: details.cvSelection }),
       });
     },
   );
