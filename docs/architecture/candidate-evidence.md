@@ -58,8 +58,9 @@ source records its provenance: approved URL, local file, pasted content or
 direct input.
 
 A brief may also hold a **job reading**, the whole posting understood, not only
-its lists. Extraction prompt `opportunity-extraction-v5` fills it; the service
-still runs v4 until a live check of v5 passes.
+its lists. Extraction prompt `opportunity-extraction-v5` fills it in a second
+call after the brief, because one schema for both is too large for the
+provider's strict output mode.
 
 - **Sentences.** Each posting sentence, verbatim, with one class:
   responsibility, must-have, nice-to-have, context or not a requirement.
@@ -75,7 +76,7 @@ does not hold.
 How v5 fills it:
 
 1. The application splits each job posting into sentences, without a model,
-   and sends them numbered with the sources.
+   and sends them numbered with the sources and the brief's requirements.
 2. The model answers with a class per sentence number, so it never repeats or
    misquotes the posting.
 3. Quotes are verified against the sources. A misquoted aspect becomes an
@@ -83,7 +84,8 @@ How v5 fills it:
 4. A reading that leaves any sentence without exactly one class, or has no
    mission, is dropped. The brief keeps its other fields and gets an
    acknowledged warning, so review is never blocked.
-5. Editing the requirements drops reasons for the ones removed.
+5. A failed reading call keeps the brief as the first call made it.
+6. Editing the requirements drops reasons for the ones removed.
 
 ### Intake
 

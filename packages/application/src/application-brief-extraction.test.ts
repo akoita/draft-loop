@@ -246,7 +246,8 @@ describe("extracting a live hosted brief from its application's job text", () =>
     const result = await extract();
 
     expect(result?.outcome).toBe("extracted");
-    expect(transport).toHaveBeenCalledOnce();
+    // The brief, then the job reading (#3489).
+    expect(transport).toHaveBeenCalledTimes(2);
     expect(String(transport.mock.calls[0]?.[1].body)).toContain("TypeScript services");
     const latest = await service.getOpportunity({ root, briefId: created.brief.id });
     expect(latest?.brief).toMatchObject({
@@ -301,7 +302,7 @@ describe("extracting a live hosted brief from its application's job text", () =>
     });
 
     expect((await extract())?.outcome).toBe("extracted");
-    expect(transport).toHaveBeenCalledOnce();
+    expect(transport).toHaveBeenCalledTimes(2);
   });
 
   it("sends nothing when the kept job text no longer matches the brief's source", async () => {

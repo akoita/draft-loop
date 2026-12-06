@@ -96,9 +96,10 @@ export const opportunityExtractionProposalJsonSchema = providerJsonSchema(
   opportunityExtractionProposalSchema.omit({ jobReading: true }),
 );
 
-/** The same output with the job reading, for prompts that send numbered posting sentences. */
-export const opportunityExtractionProposalWithReadingJsonSchema = providerJsonSchema(
-  opportunityExtractionProposalSchema.extend({
-    jobReading: opportunityExtractionJobReadingSchema.unwrap().unwrap(),
-  }),
+/**
+ * The job reading's own output (#3489), asked for in a second call: with the brief's fields in
+ * one schema, a provider's strict mode compiles a grammar it refuses as too large.
+ */
+export const opportunityExtractionJobReadingJsonSchema = providerJsonSchema(
+  z.strictObject({ jobReading: opportunityExtractionJobReadingSchema.unwrap().unwrap() }),
 );

@@ -54,6 +54,9 @@ export interface MappedJobReading {
   readonly issues: readonly OpportunityBriefIssue[];
 }
 
+/** A reason shorter than this is a heading or label, not the posting's words on importance. */
+const minimumReasonWords = 4;
+
 type ProposedAspect = NonNullable<OpportunityExtractionJobReading>["mission"];
 
 function sentenceIds(numbers: readonly number[], ids: ReadonlyMap<number, string>): string[] {
@@ -61,21 +64,28 @@ function sentenceIds(numbers: readonly number[], ids: ReadonlyMap<number, string
 }
 
 function mapAspect(
-  aspect: ProposedAspect | null,
+  aspect: ProposedAspect,
   sourceText: ReadonlyMap<string, string>,
   ids: ReadonlyMap<number, string>,
 ): JobReadingAspect | null {
-  if (aspect === null) return null;
+  if (aspect.basis === "none" || aspect.value.trim() === "") return null;
   const excerpt =
     aspect.basis === "quoted"
       ? verifiedOpportunityExcerpt(aspect.excerpt, aspect.sourceIds, sourceText)
       : undefined;
   if (excerpt !== undefined) {
-    return { basis: "quoted", value: aspect.value, excerpt, sourceIds: [...aspect.sourceIds] };
+    return {
+      basis: "quoted",
+      value: aspect.value.trim(),
+      excerpt,
+      sourceIds: [...new Set(aspect.sourceIds)],
+    };
   }
   // A quote that is not in the source falls back to the sentences the model read it from.
   const cited = sentenceIds(aspect.sentenceNumbers, ids);
-  return cited.length === 0 ? null : { basis: "inferred", value: aspect.value, sentenceIds: cited };
+  return cited.length === 0
+    ? null
+    : { basis: "inferred", value: aspect.value.trim(), sentenceIds: cited };
 }
 
 function droppedReading(
@@ -151,17 +161,24 @@ export function mapJobReading(input: {
   for (const reason of reading.requirementReasons) {
     const requirementId = input.requirementIds[reason.requirementNumber - 1];
     const excerpt = verifiedOpportunityExcerpt(reason.excerpt, reason.sourceIds, sourceText);
-    if (requirementId === undefined || excerpt === undefined || reasoned.has(requirementId)) {
+    // A heading such as "What you'll bring" says where a requirement sits, not why it matters.
+    const words = excerpt?.split(" ").length ?? 0;
+    if (
+      requirementId === undefined ||
+      excerpt === undefined ||
+      words < minimumReasonWords ||
+      reasoned.has(requirementId)
+    ) {
       continue;
     }
     reasoned.add(requirementId);
-    reasons.push({ requirementId, excerpt, sourceIds: [...reason.sourceIds] });
+    reasons.push({ requirementId, excerpt, sourceIds: [...new Set(reason.sourceIds)] });
   }
 
   const expectations: JobReadingImpliedExpectation[] = [];
   for (const [index, expectation] of reading.impliedExpectations.entries()) {
     const cited = sentenceIds(expectation.sentenceNumbers, ids);
-    if (cited.length > 0) {
+    if (cited.length > 0 && expectation.text.trim() !== "") {
       expectations.push({
         id: `reading-expectation-${index + 1}`,
         text: expectation.text,

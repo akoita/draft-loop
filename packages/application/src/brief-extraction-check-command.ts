@@ -89,6 +89,7 @@ if (boundUsd * calls > capUsd) {
 
 let spentUsd = 0;
 let lastError: unknown;
+let readingFailure: string | undefined;
 // The extraction turns any failure into an issue; keep the provider's error to say why.
 function portFor(promptVersion: OpportunityExtractionPromptVersion): OpportunityExtractionPort {
   const providerPort = createProviderOpportunityExtractionPort(
@@ -96,6 +97,9 @@ function portFor(promptVersion: OpportunityExtractionPromptVersion): Opportunity
     {
       allowProviderData: true,
       promptVersion,
+      onReadingFailure: (error) => {
+        readingFailure = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+      },
       providerClientFactories: {
         meter: (call) => {
           spentUsd += call.estimatedUsd ?? boundUsd;
@@ -127,6 +131,7 @@ versions: for (const promptVersion of promptVersions) {
   let failures = 0;
   for (let index = 1; index <= repetitions; index += 1) {
     lastError = undefined;
+    readingFailure = undefined;
     const result = await processOpportunityExtraction(port, {
       operationId: `brief-extraction-check-${index}`,
       sources: [
@@ -185,7 +190,8 @@ versions: for (const promptVersion of promptVersions) {
       `not in the posting: ${coverage.unsupported.length}`,
       `job reading: ${
         result.jobReading === undefined
-          ? (result.issues.find(({ status }) => status === "acknowledged")?.message ?? "none asked")
+          ? (result.issues.find(({ status }) => status === "acknowledged")?.message ??
+            (readingFailure === undefined ? "none asked" : `call failed (${readingFailure})`))
           : `${result.jobReading.sentences.length} sentences classed, ${result.jobReading.requirementReasons.length} reasons, mission ${result.jobReading.mission.basis}`
       }`,
     ];

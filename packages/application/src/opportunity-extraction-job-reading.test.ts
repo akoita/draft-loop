@@ -64,12 +64,12 @@ const reading = {
   seniority: {
     value: "Senior",
     basis: "inferred",
-    excerpt: null,
+    excerpt: "",
     sourceIds: ["job"],
     sentenceNumbers: [3],
   },
-  scope: null,
-  domain: null,
+  scope: { value: "", basis: "none", excerpt: "", sourceIds: [], sentenceNumbers: [] },
+  domain: { value: "", basis: "none", excerpt: "", sourceIds: [], sentenceNumbers: [] },
   requirementReasons: [{ requirementNumber: 1, excerpt: "You have 7+ years", sourceIds: ["job"] }],
   impliedExpectations: [{ text: "Mentors juniors", sentenceNumbers: [3, 9] }],
 };
