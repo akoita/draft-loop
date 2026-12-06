@@ -13961,6 +13961,79 @@
           "agent_tokens"
         ]
       },
+      "WorkspaceActivityEventInput": {
+        "type": "object",
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "run_started",
+              "run_revision_requested",
+              "run_paused",
+              "run_resumed",
+              "run_stopped",
+              "findings_decided",
+              "draft_edited",
+              "run_awaiting_approval",
+              "run_failed",
+              "application_added",
+              "material_drafted"
+            ]
+          },
+          "actor": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "agent",
+                  "service"
+                ]
+              },
+              "client_id": {
+                "description": "The assistant's client for an assistant's sign-in; null for a token or the service.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "client_id"
+            ],
+            "description": "Who acted: an agent, or the service on its own."
+          },
+          "run_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "application_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sequence",
+          "kind",
+          "actor",
+          "run_id",
+          "application_id",
+          "created_at"
+        ]
+      },
       "WorkspaceCreditsInput": {
         "type": "object",
         "properties": {
@@ -28864,6 +28937,81 @@
           "enabled",
           "accepts_without_pull_request",
           "agent_tokens"
+        ],
+        "additionalProperties": false
+      },
+      "WorkspaceActivityEvent": {
+        "type": "object",
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "run_started",
+              "run_revision_requested",
+              "run_paused",
+              "run_resumed",
+              "run_stopped",
+              "findings_decided",
+              "draft_edited",
+              "run_awaiting_approval",
+              "run_failed",
+              "application_added",
+              "material_drafted"
+            ]
+          },
+          "actor": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "agent",
+                  "service"
+                ]
+              },
+              "client_id": {
+                "description": "The assistant's client for an assistant's sign-in; null for a token or the service.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "client_id"
+            ],
+            "additionalProperties": false,
+            "description": "Who acted: an agent, or the service on its own."
+          },
+          "run_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "application_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sequence",
+          "kind",
+          "actor",
+          "run_id",
+          "application_id",
+          "created_at"
         ],
         "additionalProperties": false
       },
@@ -44315,6 +44463,85 @@
             }
           },
           "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspaces/{workspaceId}/activity": {
+      "get": {
+        "summary": "Read the workspace's recent activity",
+        "description": "What an agent or the service did to the workspace's runs after the cursor, oldest first, at most 100 events: a run started, paused, resumed, stopped or sent back for revision, findings decided, a draft block edited, a job or material added, a run waiting for approval or failed. Ids and kinds only, never material. Without `after`, no events and the cursor to ask from next. Events are kept seven days.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "description": "The cursor from the previous answer. Without it, no events and the current cursor."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WorkspaceActivityEvent"
+                      }
+                    },
+                    "cursor": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Pass it as `after` next time."
+                    }
+                  },
+                  "required": [
+                    "events",
+                    "cursor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
             "description": "Default Response",
             "content": {
               "application/json": {

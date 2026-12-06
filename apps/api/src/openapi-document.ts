@@ -13,6 +13,7 @@ import type { MemberSettingsStore } from "@draft-loop/storage/member-settings";
 import type { ReadableRecordExports, RecordArchives } from "@draft-loop/storage/record-archive";
 import type { RunSpanStore } from "@draft-loop/storage/run-spans";
 import type { TenantDirectory } from "@draft-loop/storage/tenant-directory";
+import type { WorkspaceActivityStore } from "@draft-loop/storage/workspace-activity";
 import type {
   BetaInvites,
   BetaWaitlist,
@@ -45,6 +46,7 @@ export async function generateOpenApiDocument(): Promise<string> {
       agentTokensFor: () => ({}) as AgentTokenStore,
       agentConnectionCapsFor: () => ({}) as AgentConnectionCapStore,
       runSpansFor: () => ({}) as RunSpanStore,
+      workspaceActivityFor: () => ({}) as WorkspaceActivityStore,
       creditPurchasesFor: () => ({}) as CreditPurchases,
       recordNamesFor: () => ({}) as RecordNames,
       entitlementsFor: () => ({}) as TenantEntitlements,

@@ -51,6 +51,7 @@ import { createUsageReads } from "./usage.js";
 import { createVectorIndex } from "./vector-index.js";
 import { createVersionedRecords } from "./versioned-records.js";
 import { createWorkJournalNoteStore } from "./work-journal-notes.js";
+import { createWorkspaceActivityStore } from "./workspace-activity.js";
 import { createWorkspaceRecords } from "./workspace-records.js";
 import { createWorkspaceSettings } from "./workspace-settings.js";
 
@@ -166,6 +167,7 @@ function tenantStorage(client: SqlSession) {
     savedApplicationMaterial: createSavedApplicationMaterialStore(client),
     researchBriefs: createResearchBriefStore(client),
     runSpans: createRunSpanStore(client),
+    workspaceActivity: createWorkspaceActivityStore(client),
     appendAuditEvent: (input: AuditEventInput): Promise<AuditEvent> =>
       client.transaction((executor) => appendAuditEventRow(executor, input)),
     listAuditEvents: (workspaceId: string): Promise<readonly AuditEvent[]> =>

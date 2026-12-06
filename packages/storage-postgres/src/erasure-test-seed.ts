@@ -354,6 +354,11 @@ export async function seedRecord(
       [tenant, record, at],
     ],
     [
+      `INSERT INTO workspace_activity (tenant_id, workspace_id, kind, actor_kind, run_id)
+       VALUES ($1, $2, 'run_started', 'agent', 'run-1')`,
+      [tenant, record],
+    ],
+    [
       `INSERT INTO run_spans (tenant_id, workspace_id, run_id, span_id, name, started_at)
        VALUES ($1, $2, 'run-1', 'span-1', 'invoke_workflow', $3)`,
       [tenant, record, at],

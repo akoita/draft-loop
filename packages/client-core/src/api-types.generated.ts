@@ -2433,6 +2433,17 @@ export interface ApiSchemas {
     readonly autopilot: boolean;
     readonly knowledgeBaseIds: readonly (string)[];
   };
+  "WorkspaceActivityEvent": {
+    readonly sequence: number;
+    readonly kind: "run_started" | "run_revision_requested" | "run_paused" | "run_resumed" | "run_stopped" | "findings_decided" | "draft_edited" | "run_awaiting_approval" | "run_failed" | "application_added" | "material_drafted";
+    readonly actor: {
+      readonly kind: "agent" | "service";
+      readonly client_id: string | null;
+    };
+    readonly run_id: string | null;
+    readonly application_id: string | null;
+    readonly created_at: string;
+  };
   "WorkspaceList": {
     readonly workspaces: readonly ({
       readonly id: string;
@@ -4092,6 +4103,18 @@ export interface ApiOperations {
       readonly tokenId: string;
     };
     readonly response: void;
+  };
+  "GET /v1/workspaces/{workspaceId}/activity": {
+    readonly path: {
+      readonly workspaceId: string;
+    };
+    readonly query?: {
+      readonly after?: number;
+    };
+    readonly response: {
+      readonly events: readonly (ApiSchemas["WorkspaceActivityEvent"])[];
+      readonly cursor: number;
+    };
   };
   "GET /v1/workspaces/{workspaceId}/runs/{runId}/trace": {
     readonly path: {

@@ -55,6 +55,7 @@ import { tenantDirectoryMigration } from "./tenant-directory-migration.js";
 import { waitlistConfirmationMigration } from "./waitlist-confirmation-migration.js";
 import { workJournalMigration } from "./work-journal-migration.js";
 import { workJournalWithoutPullRequestMigration } from "./work-journal-without-pr-migration.js";
+import { workspaceActivityMigration } from "./workspace-activity-migration.js";
 
 /**
  * One forward-only schema change. Versions are applied in order and never edited once released.
@@ -882,6 +883,7 @@ export const postgresMigrations: readonly PostgresMigration[] = [
   approvalEmailUnsubscribeMigration,
   accomplishmentLedgersMigration,
   accomplishmentLedgerCorrectionsMigration,
+  workspaceActivityMigration,
 ];
 
 /** Serializes concurrent migrators on one database; any constant shared by all of them works. */

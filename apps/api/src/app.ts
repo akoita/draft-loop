@@ -21,6 +21,7 @@ import type { ResearchBriefStore } from "@draft-loop/storage/research-briefs";
 import type { RunSpanStore } from "@draft-loop/storage/run-spans";
 import type { SavedApplicationMaterialStore } from "@draft-loop/storage/saved-application-material";
 import type { TenantDirectory } from "@draft-loop/storage/tenant-directory";
+import type { WorkspaceActivityStore } from "@draft-loop/storage/workspace-activity";
 import helmet from "@fastify/helmet";
 import swagger from "@fastify/swagger";
 import websocket from "@fastify/websocket";
@@ -167,6 +168,10 @@ import type { WaitlistConfirmMailer } from "./waitlist-confirm-mail.js";
 import { contentSecurityPolicy, registerWebScreen } from "./web-screen.js";
 import { registerWorkJournalRoutes, type SourceEvidenceKinds } from "./work-journal-routes.js";
 import { createWorkJournalSignInChecks } from "./work-journal-sign-in.js";
+import {
+  registerWorkspaceActivityRoutes,
+  workspaceActivityResolver,
+} from "./workspace-activity-routes.js";
 import { registerWorkspaceCreditsRoute } from "./workspace-credits-route.js";
 import { type KnowledgeStoreAddress, registerWorkspaceRoutes } from "./workspace-routes.js";
 import { registerWritingPolicyRoutes } from "./writing-policy-routes.js";
@@ -266,6 +271,11 @@ export interface ApiOptions {
    * `runSpansFor`. Without them the run trace route is not served.
    */
   readonly runSpans?: Pick<RunSpanStore, "list">;
+  /**
+   * Workspace activity with one fixed `application` (#3559); with `tenants`, each tenant's through
+   * `workspaceActivityFor`. Without it the activity feed is not served and agents record nothing.
+   */
+  readonly workspaceActivity?: WorkspaceActivityStore;
   /** Serves each request from its caller's tenant instead of one fixed `application`. */
   readonly tenants?: TenantApplications;
   /**
@@ -461,6 +471,11 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
               request.caller?.kind === "member" ? request.caller.tenantId : ownerTenantId;
             return tenantId === undefined ? undefined : tenantRunSpans(tenantId);
           };
+  const workspaceActivity = workspaceActivityResolver(
+    options.workspaceActivity,
+    options.tenants?.workspaceActivityFor,
+    ownerTenantId,
+  );
   registerRequestAuthentication(
     app,
     options.ownerToken,
@@ -1081,6 +1096,14 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
           return tokens;
         },
         ...(memberTokens === undefined ? {} : { issuerOf: agentTokenIssuer }),
+      });
+    }
+    if (workspaceActivity !== undefined) {
+      registerWorkspaceActivityRoutes(app, {
+        service: application.service,
+        workspaceRoot: application.workspaceRoot,
+        activityFor: workspaceActivity,
+        onRecordError: (error) => app.log.error({ err: error }, "workspace activity not saved"),
       });
     }
     if (runSpans !== undefined) {
