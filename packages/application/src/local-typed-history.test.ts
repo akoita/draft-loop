@@ -159,6 +159,16 @@ describe("automatic revision typed history", () => {
         );
       }
       expect(await f.storage.listRunSnapshots(f.snapshot.runId)).toEqual(before);
+      // Round 1's critique findings are kept although both rounds ran in one call (#3472).
+      const byRound = (round: number) =>
+        findings
+          .filter(({ roundId }) => roundId === `two-round-run:round:${round}`)
+          .map(({ code }) => code);
+      const findings = await f.storage.listFindings(f.snapshot.runId);
+      expect(byRound(1)).toEqual(["uncovered-requirement", "revise"]);
+      expect(byRound(2)).toEqual(["uncovered-requirement"]);
+      await saveTypedHistory(f.storage, f.config, f.snapshot);
+      expect(await f.storage.listFindings(f.snapshot.runId)).toHaveLength(findings.length);
     } finally {
       await f.cleanup();
     }

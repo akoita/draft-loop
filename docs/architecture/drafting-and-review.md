@@ -493,6 +493,11 @@ Each writer call carries counts only, never draft text (#3418):
 Comparing a rejected call's `proposed_blocks` with the next call's `keptBlocks`
 shows whether a retry wrote a much shorter draft.
 
+Each round keeps its own critique findings, also on autopilot, where several
+rounds run before anything is saved (#3472). A round's findings are taken from
+the snapshot saved as its revision began. Runs saved before this change may show
+findings for their last round only.
+
 Whoever can read the run can read its record. An agent token cannot: the route
 is people only. An unknown run, or a run of another workspace, answers 404.
 
@@ -1028,6 +1033,7 @@ unless the table says so.
 | `dense-bullet-series`            | More than 4 bullets in a row, a section of 4 or more one-line bullets, or adjacent bullets where either has under about 30 words; one warning per run of bullets, asking to expand an item or move it into the context paragraph, never to join facts with semicolons (#1874)                                           |
 | `repeated-fact`                  | The same fact is in more than one section: the shorter of two claims has at least four content words and the longer holds at least 80% of them, after dropping function words and endings (#1859)                                                                                                                       |
 | `missing-cv-header`              | A CV with an experience section has no header or an empty one, or the header still shows placeholders (one finding per block, #1878). A warning during the loop, an **error at approval** (#1902): the candidate replaces the placeholders or overrides with a reason, and the export prints a `Header warning:` line   |
+| `experience-out-of-order`        | An Experience role header ending in a `\| <date range>` segment ended later than the dated role listed above it, an ongoing role counting as newest; the same year without months on both sides is never judged. An **error**, so the revision reorders the roles (#3474)                                               |
 | `unlabelled-skills-line`         | A Skills section has `Label: items` lines and a line without a label                                                                                                                                                                                                                                                    |
 | `wrong-language`                 | A section of 80 or more characters clearly reads as another language than the artifact's `language`, by an offline function-word guess (#2318). An **error** when the whole draft's prose reads as that other language, a warning for a stray section; the header and short sections such as skill lists are left alone |
 
