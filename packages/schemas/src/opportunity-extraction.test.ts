@@ -38,6 +38,7 @@ function proposal(
     ],
     priorities: [{ text: "Operational ownership", sourceIds: ["company-source"] }],
     contradictions: [{ field: "employer", sourceIds: ["job-source", "company-source"] }],
+    jobReading: null,
     ...overrides,
   };
 }

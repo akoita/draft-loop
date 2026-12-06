@@ -1,6 +1,7 @@
 import type { ModelSelection } from "@draft-loop/domain";
 import type { JsonObject } from "@draft-loop/providers";
 import { opportunityExtractionProposalJsonSchema } from "@draft-loop/schemas";
+import { opportunityExtractionProposalWithReadingJsonSchema } from "@draft-loop/schemas/opportunity-extraction";
 import type { CanonicalProfileExtractionBudget } from "./candidate-profile-derivation-estimate.js";
 import type {
   CanonicalCandidateProfileExtractionPort,
@@ -77,10 +78,18 @@ const opportunityExtractionSystemPromptV3 =
 // v4 (#3387): asks for every stated responsibility and requirement, never a selection.
 const opportunityExtractionSystemPromptV4 = `${opportunityExtractionSystemPromptV3} List every responsibility and every requirement the sources state, each as its own entry and in the order stated. Do not select the most important ones, and do not leave one out because it resembles another or sounds general; a priority never replaces a listed responsibility. Merge two entries only when they state the same thing.`;
 
+// v5 (#3489): also reads the whole posting. The input carries the job postings' sentences,
+// numbered; the model classes each one and never repeats the posting's text.
+const opportunityExtractionSystemPromptV5 = `${opportunityExtractionSystemPromptV4} Also give a jobReading. The input's sentences[] are the job postings' sentences, numbered. In sentenceClasses give every sentence number exactly one class: responsibility (work the role does), must-have (a stated requirement), nice-to-have (a stated plus or preference), context (about the company, team, benefits or process) or not-a-requirement (anything else). Give the role's mission (what it exists to achieve), and its seniority, scope and domain when the posting allows: quoted with a verbatim excerpt when a source states it, otherwise inferred with an empty excerpt (null) and the sentence numbers it comes from; use null for an aspect the posting gives no basis for. For each requirement, give in requirementReasons the verbatim words that show how much it matters, with its position in your requirements list, from 1. List in impliedExpectations what the posting expects without stating it, each with the sentence numbers it comes from; these are inferences and never requirements.`;
+
 const opportunityExtractionPrompts = Object.freeze({
   "opportunity-extraction-v3": opportunityExtractionSystemPromptV3,
   "opportunity-extraction-v4": opportunityExtractionSystemPromptV4,
+  "opportunity-extraction-v5": opportunityExtractionSystemPromptV5,
 });
+
+/** Prompt versions that send numbered sentences and ask for a job reading. */
+const readingPromptVersions: ReadonlySet<string> = new Set(["opportunity-extraction-v5"]);
 
 export type OpportunityExtractionPromptVersion = keyof typeof opportunityExtractionPrompts;
 
@@ -123,8 +132,14 @@ export function createProviderOpportunityExtractionPort(
         contextSnapshotId: request.operationId,
         model,
         systemPrompt: opportunityExtractionPrompts[promptVersion],
-        input: asJsonObject({ sources: request.sources }),
-        outputSchema: opportunityExtractionProposalJsonSchema as JsonObject,
+        input: asJsonObject(
+          readingPromptVersions.has(promptVersion)
+            ? { sources: request.sources, sentences: request.sentences ?? [] }
+            : { sources: request.sources },
+        ),
+        outputSchema: (readingPromptVersions.has(promptVersion)
+          ? opportunityExtractionProposalWithReadingJsonSchema
+          : opportunityExtractionProposalJsonSchema) as JsonObject,
         outputName: "opportunity_extraction",
         maxOutputTokens: opportunityExtractionMaxOutputTokens(config.authorCompany),
         dataPolicy: providerDataPolicy(

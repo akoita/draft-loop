@@ -31,6 +31,7 @@ import { catalogModelPricing } from "./provider-model-pricing.js";
  * defaults to the version the service uses. The command refuses to start when the calls could
  * cost more than the cap at the model's catalog price, and exits 1 when a call fails, or a brief
  * on the service's version leaves a listed responsibility out or states one the posting lacks.
+ * With --prompt-versions opportunity-extraction-v5 each line also reports the job reading (#3489).
  */
 
 const { values } = parseArgs({
@@ -145,7 +146,10 @@ versions: for (const promptVersion of promptVersions) {
         `${JSON.stringify(result, null, 2)}\n`,
       );
     }
-    if (result.issues.some(({ code }) => code === "extraction-failure")) {
+    // An acknowledged extraction-failure is a dropped job reading, not a failed call.
+    if (
+      result.issues.some(({ code, status }) => code === "extraction-failure" && status === "open")
+    ) {
       failedCalls += 1;
       const reason =
         lastError instanceof Error
@@ -179,6 +183,11 @@ versions: for (const promptVersion of promptVersions) {
       `accounted ${coverage.accounted.length} of ${responsibilities.length} (${byQuote} by quote only, ${asRequirement} as requirements)`,
       `left out: ${coverage.unaccounted.join(", ") || "none"}`,
       `not in the posting: ${coverage.unsupported.length}`,
+      `job reading: ${
+        result.jobReading === undefined
+          ? (result.issues.find(({ status }) => status === "acknowledged")?.message ?? "none asked")
+          : `${result.jobReading.sentences.length} sentences classed, ${result.jobReading.requirementReasons.length} reasons, mission ${result.jobReading.mission.basis}`
+      }`,
     ];
     process.stdout.write(`${report.join("; ")}\n`);
   }

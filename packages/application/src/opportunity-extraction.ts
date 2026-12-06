@@ -7,6 +7,7 @@ import {
   opportunityBriefMaximumTextLength,
 } from "@draft-loop/domain";
 import {
+  type JobReading,
   type OpportunityBriefIssue,
   type OpportunityBriefPriority,
   type OpportunityBriefRequirement,
@@ -17,6 +18,11 @@ import {
 } from "@draft-loop/schemas";
 
 import { sourceTextIndex, verifiedOpportunityExcerpt } from "./opportunity-excerpt.js";
+import {
+  mapJobReading,
+  type NumberedSentence,
+  numberedPostingSentences,
+} from "./opportunity-extraction-job-reading.js";
 
 const extractionClassifications = [
   "job-posting",
@@ -43,6 +49,11 @@ export interface OpportunityExtractionSource {
 export interface OpportunityExtractionRequest {
   readonly operationId: string;
   readonly sources: readonly OpportunityExtractionSource[];
+  /**
+   * The job postings' sentences, numbered for the job reading (#3489). The processor fills it;
+   * a port sends it only with a prompt that asks for a reading.
+   */
+  readonly sentences?: readonly NumberedSentence[];
   readonly signal?: AbortSignal;
 }
 
@@ -59,6 +70,8 @@ export interface OpportunityExtractionResult {
   readonly requirements: readonly OpportunityBriefRequirement[];
   readonly priorities: readonly OpportunityBriefPriority[];
   readonly issues: readonly OpportunityBriefIssue[];
+  /** Present when the model read the whole posting and every sentence got one class. */
+  readonly jobReading?: JobReading;
 }
 
 export interface OpportunityExtractionProcessor {
@@ -358,8 +371,19 @@ function mapProposal(
   proposal: OpportunityExtractionProposal,
   operationId: string,
   sources: readonly OpportunityExtractionSource[],
+  sentences: readonly NumberedSentence[],
 ): OpportunityExtractionResult {
   const sourceText = sourceTextIndex(sources);
+  const reading = mapJobReading({
+    reading: proposal.jobReading,
+    sentences,
+    // The brief id each proposed requirement became; a duplicate shares the first one's id.
+    requirementIds: proposal.requirements.map((value) =>
+      generatedEntryId("requirement", value.text, value.sourceIds, value.priority),
+    ),
+    sources,
+    operationId,
+  });
   return cloneAndFreeze({
     role: mapSourcedText(proposal.role),
     employer: mapSourcedText(proposal.employer),
@@ -367,7 +391,8 @@ function mapProposal(
     responsibilities: mapResponsibilities(proposal.responsibilities, sourceText),
     requirements: mapRequirements(proposal.requirements, sourceText),
     priorities: mapPriorities(proposal.priorities),
-    issues: mapContradictions(proposal.contradictions, operationId),
+    issues: [...mapContradictions(proposal.contradictions, operationId), ...reading.issues],
+    ...(reading.jobReading === undefined ? {} : { jobReading: reading.jobReading }),
   });
 }
 
@@ -378,11 +403,12 @@ export async function processOpportunityExtraction(
 ): Promise<OpportunityExtractionResult> {
   try {
     const validatedRequest = validateRequest(request);
+    const sentences = numberedPostingSentences(validatedRequest.sources);
     const proposal = opportunityExtractionProposalSchema.parse(
-      await port.extract(validatedRequest),
+      await port.extract(Object.freeze({ ...validatedRequest, sentences })),
     );
     assertCitations(proposal, new Set(validatedRequest.sources.map((source) => source.id)));
-    return mapProposal(proposal, validatedRequest.operationId, validatedRequest.sources);
+    return mapProposal(proposal, validatedRequest.operationId, validatedRequest.sources, sentences);
   } catch {
     const operationId =
       isRecord(request) && typeof request.operationId === "string"

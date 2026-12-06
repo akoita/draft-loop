@@ -6,6 +6,10 @@ responsibility a job posting lists (#3387).
 
 **Status:** `opportunity-extraction-v4` is the prompt in use. It kept all nine
 responsibilities in 6 of 6 briefs on the long case; v3 did in 4 of 6.
+`opportunity-extraction-v5` adds the job reading and is not live yet: compare
+it with `--prompt-versions opportunity-extraction-v4,opportunity-extraction-v5`.
+Each v5 line also reports the reading (sentences classed, reasons, how the
+mission is grounded) or why it was dropped.
 
 ## Run it
 
