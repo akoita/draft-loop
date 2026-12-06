@@ -266,6 +266,8 @@ export const humanOnlyRoutes: readonly string[] = [
   "POST /v1/workspaces/:workspaceId/preference-suggestions/:suggestionId/accept",
   "POST /v1/workspaces/:workspaceId/preference-suggestions/:suggestionId/dismiss",
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/derivation",
+  // The candidate's own corrections to their accomplishment ledger (#3530).
+  "POST /v1/workspaces/:workspaceId/profiles/:profileId/ledger/corrections",
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/review",
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/suggestions/:suggestionId/reject",
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/suggestions/accept",

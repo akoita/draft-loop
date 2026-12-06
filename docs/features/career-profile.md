@@ -94,6 +94,7 @@ sensitivity decides what may reach a model provider.
 | API    | `POST .../suggestions/{suggestionId}/reject`                               |
 | API    | `GET .../agent-profile`, `GET`/`POST .../agent-profile/suggestions`         |
 | API    | `POST`/`GET .../profiles/{profileId}/ledger` (hosted only)                 |
+| API    | `POST .../profiles/{profileId}/ledger/corrections` (hosted only)           |
 | API    | `GET .../agent-profile/ledger` (hosted only)                               |
 | MCP    | `get_profile`, `suggest_profile_update`, `list_profile_suggestions`        |
 | MCP    | `get_accomplishment_ledger`                                                |
@@ -125,8 +126,12 @@ sensitivity decides what may reach a model provider.
   reads it, says whether a newer review made it stale, and where the build
   stands. Agents read it with `get_accomplishment_ledger`, without entries
   that touch a never-say fact. The web screen shows it under
-  Accomplishments, grouped by role, with a button that queues a build; it
-  cannot be corrected there yet (#3527).
+  Accomplishments, grouped by role, with a button that queues a build.
+- `POST .../ledger/corrections` saves the candidate's corrections as the next
+  ledger version, with no model call: a field in their own words, an entry
+  marked wrong, or a usage level. It names the version it corrects and
+  answers `409 ledger_changed` when that is no longer the newest. Only people
+  may call it; the screen's controls come with #3531.
 - Derivation calls the writer's model, so in sign-in mode it needs the
   candidate record's consent to send material to the writer's company. On the
   web, ticking the send approval records that consent when it is missing, and

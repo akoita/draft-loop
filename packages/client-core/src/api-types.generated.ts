@@ -3199,6 +3199,34 @@ export interface ApiOperations {
     };
     readonly response: ApiSchemas["AccomplishmentLedgerView"];
   };
+  "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/corrections": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly profileId: string;
+    };
+    readonly body: {
+      readonly baseVersion: number;
+      readonly corrections: readonly ({
+        readonly kind: "correct";
+        readonly entryId: string;
+        readonly field: "action" | "scale" | "outcome" | "consequence";
+        readonly value: string;
+      } | {
+        readonly kind: "part";
+        readonly entryId: string;
+        readonly part: "owned" | "led" | "contributed";
+      } | {
+        readonly kind: "wrong";
+        readonly entryId: string;
+        readonly wrong: boolean;
+      } | {
+        readonly kind: "usage";
+        readonly entryId: string;
+        readonly usage: "cv" | "interview-only" | "never-say" | null;
+      })[];
+    };
+    readonly response: ApiSchemas["AccomplishmentLedgerView"];
+  };
   "GET /v1/model-catalog": {
     readonly response: ApiSchemas["ModelCatalog"];
   };

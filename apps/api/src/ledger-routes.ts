@@ -1,8 +1,16 @@
 import { type ApplicationService, newestReviewedProfile } from "@draft-loop/application";
+import {
+  AccomplishmentLedgerCorrectionError,
+  applyAccomplishmentLedgerCorrections,
+} from "@draft-loop/application/accomplishment-ledger-corrections";
 import type { LedgerBuildState } from "@draft-loop/run-queue";
-import { accomplishmentLedgerSchema } from "@draft-loop/schemas/accomplishment-ledger";
+import {
+  accomplishmentLedgerCorrectionsSchema,
+  accomplishmentLedgerSchema,
+} from "@draft-loop/schemas/accomplishment-ledger";
 import {
   type AccomplishmentLedgerStore,
+  AccomplishmentLedgerStoreError,
   accomplishmentLedgerIsStale,
 } from "@draft-loop/storage/accomplishment-ledgers";
 import type { FastifyInstance } from "fastify";
@@ -40,6 +48,8 @@ export interface LedgerRoutesOptions {
   readonly service: Pick<ApplicationService, "listCanonicalCandidateProfileVersions">;
   readonly workspaceRoot: (workspaceId: string) => string;
   readonly ledgers: AccomplishmentLedgers;
+  /** The time a correction is stated at; tests pass a fixed clock. */
+  readonly now?: () => Date;
 }
 
 const identifierSchema = z
@@ -88,6 +98,7 @@ const path = "/v1/workspaces/:workspaceId/profiles/:profileId/ledger";
 export function registerLedgerRoutes(parent: FastifyInstance, options: LedgerRoutesOptions): void {
   const app = parent.withTypeProvider<ZodTypeProvider>();
   const { service, workspaceRoot, ledgers } = options;
+  const now = options.now ?? (() => new Date());
 
   const reviewed = async (workspaceId: string, profileId: string) =>
     newestReviewedProfile(
@@ -176,6 +187,65 @@ export function registerLedgerRoutes(parent: FastifyInstance, options: LedgerRou
           accomplishmentLedgerIsStale(ledger, reviewedVersion),
         ...(reviewedVersion === undefined ? {} : { reviewedVersion }),
         ...(build === undefined ? {} : { build }),
+      };
+    },
+  );
+
+  app.post(
+    `${path}/corrections`,
+    {
+      schema: {
+        summary: "Correct a career profile's accomplishment ledger",
+        description:
+          "Applies the candidate's corrections to the newest ledger version and saves the next version of the same profile version: a corrected field holds their own words, an entry can be marked wrong or given a usage level. No model call. 409 ledger_changed when baseVersion is no longer the newest; 422 unknown_entry when a correction names no entry.",
+        params,
+        body: z.strictObject({
+          baseVersion: z
+            .number()
+            .int()
+            .positive()
+            .describe("The ledger version the corrections were made on."),
+          corrections: accomplishmentLedgerCorrectionsSchema,
+        }),
+        response: { 200: ledgerViewSchema, 409: apiErrorSchema, ...errorResponses },
+      },
+    },
+    async (request, reply) => {
+      const { workspaceId, profileId } = request.params;
+      const { baseVersion, corrections } = request.body;
+      const record = await reviewed(workspaceId, profileId);
+      const base = await ledgers.store.newestForProfile(workspaceId, profileId);
+      if (base === undefined) {
+        return reply.code(404).send(apiError("not_found", "No ledger of this profile."));
+      }
+      const changed = () =>
+        reply
+          .code(409)
+          .send(apiError("ledger_changed", "The ledger changed. Reload it and correct again."));
+      if (base.version !== baseVersion) return changed();
+      let next: typeof base;
+      try {
+        next = applyAccomplishmentLedgerCorrections(base, corrections, now().toISOString());
+      } catch (error) {
+        if (error instanceof AccomplishmentLedgerCorrectionError) {
+          return reply.code(422).send(apiError(error.code, error.message));
+        }
+        throw error;
+      }
+      try {
+        await ledgers.store.insert(workspaceId, next);
+      } catch (error) {
+        // Another correction saved this version first.
+        if (error instanceof AccomplishmentLedgerStoreError && error.code === "duplicate_ledger") {
+          return changed();
+        }
+        throw error;
+      }
+      const reviewedVersion = record?.profile.version;
+      return {
+        ledger: next,
+        stale: reviewedVersion !== undefined && accomplishmentLedgerIsStale(next, reviewedVersion),
+        ...(reviewedVersion === undefined ? {} : { reviewedVersion }),
       };
     },
   );

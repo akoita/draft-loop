@@ -55,8 +55,13 @@ async function api(versions: readonly ReturnType<typeof version>[]) {
     },
   });
   const server = app;
-  const call = async (method: "GET" | "POST", url = path) => {
-    const response = await server.inject({ method, url, headers: { authorization } });
+  const call = async (method: "GET" | "POST", url = path, payload?: unknown) => {
+    const response = await server.inject({
+      method,
+      url,
+      headers: { authorization },
+      ...(payload === undefined ? {} : { payload: payload as Record<string, unknown> }),
+    });
     return { status: response.statusCode, body: response.json() };
   };
   return { call, ledgers, store };
@@ -135,5 +140,54 @@ describe("accomplishment ledger routes", () => {
       status: 200,
       body: { ledger, stale: true, withheld: 0 },
     });
+  });
+
+  it("saves the candidate's corrections as the next version and refuses a stale base", async () => {
+    const { call, store } = await api([version(5, "reviewed")]);
+    await store.insert("owner", fixtureAccomplishmentLedger(2, 5));
+    const corrections = `${path}/corrections`;
+    const response = await call("POST", corrections, {
+      baseVersion: 2,
+      corrections: [
+        { kind: "correct", entryId: "a1", field: "outcome", value: "Same-day invoices" },
+        { kind: "usage", entryId: "a1", usage: "interview-only" },
+      ],
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ stale: false, reviewedVersion: 5 });
+    expect(response.body.ledger).toMatchObject({ version: 3, parentVersion: 2 });
+    expect(response.body.ledger.entries[0].outcome).toMatchObject({
+      basis: "stated",
+      value: "Same-day invoices",
+    });
+    expect(response.body.ledger.entries[0].review).toMatchObject({
+      wrong: false,
+      usage: "interview-only",
+    });
+    expect((await store.newestForProfile("owner", "profile-1"))?.version).toBe(3);
+
+    const stale = await call("POST", corrections, {
+      baseVersion: 2,
+      corrections: [{ kind: "wrong", entryId: "a1", wrong: true }],
+    });
+    expect(stale.status).toBe(409);
+    expect(stale.body.error.code).toBe("ledger_changed");
+
+    const unknown = await call("POST", corrections, {
+      baseVersion: 3,
+      corrections: [{ kind: "wrong", entryId: "missing", wrong: true }],
+    });
+    expect(unknown.status).toBe(422);
+    expect(unknown.body.error.code).toBe("unknown_entry");
+  });
+
+  it("answers 404 when there is no ledger to correct", async () => {
+    const { call } = await api([version(5, "reviewed")]);
+    const response = await call("POST", `${path}/corrections`, {
+      baseVersion: 1,
+      corrections: [{ kind: "wrong", entryId: "a1", wrong: true }],
+    });
+    expect(response.status).toBe(404);
   });
 });
