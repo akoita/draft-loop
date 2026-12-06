@@ -10,6 +10,7 @@ import type { UrlFetcher } from "@draft-loop/ingestion";
 import type { AgentConnectionCapStore } from "@draft-loop/storage/agent-connection-caps";
 import type { AgentTokenStore } from "@draft-loop/storage/agent-tokens";
 import type { RunSpanStore } from "@draft-loop/storage/run-spans";
+import type { WorkspaceActivityStore } from "@draft-loop/storage/workspace-activity";
 import type { CreditPurchases, RecordNames } from "@draft-loop/storage-postgres";
 import type { FastifyInstance } from "fastify";
 
@@ -125,6 +126,8 @@ export interface TenantApplications {
   readonly agentConnectionCapsFor?: (tenantId: string) => AgentConnectionCapStore;
   /** A tenant's stored run spans (#1103); without it the run trace route is not served. */
   readonly runSpansFor?: (tenantId: string) => Pick<RunSpanStore, "list" | "listRun">;
+  /** A tenant's workspace activity (#3559); without it the activity feed is not served. */
+  readonly workspaceActivityFor?: (tenantId: string) => WorkspaceActivityStore;
   /** A tenant's candidate record names (#2737); without it records are shown by id only. */
   readonly recordNamesFor?: (tenantId: string) => RecordNames;
   /** A tenant's credit pack purchases (#2709); without it payment events grant nothing. */

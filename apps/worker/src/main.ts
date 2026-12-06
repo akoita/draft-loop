@@ -49,6 +49,7 @@ import {
 import { createTraceExport, traceExportConfig } from "./trace-export.js";
 import { runWaitlistRetention } from "./waitlist-retention.js";
 import { startWorker, stopOnSignals, stopWhenIdle } from "./worker.js";
+import { recordRunActivity } from "./workspace-activity.js";
 
 // The worker's entry point: one pool, blob backend and queue opened at startup, serving every
 // tenant.
@@ -220,6 +221,17 @@ const worker = await startWorker({
       if (quality !== undefined) console.info(logLine("INFO", runQualityMessage, quality));
       // Beside the job, never in its way: the notifier logs its own failures.
       if (approvalEmail !== undefined) void approvalEmail(job, run, before);
+      // Open web tabs learn the run waits for the person, stopped or failed (#3559).
+      void recordRunActivity(
+        tenancy.forTenant(job.tenantId).workspaceActivity,
+        job,
+        run,
+        before,
+        (error) =>
+          console.error(
+            logLine("ERROR", "workspace activity not saved", { err: errorFields(error) }),
+          ),
+      );
     },
   },
   // A live brief saved before screening is extracted here, once the API queues it (ADR 0011, D9).

@@ -188,6 +188,7 @@ export const humanOnlyRoutes: readonly string[] = [
   "GET /v1/usage",
   "GET /v1/workspaces",
   "GET /v1/workspaces/:workspaceId",
+  "GET /v1/workspaces/:workspaceId/activity",
   "GET /v1/workspaces/:workspaceId/agent-connections",
   "GET /v1/workspaces/:workspaceId/agent-tokens",
   "GET /v1/workspaces/:workspaceId/application-folders",

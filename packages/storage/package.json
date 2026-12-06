@@ -147,6 +147,14 @@
       "types": "./src/run-spans-conformance.ts",
       "import": "./src/run-spans-conformance.ts"
     },
+    "./workspace-activity": {
+      "types": "./src/workspace-activity.ts",
+      "import": "./src/workspace-activity.ts"
+    },
+    "./workspace-activity-conformance": {
+      "types": "./src/workspace-activity-conformance.ts",
+      "import": "./src/workspace-activity-conformance.ts"
+    },
     "./accomplishment-ledgers": {
       "types": "./src/accomplishment-ledgers.ts",
       "import": "./src/accomplishment-ledgers.ts"
