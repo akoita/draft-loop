@@ -58,7 +58,9 @@ reviewed profile's evidence supports, role by role: what you did, your part,
 its scale, its outcome and why it mattered. A quoted value shows your
 evidence's words; an inferred one is labelled. **List my accomplishments**
 queues a build, which counts as one model call, and **Update the list**
-appears once a newer review makes it stale.
+appears once a newer review makes it stale. Each accomplishment can be
+corrected in your own words, marked wrong (it is then never used), or limited
+to interviews or never; each save keeps the earlier version.
 
 Usage is separate from sensitivity: usage decides where a fact may appear,
 sensitivity decides what may reach a model provider.
@@ -131,7 +133,7 @@ sensitivity decides what may reach a model provider.
   ledger version, with no model call: a field in their own words, an entry
   marked wrong, or a usage level. It names the version it corrects and
   answers `409 ledger_changed` when that is no longer the newest. Only people
-  may call it; the screen's controls come with #3531.
+  may call it.
 - Derivation calls the writer's model, so in sign-in mode it needs the
   candidate record's consent to send material to the writer's company. On the
   web, ticking the send approval records that consent when it is missing, and

@@ -10478,6 +10478,38 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   content: ", ";
 }
 
+.profile-ledger-entry-wrong {
+  opacity: 0.7;
+}
+
+.profile-ledger-entry-wrong .profile-ledger-action {
+  text-decoration: line-through;
+}
+
+.profile-ledger-edit {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  margin-top: var(--space-2);
+}
+
+.profile-ledger-edit-form {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+.profile-ledger-edit-form label {
+  display: grid;
+  gap: 4px;
+}
+
+.profile-ledger-edit-form textarea {
+  width: 100%;
+  font: inherit;
+}
+
 .profile-ledger-tag {
   display: inline-block;
   border: 1px solid var(--border-strong);

@@ -2,12 +2,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createLedgerCapabilities } from "./accomplishment-ledger-capabilities.js";
 import {
+  type LedgerEntryView,
   type LedgerScreenView,
   normalizeLedgerResult,
+  validateLedgerCorrectInput,
   validateLedgerInput,
 } from "./accomplishment-ledger-contract.js";
 import type { CanonicalCandidateProfileFactResult, CapabilityPort } from "./bridge.js";
-import { ProfileLedgerView } from "./profile-ledger.js";
+import { ledgerEntryCorrections, ProfileLedgerView } from "./profile-ledger.js";
 import { ledgerBuildMessage, ledgerRoleGroups } from "./profile-ledger-model.js";
 
 const provenance = {
@@ -164,5 +166,71 @@ describe("the ledger bridge contract", () => {
     expect(
       createLedgerCapabilities(port(["ledger.get", "ledger.build"]), unwrap as never),
     ).toBeDefined();
+  });
+});
+
+describe("correcting the ledger on the career profile", () => {
+  const entry = view.ledger?.entries[0] as LedgerEntryView;
+  const values = {
+    action: entry.action.value,
+    scale: "",
+    outcome: entry.outcome?.value ?? "",
+    consequence: "",
+  };
+
+  it("sends only what the form changed", () => {
+    expect(ledgerEntryCorrections(entry, values, "led", "")).toEqual([]);
+    expect(
+      ledgerEntryCorrections(
+        entry,
+        { ...values, outcome: "  Same-day invoices " },
+        "owned",
+        "interview-only",
+      ),
+    ).toEqual([
+      { kind: "correct", entryId: "e1", field: "outcome", value: "Same-day invoices" },
+      { kind: "part", entryId: "e1", part: "owned" },
+      { kind: "usage", entryId: "e1", usage: "interview-only" },
+    ]);
+  });
+
+  it("shows correction controls only where the host saves them, and labels the candidate's words", () => {
+    expect(render()).not.toContain("Mark as wrong");
+    const corrected: LedgerScreenView = {
+      ...view,
+      ledger: {
+        ...(view.ledger as NonNullable<LedgerScreenView["ledger"]>),
+        entries: [
+          {
+            ...entry,
+            outcome: { value: "Same-day invoices", stated: true },
+            review: { wrong: true, usage: "interview-only" },
+          },
+        ],
+      },
+    };
+    const html = render({ view: corrected, onCorrect: () => undefined });
+    expect(html).toContain("Not wrong after all");
+    expect(html).toContain("Correct this accomplishment");
+    expect(html).toMatch(/Same-day invoices <span class="profile-ledger-tag">Your words/u);
+    expect(html).toContain("Marked wrong: never used");
+    expect(html).toContain("Interview only");
+  });
+
+  it("validates a correction batch", () => {
+    const input = {
+      workspaceId: "w",
+      profileId: "p",
+      baseVersion: 2,
+      corrections: [{ kind: "usage", entryId: "e1", usage: null }],
+    };
+    expect(validateLedgerCorrectInput(input)).toEqual(input);
+    expect(validateLedgerCorrectInput({ ...input, corrections: [] })).toBe(undefined);
+    expect(
+      validateLedgerCorrectInput({
+        ...input,
+        corrections: [{ kind: "correct", entryId: "e1", field: "skills", value: "x" }],
+      }),
+    ).toBe(undefined);
   });
 });

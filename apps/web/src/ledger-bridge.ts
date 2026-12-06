@@ -6,7 +6,7 @@ import {
 import type { BridgeCommand } from "@draft-loop/ui/bridge";
 
 /** The accomplishment ledger commands the hosted service serves (#3526). */
-export const hostedLedgerCapabilities = ["ledger.get", "ledger.build"] as const;
+export const hostedLedgerCapabilities = ["ledger.get", "ledger.build", "ledger.correct"] as const;
 
 type LedgerCommandType = (typeof hostedLedgerCapabilities)[number];
 export type LedgerCommand = Extract<BridgeCommand, { type: LedgerCommandType }>;
@@ -20,11 +20,16 @@ type ApiLedger = NonNullable<ApiView["ledger"]>;
 type ApiEntry = ApiLedger["entries"][number];
 type ApiField = ApiEntry["action"] | ApiEntry["part"];
 
-/** A field as the screen shows it: the value, and the evidence's words when quoted. */
+/** A field as the screen shows it: the value, and the evidence's or the candidate's words. */
 function screenField(field: ApiField) {
-  return field.basis === "quoted"
-    ? { value: field.value, quote: field.excerpt }
-    : { value: field.value };
+  switch (field.basis) {
+    case "quoted":
+      return { value: field.value, quote: field.excerpt };
+    case "stated":
+      return { value: field.value, stated: true as const };
+    case "inferred":
+      return { value: field.value };
+  }
 }
 
 function optional(field: ApiEntry["scale"]) {
@@ -46,6 +51,14 @@ function screenEntry(entry: ApiEntry) {
     ...(consequence === undefined ? {} : { consequence }),
     skills: entry.skills.map(screenField),
     strength: entry.strength,
+    ...(entry.review === undefined
+      ? {}
+      : {
+          review: {
+            wrong: entry.review.wrong,
+            ...(entry.review.usage === undefined ? {} : { usage: entry.review.usage }),
+          },
+        }),
   };
 }
 
@@ -80,6 +93,14 @@ export function createLedgerAnswers(client: ApiClient) {
   return async (command: LedgerCommand): Promise<unknown> => {
     const { workspaceId, profileId } = command.input;
     const path = { workspaceId, profileId };
+    if (command.type === "ledger.correct") {
+      const { baseVersion, corrections } = command.input;
+      const view = await client.call(
+        "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/corrections",
+        { path, body: { baseVersion, corrections: [...corrections] } },
+      );
+      return { workspaceId, profileId, view: screenLedgerView(view) };
+    }
     if (command.type === "ledger.build") {
       const view = await client.call(
         "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger",

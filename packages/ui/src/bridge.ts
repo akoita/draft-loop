@@ -35,9 +35,11 @@ import {
   maximumCanonicalCandidateProfileValueLength,
 } from "@draft-loop/domain";
 import {
+  type LedgerCorrectInput,
   type LedgerInput,
   type LedgerResult,
   normalizeLedgerResult,
+  validateLedgerCorrectInput,
   validateLedgerInput,
 } from "./accomplishment-ledger-contract.js";
 import {
@@ -281,6 +283,8 @@ export { bridgeCapabilities };
 export type BridgeCapability = (typeof bridgeCapabilities)[number];
 
 export type {
+  LedgerCorrectInput,
+  LedgerCorrectionInput,
   LedgerEntryView,
   LedgerFieldView,
   LedgerInput,
@@ -2654,6 +2658,7 @@ export interface BridgeCommandInputMap {
   "fact-suggestions.reject": FactSuggestionRejectInput;
   "ledger.get": LedgerInput;
   "ledger.build": LedgerInput;
+  "ledger.correct": LedgerCorrectInput;
   "run.trace": RunTraceInput;
   "run.findings-report": FindingsReportDownloadInput;
   "run.requirement-evidence": RunRequirementEvidenceInput;
@@ -2759,6 +2764,7 @@ export interface BridgeCommandOutputMap {
   "fact-suggestions.reject": FactSuggestionRejectResult;
   "ledger.get": LedgerResult;
   "ledger.build": LedgerResult;
+  "ledger.correct": LedgerResult;
   "run.trace": RunTraceResult;
   "run.findings-report": FindingsReportDownloadResult;
   "run.requirement-evidence": RunRequirementEvidenceResult;
@@ -4888,6 +4894,11 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
       return { type: "ledger.get", input: validateLedgerInput(command.input) ?? invalidInput() };
     case "ledger.build":
       return { type: "ledger.build", input: validateLedgerInput(command.input) ?? invalidInput() };
+    case "ledger.correct":
+      return {
+        type: "ledger.correct",
+        input: validateLedgerCorrectInput(command.input) ?? invalidInput(),
+      };
     case "run.trace":
       return { type: "run.trace", input: validateRunTraceInput(command.input) ?? invalidInput() };
     case "run.findings-report":
@@ -6973,6 +6984,7 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
       return normalizeFactSuggestionRejectResult(value) ?? invalidInput();
     case "ledger.get":
     case "ledger.build":
+    case "ledger.correct":
       return normalizeLedgerResult(value) ?? invalidInput();
     case "run.trace":
       return normalizeRunTraceResult(value) ?? invalidInput();

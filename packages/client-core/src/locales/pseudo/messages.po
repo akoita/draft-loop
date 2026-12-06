@@ -1797,6 +1797,10 @@ msgstr ""
 msgid "artifact review"
 msgstr ""
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "As its role allows"
+msgstr ""
+
 #: packages/ui/src/help-ask.tsx
 msgid "Ask"
 msgstr ""
@@ -2822,6 +2826,10 @@ msgstr ""
 
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "Correct a fact"
+msgstr ""
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Correct this accomplishment"
 msgstr ""
 
 #: packages/ui/src/run-comparison-facts.ts
@@ -5487,6 +5495,10 @@ msgstr ""
 msgid "Many dashes"
 msgstr ""
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "Mark as wrong"
+msgstr ""
+
 #: packages/ui/src/review.tsx
 msgid "Mark every word that changed since the previous version"
 msgstr ""
@@ -5509,6 +5521,10 @@ msgstr ""
 
 #: packages/ui/src/writing-policy-history.tsx
 msgid "Marked lines differ from the active version: + only in this version, − only in the active one."
+msgstr ""
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Marked wrong: never used"
 msgstr ""
 
 #: packages/ui/src/opportunity-brief-review.tsx
@@ -6568,6 +6584,10 @@ msgstr ""
 
 #: apps/web/src/operator.tsx
 msgid "Not used yet"
+msgstr ""
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Not wrong after all"
 msgstr ""
 
 #: packages/ui/src/home-model.ts
@@ -8881,6 +8901,10 @@ msgstr ""
 
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Save changes"
+msgstr ""
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Save corrections"
 msgstr ""
 
 #: packages/ui/src/profile.tsx
@@ -12230,6 +12254,10 @@ msgstr ""
 msgid "What you allowed when it signed in"
 msgstr ""
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "What you did"
+msgstr ""
+
 #: packages/ui/src/career-flow.tsx
 msgid "What you give"
 msgstr ""
@@ -12248,6 +12276,10 @@ msgstr ""
 
 #: packages/ui/src/career-interview-model.ts
 msgid "when it happened"
+msgstr ""
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Where it may be used"
 msgstr ""
 
 #: apps/web/src/operator-funnel.tsx
@@ -12712,6 +12744,10 @@ msgstr ""
 msgid "Your coach said"
 msgstr ""
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "Your correction was not saved. Reload the page and try again."
+msgstr ""
+
 #: apps/web/src/account-page.tsx
 msgid "Your data"
 msgstr ""
@@ -12947,6 +12983,14 @@ msgstr ""
 #. placeholder {0}: voice.listener
 #: packages/ui/src/career-interview-live.tsx
 msgid "Your voice goes to {0} to become text."
+msgstr ""
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Your words"
+msgstr ""
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Your words replace the value and are marked as yours. Saving keeps the earlier version."
 msgstr ""
 
 #: packages/ui/src/career-interview-model.ts
