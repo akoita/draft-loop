@@ -1797,6 +1797,10 @@ msgstr "Archived applications"
 msgid "artifact review"
 msgstr "artifact review"
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "As its role allows"
+msgstr "As its role allows"
+
 #: packages/ui/src/help-ask.tsx
 msgid "Ask"
 msgstr "Ask"
@@ -2823,6 +2827,10 @@ msgstr "core areas"
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "Correct a fact"
 msgstr "Correct a fact"
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Correct this accomplishment"
+msgstr "Correct this accomplishment"
 
 #: packages/ui/src/run-comparison-facts.ts
 msgid "Cost"
@@ -5488,6 +5496,10 @@ msgstr "Managing people"
 msgid "Many dashes"
 msgstr "Many dashes"
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "Mark as wrong"
+msgstr "Mark as wrong"
+
 #: packages/ui/src/review.tsx
 msgid "Mark every word that changed since the previous version"
 msgstr "Mark every word that changed since the previous version"
@@ -5511,6 +5523,10 @@ msgstr "Markdown"
 #: packages/ui/src/writing-policy-history.tsx
 msgid "Marked lines differ from the active version: + only in this version, − only in the active one."
 msgstr "Marked lines differ from the active version: + only in this version, − only in the active one."
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Marked wrong: never used"
+msgstr "Marked wrong: never used"
 
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Marking reviewed…"
@@ -6570,6 +6586,10 @@ msgstr "Not set"
 #: apps/web/src/operator.tsx
 msgid "Not used yet"
 msgstr "Not used yet"
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Not wrong after all"
+msgstr "Not wrong after all"
 
 #: packages/ui/src/home-model.ts
 msgid "Not yet generated"
@@ -8883,6 +8903,10 @@ msgstr "Save as new draft"
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Save changes"
 msgstr "Save changes"
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Save corrections"
+msgstr "Save corrections"
 
 #: packages/ui/src/profile.tsx
 msgid "Save draft edits"
@@ -12231,6 +12255,10 @@ msgstr "What we include"
 msgid "What you allowed when it signed in"
 msgstr "What you allowed when it signed in"
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "What you did"
+msgstr "What you did"
+
 #: packages/ui/src/career-flow.tsx
 msgid "What you give"
 msgstr "What you give"
@@ -12250,6 +12278,10 @@ msgstr "When"
 #: packages/ui/src/career-interview-model.ts
 msgid "when it happened"
 msgstr "when it happened"
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Where it may be used"
+msgstr "Where it may be used"
 
 #: apps/web/src/operator-funnel.tsx
 msgid "Where new organisations stop"
@@ -12713,6 +12745,10 @@ msgstr "Your career record holds no employer, so this letter names none. Add you
 msgid "Your coach said"
 msgstr "Your coach said"
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "Your correction was not saved. Reload the page and try again."
+msgstr "Your correction was not saved. Reload the page and try again."
+
 #: apps/web/src/account-page.tsx
 msgid "Your data"
 msgstr "Your data"
@@ -12949,6 +12985,14 @@ msgstr "Your turn: review the findings, then approve"
 #: packages/ui/src/career-interview-live.tsx
 msgid "Your voice goes to {0} to become text."
 msgstr "Your voice goes to {0} to become text."
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Your words"
+msgstr "Your words"
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Your words replace the value and are marked as yours. Saving keeps the earlier version."
+msgstr "Your words replace the value and are marked as yours. Saving keeps the earlier version."
 
 #: packages/ui/src/career-interview-model.ts
 msgid "Your work history"

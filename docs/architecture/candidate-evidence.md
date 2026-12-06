@@ -505,7 +505,8 @@ of the same profile version, naming its `parentVersion`. A corrected field
 holds the candidate's own words with basis `stated`; an entry can be marked
 wrong or given a usage level (CV, interview only, never say) and stays on
 record. Reads return the newest version, and agents never see an entry marked
-wrong or never-say. The route and screen controls are planned (#3530, #3531).
+wrong or never-say. The Career profile screen saves them through
+`POST .../ledger/corrections`, naming the version they correct.
 
 **Derivation** (`accomplishment-ledger-derivation.ts`) makes one model call
 per subject, metered as `ledger-derivation`. Anthropic thinking is off: left

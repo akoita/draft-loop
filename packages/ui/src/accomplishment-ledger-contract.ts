@@ -12,10 +12,45 @@ export type LedgerStrength = (typeof ledgerStrengths)[number];
 export const ledgerPatternKinds = ["through-line", "progression"] as const;
 export type LedgerPatternKind = (typeof ledgerPatternKinds)[number];
 
-/** One field: quoted fields carry the evidence's words; a field without a quote is inferred. */
+export const ledgerUsageLevels = ["cv", "interview-only", "never-say"] as const;
+export type LedgerUsageLevel = (typeof ledgerUsageLevels)[number];
+export const ledgerCorrectableFields = ["action", "scale", "outcome", "consequence"] as const;
+export type LedgerCorrectableField = (typeof ledgerCorrectableFields)[number];
+
+/**
+ * One field: quoted fields carry the evidence's words, `stated` ones are the candidate's own
+ * correction, and a field with neither is inferred.
+ */
 export interface LedgerFieldView<Value extends string = string> {
   readonly value: Value;
   readonly quote?: string | undefined;
+  readonly stated?: true | undefined;
+}
+
+/** The candidate's review of an entry: marked wrong, and where it may be used. */
+export interface LedgerReviewView {
+  readonly wrong: boolean;
+  readonly usage?: LedgerUsageLevel | undefined;
+}
+
+export type LedgerCorrectionInput =
+  | {
+      readonly kind: "correct";
+      readonly entryId: string;
+      readonly field: LedgerCorrectableField;
+      readonly value: string;
+    }
+  | { readonly kind: "part"; readonly entryId: string; readonly part: LedgerPart }
+  | { readonly kind: "wrong"; readonly entryId: string; readonly wrong: boolean }
+  | {
+      readonly kind: "usage";
+      readonly entryId: string;
+      readonly usage: LedgerUsageLevel | null;
+    };
+
+export interface LedgerCorrectInput extends LedgerInput {
+  readonly baseVersion: number;
+  readonly corrections: readonly LedgerCorrectionInput[];
 }
 
 export interface LedgerEntryView {
@@ -29,6 +64,7 @@ export interface LedgerEntryView {
   readonly consequence?: LedgerFieldView | undefined;
   readonly skills: readonly LedgerFieldView[];
   readonly strength: LedgerStrength;
+  readonly review?: LedgerReviewView | undefined;
 }
 
 export interface LedgerPatternView {
@@ -82,6 +118,7 @@ const maximumPatterns = 40;
 const maximumSkills = 12;
 const maximumIds = 20;
 const maximumText = 1_000;
+const maximumCorrections = 50;
 
 function record(value: unknown): Raw | undefined {
   return typeof value === "object" && value !== null && !Array.isArray(value)
@@ -125,12 +162,14 @@ function field<Value extends string>(
   read: (raw: unknown) => Value | undefined,
 ): LedgerFieldView<Value> | undefined {
   const raw = record(value);
-  if (raw === undefined || !onlyKeys(raw, ["value", "quote"])) return undefined;
+  if (raw === undefined || !onlyKeys(raw, ["value", "quote", "stated"])) return undefined;
   const fieldValue = read(raw.value);
   const quote = raw.quote === undefined ? undefined : text(raw.quote);
   if (fieldValue === undefined || (raw.quote !== undefined && quote === undefined)) {
     return undefined;
   }
+  if (raw.stated !== undefined && (raw.stated !== true || quote !== undefined)) return undefined;
+  if (raw.stated === true) return { value: fieldValue, stated: true };
   return quote === undefined ? { value: fieldValue } : { value: fieldValue, quote };
 }
 
@@ -138,6 +177,17 @@ function field<Value extends string>(
 function optionalField(value: unknown): LedgerFieldView | undefined | null {
   if (value === undefined) return undefined;
   return field(value, text) ?? null;
+}
+
+function normalizeReview(value: unknown): LedgerReviewView | undefined | null {
+  if (value === undefined) return undefined;
+  const raw = record(value);
+  if (raw === undefined || !onlyKeys(raw, ["wrong", "usage"]) || typeof raw.wrong !== "boolean") {
+    return null;
+  }
+  if (raw.usage === undefined) return { wrong: raw.wrong };
+  const usage = oneOf(ledgerUsageLevels, raw.usage);
+  return usage === undefined ? null : { wrong: raw.wrong, usage };
 }
 
 function normalizeEntry(value: unknown): LedgerEntryView | undefined {
@@ -153,6 +203,7 @@ function normalizeEntry(value: unknown): LedgerEntryView | undefined {
     "consequence",
     "skills",
     "strength",
+    "review",
   ];
   if (raw === undefined || !onlyKeys(raw, keys)) return undefined;
   const id = identifier(raw.id);
@@ -164,6 +215,7 @@ function normalizeEntry(value: unknown): LedgerEntryView | undefined {
   const outcome = optionalField(raw.outcome);
   const consequence = optionalField(raw.consequence);
   const strength = oneOf(ledgerStrengths, raw.strength);
+  const review = normalizeReview(raw.review);
   if (!Array.isArray(raw.skills) || raw.skills.length > maximumSkills) return undefined;
   const skills = raw.skills.map((skill) => field(skill, text));
   if (
@@ -176,6 +228,7 @@ function normalizeEntry(value: unknown): LedgerEntryView | undefined {
     outcome === null ||
     consequence === null ||
     strength === undefined ||
+    review === null ||
     skills.some((skill) => skill === undefined)
   ) {
     return undefined;
@@ -191,6 +244,7 @@ function normalizeEntry(value: unknown): LedgerEntryView | undefined {
     ...(consequence === undefined ? {} : { consequence }),
     skills: skills as LedgerFieldView[],
     strength,
+    ...(review === undefined ? {} : { review }),
   };
 }
 
@@ -308,4 +362,59 @@ export function normalizeLedgerResult(value: unknown): LedgerResult | undefined 
   if (raw.view === null) return { workspaceId, profileId, view: null };
   const view = normalizeView(raw.view);
   return view === undefined ? undefined : { workspaceId, profileId, view };
+}
+
+function normalizeCorrection(value: unknown): LedgerCorrectionInput | undefined {
+  const raw = record(value);
+  const entryId = identifier(raw?.entryId);
+  if (raw === undefined || entryId === undefined) return undefined;
+  switch (raw.kind) {
+    case "correct": {
+      const field = oneOf(ledgerCorrectableFields, raw.field);
+      const fieldValue = text(raw.value);
+      return onlyKeys(raw, ["kind", "entryId", "field", "value"]) &&
+        field !== undefined &&
+        fieldValue !== undefined
+        ? { kind: "correct", entryId, field, value: fieldValue }
+        : undefined;
+    }
+    case "part": {
+      const part = oneOf(ledgerParts, raw.part);
+      return onlyKeys(raw, ["kind", "entryId", "part"]) && part !== undefined
+        ? { kind: "part", entryId, part }
+        : undefined;
+    }
+    case "wrong":
+      return onlyKeys(raw, ["kind", "entryId", "wrong"]) && typeof raw.wrong === "boolean"
+        ? { kind: "wrong", entryId, wrong: raw.wrong }
+        : undefined;
+    case "usage": {
+      if (!onlyKeys(raw, ["kind", "entryId", "usage"])) return undefined;
+      if (raw.usage === null) return { kind: "usage", entryId, usage: null };
+      const usage = oneOf(ledgerUsageLevels, raw.usage);
+      return usage === undefined ? undefined : { kind: "usage", entryId, usage };
+    }
+    default:
+      return undefined;
+  }
+}
+
+export function validateLedgerCorrectInput(value: unknown): LedgerCorrectInput | undefined {
+  const raw = record(value);
+  const keys = ["workspaceId", "profileId", "baseVersion", "corrections"];
+  if (raw === undefined || !onlyKeys(raw, keys)) return undefined;
+  const scope = validateLedgerInput({ workspaceId: raw.workspaceId, profileId: raw.profileId });
+  const baseVersion = positive(raw.baseVersion);
+  if (
+    scope === undefined ||
+    baseVersion === undefined ||
+    !Array.isArray(raw.corrections) ||
+    raw.corrections.length < 1 ||
+    raw.corrections.length > maximumCorrections
+  ) {
+    return undefined;
+  }
+  const corrections = raw.corrections.map(normalizeCorrection);
+  if (corrections.some((correction) => correction === undefined)) return undefined;
+  return { ...scope, baseVersion, corrections: corrections as LedgerCorrectionInput[] };
 }

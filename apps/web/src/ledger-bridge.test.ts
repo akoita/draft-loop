@@ -94,4 +94,41 @@ describe("the accomplishment ledger over HTTP", () => {
     expect(calls).toEqual(["POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger"]);
     expect(result.ok && result.value.view?.build).toEqual({ status: "pending" });
   });
+
+  it("saves corrections and shows the candidate's words", async () => {
+    const correctedLedger = {
+      ...stored,
+      version: 2,
+      parentVersion: 1,
+      entries: [
+        {
+          ...stored.entries[0],
+          outcome: { basis: "stated", value: "Same day", statedAt: "2026-12-06T11:00:00.000Z" },
+          review: { wrong: false, usage: "never-say", reviewedAt: "2026-12-06T11:00:00.000Z" },
+        },
+      ],
+    };
+    const { port, calls } = portOver({
+      "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/corrections": () => ({
+        ledger: correctedLedger,
+        stale: false,
+        reviewedVersion: 3,
+      }),
+    });
+    const result = await port.execute({
+      type: "ledger.correct",
+      input: {
+        workspaceId,
+        profileId,
+        baseVersion: 1,
+        corrections: [{ kind: "usage", entryId: "e1", usage: "never-say" }],
+      },
+    });
+    expect(calls).toEqual([
+      "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/corrections",
+    ]);
+    const entry = result.ok ? result.value.view?.ledger?.entries[0] : undefined;
+    expect(entry?.outcome).toEqual({ value: "Same day", stated: true });
+    expect(entry?.review).toEqual({ wrong: false, usage: "never-say" });
+  });
 });

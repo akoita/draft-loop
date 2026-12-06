@@ -3,18 +3,26 @@ import { t } from "@lingui/core/macro";
  * The Accomplishments section of the career profile (#3526): the accomplishment ledger of the
  * reviewed profile, grouped by role. Each accomplishment shows the candidate's part, its scale,
  * its outcome and why it mattered; a quoted value shows the evidence's words, an inferred one is
- * labelled. Read only: corrections come later (#3527). Listing them asks the worker for a build,
+ * labelled. The candidate corrects a value in their own words, marks an entry wrong or sets where
+ * it may be used (#3531); each save is a new ledger version. Listing them asks the worker for a build,
  * which counts as one model call, so it starts only when the person presses the button.
  */
 
+import type { FactUsageLevel } from "@draft-loop/domain/fact-usage";
 import { useCallback, useEffect, useId, useState } from "react";
 import type { LedgerCapabilities } from "./accomplishment-ledger-capabilities.js";
-import type {
-  LedgerEntryView,
-  LedgerFieldView,
-  LedgerScreenView,
+import {
+  type LedgerCorrectableField,
+  type LedgerCorrectionInput,
+  type LedgerEntryView,
+  type LedgerFieldView,
+  type LedgerPart,
+  type LedgerScreenView,
+  type LedgerUsageLevel,
+  ledgerParts,
 } from "./accomplishment-ledger-contract.js";
 import type { CanonicalCandidateProfileFactResult } from "./bridge.js";
+import { factUsageLevelLabels } from "./profile-fact-usage.js";
 import {
   ledgerBuildMessage,
   ledgerBuildPending,
@@ -101,6 +109,29 @@ export function ProfileLedger({
       .finally(() => setBusy(false));
   }, [capabilities, workspaceId, profileId, scope]);
 
+  const correctLedger = capabilities.correctLedger;
+  const baseVersion = shown?.view?.ledger?.version;
+  const correct = useCallback(
+    (corrections: readonly LedgerCorrectionInput[]) => {
+      if (correctLedger === undefined || baseVersion === undefined || corrections.length === 0) {
+        return;
+      }
+      setBusy(true);
+      setProblem(undefined);
+      const correctScope = scope;
+      correctLedger(workspaceId, profileId, baseVersion, corrections)
+        .then(
+          (result) => setRead({ scope: correctScope, view: result.view }),
+          () => {
+            setProblem(t`Your correction was not saved. Reload the page and try again.`);
+            setReads((count) => count + 1);
+          },
+        )
+        .finally(() => setBusy(false));
+    },
+    [correctLedger, workspaceId, profileId, baseVersion, scope],
+  );
+
   return (
     <ProfileLedgerView
       view={shown === null ? undefined : shown.view}
@@ -109,6 +140,7 @@ export function ProfileLedger({
       busy={busy}
       problem={problem}
       onBuild={build}
+      {...(correctLedger === undefined ? {} : { onCorrect: correct })}
     />
   );
 }
@@ -121,6 +153,8 @@ export interface ProfileLedgerViewProps {
   readonly busy: boolean;
   readonly problem: string | undefined;
   readonly onBuild: () => void;
+  /** Saves corrections; absent where the host cannot, and the entries are then read only. */
+  readonly onCorrect?: ((corrections: readonly LedgerCorrectionInput[]) => void) | undefined;
 }
 
 /** What the section shows for one read, without reading: tested by rendering it. */
@@ -131,6 +165,7 @@ export function ProfileLedgerView({
   busy,
   problem,
   onBuild,
+  onCorrect,
 }: ProfileLedgerViewProps) {
   const id = useId();
   const read = view !== undefined;
@@ -173,7 +208,9 @@ export function ProfileLedgerView({
           <span className="field-hint">{t`Counts as one model call.`}</span>
         </div>
       ) : null}
-      {ledger === undefined ? null : <LedgerRoles entries={ledger.entries} facts={facts} />}
+      {ledger === undefined ? null : (
+        <LedgerRoles entries={ledger.entries} facts={facts} busy={busy} onCorrect={onCorrect} />
+      )}
       {ledger === undefined || ledger.patterns.length === 0 ? null : (
         <div className="profile-ledger-patterns">
           <h4>{t`Across roles`}</h4>
@@ -199,15 +236,20 @@ function failed(view: LedgerScreenView | null | undefined): boolean {
 function LedgerRoles({
   entries,
   facts,
+  busy,
+  onCorrect,
 }: {
   readonly entries: readonly LedgerEntryView[];
   readonly facts: readonly CanonicalCandidateProfileFactResult[];
+  readonly busy: boolean;
+  readonly onCorrect: ProfileLedgerViewProps["onCorrect"];
 }) {
   if (entries.length === 0) {
     return <p className="muted">{t`Your evidence names no accomplishments yet.`}</p>;
   }
   const parts = ledgerPartLabels();
   const strengths = ledgerStrengthLabels();
+  const usages = factUsageLevelLabels();
   return (
     <div className="profile-ledger-roles">
       {ledgerRoleGroups(entries, facts).map((group) => (
@@ -215,10 +257,23 @@ function LedgerRoles({
           <h4>{group.title}</h4>
           <ul className="profile-ledger-entries">
             {group.entries.map((entry) => (
-              <li key={entry.id} className="profile-ledger-entry">
+              <li
+                key={entry.id}
+                className={
+                  entry.review?.wrong === true
+                    ? "profile-ledger-entry profile-ledger-entry-wrong"
+                    : "profile-ledger-entry"
+                }
+              >
                 <p className="profile-ledger-action">
                   <LedgerValue field={entry.action} />{" "}
                   <span className="profile-ledger-tag">{strengths[entry.strength]}</span>
+                  {entry.review?.wrong === true ? (
+                    <span className="profile-ledger-tag">{t`Marked wrong: never used`}</span>
+                  ) : null}
+                  {entry.review?.usage === undefined ? null : (
+                    <span className="profile-ledger-tag">{usages[entry.review.usage]}</span>
+                  )}
                 </p>
                 <dl>
                   <dt>{t`Your part`}</dt>
@@ -262,6 +317,15 @@ function LedgerRoles({
                     </>
                   )}
                 </dl>
+                {onCorrect === undefined ? null : (
+                  <LedgerEntryEditor
+                    // A saved correction changes the entry, which starts the form afresh.
+                    key={JSON.stringify(entry)}
+                    entry={entry}
+                    busy={busy}
+                    onCorrect={onCorrect}
+                  />
+                )}
               </li>
             ))}
           </ul>
@@ -275,7 +339,12 @@ function LedgerValue({ field }: { readonly field: LedgerFieldView }) {
   return (
     <span className="profile-ledger-value">
       {field.value}
-      {field.quote === undefined ? (
+      {field.stated === true ? (
+        <>
+          {" "}
+          <span className="profile-ledger-tag">{t`Your words`}</span>
+        </>
+      ) : field.quote === undefined ? (
         <>
           {" "}
           <span className="profile-ledger-tag">{t`Inferred`}</span>
@@ -284,5 +353,143 @@ function LedgerValue({ field }: { readonly field: LedgerFieldView }) {
         <q className="profile-ledger-quote">{field.quote}</q>
       )}
     </span>
+  );
+}
+
+const editableFields: readonly LedgerCorrectableField[] = [
+  "action",
+  "scale",
+  "outcome",
+  "consequence",
+];
+
+function editableFieldLabel(field: LedgerCorrectableField): string {
+  switch (field) {
+    case "action":
+      return t`What you did`;
+    case "scale":
+      return t`Scale`;
+    case "outcome":
+      return t`Outcome`;
+    case "consequence":
+      return t`Why it mattered`;
+  }
+}
+
+/** The corrections a form's values make to an entry: only what changed. */
+export function ledgerEntryCorrections(
+  entry: LedgerEntryView,
+  values: Readonly<Record<LedgerCorrectableField, string>>,
+  part: LedgerPart,
+  usage: LedgerUsageLevel | "",
+): LedgerCorrectionInput[] {
+  const corrections: LedgerCorrectionInput[] = [];
+  for (const field of editableFields) {
+    const value = values[field].trim();
+    if (value !== "" && value !== (entry[field]?.value ?? "")) {
+      corrections.push({ kind: "correct", entryId: entry.id, field, value });
+    }
+  }
+  if (part !== entry.part.value) corrections.push({ kind: "part", entryId: entry.id, part });
+  if (usage !== (entry.review?.usage ?? "")) {
+    corrections.push({ kind: "usage", entryId: entry.id, usage: usage === "" ? null : usage });
+  }
+  return corrections;
+}
+
+function LedgerEntryEditor({
+  entry,
+  busy,
+  onCorrect,
+}: {
+  readonly entry: LedgerEntryView;
+  readonly busy: boolean;
+  readonly onCorrect: (corrections: readonly LedgerCorrectionInput[]) => void;
+}) {
+  const id = useId();
+  const [values, setValues] = useState(
+    () =>
+      Object.fromEntries(
+        editableFields.map((field) => [field, entry[field]?.value ?? ""]),
+      ) as Record<LedgerCorrectableField, string>,
+  );
+  const [part, setPart] = useState<LedgerPart>(entry.part.value);
+  const [usage, setUsage] = useState<LedgerUsageLevel | "">(entry.review?.usage ?? "");
+  const parts = ledgerPartLabels();
+  const usages = factUsageLevelLabels();
+  const corrections = ledgerEntryCorrections(entry, values, part, usage);
+  const wrong = entry.review?.wrong === true;
+  return (
+    <div className="profile-ledger-edit">
+      <button
+        className="button button-outline"
+        type="button"
+        disabled={busy}
+        onClick={() => onCorrect([{ kind: "wrong", entryId: entry.id, wrong: !wrong }])}
+      >
+        {wrong ? t`Not wrong after all` : t`Mark as wrong`}
+      </button>
+      <details>
+        <summary>{t`Correct this accomplishment`}</summary>
+        <form
+          className="profile-ledger-edit-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            onCorrect(corrections);
+          }}
+        >
+          {editableFields.map((field) => (
+            <label key={field} htmlFor={`${id}-${field}`}>
+              <span>{editableFieldLabel(field)}</span>
+              <textarea
+                id={`${id}-${field}`}
+                rows={2}
+                maxLength={1000}
+                value={values[field]}
+                disabled={busy}
+                onChange={(event) =>
+                  setValues((current) => ({ ...current, [field]: event.target.value }))
+                }
+              />
+            </label>
+          ))}
+          <label htmlFor={`${id}-part`}>
+            <span>{t`Your part`}</span>
+            <select
+              id={`${id}-part`}
+              value={part}
+              disabled={busy}
+              onChange={(event) => setPart(event.target.value as LedgerPart)}
+            >
+              {ledgerParts.map((option) => (
+                <option key={option} value={option}>
+                  {parts[option]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label htmlFor={`${id}-usage`}>
+            <span>{t`Where it may be used`}</span>
+            <select
+              id={`${id}-usage`}
+              value={usage}
+              disabled={busy}
+              onChange={(event) => setUsage(event.target.value as LedgerUsageLevel | "")}
+            >
+              <option value="">{t`As its role allows`}</option>
+              {(Object.keys(usages) as FactUsageLevel[]).map((level) => (
+                <option key={level} value={level}>
+                  {usages[level]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="field-hint">{t`Your words replace the value and are marked as yours. Saving keeps the earlier version.`}</p>
+          <button className="button" type="submit" disabled={busy || corrections.length === 0}>
+            {t`Save corrections`}
+          </button>
+        </form>
+      </details>
+    </div>
   );
 }
