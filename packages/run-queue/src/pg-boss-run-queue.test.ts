@@ -8,6 +8,7 @@ import {
   migrateRunQueue,
   openRunQueue,
   type RunQueue,
+  runJobHeartbeatSeconds,
   runQueueName,
 } from "./pg-boss-run-queue.js";
 import { profileDerivationQueueName } from "./profile-derivation-queue.js";
@@ -35,7 +36,7 @@ describe.runIf(connectionString !== undefined)("Postgres run queue", () => {
   const jobs = async () =>
     (
       await admin.query(
-        `SELECT state, data, singleton_key, start_after FROM ${schema}.job WHERE name = $1 ORDER BY created_on`,
+        `SELECT state, data, singleton_key, start_after, heartbeat_seconds FROM ${schema}.job WHERE name = $1 ORDER BY created_on`,
         [runQueueName],
       )
     ).rows;
@@ -71,6 +72,8 @@ describe.runIf(connectionString !== undefined)("Postgres run queue", () => {
         state: "created",
         data: job,
         singleton_key: "tenant-a/workspace-1/run-1",
+        // A long round must not look like a crash to the queue (#3510).
+        heartbeat_seconds: runJobHeartbeatSeconds,
       }),
     ]);
   });
