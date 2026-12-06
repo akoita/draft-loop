@@ -126,6 +126,10 @@
     "./opportunity-brief-job-reading": {
       "types": "./src/opportunity-brief-job-reading.ts",
       "import": "./src/opportunity-brief-job-reading.ts"
+    },
+    "./accomplishment-ledger": {
+      "types": "./src/accomplishment-ledger.ts",
+      "import": "./src/accomplishment-ledger.ts"
     }
   },
   "files": [
