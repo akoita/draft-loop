@@ -106,6 +106,7 @@ import {
 import { z } from "zod";
 import type { OpportunityBriefSourcedText } from "./opportunity-brief-entries.js";
 import {
+  addOpportunityBriefDuplicateIdIssues,
   opportunityBriefCandidateInstructionsSchema,
   opportunityBriefCollectionSchema,
   opportunityBriefIssueSchema,
@@ -130,7 +131,10 @@ export {
   isCandidateProvidedSourcedText,
 } from "./opportunity-brief-candidate-fact.js";
 
+import { addJobReadingIssues, jobReadingSchema } from "./opportunity-brief-job-reading.js";
 import { opportunityBriefProvenanceSchema } from "./opportunity-brief-provenance.js";
+
+export * from "./opportunity-brief-job-reading.js";
 
 export {
   type OpportunityBriefProvenance,
@@ -268,24 +272,6 @@ export const opportunityBriefSourceSchema = z
   });
 export type OpportunityBriefSource = z.infer<typeof opportunityBriefSourceSchema>;
 
-function addOpportunityBriefDuplicateIdIssues(
-  values: readonly { readonly id: string }[],
-  field: string,
-  context: z.RefinementCtx,
-): void {
-  const seen = new Set<string>();
-  for (const [index, value] of values.entries()) {
-    if (seen.has(value.id)) {
-      context.addIssue({
-        code: "custom",
-        path: [field, index, "id"],
-        message: `${field} ids must be unique`,
-      });
-    }
-    seen.add(value.id);
-  }
-}
-
 function addOpportunityBriefCandidateInstructionReferences(
   value: OpportunityBriefSourcedText | null,
   path: readonly PropertyKey[],
@@ -326,6 +312,7 @@ export const opportunityBriefSchema = z
     priorities: opportunityBriefCollectionSchema(opportunityBriefPrioritySchema),
     candidateInstructions: opportunityBriefCandidateInstructionsSchema,
     issues: opportunityBriefCollectionSchema(opportunityBriefIssueSchema),
+    jobReading: jobReadingSchema.optional(),
   })
   .superRefine((brief, context) => {
     if (brief.version === 1 && brief.priorVersion !== null) {
@@ -391,6 +378,7 @@ export const opportunityBriefSchema = z
     addOpportunityBriefDuplicateIdIssues(brief.requirements, "requirements", context);
     addOpportunityBriefDuplicateIdIssues(brief.priorities, "priorities", context);
     addOpportunityBriefDuplicateIdIssues(brief.issues, "issues", context);
+    addJobReadingIssues(brief, context);
 
     const sourcesById = new Map(brief.sources.map((source) => [source.id, source] as const));
     const extractedReferences: Array<{

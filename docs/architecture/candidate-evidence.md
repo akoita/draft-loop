@@ -57,6 +57,20 @@ Opportunity requirements are employer context, never candidate facts. Each
 source records its provenance: approved URL, local file, pasted content or
 direct input.
 
+A brief may also hold a **job reading**, the whole posting understood, not only
+its lists. Nothing fills it yet; extraction comes next (#3489).
+
+- **Sentences.** Each posting sentence, verbatim, with one class:
+  responsibility, must-have, nice-to-have, context or not a requirement.
+- **Role aspects.** Mission, seniority, scope and domain, each quoted from a
+  source or marked as an inference citing the sentences it reads.
+- **Requirement reasons.** A quote that justifies each requirement's priority.
+- **Implied expectations.** Inferences that guide the CV but never count
+  toward coverage.
+
+The schema refuses references to sources, requirements or sentences the brief
+does not hold.
+
 ### Intake
 
 - **Allowed inputs.** Intake accepts approved HTTPS URLs, selected local files,
