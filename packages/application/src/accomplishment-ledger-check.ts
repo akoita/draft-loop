@@ -61,6 +61,8 @@ export function checkAccomplishmentLedger(
         });
         continue;
       }
+      // The candidate's own correction quotes no source: it is their statement.
+      if (field.basis === "stated") continue;
       if (!context.quoteFound(field.source, field.excerpt)) quotesNotInSource.push(at);
       const quoted = new Set(ledgerNumbers(field.excerpt));
       if (ledgerNumbers(field.value).some((value) => !quoted.has(value)))

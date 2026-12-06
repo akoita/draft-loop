@@ -27,12 +27,14 @@ export function createAccomplishmentLedgerStore(client: SqlSession): Accomplishm
       try {
         await client.query(
           `INSERT INTO accomplishment_ledger_versions
-             (workspace_id, ledger_id, version, profile_id, profile_version, ledger, created_at)
-           VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7)`,
+             (workspace_id, ledger_id, version, parent_version, profile_id, profile_version,
+              ledger, created_at)
+           VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8)`,
           [
             workspaceId,
             ledger.id,
             ledger.version,
+            ledger.parentVersion ?? null,
             ledger.profile.id,
             ledger.profile.version,
             JSON.stringify(ledger),
@@ -53,14 +55,15 @@ export function createAccomplishmentLedgerStore(client: SqlSession): Accomplishm
     forProfileVersion: (workspaceId, profileId, profileVersion) =>
       one(
         `SELECT ledger FROM accomplishment_ledger_versions
-         WHERE workspace_id = $1 AND profile_id = $2 AND profile_version = $3`,
+         WHERE workspace_id = $1 AND profile_id = $2 AND profile_version = $3
+         ORDER BY version DESC LIMIT 1`,
         [workspaceId, profileId, profileVersion],
       ),
     newestForProfile: (workspaceId, profileId) =>
       one(
         `SELECT ledger FROM accomplishment_ledger_versions
          WHERE workspace_id = $1 AND profile_id = $2
-         ORDER BY profile_version DESC LIMIT 1`,
+         ORDER BY profile_version DESC, version DESC LIMIT 1`,
         [workspaceId, profileId],
       ),
   };

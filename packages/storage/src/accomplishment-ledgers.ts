@@ -25,20 +25,23 @@ export class AccomplishmentLedgerStoreError extends Error {
 }
 
 export interface AccomplishmentLedgerStore {
-  /** Stores a new ledger version; refuses a taken version or a second ledger of a profile version. */
+  /**
+   * Stores a new ledger version. Refuses a taken version, and a second built version (one with no
+   * parent) of a profile version; corrected versions of it are kept.
+   */
   insert(workspaceId: string, ledger: AccomplishmentLedger): Promise<void>;
   get(
     workspaceId: string,
     ledgerId: string,
     version: number,
   ): Promise<AccomplishmentLedger | undefined>;
-  /** The ledger built from one profile version, if any. */
+  /** The newest version, corrections included, of the ledger of one profile version. */
   forProfileVersion(
     workspaceId: string,
     profileId: string,
     profileVersion: number,
   ): Promise<AccomplishmentLedger | undefined>;
-  /** The ledger built from the profile's newest version that has one. */
+  /** The newest version of the ledger of the profile's newest version that has one. */
   newestForProfile(
     workspaceId: string,
     profileId: string,
@@ -84,7 +87,9 @@ export function createMemoryAccomplishmentLedgerStore(): AccomplishmentLedgerSto
         (stored) =>
           (stored.id === ledger.id && stored.version === ledger.version) ||
           (stored.profile.id === ledger.profile.id &&
-            stored.profile.version === ledger.profile.version),
+            stored.profile.version === ledger.profile.version &&
+            stored.parentVersion === undefined &&
+            ledger.parentVersion === undefined),
       );
       if (taken) throw duplicateAccomplishmentLedger();
       ledgers.push({ workspaceId, ledger: structuredClone(ledger) });
@@ -94,12 +99,17 @@ export function createMemoryAccomplishmentLedgerStore(): AccomplishmentLedgerSto
         (ledger) => ledger.id === ledgerId && ledger.version === version,
       ),
     forProfileVersion: async (workspaceId, profileId, profileVersion) =>
-      ofWorkspace(workspaceId).find(
-        (ledger) => ledger.profile.id === profileId && ledger.profile.version === profileVersion,
-      ),
+      ofWorkspace(workspaceId)
+        .filter(
+          (ledger) => ledger.profile.id === profileId && ledger.profile.version === profileVersion,
+        )
+        .sort((left, right) => right.version - left.version)[0],
     newestForProfile: async (workspaceId, profileId) =>
       ofWorkspace(workspaceId)
         .filter((ledger) => ledger.profile.id === profileId)
-        .sort((left, right) => right.profile.version - left.profile.version)[0],
+        .sort(
+          (left, right) =>
+            right.profile.version - left.profile.version || right.version - left.version,
+        )[0],
   };
 }

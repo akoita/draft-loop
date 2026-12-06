@@ -6,6 +6,7 @@ export interface ApiSchemas {
       readonly schemaVersion: 1;
       readonly id: string;
       readonly version: number;
+      readonly parentVersion?: number;
       readonly createdAt: string;
       readonly profile: {
         readonly id: string;
@@ -34,6 +35,10 @@ export interface ApiSchemas {
             readonly entryIds: readonly (string)[];
             readonly factIds: readonly (string)[];
           };
+        } | {
+          readonly basis: "stated";
+          readonly value: string;
+          readonly statedAt: string;
         };
         readonly part: {
           readonly basis: "quoted";
@@ -53,6 +58,10 @@ export interface ApiSchemas {
             readonly entryIds: readonly (string)[];
             readonly factIds: readonly (string)[];
           };
+        } | {
+          readonly basis: "stated";
+          readonly value: "owned" | "led" | "contributed";
+          readonly statedAt: string;
         };
         readonly scale: {
           readonly basis: "quoted";
@@ -72,6 +81,10 @@ export interface ApiSchemas {
             readonly entryIds: readonly (string)[];
             readonly factIds: readonly (string)[];
           };
+        } | {
+          readonly basis: "stated";
+          readonly value: string;
+          readonly statedAt: string;
         } | null;
         readonly outcome: {
           readonly basis: "quoted";
@@ -91,6 +104,10 @@ export interface ApiSchemas {
             readonly entryIds: readonly (string)[];
             readonly factIds: readonly (string)[];
           };
+        } | {
+          readonly basis: "stated";
+          readonly value: string;
+          readonly statedAt: string;
         } | null;
         readonly consequence: {
           readonly basis: "quoted";
@@ -110,6 +127,10 @@ export interface ApiSchemas {
             readonly entryIds: readonly (string)[];
             readonly factIds: readonly (string)[];
           };
+        } | {
+          readonly basis: "stated";
+          readonly value: string;
+          readonly statedAt: string;
         } | null;
         readonly skills: readonly ({
           readonly basis: "quoted";
@@ -129,8 +150,17 @@ export interface ApiSchemas {
             readonly entryIds: readonly (string)[];
             readonly factIds: readonly (string)[];
           };
+        } | {
+          readonly basis: "stated";
+          readonly value: string;
+          readonly statedAt: string;
         })[];
         readonly strength: "measured-outcome" | "stated-outcome" | "activity-only";
+        readonly review?: {
+          readonly wrong: boolean;
+          readonly usage?: "cv" | "interview-only" | "never-say";
+          readonly reviewedAt: string;
+        };
       })[];
       readonly patterns: readonly ({
         readonly id: string;
@@ -161,6 +191,7 @@ export interface ApiSchemas {
       readonly schemaVersion: 1;
       readonly id: string;
       readonly version: number;
+      readonly parentVersion?: number;
       readonly createdAt: string;
       readonly profile: {
         readonly id: string;
@@ -189,6 +220,10 @@ export interface ApiSchemas {
             readonly entryIds: readonly (string)[];
             readonly factIds: readonly (string)[];
           };
+        } | {
+          readonly basis: "stated";
+          readonly value: string;
+          readonly statedAt: string;
         };
         readonly part: {
           readonly basis: "quoted";
@@ -208,6 +243,10 @@ export interface ApiSchemas {
             readonly entryIds: readonly (string)[];
             readonly factIds: readonly (string)[];
           };
+        } | {
+          readonly basis: "stated";
+          readonly value: "owned" | "led" | "contributed";
+          readonly statedAt: string;
         };
         readonly scale: {
           readonly basis: "quoted";
@@ -227,6 +266,10 @@ export interface ApiSchemas {
             readonly entryIds: readonly (string)[];
             readonly factIds: readonly (string)[];
           };
+        } | {
+          readonly basis: "stated";
+          readonly value: string;
+          readonly statedAt: string;
         } | null;
         readonly outcome: {
           readonly basis: "quoted";
@@ -246,6 +289,10 @@ export interface ApiSchemas {
             readonly entryIds: readonly (string)[];
             readonly factIds: readonly (string)[];
           };
+        } | {
+          readonly basis: "stated";
+          readonly value: string;
+          readonly statedAt: string;
         } | null;
         readonly consequence: {
           readonly basis: "quoted";
@@ -265,6 +312,10 @@ export interface ApiSchemas {
             readonly entryIds: readonly (string)[];
             readonly factIds: readonly (string)[];
           };
+        } | {
+          readonly basis: "stated";
+          readonly value: string;
+          readonly statedAt: string;
         } | null;
         readonly skills: readonly ({
           readonly basis: "quoted";
@@ -284,8 +335,17 @@ export interface ApiSchemas {
             readonly entryIds: readonly (string)[];
             readonly factIds: readonly (string)[];
           };
+        } | {
+          readonly basis: "stated";
+          readonly value: string;
+          readonly statedAt: string;
         })[];
         readonly strength: "measured-outcome" | "stated-outcome" | "activity-only";
+        readonly review?: {
+          readonly wrong: boolean;
+          readonly usage?: "cv" | "interview-only" | "never-say";
+          readonly reviewedAt: string;
+        };
       })[];
       readonly patterns: readonly ({
         readonly id: string;

@@ -6,15 +6,17 @@ import {
   accomplishmentLedgerFields,
 } from "@draft-loop/schemas/accomplishment-ledger";
 
+import { accomplishmentLedgerEntryUsable } from "./accomplishment-ledger-corrections.js";
+
 /**
  * The accomplishment ledger as an agent reads it (#3508): without any entry that touches a fact
  * the candidate marked never-say. An entry is left out when its role facts or an inference name
  * such a fact, when a field holds such a fact's value, or when an inference reads from an entry
- * already left out. Patterns keep only the remaining entries, and need two of them.
+ * already left out. Entries the candidate marked wrong or never-say are left out too (#3529). Patterns keep only the remaining entries, and need two of them.
  */
 export interface AgentLedgerView {
   readonly ledger: AccomplishmentLedger;
-  /** Entries left out because they touch a never-say fact. */
+  /** Entries left out because they touch a never-say fact or the candidate set them aside. */
   readonly withheld: number;
 }
 
@@ -43,7 +45,11 @@ export function agentLedgerView(
       );
     });
 
-  const dropped = new Set(ledger.entries.filter(touchesFact).map((entry) => entry.id));
+  const dropped = new Set(
+    ledger.entries
+      .filter((entry) => !accomplishmentLedgerEntryUsable(entry) || touchesFact(entry))
+      .map((entry) => entry.id),
+  );
   // An inference over a left-out entry would retell it: leave that entry out too, until none is.
   for (let changed = true; changed; ) {
     changed = false;

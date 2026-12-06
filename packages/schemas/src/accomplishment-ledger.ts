@@ -11,6 +11,9 @@ import { nonEmptyString, strictTimestampSchema } from "./schema-primitives.js";
  * such as a through-line or a progression, are always inferences over entries.
  *
  * A ledger is built once per reviewed profile version, never per run, and names that version.
+ * The candidate's corrections (#3529) save further versions of the same ledger for the same
+ * profile version: a corrected field holds the candidate's own words (basis `stated`), and an
+ * entry's review can mark it wrong or set where it may be used.
  */
 
 export const accomplishmentLedgerSchemaVersion = 1;
@@ -37,6 +40,10 @@ export type AccomplishmentProofStrength = (typeof accomplishmentProofStrengths)[
 
 export const accomplishmentPatternKinds = ["through-line", "progression"] as const;
 
+/** Where the candidate lets an entry be used; the same levels as a profile fact's usage. */
+export const accomplishmentUsageLevels = ["cv", "interview-only", "never-say"] as const;
+export type AccomplishmentUsageLevel = (typeof accomplishmentUsageLevels)[number];
+
 const idSchema = nonEmptyString.max(maximumIdLength);
 const textSchema = nonEmptyString.max(maximumAccomplishmentLedgerTextLength);
 const idsSchema = z.array(idSchema).max(maximumAccomplishmentLedgerReferences);
@@ -58,6 +65,8 @@ function ledgerField<Value extends z.ZodType>(value: Value) {
       source: canonicalCandidateProfileProvenanceReferenceSchema,
     }),
     z.strictObject({ basis: z.literal("inferred"), value, readsFrom: inferenceBasisSchema }),
+    /** The candidate's own words, given when they corrected the field. */
+    z.strictObject({ basis: z.literal("stated"), value, statedAt: strictTimestampSchema }),
   ]);
 }
 
@@ -79,6 +88,15 @@ export const accomplishmentLedgerEntrySchema = z.strictObject({
   consequence: accomplishmentLedgerTextFieldSchema.nullable(),
   skills: z.array(accomplishmentLedgerTextFieldSchema).max(maximumAccomplishmentLedgerSkills),
   strength: z.enum(accomplishmentProofStrengths),
+  /** The candidate's review of the entry; absent until they touch it. */
+  review: z
+    .strictObject({
+      /** The candidate says the entry is wrong: it stays on record but is never used. */
+      wrong: z.boolean(),
+      usage: z.enum(accomplishmentUsageLevels).optional(),
+      reviewedAt: strictTimestampSchema,
+    })
+    .optional(),
 });
 export type AccomplishmentLedgerEntry = z.infer<typeof accomplishmentLedgerEntrySchema>;
 
@@ -113,6 +131,8 @@ export const accomplishmentLedgerSchema = z
     schemaVersion: z.literal(accomplishmentLedgerSchemaVersion),
     id: idSchema,
     version: z.number().int().positive(),
+    /** The version this one corrects; absent on a built version. */
+    parentVersion: z.number().int().positive().optional(),
     createdAt: strictTimestampSchema,
     /** The reviewed profile version the ledger was built from. */
     profile: z.strictObject({
@@ -124,6 +144,13 @@ export const accomplishmentLedgerSchema = z
     patterns: z.array(accomplishmentLedgerPatternSchema).max(maximumAccomplishmentLedgerPatterns),
   })
   .superRefine((ledger, context) => {
+    if (ledger.parentVersion !== undefined && ledger.parentVersion >= ledger.version) {
+      context.addIssue({
+        code: "custom",
+        path: ["parentVersion"],
+        message: "a correction comes after the version it corrects",
+      });
+    }
     const entryIds = new Set<string>();
     ledger.entries.forEach((entry, index) => {
       if (entryIds.has(entry.id)) {
@@ -167,3 +194,37 @@ export const accomplishmentLedgerSchema = z
     });
   });
 export type AccomplishmentLedger = z.infer<typeof accomplishmentLedgerSchema>;
+
+export const maximumAccomplishmentLedgerCorrections = 50;
+export const accomplishmentLedgerCorrectableFields = [
+  "action",
+  "scale",
+  "outcome",
+  "consequence",
+] as const;
+
+/**
+ * One correction the candidate makes to a ledger entry (#3529): a text field in their own words,
+ * their part, the entry marked wrong (or right again), or where it may be used (null clears it).
+ */
+export const accomplishmentLedgerCorrectionSchema = z.discriminatedUnion("kind", [
+  z.strictObject({
+    kind: z.literal("correct"),
+    entryId: idSchema,
+    field: z.enum(accomplishmentLedgerCorrectableFields),
+    value: textSchema,
+  }),
+  z.strictObject({ kind: z.literal("part"), entryId: idSchema, part: z.enum(accomplishmentParts) }),
+  z.strictObject({ kind: z.literal("wrong"), entryId: idSchema, wrong: z.boolean() }),
+  z.strictObject({
+    kind: z.literal("usage"),
+    entryId: idSchema,
+    usage: z.enum(accomplishmentUsageLevels).nullable(),
+  }),
+]);
+export type AccomplishmentLedgerCorrection = z.infer<typeof accomplishmentLedgerCorrectionSchema>;
+
+export const accomplishmentLedgerCorrectionsSchema = z
+  .array(accomplishmentLedgerCorrectionSchema)
+  .min(1)
+  .max(maximumAccomplishmentLedgerCorrections);

@@ -23,7 +23,7 @@ describe.runIf(connectionString !== undefined)("Postgres accomplishment ledgers"
       tenancy = await openTenancy();
       const reopened = tenancy.forTenant("tenant-a").accomplishmentLedgers;
       expect(await reopened.newestForProfile("owner", "profile-1")).toEqual(
-        fixtureAccomplishmentLedger(2, 5),
+        fixtureAccomplishmentLedger(3, 5, { parentVersion: 2 }),
       );
     } finally {
       await tenancy.close();
