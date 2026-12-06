@@ -127,6 +127,10 @@
       "types": "./src/opportunity-brief-job-reading.ts",
       "import": "./src/opportunity-brief-job-reading.ts"
     },
+    "./cv-selection": {
+      "types": "./src/cv-selection.ts",
+      "import": "./src/cv-selection.ts"
+    },
     "./accomplishment-ledger": {
       "types": "./src/accomplishment-ledger.ts",
       "import": "./src/accomplishment-ledger.ts"
