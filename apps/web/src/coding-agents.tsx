@@ -2,6 +2,8 @@ import type { ApiClient } from "@draft-loop/client-core/api-client";
 import { AgentSetup } from "@draft-loop/ui/agent-setup";
 import type { AgentTokenView } from "@draft-loop/ui/agent-setup-model";
 import { ApprovalEmailSetting } from "@draft-loop/ui/approval-email-setting";
+import { useBrowserNotices } from "@draft-loop/ui/browser-notices";
+import { BrowserNoticesSetting } from "@draft-loop/ui/browser-notices-setting";
 import type { AssistantConnectionView } from "@draft-loop/ui/connected-agents";
 import {
   codingAgentsFragment,
@@ -46,6 +48,7 @@ export function CodingAgentsSection({
   const [open, setOpen] = useState(() => globalThis.location?.hash === codingAgentsFragment);
   // Undefined until read; null where the server sends no email to members (owner-token mode).
   const [approvalEmail, setApprovalEmail] = useState<boolean | null | undefined>(undefined);
+  const [browserNotices, setBrowserNotices] = useBrowserNotices();
 
   const reloadTokens = useCallback(async () => {
     const listed = await client.call("GET /v1/workspaces/{workspaceId}/agent-tokens", {
@@ -173,20 +176,25 @@ export function CodingAgentsSection({
         )
       }
       approvalEmail={
-        mode !== "sign-in" || approvalEmail === null ? undefined : (
-          <ApprovalEmailSetting
-            enabled={approvalEmail}
-            onSet={async (enabled) => {
-              try {
-                const saved = await client.call("PUT /v1/me/approval-email", { body: { enabled } });
-                setApprovalEmail(saved.enabled);
-                return undefined;
-              } catch (error) {
-                return workJournalProblem(error);
-              }
-            }}
-          />
-        )
+        <>
+          {mode !== "sign-in" || approvalEmail === null ? null : (
+            <ApprovalEmailSetting
+              enabled={approvalEmail}
+              onSet={async (enabled) => {
+                try {
+                  const saved = await client.call("PUT /v1/me/approval-email", {
+                    body: { enabled },
+                  });
+                  setApprovalEmail(saved.enabled);
+                  return undefined;
+                } catch (error) {
+                  return workJournalProblem(error);
+                }
+              }}
+            />
+          )}
+          <BrowserNoticesSetting state={browserNotices} onSet={setBrowserNotices} />
+        </>
       }
       assistants={connections}
       onSetAssistantLimit={async (clientId, monthlyCapUsd) => {

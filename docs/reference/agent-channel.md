@@ -472,6 +472,12 @@ becomes visible again. A hidden tab reads nothing.
 Notices stay until dismissed, at most four at a time, and many decisions on
 one run read as one notice that counts them. Your own changes make no notice.
 
+**Browser notifications in the background**, in Settings, Agents, also sends
+each notice to the operating system while the tab is hidden or the window is
+not focused. It asks the browser's permission once, is kept in that browser
+only, and is off by default. With it on, a hidden tab reads the feed once a
+minute; a click on the notification brings the tab forward and opens the run.
+
 The feed is `GET /v1/workspaces/{workspaceId}/activity?after=`: people only,
 never an agent token. Without `after` it returns no events and the cursor to
 ask from next. An event holds ids, the kind, `agent` or `service` and the

@@ -4,6 +4,8 @@ import { assistantName } from "./connected-agents.js";
 
 /** How often a visible tab reads the feed; a tab that comes back reads it at once. */
 export const activityPollIntervalMs = 10_000;
+/** How often a hidden tab reads the feed when the person turned browser notifications on. */
+export const hiddenActivityPollIntervalMs = 60_000;
 /** The most notices shown at once; an older one gives way to a newer one. */
 export const maxActivityNotices = 4;
 

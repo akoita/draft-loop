@@ -2152,6 +2152,10 @@ msgstr ""
 msgid "Browser"
 msgstr ""
 
+#: packages/ui/src/browser-notices-setting.tsx
+msgid "Browser notifications in the background"
+msgstr ""
+
 #: packages/ui/src/profile-status.ts
 msgid "Build the profile from my career evidence with local fixtures. Nothing is sent to a provider."
 msgstr ""
@@ -6762,6 +6766,10 @@ msgstr ""
 msgid "Notifications"
 msgstr ""
 
+#: packages/ui/src/browser-notices-setting.tsx
+msgid "Notify me"
+msgstr ""
+
 #: packages/ui/src/run-stage-track.tsx
 msgid "now"
 msgstr ""
@@ -6793,6 +6801,7 @@ msgid "Of the step before"
 msgstr ""
 
 #: packages/ui/src/approval-email-setting.tsx
+#: packages/ui/src/browser-notices-setting.tsx
 #: packages/ui/src/start-advanced-options.tsx
 #: packages/ui/src/work-journal-intake.tsx
 #: packages/ui/src/work-without-pull-request-setting.tsx
@@ -6817,6 +6826,7 @@ msgid "Omission"
 msgstr ""
 
 #: packages/ui/src/approval-email-setting.tsx
+#: packages/ui/src/browser-notices-setting.tsx
 #: packages/ui/src/start-advanced-options.tsx
 #: packages/ui/src/start-confirmation.tsx
 #: packages/ui/src/work-journal-intake.tsx
@@ -9935,6 +9945,10 @@ msgstr ""
 msgid "Stop these emails"
 msgstr ""
 
+#: packages/ui/src/browser-notices-setting.tsx
+msgid "Stop these notifications"
+msgstr ""
+
 #: packages/ui/src/next-step.ts
 msgid "Stopped"
 msgstr ""
@@ -11332,6 +11346,10 @@ msgstr ""
 msgid "This brief has no responsibilities."
 msgstr ""
 
+#: packages/ui/src/browser-notices-setting.tsx
+msgid "This browser blocks notifications from Redakloop. Allow them in the browser's site settings, then turn this on."
+msgstr ""
+
 #: apps/web/src/profile-bridge.ts
 msgid "This candidate's data was erased."
 msgstr ""
@@ -11801,6 +11819,10 @@ msgstr ""
 
 #: packages/ui/src/workspace-setup.tsx
 msgid "Turn demo mode on"
+msgstr ""
+
+#: packages/ui/src/browser-notices-setting.tsx
+msgid "Turn it on to get a browser notification when this tab is in the background and an agent starts or changes a run, or a run waits for you. Kept in this browser only."
 msgstr ""
 
 #: packages/ui/src/approval-email-setting.tsx
@@ -12431,6 +12453,10 @@ msgstr ""
 
 #: packages/ui/src/career-interview-model.ts
 msgid "when it happened"
+msgstr ""
+
+#: packages/ui/src/browser-notices-setting.tsx
+msgid "When this tab is in the background, this browser shows a notification when an agent starts or changes a run, or a run waits for you. Kept in this browser only."
 msgstr ""
 
 #: packages/ui/src/profile-ledger.tsx

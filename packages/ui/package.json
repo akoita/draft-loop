@@ -96,6 +96,14 @@
       "types": "./src/work-journal-panel.tsx",
       "import": "./src/work-journal-panel.tsx"
     },
+    "./browser-notices": {
+      "types": "./src/browser-notices.ts",
+      "import": "./src/browser-notices.ts"
+    },
+    "./browser-notices-setting": {
+      "types": "./src/browser-notices-setting.tsx",
+      "import": "./src/browser-notices-setting.tsx"
+    },
     "./approval-email-setting": {
       "types": "./src/approval-email-setting.tsx",
       "import": "./src/approval-email-setting.tsx"
