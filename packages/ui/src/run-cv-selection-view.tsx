@@ -2,12 +2,11 @@ import { t } from "@lingui/core/macro";
 import type { JSX } from "react";
 
 import { DisplayFold } from "./display-fold.js";
-import {
-  type CvSelectionViewTier,
-  cvSelectionAbsenceText,
-  cvSelectionReasonText,
-  type RunCvSelectionItemView,
-  type RunCvSelectionView,
+import type {
+  CvSelectionViewAbsence,
+  CvSelectionViewTier,
+  RunCvSelectionItemView,
+  RunCvSelectionView,
 } from "./run-cv-selection.js";
 
 /*
@@ -15,6 +14,44 @@ import {
  * drafting, tier by tier, with the left-out entries folded away. A run without the selection step
  * shows nothing; a run that could not select says why in one line.
  */
+
+/** Why a run has no selection, in the person's words. */
+export function cvSelectionAbsenceText(reason: CvSelectionViewAbsence): string {
+  switch (reason) {
+    case "no-profile":
+      return t`This run did not use a reviewed career profile, so nothing was selected from your accomplishments.`;
+    case "no-requirements":
+      return t`The job has no requirements to select accomplishments for.`;
+    case "no-ledger":
+      return t`Your career profile has no accomplishment list yet. Build it on the Career profile screen.`;
+    case "stale-ledger":
+      return t`Your accomplishment list belongs to an older version of your profile. Rebuild it on the Career profile screen.`;
+    case "storage-unavailable":
+      return t`Accomplishment lists cannot be read here.`;
+    case "failed":
+      return t`Selecting accomplishments failed. The run went on without a selection.`;
+  }
+}
+
+/** The reasons the selection rule writes, translated for display. */
+export function cvSelectionReasonText(reason: string): string {
+  const ungraded = " (matched by retrieval; grading was unavailable)";
+  const notGraded = reason.endsWith(ungraded);
+  const base = notGraded ? reason.slice(0, -ungraded.length) : reason;
+  const known: Record<string, string> = {
+    "Supports a critical or high requirement.": t`Supports a critical or high requirement.`,
+    "Supports a requirement with a measured outcome.": t`Supports a requirement with a measured outcome.`,
+    "Partly supports a critical or high requirement.": t`Partly supports a critical or high requirement.`,
+    "Supports a medium or low requirement.": t`Supports a medium or low requirement.`,
+    "Shows a measured outcome in a listed role, though no requirement asks for it.": t`Shows a measured outcome in a listed role, though no requirement asks for it.`,
+    "Only partly supports a medium or low requirement.": t`Only partly supports a medium or low requirement.`,
+    "Answers no requirement of this job.": t`Answers no requirement of this job.`,
+  };
+  const translated = known[base] ?? base;
+  return notGraded
+    ? `${translated} ${t`Matched by retrieval only: grading was unavailable.`}`
+    : translated;
+}
 
 function SelectionItem({ item }: { readonly item: RunCvSelectionItemView }): JSX.Element {
   const answers = [

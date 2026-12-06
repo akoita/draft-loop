@@ -1224,7 +1224,7 @@ msgstr "Accepted, but no revision is left: change to Reject or Override to unblo
 msgid "Accepted. Your profile now holds the change."
 msgstr "Accepted. Your profile now holds the change."
 
-#: packages/ui/src/run-cv-selection.ts
+#: packages/ui/src/run-cv-selection-view.tsx
 msgid "Accomplishment lists cannot be read here."
 msgstr "Accomplishment lists cannot be read here."
 
@@ -1618,7 +1618,7 @@ msgstr "Answer now"
 msgid "Answer:"
 msgstr "Answer:"
 
-#: packages/ui/src/run-cv-selection.ts
+#: packages/ui/src/run-cv-selection-view.tsx
 msgid "Answers no requirement of this job."
 msgstr "Answers no requirement of this job."
 
@@ -5570,7 +5570,7 @@ msgstr "Marking reviewed…"
 msgid "matched by {0}"
 msgstr "matched by {0}"
 
-#: packages/ui/src/run-cv-selection.ts
+#: packages/ui/src/run-cv-selection-view.tsx
 msgid "Matched by retrieval only: grading was unavailable."
 msgstr "Matched by retrieval only: grading was unavailable."
 
@@ -6810,7 +6810,7 @@ msgstr "Only owners and admins of your organisation can release quarantined mate
 msgid "Only owners and admins of your organisation release quarantined material. Ask one of them, or replace the material."
 msgstr "Only owners and admins of your organisation release quarantined material. Ask one of them, or replace the material."
 
-#: packages/ui/src/run-cv-selection.ts
+#: packages/ui/src/run-cv-selection-view.tsx
 msgid "Only partly supports a medium or low requirement."
 msgstr "Only partly supports a medium or low requirement."
 
@@ -7158,7 +7158,7 @@ msgstr "part of a model id"
 msgid "partly supports"
 msgstr "partly supports"
 
-#: packages/ui/src/run-cv-selection.ts
+#: packages/ui/src/run-cv-selection-view.tsx
 msgid "Partly supports a critical or high requirement."
 msgstr "Partly supports a critical or high requirement."
 
@@ -9219,7 +9219,7 @@ msgstr "Selected"
 msgid "Selected override"
 msgstr "Selected override"
 
-#: packages/ui/src/run-cv-selection.ts
+#: packages/ui/src/run-cv-selection-view.tsx
 msgid "Selecting accomplishments failed. The run went on without a selection."
 msgstr "Selecting accomplishments failed. The run went on without a selection."
 
@@ -9477,7 +9477,7 @@ msgstr "Showing {shown} of {total}"
 msgid "shown"
 msgstr "shown"
 
-#: packages/ui/src/run-cv-selection.ts
+#: packages/ui/src/run-cv-selection-view.tsx
 msgid "Shows a measured outcome in a listed role, though no requirement asks for it."
 msgstr "Shows a measured outcome in a listed role, though no requirement asks for it."
 
@@ -9979,15 +9979,15 @@ msgstr "Supported with the configured authentication route"
 msgid "supports"
 msgstr "supports"
 
-#: packages/ui/src/run-cv-selection.ts
+#: packages/ui/src/run-cv-selection-view.tsx
 msgid "Supports a critical or high requirement."
 msgstr "Supports a critical or high requirement."
 
-#: packages/ui/src/run-cv-selection.ts
+#: packages/ui/src/run-cv-selection-view.tsx
 msgid "Supports a medium or low requirement."
 msgstr "Supports a medium or low requirement."
 
-#: packages/ui/src/run-cv-selection.ts
+#: packages/ui/src/run-cv-selection-view.tsx
 msgid "Supports a requirement with a measured outcome."
 msgstr "Supports a requirement with a measured outcome."
 
@@ -10632,7 +10632,7 @@ msgstr "The job description has no searchable role terms"
 msgid "The job description is longer than shown here."
 msgstr "The job description is longer than shown here."
 
-#: packages/ui/src/run-cv-selection.ts
+#: packages/ui/src/run-cv-selection-view.tsx
 msgid "The job has no requirements to select accomplishments for."
 msgstr "The job has no requirements to select accomplishments for."
 
@@ -11457,7 +11457,7 @@ msgstr "This rewrites the run history stored with this workspace so it takes les
 msgid "This run did not grade the sources."
 msgstr "This run did not grade the sources."
 
-#: packages/ui/src/run-cv-selection.ts
+#: packages/ui/src/run-cv-selection-view.tsx
 msgid "This run did not use a reviewed career profile, so nothing was selected from your accomplishments."
 msgstr "This run did not use a reviewed career profile, so nothing was selected from your accomplishments."
 
@@ -12741,7 +12741,7 @@ msgstr "You're asking faster than I can keep up. Wait a minute, then ask again."
 msgid "You've reached today's questions for the assistant. It answers again tomorrow."
 msgstr "You've reached today's questions for the assistant. It answers again tomorrow."
 
-#: packages/ui/src/run-cv-selection.ts
+#: packages/ui/src/run-cv-selection-view.tsx
 msgid "Your accomplishment list belongs to an older version of your profile. Rebuild it on the Career profile screen."
 msgstr "Your accomplishment list belongs to an older version of your profile. Rebuild it on the Career profile screen."
 
@@ -12798,7 +12798,7 @@ msgstr "Your career interview"
 msgid "Your career profile"
 msgstr "Your career profile"
 
-#: packages/ui/src/run-cv-selection.ts
+#: packages/ui/src/run-cv-selection-view.tsx
 msgid "Your career profile has no accomplishment list yet. Build it on the Career profile screen."
 msgstr "Your career profile has no accomplishment list yet. Build it on the Career profile screen."
 
