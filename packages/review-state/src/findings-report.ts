@@ -31,6 +31,11 @@ function findingKey(finding: RunRecordFinding): string {
   return [finding.code, finding.requirementId, finding.sectionId, finding.claimId].join("|");
 }
 
+/** Stored findings are `error` or `warning`; an `error` blocks approval (#3470). */
+function isBlocking(finding: { readonly severity: string }): boolean {
+  return finding.severity === "error";
+}
+
 function count<Key extends string>(keys: readonly Key[]): Record<Key, number> {
   const counts = {} as Record<Key, number>;
   for (const key of keys) counts[key] = (counts[key] ?? 0) + 1;
@@ -106,13 +111,13 @@ export function buildFindingsReport(input: FindingsReportInput): FindingsReport 
       number: round.number,
       state: round.state,
       findings: round.findings.length,
-      blocking: round.findings.filter(({ severity }) => severity === "blocking").length,
+      blocking: round.findings.filter(isBlocking).length,
       gone: [...previous].filter((key) => !keys.has(key)).length,
     });
     if (round.findings.length > 0) previous = keys;
   }
   const latest = [...rounds].reverse().find((round) => round.findings.length > 0)?.findings ?? [];
-  const blocking = latest.filter(({ severity }) => severity === "blocking").length;
+  const blocking = latest.filter(isBlocking).length;
   return {
     version: findingsReportVersion,
     runId: input.record.runId,
@@ -232,7 +237,7 @@ export function findingsReportMarkdown(report: FindingsReport): string {
       "| --- | --- | --- | --- | --- | --- | --- |",
     );
     const ordered = [...own].sort(
-      (left, right) => Number(right.severity === "blocking") - Number(left.severity === "blocking"),
+      (left, right) => Number(isBlocking(right)) - Number(isBlocking(left)),
     );
     for (const finding of ordered) {
       const target = [finding.requirementId, finding.sectionId, finding.claimId]

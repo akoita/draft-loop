@@ -510,6 +510,7 @@ map, and records nothing.
 | `csv`            | One row per finding per round                                                     | A spreadsheet                |
 
 The summary counts the latest round with findings, as the Findings tab does.
+A finding with severity `error` counts as blocking (#3470).
 Each finding says whether it is `new` or `carried` from the round before, and
 each round counts the findings that are gone. Evidence is named by source and
 line range only: the report holds no draft text and no evidence excerpt. CSV
@@ -603,7 +604,9 @@ confined to individual blocks, the draft keeps the blocks that pass:
 - a block with a failing claim, or a failing date range in its text, is removed,
   and a section left with no blocks is removed;
 - a block whose claims pass but whose other text fails is shortened to its own
-  claim text, with no new wording;
+  claim text, with no new wording. A shortened block that would open
+  mid-sentence, with a lower-case word or joining punctuation, is removed
+  instead (#3473);
 - the kept draft is checked again with the same rules, and carries one
   content-free `ungrounded-author-content-dropped` warning with the counts.
 

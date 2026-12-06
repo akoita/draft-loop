@@ -21,7 +21,7 @@ const record = {
           id: "run-1:round:1:finding:0:missing-metric",
           code: "missing-metric",
           category: "quality",
-          severity: "blocking",
+          severity: "error",
           message: "A fictional finding.",
           decision: "rejected" as const,
           requirementId: "r1",
