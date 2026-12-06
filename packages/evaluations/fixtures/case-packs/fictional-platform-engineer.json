@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "id": "fictional-platform-engineer",
+  "evidenceVersion": "fictional-evidence-v1",
+  "accomplishments": [
+    { "id": "a1", "anyOf": [["payments ledger", "40%"], ["ledger", "latency", "40 percent"]] },
+    { "id": "a2", "anyOf": [["led", "team of 6"], ["led", "six engineers"]] },
+    { "id": "a3", "anyOf": [["migrated", "postgres"]] },
+    { "id": "a4", "anyOf": [["on-call", "runbook"]] }
+  ],
+  "requirements": [
+    { "id": "r1", "anyOf": [["typescript"]] },
+    { "id": "r2", "anyOf": [["kubernetes"], ["k8s"]] }
+  ],
+  "roles": [
+    { "id": "role-1", "employer": "Northwind Freight", "start": "2021-03", "end": "present" },
+    { "id": "role-2", "employer": "Globex Labs", "start": "2018-01", "end": "2021-02" },
+    { "id": "role-3", "employer": "Initech", "start": "2015", "end": "2017" }
+  ]
+}
