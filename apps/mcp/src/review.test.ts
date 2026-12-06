@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { describe, expect, it } from "vitest";
@@ -9,7 +11,7 @@ import { createWorkJournalMcpServer } from "./server.js";
 // A fictional run waiting for approval: one blocking finding open, one settled, one warning.
 const base = "http://127.0.0.1:8080/v1/workspaces/owner";
 const review: RunReviewBody = {
-  run: { id: "run_fixture_01", state: "awaiting-approval", round: 2, approval: "pending" },
+  run: { runId: "run_fixture_01", state: "awaiting-approval", round: 2, approval: "pending" },
   draft: {
     version: 2,
     sections: [
@@ -175,5 +177,56 @@ describe("get_review", () => {
     expect(answer.isError).toBe(true);
     expect(requests).toEqual([]);
     await client.close();
+  });
+});
+
+/**
+ * Every field the fixture gives the tool must exist in the API's `RunReview` response, so the
+ * fixture cannot drift from the real body again (the tool once read `run.id`; the API sends
+ * `run.runId`, and get_review failed its output schema on every run).
+ */
+describe("the review fixture matches the API's OpenAPI document", () => {
+  type Schema = {
+    $ref?: string;
+    type?: string;
+    anyOf?: Schema[];
+    properties?: Record<string, Schema>;
+    items?: Schema;
+  };
+  const document = JSON.parse(
+    readFileSync(new URL("../../api/openapi.json", import.meta.url), "utf8"),
+  ) as { components: { schemas: Record<string, Schema> } };
+
+  const resolve = (schema: Schema): Schema => {
+    if (schema.$ref !== undefined) {
+      const name = schema.$ref.replace("#/components/schemas/", "");
+      return resolve(document.components.schemas[name] ?? {});
+    }
+    const object = schema.anyOf?.find((option) => option.type !== "null");
+    return object === undefined ? schema : resolve(object);
+  };
+
+  const unknownPaths = (value: unknown, schema: Schema, path: string): string[] => {
+    const resolved = resolve(schema);
+    if (Array.isArray(value)) {
+      const items = resolved.items;
+      return items === undefined
+        ? []
+        : value.flatMap((item, index) => unknownPaths(item, items, `${path}[${index}]`));
+    }
+    if (value === null || typeof value !== "object") return [];
+    const properties = resolved.properties ?? {};
+    return Object.entries(value).flatMap(([key, child]) => {
+      const property = properties[key];
+      return property === undefined
+        ? [`${path}.${key}`]
+        : unknownPaths(child, property, `${path}.${key}`);
+    });
+  };
+
+  it("names only fields the API sends", () => {
+    const schema = document.components.schemas.RunReview;
+    expect(schema).toBeDefined();
+    expect(unknownPaths(review, schema ?? {}, "review")).toEqual([]);
   });
 });

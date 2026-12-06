@@ -10,7 +10,7 @@ import { createWorkJournalMcpServer } from "./server.js";
 const base = "http://127.0.0.1:8080/v1/workspaces/owner/runs/run_fixture_01";
 const finding = "run_fixture_01:finding:abc:0:unsupported-claim";
 const review: RunReviewBody = {
-  run: { id: "run_fixture_01", state: "awaiting-approval", round: 2, approval: "pending" },
+  run: { runId: "run_fixture_01", state: "awaiting-approval", round: 2, approval: "pending" },
   draft: null,
   findings: [
     {
