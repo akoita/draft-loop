@@ -1,0 +1,75 @@
+import type { CanonicalCandidateProfileFact } from "@draft-loop/domain";
+import { parseRoleDateRange, type RoleDateRange, roleDateAfter } from "@draft-loop/validation";
+
+/*
+ * The role frame (#3536): every employment in the run's reviewed profile, with its role,
+ * employer and dates, in the order a CV lists them. A subject is an employment when a role or
+ * employer fact names it. Dated roles come newest first by end date, then by start date; a role
+ * whose dates cannot be read keeps its profile order after the dated ones and is flagged, so the
+ * order is never guessed. No model call: the frame is read from facts the candidate reviewed.
+ */
+
+export interface RoleFrameEntry {
+  readonly subjectId: string;
+  readonly role?: string | undefined;
+  readonly employer?: string | undefined;
+  /** The date fact as the profile states it. */
+  readonly dates?: string | undefined;
+  readonly range?: RoleDateRange | undefined;
+  /** Facts that place the role: role, employer and dates. */
+  readonly factIds: readonly string[];
+}
+
+export interface RoleFrame {
+  readonly roles: readonly RoleFrameEntry[];
+  /** Subjects whose dates could not be read; they follow the dated roles. */
+  readonly undatedSubjectIds: readonly string[];
+}
+
+type FrameFact = Pick<CanonicalCandidateProfileFact, "id" | "category" | "subjectId" | "value">;
+
+const placingCategories = new Set(["role", "employer", "date"]);
+
+/** Newest first: by end, then by start; undefined when the dates cannot tell. */
+function newerFirst(left: RoleDateRange, right: RoleDateRange): number {
+  const byEnd = roleDateAfter(left.end, right.end);
+  if (byEnd !== undefined) return byEnd ? -1 : 1;
+  const byStart = roleDateAfter(left.start, right.start);
+  if (byStart !== undefined) return byStart ? -1 : 1;
+  return 0;
+}
+
+export function buildRoleFrame(facts: readonly FrameFact[]): RoleFrame {
+  const subjects: string[] = [];
+  for (const fact of facts) {
+    if (fact.subjectId === undefined || subjects.includes(fact.subjectId)) continue;
+    if (fact.category === "role" || fact.category === "employer") subjects.push(fact.subjectId);
+  }
+  const entries = subjects.map((subjectId): RoleFrameEntry => {
+    const placing = facts.filter(
+      (fact) => fact.subjectId === subjectId && placingCategories.has(fact.category),
+    );
+    const first = (category: string) =>
+      placing.find((fact) => fact.category === category)?.value.trim() || undefined;
+    const dates = first("date");
+    const range = dates === undefined ? undefined : parseRoleDateRange(dates);
+    return {
+      subjectId,
+      role: first("role"),
+      employer: first("employer"),
+      dates,
+      range,
+      factIds: placing.map((fact) => fact.id),
+    };
+  });
+  const dated = entries.filter((entry) => entry.range !== undefined);
+  const undated = entries.filter((entry) => entry.range === undefined);
+  // Array.prototype.sort is stable, so roles the dates cannot order keep their profile order.
+  dated.sort((left, right) =>
+    newerFirst(left.range as RoleDateRange, right.range as RoleDateRange),
+  );
+  return {
+    roles: [...dated, ...undated],
+    undatedSubjectIds: undated.map((entry) => entry.subjectId),
+  };
+}
