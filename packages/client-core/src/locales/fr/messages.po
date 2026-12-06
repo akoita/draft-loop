@@ -463,6 +463,34 @@ msgstr "{0} : cette exécution a utilisé ses {maximumRounds} tours."
 msgid "{accepted, plural, one {# accepted blocking finding needs a revision} other {# accepted blocking findings need a revision}}"
 msgstr "{accepted, plural, one {# constat bloquant accepté attend une révision} other {# constats bloquants acceptés attendent une révision}}"
 
+#: packages/ui/src/activity-notices-model.ts
+msgid "{agent} added a job"
+msgstr "{agent} a ajouté une offre"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "{agent} asked for a revision"
+msgstr "{agent} a demandé une révision"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "{agent} drafted application material"
+msgstr "{agent} a rédigé un document de candidature"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "{agent} paused a CV run"
+msgstr "{agent} a mis en pause une génération de CV"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "{agent} resumed a CV run"
+msgstr "{agent} a relancé une génération de CV"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "{agent} started a CV run"
+msgstr "{agent} a lancé une génération de CV"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "{agent} stopped a CV run"
+msgstr "{agent} a arrêté une génération de CV"
+
 #: packages/ui/src/run-steps.tsx
 msgid "{attemptCount, plural, one {# model call} other {# model calls}}"
 msgstr "{attemptCount, plural, one {# appel de modèle} other {# appels de modèle}}"
@@ -492,6 +520,14 @@ msgstr "{chunks, plural, one {Aucune correspondance lexicale ; # extrait de repl
 #: packages/ui/src/run-evidence-mode-display.ts
 msgid "{chunks} from {sources}"
 msgstr "{chunks} issus de {sources}"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "{count, plural, one {{agent} decided # finding} other {{agent} decided # findings}}"
+msgstr "{count, plural, one {{agent} a tranché # constat} other {{agent} a tranché # constats}}"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "{count, plural, one {{agent} edited # draft block} other {{agent} edited # draft blocks}}"
+msgstr "{count, plural, one {{agent} a modifié # bloc du brouillon} other {{agent} a modifié # blocs du brouillon}}"
 
 #: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# accepted blocking finding} other {# accepted blocking findings}}"
@@ -829,6 +865,14 @@ msgstr "{name} : {action}"
 msgid "{name}: {detail}"
 msgstr "{name} : {detail}"
 
+#: packages/ui/src/activity-notices-model.ts
+msgid "{name}. It will not recover on its own. Open it to see why."
+msgstr "{name}. Elle ne reprendra pas d’elle-même. Ouvrez-la pour savoir pourquoi."
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "{name}. Your turn: review the findings, then approve."
+msgstr "{name}. À vous : examinez les constats, puis approuvez."
+
 #: apps/web/src/credits-model.ts
 msgid "{needs}{has}. Ask the owner for more credits, or wait for the next period."
 msgstr "{needs}{has}. Demandez plus de crédits au propriétaire, ou attendez la prochaine période."
@@ -1026,6 +1070,18 @@ msgstr "Un identifiant est requis."
 #: apps/web/src/application-material.tsx
 msgid "A critic from another company is checking this letter for sentences that read as machine-written. A revised version opens here if it finds any."
 msgstr "Un critique d'une autre entreprise relit cette lettre pour repérer les phrases qui semblent écrites par une machine. S'il en trouve, une version révisée s'ouvrira ici."
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "A CV is ready for your review"
+msgstr "Un CV attend votre relecture"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "A CV run reached its budget"
+msgstr "Une génération de CV a atteint son budget"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "A CV run stopped on an error"
+msgstr "Une génération de CV s’est arrêtée sur une erreur"
 
 #: packages/ui/src/career-conversation-start.tsx
 msgid "A CV, a profile export or notes about your work."
@@ -1561,6 +1617,10 @@ msgstr "Toujours autoriser"
 #: packages/ui/src/run-cv-selection-view.tsx
 msgid "An accomplishment no longer in its list"
 msgstr "Une réalisation qui n’est plus dans sa liste"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "An agent"
+msgstr "Un agent"
 
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "An agent said"
@@ -3364,6 +3424,7 @@ msgid "Discovery answered {0}."
 msgstr "La découverte a répondu {0}."
 
 #: apps/web/src/shared-screens.tsx
+#: packages/ui/src/activity-notices.tsx
 #: packages/ui/src/preference-suggestions-panel.tsx
 msgid "Dismiss"
 msgstr "Ignorer"
@@ -5005,6 +5066,10 @@ msgstr "Il est vide."
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "It joins facts from different roles."
 msgstr "Elle réunit des faits de postes différents."
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "It will not recover on its own. Open it to see why."
+msgstr "Elle ne reprendra pas d’elle-même. Ouvrez-la pour savoir pourquoi."
 
 #. placeholder {0}: index + 1
 #: apps/web/src/application-material.tsx
@@ -6688,6 +6753,10 @@ msgstr "Rien n’a été trouvé à relire. Extrayez de nouveau, ou collez plut�
 msgid "Nothing was recorded. Try again."
 msgstr "Rien n’a été enregistré. Réessayez."
 
+#: packages/ui/src/activity-notices.tsx
+msgid "Notifications"
+msgstr "Notifications"
+
 #: packages/ui/src/run-stage-track.tsx
 msgid "now"
 msgstr "en cours"
@@ -6825,6 +6894,7 @@ msgstr "Seul le dernier brouillon peut être marqué comme relu."
 msgid "open"
 msgstr "ouvert"
 
+#: packages/ui/src/activity-notices.tsx
 #: packages/ui/src/home-applications-view.tsx
 #: packages/ui/src/home.tsx
 #: packages/ui/src/profile-issue-bulk-status.tsx
@@ -8558,6 +8628,10 @@ msgstr "Relire les notes ({pending} en attente)"
 #: packages/ui/src/work-journal-intake.tsx
 msgid "Review notes ({pendingNoteCountLimit} or more waiting)"
 msgstr "Relire les notes ({pendingNoteCountLimit} ou plus en attente)"
+
+#: packages/ui/src/activity-notices.tsx
+msgid "Review now"
+msgstr "Relire maintenant"
 
 #: packages/ui/src/home-model.ts
 #: packages/ui/src/profile-status.ts
@@ -13067,6 +13141,10 @@ msgstr "Votre équipe n’a pas encore de candidat. Ajoutez le premier."
 #: packages/ui/src/run-stage-track.tsx
 msgid "Your turn: review the findings, then approve"
 msgstr "À vous : examinez les constats, puis approuvez"
+
+#: packages/ui/src/activity-notices-model.ts
+msgid "Your turn: review the findings, then approve."
+msgstr "À vous : examinez les constats, puis approuvez."
 
 #. placeholder {0}: voice.listener
 #: packages/ui/src/career-interview-live.tsx

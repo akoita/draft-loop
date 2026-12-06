@@ -1002,6 +1002,8 @@ export interface HomeScreenProps {
   readonly evidenceCapabilities: CareerEvidenceCapabilities;
   /** Bumped when the knowledge selection or contents change, so the summary reads again. */
   readonly evidenceRevision: number;
+  /** Bumped when an agent or the service changed the workspace, so the list is read again. */
+  readonly activityRevision?: number;
   readonly legacyEvidenceSourceCount: number;
   readonly applicationCapabilities: HostApplicationCapabilities;
   readonly errorMessage: string | null;
@@ -1027,6 +1029,7 @@ export function HomeScreen({
   profileCapabilities,
   evidenceCapabilities,
   evidenceRevision,
+  activityRevision = 0,
   legacyEvidenceSourceCount,
   applicationCapabilities,
   errorMessage,
@@ -1212,7 +1215,7 @@ export function HomeScreen({
     };
   }, [workspaceId, evidenceRevision]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `applicationsRevision` re-reads the list after an import, archive or delete.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `applicationsRevision` re-reads the list after an import, archive or delete, and `activityRevision` after an agent's or the service's change.
   useEffect(() => {
     if (listApplications === undefined) {
       setApplications({ status: "unavailable" });
@@ -1230,7 +1233,7 @@ export function HomeScreen({
     return () => {
       active = false;
     };
-  }, [workspaceId, listApplications, applicationsRevision]);
+  }, [workspaceId, listApplications, applicationsRevision, activityRevision]);
 
   // Folders are read with the list, so a move, create or delete shows in both at once.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `applicationsRevision` re-reads the folders after any change.

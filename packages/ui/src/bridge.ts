@@ -43,6 +43,12 @@ import {
   validateLedgerInput,
 } from "./accomplishment-ledger-contract.js";
 import {
+  normalizeWorkspaceActivityReadResult,
+  validateWorkspaceActivityReadInput,
+  type WorkspaceActivityReadInput,
+  type WorkspaceActivityReadResult,
+} from "./activity-feed-contract.js";
+import {
   type ApplicationArchiveInput,
   type ApplicationChooseRunInput,
   type ApplicationCreateInput,
@@ -2663,6 +2669,7 @@ export interface BridgeCommandInputMap {
   "ledger.correct": LedgerCorrectInput;
   "run.trace": RunTraceInput;
   "run.findings-report": FindingsReportDownloadInput;
+  "workspace.activity": WorkspaceActivityReadInput;
   "run.requirement-evidence": RunRequirementEvidenceInput;
   "cover-letter-kit.load": CoverLetterKitScopeInput;
   "cover-letter-kit.prepare": CoverLetterKitScopeInput;
@@ -2769,6 +2776,7 @@ export interface BridgeCommandOutputMap {
   "ledger.correct": LedgerResult;
   "run.trace": RunTraceResult;
   "run.findings-report": FindingsReportDownloadResult;
+  "workspace.activity": WorkspaceActivityReadResult;
   "run.requirement-evidence": RunRequirementEvidenceResult;
   "cover-letter-kit.load": CoverLetterKitLoadResult;
   "cover-letter-kit.prepare": CoverLetterKitPrepareResult;
@@ -4908,6 +4916,11 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
         type: "run.findings-report",
         input: validateFindingsReportDownloadInput(command.input) ?? invalidInput(),
       };
+    case "workspace.activity":
+      return {
+        type: "workspace.activity",
+        input: validateWorkspaceActivityReadInput(command.input) ?? invalidInput(),
+      };
     case "run.requirement-evidence":
       return {
         type: "run.requirement-evidence",
@@ -6997,6 +7010,8 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
       return normalizeRunTraceResult(value) ?? invalidInput();
     case "run.findings-report":
       return normalizeFindingsReportDownloadResult(value) ?? invalidInput();
+    case "workspace.activity":
+      return normalizeWorkspaceActivityReadResult(value) ?? invalidInput();
     case "run.requirement-evidence":
       return normalizeRunRequirementEvidenceResult(value) ?? invalidInput();
     case "cover-letter-kit.load":

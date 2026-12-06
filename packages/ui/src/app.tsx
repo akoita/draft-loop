@@ -1,5 +1,12 @@
 import type { ModelProfileReferences } from "@draft-loop/application/model-profile-selection";
 import { t } from "@lingui/core/macro";
+import { ActivityNotices, useWorkspaceActivity } from "./activity-notices.js";
+import {
+  type ActivityNotice,
+  activityTouchesRun,
+  activityNotices as noticesForActivity,
+  withNotices,
+} from "./activity-notices-model.js";
 import type { FindingsReportFormat } from "./findings-report-contract.js";
 // English is active before the first render; a host may switch it with ScreensI18nProvider.
 import "./i18n.js";
@@ -1637,13 +1644,14 @@ export function App({
     applicationId: string,
     move: (current: PageNavigation) => PageNavigation,
     openRunId?: string,
+    reload = false,
   ) => {
     if (state === null) return;
     const workspaceId = state.workspaceId;
     const generation = workspaceGeneration;
     if (!isCurrentWorkspaceContext(workspaceId, generation)) return;
     setImportError(null);
-    if (loadedApplicationId === applicationId) {
+    if (loadedApplicationId === applicationId && !reload) {
       setNavigation(move);
       return;
     }
@@ -1678,6 +1686,74 @@ export function App({
       (current) => navigateTo(current, applicationView(application.id, application.name)),
       applicationRunToOpen(application),
     );
+  };
+
+  // What an agent or the service did, read while the tab is visible (#3560): a notice for each
+  // change, Home's list read again, and the open review reloaded when the change is to its run.
+  const [activityNotices, setActivityNotices] = useState<readonly ActivityNotice[]>([]);
+  const [activityRevision, setActivityRevision] = useState(0);
+  const openRunId = state?.runId ?? null;
+  const reloadOpenReview = () => {
+    if (state === null) return;
+    const workspaceId = state.workspaceId;
+    const generation = contextGenerationRef.current;
+    void activePort
+      .load()
+      .then((loaded) => {
+        if (
+          isCurrentWorkspaceContext(workspaceId, generation) &&
+          loaded.workspaceId === workspaceId
+        ) {
+          setState(loaded);
+        }
+      })
+      .catch(() => {
+        // The run's own refresh and the next activity read try again.
+      });
+  };
+  useWorkspaceActivity(activePort.activityFeed?.read, activeWorkspaceId, (events) => {
+    const added = noticesForActivity(events, {
+      applicationName: (applicationId) => applicationSummaries[applicationId]?.name ?? null,
+      applicationOfRun: (runId) => (runId === openRunId ? loadedApplicationId : null),
+    });
+    setActivityNotices((current) => withNotices(current, added));
+    setActivityRevision((current) => current + 1);
+    if (activityTouchesRun(events, openRunId)) reloadOpenReview();
+  });
+  const dismissActivityNotice = (key: string) =>
+    setActivityNotices((current) => current.filter((notice) => notice.key !== key));
+  /** Opens a notice's application on its run, reading the list when the screen has not yet. */
+  const openActivityNotice = (notice: ActivityNotice) => {
+    const { applicationId, runId } = notice;
+    if (applicationId === null) {
+      setNavigation((current) => navigateTo(current, homeView));
+      return;
+    }
+    const open = (summary: ApplicationSummaryView) => {
+      rememberApplicationPair(summary);
+      const run = runId ?? applicationRunToOpen(summary);
+      showApplication(
+        applicationId,
+        (current) => navigateTo(current, applicationView(summary.id, summary.name)),
+        run,
+        run !== undefined && run !== openRunId,
+      );
+    };
+    const known = applicationSummaries[applicationId];
+    if (known !== undefined) {
+      open(known);
+      return;
+    }
+    const list = activePort.listApplications;
+    if (state === null || list === undefined) return;
+    void list(state.workspaceId)
+      .then((applications) => {
+        const found = applications.find((application) => application.id === applicationId);
+        if (found !== undefined) open(found);
+      })
+      .catch((reason: unknown) =>
+        setImportError(messageOf(reason, t`The application could not be opened.`)),
+      );
   };
 
   /** Shows an application's new name on its page, on the Back trail and in the nudge. */
@@ -2618,6 +2694,7 @@ export function App({
           evidenceRevision={knowledgeRevision}
           legacyEvidenceSourceCount={state.setup.evidenceSourceCount}
           applicationCapabilities={activePort}
+          activityRevision={activityRevision}
           errorMessage={importError}
           disabled={modelSettingsDisabled}
           disabledReason={homeActionsBlockedReason(homeActivity)}
@@ -2791,6 +2868,11 @@ export function App({
           {...(openActivity === undefined ? {} : { onOpen: openActivity })}
         />
       )}
+      <ActivityNotices
+        notices={activityNotices}
+        onOpen={openActivityNotice}
+        onDismiss={dismissActivityNotice}
+      />
       {modelEditorScreen}
       {[...pages]
         .sort((left, right) => Number(right.active) - Number(left.active))
