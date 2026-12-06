@@ -18,6 +18,7 @@ import type {
 import type { CanonicalCandidateProfileVersionRecord } from "@draft-loop/storage";
 import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
 
+import type { AccomplishmentLedgerSource } from "./accomplishment-ledger-derivation.js";
 import { buildCanonicalCandidateProfile } from "./candidate-profile.js";
 import {
   type CandidateProfileCapacityLimit,
@@ -146,6 +147,13 @@ export interface CanonicalCandidateProfileDerivationService {
   readonly estimateCanonicalCandidateProfileDerivation: (
     command: EstimateCanonicalCandidateProfileDerivationCommand,
   ) => Promise<CanonicalCandidateProfileDerivationEstimate>;
+  /**
+   * The selected source versions as a derivation would send them, withheld text taken out, for
+   * the accomplishment ledger (#3518). Calls no model.
+   */
+  readonly readCanonicalProfileSources: (
+    command: EstimateCanonicalCandidateProfileDerivationCommand,
+  ) => Promise<readonly AccomplishmentLedgerSource[]>;
 }
 
 export interface CanonicalCandidateProfileDerivationDependencies {
@@ -722,6 +730,14 @@ export function createCanonicalCandidateProfileDerivationService(
     }
   };
 
+  const readCanonicalProfileSources = async (
+    command: EstimateCanonicalCandidateProfileDerivationCommand,
+  ): Promise<readonly AccomplishmentLedgerSource[]> => {
+    if (!isRecord(command)) throw new Error(canonicalCandidateProfileDerivationErrorMessage);
+    const { materialization } = await prepare(command);
+    return materialization.materials.map(({ reference, text }) => ({ reference, text }));
+  };
+
   const estimateCanonicalCandidateProfileDerivation = async (
     command: EstimateCanonicalCandidateProfileDerivationCommand,
   ): Promise<CanonicalCandidateProfileDerivationEstimate> => {
@@ -751,6 +767,7 @@ export function createCanonicalCandidateProfileDerivationService(
   return Object.freeze({
     deriveCanonicalCandidateProfile,
     estimateCanonicalCandidateProfileDerivation,
+    readCanonicalProfileSources,
   });
 }
 

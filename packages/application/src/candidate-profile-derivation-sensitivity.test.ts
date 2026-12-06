@@ -194,7 +194,14 @@ async function derive(
       ? {}
       : { excludedSensitivityTiers: options.excludedSensitivityTiers }),
   });
-  return { result, providerRequests, extractionRequests, handle, saveCanonicalCandidateProfile };
+  return {
+    result,
+    providerRequests,
+    extractionRequests,
+    handle,
+    saveCanonicalCandidateProfile,
+    service,
+  };
 }
 
 function serialized(requests: readonly unknown[]): string {
@@ -231,6 +238,21 @@ describe("profile derivation sensitivity filtering", () => {
       },
     ]);
     expect(result.profile.issues.some((issue) => issue.message.includes("dropped"))).toBe(false);
+  });
+
+  it("reads the ledger's sources with the same sections withheld (#3518)", async () => {
+    const { service } = await derive([{ sourceId: "source-1", content: smallMarkdown }], {
+      rules: rulesRecord,
+      respond: (request) => proposal(fact(requestSources(request)[0]?.id ?? "", allowedQuote)),
+    });
+    const sources = await service.readCanonicalProfileSources({
+      workspaceId: "workspace-1",
+      profileId: "profile-1",
+      selections: [{ storeRoot: "/private/store", knowledgeBaseId: "knowledge-1" }],
+    });
+    expect(sources.map(({ reference }) => reference.sourceId)).toEqual(["source-1"]);
+    expect(serialized(sources)).toContain(allowedQuote);
+    expectNoExcludedText(sources);
   });
 
   it("keeps excluded text out of every planned window and its grounding recovery", async () => {

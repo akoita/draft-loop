@@ -1,0 +1,126 @@
+import type { CanonicalCandidateProfileProvenanceReference } from "@draft-loop/schemas";
+import type { AccomplishmentLedger } from "@draft-loop/schemas/accomplishment-ledger";
+import type { CanonicalCandidateProfileVersionRecord } from "@draft-loop/storage";
+import {
+  type AccomplishmentLedgerStore,
+  AccomplishmentLedgerStoreError,
+} from "@draft-loop/storage/accomplishment-ledgers";
+
+import {
+  type AccomplishmentLedgerDerivationNotes,
+  type AccomplishmentLedgerExtractionPort,
+  type AccomplishmentLedgerSource,
+  deriveAccomplishmentLedger,
+} from "./accomplishment-ledger-derivation.js";
+import { CliUserError } from "./cli-user-error.js";
+
+/**
+ * Builds and stores the accomplishment ledger of a profile's newest reviewed version (#3518). A
+ * version that already has a ledger gets it back without a model call, so a repeated request,
+ * a retried job or two racing jobs cost one build. Only the source versions the profile cites
+ * are sent, as the caller read them: with withheld text already taken out.
+ */
+
+export const accomplishmentLedgerProfileNotReviewedMessage =
+  "Review your career profile before building its accomplishment ledger.";
+export const accomplishmentLedgerStorageUnavailableMessage =
+  "This workspace cannot keep an accomplishment ledger.";
+
+export interface BuildAccomplishmentLedgerCommand {
+  readonly root: string;
+  readonly profileId: string;
+  readonly allowProviderData: boolean;
+  /** Stops the build before its next provider call; nothing is stored. */
+  readonly signal?: AbortSignal;
+}
+
+export interface AccomplishmentLedgerBuildResult {
+  readonly ledger: AccomplishmentLedger;
+  /** False when the profile version already had this ledger and no model was called. */
+  readonly built: boolean;
+  readonly notes?: AccomplishmentLedgerDerivationNotes;
+}
+
+export interface AccomplishmentLedgerBuildPorts {
+  readonly workspaceId: string;
+  readonly profileId: string;
+  readonly versions: () => Promise<readonly CanonicalCandidateProfileVersionRecord[]>;
+  readonly store: AccomplishmentLedgerStore;
+  /** The selected source versions as derivation would send them, withheld text taken out. */
+  readonly readSources: () => Promise<readonly AccomplishmentLedgerSource[]>;
+  readonly extractor: AccomplishmentLedgerExtractionPort;
+  readonly now: () => string;
+  readonly signal?: AbortSignal;
+}
+
+const referenceKey = (reference: CanonicalCandidateProfileProvenanceReference) =>
+  JSON.stringify([
+    reference.storeId,
+    reference.knowledgeBaseId,
+    reference.sourceId,
+    reference.versionId,
+  ]);
+
+/** The newest reviewed version of the profile, whatever drafts came after it. */
+export function newestReviewedProfile(
+  versions: readonly CanonicalCandidateProfileVersionRecord[],
+  profileId: string,
+): CanonicalCandidateProfileVersionRecord | undefined {
+  return versions
+    .filter(({ profile }) => profile.id === profileId && profile.status === "reviewed")
+    .sort((left, right) => right.profile.version - left.profile.version)[0];
+}
+
+export async function buildAccomplishmentLedger(
+  ports: AccomplishmentLedgerBuildPorts,
+): Promise<AccomplishmentLedgerBuildResult> {
+  const record = newestReviewedProfile(await ports.versions(), ports.profileId);
+  if (record === undefined) throw new CliUserError(accomplishmentLedgerProfileNotReviewedMessage);
+  const { profile } = record;
+  const existing = await ports.store.forProfileVersion(
+    ports.workspaceId,
+    profile.id,
+    profile.version,
+  );
+  if (existing !== undefined) return { ledger: existing, built: false };
+
+  const cited = new Set(
+    profile.facts.flatMap((fact) => fact.provenance.map((reference) => referenceKey(reference))),
+  );
+  const sources = (await ports.readSources()).filter(({ reference }) =>
+    cited.has(referenceKey(reference)),
+  );
+  const previous = await ports.store.newestForProfile(ports.workspaceId, profile.id);
+  const { ledger, notes } = await deriveAccomplishmentLedger(
+    {
+      operationId: `ledger-${profile.id}-${profile.version}`,
+      ledgerId: `ledger-${profile.id}`,
+      version: (previous?.version ?? 0) + 1,
+      createdAt: ports.now(),
+      profile: {
+        id: profile.id,
+        version: profile.version,
+        checksum: record.checksum,
+        facts: profile.facts,
+      },
+      sources,
+      ...(ports.signal === undefined ? {} : { signal: ports.signal }),
+    },
+    ports.extractor,
+  );
+  try {
+    await ports.store.insert(ports.workspaceId, ledger);
+  } catch (error) {
+    // Another build of the same version won the race: its ledger stands.
+    if (error instanceof AccomplishmentLedgerStoreError && error.code === "duplicate_ledger") {
+      const stored = await ports.store.forProfileVersion(
+        ports.workspaceId,
+        profile.id,
+        profile.version,
+      );
+      if (stored !== undefined) return { ledger: stored, built: false };
+    }
+    throw error;
+  }
+  return { ledger, built: true, notes };
+}

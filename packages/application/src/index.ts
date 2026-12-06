@@ -19,6 +19,10 @@ import type {
   OpportunityBriefVersionRecord,
 } from "@draft-loop/storage";
 import type {
+  AccomplishmentLedgerBuildResult,
+  BuildAccomplishmentLedgerCommand,
+} from "./accomplishment-ledger-build.js";
+import type {
   ApplicationBriefExtractionResult,
   ExtractApplicationBriefCommand,
 } from "./application-brief-extraction.js";
@@ -572,6 +576,10 @@ export interface ApplicationDriver {
   readonly listCanonicalCandidateProfileVersions: (
     command: ListCanonicalCandidateProfileVersionsCommand,
   ) => Promise<readonly CanonicalCandidateProfileVersionRecord[]>;
+  /** Builds and keeps the ledger of the profile's newest reviewed version (#3518). */
+  readonly buildAccomplishmentLedger?: (
+    command: BuildAccomplishmentLedgerCommand,
+  ) => Promise<AccomplishmentLedgerBuildResult>;
   /** What deriving the profile would send now, without a model call (#3182). */
   readonly estimateCanonicalCandidateProfileDerivation?: (
     command: EstimateLocalCanonicalProfileDerivationCommand,
@@ -855,6 +863,11 @@ export function createApplicationService(driver: ApplicationDriver): Application
       driver.getCanonicalCandidateProfile({ ...command, root: requireRoot(command.root) }),
     listCanonicalCandidateProfileVersions: async (command) =>
       driver.listCanonicalCandidateProfileVersions({ ...command, root: requireRoot(command.root) }),
+    buildAccomplishmentLedger: async (command) =>
+      requireApplicationApi(driver.buildAccomplishmentLedger)({
+        ...command,
+        root: requireRoot(command.root),
+      }),
     estimateCanonicalCandidateProfileDerivation: async (command) =>
       requireApplicationApi(driver.estimateCanonicalCandidateProfileDerivation)({
         ...command,
@@ -1044,6 +1057,7 @@ export function createApplicationService(driver: ApplicationDriver): Application
   return Object.freeze(service);
 }
 
+export * from "./accomplishment-ledger-build.js";
 export {
   type ApplicationBriefExtractionOutcome,
   type ApplicationBriefExtractionResult,

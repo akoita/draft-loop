@@ -1,12 +1,21 @@
 /**
- * The local driver's career profile derivation and its estimate (#3182), over a workspace's
- * configured knowledge selection. Both read the same selection, consent and history; only the
- * derivation calls the extraction model.
+ * The local driver's career profile derivation, its estimate (#3182) and the accomplishment
+ * ledger build (#3518), over a workspace's configured knowledge selection. All read the same
+ * selection, consent and history; the estimate calls no model.
  */
 
 import { resolve } from "node:path";
 
 import type { WorkspaceHistoryStorage } from "@draft-loop/storage";
+import type { AccomplishmentLedgerStore } from "@draft-loop/storage/accomplishment-ledgers";
+
+import {
+  type AccomplishmentLedgerBuildResult,
+  accomplishmentLedgerStorageUnavailableMessage,
+  type BuildAccomplishmentLedgerCommand,
+  buildAccomplishmentLedger,
+} from "./accomplishment-ledger-build.js";
+import { createProviderAccomplishmentLedgerExtractionPort } from "./accomplishment-ledger-extraction-port.js";
 
 import {
   type CanonicalCandidateProfileDerivationResult,
@@ -59,6 +68,7 @@ async function withDerivation<Result>(
     derivation: CanonicalCandidateProfileDerivationService,
     base: Base,
     binding: NonNullable<WorkspaceConfig["candidateKnowledgeSelection"]>,
+    workspace: { readonly config: WorkspaceConfig; readonly storage: WorkspaceHistoryStorage },
   ) => Promise<Result>,
 ): Promise<Result> {
   const root = resolve(command.root);
@@ -98,7 +108,7 @@ async function withDerivation<Result>(
         : { combinationApproved: binding.combinationApproved }),
       ...(command.fullExtraction === undefined ? {} : { fullExtraction: command.fullExtraction }),
     };
-    return await use(derivation, base, binding);
+    return await use(derivation, base, binding, { config, storage });
   } finally {
     await storage.close();
   }
@@ -129,4 +139,58 @@ export async function estimateLocalCanonicalProfileDerivation(
   return withDerivation(command, dependencies, (derivation, base) =>
     derivation.estimateCanonicalCandidateProfileDerivation(base),
   );
+}
+
+/**
+ * Builds the accomplishment ledger of the profile's newest reviewed version once the person
+ * allowed provider data. Only a history that keeps ledgers, such as the hosted service's, can.
+ */
+export async function buildLocalAccomplishmentLedger(
+  command: BuildAccomplishmentLedgerCommand,
+  dependencies: LocalProfileDerivationDependencies,
+): Promise<AccomplishmentLedgerBuildResult> {
+  if (command.allowProviderData !== true) {
+    throw new CliUserError(canonicalCandidateProfileDerivationApprovalErrorMessage);
+  }
+  return withDerivation(
+    command,
+    dependencies,
+    (derivation, base, _binding, { config, storage }) => {
+      const store = (storage as { readonly accomplishmentLedgers?: AccomplishmentLedgerStore })
+        .accomplishmentLedgers;
+      if (store === undefined)
+        throw new CliUserError(accomplishmentLedgerStorageUnavailableMessage);
+      return buildAccomplishmentLedger({
+        workspaceId: config.id,
+        profileId: command.profileId,
+        versions: () =>
+          createCanonicalCandidateProfilePersistenceService(
+            storage,
+          ).listCanonicalCandidateProfileVersions(config.id, command.profileId),
+        store,
+        readSources: () => derivation.readCanonicalProfileSources(base),
+        extractor: config.fixtureMode
+          ? { extract: async () => ({ entries: [], patterns: [] }) }
+          : createProviderAccomplishmentLedgerExtractionPort(config, {
+              ...dependencies.providerOptions,
+              allowProviderData: true,
+            }),
+        now: timestamp,
+        ...(command.signal === undefined ? {} : { signal: command.signal }),
+      });
+    },
+  );
+}
+
+/** The driver methods above over one set of dependencies, for the local driver to spread. */
+export function localProfileDerivationMethods(dependencies: LocalProfileDerivationDependencies) {
+  return {
+    deriveCanonicalCandidateProfile: (command: DeriveCanonicalCandidateProfileCommand) =>
+      deriveLocalCanonicalProfile(command, dependencies),
+    estimateCanonicalCandidateProfileDerivation: (
+      command: EstimateLocalCanonicalProfileDerivationCommand,
+    ) => estimateLocalCanonicalProfileDerivation(command, dependencies),
+    buildAccomplishmentLedger: (command: BuildAccomplishmentLedgerCommand) =>
+      buildLocalAccomplishmentLedger(command, dependencies),
+  };
 }

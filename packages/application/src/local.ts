@@ -85,10 +85,7 @@ import { defaultLocalModelEndpoint, isLoopbackEndpoint } from "./local-endpoint.
 import { opportunityExtractionPortFor } from "./local-extraction-ports.js";
 import { fixtureAgents } from "./local-fixture-agents.js";
 import { contextForRun, ensureWorkspaceRecord, requireRun } from "./local-history-records.js";
-import {
-  deriveLocalCanonicalProfile,
-  estimateLocalCanonicalProfileDerivation,
-} from "./local-profile-derivation.js";
+import { localProfileDerivationMethods } from "./local-profile-derivation.js";
 import {
   createProviderAdapter,
   type ProviderClientFactories,
@@ -2256,10 +2253,7 @@ export function createLocalApplicationDriver(
         await storage.close();
       }
     },
-    deriveCanonicalCandidateProfile: async (command) =>
-      deriveLocalCanonicalProfile(command, profileDerivationDeps),
-    estimateCanonicalCandidateProfileDerivation: async (command) =>
-      estimateLocalCanonicalProfileDerivation(command, profileDerivationDeps),
+    ...localProfileDerivationMethods(profileDerivationDeps),
     getCanonicalCandidateProfile: async (command) => {
       const root = resolve(command.root);
       const config = await readWorkspace(root);
