@@ -2,6 +2,12 @@ import { PgBoss } from "pg-boss";
 
 import { type BriefExtractionJob, briefExtractionJobSchema } from "./brief-extraction-job.js";
 import {
+  type LedgerBuildJob,
+  type LedgerBuildJobOutcome,
+  ledgerBuildJobSchema,
+  ledgerBuildQueueName,
+} from "./ledger-build-queue.js";
+import {
   type MaterialReviewJob,
   type MaterialReviewJobOutcome,
   materialReviewJobSchema,
@@ -88,12 +94,19 @@ export type MaterialReviewJobHandler = (
  */
 export type ResearchJobHandler = (job: ResearchJob) => Promise<ResearchJobResult>;
 
+/**
+ * Builds one claimed profile version's accomplishment ledger and says how it ended; the queue
+ * keeps that as the job's output. A throw fails the attempt, and the queue retries it once.
+ */
+export type LedgerBuildJobHandler = (job: LedgerBuildJob) => Promise<LedgerBuildJobOutcome>;
+
 /** The queues besides runs a worker takes, each when given its handler. */
 export interface RunWorkerHandlers {
   readonly briefExtraction?: BriefExtractionJobHandler;
   readonly profileDerivation?: ProfileDerivationJobHandler;
   readonly materialReview?: MaterialReviewJobHandler;
   readonly research?: ResearchJobHandler;
+  readonly ledgerBuild?: LedgerBuildJobHandler;
 }
 
 export interface StopRunWorkerOptions {
@@ -150,7 +163,13 @@ export async function startRunWorker(
         }
       },
     );
-    const { briefExtraction, profileDerivation, materialReview, research } = handlers;
+    const { briefExtraction, profileDerivation, materialReview, research, ledgerBuild } = handlers;
+    if (ledgerBuild !== undefined) {
+      await boss.work<LedgerBuildJob>(ledgerBuildQueueName, claim, async ([claimed]) => {
+        if (claimed === undefined) return undefined;
+        return { outcome: await ledgerBuild(ledgerBuildJobSchema.parse(claimed.data)) };
+      });
+    }
     if (research !== undefined) {
       await boss.work<ResearchJob>(researchQueueName, claim, async ([claimed]) => {
         if (claimed === undefined) return undefined;

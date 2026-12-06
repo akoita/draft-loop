@@ -8,6 +8,12 @@ import {
   briefExtractionJobSchema,
 } from "./brief-extraction-job.js";
 import {
+  type LedgerBuildQueue,
+  ledgerBuildQueue,
+  ledgerBuildQueueName,
+  ledgerBuildQueueSettings,
+} from "./ledger-build-queue.js";
+import {
   type MaterialReviewQueue,
   materialReviewQueue,
   materialReviewQueueName,
@@ -45,7 +51,11 @@ export interface EnqueueRunOptions {
 }
 
 /** The producer side of the run queue, as the API uses it. */
-export interface RunQueue extends ProfileDerivationQueue, MaterialReviewQueue, ResearchQueue {
+export interface RunQueue
+  extends ProfileDerivationQueue,
+    MaterialReviewQueue,
+    ResearchQueue,
+    LedgerBuildQueue {
   /**
    * Queues the run unless a job for it is already waiting. Safe to repeat: a retried request
    * queues nothing new while the first job waits, and a worker skips a run that is already done.
@@ -143,6 +153,7 @@ export async function migrateRunQueue(options: RunQueueOptions): Promise<void> {
       [profileDerivationQueueName, profileDerivationQueueSettings],
       [materialReviewQueueName, materialReviewQueueSettings],
       [researchQueueName, researchQueueSettings],
+      [ledgerBuildQueueName, ledgerBuildQueueSettings],
     ] as const) {
       if ((await boss.getQueue(name)) === null) {
         await boss.createQueue(name, settings);
@@ -219,6 +230,7 @@ export async function openRunQueue(options: RunQueueOptions): Promise<RunQueue> 
     ...profileDerivationQueue(boss, queueSchema(options)),
     ...materialReviewQueue(boss),
     ...researchQueue(boss),
+    ...ledgerBuildQueue(boss),
     close: () => boss.stop({ graceful: false, close: true }),
   };
 }
