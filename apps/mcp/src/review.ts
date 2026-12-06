@@ -80,7 +80,7 @@ export interface ReviewApi extends Partial<FindingsReportApi> {
 /** The parts of `GET /runs/:runId/review` the tool reads (`RunReview` in the API's OpenAPI). */
 export interface RunReviewBody {
   readonly run: {
-    readonly id: string;
+    readonly runId: string;
     readonly state: string;
     readonly round: number;
     readonly approval: string;
@@ -192,7 +192,7 @@ export function reviewOf(
     // Blocking findings first, so a truncated reading still shows what stops approval.
     .sort((a, b) => Number(b.blocking) - Number(a.blocking));
   return {
-    run_id: body.run.id,
+    run_id: body.run.runId,
     state: body.run.state,
     round: body.run.round,
     approval: body.run.approval,
