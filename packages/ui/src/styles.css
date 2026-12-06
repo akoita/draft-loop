@@ -1559,12 +1559,14 @@ input[type="text"].workspace-title-input {
 
 /* The author-input and application-plan facts span both columns so their lists stay readable. */
 .author-input-fact,
-.application-plan-fact {
+.application-plan-fact,
+.cv-selection-fact {
   grid-column: 1 / -1;
 }
 
 .application-plan-fact ol,
-.application-plan-fact ul {
+.application-plan-fact ul,
+.cv-selection-fact ul {
   margin: var(--space-1) 0 0;
   padding-left: var(--space-4);
   color: var(--text-3);
@@ -1580,6 +1582,12 @@ input[type="text"].workspace-title-input {
   color: var(--text-3);
   font-size: var(--text-xs);
   line-height: 1.45;
+}
+
+.cv-selection-fact .cv-selection-tier,
+.cv-selection-fact .cv-selection-unanswered,
+.cv-selection-fact .cv-selection-cut {
+  margin: var(--space-2) 0 0;
 }
 
 .application-plan-fact p,

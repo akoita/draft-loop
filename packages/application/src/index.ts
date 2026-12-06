@@ -64,6 +64,7 @@ import type {
 import type { RunApplicationPlan } from "./run-application-plan.js";
 import type { RunAuthorInput } from "./run-author-input.js";
 import type { RunRequirementText } from "./run-context-read.js";
+import type { RunCvSelectionDetails } from "./run-cv-selection-read.js";
 import type { RunEvidenceMode } from "./run-evidence-mode.js";
 import type { RunEvidenceUsage } from "./run-evidence-usage.js";
 import type {
@@ -641,6 +642,9 @@ export interface ApplicationDriver {
   ) => Promise<RunApplicationPlan | undefined>;
   /** The plan, each round's findings and the prompt versions a run recorded (#3391). */
   readonly readRunRecord?: (command: RunRecordCommand) => Promise<RunRecord | undefined>;
+  readonly readRunCvSelection?: (
+    command: RunRecordCommand,
+  ) => Promise<RunCvSelectionDetails | undefined>;
   /** The author and critic models a run was configured with; `undefined` without a context. */
   readonly readRunModels?: (command: StatusCommand) => Promise<RunModels | undefined>;
   /** Which retrieved evidence each author call cited, from the saved run alone (#2010). */
@@ -921,6 +925,10 @@ export function createApplicationService(driver: ApplicationDriver): Application
       driver.readRunRecord === undefined
         ? undefined
         : driver.readRunRecord({ ...command, root: requireRoot(command.root) }),
+    readRunCvSelection: async (command) =>
+      driver.readRunCvSelection === undefined
+        ? undefined
+        : driver.readRunCvSelection({ ...command, root: requireRoot(command.root) }),
     readRunModels: async (command) =>
       driver.readRunModels === undefined
         ? undefined
@@ -1148,6 +1156,10 @@ export {
 export { readRunAuthorInput } from "./run-author-input-read.js";
 export * from "./run-budget-ceiling.js";
 export type { RunRequirementText } from "./run-context-read.js";
+export type {
+  RunCvSelectionDetails,
+  RunCvSelectionDetailsItem,
+} from "./run-cv-selection-read.js";
 export {
   parseRunEvidenceModePayload,
   type RunEvidenceMode,

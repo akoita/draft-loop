@@ -191,6 +191,7 @@ const baseMethods: Partial<ApplicationService> = {
   readRunAuthorInput: async () => undefined,
   readRunModels: async () => undefined,
   readRunWritingPolicy: async () => undefined,
+  readRunCvSelection: async () => undefined,
 };
 
 /** What the shared screens make of a response: the port validates every field it reads. */
@@ -498,6 +499,40 @@ describe("review state", () => {
       base: effective,
     });
     expect(response.body).not.toContain("never shown");
+    await expect(throughPort(state)).resolves.toMatchObject({ ok: true });
+  });
+
+  it("shows the run's CV selection with requirement texts (#3546)", async () => {
+    await build({
+      status: async () => snapshot,
+      readRunReview: async () => review,
+      readRunRequirements: async () => [{ id: "r1", text: "Fictional requirement" }],
+      readRunCvSelection: async () => ({
+        status: "selected" as const,
+        items: [
+          {
+            entryId: "e1",
+            tier: "must-include" as const,
+            action: "Did fictional work",
+            role: "Engineer",
+            supports: ["r1"],
+            partlySupports: [],
+            reason: "Supports a critical or high requirement.",
+          },
+        ],
+        unansweredRequirementIds: [],
+      }),
+    } as Partial<ApplicationService>);
+
+    const response = await app.inject({ method: "GET", url, headers: { authorization } });
+
+    expect(response.statusCode).toBe(200);
+    const state = response.json();
+    expect(state.cvSelection).toEqual({
+      status: "selected",
+      items: [expect.objectContaining({ supports: ["Fictional requirement"] })],
+      unanswered: [],
+    });
     await expect(throughPort(state)).resolves.toMatchObject({ ok: true });
   });
 

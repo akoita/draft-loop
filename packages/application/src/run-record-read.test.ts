@@ -8,6 +8,7 @@ import { createApplicationService } from "./index.js";
 import { createLocalApplicationDriver, readWorkspace } from "./local.js";
 import { storageFactory } from "./local-storage-factory.js";
 import { cvSelectionEventType } from "./run-cv-selection.js";
+import { readRunCvSelection } from "./run-cv-selection-read.js";
 import { decisionsByRoundPlace, readRunRecord, writerCalls } from "./run-record-read.js";
 
 function decision(
@@ -183,6 +184,66 @@ describe("run record reader", () => {
     const record = await service.readRunRecord?.({ root, runId: snapshot.runId });
     expect(() => runRecordSchema.parse(record)).not.toThrow();
     expect(record?.cvSelection).toEqual({ status: "none", reason: "no-ledger" });
+  });
+
+  it("reads a run's selection for Run details with role labels (#3546)", async () => {
+    const root = await workspace();
+    const service = createApplicationService(createLocalApplicationDriver());
+    const snapshot = await service.start({ root }, { write: () => undefined });
+    await expect(service.readRunCvSelection?.({ root, runId: snapshot.runId })).resolves.toBe(
+      undefined,
+    );
+    const config = await readWorkspace(root);
+    const storage = await storageFactory().open(root);
+    try {
+      await storage.appendAuditEvent({
+        id: `cv-selection:${snapshot.runId}:1`,
+        workspaceId: config.id,
+        eventType: cvSelectionEventType,
+        entityType: "run",
+        entityId: snapshot.runId,
+        payload: {
+          status: "selected",
+          selection: {
+            schemaVersion: 1,
+            createdAt: "2026-12-06T10:00:00.000Z",
+            ledger: { id: "ledger-1", version: 1 },
+            roles: [
+              { subjectId: "s1", role: "Engineer", employer: "Fictional Co", undated: false },
+            ],
+            items: [
+              {
+                entryId: "e1",
+                subjectId: "s1",
+                tier: "must-include",
+                answers: [{ requirementId: "r1", support: "supports" }],
+                reason: "Supports a critical or high requirement.",
+              },
+            ],
+            unansweredRequirementIds: [],
+          },
+        },
+        createdAt: new Date().toISOString(),
+      });
+    } finally {
+      await storage.close();
+    }
+    // A workspace without a ledger store still shows the selection, without the entry's words.
+    await expect(readRunCvSelection({ root, runId: snapshot.runId })).resolves.toEqual({
+      status: "selected",
+      items: [
+        {
+          entryId: "e1",
+          tier: "must-include",
+          action: "",
+          role: "Engineer, Fictional Co",
+          supports: ["r1"],
+          partlySupports: [],
+          reason: "Supports a critical or high requirement.",
+        },
+      ],
+      unansweredRequirementIds: [],
+    });
   });
 
   it("reads nothing for an unknown run, another workspace's run or a workspace without history", async () => {

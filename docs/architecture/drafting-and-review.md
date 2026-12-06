@@ -106,6 +106,11 @@ no pinned profile, no requirements, no ledger, a ledger of an older profile
 version, or a failure. The step never fails the run, and the plan and writer
 do not read the selection yet.
 
+**Run details** shows it as "Accomplishments selected": each kept entry by
+tier with its words from the ledger version, its role, the requirements it
+answers and its reason, then the requirements nothing answers, with the
+left-out entries folded. A run without a selection says why in one line.
+
 ### Running and resuming
 
 `packages/orchestrator/src/application-plan.ts` runs the step through the
