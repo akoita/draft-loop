@@ -23,7 +23,7 @@ describe("roleEnd", () => {
   it.each([
     ["Engineer | Northwind | Jan 2020 – Mar 2022", { year: 2022, month: 3 }],
     ["Engineer | Northwind | 2015 - 2018", { year: 2018, month: 0 }],
-    ["Engineer | Northwind | 2023 – Present", { year: Number.POSITIVE_INFINITY, month: 0 }],
+    ["Engineer | Northwind | 2023 – Present", "ongoing"],
     ["Ingénieur | Globex | sept. 2019 – déc. 2021, Paris", { year: 2021, month: 12 }],
   ])("reads the end of %j", (header, expected) => {
     expect(roleEnd(header)).toEqual(expected);

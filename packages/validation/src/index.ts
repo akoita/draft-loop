@@ -737,3 +737,10 @@ export function validateDraftArtifact(
 
 export const validateArtifact = validateDraftArtifact;
 export const runDeterministicValidation = validateDraftArtifact;
+
+export {
+  parseRoleDateRange,
+  type RoleDate,
+  type RoleDateRange,
+  roleDateAfter,
+} from "./role-dates.js";
