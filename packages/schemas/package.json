@@ -130,6 +130,10 @@
     "./accomplishment-ledger": {
       "types": "./src/accomplishment-ledger.ts",
       "import": "./src/accomplishment-ledger.ts"
+    },
+    "./accomplishment-ledger-extraction": {
+      "types": "./src/accomplishment-ledger-extraction.ts",
+      "import": "./src/accomplishment-ledger-extraction.ts"
     }
   },
   "files": [
