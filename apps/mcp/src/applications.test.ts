@@ -58,6 +58,8 @@ const run = {
   totalCostUsd: 0.4,
   routes: [],
   findingCount: 3,
+  blockingFindingCount: 1,
+  reviewFindingCount: 2,
   hasDraft: true,
   startedAt: "2026-11-07T09:00:00.000Z",
   updatedAt: "2026-11-07T10:00:00.000Z",
@@ -222,6 +224,8 @@ describe("application tools", () => {
       run_id: "run_new",
       state: "awaiting-approval",
       finding_count: 3,
+      blocking_finding_count: 1,
+      review_finding_count: 2,
       has_draft: true,
       last_error: null,
     });

@@ -232,7 +232,17 @@ export const runViewSchema = z
         }),
       )
       .describe("The endpoint behind each step's completed calls, in first-use order."),
-    findingCount: z.number().int(),
+    findingCount: z.number().int().describe("Every finding the run records."),
+    blockingFindingCount: z
+      .number()
+      .int()
+      .describe("Recorded findings that block approval until the candidate decides them."),
+    reviewFindingCount: z
+      .number()
+      .int()
+      .describe(
+        "Findings as the review screen lists them: a quality warning raised in several places counts once.",
+      ),
     hasDraft: z.boolean(),
     startedAt: z.string(),
     updatedAt: z.string(),
@@ -260,6 +270,24 @@ export const runViewSchema = z
   })
   .meta({ id: "Run" });
 
+/**
+ * How many entries the review screen lists (#3553): it shows the warnings one quality rule raised
+ * in several places as one finding, as `groupRepeatedWarnings` does in the review state.
+ */
+function reviewFindingCount(findings: RunSnapshot["findings"]): number {
+  const grouped = new Set<string>();
+  let single = 0;
+  for (const finding of findings) {
+    const groups =
+      finding.severity === "warning" &&
+      finding.category === "quality" &&
+      finding.requirementId === undefined;
+    if (groups) grouped.add(finding.code);
+    else single += 1;
+  }
+  return single + grouped.size;
+}
+
 export function runView(snapshot: RunSnapshot): z.infer<typeof runViewSchema> {
   return {
     runId: snapshot.runId,
@@ -271,6 +299,8 @@ export function runView(snapshot: RunSnapshot): z.infer<typeof runViewSchema> {
     totalCostUsd: snapshot.totalCostUsd,
     routes: runStepRoutes(snapshot),
     findingCount: snapshot.findings.length,
+    blockingFindingCount: snapshot.findings.filter(({ severity }) => severity === "error").length,
+    reviewFindingCount: reviewFindingCount(snapshot.findings),
     hasDraft: snapshot.artifact !== null,
     startedAt: snapshot.startedAt,
     updatedAt: snapshot.updatedAt,

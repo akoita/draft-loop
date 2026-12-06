@@ -397,7 +397,7 @@ CLI run output shows the raw reason after `stop=`.
 | Reason                | Shown as                                                                           | Meaning                                                                                                                                                  |
 | --------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `consensus-ready`     | Stopped: author and critic agree it's ready                                        | The draft is ready, and the previous round's blocking findings are resolved.                                                                             |
-| `persisting-findings` | Paused: the same blocking finding persisted for two rounds — decide it to continue | The same finding blocked two rounds in a row, with or without autopilot. Only an exact match counts. The footer line clears once you decide the finding. |
+| `persisting-findings` | Paused: the same blocking finding persisted for two rounds — decide it to continue | The same finding blocked two rounds in a row, with or without autopilot. Only an exact match counts. The footer line clears once you decide the finding. At the round limit the line reads "Paused: the same blocking finding came back and no revision is left — reject or override it to approve". |
 
 ## Applications
 

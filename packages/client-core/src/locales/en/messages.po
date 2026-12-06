@@ -7252,6 +7252,10 @@ msgid "Paused: autopilot found a conflict only you can settle — a disputed cla
 msgstr "Paused: autopilot found a conflict only you can settle — a disputed claim or a factuality finding"
 
 #: packages/ui/src/stop-reason.ts
+msgid "Paused: the same blocking finding came back and no revision is left — reject or override it to approve"
+msgstr "Paused: the same blocking finding came back and no revision is left — reject or override it to approve"
+
+#: packages/ui/src/stop-reason.ts
 msgid "Paused: the same blocking finding persisted for two rounds — decide it to continue"
 msgstr "Paused: the same blocking finding persisted for two rounds — decide it to continue"
 

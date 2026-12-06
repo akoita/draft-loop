@@ -1851,6 +1851,8 @@ export interface ApiSchemas {
       };
     })[];
     readonly findingCount: number;
+    readonly blockingFindingCount: number;
+    readonly reviewFindingCount: number;
     readonly hasDraft: boolean;
     readonly startedAt: string;
     readonly updatedAt: string;

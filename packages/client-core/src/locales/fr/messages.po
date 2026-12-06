@@ -7246,6 +7246,10 @@ msgid "Paused: autopilot found a conflict only you can settle — a disputed cla
 msgstr "En pause : le pilote automatique a trouvé un conflit que vous seul pouvez trancher — une affirmation contestée ou un constat de factualité"
 
 #: packages/ui/src/stop-reason.ts
+msgid "Paused: the same blocking finding came back and no revision is left — reject or override it to approve"
+msgstr "En pause : le même constat bloquant est revenu et il ne reste aucune révision — rejetez-le ou passez outre pour approuver"
+
+#: packages/ui/src/stop-reason.ts
 msgid "Paused: the same blocking finding persisted for two rounds — decide it to continue"
 msgstr "En pause : le même constat bloquant a persisté pendant deux tours — tranchez-le pour continuer"
 

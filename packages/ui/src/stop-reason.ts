@@ -14,6 +14,8 @@ import type { ApprovalReadiness, ApprovalReadinessStopReason } from "./approval-
 export const CONSENSUS_READY_REASON = () => t`Stopped: author and critic agree it's ready`;
 export const PERSISTING_FINDINGS_REASON = () =>
   t`Paused: the same blocking finding persisted for two rounds — decide it to continue`;
+export const PERSISTING_FINDINGS_NO_REVISION_REASON = () =>
+  t`Paused: the same blocking finding came back and no revision is left — reject or override it to approve`;
 export const APPLICATION_READY_REASON = () => t`Stopped: the draft passed the final checks`;
 export const STABLE_SCORES_REASON = () =>
   t`Stopped: the scores stopped improving between rounds — a revision would not help`;
@@ -38,17 +40,19 @@ const decisionReasons = (): Readonly<Record<ApprovalReadinessStopReason, string 
 /**
  * The plain sentence for a stop, or null when the reason has no wording of its own. The
  * evaluation's finding-based pauses win; then the recorded decision; a run recorded before the
- * decision carried its reason falls back to the evaluation's limit reasons.
+ * decision carried its reason falls back to the evaluation's limit reasons. With `revisionLeft`
+ * false, a persisting pause says no revision is left instead of promising another round (#3552).
  */
 export function plainStopReason(
   stopReason: string,
   readiness: Pick<ApprovalReadiness, "stopReason"> | null = null,
+  revisionLeft = true,
 ): string | null {
   switch (stopReason) {
     case "consensus-ready":
       return CONSENSUS_READY_REASON();
     case "persisting-findings":
-      return PERSISTING_FINDINGS_REASON();
+      return revisionLeft ? PERSISTING_FINDINGS_REASON() : PERSISTING_FINDINGS_NO_REVISION_REASON();
     default:
       break;
   }
