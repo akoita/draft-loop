@@ -344,6 +344,11 @@ export async function seedRecord(
       [tenant, record, at],
     ],
     [
+      `INSERT INTO accomplishment_ledger_versions (tenant_id, workspace_id, ledger_id, version, profile_id, profile_version, ledger, created_at)
+       VALUES ($1, $2, 'ledger-1', 1, 'profile-1', 1, '{}', $3)`,
+      [tenant, record, at],
+    ],
+    [
       `INSERT INTO application_material_drafts (tenant_id, id, workspace_id, application_id, kind, draft, created_at)
        VALUES ($1, 'amd_' || md5($1 || $2), $2, 'application-1', 'cover-letter', '{}', $3)`,
       [tenant, record, at],

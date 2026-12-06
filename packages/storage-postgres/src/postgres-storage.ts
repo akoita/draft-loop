@@ -1,4 +1,5 @@
 import type { AuditEvent, AuditEventInput } from "@draft-loop/storage";
+import { createAccomplishmentLedgerStore } from "./accomplishment-ledgers.js";
 import { createAgentConnectionCapStore } from "./agent-connection-caps.js";
 import { createAgentTokenStore } from "./agent-tokens.js";
 import { createApplications } from "./applications.js";
@@ -161,6 +162,7 @@ function tenantStorage(client: SqlSession) {
     agentConnectionCaps: createAgentConnectionCapStore(client),
     careerInterviewSessions: createCareerInterviewSessionStore(client),
     factSuggestions: createFactSuggestionStore(client),
+    accomplishmentLedgers: createAccomplishmentLedgerStore(client),
     savedApplicationMaterial: createSavedApplicationMaterialStore(client),
     researchBriefs: createResearchBriefStore(client),
     runSpans: createRunSpanStore(client),
