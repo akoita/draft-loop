@@ -537,6 +537,10 @@ h3 {
 }
 
 .foot-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
   padding-top: 24px;
   font-size: 0.85rem;
 }
