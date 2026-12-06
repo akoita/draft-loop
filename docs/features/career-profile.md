@@ -85,7 +85,9 @@ sensitivity decides what may reach a model provider.
 | API    | `POST .../suggestions/{suggestionId}/reject`                               |
 | API    | `GET .../agent-profile`, `GET`/`POST .../agent-profile/suggestions`         |
 | API    | `POST`/`GET .../profiles/{profileId}/ledger` (hosted only)                 |
+| API    | `GET .../agent-profile/ledger` (hosted only)                               |
 | MCP    | `get_profile`, `suggest_profile_update`, `list_profile_suggestions`        |
+| MCP    | `get_accomplishment_ledger`                                                |
 
 ## Limits
 
@@ -112,7 +114,8 @@ sensitivity decides what may reach a model provider.
   build, one model call per profile subject, counted as one model call
   outside a run; a version that has its ledger answers with it. `GET`
   reads it, says whether a newer review made it stale, and where the build
-  stands. No screen shows it yet (#3507).
+  stands. Agents read it with `get_accomplishment_ledger`, without entries
+  that touch a never-say fact. No screen shows it yet (#3507).
 - Derivation calls the writer's model, so in sign-in mode it needs the
   candidate record's consent to send material to the writer's company. On the
   web, ticking the send approval records that consent when it is missing, and

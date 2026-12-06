@@ -27,6 +27,15 @@ export interface AccomplishmentLedgers {
   readonly state: (address: LedgerBuildAddress) => Promise<LedgerBuildState | undefined>;
 }
 
+/** The application's ledgers, read when a request needs them: a tenant's exist only inside its request. */
+export function ledgersOf(application: {
+  readonly accomplishmentLedgers?: AccomplishmentLedgers;
+}): AccomplishmentLedgers {
+  const ledgers = application.accomplishmentLedgers;
+  if (ledgers === undefined) throw new Error("This deployment keeps no accomplishment ledgers.");
+  return ledgers;
+}
+
 export interface LedgerRoutesOptions {
   readonly service: Pick<ApplicationService, "listCanonicalCandidateProfileVersions">;
   readonly workspaceRoot: (workspaceId: string) => string;

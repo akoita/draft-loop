@@ -52,6 +52,7 @@ export const agentRoutes: Readonly<Record<string, AgentRouteRule>> = {
   // The reviewed profile without never-say facts, and changes that wait for a person (#3072).
   [`GET ${workspace}/agent-profile`]: { scope: "profile:suggest" },
   [`GET ${workspace}/agent-profile/suggestions`]: { scope: "profile:suggest" },
+  [`GET ${workspace}/agent-profile/ledger`]: { scope: "profile:suggest" },
   [`POST ${workspace}/agent-profile/suggestions`]: { scope: "profile:suggest" },
   [`GET ${workspace}/applications`]: { scope: "applications:read" },
   [`GET ${workspace}/applications/:applicationId`]: { scope: "applications:read" },

@@ -355,6 +355,12 @@ candidate accepts, edits or rejects it; the decision routes refuse agent
 tokens. `list_profile_suggestions` shows what the token filed and how each
 stands.
 
+`get_accomplishment_ledger` reads the ledger of the reviewed profile (hosted
+service only): every accomplishment with its role, part, scale, outcome and
+consequence, each field quoted from evidence or marked as an inference. An
+entry that names, quotes or reads from a never-say fact is left out and
+counted; `stale` says a newer profile version was reviewed since.
+
 The server refuses with a content-free code: `fact_not_found`,
 `target_required`, `target_not_allowed`, `secret_like_content`,
 `flagged_content` (text that reads like instructions to a model),
@@ -405,6 +411,7 @@ returns career evidence, and approving stays with the candidate.
 | `get_profile`              | `profile:suggest`   | Reads the reviewed career profile with fact ids, without the facts marked never-say                                                          |
 | `suggest_profile_update`   | `profile:suggest`   | Files one change to the profile with the words behind it, pending the candidate's decision                                                   |
 | `list_profile_suggestions` | `profile:suggest`   | Lists the suggestions this token filed and their status                                                                                      |
+| `get_accomplishment_ledger` | `profile:suggest`  | Reads every accomplishment the reviewed profile supports, quoted or inferred, without entries that touch a never-say fact                     |
 | `search_help`              | `journal`           | Searches Redakloop's user guide, in English or French, for how a feature works                                                               |
 | `service_notice`           | none (public)       | Says whether planned maintenance is coming or under way, and until when changes are paused                                                   |
 

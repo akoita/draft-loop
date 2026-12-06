@@ -1,3 +1,4 @@
+import { accomplishmentLedgerSchema } from "@draft-loop/schemas/accomplishment-ledger";
 import { factSuggestionChangeSchema } from "@draft-loop/schemas/fact-suggestion";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -77,10 +78,19 @@ const listOutputSchema = z.object({
 
 export type AgentProfileSuggestionList = z.infer<typeof listOutputSchema>;
 
+const ledgerOutputSchema = z.object({
+  ledger: accomplishmentLedgerSchema,
+  stale: z.boolean(),
+  withheld: z.number().int(),
+});
+
+export type AgentLedger = z.infer<typeof ledgerOutputSchema>;
+
 export interface ProfileApi {
   get(): Promise<AgentProfile>;
   suggest(input: z.infer<typeof suggestionInputSchema>): Promise<AgentProfileSuggestionResult>;
   list(limit?: number): Promise<AgentProfileSuggestionList>;
+  ledger(): Promise<AgentLedger>;
 }
 
 export function createProfileApi(call: WorkspaceApiCall): ProfileApi {
@@ -96,6 +106,7 @@ export function createProfileApi(call: WorkspaceApiCall): ProfileApi {
       (await call(`/agent-profile/suggestions${limit === undefined ? "" : `?limit=${limit}`}`, {
         method: "GET",
       })) as AgentProfileSuggestionList,
+    ledger: async () => (await call("/agent-profile/ledger", { method: "GET" })) as AgentLedger,
   };
 }
 
@@ -109,6 +120,10 @@ Suggest only what you read in the candidate's own material or what the candidate
 change.kind: add (a new fact, no factId), correct (a new value), retire (no longer true), set-usage (cv, interview-only or never-say) or confirm (the fact is right). Every kind but add names the factId from get_profile.
 Never invent a fact, a date, an employer or a number. Never send keys, tokens or passwords.
 A repeat answers duplicate; a change the candidate rejected answers previously_rejected, so do not suggest it again.`;
+
+export const getAccomplishmentLedgerDescription = `Read the candidate's accomplishment ledger: every accomplishment their reviewed career profile supports, by role (subjectId and roleFactIds from get_profile), with the action, their part (owned, led or contributed), scale, outcome, consequence, skills and proof strength. Each field is quoted (excerpt and the exact source version) or inferred (what it reads from). Patterns link accomplishments across entries. Entries that touch a fact the candidate marked never to say are left out and counted in withheld; stale is true when the candidate reviewed a newer profile since. Needs the profile:suggest scope.
+
+Use it to pick and phrase the candidate's strongest accomplishments; never present an inferred field as the candidate's own words. Never repeat it outside the conversation with the candidate.`;
 
 export const listProfileSuggestionsDescription = `List the profile updates you suggested, newest first, with their status: pending, accepted, edited, rejected or stale (the fact changed first). Needs the profile:suggest scope.`;
 
@@ -124,7 +139,7 @@ function structured<T extends object>(value: T) {
   };
 }
 
-/** Registers get_profile, suggest_profile_update and list_profile_suggestions. */
+/** Registers get_profile, suggest_profile_update, list_profile_suggestions and get_accomplishment_ledger. */
 export function registerProfileTools(server: McpServer, api: ProfileApi, failure: Failure): void {
   server.registerTool(
     "get_profile",
@@ -188,6 +203,28 @@ export function registerProfileTools(server: McpServer, api: ProfileApi, failure
     async ({ limit }) => {
       try {
         return structured(await api.list(limit));
+      } catch (error) {
+        return failure(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "get_accomplishment_ledger",
+    {
+      title: "Read the accomplishment ledger",
+      description: getAccomplishmentLedgerDescription,
+      outputSchema: ledgerOutputSchema,
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async () => {
+      try {
+        return structured(await api.ledger());
       } catch (error) {
         return failure(error);
       }
