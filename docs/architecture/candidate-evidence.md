@@ -475,6 +475,25 @@ first (`run-profile-fact-retrieval.ts`, `profile-fact-evidence.ts`).
 A full-source run already sends every eligible chunk and is unchanged, as is a
 run without a profile.
 
+### Accomplishment ledger contract
+
+An **accomplishment ledger** lists every accomplishment one reviewed profile
+version supports, so later steps choose from all of them, not from what a
+retrieval happened to return. The contract is
+`packages/schemas/src/accomplishment-ledger.ts`; derivation, storage and the
+review screen are planned (#3504, #3505, #3507).
+
+| Part     | What it holds                                                                                          |
+| -------- | ------------------------------------------------------------------------------------------------------ |
+| Profile  | The profile id, version and checksum it was built from. A new profile version makes it stale.          |
+| Entry    | Subject (one employment or project) and role facts, action, part (owned, led, contributed), scale, outcome, why it mattered, skills, proof strength. |
+| Field    | Quoted (the evidence's words and the exact source version) or inferred (the entries and facts it reads from). |
+| Pattern  | A through-line or a progression over at least two entries; always an inference.                       |
+
+`checkAccomplishmentLedger` in `packages/application` refuses a ledger that
+cites a subject or fact the profile lacks, quotes words its source does not
+hold, or gives a quoted value a number its quote lacks.
+
 ### CKB integration status
 
 **Integrated now: exact-version lexical retrieval.**
