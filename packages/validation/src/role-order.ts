@@ -75,9 +75,10 @@ export function roleEnd(header: string): RoleEnd | undefined {
     .split(",")[0]
     ?.trim();
   if (range === undefined) return undefined;
-  const parts = range.split(/\s*(?:–|—|-|\bto\b|\buntil\b|\bà\b|\bbis\b)\s*/iu);
+  // Split on the joiner alone and trim each side: no whitespace run in the pattern (CodeQL).
+  const parts = range.split(/–|—|-|\bto\b|\buntil\b|\bà\b|\bbis\b/iu);
   if (parts.length !== 2) return undefined;
-  const [startText = "", endText = ""] = parts;
+  const [startText = "", endText = ""] = parts.map((part) => part.trim());
   if (startText.match(year) === null) return undefined;
   if (ongoing.test(endText.trim())) return { year: Number.POSITIVE_INFINITY, month: 0 };
   const endYears = endText.match(year);
