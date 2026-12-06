@@ -137,14 +137,19 @@ export async function startRunWorker(
   };
   await boss.start();
   try {
-    await boss.work<RunJob>(runQueueName, claim, async (jobs) => {
-      for (const claimed of jobs) {
-        const job = runJobSchema.parse(claimed.data);
-        await handle(job, {
-          requeue: (startAfter) => sendRunJob(boss, job, { startAfter }),
-        });
-      }
-    });
+    // Refreshed often against a long heartbeat window, so a few missed beats are not a crash (#3510).
+    await boss.work<RunJob>(
+      runQueueName,
+      { ...claim, heartbeatRefreshSeconds: 30 },
+      async (jobs) => {
+        for (const claimed of jobs) {
+          const job = runJobSchema.parse(claimed.data);
+          await handle(job, {
+            requeue: (startAfter) => sendRunJob(boss, job, { startAfter }),
+          });
+        }
+      },
+    );
     const { briefExtraction, profileDerivation, materialReview, research } = handlers;
     if (research !== undefined) {
       await boss.work<ResearchJob>(researchQueueName, claim, async ([claimed]) => {

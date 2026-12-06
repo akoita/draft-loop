@@ -223,6 +223,15 @@ export async function openRunQueue(options: RunQueueOptions): Promise<RunQueue> 
   };
 }
 
+/**
+ * How long a run job may go without a heartbeat before the queue retries it elsewhere, set on each
+ * job because a queue's own heartbeat is fixed at creation. A long author-critic round can hold the
+ * worker so long that its 30-second heartbeat misses the queue's one-minute window, and the retry
+ * then ran the same run in a second worker beside the first (#3510). Five minutes still retries a
+ * crashed worker's run well inside the job's two-hour expiry.
+ */
+export const runJobHeartbeatSeconds = 5 * 60;
+
 /** @internal Shared with the worker side; not part of the package's exports. */
 export async function sendRunJob(
   boss: PgBoss,
@@ -232,6 +241,7 @@ export async function sendRunJob(
   const data = runJobSchema.parse(job);
   await boss.send(runQueueName, data, {
     singletonKey: runJobKey(data),
+    heartbeatSeconds: runJobHeartbeatSeconds,
     ...(options.startAfter === undefined ? {} : { startAfter: options.startAfter }),
   });
 }
