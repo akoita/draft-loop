@@ -32,7 +32,8 @@ web servers.
    reviewed version. **How Redakloop read the job** shows the role's mission,
    seniority, scope and domain, quoted or marked inferred, implied
    expectations as guidance only, and every sentence of the posting by kind,
-   folded. Each requirement shows the words behind its priority. On the hosted service a run starts only from a reviewed
+   folded. Each requirement shows the words behind its priority. While
+   editing, change any sentence's kind; saving keeps it in the new version. On the hosted service a run starts only from a reviewed
    brief, so the start checklist keeps the requirements step open until one
    exists.
    Before a start, **Advanced options** in the review step holds the two

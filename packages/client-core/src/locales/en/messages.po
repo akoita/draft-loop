@@ -5128,6 +5128,11 @@ msgstr "Kind of interview"
 msgid "Kind of note (optional)"
 msgstr "Kind of note (optional)"
 
+#. placeholder {0}: index + 1
+#: packages/ui/src/opportunity-job-reading-view.tsx
+msgid "Kind of sentence {0}"
+msgstr "Kind of sentence {0}"
+
 #: packages/ui/src/knowledge.tsx
 #: packages/ui/src/work-journal-panel.tsx
 msgid "Knowledge base"
@@ -5716,6 +5721,10 @@ msgid "Moved \"{0}\" to {1}."
 msgstr "Moved \"{0}\" to {1}."
 
 #: packages/ui/src/opportunity-job-reading.ts
+msgid "Must-have"
+msgstr "Must-have"
+
+#: packages/ui/src/opportunity-job-reading.ts
 msgid "Must-haves"
 msgstr "Must-haves"
 
@@ -5987,6 +5996,10 @@ msgstr "Next: start a new review from Run details"
 #: packages/ui/src/review-work-tabs.tsx
 msgid "Next: wait for the review"
 msgstr "Next: wait for the review"
+
+#: packages/ui/src/opportunity-job-reading.ts
+msgid "Nice-to-have"
+msgstr "Nice-to-have"
 
 #: packages/ui/src/opportunity-job-reading.ts
 msgid "Nice-to-haves"
@@ -6393,6 +6406,10 @@ msgstr "None yet"
 #: packages/ui/src/work-journal-panel.tsx
 msgid "Normal"
 msgstr "Normal"
+
+#: packages/ui/src/opportunity-job-reading.ts
+msgid "Not a requirement"
+msgstr "Not a requirement"
 
 #: packages/ui/src/model-preset-cards.tsx
 msgid "Not available with your current sign-in"
@@ -8213,6 +8230,7 @@ msgid "Responsibilities ("
 msgstr "Responsibilities ("
 
 #: packages/ui/src/coverage-panel.tsx
+#: packages/ui/src/opportunity-job-reading.ts
 msgid "Responsibility"
 msgstr "Responsibility"
 

@@ -27,6 +27,7 @@ import {
   reviewBrief,
   saveBriefEdits,
   setRequirementPriority,
+  setSentenceClass,
 } from "./opportunity-brief-review-model.js";
 import type { JobReadingResult } from "./opportunity-job-reading.js";
 import { projectOpportunityRecord } from "./opportunity-projection.js";
@@ -753,6 +754,42 @@ describe("the job reading", () => {
     });
     const broken = { ...reading, sentences: [{ ...reading.sentences[0], class: "wish" }] };
     expect(await port(record({ jobReading: broken as never }))).toMatchObject({ ok: false });
+  });
+
+  it("stages a sentence's new kind and sends the corrected reading through the bridge", () => {
+    const rec = record({ jobReading: reading });
+    const state = setSentenceClass(
+      rec,
+      createBriefEditState(rec),
+      "reading-sentence-3",
+      "not-a-requirement",
+    );
+    expect(hasUnsavedBriefChanges(rec, state)).toBe(true);
+    const patch = buildBriefEditPatch(rec, state);
+    expect(patch).not.toHaveProperty("requirements");
+    expect(patch.jobReading?.sentences.map((sentence) => sentence.class)).toEqual([
+      "responsibility",
+      "must-have",
+      "not-a-requirement",
+    ]);
+    expect(
+      validateBridgeCommand({
+        type: "opportunity.edit",
+        input: { workspaceId: "workspace-1", briefId: "brief-abc", expectedVersion: 1, patch },
+      }),
+    ).toMatchObject({ input: { patch: { jobReading: { mission: { basis: "quoted" } } } } });
+
+    const back = setSentenceClass(rec, state, "reading-sentence-3", "context");
+    expect(hasUnsavedBriefChanges(rec, back)).toBe(false);
+    expect(buildBriefEditPatch(rec, back)).not.toHaveProperty("jobReading");
+  });
+
+  it("offers a kind for every sentence while editing, in posting order", () => {
+    const rec = record({ jobReading: reading });
+    const html = view(rec, createBriefEditState(rec), { onSentenceClass: () => undefined });
+    expect(html.match(/aria-label="Kind of sentence \d"/gu)).toHaveLength(3);
+    expect(html).not.toContain("Must-haves (1)");
+    expect(view(rec, null)).not.toContain("Kind of sentence");
   });
 
   it("projects the brief's reading and leaves it out when the brief has none", () => {

@@ -12531,6 +12531,15 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   }
 }
 
+.brief-reading-sentence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
 .brief-reading-aspects {
   display: grid;
   gap: var(--space-2);

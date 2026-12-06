@@ -10,6 +10,7 @@ import {
   opportunityBriefSourcedTextSchema,
 } from "./index.js";
 import { opportunityBriefTextSchema } from "./opportunity-brief-fields.js";
+import { jobReadingSchema } from "./opportunity-brief-job-reading.js";
 
 const collection = <T extends z.ZodType>(schema: T) =>
   z.array(schema).max(opportunityBriefMaximumCollectionEntries);
@@ -29,6 +30,8 @@ export const opportunityDraftPatchSchema = z
     priorities: collection(opportunityBriefPrioritySchema).optional(),
     candidateInstructions: opportunityBriefCandidateInstructionsSchema.optional(),
     issues: collection(opportunityBriefIssueSchema).optional(),
+    /** The brief's job reading with the person's corrections, such as a sentence's class. */
+    jobReading: jobReadingSchema.optional(),
   })
   .refine((patch) => Object.values(patch).some((value) => value !== undefined), {
     message: "must change at least one field",

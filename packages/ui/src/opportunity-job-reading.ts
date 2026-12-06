@@ -150,6 +150,22 @@ export function jobReadingClassLabel(sentenceClass: JobReadingSentenceClass): st
   }
 }
 
+/** One class as a choice for a single sentence. */
+export function jobReadingClassOptionLabel(sentenceClass: JobReadingSentenceClass): string {
+  switch (sentenceClass) {
+    case "responsibility":
+      return t`Responsibility`;
+    case "must-have":
+      return t`Must-have`;
+    case "nice-to-have":
+      return t`Nice-to-have`;
+    case "context":
+      return t`Context`;
+    case "not-a-requirement":
+      return t`Not a requirement`;
+  }
+}
+
 /** The posting's sentences grouped by class, in class order, leaving out empty classes. */
 export function jobReadingSentenceGroups(reading: JobReadingResult): readonly {
   readonly sentenceClass: JobReadingSentenceClass;

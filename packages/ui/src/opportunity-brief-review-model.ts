@@ -7,6 +7,7 @@ import type {
   OpportunityRequirementResult,
   OpportunitySourceResult,
 } from "./bridge.js";
+import type { JobReadingSentenceClass } from "./opportunity-job-reading.js";
 
 /**
  * The fixed sentence the host sends when an opportunity edit or review used an out-of-date
@@ -81,6 +82,8 @@ export interface BriefEditState {
   readonly acknowledgedIssueIds: readonly string[];
   /** The employer the person typed for a brief that names none; empty when they typed nothing. */
   readonly employer: string;
+  /** Sentence classes the person changed in the job reading, by sentence id. */
+  readonly sentenceClasses: Readonly<Record<string, JobReadingSentenceClass>>;
 }
 
 /** Whether the brief has no employer, so the person may enter the one they know. */
@@ -111,6 +114,37 @@ export function createBriefEditState(record: OpportunityRecordResult): BriefEdit
     requirements: record.requirements.map((requirement) => ({ ...requirement, dropped: false })),
     acknowledgedIssueIds: [],
     employer: "",
+    sentenceClasses: {},
+  };
+}
+
+/** Stages a new class for one sentence of the job reading; the saved class clears the change. */
+export function setSentenceClass(
+  record: OpportunityRecordResult,
+  state: BriefEditState,
+  sentenceId: string,
+  sentenceClass: JobReadingSentenceClass,
+): BriefEditState {
+  const saved = record.jobReading?.sentences.find((sentence) => sentence.id === sentenceId);
+  if (saved === undefined) return state;
+  const { [sentenceId]: _previous, ...others } = state.sentenceClasses;
+  return {
+    ...state,
+    sentenceClasses:
+      saved.class === sentenceClass ? others : { ...others, [sentenceId]: sentenceClass },
+  };
+}
+
+/** The job reading with the staged sentence classes, or `null` when none changed. */
+function correctedReading(record: OpportunityRecordResult, state: BriefEditState) {
+  const reading = record.jobReading;
+  if (reading === undefined || Object.keys(state.sentenceClasses).length === 0) return null;
+  return {
+    ...reading,
+    sentences: reading.sentences.map((sentence) => ({
+      ...sentence,
+      class: state.sentenceClasses[sentence.id] ?? sentence.class,
+    })),
   };
 }
 
@@ -180,6 +214,7 @@ export function hasUnsavedBriefChanges(
 ): boolean {
   return (
     state.acknowledgedIssueIds.length > 0 ||
+    Object.keys(state.sentenceClasses).length > 0 ||
     requirementsChanged(record, state) ||
     enteredEmployer(record, state) !== null
   );
@@ -215,8 +250,10 @@ export function buildBriefEditPatch(
       ? { ...issue, status: "acknowledged" }
       : issue;
   const employer = enteredEmployer(record, state);
+  const jobReading = correctedReading(record, state);
   return {
     ...(employer === null ? {} : { candidateEmployer: employer }),
+    ...(jobReading === null ? {} : { jobReading }),
     ...(requirementsChanged(record, state)
       ? {
           requirements: keptRequirements(state).map((requirement) => ({

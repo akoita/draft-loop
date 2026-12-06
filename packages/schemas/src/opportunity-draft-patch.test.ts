@@ -20,6 +20,25 @@ describe("opportunity draft patch", () => {
     expect(opportunityDraftPatchSchema.parse(patch)).toEqual(patch);
   });
 
+  it("accepts a corrected job reading", () => {
+    const sentence = { id: "s1", sourceId: "posting", text: "Run the platform.", class: "context" };
+    const jobReading = {
+      sentences: [sentence],
+      mission: { basis: "inferred", value: "Run the platform", sentenceIds: ["s1"] },
+      seniority: null,
+      scope: null,
+      domain: null,
+      requirementReasons: [],
+      impliedExpectations: [],
+    };
+    expect(opportunityDraftPatchSchema.parse({ jobReading })).toEqual({ jobReading });
+    expect(
+      opportunityDraftPatchSchema.safeParse({
+        jobReading: { ...jobReading, sentences: [{ ...sentence, class: "wish" }] },
+      }).success,
+    ).toBe(false);
+  });
+
   it.each([
     ["an empty patch", {}],
     ["a field the person cannot edit", { status: "reviewed" }],

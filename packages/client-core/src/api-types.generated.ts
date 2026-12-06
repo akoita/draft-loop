@@ -2553,6 +2553,64 @@ export interface ApiOperations {
           readonly message: string;
           readonly sourceIds: readonly (string)[];
         })[];
+        readonly jobReading?: {
+          readonly sentences: readonly ({
+            readonly id: string;
+            readonly sourceId: string;
+            readonly text: string;
+            readonly class: "responsibility" | "must-have" | "nice-to-have" | "context" | "not-a-requirement";
+          })[];
+          readonly mission: {
+            readonly basis: "quoted";
+            readonly value: string;
+            readonly excerpt: string;
+            readonly sourceIds: readonly (string)[];
+          } | {
+            readonly basis: "inferred";
+            readonly value: string;
+            readonly sentenceIds: readonly (string)[];
+          };
+          readonly seniority: {
+            readonly basis: "quoted";
+            readonly value: string;
+            readonly excerpt: string;
+            readonly sourceIds: readonly (string)[];
+          } | {
+            readonly basis: "inferred";
+            readonly value: string;
+            readonly sentenceIds: readonly (string)[];
+          } | null;
+          readonly scope: {
+            readonly basis: "quoted";
+            readonly value: string;
+            readonly excerpt: string;
+            readonly sourceIds: readonly (string)[];
+          } | {
+            readonly basis: "inferred";
+            readonly value: string;
+            readonly sentenceIds: readonly (string)[];
+          } | null;
+          readonly domain: {
+            readonly basis: "quoted";
+            readonly value: string;
+            readonly excerpt: string;
+            readonly sourceIds: readonly (string)[];
+          } | {
+            readonly basis: "inferred";
+            readonly value: string;
+            readonly sentenceIds: readonly (string)[];
+          } | null;
+          readonly requirementReasons: readonly ({
+            readonly requirementId: string;
+            readonly excerpt: string;
+            readonly sourceIds: readonly (string)[];
+          })[];
+          readonly impliedExpectations: readonly ({
+            readonly id: string;
+            readonly text: string;
+            readonly sentenceIds: readonly (string)[];
+          })[];
+        };
       };
     };
     readonly response: ApiSchemas["Opportunity"];
