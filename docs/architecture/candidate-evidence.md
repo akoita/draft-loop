@@ -482,7 +482,7 @@ version supports, so later steps choose from all of them, not from what a
 retrieval happened to return. The contract is
 `packages/schemas/src/accomplishment-ledger.ts`. `POST`/`GET
 /v1/workspaces/{id}/profiles/{profileId}/ledger` queue a worker build and
-read it on the hosted service; the review screen is planned (#3507).
+read it on the hosted service, and the Career profile screen shows it.
 
 **Build** (`ApplicationService.buildAccomplishmentLedger`,
 `accomplishment-ledger-build.ts`) takes the profile's newest reviewed
@@ -493,12 +493,19 @@ provider-data approval, and only a history that keeps ledgers (the hosted
 service's) can build one.
 
 **Storage** (`packages/storage/src/accomplishment-ledgers.ts`) keeps each
-ledger version once, keyed by ledger id and version, with one ledger per
-profile version: in memory for tests, and in Postgres table
+ledger version once, keyed by ledger id and version, with one built version
+per profile version: in memory for tests, and in Postgres table
 `accomplishment_ledger_versions` for the hosted service. A ledger is stale
 when its profile has a newer version (`accomplishmentLedgerIsStale`); nothing
 is rewritten. Erasing a record or an organisation removes its ledgers, and the
 record archive includes them.
+
+**Corrections** (`accomplishment-ledger-corrections.ts`) save the next version
+of the same profile version, naming its `parentVersion`. A corrected field
+holds the candidate's own words with basis `stated`; an entry can be marked
+wrong or given a usage level (CV, interview only, never say) and stays on
+record. Reads return the newest version, and agents never see an entry marked
+wrong or never-say. The route and screen controls are planned (#3530, #3531).
 
 **Derivation** (`accomplishment-ledger-derivation.ts`) makes one model call
 per subject, metered as `ledger-derivation`. Anthropic thinking is off: left

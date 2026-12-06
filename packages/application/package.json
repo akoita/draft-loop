@@ -67,6 +67,10 @@
       "types": "./src/review-edit-suggestions.ts",
       "import": "./src/review-edit-suggestions.ts"
     },
+    "./accomplishment-ledger-corrections": {
+      "types": "./src/accomplishment-ledger-corrections.ts",
+      "import": "./src/accomplishment-ledger-corrections.ts"
+    },
     "./agent-ledger-view": {
       "types": "./src/agent-ledger-view.ts",
       "import": "./src/agent-ledger-view.ts"

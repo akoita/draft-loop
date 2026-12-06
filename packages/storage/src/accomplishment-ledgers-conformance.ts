@@ -88,7 +88,20 @@ export async function expectAccomplishmentLedgerStore(
       patterns: [{ id: "p1", kind: "through-line", text: "x", entryIds: ["a1", "a2"] }],
     }),
   ).rejects.toMatchObject({ code: "invalid_ledger" });
-  expect(await store.newestForProfile("owner", "profile-1")).toEqual(second);
+
+  // A corrected version of a profile version is kept and read as the newest; a second build
+  // of that profile version still collides.
+  const corrected = fixtureAccomplishmentLedger(3, 5, { parentVersion: 2 });
+  await store.insert("owner", corrected);
+  expect(await store.newestForProfile("owner", "profile-1")).toEqual(corrected);
+  expect(await store.forProfileVersion("owner", "profile-1", 5)).toEqual(corrected);
+  expect(await store.get("owner", "ledger-1", 2)).toEqual(second);
+  await expect(store.insert("owner", fixtureAccomplishmentLedger(4, 5))).rejects.toMatchObject({
+    code: "duplicate_ledger",
+  });
+  await expect(
+    store.insert("owner", fixtureAccomplishmentLedger(3, 5, { parentVersion: 2 })),
+  ).rejects.toMatchObject({ code: "duplicate_ledger" });
 
   // Another workspace keeps its own versions.
   await store.insert("someone-else", first);
