@@ -3811,10 +3811,10 @@ export function ReviewWorkspace({
                             id={detailsId}
                             aria-labelledby={summaryId}
                           >
-                            {finding.agreement !== "author-and-critic" ? (
-                              <p className="disagreement">
-                                {t`Disagreement ·`} {finding.agreement} {t`finding`}
-                              </p>
+                            {/* Hosts mark every finding critic-only, the server's own checks
+                                included, so only a dispute says something (#3556). */}
+                            {finding.agreement === "user-disputed" ? (
+                              <p className="disagreement">{t`You disputed this finding`}</p>
                             ) : null}
                             {claim === undefined ? (
                               <p className="linked-claim">{t`No linked claim for this finding.`}</p>
