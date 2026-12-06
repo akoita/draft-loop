@@ -10397,6 +10397,103 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   color: var(--red);
 }
 
+/* The accomplishment ledger on the career profile (#3526): entries grouped by role. */
+.profile-ledger {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+.profile-ledger h3,
+.profile-ledger h4 {
+  margin: 0;
+}
+
+.profile-ledger-status:empty {
+  display: none;
+}
+
+.profile-ledger-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.profile-ledger-roles {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.profile-ledger-role {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.profile-ledger-entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.profile-ledger-entry {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-2);
+}
+
+.profile-ledger-action {
+  margin: 0 0 var(--space-2);
+  font-weight: 600;
+}
+
+.profile-ledger-entry dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px var(--space-3);
+  margin: 0;
+}
+
+.profile-ledger-entry dt {
+  color: var(--text-3);
+}
+
+.profile-ledger-entry dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-ledger-quote {
+  display: block;
+  color: var(--text-3);
+  font-size: var(--text-sm);
+  font-style: italic;
+}
+
+.profile-ledger-skill:not(:last-child)::after {
+  content: ", ";
+}
+
+.profile-ledger-tag {
+  display: inline-block;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  padding: 0 8px;
+  color: var(--text-3);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+@media (max-width: 560px) {
+  .profile-ledger-entry dl {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Suggested updates on the career profile (#3069): one card per suggestion. */
 .profile-suggestions {
   display: grid;

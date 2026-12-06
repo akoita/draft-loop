@@ -53,6 +53,13 @@ updates** scope. It reads your reviewed profile without the facts you marked
 never-say, and its suggestions wait in the same box. Only you decide
 ([agent channel](../reference/agent-channel.md#suggesting-career-profile-updates)).
 
+On the hosted service, the **Accomplishments** section lists what your
+reviewed profile's evidence supports, role by role: what you did, your part,
+its scale, its outcome and why it mattered. A quoted value shows your
+evidence's words; an inferred one is labelled. **List my accomplishments**
+queues a build, which counts as one model call, and **Update the list**
+appears once a newer review makes it stale.
+
 Usage is separate from sensitivity: usage decides where a fact may appear,
 sensitivity decides what may reach a model provider.
 
@@ -64,6 +71,8 @@ sensitivity decides what may reach a model provider.
   `packages/ui/src/profile-fact-usage.test.tsx`,
   `packages/ui/src/profile-fact-suggestions.test.tsx`,
   `apps/web/src/fact-suggestions-bridge.test.ts`,
+  `packages/ui/src/profile-ledger.test.tsx`,
+  `apps/web/src/ledger-bridge.test.ts`,
   `apps/api/src/profile-routes.test.ts`,
   `apps/api/src/fact-suggestion-routes.test.ts`,
   `apps/api/src/agent-profile-routes.test.ts`, `apps/mcp/src/profile.test.ts`,
@@ -115,7 +124,9 @@ sensitivity decides what may reach a model provider.
   outside a run; a version that has its ledger answers with it. `GET`
   reads it, says whether a newer review made it stale, and where the build
   stands. Agents read it with `get_accomplishment_ledger`, without entries
-  that touch a never-say fact. No screen shows it yet (#3507).
+  that touch a never-say fact. The web screen shows it under
+  Accomplishments, grouped by role, with a button that queues a build; it
+  cannot be corrected there yet (#3527).
 - Derivation calls the writer's model, so in sign-in mode it needs the
   candidate record's consent to send material to the writer's company. On the
   web, ticking the send approval records that consent when it is missing, and

@@ -62,6 +62,7 @@ import {
   isKnowledgeCommand,
   type PickFile,
 } from "./knowledge-bridge.js";
+import { createLedgerAnswers, hostedLedgerCapabilities, isLedgerCommand } from "./ledger-bridge.js";
 import {
   createProfileAnswers,
   hostedProfileCapabilities,
@@ -105,6 +106,7 @@ export const hostedBridgeCapabilities = [
   ...hostedApplicationFolderCapabilities,
   ...hostedFactUsageCapabilities,
   ...hostedFactSuggestionCapabilities,
+  ...hostedLedgerCapabilities,
   ...hostedKnowledgeCapabilities,
   "opportunity.create",
   "opportunity.get",
@@ -265,6 +267,7 @@ export function createHttpBridge(options: HttpBridgeOptions): NativeBridge {
   const answerFactUsage = createFactUsageAnswers(client);
   const answerCoverLetterCheck = createCoverLetterCheckAnswers(client);
   const answerFactSuggestions = createFactSuggestionAnswers(client);
+  const answerLedger = createLedgerAnswers(client);
   const answerRunTrace = createRunTraceAnswers(client);
   const answerFindingsReport = createFindingsReportAnswers(client, options.download ?? saveFile);
   const answerRequirementEvidence = createRunRequirementEvidenceAnswers(client);
@@ -322,6 +325,7 @@ export function createHttpBridge(options: HttpBridgeOptions): NativeBridge {
     if (isFactUsageCommand(command)) return answerFactUsage(command);
     if (isCoverLetterCheckCommand(command)) return answerCoverLetterCheck(command);
     if (isFactSuggestionCommand(command)) return answerFactSuggestions(command);
+    if (isLedgerCommand(command)) return answerLedger(command);
     if (isRunTraceCommand(command)) return answerRunTrace(command);
     if (isFindingsReportCommand(command)) return answerFindingsReport(command);
     if (isRunRequirementEvidenceCommand(command)) return answerRequirementEvidence(command);

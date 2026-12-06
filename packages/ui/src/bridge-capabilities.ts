@@ -27,6 +27,8 @@ export const bridgeCapabilities = [
   "fact-suggestions.list",
   "fact-suggestions.accept",
   "fact-suggestions.reject",
+  "ledger.get",
+  "ledger.build",
   "knowledge.create",
   "knowledge.open",
   "knowledge.list",

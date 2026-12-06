@@ -49,6 +49,7 @@ import {
   type ProfileGenerationProgressState,
 } from "./profile-generation-progress.js";
 import { ProfileIssueBulkStatus } from "./profile-issue-bulk-status.js";
+import { ProfileLedger } from "./profile-ledger.js";
 import {
   type CanonicalCandidateProfileOutcome,
   canReviewCanonicalCandidateProfile,
@@ -1498,6 +1499,16 @@ export function ProfileWorkspace({
           }
           onSave={save}
           onReview={review}
+        />
+      )}
+      {record === null || capabilities.ledger === undefined ? null : (
+        <ProfileLedger
+          capabilities={capabilities.ledger}
+          workspaceId={workspaceId}
+          profileId={record.profileId}
+          facts={record.facts}
+          reviewed={record.status === "reviewed"}
+          profileVersion={record.version}
         />
       )}
       <details className="profile-more">

@@ -1220,6 +1220,10 @@ msgstr "Accepted, but no revision is left: change to Reject or Override to unblo
 msgid "Accepted. Your profile now holds the change."
 msgstr "Accepted. Your profile now holds the change."
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "Accomplishments"
+msgstr "Accomplishments"
+
 #: apps/web/src/account-page.tsx
 msgid "Account"
 msgstr "Account"
@@ -1257,6 +1261,10 @@ msgstr "Acknowledged at"
 #: packages/ui/src/review.tsx
 msgid "Acknowledgement required"
 msgstr "Acknowledgement required"
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Across roles"
+msgstr "Across roles"
 
 #: packages/ui/src/connected-agents.tsx
 #: packages/ui/src/home-applications-view.tsx
@@ -1519,6 +1527,10 @@ msgstr "Allow pull requests from {0}"
 #: packages/ui/src/new-application-model.ts
 msgid "Allow Redakloop to fetch this page to continue. Nothing is fetched until you extract requirements."
 msgstr "Allow Redakloop to fetch this page to continue. Nothing is fetched until you extract requirements."
+
+#: packages/ui/src/profile-ledger-model.ts
+msgid "Allow sending your evidence to the model provider first."
+msgstr "Allow sending your evidence to the model provider first."
 
 #: apps/web/src/private-sections.tsx
 msgid "Allow this repository"
@@ -2748,6 +2760,10 @@ msgstr "Continue this run from its durable step"
 msgid "Continue to Career profile"
 msgstr "Continue to Career profile"
 
+#: packages/ui/src/profile-ledger-model.ts
+msgid "Contributed"
+msgstr "Contributed"
+
 #: packages/ui/src/project-card-facts.tsx
 msgid "Contributor"
 msgstr "Contributor"
@@ -2831,6 +2847,10 @@ msgstr "Could not load that reviewed profile version. Choose it again or load by
 #: packages/ui/src/profile.tsx
 msgid "Could not load that saved profile. Choose it again or load by name."
 msgstr "Could not load that saved profile. Choose it again or load by name."
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Counts as one model call."
+msgstr "Counts as one model call."
 
 #: apps/web/src/operator-funnel.tsx
 msgid "Counts only, from existing records: no organisation is named or shown alone, and no candidate material is read. Weeks run Monday to Sunday, UTC."
@@ -4858,6 +4878,7 @@ msgid "Independent review was not required for this run; the claimed lineages di
 msgstr "Independent review was not required for this run; the claimed lineages differ."
 
 #: packages/ui/src/opportunity-job-reading-view.tsx
+#: packages/ui/src/profile-ledger.tsx
 msgid "Inferred"
 msgstr "Inferred"
 
@@ -5218,6 +5239,10 @@ msgstr "Leave a blank line between paragraphs. Each save keeps a new version."
 msgid "Leave out passwords and other people's details."
 msgstr "Leave out passwords and other people's details."
 
+#: packages/ui/src/profile-ledger-model.ts
+msgid "Led it"
+msgstr "Led it"
+
 #: apps/web/src/application-material.tsx
 #: apps/web/src/interview-guide.tsx
 msgid "Left out"
@@ -5312,9 +5337,21 @@ msgstr "Links and technologies are combined and the period widened."
 msgid "List"
 msgstr "List"
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "List my accomplishments"
+msgstr "List my accomplishments"
+
 #: packages/ui/src/career-interview-live.tsx
 msgid "Listening"
 msgstr "Listening"
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Listing your accomplishments did not start. Try again."
+msgstr "Listing your accomplishments did not start. Try again."
+
+#: packages/ui/src/profile-ledger-model.ts
+msgid "Listing your accomplishments. This usually takes a minute or two."
+msgstr "Listing your accomplishments. This usually takes a minute or two."
 
 #: packages/ui/src/career-interview-live.tsx
 msgid "Live conversation"
@@ -5532,6 +5569,10 @@ msgstr "meaning and keywords"
 msgid "Meanwhile, these guide sections may help:"
 msgstr "Meanwhile, these guide sections may help:"
 
+#: packages/ui/src/profile-ledger-model.ts
+msgid "Measured outcome"
+msgstr "Measured outcome"
+
 #: packages/ui/src/model-profile-presentation.ts
 #: packages/ui/src/opportunity-brief-review-model.ts
 msgid "Medium"
@@ -5602,6 +5643,10 @@ msgstr "Model"
 #: apps/web/src/application-material.tsx
 msgid "Model (optional)"
 msgstr "Model (optional)"
+
+#: packages/ui/src/profile-ledger-model.ts
+msgid "Model calls are paused for maintenance. Try again later."
+msgstr "Model calls are paused for maintenance. Try again later."
 
 #: packages/ui/src/app.tsx
 msgid "Model discovery can only ask the default local server until this workspace exists, and you named a different address. Type the model id your server serves."
@@ -6338,6 +6383,10 @@ msgstr "No sent evidence for {0}"
 msgid "No sentence of the guide about you was supported by your career record, so it was refused. Add facts to your record, or allow more of them for interviews."
 msgstr "No sentence of the guide about you was supported by your career record, so it was refused. Add facts to your record, or allow more of them for interviews."
 
+#: packages/ui/src/profile-ledger-model.ts
+msgid "No stated outcome"
+msgstr "No stated outcome"
+
 #: packages/client-core/src/refusal-text.ts
 msgid "No such job brief."
 msgstr "No such job brief."
@@ -6949,6 +6998,10 @@ msgstr "Other topics, one per line"
 msgid "Out of date with your evidence"
 msgstr "Out of date with your evidence"
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "Outcome"
+msgstr "Outcome"
+
 #: packages/ui/src/model-profile-budget.tsx
 msgid "Output tokens per call"
 msgstr "Output tokens per call"
@@ -6989,6 +7042,10 @@ msgstr "Override rationale (required)"
 #: packages/ui/src/review.tsx
 msgid "Override rationale for {0}"
 msgstr "Override rationale for {0}"
+
+#: packages/ui/src/profile-ledger-model.ts
+msgid "Owned it"
+msgstr "Owned it"
 
 #: apps/web/src/records-model.ts
 msgid "Owner"
@@ -8475,6 +8532,14 @@ msgstr "Review the requirements before importing an override."
 msgid "Review this application's requirements first."
 msgstr "Review this application's requirements first."
 
+#: packages/ui/src/profile-ledger-model.ts
+msgid "Review this profile first."
+msgstr "Review this profile first."
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Review this profile to list its accomplishments."
+msgstr "Review this profile to list its accomplishments."
+
 #: packages/ui/src/review-work-tabs.tsx
 msgid "Review work"
 msgstr "Review work"
@@ -8586,6 +8651,11 @@ msgstr "Rewrites this workspace's saved run history so it takes less space. It a
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Role"
 msgstr "Role"
+
+#. placeholder {0}: entry.subjectId
+#: packages/ui/src/profile-ledger-model.ts
+msgid "Role {0}"
+msgstr "Role {0}"
 
 #: packages/ui/src/run-switcher.tsx
 msgid "round"
@@ -8950,6 +9020,10 @@ msgstr "Saving…"
 #: packages/ui/src/cover-letter-annotated-screen.tsx
 msgid "Say this your way"
 msgstr "Say this your way"
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Scale"
+msgstr "Scale"
 
 #: packages/ui/src/opportunity-job-reading.ts
 msgid "Scope"
@@ -9407,6 +9481,10 @@ msgstr "Simple"
 msgid "Skills and tools"
 msgstr "Skills and tools"
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "Skills shown"
+msgstr "Skills shown"
+
 #: packages/ui/src/career-interview-panel.tsx
 msgid "Skip this question"
 msgstr "Skip this question"
@@ -9593,6 +9671,10 @@ msgstr "Starting review…"
 #: packages/ui/src/review.tsx
 msgid "Starting review… Elapsed"
 msgstr "Starting review… Elapsed"
+
+#: packages/ui/src/profile-ledger-model.ts
+msgid "Stated outcome"
+msgstr "Stated outcome"
 
 #: packages/client-core/src/home-list-model.ts
 #: packages/ui/src/home-applications-view.tsx
@@ -10517,6 +10599,10 @@ msgstr "The letter has {0} words: aim for 250 to 350."
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "The letter is longer than {maximum} characters; shorten it to check it."
 msgstr "The letter is longer than {maximum} characters; shorten it to check it."
+
+#: packages/ui/src/profile-ledger-model.ts
+msgid "The list could not be built. Try again."
+msgstr "The list could not be built. Try again."
 
 #: packages/ui/src/career-interview-live.tsx
 msgid "The live conversation ended."
@@ -11665,6 +11751,10 @@ msgstr "Update in Career profile"
 msgid "Update profile"
 msgstr "Update profile"
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "Update the list"
+msgstr "Update the list"
+
 #: packages/ui/src/profile-status.ts
 msgid "Update the profile from my career evidence with local fixtures. Nothing is sent to a provider."
 msgstr "Update the profile from my career evidence with local fixtures. Nothing is sent to a provider."
@@ -12149,6 +12239,10 @@ msgstr "What you give"
 msgid "What you know how to do, and the tools you use."
 msgstr "What you know how to do, and the tools you use."
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "What your evidence supports, role by role. A quoted value shows your evidence's own words; an inferred one is labelled."
+msgstr "What your evidence supports, role by role. A quoted value shows your evidence's own words; an inferred one is labelled."
+
 #: apps/web/src/interview-guide.tsx
 msgid "When"
 msgstr "When"
@@ -12212,6 +12306,10 @@ msgstr "Why is one lineage on both sides acceptable? (required)"
 #: packages/ui/src/cover-letter-annotated-screen.tsx
 msgid "Why it is there"
 msgstr "Why it is there"
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Why it mattered"
+msgstr "Why it mattered"
 
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Why this priority"
@@ -12526,6 +12624,10 @@ msgstr "You're asking faster than I can keep up. Wait a minute, then ask again."
 msgid "You've reached today's questions for the assistant. It answers again tomorrow."
 msgstr "You've reached today's questions for the assistant. It answers again tomorrow."
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "Your accomplishments could not be loaded."
+msgstr "Your accomplishments could not be loaded."
+
 #: apps/web/src/account-deletion.tsx
 msgid "Your account and everything stored for it were deleted. Thank you for trying Redakloop."
 msgstr "Your account and everything stored for it were deleted. Thank you for trying Redakloop."
@@ -12665,6 +12767,10 @@ msgstr "Your email address could not be confirmed just now. Open the link again 
 msgid "Your email address is confirmed and you are on the waitlist. We will email you an invite when your place is ready."
 msgstr "Your email address is confirmed and you are on the waitlist. We will email you an invite when your place is ready."
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "Your evidence names no accomplishments yet."
+msgstr "Your evidence names no accomplishments yet."
+
 #: packages/ui/src/profile.tsx
 msgid "Your facts"
 msgstr "Your facts"
@@ -12733,6 +12839,10 @@ msgstr "Your organisation has other members, so this needs a sign-in with a seco
 msgid "Your paragraph {number}"
 msgstr "Your paragraph {number}"
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "Your part"
+msgstr "Your part"
+
 #: apps/web/src/interview-guide-model.ts
 msgid "Your pitch"
 msgstr "Your pitch"
@@ -12766,9 +12876,21 @@ msgstr "Your plan's limit is reached. Ask the owner for a bigger plan."
 msgid "Your plan's limit on runs at the same time is reached. Wait for a run to finish, then try again."
 msgstr "Your plan's limit on runs at the same time is reached. Wait for a run to finish, then try again."
 
+#: packages/ui/src/profile-ledger-model.ts
+msgid "Your plan's model calls for today are used up. Try again tomorrow."
+msgstr "Your plan's model calls for today are used up. Try again tomorrow."
+
 #: apps/web/src/credits-model.ts
 msgid "Your plan's runs for today are used. Try again later."
 msgstr "Your plan's runs for today are used. Try again later."
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Your profile was reviewed again after this list was made."
+msgstr "Your profile was reviewed again after this list was made."
+
+#: packages/ui/src/profile-ledger-model.ts
+msgid "Your profile was reviewed again while the list was being built. List them again."
+msgstr "Your profile was reviewed again while the list was being built. List them again."
 
 #: packages/ui/src/help-ask.tsx
 msgid "Your question"
