@@ -55,6 +55,36 @@ describe("case pack scorer", () => {
     expect(score.requirements.met).toBe(0);
   });
 
+  it("counts an accomplishment only when one block of the body states it", () => {
+    const split = `## Experience
+
+- Improved the payments ledger.
+- Saved 40% on hosting.
+
+## Skills
+
+Migrated, Postgres, on-call, runbook
+`;
+    expect(scoreCasePackDraft({ pack, draftMarkdown: split }).accomplishments.stated).toBe(0);
+  });
+
+  it("keeps a wrapped bullet's lines in one block", () => {
+    const wrapped = "• Cut the payments ledger\n  latency by 40%.\n";
+    expect(
+      scoreCasePackDraft({ pack, draftMarkdown: wrapped }).missed.accomplishments,
+    ).not.toContain("a1");
+  });
+
+  it("places a role at its dated line, not at an earlier mention", () => {
+    const ordered = `Senior engineer, formerly at Globex Labs.
+
+Northwind Freight | Mar 2021 – Present
+
+Globex Labs | Jan 2018 – Feb 2021
+`;
+    expect(scoreCasePackDraft({ pack, draftMarkdown: ordered }).roles.outOfOrder).toBe(0);
+  });
+
   it("counts blocking findings in the latest round of a findings report", () => {
     const score = scoreCasePackDraft({
       pack,

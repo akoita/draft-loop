@@ -38,8 +38,17 @@ The fictional example is
 | `blockingFindings`               | Errors left in the latest round; `null` without a report |
 | `missed`                         | Ids to look up in the private draft                      |
 
-Matching ignores case, accents and punctuation, and needs whole words. It is a
-proxy for meaning: read each missed id in the draft before trusting a result,
+Matching ignores case, accents and punctuation, and needs whole words.
+
+- **Accomplishments:** all phrases of an alternative must sit in one block (a
+  bullet, a paragraph or a wrapped line). Skills, education, certification and
+  language sections do not count, so a tool listed there is not an
+  accomplishment stated.
+- **Requirements:** phrases may appear anywhere in the draft.
+- **Roles:** a role sits at the first line naming its employer next to a year,
+  so an employer named in the summary does not change the order.
+
+It is a proxy for meaning: read each missed id in the draft before trusting a result,
 and add an alternative to the pack when the draft says the same thing in other
 words.
 

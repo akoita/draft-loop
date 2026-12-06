@@ -131,10 +131,51 @@ function normalize(text: string): string {
     .trim()} `;
 }
 
-function states(draft: string, item: CasePackItem): boolean {
+function states(blocks: readonly string[], item: CasePackItem): boolean {
   return item.anyOf.some((group) =>
-    group.every((phrase) => draft.includes(` ${normalize(phrase).trim()} `)),
+    blocks.some((block) =>
+      group.every((phrase) => block.includes(` ${normalize(phrase).trim()} `)),
+    ),
   );
+}
+
+/** Sections that list skills or credentials: a name there is not an accomplishment stated. */
+const listSection =
+  /skill|certif|language|education|training|course|formation|compétence|competence|langue/iu;
+
+function isHeading(line: string): boolean {
+  if (line.startsWith("#")) return true;
+  const letters = line.replace(/[^\p{L}]/gu, "");
+  return letters.length >= 3 && line.length <= 60 && letters === letters.toLocaleUpperCase("en-US");
+}
+
+/**
+ * Split a draft into blocks: a heading, a bullet or a blank line starts a new one, and a wrapped
+ * line continues the block above it. Blocks under a skills or credentials heading are left out,
+ * so an accomplishment counts only when one block of the CV's body states all of its phrases.
+ */
+function accomplishmentBlocks(markdown: string): readonly string[] {
+  const blocks: string[] = [];
+  let current: string[] = [];
+  let listed = false;
+  const close = (): void => {
+    if (current.length > 0 && !listed) blocks.push(normalize(current.join(" ")));
+    current = [];
+  };
+  for (const raw of markdown.split("\n")) {
+    const line = raw.trim();
+    if (line === "") {
+      close();
+    } else if (isHeading(line)) {
+      close();
+      listed = listSection.test(line);
+    } else {
+      if (bulletText(line) !== undefined) close();
+      current.push(line);
+    }
+  }
+  close();
+  return blocks;
 }
 
 function endKey(end: string): number {
@@ -143,11 +184,18 @@ function endKey(end: string): number {
   return Number(year) * 100 + Number(month);
 }
 
+function bulletText(line: string): string | undefined {
+  const trimmed = line.trimStart();
+  if (!/^[-*•]\s/u.test(trimmed)) return undefined;
+  const text = trimmed.slice(1).trim();
+  return text === "" ? undefined : text;
+}
+
 function bulletLines(markdown: string): readonly string[] {
   return markdown
     .split("\n")
-    .map((line) => /^\s*[-*•]\s+(.*)$/u.exec(line)?.[1]?.trim())
-    .filter((line): line is string => line !== undefined && line !== "");
+    .map(bulletText)
+    .filter((line): line is string => line !== undefined);
 }
 
 /** Count findings with severity `error` in the latest round that has findings. */
@@ -173,25 +221,38 @@ function latestBlocking(report: unknown): number | null {
   ).length;
 }
 
+/**
+ * Where a role starts: the first line naming the employer next to a year, such as its heading,
+ * else the employer's first mention. A summary that names an employer does not move its role.
+ */
+function roleAt(lowered: string, lines: readonly string[], employer: string): number {
+  const name = employer.toLocaleLowerCase("en-US");
+  let offset = 0;
+  for (const line of lines) {
+    if (line.includes(name) && /\b(?:19|20)\d{2}\b/u.test(line)) return offset + line.indexOf(name);
+    offset += line.length + 1;
+  }
+  return lowered.indexOf(name);
+}
+
 export function scoreCasePackDraft(input: {
   readonly pack: CasePack;
   readonly draftMarkdown: string;
   readonly findingsReport?: unknown;
 }): CasePackScore {
   const { pack } = input;
-  const draft = normalize(input.draftMarkdown);
+  const draft = [normalize(input.draftMarkdown)];
+  const body = accomplishmentBlocks(input.draftMarkdown);
   const missedAccomplishments = pack.accomplishments
-    .filter((item) => !states(draft, item))
+    .filter((item) => !states(body, item))
     .map(({ id }) => id);
   const missedRequirements = pack.requirements
     .filter((item) => !states(draft, item))
     .map(({ id }) => id);
 
   const lowered = input.draftMarkdown.toLocaleLowerCase("en-US");
-  const placed = pack.roles.map((role) => ({
-    role,
-    at: lowered.indexOf(role.employer.toLocaleLowerCase("en-US")),
-  }));
+  const lines = lowered.split("\n");
+  const placed = pack.roles.map((role) => ({ role, at: roleAt(lowered, lines, role.employer) }));
   const present = placed.filter(({ at }) => at >= 0).sort((left, right) => left.at - right.at);
   let outOfOrder = 0;
   for (let index = 1; index < present.length; index += 1) {
