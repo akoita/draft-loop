@@ -11,6 +11,7 @@ import { revisionFindingClassificationSchemaVersion } from "@draft-loop/schemas"
 import { type ValidationIssue, withoutJudgedUncoveredFindings } from "@draft-loop/validation";
 
 import type { CritiqueFinding } from "./index.js";
+import { omissionEvidenceId } from "./omission-finding-target.js";
 
 /*
  * Finding attribution and classification (#1108).
@@ -119,12 +120,16 @@ export function targetOf(
     readonly claimId?: string | undefined;
     readonly sectionId?: string | undefined;
     readonly requirementId?: string | undefined;
+    readonly code?: string | undefined;
+    readonly message?: string | undefined;
   },
 ): AdjudicatedTarget {
   if (finding.claimId !== undefined) return { kind: "claim", id: finding.claimId };
   if (finding.sectionId !== undefined) return { kind: "section", id: finding.sectionId };
   if (finding.requirementId !== undefined)
     return { kind: "requirement", id: finding.requirementId };
+  const evidenceId = omissionEvidenceId(finding);
+  if (evidenceId !== undefined) return { kind: "evidence", id: evidenceId };
   return { kind: "artifact", id: artifact.id };
 }
 

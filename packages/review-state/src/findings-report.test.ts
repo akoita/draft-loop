@@ -180,4 +180,28 @@ describe("findings report", () => {
     expect(csv).toHaveLength(6);
     expect(csv[4]).toContain("'=SUM(A1) reads weak");
   });
+
+  it("tells omissions apart by the evidence they name (#3471)", () => {
+    const omission = (round: number, index: number, chunkId: string) => ({
+      id: `run-1:round:${round}:finding:${index}:coverage-omitted-accomplishment`,
+      code: "coverage-omitted-accomplishment",
+      category: "coverage",
+      severity: "error",
+      message: `The CV left out "A fictional result" (${chunkId}, Engineer; serves t1). Move: add it.`,
+      decision: "pending" as const,
+    });
+    const omissions = buildFindingsReport({
+      record: {
+        ...record,
+        rounds: [
+          { number: 1, state: "revising", findings: [omission(1, 0, "c1"), omission(1, 1, "c2")] },
+          { number: 2, state: "awaiting-approval", findings: [omission(2, 0, "c2")] },
+        ],
+      },
+      run: { state: "awaiting-approval", round: 2, updatedAt: "2026-12-04T00:00:00.000Z" },
+      generatedAt: "2026-12-04T00:00:00.000Z",
+    });
+    expect(omissions.rounds[1]).toMatchObject({ number: 2, blocking: 1, gone: 1 });
+    expect(omissions.findings.at(-1)?.change).toBe("carried");
+  });
 });
