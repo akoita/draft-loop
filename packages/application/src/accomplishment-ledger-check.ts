@@ -34,7 +34,7 @@ export interface AccomplishmentLedgerCheck {
 const numberPattern = /\d+(?:[.,]\d+)*/gu;
 
 /** Numbers in a text, with thousands separators and decimal commas made uniform. */
-function numbers(text: string): readonly string[] {
+export function ledgerNumbers(text: string): readonly string[] {
   return (text.match(numberPattern) ?? []).map((value) =>
     value.replace(/[.,](?=\d{3}\b)/gu, "").replace(",", "."),
   );
@@ -62,8 +62,9 @@ export function checkAccomplishmentLedger(
         continue;
       }
       if (!context.quoteFound(field.source, field.excerpt)) quotesNotInSource.push(at);
-      const quoted = new Set(numbers(field.excerpt));
-      if (numbers(field.value).some((value) => !quoted.has(value))) numbersNotInQuote.push(at);
+      const quoted = new Set(ledgerNumbers(field.excerpt));
+      if (ledgerNumbers(field.value).some((value) => !quoted.has(value)))
+        numbersNotInQuote.push(at);
     }
   }
   return {

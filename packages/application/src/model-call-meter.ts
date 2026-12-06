@@ -1,7 +1,10 @@
 import type { BilledUsage, JsonValue, ModelResponse } from "@draft-loop/providers";
 
 /** Which job a metered call served; a fixed word, never material. */
-export type MeteredCallPurpose = "opportunity-extraction" | "profile-derivation";
+export type MeteredCallPurpose =
+  | "opportunity-extraction"
+  | "profile-derivation"
+  | "ledger-derivation";
 
 /**
  * One provider call's content-free usage (#2806): the purpose, company, model, route, tokens and
