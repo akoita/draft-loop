@@ -35,6 +35,12 @@ import {
   maximumCanonicalCandidateProfileValueLength,
 } from "@draft-loop/domain";
 import {
+  type LedgerInput,
+  type LedgerResult,
+  normalizeLedgerResult,
+  validateLedgerInput,
+} from "./accomplishment-ledger-contract.js";
+import {
   type ApplicationArchiveInput,
   type ApplicationChooseRunInput,
   type ApplicationCreateInput,
@@ -274,6 +280,14 @@ export { bridgeCapabilities };
 
 export type BridgeCapability = (typeof bridgeCapabilities)[number];
 
+export type {
+  LedgerEntryView,
+  LedgerFieldView,
+  LedgerInput,
+  LedgerPatternView,
+  LedgerResult,
+  LedgerScreenView,
+} from "./accomplishment-ledger-contract.js";
 export type {
   ApplicationFolderCreateInput,
   ApplicationFolderDeleteInput,
@@ -2638,6 +2652,8 @@ export interface BridgeCommandInputMap {
   "fact-suggestions.list": FactSuggestionListInput;
   "fact-suggestions.accept": FactSuggestionAcceptInput;
   "fact-suggestions.reject": FactSuggestionRejectInput;
+  "ledger.get": LedgerInput;
+  "ledger.build": LedgerInput;
   "run.trace": RunTraceInput;
   "run.findings-report": FindingsReportDownloadInput;
   "run.requirement-evidence": RunRequirementEvidenceInput;
@@ -2741,6 +2757,8 @@ export interface BridgeCommandOutputMap {
   "fact-suggestions.list": FactSuggestionListResult;
   "fact-suggestions.accept": FactSuggestionAcceptResult;
   "fact-suggestions.reject": FactSuggestionRejectResult;
+  "ledger.get": LedgerResult;
+  "ledger.build": LedgerResult;
   "run.trace": RunTraceResult;
   "run.findings-report": FindingsReportDownloadResult;
   "run.requirement-evidence": RunRequirementEvidenceResult;
@@ -4866,6 +4884,10 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
         type: "fact-suggestions.reject",
         input: validateFactSuggestionRejectInput(command.input) ?? invalidInput(),
       };
+    case "ledger.get":
+      return { type: "ledger.get", input: validateLedgerInput(command.input) ?? invalidInput() };
+    case "ledger.build":
+      return { type: "ledger.build", input: validateLedgerInput(command.input) ?? invalidInput() };
     case "run.trace":
       return { type: "run.trace", input: validateRunTraceInput(command.input) ?? invalidInput() };
     case "run.findings-report":
@@ -6949,6 +6971,9 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
       return normalizeFactSuggestionAcceptResult(value) ?? invalidInput();
     case "fact-suggestions.reject":
       return normalizeFactSuggestionRejectResult(value) ?? invalidInput();
+    case "ledger.get":
+    case "ledger.build":
+      return normalizeLedgerResult(value) ?? invalidInput();
     case "run.trace":
       return normalizeRunTraceResult(value) ?? invalidInput();
     case "run.findings-report":

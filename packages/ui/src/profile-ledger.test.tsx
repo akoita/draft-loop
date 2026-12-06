@@ -1,0 +1,168 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { createLedgerCapabilities } from "./accomplishment-ledger-capabilities.js";
+import {
+  type LedgerScreenView,
+  normalizeLedgerResult,
+  validateLedgerInput,
+} from "./accomplishment-ledger-contract.js";
+import type { CanonicalCandidateProfileFactResult, CapabilityPort } from "./bridge.js";
+import { ProfileLedgerView } from "./profile-ledger.js";
+import { ledgerBuildMessage, ledgerRoleGroups } from "./profile-ledger-model.js";
+
+const provenance = {
+  storeId: "store-1",
+  knowledgeBaseId: "ckb-1",
+  sourceId: "source-1",
+  versionId: "version-1",
+  kind: "candidate-provided" as const,
+};
+const facts: CanonicalCandidateProfileFactResult[] = [
+  {
+    id: "f-title",
+    category: "role",
+    field: "title",
+    value: "Platform lead",
+    provenance: [provenance],
+  },
+  {
+    id: "f-employer",
+    category: "role",
+    field: "employer",
+    value: "Acme",
+    provenance: [provenance],
+  },
+];
+
+const view: LedgerScreenView = {
+  ledger: {
+    version: 1,
+    profileVersion: 3,
+    createdAt: "2026-12-06T10:00:00.000Z",
+    entries: [
+      {
+        id: "e1",
+        subjectId: "s-acme",
+        roleFactIds: ["f-title", "f-employer"],
+        action: { value: "Moved billing to event sourcing", quote: "rebuilt billing on events" },
+        part: { value: "led", quote: "I led the rebuild" },
+        outcome: { value: "Invoices out in minutes, not days" },
+        skills: [{ value: "Event sourcing", quote: "event sourcing" }],
+        strength: "stated-outcome",
+      },
+      {
+        id: "e2",
+        subjectId: "s-other",
+        roleFactIds: ["f-missing"],
+        action: { value: "Ran the on-call rota", quote: "ran on-call" },
+        part: { value: "owned", quote: "ran on-call" },
+        skills: [],
+        strength: "activity-only",
+      },
+    ],
+    patterns: [
+      { id: "p1", kind: "through-line", text: "Owns reliability", entryIds: ["e1", "e2"] },
+    ],
+  },
+  stale: false,
+  reviewedVersion: 3,
+};
+
+function render(overrides: Partial<Parameters<typeof ProfileLedgerView>[0]> = {}): string {
+  return renderToStaticMarkup(
+    <ProfileLedgerView
+      view={view}
+      facts={facts}
+      reviewed={true}
+      busy={false}
+      problem={undefined}
+      onBuild={() => undefined}
+      {...overrides}
+    />,
+  );
+}
+
+describe("the accomplishment ledger on the career profile", () => {
+  it("groups entries by role, named from the profile facts", () => {
+    const groups = ledgerRoleGroups(view.ledger?.entries ?? [], facts);
+    expect(groups.map((group) => group.title)).toEqual(["Platform lead · Acme", "Role s-other"]);
+  });
+
+  it("shows quotes for quoted values and labels inferred ones", () => {
+    const html = render();
+    expect(html).toContain("Platform lead · Acme");
+    expect(html).toContain("rebuilt billing on events");
+    expect(html).toContain("Led it");
+    expect(html).toMatch(
+      /Invoices out in minutes, not days <span class="profile-ledger-tag">Inferred/u,
+    );
+    expect(html).toContain("Owns reliability");
+    expect(html).not.toContain("List my accomplishments");
+  });
+
+  it("offers a build when there is no list, and only for a reviewed profile", () => {
+    expect(render({ view: null })).toContain("List my accomplishments");
+    const unreviewed = render({ view: null, reviewed: false });
+    expect(unreviewed).not.toContain("List my accomplishments");
+    expect(unreviewed).toContain("Review this profile to list its accomplishments.");
+  });
+
+  it("offers an update when the list is stale", () => {
+    const html = render({ view: { ...view, stale: true } });
+    expect(html).toContain("Update the list");
+    expect(html).toContain("reviewed again after this list was made");
+  });
+
+  it("says a build is running and disables the button", () => {
+    const html = render({
+      view: { stale: false, reviewedVersion: 3, build: { status: "pending" } },
+    });
+    expect(html).toContain("Listing your accomplishments.");
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>List my accomplishments/u);
+  });
+
+  it("names why a build stopped", () => {
+    expect(
+      ledgerBuildMessage({ stale: false, build: { status: "done", outcome: "paused" } }),
+    ).toMatch(/paused/u);
+    expect(ledgerBuildMessage({ stale: false, build: { status: "done", outcome: "built" } })).toBe(
+      undefined,
+    );
+  });
+});
+
+describe("the ledger bridge contract", () => {
+  it("accepts a screen view and an empty answer", () => {
+    expect(normalizeLedgerResult({ workspaceId: "w", profileId: "p", view })?.view).toEqual(view);
+    expect(normalizeLedgerResult({ workspaceId: "w", profileId: "p", view: null })?.view).toBe(
+      null,
+    );
+  });
+
+  it("refuses source details and malformed fields", () => {
+    const leaked = structuredClone(view) as unknown as {
+      ledger: { entries: Record<string, unknown>[] };
+    };
+    (leaked.ledger.entries[0] as Record<string, unknown>).action = {
+      value: "x",
+      quote: "y",
+      source: provenance,
+    };
+    expect(normalizeLedgerResult({ workspaceId: "w", profileId: "p", view: leaked })).toBe(
+      undefined,
+    );
+    expect(validateLedgerInput({ workspaceId: "w", profileId: "p", extra: 1 })).toBe(undefined);
+  });
+
+  it("offers capabilities only when the host has both commands", () => {
+    const port = (commands: readonly string[]) =>
+      ({
+        hasCapability: (command: string) => commands.includes(command),
+      }) as unknown as CapabilityPort;
+    const unwrap = <Value,>(result: { ok: true; value: Value }) => result.value;
+    expect(createLedgerCapabilities(port(["ledger.get"]), unwrap as never)).toBe(undefined);
+    expect(
+      createLedgerCapabilities(port(["ledger.get", "ledger.build"]), unwrap as never),
+    ).toBeDefined();
+  });
+});

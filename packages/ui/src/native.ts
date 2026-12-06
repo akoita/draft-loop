@@ -1,5 +1,9 @@
 import type { ModelProfileReferences } from "@draft-loop/application/model-profile-selection";
 import { t } from "@lingui/core/macro";
+import {
+  createLedgerCapabilities,
+  type LedgerCapabilities,
+} from "./accomplishment-ledger-capabilities.js";
 import type { ApplicationImportResult, ApplicationSummaryView } from "./application-contract.js";
 import {
   type ApplicationFolderCapabilities,
@@ -225,6 +229,8 @@ export interface HostProfileCapabilities {
   readonly factUsage?: FactUsageCapabilities;
   /** Suggested profile updates (#3069); absent on a host without them. */
   readonly factSuggestions?: FactSuggestionCapabilities;
+  /** The accomplishment ledger (#3526); absent on a host without one. */
+  readonly ledger?: LedgerCapabilities;
 }
 
 export interface HostKnowledgeCapabilities {
@@ -456,6 +462,7 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
   const applicationFolders = createApplicationFolderCapabilities(capabilityPort, unwrap);
   const factUsage = createFactUsageCapabilities(capabilityPort, unwrap);
   const factSuggestions = createFactSuggestionCapabilities(capabilityPort, unwrap);
+  const ledger = createLedgerCapabilities(capabilityPort, unwrap);
   const runTrace = createRunTraceCapabilities(capabilityPort, unwrap);
   const findingsReport = createFindingsReportCapabilities(capabilityPort, unwrap);
   const runRequirementEvidence = createRunRequirementEvidenceCapabilities(capabilityPort, unwrap);
@@ -624,6 +631,7 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
     ...(applicationFolders === undefined ? {} : { applicationFolders }),
     ...(factUsage === undefined ? {} : { factUsage }),
     ...(factSuggestions === undefined ? {} : { factSuggestions }),
+    ...(ledger === undefined ? {} : { ledger }),
     ...(runTrace === undefined ? {} : { runTrace }),
     ...(findingsReport === undefined ? {} : { findingsReport }),
     ...(runRequirementEvidence === undefined ? {} : { runRequirementEvidence }),
