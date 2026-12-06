@@ -480,8 +480,9 @@ run without a profile.
 An **accomplishment ledger** lists every accomplishment one reviewed profile
 version supports, so later steps choose from all of them, not from what a
 retrieval happened to return. The contract is
-`packages/schemas/src/accomplishment-ledger.ts`. Queuing the build as a
-worker job and the review screen are planned (#3520, #3507).
+`packages/schemas/src/accomplishment-ledger.ts`. The worker builds it
+from a queued job (#3520); the API route and the review screen are planned
+(#3522, #3507).
 
 **Build** (`ApplicationService.buildAccomplishmentLedger`,
 `accomplishment-ledger-build.ts`) takes the profile's newest reviewed

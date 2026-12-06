@@ -15,7 +15,7 @@ import {
 import { approvalEmailNotifier } from "./approval-email-wiring.js";
 import { runBetaRetention } from "./beta-retention-wiring.js";
 import { openTenantBlobs } from "./blob-backend.js";
-import { claudeRefusalFallbackSetting } from "./claude-refusal-fallback.js";
+import { claudeRefusalFallbackSetting, modelCallsPaused } from "./claude-refusal-fallback.js";
 import { readWorkerConfig } from "./config.js";
 import { embeddingModelReadiness } from "./embedding-model.js";
 import { failedCallLines } from "./failed-call-logging.js";
@@ -245,6 +245,19 @@ const worker = await startWorker({
     // Ids, flags and the outcome's fixed words only: no candidate material.
     onOutcome: (job, outcome) =>
       console.info(logLine("INFO", "profile derivation finished", { ...job, ...outcome })),
+  },
+  // A reviewed profile version's accomplishment ledger is built here once queued (#3520).
+  ledgers: {
+    serviceFor: (job) => serviceFor(job.tenantId),
+    workspaceRoot,
+    allowProviderData: config.allowProviderData,
+    // The ledger calls only the author's model, like a profile derivation.
+    ...(authorConsentFor === undefined ? {} : { consentFor: authorConsentFor }),
+    recordErased,
+    modelCallsPaused: modelCallsPaused(process.env),
+    // Ids, counts and the outcome's word only: no candidate material.
+    onOutcome: (job, outcome, detail) =>
+      console.info(logLine("INFO", "ledger build finished", { ...job, outcome, ...detail })),
   },
   // A saved cover letter gets one critic pass here once the API queues it (#2525).
   reviews: {

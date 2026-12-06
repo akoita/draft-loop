@@ -186,9 +186,9 @@ sequenceDiagram
   and `grantRunQueueAccess` gives the runtime role table and function access
   only.
 
-### Brief, profile and material review jobs
+### Brief, profile, material review and ledger jobs
 
-The same queue carries three other jobs. Their payloads hold ids and the
+The same queue carries four other jobs. Their payloads hold ids and the
 person's choices only.
 
 - **Brief extraction.** A live workspace's brief made from job text is saved
@@ -214,6 +214,11 @@ person's choices only.
   author's company are skipped without a call, and one failed attempt is
   retried once. Saving a cover letter queues it, and
   `GET .../material/:materialId/review` reads its state.
+- **Ledger build.** The accomplishment ledger of one reviewed profile version
+  (#3520), one job per version with one retry. The worker checks erasure, the
+  author company's consent and the model call switch before any call, ends as
+  `superseded` when a newer version was reviewed, and as `kept` when the
+  version already has its ledger. Nothing queues it yet (#3522).
 - **Derivation routes.** `/v1/workspaces/:id/profiles/:profileId/derivation`
   starts (POST), reads (GET) and cancels (DELETE) a derivation. A start needs
   the record's transmission consent in sign-in mode. The profile's own routes

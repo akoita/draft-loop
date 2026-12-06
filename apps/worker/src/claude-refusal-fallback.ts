@@ -87,3 +87,20 @@ export function claudeRefusalFallbackSetting(
   }
   return { ...config, allowed: refusalFallbackAllowed(read) };
 }
+
+/**
+ * Whether the operator paused metered model calls, from the same switch as the API. A worker
+ * job checks it as it is claimed; an unreadable switch keeps calls running, as in the API.
+ */
+export function modelCallsPaused(
+  env: NodeJS.ProcessEnv,
+  options: Parameters<typeof readModelCallSwitchReader>[1] = {},
+): () => Promise<boolean> {
+  let read: ModelCallSwitchReader;
+  try {
+    read = readModelCallSwitchReader(env, options);
+  } catch (error) {
+    throw new WorkerConfigError((error as Error).message, { cause: error });
+  }
+  return async () => (await read()).paused;
+}
