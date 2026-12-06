@@ -1,6 +1,7 @@
 import type { ContextSnapshot } from "@draft-loop/domain";
 import type { CoverageJudgementPlanner } from "@draft-loop/orchestrator";
 import type { RetrievalPort } from "@draft-loop/storage";
+import { runRoleFrameLoader } from "./author-role-presence.js";
 import type { CandidateKnowledgeSensitivityExclusions } from "./candidate-knowledge-sensitivity-exclusion.js";
 import type { EmbeddingModelTier } from "./embedding-model-install.js";
 import {
@@ -71,6 +72,7 @@ export function runEngineTail(
         ),
         recordCallEvidence: runCallEvidenceRecorder(storage, workspaceId, retrieval),
         ...withSelection(selectionHook(retrieval, storage, workspaceId)),
+        ...withRoleFrame(runRoleFrameLoader(storage, workspaceId, retrieval?.selectionContext)),
       },
       runRequirementEvidenceGradeHook(retrieval, storage, workspaceId),
       preferredEvidenceFromMap(retrieval?.requirementEvidenceMap),
@@ -118,6 +120,9 @@ function withEvidenceGrade(
     ...(criticMapEvidence === undefined ? {} : { criticMapEvidence }),
   };
 }
+
+const withRoleFrame = (roleFrame: RunRecorders["roleFrame"]) =>
+  roleFrame === undefined ? {} : { roleFrame };
 
 const withSelection = (cvSelection: RunRecorders["cvSelection"]) =>
   cvSelection === undefined ? {} : { cvSelection };

@@ -18,6 +18,7 @@ import { resetAuthorRevisionMemoryForTests } from "./author-revision-memory.js";
 import { createLocalApplicationDriver } from "./local.js";
 import { evidenceReferenceTableInstructions } from "./provider-artifact-input.js";
 import { createProviderAuthorAgent } from "./provider-author-agent.js";
+import { buildRoleFrame } from "./role-frame.js";
 
 const evidence: readonly ScoredEvidenceChunk[] = [
   {
@@ -463,6 +464,22 @@ describe("provider author agent grounded blocks", () => {
       }),
     ]);
     expect(JSON.stringify(execution.outputFindings)).not.toContain("2023");
+  });
+
+  it("blocks a draft whose Experience leaves out a dated role of the frame (#3483)", async () => {
+    const roleFrame = async () =>
+      buildRoleFrame([
+        { id: "r1", subjectId: "s1", category: "role", value: "Analyst" },
+        { id: "e1", subjectId: "s1", category: "employer", value: "Northwind" },
+        { id: "d1", subjectId: "s1", category: "date", value: "2012 to 2015" },
+      ] as never);
+    const { author } = agent([twoBlockProposal()], context, { roleFrame });
+
+    const execution = await author.execute(request("run-1"));
+
+    expect(execution.outputFindings).toContainEqual(
+      expect.objectContaining({ code: "experience-role-missing", severity: "error" }),
+    );
   });
 
   it("adds no warning when every block is grounded", async () => {
