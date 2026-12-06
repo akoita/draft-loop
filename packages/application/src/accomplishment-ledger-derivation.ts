@@ -6,8 +6,8 @@
  * passes `checkAccomplishmentLedger`.
  */
 import type {
-  CanonicalCandidateProfileFact,
   CanonicalCandidateProfileProvenanceReference,
+  CanonicalCandidateProfileFact as ProfileFactRecord,
 } from "@draft-loop/schemas";
 import {
   type AccomplishmentLedger,
@@ -31,6 +31,11 @@ import {
 import { checkAccomplishmentLedger, ledgerNumbers } from "./accomplishment-ledger-check.js";
 
 /** One pinned source the ledger may quote: its exact version and its full text. */
+/** A profile fact as stored or as the domain reads it: either may come in. */
+type CanonicalCandidateProfileFact = Readonly<Omit<ProfileFactRecord, "provenance">> & {
+  readonly provenance: readonly Readonly<ProfileFactRecord["provenance"][number]>[];
+};
+
 export interface AccomplishmentLedgerSource {
   readonly reference: CanonicalCandidateProfileProvenanceReference;
   readonly text: string;

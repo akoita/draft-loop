@@ -480,8 +480,16 @@ run without a profile.
 An **accomplishment ledger** lists every accomplishment one reviewed profile
 version supports, so later steps choose from all of them, not from what a
 retrieval happened to return. The contract is
-`packages/schemas/src/accomplishment-ledger.ts`. Building it as a worker
-job and the review screen are planned (#3518, #3507).
+`packages/schemas/src/accomplishment-ledger.ts`. Queuing the build as a
+worker job and the review screen are planned (#3520, #3507).
+
+**Build** (`ApplicationService.buildAccomplishmentLedger`,
+`accomplishment-ledger-build.ts`) takes the profile's newest reviewed
+version and sends only the source versions its facts cite, read through the
+same selection and sensitivity filtering as profile derivation. A version that
+already has a ledger gets it back with no model call. It needs the person's
+provider-data approval, and only a history that keeps ledgers (the hosted
+service's) can build one.
 
 **Storage** (`packages/storage/src/accomplishment-ledgers.ts`) keeps each
 ledger version once, keyed by ledger id and version, with one ledger per
