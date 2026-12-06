@@ -313,3 +313,11 @@ Runs read only the source versions a workspace selects; see
 Human approval is mandatory before an artifact is exported. Redakloop can help
 prepare a CV, but the candidate remains responsible for factual review, final
 approval, and every action beyond it.
+
+## Credits
+
+The interface, the brand and the public pages were designed with the help of
+two Google Labs tools, among others:
+[Stitch](https://stitch.withgoogle.com/) for screen layouts and
+[Pomelli](https://labs.google.com/pomelli/) for the brand identity and the
+images on the [About page](https://redakloop.com/about/).
