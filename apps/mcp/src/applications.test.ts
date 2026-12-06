@@ -254,6 +254,7 @@ describe("application tools", () => {
       url: "https://jobs.example.test/1",
       saved_at: "2030-01-04T00:00:00.000Z",
       ai_instructions: [],
+      job_reading: null,
     });
     expect(requests.map((request) => request.method)).toEqual(["GET"]);
     await client.close();
@@ -283,6 +284,49 @@ describe("application tools", () => {
       }),
     );
     expect(job).toMatchObject({ ai_instructions: [instruction] });
+    await client.close();
+  });
+
+  it("pass on how the newest brief read the posting", async () => {
+    const reading = {
+      sentences: [
+        {
+          id: "reading-sentence-1",
+          sourceId: "source-1",
+          text: "Run the ledger platform.",
+          class: "responsibility",
+        },
+      ],
+      mission: {
+        basis: "quoted",
+        value: "Run the ledger platform",
+        excerpt: "Run the ledger platform.",
+        sourceIds: ["source-1"],
+      },
+      seniority: null,
+      scope: null,
+      domain: { basis: "inferred", value: "Payments", sentenceIds: ["reading-sentence-1"] },
+      requirementReasons: [],
+      impliedExpectations: [],
+    };
+    const { config } = scriptedServer({
+      [`GET ${base}/applications/app_fixture_0001/job`]: json({
+        origin: "pasted-text",
+        text: "A fictional job.",
+        url: null,
+        savedAt: null,
+        earlier: null,
+        jobReading: reading,
+      }),
+    });
+    const client = await connect(config);
+    const job = parsed(
+      await client.callTool({
+        name: "get_job_text",
+        arguments: { application_id: "app_fixture_0001" },
+      }),
+    );
+    expect(job).toMatchObject({ job_reading: reading });
     await client.close();
   });
 

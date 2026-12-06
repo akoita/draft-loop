@@ -350,6 +350,7 @@ describe("application lifecycle", () => {
       copySource: null,
       earlier: null,
       aiInstructions: null,
+      jobReading: null,
     });
     expect(await read("page")).toEqual({
       origin: "url",
@@ -359,6 +360,7 @@ describe("application lifecycle", () => {
       copySource: null,
       earlier: null,
       aiInstructions: null,
+      jobReading: null,
     });
     expect(await read("saved")).toEqual({
       origin: "url",
@@ -368,6 +370,7 @@ describe("application lifecycle", () => {
       copySource: "page",
       earlier: { text: "Platform Engineer", savedAt: "2030-01-04T00:00:00.000Z" },
       aiInstructions: null,
+      jobReading: null,
     });
     expect(await read("file")).toEqual({
       origin: "unavailable",
@@ -377,6 +380,7 @@ describe("application lifecycle", () => {
       copySource: null,
       earlier: null,
       aiInstructions: null,
+      jobReading: null,
     });
   });
 });

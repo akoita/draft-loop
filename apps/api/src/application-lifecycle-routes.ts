@@ -5,6 +5,7 @@ import {
   maximumChosenRunReasonLength,
 } from "@draft-loop/application";
 import { choosableModelProfileEfforts } from "@draft-loop/application/model-profile-catalog";
+import { jobReadingSchema } from "@draft-loop/schemas";
 import {
   applicationIdSchema,
   applicationNameSchema,
@@ -138,6 +139,12 @@ export const applicationJobSchema = z
     aiInstructions: jobAdInstructionsSchema
       .nullable()
       .describe("Instructions written for AI tools in the job ad, or null when it has none."),
+    jobReading: jobReadingSchema
+      .nullable()
+      .optional()
+      .describe(
+        "How the newest job brief read the whole job ad (#3491): each sentence's class, the role's mission, seniority, scope and domain, and why each requirement matters. Null when the brief has no reading.",
+      ),
   })
   .meta({ id: "ApplicationJob" });
 
@@ -386,7 +393,17 @@ export function registerApplicationLifecycleRoutes(
       const { workspaceId, applicationId } = request.params;
       const view = await existing(workspaceId, applicationId, reply);
       if (view === undefined) return reply;
-      return applicationJob(view);
+      const newest = [...view.briefs].sort((left, right) =>
+        right.createdAt.localeCompare(left.createdAt),
+      )[0];
+      const brief =
+        newest === undefined
+          ? undefined
+          : await service.getOpportunity({
+              root: workspaceRoot(workspaceId),
+              briefId: newest.briefId,
+            });
+      return { ...applicationJob(view), jobReading: brief?.brief.jobReading ?? null };
     },
   );
 }
