@@ -38,6 +38,8 @@ export interface DigestQuality {
 }
 
 interface QualitySpan {
+  /** The run the span belongs to; spans without one are never treated as repeats. */
+  readonly runId?: string;
   readonly name: RunSpanName;
   readonly attributes: RunSpanAttributes;
 }
@@ -56,9 +58,16 @@ const round = (value: number, places = 4): number => {
 /** Reduces one day's spans to its quality section. */
 export function digestQuality(spans: readonly QualitySpan[]): DigestQuality {
   const pairs = new Map<string, DigestQualityPair>();
+  // A run job delivered twice can record the same arrival at review twice (#3510): count it once.
+  const arrivals = new Set<string>();
   for (const span of spans) {
     if (span.name !== "evaluate_run") continue;
     const a = span.attributes;
+    if (span.runId !== undefined) {
+      const arrival = `${span.runId}\u0000${String(a["draftloop.round"])}`;
+      if (arrivals.has(arrival)) continue;
+      arrivals.add(arrival);
+    }
     const authorModel = text(a["draftloop.quality.author_model"]);
     const criticModel = text(a["gen_ai.request.model"]);
     const key = `${authorModel}\u0000${criticModel}`;

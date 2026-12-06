@@ -57,6 +57,21 @@ describe("digestQuality", () => {
     });
   });
 
+  it("counts a run's arrival at review once when its job recorded it twice (#3510)", () => {
+    const arrival = {
+      runId: "run-a",
+      ...evaluated({ "draftloop.round": 2, "draftloop.estimated_usd": 0.3 }),
+    };
+    const quality = digestQuality([
+      arrival,
+      arrival,
+      { ...arrival, attributes: { ...arrival.attributes, "draftloop.round": 3 } },
+      { runId: "run-b", ...evaluated({ "draftloop.round": 2 }) },
+    ]);
+    expect(quality.runs).toBe(3);
+    expect(quality.pairs[0]).toMatchObject({ runs: 3, estimatedUsd: 0.6 });
+  });
+
   it("is empty on a day with no evaluated run", () => {
     expect(digestQuality([])).toEqual({
       runs: 0,
