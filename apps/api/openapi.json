@@ -29219,6 +29219,445 @@
                           ],
                           "additionalProperties": false
                         }
+                      },
+                      "jobReading": {
+                        "type": "object",
+                        "properties": {
+                          "sentences": {
+                            "minItems": 1,
+                            "maxItems": 256,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 120
+                                },
+                                "sourceId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 120
+                                },
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 2000
+                                },
+                                "class": {
+                                  "type": "string",
+                                  "enum": [
+                                    "responsibility",
+                                    "must-have",
+                                    "nice-to-have",
+                                    "context",
+                                    "not-a-requirement"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "sourceId",
+                                "text",
+                                "class"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "mission": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "basis": {
+                                    "type": "string",
+                                    "enum": [
+                                      "quoted"
+                                    ]
+                                  },
+                                  "value": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "excerpt": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 300
+                                  },
+                                  "sourceIds": {
+                                    "minItems": 1,
+                                    "maxItems": 64,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 120
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "basis",
+                                  "value",
+                                  "excerpt",
+                                  "sourceIds"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "basis": {
+                                    "type": "string",
+                                    "enum": [
+                                      "inferred"
+                                    ]
+                                  },
+                                  "value": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 2000
+                                  },
+                                  "sentenceIds": {
+                                    "minItems": 1,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 120
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "basis",
+                                  "value",
+                                  "sentenceIds"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          },
+                          "seniority": {
+                            "anyOf": [
+                              {
+                                "oneOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "basis": {
+                                        "type": "string",
+                                        "enum": [
+                                          "quoted"
+                                        ]
+                                      },
+                                      "value": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 2000
+                                      },
+                                      "excerpt": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 300
+                                      },
+                                      "sourceIds": {
+                                        "minItems": 1,
+                                        "maxItems": 64,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 120
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "basis",
+                                      "value",
+                                      "excerpt",
+                                      "sourceIds"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "basis": {
+                                        "type": "string",
+                                        "enum": [
+                                          "inferred"
+                                        ]
+                                      },
+                                      "value": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 2000
+                                      },
+                                      "sentenceIds": {
+                                        "minItems": 1,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 120
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "basis",
+                                      "value",
+                                      "sentenceIds"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "scope": {
+                            "anyOf": [
+                              {
+                                "oneOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "basis": {
+                                        "type": "string",
+                                        "enum": [
+                                          "quoted"
+                                        ]
+                                      },
+                                      "value": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 2000
+                                      },
+                                      "excerpt": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 300
+                                      },
+                                      "sourceIds": {
+                                        "minItems": 1,
+                                        "maxItems": 64,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 120
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "basis",
+                                      "value",
+                                      "excerpt",
+                                      "sourceIds"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "basis": {
+                                        "type": "string",
+                                        "enum": [
+                                          "inferred"
+                                        ]
+                                      },
+                                      "value": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 2000
+                                      },
+                                      "sentenceIds": {
+                                        "minItems": 1,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 120
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "basis",
+                                      "value",
+                                      "sentenceIds"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "domain": {
+                            "anyOf": [
+                              {
+                                "oneOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "basis": {
+                                        "type": "string",
+                                        "enum": [
+                                          "quoted"
+                                        ]
+                                      },
+                                      "value": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 2000
+                                      },
+                                      "excerpt": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 300
+                                      },
+                                      "sourceIds": {
+                                        "minItems": 1,
+                                        "maxItems": 64,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 120
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "basis",
+                                      "value",
+                                      "excerpt",
+                                      "sourceIds"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "basis": {
+                                        "type": "string",
+                                        "enum": [
+                                          "inferred"
+                                        ]
+                                      },
+                                      "value": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 2000
+                                      },
+                                      "sentenceIds": {
+                                        "minItems": 1,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 120
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "basis",
+                                      "value",
+                                      "sentenceIds"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "requirementReasons": {
+                            "maxItems": 256,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "requirementId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 120
+                                },
+                                "excerpt": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 300
+                                },
+                                "sourceIds": {
+                                  "minItems": 1,
+                                  "maxItems": 64,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 120
+                                  }
+                                }
+                              },
+                              "required": [
+                                "requirementId",
+                                "excerpt",
+                                "sourceIds"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "impliedExpectations": {
+                            "maxItems": 256,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 120
+                                },
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 2000
+                                },
+                                "sentenceIds": {
+                                  "minItems": 1,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 120
+                                  }
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "text",
+                                "sentenceIds"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "sentences",
+                          "mission",
+                          "seniority",
+                          "scope",
+                          "domain",
+                          "requirementReasons",
+                          "impliedExpectations"
+                        ],
+                        "additionalProperties": false
                       }
                     },
                     "additionalProperties": false

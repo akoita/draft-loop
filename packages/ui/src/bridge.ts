@@ -1967,6 +1967,8 @@ export interface OpportunityEditPatch {
   readonly priorities?: readonly OpportunityPriorityInput[];
   readonly candidateInstructions?: OpportunityCandidateInstructionsPatch;
   readonly issues?: readonly OpportunityIssueInput[];
+  /** The brief's job reading with the person's corrections, such as a sentence's class. */
+  readonly jobReading?: JobReadingResult;
 }
 
 export interface OpportunityEditInput {
@@ -2030,6 +2032,7 @@ const opportunityEditPatchKeys = inputKeys<OpportunityEditPatch>()([
   "priorities",
   "candidateInstructions",
   "issues",
+  "jobReading",
 ]);
 const opportunityEditKeys = inputKeys<OpportunityEditInput>()([
   "workspaceId",
@@ -4272,6 +4275,9 @@ function validateOpportunityEditPatch(value: unknown): OpportunityEditPatch {
     ...(priorities === undefined ? {} : { priorities }),
     ...(candidateInstructions === undefined ? {} : { candidateInstructions }),
     ...(issues === undefined ? {} : { issues }),
+    ...(input.jobReading === undefined
+      ? {}
+      : { jobReading: normalizeJobReading(input.jobReading, invalidInput) }),
   };
 }
 

@@ -2,10 +2,53 @@ import { t } from "@lingui/core/macro";
 import {
   type JobReadingAspectResult,
   type JobReadingResult,
+  type JobReadingSentenceClass,
   jobReadingAspects,
   jobReadingClassLabel,
+  jobReadingClassOptionLabel,
+  jobReadingSentenceClasses,
   jobReadingSentenceGroups,
 } from "./opportunity-job-reading.js";
+
+/** The staged corrections while the brief is being edited; absent when it is read-only. */
+export interface JobReadingCorrection {
+  readonly sentenceClasses: Readonly<Record<string, JobReadingSentenceClass>>;
+  readonly busy: boolean;
+  readonly onSentenceClass: (sentenceId: string, sentenceClass: JobReadingSentenceClass) => void;
+}
+
+/** Every sentence in posting order, each with a choice of class, so a change never moves it. */
+function SentenceClassList({
+  reading,
+  correction,
+}: {
+  readonly reading: JobReadingResult;
+  readonly correction: JobReadingCorrection;
+}) {
+  return (
+    <ol className="brief-reading-list">
+      {reading.sentences.map((sentence, index) => (
+        <li className="brief-reading-sentence" key={sentence.id}>
+          <span>{sentence.text}</span>
+          <select
+            value={correction.sentenceClasses[sentence.id] ?? sentence.class}
+            disabled={correction.busy}
+            aria-label={t`Kind of sentence ${index + 1}`}
+            onChange={(event) =>
+              correction.onSentenceClass(sentence.id, event.target.value as JobReadingSentenceClass)
+            }
+          >
+            {jobReadingSentenceClasses.map((value) => (
+              <option key={value} value={value}>
+                {jobReadingClassOptionLabel(value)}
+              </option>
+            ))}
+          </select>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 function AspectValue({ aspect }: { readonly aspect: JobReadingAspectResult }) {
   return aspect.basis === "quoted" ? (
@@ -24,7 +67,13 @@ function AspectValue({ aspect }: { readonly aspect: JobReadingAspectResult }) {
 }
 
 /** How the brief read the whole posting: the role's aspects, implied expectations, classed sentences. */
-export function JobReadingSection({ reading }: { readonly reading: JobReadingResult }) {
+export function JobReadingSection({
+  reading,
+  correction,
+}: {
+  readonly reading: JobReadingResult;
+  readonly correction?: JobReadingCorrection;
+}) {
   const groups = jobReadingSentenceGroups(reading);
   return (
     <section aria-labelledby="brief-reading-title">
@@ -59,18 +108,23 @@ export function JobReadingSection({ reading }: { readonly reading: JobReadingRes
         <summary>
           {t`Every sentence of the job text, by kind (${reading.sentences.length})`}
         </summary>
-        {groups.map(({ sentenceClass, sentences }) => (
-          <div className="brief-reading-group" key={sentenceClass}>
-            <h4 className="brief-excerpt-label">
-              {jobReadingClassLabel(sentenceClass)} ({sentences.length})
-            </h4>
-            <ul className="brief-reading-list">
-              {sentences.map((sentence) => (
-                <li key={sentence.id}>{sentence.text}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        {correction === undefined ? null : (
+          <SentenceClassList reading={reading} correction={correction} />
+        )}
+        {correction !== undefined
+          ? null
+          : groups.map(({ sentenceClass, sentences }) => (
+              <div className="brief-reading-group" key={sentenceClass}>
+                <h4 className="brief-excerpt-label">
+                  {jobReadingClassLabel(sentenceClass)} ({sentences.length})
+                </h4>
+                <ul className="brief-reading-list">
+                  {sentences.map((sentence) => (
+                    <li key={sentence.id}>{sentence.text}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
       </details>
     </section>
   );

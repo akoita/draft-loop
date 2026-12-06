@@ -200,5 +200,23 @@ describe("job reading through an edit", () => {
     );
     expect(edited.jobReading?.requirementReasons).toEqual([]);
     expect(edited.jobReading?.sentences).toHaveLength(3);
+
+    const kept = edited.jobReading;
+    if (kept === undefined) throw new Error("expected a reading");
+    const corrected = editOpportunityDraft(
+      edited,
+      {
+        jobReading: {
+          ...kept,
+          sentences: kept.sentences.map((sentence, index) =>
+            index === 0 ? { ...sentence, class: "not-a-requirement" } : sentence,
+          ),
+        },
+      },
+      "2026-12-06T10:02:00.000Z",
+    );
+    expect(corrected.version).toBe(edited.version + 1);
+    expect(corrected.jobReading?.sentences[0]?.class).toBe("not-a-requirement");
+    expect(corrected.requirements).toEqual(edited.requirements);
   });
 });

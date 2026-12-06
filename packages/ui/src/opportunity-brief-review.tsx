@@ -29,8 +29,9 @@ import {
   saveBriefEdits,
   savedBriefNote,
   setRequirementPriority,
+  setSentenceClass,
 } from "./opportunity-brief-review-model.js";
-import { jobReadingReasonFor } from "./opportunity-job-reading.js";
+import { type JobReadingSentenceClass, jobReadingReasonFor } from "./opportunity-job-reading.js";
 import { JobReadingSection } from "./opportunity-job-reading-view.js";
 import { useModalFocusTrap } from "./review.js";
 
@@ -57,6 +58,8 @@ export interface OpportunityBriefReviewViewProps {
   /** Stages the employer the person typed for a brief that names none. */
   readonly onEmployer?: (employer: string) => void;
   readonly onPriority: (id: string, priority: RequirementPriority) => void;
+  /** Stages a new class for one sentence of the job reading. */
+  readonly onSentenceClass?: (sentenceId: string, sentenceClass: JobReadingSentenceClass) => void;
   readonly onDrop: (id: string) => void;
   readonly onRestore: (id: string) => void;
   readonly onAcknowledge: (id: string) => void;
@@ -309,7 +312,18 @@ export function OpportunityBriefReviewView(props: OpportunityBriefReviewViewProp
               </p>
             )}
             {record.jobReading === undefined ? null : (
-              <JobReadingSection reading={record.jobReading} />
+              <JobReadingSection
+                reading={record.jobReading}
+                {...(edit === null || props.onSentenceClass === undefined
+                  ? {}
+                  : {
+                      correction: {
+                        sentenceClasses: edit.sentenceClasses,
+                        busy: pending,
+                        onSentenceClass: props.onSentenceClass,
+                      },
+                    })}
+              />
             )}
             <section aria-labelledby="brief-requirements-title">
               <h3 className="brief-heading" id="brief-requirements-title">
@@ -634,6 +648,11 @@ export function OpportunityBriefReview({
       onText={(id, text) => stage((state) => editRequirementText(state, id, text))}
       onEmployer={(employer) => stage((state) => editEmployer(state, employer))}
       onPriority={(id, priority) => stage((state) => setRequirementPriority(state, id, priority))}
+      onSentenceClass={(id, sentenceClass) =>
+        record === null
+          ? undefined
+          : stage((state) => setSentenceClass(record, state, id, sentenceClass))
+      }
       onDrop={(id) => stage((state) => dropRequirement(state, id))}
       onRestore={(id) => stage((state) => restoreRequirement(state, id))}
       onAcknowledge={(id) => stage((state) => acknowledgeIssue(state, id))}

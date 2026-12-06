@@ -5122,6 +5122,11 @@ msgstr "Type d’entretien"
 msgid "Kind of note (optional)"
 msgstr "Type d’avis (facultatif)"
 
+#. placeholder {0}: index + 1
+#: packages/ui/src/opportunity-job-reading-view.tsx
+msgid "Kind of sentence {0}"
+msgstr "Type de la phrase {0}"
+
 #: packages/ui/src/knowledge.tsx
 #: packages/ui/src/work-journal-panel.tsx
 msgid "Knowledge base"
@@ -5710,6 +5715,10 @@ msgid "Moved \"{0}\" to {1}."
 msgstr "« {0} » déplacée vers {1}."
 
 #: packages/ui/src/opportunity-job-reading.ts
+msgid "Must-have"
+msgstr "Indispensable"
+
+#: packages/ui/src/opportunity-job-reading.ts
 msgid "Must-haves"
 msgstr "Indispensables"
 
@@ -5981,6 +5990,10 @@ msgstr "Étape suivante : démarrer une nouvelle relecture depuis Détails de l�
 #: packages/ui/src/review-work-tabs.tsx
 msgid "Next: wait for the review"
 msgstr "Étape suivante : attendre la relecture"
+
+#: packages/ui/src/opportunity-job-reading.ts
+msgid "Nice-to-have"
+msgstr "Atout"
 
 #: packages/ui/src/opportunity-job-reading.ts
 msgid "Nice-to-haves"
@@ -6387,6 +6400,10 @@ msgstr "Aucun pour l’instant"
 #: packages/ui/src/work-journal-panel.tsx
 msgid "Normal"
 msgstr "Normal"
+
+#: packages/ui/src/opportunity-job-reading.ts
+msgid "Not a requirement"
+msgstr "Pas une exigence"
 
 #: packages/ui/src/model-preset-cards.tsx
 msgid "Not available with your current sign-in"
@@ -8207,6 +8224,7 @@ msgid "Responsibilities ("
 msgstr "Responsabilités ("
 
 #: packages/ui/src/coverage-panel.tsx
+#: packages/ui/src/opportunity-job-reading.ts
 msgid "Responsibility"
 msgstr "Responsabilité"
 
