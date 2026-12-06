@@ -25,6 +25,21 @@ export interface AuthorCvSelection {
   readonly roles: readonly AuthorCvSelectionRole[];
 }
 
+/** A must-include entry as the presence check reads it (#3572). */
+export type MustIncludeEntry = Pick<AccomplishmentLedgerEntry, "id" | "action">;
+
+/** The selection's must-include entries that the ledger version holds. */
+export function mustIncludeEntries(
+  selection: Pick<CvSelection, "items">,
+  entries: readonly AccomplishmentLedgerEntry[],
+): readonly MustIncludeEntry[] {
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  return selection.items.flatMap((item) => {
+    const entry = item.tier === "must-include" ? byId.get(item.entryId) : undefined;
+    return entry === undefined ? [] : [{ id: entry.id, action: entry.action }];
+  });
+}
+
 /** Added to the author prompt from `cli-author-v23`; it never overrides the grounding rules. */
 export const cvSelectionAuthorInstructions =
   " When cvSelection is present, it lists the candidate's accomplishments chosen for this job, grouped by role in the order the Experience section lists them. Include every must-include entry in its role, and include should-include entries as room allows, most relevant first. Write each from the retrievedEvidence that states it and cite that evidence as usual; when no retrievedEvidence states an entry, leave it out. Keep a role that has selected entries, at least as a role line. cvSelection is a choice of what to include, not evidence: never add a fact, number, date, employer or technology because an entry mentions it, and never mention the selection in the CV text. A candidate direction, when present, takes precedence over it.";

@@ -84,6 +84,12 @@ describe("run CV selection", () => {
         items: [{ entryId: "a1", tier: "must-include" }],
       },
     });
+    expect(hook?.mustInclude("run-1")?.map(({ id }) => id)).toEqual(["a1"]);
+    expect(hook?.forAuthor("run-1")?.roles[0]?.entries[0]).toMatchObject({
+      id: "a1",
+      tier: "must-include",
+    });
+    expect(hook?.forAuthor("run-2")).toBeUndefined();
   });
 
   it("says why there is no selection when the ledger is missing or stale", async () => {

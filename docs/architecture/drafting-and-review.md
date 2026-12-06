@@ -674,6 +674,14 @@ roles are skipped, and so is an employer the candidate's instructions name,
 since the words cannot say whether they asked to drop it. A run without a
 pinned profile, or whose profile cannot be read, checks nothing.
 
+Every must-include entry of the run's CV selection appears in the draft (#3572).
+After each draft, an entry the draft does not carry is a blocking
+`selection-entry-missing` finding naming the accomplishment, so the automatic
+revision restores it before the candidate reviews the draft. A block carries
+an entry when it holds most of the words of the entry's action, or a fair
+share of them while citing the entry's own excerpt; a shared cited chunk alone
+never counts (#3571).
+
 The author step still fails with the original diagnostics when a failure is not
 confined to a block, such as a repair emptying a required section, or when no
 section would remain.
