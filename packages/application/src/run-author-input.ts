@@ -194,7 +194,7 @@ export function authorRecorderDependencies(
   recorders: RunRecorders | undefined,
 ): Pick<
   ProviderAuthorAgentDependencies,
-  "recordAuthorInput" | "preferredEvidence" | "recordCallEvidence" | "roleFrame"
+  "recordAuthorInput" | "preferredEvidence" | "recordCallEvidence" | "roleFrame" | "cvSelection"
 > {
   if (recorders === undefined) return {};
   return {
@@ -204,6 +204,9 @@ export function authorRecorderDependencies(
       ? {}
       : { preferredEvidence: recorders.preferredEvidence }),
     ...(recorders.roleFrame === undefined ? {} : { roleFrame: recorders.roleFrame }),
+    ...(recorders.cvSelection === undefined
+      ? {}
+      : { cvSelection: recorders.cvSelection.forAuthor }),
   };
 }
 

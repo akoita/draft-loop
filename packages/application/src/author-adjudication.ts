@@ -15,6 +15,10 @@ import type { AuthorRevision } from "./author-revision-memory.js";
 import { structuredRoleInstructions } from "./author-structure-prompts.js";
 import { automaticRoundAndVoiceInstructions } from "./author-voice-prompts.js";
 import {
+  type AuthorCvSelection,
+  cvSelectionAuthorInstructions,
+} from "./cv-selection-author-input.js";
+import {
   namedHeaderStatementInstructions,
   plainSummaryInstructions,
 } from "./header-and-summary-prompts.js";
@@ -133,6 +137,8 @@ interface AuthorPromptTemplate {
   readonly sendsApplicationPlan: boolean;
   /** Whether the budget sentence asks for a full draft rather than shorter wording (v17). */
   readonly fullDraftBudget: boolean;
+  /** Whether the version states, and so may be sent, the run's CV selection (v23, #3570). */
+  readonly sendsCvSelection: boolean;
 }
 
 function authorPromptTemplate(
@@ -143,6 +149,7 @@ function authorPromptTemplate(
   revisesByPatch = false,
   sendsApplicationPlan = false,
   fullDraftBudget = false,
+  sendsCvSelection = false,
 ): AuthorPromptTemplate {
   return Object.freeze({
     guidance,
@@ -152,6 +159,7 @@ function authorPromptTemplate(
     revisesByPatch,
     sendsApplicationPlan,
     fullDraftBudget,
+    sendsCvSelection,
   });
 }
 
@@ -310,6 +318,17 @@ const authorPromptTemplateVersions = Object.freeze({
     true,
     true,
   ),
+  // v23 drafts from the run's CV selection when it has one (#3570).
+  "cli-author-v23": authorPromptTemplate(
+    `${structuredFieldInstructions}${compositionalTerminologyInstructions}${roleNeutralJobTailoredCvInstructions}${requirementCoverageInstructions}${candidateDirectionInstructions}${applicationPlanAuthorInstructions}${structuredRoleInstructions}${pageTargetLengthInstructions}${singleStatementInstructions}${namedHeaderStatementInstructions(coherentStatementInstructions)}${fullDraftInstructions}${relevanceWeightedRoomInstructions}${automaticRoundAndVoiceInstructions}${projectCardInstructions}${roleNeutralSectionInstructions}${plainSummaryInstructions}${cvSelectionAuthorInstructions}`,
+    32_768,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+  ),
 } as const satisfies Readonly<Record<string, AuthorPromptTemplate>>);
 
 /**
@@ -319,7 +338,7 @@ const authorPromptTemplateVersions = Object.freeze({
  * author version to `createAuthorAdjudicationPrompt`, never this value.
  */
 export function promptTemplateVersion(role: "author" | "critic"): string {
-  return role === "author" ? "cli-author-v22" : "cli-critic-v12";
+  return role === "author" ? "cli-author-v23" : "cli-critic-v12";
 }
 
 /** Whether the recorded author version states, and so can honour, the candidate's directions. */
@@ -368,6 +387,8 @@ export interface AuthorAdjudicationPrompt {
     readonly candidateDirection?: Readonly<{ readonly instructions: string }>;
     /** The reviewed application plan: guidance for what leads and what to cut, never evidence. */
     readonly applicationPlan?: NonNullable<AuthorRequest["applicationPlan"]>;
+    /** The run's CV selection: what to include, never evidence (#3570). */
+    readonly cvSelection?: AuthorCvSelection;
   }>;
 }
 
@@ -394,6 +415,7 @@ export function createAuthorAdjudicationPrompt(
   /** `patch` asks for block-level edits; only a version that states them may be asked. */
   revisionMode: "patch" | undefined = undefined,
   applicationPlan: AuthorRequest["applicationPlan"] = undefined,
+  cvSelection: AuthorCvSelection | undefined = undefined,
 ): AuthorAdjudicationPrompt {
   const template = versionTemplate(authorPromptTemplateVersion);
   const guidance = template.guidance;
@@ -418,7 +440,8 @@ export function createAuthorAdjudicationPrompt(
     authorPromptTemplateVersion === "cli-author-v19" ||
     authorPromptTemplateVersion === "cli-author-v20" ||
     authorPromptTemplateVersion === "cli-author-v21" ||
-    authorPromptTemplateVersion === "cli-author-v22";
+    authorPromptTemplateVersion === "cli-author-v22" ||
+    authorPromptTemplateVersion === "cli-author-v23";
   const usesV5FactualityRules =
     usesV6SystemPrompt || authorPromptTemplateVersion === "cli-author-v5";
   const systemPrompt = usesV6SystemPrompt
@@ -448,6 +471,7 @@ export function createAuthorAdjudicationPrompt(
       ? { candidateDirection: { instructions: candidateDirection.text } }
       : {}),
     ...(template.sendsApplicationPlan && applicationPlan !== undefined ? { applicationPlan } : {}),
+    ...(template.sendsCvSelection && cvSelection !== undefined ? { cvSelection } : {}),
   };
   if (pendingAdjudication === undefined) {
     return {

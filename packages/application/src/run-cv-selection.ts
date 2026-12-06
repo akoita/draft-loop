@@ -10,6 +10,7 @@ import type {
 } from "@draft-loop/storage";
 import type { AccomplishmentLedgerStore } from "@draft-loop/storage/accomplishment-ledgers";
 
+import { type AuthorCvSelection, authorCvSelection } from "./cv-selection-author-input.js";
 import { computeCvSelection } from "./cv-selection-compute.js";
 import type { RequirementEvidenceMapUnavailableReason } from "./requirement-evidence-map.js";
 import { loadPinnedProfile } from "./run-profile-fact-retrieval.js";
@@ -43,6 +44,11 @@ export interface RunCvSelectionHook {
     call: GradeCall,
     signal?: AbortSignal,
   ) => Promise<CvSelectionBill | undefined>;
+  /**
+   * The writer's view of the selection this process made for the run (#3570); undefined before
+   * the selection, without one, or after a restart.
+   */
+  readonly forAuthor: (runId: string) => AuthorCvSelection | undefined;
 }
 
 export interface RunCvSelectionHookDependencies {
@@ -70,7 +76,11 @@ async function selectForRun(
   deps: RunCvSelectionHookDependencies,
   call: GradeCall,
   signal: AbortSignal | undefined,
-): Promise<{ readonly record: RunCvSelectionRecord; readonly bill?: CvSelectionBill }> {
+): Promise<{
+  readonly record: RunCvSelectionRecord;
+  readonly bill?: CvSelectionBill;
+  readonly author?: AuthorCvSelection;
+}> {
   const none = (reason: CvSelectionAbsence) => ({ record: { status: "none" as const, reason } });
   const reference = deps.context.candidateProfileReference;
   if (reference === undefined) return none("no-profile");
@@ -105,9 +115,11 @@ async function selectForRun(
     ...(encoder === undefined ? {} : { encoder }),
     ...(signal === undefined ? {} : { signal }),
   });
+  const author = authorCvSelection(computed.selection, ledger.entries);
   return {
     record: { status: "selected", selection: computed.selection },
     ...(computed.billed === undefined ? {} : { bill: computed.billed }),
+    ...(author === undefined ? {} : { author }),
   };
 }
 
@@ -118,6 +130,7 @@ export function runCvSelectionHook(
 ): RunCvSelectionHook | undefined {
   if (!enabled) return undefined;
   const done = new Map<string, Promise<CvSelectionBill | undefined>>();
+  const forAuthor = new Map<string, AuthorCvSelection>();
   const run = async (runId: string, call: GradeCall, signal?: AbortSignal) => {
     let outcome: Awaited<ReturnType<typeof selectForRun>>;
     try {
@@ -139,9 +152,11 @@ export function runCvSelectionHook(
     } catch {
       // The selection is guidance for now: a lost record never fails the run.
     }
+    if (outcome.author !== undefined) forAuthor.set(runId, outcome.author);
     return outcome.bill;
   };
   return {
+    forAuthor: (runId) => forAuthor.get(runId),
     select: (runId, call, signal) => {
       const pending = done.get(runId);
       if (pending !== undefined) return pending.then(() => undefined);
