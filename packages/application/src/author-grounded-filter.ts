@@ -119,7 +119,7 @@ function shortenedBlock(block: ProposalBlock, drop: ReadonlySet<number>): Propos
  * longer sentence fails this, and is removed instead of shown mid-sentence (#3473).
  */
 export function opensAsSentence(text: string): boolean {
-  const opening = /^[\s"'“‘(\[*•–-]*(.)/u.exec(text)?.[1];
+  const opening = /^[\s"'“‘([*•–-]*(.)/u.exec(text)?.[1];
   if (opening === undefined) return false;
   if (/[;:,.)\]]/u.test(opening)) return false;
   return !/\p{Ll}/u.test(opening);

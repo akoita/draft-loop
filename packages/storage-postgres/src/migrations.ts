@@ -1,3 +1,4 @@
+import { accomplishmentLedgersMigration } from "./accomplishment-ledgers-migration.js";
 import { agentConnectionCapsMigration } from "./agent-connection-caps-migration.js";
 import { agentConnectionNotedMigration } from "./agent-connection-noted-migration.js";
 import { agentTokenExpiryMigration } from "./agent-token-expiry-migration.js";
@@ -878,6 +879,7 @@ export const postgresMigrations: readonly PostgresMigration[] = [
   approvalEmailMigration,
   workJournalWithoutPullRequestMigration,
   approvalEmailUnsubscribeMigration,
+  accomplishmentLedgersMigration,
 ];
 
 /** Serializes concurrent migrators on one database; any constant shared by all of them works. */

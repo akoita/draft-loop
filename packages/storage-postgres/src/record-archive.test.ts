@@ -345,6 +345,17 @@ async function seedRecord(
       at,
     ],
   );
+  // An accomplishment ledger version, keyed like the suggestions.
+  await q(
+    `INSERT INTO accomplishment_ledger_versions (workspace_id, ledger_id, version, profile_id, profile_version, ledger, created_at)
+     VALUES ($1, $2, 1, 'profile-1', 1, $3::jsonb, $4)`,
+    [
+      workspaceId,
+      `ledger-${run}`,
+      JSON.stringify({ entries: [{ action: { value: `A fictional action for ${marker}.` } }] }),
+      at,
+    ],
+  );
   // A saved cover letter, keyed by the API's workspace id like the sessions.
   await q(
     `INSERT INTO application_material_drafts (id, workspace_id, application_id, kind, draft, created_at)
