@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { ContextSnapshot } from "@draft-loop/domain";
 import type { CrossEncoder, TextEmbedder } from "@draft-loop/embeddings";
 import type { JsonObject, ModelResponse } from "@draft-loop/providers";
-import type { CvSelection } from "@draft-loop/schemas/cv-selection";
+import type { CvSelectionAbsence, RunCvSelectionRecord } from "@draft-loop/schemas/run-record";
 import type {
   AuditTrailStoragePort,
   CanonicalCandidateProfileStoragePort,
@@ -26,25 +26,13 @@ import type { GradeCall } from "./run-requirement-evidence-grade.js";
 export const cvSelectionSetting = "DRAFT_LOOP_CV_SELECTION";
 export const cvSelectionEventType = "run.cv-selection";
 
+export type { CvSelectionAbsence, RunCvSelectionRecord };
+
 export function cvSelectionEnabled(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): boolean {
   return env[cvSelectionSetting]?.trim().toLowerCase() === "on";
 }
-
-/** Why a run has no selection. */
-export type CvSelectionAbsence =
-  | "no-profile"
-  | "no-requirements"
-  | "no-ledger"
-  | "stale-ledger"
-  | "storage-unavailable"
-  | "failed";
-
-/** The `run.cv-selection` event's payload. */
-export type RunCvSelectionRecord =
-  | { readonly status: "selected"; readonly selection: CvSelection }
-  | { readonly status: "none"; readonly reason: CvSelectionAbsence };
 
 export type CvSelectionBill = Pick<ModelResponse<JsonObject>, "usage" | "cost">;
 

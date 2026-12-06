@@ -2,6 +2,7 @@ import { omissionEvidenceId } from "@draft-loop/orchestrator";
 import {
   type FindingsReport,
   type FindingsReportCoverage,
+  type FindingsReportCvSelection,
   type FindingsReportFinding,
   findingsReportVersion,
 } from "@draft-loop/schemas/findings-report";
@@ -91,6 +92,32 @@ function coverageRows(input: FindingsReportInput): FindingsReportCoverage[] {
   });
 }
 
+/** The run's selection by reference only (#3544); the ledger keeps the words. */
+function cvSelectionRow(record: RunRecord): FindingsReportCvSelection | undefined {
+  const recorded = record.cvSelection;
+  if (recorded === undefined) return undefined;
+  if (recorded.status === "none") return { status: "none", reason: recorded.reason };
+  const { selection } = recorded;
+  const answered = (item: (typeof selection.items)[number], support: string) =>
+    item.answers
+      .filter((answer) => answer.support === support)
+      .map((answer) => answer.requirementId);
+  return {
+    status: "selected",
+    ledger: { id: selection.ledger.id, version: selection.ledger.version },
+    roleOrder: selection.roles.map(({ subjectId }) => subjectId),
+    items: selection.items.map((item) => ({
+      entryId: item.entryId,
+      subjectId: item.subjectId,
+      tier: item.tier,
+      supports: answered(item, "supports"),
+      partlySupports: answered(item, "partly-supports"),
+      reason: item.reason,
+    })),
+    unansweredRequirementIds: [...selection.unansweredRequirementIds],
+  };
+}
+
 /**
  * A run's findings report (#3421) at the moment it is made. The summary counts the latest round
  * that has findings, as the Findings tab does; the findings list keeps every round.
@@ -128,6 +155,7 @@ export function buildFindingsReport(input: FindingsReportInput): FindingsReport 
   }
   const latest = [...rounds].reverse().find((round) => round.findings.length > 0)?.findings ?? [];
   const blocking = latest.filter(isBlocking).length;
+  const cvSelection = cvSelectionRow(input.record);
   return {
     version: findingsReportVersion,
     runId: input.record.runId,
@@ -152,7 +180,52 @@ export function buildFindingsReport(input: FindingsReportInput): FindingsReport 
     coverage: coverageRows(input),
     rounds: roundRows,
     findings,
+    ...(cvSelection === undefined ? {} : { cvSelection }),
   };
+}
+
+const absenceText: Record<
+  Extract<FindingsReportCvSelection, { status: "none" }>["reason"],
+  string
+> = {
+  "no-profile": "the run did not use a reviewed career profile",
+  "no-requirements": "the job has no requirements",
+  "no-ledger": "the profile has no accomplishment ledger",
+  "stale-ledger": "the ledger belongs to an older profile version",
+  "storage-unavailable": "ledgers cannot be read here",
+  failed: "the selection step failed",
+};
+
+function cvSelectionMarkdown(selection: FindingsReportCvSelection): string[] {
+  const lines = ["", "## CV selection", ""];
+  if (selection.status === "none") {
+    lines.push(`No selection: ${absenceText[selection.reason]}.`);
+    return lines;
+  }
+  const tiers = ["must-include", "should-include", "cut"] as const;
+  const counts = tiers.map(
+    (tier) => `${tier} ${selection.items.filter((item) => item.tier === tier).length}`,
+  );
+  lines.push(
+    `From ledger ${selection.ledger.id} version ${selection.ledger.version}: ${counts.join(", ")}.`,
+  );
+  if (selection.unansweredRequirementIds.length > 0) {
+    lines.push(`Requirements nothing answers: ${selection.unansweredRequirementIds.join(", ")}.`);
+  }
+  lines.push(
+    "",
+    "| Entry | Role | Tier | Supports | Partly supports | Reason |",
+    "| --- | --- | --- | --- | --- | --- |",
+  );
+  const ordered = [...selection.items].sort(
+    (left, right) => tiers.indexOf(left.tier) - tiers.indexOf(right.tier),
+  );
+  for (const item of ordered) {
+    lines.push(
+      `| ${cell(item.entryId)} | ${cell(item.subjectId)} | ${item.tier} | ${cell(item.supports.join(", "))} | ${cell(item.partlySupports.join(", "))} | ${cell(item.reason)} |`,
+    );
+  }
+  return lines;
 }
 
 /** One line of a Markdown table cell: backslashes and pipes escaped, line breaks folded. */
@@ -238,6 +311,7 @@ export function findingsReportMarkdown(report: FindingsReport): string {
       `| ${round.number} | ${cell(round.state)} | ${round.findings} | ${round.blocking} | ${round.gone} |`,
     );
   }
+  if (report.cvSelection !== undefined) lines.push(...cvSelectionMarkdown(report.cvSelection));
   for (const round of report.rounds) {
     const own = report.findings.filter((finding) => finding.round === round.number);
     if (own.length === 0) continue;

@@ -3,10 +3,11 @@ import { resolve } from "node:path";
 import type { ContextSnapshot } from "@draft-loop/domain";
 import { createStorageRunStore, type ExecutionRecord } from "@draft-loop/orchestrator";
 import { contextSnapshotSchema } from "@draft-loop/schemas";
-import type {
-  RunRecord,
-  RunRecordFinding,
-  RunRecordWriterCall,
+import {
+  type RunRecord,
+  type RunRecordFinding,
+  type RunRecordWriterCall,
+  runCvSelectionRecordSchema,
 } from "@draft-loop/schemas/run-record";
 import type { DecisionRecord, FindingRecord } from "@draft-loop/storage";
 
@@ -16,6 +17,7 @@ import {
   applicationPlanEventType,
   parseRunApplicationPlanPayload,
 } from "./run-application-plan.js";
+import { cvSelectionEventType } from "./run-cv-selection.js";
 
 export interface RunRecordCommand {
   readonly root: string;
@@ -120,6 +122,16 @@ export async function readRunRecord(command: RunRecordCommand): Promise<RunRecor
     });
     const plan =
       planEvent === undefined ? undefined : parseRunApplicationPlanPayload(planEvent.payload);
+    const selectionEvent = await storage.auditEvents.findLatestAuditEvent({
+      workspaceId: config.id,
+      eventType: cvSelectionEventType,
+      entityType: "run",
+      entityId: snapshot.runId,
+    });
+    const cvSelection =
+      selectionEvent === undefined
+        ? undefined
+        : runCvSelectionRecordSchema.safeParse(selectionEvent.payload).data;
     const decided = decisionsByRoundPlace(await storage.listDecisions(snapshot.runId));
     const findings = await storage.listFindings(snapshot.runId);
     const rounds = [...(await storage.listRounds(snapshot.runId))]
@@ -144,6 +156,7 @@ export async function readRunRecord(command: RunRecordCommand): Promise<RunRecor
               critic: context.modelConfiguration.critic.promptTemplateVersion,
             },
       writerCalls: writerCalls(snapshot.executionHistory),
+      ...(cvSelection === undefined ? {} : { cvSelection }),
     };
   } finally {
     await storage.close();

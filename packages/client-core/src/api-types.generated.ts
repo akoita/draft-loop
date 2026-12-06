@@ -1239,6 +1239,26 @@ export interface ApiSchemas {
       readonly claimId?: string;
       readonly change: "new" | "carried";
     })[];
+    readonly cvSelection?: {
+      readonly status: "selected";
+      readonly ledger: {
+        readonly id: string;
+        readonly version: number;
+      };
+      readonly roleOrder: readonly (string)[];
+      readonly items: readonly ({
+        readonly entryId: string;
+        readonly subjectId: string;
+        readonly tier: "must-include" | "should-include" | "cut";
+        readonly supports: readonly (string)[];
+        readonly partlySupports: readonly (string)[];
+        readonly reason: string;
+      })[];
+      readonly unansweredRequirementIds: readonly (string)[];
+    } | {
+      readonly status: "none";
+      readonly reason: "no-profile" | "no-requirements" | "no-ledger" | "stale-ledger" | "storage-unavailable" | "failed";
+    };
   };
   "GrantedCredits": {
     readonly grant: {
@@ -1998,6 +2018,38 @@ export interface ApiSchemas {
         readonly count: number;
       })[];
     })[];
+    readonly cvSelection?: {
+      readonly status: "selected";
+      readonly selection: {
+        readonly schemaVersion: 1;
+        readonly createdAt: string;
+        readonly ledger: {
+          readonly id: string;
+          readonly version: number;
+        };
+        readonly roles: readonly ({
+          readonly subjectId: string;
+          readonly role?: string;
+          readonly employer?: string;
+          readonly dates?: string;
+          readonly undated: boolean;
+        })[];
+        readonly items: readonly ({
+          readonly entryId: string;
+          readonly subjectId: string;
+          readonly tier: "must-include" | "should-include" | "cut";
+          readonly answers: readonly ({
+            readonly requirementId: string;
+            readonly support: "supports" | "partly-supports";
+          })[];
+          readonly reason: string;
+        })[];
+        readonly unansweredRequirementIds: readonly (string)[];
+      };
+    } | {
+      readonly status: "none";
+      readonly reason: "no-profile" | "no-requirements" | "no-ledger" | "stale-ledger" | "storage-unavailable" | "failed";
+    };
   };
   "RunRequirementEvidence": {
     readonly runId: string;

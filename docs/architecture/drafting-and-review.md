@@ -498,6 +498,7 @@ recorded about how it worked (#3391). It reads run history and records nothing.
 | `rounds`          | Every round in order, each with its findings and the person's decision on each | A finding without a decision is `pending` |
 | `promptVersions`  | The writer's and the critic's prompt versions                                  | `null` without a recorded context         |
 | `writerCalls`     | Every writer call in order, with its round, status and content-free sizes      | Sizes absent on runs that predate them    |
+| `cvSelection`     | The CV selection from the ledger, or why the run has none (#3544)              | Absent when the selection step was off    |
 
 Each writer call carries counts only, never draft text (#3418):
 
@@ -538,6 +539,12 @@ Each finding says whether it is `new` or `carried` from the round before, and
 each round counts the findings that are gone. Evidence is named by source and
 line range only: the report holds no draft text and no evidence excerpt. CSV
 fields that start like a formula are prefixed with `'`.
+
+`cvSelection` names the run's selection by reference (#3544): ledger entry ids,
+role subject ids in CV order, each entry's tier, the requirements it answers
+and its reason, or why the run has none. Entry words stay in the ledger, which
+an agent reads with `get_accomplishment_ledger`. The Markdown form adds a
+"CV selection" table; CSV leaves it out.
 
 On the web, **Download report** on the Findings tab saves the same report in
 any format (#3423). Its **Everything for analysis** choice saves

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { applicationPlanReviewSchema, applicationPlanSchema } from "./application-plan.js";
+import { cvSelectionSchema } from "./cv-selection.js";
 
 /**
  * What a run recorded about how it worked, for the run's owner (#3391): the application plan it
@@ -64,6 +65,22 @@ export const runRecordWriterCallSchema = z.strictObject({
   diagnosticCounts: z.array(z.strictObject({ code: z.string(), count })).optional(),
 });
 
+/** Why a run has no CV selection (#3543). */
+export const cvSelectionAbsences = [
+  "no-profile",
+  "no-requirements",
+  "no-ledger",
+  "stale-ledger",
+  "storage-unavailable",
+  "failed",
+] as const;
+
+/** The run's CV selection from its ledger, or why it has none (#3543, #3544). */
+export const runCvSelectionRecordSchema = z.discriminatedUnion("status", [
+  z.strictObject({ status: z.literal("selected"), selection: cvSelectionSchema }),
+  z.strictObject({ status: z.literal("none"), reason: z.enum(cvSelectionAbsences) }),
+]);
+
 export const runRecordSchema = z.strictObject({
   runId: z.string(),
   /** The plan the draft followed; `null` for a run that did not plan. */
@@ -79,9 +96,13 @@ export const runRecordSchema = z.strictObject({
   promptVersions: z.strictObject({ author: z.string(), critic: z.string() }).nullable(),
   /** Each writer call in order, with content-free sizes where the run recorded them. */
   writerCalls: z.array(runRecordWriterCallSchema),
+  /** Absent when the run did not run the selection step. */
+  cvSelection: runCvSelectionRecordSchema.optional(),
 });
 
 export type RunRecordFinding = z.infer<typeof runRecordFindingSchema>;
 export type RunRecordRound = z.infer<typeof runRecordRoundSchema>;
 export type RunRecordWriterCall = z.infer<typeof runRecordWriterCallSchema>;
 export type RunRecord = z.infer<typeof runRecordSchema>;
+export type RunCvSelectionRecord = z.infer<typeof runCvSelectionRecordSchema>;
+export type CvSelectionAbsence = (typeof cvSelectionAbsences)[number];

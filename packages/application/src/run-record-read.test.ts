@@ -5,7 +5,9 @@ import { runRecordSchema } from "@draft-loop/schemas/run-record";
 import type { DecisionRecord } from "@draft-loop/storage";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApplicationService } from "./index.js";
-import { createLocalApplicationDriver } from "./local.js";
+import { createLocalApplicationDriver, readWorkspace } from "./local.js";
+import { storageFactory } from "./local-storage-factory.js";
+import { cvSelectionEventType } from "./run-cv-selection.js";
 import { decisionsByRoundPlace, readRunRecord, writerCalls } from "./run-record-read.js";
 
 function decision(
@@ -155,6 +157,32 @@ describe("run record reader", () => {
     for (const round of record?.rounds ?? []) {
       for (const finding of round.findings) expect(finding.decision).toBe("pending");
     }
+  });
+
+  it("reads the run's latest CV selection record, and none when it has none (#3544)", async () => {
+    const root = await workspace();
+    const service = createApplicationService(createLocalApplicationDriver());
+    const snapshot = await service.start({ root }, { write: () => undefined });
+    const before = await service.readRunRecord?.({ root, runId: snapshot.runId });
+    expect(before?.cvSelection).toBeUndefined();
+    const config = await readWorkspace(root);
+    const storage = await storageFactory().open(root);
+    try {
+      await storage.appendAuditEvent({
+        id: `cv-selection:${snapshot.runId}:1`,
+        workspaceId: config.id,
+        eventType: cvSelectionEventType,
+        entityType: "run",
+        entityId: snapshot.runId,
+        payload: { status: "none", reason: "no-ledger" },
+        createdAt: new Date().toISOString(),
+      });
+    } finally {
+      await storage.close();
+    }
+    const record = await service.readRunRecord?.({ root, runId: snapshot.runId });
+    expect(() => runRecordSchema.parse(record)).not.toThrow();
+    expect(record?.cvSelection).toEqual({ status: "none", reason: "no-ledger" });
   });
 
   it("reads nothing for an unknown run, another workspace's run or a workspace without history", async () => {
