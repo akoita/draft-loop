@@ -22,6 +22,7 @@ import {
   criticReadsCompactEvidenceTable,
   criticReportsFindingTargets,
 } from "./critic-adjudication.js";
+import { cvSelectionAuthorInstructions } from "./cv-selection-author-input.js";
 import {
   namedHeaderRule,
   namedHeaderStatementInstructions,
@@ -306,7 +307,7 @@ const retryInstruction = "When retryFeedback is present";
 
 describe("author prompt template versions", () => {
   it("records v18 for new author runs and v11 for the critic", () => {
-    expect(promptTemplateVersion("author")).toBe("cli-author-v22");
+    expect(promptTemplateVersion("author")).toBe("cli-author-v23");
     expect(promptTemplateVersion("critic")).toBe("cli-critic-v12");
   });
 
@@ -800,5 +801,38 @@ describe("author prompt cli-author-v22 (#3296, #3160)", () => {
     expect(() => namedHeaderStatementInstructions("no header rule here")).toThrow(
       /v16 header rule/u,
     );
+  });
+});
+
+describe("author prompt cli-author-v23 (#3570)", () => {
+  const selection = {
+    roles: [
+      {
+        role: "Engineer, Northwind",
+        entries: [{ id: "e1", tier: "must-include" as const, text: "Shipped a fictional thing" }],
+      },
+    ],
+  };
+
+  it("appends the selection instruction to v22 and sends the selection only from v23", () => {
+    const v22 = createAuthorAdjudicationPrompt("cli-author-v22", undefined).systemPrompt;
+    const v23 = createAuthorAdjudicationPrompt("cli-author-v23", undefined).systemPrompt;
+    expect(v23).toBe(`${v22}${cvSelectionAuthorInstructions}`);
+    const sent = (version: string) =>
+      createAuthorAdjudicationPrompt(
+        version,
+        undefined,
+        undefined,
+        [],
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        selection,
+      ).providerInput.cvSelection;
+    expect(sent("cli-author-v23")).toEqual(selection);
+    expect(sent("cli-author-v22")).toBeUndefined();
   });
 });

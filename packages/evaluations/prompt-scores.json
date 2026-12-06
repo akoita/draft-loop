@@ -102,6 +102,20 @@
         "scope-stretch": 0,
         "unsupported-claim": 0
       }
+    },
+    {
+      "status": "waived",
+      "author": {
+        "modelId": "claude-haiku-5-5",
+        "promptTemplateVersion": "cli-author-v23"
+      },
+      "critic": {
+        "modelId": "gpt-6-luna",
+        "promptTemplateVersion": "cli-critic-v12"
+      },
+      "recordedAt": "2026-12-06",
+      "until": "2026-12-20",
+      "reason": "v23 only appends the cvSelection instruction, which applies when a run has a CV selection (off by default); the synthetic cohort has none. The paid eval:live run awaits the owner's go."
     }
   ]
 }

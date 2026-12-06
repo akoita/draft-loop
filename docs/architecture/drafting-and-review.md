@@ -106,8 +106,10 @@ paid measure decides.
 
 A `run.cv-selection` event keeps the selection, or says why there is none:
 no pinned profile, no requirements, no ledger, a ledger of an older profile
-version, or a failure. The step never fails the run, and the plan and writer
-do not read the selection yet.
+version, or a failure. The step never fails the run. The writer receives the
+kept entries from `cli-author-v23` (#3570), only in the process that made the
+selection: a run resumed after a restart drafts without it. The plan does not
+read the selection yet.
 
 **Run details** shows it as "Accomplishments selected": each kept entry by
 tier with its words from the ledger version, its role, the requirements it
@@ -353,7 +355,7 @@ summary, experience, projects, skills, education, certifications and languages.
 It includes each section that retrieved evidence supports, and its section and
 entry order is kept through the artifact and every exporter.
 
-New runs use author template `cli-author-v22`. A resumed run keeps the exact
+New runs use author template `cli-author-v23`. A resumed run keeps the exact
 prompt and output ceiling it started with.
 
 ### Writing for the job
@@ -385,6 +387,10 @@ context, never candidate facts. The author:
   the summary and Core areas, describes the candidate's own projects there in
   plain words, and names a project only in Experience or Projects
   (`cli-author-v22`, #3160);
+- when the run has a CV selection, includes every must-include entry in its
+  role and should-include entries as room allows, written from and cited to
+  the evidence that states them; the selection says what to include, never
+  what is true (`cli-author-v23`, #3570);
 - lists the skills and certifications the job asks for first.
 
 A writing policy's section order or emphasis overrides this guidance.

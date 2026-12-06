@@ -38,6 +38,7 @@ import {
 } from "./author-targeted-revision.js";
 import { thinRetryFindings } from "./author-thin-retry.js";
 import { guardCallCost } from "./call-cost-guard.js";
+import type { AuthorCvSelection } from "./cv-selection-author-input.js";
 import { withDocumentLanguage } from "./document-language-instruction.js";
 import { modelFacingRunEvidence } from "./model-facing-evidence.js";
 import {
@@ -87,6 +88,8 @@ export interface ProviderAuthorAgentDependencies {
   readonly recordCallEvidence?: RecordCallEvidence | undefined;
   /** The map's candidates per requirement, when the writer use is on (#2983). */
   readonly preferredEvidence?: () => Promise<PreferredRequirementEvidence | undefined>;
+  /** The writer's view of the run's CV selection (#3570); absent sends none. */
+  readonly cvSelection?: ((runId: string) => AuthorCvSelection | undefined) | undefined;
   /** The run's role frame (#3483); absent checks no role presence. */
   readonly roleFrame?: (() => Promise<RoleFrame | undefined>) | undefined;
 }
@@ -252,6 +255,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
             candidateDirection,
             "patch",
             applicationPlan,
+            deps.cvSelection?.(runId),
           ),
           authorRevisionPatchJsonSchemaForEvidence(evidenceAliases.aliases) as JsonObject,
           "author_revision_patch",
@@ -298,6 +302,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
             candidateDirection,
             undefined,
             applicationPlan,
+            deps.cvSelection?.(runId),
           ),
           authorArtifactProposalJsonSchemaForEvidence(evidenceAliases.aliases) as JsonObject,
           "author_artifact_proposal",
