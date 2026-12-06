@@ -1,3 +1,4 @@
+import { omissionEvidenceId } from "@draft-loop/orchestrator";
 import {
   type FindingsReport,
   type FindingsReportCoverage,
@@ -26,9 +27,18 @@ export interface FindingsReportInput {
   readonly generatedAt: string;
 }
 
-/** A finding's target: the same code on the same requirement, section and claim. */
+/**
+ * A finding's target: the same code on the same requirement, section and claim, or for an
+ * omission the evidence chunk it names (#3471).
+ */
 function findingKey(finding: RunRecordFinding): string {
-  return [finding.code, finding.requirementId, finding.sectionId, finding.claimId].join("|");
+  return [
+    finding.code,
+    finding.requirementId,
+    finding.sectionId,
+    finding.claimId,
+    omissionEvidenceId(finding),
+  ].join("|");
 }
 
 /** Stored findings are `error` or `warning`; an `error` blocks approval (#3470). */

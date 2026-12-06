@@ -101,6 +101,9 @@ import {
   attributeRevision,
   classifyRevisionFindings,
 } from "./finding-attribution.js";
+
+export { omissionEvidenceId } from "./omission-finding-target.js";
+
 import { lostCoverageFindings } from "./lost-coverage.js";
 import { RunHeldByPersonError, runVersion, unseenPersonHold } from "./person-hold.js";
 import {

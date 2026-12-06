@@ -36,6 +36,7 @@ import {
 } from "@draft-loop/validation";
 import { notBefore } from "./causal-timestamp.js";
 import type { CritiqueFinding, RunBudget } from "./index.js";
+import { omissionEvidenceId } from "./omission-finding-target.js";
 
 /**
  * A person's explicit decision to approve past failing final CV checks. It is
@@ -116,13 +117,18 @@ function deterministicContext(context: ContextSnapshot): DeterministicValidation
 
 function findingTarget(
   artifact: DraftArtifact,
-  finding: Pick<ValidationIssue, "claimId" | "sectionId" | "requirementId">,
+  finding: Pick<ValidationIssue, "claimId" | "sectionId" | "requirementId"> & {
+    readonly code?: string;
+    readonly message?: string;
+  },
 ): IndependentReadinessReportFindingInput["target"] {
   if (finding.claimId !== undefined) return { kind: "claim", id: finding.claimId };
   if (finding.sectionId !== undefined) return { kind: "section", id: finding.sectionId };
   if (finding.requirementId !== undefined) {
     return { kind: "requirement", id: finding.requirementId };
   }
+  const evidenceId = omissionEvidenceId(finding);
+  if (evidenceId !== undefined) return { kind: "evidence", id: evidenceId };
   return { kind: "artifact", id: artifact.id };
 }
 

@@ -1160,6 +1160,10 @@ matched by `findingIdentity`: `normalizedCode|targetKind|locator`.
   evidence and rubric targets keep their stable ids, and the artifact is
   `artifact`.
 - **Ignored:** messages and severity, so near-duplicates in one block collapse.
+- **Omissions:** an omission-check finding targets the evidence chunk its
+  message names, so each left-out accomplishment is its own finding and matches
+  itself across rounds (#3471). Two omissions from one chunk share a target;
+  a free-form omission message keeps the artifact target.
 
 After the critic reviews the revised artifact, the orchestrator stores a
 content-free `findingClassification`:
