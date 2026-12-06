@@ -38,6 +38,8 @@ export interface LedgerRequirementMatch {
   readonly map: RequirementEvidenceMap;
   /** Entries the CV may use, in ledger order. */
   readonly usableEntryIds: readonly string[];
+  /** The usable entries as retrieval read them, for the grader's input. */
+  readonly eligible: readonly ScoredEvidenceChunk[];
 }
 
 /** True when the candidate lets the entry appear on a CV. */
@@ -92,5 +94,5 @@ export async function matchRequirementsToLedger(
           eligible,
           encoder: request.encoder,
         });
-  return { map: ordered, usableEntryIds: usable.map((entry) => entry.id) };
+  return { map: ordered, usableEntryIds: usable.map((entry) => entry.id), eligible };
 }
