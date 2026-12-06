@@ -28,6 +28,8 @@ import {
   saveBriefEdits,
   setRequirementPriority,
 } from "./opportunity-brief-review-model.js";
+import type { JobReadingResult } from "./opportunity-job-reading.js";
+import { projectOpportunityRecord } from "./opportunity-projection.js";
 
 function record(overrides: Partial<OpportunityRecordResult> = {}): OpportunityRecordResult {
   return {
@@ -664,5 +666,123 @@ describe("the brief dialog after an operation", () => {
     expect(briefDialogClosesAfter("reviewing", { kind: "failed", message: "Not saved." })).toBe(
       false,
     );
+  });
+});
+
+describe("the job reading", () => {
+  const reading: JobReadingResult = {
+    sentences: [
+      {
+        id: "reading-sentence-1",
+        sourceId: "workspace-job-description",
+        text: "You will run the deploy pipeline.",
+        class: "responsibility",
+      },
+      {
+        id: "reading-sentence-2",
+        sourceId: "workspace-job-description",
+        text: "Five years of TypeScript are required.",
+        class: "must-have",
+      },
+      {
+        id: "reading-sentence-3",
+        sourceId: "workspace-job-description",
+        text: "We are a small payments team.",
+        class: "context",
+      },
+    ],
+    mission: {
+      basis: "quoted",
+      value: "Run the deploy pipeline",
+      excerpt: "You will run the deploy pipeline.",
+      sourceIds: ["workspace-job-description"],
+    },
+    seniority: null,
+    scope: null,
+    domain: { basis: "inferred", value: "Payments", sentenceIds: ["reading-sentence-3"] },
+    requirementReasons: [
+      {
+        requirementId: "req-1",
+        excerpt: "Five years of TypeScript are required.",
+        sourceIds: ["workspace-job-description"],
+      },
+    ],
+    impliedExpectations: [
+      {
+        id: "reading-expectation-1",
+        text: "Works with few hands",
+        sentenceIds: ["reading-sentence-3"],
+      },
+    ],
+  };
+
+  it("shows the mission with its quote, inferences labelled, and the folded classed sentences", () => {
+    const html = view(record({ jobReading: reading }), null);
+    expect(html).toContain("How Redakloop read the job");
+    expect(html).toContain("Run the deploy pipeline");
+    expect(html).toMatch(/Payments <span class="brief-inferred-tag">Inferred<\/span>/u);
+    expect(html).not.toContain("Seniority");
+    expect(html).toContain("Guidance only");
+    expect(html).toContain("Works with few hands");
+    expect(html).toContain("<details");
+    expect(html).toContain("Must-haves (1)");
+    expect(html).not.toContain("Nice-to-haves");
+    expect(html).not.toContain("reading-sentence-1");
+  });
+
+  it("shows each requirement's reason for its priority, and nothing new without a reading", () => {
+    const html = view(record({ jobReading: reading }), null);
+    expect(html.match(/Why this priority/gu)).toHaveLength(1);
+    const plain = view(record(), null);
+    expect(plain).not.toContain("Why this priority");
+    expect(plain).not.toContain("How Redakloop read the job");
+  });
+
+  it("keeps the reading through the bridge result check and refuses a malformed one", async () => {
+    const port = (value: unknown) =>
+      createCapabilityPort({
+        capabilities: [...bridgeCapabilities],
+        invoke: async () => ({ ok: true, value }) as never,
+      }).execute({
+        type: "opportunity.get",
+        input: { workspaceId: "workspace-1", briefId: "brief-abc" },
+      });
+    expect(await port(record({ jobReading: reading }))).toMatchObject({
+      ok: true,
+      value: { jobReading: { mission: { basis: "quoted" } } },
+    });
+    const broken = { ...reading, sentences: [{ ...reading.sentences[0], class: "wish" }] };
+    expect(await port(record({ jobReading: broken as never }))).toMatchObject({ ok: false });
+  });
+
+  it("projects the brief's reading and leaves it out when the brief has none", () => {
+    const fail = (message: string): never => {
+      throw new Error(message);
+    };
+    const { workspaceId: _workspace, briefId, checksum: _checksum, ...rest } = record();
+    const brief = {
+      ...rest,
+      id: briefId,
+      sources: [
+        {
+          id: "workspace-job-description",
+          kind: "pasted-content",
+          classification: "job-posting",
+          status: "available",
+          provenance: {
+            kind: "pasted-content",
+            checksum: "a".repeat(64),
+            capturedAt: rest.createdAt,
+          },
+        },
+      ],
+    };
+    expect(
+      projectOpportunityRecord("workspace-1", { brief: { ...brief, jobReading: reading } }, fail)
+        .jobReading,
+    ).toEqual(reading);
+    expect(
+      projectOpportunityRecord("workspace-1", { brief: { ...brief, jobReading: null } }, fail),
+    ).not.toHaveProperty("jobReading");
   });
 });
