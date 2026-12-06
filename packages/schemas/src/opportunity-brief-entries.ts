@@ -79,3 +79,22 @@ export type OpportunityBriefIssue = z.infer<typeof opportunityBriefIssueSchema>;
 /** A brief collection, bounded like every other. */
 export const opportunityBriefCollectionSchema = <T extends z.ZodType>(schema: T) =>
   z.array(schema).max(opportunityBriefMaximumCollectionEntries);
+
+/** Report each repeated id in one of a brief's collections. */
+export function addOpportunityBriefDuplicateIdIssues(
+  values: readonly { readonly id: string }[],
+  field: string,
+  context: z.RefinementCtx,
+): void {
+  const seen = new Set<string>();
+  for (const [index, value] of values.entries()) {
+    if (seen.has(value.id)) {
+      context.addIssue({
+        code: "custom",
+        path: [field, index, "id"],
+        message: `${field} ids must be unique`,
+      });
+    }
+    seen.add(value.id);
+  }
+}
