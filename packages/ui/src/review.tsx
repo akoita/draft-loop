@@ -3216,23 +3216,19 @@ export function ReviewWorkspace({
                   </button>
                 )}
               </div>
-              <span className="subtle doc-toolbar-note">
-                {chosenRunOpen
-                  ? t`This draft is approved and exported as it is.`
-                  : readOnly
-                    ? t`This run is read-only.`
-                    : state.approval === "approved"
-                      ? t`This draft is approved; edits are closed.`
-                      : !draftEditable
-                        ? t`You can edit the draft once this round finishes.`
-                        : t`Edits you make here are applied when you approve; the critic has not reviewed them.`}
-              </span>
-              {state.runId === "pending" ? null : (
-                <DraftVersionActions
-                  artifact={state.artifact}
-                  runId={state.runId}
-                  {...(draftEditable && draftEdits.unsaved ? { unsavedText: draftEdits.text } : {})}
-                />
+              {/* While the draft is open for edits, the note waits for the first edit. */}
+              {draftEditable && editNote === null && !draftEdits.unsaved ? null : (
+                <span className="subtle doc-toolbar-note">
+                  {chosenRunOpen
+                    ? t`This draft is approved and exported as it is.`
+                    : readOnly
+                      ? t`This run is read-only.`
+                      : state.approval === "approved"
+                        ? t`This draft is approved; edits are closed.`
+                        : !draftEditable
+                          ? t`You can edit the draft once this round finishes.`
+                          : t`Your edits apply when you approve; the critic won't review them.`}
+                </span>
               )}
             </div>
 
@@ -3250,14 +3246,19 @@ export function ReviewWorkspace({
                 <div className="diff-column">
                   <div className="pane-heading">
                     <span>{t`Previous version`}</span>
-                    <span>
-                      {t`v`}
-                      {state.previousArtifact.version}
+                    <span className="pane-heading-end">
+                      <span>
+                        {t`v`}
+                        {state.previousArtifact.version}
+                      </span>
+                      {state.runId === "pending" ? null : (
+                        <DraftVersionActions
+                          artifact={state.previousArtifact}
+                          runId={state.runId}
+                        />
+                      )}
                     </span>
                   </div>
-                  {state.runId === "pending" ? null : (
-                    <DraftVersionActions artifact={state.previousArtifact} runId={state.runId} />
-                  )}
                   <article className="artifact-pane previous-pane">
                     {state.previousArtifact.sections.map((section) => (
                       <section className="artifact-section" key={section.id}>
@@ -3282,9 +3283,20 @@ export function ReviewWorkspace({
               <div className="diff-column diff-column-current">
                 <div className="pane-heading">
                   <span>{t`Current draft`}</span>
-                  <span>
-                    {t`v`}
-                    {state.artifact.version} · {draftPaneMode}
+                  <span className="pane-heading-end">
+                    <span>
+                      {t`v`}
+                      {state.artifact.version} · {draftPaneMode}
+                    </span>
+                    {state.runId === "pending" ? null : (
+                      <DraftVersionActions
+                        artifact={state.artifact}
+                        runId={state.runId}
+                        {...(draftEditable && draftEdits.unsaved
+                          ? { unsavedText: draftEdits.text }
+                          : {})}
+                      />
+                    )}
                   </span>
                 </div>
                 {/* The sheet: the document itself, on the desk, with the critique written in

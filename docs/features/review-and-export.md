@@ -85,13 +85,15 @@ executed since traces were recorded. It never shows draft or career material.
 
 ## Copy a draft version
 
-Above the draft, **Copy or download vN** copies or saves the version on screen
-as Markdown or plain text, at any time before approval. With **Compare**
-open, the previous version has the same control (#3425).
+In the draft column's header, a small pill of icons copies or downloads the
+version on screen as Markdown, at any time before approval. Its **⋯** menu
+offers plain text instead. With **Compare** open, the previous version has the
+same pill (#3425).
 
 - The copy starts with "Draft vN, not approved", the run and the time, so it is
   never mistaken for the final CV.
-- Unsaved edits are left out unless you tick **With my unsaved edits**.
+- Unsaved edits are left out unless you tick **Include my unsaved edits** in
+  the **⋯** menu.
 - No template is applied: to get the CV as a file, approve it and use Export.
 - For every version at once, use **Download report**, then
   **Everything for analysis** on the Findings tab: a zip with each version,
