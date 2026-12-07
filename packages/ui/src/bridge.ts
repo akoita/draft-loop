@@ -3751,9 +3751,11 @@ function validateReviewAction(value: unknown): ReviewAction {
           "modelProfiles",
           "requirementsSource",
           "pageTarget",
+          "autopilot",
         ])
       )
         return invalidInput();
+      if (action.autopilot !== undefined && action.autopilot !== true) return invalidInput();
       if (
         action.requirementsSource !== undefined &&
         action.requirementsSource !== "job-description"
@@ -3783,6 +3785,7 @@ function validateReviewAction(value: unknown): ReviewAction {
           ? {}
           : { requirementsSource: action.requirementsSource }),
         ...(action.pageTarget === undefined ? {} : { pageTarget: action.pageTarget }),
+        ...(action.autopilot === true ? { autopilot: true as const } : {}),
       };
     }
     default:

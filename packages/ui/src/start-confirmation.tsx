@@ -393,6 +393,8 @@ export interface StartConfirmationProps {
   readonly applicationId?: string | null;
   /** Applies a model preset without leaving the dialog, for the host's panel (#2864). */
   readonly applyModelPreset?: (presetId: string) => Promise<boolean>;
+  /** Start turns autopilot on for the person, so the Chosen for you line says so (#3602). */
+  readonly turnsAutopilotOn?: boolean;
 }
 
 function Lines({ lines }: { readonly lines: readonly StartConfirmationLine[] }) {
@@ -465,6 +467,7 @@ export function StartConfirmation({
   changeModelsAction,
   applicationId = null,
   applyModelPreset,
+  turnsAutopilotOn = false,
 }: StartConfirmationProps) {
   const [length, setLength] = useState<StartLengthChoice>("policy");
   const [blockedReason, setBlockedReason] = useState<string | null>(null);
@@ -475,7 +478,8 @@ export function StartConfirmation({
   const [author, critic] = summary.models;
   const chosen = [
     summary.preset ?? t`${author.company} writes, ${critic.company} checks`,
-    startLengthLabels()[length],
+    ...(turnsAutopilotOn ? [t`Revises on its own until ready`] : []),
+    ...(length === "policy" ? [] : [startLengthLabels()[length]]),
   ];
   const details = (
     <>

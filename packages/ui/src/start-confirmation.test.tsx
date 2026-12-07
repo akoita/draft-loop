@@ -631,4 +631,17 @@ describe("start confirmation on the simple path", () => {
     expect(html).toContain("Credits and consent panel");
     expect(html).toMatch(/class="button button-primary"[^>]*>Write my CV<\/button>/);
   });
+
+  it("says the run revises on its own when Start turns autopilot on", () => {
+    const html = renderPlain(
+      <StartConfirmation
+        summary={startConfirmationSummary(liveState(), { action: start })}
+        dialogRef={createRef<HTMLDivElement>()}
+        onStart={() => undefined}
+        onCancel={() => undefined}
+        turnsAutopilotOn
+      />,
+    );
+    expect(html).toContain("Revises on its own until ready");
+  });
 });

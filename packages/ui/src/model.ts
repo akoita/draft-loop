@@ -434,6 +434,11 @@ export type ReviewAction =
        * page target before the run starts; omit to keep the policy's own target.
        */
       readonly pageTarget?: "one-page" | "two-page";
+      /**
+       * Turn the workspace's autopilot on before the run starts (#3602): on the simple path a
+       * run revises on its own and pauses only for what the person must settle.
+       */
+      readonly autopilot?: true;
     }
   | { readonly type: "resume" }
   | { readonly type: "recover-to-review" }

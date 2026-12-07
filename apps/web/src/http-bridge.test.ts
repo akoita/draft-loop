@@ -885,6 +885,47 @@ describe("the shared screens' commands over HTTP", () => {
     ]);
   });
 
+  it("turns autopilot on before a simple-path start", async () => {
+    const reviewed: ApiSchemas["Application"] = {
+      ...ledgerApplication,
+      briefs: [
+        {
+          briefId: "brief-1",
+          latestVersion: 3,
+          status: "reviewed",
+          createdAt: "2026-10-23T02:00:00Z",
+        },
+      ],
+    };
+    const { client, calls } = scriptedClient({
+      "GET /v1/workspaces/{workspaceId}/applications/{applicationId}": () => reviewed,
+      "PUT /v1/workspaces/{workspaceId}/autopilot": () => ({ enabled: true }),
+      "POST /v1/workspaces/{workspaceId}/runs": () => syntheticRun,
+      "GET /v1/workspaces/{workspaceId}/review-state": () => ({
+        workspaceId,
+        runId: "run-3",
+        state: "drafting",
+      }),
+    });
+    const bridge = createHttpBridge({ client, idempotencyKey: () => "run-key-0003" });
+
+    await bridge.invoke({
+      type: "review.dispatch",
+      input: {
+        workspaceId,
+        runId: "pending",
+        applicationId: "app-ledger",
+        action: { type: "start", autopilot: true },
+      },
+    });
+
+    expect(calls.map((call) => call.operation).slice(1, 3)).toEqual([
+      "PUT /v1/workspaces/{workspaceId}/autopilot",
+      "POST /v1/workspaces/{workspaceId}/runs",
+    ]);
+    expect(calls[1]?.input).toEqual({ path: { workspaceId }, body: { enabled: true } });
+  });
+
   it("refuses a start without reviewed requirements", async () => {
     const { client, calls } = scriptedClient({
       "GET /v1/workspaces/{workspaceId}/applications/{applicationId}": () => ledgerApplication,
