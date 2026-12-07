@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { ReviewFinding } from "./model.js";
-import { type ReviewEndBoxInputs, reviewEndBox, reviewEndBoxText } from "./review-end-box.js";
+import {
+  type ReviewEndBoxInputs,
+  reviewEndBox,
+  reviewEndBoxListsGaps,
+  reviewEndBoxText,
+  reviewEndGapsHeading,
+} from "./review-end-box.js";
 
 function finding(
   id: string,
@@ -52,10 +58,15 @@ describe("the end-of-review box on the simple path (#3637)", () => {
     const box = reviewEndBox(inputs());
     expect(box).toEqual({
       kind: "ready",
-      gaps: 2,
+      gaps: [
+        { id: "gap-a", requirement: "gap-a" },
+        { id: "gap-b", requirement: "gap-b" },
+      ],
       pendingGapIds: ["gap-a", "gap-b"],
       suggestions: 1,
     });
+    expect(reviewEndGapsHeading(must(box))).toBe("2 to prepare for");
+    expect(reviewEndBoxListsGaps(box)).toBe(true);
     const text = reviewEndBoxText(must(box), true);
     expect(text.title).toBe("Your CV is ready to send");
     expect(text.action).toBe("Approve and download PDF");
@@ -68,7 +79,7 @@ describe("the end-of-review box on the simple path (#3637)", () => {
   it("stays ready once the gaps are settled, with nothing left to settle", () => {
     const settled = [finding("gap-a", "uncovered-requirement", "error", "overridden"), suggestion];
     const box = reviewEndBox(inputs({ findings: settled }));
-    expect(box).toMatchObject({ kind: "ready", gaps: 1, pendingGapIds: [] });
+    expect(box).toMatchObject({ kind: "ready", pendingGapIds: [] });
     expect(reviewEndBoxText(must(box), false)).toMatchObject({
       action: "Approve",
       effect: "1 optional suggestion stays under Findings.",
@@ -77,14 +88,24 @@ describe("the end-of-review box on the simple path (#3637)", () => {
 
   it("is ready when nothing blocks at all", () => {
     const box = reviewEndBox(inputs({ findings: [], readiness: null }));
-    expect(box).toEqual({ kind: "ready", gaps: 0, pendingGapIds: [], suggestions: 0 });
+    expect(box).toEqual({ kind: "ready", gaps: [], pendingGapIds: [], suggestions: 0 });
+    expect(reviewEndBoxListsGaps(box)).toBe(false);
     expect(reviewEndBoxText(must(box), true).effect).toBeNull();
   });
 
   it("asks the person about a claim to check before anything else", () => {
     const box = reviewEndBox(inputs({ findings: [gapA, claim] }));
-    expect(box).toEqual({ kind: "points", count: 1 });
+    expect(box).toMatchObject({ kind: "points", count: 1, gaps: [{ id: "gap-a" }] });
     expect(reviewEndBoxText(must(box), true).title).toBe("1 point needs your OK");
+  });
+
+  it("names the requirement a gap is about when the host resolved it", () => {
+    const named = {
+      ...gapA,
+      requirement: { id: "r1", text: "Hands-on LLM work" },
+    } as ReviewFinding;
+    const box = reviewEndBox(inputs({ findings: [named] }));
+    expect(box).toMatchObject({ gaps: [{ id: "gap-a", requirement: "Hands-on LLM work" }] });
   });
 
   it("asks for a reason when a final check other than the word match fails", () => {

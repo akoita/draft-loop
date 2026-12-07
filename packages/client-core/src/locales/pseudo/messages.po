@@ -299,6 +299,11 @@ msgstr ""
 msgid "{0, plural, one {# supporting accomplishment} other {# supporting accomplishments}}"
 msgstr ""
 
+#. placeholder {0}: box.gaps.length
+#: packages/ui/src/review-end-box.ts
+msgid "{0, plural, one {# to prepare for} other {# to prepare for}}"
+msgstr ""
+
 #. placeholder {0}: warnings.length
 #: packages/ui/src/review.tsx
 msgid "{0, plural, one {# unresolved warning} other {# unresolved warnings}}"
@@ -344,7 +349,7 @@ msgstr ""
 msgid "{0, plural, one {Suggested from # run} other {Suggested from # runs}}"
 msgstr ""
 
-#. placeholder {0}: box.gaps
+#. placeholder {0}: box.gaps.length
 #: packages/ui/src/review-end-box.ts
 msgid "{0, plural, one {The review is done. # requirement of the job has no evidence in your documents: something to prepare for, not a reason to skip this job.} other {The review is done. # requirements of the job have no evidence in your documents: things to prepare for, not reasons to skip this job.}}"
 msgstr ""
@@ -4237,6 +4242,10 @@ msgstr ""
 
 #: apps/web/src/operator.tsx
 msgid "Feedback"
+msgstr ""
+
+#: packages/ui/src/review-end-box-view.tsx
+msgid "Few candidates meet every requirement. If you do have this, add it to Career evidence before your next review; otherwise prepare to talk about it in the interview."
 msgstr ""
 
 #: packages/ui/src/profile.tsx
@@ -10888,6 +10897,10 @@ msgstr ""
 msgid "The interviewer's answer could not be used. Your answer is still here: send it again."
 msgstr ""
 
+#: packages/ui/src/review-end-box-view.tsx
+msgid "The job asks:"
+msgstr ""
+
 #: apps/web/src/screening-model.ts
 msgid "the job brief"
 msgstr ""
@@ -11195,10 +11208,6 @@ msgstr ""
 
 #: packages/ui/src/review.tsx
 msgid "The review is still running, so nothing here needs you yet. It pauses when it needs your decisions."
-msgstr ""
-
-#: apps/web/src/review-actions.ts
-msgid "The review is still running, so this change was not saved. Make it once the round finishes."
 msgstr ""
 
 #: packages/ui/src/autopilot-toggle.tsx
@@ -11752,6 +11761,10 @@ msgstr ""
 
 #: packages/ui/src/review-footer.tsx
 msgid "This review has ended. Start a new review from Run details to revise again."
+msgstr ""
+
+#: apps/web/src/review-actions.ts
+msgid "This review is not waiting for your decisions, so this change was not saved. If it is still running, make it once the round finishes. If it has ended, start a new review from Run details."
 msgstr ""
 
 #: packages/ui/src/review-end-box.ts
@@ -13225,6 +13238,10 @@ msgstr ""
 
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Your documents could not be opened. Open their store under Advanced options below."
+msgstr ""
+
+#: packages/ui/src/review-end-box-view.tsx
+msgid "Your documents don't show it yet."
 msgstr ""
 
 #: apps/web/src/records.tsx

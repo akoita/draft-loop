@@ -88,6 +88,7 @@ import {
   type JobRequirementsExtractionBinding,
 } from "./job-requirements-extraction.js";
 import {
+  isConfirmedCoverageGap,
   knownGapReadinessOverride,
   MARK_KNOWN_GAPS_NOTE,
   markKnownGapsLabel,
@@ -118,7 +119,7 @@ import {
 import type { ProviderSignInReadiness } from "./provider-sign-in-readiness.js";
 import { formatReadinessBlockers } from "./readiness-blocker-groups.js";
 import type { PendingReviewAction } from "./review-dispatch.js";
-import { reviewEndBox } from "./review-end-box.js";
+import { reviewEndBox, reviewEndBoxListsGaps, reviewEndBoxText } from "./review-end-box.js";
 import { ReviewEndBoxView } from "./review-end-box-view.js";
 import {
   footerBlocker,
@@ -1219,6 +1220,24 @@ export function ReviewWorkspace({
     revealRunPanelRequested.current = false;
     showRunPanel();
   }, [runInProgress, showRunPanel]);
+  const endBox = reviewEndBox({
+    simplePath: takesSimplePath(displayPreference.mode) && approvalOpen,
+    state: state.state,
+    hasArtifact,
+    reviewComplete: state.reviewComplete,
+    working: reviewWorking,
+    approved: state.approval === "approved",
+    findings: state.findings,
+    readiness: approvalReadiness,
+  });
+  // The box lists the confirmed gaps as things to prepare for (#3638), so the queue leaves them out.
+  const queueFindings = useMemo(
+    () =>
+      reviewEndBoxListsGaps(endBox)
+        ? state.findings.filter((finding) => !isConfirmedCoverageGap(finding))
+        : state.findings,
+    [endBox, state.findings],
+  );
   const focusBlocking = takesSimplePath(displayPreference.mode);
   const takenOut = useTakenOut(
     onLoadTakenOut,
@@ -1228,8 +1247,8 @@ export function ReviewWorkspace({
       (state.state === "awaiting-approval" || state.approval === "approved"),
   );
   const initialQueueState = useMemo(
-    () => initialFindingQueueState(state.findings, focusBlocking),
-    [state.findings, focusBlocking],
+    () => initialFindingQueueState(queueFindings, focusBlocking),
+    [queueFindings, focusBlocking],
   );
   const [findingFilter, setFindingFilter] = useState<FindingQueueFilter>(
     () => initialQueueState.filter,
@@ -1354,7 +1373,7 @@ export function ReviewWorkspace({
   }, [state.artifact, state.findings]);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [confirmedPolicyFingerprint, setConfirmedPolicyFingerprint] = useState<string | null>(null);
-  const queueCounts = findingQueueCounts(state.findings);
+  const queueCounts = findingQueueCounts(queueFindings);
   // Whether a critique has judged the current draft; before it, there is nothing to resolve.
   const critiqued = hasArtifact && state.reviewComplete;
   const { selected: chosenWorkTab, select: selectWorkTab } = useReviewWorkTab(
@@ -1386,11 +1405,17 @@ export function ReviewWorkspace({
     tab?.focus();
   };
   const [coverageCardsShown, setCoverageCardsShown] = useState(false);
-  const filteredFindings = filterFindingQueue(state.findings, findingFilter);
+  const filteredFindings = filterFindingQueue(queueFindings, findingFilter);
   const findingDecisionPending = pendingReviewAction?.action === "finding-decision";
   // An approved run shows its finding decisions as they were recorded; the host refuses new ones.
+  // An approved run shows its decisions as recorded, and a run that stopped before approval takes
+  // none (the host refuses them, #3639), so neither offers the decision buttons.
   const findingDecisionsOpen =
-    approvalOpen && state.state !== "approved" && state.state !== "exported";
+    approvalOpen &&
+    state.state !== "approved" &&
+    state.state !== "exported" &&
+    state.state !== "stopped" &&
+    state.state !== "budget-exhausted";
   const findingDecisionsLocked = !findingDecisionsOpen || findingDecisionPending;
   const bulkDecisionAvailable =
     findingDecisionsOpen &&
@@ -1403,22 +1428,12 @@ export function ReviewWorkspace({
     decisionContext,
   );
   const knownGapIds =
-    findingDecisionsOpen && onMarkKnownGaps !== undefined
+    findingDecisionsOpen && onMarkKnownGaps !== undefined && !reviewEndBoxListsGaps(endBox)
       ? pendingConfirmedGapIds(state.findings)
       : [];
   const knownGapsLabel = markKnownGapsLabel(knownGapIds.length);
   // On the simple path one "What now" box ends the review (#3637): confirmed gaps never block,
   // so its Approve settles them as known gaps, then approves once those decisions are saved.
-  const endBox = reviewEndBox({
-    simplePath: takesSimplePath(displayPreference.mode) && approvalOpen,
-    state: state.state,
-    hasArtifact,
-    reviewComplete: state.reviewComplete,
-    working: reviewWorking,
-    approved: state.approval === "approved",
-    findings: state.findings,
-    readiness: approvalReadiness,
-  });
   const approveAfterGaps = useRef(false);
   useEffect(() => {
     if (!approveAfterGaps.current || pendingReviewAction !== null) return;
@@ -1457,6 +1472,22 @@ export function ReviewWorkspace({
     }
     approveArtifact();
   };
+  // The footer agrees with the box: a draft blocked only by confirmed gaps reads as ready.
+  // Only where the gate would contradict it: confirmed gaps it settles, or a run that ended.
+  const endBoxBlocker =
+    endBox?.kind === "ready" && reviewEndBoxListsGaps(endBox)
+      ? {
+          kind: "ready" as const,
+          text: reviewEndBoxText(endBox, false).title,
+          tone: "safe" as const,
+        }
+      : endBox?.kind === "ended"
+        ? {
+            kind: "waiting" as const,
+            text: reviewEndBoxText(endBox, false).title,
+            tone: "neutral" as const,
+          }
+        : null;
   const previousNeedsActionCount = useRef(queueCounts.needsAction);
   const policyConfirmed =
     confirmedPolicyFingerprint === state.providerTransmissionPreflight.fingerprint;
@@ -1533,25 +1564,25 @@ export function ReviewWorkspace({
 
     findingQueueContext.current = nextContext;
     previousNeedsActionCount.current = queueCounts.needsAction;
-    const nextQueueState = initialFindingQueueState(state.findings, focusBlocking);
+    const nextQueueState = initialFindingQueueState(queueFindings, focusBlocking);
     setFindingFilter(nextQueueState.filter);
     setExpandedFindingId(nextQueueState.expandedFindingId);
     setOverrideEditingFindingId(null);
     setEditedBlockIds(new Set());
     setEditingBlockId(null);
     findingDecisionRequest.current = null;
-  }, [focusBlocking, queueCounts.needsAction, state.findings, state.runId, state.workspaceId]);
+  }, [focusBlocking, queueCounts.needsAction, queueFindings, state.runId, state.workspaceId]);
 
   useEffect(() => {
     const previousCount = previousNeedsActionCount.current;
     previousNeedsActionCount.current = queueCounts.needsAction;
     if (previousCount !== 0 || queueCounts.needsAction === 0) return;
 
-    const arrived = initialFindingQueueState(state.findings, focusBlocking);
+    const arrived = initialFindingQueueState(queueFindings, focusBlocking);
     setFindingFilter(arrived.filter);
     setExpandedFindingId(arrived.expandedFindingId);
     setOverrideEditingFindingId(null);
-  }, [focusBlocking, queueCounts.needsAction, state.findings]);
+  }, [focusBlocking, queueCounts.needsAction, queueFindings]);
 
   useEffect(() => {
     if (!findingDecisionPending && findingDecisionRequest.current !== null) {
@@ -1560,7 +1591,7 @@ export function ReviewWorkspace({
       findingDecisionRequest.current = null;
       if (updatedFinding?.decision !== request.decision) return;
 
-      const visibleFindings = filterFindingQueue(state.findings, findingFilter);
+      const visibleFindings = filterFindingQueue(queueFindings, findingFilter);
       const nextFindingId = nextActionableFindingId(visibleFindings, request.findingId);
       setExpandedFindingId(nextFindingId);
       setOverrideEditingFindingId(null);
@@ -1568,7 +1599,7 @@ export function ReviewWorkspace({
         findingSummaryButtonRefs.current.get(nextFindingId)?.focus();
       }
     }
-  }, [findingDecisionPending, findingFilter, state.findings]);
+  }, [findingDecisionPending, findingFilter, queueFindings, state.findings]);
 
   useEffect(() => {
     if (findingFilter === "needs-action" && queueCounts.needsAction === 0) {
@@ -1711,7 +1742,7 @@ export function ReviewWorkspace({
   // finding runs through the same three calls and lands the reviewer in the same place.
   const revealFindingInQueue = useCallback(
     (findingId: string, target: "summary" | "override" = "summary"): void => {
-      const visible = filterFindingQueue(state.findings, findingFilter).some(
+      const visible = filterFindingQueue(queueFindings, findingFilter).some(
         (finding) => finding.id === findingId,
       );
       if (!visible) setFindingFilter("needs-action");
@@ -1720,7 +1751,7 @@ export function ReviewWorkspace({
       setActiveFindingId(findingId);
       queueFocusRequest.current = { findingId, target };
     },
-    [expandFindings, findingFilter, state.findings],
+    [expandFindings, findingFilter, queueFindings],
   );
 
   // One decision path for both views: the same action, the same "advance to the next
@@ -1845,7 +1876,7 @@ export function ReviewWorkspace({
       // A half-typed rationale owns the queue until it is saved or abandoned.
       if (event.ctrlKey || event.shiftKey || overrideEditingFindingId !== null) return;
 
-      const queue = filterFindingQueue(state.findings, findingFilter);
+      const queue = filterFindingQueue(queueFindings, findingFilter);
       if (queue.length === 0) return;
       // A folded queue shows no current finding, so no letter may decide one. Moving through
       // the queue unfolds it instead; the next move lands on a finding the reviewer can see.
@@ -1960,8 +1991,8 @@ export function ReviewWorkspace({
     requestRevision,
     revealApprovalGate,
     revealFindingInQueue,
+    queueFindings,
     state.approval,
-    state.findings,
     state.reviewComplete,
     roundLimitReached,
     state.state,
@@ -3686,7 +3717,11 @@ export function ReviewWorkspace({
             <RunTrustWarning independentReview={state.providerExposure.independentReview} />
 
             <ReviewWorkTabs
-              next={nextStepLine(state, gateBlocker, approvalReadiness)}
+              next={
+                endBox === null || endBoxBlocker === null
+                  ? nextStepLine(state, gateBlocker, approvalReadiness)
+                  : reviewEndBoxText(endBox, false).title
+              }
               onNext={
                 !readOnly && nextStepOpensRunDetails(state, gateBlocker)
                   ? openRunDetails
@@ -3712,7 +3747,7 @@ export function ReviewWorkspace({
                     <p className="finding-progress" role="status" aria-live="polite">
                       {findingProgressLine({
                         resolved: queueCounts.resolved,
-                        total: state.findings.length,
+                        total: queueFindings.length,
                         needsAction: queueCounts.needsAction,
                         runInProgress,
                         critiqued,
@@ -3797,7 +3832,7 @@ export function ReviewWorkspace({
                     {directFindingDecisions.map((decision) => {
                       const targetIds = bulkDecisionTargetsForDecision(
                         state.findings,
-                        bulkFindingDecisionTargets(state.findings, findingFilter, decision),
+                        bulkFindingDecisionTargets(queueFindings, findingFilter, decision),
                         decision,
                         decisionContext,
                       );
@@ -4129,7 +4164,7 @@ export function ReviewWorkspace({
                 ? comparingRunsBlocker()
                 : draftEdits.unsaved && draftEditable
                   ? savingEditsBlocker()
-                  : gateBlocker
+                  : (endBoxBlocker ?? gateBlocker)
             }
             readOnly={!approvalOpen}
             runningRound={
@@ -4165,6 +4200,8 @@ export function ReviewWorkspace({
                 <p className="warning-copy">
                   {runStatusLine?.label}. {runStatusLine?.detail}
                 </p>
+              ) : endBox !== null && endBoxBlocker !== null ? (
+                <p className="setup-note">{reviewEndBoxText(endBox, false).detail}</p>
               ) : blockingFindings.length > 0 ? (
                 <p className="warning-copy">
                   {state.approval === "approved"
@@ -4227,10 +4264,17 @@ export function ReviewWorkspace({
                   }
                 : null
             }
-            approve={{
-              disabled: !canApprove || pendingReviewAction !== null,
-              onApprove: approveArtifact,
-            }}
+            approve={
+              endBox?.kind === "ready" && endBoxBlocker !== null
+                ? {
+                    disabled: endBoxDisabled || pendingReviewAction !== null,
+                    onApprove: runEndBoxAction,
+                  }
+                : {
+                    disabled: !canApprove || pendingReviewAction !== null,
+                    onApprove: approveArtifact,
+                  }
+            }
             setAside={
               setAside === null
                 ? null

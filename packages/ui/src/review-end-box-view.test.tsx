@@ -53,6 +53,24 @@ describe("the end of the review on the simple path (#3637)", () => {
     expect(html).toMatch(/<section hidden="" class="validation-banner/u);
   });
 
+  it("lists the gaps as things to prepare for, not as blocking findings (#3638)", () => {
+    const html = render(gapsOnly, "guided");
+    expect(html).toContain("2 to prepare for");
+    expect(html).toContain("No evidence found for: gap-a");
+    // The queue and the footer no longer count them as blocking.
+    expect(html).toContain("0 blocking · 1 warning");
+    expect(html).not.toContain("Mark 2 confirmed gaps as known");
+    expect(html).not.toMatch(/Approve and download PDF <span[^>]*>\(Alt\+A\)<\/span><\/button>/u);
+    expect(html).not.toContain("2 blocking findings need a decision");
+  });
+
+  it("offers no finding decisions on a run that stopped before approval", () => {
+    const html = render({ ...gapsOnly, state: "stopped" }, "guided");
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Reject<\/button>/u);
+    expect(html).not.toMatch(/<button(?![^>]*disabled)[^>]*>Reject<\/button>/u);
+    expect(html).toContain("This review stopped before approval");
+  });
+
   it("keeps today's banner and no What now box under Show everything", () => {
     const html = render(gapsOnly, "everything");
     expect(html).not.toContain("Your CV is ready to send");
