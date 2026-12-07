@@ -1822,6 +1822,10 @@ msgstr ""
 msgid "Approve"
 msgstr ""
 
+#: packages/ui/src/review-footer.tsx
+msgid "Approve and download PDF"
+msgstr ""
+
 #: packages/ui/src/earlier-run-view.tsx
 msgid "Approve and export it here; revisions are made on the latest run."
 msgstr ""

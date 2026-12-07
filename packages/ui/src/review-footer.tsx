@@ -34,6 +34,7 @@ import {
 import type { ApprovalSetAside } from "./approval-set-aside-model.js";
 import { countedNouns } from "./counted-nouns.js";
 import { relevanceScope } from "./coverage-kinds.js";
+import { useDisplayPreference } from "./display-preference.js";
 import { formatElapsedDuration } from "./elapsed-duration.js";
 import {
   type ExportTemplate,
@@ -68,6 +69,7 @@ import {
   revisionDirectionsUnavailableNote,
 } from "./revision-direction.js";
 import type { SendVerdict } from "./send-verdict.js";
+import { redakloopDecides } from "./simple-path.js";
 import { CONSENSUS_READY_REASON, plainStopReason } from "./stop-reason.js";
 import { submitOnEnter } from "./submit-on-enter.js";
 
@@ -502,6 +504,11 @@ export function ReviewFooter({
   exportAction,
 }: ReviewFooterProps): JSX.Element {
   const exportPending = exportAction.pendingSeconds !== null;
+  // On the simple path Approve also downloads the Modern PDF (#3603).
+  const downloadsOnApprove = redakloopDecides(
+    useDisplayPreference().preference.mode,
+    "export-format",
+  );
   // One stage at a time: deciding shows Approve and Request revision with export as one line;
   // once approved, export takes the footer and the decision controls go away.
   const exportStage = blocker.kind === "approved" || blocker.kind === "exported";
@@ -603,7 +610,7 @@ export function ReviewFooter({
                     ? {}
                     : { "aria-expanded": setAside.open, "aria-controls": approvalSetAsideFormId })}
                 >
-                  {t`Approve artifact`}
+                  {downloadsOnApprove ? t`Approve and download PDF` : t`Approve artifact`}
                   <kbd>Alt+A</kbd>
                 </button>
                 {override === null ? null : (

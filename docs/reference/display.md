@@ -27,6 +27,7 @@ the detailed controls in place. Show everything takes none of them.
 | The job's requirements | Reads them from the job ad when the application opens, and accepts them unless the brief shows a problem. |
 | Models and run settings | Uses your plan's default pair and saved length. The start dialog becomes **Write my CV?** with one line; credits and consent stay in view. |
 | Autopilot | Turns it on when you start, so the run revises on its own. It pauses only for a claim you dispute or a draft that contradicts your documents. |
+| Download | **Approve and download PDF** approves the CV and downloads it in the Modern template. Other templates and formats stay next to it. |
 
 Some choices always stay yours: your own documents, sending them to a model
 the first time, confirming your facts, spending credits, claims you dispute,

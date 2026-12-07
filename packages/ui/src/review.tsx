@@ -176,6 +176,7 @@ import { ScreenHint } from "./screen-hint.js";
 import { sendVerdict } from "./send-verdict.js";
 import { SidePanelHandle, SidePanelToggle, useSidePanelWidth } from "./side-panel-width.js";
 import { redakloopDecides } from "./simple-path.js";
+import { useDownloadAfterApproval } from "./simple-path-export.js";
 import { useAutoAcceptBrief } from "./simple-path-requirements.js";
 import { StartAdvancedOptions } from "./start-advanced-options.js";
 import { revealStartTarget, StartChecklistView, startActionTargets } from "./start-checklist.js";
@@ -1010,6 +1011,12 @@ export function ReviewWorkspace({
     briefOperations,
     redakloopDecides(displayPreference.mode, "requirements-accept") && !readOnly,
     () => requirementsBinding?.onBriefChanged?.(),
+  );
+  // On the simple path Approve also downloads the CV as a Modern PDF (#3603).
+  useDownloadAfterApproval(
+    state,
+    redakloopDecides(displayPreference.mode, "export-format") && approvalOpen,
+    onAction,
   );
   const [rawJobChoice, setRawJobChoice] = useState<string | null>(null);
   const [extractionSignal, setExtractionSignal] = useState(0);
