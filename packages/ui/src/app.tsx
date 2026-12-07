@@ -1074,6 +1074,15 @@ export function App({
             findingsReportCapabilities.download(activeWorkspaceId, runId, format),
     [findingsReportCapabilities, activeWorkspaceId],
   );
+  const takenOutCapability = findingsReportCapabilities?.takenOut;
+  /** Reads what the simple path took out of a run's CV (#3620); undefined on a host without it. */
+  const loadTakenOut = useMemo(
+    () =>
+      takenOutCapability === undefined || activeWorkspaceId === null
+        ? undefined
+        : (runId: string) => takenOutCapability(activeWorkspaceId, runId),
+    [takenOutCapability, activeWorkspaceId],
+  );
   const requirementEvidenceCapabilities = activePort.runRequirementEvidence;
   /** Reads a run's requirement evidence for Run details; undefined on a host without it. */
   const loadRunRequirementEvidence = useMemo(
@@ -2635,6 +2644,7 @@ export function App({
       {...(downloadFindingsReport === undefined
         ? {}
         : { onDownloadFindingsReport: downloadFindingsReport })}
+      {...(loadTakenOut === undefined ? {} : { onLoadTakenOut: loadTakenOut })}
       {...(loadRunRequirementEvidence === undefined
         ? {}
         : { onLoadRunRequirementEvidence: loadRunRequirementEvidence })}

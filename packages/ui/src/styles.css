@@ -5511,6 +5511,28 @@ input[type="text"].workspace-title-input {
   margin-top: var(--space-2);
 }
 
+.taken-out {
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.taken-out h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+}
+
+.taken-out ul {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.taken-out-hint {
+  margin: var(--space-2) 0 0;
+  color: var(--text-4);
+}
+
 .advanced-options-hint {
   margin: 0;
   color: var(--text-4);
