@@ -951,9 +951,9 @@ export class AnthropicClaudeUserSessionAdapter<
                 ? {}
                 : {
                     MAX_THINKING_TOKENS:
-                      profileControls.thinking.type === "disabled"
-                        ? "0"
-                        : String(profileControls.thinking.budget_tokens),
+                      profileControls.thinking.type === "enabled"
+                        ? String(profileControls.thinking.budget_tokens)
+                        : "0",
                   }),
             CLAUDE_CODE_MAX_RETRIES: "0",
             MAX_STRUCTURED_OUTPUT_RETRIES: "0",

@@ -186,6 +186,23 @@ describe("profile runtime controls at provider adapters", () => {
     expect(fixture.seen?.thinking).toEqual(expectedThinking);
   });
 
+  it("turns thinking off on Claude Sonnet 5.5 with between_tools, which it accepts", async () => {
+    const selected = selection(
+      profile("anthropic", "author", {
+        modelId: "claude-sonnet-5-5",
+        effort: "medium",
+        thinking: { mode: "disabled" },
+        maxOutputTokens: 4096,
+      }),
+    );
+    const fixture = anthropicFixture();
+    const adapter = new AnthropicAdapter(fixture.client, { configuredModel: selected });
+
+    await adapter.execute(request(selected, 4096));
+
+    expect(fixture.seen?.thinking).toEqual({ type: "between_tools" });
+  });
+
   it("sends the Haiku 5.5 economy profile without parameters the model rejects", async () => {
     const selected = selection(
       profile("anthropic", "author", {
