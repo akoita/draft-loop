@@ -278,6 +278,12 @@ import {
   type TakenOutResult,
   validateTakenOutInput,
 } from "./taken-out-contract.js";
+import {
+  normalizeTransmissionGrantResult,
+  type TransmissionGrantInput,
+  type TransmissionGrantResult,
+  validateTransmissionGrantInput,
+} from "./transmission-grant-contract.js";
 import { normalizeWorkspaceDisplayName } from "./workspace-name.js";
 
 // Re-export the safe policy vocabulary from the bridge so consumers that only
@@ -384,6 +390,10 @@ export type {
   SourceEvidenceKindsResult,
 } from "./source-evidence-kind-contract.js";
 export type { TakenOutClaim, TakenOutInput, TakenOutResult } from "./taken-out-contract.js";
+export type {
+  TransmissionGrantInput,
+  TransmissionGrantResult,
+} from "./transmission-grant-contract.js";
 
 export const supportedFileExtensions = [
   ".docx",
@@ -2676,6 +2686,7 @@ export interface BridgeCommandInputMap {
   "run.trace": RunTraceInput;
   "run.findings-report": FindingsReportDownloadInput;
   "run.taken-out": TakenOutInput;
+  "consent.transmission-grant": TransmissionGrantInput;
   "workspace.activity": WorkspaceActivityReadInput;
   "run.requirement-evidence": RunRequirementEvidenceInput;
   "cover-letter-kit.load": CoverLetterKitScopeInput;
@@ -2784,6 +2795,7 @@ export interface BridgeCommandOutputMap {
   "run.trace": RunTraceResult;
   "run.findings-report": FindingsReportDownloadResult;
   "run.taken-out": TakenOutResult;
+  "consent.transmission-grant": TransmissionGrantResult;
   "workspace.activity": WorkspaceActivityReadResult;
   "run.requirement-evidence": RunRequirementEvidenceResult;
   "cover-letter-kit.load": CoverLetterKitLoadResult;
@@ -4932,6 +4944,11 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
         type: "run.taken-out",
         input: validateTakenOutInput(command.input) ?? invalidInput(),
       };
+    case "consent.transmission-grant":
+      return {
+        type: "consent.transmission-grant",
+        input: validateTransmissionGrantInput(command.input) ?? invalidInput(),
+      };
     case "workspace.activity":
       return {
         type: "workspace.activity",
@@ -7028,6 +7045,8 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
       return normalizeFindingsReportDownloadResult(value) ?? invalidInput();
     case "run.taken-out":
       return normalizeTakenOutResult(value) ?? invalidInput();
+    case "consent.transmission-grant":
+      return normalizeTransmissionGrantResult(value) ?? invalidInput();
     case "workspace.activity":
       return normalizeWorkspaceActivityReadResult(value) ?? invalidInput();
     case "run.requirement-evidence":
