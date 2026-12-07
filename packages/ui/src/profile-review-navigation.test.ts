@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type {
-  CanonicalCandidateProfileFactResult,
-  CanonicalCandidateProfileIssueResult,
-  CanonicalCandidateProfileRecordResult,
-} from "./bridge.js";
+import type { CanonicalCandidateProfileFactResult } from "./bridge.js";
 import {
   factCountLabel,
   issueCountLabel,
@@ -11,7 +7,6 @@ import {
   profileFactCollapseThreshold,
   profileFactMatchesFilter,
   profileIssueGroupStartsOpen,
-  profileReviewBlockedReason,
   projectProfileFactCategories,
 } from "./profile-review-navigation.js";
 
@@ -32,44 +27,9 @@ function fact(
   return { id, category, field, value, provenance: [provenance] };
 }
 
-function issue(
-  id: string,
-  status: CanonicalCandidateProfileIssueResult["status"],
-): CanonicalCandidateProfileIssueResult {
-  return {
-    id,
-    code: "duplicate",
-    severity: "warning",
-    status,
-    message: "Check this.",
-    factIds: [],
-    sourceRefs: [],
-  };
-}
-
 const skillName = fact("f1", "skill", "skillName", "TypeScript");
 const roleTitle = fact("f2", "role", "title", "Platform engineer");
 const otherSkill = fact("f3", "skill", "skillName", "Rust");
-
-function record(
-  status: "draft" | "reviewed",
-  facts: readonly CanonicalCandidateProfileFactResult[],
-  issues: readonly CanonicalCandidateProfileIssueResult[],
-): CanonicalCandidateProfileRecordResult {
-  return {
-    workspaceId: "workspace-1",
-    profileId: "profile-1",
-    version: 1,
-    parentVersion: null,
-    status,
-    createdAt: "2026-08-28T10:00:00.000Z",
-    updatedAt: "2026-08-28T10:00:00.000Z",
-    reviewedAt: null,
-    checksum: "a".repeat(64),
-    facts,
-    issues,
-  };
-}
 
 const groups = [
   ["skill", [skillName, otherSkill]],
@@ -172,126 +132,5 @@ describe("projectProfileFactCategories", () => {
       ["skill", true],
       ["role", false],
     ]);
-  });
-});
-
-describe("profileReviewBlockedReason", () => {
-  const facts = [skillName];
-  const base = { editable: true, busy: false } as const;
-
-  it("is null when review is allowed", () => {
-    expect(
-      profileReviewBlockedReason({
-        ...base,
-        record: record("draft", facts, [issue("a", "acknowledged")]),
-        draftFacts: facts,
-        draftIssues: [issue("a", "resolved")],
-      }),
-    ).toBeNull();
-  });
-
-  it("is null while busy even when review is blocked", () => {
-    expect(
-      profileReviewBlockedReason({
-        ...base,
-        busy: true,
-        record: record("reviewed", facts, []),
-        draftFacts: facts,
-        draftIssues: [],
-      }),
-    ).toBeNull();
-  });
-
-  it("explains an already reviewed version", () => {
-    expect(
-      profileReviewBlockedReason({
-        ...base,
-        record: record("reviewed", facts, []),
-        draftFacts: facts,
-        draftIssues: [],
-      }),
-    ).toBe("This version is already reviewed.");
-  });
-
-  it("explains a version that is not the latest draft", () => {
-    expect(
-      profileReviewBlockedReason({
-        ...base,
-        editable: false,
-        record: record("draft", facts, []),
-        draftFacts: facts,
-        draftIssues: [],
-      }),
-    ).toBe("Only the latest draft can be marked reviewed.");
-  });
-
-  it("explains an empty profile", () => {
-    expect(
-      profileReviewBlockedReason({
-        ...base,
-        record: record("draft", [], []),
-        draftFacts: [],
-        draftIssues: [],
-      }),
-    ).toBe("There are no facts to review.");
-    expect(
-      profileReviewBlockedReason({
-        ...base,
-        record: record("draft", facts, []),
-        draftFacts: [],
-        draftIssues: [],
-      }),
-    ).toBe("There are no facts to review.");
-  });
-
-  it("counts open draft issues with singular and plural wording", () => {
-    expect(
-      profileReviewBlockedReason({
-        ...base,
-        record: record("draft", facts, []),
-        draftFacts: facts,
-        draftIssues: [issue("a", "open"), issue("b", "resolved")],
-      }),
-    ).toBe("1 issue is still open. Acknowledge or resolve it, then save.");
-    expect(
-      profileReviewBlockedReason({
-        ...base,
-        record: record("draft", facts, []),
-        draftFacts: facts,
-        draftIssues: [issue("a", "open"), issue("b", "open")],
-      }),
-    ).toBe("2 issues are still open. Acknowledge or resolve them, then save.");
-  });
-
-  it("asks to save when only the saved record still has open issues", () => {
-    expect(
-      profileReviewBlockedReason({
-        ...base,
-        record: record("draft", facts, [issue("a", "open")]),
-        draftFacts: facts,
-        draftIssues: [issue("a", "resolved")],
-      }),
-    ).toBe("Save your issue decisions before marking the draft reviewed.");
-  });
-
-  it("orders reviewed before not-latest and not-latest before open issues", () => {
-    expect(
-      profileReviewBlockedReason({
-        ...base,
-        editable: false,
-        record: record("reviewed", facts, []),
-        draftFacts: facts,
-        draftIssues: [issue("a", "open")],
-      }),
-    ).toBe("This version is already reviewed.");
-    expect(
-      profileReviewBlockedReason({
-        ...base,
-        editable: false,
-        record: record("draft", facts, [issue("a", "open")]),
-        draftFacts: facts,
-        draftIssues: [issue("a", "open")],
-      }),
-    ).toBe("Only the latest draft can be marked reviewed.");
   });
 });

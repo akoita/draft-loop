@@ -162,7 +162,7 @@ describe("desktop canonical candidate profile", () => {
         onRemoveFact={() => undefined}
         onIssueStatusChange={() => undefined}
         onSave={() => undefined}
-        onReview={() => undefined}
+        onFinish={() => undefined}
       />,
     );
     expect(html).toContain("Facts by category");
@@ -197,7 +197,7 @@ describe("desktop canonical candidate profile", () => {
         onRemoveFact={() => undefined}
         onIssueStatusChange={() => undefined}
         onSave={() => undefined}
-        onReview={() => undefined}
+        onFinish={() => undefined}
       />,
     );
     expect(html).toContain(">Employment end date</label>");
@@ -240,7 +240,7 @@ describe("desktop canonical candidate profile", () => {
         onRemoveFact={() => undefined}
         onIssueStatusChange={() => undefined}
         onSave={() => undefined}
-        onReview={() => undefined}
+        onFinish={() => undefined}
       />,
     );
     expect(html).toContain(`Facts: Skill name: ${"x".repeat(59)}…; unavailable fact`);
@@ -329,7 +329,7 @@ describe("desktop canonical candidate profile", () => {
           onRemoveFact={() => undefined}
           onIssueStatusChange={() => undefined}
           onSave={() => undefined}
-          onReview={() => undefined}
+          onFinish={() => undefined}
         />,
       );
       const all = feedback + details;
@@ -341,8 +341,8 @@ describe("desktop canonical candidate profile", () => {
       expect(feedback).not.toContain("Saved issue guidance");
       expect(feedback).not.toContain(failureOutcome.message);
       expect(details).not.toContain("Issues by severity and status");
-      expect(details).not.toContain("Save draft edits");
-      expect(details).not.toContain("Mark latest draft reviewed");
+      expect(details).not.toContain("What now");
+      expect(details).not.toContain("Finish review");
       expect(details).not.toContain("Facts by category");
       expect(details).toContain(
         "This version records a failed generation; its cause is shown above.",
@@ -363,7 +363,7 @@ describe("desktop canonical candidate profile", () => {
           onRemoveFact={() => undefined}
           onIssueStatusChange={() => undefined}
           onSave={() => undefined}
-          onReview={() => undefined}
+          onFinish={() => undefined}
         />,
       );
       expect(html).toContain("Issues by severity and status");
@@ -519,7 +519,7 @@ describe("desktop canonical candidate profile", () => {
         onRemoveFact={() => undefined}
         onIssueStatusChange={() => undefined}
         onSave={() => undefined}
-        onReview={() => undefined}
+        onFinish={() => undefined}
       />,
     );
     const warning: CanonicalCandidateProfileIssueResult = {
@@ -542,13 +542,15 @@ describe("desktop canonical candidate profile", () => {
         onRemoveFact={() => undefined}
         onIssueStatusChange={() => undefined}
         onSave={() => undefined}
-        onReview={() => undefined}
+        onFinish={() => undefined}
       />,
     );
 
-    expect(emptyMarkup).toContain("Mark latest draft reviewed");
-    expect(emptyMarkup).toMatch(/<button[^>]*disabled=""[^>]*>Mark latest draft reviewed/u);
-    expect(warningMarkup).toMatch(/<button[^>]*disabled=""[^>]*>Mark latest draft reviewed/u);
+    expect(emptyMarkup).toContain("This draft has no facts.");
+    expect(emptyMarkup).not.toContain("Finish review");
+    // A simple display keeps the open warning as it is, so the draft can be finished.
+    expect(warningMarkup).toContain("1 issue found in your files will be kept as they are.");
+    expect(warningMarkup).not.toMatch(/<button[^>]*disabled=""[^>]*>Finish review/u);
   });
 
   describe("large profile review navigation", () => {
@@ -576,7 +578,7 @@ describe("desktop canonical candidate profile", () => {
         onRemoveFact: vi.fn(),
         onIssueStatusChange: vi.fn(),
         onSave: vi.fn(),
-        onReview: vi.fn(),
+        onFinish: vi.fn(),
       };
       const draftFacts = options.draftFacts ?? facts;
       const base = record(options.status ?? "draft");
@@ -657,30 +659,39 @@ describe("desktop canonical candidate profile", () => {
       expect(handlers.onIssueStatusChange).not.toHaveBeenCalled();
     });
 
-    it("explains why review is disabled and links the hint to the button", () => {
-      const blocked = render({ draftIssues: issues });
-      expect(blocked.html).toContain(
-        '<p class="profile-review-hint" id="profile-review-hint">1 issue is still open. Acknowledge or resolve it, then save.</p>',
-      );
-      expect(blocked.html).toMatch(
-        /<button[^>]*aria-describedby="profile-review-hint"[^>]*>Mark latest draft reviewed/u,
-      );
+    it("offers one Finish action with what it does, and nothing once reviewed", () => {
+      const ready = render({ draftIssues: issues });
+      expect(ready.html).toContain('aria-label="What now"');
+      expect(ready.html).toMatch(/<button[^>]*button-primary[^>]*>Finish review<\/button>/u);
+      expect(ready.html).toContain("Saves your choices and marks the profile reviewed.");
+      expect(ready.html).toContain(">Look at the issues</button>");
+      expect(ready.html).not.toContain("Save for later");
+      expect(ready.html).not.toContain("Save draft edits");
+      expect(ready.html).not.toContain("Mark latest draft reviewed");
 
       const historical = render({ editable: false });
-      expect(historical.html).toContain("Only the latest draft can be marked reviewed.");
+      expect(historical.html).toContain("This is an older version.");
 
       const reviewed = render({ status: "reviewed", editable: false });
-      expect(reviewed.html).toContain("This version is already reviewed.");
+      expect(reviewed.html).not.toContain("What now");
     });
 
-    it("shows no hint when review is allowed or the panel is busy", () => {
-      const allowed = render({ draftIssues: issues.slice(1) });
-      expect(allowed.html).not.toContain("profile-review-hint");
-      expect(allowed.html).not.toContain("aria-describedby");
-      expect(allowed.html).not.toMatch(/<button[^>]*disabled=""[^>]*>Mark latest draft reviewed/u);
-
-      const busy = render({ draftIssues: issues, busy: true });
-      expect(busy.html).not.toContain("profile-review-hint");
+    it("offers Save for later only while the draft has unsaved changes", () => {
+      const html = renderToStaticMarkup(
+        <ProfileDetails
+          record={record()}
+          draftFacts={[...facts]}
+          draftIssues={issues.slice(1)}
+          editable
+          busy={false}
+          onFactValueChange={() => undefined}
+          onRemoveFact={() => undefined}
+          onIssueStatusChange={() => undefined}
+          onSave={() => undefined}
+          onFinish={() => undefined}
+        />,
+      );
+      expect(html).toContain(">Save for later</button>");
     });
   });
 

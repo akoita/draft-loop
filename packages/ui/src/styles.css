@@ -6874,16 +6874,6 @@ input[type="text"].workspace-title-input {
   font-size: var(--text-xs);
 }
 
-.profile-review-hint {
-  flex: 1 1 14rem;
-  align-self: center;
-  min-width: 0;
-  margin: 0;
-  color: var(--text-3);
-  font-size: var(--text-xs);
-  overflow-wrap: anywhere;
-}
-
 .profile-issue-heading {
   justify-content: flex-start;
 }
@@ -6928,12 +6918,41 @@ input[type="text"].workspace-title-input {
   font-size: var(--text-xs);
 }
 
-.profile-actions {
+.profile-finish {
+  display: grid;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+  border: 2px solid var(--teal);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  background: var(--surface);
+}
+
+.profile-finish-kicker {
+  margin: 0;
+  color: var(--teal);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.profile-finish-detail {
+  margin: 0;
+  color: var(--text-1);
+}
+
+.profile-finish-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
-  border-top: 1px solid var(--border);
-  padding-top: var(--space-4);
+}
+
+.profile-finish-effect {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--text-xs);
 }
 
 /* =========================================================================
