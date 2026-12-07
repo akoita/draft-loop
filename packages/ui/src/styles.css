@@ -5478,6 +5478,39 @@ input[type="text"].workspace-title-input {
   margin-top: var(--space-2);
 }
 
+/* What Redakloop chose on the simple path, with a way to change it (#3597). */
+.chosen-for-you-line {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--text-sm);
+}
+
+.chosen-for-you-label {
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.chosen-for-you-change {
+  padding: 0;
+  border: 0;
+  color: var(--text-2);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+  background: none;
+  cursor: pointer;
+}
+
+.chosen-for-you-change:hover {
+  color: var(--text-1);
+  text-decoration-color: currentColor;
+}
+
+.chosen-for-you-controls {
+  margin-top: var(--space-2);
+}
+
 .advanced-options-hint {
   margin: 0;
   color: var(--text-4);
