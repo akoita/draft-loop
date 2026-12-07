@@ -43,7 +43,9 @@ with you here.
    and what can change the outcome: a revision while rounds remain, a new
    review at the round limit, or **Approve with override** with your reason.
    On Simple and Guided display the button reads **Approve and download
-   PDF**: approving also exports the `modern` PDF once.
+   PDF**: approving also exports the `modern` PDF once. Above it, a
+   **Taken out** list names the claims Redakloop dropped because no document
+   showed them, read from the run's findings report.
 4. Export the approved draft as Markdown, DOCX or PDF, from the `classic`,
    `compact` or `modern` template (`modern` is the default). **Preview**
    (Alt+P) shows the exact file first, page by page, with the page count

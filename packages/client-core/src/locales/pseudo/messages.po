@@ -238,6 +238,11 @@ msgstr ""
 msgid "{0, plural, one {# brief version} other {# brief versions}}"
 msgstr ""
 
+#. placeholder {0}: claims.length
+#: packages/ui/src/simple-path-taken-out.tsx
+msgid "{0, plural, one {# claim taken out because no document shows it} other {# claims taken out because no document shows them}}"
+msgstr ""
+
 #. placeholder {0}: counts.exports
 #: packages/ui/src/application-import-model.ts
 msgid "{0, plural, one {# export} other {# exports}}"
@@ -4932,6 +4937,10 @@ msgstr ""
 
 #: packages/ui/src/job-ad-instructions-notice.tsx
 msgid "If one is a real request from the employer, such as a word to show you read the ad, add it yourself when you write. Check my letter points out these words in your letter."
+msgstr ""
+
+#: packages/ui/src/simple-path-taken-out.tsx
+msgid "If one is true, add a document that shows it in Career evidence, then write the CV again."
 msgstr ""
 
 #: apps/web/src/interview-guide-model.ts
@@ -10222,6 +10231,10 @@ msgstr ""
 #. placeholder {0}: right.facts.label
 #: packages/ui/src/run-comparison.tsx
 msgid "Swap sides: show {0} on the left"
+msgstr ""
+
+#: packages/ui/src/simple-path-taken-out.tsx
+msgid "Taken out of your CV"
 msgstr ""
 
 #: packages/ui/src/career-interview-panel.tsx

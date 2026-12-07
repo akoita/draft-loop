@@ -232,6 +232,11 @@ msgstr "{0, plural, one {# constat bloquant à résoudre} other {# constats bloq
 msgid "{0, plural, one {# brief version} other {# brief versions}}"
 msgstr "{0, plural, one {# version du brief} other {# versions du brief}}"
 
+#. placeholder {0}: claims.length
+#: packages/ui/src/simple-path-taken-out.tsx
+msgid "{0, plural, one {# claim taken out because no document shows it} other {# claims taken out because no document shows them}}"
+msgstr "{0, plural, one {# affirmation retirée car aucun document ne la montre} other {# affirmations retirées car aucun document ne les montre}}"
+
 #. placeholder {0}: counts.exports
 #: packages/ui/src/application-import-model.ts
 msgid "{0, plural, one {# export} other {# exports}}"
@@ -4928,6 +4933,10 @@ msgstr "J’ai vérifié ces destinations, catégories de données, préférence
 #: packages/ui/src/job-ad-instructions-notice.tsx
 msgid "If one is a real request from the employer, such as a word to show you read the ad, add it yourself when you write. Check my letter points out these words in your letter."
 msgstr "Si l'une d'elles est une vraie demande de l'employeur, par exemple un mot pour montrer que vous avez lu l'offre, ajoutez-la vous-même en écrivant. Vérifier ma lettre signale ces mots dans votre lettre."
+
+#: packages/ui/src/simple-path-taken-out.tsx
+msgid "If one is true, add a document that shows it in Career evidence, then write the CV again."
+msgstr "Si l’une est vraie, ajoutez un document qui la montre dans Éléments de parcours, puis rédigez à nouveau le CV."
 
 #: apps/web/src/interview-guide-model.ts
 msgid "If you read one thing"
@@ -10218,6 +10227,10 @@ msgstr "Inverser les côtés"
 #: packages/ui/src/run-comparison.tsx
 msgid "Swap sides: show {0} on the left"
 msgstr "Inverser les côtés : afficher {0} à gauche"
+
+#: packages/ui/src/simple-path-taken-out.tsx
+msgid "Taken out of your CV"
+msgstr "Retiré de votre CV"
 
 #: packages/ui/src/career-interview-panel.tsx
 msgid "Talk about this"
