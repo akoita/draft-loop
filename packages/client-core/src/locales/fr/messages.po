@@ -8889,6 +8889,10 @@ msgstr "relectures"
 msgid "Revise"
 msgstr "Réviser"
 
+#: packages/ui/src/start-confirmation.tsx
+msgid "Revises on its own until ready"
+msgstr "Se révise seul jusqu’à être prêt"
+
 #: packages/ui/src/run-details.tsx
 msgid "revision"
 msgstr "révision"

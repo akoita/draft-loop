@@ -2273,7 +2273,12 @@ export function ReviewWorkspace({
 
   const renderStartConfirmation = () => {
     if (pendingStart === null) return null;
-    const action = pendingStart;
+    // On the simple path the run revises on its own (#3602); Show everything keeps the setting.
+    const turnsAutopilotOn =
+      redakloopDecides(displayPreference.mode, "autopilot") && state.setup.autopilot !== true;
+    const action: typeof pendingStart = turnsAutopilotOn
+      ? { ...pendingStart, autopilot: true }
+      : pendingStart;
     const { onStart, onCancel } = startConfirmationHandlers(
       action,
       onAction,
@@ -2298,6 +2303,7 @@ export function ReviewWorkspace({
         onCancel={onCancel}
         changeModelsAction={modelSettingsAction}
         applicationId={startApplicationId}
+        turnsAutopilotOn={turnsAutopilotOn}
         {...(applyModelPreset === undefined ? {} : { applyModelPreset })}
       />
     );
