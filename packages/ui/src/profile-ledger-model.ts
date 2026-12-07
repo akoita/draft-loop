@@ -66,7 +66,7 @@ export function ledgerBuildMessage(view: LedgerScreenView): string | undefined {
   if (build === undefined) return undefined;
   switch (build.status) {
     case "pending":
-      return t`Listing your accomplishments. This usually takes a minute or two.`;
+      return t`Listing your accomplishments. This can take several minutes on a large profile; you can leave this page and come back.`;
     case "failed":
       return t`The list could not be built. Try again.`;
     case "done":

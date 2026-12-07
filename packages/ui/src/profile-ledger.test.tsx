@@ -120,6 +120,8 @@ describe("the accomplishment ledger on the career profile", () => {
       view: { stale: false, reviewedVersion: 3, build: { status: "pending" } },
     });
     expect(html).toContain("Listing your accomplishments.");
+    expect(html).toContain("you can leave this page");
+    expect(html).toContain('class="profile-generation-spinner"');
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>List my accomplishments/u);
   });
 

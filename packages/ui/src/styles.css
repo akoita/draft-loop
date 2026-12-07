@@ -10538,6 +10538,12 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   margin: 0;
 }
 
+.profile-ledger-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .profile-ledger-status:empty {
   display: none;
 }
