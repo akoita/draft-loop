@@ -5603,16 +5603,6 @@ msgstr ""
 msgid "Load latest"
 msgstr ""
 
-#. placeholder {0}: summary.version
-#: packages/ui/src/profile.tsx
-msgid "Loaded reviewed profile version {0} locally."
-msgstr ""
-
-#. placeholder {0}: loaded.version
-#: packages/ui/src/profile.tsx
-msgid "Loaded saved profile {id} version {0} locally."
-msgstr ""
-
 #: packages/ui/src/home.tsx
 msgid "Loading applications…"
 msgstr ""
@@ -6941,6 +6931,11 @@ msgstr ""
 
 #: packages/ui/src/profile-fact-suggestions.tsx
 msgid "Now"
+msgstr ""
+
+#. placeholder {0}: summary.version
+#: packages/ui/src/profile.tsx
+msgid "Now using reviewed version {0}."
 msgstr ""
 
 #: packages/ui/src/career-interview-panel.tsx
