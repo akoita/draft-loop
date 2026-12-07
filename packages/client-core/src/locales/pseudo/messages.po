@@ -2987,10 +2987,6 @@ msgstr ""
 msgid "Could not load that saved profile. Choose it again or load by name."
 msgstr ""
 
-#: packages/ui/src/profile-ledger.tsx
-msgid "Counts as one model call."
-msgstr ""
-
 #: apps/web/src/operator-funnel.tsx
 msgid "Counts only, from existing records: no organisation is named or shown alone, and no candidate material is read. Weeks run Monday to Sunday, UTC."
 msgstr ""
@@ -5670,6 +5666,10 @@ msgstr ""
 
 #: apps/web/src/service-notice-model.ts
 msgid "Maintenance is taking longer than planned. Changes are still paused and come back on their own; reading and downloading stay available."
+msgstr ""
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Makes one model call for each role or project."
 msgstr ""
 
 #: packages/ui/src/application-setup-summary.tsx

@@ -33,7 +33,7 @@ On every server: self-hosted, hosted and the desktop client over it.
    stands and offers one action, **Finish and list my accomplishments** (or
    **Finish review** where accomplishments are not listed). It saves your
    edits and issue decisions, marks the draft reviewed and queues the
-   accomplishment list, one model call. In Guided and Standard display, each
+   accomplishment list, one model call per role or project. In Guided and Standard display, each
    issue has two answers, **It's right as it is** or **I fixed it**, and open
    issues are kept as they are (acknowledged) when you finish. With Show
    everything, issues keep their statuses and sources, and each open issue
@@ -73,7 +73,7 @@ On the hosted service, the **Accomplishments** section lists what your
 reviewed profile's evidence supports, role by role: what you did, your part,
 its scale, its outcome and why it mattered. A quoted value shows your
 evidence's words; an inferred one is labelled. Finishing the review queues
-the first build, which counts as one model call. **List my accomplishments**
+the first build, which makes one model call per role or project. **List my accomplishments**
 starts one by hand when that did not start, and **Update the list**
 appears once a newer review makes it stale. Each accomplishment can be
 corrected in your own words, marked wrong (it is then never used), or limited

@@ -2981,10 +2981,6 @@ msgstr "Impossible de charger cette version du profil relu. Choisissez-la de nou
 msgid "Could not load that saved profile. Choose it again or load by name."
 msgstr "Impossible de charger ce profil enregistré. Choisissez-le de nouveau ou chargez-le par son nom."
 
-#: packages/ui/src/profile-ledger.tsx
-msgid "Counts as one model call."
-msgstr "Compte pour un appel de modèle."
-
 #: apps/web/src/operator-funnel.tsx
 msgid "Counts only, from existing records: no organisation is named or shown alone, and no candidate material is read. Weeks run Monday to Sunday, UTC."
 msgstr "Des comptes seulement, tirés des données existantes : aucune organisation n’est nommée ni montrée seule, et aucun contenu de candidat n’est lu. Les semaines vont du lundi au dimanche, en UTC."
@@ -5666,6 +5662,10 @@ msgstr "Faible"
 #: apps/web/src/service-notice-model.ts
 msgid "Maintenance is taking longer than planned. Changes are still paused and come back on their own; reading and downloading stay available."
 msgstr "La maintenance dure plus longtemps que prévu. Les modifications sont toujours suspendues et reviennent d’elles-mêmes ; la lecture et les téléchargements restent disponibles."
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Makes one model call for each role or project."
+msgstr "Fait un appel de modèle par poste ou projet."
 
 #: packages/ui/src/application-setup-summary.tsx
 msgid "Manage"
