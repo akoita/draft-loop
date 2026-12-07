@@ -31,7 +31,11 @@ import {
   authorRunOutputSchemas,
   runStableInputMembers,
 } from "./author-run-prefix.js";
-import { missingSelectionEntryFindings } from "./author-selection-presence.js";
+import {
+  missingSelectionEntryFindings,
+  thinSelectionDraftFindings,
+  withOneThinDraft,
+} from "./author-selection-presence.js";
 import {
   buildPatchedRevision,
   droppedRevisionEditFindings,
@@ -95,6 +99,8 @@ export interface ProviderAuthorAgentDependencies {
   readonly selectionMustInclude?:
     | ((runId: string) => readonly MustIncludeEntry[] | undefined)
     | undefined;
+  /** The selection's kept entries (#3573); absent compares no draft with it. */
+  readonly selectionKept?: ((runId: string) => readonly MustIncludeEntry[] | undefined) | undefined;
   /** The run's role frame (#3483); absent checks no role presence. */
   readonly roleFrame?: (() => Promise<RoleFrame | undefined>) | undefined;
 }
@@ -122,6 +128,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         ? []
         : missingRoleFindings(frame, artifact, context.candidateInstructions)),
       ...missingSelectionEntryFindings(deps.selectionMustInclude?.(runId) ?? [], artifact),
+      ...thinSelectionDraftFindings(deps.selectionKept?.(runId) ?? [], artifact),
     ];
   };
   return {
@@ -346,14 +353,14 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         omittedRequiredSections: grounded.omittedRequiredSections,
         revisedRejectedProposal: revision !== undefined,
       });
-      const outputFindings = [
+      const outputFindings = withOneThinDraft([
         ...ungroundedAuthorContentFindings(grounded),
         ...omittedRequiredSectionFindings(grounded.omittedRequiredSections),
         ...(revision === undefined
           ? []
           : thinRetryFindings(revision.rejectedProposal, grounded.artifact)),
         ...(await roleFindings(grounded.artifact, runId)),
-      ];
+      ]);
       return {
         ...responseExecution(response, grounded.artifact),
         ...(outputFindings.length === 0 ? {} : { outputFindings }),

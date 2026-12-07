@@ -1,5 +1,9 @@
 import type { AgentExecution } from "@draft-loop/orchestrator";
-
+import {
+  thinDraftCode,
+  thinDraftKeptShare,
+  thinDraftMinimumRejectedBlocks,
+} from "./author-thin-retry.js";
 import type { MustIncludeEntry } from "./cv-selection-author-input.js";
 import { entriesCarriedByDraft } from "./cv-selection-presence.js";
 
@@ -28,4 +32,37 @@ export function missingSelectionEntryFindings(
       severity: "error",
       message: `The draft leaves out an accomplishment selected as must-include for this job: "${action.value}". Add it to its role, written from the evidence that states it.`,
     }));
+}
+
+/**
+ * The thin-draft finding against the selection's size (#3573): a draft carrying fewer than half
+ * of the selection's kept entries, when it kept enough for the comparison to mean anything.
+ * Counts only.
+ */
+export function thinSelectionDraftFindings(
+  kept: readonly MustIncludeEntry[],
+  draft: Parameters<typeof entriesCarriedByDraft>[1],
+): readonly OutputFinding[] {
+  if (kept.length < thinDraftMinimumRejectedBlocks) return [];
+  const carried = entriesCarriedByDraft(kept, draft).size;
+  if (carried >= kept.length * thinDraftKeptShare) return [];
+  return [
+    {
+      code: thinDraftCode,
+      category: "coverage",
+      severity: "error",
+      message: `This draft carries ${carried} of the ${kept.length} accomplishments selected for this job. Request a revision so it covers them again.`,
+    },
+  ];
+}
+
+/** Keeps the first thin-draft finding when both comparisons raise one. */
+export function withOneThinDraft(findings: readonly OutputFinding[]): OutputFinding[] {
+  let seen = false;
+  return findings.filter((finding) => {
+    if (finding.code !== thinDraftCode) return true;
+    if (seen) return false;
+    seen = true;
+    return true;
+  });
 }
