@@ -100,7 +100,7 @@ describe("Check my letter panel", () => {
         },
       },
     });
-    expect(html).toContain("The claim check is paused for a short while.");
+    expect(html).toContain("The claim check is paused for now.");
     expect(html).toContain("Requirements not answered yet");
   });
 

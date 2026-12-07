@@ -53,7 +53,7 @@ function knownText(refusal: Refusal): string | undefined {
     case "service_maintenance":
       return t`Changes are paused for planned maintenance. They come back on their own; reading and downloading still work.`;
     case "model_calls_paused":
-      return t`AI features are paused for a short while. They come back on their own; your work is saved.`;
+      return t`AI features are paused for now. Your work is saved, and everything that doesn’t use AI still works.`;
     case "not_ready":
       return t`The run is still being saved; retry in a moment.`;
     case "brief_version_stale":

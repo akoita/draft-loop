@@ -1595,8 +1595,8 @@ msgid "AI draft: rewrite before sending"
 msgstr "AI draft: rewrite before sending"
 
 #: packages/client-core/src/refusal-text.ts
-msgid "AI features are paused for a short while. They come back on their own; your work is saved."
-msgstr "AI features are paused for a short while. They come back on their own; your work is saved."
+msgid "AI features are paused for now. Your work is saved, and everything that doesn’t use AI still works."
+msgstr "AI features are paused for now. Your work is saved, and everything that doesn’t use AI still works."
 
 #: packages/ui/src/review.tsx
 msgid "all"
@@ -10616,8 +10616,8 @@ msgid "The check did not finish. Your letter is unchanged; try again."
 msgstr "The check did not finish. Your letter is unchanged; try again."
 
 #: packages/ui/src/cover-letter-check-panel.tsx
-msgid "The claim check is paused for a short while. The other checks ran."
-msgstr "The claim check is paused for a short while. The other checks ran."
+msgid "The claim check is paused for now. The other checks ran."
+msgstr "The claim check is paused for now. The other checks ran."
 
 #: apps/web/src/interview-guide-model.ts
 msgid "the company"
