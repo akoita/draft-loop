@@ -339,11 +339,6 @@ msgstr ""
 msgid "{0} · {documents}"
 msgstr ""
 
-#. placeholder {0}: made.created ? t`Created knowledge base “${shown}”.` : t`Knowledge base “${shown}” already exists.`
-#: packages/ui/src/knowledge.tsx
-msgid "{0} Add a source to it to use it in this workspace."
-msgstr ""
-
 #. placeholder {0}: chunk(input.sentChunkCount)
 #. placeholder {1}: fact(input.sentFactCount)
 #: packages/ui/src/run-author-input-display.ts
@@ -359,6 +354,11 @@ msgstr ""
 #. placeholder {1}: countedNouns.warning(queueCounts.warnings)
 #: packages/ui/src/review.tsx
 msgid "{0} blocking · {1}"
+msgstr ""
+
+#. placeholder {0}: made.created ? t`Created knowledge base “${shown}”.` : t`Knowledge base “${shown}” already exists.`
+#: packages/ui/src/knowledge.tsx
+msgid "{0} Choose Add a document and use it to fill it and switch to it."
 msgstr ""
 
 #. placeholder {0}: counts.skippedExports
@@ -1368,6 +1368,10 @@ msgstr ""
 
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Add a CV, portfolio, or other source"
+msgstr ""
+
+#: packages/ui/src/knowledge.tsx
+msgid "Add a document and use it"
 msgstr ""
 
 #: packages/ui/src/profile-fact-suggestions-model.ts
@@ -3445,6 +3449,10 @@ msgstr ""
 
 #: packages/ui/src/review.tsx
 msgid "Document — the draft"
+msgstr ""
+
+#: packages/ui/src/knowledge.tsx
+msgid "Document added. This workspace now uses this knowledge base."
 msgstr ""
 
 #: packages/ui/src/career-signposts.tsx

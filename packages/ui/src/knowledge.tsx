@@ -111,6 +111,11 @@ export interface KnowledgeBaseListProps {
   /** Bases of this store the workspace already uses; marked "In use". */
   readonly selectedKnowledgeBaseIds?: readonly string[];
   readonly onSelect: (storeId: string, knowledgeBaseId: string) => void;
+  /**
+   * Adds a first document to a base the workspace does not use yet, then switches to it. A base
+   * without a document cannot be selected, so this is how a new base gets filled.
+   */
+  readonly onAddDocument?: ((storeId: string, knowledgeBaseId: string) => void) | undefined;
 }
 
 export function KnowledgeBaseList({
@@ -119,6 +124,7 @@ export function KnowledgeBaseList({
   disabled,
   selectedKnowledgeBaseIds = [],
   onSelect,
+  onAddDocument,
 }: KnowledgeBaseListProps) {
   return (
     <ul className="knowledge-base-list" aria-label={t`Available candidate knowledge bases`}>
@@ -139,6 +145,14 @@ export function KnowledgeBaseList({
                   disabled={disabled}
                   onClick={() => onSelect(storeId, knowledgeBase.id)}
                 >{t`Use this knowledge base`}</button>
+              )}
+              {inUse || onAddDocument === undefined ? null : (
+                <button
+                  type="button"
+                  className="button button-quiet"
+                  disabled={disabled}
+                  onClick={() => onAddDocument(storeId, knowledgeBase.id)}
+                >{t`Add a document and use it`}</button>
               )}
             </div>
           </li>
@@ -434,7 +448,7 @@ export function KnowledgeWorkspace({
       setFormToggled(false);
       const shown = safeKnowledgeBaseDisplayName(made.displayName);
       setMessage(
-        t`${made.created ? t`Created knowledge base “${shown}”.` : t`Knowledge base “${shown}” already exists.`} Add a source to it to use it in this workspace.`,
+        t`${made.created ? t`Created knowledge base “${shown}”.` : t`Knowledge base “${shown}” already exists.`} Choose Add a document and use it to fill it and switch to it.`,
       );
     });
   };
@@ -443,6 +457,34 @@ export function KnowledgeWorkspace({
     if (!storesSwitchable) return;
     void perform(async (generation) => {
       await readStore(await capabilities.openCandidateKnowledgeStore(), generation);
+    });
+  };
+
+  /** Puts a first document in a base this workspace does not use yet, then selects the base. */
+  const addDocumentAndSelect = (storeId: string, knowledgeBaseId: string) => {
+    const importFile = capabilities.importCandidateKnowledgeFile;
+    if (!supported || importFile === undefined) return;
+    const expectedWorkspaceId = workspaceId;
+    void perform(async (generation) => {
+      const imported = await importFile(storeId, knowledgeBaseId);
+      if (imported.storeId !== storeId || imported.knowledgeBaseId !== knowledgeBaseId) {
+        throw new Error("Imported source result did not match the chosen knowledge base");
+      }
+      const refreshed = await selectCandidateKnowledgeBaseAndRefresh({
+        workspaceId: expectedWorkspaceId,
+        storeId,
+        knowledgeBaseId,
+        select: capabilities.selectCandidateKnowledgeBase,
+        isCurrent: () => operationGeneration.current === generation,
+        refresh: onSelectionSaved,
+      });
+      if (operationGeneration.current === generation) {
+        userTouched.current = true;
+        setSelection({ storeId, ids: [knowledgeBaseId] });
+      }
+      if (refreshed && operationGeneration.current === generation) {
+        setMessage(t`Document added. This workspace now uses this knowledge base.`);
+      }
     });
   };
 
@@ -604,6 +646,11 @@ export function KnowledgeWorkspace({
                 selection !== null && selection.storeId === store.storeId ? selection.ids : []
               }
               onSelect={selectKnowledgeBase}
+              onAddDocument={
+                capabilities.importCandidateKnowledgeFile === undefined
+                  ? undefined
+                  : addDocumentAndSelect
+              }
             />
           )}
           {ensureNamedBase === undefined ? null : knowledgeBases.length === 0 ? (

@@ -339,11 +339,6 @@ msgstr "{0, plural, one {Your decision on # blocking finding is recorded, but th
 msgid "{0} · {documents}"
 msgstr "{0} · {documents}"
 
-#. placeholder {0}: made.created ? t`Created knowledge base “${shown}”.` : t`Knowledge base “${shown}” already exists.`
-#: packages/ui/src/knowledge.tsx
-msgid "{0} Add a source to it to use it in this workspace."
-msgstr "{0} Add a source to it to use it in this workspace."
-
 #. placeholder {0}: chunk(input.sentChunkCount)
 #. placeholder {1}: fact(input.sentFactCount)
 #: packages/ui/src/run-author-input-display.ts
@@ -360,6 +355,11 @@ msgstr "{0} Ask the owner about a bigger plan."
 #: packages/ui/src/review.tsx
 msgid "{0} blocking · {1}"
 msgstr "{0} blocking · {1}"
+
+#. placeholder {0}: made.created ? t`Created knowledge base “${shown}”.` : t`Knowledge base “${shown}” already exists.`
+#: packages/ui/src/knowledge.tsx
+msgid "{0} Choose Add a document and use it to fill it and switch to it."
+msgstr "{0} Choose Add a document and use it to fill it and switch to it."
 
 #. placeholder {0}: counts.skippedExports
 #: packages/ui/src/application-import-model.ts
@@ -1369,6 +1369,10 @@ msgstr "Add a CV, portfolio or other source so Redakloop can quote you accuratel
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Add a CV, portfolio, or other source"
 msgstr "Add a CV, portfolio, or other source"
+
+#: packages/ui/src/knowledge.tsx
+msgid "Add a document and use it"
+msgstr "Add a document and use it"
 
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "Add a fact"
@@ -3446,6 +3450,10 @@ msgstr "Display"
 #: packages/ui/src/review.tsx
 msgid "Document — the draft"
 msgstr "Document — the draft"
+
+#: packages/ui/src/knowledge.tsx
+msgid "Document added. This workspace now uses this knowledge base."
+msgstr "Document added. This workspace now uses this knowledge base."
 
 #: packages/ui/src/career-signposts.tsx
 msgid "Documents live in Career evidence. The profile is rebuilt from them."

@@ -333,11 +333,6 @@ msgstr "{0, plural, one {Votre décision sur # constat bloquant est enregistrée
 msgid "{0} · {documents}"
 msgstr "{0} · {documents}"
 
-#. placeholder {0}: made.created ? t`Created knowledge base “${shown}”.` : t`Knowledge base “${shown}” already exists.`
-#: packages/ui/src/knowledge.tsx
-msgid "{0} Add a source to it to use it in this workspace."
-msgstr "{0} Ajoutez-y une source pour l’utiliser dans cet espace de travail."
-
 #. placeholder {0}: chunk(input.sentChunkCount)
 #. placeholder {1}: fact(input.sentFactCount)
 #: packages/ui/src/run-author-input-display.ts
@@ -354,6 +349,11 @@ msgstr "{0} Demandez au propriétaire une offre plus grande."
 #: packages/ui/src/review.tsx
 msgid "{0} blocking · {1}"
 msgstr "{0} bloquants · {1}"
+
+#. placeholder {0}: made.created ? t`Created knowledge base “${shown}”.` : t`Knowledge base “${shown}” already exists.`
+#: packages/ui/src/knowledge.tsx
+msgid "{0} Choose Add a document and use it to fill it and switch to it."
+msgstr "{0} Choisissez Ajouter un document et l’utiliser pour la remplir et passer dessus."
 
 #. placeholder {0}: counts.skippedExports
 #: packages/ui/src/application-import-model.ts
@@ -1363,6 +1363,10 @@ msgstr "Ajoutez un CV, un portfolio ou une autre source pour que Redakloop vous 
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Add a CV, portfolio, or other source"
 msgstr "Ajouter un CV, un portfolio ou une autre source"
+
+#: packages/ui/src/knowledge.tsx
+msgid "Add a document and use it"
+msgstr "Ajouter un document et l’utiliser"
 
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "Add a fact"
@@ -3440,6 +3444,10 @@ msgstr "Affichage"
 #: packages/ui/src/review.tsx
 msgid "Document — the draft"
 msgstr "Document — l’ébauche"
+
+#: packages/ui/src/knowledge.tsx
+msgid "Document added. This workspace now uses this knowledge base."
+msgstr "Document ajouté. Cet espace de travail utilise désormais cette base de connaissances."
 
 #: packages/ui/src/career-signposts.tsx
 msgid "Documents live in Career evidence. The profile is rebuilt from them."
