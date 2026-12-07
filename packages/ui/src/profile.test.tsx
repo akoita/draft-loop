@@ -23,7 +23,7 @@ import {
   safeCanonicalCandidateProfileText,
 } from "./profile.js";
 import { projectCanonicalCandidateProfileOutcome } from "./profile-outcome.js";
-import { ProfileFullExtractionOption } from "./profile-status-view.js";
+import { ProfileRebuildCard } from "./profile-rebuild-card.js";
 
 const capturedAt = "2026-08-28T10:00:00.000Z";
 const provenance = {
@@ -509,10 +509,29 @@ describe("desktop canonical candidate profile", () => {
     );
     expect(action).not.toContain("Re-extract all sources");
     expect((action.match(/type="checkbox"/gu) ?? []).length).toBe(1);
-    const option = renderToStaticMarkup(
-      <ProfileFullExtractionOption checked={false} disabled={false} onChange={() => undefined} />,
+    const rebuild = (defaultOpen: boolean, fullExtraction = false) =>
+      renderToStaticMarkup(
+        <ProfileRebuildCard
+          busy={false}
+          sourceCount={2}
+          providerName="Anthropic"
+          fullExtraction={fullExtraction}
+          defaultOpen={defaultOpen}
+          onFullExtractionChange={() => undefined}
+          onRebuild={() => undefined}
+        />,
+      );
+    const folded = rebuild(false);
+    expect(folded).toContain(">Rebuild…</button>");
+    expect(folded).not.toContain('type="checkbox"');
+    const card = rebuild(true);
+    expect(card).toContain(
+      "Send my career evidence (up to 2 sources) to Anthropic to update the profile.",
     );
-    expect(option).toContain("Re-extract all sources");
+    expect(card).toMatch(/aria-pressed="true"[^>]*><strong>Only changed files/u);
+    expect(card).toContain(">Send and rebuild</button>");
+    expect(card).not.toContain('type="checkbox"');
+    expect(rebuild(true, true)).toMatch(/aria-pressed="true"[^>]*><strong>All files again/u);
     expect(profileSourceReuseSummary(3, 1)).toBe("Reused 3 unchanged sources; extracted 1.");
     expect(profileSourceReuseSummary(1, 0)).toBe("Reused 1 unchanged source; extracted 0.");
   });
