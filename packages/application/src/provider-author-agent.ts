@@ -31,6 +31,7 @@ import {
   authorRunOutputSchemas,
   runStableInputMembers,
 } from "./author-run-prefix.js";
+import { missingSelectionEntryFindings } from "./author-selection-presence.js";
 import {
   buildPatchedRevision,
   droppedRevisionEditFindings,
@@ -38,7 +39,7 @@ import {
 } from "./author-targeted-revision.js";
 import { thinRetryFindings } from "./author-thin-retry.js";
 import { guardCallCost } from "./call-cost-guard.js";
-import type { AuthorCvSelection } from "./cv-selection-author-input.js";
+import type { AuthorCvSelection, MustIncludeEntry } from "./cv-selection-author-input.js";
 import { withDocumentLanguage } from "./document-language-instruction.js";
 import { modelFacingRunEvidence } from "./model-facing-evidence.js";
 import {
@@ -90,6 +91,10 @@ export interface ProviderAuthorAgentDependencies {
   readonly preferredEvidence?: () => Promise<PreferredRequirementEvidence | undefined>;
   /** The writer's view of the run's CV selection (#3570); absent sends none. */
   readonly cvSelection?: ((runId: string) => AuthorCvSelection | undefined) | undefined;
+  /** The selection's must-include entries (#3572); absent checks none. */
+  readonly selectionMustInclude?:
+    | ((runId: string) => readonly MustIncludeEntry[] | undefined)
+    | undefined;
   /** The run's role frame (#3483); absent checks no role presence. */
   readonly roleFrame?: (() => Promise<RoleFrame | undefined>) | undefined;
 }
@@ -106,11 +111,18 @@ export interface ProviderAuthorAgentDependencies {
  */
 export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies): AuthorAgent {
   const { context } = deps;
-  const roleFindings = async (artifact: Parameters<typeof missingRoleFindings>[1]) => {
+  const roleFindings = async (
+    artifact: Parameters<typeof missingRoleFindings>[1] &
+      Parameters<typeof missingSelectionEntryFindings>[1],
+    runId: string,
+  ) => {
     const frame = await deps.roleFrame?.();
-    return frame === undefined
-      ? []
-      : missingRoleFindings(frame, artifact, context.candidateInstructions);
+    return [
+      ...(frame === undefined
+        ? []
+        : missingRoleFindings(frame, artifact, context.candidateInstructions)),
+      ...missingSelectionEntryFindings(deps.selectionMustInclude?.(runId) ?? [], artifact),
+    ];
   };
   return {
     execute: async ({
@@ -276,7 +288,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
           forgetAuthorRevision(revisionKey);
           const droppedEditFindings = [
             ...droppedRevisionEditFindings(patched.droppedEdits),
-            ...(await roleFindings(patched.artifact)),
+            ...(await roleFindings(patched.artifact, runId)),
           ];
           return {
             ...responseExecution(patchResponse, patched.artifact),
@@ -340,7 +352,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         ...(revision === undefined
           ? []
           : thinRetryFindings(revision.rejectedProposal, grounded.artifact)),
-        ...(await roleFindings(grounded.artifact)),
+        ...(await roleFindings(grounded.artifact, runId)),
       ];
       return {
         ...responseExecution(response, grounded.artifact),

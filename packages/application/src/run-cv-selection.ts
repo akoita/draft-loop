@@ -10,7 +10,12 @@ import type {
 } from "@draft-loop/storage";
 import type { AccomplishmentLedgerStore } from "@draft-loop/storage/accomplishment-ledgers";
 
-import { type AuthorCvSelection, authorCvSelection } from "./cv-selection-author-input.js";
+import {
+  type AuthorCvSelection,
+  authorCvSelection,
+  type MustIncludeEntry,
+  mustIncludeEntries,
+} from "./cv-selection-author-input.js";
 import { computeCvSelection } from "./cv-selection-compute.js";
 import type { RequirementEvidenceMapUnavailableReason } from "./requirement-evidence-map.js";
 import { loadPinnedProfile } from "./run-profile-fact-retrieval.js";
@@ -49,6 +54,8 @@ export interface RunCvSelectionHook {
    * the selection, without one, or after a restart.
    */
   readonly forAuthor: (runId: string) => AuthorCvSelection | undefined;
+  /** The must-include entries of that selection, for the presence check (#3572). */
+  readonly mustInclude: (runId: string) => readonly MustIncludeEntry[] | undefined;
 }
 
 export interface RunCvSelectionHookDependencies {
@@ -80,6 +87,7 @@ async function selectForRun(
   readonly record: RunCvSelectionRecord;
   readonly bill?: CvSelectionBill;
   readonly author?: AuthorCvSelection;
+  readonly mustInclude?: readonly MustIncludeEntry[];
 }> {
   const none = (reason: CvSelectionAbsence) => ({ record: { status: "none" as const, reason } });
   const reference = deps.context.candidateProfileReference;
@@ -120,6 +128,7 @@ async function selectForRun(
     record: { status: "selected", selection: computed.selection },
     ...(computed.billed === undefined ? {} : { bill: computed.billed }),
     ...(author === undefined ? {} : { author }),
+    mustInclude: mustIncludeEntries(computed.selection, ledger.entries),
   };
 }
 
@@ -131,6 +140,7 @@ export function runCvSelectionHook(
   if (!enabled) return undefined;
   const done = new Map<string, Promise<CvSelectionBill | undefined>>();
   const forAuthor = new Map<string, AuthorCvSelection>();
+  const mustInclude = new Map<string, readonly MustIncludeEntry[]>();
   const run = async (runId: string, call: GradeCall, signal?: AbortSignal) => {
     let outcome: Awaited<ReturnType<typeof selectForRun>>;
     try {
@@ -153,10 +163,12 @@ export function runCvSelectionHook(
       // The selection is guidance for now: a lost record never fails the run.
     }
     if (outcome.author !== undefined) forAuthor.set(runId, outcome.author);
+    if (outcome.mustInclude !== undefined) mustInclude.set(runId, outcome.mustInclude);
     return outcome.bill;
   };
   return {
     forAuthor: (runId) => forAuthor.get(runId),
+    mustInclude: (runId) => mustInclude.get(runId),
     select: (runId, call, signal) => {
       const pending = done.get(runId);
       if (pending !== undefined) return pending.then(() => undefined);
