@@ -2321,6 +2321,7 @@ msgstr "Étude de cas"
 msgid "central themes"
 msgstr "thèmes centraux"
 
+#: packages/ui/src/chosen-for-you.tsx
 #: packages/ui/src/knowledge.tsx
 msgid "Change"
 msgstr "Changer"
@@ -2548,6 +2549,10 @@ msgstr "choisie"
 #: packages/ui/src/earlier-run-view.tsx
 msgid "chosen earlier run"
 msgstr "exécution antérieure choisie"
+
+#: packages/ui/src/chosen-for-you.tsx
+msgid "Chosen for you:"
+msgstr "Choisi pour vous :"
 
 #: packages/ui/src/run-cv-selection-view.tsx
 msgid "Chosen from your accomplishment list before drafting, for this job's requirements."

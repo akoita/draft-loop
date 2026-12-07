@@ -49,6 +49,22 @@ on last.
 - A new guidance surface adds its own check to that table, so every surface
   reads each state the same way.
 
+## Decide for the person on the simple path
+
+On Guided and the simple view, Redakloop takes every decision that is
+technical, has a safe default, or can be undone later. Show everything takes
+none of them.
+
+- Look the decision up in `simplePathDecisions`
+  (`packages/ui/src/simple-path.ts`) and ask `redakloopDecides(mode, key)`. A
+  new decision gets a row there and a case in `simple-path.test.tsx` first.
+- Never take spending, a first send of data to a model, confirming facts,
+  disputed claims or approval for the person. Those rows are `user`.
+- Say what was chosen with `ChosenForYou`: one line of choices and a Change
+  link that opens the detailed controls in place.
+- Send the choice to the API in the request itself. The API never reads the
+  display mode, so agents and Show everything behave the same.
+
 ## Advanced options
 
 A card shows the basic path only. Its technical choices go in one
