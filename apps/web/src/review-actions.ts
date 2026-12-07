@@ -20,7 +20,7 @@ async function whileReviewOpen(send: () => Promise<unknown>): Promise<void> {
   } catch (error) {
     if (error instanceof ApiRequestError && error.code === "review_closed") {
       refuse(
-        t`The review is still running, so this change was not saved. Make it once the round finishes.`,
+        t`This review is not waiting for your decisions, so this change was not saved. If it is still running, make it once the round finishes. If it has ended, start a new review from Run details.`,
       );
     }
     throw error;

@@ -293,6 +293,11 @@ msgstr "{0, plural, one {# tour} other {# tours}}"
 msgid "{0, plural, one {# supporting accomplishment} other {# supporting accomplishments}}"
 msgstr "{0, plural, one {# réalisation à l’appui} other {# réalisations à l’appui}}"
 
+#. placeholder {0}: box.gaps.length
+#: packages/ui/src/review-end-box.ts
+msgid "{0, plural, one {# to prepare for} other {# to prepare for}}"
+msgstr "{0, plural, one {# point à préparer} other {# points à préparer}}"
+
 #. placeholder {0}: warnings.length
 #: packages/ui/src/review.tsx
 msgid "{0, plural, one {# unresolved warning} other {# unresolved warnings}}"
@@ -338,7 +343,7 @@ msgstr "{0, plural, one {Relit # source} other {Relit # sources}}"
 msgid "{0, plural, one {Suggested from # run} other {Suggested from # runs}}"
 msgstr "{0, plural, one {Suggéré à partir de # exécution} other {Suggéré à partir de # exécutions}}"
 
-#. placeholder {0}: box.gaps
+#. placeholder {0}: box.gaps.length
 #: packages/ui/src/review-end-box.ts
 msgid "{0, plural, one {The review is done. # requirement of the job has no evidence in your documents: something to prepare for, not a reason to skip this job.} other {The review is done. # requirements of the job have no evidence in your documents: things to prepare for, not reasons to skip this job.}}"
 msgstr "{0, plural, one {La relecture est terminée. # exigence de l’offre n’a aucune preuve dans vos documents : un point à préparer, pas une raison de renoncer à ce poste.} other {La relecture est terminée. # exigences de l’offre n’ont aucune preuve dans vos documents : des points à préparer, pas des raisons de renoncer à ce poste.}}"
@@ -4232,6 +4237,10 @@ msgstr "Échec : {0}"
 #: apps/web/src/operator.tsx
 msgid "Feedback"
 msgstr "Avis"
+
+#: packages/ui/src/review-end-box-view.tsx
+msgid "Few candidates meet every requirement. If you do have this, add it to Career evidence before your next review; otherwise prepare to talk about it in the interview."
+msgstr "Peu de candidats remplissent toutes les exigences. Si vous avez cette expérience, ajoutez-la dans Éléments de parcours avant votre prochaine relecture ; sinon, préparez-vous à en parler en entretien."
 
 #: packages/ui/src/profile.tsx
 msgid "Field"
@@ -10888,6 +10897,10 @@ msgstr "L’intervieweur écrit…"
 msgid "The interviewer's answer could not be used. Your answer is still here: send it again."
 msgstr "La réponse de l’intervieweur n’a pas pu être utilisée. Votre réponse est toujours là : envoyez-la de nouveau."
 
+#: packages/ui/src/review-end-box-view.tsx
+msgid "The job asks:"
+msgstr "L’offre demande :"
+
 #: apps/web/src/screening-model.ts
 msgid "the job brief"
 msgstr "le brief du poste"
@@ -11196,10 +11209,6 @@ msgstr "La relecture est en cours."
 #: packages/ui/src/review.tsx
 msgid "The review is still running, so nothing here needs you yet. It pauses when it needs your decisions."
 msgstr "La relecture est toujours en cours, rien ne vous attend ici pour l’instant. Elle s’arrête quand elle a besoin de vos décisions."
-
-#: apps/web/src/review-actions.ts
-msgid "The review is still running, so this change was not saved. Make it once the round finishes."
-msgstr "La relecture est toujours en cours : cette modification n’a pas été enregistrée. Refaites-la une fois le tour terminé."
 
 #: packages/ui/src/autopilot-toggle.tsx
 msgid "The review pauses for your decisions after a round with a blocking finding. A round with only warnings revises on its own until the draft is ready or the round limit is reached."
@@ -11753,6 +11762,10 @@ msgstr "Ce serveur Redakloop ne propose pas la connexion depuis l'application mo
 #: packages/ui/src/review-footer.tsx
 msgid "This review has ended. Start a new review from Run details to revise again."
 msgstr "Cette relecture est terminée. Lancez une nouvelle relecture depuis Détails de l’exécution pour réviser de nouveau."
+
+#: apps/web/src/review-actions.ts
+msgid "This review is not waiting for your decisions, so this change was not saved. If it is still running, make it once the round finishes. If it has ended, start a new review from Run details."
+msgstr "Cette relecture n’attend pas vos décisions, donc ce changement n’a pas été enregistré. Si elle tourne encore, refaites-le à la fin du tour. Si elle est terminée, lancez une nouvelle relecture depuis Détails de l’exécution."
 
 #: packages/ui/src/review-end-box.ts
 msgid "This review stopped before approval"
@@ -13226,6 +13239,10 @@ msgstr "Vos documents sont enregistrés. Redakloop les lit et liste les faits tr
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Your documents could not be opened. Open their store under Advanced options below."
 msgstr "Vos documents n’ont pas pu être ouverts. Ouvrez leur stockage dans Options avancées ci-dessous."
+
+#: packages/ui/src/review-end-box-view.tsx
+msgid "Your documents don't show it yet."
+msgstr "Vos documents ne le montrent pas encore."
 
 #: apps/web/src/records.tsx
 msgid "Your documents, applications and everything stored with them were deleted."

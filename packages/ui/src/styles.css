@@ -6983,6 +6983,34 @@ input[type="text"].workspace-title-input {
   font-size: var(--text-lg);
 }
 
+.review-end-gaps {
+  display: grid;
+  gap: var(--space-2);
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-3);
+}
+
+.review-end-gaps h3 {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.review-end-gaps ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-end-gaps li {
+  border-left: 3px solid var(--text-3);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+
 /* =========================================================================
    Transmission preflight
    ========================================================================= */
