@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type {
@@ -5,6 +6,7 @@ import type {
   CanonicalCandidateProfileIssueResult,
   CanonicalCandidateProfileRecordResult,
 } from "./bridge.js";
+import { DisplayPreferenceProvider } from "./display-preference.js";
 import {
   candidateProfileApprovalAfterIdChange,
   candidateProfileSelectionForRecord,
@@ -31,6 +33,15 @@ const provenance = {
   versionId: "version-1",
   kind: "candidate-provided" as const,
 };
+
+/** Renders with Show everything on, where the review keeps statuses and provenance. */
+function renderEverything(node: ReactNode): string {
+  return renderToStaticMarkup(
+    <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+      {node}
+    </DisplayPreferenceProvider>,
+  );
+}
 
 const facts: readonly CanonicalCandidateProfileFactResult[] = [
   {
@@ -151,7 +162,7 @@ describe("desktop canonical candidate profile", () => {
   });
 
   it("renders grouped profile details with only bounded provenance fields", () => {
-    const html = renderToStaticMarkup(
+    const html = renderEverything(
       <ProfileDetails
         record={record()}
         draftFacts={facts}
@@ -183,7 +194,7 @@ describe("desktop canonical candidate profile", () => {
   });
 
   it("renders each fact as a readable row with its provenance behind collapsed details", () => {
-    const html = renderToStaticMarkup(
+    const html = renderEverything(
       <ProfileDetails
         record={record()}
         draftFacts={[
@@ -224,7 +235,7 @@ describe("desktop canonical candidate profile", () => {
   });
 
   it("falls back to a generic label for issue facts that are no longer present", () => {
-    const html = renderToStaticMarkup(
+    const html = renderEverything(
       <ProfileDetails
         record={record()}
         draftFacts={[{ ...roleFact, id: "fact-long", field: "skillName", value: "x".repeat(100) }]}
@@ -352,7 +363,7 @@ describe("desktop canonical candidate profile", () => {
     });
 
     it("keeps the facts and issues sections when no failure is recorded", () => {
-      const html = renderToStaticMarkup(
+      const html = renderEverything(
         <ProfileDetails
           record={record()}
           draftFacts={facts}
@@ -571,6 +582,7 @@ describe("desktop canonical candidate profile", () => {
         readonly editable?: boolean;
         readonly busy?: boolean;
         readonly status?: "draft" | "reviewed";
+        readonly everything?: boolean;
       } = {},
     ) {
       const handlers = {
@@ -584,7 +596,7 @@ describe("desktop canonical candidate profile", () => {
       const base = record(options.status ?? "draft");
       const draftIssues = options.draftIssues ?? [];
       const current = { ...base, facts: draftFacts, issues: draftIssues };
-      const html = renderToStaticMarkup(
+      const html = (options.everything === true ? renderEverything : renderToStaticMarkup)(
         <ProfileDetails
           record={current}
           draftFacts={draftFacts}
@@ -642,7 +654,7 @@ describe("desktop canonical candidate profile", () => {
         severity: "error",
         status: "resolved",
       };
-      const { html, handlers } = render({ draftIssues: [...issues, resolved] });
+      const { html, handlers } = render({ draftIssues: [...issues, resolved], everything: true });
       const groups = [...html.matchAll(/<details class="profile-issue-group"([^>]*)>/gu)].map(
         (match) => match[1],
       );
@@ -657,6 +669,28 @@ describe("desktop canonical candidate profile", () => {
         expect(html).toContain(`aria-label="Status for issue ${id}"`);
       }
       expect(handlers.onIssueStatusChange).not.toHaveBeenCalled();
+    });
+
+    it("shows plain points with two answers on a simple display", () => {
+      const answered: CanonicalCandidateProfileIssueResult = {
+        ...(issues[0] as CanonicalCandidateProfileIssueResult),
+        id: "issue-answered",
+        status: "acknowledged",
+      };
+      const second: CanonicalCandidateProfileIssueResult = {
+        ...(issues[0] as CanonicalCandidateProfileIssueResult),
+        id: "issue-second",
+      };
+      const { html } = render({ draftIssues: [answered, ...issues, second] });
+      expect(html).toContain("Issues to check");
+      expect(html).toContain("Where your files may disagree");
+      expect(html).not.toContain("Issues by severity and status");
+      expect(html).not.toContain("Status for issue");
+      expect(html).toContain(">It&#x27;s right as it is</button>");
+      expect(html).toContain(">I fixed it</button>");
+      expect(html).toContain(">Mark the 2 left as right</button>");
+      // Open points lead; the answered one follows with its answer shown.
+      expect(html.indexOf("To check")).toBeLessThan(html.indexOf(">It&#x27;s right</span>"));
     });
 
     it("offers one Finish action with what it does, and nothing once reviewed", () => {

@@ -12837,6 +12837,50 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   }
 }
 
+.profile-point-answer {
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+  font-size: var(--text-micro);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.profile-point-open {
+  background: color-mix(in srgb, var(--amber) 16%, transparent);
+  color: var(--amber);
+}
+
+.profile-point-acknowledged,
+.profile-point-resolved {
+  background: color-mix(in srgb, var(--teal) 16%, transparent);
+  color: var(--teal);
+}
+
+.profile-point-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.profile-point-choices .button[aria-pressed="true"] {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: var(--bg, #fff);
+}
+
+.profile-point-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+
 /* Phones: every control a finger taps gets at least 44px of hit area (#2948). Buttons, selects
    and disclosure summaries grow; text-like actions keep their look and gain the area through
    vertical padding that a matching negative margin takes back out of the layout. Links inside a
