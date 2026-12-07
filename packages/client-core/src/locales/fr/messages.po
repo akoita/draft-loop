@@ -5607,16 +5607,6 @@ msgstr "Voix en direct dans l’entretien de parcours"
 msgid "Load latest"
 msgstr "Charger la dernière"
 
-#. placeholder {0}: summary.version
-#: packages/ui/src/profile.tsx
-msgid "Loaded reviewed profile version {0} locally."
-msgstr "Version {0} du profil relu chargée localement."
-
-#. placeholder {0}: loaded.version
-#: packages/ui/src/profile.tsx
-msgid "Loaded saved profile {id} version {0} locally."
-msgstr "Profil enregistré {id} chargé localement, version {0}."
-
 #: packages/ui/src/home.tsx
 msgid "Loading applications…"
 msgstr "Chargement des candidatures…"
@@ -6946,6 +6936,11 @@ msgstr "en cours"
 #: packages/ui/src/profile-fact-suggestions.tsx
 msgid "Now"
 msgstr "Actuellement"
+
+#. placeholder {0}: summary.version
+#: packages/ui/src/profile.tsx
+msgid "Now using reviewed version {0}."
+msgstr "Version relue {0} utilisée."
 
 #: packages/ui/src/career-interview-panel.tsx
 #: packages/ui/src/profile.tsx

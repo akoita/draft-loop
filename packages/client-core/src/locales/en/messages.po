@@ -5613,16 +5613,6 @@ msgstr "Live voice in the career interview"
 msgid "Load latest"
 msgstr "Load latest"
 
-#. placeholder {0}: summary.version
-#: packages/ui/src/profile.tsx
-msgid "Loaded reviewed profile version {0} locally."
-msgstr "Loaded reviewed profile version {0} locally."
-
-#. placeholder {0}: loaded.version
-#: packages/ui/src/profile.tsx
-msgid "Loaded saved profile {id} version {0} locally."
-msgstr "Loaded saved profile {id} version {0} locally."
-
 #: packages/ui/src/home.tsx
 msgid "Loading applications…"
 msgstr "Loading applications…"
@@ -6952,6 +6942,11 @@ msgstr "now"
 #: packages/ui/src/profile-fact-suggestions.tsx
 msgid "Now"
 msgstr "Now"
+
+#. placeholder {0}: summary.version
+#: packages/ui/src/profile.tsx
+msgid "Now using reviewed version {0}."
+msgstr "Now using reviewed version {0}."
 
 #: packages/ui/src/career-interview-panel.tsx
 #: packages/ui/src/profile.tsx
