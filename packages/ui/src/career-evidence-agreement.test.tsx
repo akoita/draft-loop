@@ -62,7 +62,7 @@ describe("Home and the Career evidence page agree on workspace evidence files", 
     expect(pageHtml).toContain("Ready");
     expect(pageHtml).not.toContain("Required");
     expect(pageHtml).toContain("Workspace evidence files: 1 file");
-    expect(pageHtml).toContain("Runs use these files while no knowledge base is selected.");
+    expect(pageHtml).toContain("Runs use these files until you add a document here.");
     expect(pageHtml).not.toContain("No career evidence yet");
   });
 

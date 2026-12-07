@@ -15,6 +15,20 @@ opens each folded section: every **Advanced options**, the Prepare panel, and
 on the CV review the approval **Details**, **Traceability**, **See exactly
 what is sent**, and the run's steps and evidence for each requirement.
 
+## What Redakloop decides for you
+
+On Simple and Guided, Redakloop takes the technical choices that have a safe
+default. A **Chosen for you** line says what it chose, and **Change** opens
+the detailed controls in place. Show everything takes none of them.
+
+| Choice                       | What Redakloop does                                       |
+| ---------------------------- | --------------------------------------------------------- |
+| Where your documents are kept | Keeps them together in the one place it makes on the first add. |
+
+Some choices always stay yours: your own documents, sending them to a model
+the first time, confirming your facts, spending credits, claims you dispute,
+and approving the CV.
+
 ## The first question
 
 The first time you open Home, one card asks **How would you like to start?**
