@@ -118,6 +118,8 @@ import {
 import type { ProviderSignInReadiness } from "./provider-sign-in-readiness.js";
 import { formatReadinessBlockers } from "./readiness-blocker-groups.js";
 import type { PendingReviewAction } from "./review-dispatch.js";
+import { reviewEndBox } from "./review-end-box.js";
+import { ReviewEndBoxView } from "./review-end-box-view.js";
 import {
   footerBlocker,
   MISSING_EXPORT_LABEL,
@@ -1405,6 +1407,56 @@ export function ReviewWorkspace({
       ? pendingConfirmedGapIds(state.findings)
       : [];
   const knownGapsLabel = markKnownGapsLabel(knownGapIds.length);
+  // On the simple path one "What now" box ends the review (#3637): confirmed gaps never block,
+  // so its Approve settles them as known gaps, then approves once those decisions are saved.
+  const endBox = reviewEndBox({
+    simplePath: takesSimplePath(displayPreference.mode) && approvalOpen,
+    state: state.state,
+    hasArtifact,
+    reviewComplete: state.reviewComplete,
+    working: reviewWorking,
+    approved: state.approval === "approved",
+    findings: state.findings,
+    readiness: approvalReadiness,
+  });
+  const approveAfterGaps = useRef(false);
+  useEffect(() => {
+    if (!approveAfterGaps.current || pendingReviewAction !== null) return;
+    approveAfterGaps.current = false;
+    if (pendingConfirmedGapIds(state.findings).length === 0 && canApprove) approveArtifact();
+  }, [pendingReviewAction, state.findings, canApprove, approveArtifact]);
+  const endBoxPendingGaps = endBox?.kind === "ready" ? endBox.pendingGapIds : [];
+  const endBoxDisabled =
+    endBox === null
+      ? true
+      : endBox.kind === "ready"
+        ? draftEdits.unsaved ||
+          (endBoxPendingGaps.length > 0
+            ? !findingDecisionsOpen || onMarkKnownGaps === undefined
+            : !canApprove)
+        : endBox.kind === "checks"
+          ? !canOverrideReadiness
+          : false;
+  const runEndBoxAction = (): void => {
+    if (endBox === null) return;
+    if (endBox.kind === "points") {
+      setFindingFilter("blocking");
+      setSidePanelCollapsed(false);
+      return;
+    }
+    if (endBox.kind === "checks") {
+      expandGate();
+      setReadinessOverrideOpen(true);
+      return;
+    }
+    if (endBox.kind !== "ready") return;
+    if (endBoxPendingGaps.length > 0 && onMarkKnownGaps !== undefined) {
+      approveAfterGaps.current = true;
+      onMarkKnownGaps(endBoxPendingGaps);
+      return;
+    }
+    approveArtifact();
+  };
   const previousNeedsActionCount = useRef(queueCounts.needsAction);
   const policyConfirmed =
     confirmedPolicyFingerprint === state.providerTransmissionPreflight.fingerprint;
@@ -3134,8 +3186,17 @@ export function ReviewWorkspace({
             ? renderProviderTransmissionPreflight()
             : null}
 
+          {endBox === null || comparing ? null : (
+            <ReviewEndBoxView
+              box={endBox}
+              downloads={redakloopDecides(displayPreference.mode, "export-format")}
+              busy={pendingReviewAction !== null}
+              disabled={endBoxDisabled}
+              onAction={runEndBoxAction}
+            />
+          )}
           <section
-            hidden={comparing}
+            hidden={comparing || endBox !== null}
             className={`validation-banner validation-${reviewWorking ? "in-progress" : findingSummary.status}`}
             aria-label={t`validation status`}
             role="status"
@@ -3186,7 +3247,7 @@ export function ReviewWorkspace({
             ref={reviewColumnRef}
           >
             {/* The hint waits for a draft and a paused review: decisions first, then the export. */}
-            {hasArtifact && !reviewWorking ? (
+            {hasArtifact && !reviewWorking && endBox === null ? (
               <ScreenHint screen={state.approval === "approved" ? "approved" : "review"} />
             ) : null}
             <div className="doc-toolbar">
