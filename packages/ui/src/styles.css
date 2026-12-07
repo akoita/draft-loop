@@ -11750,10 +11750,6 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   margin: 0;
 }
 
-.display-setting-options {
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-}
-
 .display-choice-option-title {
   display: flex;
   flex-wrap: wrap;
@@ -11815,6 +11811,195 @@ body:has(.workspace-activity) .review-column > .claims-panel {
 .display-choice-option:focus-visible {
   outline: 2px solid var(--teal);
   outline-offset: 2px;
+}
+
+/* Home's Settings panel stays short (#3633): the model pair on one line, Display and screen
+   language as rows, everything else in folds that say what is on. */
+.home-settings .workspace-model-summary {
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.home-settings .workspace-model-summary-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+}
+
+.home-settings .workspace-model-summary-row {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.home-settings .workspace-model-summary-id {
+  display: none;
+}
+
+.display-setting.settings-row {
+  grid-template-columns: 9rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.display-setting.settings-row .display-setting-where {
+  grid-column: 2;
+}
+
+.home-settings .display-setting h3,
+.screen-language label {
+  margin: 0;
+  color: var(--text-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.display-setting-segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-self: start;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.display-setting-segment {
+  border: 0;
+  border-inline-start: 1px solid var(--border-strong);
+  border-radius: 0;
+  padding: var(--space-1) var(--space-3);
+  color: var(--text-1);
+  background: var(--surface);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.display-setting-segment:first-child {
+  border-inline-start: 0;
+}
+
+.display-setting-segment:hover,
+.display-setting-segment[aria-pressed="true"] {
+  background: var(--teal-wash);
+}
+
+.display-setting-segment[aria-pressed="true"] {
+  font-weight: 600;
+}
+
+.display-setting-segment:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: -2px;
+}
+
+.screen-language {
+  display: grid;
+  grid-template-columns: 9rem auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-3);
+}
+
+.screen-language select {
+  width: auto;
+  min-width: 10rem;
+}
+
+.screen-language .subtle {
+  margin: 0;
+}
+
+.settings-fold {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-3);
+}
+
+.settings-fold > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  cursor: pointer;
+  list-style: none;
+}
+
+.settings-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A flex summary loses its marker, so the fold draws its own. */
+.settings-fold > summary::before {
+  content: "\25B8";
+  color: var(--text-3);
+}
+
+.settings-fold[open] > summary::before {
+  content: "\25BE";
+}
+
+.settings-fold-body > .muted {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.settings-fold-title {
+  min-width: 7rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.settings-fold-summary,
+.settings-fold-states {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  color: var(--text-2);
+  font-size: var(--text-xs);
+}
+
+.settings-fold-body {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) 0 0 var(--space-5);
+}
+
+.settings-fold.coding-agents {
+  margin-top: 0;
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-3);
+}
+
+@media (max-width: 640px) {
+  .display-setting.settings-row,
+  .screen-language {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .display-setting.settings-row .display-setting-where {
+    grid-column: 1;
+  }
+
+  .display-setting-segments {
+    flex-direction: column;
+    justify-self: stretch;
+  }
+
+  .display-setting-segment {
+    border-inline-start: 0;
+    border-top: 1px solid var(--border-strong);
+    text-align: start;
+  }
+
+  .display-setting-segment:first-child {
+    border-top: 0;
+  }
+
+  .settings-fold-body {
+    padding-inline-start: 0;
+  }
 }
 
 /* The first-run question on Home (#2790). */

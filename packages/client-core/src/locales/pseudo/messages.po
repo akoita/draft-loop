@@ -548,6 +548,10 @@ msgstr ""
 msgid "{chunks} from {sources}"
 msgstr ""
 
+#: packages/ui/src/settings-summaries.tsx
+msgid "{connected, plural, one {# agent connected} other {# agents connected}}"
+msgstr ""
+
 #: packages/ui/src/activity-notices-model.ts
 msgid "{count, plural, one {{agent} decided # finding} other {{agent} decided # findings}}"
 msgstr ""
@@ -1806,6 +1810,10 @@ msgstr ""
 msgid "Approval and export are unavailable until the author produces a valid draft."
 msgstr ""
 
+#: packages/ui/src/settings-summaries.tsx
+msgid "Approval email"
+msgstr ""
+
 #: packages/ui/src/review.tsx
 msgid "Approval is unavailable until every blocking finding is resolved or explicitly overridden."
 msgstr ""
@@ -2183,6 +2191,10 @@ msgstr ""
 #: apps/web/src/feedback.tsx
 #: apps/web/src/operator.tsx
 msgid "Browser"
+msgstr ""
+
+#: packages/ui/src/settings-summaries.tsx
+msgid "Browser notifications"
 msgstr ""
 
 #: packages/ui/src/browser-notices-setting.tsx
@@ -3145,10 +3157,6 @@ msgstr ""
 
 #: packages/ui/src/findings-report-download.tsx
 msgid "CSV"
-msgstr ""
-
-#: packages/ui/src/display-preference.tsx
-msgid "Current"
 msgstr ""
 
 #: packages/ui/src/review.tsx
@@ -4846,10 +4854,6 @@ msgstr ""
 msgid "How it works"
 msgstr ""
 
-#: packages/ui/src/display-preference.tsx
-msgid "How much each screen shows at once. The change applies right away."
-msgstr ""
-
 #: packages/ui/src/cover-letter-help.tsx
 msgid "How much help do you want?"
 msgstr ""
@@ -6293,6 +6297,10 @@ msgstr ""
 msgid "No active knowledge bases are available."
 msgstr ""
 
+#: packages/ui/src/settings-summaries.tsx
+msgid "No agent connected"
+msgstr ""
+
 #: packages/ui/src/connected-agents.tsx
 msgid "No agent is connected yet. Connect one below."
 msgstr ""
@@ -6842,6 +6850,7 @@ msgstr ""
 msgid "Notes for the guide"
 msgstr ""
 
+#: packages/ui/src/settings-summaries.tsx
 #: packages/ui/src/work-journal-intake.tsx
 msgid "Notes from agents"
 msgstr ""
@@ -6880,6 +6889,7 @@ msgstr ""
 msgid "Nothing was recorded. Try again."
 msgstr ""
 
+#: apps/web/src/coding-agents.tsx
 #: packages/ui/src/activity-notices.tsx
 msgid "Notifications"
 msgstr ""
@@ -6920,6 +6930,7 @@ msgstr ""
 
 #: packages/ui/src/approval-email-setting.tsx
 #: packages/ui/src/browser-notices-setting.tsx
+#: packages/ui/src/settings-fold.tsx
 #: packages/ui/src/start-advanced-options.tsx
 #: packages/ui/src/work-journal-intake.tsx
 #: packages/ui/src/work-without-pull-request-setting.tsx
@@ -6945,6 +6956,7 @@ msgstr ""
 
 #: packages/ui/src/approval-email-setting.tsx
 #: packages/ui/src/browser-notices-setting.tsx
+#: packages/ui/src/settings-fold.tsx
 #: packages/ui/src/start-advanced-options.tsx
 #: packages/ui/src/start-confirmation.tsx
 #: packages/ui/src/work-journal-intake.tsx
@@ -12643,18 +12655,6 @@ msgstr ""
 
 #: apps/web/src/consent.tsx
 msgid "Where the agreement is kept"
-msgstr ""
-
-#: packages/ui/src/display-preference.tsx
-msgid "Where you see it: every folded section is closed, and Home offers the step-by-step guide until you decline it."
-msgstr ""
-
-#: packages/ui/src/display-preference.tsx
-msgid "Where you see it: every folded section is open, on this screen too: Advanced options, the Prepare panel, and on the review the approval Details, Traceability and what is sent."
-msgstr ""
-
-#: packages/ui/src/display-preference.tsx
-msgid "Where you see it: the Getting started list or a one-line hint on Home, and a one-line hint at the top of Career evidence, Career profile, New application and the review."
 msgstr ""
 
 #: packages/ui/src/knowledge.tsx

@@ -542,6 +542,10 @@ msgstr "{chunks, plural, one {Aucune correspondance lexicale ; # extrait de repl
 msgid "{chunks} from {sources}"
 msgstr "{chunks} issus de {sources}"
 
+#: packages/ui/src/settings-summaries.tsx
+msgid "{connected, plural, one {# agent connected} other {# agents connected}}"
+msgstr "{connected, plural, one {# agent connecté} other {# agents connectés}}"
+
 #: packages/ui/src/activity-notices-model.ts
 msgid "{count, plural, one {{agent} decided # finding} other {{agent} decided # findings}}"
 msgstr "{count, plural, one {{agent} a tranché # constat} other {{agent} a tranché # constats}}"
@@ -1800,6 +1804,10 @@ msgstr "approbation et export"
 msgid "Approval and export are unavailable until the author produces a valid draft."
 msgstr "L’approbation et l’export sont indisponibles tant que le rédacteur n’a pas produit une ébauche valide."
 
+#: packages/ui/src/settings-summaries.tsx
+msgid "Approval email"
+msgstr "E-mail de validation"
+
 #: packages/ui/src/review.tsx
 msgid "Approval is unavailable until every blocking finding is resolved or explicitly overridden."
 msgstr "L’approbation est indisponible tant que chaque constat bloquant n’est pas résolu ou explicitement levé."
@@ -2178,6 +2186,10 @@ msgstr "Intégrez vos éléments de parcours à la boucle"
 #: apps/web/src/operator.tsx
 msgid "Browser"
 msgstr "Navigateur"
+
+#: packages/ui/src/settings-summaries.tsx
+msgid "Browser notifications"
+msgstr "Notifications du navigateur"
 
 #: packages/ui/src/browser-notices-setting.tsx
 msgid "Browser notifications in the background"
@@ -3140,10 +3152,6 @@ msgstr "constats de la critique"
 #: packages/ui/src/findings-report-download.tsx
 msgid "CSV"
 msgstr "CSV"
-
-#: packages/ui/src/display-preference.tsx
-msgid "Current"
-msgstr "Actuel"
 
 #: packages/ui/src/review.tsx
 msgid "Current checksum"
@@ -4840,10 +4848,6 @@ msgstr "Comment voulez-vous commencer ?"
 msgid "How it works"
 msgstr "Comment ça marche"
 
-#: packages/ui/src/display-preference.tsx
-msgid "How much each screen shows at once. The change applies right away."
-msgstr "Ce que chaque écran montre d’un coup. Le changement s’applique tout de suite."
-
 #: packages/ui/src/cover-letter-help.tsx
 msgid "How much help do you want?"
 msgstr "Quelle aide voulez-vous ?"
@@ -6288,6 +6292,10 @@ msgstr "Non"
 msgid "No active knowledge bases are available."
 msgstr "Aucune base de connaissances active n’est disponible."
 
+#: packages/ui/src/settings-summaries.tsx
+msgid "No agent connected"
+msgstr "Aucun agent connecté"
+
 #: packages/ui/src/connected-agents.tsx
 msgid "No agent is connected yet. Connect one below."
 msgstr "Aucun agent n’est encore connecté. Connectez-en un ci-dessous."
@@ -6837,6 +6845,7 @@ msgstr "Notes et ce qu’il ne faut jamais dire (facultatif)"
 msgid "Notes for the guide"
 msgstr "Notes pour le guide"
 
+#: packages/ui/src/settings-summaries.tsx
 #: packages/ui/src/work-journal-intake.tsx
 msgid "Notes from agents"
 msgstr "Notes des agents"
@@ -6875,6 +6884,7 @@ msgstr "Rien n’a été trouvé à relire. Extrayez de nouveau, ou collez plut�
 msgid "Nothing was recorded. Try again."
 msgstr "Rien n’a été enregistré. Réessayez."
 
+#: apps/web/src/coding-agents.tsx
 #: packages/ui/src/activity-notices.tsx
 msgid "Notifications"
 msgstr "Notifications"
@@ -6915,6 +6925,7 @@ msgstr "De l’étape précédente"
 
 #: packages/ui/src/approval-email-setting.tsx
 #: packages/ui/src/browser-notices-setting.tsx
+#: packages/ui/src/settings-fold.tsx
 #: packages/ui/src/start-advanced-options.tsx
 #: packages/ui/src/work-journal-intake.tsx
 #: packages/ui/src/work-without-pull-request-setting.tsx
@@ -6940,6 +6951,7 @@ msgstr "Omission"
 
 #: packages/ui/src/approval-email-setting.tsx
 #: packages/ui/src/browser-notices-setting.tsx
+#: packages/ui/src/settings-fold.tsx
 #: packages/ui/src/start-advanced-options.tsx
 #: packages/ui/src/start-confirmation.tsx
 #: packages/ui/src/work-journal-intake.tsx
@@ -12639,18 +12651,6 @@ msgstr "Où s’arrêtent les nouvelles organisations"
 #: apps/web/src/consent.tsx
 msgid "Where the agreement is kept"
 msgstr "Où l’accord est conservé"
-
-#: packages/ui/src/display-preference.tsx
-msgid "Where you see it: every folded section is closed, and Home offers the step-by-step guide until you decline it."
-msgstr "Où le voir : chaque section repliable est fermée, et l’accueil propose le guide pas à pas tant que vous ne l’avez pas refusé."
-
-#: packages/ui/src/display-preference.tsx
-msgid "Where you see it: every folded section is open, on this screen too: Advanced options, the Prepare panel, and on the review the approval Details, Traceability and what is sent."
-msgstr "Où le voir : chaque section repliable est ouverte, sur cet écran aussi : Options avancées, le panneau Préparer et, sur la relecture, les Détails de l’approbation, la Traçabilité et ce qui est envoyé."
-
-#: packages/ui/src/display-preference.tsx
-msgid "Where you see it: the Getting started list or a one-line hint on Home, and a one-line hint at the top of Career evidence, Career profile, New application and the review."
-msgstr "Où le voir : la liste Premiers pas ou une indication d’une ligne sur l’accueil, et une indication d’une ligne en haut des écrans Éléments de parcours, Profil professionnel, Nouvelle candidature et de la relecture."
 
 #: packages/ui/src/knowledge.tsx
 msgid "Where your evidence is kept. Most people need only one; choosing a different base replaces the one this workspace uses."

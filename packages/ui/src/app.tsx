@@ -2740,9 +2740,9 @@ export function App({
                 {modelSettingsButton}
                 {writingPolicyNode}
               </div>
-              <HostWorkspaceSettings openEvidence={openEvidenceScreen} />
-              <ScreenLanguageSetting />
               <DisplaySetting />
+              <ScreenLanguageSetting />
+              <HostWorkspaceSettings openEvidence={openEvidenceScreen} />
               {activePort.compactHistory === undefined ? null : (
                 <AdvancedOptions>
                   <AdvancedOption

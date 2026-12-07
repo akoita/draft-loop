@@ -1,10 +1,12 @@
 import type { ApiClient } from "@draft-loop/client-core/api-client";
 import { AgentSetup } from "@draft-loop/ui/agent-setup";
-import type { AgentTokenView } from "@draft-loop/ui/agent-setup-model";
+import { type AgentTokenView, activeAgentTokens } from "@draft-loop/ui/agent-setup-model";
 import { ApprovalEmailSetting } from "@draft-loop/ui/approval-email-setting";
 import { useBrowserNotices } from "@draft-loop/ui/browser-notices";
 import { BrowserNoticesSetting } from "@draft-loop/ui/browser-notices-setting";
 import type { AssistantConnectionView } from "@draft-loop/ui/connected-agents";
+import { SettingsFold } from "@draft-loop/ui/settings-fold";
+import { AgentsFoldSummary, NotificationsFoldSummary } from "@draft-loop/ui/settings-summaries";
 import {
   codingAgentsFragment,
   codingAgentsSectionId,
@@ -14,12 +16,13 @@ import {
 import { WorkJournalIntake } from "@draft-loop/ui/work-journal-intake";
 import { pendingNoteCountLimit } from "@draft-loop/ui/work-journal-pending";
 import { WorkWithoutPullRequestSetting } from "@draft-loop/ui/work-without-pull-request-setting";
+import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useState } from "react";
 import { useRecordId } from "./record-context.js";
 import { workJournalProblem } from "./work-journal.js";
 
 /**
- * The web host's Agents section in Settings (#2439): issues scoped agent tokens,
+ * The web host's Agents and Notifications folds in Settings (#2439, #3633): issues scoped agent tokens,
  * lists and revokes them where the server says it issues them. In both modes it holds the work
  * journal's "Accept notes from agents" switch (#2625, signed-in accounts since #2783), with a
  * link to the notes that wait, and once it is on, the switch for notes about work without a pull
@@ -115,68 +118,137 @@ export function CodingAgentsSection({
     return () => window.removeEventListener("hashchange", show);
   }, [served]);
 
+  const connected =
+    served === undefined || (served && tokens === undefined)
+      ? undefined
+      : (served ? activeAgentTokens(tokens ?? []).length : 0) + (connections?.length ?? 0);
+  const browserOn = browserNotices === "unsupported" ? null : browserNotices === "on";
+
   return (
-    <AgentSetup
-      available={served}
-      open={open}
-      serverUrl={globalThis.location?.origin ?? ""}
-      workspaceId={workspaceId}
-      tokens={tokens}
-      workJournal={
-        intake === undefined && served === false ? undefined : (
-          <>
-            <WorkJournalIntake
-              enabled={intake}
-              pending={pending}
-              onSet={async (enabled) => {
-                try {
-                  const saved = await client.call(
-                    "PUT /v1/workspaces/{workspaceId}/work-journal/intake",
-                    { path: { workspaceId }, body: { enabled } },
-                  );
-                  setIntake(saved.enabled);
-                  return undefined;
-                } catch (error) {
-                  return workJournalProblem(error);
-                }
-              }}
-              onReview={
-                openEvidence === undefined
-                  ? undefined
-                  : () => {
-                      // The fragment makes the panel scroll into view once it reads its notes.
-                      window.history.replaceState(null, "", workJournalFragment);
-                      openEvidence();
-                      window.requestAnimationFrame(() =>
-                        document
-                          .getElementById(workJournalPanelId)
-                          ?.scrollIntoView?.({ block: "start" }),
-                      );
-                    }
-              }
-            />
-            {intake === true ? (
-              <WorkWithoutPullRequestSetting
-                accepted={withoutPullRequest}
-                onSet={async (accepted) => {
+    <>
+      <AgentSetup
+        available={served}
+        open={open}
+        serverUrl={globalThis.location?.origin ?? ""}
+        workspaceId={workspaceId}
+        tokens={tokens}
+        workJournal={
+          intake === undefined && served === false ? undefined : (
+            <>
+              <WorkJournalIntake
+                enabled={intake}
+                pending={pending}
+                onSet={async (enabled) => {
                   try {
                     const saved = await client.call(
                       "PUT /v1/workspaces/{workspaceId}/work-journal/intake",
-                      { path: { workspaceId }, body: { accepts_without_pull_request: accepted } },
+                      { path: { workspaceId }, body: { enabled } },
                     );
-                    setWithoutPullRequest(saved.accepts_without_pull_request);
+                    setIntake(saved.enabled);
                     return undefined;
                   } catch (error) {
                     return workJournalProblem(error);
                   }
                 }}
+                onReview={
+                  openEvidence === undefined
+                    ? undefined
+                    : () => {
+                        // The fragment makes the panel scroll into view once it reads its notes.
+                        window.history.replaceState(null, "", workJournalFragment);
+                        openEvidence();
+                        window.requestAnimationFrame(() =>
+                          document
+                            .getElementById(workJournalPanelId)
+                            ?.scrollIntoView?.({ block: "start" }),
+                        );
+                      }
+                }
               />
-            ) : null}
-          </>
-        )
-      }
-      approvalEmail={
-        <>
+              {intake === true ? (
+                <WorkWithoutPullRequestSetting
+                  accepted={withoutPullRequest}
+                  onSet={async (accepted) => {
+                    try {
+                      const saved = await client.call(
+                        "PUT /v1/workspaces/{workspaceId}/work-journal/intake",
+                        { path: { workspaceId }, body: { accepts_without_pull_request: accepted } },
+                      );
+                      setWithoutPullRequest(saved.accepts_without_pull_request);
+                      return undefined;
+                    } catch (error) {
+                      return workJournalProblem(error);
+                    }
+                  }}
+                />
+              ) : null}
+            </>
+          )
+        }
+        summary={<AgentsFoldSummary notes={intake} connected={connected} />}
+        assistants={connections}
+        onSetAssistantLimit={async (clientId, monthlyCapUsd) => {
+          try {
+            await client.call("PUT /v1/workspaces/{workspaceId}/agent-connections", {
+              path: { workspaceId },
+              body: { client_id: clientId, monthly_cap_usd: monthlyCapUsd },
+            });
+            await reloadConnections();
+            return undefined;
+          } catch (error) {
+            return workJournalProblem(error);
+          }
+        }}
+        onRemoveAssistant={async (clientId) => {
+          try {
+            await client.call("DELETE /v1/workspaces/{workspaceId}/agent-connections", {
+              path: { workspaceId },
+              query: { client_id: clientId },
+            });
+            await reloadConnections();
+            return undefined;
+          } catch (error) {
+            return workJournalProblem(error);
+          }
+        }}
+        onIssue={async (label, scopes, monthlyCapUsd) => {
+          try {
+            const issued = await client.call("POST /v1/workspaces/{workspaceId}/agent-tokens", {
+              path: { workspaceId },
+              body: {
+                label,
+                scopes: [...scopes],
+                ...(monthlyCapUsd === undefined ? {} : { monthly_cap_usd: monthlyCapUsd }),
+              },
+            });
+            await reloadTokens().catch(() => undefined);
+            return issued;
+          } catch (error) {
+            return { problem: workJournalProblem(error) };
+          }
+        }}
+        onRevoke={async (tokenId) => {
+          try {
+            await client.call("DELETE /v1/workspaces/{workspaceId}/agent-tokens/{tokenId}", {
+              path: { workspaceId, tokenId },
+            });
+            await reloadTokens();
+            return undefined;
+          } catch (error) {
+            return workJournalProblem(error);
+          }
+        }}
+      />
+      {browserOn === null && (mode !== "sign-in" || approvalEmail === null) ? null : (
+        <SettingsFold
+          title={t`Notifications`}
+          summary={
+            <NotificationsFoldSummary
+              approvalEmail={mode === "sign-in" ? approvalEmail : null}
+              browser={browserOn}
+            />
+          }
+        >
           {mode !== "sign-in" || approvalEmail === null ? null : (
             <ApprovalEmailSetting
               enabled={approvalEmail}
@@ -194,60 +266,8 @@ export function CodingAgentsSection({
             />
           )}
           <BrowserNoticesSetting state={browserNotices} onSet={setBrowserNotices} />
-        </>
-      }
-      assistants={connections}
-      onSetAssistantLimit={async (clientId, monthlyCapUsd) => {
-        try {
-          await client.call("PUT /v1/workspaces/{workspaceId}/agent-connections", {
-            path: { workspaceId },
-            body: { client_id: clientId, monthly_cap_usd: monthlyCapUsd },
-          });
-          await reloadConnections();
-          return undefined;
-        } catch (error) {
-          return workJournalProblem(error);
-        }
-      }}
-      onRemoveAssistant={async (clientId) => {
-        try {
-          await client.call("DELETE /v1/workspaces/{workspaceId}/agent-connections", {
-            path: { workspaceId },
-            query: { client_id: clientId },
-          });
-          await reloadConnections();
-          return undefined;
-        } catch (error) {
-          return workJournalProblem(error);
-        }
-      }}
-      onIssue={async (label, scopes, monthlyCapUsd) => {
-        try {
-          const issued = await client.call("POST /v1/workspaces/{workspaceId}/agent-tokens", {
-            path: { workspaceId },
-            body: {
-              label,
-              scopes: [...scopes],
-              ...(monthlyCapUsd === undefined ? {} : { monthly_cap_usd: monthlyCapUsd }),
-            },
-          });
-          await reloadTokens().catch(() => undefined);
-          return issued;
-        } catch (error) {
-          return { problem: workJournalProblem(error) };
-        }
-      }}
-      onRevoke={async (tokenId) => {
-        try {
-          await client.call("DELETE /v1/workspaces/{workspaceId}/agent-tokens/{tokenId}", {
-            path: { workspaceId, tokenId },
-          });
-          await reloadTokens();
-          return undefined;
-        } catch (error) {
-          return workJournalProblem(error);
-        }
-      }}
-    />
+        </SettingsFold>
+      )}
+    </>
   );
 }

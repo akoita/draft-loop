@@ -442,7 +442,7 @@ approves: approval stays in Redakloop.
 
 A run an assistant started can reach the approval step while nobody looks.
 A signed-in member can turn on **Email when a run waits for approval** in
-Settings, Agents (`PUT /v1/me/approval-email`). The worker then sends one
+Settings, Notifications (`PUT /v1/me/approval-email`). The worker then sends one
 email each time a run of their organisation reaches approval: the round and a
 link, never the run's material. It is off by default and needs the
 deployment's mail sender.
@@ -472,7 +472,7 @@ becomes visible again. A hidden tab reads nothing.
 Notices stay until dismissed, at most four at a time, and many decisions on
 one run read as one notice that counts them. Your own changes make no notice.
 
-**Browser notifications in the background**, in Settings, Agents, also sends
+**Browser notifications in the background**, in Settings, Notifications, also sends
 each notice to the operating system while the tab is hidden or the window is
 not focused. It asks the browser's permission once, is kept in that browser
 only, and is off by default. With it on, a hidden tab reads the feed once a
