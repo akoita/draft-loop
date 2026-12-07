@@ -1582,6 +1582,10 @@ msgstr ""
 msgid "All together"
 msgstr ""
 
+#: packages/ui/src/career-evidence-card.tsx
+msgid "All your documents are kept together"
+msgstr ""
+
 #. placeholder {0}: voice.listener
 #: packages/ui/src/career-interview-live.tsx
 msgid "Allow {0} to hear my voice"
@@ -8994,6 +8998,10 @@ msgstr ""
 
 #: packages/ui/src/workspace-setup.tsx
 msgid "Runs use fixtures and call no model."
+msgstr ""
+
+#: packages/ui/src/career-evidence-card.tsx
+msgid "Runs use these files until you add a document here. Your new documents are then used instead."
 msgstr ""
 
 #: packages/ui/src/career-evidence-card.tsx
