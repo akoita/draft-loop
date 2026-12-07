@@ -32,6 +32,8 @@ export type StageNow =
   | { readonly kind: "working"; readonly actor: "author" | "critic"; readonly step: StageKind }
   | { readonly kind: "stalled"; readonly actor: "author" | "critic"; readonly step: StageKind }
   | { readonly kind: "deciding" }
+  /** A reviewed draft whose run stopped before approval: nothing waits on the person (#3637). */
+  | { readonly kind: "ended" }
   | { readonly kind: "approved" };
 
 export interface StageTrack {
@@ -135,9 +137,15 @@ export function runStageTrack(input: StageTrackInput): StageTrack {
     cast: { author, critic },
     rounds,
     foldedRounds: Math.max(0, rounds.length - openRoundCount),
-    gate: at < 2 ? "waiting" : at === 2 ? "active" : "done",
+    gate:
+      at < 2 || (at === 2 && endedBeforeApproval(input.state))
+        ? "waiting"
+        : at === 2
+          ? "active"
+          : "done",
     revisionOnRequest:
       at === 2 &&
+      !endedBeforeApproval(input.state) &&
       (input.maxRounds === null || input.maxRounds === undefined || round < input.maxRounds) &&
       (input.findings ?? []).some(
         ({ decision }) => decision === "pending" || decision === "accepted",
@@ -147,9 +155,14 @@ export function runStageTrack(input: StageTrackInput): StageTrack {
   };
 }
 
+/** A run that stopped, by the person or on its budget, takes no decision or revision any more. */
+function endedBeforeApproval(state: StageTrackInput["state"]): boolean {
+  return state === "stopped" || state === "budget-exhausted";
+}
+
 function stageNow(input: StageTrackInput, at: number, round: number): StageNow {
   if (at < 0) return { kind: "collecting" };
-  if (at === 2) return { kind: "deciding" };
+  if (at === 2) return endedBeforeApproval(input.state) ? { kind: "ended" } : { kind: "deciding" };
   if (at === 3) return { kind: "approved" };
   const actor = at === 0 ? "author" : "critic";
   const step: StageKind = at === 1 ? "critique" : round === 1 ? "draft" : "revise";

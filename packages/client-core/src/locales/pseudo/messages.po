@@ -268,9 +268,19 @@ msgstr ""
 msgid "{0, plural, one {# model call} other {about # model calls}}"
 msgstr ""
 
+#. placeholder {0}: box.suggestions
+#: packages/ui/src/review-end-box.ts
+msgid "{0, plural, one {# optional suggestion stays under Findings.} other {# optional suggestions stay under Findings.}}"
+msgstr ""
+
 #. placeholder {0}: summary.otherBlockingCount
 #: packages/ui/src/approval-set-aside.tsx
 msgid "{0, plural, one {# other blocking finding is not listed here. It is in the findings list.} other {# other blocking findings are not listed here. They are in the findings list.}}"
+msgstr ""
+
+#. placeholder {0}: box.count
+#: packages/ui/src/review-end-box.ts
+msgid "{0, plural, one {# point needs your OK} other {# points need your OK}}"
 msgstr ""
 
 #. placeholder {0}: state.setup.selectedEvidenceChunkCount
@@ -332,6 +342,11 @@ msgstr ""
 #. placeholder {0}: entry.suggestedFromRunCount
 #: packages/ui/src/writing-policy-history.tsx
 msgid "{0, plural, one {Suggested from # run} other {Suggested from # runs}}"
+msgstr ""
+
+#. placeholder {0}: box.gaps
+#: packages/ui/src/review-end-box.ts
+msgid "{0, plural, one {The review is done. # requirement of the job has no evidence in your documents: something to prepare for, not a reason to skip this job.} other {The review is done. # requirements of the job have no evidence in your documents: things to prepare for, not reasons to skip this job.}}"
 msgstr ""
 
 #. placeholder {0}: input.decidedBlocking
@@ -1126,6 +1141,10 @@ msgstr ""
 msgid "A fact you have not confirmed yet"
 msgstr ""
 
+#: packages/ui/src/review-end-box.ts
+msgid "A final check on the draft still fails. If you have read the draft and want it as it is, approve it with a short reason."
+msgstr ""
+
 #: packages/ui/src/compact-history.tsx
 msgid "A full backup of the current history is kept beside it, so the old history is not lost. The backup needs as much disk space as the history does now; delete it once you are satisfied. Compacting can take a minute on a large history and refuses while a run is working. Nothing is sent anywhere."
 msgstr ""
@@ -1830,11 +1849,13 @@ msgstr ""
 msgid "approve"
 msgstr ""
 
+#: packages/ui/src/review-end-box.ts
 #: packages/ui/src/run-stage-track.tsx
 #: packages/ui/src/work-journal-panel.tsx
 msgid "Approve"
 msgstr ""
 
+#: packages/ui/src/review-end-box.ts
 #: packages/ui/src/review-footer.tsx
 msgid "Approve and download PDF"
 msgstr ""
@@ -1862,6 +1883,10 @@ msgstr ""
 
 #: packages/ui/src/review-footer.tsx
 msgid "Approve past final CV checks"
+msgstr ""
+
+#: packages/ui/src/review-end-box.ts
+msgid "Approve with a reason"
 msgstr ""
 
 #: packages/ui/src/review-footer.tsx
@@ -1904,6 +1929,14 @@ msgstr ""
 #. placeholder {0}: compactReadinessBlockers( readiness.blockers, relevanceScope(state.coverage), ).join("; ")
 #: packages/ui/src/review-footer.tsx
 msgid "Approving checks your edits again · before them: {0}{noRevision}"
+msgstr ""
+
+#: packages/ui/src/review-end-box.ts
+msgid "Approving keeps these requirements in the run history as known gaps."
+msgstr ""
+
+#: packages/ui/src/review-end-box-view.tsx
+msgid "Approving…"
 msgstr ""
 
 #: packages/ui/src/home-applications-view.tsx
@@ -5656,6 +5689,10 @@ msgstr ""
 msgid "Look at the issues"
 msgstr ""
 
+#: packages/ui/src/review-end-box.ts
+msgid "Look at them"
+msgstr ""
+
 #: packages/ui/src/help-ask.tsx
 msgid "Looking for an answer…"
 msgstr ""
@@ -6971,6 +7008,10 @@ msgstr ""
 
 #: packages/ui/src/writing-policy-editor.tsx
 msgid "One"
+msgstr ""
+
+#: packages/ui/src/review-end-box.ts
+msgid "One last check before you approve"
 msgstr ""
 
 #: packages/ui/src/model-profile-budget.tsx
@@ -11149,6 +11190,10 @@ msgstr ""
 msgid "The review has not written a draft yet. Resume or retry it from Run details."
 msgstr ""
 
+#: packages/ui/src/review-end-box.ts
+msgid "The review is done and nothing in it needs your OK."
+msgstr ""
+
 #: packages/ui/src/review-run-status.ts
 msgid "The review is running."
 msgstr ""
@@ -11173,6 +11218,10 @@ msgstr ""
 msgid "The review sends the job, your profile and selected evidence excerpts to"
 msgstr ""
 
+#: packages/ui/src/run-stage-track.tsx
+msgid "The review stopped before approval"
+msgstr ""
+
 #: packages/ui/src/review-run-status.ts
 msgid "The review stopped before the critic checked it. Start a new review to get a critiqued draft you can approve or export."
 msgstr ""
@@ -11192,6 +11241,10 @@ msgstr ""
 
 #: packages/ui/src/review.tsx
 msgid "The reviewed version failed the final CV checks. Approving makes a new version with your edits and checks it again; a check that still fails then needs a recorded reason."
+msgstr ""
+
+#: packages/ui/src/review-end-box.ts
+msgid "The reviewer flagged them in your CV. Keep or change each one, then approve."
 msgstr ""
 
 #: apps/web/src/interview-guide-model.ts
@@ -11540,6 +11593,10 @@ msgstr ""
 msgid "This demo splits the job text into reviewable requirements with local fixtures. Nothing is sent to a provider."
 msgstr ""
 
+#: packages/ui/src/review-end-box.ts
+msgid "This draft can't be approved any more. Start a new review from Run details to get a CV you can approve."
+msgstr ""
+
 #: packages/ui/src/profile-review-finish.ts
 msgid "This draft has no facts. Restore at least one, or build the profile again."
 msgstr ""
@@ -11700,6 +11757,10 @@ msgstr ""
 
 #: packages/ui/src/review-footer.tsx
 msgid "This review has ended. Start a new review from Run details to revise again."
+msgstr ""
+
+#: packages/ui/src/review-end-box.ts
+msgid "This review stopped before approval"
 msgstr ""
 
 #: packages/ui/src/review-no-draft.ts
@@ -12566,6 +12627,7 @@ msgid "What members tell you, the beta's waitlist, its invites and a run's trace
 msgstr ""
 
 #: packages/ui/src/profile-finish-box.tsx
+#: packages/ui/src/review-end-box-view.tsx
 msgid "What now"
 msgstr ""
 
@@ -13141,6 +13203,10 @@ msgstr ""
 msgid "Your correction was not saved. Reload the page and try again."
 msgstr ""
 
+#: packages/ui/src/review-end-box.ts
+msgid "Your CV is ready to send"
+msgstr ""
+
 #: apps/web/src/account-page.tsx
 msgid "Your data"
 msgstr ""
@@ -13322,6 +13388,10 @@ msgstr ""
 
 #: packages/ui/src/help-ask.tsx
 msgid "Your question could not be sent. Try again in a moment."
+msgstr ""
+
+#: packages/ui/src/review-end-box.ts
+msgid "Your reason is kept in the run history."
 msgstr ""
 
 #. placeholder {0}: finding.reason

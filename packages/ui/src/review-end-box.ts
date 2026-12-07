@@ -1,0 +1,142 @@
+import { plural, t } from "@lingui/core/macro";
+import type { ApprovalReadiness } from "./approval-readiness.js";
+import { WORD_MATCH_COVERAGE_CODE } from "./finding-decision-help.js";
+import { isConfirmedCoverageGap } from "./known-gaps.js";
+import { isUnresolvedFinding, type ReviewFinding, type ReviewRunState } from "./model.js";
+
+/**
+ * The "What now" box at the end of a CV review on the simple path (#3637): one sentence on where
+ * the review stands and one action. A confirmed requirement gap never blocks here: no revision can
+ * fill it, so Approve records it as a known gap and approves in the same tap. Claims to check and
+ * final checks that want a reason still wait for the person.
+ *
+ * - `points`: blocking findings other than confirmed gaps need the person's decision.
+ * - `ready`: nothing but confirmed gaps stands between the draft and approval.
+ * - `checks`: a final check other than the word match fails, so approving needs a reason.
+ * - `ended`: the review stopped before approval, so this draft cannot be approved.
+ */
+export type ReviewEndBox =
+  | { readonly kind: "points"; readonly count: number }
+  | {
+      readonly kind: "ready";
+      /** Confirmed gaps, settled or not; Approve settles the pending ones first. */
+      readonly gaps: number;
+      readonly pendingGapIds: readonly string[];
+      readonly suggestions: number;
+    }
+  | { readonly kind: "checks" }
+  | { readonly kind: "ended" };
+
+export interface ReviewEndBoxInputs {
+  readonly simplePath: boolean;
+  readonly state: ReviewRunState;
+  readonly hasArtifact: boolean;
+  readonly reviewComplete: boolean;
+  /** True while a step runs or the host retries one: the review is not waiting on the person. */
+  readonly working: boolean;
+  readonly approved: boolean;
+  readonly findings: readonly ReviewFinding[];
+  readonly readiness: Pick<ApprovalReadiness, "applicationReady" | "blockers"> | null;
+}
+
+/** True when every failing final check is the word match a confirmed gap explains. */
+function onlyWordMatchFails(
+  readiness: Pick<ApprovalReadiness, "applicationReady" | "blockers"> | null,
+): boolean {
+  if (readiness === null || readiness.applicationReady) return true;
+  return readiness.blockers.every(
+    (blocker) =>
+      blocker.code === "deterministic-error" && blocker.check === WORD_MATCH_COVERAGE_CODE,
+  );
+}
+
+/** The box for this review, or null when it shows nothing (detail view, running, approved). */
+export function reviewEndBox(inputs: ReviewEndBoxInputs): ReviewEndBox | null {
+  if (
+    !inputs.simplePath ||
+    !inputs.hasArtifact ||
+    !inputs.reviewComplete ||
+    inputs.working ||
+    inputs.approved
+  ) {
+    return null;
+  }
+  if (inputs.state === "stopped" || inputs.state === "budget-exhausted") return { kind: "ended" };
+  if (inputs.state !== "awaiting-approval") return null;
+  const unresolved = inputs.findings.filter(isUnresolvedFinding);
+  const points = unresolved.filter(
+    (finding) => finding.severity === "error" && !isConfirmedCoverageGap(finding),
+  );
+  if (points.length > 0) return { kind: "points", count: points.length };
+  const gaps = inputs.findings.filter(isConfirmedCoverageGap);
+  const wordMatchOnly = onlyWordMatchFails(inputs.readiness);
+  const readinessFails = inputs.readiness !== null && !inputs.readiness.applicationReady;
+  if (!wordMatchOnly || (readinessFails && gaps.length === 0)) return { kind: "checks" };
+  return {
+    kind: "ready",
+    gaps: gaps.length,
+    pendingGapIds: gaps.filter(isUnresolvedFinding).map(({ id }) => id),
+    suggestions: unresolved.filter((finding) => finding.severity === "warning").length,
+  };
+}
+
+export interface ReviewEndBoxText {
+  readonly title: string;
+  readonly detail: string;
+  /** The main button's label, or null when the box offers no action. */
+  readonly action: string | null;
+  /** What the main button does, said once under it; null without one. */
+  readonly effect: string | null;
+}
+
+/** The box's words. `downloads` is true when Approve also downloads the CV. */
+export function reviewEndBoxText(box: ReviewEndBox, downloads: boolean): ReviewEndBoxText {
+  switch (box.kind) {
+    case "points":
+      return {
+        title: plural(box.count, {
+          one: "# point needs your OK",
+          other: "# points need your OK",
+        }),
+        detail: t`The reviewer flagged them in your CV. Keep or change each one, then approve.`,
+        action: t`Look at them`,
+        effect: null,
+      };
+    case "ready":
+      return {
+        title: t`Your CV is ready to send`,
+        detail:
+          box.gaps === 0
+            ? t`The review is done and nothing in it needs your OK.`
+            : plural(box.gaps, {
+                one: "The review is done. # requirement of the job has no evidence in your documents: something to prepare for, not a reason to skip this job.",
+                other:
+                  "The review is done. # requirements of the job have no evidence in your documents: things to prepare for, not reasons to skip this job.",
+              }),
+        action: downloads ? t`Approve and download PDF` : t`Approve`,
+        effect:
+          box.pendingGapIds.length === 0
+            ? box.suggestions === 0
+              ? null
+              : plural(box.suggestions, {
+                  one: "# optional suggestion stays under Findings.",
+                  other: "# optional suggestions stay under Findings.",
+                })
+            : t`Approving keeps these requirements in the run history as known gaps.`,
+      };
+    case "checks":
+      return {
+        title: t`One last check before you approve`,
+        detail: t`A final check on the draft still fails. If you have read the draft and want it as it is, approve it with a short reason.`,
+        action: t`Approve with a reason`,
+        effect: t`Your reason is kept in the run history.`,
+      };
+    case "ended":
+      return {
+        title: t`This review stopped before approval`,
+        detail: t`This draft can't be approved any more. Start a new review from Run details to get a CV you can approve.`,
+        action: null,
+        effect: null,
+      };
+  }
+}

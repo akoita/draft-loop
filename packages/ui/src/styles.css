@@ -6977,6 +6977,12 @@ input[type="text"].workspace-title-input {
   font-size: var(--text-xs);
 }
 
+/* The end of a CV review on the simple path (#3637) reuses the What now box above. */
+.review-end-title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
 /* =========================================================================
    Transmission preflight
    ========================================================================= */

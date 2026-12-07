@@ -90,7 +90,11 @@ export function RunStageTrack({
             <RoundBox
               key={round.number}
               round={round}
-              current={round.number === track.round && track.gate === "waiting"}
+              current={
+                round.number === track.round &&
+                track.gate === "waiting" &&
+                track.now.kind !== "ended"
+              }
             />
           ))}
           <li
@@ -339,6 +343,8 @@ export function nowSentence(track: StageTrack): string {
       return t`Waiting for the first draft`;
     case "deciding":
       return t`Your turn: review the findings, then approve`;
+    case "ended":
+      return t`The review stopped before approval`;
     case "approved":
       return t`Approved after ${countedNouns.round(round)}`;
     case "working":
