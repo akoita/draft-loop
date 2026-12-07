@@ -2327,6 +2327,7 @@ msgstr ""
 msgid "central themes"
 msgstr ""
 
+#: packages/ui/src/chosen-for-you.tsx
 #: packages/ui/src/knowledge.tsx
 msgid "Change"
 msgstr ""
@@ -2553,6 +2554,10 @@ msgstr ""
 
 #: packages/ui/src/earlier-run-view.tsx
 msgid "chosen earlier run"
+msgstr ""
+
+#: packages/ui/src/chosen-for-you.tsx
+msgid "Chosen for you:"
 msgstr ""
 
 #: packages/ui/src/run-cv-selection-view.tsx
