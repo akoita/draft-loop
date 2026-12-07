@@ -4331,6 +4331,10 @@ msgstr "Fix the cause above, then retry. Retrying sends your selected career evi
 msgid "Fix this, then resume the review, or stop it without losing history."
 msgstr "Fix this, then resume the review, or stop it without losing history."
 
+#: packages/ui/src/profile-points.tsx
+msgid "Fixed"
+msgstr "Fixed"
+
 #: packages/ui/src/work-journal-model.ts
 msgid "Fixed, no pull request"
 msgstr "Fixed, no pull request"
@@ -4887,6 +4891,10 @@ msgstr "I can't answer that myself right now. These guide sections match your qu
 msgid "I don't remember"
 msgstr "I don't remember"
 
+#: packages/ui/src/profile-points.tsx
+msgid "I fixed it"
+msgstr "I fixed it"
+
 #: apps/web/src/beta-sign-up.tsx
 msgid "I have an invite code"
 msgstr "I have an invite code"
@@ -5120,6 +5128,10 @@ msgstr "is under"
 msgid "Issues by severity and status"
 msgstr "Issues by severity and status"
 
+#: packages/ui/src/profile.tsx
+msgid "Issues to check"
+msgstr "Issues to check"
+
 #: packages/client-core/src/home-folder-model.ts
 msgid "It is empty."
 msgstr "It is empty."
@@ -5131,6 +5143,14 @@ msgstr "It joins facts from different roles."
 #: packages/ui/src/activity-notices-model.ts
 msgid "It will not recover on its own. Open it to see why."
 msgstr "It will not recover on its own. Open it to see why."
+
+#: packages/ui/src/profile-points.tsx
+msgid "It's right"
+msgstr "It's right"
+
+#: packages/ui/src/profile-points.tsx
+msgid "It's right as it is"
+msgstr "It's right as it is"
 
 #. placeholder {0}: index + 1
 #: apps/web/src/application-material.tsx
@@ -5656,6 +5676,11 @@ msgstr "Mark every word that changed since the previous version"
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Mark reviewed"
 msgstr "Mark reviewed"
+
+#. placeholder {0}: open.length
+#: packages/ui/src/profile-points.tsx
+msgid "Mark the {0} left as right"
+msgstr "Mark the {0} left as right"
 
 #: apps/web/src/run-model.ts
 msgid "Mark the job brief reviewed before starting a run."
@@ -9048,6 +9073,10 @@ msgstr "Salary"
 msgid "Same {noun}"
 msgstr "Same {noun}"
 
+#: packages/ui/src/profile-points.tsx
+msgid "Same answer for the rest?"
+msgstr "Same answer for the rest?"
+
 #: packages/ui/src/run-details.tsx
 msgid "Same company as the author."
 msgstr "Same company as the author."
@@ -11768,6 +11797,10 @@ msgstr "Title"
 msgid "Title (optional)"
 msgstr "Title (optional)"
 
+#: packages/ui/src/profile-points.tsx
+msgid "To check"
+msgstr "To check"
+
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "To check claims, allow sending career material to Anthropic in your consent settings. The other checks ran."
 msgstr "To check claims, allow sending career material to Anthropic in your consent settings. The other checks ran."
@@ -12539,6 +12572,10 @@ msgstr "Where you see it: the Getting started list or a one-line hint on Home, a
 msgid "Where your evidence is kept. Most people need only one; choosing a different base replaces the one this workspace uses."
 msgstr "Where your evidence is kept. Most people need only one; choosing a different base replaces the one this workspace uses."
 
+#: packages/ui/src/profile.tsx
+msgid "Where your files may disagree"
+msgstr "Where your files may disagree"
+
 #: packages/ui/src/cover-letter-annotated-screen.tsx
 msgid "Which fact backs it"
 msgstr "Which fact backs it"
@@ -12915,6 +12952,11 @@ msgstr "Your account stays and you are still signed in. Start again, or sign out
 #: packages/ui/src/career-interview-panel.tsx
 msgid "Your answer"
 msgstr "Your answer"
+
+#. placeholder {0}: profileIssueCodeLabel(issue.code)
+#: packages/ui/src/profile-points.tsx
+msgid "Your answer for {0}"
+msgstr "Your answer for {0}"
 
 #: apps/mobile/src/applications-screen.tsx
 msgid "Your applications cannot be read right now. Pull down or try again in a moment."

@@ -60,6 +60,7 @@ import {
   projectCanonicalCandidateProfileOutcome,
   safeCanonicalCandidateProfileFeedback,
 } from "./profile-outcome.js";
+import { ProfilePointList } from "./profile-points.js";
 import {
   humanizeProfileCategory,
   humanizeProfileFieldLabel,
@@ -643,13 +644,31 @@ export function ProfileDetails({
           <section className="profile-subsection" aria-labelledby="profile-issues-title">
             <div className="section-heading compact">
               <div>
-                <p className="eyebrow">{t`Review blockers`}</p>
-                <h3 id="profile-issues-title" tabIndex={-1}>{t`Issues by severity and status`}</h3>
+                <p className="eyebrow">
+                  {keepOpenPoints ? t`Issues to check` : t`Review blockers`}
+                </p>
+                <h3 id="profile-issues-title" tabIndex={-1}>
+                  {keepOpenPoints
+                    ? t`Where your files may disagree`
+                    : t`Issues by severity and status`}
+                </h3>
               </div>
               <span className="meta-chip">{draftIssues.length}</span>
             </div>
             {draftIssues.length === 0 ? (
               <p className="profile-empty">{t`No issues are recorded in this version.`}</p>
+            ) : keepOpenPoints ? (
+              <ProfilePointList
+                issues={draftIssues}
+                describeMessage={(issue) => safeCanonicalCandidateProfileText(issue.message)}
+                describeFacts={(issue) =>
+                  issue.factIds
+                    .map((factId) => describeReferencedFact(factsById.get(factId)))
+                    .join("; ")
+                }
+                editable={editable}
+                onIssueStatusChange={onIssueStatusChange}
+              />
             ) : (
               <div className="profile-groups">
                 {[...issueGroups.entries()].map(([severity, byStatus]) => (
