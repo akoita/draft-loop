@@ -1220,8 +1220,11 @@ matched by `findingIdentity`: `normalizedCode|targetKind|locator`.
 - **Ignored:** messages and severity, so near-duplicates in one block collapse.
 - **Omissions:** an omission-check finding targets the evidence chunk its
   message names, so each left-out accomplishment is its own finding and matches
-  itself across rounds (#3471). Two omissions from one chunk share a target;
-  a free-form omission message keeps the artifact target.
+  itself across rounds (#3471). When the run has a CV selection, the message
+  leads with the ledger entry the accomplishment states (`ledger:<id>`), and
+  that entry is the target, so omissions from one chunk stay apart (#3581).
+  Without a match, two omissions from one chunk share a target; a free-form
+  omission message keeps the artifact target.
 
 After the critic reviews the revised artifact, the orchestrator stores a
 content-free `findingClassification`:

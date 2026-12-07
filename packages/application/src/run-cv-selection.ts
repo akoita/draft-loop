@@ -18,6 +18,7 @@ import {
   mustIncludeEntries,
 } from "./cv-selection-author-input.js";
 import { computeCvSelection } from "./cv-selection-compute.js";
+import { ledgerEntryUsableOnCv } from "./ledger-requirement-match.js";
 import type { RequirementEvidenceMapUnavailableReason } from "./requirement-evidence-map.js";
 import { loadPinnedProfile } from "./run-profile-fact-retrieval.js";
 import type { GradeCall } from "./run-requirement-evidence-grade.js";
@@ -59,6 +60,8 @@ export interface RunCvSelectionHook {
   readonly mustInclude: (runId: string) => readonly MustIncludeEntry[] | undefined;
   /** Every kept entry of that selection, for the thin-draft comparison (#3573). */
   readonly kept: (runId: string) => readonly MustIncludeEntry[] | undefined;
+  /** The ledger's entries the CV may use, for omission identity (#3581). */
+  readonly ledgerEntries: (runId: string) => readonly MustIncludeEntry[] | undefined;
 }
 
 export interface RunCvSelectionHookDependencies {
@@ -92,6 +95,7 @@ async function selectForRun(
   readonly author?: AuthorCvSelection;
   readonly mustInclude?: readonly MustIncludeEntry[];
   readonly kept?: readonly MustIncludeEntry[];
+  readonly ledgerEntries?: readonly MustIncludeEntry[];
 }> {
   const none = (reason: CvSelectionAbsence) => ({ record: { status: "none" as const, reason } });
   const reference = deps.context.candidateProfileReference;
@@ -134,6 +138,9 @@ async function selectForRun(
     ...(author === undefined ? {} : { author }),
     mustInclude: mustIncludeEntries(computed.selection, ledger.entries),
     kept: keptEntries(computed.selection, ledger.entries),
+    ledgerEntries: ledger.entries
+      .filter(ledgerEntryUsableOnCv)
+      .map(({ id, action }) => ({ id, action })),
   };
 }
 
@@ -147,6 +154,7 @@ export function runCvSelectionHook(
   const forAuthor = new Map<string, AuthorCvSelection>();
   const mustInclude = new Map<string, readonly MustIncludeEntry[]>();
   const kept = new Map<string, readonly MustIncludeEntry[]>();
+  const ledgerEntries = new Map<string, readonly MustIncludeEntry[]>();
   const run = async (runId: string, call: GradeCall, signal?: AbortSignal) => {
     let outcome: Awaited<ReturnType<typeof selectForRun>>;
     try {
@@ -171,12 +179,14 @@ export function runCvSelectionHook(
     if (outcome.author !== undefined) forAuthor.set(runId, outcome.author);
     if (outcome.mustInclude !== undefined) mustInclude.set(runId, outcome.mustInclude);
     if (outcome.kept !== undefined) kept.set(runId, outcome.kept);
+    if (outcome.ledgerEntries !== undefined) ledgerEntries.set(runId, outcome.ledgerEntries);
     return outcome.bill;
   };
   return {
     forAuthor: (runId) => forAuthor.get(runId),
     mustInclude: (runId) => mustInclude.get(runId),
     kept: (runId) => kept.get(runId),
+    ledgerEntries: (runId) => ledgerEntries.get(runId),
     select: (runId, call, signal) => {
       const pending = done.get(runId);
       if (pending !== undefined) return pending.then(() => undefined);

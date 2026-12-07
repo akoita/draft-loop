@@ -98,3 +98,24 @@ export function entriesCarriedByDraft(
   }
   return carried;
 }
+
+/**
+ * The ledger entry a short text states, such as an omission's quoted accomplishment (#3581):
+ * the entry whose action words the text holds the largest share of, at least `carriedWordShare`.
+ */
+export function entryStatedBy(
+  text: string,
+  entries: readonly Pick<AccomplishmentLedgerEntry, "id" | "action">[],
+): string | undefined {
+  const words = new Set(significantWords(text));
+  let best: { readonly id: string; readonly share: number } | undefined;
+  for (const entry of entries) {
+    const wanted = significantWords(entry.action.value);
+    if (wanted.length === 0) continue;
+    const share = wanted.filter((word) => words.has(word)).length / wanted.length;
+    if (share >= carriedWordShare && (best === undefined || share > best.share)) {
+      best = { id: entry.id, share };
+    }
+  }
+  return best?.id;
+}

@@ -382,6 +382,7 @@ describe("provider application planner", () => {
       forAuthor: () => undefined,
       mustInclude: () => undefined,
       kept: () => undefined,
+      ledgerEntries: () => undefined,
       select: async (runId, call) => {
         order.push(`select:${runId}`);
         await call({ systemPrompt: "s", input: {}, outputSchema: {}, outputName: "grade" });

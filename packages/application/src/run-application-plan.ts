@@ -113,9 +113,15 @@ export function recordedApplicationPlanner(
 /** The critic's run-scoped dependencies from the run recorders: the map's grade and its use. */
 export function criticRecorderDependencies(
   recorders: RunRecorders | undefined,
-): Pick<ProviderCriticAgentDependencies, "evidenceGrade" | "mapEvidence" | "recordCallEvidence"> {
+): Pick<
+  ProviderCriticAgentDependencies,
+  "evidenceGrade" | "mapEvidence" | "recordCallEvidence" | "ledgerEntries"
+> {
   return {
     recordCallEvidence: recorders?.recordCallEvidence,
+    ...(recorders?.cvSelection === undefined
+      ? {}
+      : { ledgerEntries: recorders.cvSelection.ledgerEntries }),
     ...(recorders?.evidenceGrade === undefined ? {} : { evidenceGrade: recorders.evidenceGrade }),
     ...(recorders?.criticMapEvidence === undefined
       ? {}
