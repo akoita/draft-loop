@@ -257,7 +257,7 @@ describe("revision that loses coverage the critic had found", () => {
   const lost = (findings: readonly { readonly code: string }[]) =>
     findings.filter((finding) => finding.code === "coverage-lost");
 
-  it("warns when the next critique no longer finds a covered requirement covered", async () => {
+  it("blocks when the next critique no longer finds a covered requirement covered", async () => {
     const { reviewed, revised } = await reviseAndCritique("not-satisfied");
 
     expect(lost(reviewed.findings)).toEqual([]);
@@ -268,7 +268,7 @@ describe("revision that loses coverage the critic had found", () => {
       {
         code: "coverage-lost",
         category: "coverage",
-        severity: "warning",
+        severity: "error",
         message:
           "This requirement was covered in the previous version but is not covered in this one; check that the revision still shows it.",
         requirementId: "requirement-1",

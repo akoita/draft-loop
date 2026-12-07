@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  lostSelectionEntryCode,
+  lostSelectionEntryFindings,
   missingSelectionEntryCode,
   missingSelectionEntryFindings,
   thinSelectionDraftFindings,
@@ -74,5 +76,32 @@ describe("thinSelectionDraftFindings (#3573)", () => {
       message: "m",
     } as const;
     expect(withOneThinDraft([thin, { ...thin, message: "n" }])).toEqual([thin]);
+  });
+});
+
+describe("lostSelectionEntryFindings (#3582)", () => {
+  const kept = [
+    entry("a", "Designed the payment ledger service"),
+    entry("b", "Mentored four junior engineers"),
+    entry("c", "Migrated the reporting warehouse"),
+  ];
+  const previous = draft("Designed the payment ledger service. Mentored four junior engineers.");
+
+  it("blocks on each kept entry the previous version carried and the revision lost", () => {
+    const findings = lostSelectionEntryFindings(
+      kept,
+      previous,
+      draft("Designed the payment ledger service. Migrated the reporting warehouse."),
+    );
+    expect(findings).toHaveLength(1);
+    expect(findings[0]).toMatchObject({ code: lostSelectionEntryCode, severity: "error" });
+    expect(findings[0]?.message).toContain("Mentored four junior engineers");
+  });
+
+  it("skips a first draft, a kept revision and an entry already reported missing", () => {
+    const lost = draft("Designed the payment ledger service.");
+    expect(lostSelectionEntryFindings(kept, null, lost)).toEqual([]);
+    expect(lostSelectionEntryFindings(kept, previous, previous)).toEqual([]);
+    expect(lostSelectionEntryFindings(kept, previous, lost, new Set(["b"]))).toEqual([]);
   });
 });

@@ -34,12 +34,12 @@ describe("lostCoverageFindings", () => {
       [COVERAGE_LOST_CODE, "judged"],
       [COVERAGE_LOST_CODE, "word-match"],
     ]);
-    expect(findings.every(({ severity }) => severity === "warning")).toBe(true);
+    expect(findings.map(({ severity }) => severity)).toEqual(["error", "warning"]);
   });
 
   it("leaves a requirement the revision already reported as dropped, and the first round", () => {
     const previous = [assessment("req-1", "covered")];
-    const current = [assessment("req-1", "uncovered")];
+    const current = [assessment("req-1", "needs-judgement")];
     expect(
       lostCoverageFindings({
         previous,
@@ -55,5 +55,23 @@ describe("lostCoverageFindings", () => {
       }),
     ).toEqual([]);
     expect(lostCoverageFindings({ previous: undefined, current, findings: [] })).toEqual([]);
+  });
+
+  it("blocks on a dropped requirement the critique now finds uncovered (#3582)", () => {
+    const findings = lostCoverageFindings({
+      previous: [assessment("req-1", "covered")],
+      current: [assessment("req-1", "uncovered")],
+      findings: [
+        {
+          code: "coverage-block-dropped",
+          severity: "warning",
+          message: "dropped",
+          requirementId: "req-1",
+        },
+      ],
+    });
+    expect(findings.map(({ code, severity }) => [code, severity])).toEqual([
+      [COVERAGE_LOST_CODE, "error"],
+    ]);
   });
 });
