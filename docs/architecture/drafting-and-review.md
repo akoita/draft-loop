@@ -889,9 +889,17 @@ covered:
   also raises it, and a later critic judgement of covered clears it.
 - **`coverage-lost`:** a requirement covered in the previous round, on any
   basis, is uncovered or only possibly covered after this round's critique,
-  unless the revision already reported it as dropped (#1861).
+  unless the revision already reported it as dropped (#1861). When the critic
+  judges it uncovered, the finding is blocking and is raised even after a
+  dropped-block warning, so a revision cannot lose a requirement unannounced
+  (#3582).
+- **`selection-entry-lost`:** a kept entry of the run's CV selection that the
+  previous version carried is missing from the revision. It is blocking and
+  names the accomplishment, unless it is already a `selection-entry-missing`
+  finding (#3582).
 
-Both warnings are content-free and name the requirement id.
+`coverage-block-dropped` is a warning. Both requirement findings are
+content-free and name the requirement id.
 
 ### When a coverage miss blocks approval
 

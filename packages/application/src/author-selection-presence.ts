@@ -34,6 +34,33 @@ export function missingSelectionEntryFindings(
     }));
 }
 
+export const lostSelectionEntryCode = "selection-entry-lost";
+
+/**
+ * A revision keeps every kept selection entry the version it revises carried (#3582). An entry the
+ * previous draft carried and this one does not is a blocking finding naming it in the ledger's
+ * words, unless it is a must-include entry already reported missing. No model call.
+ */
+export function lostSelectionEntryFindings(
+  kept: readonly MustIncludeEntry[],
+  previous: Parameters<typeof entriesCarriedByDraft>[1] | null,
+  draft: Parameters<typeof entriesCarriedByDraft>[1],
+  reportedMissing: ReadonlySet<string> = new Set(),
+): readonly OutputFinding[] {
+  if (previous === null || kept.length === 0) return [];
+  const before = entriesCarriedByDraft(kept, previous);
+  if (before.size === 0) return [];
+  const now = entriesCarriedByDraft(kept, draft);
+  return kept
+    .filter(({ id }) => before.has(id) && !now.has(id) && !reportedMissing.has(id))
+    .map(({ action }) => ({
+      code: lostSelectionEntryCode,
+      category: "coverage",
+      severity: "error",
+      message: `This revision lost an accomplishment the previous version carried: "${action.value}". Put it back in its role, written from the evidence that states it.`,
+    }));
+}
+
 /**
  * The thin-draft finding against the selection's size (#3573): a draft carrying fewer than half
  * of the selection's kept entries, when it kept enough for the comparison to mean anything.

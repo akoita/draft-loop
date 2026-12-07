@@ -32,6 +32,7 @@ import {
   runStableInputMembers,
 } from "./author-run-prefix.js";
 import {
+  lostSelectionEntryFindings,
   missingSelectionEntryFindings,
   thinSelectionDraftFindings,
   withOneThinDraft,
@@ -44,6 +45,7 @@ import {
 import { thinRetryFindings } from "./author-thin-retry.js";
 import { guardCallCost } from "./call-cost-guard.js";
 import type { AuthorCvSelection, MustIncludeEntry } from "./cv-selection-author-input.js";
+import { entriesCarriedByDraft } from "./cv-selection-presence.js";
 import { withDocumentLanguage } from "./document-language-instruction.js";
 import { modelFacingRunEvidence } from "./model-facing-evidence.js";
 import {
@@ -121,14 +123,20 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
     artifact: Parameters<typeof missingRoleFindings>[1] &
       Parameters<typeof missingSelectionEntryFindings>[1],
     runId: string,
+    previous: Parameters<typeof lostSelectionEntryFindings>[1],
   ) => {
     const frame = await deps.roleFrame?.();
+    const mustInclude = deps.selectionMustInclude?.(runId) ?? [];
+    const kept = deps.selectionKept?.(runId) ?? [];
+    const carried = entriesCarriedByDraft(mustInclude, artifact);
+    const missing = new Set(mustInclude.filter(({ id }) => !carried.has(id)).map(({ id }) => id));
     return [
       ...(frame === undefined
         ? []
         : missingRoleFindings(frame, artifact, context.candidateInstructions)),
-      ...missingSelectionEntryFindings(deps.selectionMustInclude?.(runId) ?? [], artifact),
-      ...thinSelectionDraftFindings(deps.selectionKept?.(runId) ?? [], artifact),
+      ...missingSelectionEntryFindings(mustInclude, artifact),
+      ...lostSelectionEntryFindings(kept, previous, artifact, missing),
+      ...thinSelectionDraftFindings(kept, artifact),
     ];
   };
   return {
@@ -295,7 +303,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
           forgetAuthorRevision(revisionKey);
           const droppedEditFindings = [
             ...droppedRevisionEditFindings(patched.droppedEdits),
-            ...(await roleFindings(patched.artifact, runId)),
+            ...(await roleFindings(patched.artifact, runId, currentArtifact)),
           ];
           return {
             ...responseExecution(patchResponse, patched.artifact),
@@ -359,7 +367,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         ...(revision === undefined
           ? []
           : thinRetryFindings(revision.rejectedProposal, grounded.artifact)),
-        ...(await roleFindings(grounded.artifact, runId)),
+        ...(await roleFindings(grounded.artifact, runId, currentArtifact)),
       ]);
       return {
         ...responseExecution(response, grounded.artifact),
