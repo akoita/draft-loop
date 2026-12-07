@@ -28,16 +28,33 @@ export interface AuthorCvSelection {
 /** A must-include entry as the presence check reads it (#3572). */
 export type MustIncludeEntry = Pick<AccomplishmentLedgerEntry, "id" | "action">;
 
+/** The selection's entries of the given tiers that the ledger version holds. */
+function entriesOfTiers(
+  selection: Pick<CvSelection, "items">,
+  entries: readonly AccomplishmentLedgerEntry[],
+  tiers: ReadonlySet<string>,
+): readonly MustIncludeEntry[] {
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  return selection.items.flatMap((item) => {
+    const entry = tiers.has(item.tier) ? byId.get(item.entryId) : undefined;
+    return entry === undefined ? [] : [{ id: entry.id, action: entry.action }];
+  });
+}
+
 /** The selection's must-include entries that the ledger version holds. */
 export function mustIncludeEntries(
   selection: Pick<CvSelection, "items">,
   entries: readonly AccomplishmentLedgerEntry[],
 ): readonly MustIncludeEntry[] {
-  const byId = new Map(entries.map((entry) => [entry.id, entry]));
-  return selection.items.flatMap((item) => {
-    const entry = item.tier === "must-include" ? byId.get(item.entryId) : undefined;
-    return entry === undefined ? [] : [{ id: entry.id, action: entry.action }];
-  });
+  return entriesOfTiers(selection, entries, new Set(["must-include"]));
+}
+
+/** Every kept entry (must-include and should-include), for the thin-draft comparison (#3573). */
+export function keptEntries(
+  selection: Pick<CvSelection, "items">,
+  entries: readonly AccomplishmentLedgerEntry[],
+): readonly MustIncludeEntry[] {
+  return entriesOfTiers(selection, entries, new Set(["must-include", "should-include"]));
 }
 
 /** Added to the author prompt from `cli-author-v23`; it never overrides the grounding rules. */

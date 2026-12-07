@@ -13,6 +13,7 @@ import type { AccomplishmentLedgerStore } from "@draft-loop/storage/accomplishme
 import {
   type AuthorCvSelection,
   authorCvSelection,
+  keptEntries,
   type MustIncludeEntry,
   mustIncludeEntries,
 } from "./cv-selection-author-input.js";
@@ -56,6 +57,8 @@ export interface RunCvSelectionHook {
   readonly forAuthor: (runId: string) => AuthorCvSelection | undefined;
   /** The must-include entries of that selection, for the presence check (#3572). */
   readonly mustInclude: (runId: string) => readonly MustIncludeEntry[] | undefined;
+  /** Every kept entry of that selection, for the thin-draft comparison (#3573). */
+  readonly kept: (runId: string) => readonly MustIncludeEntry[] | undefined;
 }
 
 export interface RunCvSelectionHookDependencies {
@@ -88,6 +91,7 @@ async function selectForRun(
   readonly bill?: CvSelectionBill;
   readonly author?: AuthorCvSelection;
   readonly mustInclude?: readonly MustIncludeEntry[];
+  readonly kept?: readonly MustIncludeEntry[];
 }> {
   const none = (reason: CvSelectionAbsence) => ({ record: { status: "none" as const, reason } });
   const reference = deps.context.candidateProfileReference;
@@ -129,6 +133,7 @@ async function selectForRun(
     ...(computed.billed === undefined ? {} : { bill: computed.billed }),
     ...(author === undefined ? {} : { author }),
     mustInclude: mustIncludeEntries(computed.selection, ledger.entries),
+    kept: keptEntries(computed.selection, ledger.entries),
   };
 }
 
@@ -141,6 +146,7 @@ export function runCvSelectionHook(
   const done = new Map<string, Promise<CvSelectionBill | undefined>>();
   const forAuthor = new Map<string, AuthorCvSelection>();
   const mustInclude = new Map<string, readonly MustIncludeEntry[]>();
+  const kept = new Map<string, readonly MustIncludeEntry[]>();
   const run = async (runId: string, call: GradeCall, signal?: AbortSignal) => {
     let outcome: Awaited<ReturnType<typeof selectForRun>>;
     try {
@@ -164,11 +170,13 @@ export function runCvSelectionHook(
     }
     if (outcome.author !== undefined) forAuthor.set(runId, outcome.author);
     if (outcome.mustInclude !== undefined) mustInclude.set(runId, outcome.mustInclude);
+    if (outcome.kept !== undefined) kept.set(runId, outcome.kept);
     return outcome.bill;
   };
   return {
     forAuthor: (runId) => forAuthor.get(runId),
     mustInclude: (runId) => mustInclude.get(runId),
+    kept: (runId) => kept.get(runId),
     select: (runId, call, signal) => {
       const pending = done.get(runId);
       if (pending !== undefined) return pending.then(() => undefined);

@@ -200,6 +200,7 @@ export function authorRecorderDependencies(
   | "roleFrame"
   | "cvSelection"
   | "selectionMustInclude"
+  | "selectionKept"
 > {
   if (recorders === undefined) return {};
   return {
@@ -214,6 +215,7 @@ export function authorRecorderDependencies(
       : {
           cvSelection: recorders.cvSelection.forAuthor,
           selectionMustInclude: recorders.cvSelection.mustInclude,
+          selectionKept: recorders.cvSelection.kept,
         }),
   };
 }

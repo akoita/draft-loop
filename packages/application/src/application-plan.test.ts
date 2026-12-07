@@ -381,6 +381,7 @@ describe("provider application planner", () => {
     const cvSelection: RunCvSelectionHook = {
       forAuthor: () => undefined,
       mustInclude: () => undefined,
+      kept: () => undefined,
       select: async (runId, call) => {
         order.push(`select:${runId}`);
         await call({ systemPrompt: "s", input: {}, outputSchema: {}, outputName: "grade" });

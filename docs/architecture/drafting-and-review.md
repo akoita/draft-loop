@@ -680,7 +680,9 @@ After each draft, an entry the draft does not carry is a blocking
 revision restores it before the candidate reviews the draft. A block carries
 an entry when it holds most of the words of the entry's action, or a fair
 share of them while citing the entry's own excerpt; a shared cited chunk alone
-never counts (#3571).
+never counts (#3571). With a selection of at least 6 kept entries, a draft
+carrying fewer than half of them also gets the blocking `thin-draft` finding,
+with counts only (#3573); a draft gets one `thin-draft` finding at most.
 
 The author step still fails with the original diagnostics when a failure is not
 confined to a block, such as a repair emptying a required section, or when no
