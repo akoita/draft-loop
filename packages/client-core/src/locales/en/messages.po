@@ -5194,6 +5194,10 @@ msgstr "Job"
 msgid "Job & requirements"
 msgstr "Job & requirements"
 
+#: packages/ui/src/simple-path-application.ts
+msgid "Job at {host}"
+msgstr "Job at {host}"
+
 #: packages/ui/src/job-description-panel.tsx
 msgid "job description"
 msgstr "job description"
@@ -6004,6 +6008,10 @@ msgstr "Name"
 msgid "Name (A to Z)"
 msgstr "Name (A to Z)"
 
+#: packages/ui/src/new-application-form.tsx
+msgid "Name (optional)"
+msgstr "Name (optional)"
+
 #: packages/ui/src/app.tsx
 msgid "Name an author model and a critic model before creating the workspace."
 msgstr "Name an author model and a critic model before creating the workspace."
@@ -6112,6 +6120,7 @@ msgstr "New"
 #: packages/ui/src/getting-started.tsx
 #: packages/ui/src/home.tsx
 #: packages/ui/src/new-application-form.tsx
+#: packages/ui/src/simple-path-application.ts
 msgid "New application"
 msgstr "New application"
 
@@ -12900,6 +12909,11 @@ msgstr "Writing policy versions"
 #: apps/web/src/application-material.tsx
 msgid "Writing sample {0}"
 msgstr "Writing sample {0}"
+
+#. placeholder {0}: documentLanguageLabel(chosenLanguage)
+#: packages/ui/src/new-application-form.tsx
+msgid "Written in {0}, like the job ad"
+msgstr "Written in {0}, like the job ad"
 
 #: packages/ui/src/run-stage-track.tsx
 msgid "Y"

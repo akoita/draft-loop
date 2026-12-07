@@ -18,6 +18,8 @@ web servers.
 
 1. On Home, choose **New application** and give the job three ways: paste the
    post, attach a job file, or enter the job page's address.
+   On Simple and Guided display the name is optional: Redakloop takes it from
+   the job, and writes in the job ad's language when you keep the default.
 2. A page address is fetched only after you approve it and choose
    **Extract**. Its text goes to the extraction model, which drafts an
    **opportunity brief**. The model is asked for every responsibility and
