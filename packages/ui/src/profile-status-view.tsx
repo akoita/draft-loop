@@ -120,29 +120,6 @@ export function ProfileGenerationAction({
   );
 }
 
-/** The re-extract choice, kept under Details; it applies to the next generation or update. */
-export function ProfileFullExtractionOption({
-  checked,
-  disabled,
-  onChange,
-}: {
-  readonly checked: boolean;
-  readonly disabled: boolean;
-  readonly onChange: (fullExtraction: boolean) => void;
-}) {
-  return (
-    <label className="profile-approval-label">
-      <input
-        type="checkbox"
-        checked={checked}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      <span>{t`Re-extract all sources`}</span>
-    </label>
-  );
-}
-
 function shortChecksum(checksum: string): string {
   return `${checksum.slice(0, 12)}…`;
 }

@@ -40,6 +40,13 @@ On every server: self-hosted, hosted and the desktop client over it.
    needs an answer first. **Save for later**
    saves edits without finishing. The page says when the profile is behind
    the evidence.
+5. Rebuild only when your evidence changed. **More options** (folded, open
+   with Show everything) holds the profile name, other profiles, versions and
+   **Rebuild…**. The Rebuild card says what is sent and where, asks **Only
+   changed files** or **All files again**, and sends only when you press
+   **Send and rebuild**. In Guided and Standard display, a reviewed profile
+   folds its facts and issues away, leaving the status and the
+   accomplishments.
 
 Cover letters and interview guides draw on the last reviewed version. A newer
 draft is used once you review it, and a new draft says when one waits. Before

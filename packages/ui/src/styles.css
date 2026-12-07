@@ -12881,6 +12881,64 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   font-size: var(--text-xs);
 }
 
+.profile-rebuild {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+
+.profile-rebuild-card {
+  display: grid;
+  gap: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  background: var(--surface);
+}
+
+.profile-rebuild-sent {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.profile-rebuild-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.profile-rebuild-choice {
+  display: grid;
+  gap: var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  background: var(--surface-2);
+  color: var(--text-1);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.profile-rebuild-choice span {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+
+.profile-rebuild-choice[aria-pressed="true"] {
+  border-color: var(--teal);
+  box-shadow: inset 0 0 0 1px var(--teal);
+}
+
+.profile-rebuild-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 /* Phones: every control a finger taps gets at least 44px of hit area (#2948). Buttons, selects
    and disclosure summaries grow; text-like actions keep their look and gain the area through
    vertical padding that a matching negative margin takes back out of the layout. Links inside a
