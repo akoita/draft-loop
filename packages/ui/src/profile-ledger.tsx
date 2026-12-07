@@ -205,7 +205,7 @@ export function ProfileLedgerView({
           >
             {buildLabel}
           </button>
-          <span className="field-hint">{t`Counts as one model call.`}</span>
+          <span className="field-hint">{t`Makes one model call for each role or project.`}</span>
         </div>
       ) : null}
       {ledger === undefined ? null : (

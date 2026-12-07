@@ -2992,10 +2992,6 @@ msgstr ""
 msgid "Could not load that saved profile. Choose it again or load by name."
 msgstr ""
 
-#: packages/ui/src/profile-ledger.tsx
-msgid "Counts as one model call."
-msgstr ""
-
 #: apps/web/src/operator-funnel.tsx
 msgid "Counts only, from existing records: no organisation is named or shown alone, and no candidate material is read. Weeks run Monday to Sunday, UTC."
 msgstr ""
@@ -5679,6 +5675,10 @@ msgstr ""
 
 #: apps/web/src/service-notice-model.ts
 msgid "Maintenance is taking longer than planned. Changes are still paused and come back on their own; reading and downloading stay available."
+msgstr ""
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Makes one model call for each role or project."
 msgstr ""
 
 #: packages/ui/src/application-setup-summary.tsx
@@ -11633,6 +11633,10 @@ msgstr ""
 msgid "This letter is written by AI."
 msgstr ""
 
+#: packages/ui/src/profile-ledger-model.ts
+msgid "This list costs more than one build may spend, so it was stopped. Nothing was saved."
+msgstr ""
+
 #: packages/ui/src/career-interview-live.tsx
 msgid "This live conversation reached its time limit. Start it again to go on."
 msgstr ""
@@ -13298,10 +13302,6 @@ msgstr ""
 
 #: apps/web/src/credits-model.ts
 msgid "Your plan's limit on runs at the same time is reached. Wait for a run to finish, then try again."
-msgstr ""
-
-#: packages/ui/src/profile-ledger-model.ts
-msgid "Your plan's model calls for today are used up. Try again tomorrow."
 msgstr ""
 
 #: apps/web/src/credits-model.ts

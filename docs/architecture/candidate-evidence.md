@@ -510,7 +510,9 @@ wrong or never-say. The Career profile screen saves them through
 
 **Derivation** (`accomplishment-ledger-derivation.ts`) makes one model call
 per subject, metered as `ledger-derivation`. Anthropic thinking is off: left
-on, the economy model spent its whole output budget thinking.
+on, the economy model spent its whole output budget thinking. Every call
+repeats the subjects, facts and sources, so they lead the input as a cached
+prefix: the first call writes it and later calls read it back (#3626).
 
 1. The app numbers the profile's subjects, placed facts and pinned sources
    and sends them; the model answers with numbers, never ids. Each entry's

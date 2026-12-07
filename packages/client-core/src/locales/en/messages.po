@@ -2992,10 +2992,6 @@ msgstr "Could not load that reviewed profile version. Choose it again or load by
 msgid "Could not load that saved profile. Choose it again or load by name."
 msgstr "Could not load that saved profile. Choose it again or load by name."
 
-#: packages/ui/src/profile-ledger.tsx
-msgid "Counts as one model call."
-msgstr "Counts as one model call."
-
 #: apps/web/src/operator-funnel.tsx
 msgid "Counts only, from existing records: no organisation is named or shown alone, and no candidate material is read. Weeks run Monday to Sunday, UTC."
 msgstr "Counts only, from existing records: no organisation is named or shown alone, and no candidate material is read. Weeks run Monday to Sunday, UTC."
@@ -5681,6 +5677,10 @@ msgstr "Low"
 #: apps/web/src/service-notice-model.ts
 msgid "Maintenance is taking longer than planned. Changes are still paused and come back on their own; reading and downloading stay available."
 msgstr "Maintenance is taking longer than planned. Changes are still paused and come back on their own; reading and downloading stay available."
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Makes one model call for each role or project."
+msgstr "Makes one model call for each role or project."
 
 #: packages/ui/src/application-setup-summary.tsx
 msgid "Manage"
@@ -11634,6 +11634,10 @@ msgstr "This letter is still the AI draft. Sent as it is, it can be spotted and 
 msgid "This letter is written by AI."
 msgstr "This letter is written by AI."
 
+#: packages/ui/src/profile-ledger-model.ts
+msgid "This list costs more than one build may spend, so it was stopped. Nothing was saved."
+msgstr "This list costs more than one build may spend, so it was stopped. Nothing was saved."
+
 #: packages/ui/src/career-interview-live.tsx
 msgid "This live conversation reached its time limit. Start it again to go on."
 msgstr "This live conversation reached its time limit. Start it again to go on."
@@ -13300,10 +13304,6 @@ msgstr "Your plan's limit is reached. Ask the owner for a bigger plan."
 #: apps/web/src/credits-model.ts
 msgid "Your plan's limit on runs at the same time is reached. Wait for a run to finish, then try again."
 msgstr "Your plan's limit on runs at the same time is reached. Wait for a run to finish, then try again."
-
-#: packages/ui/src/profile-ledger-model.ts
-msgid "Your plan's model calls for today are used up. Try again tomorrow."
-msgstr "Your plan's model calls for today are used up. Try again tomorrow."
 
 #: apps/web/src/credits-model.ts
 msgid "Your plan's runs for today are used. Try again later."
