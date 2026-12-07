@@ -5605,8 +5605,8 @@ msgid "Listing your accomplishments did not start. Try again."
 msgstr "La liste de vos réalisations n'a pas démarré. Réessayez."
 
 #: packages/ui/src/profile-ledger-model.ts
-msgid "Listing your accomplishments. This usually takes a minute or two."
-msgstr "Liste de vos réalisations en cours. Cela prend en général une ou deux minutes."
+msgid "Listing your accomplishments. This can take several minutes on a large profile; you can leave this page and come back."
+msgstr "Liste de vos réalisations en cours. Cela peut prendre plusieurs minutes pour un profil étoffé ; vous pouvez quitter cette page et revenir."
 
 #: packages/ui/src/career-interview-live.tsx
 msgid "Live conversation"

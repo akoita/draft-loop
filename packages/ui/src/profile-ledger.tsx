@@ -187,6 +187,9 @@ export function ProfileLedgerView({
         </p>
       )}
       <p className="profile-ledger-status" role="status" aria-live="polite">
+        {pending && message !== undefined ? (
+          <span className="profile-generation-spinner" aria-hidden="true" />
+        ) : null}
         {message ?? ""}
       </p>
       {read && !reviewed && ledger === undefined ? (

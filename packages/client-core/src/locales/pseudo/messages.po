@@ -5610,7 +5610,7 @@ msgid "Listing your accomplishments did not start. Try again."
 msgstr ""
 
 #: packages/ui/src/profile-ledger-model.ts
-msgid "Listing your accomplishments. This usually takes a minute or two."
+msgid "Listing your accomplishments. This can take several minutes on a large profile; you can leave this page and come back."
 msgstr ""
 
 #: packages/ui/src/career-interview-live.tsx
