@@ -76,6 +76,7 @@ export const bridgeCapabilities = [
   "profile.edit",
   "profile.review",
   "profile.catalog",
+  "consent.transmission-grant",
   "run.status",
   "run.start",
   "run.pause",

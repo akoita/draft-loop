@@ -87,6 +87,36 @@ function derivationStates(...states: ApiSchemas["CareerProfileDerivation"][]): H
 }
 
 describe("career profile commands over HTTP", () => {
+  it("reads the companies the person already agreed to send documents to (#3599)", async () => {
+    const entry = (action: "granted" | "withdrawn") => ({
+      current: {
+        "material-storage": null,
+        "provider-transmission": {
+          id: "c1",
+          kind: "provider-transmission",
+          action,
+          basis: "candidate-consent",
+          recordedBy: { kind: "owner" },
+          providers: ["anthropic", "openai"],
+          recordedAt: timestamp,
+        },
+      },
+      history: [],
+    });
+    const grant: ProfileCommand = {
+      type: "consent.transmission-grant",
+      input: { workspaceId },
+    };
+    const granted = answersOver({
+      "GET /v1/workspaces/{workspaceId}/consents": () => entry("granted"),
+    });
+    expect(await granted.answer(grant)).toEqual({ providers: ["anthropic", "openai"] });
+    const withdrawn = answersOver({
+      "GET /v1/workspaces/{workspaceId}/consents": () => entry("withdrawn"),
+    });
+    expect(await withdrawn.answer(grant)).toEqual({ providers: [] });
+  });
+
   it("queues a derivation with the person's approval and waits for the version it saved", async () => {
     const { answer, calls, waits } = answersOver({
       [`POST ${derivationPath}`]: () => ({ status: "pending", started: false }),

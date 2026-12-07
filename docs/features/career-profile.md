@@ -45,7 +45,10 @@ On every server: self-hosted, hosted and the desktop client over it.
    changed files** or **All files again**, and sends only when you press
    **Send and rebuild**. In Guided and Standard display, a reviewed profile
    folds its facts and issues away, leaving the status and the
-   accomplishments.
+   accomplishments. There, once you have agreed to send your documents to
+   the company that builds the profile, Redakloop builds the first profile
+   or rebuilds an out-of-date one on its own when you open the page; you
+   still confirm the facts.
 
 Cover letters and interview guides draw on the last reviewed version. A newer
 draft is used once you review it, and a new draft says when one waits. Before

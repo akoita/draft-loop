@@ -14,7 +14,7 @@ import type {
 } from "./bridge.js";
 import type { CareerEvidenceCapabilities } from "./career-evidence.js";
 import { DisplayFold } from "./display-fold.js";
-import { useShowEverything } from "./display-preference.js";
+import { useDisplayPreference, useShowEverything } from "./display-preference.js";
 import type { CandidateProfileSelection } from "./model.js";
 import { providerDisplayName } from "./model-profile-presentation.js";
 import type { HostProfileCapabilities } from "./native.js";
@@ -87,6 +87,8 @@ import {
   useEvidenceSourceCount,
   useProfileFreshness,
 } from "./profile-status-view.js";
+import { redakloopDecides } from "./simple-path.js";
+import { useAutoRebuild } from "./simple-path-profile.js";
 
 export { ProfileGenerationAction } from "./profile-status-view.js";
 
@@ -102,6 +104,7 @@ export type CanonicalCandidateProfileCapabilities = Required<
     | "listCanonicalCandidateProfileSummaries"
     | "getCanonicalCandidateProfileProgress"
     | "cancelCanonicalCandidateProfileGeneration"
+    | "getTransmissionGrant"
   >
 > &
   Pick<
@@ -110,6 +113,7 @@ export type CanonicalCandidateProfileCapabilities = Required<
     | "listCanonicalCandidateProfileSummaries"
     | "getCanonicalCandidateProfileProgress"
     | "cancelCanonicalCandidateProfileGeneration"
+    | "getTransmissionGrant"
   >;
 
 export interface ProfileWorkspaceProps {
@@ -1041,6 +1045,27 @@ export function ProfileWorkspace({
     if (candidate !== undefined) loadSavedProfileRef.current?.(candidate);
   }, [savedSummaries, savedSummariesWorkspaceId, workspaceId, busy, profileId, loadedProfileId]);
 
+  // The simple path rebuilds the profile on its own once the person agreed to send (#3599).
+  const deriveRef = useRef<((approvedNow?: boolean) => void) | null>(null);
+  const rebuildForPerson = useCallback(() => deriveRef.current?.(true), []);
+  const { preference: displayPreference } = useDisplayPreference();
+  useAutoRebuild(
+    {
+      enabled:
+        redakloopDecides(displayPreference.mode, "profile-build") &&
+        !busy &&
+        !fixtureMode &&
+        isCanonicalCandidateProfileId(generationProfileId),
+      primaryAction: status.primaryAction,
+      outcomeKind: currentOutcome.kind,
+      sourceCount: evidenceSourceCount,
+      provider: providerCompany,
+      versionKey: recordKey,
+    },
+    capabilities.getTransmissionGrant,
+    rebuildForPerson,
+  );
+
   if (!available) return null;
 
   // A hidden page runs no effects, so busy changes are reported as they happen: a generation that
@@ -1330,6 +1355,8 @@ export function ProfileWorkspace({
       }
     }, t`Generating profile…`);
   };
+
+  deriveRef.current = derive;
 
   const cancelGeneration = (): void => {
     const cancel = capabilities.cancelCanonicalCandidateProfileGeneration;
