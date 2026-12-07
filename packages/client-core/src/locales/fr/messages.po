@@ -447,6 +447,12 @@ msgstr "Profil {0}"
 msgid "{0} responsibilities"
 msgstr "{0} responsabilités"
 
+#. placeholder {0}: author.company
+#. placeholder {1}: critic.company
+#: packages/ui/src/start-confirmation.tsx
+msgid "{0} writes, {1} checks"
+msgstr "{0} rédige, {1} vérifie"
+
 #. placeholder {0}: countedNouns.requirement(latest.requirementCount)
 #. placeholder {1}: latest.criticalCount
 #: packages/ui/src/start-requirements-model.ts
@@ -8137,6 +8143,10 @@ msgstr "Redakloop a relevé ces points dans ce qui a été dit. Rien ne change v
 msgid "Redakloop noticed these patterns in your review choices. You decide: accepting one adds it to your writing policy for new runs."
 msgstr "Redakloop a repéré ces habitudes dans vos choix de relecture. Vous décidez : en accepter une l’ajoute à votre politique de rédaction pour les nouvelles exécutions."
 
+#: packages/ui/src/start-confirmation.tsx
+msgid "Redakloop picked the settings. Nothing is sent and no credit is used until you start."
+msgstr "Redakloop a choisi les réglages. Rien n’est envoyé et aucun crédit n’est utilisé avant que vous lanciez."
+
 #. placeholder {0}: state.artifact.version
 #: packages/ui/src/review-run-status.ts
 msgid "Redakloop retries the critic on version {0} shortly."
@@ -12763,6 +12773,14 @@ msgstr "Rédiger en {label}"
 #: packages/ui/src/application-language.tsx
 msgid "Write its documents in"
 msgstr "Rédiger ses documents en"
+
+#: packages/ui/src/start-confirmation.tsx
+msgid "Write my CV"
+msgstr "Rédiger mon CV"
+
+#: packages/ui/src/start-confirmation.tsx
+msgid "Write my CV?"
+msgstr "Rédiger mon CV ?"
 
 #: apps/web/src/interview-guide-model.ts
 msgid "Write the interview, company, role and market again"

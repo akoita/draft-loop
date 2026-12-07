@@ -25,6 +25,7 @@ the detailed controls in place. Show everything takes none of them.
 | ---------------------------- | --------------------------------------------------------- |
 | Where your documents are kept | Keeps them together in the one place it makes on the first add. |
 | The job's requirements | Reads them from the job ad when the application opens, and accepts them unless the brief shows a problem. |
+| Models and run settings | Uses your plan's default pair and saved length. The start dialog becomes **Write my CV?** with one line; credits and consent stay in view. |
 
 Some choices always stay yours: your own documents, sending them to a model
 the first time, confirming your facts, spending credits, claims you dispute,

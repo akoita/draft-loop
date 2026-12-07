@@ -453,6 +453,12 @@ msgstr ""
 msgid "{0} responsibilities"
 msgstr ""
 
+#. placeholder {0}: author.company
+#. placeholder {1}: critic.company
+#: packages/ui/src/start-confirmation.tsx
+msgid "{0} writes, {1} checks"
+msgstr ""
+
 #. placeholder {0}: countedNouns.requirement(latest.requirementCount)
 #. placeholder {1}: latest.criticalCount
 #: packages/ui/src/start-requirements-model.ts
@@ -8142,6 +8148,10 @@ msgstr ""
 msgid "Redakloop noticed these patterns in your review choices. You decide: accepting one adds it to your writing policy for new runs."
 msgstr ""
 
+#: packages/ui/src/start-confirmation.tsx
+msgid "Redakloop picked the settings. Nothing is sent and no credit is used until you start."
+msgstr ""
+
 #. placeholder {0}: state.artifact.version
 #: packages/ui/src/review-run-status.ts
 msgid "Redakloop retries the critic on version {0} shortly."
@@ -12767,6 +12777,14 @@ msgstr ""
 
 #: packages/ui/src/application-language.tsx
 msgid "Write its documents in"
+msgstr ""
+
+#: packages/ui/src/start-confirmation.tsx
+msgid "Write my CV"
+msgstr ""
+
+#: packages/ui/src/start-confirmation.tsx
+msgid "Write my CV?"
 msgstr ""
 
 #: apps/web/src/interview-guide-model.ts

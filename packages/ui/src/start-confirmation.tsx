@@ -1,6 +1,8 @@
 import { t } from "@lingui/core/macro";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
+import { ChosenForYou } from "./chosen-for-you.js";
 import { countedNouns } from "./counted-nouns.js";
+import { useDisplayPreference } from "./display-preference.js";
 import { formatLimitDuration } from "./execution-limits.js";
 import { HostStartDialog } from "./host-panels.js";
 import { localWriterWarningFor } from "./local-writer-warning.js";
@@ -13,6 +15,7 @@ import {
 import { effortDisplayName, presetDisplayName } from "./model-profile-presentation.js";
 import type { ProviderRoute } from "./provider-routes.js";
 import type { RunEvidenceModeView } from "./run-evidence-mode.js";
+import { redakloopDecides } from "./simple-path.js";
 import type { StartEvidencePreview } from "./start-evidence-preview.js";
 import {
   type ReviewedRequirementsSelection,
@@ -408,6 +411,8 @@ function Lines({ lines }: { readonly lines: readonly StartConfirmationLine[] }) 
 interface StartActionsProps {
   /** Why Start waits, from the host's panel; `null` lets it start. */
   readonly blockedReason: string | null;
+  /** The Start button's words; the simple path says Write my CV. */
+  readonly startLabel?: string;
   readonly onStart: () => void;
   readonly onCancel: () => void;
   readonly changeModelsAction?: ReactNode;
@@ -416,6 +421,7 @@ interface StartActionsProps {
 /** Start, the screen's Settings control and Cancel; Start waits while the host blocks it. */
 export function StartActions({
   blockedReason,
+  startLabel,
   onStart,
   onCancel,
   changeModelsAction,
@@ -428,7 +434,9 @@ export function StartActions({
         disabled={blockedReason !== null}
         aria-describedby={blockedReason === null ? undefined : "start-confirmation-blocked"}
         onClick={onStart}
-      >{t`Start`}</button>
+      >
+        {startLabel ?? t`Start`}
+      </button>
       {blockedReason === null ? null : (
         <p className="start-confirmation-note" id="start-confirmation-blocked" role="status">
           {blockedReason}
@@ -460,6 +468,67 @@ export function StartConfirmation({
 }: StartConfirmationProps) {
   const [length, setLength] = useState<StartLengthChoice>("policy");
   const [blockedReason, setBlockedReason] = useState<string | null>(null);
+  // On the simple path (#3601) Redakloop picked the models and settings: the dialog says so in one
+  // line, keeps the credits and consent in view, and Change opens the details.
+  const { preference } = useDisplayPreference();
+  const simple = redakloopDecides(preference.mode, "model-pair");
+  const [author, critic] = summary.models;
+  const chosen = [
+    summary.preset ?? t`${author.company} writes, ${critic.company} checks`,
+    startLengthLabels()[length],
+  ];
+  const details = (
+    <>
+      <section aria-labelledby="start-confirmation-models">
+        <h3 id="start-confirmation-models">{t`Models`}</h3>
+        <dl className="start-confirmation-lines">
+          {summary.preset === null ? null : (
+            <div>
+              <dt>{t`Preset`}</dt>
+              <dd>{summary.preset}</dd>
+            </div>
+          )}
+          {summary.models.map((model) => (
+            <div key={model.role}>
+              <dt>{model.role === "Author" ? t`Author` : t`Critic`}</dt>
+              <dd>
+                {[model.company, model.model, model.tier, model.reasoning, model.route]
+                  .filter((part): part is string => part !== null)
+                  .join(" · ")}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        {summary.changedPairNote === null ? null : (
+          <p className="start-confirmation-note">{summary.changedPairNote}</p>
+        )}
+      </section>
+      <section aria-labelledby="start-confirmation-inputs">
+        <h3 id="start-confirmation-inputs">{t`Inputs`}</h3>
+        <Lines lines={summary.inputs} />
+      </section>
+      <section aria-labelledby="start-confirmation-settings">
+        <h3 id="start-confirmation-settings">{t`Run settings`}</h3>
+        <Lines lines={summary.settings} />
+        <fieldset className="start-confirmation-length">
+          <legend>{t`Length`}</legend>
+          {(Object.keys(startLengthLabels()) as StartLengthChoice[]).map((choice) => (
+            <label key={choice}>
+              <input
+                type="radio"
+                name="start-confirmation-length"
+                value={choice}
+                checked={length === choice}
+                onChange={() => setLength(choice)}
+              />
+              {startLengthLabels()[choice]}
+            </label>
+          ))}
+          <p className="start-confirmation-note">{t`One page or two is saved as your writing policy's page target, and the draft is written to it.`}</p>
+        </fieldset>
+      </section>
+    </>
+  );
   return (
     <div className="modal-backdrop">
       <div
@@ -470,69 +539,23 @@ export function StartConfirmation({
         aria-describedby="start-confirmation-copy"
         ref={dialogRef}
       >
-        <h2 id="start-confirmation-title">{t`Start this review?`}</h2>
-        <p
-          className="modal-copy"
-          id="start-confirmation-copy"
-        >{t`Check what the run will use. No provider call is made until you start.`}</p>
-        <section aria-labelledby="start-confirmation-models">
-          <h3 id="start-confirmation-models">{t`Models`}</h3>
-          <dl className="start-confirmation-lines">
-            {summary.preset === null ? null : (
-              <div>
-                <dt>{t`Preset`}</dt>
-                <dd>{summary.preset}</dd>
-              </div>
-            )}
-            {summary.models.map((model) => (
-              <div key={model.role}>
-                <dt>{model.role === "Author" ? t`Author` : t`Critic`}</dt>
-                <dd>
-                  {[model.company, model.model, model.tier, model.reasoning, model.route]
-                    .filter((part): part is string => part !== null)
-                    .join(" · ")}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          {summary.localWriterWarning === null ? null : (
-            <p className="start-confirmation-warning" role="note">
-              {summary.localWriterWarning}
-            </p>
-          )}
-          {summary.sameCompanyWarning === null ? null : (
-            <p className="start-confirmation-warning" role="note">
-              {summary.sameCompanyWarning}
-            </p>
-          )}
-          {summary.changedPairNote === null ? null : (
-            <p className="start-confirmation-note">{summary.changedPairNote}</p>
-          )}
-        </section>
-        <section aria-labelledby="start-confirmation-inputs">
-          <h3 id="start-confirmation-inputs">{t`Inputs`}</h3>
-          <Lines lines={summary.inputs} />
-        </section>
-        <section aria-labelledby="start-confirmation-settings">
-          <h3 id="start-confirmation-settings">{t`Run settings`}</h3>
-          <Lines lines={summary.settings} />
-          <fieldset className="start-confirmation-length">
-            <legend>{t`Length`}</legend>
-            {(Object.keys(startLengthLabels()) as StartLengthChoice[]).map((choice) => (
-              <label key={choice}>
-                <input
-                  type="radio"
-                  name="start-confirmation-length"
-                  value={choice}
-                  checked={length === choice}
-                  onChange={() => setLength(choice)}
-                />
-                {startLengthLabels()[choice]}
-              </label>
-            ))}
-            <p className="start-confirmation-note">{t`One page or two is saved as your writing policy's page target, and the draft is written to it.`}</p>
-          </fieldset>
-        </section>
+        <h2 id="start-confirmation-title">{simple ? t`Write my CV?` : t`Start this review?`}</h2>
+        <p className="modal-copy" id="start-confirmation-copy">
+          {simple
+            ? t`Redakloop picked the settings. Nothing is sent and no credit is used until you start.`
+            : t`Check what the run will use. No provider call is made until you start.`}
+        </p>
+        {summary.localWriterWarning === null ? null : (
+          <p className="start-confirmation-warning" role="note">
+            {summary.localWriterWarning}
+          </p>
+        )}
+        {summary.sameCompanyWarning === null ? null : (
+          <p className="start-confirmation-warning" role="note">
+            {summary.sameCompanyWarning}
+          </p>
+        )}
+        {simple ? <ChosenForYou choices={chosen}>{details}</ChosenForYou> : details}
         <HostStartDialog
           applicationId={applicationId}
           setBlockedReason={setBlockedReason}
@@ -540,6 +563,7 @@ export function StartConfirmation({
         />
         <StartActions
           blockedReason={blockedReason}
+          {...(simple ? { startLabel: t`Write my CV` } : {})}
           onStart={() => onStart(length)}
           onCancel={onCancel}
           changeModelsAction={changeModelsAction}

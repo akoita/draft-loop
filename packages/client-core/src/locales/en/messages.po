@@ -453,6 +453,12 @@ msgstr "{0} profile"
 msgid "{0} responsibilities"
 msgstr "{0} responsibilities"
 
+#. placeholder {0}: author.company
+#. placeholder {1}: critic.company
+#: packages/ui/src/start-confirmation.tsx
+msgid "{0} writes, {1} checks"
+msgstr "{0} writes, {1} checks"
+
 #. placeholder {0}: countedNouns.requirement(latest.requirementCount)
 #. placeholder {1}: latest.criticalCount
 #: packages/ui/src/start-requirements-model.ts
@@ -8143,6 +8149,10 @@ msgstr "Redakloop noticed these from what was said. Nothing changes your profile
 msgid "Redakloop noticed these patterns in your review choices. You decide: accepting one adds it to your writing policy for new runs."
 msgstr "Redakloop noticed these patterns in your review choices. You decide: accepting one adds it to your writing policy for new runs."
 
+#: packages/ui/src/start-confirmation.tsx
+msgid "Redakloop picked the settings. Nothing is sent and no credit is used until you start."
+msgstr "Redakloop picked the settings. Nothing is sent and no credit is used until you start."
+
 #. placeholder {0}: state.artifact.version
 #: packages/ui/src/review-run-status.ts
 msgid "Redakloop retries the critic on version {0} shortly."
@@ -12769,6 +12779,14 @@ msgstr "Write in {label}"
 #: packages/ui/src/application-language.tsx
 msgid "Write its documents in"
 msgstr "Write its documents in"
+
+#: packages/ui/src/start-confirmation.tsx
+msgid "Write my CV"
+msgstr "Write my CV"
+
+#: packages/ui/src/start-confirmation.tsx
+msgid "Write my CV?"
+msgstr "Write my CV?"
 
 #: apps/web/src/interview-guide-model.ts
 msgid "Write the interview, company, role and market again"

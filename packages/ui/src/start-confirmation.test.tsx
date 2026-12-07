@@ -1,8 +1,10 @@
+import type { ReactNode } from "react";
 import { createRef } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToStaticMarkup as renderPlain } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { ApplicationRunRowView } from "./application-run-list.js";
 import { createCapabilityPort, type NativeBridge } from "./bridge.js";
+import { DisplayPreferenceProvider } from "./display-preference.js";
 import { HostPanelsContext } from "./host-panels.js";
 import { localWriterWarning } from "./local-writer-warning.js";
 import { createFixtureReviewState, type ReviewScreenState } from "./model.js";
@@ -20,6 +22,15 @@ import {
   startConfirmationSummary,
   startModelPreset,
 } from "./start-confirmation.js";
+
+/** The detailed dialog, as Show everything shows it; the simple path has its own tests below. */
+function renderToStaticMarkup(node: ReactNode): string {
+  return renderPlain(
+    <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+      {node}
+    </DisplayPreferenceProvider>,
+  );
+}
 
 const sessions: ProviderRoutesView = {
   anthropic: "user-session",
@@ -590,5 +601,34 @@ describe("start confirmation with a host panel", () => {
     );
     expect(open).not.toContain("disabled");
     expect(open).not.toContain("start-confirmation-blocked");
+  });
+});
+
+describe("start confirmation on the simple path", () => {
+  const dialog = () => (
+    <HostPanelsContext.Provider value={{ startDialog: () => <p>Credits and consent panel</p> }}>
+      <StartConfirmation
+        summary={startConfirmationSummary(liveState(), { action: start })}
+        dialogRef={createRef<HTMLDivElement>()}
+        onStart={() => undefined}
+        onCancel={() => undefined}
+        applicationId="application-1"
+      />
+    </HostPanelsContext.Provider>
+  );
+
+  it("says what Redakloop chose in one line and keeps the details behind Change", () => {
+    const html = renderPlain(dialog());
+    expect(html).toContain("Write my CV?");
+    expect(html).toContain("Chosen for you:");
+    expect(html).toContain(">Change</button>");
+    expect(html).not.toContain('id="start-confirmation-models"');
+    expect(html).not.toContain("start-confirmation-length");
+  });
+
+  it("keeps the credits and consent in view and starts with Write my CV", () => {
+    const html = renderPlain(dialog());
+    expect(html).toContain("Credits and consent panel");
+    expect(html).toMatch(/class="button button-primary"[^>]*>Write my CV<\/button>/);
   });
 });
