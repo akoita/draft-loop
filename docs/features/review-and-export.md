@@ -54,7 +54,9 @@ with you here.
    leaves it out, and approving records it as a known gap in the run history.
    A review that stopped before approval says so and offers no Approve or
    finding decisions. One that used its budget offers **Open it for
-   approval**, which hands over its last reviewed draft without spending more.
+   approval**, which hands over its last reviewed draft without spending more,
+   even while model calls are paused. Both also offer **Start a new review**
+   (priced before it starts) and **Leave it as it is**.
 4. Export the approved draft as Markdown, DOCX or PDF, from the `classic`,
    `compact` or `modern` template (`modern` is the default). **Preview**
    (Alt+P) shows the exact file first, page by page, with the page count

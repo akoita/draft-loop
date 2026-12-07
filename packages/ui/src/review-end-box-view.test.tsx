@@ -86,4 +86,16 @@ describe("the end of the review on the simple path (#3637)", () => {
     expect(html).toContain("The review stopped before approval");
     expect(html).not.toContain("Your turn: review the findings, then approve");
   });
+
+  it("offers a new review and leaving it as it is once the budget ran out", () => {
+    const html = render({ ...gapsOnly, state: "budget-exhausted" }, "guided");
+    expect(html).toMatch(/class="button button-secondary"[^>]*>Start a new review<\/button>/u);
+    expect(html).toMatch(/class="button button-quiet"[^>]*>Leave it as it is<\/button>/u);
+  });
+
+  it("makes a new review the main choice for a stopped run", () => {
+    const html = render({ ...gapsOnly, state: "stopped" }, "guided");
+    expect(html).toMatch(/class="button button-primary"[^>]*>Start a new review<\/button>/u);
+    expect(html).toContain("Leave it as it is");
+  });
 });

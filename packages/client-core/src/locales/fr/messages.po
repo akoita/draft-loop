@@ -1197,6 +1197,10 @@ msgstr "Un nom comme le poste et l’entreprise permet de la distinguer sur l’
 msgid "A new review adds another run with the models set for new runs. This run, its approval and its export are kept."
 msgstr "Une nouvelle relecture ajoute une exécution avec les modèles choisis pour les nouvelles exécutions. Cette exécution, son approbation et son export sont conservés."
 
+#: packages/ui/src/review-end-box.ts
+msgid "A new review writes a fresh draft from your newest profile and asks you to confirm its price first."
+msgstr "Une nouvelle relecture rédige un nouveau brouillon à partir de votre profil le plus récent et vous demande d'abord d'en confirmer le prix."
+
 #: apps/web/src/new-release-model.ts
 msgid "A new version of Redakloop is available."
 msgstr "Une nouvelle version de Redakloop est disponible."
@@ -5206,8 +5210,8 @@ msgid "It joins facts from different roles."
 msgstr "Elle réunit des faits de postes différents."
 
 #: packages/ui/src/review-end-box.ts
-msgid "It stopped before handing you its last reviewed draft. Open it to approve that draft; nothing more is spent."
-msgstr "Elle s’est arrêtée avant de vous remettre son dernier brouillon relu. Ouvrez-la pour approuver ce brouillon ; rien de plus n’est dépensé."
+msgid "It stopped before handing you its last reviewed draft. Open it to approve that draft for free, start a new review, or leave it as it is."
+msgstr "Elle s'est arrêtée avant de vous remettre son dernier brouillon relu. Ouvrez-la pour approuver ce brouillon gratuitement, démarrez une nouvelle relecture ou laissez-la telle quelle."
 
 #: packages/ui/src/activity-notices-model.ts
 msgid "It will not recover on its own. Open it to see why."
@@ -5476,6 +5480,10 @@ msgstr "Leadership"
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Leave a blank line between paragraphs. Each save keeps a new version."
 msgstr "Laissez une ligne vide entre les paragraphes. Chaque enregistrement garde une nouvelle version."
+
+#: packages/ui/src/review-end-box.ts
+msgid "Leave it as it is"
+msgstr "La laisser telle quelle"
 
 #: apps/web/src/feedback.tsx
 msgid "Leave out passwords and other people's details."
@@ -9733,6 +9741,10 @@ msgstr "Afficher le panneau latéral"
 msgid "show summary only"
 msgstr "n’afficher que le résumé"
 
+#: packages/ui/src/review-end-box.ts
+msgid "Show the choices again"
+msgstr "Revoir les choix"
+
 #: packages/ui/src/review.tsx
 msgid "Show the draft line for:"
 msgstr "Afficher la ligne de l’ébauche pour :"
@@ -9980,6 +9992,7 @@ msgstr "Démarrer"
 msgid "Start a conversation"
 msgstr "Démarrer une conversation"
 
+#: packages/ui/src/review-end-box.ts
 #: packages/ui/src/review.tsx
 #: packages/ui/src/run-details.tsx
 msgid "Start a new review"
@@ -10038,6 +10051,7 @@ msgstr "Démarrer cette relecture ?"
 msgid "Start with a conversation"
 msgstr "Commencer par une conversation"
 
+#: packages/ui/src/review-end-box-view.tsx
 #: packages/ui/src/run-details.tsx
 msgid "Starting new review…"
 msgstr "Démarrage d’une nouvelle relecture…"
@@ -11601,8 +11615,8 @@ msgid "This demo splits the job text into reviewable requirements with local fix
 msgstr "Cette démo découpe le texte de l’offre en exigences à relire avec des données locales. Rien n’est envoyé à un fournisseur."
 
 #: packages/ui/src/review-end-box.ts
-msgid "This draft can't be approved any more. Start a new review from Run details to get a CV you can approve."
-msgstr "Ce brouillon ne peut plus être approuvé. Lancez une nouvelle relecture depuis Détails de l’exécution pour obtenir un CV à approuver."
+msgid "This draft can't be approved any more. Start a new review to get a CV you can approve, or leave it as it is."
+msgstr "Ce brouillon ne peut plus être approuvé. Démarrez une nouvelle relecture pour obtenir un CV à approuver, ou laissez-la telle quelle."
 
 #: packages/ui/src/profile-review-finish.ts
 msgid "This draft has no facts. Restore at least one, or build the profile again."
@@ -11769,6 +11783,10 @@ msgstr "Cette relecture est terminée. Lancez une nouvelle relecture depuis Dét
 #: apps/web/src/review-actions.ts
 msgid "This review is not waiting for your decisions, so this change was not saved. If it is still running, make it once the round finishes. If it has ended, start a new review from Run details."
 msgstr "Cette relecture n’attend pas vos décisions, donc ce changement n’a pas été enregistré. Si elle tourne encore, refaites-le à la fin du tour. Si elle est terminée, lancez une nouvelle relecture depuis Détails de l’exécution."
+
+#: packages/ui/src/review-end-box.ts
+msgid "This review stays as it is and spends nothing more. Its draft stays in Run details, where you can start a new review any time."
+msgstr "Cette relecture reste telle quelle et ne dépense plus rien. Son brouillon reste dans Détails de l’exécution, où vous pouvez démarrer une nouvelle relecture à tout moment."
 
 #: packages/ui/src/review-end-box.ts
 msgid "This review stopped before approval"
