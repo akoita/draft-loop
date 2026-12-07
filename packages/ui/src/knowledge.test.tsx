@@ -42,6 +42,7 @@ const workspaceCapabilities = {
 function renderList(options: {
   bases?: typeof store.knowledgeBases;
   selected?: readonly string[];
+  onAddDocument?: (storeId: string, knowledgeBaseId: string) => void;
 }) {
   return renderToStaticMarkup(
     <KnowledgeBaseList
@@ -50,6 +51,7 @@ function renderList(options: {
       disabled={false}
       selectedKnowledgeBaseIds={options.selected ?? []}
       onSelect={noop}
+      onAddDocument={options.onAddDocument}
     />,
   );
 }
@@ -259,6 +261,22 @@ describe("desktop candidate knowledge workspace", () => {
     const none = renderList({ bases });
     expect(none).not.toContain("In use");
     expect(none.match(/>Use this knowledge base</g)).toHaveLength(2);
+  });
+
+  it("offers to fill a base the workspace does not use yet, so a new base is never a dead end", () => {
+    const bases = [
+      ...activeKnowledgeBases(store),
+      {
+        id: "active-2",
+        displayName: "Side projects",
+        description: "",
+        state: "active" as const,
+        isDefault: false,
+      },
+    ];
+    const html = renderList({ bases, selected: ["active-1"], onAddDocument: noop });
+    expect(html.match(/>Add a document and use it</g)).toHaveLength(1);
+    expect(renderList({ bases, selected: ["active-1"] })).not.toContain("Add a document");
   });
 
   it("folds to the active base in use in the open store, and to nothing otherwise", () => {
