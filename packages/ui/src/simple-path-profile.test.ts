@@ -10,6 +10,8 @@ const base = {
   primaryAction: "update",
   outcomeKind: "reviewed",
   sourceCount: 3,
+  fullExtraction: false,
+  estimatedHighUsd: 0.12,
   provider: "anthropic",
   versionKey: "career@2",
 };
@@ -45,6 +47,14 @@ describe("rebuilding the profile on the simple path (#3599)", () => {
     expect(autoRebuildKey({ ...base, primaryAction: "review" })).toBeNull();
     expect(autoRebuildKey({ ...base, enabled: false })).toBeNull();
     expect(autoRebuildKey({ ...base, provider: undefined })).toBeNull();
+  });
+
+  it("rebuilds on its own only from changed files within its price cap (#3632)", () => {
+    expect(autoRebuildKey({ ...base, estimatedHighUsd: 0.5 })).toBe("update:career@2");
+    expect(autoRebuildKey({ ...base, estimatedHighUsd: 0.51 })).toBeNull();
+    expect(autoRebuildKey({ ...base, estimatedHighUsd: null })).toBeNull();
+    expect(autoRebuildKey({ ...base, estimatedHighUsd: undefined })).toBeNull();
+    expect(autoRebuildKey({ ...base, fullExtraction: true })).toBeNull();
   });
 
   it("checks the grant that crosses the bridge", () => {

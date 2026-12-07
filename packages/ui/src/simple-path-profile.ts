@@ -3,9 +3,16 @@
  * their documents to the company that builds the profile, Redakloop rebuilds it on its own when
  * there is none yet or their documents changed since the reviewed version. Without that
  * agreement the screen asks as it does today; confirming the facts stays with the person.
+ *
+ * Its own spend cap (#3632): Redakloop rebuilds on its own only from changed files and only when
+ * the price shown before a build is known and at most `autoRebuildCapUsd`. A dearer or unpriced
+ * rebuild waits for the person's tap on the Rebuild card, which shows that price.
  */
 import { useEffect, useRef } from "react";
 import type { TransmissionGrantResult } from "./transmission-grant-contract.js";
+
+/** The most an automatic rebuild may cost, in US dollars, by the high end of its estimate. */
+export const autoRebuildCapUsd = 0.5;
 
 export interface AutoRebuildInput {
   /** Simple path, a host that reads the grant, nothing running, a valid profile name. */
@@ -18,6 +25,10 @@ export interface AutoRebuildInput {
   readonly sourceCount: number | undefined;
   /** The company whose model builds the profile, as the grant names companies. */
   readonly provider: string | undefined;
+  /** True when the next build would read every file again rather than only the changed ones. */
+  readonly fullExtraction: boolean;
+  /** The high end of the build's estimate in US dollars; null unpriced, undefined not read yet. */
+  readonly estimatedHighUsd: number | null | undefined;
   /** The version the page shows, so each version is rebuilt from at most once. */
   readonly versionKey: string;
 }
@@ -29,6 +40,13 @@ export function autoRebuildKey(input: AutoRebuildInput): string | null {
   const update = input.primaryAction === "update" && input.outcomeKind === "reviewed";
   if (!first && !update) return null;
   if (input.sourceCount === undefined || input.sourceCount === 0) return null;
+  if (input.fullExtraction) return null;
+  if (
+    input.estimatedHighUsd === undefined ||
+    input.estimatedHighUsd === null ||
+    input.estimatedHighUsd > autoRebuildCapUsd
+  )
+    return null;
   return `${input.primaryAction}:${input.versionKey}`;
 }
 

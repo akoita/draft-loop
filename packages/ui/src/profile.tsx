@@ -1059,6 +1059,11 @@ export function ProfileWorkspace({
       primaryAction: status.primaryAction,
       outcomeKind: currentOutcome.kind,
       sourceCount: evidenceSourceCount,
+      fullExtraction,
+      estimatedHighUsd:
+        derivationEstimate === undefined
+          ? undefined
+          : (derivationEstimate.estimatedUsd?.high ?? null),
       provider: providerCompany,
       versionKey: recordKey,
     },
