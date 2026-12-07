@@ -175,7 +175,7 @@ import { RunSwitcher } from "./run-switcher.js";
 import { ScreenHint } from "./screen-hint.js";
 import { sendVerdict } from "./send-verdict.js";
 import { SidePanelHandle, SidePanelToggle, useSidePanelWidth } from "./side-panel-width.js";
-import { redakloopDecides } from "./simple-path.js";
+import { redakloopDecides, takesSimplePath } from "./simple-path.js";
 import { useDownloadAfterApproval } from "./simple-path-export.js";
 import { useAutoAcceptBrief } from "./simple-path-requirements.js";
 import { StartAdvancedOptions } from "./start-advanced-options.js";
@@ -477,14 +477,25 @@ export function findingQueueFilterCount(
   }
 }
 
+/**
+ * Where the queue opens. On the simple path (#3621) it opens on the blocking findings, the ones
+ * only the person can settle once autopilot stops; the warnings wait behind their own filter.
+ */
 export function initialFindingQueueState(
   findings: readonly ReviewFinding[],
+  focusBlocking = false,
 ): InitialFindingQueueState {
-  const filter = defaultFindingQueueFilter(findings);
+  const fallback = defaultFindingQueueFilter(findings);
+  const filter =
+    focusBlocking && fallback === "needs-action" && findingQueueCounts(findings).blocking > 0
+      ? "blocking"
+      : fallback;
   return {
     filter,
     expandedFindingId:
-      filter === "needs-action" ? (filterFindingQueue(findings, filter)[0]?.id ?? null) : null,
+      filter === "needs-action" || filter === "blocking"
+        ? (filterFindingQueue(findings, filter)[0]?.id ?? null)
+        : null,
   };
 }
 
@@ -1201,9 +1212,10 @@ export function ReviewWorkspace({
     revealRunPanelRequested.current = false;
     showRunPanel();
   }, [runInProgress, showRunPanel]);
+  const focusBlocking = takesSimplePath(displayPreference.mode);
   const initialQueueState = useMemo(
-    () => initialFindingQueueState(state.findings),
-    [state.findings],
+    () => initialFindingQueueState(state.findings, focusBlocking),
+    [state.findings, focusBlocking],
   );
   const [findingFilter, setFindingFilter] = useState<FindingQueueFilter>(
     () => initialQueueState.filter,
@@ -1440,24 +1452,25 @@ export function ReviewWorkspace({
 
     findingQueueContext.current = nextContext;
     previousNeedsActionCount.current = queueCounts.needsAction;
-    const nextQueueState = initialFindingQueueState(state.findings);
+    const nextQueueState = initialFindingQueueState(state.findings, focusBlocking);
     setFindingFilter(nextQueueState.filter);
     setExpandedFindingId(nextQueueState.expandedFindingId);
     setOverrideEditingFindingId(null);
     setEditedBlockIds(new Set());
     setEditingBlockId(null);
     findingDecisionRequest.current = null;
-  }, [queueCounts.needsAction, state.findings, state.runId, state.workspaceId]);
+  }, [focusBlocking, queueCounts.needsAction, state.findings, state.runId, state.workspaceId]);
 
   useEffect(() => {
     const previousCount = previousNeedsActionCount.current;
     previousNeedsActionCount.current = queueCounts.needsAction;
     if (previousCount !== 0 || queueCounts.needsAction === 0) return;
 
-    setFindingFilter("needs-action");
-    setExpandedFindingId(filterFindingQueue(state.findings, "needs-action")[0]?.id ?? null);
+    const arrived = initialFindingQueueState(state.findings, focusBlocking);
+    setFindingFilter(arrived.filter);
+    setExpandedFindingId(arrived.expandedFindingId);
     setOverrideEditingFindingId(null);
-  }, [queueCounts.needsAction, state.findings]);
+  }, [focusBlocking, queueCounts.needsAction, state.findings]);
 
   useEffect(() => {
     if (!findingDecisionPending && findingDecisionRequest.current !== null) {
