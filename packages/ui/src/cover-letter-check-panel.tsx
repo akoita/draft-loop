@@ -50,7 +50,7 @@ export async function runCoverLetterCheck(
 function skipLabel(reason: CoverLetterCheckSkipReason | null): string {
   switch (reason) {
     case "model_calls_paused":
-      return t`The claim check is paused for a short while. The other checks ran.`;
+      return t`The claim check is paused for now. The other checks ran.`;
     case "consent_required":
       return t`To check claims, allow sending career material to Anthropic in your consent settings. The other checks ran.`;
     case "no_facts":
