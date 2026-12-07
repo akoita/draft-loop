@@ -17,7 +17,7 @@ export const promptVersionPins = Object.freeze({
   },
   critic: {
     variable: "DRAFT_LOOP_EVAL_CRITIC_PROMPT_VERSION",
-    allowed: ["cli-critic-v11", "cli-critic-v12"],
+    allowed: ["cli-critic-v12", "cli-critic-v13"],
   },
 } as const);
 

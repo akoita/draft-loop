@@ -940,7 +940,7 @@ The critique reviews the draft three ways, and a fourth for a CV not in English:
 
 The language review is added only for a document language other than English
 (#2319). It follows the run's cached prefix as a call instruction, so English
-runs keep `cli-critic-v12` unchanged. The critic reads each cited source in its
+runs keep the critic prompt unchanged. The critic reads each cited source in its
 own language, and the review shows sources as written.
 
 The editorial codes mean:
@@ -990,11 +990,14 @@ the author makes is still bound by the grounding rules.
 
 The omission check finds supported accomplishments that the CV leaves out or
 reduces to a bare mention (`critic-omission-check.ts`, instructions
-`omission-check-v2`).
+`omission-check-v2`, or `omission-check-v3` from `cli-critic-v13`).
 
 - **What it reads:** every retrieved chunk, in slices of at most 32, one guarded
   call per slice, with the CV's text (sections in order, bullets marked), every
-  supported theme and the plan's cuts.
+  supported theme and the plan's cuts. From `cli-critic-v13`, a run with a CV
+  selection also sends up to 40 usable ledger entries the draft does not carry,
+  including those the selection cut, as theme-less `ledger:<id>` chunks opening
+  with their role; an omission from one names that entry (#3583).
 - **What counts:** an accomplishment from a chunk the plan cites for a theme, or
   from any other chunk when the check names the theme it serves.
 - **What it returns:** at most twelve `coverage-omitted-accomplishment` errors
@@ -1016,7 +1019,7 @@ billed. A run with no candidate chunks skips the check.
 
 ### Critic prompt versions
 
-New runs use `cli-critic-v12`. A resumed run keeps the prompt and omission check
+New runs use `cli-critic-v13`. A resumed run keeps the prompt and omission check
 it started with.
 
 | Version | What it added                                                                                       | Issue |
@@ -1032,6 +1035,7 @@ it started with.
 | v10     | Check over every retrieved chunk; every omission blocks                                             | #2046 |
 | v11     | Each finding names its claim, section or requirement in its own fields, so a revision can target it | #2232 |
 | v12     | A role-neutral example in the employment-gap rule                                                   | #3090 |
+| v13     | The omission check also reads the ledger entries the draft does not carry                           | #3583 |
 
 ### Fallback critic
 

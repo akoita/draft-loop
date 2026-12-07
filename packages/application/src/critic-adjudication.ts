@@ -117,6 +117,11 @@ export function createCriticAdjudicationPrompt(templateVersion: string): string 
   if (templateVersion === "cli-critic-v12") {
     return roleNeutralCriticGapRule(createCriticAdjudicationPrompt("cli-critic-v11"));
   }
+  // v13 keeps v12's critique; its omission check also reads the ledger entries the CV does not
+  // carry (#3583).
+  if (templateVersion === "cli-critic-v13") {
+    return createCriticAdjudicationPrompt("cli-critic-v12");
+  }
   throw new Error(`Unsupported critic prompt template version "${templateVersion}".`);
 }
 
@@ -128,11 +133,16 @@ const compactEvidenceTableVersions: ReadonlySet<string> = new Set([
   "cli-critic-v10",
   "cli-critic-v11",
   "cli-critic-v12",
+  "cli-critic-v13",
 ]);
 
 /** Whether a critic prompt version asks for each finding's target in its own fields. */
 export function criticReportsFindingTargets(templateVersion: string): boolean {
-  return templateVersion === "cli-critic-v11" || templateVersion === "cli-critic-v12";
+  return (
+    templateVersion === "cli-critic-v11" ||
+    templateVersion === "cli-critic-v12" ||
+    templateVersion === "cli-critic-v13"
+  );
 }
 
 /** Whether a critic prompt version reads the compact evidence table. */
