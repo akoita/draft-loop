@@ -15,12 +15,19 @@ import { isUnresolvedFinding, type ReviewFinding, type ReviewRunState } from "./
  * - `checks`: a final check other than the word match fails, so approving needs a reason.
  * - `ended`: the review stopped before approval, so this draft cannot be approved.
  */
+/** A requirement the critic confirmed the evidence does not cover, shown as one to prepare for. */
+export interface ReviewEndGap {
+  readonly id: string;
+  /** The requirement's words, or the finding's message when no requirement was resolved. */
+  readonly requirement: string;
+}
+
 export type ReviewEndBox =
-  | { readonly kind: "points"; readonly count: number }
+  | { readonly kind: "points"; readonly count: number; readonly gaps: readonly ReviewEndGap[] }
   | {
       readonly kind: "ready";
       /** Confirmed gaps, settled or not; Approve settles the pending ones first. */
-      readonly gaps: number;
+      readonly gaps: readonly ReviewEndGap[];
       readonly pendingGapIds: readonly string[];
       readonly suggestions: number;
     }
@@ -67,15 +74,19 @@ export function reviewEndBox(inputs: ReviewEndBoxInputs): ReviewEndBox | null {
   const points = unresolved.filter(
     (finding) => finding.severity === "error" && !isConfirmedCoverageGap(finding),
   );
-  if (points.length > 0) return { kind: "points", count: points.length };
-  const gaps = inputs.findings.filter(isConfirmedCoverageGap);
+  const gapFindings = inputs.findings.filter(isConfirmedCoverageGap);
+  const gaps = gapFindings.map(({ id, requirement, message }) => ({
+    id,
+    requirement: requirement?.text?.trim() || message,
+  }));
+  if (points.length > 0) return { kind: "points", count: points.length, gaps };
   const wordMatchOnly = onlyWordMatchFails(inputs.readiness);
   const readinessFails = inputs.readiness !== null && !inputs.readiness.applicationReady;
   if (!wordMatchOnly || (readinessFails && gaps.length === 0)) return { kind: "checks" };
   return {
     kind: "ready",
-    gaps: gaps.length,
-    pendingGapIds: gaps.filter(isUnresolvedFinding).map(({ id }) => id),
+    gaps,
+    pendingGapIds: gapFindings.filter(isUnresolvedFinding).map(({ id }) => id),
     suggestions: unresolved.filter((finding) => finding.severity === "warning").length,
   };
 }
@@ -87,6 +98,17 @@ export interface ReviewEndBoxText {
   readonly action: string | null;
   /** What the main button does, said once under it; null without one. */
   readonly effect: string | null;
+}
+
+/** The heading over the gaps, or null when there are none to show. */
+export function reviewEndGapsHeading(box: ReviewEndBox): string | null {
+  if ((box.kind !== "ready" && box.kind !== "points") || box.gaps.length === 0) return null;
+  return plural(box.gaps.length, { one: "# to prepare for", other: "# to prepare for" });
+}
+
+/** True when the box lists the confirmed gaps, so the findings queue leaves them out. */
+export function reviewEndBoxListsGaps(box: ReviewEndBox | null): boolean {
+  return box !== null && (box.kind === "ready" || box.kind === "points") && box.gaps.length > 0;
 }
 
 /** The box's words. `downloads` is true when Approve also downloads the CV. */
@@ -106,9 +128,9 @@ export function reviewEndBoxText(box: ReviewEndBox, downloads: boolean): ReviewE
       return {
         title: t`Your CV is ready to send`,
         detail:
-          box.gaps === 0
+          box.gaps.length === 0
             ? t`The review is done and nothing in it needs your OK.`
-            : plural(box.gaps, {
+            : plural(box.gaps.length, {
                 one: "The review is done. # requirement of the job has no evidence in your documents: something to prepare for, not a reason to skip this job.",
                 other:
                   "The review is done. # requirements of the job have no evidence in your documents: things to prepare for, not reasons to skip this job.",

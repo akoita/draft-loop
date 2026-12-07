@@ -61,7 +61,7 @@ describe("the shared review screen's actions over HTTP", () => {
       ok: false,
       error: {
         message:
-          "The review is still running, so this change was not saved. Make it once the round finishes.",
+          "This review is not waiting for your decisions, so this change was not saved. If it is still running, make it once the round finishes. If it has ended, start a new review from Run details.",
       },
     });
   });

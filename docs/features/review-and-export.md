@@ -50,8 +50,10 @@ with you here.
    validation banner once the review is done. It names the one next step:
    points to check, **Approve with a reason** for a failing final check, or
    **Your CV is ready to send**. A requirement gap the critic confirmed never
-   blocks there: approving records it as a known gap in the run history. A
-   review that stopped before approval says so, without an Approve button.
+   blocks there: the box lists it as one to prepare for, the findings queue
+   leaves it out, and approving records it as a known gap in the run history.
+   A review that stopped before approval says so and offers no Approve or
+   finding decisions.
 4. Export the approved draft as Markdown, DOCX or PDF, from the `classic`,
    `compact` or `modern` template (`modern` is the default). **Preview**
    (Alt+P) shows the exact file first, page by page, with the page count

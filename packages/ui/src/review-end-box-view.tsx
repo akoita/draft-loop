@@ -4,7 +4,7 @@ import { t } from "@lingui/core/macro";
  * the validation banner and the screen hint; the model is `review-end-box.ts`. It reuses the
  * Career profile's What now look.
  */
-import { type ReviewEndBox, reviewEndBoxText } from "./review-end-box.js";
+import { type ReviewEndBox, reviewEndBoxText, reviewEndGapsHeading } from "./review-end-box.js";
 
 export function ReviewEndBoxView({
   box,
@@ -21,6 +21,7 @@ export function ReviewEndBoxView({
   readonly onAction: () => void;
 }) {
   const text = reviewEndBoxText(box, downloads);
+  const gapsHeading = reviewEndGapsHeading(box);
   return (
     <section
       className={`profile-finish review-end-box review-end-${box.kind}`}
@@ -44,6 +45,20 @@ export function ReviewEndBoxView({
         </div>
       )}
       {text.effect === null ? null : <p className="profile-finish-effect">{text.effect}</p>}
+      {gapsHeading === null || (box.kind !== "ready" && box.kind !== "points") ? null : (
+        <div className="review-end-gaps">
+          <h3>{gapsHeading}</h3>
+          <ul>
+            {box.gaps.map((gap) => (
+              <li key={gap.id}>
+                <strong>{t`The job asks:`}</strong> {gap.requirement}.{" "}
+                <strong>{t`Your documents don't show it yet.`}</strong>
+              </li>
+            ))}
+          </ul>
+          <p className="profile-finish-effect">{t`Few candidates meet every requirement. If you do have this, add it to Career evidence before your next review; otherwise prepare to talk about it in the interview.`}</p>
+        </div>
+      )}
     </section>
   );
 }
