@@ -3227,6 +3227,19 @@ export function ReviewWorkspace({
               busy={pendingReviewAction !== null}
               disabled={endBoxDisabled}
               onAction={runEndBoxAction}
+              newReview={
+                readOnly || endBox.kind !== "ended"
+                  ? null
+                  : {
+                      disabled:
+                        !transmissionReady ||
+                        startDisabledReason !== null ||
+                        pendingReviewAction !== null,
+                      pending: pendingReviewAction?.action === "start",
+                      blockedReason: startDisabledReason,
+                      onStart: () => requestStart({ type: "start" }),
+                    }
+              }
             />
           )}
           <section

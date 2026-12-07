@@ -4,7 +4,22 @@ import { t } from "@lingui/core/macro";
  * the validation banner and the screen hint; the model is `review-end-box.ts`. It reuses the
  * Career profile's What now look.
  */
-import { type ReviewEndBox, reviewEndBoxText, reviewEndGapsHeading } from "./review-end-box.js";
+import { useState } from "react";
+import {
+  type ReviewEndBox,
+  reviewEndBoxText,
+  reviewEndedChoices,
+  reviewEndGapsHeading,
+} from "./review-end-box.js";
+
+/** Starting a new review from the ended box, as Run details offers it. */
+export interface ReviewEndNewReview {
+  readonly disabled: boolean;
+  readonly pending: boolean;
+  /** Why starting is not possible yet; shown under the buttons. */
+  readonly blockedReason: string | null;
+  readonly onStart: () => void;
+}
 
 export function ReviewEndBoxView({
   box,
@@ -12,6 +27,7 @@ export function ReviewEndBoxView({
   busy,
   disabled,
   onAction,
+  newReview = null,
 }: {
   readonly box: ReviewEndBox;
   readonly downloads: boolean;
@@ -19,8 +35,27 @@ export function ReviewEndBoxView({
   /** True when the action cannot run now, as while an edit waits to be saved. */
   readonly disabled: boolean;
   readonly onAction: () => void;
+  /** For an ended review: start a new one. Null where no new review can start here. */
+  readonly newReview?: ReviewEndNewReview | null;
 }) {
+  const [left, setLeft] = useState(false);
   const text = reviewEndBoxText(box, downloads);
+  if (box.kind === "ended" && left) {
+    return (
+      <section
+        className="profile-finish review-end-box review-end-left"
+        aria-label={t`What now`}
+        role="status"
+      >
+        <p className="profile-finish-detail">{reviewEndedChoices.left()}</p>
+        <div className="profile-finish-actions">
+          <button className="button button-quiet" type="button" onClick={() => setLeft(false)}>
+            {reviewEndedChoices.showChoices()}
+          </button>
+        </div>
+      </section>
+    );
+  }
   const gapsHeading = reviewEndGapsHeading(box);
   return (
     <section
@@ -32,7 +67,40 @@ export function ReviewEndBoxView({
       <p className="profile-finish-kicker">{t`What now`}</p>
       <h2 className="review-end-title">{text.title}</h2>
       <p className="profile-finish-detail">{text.detail}</p>
-      {text.action === null ? null : (
+      {box.kind === "ended" ? (
+        <>
+          <div className="profile-finish-actions">
+            {text.action === null ? null : (
+              <button
+                className="button button-primary"
+                type="button"
+                disabled={busy || disabled}
+                onClick={onAction}
+              >
+                {text.action}
+              </button>
+            )}
+            {newReview === null ? null : (
+              <button
+                className={`button ${text.action === null ? "button-primary" : "button-secondary"}`}
+                type="button"
+                disabled={newReview.disabled}
+                onClick={newReview.onStart}
+              >
+                {newReview.pending ? t`Starting new review…` : reviewEndedChoices.newReview()}
+              </button>
+            )}
+            <button className="button button-quiet" type="button" onClick={() => setLeft(true)}>
+              {reviewEndedChoices.leave()}
+            </button>
+          </div>
+          {newReview === null ? null : (
+            <p className="profile-finish-effect">
+              {newReview.blockedReason ?? reviewEndedChoices.newReviewEffect()}
+            </p>
+          )}
+        </>
+      ) : text.action === null ? null : (
         <div className="profile-finish-actions">
           <button
             className="button button-primary"

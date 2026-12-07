@@ -1203,6 +1203,10 @@ msgstr ""
 msgid "A new review adds another run with the models set for new runs. This run, its approval and its export are kept."
 msgstr ""
 
+#: packages/ui/src/review-end-box.ts
+msgid "A new review writes a fresh draft from your newest profile and asks you to confirm its price first."
+msgstr ""
+
 #: apps/web/src/new-release-model.ts
 msgid "A new version of Redakloop is available."
 msgstr ""
@@ -5211,7 +5215,7 @@ msgid "It joins facts from different roles."
 msgstr ""
 
 #: packages/ui/src/review-end-box.ts
-msgid "It stopped before handing you its last reviewed draft. Open it to approve that draft; nothing more is spent."
+msgid "It stopped before handing you its last reviewed draft. Open it to approve that draft for free, start a new review, or leave it as it is."
 msgstr ""
 
 #: packages/ui/src/activity-notices-model.ts
@@ -5480,6 +5484,10 @@ msgstr ""
 
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Leave a blank line between paragraphs. Each save keeps a new version."
+msgstr ""
+
+#: packages/ui/src/review-end-box.ts
+msgid "Leave it as it is"
 msgstr ""
 
 #: apps/web/src/feedback.tsx
@@ -9738,6 +9746,10 @@ msgstr ""
 msgid "show summary only"
 msgstr ""
 
+#: packages/ui/src/review-end-box.ts
+msgid "Show the choices again"
+msgstr ""
+
 #: packages/ui/src/review.tsx
 msgid "Show the draft line for:"
 msgstr ""
@@ -9985,6 +9997,7 @@ msgstr ""
 msgid "Start a conversation"
 msgstr ""
 
+#: packages/ui/src/review-end-box.ts
 #: packages/ui/src/review.tsx
 #: packages/ui/src/run-details.tsx
 msgid "Start a new review"
@@ -10043,6 +10056,7 @@ msgstr ""
 msgid "Start with a conversation"
 msgstr ""
 
+#: packages/ui/src/review-end-box-view.tsx
 #: packages/ui/src/run-details.tsx
 msgid "Starting new review…"
 msgstr ""
@@ -11606,7 +11620,7 @@ msgid "This demo splits the job text into reviewable requirements with local fix
 msgstr ""
 
 #: packages/ui/src/review-end-box.ts
-msgid "This draft can't be approved any more. Start a new review from Run details to get a CV you can approve."
+msgid "This draft can't be approved any more. Start a new review to get a CV you can approve, or leave it as it is."
 msgstr ""
 
 #: packages/ui/src/profile-review-finish.ts
@@ -11773,6 +11787,10 @@ msgstr ""
 
 #: apps/web/src/review-actions.ts
 msgid "This review is not waiting for your decisions, so this change was not saved. If it is still running, make it once the round finishes. If it has ended, start a new review from Run details."
+msgstr ""
+
+#: packages/ui/src/review-end-box.ts
+msgid "This review stays as it is and spends nothing more. Its draft stays in Run details, where you can start a new review any time."
 msgstr ""
 
 #: packages/ui/src/review-end-box.ts

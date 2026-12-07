@@ -23,7 +23,7 @@ afterEach(async () => {
   app = undefined;
 });
 
-async function start(paused: boolean) {
+async function start(paused: boolean, runState = "reviewing") {
   const execute = vi.fn();
   const enqueueRun = vi.fn(async () => undefined);
   const route = (() => ({
@@ -37,7 +37,11 @@ async function start(paused: boolean) {
     modelCallSwitch: async () => paused,
     support: readSupportSettings({ DRAFT_LOOP_SUPPORT_ASSISTANT: "on" }),
     application: {
-      service: { readWorkspace: async () => ({ id: "owner" }) } as unknown as ApplicationService,
+      service: {
+        readWorkspace: async () => ({ id: "owner" }),
+        status: async () => ({ runId: "run_1", state: runState }),
+        releasePause: async () => ({ runId: "run_1", state: runState }),
+      } as unknown as ApplicationService,
       workspaceRoot: (workspaceId: string) => `/tenants/owner/workspaces/${workspaceId}`,
       enqueueRun,
       budgetCeiling: { maxRounds: 5, maxCostUsd: 3, maxDurationMs: 1_800_000 },
@@ -64,6 +68,29 @@ describe("global model call switch", () => {
     }
     expect(execute).not.toHaveBeenCalled();
     expect(enqueueRun).not.toHaveBeenCalled();
+  });
+
+  it("refuses to resume a run that would call a model", async () => {
+    const { app, enqueueRun } = await start(true, "paused");
+    const response = await app.inject({
+      method: "POST",
+      url: "/v1/workspaces/owner/runs/run_1/resume",
+      headers: { ...owner, "idempotency-key": "resume-0001" },
+    });
+    expect(response.statusCode).toBe(503);
+    expect(response.json().error.code).toBe("model_calls_paused");
+    expect(enqueueRun).not.toHaveBeenCalled();
+  });
+
+  it("resumes a budget-exhausted run, which only moves to approval", async () => {
+    const { app, enqueueRun } = await start(true, "budget-exhausted");
+    const response = await app.inject({
+      method: "POST",
+      url: "/v1/workspaces/owner/runs/run_1/resume",
+      headers: { ...owner, "idempotency-key": "resume-0002" },
+    });
+    expect(response.statusCode).not.toBe(503);
+    expect(enqueueRun).toHaveBeenCalledWith("owner", "run_1");
   });
 
   it("leaves routes that call no model alone while paused", async () => {

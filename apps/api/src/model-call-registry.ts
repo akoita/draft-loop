@@ -18,6 +18,11 @@ export interface ModelCallPath {
     readonly url: string;
     /** When only some bodies call a model, which ones do. */
     readonly counts?: (body: unknown) => boolean;
+    /**
+     * The route refuses while paused itself, once it has read the run, instead of the switch's
+     * hook: only some runs it acts on call a model.
+     */
+    readonly pausedInRoute?: true;
   }>;
   /**
    * `refused`: while paused, the route answers 503 `model_calls_paused`. `skipped`: the route
@@ -47,7 +52,8 @@ export const modelCallPaths: ReadonlyArray<ModelCallPath> = [
     routes: [
       { method: "POST", url: `${workspace}/runs` },
       { method: "POST", url: `${workspace}/runs/:runId/revision` },
-      { method: "POST", url: `${workspace}/runs/:runId/resume` },
+      // Resuming a budget-exhausted run only moves it to approval, with no model call (#3639).
+      { method: "POST", url: `${workspace}/runs/:runId/resume`, pausedInRoute: true },
     ],
     whilePaused: "refused",
     limit: "The plan's runs per day and credits (entitlement-gate.ts).",
@@ -210,6 +216,18 @@ export const modelCallPaths: ReadonlyArray<ModelCallPath> = [
 type RouteRequest = Pick<FastifyRequest, "method" | "routeOptions" | "body">;
 
 /** The registered path a request starts, if it starts one that calls a model. */
+/** Whether the request's route refuses while paused itself rather than through the hook. */
+export function refusesPausedInRoute(request: RouteRequest): boolean {
+  return modelCallPaths.some((path) =>
+    path.routes.some(
+      (route) =>
+        route.pausedInRoute === true &&
+        route.method === request.method &&
+        route.url === request.routeOptions.url,
+    ),
+  );
+}
+
 export function modelCallPathOf(request: RouteRequest): ModelCallPath | undefined {
   return modelCallPaths.find((path) =>
     path.routes.some(

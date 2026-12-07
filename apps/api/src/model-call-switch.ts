@@ -5,11 +5,11 @@ import {
   type SecretModelCallSwitchOptions,
   secretModelCallSwitchReader,
 } from "@draft-loop/model-gateway";
-import type { FastifyInstance } from "fastify";
+import type { FastifyBaseLogger, FastifyInstance, FastifyReply } from "fastify";
 
 import type { BriefExtractionAllowance } from "./brief-extraction-allowance.js";
 import { ApiConfigError } from "./config.js";
-import { modelCallPathOf } from "./model-call-registry.js";
+import { modelCallPathOf, refusesPausedInRoute } from "./model-call-registry.js";
 
 /**
  * The global model call switch (#3112): one value stops every metered model call the registry
@@ -64,18 +64,28 @@ export function registerModelCallSwitch(app: FastifyInstance, paused: ModelCallS
   app.addHook("preValidation", async (request, reply) => {
     const path = modelCallPathOf(request);
     if (path === undefined || path.whilePaused !== "refused") return;
+    if (refusesPausedInRoute(request)) return;
     if (!(await paused())) return;
-    request.log.warn({ event: "model_calls_paused", path: path.id }, "model call paused");
-    await reply
-      .code(503)
-      .header("retry-after", "600")
-      .send({
-        error: {
-          code: "model_calls_paused",
-          message: "AI features are paused for a short while. Your work is saved; try again later.",
-        },
-      });
+    await refuseModelCallsPaused(reply, request.log, path.id);
   });
+}
+
+/** Answers 503 `model_calls_paused`, as every route the switch refuses does. */
+export async function refuseModelCallsPaused(
+  reply: FastifyReply,
+  log: FastifyBaseLogger,
+  pathId: string,
+): Promise<FastifyReply> {
+  log.warn({ event: "model_calls_paused", path: pathId }, "model call paused");
+  return reply
+    .code(503)
+    .header("retry-after", "600")
+    .send({
+      error: {
+        code: "model_calls_paused",
+        message: "AI features are paused for a short while. Your work is saved; try again later.",
+      },
+    });
 }
 
 /** Leaves the brief for the person, as a spent allowance does, while calls are paused. */

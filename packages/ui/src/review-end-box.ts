@@ -163,16 +163,27 @@ export function reviewEndBoxText(box: ReviewEndBox, downloads: boolean): ReviewE
       if (box.reopens) {
         return {
           title: t`This review used its budget`,
-          detail: t`It stopped before handing you its last reviewed draft. Open it to approve that draft; nothing more is spent.`,
+          detail: t`It stopped before handing you its last reviewed draft. Open it to approve that draft for free, start a new review, or leave it as it is.`,
           action: t`Open it for approval`,
           effect: null,
         };
       }
       return {
         title: t`This review stopped before approval`,
-        detail: t`This draft can't be approved any more. Start a new review from Run details to get a CV you can approve.`,
+        detail: t`This draft can't be approved any more. Start a new review to get a CV you can approve, or leave it as it is.`,
         action: null,
         effect: null,
       };
   }
 }
+
+/** The ended box's other choices: a new review and leaving the run as it is (#3639). */
+export const reviewEndedChoices = {
+  newReview: (): string => t`Start a new review`,
+  newReviewEffect: (): string =>
+    t`A new review writes a fresh draft from your newest profile and asks you to confirm its price first.`,
+  leave: (): string => t`Leave it as it is`,
+  left: (): string =>
+    t`This review stays as it is and spends nothing more. Its draft stays in Run details, where you can start a new review any time.`,
+  showChoices: (): string => t`Show the choices again`,
+};
