@@ -178,6 +178,7 @@ import { SidePanelHandle, SidePanelToggle, useSidePanelWidth } from "./side-pane
 import { redakloopDecides, takesSimplePath } from "./simple-path.js";
 import { useDownloadAfterApproval } from "./simple-path-export.js";
 import { useAutoAcceptBrief } from "./simple-path-requirements.js";
+import { useResumeWhenFree } from "./simple-path-resume.js";
 import { type LoadTakenOut, TakenOutList, useTakenOut } from "./simple-path-taken-out.js";
 import { StartAdvancedOptions } from "./start-advanced-options.js";
 import { revealStartTarget, StartChecklistView, startActionTargets } from "./start-checklist.js";
@@ -1411,6 +1412,23 @@ export function ReviewWorkspace({
     !state.providerTransmissionPreflight.required ||
     state.providerTransmissionPreflight.acknowledged;
   const retryRemainingMs = retryWaitMs(state.providerFailure?.retryNotBefore ?? null, nowMs);
+  const resumeRun = useCallback(() => onAction({ type: "resume" }), [onAction]);
+  useResumeWhenFree(
+    {
+      runId: state.runId,
+      round: state.round,
+      executionStatus: state.execution.status,
+      retryReady:
+        state.providerFailure?.availableActions.includes("retry") === true && retryRemainingMs <= 0,
+      step: state.providerFailure?.step ?? null,
+    },
+    // Restarting is shared (#3596): free resumes happen on their own, anything paid still asks.
+    takesSimplePath(displayPreference.mode) &&
+      !readOnly &&
+      transmissionReady &&
+      pendingReviewAction === null,
+    resumeRun,
+  );
   const gateConditions: readonly { id: string; label: string; met: boolean }[] = [
     { id: "draft", label: t`Draft artifact produced`, met: hasArtifact },
     // `reviewComplete` measures that a critique finished, not that it was
