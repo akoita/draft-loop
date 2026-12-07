@@ -33,9 +33,11 @@ On every server: self-hosted, hosted and the desktop client over it.
    stands and offers one action, **Finish and list my accomplishments** (or
    **Finish review** where accomplishments are not listed). It saves your
    edits and issue decisions, marks the draft reviewed and queues the
-   accomplishment list, one model call. In Guided and Standard display, open
-   issues are kept as they are (acknowledged) when you finish; with Show
-   everything, each open issue needs an answer first. **Save for later**
+   accomplishment list, one model call. In Guided and Standard display, each
+   issue has two answers, **It's right as it is** or **I fixed it**, and open
+   issues are kept as they are (acknowledged) when you finish. With Show
+   everything, issues keep their statuses and sources, and each open issue
+   needs an answer first. **Save for later**
    saves edits without finishing. The page says when the profile is behind
    the evidence.
 

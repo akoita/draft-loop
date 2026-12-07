@@ -4331,6 +4331,10 @@ msgstr "Corrigez la cause ci-dessus, puis réessayez. Réessayer renvoie vos él
 msgid "Fix this, then resume the review, or stop it without losing history."
 msgstr "Corrigez ceci, puis reprenez la relecture, ou arrêtez-la sans perdre l’historique."
 
+#: packages/ui/src/profile-points.tsx
+msgid "Fixed"
+msgstr "Corrigé"
+
 #: packages/ui/src/work-journal-model.ts
 msgid "Fixed, no pull request"
 msgstr "Corrigé, sans pull request"
@@ -4887,6 +4891,10 @@ msgstr "Je ne peux pas répondre moi-même pour l’instant. Ces sections du gui
 msgid "I don't remember"
 msgstr "Je ne me souviens pas"
 
+#: packages/ui/src/profile-points.tsx
+msgid "I fixed it"
+msgstr "Je l’ai corrigé"
+
 #: apps/web/src/beta-sign-up.tsx
 msgid "I have an invite code"
 msgstr "J'ai un code d'invitation"
@@ -5120,6 +5128,10 @@ msgstr "est sous"
 msgid "Issues by severity and status"
 msgstr "Problèmes par gravité et état"
 
+#: packages/ui/src/profile.tsx
+msgid "Issues to check"
+msgstr "Problèmes à vérifier"
+
 #: packages/client-core/src/home-folder-model.ts
 msgid "It is empty."
 msgstr "Il est vide."
@@ -5131,6 +5143,14 @@ msgstr "Elle réunit des faits de postes différents."
 #: packages/ui/src/activity-notices-model.ts
 msgid "It will not recover on its own. Open it to see why."
 msgstr "Elle ne reprendra pas d’elle-même. Ouvrez-la pour savoir pourquoi."
+
+#: packages/ui/src/profile-points.tsx
+msgid "It's right"
+msgstr "C’est juste"
+
+#: packages/ui/src/profile-points.tsx
+msgid "It's right as it is"
+msgstr "C’est juste tel quel"
 
 #. placeholder {0}: index + 1
 #: apps/web/src/application-material.tsx
@@ -5656,6 +5676,11 @@ msgstr "Marquer chaque mot modifié depuis la version précédente"
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Mark reviewed"
 msgstr "Marquer comme relu"
+
+#. placeholder {0}: open.length
+#: packages/ui/src/profile-points.tsx
+msgid "Mark the {0} left as right"
+msgstr "Marquer les {0} restants comme justes"
 
 #: apps/web/src/run-model.ts
 msgid "Mark the job brief reviewed before starting a run."
@@ -9052,6 +9077,10 @@ msgstr "Salaire"
 msgid "Same {noun}"
 msgstr "{noun} identique"
 
+#: packages/ui/src/profile-points.tsx
+msgid "Same answer for the rest?"
+msgstr "Même réponse pour le reste ?"
+
 #: packages/ui/src/run-details.tsx
 msgid "Same company as the author."
 msgstr "Même entreprise que l’auteur."
@@ -11772,6 +11801,10 @@ msgstr "Titre"
 msgid "Title (optional)"
 msgstr "Titre (facultatif)"
 
+#: packages/ui/src/profile-points.tsx
+msgid "To check"
+msgstr "À vérifier"
+
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "To check claims, allow sending career material to Anthropic in your consent settings. The other checks ran."
 msgstr "Pour vérifier les affirmations, autorisez l'envoi de vos éléments de carrière à Anthropic dans vos consentements. Les autres vérifications ont été faites."
@@ -12543,6 +12576,10 @@ msgstr "Où le voir : la liste Premiers pas ou une indication d’une ligne sur 
 msgid "Where your evidence is kept. Most people need only one; choosing a different base replaces the one this workspace uses."
 msgstr "Où vos éléments sont conservés. Une seule suffit le plus souvent ; choisir une autre base remplace celle qu’utilise cet espace de travail."
 
+#: packages/ui/src/profile.tsx
+msgid "Where your files may disagree"
+msgstr "Là où vos fichiers ne concordent pas"
+
 #: packages/ui/src/cover-letter-annotated-screen.tsx
 msgid "Which fact backs it"
 msgstr "Quel fait l’appuie"
@@ -12927,6 +12964,11 @@ msgstr "Votre compte est conservé et vous êtes toujours connecté. Recommencez
 #: packages/ui/src/career-interview-panel.tsx
 msgid "Your answer"
 msgstr "Votre réponse"
+
+#. placeholder {0}: profileIssueCodeLabel(issue.code)
+#: packages/ui/src/profile-points.tsx
+msgid "Your answer for {0}"
+msgstr "Votre réponse pour {0}"
 
 #: apps/mobile/src/applications-screen.tsx
 msgid "Your applications cannot be read right now. Pull down or try again in a moment."
