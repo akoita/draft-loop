@@ -178,6 +178,7 @@ import { SidePanelHandle, SidePanelToggle, useSidePanelWidth } from "./side-pane
 import { redakloopDecides, takesSimplePath } from "./simple-path.js";
 import { useDownloadAfterApproval } from "./simple-path-export.js";
 import { useAutoAcceptBrief } from "./simple-path-requirements.js";
+import { type LoadTakenOut, TakenOutList, useTakenOut } from "./simple-path-taken-out.js";
 import { StartAdvancedOptions } from "./start-advanced-options.js";
 import { revealStartTarget, StartChecklistView, startActionTargets } from "./start-checklist.js";
 import {
@@ -255,6 +256,8 @@ interface ReviewWorkspaceProps {
   readonly onLoadRunTrace?: LoadRunTrace;
   /** Saves the run's findings report as a file (#3423); without it there is no Download report. */
   readonly onDownloadFindingsReport?: DownloadFindingsReport;
+  /** Reads what the simple path took out of the CV (#3620); without it there is no list. */
+  readonly onLoadTakenOut?: LoadTakenOut;
   /** Reads which evidence supports each requirement of a run, for Run details. */
   readonly onLoadRunRequirementEvidence?: LoadRunRequirementEvidence;
   readonly errorMessage?: string | null;
@@ -960,6 +963,7 @@ export function ReviewWorkspace({
   onSaveJobCopy,
   onLoadRunTrace,
   onDownloadFindingsReport,
+  onLoadTakenOut,
   onLoadRunRequirementEvidence,
   errorMessage,
   startDisabledReason = null,
@@ -1213,6 +1217,13 @@ export function ReviewWorkspace({
     showRunPanel();
   }, [runInProgress, showRunPanel]);
   const focusBlocking = takesSimplePath(displayPreference.mode);
+  const takenOut = useTakenOut(
+    onLoadTakenOut,
+    state.runId,
+    state.round,
+    redakloopDecides(displayPreference.mode, "unsupported-claims") &&
+      (state.state === "awaiting-approval" || state.approval === "approved"),
+  );
   const initialQueueState = useMemo(
     () => initialFindingQueueState(state.findings, focusBlocking),
     [state.findings, focusBlocking],
@@ -4028,6 +4039,8 @@ export function ReviewWorkspace({
               onOpenProfile={onOpenProfile}
             />
           )}
+
+          <TakenOutList claims={takenOut} />
 
           {/* The gate lives in the footer: its blocker line, actions and Details stay on screen
               however long the queue above them grows. */}

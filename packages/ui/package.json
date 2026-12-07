@@ -64,6 +64,10 @@
       "types": "./src/writer-recall-note.ts",
       "import": "./src/writer-recall-note.ts"
     },
+    "./taken-out-contract": {
+      "types": "./src/taken-out-contract.ts",
+      "import": "./src/taken-out-contract.ts"
+    },
     "./i18n": {
       "types": "./src/i18n.tsx",
       "import": "./src/i18n.tsx"

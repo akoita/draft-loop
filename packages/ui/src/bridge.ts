@@ -272,6 +272,12 @@ import {
   reviewEvidencePreviewKeys,
   reviewEvidencePreviewResultKeys,
 } from "./start-evidence-preview.js";
+import {
+  normalizeTakenOutResult,
+  type TakenOutInput,
+  type TakenOutResult,
+  validateTakenOutInput,
+} from "./taken-out-contract.js";
 import { normalizeWorkspaceDisplayName } from "./workspace-name.js";
 
 // Re-export the safe policy vocabulary from the bridge so consumers that only
@@ -370,7 +376,6 @@ export type {
   RunRequirementEvidenceView,
 } from "./run-requirement-evidence-contract.js";
 export type { RunTraceInput, RunTraceResult, RunTraceSpanView } from "./run-trace-contract.js";
-
 export type {
   SourceEvidenceKindSetInput,
   SourceEvidenceKindSetResult,
@@ -378,6 +383,7 @@ export type {
   SourceEvidenceKindsInput,
   SourceEvidenceKindsResult,
 } from "./source-evidence-kind-contract.js";
+export type { TakenOutClaim, TakenOutInput, TakenOutResult } from "./taken-out-contract.js";
 
 export const supportedFileExtensions = [
   ".docx",
@@ -2669,6 +2675,7 @@ export interface BridgeCommandInputMap {
   "ledger.correct": LedgerCorrectInput;
   "run.trace": RunTraceInput;
   "run.findings-report": FindingsReportDownloadInput;
+  "run.taken-out": TakenOutInput;
   "workspace.activity": WorkspaceActivityReadInput;
   "run.requirement-evidence": RunRequirementEvidenceInput;
   "cover-letter-kit.load": CoverLetterKitScopeInput;
@@ -2776,6 +2783,7 @@ export interface BridgeCommandOutputMap {
   "ledger.correct": LedgerResult;
   "run.trace": RunTraceResult;
   "run.findings-report": FindingsReportDownloadResult;
+  "run.taken-out": TakenOutResult;
   "workspace.activity": WorkspaceActivityReadResult;
   "run.requirement-evidence": RunRequirementEvidenceResult;
   "cover-letter-kit.load": CoverLetterKitLoadResult;
@@ -4919,6 +4927,11 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
         type: "run.findings-report",
         input: validateFindingsReportDownloadInput(command.input) ?? invalidInput(),
       };
+    case "run.taken-out":
+      return {
+        type: "run.taken-out",
+        input: validateTakenOutInput(command.input) ?? invalidInput(),
+      };
     case "workspace.activity":
       return {
         type: "workspace.activity",
@@ -7013,6 +7026,8 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
       return normalizeRunTraceResult(value) ?? invalidInput();
     case "run.findings-report":
       return normalizeFindingsReportDownloadResult(value) ?? invalidInput();
+    case "run.taken-out":
+      return normalizeTakenOutResult(value) ?? invalidInput();
     case "workspace.activity":
       return normalizeWorkspaceActivityReadResult(value) ?? invalidInput();
     case "run.requirement-evidence":

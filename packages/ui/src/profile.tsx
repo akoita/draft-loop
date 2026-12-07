@@ -1370,21 +1370,19 @@ export function ProfileWorkspace({
   };
 
   const keepOpenPoints = !showEverything;
-  const listsAccomplishments = capabilities.ledger !== undefined;
-  // One click finishes: save the draft when it changed, mark it reviewed, then list accomplishments.
+  // Finishing never starts the accomplishment list (#3626): a build can make many model calls on a
+  // large profile, so it waits for the person's own click in the Accomplishments section, where its
+  // price is shown.
+  const listsAccomplishments = false;
+  // One click finishes: save the draft when it changed, then mark it reviewed.
   const finish = (): void => {
     if (!editable || record === null) return;
-    const ledger = capabilities.ledger;
     void withBusy(async () => {
       const reviewed = await finishProfileReview(
         { record, draftFacts, draftIssues, keepOpenPoints },
         {
           edit: capabilities.editCanonicalCandidateProfile,
           review: capabilities.reviewCanonicalCandidateProfile,
-          listAccomplishments:
-            ledger === undefined
-              ? undefined
-              : (profileId) => ledger.buildLedger(workspaceId, profileId),
         },
       );
       const refreshed = await refresh(record.profileId, reviewed.version);
