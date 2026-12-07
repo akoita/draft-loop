@@ -27,7 +27,9 @@ source-only CLI takes files into a local workspace instead
    people never need: correcting what each source is, choosing or creating a
    knowledge base and the private-section rules. The folded line names what
    is not at its default, such as "2 private-section rules". Redakloop creates one knowledge
-   base for you on the first add, so you can leave this closed.
+   base for you on the first add, so you can leave this closed. On Simple and
+   Guided display it says **Chosen for you: All your documents are kept
+   together**, and **Change** opens the knowledge base controls.
 
 Every source is screened for hidden instructions before a run may use it; see
 [Sensitivity and screening](sensitivity-and-screening.md). Imported pull

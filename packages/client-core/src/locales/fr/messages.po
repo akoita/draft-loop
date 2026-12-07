@@ -1582,6 +1582,10 @@ msgstr "Toutes les places de votre offre sont prises."
 msgid "All together"
 msgstr "Tout ensemble"
 
+#: packages/ui/src/career-evidence-card.tsx
+msgid "All your documents are kept together"
+msgstr "Tous vos documents sont rangés au même endroit"
+
 #. placeholder {0}: voice.listener
 #: packages/ui/src/career-interview-live.tsx
 msgid "Allow {0} to hear my voice"
@@ -9016,6 +9020,10 @@ msgstr "Les exécutions envoient les parties approuvées du contenu du candidat 
 #: packages/ui/src/workspace-setup.tsx
 msgid "Runs use fixtures and call no model."
 msgstr "Les exécutions utilisent des données d’exemple et n’appellent aucun modèle."
+
+#: packages/ui/src/career-evidence-card.tsx
+msgid "Runs use these files until you add a document here. Your new documents are then used instead."
+msgstr "Les exécutions utilisent ces fichiers jusqu’à ce que vous ajoutiez un document ici. Vos nouveaux documents sont ensuite utilisés à la place."
 
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Runs use these files while no knowledge base is selected. Adding a source creates a knowledge base for this workspace in"

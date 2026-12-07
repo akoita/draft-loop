@@ -1588,6 +1588,10 @@ msgstr "All the seats in your plan are taken."
 msgid "All together"
 msgstr "All together"
 
+#: packages/ui/src/career-evidence-card.tsx
+msgid "All your documents are kept together"
+msgstr "All your documents are kept together"
+
 #. placeholder {0}: voice.listener
 #: packages/ui/src/career-interview-live.tsx
 msgid "Allow {0} to hear my voice"
@@ -9022,6 +9026,10 @@ msgstr "Runs send the approved parts of the candidate's material to {0} to draft
 #: packages/ui/src/workspace-setup.tsx
 msgid "Runs use fixtures and call no model."
 msgstr "Runs use fixtures and call no model."
+
+#: packages/ui/src/career-evidence-card.tsx
+msgid "Runs use these files until you add a document here. Your new documents are then used instead."
+msgstr "Runs use these files until you add a document here. Your new documents are then used instead."
 
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Runs use these files while no knowledge base is selected. Adding a source creates a knowledge base for this workspace in"

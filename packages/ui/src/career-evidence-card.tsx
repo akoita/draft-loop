@@ -21,14 +21,16 @@ import {
   noSelectionMode,
   supportsAutomaticKnowledgeBase,
 } from "./career-evidence-setup.js";
+import { ChosenForYou } from "./chosen-for-you.js";
 import { countedNouns } from "./counted-nouns.js";
-import { useShowEverything } from "./display-preference.js";
+import { useDisplayPreference, useShowEverything } from "./display-preference.js";
 import { useHostEvidenceAdvanced } from "./host-panels.js";
 import { safeKnowledgeBaseDisplayName } from "./knowledge.js";
 import { isKnowledgeOperationCancelled } from "./knowledge-cancel.js";
 import type { WorkspaceReadiness } from "./model.js";
 import { pastedSourceTitle } from "./pasted-evidence.js";
 import { PastedEvidenceForm } from "./pasted-evidence-form.js";
+import { redakloopDecides } from "./simple-path.js";
 import {
   SourceEvidenceKindList,
   type SourceEvidenceKindListProps,
@@ -222,6 +224,10 @@ export function CareerEvidenceCardView({
   const advancedNeeded = status.kind === "unavailable" || mode === "legacy";
   // Show everything (#2789) opens the section too, until the person folds it.
   const everything = useShowEverything();
+  // On the simple path (#3598) Redakloop keeps the documents in the base it makes itself, so the
+  // card never asks the person to create or choose one; Change still opens the section.
+  const { preference } = useDisplayPreference();
+  const baseDecided = automatic && redakloopDecides(preference.mode, "knowledge-base");
   // A base the person named themselves is a choice away from the default, so the fold says so.
   const baseNote =
     status.kind === "selected" && status.displayName !== defaultCareerEvidenceName
@@ -252,16 +258,24 @@ export function CareerEvidenceCardView({
         <>
           <span>{t`Workspace evidence files: ${countedNouns.file(legacyCount)}`}</span>
           <span className="setup-retrieval-status setup-card-line" role="status">
-            {t`Runs use these files while no knowledge base is selected. Adding a source creates a knowledge base for this workspace in`}{" "}
-            {defaultKnowledgeStoreDestinationLabel()}
-            {t`; runs then use it instead, and these files are not copied into it.`}
+            {baseDecided ? (
+              t`Runs use these files until you add a document here. Your new documents are then used instead.`
+            ) : (
+              <>
+                {t`Runs use these files while no knowledge base is selected. Adding a source creates a knowledge base for this workspace in`}{" "}
+                {defaultKnowledgeStoreDestinationLabel()}
+                {t`; runs then use it instead, and these files are not copied into it.`}
+              </>
+            )}
           </span>
-          <button
-            className="button button-quiet"
-            type="button"
-            disabled={blocked}
-            onClick={onChooseKnowledgeBase}
-          >{t`Create or choose a knowledge base`}</button>
+          {baseDecided ? null : (
+            <button
+              className="button button-quiet"
+              type="button"
+              disabled={blocked}
+              onClick={onChooseKnowledgeBase}
+            >{t`Create or choose a knowledge base`}</button>
+          )}
         </>
       ) : status.kind === "none" && mode === "first-add" ? (
         <>
@@ -368,7 +382,13 @@ https://your-portfolio.example/…`}
           {...(onAdvancedToggle === undefined ? {} : { onToggle: onAdvancedToggle })}
         >
           {showKinds ? <SourceEvidenceKindList {...evidenceKinds} disabled={blocked} /> : null}
-          {knowledgeBase}
+          {baseDecided && status.kind === "selected" && hasKnowledgeBase ? (
+            <ChosenForYou choices={[t`All your documents are kept together`]}>
+              {knowledgeBase}
+            </ChosenForYou>
+          ) : (
+            knowledgeBase
+          )}
           {advancedExtra}
         </AdvancedOptions>
       ) : null}
