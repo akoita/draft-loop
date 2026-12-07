@@ -1570,6 +1570,10 @@ msgstr "all"
 msgid "All"
 msgstr "All"
 
+#: packages/ui/src/profile-rebuild-card.tsx
+msgid "All files again"
+msgstr "All files again"
+
 #: packages/ui/src/review.tsx
 msgid "All findings are resolved."
 msgstr "All findings are resolved."
@@ -2232,6 +2236,7 @@ msgstr "Can't start yet: {0}"
 #: packages/ui/src/new-application-form.tsx
 #: packages/ui/src/pasted-evidence-form.tsx
 #: packages/ui/src/profile-fact-suggestions.tsx
+#: packages/ui/src/profile-rebuild-card.tsx
 #: packages/ui/src/review-footer.tsx
 #: packages/ui/src/review.tsx
 #: packages/ui/src/run-draft-choice.tsx
@@ -4151,6 +4156,10 @@ msgid "facts"
 msgstr "facts"
 
 #: packages/ui/src/profile.tsx
+msgid "Facts and issues of this version"
+msgstr "Facts and issues of this version"
+
+#: packages/ui/src/profile.tsx
 msgid "Facts by category"
 msgstr "Facts by category"
 
@@ -4571,6 +4580,7 @@ msgstr "Generating version {0} saved no facts. Check your career evidence, then 
 msgid "Generating your career profile…"
 msgstr "Generating your career profile…"
 
+#: packages/ui/src/profile-rebuild-card.tsx
 #: packages/ui/src/profile-status-view.tsx
 msgid "Generating…"
 msgstr "Generating…"
@@ -5926,6 +5936,10 @@ msgstr "More actions for {0}"
 msgid "more in the queue"
 msgstr "more in the queue"
 
+#: packages/ui/src/profile.tsx
+msgid "More options"
+msgstr "More options"
+
 #: packages/ui/src/model-profile-picker.tsx
 msgid "More reasoning usually costs more and can improve the draft or the review."
 msgstr "More reasoning usually costs more and can improve the draft or the review."
@@ -6955,6 +6969,14 @@ msgstr "One project or result, told as a story."
 msgid "Only applications without runs, briefs or exports can be deleted. Archiving keeps everything and can be undone."
 msgstr "Only applications without runs, briefs or exports can be deleted. Archiving keeps everything and can be undone."
 
+#: packages/ui/src/profile-rebuild-card.tsx
+msgid "Only changed files"
+msgstr "Only changed files"
+
+#: packages/ui/src/profile-rebuild-card.tsx
+msgid "Only if your career evidence changed. Makes a new draft for you to review."
+msgstr "Only if your career evidence changed. Makes a new draft for you to review."
+
 #: apps/web/src/screening-model.ts
 msgid "Only owners and admins of your organisation can release quarantined material."
 msgstr "Only owners and admins of your organisation can release quarantined material."
@@ -7204,6 +7226,10 @@ msgstr "Other model…"
 #: apps/web/src/account-deletion.tsx
 msgid "Other people share your account's team, so it cannot be deleted from here. Ask us to close it."
 msgstr "Other people share your account's team, so it cannot be deleted from here. Ask us to close it."
+
+#: packages/ui/src/profile.tsx
+msgid "other profiles, versions, rebuild"
+msgstr "other profiles, versions, rebuild"
 
 #: apps/web/src/interview-guide.tsx
 msgid "Other topics, one per line"
@@ -7794,10 +7820,6 @@ msgstr "raw job description"
 msgid "Raw job description, chosen under Advanced (coverage scoring is less reliable)"
 msgstr "Raw job description, chosen under Advanced (coverage scoring is less reliable)"
 
-#: packages/ui/src/profile-status-view.tsx
-msgid "Re-extract all sources"
-msgstr "Re-extract all sources"
-
 #: packages/ui/src/agent-setup-model.ts
 msgid "Read a CV run's review: the draft waiting for your approval, its findings and what blocks approval"
 msgstr "Read a CV run's review: the draft waiting for your approval, its findings and what blocks approval"
@@ -7939,6 +7961,10 @@ msgstr "Reading your reviewed career profiles…"
 msgid "Reading…"
 msgstr "Reading…"
 
+#: packages/ui/src/profile-rebuild-card.tsx
+msgid "Reads every file again. Slower, and uses more model calls."
+msgstr "Reads every file again. Slower, and uses more model calls."
+
 #: packages/ui/src/career-evidence-card.tsx
 #: packages/ui/src/career-evidence.ts
 #: packages/ui/src/home-model.ts
@@ -7984,6 +8010,14 @@ msgstr "Reason for releasing"
 msgid "reasoning"
 msgstr "reasoning"
 
+#: packages/ui/src/profile-rebuild-card.tsx
+msgid "Rebuild your profile"
+msgstr "Rebuild your profile"
+
+#: packages/ui/src/profile-rebuild-card.tsx
+msgid "Rebuild…"
+msgstr "Rebuild…"
+
 #: apps/web/src/feedback.tsx
 #: apps/web/src/operator.tsx
 msgid "Recent errors"
@@ -7996,6 +8030,10 @@ msgstr "recent news"
 #: packages/ui/src/cover-letter-help.tsx
 msgid "Recommended"
 msgstr "Recommended"
+
+#: packages/ui/src/profile-rebuild-card.tsx
+msgid "Recommended. Reads again only the files that changed."
+msgstr "Recommended. Reads again only the files that changed."
 
 #: apps/web/src/feedback.tsx
 #: apps/web/src/operator.tsx
@@ -9389,6 +9427,10 @@ msgstr "Selecting accomplishments failed. The run went on without a selection."
 #: packages/ui/src/career-interview-panel.tsx
 msgid "Send"
 msgstr "Send"
+
+#: packages/ui/src/profile-rebuild-card.tsx
+msgid "Send and rebuild"
+msgstr "Send and rebuild"
 
 #: apps/web/src/feedback.tsx
 #: apps/web/src/help-menu.tsx
@@ -12042,6 +12084,10 @@ msgstr "Update in Career profile"
 msgid "Update profile"
 msgstr "Update profile"
 
+#: packages/ui/src/profile.tsx
+msgid "Update profile…"
+msgstr "Update profile…"
+
 #: packages/ui/src/profile-ledger.tsx
 msgid "Update the list"
 msgstr "Update the list"
@@ -12589,6 +12635,10 @@ msgstr "Where your files may disagree"
 #: packages/ui/src/cover-letter-annotated-screen.tsx
 msgid "Which fact backs it"
 msgstr "Which fact backs it"
+
+#: packages/ui/src/profile-rebuild-card.tsx
+msgid "Which files to read again"
+msgstr "Which files to read again"
 
 #: apps/web/src/records.tsx
 msgid "Who can open this candidate's file"

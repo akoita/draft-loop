@@ -13,6 +13,7 @@ import type {
   CanonicalCandidateProfileRecordResult,
 } from "./bridge.js";
 import type { CareerEvidenceCapabilities } from "./career-evidence.js";
+import { DisplayFold } from "./display-fold.js";
 import { useShowEverything } from "./display-preference.js";
 import type { CandidateProfileSelection } from "./model.js";
 import { providerDisplayName } from "./model-profile-presentation.js";
@@ -68,6 +69,7 @@ import {
   sourceCountLabel,
   truncateProfileText,
 } from "./profile-presentation.js";
+import { ProfileRebuildCard } from "./profile-rebuild-card.js";
 import { finishProfileReview, projectProfileFinish } from "./profile-review-finish.js";
 import {
   factCountLabel,
@@ -78,7 +80,6 @@ import {
 } from "./profile-review-navigation.js";
 import { defaultCareerProfileName, projectProfileStatus } from "./profile-status.js";
 import {
-  ProfileFullExtractionOption,
   ProfileGenerationAction,
   ProfileStatusSummary,
   ProfileVersionDetails,
@@ -1257,9 +1258,13 @@ export function ProfileWorkspace({
     });
   };
 
-  const derive = (): void => {
+  /** `approvedNow` is set when the person pressed Send on the Rebuild card, which is the approval. */
+  const derive = (approvedNow = false): void => {
     const generatingProfileId = generationProfileId;
-    if (!isCanonicalCandidateProfileId(generatingProfileId) || !providerTransmissionApproved)
+    if (
+      !isCanonicalCandidateProfileId(generatingProfileId) ||
+      !(providerTransmissionApproved || approvedNow)
+    )
       return;
     if (generatingProfileId !== profileId) setProfileId(generatingProfileId);
     setProviderTransmissionApproved(false);
@@ -1406,9 +1411,28 @@ export function ProfileWorkspace({
         }
         fixtureMode={fixtureMode}
         onApprovalChange={setProviderTransmissionApproved}
-        onDerive={derive}
+        onDerive={() => derive()}
       />
     </>
+  );
+  const rebuildCard = (label?: string) => (
+    <ProfileRebuildCard
+      {...(label === undefined ? {} : { label })}
+      busy={busy}
+      generating={generationStartedAt !== null}
+      disabled={!isCanonicalCandidateProfileId(generationProfileId)}
+      sourceCount={evidenceSourceCount}
+      providerName={
+        providerCompany === undefined ? undefined : providerDisplayName(providerCompany)
+      }
+      fixtureMode={fixtureMode}
+      fullExtraction={fullExtraction}
+      estimate={
+        fixtureMode ? null : <ProfileDerivationEstimateNote estimate={derivationEstimate} />
+      }
+      onFullExtractionChange={setFullExtraction}
+      onRebuild={() => derive(true)}
+    />
   );
   const openReview = (): void =>
     focusProfileSection(status.issueCount > 0 ? "profile-issues-title" : "profile-facts-title");
@@ -1433,7 +1457,11 @@ export function ProfileWorkspace({
         selected={selectedThisRecord}
       >
         {loading ? null : sendsFromTop ? (
-          generationAction(status.primaryAction === "update" ? "update" : "generate")
+          status.primaryAction === "update" ? (
+            rebuildCard(t`Update profile…`)
+          ) : (
+            generationAction("generate")
+          )
         ) : topFinish !== null ? (
           <ProfileFinishBox
             finish={topFinish}
@@ -1497,7 +1525,42 @@ export function ProfileWorkspace({
           disabled={busy || draftFacts !== record.facts || draftIssues !== record.issues}
         />
       )}
-      {record === null ? null : (
+      {record === null ? null : record.status === "reviewed" && !showEverything ? (
+        <DisplayFold className="profile-reviewed-facts">
+          <summary>
+            {t`Facts and issues of this version`}
+            <span className="profile-group-count"> · {factCountLabel(record.facts.length)}</span>
+          </summary>
+          <ProfileDetails
+            key={`${record.profileId}@${record.version}`}
+            record={record}
+            draftFacts={draftFacts}
+            draftIssues={draftIssues}
+            editable={editable}
+            busy={busy}
+            failureRecorded={currentOutcome.kind === "extraction-failure"}
+            usage={factUsage.controls ?? undefined}
+            onFactValueChange={(factId, value) =>
+              setDraftFacts((facts) =>
+                facts.map((fact) => (fact.id === factId ? { ...fact, value } : fact)),
+              )
+            }
+            onRemoveFact={(factId) =>
+              setDraftFacts((facts) => facts.filter((fact) => fact.id !== factId))
+            }
+            onIssueStatusChange={(issueId, nextStatus) =>
+              setDraftIssues((issues) =>
+                issues.map((issue) =>
+                  issue.id === issueId ? { ...issue, status: nextStatus } : issue,
+                ),
+              )
+            }
+            onSave={save}
+            onFinish={finish}
+            listsAccomplishments={listsAccomplishments}
+          />
+        </DisplayFold>
+      ) : (
         <ProfileDetails
           key={`${record.profileId}@${record.version}`}
           record={record}
@@ -1537,8 +1600,11 @@ export function ProfileWorkspace({
           profileVersion={record.version}
         />
       )}
-      <details className="profile-more">
-        <summary>{t`Details`}</summary>
+      <DisplayFold className="profile-more">
+        <summary>
+          {t`More options`}
+          <span className="profile-group-count"> · {t`other profiles, versions, rebuild`}</span>
+        </summary>
         <div className="profile-more-body">
           <div className="profile-controls">
             <label className="profile-id-label">
@@ -1668,16 +1734,13 @@ export function ProfileWorkspace({
             onChoose={loadVersion}
           />
           {record === null ? null : <ProfileVersionDetails record={record} history={history} />}
-          <ProfileFullExtractionOption
-            checked={fullExtraction}
-            disabled={busy}
-            onChange={setFullExtraction}
-          />
           {sendsFromTop || loading
             ? null
-            : generationAction(record === null ? "generate" : "update")}
+            : record === null
+              ? generationAction("generate")
+              : rebuildCard()}
         </div>
-      </details>
+      </DisplayFold>
     </section>
   );
 }
