@@ -83,7 +83,8 @@ export async function refuseModelCallsPaused(
     .send({
       error: {
         code: "model_calls_paused",
-        message: "AI features are paused for now. Your work is saved, and everything that does not use AI still works.",
+        message:
+          "AI features are paused for now. Your work is saved, and everything that does not use AI still works.",
       },
     });
 }
