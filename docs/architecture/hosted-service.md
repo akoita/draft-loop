@@ -795,9 +795,16 @@ The service sends a few plain emails through `@draft-loop/mail`
 | API    | A waitlist sign-up's confirmation link, `/#waitlist-confirm=<token>`                                       | `waitlist_confirm`        |
 | API    | The operator's reply to a feedback note, sent on their click and naming the note's `FB-` reference (#2878) | `feedback_reply`          |
 | Worker | The warning before an inactive beta account is erased (#2463)                                              | `beta_inactivity_warning` |
+| Worker | A CV run that reached the approval step, to members who turned the email on (#3409)                        | `run_awaiting_approval`   |
 
-- **Sender.** Brevo's transactional API, a French provider in the EU, as
-  plain text without tracking. The port (`MailSender`) hides the provider.
+- **Sender.** Brevo's transactional API, a French provider in the EU. The port
+  (`MailSender`) hides the provider.
+- **Format.** Each message goes as plain text plus the same words in a small
+  HTML part with no image. Links show only their host and path. Sent alone,
+  plain text gets Brevo's own HTML conversion, which mail filters score badly.
+- **Tracking.** Brevo adds an open pixel and rewrites links when tracking is on
+  in the Brevo account. The API cannot turn it off per message, so keep it off
+  in Brevo's transactional settings.
 - **Settings.** `DRAFT_LOOP_MAIL_FROM` (a sender on a domain Brevo has
   verified), `DRAFT_LOOP_MAIL_KEY_SECRET` (the Secret Manager version holding
   the API key) and `DRAFT_LOOP_PUBLIC_URL` (the only link a message carries).
