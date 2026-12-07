@@ -1,3 +1,4 @@
+import { documentLanguageLabel } from "@draft-loop/domain/document-language";
 import { t } from "@lingui/core/macro";
 import { type RefObject, useRef, useState } from "react";
 import type { ApplicationSummaryView } from "./application-contract.js";
@@ -7,6 +8,8 @@ import {
   JobLanguageProposal,
   proposedJobLanguage,
 } from "./application-language.js";
+import { ChosenForYou } from "./chosen-for-you.js";
+import { useDisplayPreference } from "./display-preference.js";
 import {
   emptyNewApplicationDraft,
   type NewApplicationDraft,
@@ -19,6 +22,8 @@ import {
 } from "./new-application-model.js";
 import { useModalFocusTrap } from "./review.js";
 import { ScreenHint } from "./screen-hint.js";
+import { redakloopDecides } from "./simple-path.js";
+import { simplePathDraft } from "./simple-path-application.js";
 
 export interface NewApplicationFormViewProps {
   readonly draft: NewApplicationDraft;
@@ -59,11 +64,19 @@ export function NewApplicationFormView({
   onFolderChange,
   languageChoice = false,
 }: NewApplicationFormViewProps) {
-  const problem = newApplicationProblem(draft);
+  // On the simple path Redakloop names the application and picks its language from the job when
+  // the person leaves them (#3609); the fields stay there to change.
+  const { preference } = useDisplayPreference();
+  const decidesName = redakloopDecides(preference.mode, "application-name");
+  const decidesLanguage = redakloopDecides(preference.mode, "cv-language");
+  const completed = decidesName ? simplePathDraft(draft, languageChoice && decidesLanguage) : draft;
+  const problem = newApplicationProblem(completed);
   const proposal =
     languageChoice && draft.jobKind === "text"
       ? proposedJobLanguage(draft.jobText, draft.language)
       : undefined;
+  const chosenLanguage =
+    decidesLanguage && proposal !== undefined && draft.language === "" ? proposal : undefined;
   const kindButton = (kind: NewApplicationJobKind, label: string) => (
     <button
       className="view-toggle-option"
@@ -100,13 +113,17 @@ export function NewApplicationFormView({
           >{t`Name the role and give its job posting. The application then opens on its three steps, starting with extracting and reviewing the requirements.`}</p>
           <p className="subtle">{t`Redakloop is tuned and tested on software and tech roles so far. It works for other jobs too, so check those drafts a little more closely. Support for more professions is on our roadmap.`}</p>
           <label className="new-application-field">
-            <span>{t`Name`}</span>
+            <span>{decidesName ? t`Name (optional)` : t`Name`}</span>
             <input
               type="text"
               value={draft.name}
               maxLength={120}
               disabled={busy}
-              placeholder={t`Company and role`}
+              placeholder={
+                decidesName && draft.name.trim() === "" && completed.name !== t`New application`
+                  ? completed.name
+                  : t`Company and role`
+              }
               onChange={(event) => onDraftChange({ ...draft, name: event.target.value })}
             />
           </label>
@@ -205,7 +222,13 @@ export function NewApplicationFormView({
                 disabled={busy}
                 onChange={(language) => onDraftChange({ ...draft, language })}
               />
-              {proposal === undefined ? null : (
+              {chosenLanguage !== undefined ? (
+                <ChosenForYou
+                  choices={[
+                    t`Written in ${documentLanguageLabel(chosenLanguage)}, like the job ad`,
+                  ]}
+                />
+              ) : proposal === undefined ? null : (
                 <JobLanguageProposal
                   language={proposal}
                   disabled={busy}
@@ -315,6 +338,7 @@ export function NewApplicationDialog({
   languageChoice = false,
 }: NewApplicationDialogProps) {
   const [draft, setDraft] = useState<NewApplicationDraft>(emptyNewApplicationDraft);
+  const { preference } = useDisplayPreference();
   const [folderId, setFolderId] = useState("");
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -326,11 +350,14 @@ export function NewApplicationDialog({
   useModalFocusTrap(true, dialogRef, close);
 
   const create = async () => {
-    if (creatingRef.current || newApplicationProblem(draft) !== null) return;
+    const completed = redakloopDecides(preference.mode, "application-name")
+      ? simplePathDraft(draft, languageChoice && redakloopDecides(preference.mode, "cv-language"))
+      : draft;
+    if (creatingRef.current || newApplicationProblem(completed) !== null) return;
     creatingRef.current = true;
     setCreating(true);
     setError(null);
-    const outcome = await submitNewApplication(draft, createApplication, folderId);
+    const outcome = await submitNewApplication(completed, createApplication, folderId);
     creatingRef.current = false;
     if (outcome.kind === "created") {
       onClose();
