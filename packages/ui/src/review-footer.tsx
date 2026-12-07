@@ -358,6 +358,8 @@ export interface ReviewFooterProps {
     readonly reason: string;
     readonly onReasonChange: (reason: string) => void;
     readonly disabled: boolean;
+    /** True while the approval it sent runs, so the button says so. */
+    readonly pending?: boolean;
     readonly onSubmit: (reason: string) => void;
   } | null;
   /** The check before approving a draft that is not ready with "left out" findings set aside. */
@@ -454,7 +456,9 @@ export function ApprovalOverrideEditor({
           type="button"
           disabled={override.disabled || override.reason.trim() === ""}
           onClick={submit}
-        >{t`Approve with override`}</button>
+        >
+          {override.pending === true ? t`Approving…` : t`Approve with override`}
+        </button>
       </div>
     </section>
   );

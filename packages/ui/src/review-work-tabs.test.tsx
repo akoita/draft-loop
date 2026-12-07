@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { ApprovalReadiness } from "./approval-readiness.js";
 import type { CoverageAssessmentView, ReviewCoverageView } from "./coverage-contract.js";
+import { DisplayPreferenceProvider } from "./display-preference.js";
 import { createFixtureReviewState, type ReviewScreenState } from "./model.js";
 import { findingQueueCounts, ReviewWorkspace } from "./review.js";
 import { type FooterBlockerKind, footerBlocker } from "./review-footer.js";
@@ -316,8 +317,13 @@ describe("review work tabs", () => {
 });
 
 describe("work tabs in the review workspace", () => {
+  // The detailed view: the simple path names its own next step in the What now box.
   function render(state: ReviewScreenState): string {
-    return renderToStaticMarkup(<ReviewWorkspace state={state} onAction={() => undefined} />);
+    return renderToStaticMarkup(
+      <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+        <ReviewWorkspace state={state} onAction={() => undefined} />
+      </DisplayPreferenceProvider>,
+    );
   }
 
   it("opens on Findings with the counts in both tab labels", () => {

@@ -439,7 +439,11 @@ describe("desktop trust-centered review", () => {
         ],
       },
     };
-    const html = renderToStaticMarkup(<ReviewWorkspace state={state} onAction={() => undefined} />);
+    const html = renderToStaticMarkup(
+      <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+        <ReviewWorkspace state={state} onAction={() => undefined} />
+      </DisplayPreferenceProvider>,
+    );
 
     expect(html).toContain("Final CV checks block approval");
     expect(html).toContain("Relevance score 0%; 80% required");

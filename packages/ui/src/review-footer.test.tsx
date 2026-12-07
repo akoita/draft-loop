@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { approvalBlockerId } from "./approval-gate-focus.js";
 import type { ApprovalReadiness, ApprovalReadinessBlocker } from "./approval-readiness.js";
+import { DisplayPreferenceProvider } from "./display-preference.js";
 import { createFixtureReviewState, type ReviewScreenState } from "./model.js";
 import { ReviewWorkspace } from "./review.js";
 import {
@@ -491,7 +492,11 @@ describe("the review footer in the workspace", () => {
       ...reviewed,
       approvalReadiness: relevanceBlocked,
     };
-    const html = renderToStaticMarkup(<ReviewWorkspace state={state} onAction={() => undefined} />);
+    const html = renderToStaticMarkup(
+      <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+        <ReviewWorkspace state={state} onAction={() => undefined} />
+      </DisplayPreferenceProvider>,
+    );
     expect(html).toContain(">Not ready: relevance 22% (80% needed)</p>");
     expect(html).toContain(">Approve with override…</button>");
   });

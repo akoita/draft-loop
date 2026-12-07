@@ -28,6 +28,7 @@ import { approvalSetAside } from "./approval-set-aside-model.js";
 import { AutopilotToggle } from "./autopilot-toggle.js";
 import { CompareSplitHandle, useCompareSplit } from "./compare-split.js";
 import { countedNouns } from "./counted-nouns.js";
+import { relevanceScope } from "./coverage-kinds.js";
 import { RequirementCoveragePanel } from "./coverage-panel.js";
 import { DisplayFold, useDisplayFold } from "./display-fold.js";
 import { useDisplayPreference } from "./display-preference.js";
@@ -122,6 +123,7 @@ import type { PendingReviewAction } from "./review-dispatch.js";
 import { reviewEndBox, reviewEndBoxListsGaps, reviewEndBoxText } from "./review-end-box.js";
 import { ReviewEndBoxView } from "./review-end-box-view.js";
 import {
+  compactReadinessBlockers,
   footerBlocker,
   MISSING_EXPORT_LABEL,
   ReviewFooter,
@@ -1490,7 +1492,14 @@ export function ReviewWorkspace({
             text: reviewEndBoxText(endBox, false).title,
             tone: "neutral" as const,
           }
-        : null;
+        : // The box names the failing checks in plain words; their codes stay under Details (#3650).
+          endBox?.kind === "checks"
+          ? {
+              kind: "final-checks" as const,
+              text: reviewEndBoxText(endBox, false).title,
+              tone: "warning" as const,
+            }
+          : null;
   const previousNeedsActionCount = useRef(queueCounts.needsAction);
   const policyConfirmed =
     confirmedPolicyFingerprint === state.providerTransmissionPreflight.fingerprint;
@@ -3227,6 +3236,14 @@ export function ReviewWorkspace({
               busy={pendingReviewAction !== null}
               disabled={endBoxDisabled}
               onAction={runEndBoxAction}
+              checkReasons={
+                endBox.kind === "checks" && approvalReadiness !== null
+                  ? compactReadinessBlockers(
+                      approvalReadiness.blockers,
+                      relevanceScope(state.coverage),
+                    )
+                  : []
+              }
               newReview={
                 readOnly || endBox.kind !== "ended"
                   ? null
@@ -4311,6 +4328,7 @@ export function ReviewWorkspace({
                     onReasonChange: (reason) =>
                       setReadinessOverrideDraft({ key: readinessOverrideKey, reason }),
                     disabled: pendingReviewAction !== null,
+                    pending: pendingReviewAction?.action === "approve",
                     onSubmit: (reason) =>
                       onAction({ type: "approve", readinessOverrideRationale: reason }),
                   }
