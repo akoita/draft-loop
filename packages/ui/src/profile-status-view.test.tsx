@@ -38,7 +38,7 @@ const needsReview: ProfileStatus = {
   issueCount: 2,
   primaryAction: "review",
   label: "Needs review: 2 issues",
-  detail: "Resolve or acknowledge each open issue, save, then mark the profile reviewed.",
+  detail: "Check the issues below, then finish the review.",
 };
 
 /** Visible text only: tags, attributes and the visually hidden status prefix removed. */

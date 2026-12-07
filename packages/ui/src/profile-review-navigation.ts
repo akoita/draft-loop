@@ -2,14 +2,8 @@ import type {
   CanonicalCandidateProfileFactCategory,
   CanonicalCandidateProfileIssueStatus,
 } from "@draft-loop/domain";
-import { t } from "@lingui/core/macro";
-import type {
-  CanonicalCandidateProfileFactResult,
-  CanonicalCandidateProfileIssueResult,
-  CanonicalCandidateProfileRecordResult,
-} from "./bridge.js";
+import type { CanonicalCandidateProfileFactResult } from "./bridge.js";
 import { countedNouns } from "./counted-nouns.js";
-import { canReviewCanonicalCandidateProfile } from "./profile-outcome.js";
 import { humanizeProfileFieldLabel } from "./profile-presentation.js";
 
 /** Pure helpers that keep a large canonical profile quick to review: folding, filtering, hints. */
@@ -91,39 +85,4 @@ export function projectProfileFactCategories(
 
 export function profileIssueGroupStartsOpen(status: CanonicalCandidateProfileIssueStatus): boolean {
   return status === "open";
-}
-
-function openIssueCount(issues: readonly CanonicalCandidateProfileIssueResult[]): number {
-  return issues.filter((issue) => issue.status === "open").length;
-}
-
-/** Explain why "Mark latest draft reviewed" is disabled, or null when it is enabled or busy. */
-export function profileReviewBlockedReason({
-  record,
-  draftFacts,
-  draftIssues,
-  editable,
-  busy,
-}: {
-  readonly record: CanonicalCandidateProfileRecordResult;
-  readonly draftFacts: readonly CanonicalCandidateProfileFactResult[];
-  readonly draftIssues: readonly CanonicalCandidateProfileIssueResult[];
-  readonly editable: boolean;
-  readonly busy: boolean;
-}): string | null {
-  if (busy) return null;
-  if (editable && canReviewCanonicalCandidateProfile(record, draftFacts, draftIssues)) return null;
-  if (record.status === "reviewed") return t`This version is already reviewed.`;
-  if (!editable) return t`Only the latest draft can be marked reviewed.`;
-  if (record.facts.length === 0 || draftFacts.length === 0) return t`There are no facts to review.`;
-  const draftOpen = openIssueCount(draftIssues);
-  if (draftOpen > 0) {
-    return draftOpen === 1
-      ? "1 issue is still open. Acknowledge or resolve it, then save."
-      : t`${draftOpen} issues are still open. Acknowledge or resolve them, then save.`;
-  }
-  if (openIssueCount(record.issues) > 0) {
-    return t`Save your issue decisions before marking the draft reviewed.`;
-  }
-  return null;
 }

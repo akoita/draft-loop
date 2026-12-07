@@ -29,8 +29,15 @@ On every server: self-hosted, hosted and the desktop client over it.
    and otherwise may be used on a CV. Pay and reasons for leaving go in the
    **Employment detail** section, which starts as interview-only: interview
    guides may use them, CVs never do unless you change the level.
-4. Resolve or acknowledge open issues, then mark the draft reviewed. The page
-   says when the profile is behind the evidence.
+4. Finish the review. A **What now** box at the top says where the review
+   stands and offers one action, **Finish and list my accomplishments** (or
+   **Finish review** where accomplishments are not listed). It saves your
+   edits and issue decisions, marks the draft reviewed and queues the
+   accomplishment list, one model call. In Guided and Standard display, open
+   issues are kept as they are (acknowledged) when you finish; with Show
+   everything, each open issue needs an answer first. **Save for later**
+   saves edits without finishing. The page says when the profile is behind
+   the evidence.
 
 Cover letters and interview guides draw on the last reviewed version. A newer
 draft is used once you review it, and a new draft says when one waits. Before
@@ -56,8 +63,9 @@ never-say, and its suggestions wait in the same box. Only you decide
 On the hosted service, the **Accomplishments** section lists what your
 reviewed profile's evidence supports, role by role: what you did, your part,
 its scale, its outcome and why it mattered. A quoted value shows your
-evidence's words; an inferred one is labelled. **List my accomplishments**
-queues a build, which counts as one model call, and **Update the list**
+evidence's words; an inferred one is labelled. Finishing the review queues
+the first build, which counts as one model call. **List my accomplishments**
+starts one by hand when that did not start, and **Update the list**
 appears once a newer review makes it stale. Each accomplishment can be
 corrected in your own words, marked wrong (it is then never used), or limited
 to interviews or never; each save keeps the earlier version.

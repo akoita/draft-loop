@@ -96,8 +96,8 @@ export function projectProfileStatus({
           issueCount === 0 ? t`Needs review` : t`Needs review: ${countedNouns.issue(issueCount)}`,
         detail:
           issueCount === 0
-            ? t`Save your issue decisions, then mark the profile reviewed.`
-            : t`Resolve or acknowledge each open issue, save, then mark the profile reviewed.`,
+            ? t`Finish the review so applications can use this profile.`
+            : t`Check the issues below, then finish the review.`,
       };
     }
     case "draft-review":
@@ -106,7 +106,7 @@ export function projectProfileStatus({
         issueCount: 0,
         primaryAction: "review",
         label: t`Needs review`,
-        detail: t`Check the facts below, then mark the profile reviewed so applications can use it.`,
+        detail: t`Check the facts below, then finish the review so applications can use it.`,
       };
     case "reviewed":
       break;

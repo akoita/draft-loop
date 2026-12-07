@@ -371,6 +371,11 @@ msgstr "{0} exports were not imported because their files were missing."
 msgid "{0} for {price}"
 msgstr "{0} for {price}"
 
+#. placeholder {0}: countedNouns.issue(open)
+#: packages/ui/src/profile-review-finish.ts
+msgid "{0} found in your files will be kept as they are. You can look at them first, or finish now."
+msgstr "{0} found in your files will be kept as they are. You can look at them first, or finish now."
+
 #. placeholder {0}: countedNouns.sourceFile(legacySourceCount)
 #: packages/ui/src/home-model.ts
 msgid "{0} in this workspace"
@@ -390,6 +395,11 @@ msgstr "{0} known gaps settled in review: {reasons}"
 #: apps/web/src/credits-model.ts
 msgid "{0} left"
 msgstr "{0} left"
+
+#. placeholder {0}: countedNouns.issue(open)
+#: packages/ui/src/profile-review-finish.ts
+msgid "{0} left to acknowledge or resolve."
+msgstr "{0} left to acknowledge or resolve."
 
 #. placeholder {0}: modelCompanyLabels()[company]
 #. placeholder {1}: editMode ? "a model list is optional for saving settings." : "this does not stop the workspace being created."
@@ -735,10 +745,6 @@ msgstr "{counts} Runs start from these requirements."
 #: packages/ui/src/review-run-status.ts
 msgid "{doing} {until} Approval and export open after that."
 msgstr "{doing} {until} Approval and export open after that."
-
-#: packages/ui/src/profile-review-navigation.ts
-msgid "{draftOpen} issues are still open. Acknowledge or resolve them, then save."
-msgstr "{draftOpen} issues are still open. Acknowledge or resolve them, then save."
 
 #: apps/web/src/operator-trace.tsx
 msgid "{duration} s"
@@ -2395,8 +2401,12 @@ msgid "Check that the selected career evidence includes the facts you need, then
 msgstr "Check that the selected career evidence includes the facts you need, then retry. Retrying sends your selected career evidence again and may use provider credits."
 
 #: packages/ui/src/profile-status.ts
-msgid "Check the facts below, then mark the profile reviewed so applications can use it."
-msgstr "Check the facts below, then mark the profile reviewed so applications can use it."
+msgid "Check the facts below, then finish the review so applications can use it."
+msgstr "Check the facts below, then finish the review so applications can use it."
+
+#: packages/ui/src/profile-status.ts
+msgid "Check the issues below, then finish the review."
+msgstr "Check the issues below, then finish the review."
 
 #. placeholder {0}: item.unsupported_numbers.join(", ")
 #: apps/web/src/application-material.tsx
@@ -3930,6 +3940,10 @@ msgstr "Everyone in your team can already open it."
 msgid "Everything for analysis"
 msgstr "Everything for analysis"
 
+#: packages/ui/src/profile-review-finish.ts
+msgid "Everything is checked. Finish so new applications use this profile."
+msgstr "Everything is checked. Finish so new applications use this profile."
+
 #: apps/web/src/screening.tsx
 msgid "Everything is released. Start the run again."
 msgstr "Everything is released. Start the run again."
@@ -4275,6 +4289,18 @@ msgstr "Findings in the draft margin"
 msgid "Findings queue"
 msgstr "Findings queue"
 
+#: packages/ui/src/profile-review-finish.ts
+msgid "Finish and list my accomplishments"
+msgstr "Finish and list my accomplishments"
+
+#: packages/ui/src/profile-review-finish.ts
+msgid "Finish review"
+msgstr "Finish review"
+
+#: packages/ui/src/profile-status.ts
+msgid "Finish the review so applications can use this profile."
+msgstr "Finish the review so applications can use this profile."
+
 #: packages/ui/src/review.tsx
 msgid "Finish the three steps in order."
 msgstr "Finish the three steps in order."
@@ -4290,6 +4316,14 @@ msgstr "Finished"
 #: apps/web/src/operator-funnel.tsx
 msgid "Finished a draft"
 msgstr "Finished a draft"
+
+#: packages/ui/src/profile.tsx
+msgid "Finishing your profile…"
+msgstr "Finishing your profile…"
+
+#: packages/ui/src/profile-finish-box.tsx
+msgid "Finishing…"
+msgstr "Finishing…"
 
 #: packages/ui/src/workspace-setup.tsx
 msgid "First steps"
@@ -5572,6 +5606,10 @@ msgstr "Long"
 msgid "Long or pasted job pages can be split into reviewable requirements with your writing model."
 msgstr "Long or pasted job pages can be split into reviewable requirements with your writing model."
 
+#: packages/ui/src/profile-finish-box.tsx
+msgid "Look at the issues"
+msgstr "Look at the issues"
+
 #: packages/ui/src/help-ask.tsx
 msgid "Looking for an answer…"
 msgstr "Looking for an answer…"
@@ -5620,10 +5658,6 @@ msgstr "Mark as wrong"
 #: packages/ui/src/review.tsx
 msgid "Mark every word that changed since the previous version"
 msgstr "Mark every word that changed since the previous version"
-
-#: packages/ui/src/profile.tsx
-msgid "Mark latest draft reviewed"
-msgstr "Mark latest draft reviewed"
 
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Mark reviewed"
@@ -6923,10 +6957,6 @@ msgstr "Only the first sources are listed."
 #: packages/ui/src/job-requirements-extraction.tsx
 msgid "Only the job description is sent. Your career evidence is not sent. Nothing is sent until you choose Extract."
 msgstr "Only the job description is sent. Your career evidence is not sent. Nothing is sent until you choose Extract."
-
-#: packages/ui/src/profile-review-navigation.ts
-msgid "Only the latest draft can be marked reviewed."
-msgstr "Only the latest draft can be marked reviewed."
 
 #: apps/web/src/operator-trace.tsx
 #: packages/ui/src/review.tsx
@@ -8435,10 +8465,6 @@ msgstr "Resize the compare columns"
 msgid "Resolve or acknowledge draft issues and save the issue decisions before review."
 msgstr "Resolve or acknowledge draft issues and save the issue decisions before review."
 
-#: packages/ui/src/profile-status.ts
-msgid "Resolve or acknowledge each open issue, save, then mark the profile reviewed."
-msgstr "Resolve or acknowledge each open issue, save, then mark the profile reviewed."
-
 #. placeholder {0}: countedNouns.blockingFinding(blockingFindings.length)
 #: packages/ui/src/review.tsx
 msgid "Resolve or override {0} before approval."
@@ -9072,9 +9098,9 @@ msgstr "Save changes"
 msgid "Save corrections"
 msgstr "Save corrections"
 
-#: packages/ui/src/profile.tsx
-msgid "Save draft edits"
-msgstr "Save draft edits"
+#: packages/ui/src/profile-finish-box.tsx
+msgid "Save for later"
+msgstr "Save for later"
 
 #: packages/ui/src/connected-agents.tsx
 msgid "Save limit"
@@ -9125,14 +9151,6 @@ msgstr "Save to"
 msgid "Save to career evidence"
 msgstr "Save to career evidence"
 
-#: packages/ui/src/profile-review-navigation.ts
-msgid "Save your issue decisions before marking the draft reviewed."
-msgstr "Save your issue decisions before marking the draft reviewed."
-
-#: packages/ui/src/profile-status.ts
-msgid "Save your issue decisions, then mark the profile reviewed."
-msgstr "Save your issue decisions, then mark the profile reviewed."
-
 #. placeholder {0}: formatDateTime(props.savedLetter.createdAt) ?? props.savedLetter.createdAt
 #. placeholder {0}: formatDateTime(savedLetter.createdAt) ?? savedLetter.createdAt
 #: packages/ui/src/cover-letter-annotated-screen.tsx
@@ -9168,6 +9186,14 @@ msgstr "Saved profiles"
 msgid "saved."
 msgstr "saved."
 
+#: packages/ui/src/profile-review-finish.ts
+msgid "Saves your choices and marks the profile reviewed."
+msgstr "Saves your choices and marks the profile reviewed."
+
+#: packages/ui/src/profile-review-finish.ts
+msgid "Saves your choices, marks the profile reviewed and lists your accomplishments (one model call)."
+msgstr "Saves your choices, marks the profile reviewed and lists your accomplishments (one model call)."
+
 #: packages/ui/src/review.tsx
 msgid "Saving"
 msgstr "Saving"
@@ -9175,10 +9201,6 @@ msgstr "Saving"
 #: packages/ui/src/writing-policy-editor.tsx
 msgid "Saving creates a new version and applies it to future runs."
 msgstr "Saving creates a new version and applies it to future runs."
-
-#: packages/ui/src/profile.tsx
-msgid "Saving profile…"
-msgstr "Saving profile…"
 
 #: packages/ui/src/run-comparison.tsx
 msgid "Saving the comparison…"
@@ -11285,10 +11307,6 @@ msgstr "The writing policy is too large; use at most 64 KiB."
 msgid "Theme: {0}. Activate to switch to {1}."
 msgstr "Theme: {0}. Activate to switch to {1}."
 
-#: packages/ui/src/profile-review-navigation.ts
-msgid "There are no facts to review."
-msgstr "There are no facts to review."
-
 #: apps/web/src/credits-model.ts
 msgid "There are not enough credits left for this run."
 msgstr "There are not enough credits left for this run."
@@ -11410,6 +11428,10 @@ msgstr "This deletes every document, job application, draft, profile and work jo
 msgid "This demo splits the job text into reviewable requirements with local fixtures. Nothing is sent to a provider."
 msgstr "This demo splits the job text into reviewable requirements with local fixtures. Nothing is sent to a provider."
 
+#: packages/ui/src/profile-review-finish.ts
+msgid "This draft has no facts. Restore at least one, or build the profile again."
+msgstr "This draft has no facts. Restore at least one, or build the profile again."
+
 #: packages/ui/src/review.tsx
 msgid "This draft is approved and exported as it is."
 msgstr "This draft is approved and exported as it is."
@@ -11475,6 +11497,10 @@ msgstr "This is a free test version: it can stop at any time, and we will make a
 msgid "This is an earlier run. Open the latest run to change it."
 msgstr "This is an earlier run. Open the latest run to change it."
 
+#: packages/ui/src/profile-review-finish.ts
+msgid "This is an older version. Open the latest one to finish the review."
+msgstr "This is an older version. Open the latest one to finish the review."
+
 #: apps/web/src/http-bridge.ts
 msgid "This is not available on the hosted service yet."
 msgstr "This is not available on the hosted service yet."
@@ -11535,6 +11561,10 @@ msgstr "This paragraph opens like an earlier one: vary the start."
 #: packages/ui/src/model-profile-budget.tsx
 msgid "This profile does not have supported public pricing metadata for the displayed estimate scope."
 msgstr "This profile does not have supported public pricing metadata for the displayed estimate scope."
+
+#: packages/ui/src/profile-review-finish.ts
+msgid "This profile is reviewed. New applications use it."
+msgstr "This profile is reviewed. New applications use it."
 
 #: packages/ui/src/profile-outcome.ts
 msgid "This profile version has no facts to review. Check the selected career evidence before retrying."
@@ -11702,10 +11732,6 @@ msgstr "This topic is no longer being discussed. Reload to see where it stands."
 #: packages/ui/src/profile-status.ts
 msgid "This version has no facts. Check your career evidence, then try again."
 msgstr "This version has no facts. Check your career evidence, then try again."
-
-#: packages/ui/src/profile-review-navigation.ts
-msgid "This version is already reviewed."
-msgstr "This version is already reviewed."
 
 #: packages/ui/src/application-setup-summary.tsx
 #: packages/ui/src/home-model.ts
@@ -12414,6 +12440,10 @@ msgstr "What leads"
 #: apps/web/src/operator.tsx
 msgid "What members tell you, the beta's waitlist, its invites and a run's trace. Each invite and trace read is written to the audit log. The lists update every 30 seconds."
 msgstr "What members tell you, the beta's waitlist, its invites and a run's trace. Each invite and trace read is written to the audit log. The lists update every 30 seconds."
+
+#: packages/ui/src/profile-finish-box.tsx
+msgid "What now"
+msgstr "What now"
 
 #: packages/ui/src/career-flow.tsx
 msgid "What Redakloop builds, you check"
