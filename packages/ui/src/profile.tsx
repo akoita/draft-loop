@@ -1183,7 +1183,7 @@ export function ProfileWorkspace({
       setHistory(listing.versions);
       setLoadedProfileId(summary.profileId);
       applyRecord(selected);
-      setStatusMessage(t`Loaded reviewed profile version ${summary.version} locally.`);
+      setStatusMessage(t`Now using reviewed version ${summary.version}.`);
     } catch {
       if (!current()) return;
       catalogChoiceRef.current = null;
@@ -1248,7 +1248,8 @@ export function ProfileWorkspace({
         setHistory(listing.versions);
         setLoadedProfileId(id);
         applyRecord(loaded);
-        setStatusMessage(t`Loaded saved profile ${id} version ${loaded.version} locally.`);
+        // Opening a saved profile is not news: the status line stays for what the person did.
+        setStatusMessage("");
       } catch {
         if (!current()) return;
         setLoadedProfileId(null);
