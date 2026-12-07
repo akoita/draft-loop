@@ -5205,6 +5205,10 @@ msgstr "Il est vide."
 msgid "It joins facts from different roles."
 msgstr "Elle réunit des faits de postes différents."
 
+#: packages/ui/src/review-end-box.ts
+msgid "It stopped before handing you its last reviewed draft. Open it to approve that draft; nothing more is spent."
+msgstr "Elle s’est arrêtée avant de vous remettre son dernier brouillon relu. Ouvrez-la pour approuver ce brouillon ; rien de plus n’est dépensé."
+
 #: packages/ui/src/activity-notices-model.ts
 msgid "It will not recover on its own. Open it to see why."
 msgstr "Elle ne reprendra pas d’elle-même. Ouvrez-la pour savoir pourquoi."
@@ -7142,6 +7146,10 @@ msgstr "Ouvrir l’accueil"
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Open issues ("
 msgstr "Problèmes ouverts ("
+
+#: packages/ui/src/review-end-box.ts
+msgid "Open it for approval"
+msgstr "L’ouvrir pour approbation"
 
 #: packages/ui/src/knowledge.tsx
 msgid "Open knowledge store"
@@ -11774,6 +11782,10 @@ msgstr "Cette relecture s’est arrêtée avant l’approbation"
 #: packages/ui/src/review-no-draft.ts
 msgid "This review stopped before it wrote a draft. Start a new review from Run details."
 msgstr "Cette relecture s’est arrêtée avant d’écrire un brouillon. Démarrez une nouvelle relecture depuis Détails de l’exécution."
+
+#: packages/ui/src/review-end-box.ts
+msgid "This review used its budget"
+msgstr "Cette relecture a utilisé son budget"
 
 #: packages/ui/src/review.tsx
 msgid "This review was interrupted when the previous app session ended. Resume it to continue from the durable step, or stop it without losing history."

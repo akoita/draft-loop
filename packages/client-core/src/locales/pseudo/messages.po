@@ -5210,6 +5210,10 @@ msgstr ""
 msgid "It joins facts from different roles."
 msgstr ""
 
+#: packages/ui/src/review-end-box.ts
+msgid "It stopped before handing you its last reviewed draft. Open it to approve that draft; nothing more is spent."
+msgstr ""
+
 #: packages/ui/src/activity-notices-model.ts
 msgid "It will not recover on its own. Open it to see why."
 msgstr ""
@@ -7146,6 +7150,10 @@ msgstr ""
 
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Open issues ("
+msgstr ""
+
+#: packages/ui/src/review-end-box.ts
+msgid "Open it for approval"
 msgstr ""
 
 #: packages/ui/src/knowledge.tsx
@@ -11778,6 +11786,10 @@ msgstr ""
 
 #: packages/ui/src/review-no-draft.ts
 msgid "This review stopped before it wrote a draft. Start a new review from Run details."
+msgstr ""
+
+#: packages/ui/src/review-end-box.ts
+msgid "This review used its budget"
 msgstr ""
 
 #: packages/ui/src/review.tsx

@@ -1464,7 +1464,10 @@ export function ReviewWorkspace({
       setReadinessOverrideOpen(true);
       return;
     }
-    if (endBox.kind !== "ready") return;
+    if (endBox.kind === "ended") {
+      if (endBox.reopens) onAction({ type: "resume" });
+      return;
+    }
     if (endBoxPendingGaps.length > 0 && onMarkKnownGaps !== undefined) {
       approveAfterGaps.current = true;
       onMarkKnownGaps(endBoxPendingGaps);
