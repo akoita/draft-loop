@@ -1939,6 +1939,7 @@ msgid "Approving keeps these requirements in the run history as known gaps."
 msgstr "En approuvant, ces exigences restent dans l’historique comme lacunes connues."
 
 #: packages/ui/src/review-end-box-view.tsx
+#: packages/ui/src/review-footer.tsx
 msgid "Approving…"
 msgstr "Approbation…"
 
@@ -12675,6 +12676,10 @@ msgstr "Ce que l’agent peut faire"
 #: packages/ui/src/work-journal-panel.tsx
 msgid "What the candidate did"
 msgstr "Ce que le candidat a fait"
+
+#: packages/ui/src/review-end-box-view.tsx
+msgid "What the checks found"
+msgstr "Ce que les vérifications ont trouvé"
 
 #: packages/ui/src/run-details.tsx
 msgid "What the critic asked to change"

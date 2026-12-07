@@ -31,6 +31,11 @@ const gapsOnly: ReviewScreenState = {
   },
 };
 
+function must<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("missing fixture value");
+  return value;
+}
+
 function render(state: ReviewScreenState, mode: "guided" | "everything"): string {
   return renderToStaticMarkup(
     <DisplayPreferenceProvider value={{ preference: { mode, guideHidden: false } }}>
@@ -97,5 +102,24 @@ describe("the end of the review on the simple path (#3637)", () => {
     const html = render({ ...gapsOnly, state: "stopped" }, "guided");
     expect(html).toMatch(/class="button button-primary"[^>]*>Start a new review<\/button>/u);
     expect(html).toContain("Leave it as it is");
+  });
+
+  it("names failing checks plainly and folds their codes under the box", () => {
+    const html = render(
+      {
+        ...gapsOnly,
+        approvalReadiness: {
+          ...must(gapsOnly.approvalReadiness),
+          blockers: [
+            { code: "deterministic-error", check: "uncovered-requirement" },
+            { code: "report-error" },
+          ],
+        } as NonNullable<ReviewScreenState["approvalReadiness"]>,
+      },
+      "guided",
+    );
+    expect(html).toContain("One last check before you approve");
+    expect(html).toContain("What the checks found");
+    expect(html).not.toContain("Not ready:");
   });
 });

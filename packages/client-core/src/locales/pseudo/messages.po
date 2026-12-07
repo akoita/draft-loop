@@ -1945,6 +1945,7 @@ msgid "Approving keeps these requirements in the run history as known gaps."
 msgstr ""
 
 #: packages/ui/src/review-end-box-view.tsx
+#: packages/ui/src/review-footer.tsx
 msgid "Approving…"
 msgstr ""
 
@@ -12679,6 +12680,10 @@ msgstr ""
 
 #: packages/ui/src/work-journal-panel.tsx
 msgid "What the candidate did"
+msgstr ""
+
+#: packages/ui/src/review-end-box-view.tsx
+msgid "What the checks found"
 msgstr ""
 
 #: packages/ui/src/run-details.tsx

@@ -28,6 +28,7 @@ export function ReviewEndBoxView({
   disabled,
   onAction,
   newReview = null,
+  checkReasons = [],
 }: {
   readonly box: ReviewEndBox;
   readonly downloads: boolean;
@@ -37,6 +38,8 @@ export function ReviewEndBoxView({
   readonly onAction: () => void;
   /** For an ended review: start a new one. Null where no new review can start here. */
   readonly newReview?: ReviewEndNewReview | null;
+  /** For the checks box: what still fails, in the checks' own words, folded under Details. */
+  readonly checkReasons?: readonly string[];
 }) {
   const [left, setLeft] = useState(false);
   const text = reviewEndBoxText(box, downloads);
@@ -108,11 +111,21 @@ export function ReviewEndBoxView({
             disabled={busy || disabled}
             onClick={onAction}
           >
-            {busy && box.kind === "ready" ? t`Approving…` : text.action}
+            {busy && (box.kind === "ready" || box.kind === "checks") ? t`Approving…` : text.action}
           </button>
         </div>
       )}
       {text.effect === null ? null : <p className="profile-finish-effect">{text.effect}</p>}
+      {box.kind !== "checks" || checkReasons.length === 0 ? null : (
+        <details className="review-end-reasons">
+          <summary>{t`What the checks found`}</summary>
+          <ul>
+            {checkReasons.map((reason) => (
+              <li key={reason}>{reason}</li>
+            ))}
+          </ul>
+        </details>
+      )}
       {gapsHeading === null || (box.kind !== "ready" && box.kind !== "points") ? null : (
         <div className="review-end-gaps">
           <h3>{gapsHeading}</h3>
