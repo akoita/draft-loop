@@ -9,7 +9,11 @@ import {
   validateLedgerInput,
 } from "./accomplishment-ledger-contract.js";
 import type { CanonicalCandidateProfileFactResult, CapabilityPort } from "./bridge.js";
-import { ledgerEntryCorrections, ProfileLedgerView } from "./profile-ledger.js";
+import {
+  ledgerEntryCorrections,
+  ledgerPendingReadDelayMs,
+  ProfileLedgerView,
+} from "./profile-ledger.js";
 import { ledgerBuildMessage, ledgerRoleGroups } from "./profile-ledger-model.js";
 
 const provenance = {
@@ -234,5 +238,20 @@ describe("correcting the ledger on the career profile", () => {
         corrections: [{ kind: "correct", entryId: "e1", field: "skills", value: "x" }],
       }),
     ).toBe(undefined);
+  });
+});
+
+describe("reading a pending build again", () => {
+  it("keeps reading for about 30 minutes, often at first", () => {
+    expect(ledgerPendingReadDelayMs(0)).toBe(5_000);
+    expect(ledgerPendingReadDelayMs(12)).toBe(15_000);
+    let waited = 0;
+    let reads = 0;
+    for (let delay = ledgerPendingReadDelayMs(reads); delay !== undefined; reads += 1) {
+      waited += delay;
+      delay = ledgerPendingReadDelayMs(reads + 1);
+    }
+    expect(waited).toBeGreaterThanOrEqual(30 * 60_000);
+    expect(waited).toBeLessThan(31 * 60_000);
   });
 });
