@@ -127,6 +127,7 @@ export async function sendApprovalEmails(
           };
     const mail: MailMessage = {
       to: recipient.email,
+      lang: recipient.locale,
       ...message,
       ...(headers === undefined ? {} : { headers }),
     };

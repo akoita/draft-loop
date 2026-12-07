@@ -5,6 +5,7 @@ import {
   createBrevoMailSender,
   loggedMailSender,
   MailSendError,
+  plainTextToHtml,
   readMailConfig,
 } from "./index.js";
 
@@ -48,7 +49,7 @@ describe("readMailConfig", () => {
 });
 
 describe("the Brevo sender", () => {
-  it("posts plain text with the key in a header", async () => {
+  it("posts the plain text and its HTML part, with the key in a header", async () => {
     const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(new Response("{}", { status: 201 }));
     const send = createBrevoMailSender({
       from: "beta@mail.example.test",
@@ -65,6 +66,7 @@ describe("the Brevo sender", () => {
       sender: { email: "beta@mail.example.test", name: "Redakloop" },
       to: [{ email: "owner@example.test" }],
       subject: "Hi",
+      htmlContent: plainTextToHtml("Body", "en"),
       textContent: "Body",
     });
   });

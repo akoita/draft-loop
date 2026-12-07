@@ -87,6 +87,7 @@ describe("the approval email", () => {
       "A CV is waiting for your approval in Redakloop",
       "Un CV attend votre validation sur Redakloop",
     ]);
+    expect(sent.map((message) => message.lang)).toEqual(["en", "fr"]);
   });
 
   it("sends nothing when nobody asked", async () => {

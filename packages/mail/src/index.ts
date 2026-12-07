@@ -5,6 +5,10 @@
  * and a log line names the template and the outcome, never the address or the text.
  */
 
+import { plainTextToHtml } from "./html.js";
+
+export { plainTextToHtml } from "./html.js";
+
 /** A partial or invalid mail setting; the runtime stops at start rather than send nothing. */
 export class MailConfigError extends Error {
   override readonly name = "MailConfigError";
@@ -14,6 +18,8 @@ export interface MailMessage {
   readonly to: string;
   readonly subject: string;
   readonly text: string;
+  /** The message's language, for its HTML part; English when unset. */
+  readonly lang?: string;
   /**
    * Extra message headers, such as `List-Unsubscribe` and `List-Unsubscribe-Post` for a one-click
    * unsubscribe (RFC 8058). Never personal data beyond what the message's own links carry.
@@ -94,7 +100,10 @@ export interface BrevoMailOptions {
   readonly timeoutMs?: number;
 }
 
-/** Sends through Brevo's transactional API, as plain text with no tracking. */
+/**
+ * Sends through Brevo's transactional API: the plain text and the same words as a small HTML part
+ * without images, so Brevo never builds an HTML part of its own (#3588).
+ */
 export function createBrevoMailSender(options: BrevoMailOptions): MailSender {
   const fetchImpl = options.fetch ?? fetch;
   return async (message) => {
@@ -112,6 +121,7 @@ export function createBrevoMailSender(options: BrevoMailOptions): MailSender {
           sender: { email: options.from, name: "Redakloop" },
           to: [{ email: message.to }],
           subject: message.subject,
+          htmlContent: plainTextToHtml(message.text, message.lang ?? "en"),
           textContent: message.text,
           ...(message.headers === undefined ? {} : { headers: message.headers }),
         }),
