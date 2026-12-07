@@ -914,8 +914,8 @@ reviewed version for the next run.
   first, and loads the latest one when no name is entered. **Existing reviewed
   profiles** loads a reviewed version without deriving or sending anything.
   Source compatibility is checked again before a review starts.
-- **Finish.** One **Finish review** action saves the draft, marks it
-  reviewed and, where the host lists accomplishments, queues that list. An
+- **Finish.** One **Finish review** action saves the draft and marks it
+  reviewed; it calls no model. An
   empty profile cannot be finished. In Guided and Standard display, open
   issues are kept as they are when you finish; with Show everything, each
   open issue needs an answer first, and a severity group with several issues
