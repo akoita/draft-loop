@@ -80,6 +80,19 @@ export interface DeriveAccomplishmentLedgerCommand {
     quote: string,
   ) => boolean;
   readonly signal?: AbortSignal;
+  /**
+   * Told the build's size before its first call, so a caller can price it and stop it through
+   * `signal` before anything is spent (#3626).
+   */
+  readonly onPlan?: (plan: AccomplishmentLedgerBuildPlan) => void;
+}
+
+/** A build's size before its first call: counts only, never content. */
+export interface AccomplishmentLedgerBuildPlan {
+  /** One model call per subject that can hold accomplishments. */
+  readonly calls: number;
+  /** Characters of the input every call repeats: subjects, facts and sources. */
+  readonly repeatedInputCharacters: number;
 }
 
 /** What the application changed in the model's proposal, as counts. */
@@ -146,6 +159,29 @@ function uniform(text: string): string {
     .toLocaleLowerCase("en-US");
 }
 
+/**
+ * Fact categories that mark a subject as one that can hold accomplishments: a role, an employer,
+ * a project or a stated achievement. A subject with none of them, such as a certificate, a course
+ * or a language, gets no call of its own (#3626); it is still listed so calls can tell it apart.
+ */
+const accomplishmentSubjectCategories: ReadonlySet<string> = new Set([
+  "role",
+  "employer",
+  "project",
+  "achievement",
+]);
+
+/** The subjects that get a call of their own, by id. */
+export function accomplishmentLedgerCallSubjects(
+  facts: readonly CanonicalCandidateProfileFact[],
+): readonly string[] {
+  return subjectsOf(facts).filter((subjectId) =>
+    facts.some(
+      (fact) => fact.subjectId === subjectId && accomplishmentSubjectCategories.has(fact.category),
+    ),
+  );
+}
+
 /** Subjects in first-seen order of the profile's facts. */
 function subjectsOf(facts: readonly CanonicalCandidateProfileFact[]): readonly string[] {
   return [
@@ -188,7 +224,18 @@ export async function deriveAccomplishmentLedger(
   // a call, so they are shifted into one list here.
   const entriesSoFar: AccomplishmentLedgerProposal["entries"][number][] = [];
   const patternsSoFar: AccomplishmentLedgerProposal["patterns"][number][] = [];
+  const callSubjects = new Set(accomplishmentLedgerCallSubjects(facts));
+  command.onPlan?.({
+    calls: callSubjects.size,
+    repeatedInputCharacters: JSON.stringify({
+      subjects: request.subjects,
+      facts: request.facts,
+      sources: request.sources,
+    }).length,
+  });
+  command.signal?.throwIfAborted();
   for (const subject of request.subjects) {
+    if (!callSubjects.has(subjectIds[subject.number - 1] as string)) continue;
     command.signal?.throwIfAborted();
     const answer = accomplishmentLedgerProposalSchema.parse(
       await extractor.extract({

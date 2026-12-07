@@ -270,6 +270,8 @@ const worker = await startWorker({
     modelCallsPaused: modelCallsPaused(process.env),
     // One build stops before its next call once it spent this much (#3626); 0 refuses builds.
     spendCapUsd: ledgerBuildSpendCapUsd(process.env),
+    onPlan: (job, plan) =>
+      console.info(logLine("INFO", "ledger build planned", { ...job, ...plan })),
     // Ids, counts and the outcome's word only: no candidate material.
     onOutcome: (job, outcome, detail) =>
       console.info(logLine("INFO", "ledger build finished", { ...job, outcome, ...detail })),

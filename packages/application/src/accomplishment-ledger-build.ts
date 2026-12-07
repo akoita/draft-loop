@@ -7,6 +7,7 @@ import {
 } from "@draft-loop/storage/accomplishment-ledgers";
 
 import {
+  type AccomplishmentLedgerBuildPlan,
   type AccomplishmentLedgerDerivationNotes,
   type AccomplishmentLedgerExtractionPort,
   type AccomplishmentLedgerSource,
@@ -32,6 +33,8 @@ export interface BuildAccomplishmentLedgerCommand {
   readonly allowProviderData: boolean;
   /** Stops the build before its next provider call; nothing is stored. */
   readonly signal?: AbortSignal;
+  /** Told the build's size before its first call (#3626). */
+  readonly onPlan?: (plan: AccomplishmentLedgerBuildPlan) => void;
 }
 
 export interface AccomplishmentLedgerBuildResult {
@@ -51,6 +54,7 @@ export interface AccomplishmentLedgerBuildPorts {
   readonly extractor: AccomplishmentLedgerExtractionPort;
   readonly now: () => string;
   readonly signal?: AbortSignal;
+  readonly onPlan?: (plan: AccomplishmentLedgerBuildPlan) => void;
 }
 
 const referenceKey = (reference: CanonicalCandidateProfileProvenanceReference) =>
@@ -105,6 +109,7 @@ export async function buildAccomplishmentLedger(
       },
       sources,
       ...(ports.signal === undefined ? {} : { signal: ports.signal }),
+      ...(ports.onPlan === undefined ? {} : { onPlan: ports.onPlan }),
     },
     ports.extractor,
   );
@@ -124,3 +129,5 @@ export async function buildAccomplishmentLedger(
   }
   return { ledger, built: true, notes };
 }
+
+export type { AccomplishmentLedgerBuildPlan };

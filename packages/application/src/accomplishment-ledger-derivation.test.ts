@@ -95,6 +95,40 @@ async function derive(proposal: object) {
 }
 
 describe("deriving an accomplishment ledger", () => {
+  it("calls only for subjects that can hold accomplishments (#3626)", async () => {
+    const placed = (id: string, category: string, value: string, subjectId: string) =>
+      ({ ...fact(id, category, value), subjectId }) as CanonicalCandidateProfileFact;
+    const requests: AccomplishmentLedgerExtractionRequest[] = [];
+    await deriveAccomplishmentLedger(
+      {
+        operationId: "op-1",
+        ledgerId: "ledger-1",
+        version: 1,
+        createdAt: "2026-12-06T10:00:00.000Z",
+        profile: {
+          id: "profile-1",
+          version: 2,
+          checksum: "b".repeat(64),
+          facts: [
+            ...facts,
+            placed("fact-cert", "certification", "Cloud Engineer", "cert-1"),
+            placed("fact-lang", "language", "French", "language-1"),
+            placed("fact-project", "project", "Ledger replay tool", "project-1"),
+          ],
+        },
+        sources: [{ reference, text }],
+      },
+      {
+        extract: async (request) => {
+          requests.push(request);
+          return { entries: [], patterns: [] };
+        },
+      },
+    );
+    expect(requests.map((request) => request.subjectNumber)).toEqual([1, 4]);
+    expect(requests[0]?.subjects).toHaveLength(4);
+  });
+
   it("sends numbers instead of ids and keeps a grounded entry as proposed", async () => {
     const { ledger, notes, requests } = await derive({
       entries: [

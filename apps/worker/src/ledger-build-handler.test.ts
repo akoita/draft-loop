@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   createLedgerBuildHandler,
   defaultLedgerBuildSpendCapUsd,
+  estimateLedgerBuildUsd,
   type LedgerBuildHandlerOptions,
   ledgerBuildSpendCapUsd,
 } from "./ledger-build-handler.js";
@@ -58,6 +59,7 @@ describe("ledger build handler", () => {
       profileId: "profile-1",
       allowProviderData: true,
       signal: expect.any(AbortSignal),
+      onPlan: expect.any(Function),
     });
     expect(outcomes).toEqual([{ outcome: "built", entries: 2, calls: 3, estimatedUsd: 0.02 }]);
   });
@@ -73,7 +75,6 @@ describe("ledger build handler", () => {
   it.each([
     ["record-erased", { recordErased: async () => true }],
     ["consent-required", { consentFor: async () => false }],
-    ["paused", { modelCallsPaused: async () => true }],
     ["over-limit", { spendCapUsd: 0 }],
   ] as const)("ends as %s before any provider call", async (outcome, overrides) => {
     const { handle, build } = handler(overrides);
@@ -162,5 +163,60 @@ describe("ledger build spend cap (#3626)", () => {
     expect(ledgerBuildSpendCapUsd({ DRAFT_LOOP_LEDGER_BUILD_CAP_USD: "lots" })).toBe(
       defaultLedgerBuildSpendCapUsd,
     );
+  });
+});
+
+/** A build that reports its size, then makes one call only if nothing stopped it. */
+function plannedBuild(plan: { calls: number; repeatedInputCharacters: number }, calls: string[]) {
+  return async ({
+    signal,
+    onPlan,
+  }: {
+    signal?: AbortSignal;
+    onPlan?: (plan: { calls: number; repeatedInputCharacters: number }) => void;
+  }) => {
+    onPlan?.(plan);
+    signal?.throwIfAborted();
+    calls.push("call");
+    return { ledger: { entries: [] }, built: true };
+  };
+}
+
+describe("ledger build price before the first call (#3626)", () => {
+  const large = { calls: 120, repeatedInputCharacters: 480_000 };
+
+  it("prices a large build and refuses it before any call when it would pass the cap", async () => {
+    const calls: string[] = [];
+    const plans: unknown[] = [];
+    const { handle } = handler(
+      { spendCapUsd: 2, onPlan: (_job, plan) => plans.push(plan) },
+      { build: plannedBuild(large, calls) as never },
+    );
+    expect(await handle(job)).toBe("over-limit");
+    expect(calls).toEqual([]);
+    expect(plans).toEqual([{ ...large, estimatedUsd: estimateLedgerBuildUsd(large) }]);
+    expect(estimateLedgerBuildUsd(large)).toBeGreaterThan(2);
+  });
+
+  it("prices a paused build without calling the model", async () => {
+    const calls: string[] = [];
+    const plans: unknown[] = [];
+    const { handle } = handler(
+      { modelCallsPaused: async () => true, onPlan: (_job, plan) => plans.push(plan) },
+      { build: plannedBuild({ calls: 3, repeatedInputCharacters: 9_000 }, calls) as never },
+    );
+    expect(await handle(job)).toBe("paused");
+    expect(calls).toEqual([]);
+    expect(plans).toHaveLength(1);
+  });
+
+  it("lets a build under its cap make its calls", async () => {
+    const calls: string[] = [];
+    const { handle } = handler(
+      { spendCapUsd: 2 },
+      { build: plannedBuild({ calls: 3, repeatedInputCharacters: 9_000 }, calls) as never },
+    );
+    expect(await handle(job)).toBe("built");
+    expect(calls).toEqual(["call"]);
   });
 });
