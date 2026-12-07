@@ -8,6 +8,7 @@ import { z } from "zod";
 import { agentDecisionActor, createAgentDecisionLimit } from "./agent-decision-limit.js";
 import { apiError, apiErrorSchema, RunQueueUnavailableError } from "./errors.js";
 import type { IdempotencyStore } from "./idempotency.js";
+import { type ModelCallSwitch, refuseModelCallsPaused } from "./model-call-switch.js";
 import {
   editedReviewBlocks,
   fileApprovalEditSuggestions,
@@ -24,6 +25,11 @@ export interface ReviewRoutesOptions {
   readonly factSuggestions?: FactSuggestionStore;
   /** How many review decisions one agent records an hour (#3410); 200 by default. */
   readonly agentDecisionsPerHour?: number;
+  /**
+   * The global model call switch. Resume reads it itself: a budget-exhausted run resumes while
+   * paused, since it only moves to approval and calls no model (#3639).
+   */
+  readonly modelCallSwitch?: ModelCallSwitch;
 }
 
 const identifierSchema = z
@@ -462,14 +468,20 @@ export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRou
       schema: {
         summary: "Resume a paused run; a worker continues it",
         description:
-          "Lifts the owner's pause without running a step, then queues the run so a worker continues from its current step. A retry with the same Idempotency-Key answers the same run and queues it again if needed. In sign-in mode the candidate record needs a current provider transmission consent naming every provider the workspace's models use (409 transmission_consent_required).",
+          "Lifts the owner's pause without running a step, then queues the run so a worker continues from its current step. A run that used its budget is queued to move to approval with no model call, so it resumes even while model calls are paused (503 model_calls_paused for any other run). A retry with the same Idempotency-Key answers the same run and queues it again if needed. In sign-in mode the candidate record needs a current provider transmission consent naming every provider the workspace's models use (409 transmission_consent_required).",
         params: runParams,
         headers: idempotencyHeaders,
         response: queuedActionResponses,
       },
     },
-    async (request) => {
+    async (request, reply) => {
       const { workspaceId, runId } = request.params;
+      if (options.modelCallSwitch !== undefined && (await options.modelCallSwitch())) {
+        const run = await service.status({ root: workspaceRoot(workspaceId), runId });
+        if (run?.state !== "budget-exhausted") {
+          return refuseModelCallsPaused(reply, request.log, "run");
+        }
+      }
       return changeThenQueue(
         workspaceId,
         runId,
