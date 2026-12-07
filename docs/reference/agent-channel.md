@@ -692,6 +692,68 @@ two more checks:
 - **Same record.** A note is approved only into a knowledge base the same
   record owns; another base answers `404` `knowledge_base_not_found`.
 
+## Work from Workprint
+
+[Workprint](https://github.com/akoita/workprint) keeps a person's reviewed
+record of work done with agents. Its units reach the work journal as pending
+notes in two ways: Workprint pushes them with `workprint share`, or Redakloop
+pulls the units a Workprint **grant** covers. Either way the candidate
+reviews each note here before it becomes evidence.
+
+```mermaid
+sequenceDiagram
+  participant P as Person
+  participant W as workprint serve (loopback)
+  participant C as draft-loop CLI
+  participant A as Redakloop API
+  P->>W: workprint grant add redakloop (token shown once)
+  P->>C: work-journal import-workprint
+  C->>W: GET /v1/units with the grant token
+  W-->>C: kept units in the grant's scope
+  C->>A: POST work-journal/notes, dedupe_key workprint:<unit id>
+  A-->>C: pending, duplicate or previously_discarded
+```
+
+**Pull with the CLI.** Start `workprint serve`, put the grant token in
+`WORKPRINT_GRANT_TOKEN`, then run the import with the usual server token:
+
+```text
+export WORKPRINT_GRANT_TOKEN=<token from workprint grant add>
+draft-loop work-journal import-workprint --dry-run
+draft-loop work-journal import-workprint
+```
+
+- **Expected result:** one line per unit (`filed, waits for your review`,
+  `already in the journal` or `refused`), the units skipped with a reason, and
+  a count. `--dry-run` prints the notes and sends nothing.
+- **Options:** `--workprint-url` (default `http://127.0.0.1:7319`) takes a
+  loopback address only; `--workprint-token-file` reads the token from a file.
+  The token is never printed or stored.
+- **Mapping:** the same as `workprint share`: role `directed`, visibility
+  `unknown`, category `other`, the unit's outcome, `verified_by` from its first
+  checking proof, and `dedupe_key` `workprint:<unit id>`. A unit already pushed
+  or pulled answers `duplicate`.
+- **Skipped units:** only kept or edited units with a clean redaction scan map.
+  A unit the journal would refuse (short title or summary, no skill, no proof
+  for unshipped work) is skipped with what to fix in Workprint's review.
+
+**When it fails:**
+
+| Message                                        | Fix                                                                            |
+| ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| `could not be reached`                         | Start `workprint serve`, or pass its address with `--workprint-url`            |
+| `refused the grant token (401)`                | The token is wrong or revoked: `workprint grant add redakloop` makes a new one |
+| `must be Workprint's read API on this machine` | Use a loopback address; Workprint has no hosted relay                          |
+
+The hosted service cannot pull: Workprint's read API answers on the person's
+machine only. Every read appears in `workprint grant log`, and
+`workprint grant revoke` ends the grant at once.
+
+**Bridge with an agent.** An agent connected to both Workprint's MCP server
+(`workprint mcp`, tools `describe_grant` and `list_work_units`) and
+`redakloop-mcp` can read the units and file each with `record_work`, using
+the mapping above and its `dedupe_key`.
+
 ## On the hosted service: an assistant's sign-in
 
 A candidate's own guide is [Connect Redakloop to your assistant](connect-an-assistant.md).

@@ -23,6 +23,7 @@
   "dependencies": {
     "@draft-loop/application": "workspace:*",
     "@draft-loop/evaluations": "workspace:*",
+    "@draft-loop/schemas": "workspace:*",
     "commander": "15.0.0",
     "tsx": "4.23.12"
   },
