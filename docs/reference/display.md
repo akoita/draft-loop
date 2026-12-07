@@ -80,11 +80,15 @@ steps** turns Guided on, **No thanks** hides the offer.
 ## Change it
 
 1. Open **Settings** on Home.
-2. Under **Display**, pick one of the three cards: **Guide me step by step**,
-   **Simple** or **Show everything**. The current one is marked **Current**.
+2. Next to **Display**, pick **Guide me step by step**, **Simple** or **Show
+   everything**. The current choice is highlighted, and a line under it says
+   what it does.
 
-The screens change at once, including sections already open on the screen. A
-line under the cards says where the current choice shows.
+The screens change at once, including sections already open on the screen.
+
+Settings itself follows the choice. **Display**, **Screen language** and the
+model pair always show. **Agents**, **Notifications** and **Advanced options**
+are folded lines that say what is on, and open with Show everything.
 
 ## Where the choice is kept
 

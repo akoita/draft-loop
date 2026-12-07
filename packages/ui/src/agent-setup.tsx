@@ -22,6 +22,7 @@ import {
 import { type AssistantConnectionView, ConnectedAgents } from "./connected-agents.js";
 import { currentScreenLanguage } from "./i18n.js";
 import { formatDate } from "./locale-format.js";
+import { SettingsFold } from "./settings-fold.js";
 import { codingAgentsSectionId } from "./shared-link.js";
 
 /**
@@ -57,8 +58,8 @@ export interface AgentSetupProps {
   readonly onRevoke: (tokenId: string) => Promise<string | undefined>;
   /** The "Accept notes from agents" switch (#2625), from a host that serves the work journal. */
   readonly workJournal?: ReactNode;
-  /** The "Email when a run waits for approval" switch (#3409), from a host with signed-in members. */
-  readonly approvalEmail?: ReactNode;
+  /** What is on, shown on the folded Agents line in Settings (#3633). */
+  readonly summary?: ReactNode;
   /**
    * Assistants that signed in (#2657), from a host that keeps their spend limits; listed with the
    * tokens under Connected agents (#2785).
@@ -90,7 +91,7 @@ export function AgentSetup({
   onRevoke,
   open = false,
   workJournal,
-  approvalEmail,
+  summary,
   assistants,
   onSetAssistantLimit,
   onRemoveAssistant,
@@ -107,12 +108,10 @@ export function AgentSetup({
   if (available === undefined) return null;
   const heading = (
     <>
-      <h3>{t`Agents`}</h3>
       <p className="muted">
         {t`Let Claude Code, Codex or another agent work with Redakloop for you. Approvals, review decisions and settings always stay with you here.`}
       </p>
       {workJournal}
-      {approvalEmail}
     </>
   );
   const active = tokens === undefined ? undefined : activeAgentTokens(tokens);
@@ -127,7 +126,13 @@ export function AgentSetup({
   );
   if (!available) {
     return (
-      <section className="coding-agents" id={codingAgentsSectionId}>
+      <SettingsFold
+        id={codingAgentsSectionId}
+        className="coding-agents"
+        title={t`Agents`}
+        summary={summary}
+        open={open}
+      >
         {heading}
         {assistants === undefined ? (
           <p className="muted">
@@ -137,7 +142,7 @@ export function AgentSetup({
         ) : (
           connected
         )}
-      </section>
+      </SettingsFold>
     );
   }
 
@@ -180,7 +185,13 @@ export function AgentSetup({
   }
 
   return (
-    <section className="coding-agents" id={codingAgentsSectionId}>
+    <SettingsFold
+      id={codingAgentsSectionId}
+      className="coding-agents"
+      title={t`Agents`}
+      summary={summary}
+      open={open}
+    >
       {heading}
       {connected}
       <details className="agent-setup" open={open || undefined}>
@@ -290,6 +301,6 @@ export function AgentSetup({
           <GuideLink>{t`Full setup guide`}</GuideLink>
         </p>
       </details>
-    </section>
+    </SettingsFold>
   );
 }

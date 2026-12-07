@@ -146,55 +146,40 @@ export function displaySettingChoices(): readonly {
   ];
 }
 
-/** Where the current way of working shows, so a switch never looks like it did nothing. */
-export function displayModeWhere(mode: DisplayMode): string {
-  switch (mode) {
-    case "guided":
-      return t`Where you see it: the Getting started list or a one-line hint on Home, and a one-line hint at the top of Career evidence, Career profile, New application and the review.`;
-    case "standard":
-      return t`Where you see it: every folded section is closed, and Home offers the step-by-step guide until you decline it.`;
-    case "everything":
-      return t`Where you see it: every folded section is open, on this screen too: Advanced options, the Prepare panel, and on the review the approval Details, Traceability and what is sent.`;
-  }
-}
-
 /**
- * The Display setting in Settings (#2789): visible, never inside Advanced options. All
- * three ways of working sit side by side as choice cards, the current one marked, and a click
- * switches at once. Never a bare checkbox. Renders nothing when the host keeps no preference.
+ * The Display setting in Settings (#2789): visible, never folded. The three ways of working sit in
+ * one row (#3633), the current one pressed and its effect said below, and a click switches at
+ * once. Never a bare checkbox. Renders nothing when the host keeps no preference.
  */
 export function DisplaySetting() {
   const { preference, choose } = useDisplayPreference();
   if (choose === undefined) return null;
   const current: DisplayMode = preference.mode ?? "standard";
+  const choices = displaySettingChoices();
+  const effect = choices.find((choice) => choice.mode === current)?.effect ?? "";
   return (
-    <section className="display-setting" aria-labelledby="display-setting-heading">
+    <section className="display-setting settings-row" aria-labelledby="display-setting-heading">
       <h3 id="display-setting-heading">{t`Display`}</h3>
-      <p className="subtle">{t`How much each screen shows at once. The change applies right away.`}</p>
-      <div className="display-choice-options display-setting-options">
-        {displaySettingChoices().map((choice) => {
+      <div className="display-setting-segments">
+        {choices.map((choice) => {
           const selected = current === choice.mode;
           return (
             <button
               key={choice.mode}
               type="button"
-              className="display-choice-option"
+              className="display-setting-segment"
               aria-pressed={selected}
               onClick={() => {
                 if (!selected) choose({ ...preference, mode: choice.mode });
               }}
             >
-              <span className="display-choice-option-title">
-                <strong>{choice.label}</strong>
-                {selected ? <span className="meta-chip">{t`Current`}</span> : null}
-              </span>
-              <span>{choice.effect}</span>
+              {choice.label}
             </button>
           );
         })}
       </div>
       <p className="subtle display-setting-where" aria-live="polite">
-        {displayModeWhere(current)}
+        {effect}
       </p>
     </section>
   );

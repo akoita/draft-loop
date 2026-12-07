@@ -108,6 +108,14 @@
       "types": "./src/browser-notices-setting.tsx",
       "import": "./src/browser-notices-setting.tsx"
     },
+    "./settings-summaries": {
+      "types": "./src/settings-summaries.tsx",
+      "import": "./src/settings-summaries.tsx"
+    },
+    "./settings-fold": {
+      "types": "./src/settings-fold.tsx",
+      "import": "./src/settings-fold.tsx"
+    },
     "./approval-email-setting": {
       "types": "./src/approval-email-setting.tsx",
       "import": "./src/approval-email-setting.tsx"
