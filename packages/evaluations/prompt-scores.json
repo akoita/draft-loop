@@ -104,7 +104,7 @@
       }
     },
     {
-      "status": "waived",
+      "status": "scored",
       "author": {
         "modelId": "claude-haiku-5-5",
         "promptTemplateVersion": "cli-author-v23"
@@ -113,9 +113,29 @@
         "modelId": "gpt-6-luna",
         "promptTemplateVersion": "cli-critic-v12"
       },
-      "recordedAt": "2026-12-06",
-      "until": "2026-12-20",
-      "reason": "v23 only appends the cvSelection instruction, which applies when a run has a CV selection (off by default); the synthetic cohort has none. The paid eval:live run awaits the owner's go."
+      "recordedAt": "2026-12-07T01:16:50.089Z",
+      "label": "v23-b",
+      "commit": "26cf9f8e",
+      "judge": {
+        "version": "cohort-judge-v1",
+        "model": "gpt-6-luna"
+      },
+      "fixtureSet": {
+        "cases": ["case-nurse", "case-sales", "case-teacher", "case-electrician"],
+        "rounds": 8
+      },
+      "costUsd": 0.3833,
+      "costCapUsd": 0.6,
+      "failRates": {
+        "no-draft": 0,
+        "placeholder-left": 0,
+        "altered-number": 0,
+        "role-omission": 0.25,
+        "chronology-drift": 0.5,
+        "attribution-inflation": 0,
+        "scope-stretch": 0,
+        "unsupported-claim": 0.125
+      }
     }
   ]
 }
