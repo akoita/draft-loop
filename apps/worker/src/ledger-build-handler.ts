@@ -1,4 +1,5 @@
 import {
+  type AccomplishmentLedgerBuildPlan,
   type ApplicationService,
   accomplishmentLedgerProfileNotReviewedMessage,
   newestReviewedProfile,
@@ -47,6 +48,25 @@ export interface LedgerBuildHandlerOptions {
   readonly spendCapUsd?: number;
   /** How often the cap and the pause are checked while a build runs; 2 seconds by default. */
   readonly checkIntervalMs?: number;
+  /** The build's size and price before its first call: counts only, never content. */
+  readonly onPlan?: (
+    job: LedgerBuildJob,
+    plan: AccomplishmentLedgerBuildPlan & { readonly estimatedUsd: number },
+  ) => void;
+}
+
+/**
+ * A ceiling on what a build costs, from its size, at the dearest rates the ledger may use
+ * (Claude Sonnet: cache write $2.50, cache read $0.10, output $10 per million tokens). Three
+ * characters a token and 1,000 output tokens a call keep it on the high side.
+ */
+export function estimateLedgerBuildUsd(plan: AccomplishmentLedgerBuildPlan): number {
+  if (plan.calls === 0) return 0;
+  const repeatedTokens = plan.repeatedInputCharacters / 3;
+  const usd =
+    (repeatedTokens * 2.5 + (plan.calls - 1) * repeatedTokens * 0.1 + plan.calls * 1_000 * 10) /
+    1_000_000;
+  return Math.round(usd * 100) / 100;
 }
 
 /** Why a running build was stopped before its next call. */
@@ -72,9 +92,9 @@ export function createLedgerBuildHandler(
     if (options.consentFor !== undefined && !(await options.consentFor(job))) {
       return { outcome: "consent-required" };
     }
-    if (options.modelCallsPaused !== undefined && (await options.modelCallsPaused())) {
-      return { outcome: "paused" };
-    }
+    // A paused build still reads its size, so an operator can price it with no model call.
+    const pausedAtClaim =
+      options.modelCallsPaused !== undefined && (await options.modelCallsPaused());
     if (options.spendCapUsd !== undefined && options.spendCapUsd <= 0) {
       return { outcome: "over-limit" };
     }
@@ -111,6 +131,15 @@ export function createLedgerBuildHandler(
         profileId: job.profileId,
         allowProviderData: options.allowProviderData,
         signal: controller.signal,
+        onPlan: (plan) => {
+          const estimatedUsd = estimateLedgerBuildUsd(plan);
+          options.onPlan?.(job, { ...plan, estimatedUsd });
+          if (pausedAtClaim) stop("paused");
+          else if (options.spendCapUsd !== undefined && estimatedUsd > options.spendCapUsd) {
+            // It would stop partway and save nothing: refuse before the first call instead.
+            stop("over-limit");
+          }
+        },
       });
       return {
         outcome: result.built ? "built" : "kept",

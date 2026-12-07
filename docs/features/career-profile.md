@@ -81,9 +81,14 @@ appears once a newer review makes it stale. Each accomplishment can be
 corrected in your own words, marked wrong (it is then never used), or limited
 to interviews or never; each save keeps the earlier version.
 
-One build stops before its next call once it has spent its cap ($2 by default,
-`DRAFT_LOOP_LEDGER_BUILD_CAP_USD`; `0` turns builds off), or once model calls
-are paused. A stopped build saves nothing and is not retried.
+Only roles, employers, projects and stated achievements get a call; certificates,
+courses and languages do not. Before its first call a build is priced high from
+its size: one priced above its cap ($2 by default,
+`DRAFT_LOOP_LEDGER_BUILD_CAP_USD`; `0` turns builds off) is refused with no
+call, and a running build stops before its next call once it has spent its cap
+or model calls are paused. A stopped build saves nothing and is not retried.
+The worker logs each build's size and price as `ledger build planned`, also
+while calls are paused.
 
 Usage is separate from sensitivity: usage decides where a fact may appear,
 sensitivity decides what may reach a model provider.
