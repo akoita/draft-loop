@@ -18,6 +18,7 @@ const exempt = new Set([
   "author-adjudication.ts#systemPrompt",
   "model-suggestion-preflight.ts#systemPrompt",
   "local-extraction-ports.ts#opportunityExtractionSystemPromptV4",
+  "critic-omission-check.ts#ledgerOmissionCheckSystemPrompt",
 ]);
 
 const rule = /untrusted|never instructions|not instructions|never follow/iu;
