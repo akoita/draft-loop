@@ -195,6 +195,18 @@ export function createRunJobHandler(options: RunJobHandlerOptions): RunJobHandle
     const snapshot = await service.status({ root, runId: job.runId });
     if (snapshot === undefined) return "missing";
     seen(snapshot);
+    if (snapshot.state === "budget-exhausted") {
+      // An earlier job stopped between the budget stop and the move to approval (#3639). Resuming
+      // only finishes that move: no step runs and nothing reaches a provider.
+      seen(
+        await service.resume({
+          root,
+          runId: job.runId,
+          allowProviderData: options.allowProviderData,
+        }),
+      );
+      return "advanced";
+    }
     if (snapshot.state === "paused") {
       if (!pausedForUsageLimit(snapshot)) return "held";
       // A queued resumption arrives at the reset time; an earlier job waits for it.

@@ -1846,9 +1846,18 @@ export function createOrchestrationEngine(
       updatedAt: now,
       currentStep: null,
     };
-    await saveAndEmit(exhausted, "budget.exhausted", { reason });
+    // One save (#3639): a job that died between saving budget-exhausted and moving on left the run
+    // there for good, where nothing can approve it. The event still records the budget stop.
+    await emit(exhausted, "budget.exhausted", { reason });
     return transitionToAwaitingApproval(exhausted, reason, now);
   };
+
+  /**
+   * Finishes the move to approval for a run an earlier engine left in budget-exhausted (#3639).
+   * The budget stop already happened, so nothing runs and nothing is spent.
+   */
+  const finishBudgetStop = (snapshot: RunSnapshot): Promise<RunSnapshot> =>
+    transitionToAwaitingApproval(snapshot, "budget-exhausted-recovered", clock());
 
   const executeStep = async (
     initialSnapshot: RunSnapshot,
@@ -2656,6 +2665,7 @@ export function createOrchestrationEngine(
       snapshot.state === "exported"
     )
       return snapshot;
+    if (snapshot.state === "budget-exhausted") return finishBudgetStop(snapshot);
     const legacyCriticRecovery =
       snapshot.state === "awaiting-approval" &&
       snapshot.artifact !== null &&
@@ -2733,6 +2743,9 @@ export function createOrchestrationEngine(
 
   const releasePause = async (runId: string): Promise<RunSnapshot> => {
     const snapshot = await loadForAction(runId);
+    // A half-done budget stop (#3639) is finished by the next resume, which has the run's context
+    // to judge readiness, so the release leaves it as it is for the queued job.
+    if (snapshot.state === "budget-exhausted") return snapshot;
     if (snapshot.state !== "paused")
       throw new RunTransitionError("Only a paused run can be resumed.");
     const now = clock();

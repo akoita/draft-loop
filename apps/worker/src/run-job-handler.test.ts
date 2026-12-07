@@ -280,7 +280,7 @@ describe("run job handler", () => {
     }
   });
 
-  it.each(["awaiting-approval", "approved", "exported", "stopped", "budget-exhausted"])(
+  it.each(["awaiting-approval", "approved", "exported", "stopped"])(
     "leaves a %s run alone",
     async (state) => {
       const { service, outcome } = await handle(snapshot(state));
@@ -289,6 +289,16 @@ describe("run job handler", () => {
       expect(service.resume).not.toHaveBeenCalled();
     },
   );
+
+  it("finishes a budget stop an earlier job left half done (#3639)", async () => {
+    const { service, outcome } = await handle(
+      snapshot("budget-exhausted"),
+      snapshot("awaiting-approval"),
+    );
+
+    expect(outcome).toBe("advanced");
+    expect(service.resume).toHaveBeenCalledTimes(1);
+  });
 
   it("leaves a run the person paused for them to resume", async () => {
     const { service, outcome } = await handle(snapshot("paused"));

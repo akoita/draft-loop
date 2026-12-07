@@ -53,7 +53,8 @@ with you here.
    blocks there: the box lists it as one to prepare for, the findings queue
    leaves it out, and approving records it as a known gap in the run history.
    A review that stopped before approval says so and offers no Approve or
-   finding decisions.
+   finding decisions. One that used its budget offers **Open it for
+   approval**, which hands over its last reviewed draft without spending more.
 4. Export the approved draft as Markdown, DOCX or PDF, from the `classic`,
    `compact` or `modern` template (`modern` is the default). **Preview**
    (Alt+P) shows the exact file first, page by page, with the page count

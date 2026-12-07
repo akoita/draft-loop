@@ -77,9 +77,12 @@ describe("the end of the review on the simple path (#3637)", () => {
     expect(html).not.toMatch(/<section hidden="" class="validation-banner/u);
   });
 
-  it("says a review that ran out of budget has ended, without a dead Approve", () => {
+  it("offers to open a run left on its budget stop for approval, without a dead Approve", () => {
     const html = render({ ...gapsOnly, state: "budget-exhausted" }, "guided");
-    expect(html).toContain("This review stopped before approval");
+    expect(html).toContain("This review used its budget");
+    expect(html).toMatch(
+      /<button class="button button-primary" type="button">Open it for approval<\/button>/u,
+    );
     expect(html).toContain("The review stopped before approval");
     expect(html).not.toContain("Your turn: review the findings, then approve");
   });

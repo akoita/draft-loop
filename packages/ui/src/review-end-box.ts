@@ -32,7 +32,11 @@ export type ReviewEndBox =
       readonly suggestions: number;
     }
   | { readonly kind: "checks" }
-  | { readonly kind: "ended" };
+  /**
+   * `reopens`: the run stopped on its budget but never reached approval (#3639); resuming it only
+   * finishes that move, so its draft can still be approved and nothing more is spent.
+   */
+  | { readonly kind: "ended"; readonly reopens: boolean };
 
 export interface ReviewEndBoxInputs {
   readonly simplePath: boolean;
@@ -68,7 +72,9 @@ export function reviewEndBox(inputs: ReviewEndBoxInputs): ReviewEndBox | null {
   ) {
     return null;
   }
-  if (inputs.state === "stopped" || inputs.state === "budget-exhausted") return { kind: "ended" };
+  if (inputs.state === "stopped" || inputs.state === "budget-exhausted") {
+    return { kind: "ended", reopens: inputs.state === "budget-exhausted" };
+  }
   if (inputs.state !== "awaiting-approval") return null;
   const unresolved = inputs.findings.filter(isUnresolvedFinding);
   const points = unresolved.filter(
@@ -154,6 +160,14 @@ export function reviewEndBoxText(box: ReviewEndBox, downloads: boolean): ReviewE
         effect: t`Your reason is kept in the run history.`,
       };
     case "ended":
+      if (box.reopens) {
+        return {
+          title: t`This review used its budget`,
+          detail: t`It stopped before handing you its last reviewed draft. Open it to approve that draft; nothing more is spent.`,
+          action: t`Open it for approval`,
+          effect: null,
+        };
+      }
       return {
         title: t`This review stopped before approval`,
         detail: t`This draft can't be approved any more. Start a new review from Run details to get a CV you can approve.`,

@@ -5211,6 +5211,10 @@ msgstr "It is empty."
 msgid "It joins facts from different roles."
 msgstr "It joins facts from different roles."
 
+#: packages/ui/src/review-end-box.ts
+msgid "It stopped before handing you its last reviewed draft. Open it to approve that draft; nothing more is spent."
+msgstr "It stopped before handing you its last reviewed draft. Open it to approve that draft; nothing more is spent."
+
 #: packages/ui/src/activity-notices-model.ts
 msgid "It will not recover on its own. Open it to see why."
 msgstr "It will not recover on its own. Open it to see why."
@@ -7143,6 +7147,10 @@ msgstr "Open Home"
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Open issues ("
 msgstr "Open issues ("
+
+#: packages/ui/src/review-end-box.ts
+msgid "Open it for approval"
+msgstr "Open it for approval"
 
 #: packages/ui/src/knowledge.tsx
 msgid "Open knowledge store"
@@ -11775,6 +11783,10 @@ msgstr "This review stopped before approval"
 #: packages/ui/src/review-no-draft.ts
 msgid "This review stopped before it wrote a draft. Start a new review from Run details."
 msgstr "This review stopped before it wrote a draft. Start a new review from Run details."
+
+#: packages/ui/src/review-end-box.ts
+msgid "This review used its budget"
+msgstr "This review used its budget"
 
 #: packages/ui/src/review.tsx
 msgid "This review was interrupted when the previous app session ended. Resume it to continue from the durable step, or stop it without losing history."

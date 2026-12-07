@@ -120,12 +120,19 @@ describe("the end-of-review box on the simple path (#3637)", () => {
     expect(reviewEndBox(inputs({ findings: [suggestion] }))).toEqual({ kind: "checks" });
   });
 
-  it("says a review that stopped before approval has ended, with no action", () => {
-    for (const state of ["stopped", "budget-exhausted"] as const) {
-      const box = reviewEndBox(inputs({ state }));
-      expect(box).toEqual({ kind: "ended" });
-      expect(reviewEndBoxText(must(box), true).action).toBeNull();
-    }
+  it("says a review the person stopped has ended, with no action", () => {
+    const box = reviewEndBox(inputs({ state: "stopped" }));
+    expect(box).toEqual({ kind: "ended", reopens: false });
+    expect(reviewEndBoxText(must(box), true).action).toBeNull();
+  });
+
+  it("offers to open a run left in budget-exhausted for approval (#3639)", () => {
+    const box = reviewEndBox(inputs({ state: "budget-exhausted" }));
+    expect(box).toEqual({ kind: "ended", reopens: true });
+    expect(reviewEndBoxText(must(box), true)).toMatchObject({
+      title: "This review used its budget",
+      action: "Open it for approval",
+    });
   });
 
   it("shows nothing in Show everything, while the review works, or once approved", () => {
