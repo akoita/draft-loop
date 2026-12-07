@@ -325,12 +325,18 @@ export function mergeOmissionChecks(
 export function omissionCheckFindings(
   omissions: readonly OmissionCheckOmission[],
   themes: readonly OmissionCheckTheme[],
+  /** The ledger entry an accomplishment states, when the run has a ledger (#3581). */
+  entryFor: (accomplishment: string) => string | undefined = () => undefined,
 ): readonly Critique["findings"][number][] {
   const titles = new Map(themes.map(({ id, title }) => [id, title]));
   return omissions.map((omission, index) => {
     const status = omission.status === "left-out" ? "left out" : "mentioned only";
     const theme = titles.get(omission.themeId);
-    const message = `The CV ${status} "${omission.accomplishment}" (${omission.chunkId}, ${omission.role}; serves ${omission.themeId}${theme === undefined ? "" : ` ${theme}`}). Move: ${omission.move}`;
+    const entryId = entryFor(omission.accomplishment);
+    // A matched ledger entry leads the reference, so it becomes the finding's identity.
+    const reference =
+      entryId === undefined ? omission.chunkId : `ledger:${entryId} ${omission.chunkId}`;
+    const message = `The CV ${status} "${omission.accomplishment}" (${reference}, ${omission.role}; serves ${omission.themeId}${theme === undefined ? "" : ` ${theme}`}). Move: ${omission.move}`;
     return {
       id: `omission-${index + 1}`,
       code: omittedAccomplishmentCode,

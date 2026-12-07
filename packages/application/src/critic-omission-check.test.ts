@@ -242,6 +242,8 @@ describe("omission check output", () => {
       'The CV left out "Led the migration of 40 services to Kubernetes" (chunk-a, Platform engineer; serves theme-1 Platform migration). Move: State it under the platform role; shorten the team paragraph.',
     );
     expect(findings[1]?.message).toContain("The CV mentioned only");
+    const withEntry = omissionCheckFindings(omissions.slice(0, 1), input.themes, () => "e1");
+    expect(withEntry[0]?.message).toContain("(ledger:e1 chunk-a, Platform engineer;");
     expect(capBlockingOmissions(findings).map(({ severity }) => severity)).toEqual([
       "error",
       "error",

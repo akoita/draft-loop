@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { entriesCarriedByDraft } from "./cv-selection-presence.js";
+import { entriesCarriedByDraft, entryStatedBy } from "./cv-selection-presence.js";
 
 // Fictional accomplishments, evidence and drafts only.
 const chunk =
@@ -73,5 +73,15 @@ describe("entriesCarriedByDraft", () => {
       draft([{ text: "Mentored four junior engineers", kind: "skills" }]),
     );
     expect(carried.size).toBe(0);
+  });
+});
+
+describe("entryStatedBy (#3581)", () => {
+  it("names the entry whose action the text states, or none", () => {
+    expect(
+      entryStatedBy("Migrated the reporting warehouse to columnar storage in 2021", entries),
+    ).toBe("warehouse");
+    expect(entryStatedBy("Mentored four junior engineers", entries)).toBe("mentor");
+    expect(entryStatedBy("Ran the office party", entries)).toBeUndefined();
   });
 });

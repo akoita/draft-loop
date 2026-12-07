@@ -6,13 +6,15 @@
  * the evidence chunk, in the fixed form the application writes:
  * `The CV left out "<accomplishment>" (<chunkId>, <role>; serves <theme>). Move: <move>`.
  * Targeting that chunk keeps distinct omissions distinct and matches one omission across
- * rounds, because chunk ids are stable while the critic's wording is not. Two omissions from
- * one chunk still share a target. A free-form omission message from an older critic prompt
+ * rounds, because chunk ids are stable while the critic's wording is not. When the run has a
+ * ledger, the reference opens with the ledger entry the accomplishment states,
+ * `(ledger:<entryId> <chunkId>, ...)`, and the entry is the target, so two omissions from one
+ * chunk stay distinct (#3581); without a match two omissions from one chunk share a target. A free-form omission message from an older critic prompt
  * names no parseable chunk and keeps the draft-wide target.
  */
 
 const omissionCode = "coverage-omitted-accomplishment";
-const checkMessage = /^The CV (?:left out|mentioned only) ".*" \(([^\s,()]+), /su;
+const checkMessage = /^The CV (?:left out|mentioned only) ".*" \(([^\s,()]+)(?: [^\s,()]+)?, /su;
 
 /** The evidence chunk an omission-check finding names, or undefined for any other finding. */
 export function omissionEvidenceId(finding: {

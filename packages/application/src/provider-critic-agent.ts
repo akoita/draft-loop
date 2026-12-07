@@ -44,6 +44,8 @@ import {
   criticRunPrefix,
   criticStableInputMembers,
 } from "./critic-run-prefix.js";
+import type { MustIncludeEntry } from "./cv-selection-author-input.js";
+import { entryStatedBy } from "./cv-selection-presence.js";
 import * as providerArtifactInput from "./provider-artifact-input.js";
 import type { PreferredRequirementEvidence } from "./requirement-achievement-plan.js";
 import type { GradedRequirementEvidenceMap } from "./requirement-evidence-grade.js";
@@ -84,6 +86,8 @@ export interface ProviderCriticAgentDependencies {
    * critic's achievement plan and cite chunks for the omission check's themes. Absent uses words.
    */
   readonly mapEvidence?: (() => Promise<PreferredRequirementEvidence | undefined>) | undefined;
+  /** The run's ledger entries, so each omission names the entry it states (#3581). */
+  readonly ledgerEntries?: ((runId: string) => readonly MustIncludeEntry[] | undefined) | undefined;
 }
 
 /** The provider-backed critic: independent review of one draft against the retrieved evidence. */
@@ -304,7 +308,12 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
       }
       // The check owns the omission review of a run that makes it: its findings replace any the
       // critique still reports with that code, and the blocking cap applies to the merged list.
-      const omissions = omissionCheckFindings(mergeOmissionChecks(checked), first.themes);
+      const entries = deps.ledgerEntries?.(runId);
+      const omissions = omissionCheckFindings(
+        mergeOmissionChecks(checked),
+        first.themes,
+        entries === undefined ? undefined : (text) => entryStatedBy(text, entries),
+      );
       const merged: Critique = {
         ...critique,
         findings: capBlockingOmissions(
