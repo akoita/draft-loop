@@ -390,12 +390,32 @@ export function JobRequirementsExtractionView({
 export function JobRequirementsExtraction({
   binding,
   openSignal = 0,
+  automatic = false,
 }: {
   readonly binding: JobRequirementsExtractionBinding;
   /** Raising this number opens the consent step, for the start blocker's guided action. */
   readonly openSignal?: number;
+  /**
+   * Redakloop reads the job ad for the person on the simple path (#3600): extraction starts once
+   * on its own, with no consent step, since only the job description is sent.
+   */
+  readonly automatic?: boolean;
 }) {
-  const [phase, setPhase] = useState<JobRequirementsPhase>({ kind: "idle" });
+  const [phase, setPhase] = useState<JobRequirementsPhase>(
+    automatic && binding.createOpportunity !== undefined && !binding.disabled
+      ? { kind: "running" }
+      : { kind: "idle" },
+  );
+  const autoStarted = useRef(false);
+  const createRef = useRef(binding.createOpportunity);
+  createRef.current = binding.createOpportunity;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the extraction starts once, on mount
+  useEffect(() => {
+    const create = createRef.current;
+    if (!automatic || autoStarted.current || create === undefined || binding.disabled) return;
+    autoStarted.current = true;
+    void runJobRequirementsExtraction(create).then(setPhase);
+  }, []);
   const handledSignal = useRef(openSignal);
   useEffect(() => {
     if (openSignal === handledSignal.current) return;
