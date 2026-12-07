@@ -17,9 +17,11 @@ export function useTakenOut(
   enabled: boolean,
 ): readonly TakenOutClaim[] {
   const [claims, setClaims] = useState<readonly TakenOutClaim[]>([]);
+  // Read again each round: a revision may take out more.
+  const moment = enabled && runId !== "pending" ? `${round}` : null;
   useEffect(() => {
     setClaims([]);
-    if (load === undefined || !enabled || runId === "pending") return;
+    if (load === undefined || moment === null) return;
     let current = true;
     load(runId)
       .then((result) => {
@@ -31,7 +33,7 @@ export function useTakenOut(
     return () => {
       current = false;
     };
-  }, [load, runId, round, enabled]);
+  }, [load, runId, moment]);
   return claims;
 }
 
