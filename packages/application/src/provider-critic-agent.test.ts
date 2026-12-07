@@ -9,10 +9,12 @@ import { coverageJudgementInstructions } from "./critic-adjudication.js";
 import { critiqueOutputSchemaWithCoverageJudgements } from "./critic-critique-contract.js";
 import { omittedAccomplishmentCode } from "./critic-omission.js";
 import {
+  ledgerOmissionCheckSystemPrompt,
   maximumOmissionCheckSliceChunks,
   omissionCheckOutputSchema,
   omissionCheckSystemPrompt,
 } from "./critic-omission-check.js";
+import type { LedgerOmissionEntry } from "./cv-selection-author-input.js";
 import { defaultModelProfileRegistry } from "./model-profiles.js";
 import { createProviderCriticAgent } from "./provider-critic-agent.js";
 import { criticOutputBudget } from "./run-model-profiles.js";
@@ -396,10 +398,13 @@ describe("omission check over every chunk (critic v10, #2046)", () => {
   function slicedCritic(
     requests: ModelRequest<JsonObject>[],
     refuse: (call: number) => boolean = () => false,
+    runContext: ContextSnapshot = v10,
+    ledgerEntries?: () => readonly LedgerOmissionEntry[],
   ) {
     return createProviderCriticAgent({
-      context: v10,
-      promptContext: v10,
+      context: runContext,
+      promptContext: runContext,
+      ...(ledgerEntries === undefined ? {} : { ledgerEntries }),
       dataPolicy: () => ({}) as ModelRequest<JsonObject>["dataPolicy"],
       criticCompany: "openai",
       criticModel: "c",
@@ -491,6 +496,52 @@ describe("omission check over every chunk (critic v10, #2046)", () => {
       totalTokens: 1230,
       cachedInputTokens: 15,
       estimatedUsd: 0.7,
+    });
+  });
+
+  it("also reads the ledger entries the draft does not carry on critic v13 (#3583)", async () => {
+    const v13 = {
+      ...v10,
+      modelConfiguration: {
+        ...v10.modelConfiguration,
+        critic: { ...v10.modelConfiguration.critic, promptTemplateVersion: "cli-critic-v13" },
+      },
+    } as ContextSnapshot;
+    const ledgerEntry = (id: string, value: string, role: string): LedgerOmissionEntry => ({
+      id,
+      action: { basis: "inferred", value, readsFrom: { entryIds: [], factIds: ["f"] } },
+      role,
+      text: value,
+    });
+    const requests: ModelRequest<JsonObject>[] = [];
+    await slicedCritic(
+      requests,
+      () => false,
+      v13,
+      () => [
+        ledgerEntry("e1", "Built TypeScript tools", "Engineer"),
+        ledgerEntry(
+          "e2",
+          "Negotiated the hosting contract with three vendors",
+          "Lead, Fictional Co",
+        ),
+      ],
+    ).execute({
+      ...critique(1),
+      artifact: { ...artifact, claims: [] },
+      retrievedEvidence: many.slice(0, 2),
+      applicationPlan: plan,
+    } as never);
+
+    const check = requests[0];
+    expect(check?.systemPrompt).toBe(ledgerOmissionCheckSystemPrompt);
+    expect(check?.systemPrompt).toContain("A chunk whose id starts with ledger:");
+    const chunks = (check?.input.chunks ?? []) as { id: string }[];
+    expect(chunks.map(({ id }) => id)).toEqual(["chunk-0", "chunk-1", "ledger:e2"]);
+    expect(chunks[2]).toEqual({
+      id: "ledger:e2",
+      themeIds: [],
+      text: "Lead, Fictional Co: Negotiated the hosting contract with three vendors",
     });
   });
 
