@@ -79,6 +79,10 @@ appears once a newer review makes it stale. Each accomplishment can be
 corrected in your own words, marked wrong (it is then never used), or limited
 to interviews or never; each save keeps the earlier version.
 
+One build stops before its next call once it has spent its cap ($2 by default,
+`DRAFT_LOOP_LEDGER_BUILD_CAP_USD`; `0` turns builds off), or once model calls
+are paused. A stopped build saves nothing and is not retried.
+
 Usage is separate from sensitivity: usage decides where a fact may appear,
 sensitivity decides what may reach a model provider.
 
@@ -111,7 +115,7 @@ sensitivity decides what may reach a model provider.
 | API    | `GET`/`PUT /v1/workspaces/{id}/fact-usage`                                 |
 | API    | `GET .../profiles/{profileId}/suggestions`, `POST .../suggestions/accept`  |
 | API    | `POST .../suggestions/{suggestionId}/reject`                               |
-| API    | `GET .../agent-profile`, `GET`/`POST .../agent-profile/suggestions`         |
+| API    | `GET .../agent-profile`, `GET`/`POST .../agent-profile/suggestions`        |
 | API    | `POST`/`GET .../profiles/{profileId}/ledger` (hosted only)                 |
 | API    | `POST .../profiles/{profileId}/ledger/corrections` (hosted only)           |
 | API    | `GET .../agent-profile/ledger` (hosted only)                               |

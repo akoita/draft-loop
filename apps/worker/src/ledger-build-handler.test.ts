@@ -4,7 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   createLedgerBuildHandler,
+  defaultLedgerBuildSpendCapUsd,
   type LedgerBuildHandlerOptions,
+  ledgerBuildSpendCapUsd,
 } from "./ledger-build-handler.js";
 
 const job: LedgerBuildJob = {
@@ -55,6 +57,7 @@ describe("ledger build handler", () => {
       root: "/tenants/tenant-1/workspaces/workspace-1",
       profileId: "profile-1",
       allowProviderData: true,
+      signal: expect.any(AbortSignal),
     });
     expect(outcomes).toEqual([{ outcome: "built", entries: 2, calls: 3, estimatedUsd: 0.02 }]);
   });
@@ -71,6 +74,7 @@ describe("ledger build handler", () => {
     ["record-erased", { recordErased: async () => true }],
     ["consent-required", { consentFor: async () => false }],
     ["paused", { modelCallsPaused: async () => true }],
+    ["over-limit", { spendCapUsd: 0 }],
   ] as const)("ends as %s before any provider call", async (outcome, overrides) => {
     const { handle, build } = handler(overrides);
     expect(await handle(job)).toBe(outcome);
@@ -111,5 +115,52 @@ describe("ledger build handler", () => {
       },
     );
     await expect(failing.handle(job)).rejects.toThrow("provider unavailable");
+  });
+});
+
+/** A build that makes one "call" every 5 ms until its signal stops it, like the derivation. */
+function stoppableBuild(spent: { usd: number }) {
+  return async ({ signal }: { signal?: AbortSignal }) => {
+    for (let call = 0; call < 200; call += 1) {
+      signal?.throwIfAborted();
+      spent.usd += 0.5;
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+    return { ledger: { entries: [] }, built: true };
+  };
+}
+
+describe("ledger build spend cap (#3626)", () => {
+  it("stops a running build once it spent its cap, without a retry", async () => {
+    const spent = { usd: 0 };
+    const { handle } = handler(
+      { spendCapUsd: 2, checkIntervalMs: 1, usage: () => ({ calls: 1, estimatedUsd: spent.usd }) },
+      { build: stoppableBuild(spent) as never },
+    );
+    expect(await handle(job)).toBe("over-limit");
+    expect(spent.usd).toBeLessThan(10);
+  });
+
+  it("stops a running build once model calls are paused", async () => {
+    const spent = { usd: 0 };
+    let paused = false;
+    setTimeout(() => {
+      paused = true;
+    }, 15);
+    const { handle } = handler(
+      { checkIntervalMs: 1, modelCallsPaused: async () => paused },
+      { build: stoppableBuild(spent) as never },
+    );
+    expect(await handle(job)).toBe("paused");
+    expect(spent.usd).toBeLessThan(100);
+  });
+
+  it("reads the deployment's cap and never falls back to no cap", () => {
+    expect(ledgerBuildSpendCapUsd({})).toBe(defaultLedgerBuildSpendCapUsd);
+    expect(ledgerBuildSpendCapUsd({ DRAFT_LOOP_LEDGER_BUILD_CAP_USD: "5" })).toBe(5);
+    expect(ledgerBuildSpendCapUsd({ DRAFT_LOOP_LEDGER_BUILD_CAP_USD: "0" })).toBe(0);
+    expect(ledgerBuildSpendCapUsd({ DRAFT_LOOP_LEDGER_BUILD_CAP_USD: "lots" })).toBe(
+      defaultLedgerBuildSpendCapUsd,
+    );
   });
 });

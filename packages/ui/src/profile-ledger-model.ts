@@ -79,7 +79,7 @@ export function ledgerBuildMessage(view: LedgerScreenView): string | undefined {
         case "paused":
           return t`Model calls are paused for maintenance. Try again later.`;
         case "over-limit":
-          return t`Your plan's model calls for today are used up. Try again tomorrow.`;
+          return t`This list costs more than one build may spend, so it was stopped. Nothing was saved.`;
         case "consent-required":
           return t`Allow sending your evidence to the model provider first.`;
         case "not-reviewed":

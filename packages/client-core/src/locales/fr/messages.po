@@ -11615,6 +11615,10 @@ msgstr "Cette lettre est encore le brouillon de l’IA. Envoyée telle quelle, e
 msgid "This letter is written by AI."
 msgstr "Cette lettre est écrite par une IA."
 
+#: packages/ui/src/profile-ledger-model.ts
+msgid "This list costs more than one build may spend, so it was stopped. Nothing was saved."
+msgstr "Cette liste coûte plus qu’une construction ne peut dépenser, elle a donc été arrêtée. Rien n’a été enregistré."
+
 #: packages/ui/src/career-interview-live.tsx
 msgid "This live conversation reached its time limit. Start it again to go on."
 msgstr "Cette conversation en direct a atteint sa durée maximale. Relancez-la pour continuer."
@@ -13281,10 +13285,6 @@ msgstr "La limite de votre offre est atteinte. Demandez au propriétaire une off
 #: apps/web/src/credits-model.ts
 msgid "Your plan's limit on runs at the same time is reached. Wait for a run to finish, then try again."
 msgstr "La limite d’exécutions simultanées de votre offre est atteinte. Attendez qu’une exécution se termine, puis réessayez."
-
-#: packages/ui/src/profile-ledger-model.ts
-msgid "Your plan's model calls for today are used up. Try again tomorrow."
-msgstr "Les appels de modèle de votre offre pour aujourd'hui sont épuisés. Réessayez demain."
 
 #: apps/web/src/credits-model.ts
 msgid "Your plan's runs for today are used. Try again later."
