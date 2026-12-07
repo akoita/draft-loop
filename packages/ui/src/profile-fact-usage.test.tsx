@@ -62,7 +62,7 @@ function details(usage?: ProfileFactUsageControls) {
       onRemoveFact={() => undefined}
       onIssueStatusChange={() => undefined}
       onSave={() => undefined}
-      onReview={() => undefined}
+      onFinish={() => undefined}
     />,
   );
 }
