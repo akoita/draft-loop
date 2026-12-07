@@ -114,7 +114,7 @@ describe("the end of the review on the simple path (#3637)", () => {
             { code: "deterministic-error", check: "uncovered-requirement" },
             { code: "report-error" },
           ],
-        } as ReviewScreenState["approvalReadiness"],
+        } as NonNullable<ReviewScreenState["approvalReadiness"]>,
       },
       "guided",
     );
