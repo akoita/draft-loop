@@ -65,7 +65,7 @@ through the [agent channel](../reference/agent-channel.md), or says `none`.
 | Feature                                  | Status      | Where it runs | Agent access | What it does                                                                 |
 | ---------------------------------------- | ----------- | ------------- | ------------ | ---------------------------------------------------------------------------- |
 | [Job page import](job-applications.md)   | `available` | server        | `none`       | Fetches a job page you approved, then drafts its requirements.               |
-| [Opportunity brief](job-applications.md) | `available` | server        | `none`       | Turns a job page, files or pasted text into a brief you review before a run. |
+| [Opportunity brief](job-applications.md) | `available` | server        | `none`       | Turns a job page, files or pasted text into a brief you review before a run, or that Redakloop accepts for you on Simple and Guided. |
 | [Applications list](job-applications.md) | `available` | server        | `none`       | Home lists applications with search, filters, a list view and folders.       |
 
 ## Drafting and review

@@ -30,6 +30,7 @@ import { CompareSplitHandle, useCompareSplit } from "./compare-split.js";
 import { countedNouns } from "./counted-nouns.js";
 import { RequirementCoveragePanel } from "./coverage-panel.js";
 import { DisplayFold, useDisplayFold } from "./display-fold.js";
+import { useDisplayPreference } from "./display-preference.js";
 import { savingEditsBlocker, useDraftEditBuffer } from "./draft-edit-buffer.js";
 import { BlockRedline, type DraftBlockPair, pairDraftSections } from "./draft-redline.js";
 import { DraftVersionActions } from "./draft-version-actions.js";
@@ -174,6 +175,8 @@ import { RunSwitcher } from "./run-switcher.js";
 import { ScreenHint } from "./screen-hint.js";
 import { sendVerdict } from "./send-verdict.js";
 import { SidePanelHandle, SidePanelToggle, useSidePanelWidth } from "./side-panel-width.js";
+import { redakloopDecides } from "./simple-path.js";
+import { useAutoAcceptBrief } from "./simple-path-requirements.js";
 import { StartAdvancedOptions } from "./start-advanced-options.js";
 import { revealStartTarget, StartChecklistView, startActionTargets } from "./start-checklist.js";
 import {
@@ -999,6 +1002,15 @@ export function ReviewWorkspace({
       : withLatestBriefRefresh(jobRequirements, refreshLatestBrief);
   const briefOperations =
     requirementsBinding === undefined ? undefined : briefOperationsOf(requirementsBinding);
+  // On the simple path Redakloop reads the job ad and accepts its requirements (#3600).
+  const { preference: displayPreference } = useDisplayPreference();
+  const extractsBrief = redakloopDecides(displayPreference.mode, "requirements-extract");
+  useAutoAcceptBrief(
+    latestBrief,
+    briefOperations,
+    redakloopDecides(displayPreference.mode, "requirements-accept") && !readOnly,
+    () => requirementsBinding?.onBriefChanged?.(),
+  );
   const [rawJobChoice, setRawJobChoice] = useState<string | null>(null);
   const [extractionSignal, setExtractionSignal] = useState(0);
   const findingSummary = reviewFindingSummary(state);
@@ -2588,6 +2600,7 @@ export function ReviewWorkspace({
               key={requirementsBinding.workspaceId}
               binding={requirementsBinding}
               openSignal={extractionSignal}
+              automatic={extractsBrief && latestBrief === null && !readOnly}
             />
           </div>
         ) : null}

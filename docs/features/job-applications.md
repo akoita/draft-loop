@@ -36,6 +36,11 @@ web servers.
    editing, change any sentence's kind; saving keeps it in the new version. On the hosted service a run starts only from a reviewed
    brief, so the start checklist keeps the requirements step open until one
    exists.
+   On Simple and Guided display, Redakloop does steps 2 and 3 for you: it
+   extracts the requirements when the application opens, with no consent
+   step since only the job text is sent, and marks the draft reviewed when
+   it holds requirements and no open problem. **View requirements** still
+   opens the brief. Show everything keeps both steps manual.
    Before a start, **Advanced options** in the review step holds the two
    rarely needed choices: starting from the raw job description while the
    brief is still a draft, and a writing policy override for this job only.
