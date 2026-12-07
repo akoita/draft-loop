@@ -26,6 +26,7 @@ import {
   workspaceSetupFailureMessage,
 } from "./app.js";
 import type { ModelCompany } from "./bridge.js";
+import { DisplayPreferenceProvider } from "./display-preference.js";
 import {
   createFixtureReviewState,
   type IndependentReviewView,
@@ -706,7 +707,9 @@ describe("desktop trust-centered review", () => {
     });
 
     const html = renderToStaticMarkup(
-      <ReviewWorkspace state={createFixtureReviewState()} onAction={() => undefined} />,
+      <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+        <ReviewWorkspace state={createFixtureReviewState()} onAction={() => undefined} />
+      </DisplayPreferenceProvider>,
     );
     expect(html).toContain("0 of 2 resolved · 2 need action");
     expect(html).toContain("Needs action");
@@ -733,11 +736,13 @@ describe("desktop trust-centered review", () => {
     expect(bulkFindingDecisionTargets(state.findings, "resolved", "accepted")).toEqual([]);
 
     const html = renderToStaticMarkup(
-      <ReviewWorkspace
-        state={state}
-        onAction={() => undefined}
-        onBulkFindingDecision={() => undefined}
-      />,
+      <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+        <ReviewWorkspace
+          state={state}
+          onAction={() => undefined}
+          onBulkFindingDecision={() => undefined}
+        />
+      </DisplayPreferenceProvider>,
     );
     expect(html).toContain("Apply to all 2 shown");
     expect(html).toContain("Accept all");
