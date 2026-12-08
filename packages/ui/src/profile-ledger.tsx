@@ -27,8 +27,10 @@ import {
   ledgerBuildMessage,
   ledgerBuildPending,
   ledgerPartLabels,
+  ledgerPartWorthShowing,
   ledgerRoleGroups,
   ledgerStrengthLabels,
+  plainLedgerText,
 } from "./profile-ledger-model.js";
 
 /**
@@ -287,10 +289,14 @@ function LedgerRoles({
                   )}
                 </p>
                 <dl>
-                  <dt>{t`Your part`}</dt>
-                  <dd>
-                    <LedgerValue field={{ ...entry.part, value: parts[entry.part.value] }} />
-                  </dd>
+                  {ledgerPartWorthShowing(entry.part) ? (
+                    <>
+                      <dt>{t`Your part`}</dt>
+                      <dd>
+                        <LedgerValue field={{ ...entry.part, value: parts[entry.part.value] }} />
+                      </dd>
+                    </>
+                  ) : null}
                   {entry.scale === undefined ? null : (
                     <>
                       <dt>{t`Scale`}</dt>
@@ -349,7 +355,7 @@ function LedgerRoles({
 function LedgerValue({ field }: { readonly field: LedgerFieldView }) {
   return (
     <span className="profile-ledger-value">
-      {field.value}
+      {plainLedgerText(field.value)}
       {field.stated === true ? (
         <>
           {" "}
@@ -361,7 +367,7 @@ function LedgerValue({ field }: { readonly field: LedgerFieldView }) {
           <span className="profile-ledger-tag">{t`Inferred`}</span>
         </>
       ) : (
-        <q className="profile-ledger-quote">{field.quote}</q>
+        <q className="profile-ledger-quote">{plainLedgerText(field.quote)}</q>
       )}
     </span>
   );
