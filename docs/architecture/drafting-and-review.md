@@ -97,12 +97,27 @@ paid measure decides.
 
 1. Requirements are matched to the entries the CV may use, with the same
    hybrid retrieval and optional cross-encoder as the requirement-evidence map.
-2. The critic model grades the pairs in one call, billed on the plan review.
+2. The critic model grades every pair, in up to four calls of 96 pairs, billed
+   on the plan review. A job with many requirements needs more than one call.
 3. Entries no requirement matched are graded once more against the critical
    requirements (#3567), so an older role's strength is read before it is cut.
    A failed call adds nothing.
 4. A fixed rule places each entry in must-include, should-include or cut, with
-   its reason, inside the profile's role frame.
+   its reason, inside the profile's role frame
+   (`packages/application/src/cv-selection-tiers.ts`).
+
+The kept entries form a ranked shortlist of at most 30, the size a two-page CV
+has room for, listed strongest first:
+
+- **Must-include** entries support a critical or high requirement, or support
+  any requirement with a measured outcome. They are never trimmed.
+- **Should-include** entries support a lower requirement, partly support two or
+  more requirements, or show a measured outcome.
+- **One partly match alone** earns no place. It is kept only while the shortlist
+  has room, and only on a critical or high requirement.
+- **A broad requirement**, one that more than eight entries partly support such
+  as years of experience, counts for little and never keeps an entry.
+- **A listed role left empty** keeps its two best matches.
 
 A `run.cv-selection` event keeps the selection, or says why there is none:
 no pinned profile, no requirements, no ledger, a ledger of an older profile

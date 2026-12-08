@@ -9,6 +9,7 @@ import type { AccomplishmentLedger } from "@draft-loop/schemas/accomplishment-le
 
 import { promptTemplateVersion } from "./author-adjudication.js";
 import { computeCvSelection } from "./cv-selection-compute.js";
+import { maximumSelectionGradeCalls } from "./cv-selection-grade-batches.js";
 import { defaultEmbeddingModelTier } from "./embedding-model-install.js";
 import { environmentCredentialResolver, providerDataPolicy } from "./glm-provider-routing.js";
 import { createProviderAdapter } from "./local-provider-adapter.js";
@@ -119,11 +120,11 @@ const pricing = catalogModelPricing(selection);
 if (pricing === undefined) throw new Error(`No catalog price for ${company}:${modelId}.`);
 const outputCap = criticOutputBudget(selection);
 // A generous bound per call: at most 96 pairs of 1,200 characters at three characters a token,
-// and a full output. The selection makes at most two calls: the grade and its breadth pass.
+// and a full output. The selection grades in bounded batches, then makes its breadth pass.
 const callBoundUsd =
   ((96 * 1_200) / 3 + 4_000) * (pricing.inputUsdPerMillionTokens / 1_000_000) +
   outputCap * (pricing.outputUsdPerMillionTokens / 1_000_000);
-const boundUsd = 2 * callBoundUsd;
+const boundUsd = (maximumSelectionGradeCalls + 1) * callBoundUsd;
 if (boundUsd > capUsd) {
   throw new Error(
     `The grading calls could cost US$${boundUsd.toFixed(2)}, above the US$${capUsd} cap.`,
