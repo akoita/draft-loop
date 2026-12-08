@@ -608,6 +608,23 @@ describe("approve and stop", () => {
     expect(response.json().state).toBe("stopped");
     expect(lifecycle).toHaveBeenCalledWith({ root, runId: "run-1", action: "stop" });
   });
+
+  it("brings back a run's last checked version, queueing nothing (#3690)", async () => {
+    const lifecycle = vi.fn(async () => ({ ...snapshot, state: "awaiting-approval" }));
+    const enqueueRun = vi.fn(async () => undefined);
+    await build({ lifecycle } as unknown as Partial<ApplicationService>, enqueueRun);
+
+    const response = await app.inject({
+      method: "POST",
+      url: "/v1/workspaces/workspace-1/runs/run-1/return-to-checked",
+      headers: { authorization },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json().state).toBe("awaiting-approval");
+    expect(lifecycle).toHaveBeenCalledWith({ root, runId: "run-1", action: "return-to-checked" });
+    expect(enqueueRun).not.toHaveBeenCalled();
+  });
 });
 
 describe("revision, pause and resume", () => {

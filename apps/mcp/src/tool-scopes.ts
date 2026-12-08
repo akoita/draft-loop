@@ -40,6 +40,7 @@ export const toolScopes: Readonly<Record<string, string | null>> = {
   pause_run: "review:decide",
   resume_run: "review:decide",
   stop_run: "review:decide",
+  return_to_checked_version: "review:decide",
   service_notice: null,
   list_feedback: null,
   triage_feedback: null,

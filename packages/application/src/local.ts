@@ -79,7 +79,12 @@ import {
   type KnowledgeSelectionSnapshot,
 } from "./knowledge-base.js";
 import { selectionSnapshotsMatch } from "./knowledge-selection-match.js";
-import { type LifecycleOptions, runContext, saveLifecycleDecision } from "./lifecycle-decision.js";
+import {
+  engineLifecycleAction,
+  type LifecycleOptions,
+  runContext,
+  saveLifecycleDecision,
+} from "./lifecycle-decision.js";
 import { requestLocalAdjudicatedRevision } from "./local-adjudicated-revision.js";
 import { defaultLocalModelEndpoint, isLoopbackEndpoint } from "./local-endpoint.js";
 import { opportunityExtractionPortFor } from "./local-extraction-ports.js";
@@ -1668,17 +1673,9 @@ export async function lifecycleRun(
     }
     const runEngine = engine(storage, config, context, false, false, environmentCredentialResolver);
     const snapshot =
-      action === "pause"
-        ? await runEngine.pause(runId)
-        : action === "stop"
-          ? await runEngine.stop(runId)
-          : action === "approve"
-            ? await approveWithReviewEdits(runEngine, storage, runId, options)
-            : action === "revision"
-              ? await runEngine.requestRevision(runId, options)
-              : action === "recover-review"
-                ? await runEngine.recoverToReview(runId)
-                : await runEngine.recoverRoundBudget(runId);
+      action === "approve"
+        ? await approveWithReviewEdits(runEngine, storage, runId, options)
+        : await engineLifecycleAction(runEngine, action, runId, options);
     await saveLifecycleDecision(storage, config.id, action, snapshot);
     outputEvents(await runEngine.events(runId), io);
     outputSnapshot(snapshot, io);

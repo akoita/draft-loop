@@ -351,7 +351,8 @@ export type LifecycleAction =
   | "approve"
   | "revision"
   | "recover-review"
-  | "recover-round-budget";
+  | "recover-round-budget"
+  | "return-to-checked";
 
 export interface LifecycleCommand {
   readonly root: string;

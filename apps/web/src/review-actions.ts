@@ -112,6 +112,11 @@ export function createReviewActions(
         // preflight already reads as acknowledged and there is nothing more to record.
         return;
       case "recover-to-review":
+        // The hosted service brings back the run's last checked version (#3690).
+        await client.call("POST /v1/workspaces/{workspaceId}/runs/{runId}/return-to-checked", {
+          path,
+        });
+        return;
       case "recover-round-limit":
         return refuse(
           t`This recovery is not available on the hosted service yet. Stop the run and start a new one.`,
