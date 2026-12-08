@@ -304,6 +304,21 @@ describe("start confirmation dialog", () => {
     expect(html).toContain("10 min per call");
   });
 
+  it("offers the application's own pair instead of the account Settings when it has one", () => {
+    const html = renderToStaticMarkup(
+      <StartConfirmation
+        summary={startConfirmationSummary(liveState(), { action: start })}
+        dialogRef={createRef<HTMLDivElement>()}
+        onStart={() => undefined}
+        onCancel={() => undefined}
+        changeModelsAction={<button type="button">Settings</button>}
+        modelChoice={<fieldset>Models for this application</fieldset>}
+      />,
+    );
+    expect(html).toContain("Models for this application");
+    expect(html).not.toContain(">Settings<");
+  });
+
   it("shows the local writer warning as a note that does not block Start", () => {
     const summary = {
       ...startConfirmationSummary(liveState(), { action: start }),

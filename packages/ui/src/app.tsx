@@ -20,6 +20,7 @@ import type {
 import { ApplicationLanguageControl } from "./application-language.js";
 import {
   ApplicationModelPairControl,
+  applicationPairForValue,
   workspacePairSides,
   workspaceScopedState,
 } from "./application-model-pair.js";
@@ -1964,6 +1965,19 @@ export function App({
   const applyModelPresetById = async (presetId: string): Promise<boolean> => {
     const preset = modelProfilePresets.find(({ id }) => id === presetId);
     if (preset === undefined) return false;
+    // On an application of its own, the choice is that application's pair: the account's
+    // default pair stays for every other application (#3670).
+    const pair = applicationPairForValue(presetId);
+    if (
+      loadedApplicationId !== null &&
+      pair !== null &&
+      pair !== undefined &&
+      activePort.setApplicationModels !== undefined &&
+      applicationSummaries[loadedApplicationId]?.isDefault === false
+    ) {
+      await setLoadedApplicationModels(loadedApplicationId, pair);
+      return true;
+    }
     return applyModelProfiles({ author: preset.author, critic: preset.critic });
   };
 

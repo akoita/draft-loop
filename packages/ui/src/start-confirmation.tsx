@@ -389,6 +389,11 @@ export interface StartConfirmationProps {
   readonly onCancel: () => void;
   /** The screen's existing Settings control (models and theme), when it offers one. */
   readonly changeModelsAction?: ReactNode;
+  /**
+   * The application's own model pair choice (#3670), when it has one: a change here is this
+   * application's alone, so it replaces the Settings link, which changes the account's default.
+   */
+  readonly modelChoice?: ReactNode;
   /** The application the run belongs to, passed to the host's panel in the dialog. */
   readonly applicationId?: string | null;
   /** Applies a model preset without leaving the dialog, for the host's panel (#2864). */
@@ -465,6 +470,7 @@ export function StartConfirmation({
   onStart,
   onCancel,
   changeModelsAction,
+  modelChoice,
   applicationId = null,
   applyModelPreset,
   turnsAutopilotOn = false,
@@ -560,6 +566,9 @@ export function StartConfirmation({
           </p>
         )}
         {simple ? <ChosenForYou choices={chosen}>{details}</ChosenForYou> : details}
+        {modelChoice === undefined || modelChoice === null ? null : (
+          <div className="start-confirmation-model-choice">{modelChoice}</div>
+        )}
         <HostStartDialog
           applicationId={applicationId}
           setBlockedReason={setBlockedReason}
@@ -570,7 +579,9 @@ export function StartConfirmation({
           {...(simple ? { startLabel: t`Write my CV` } : {})}
           onStart={() => onStart(length)}
           onCancel={onCancel}
-          changeModelsAction={changeModelsAction}
+          changeModelsAction={
+            modelChoice === undefined || modelChoice === null ? changeModelsAction : null
+          }
         />
       </div>
     </div>

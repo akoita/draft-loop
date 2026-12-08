@@ -58,7 +58,9 @@ with you here.
    even while model calls are paused. Both also offer **Start a new review**
    (priced before it starts) and **Leave it as it is**. Once a draft is
    approved, **Start a new review** also sits on the application, naming the
-   writer and reviewer models the new review will use.
+   writer and reviewer models the new review will use. Changing models in the
+   start confirmation of an application sets that application's own pair; the
+   account's default pair, which every other application uses, stays as it is.
 4. Export the approved draft as Markdown, DOCX or PDF, from the `classic`,
    `compact` or `modern` template (`modern` is the default). **Preview**
    (Alt+P) shows the exact file first, page by page, with the page count
