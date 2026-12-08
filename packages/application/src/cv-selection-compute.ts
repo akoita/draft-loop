@@ -4,24 +4,19 @@ import type { AccomplishmentLedger } from "@draft-loop/schemas/accomplishment-le
 import type { CvSelection } from "@draft-loop/schemas/cv-selection";
 
 import { selectionBreadthPass } from "./cv-selection-breadth.js";
+import { gradeSelectionMatches } from "./cv-selection-grade-batches.js";
 import { chooseCvSelection, type SelectionRequirement } from "./cv-selection-tiers.js";
 import { matchRequirementsToLedger } from "./ledger-requirement-match.js";
-import {
-  applyRequirementEvidenceGrades,
-  parseRequirementEvidenceGrades,
-  requirementEvidenceGradeInput,
-  requirementEvidenceGradeOutputSchema,
-  requirementEvidenceGradeSystemPrompt,
-} from "./requirement-evidence-grade.js";
+import { applyRequirementEvidenceGrades } from "./requirement-evidence-grade.js";
 import type { RequirementEvidenceMapUnavailableReason } from "./requirement-evidence-map.js";
 import { buildRoleFrame } from "./role-frame.js";
 import type { GradeCall } from "./run-requirement-evidence-grade.js";
 
 /*
  * A run's CV selection from its ledger (#3542): match the job's requirements to the entries the
- * CV may use, grade the pairs once with the evidence grader, and choose tiers in the profile's
- * role frame. A failed grading call still gives a selection, marked ungraded in its reasons; an
- * abort is rethrown. The selection names entry ids only; the ledger keeps the words.
+ * CV may use, grade every pair with the evidence grader, and choose tiers in the profile's
+ * role frame. Grading that fails entirely still gives a selection, marked ungraded in its reasons;
+ * an abort is rethrown. The selection names entry ids only; the ledger keeps the words.
  */
 
 export interface ComputeCvSelectionRequest {
@@ -43,10 +38,6 @@ export interface ComputedCvSelection {
   readonly billed?: Pick<ModelResponse<JsonObject>, "usage" | "cost">;
 }
 
-function isAbort(error: unknown, signal: AbortSignal | undefined): boolean {
-  return signal?.aborted === true || (error instanceof Error && error.name === "AbortError");
-}
-
 export async function computeCvSelection(
   request: ComputeCvSelectionRequest,
 ): Promise<ComputedCvSelection> {
@@ -61,26 +52,20 @@ export async function computeCvSelection(
     ...(request.encoder === undefined ? {} : { encoder: request.encoder }),
     ...(request.signal === undefined ? {} : { signal: request.signal }),
   });
-  const gradeInput = requirementEvidenceGradeInput(match.map, requirements, match.eligible);
+  const hasPairs = match.map.entries.some(({ candidates }) => candidates.length > 0);
   let graded = applyRequirementEvidenceGrades(match.map, []);
   let billed: ComputedCvSelection["billed"];
-  if (gradeInput !== undefined) {
-    try {
-      const response = await request.call({
-        systemPrompt: requirementEvidenceGradeSystemPrompt,
-        input: JSON.parse(JSON.stringify(gradeInput)) as JsonObject,
-        outputSchema: requirementEvidenceGradeOutputSchema,
-        outputName: "requirement_evidence_grade",
-      });
-      billed = { usage: response.usage, cost: response.cost };
-      graded = applyRequirementEvidenceGrades(
-        match.map,
-        parseRequirementEvidenceGrades(response.output, gradeInput),
-      );
-    } catch (error) {
-      if (isAbort(error, request.signal)) throw error;
-      graded = applyRequirementEvidenceGrades(match.map, undefined);
-    }
+  if (hasPairs) {
+    // Every requirement's candidates are graded, over more than one call when they need it.
+    const batches = await gradeSelectionMatches({
+      map: match.map,
+      requirements,
+      eligible: match.eligible,
+      call: request.call,
+      signal: request.signal,
+    });
+    billed = batches.billed;
+    graded = applyRequirementEvidenceGrades(match.map, batches.answers);
   }
   // Entries no requirement matched get one look against the critical requirements (#3567).
   const breadth = await selectionBreadthPass({

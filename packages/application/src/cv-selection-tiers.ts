@@ -15,14 +15,21 @@ import type { GradedRequirementEvidenceMap } from "./requirement-evidence-grade.
 import type { RoleFrame } from "./role-frame.js";
 
 /*
- * Choosing tiers from graded matches (#3539). The rule is deterministic, so a selection can be
- * explained line by line:
+ * Choosing tiers from graded matches (#3539), as a ranked shortlist. The rule is deterministic, so
+ * a selection can be explained line by line:
  *
  * - must-include: supports a critical or high requirement, or supports any requirement with a
  *   measured outcome.
- * - should-include: partly supports a critical or high requirement, supports a medium or low one,
- *   or shows a measured outcome in a listed role even when no requirement asks for it.
- * - cut: everything else, with the reason.
+ * - should-include: supports a medium or low requirement, partly supports two or more
+ *   requirements, partly supports a critical or high one with a measured outcome, or shows a
+ *   measured outcome in a listed role.
+ * - cut: everything else, with the reason. One partly match alone does not earn a place: it is
+ *   kept only when the shortlist has room left, and only on a critical or high requirement. A
+ *   partly match on a requirement most entries partly support (years of experience) counts for
+ *   little and never keeps an entry.
+ *
+ * Kept entries are ranked by what they answer and trimmed to the size a two-page CV has room
+ * for; a listed role left empty keeps its best matches. Kept entries are listed strongest first.
  *
  * When grading failed, an entry among a requirement's first three retrieval candidates counts as
  * partly supporting it, and the reason says it was not graded.
@@ -72,47 +79,160 @@ function answersOf(
   return answers;
 }
 
-function tierOf(
+/** Entries a two-page CV has room for; lower-ranked kept entries are cut with that reason. */
+export const cvSelectionShortlistSize = 30;
+/** A requirement more entries than this partly support is broad: such a match says little. */
+const broadPartlyLimit = 8;
+const partlyWeight = 0.35;
+const roleFloor = 2;
+const priorityWeight: Readonly<Record<RequirementPriority, number>> = {
+  critical: 4,
+  high: 3,
+  medium: 2,
+  low: 1,
+};
+
+type Answer = { requirementId: string; support: Support };
+
+interface Ranked {
+  readonly entry: AccomplishmentLedgerEntry;
+  readonly answers: readonly Answer[];
+  readonly listedRole: boolean;
+  readonly score: number;
+  /** One specific partly match on a critical or high requirement: kept only when room is left. */
+  readonly spare: boolean;
+  tier: CvSelectionItem["tier"];
+  reason: string;
+}
+
+function rank(
   entry: AccomplishmentLedgerEntry,
-  answers: readonly { requirementId: string; support: Support }[],
+  answers: readonly Answer[],
   priorityOf: ReadonlyMap<string, RequirementPriority>,
+  partlyCount: ReadonlyMap<string, number>,
   listedRole: boolean,
   graded: boolean,
-): Pick<CvSelectionItem, "tier" | "reason"> {
+): Ranked {
   const measured = entry.strength === "measured-outcome";
-  const high = (id: string) => highPriorities.has(priorityOf.get(id) ?? "low");
-  const supportsHigh = answers.some((a) => a.support === "supports" && high(a.requirementId));
-  const supportsAny = answers.some((a) => a.support === "supports");
-  const partlyHigh = answers.some((a) => a.support === "partly-supports" && high(a.requirementId));
+  const priority = (id: string) => priorityOf.get(id) ?? "low";
+  const high = (id: string) => highPriorities.has(priority(id));
+  const broad = (id: string) => (partlyCount.get(id) ?? 0) > broadPartlyLimit;
+  const supports = answers.filter((a) => a.support === "supports");
+  const partly = answers.filter((a) => a.support === "partly-supports");
+  const specificPartly = partly.filter((a) => !broad(a.requirementId));
+  const score =
+    supports.reduce((sum, a) => sum + priorityWeight[priority(a.requirementId)], 0) +
+    partly.reduce((sum, a) => {
+      const count = partlyCount.get(a.requirementId) ?? 1;
+      const rarity = Math.min(1, broadPartlyLimit / count);
+      return sum + priorityWeight[priority(a.requirementId)] * partlyWeight * rarity;
+    }, 0) +
+    (measured && listedRole ? 1 : 0);
   const note = graded ? "" : " (matched by retrieval; grading was unavailable)";
-  if (supportsHigh) {
-    return { tier: "must-include", reason: `Supports a critical or high requirement.${note}` };
-  }
-  if (supportsAny && measured) {
+  const base = {
+    entry,
+    answers,
+    listedRole,
+    score,
+    spare: specificPartly.length === 1 && specificPartly.some((a) => high(a.requirementId)),
+  };
+  if (supports.some((a) => high(a.requirementId))) {
     return {
+      ...base,
+      tier: "must-include",
+      reason: `Supports a critical or high requirement.${note}`,
+    };
+  }
+  if (supports.length > 0 && measured) {
+    return {
+      ...base,
       tier: "must-include",
       reason: `Supports a requirement with a measured outcome.${note}`,
     };
   }
-  if (partlyHigh) {
+  if (supports.length > 0) {
     return {
+      ...base,
+      tier: "should-include",
+      reason: `Supports a medium or low requirement.${note}`,
+    };
+  }
+  if (specificPartly.length >= 2) {
+    return {
+      ...base,
+      tier: "should-include",
+      reason: `Partly supports ${specificPartly.length} requirements.${note}`,
+    };
+  }
+  if (measured && specificPartly.some((a) => high(a.requirementId))) {
+    return {
+      ...base,
+      tier: "should-include",
+      reason: `Partly supports a critical or high requirement with a measured outcome.${note}`,
+    };
+  }
+  if (!graded && specificPartly.some((a) => high(a.requirementId))) {
+    // Ungraded, only a requirement's first retrieval candidates count, so one match is kept.
+    return {
+      ...base,
       tier: "should-include",
       reason: `Partly supports a critical or high requirement.${note}`,
     };
   }
-  if (supportsAny) {
-    return { tier: "should-include", reason: `Supports a medium or low requirement.${note}` };
-  }
   if (measured && listedRole) {
     return {
+      ...base,
       tier: "should-include",
       reason: "Shows a measured outcome in a listed role, though no requirement asks for it.",
     };
   }
-  if (answers.length > 0) {
-    return { tier: "cut", reason: `Only partly supports a medium or low requirement.${note}` };
+  if (specificPartly.length === 1) {
+    return { ...base, tier: "cut", reason: `Only partly supports one requirement.${note}` };
   }
-  return { tier: "cut", reason: "Answers no requirement of this job." };
+  if (partly.length > 0) {
+    return {
+      ...base,
+      tier: "cut",
+      reason: `Only partly supports a requirement that most entries partly support.${note}`,
+    };
+  }
+  return { ...base, tier: "cut", reason: "Answers no requirement of this job." };
+}
+
+const kept = (item: Ranked) => item.tier !== "cut";
+const byScore = (left: Ranked, right: Ranked) => right.score - left.score;
+
+/** Cuts kept entries ranked below the shortlist's size; a must-include entry is never cut. */
+function trimToShortlist(ranked: readonly Ranked[]): void {
+  const must = ranked.filter((item) => item.tier === "must-include").length;
+  const room = Math.max(0, cvSelectionShortlistSize - must);
+  const should = ranked.filter((item) => item.tier === "should-include").sort(byScore);
+  for (const item of should.slice(room)) {
+    item.tier = "cut";
+    item.reason = `Ranked below the ${cvSelectionShortlistSize} entries a two-page CV has room for.`;
+  }
+  // Room left over goes to single partly matches on a critical or high requirement, best first.
+  const spare = ranked.filter((item) => item.tier === "cut" && item.spare).sort(byScore);
+  for (const item of spare.slice(0, Math.max(0, room - should.length))) {
+    item.tier = "should-include";
+    item.reason = "Partly supports a critical or high requirement; kept because room was left.";
+  }
+}
+
+/** A listed role with no kept entry keeps its best matches, so the role is not an empty line. */
+function fillEmptyRoles(ranked: readonly Ranked[], listed: ReadonlySet<string>): void {
+  for (const subjectId of listed) {
+    const inRole = ranked.filter((item) => item.entry.subjectId === subjectId);
+    if (inRole.some(kept)) continue;
+    const best = inRole
+      .filter((item) => item.answers.length > 0)
+      .sort(byScore)
+      .slice(0, roleFloor);
+    for (const item of best) {
+      item.tier = "should-include";
+      item.reason = "Best match in a listed role that would otherwise show nothing.";
+    }
+  }
 }
 
 export function chooseCvSelection(request: ChooseCvSelectionRequest): CvSelection {
@@ -128,28 +248,43 @@ export function chooseCvSelection(request: ChooseCvSelectionRequest): CvSelectio
     undated: role.range === undefined,
   }));
   const listed = new Set(roles.map(({ subjectId }) => subjectId));
-  const items: CvSelectionItem[] = request.ledger.entries
-    .filter((entry) => usable.has(entry.id))
-    .map((entry) => {
-      const answers = (answersByEntry.get(entry.id) ?? []).filter(({ requirementId }) =>
-        priorityOf.has(requirementId),
-      );
-      const listedRole = listed.has(entry.subjectId);
-      const chosen = tierOf(entry, answers, priorityOf, listedRole, graded);
-      // A kept entry outside the listed roles must answer something; else it is cut.
-      const tier =
-        chosen.tier !== "cut" && answers.length === 0 && !listedRole ? "cut" : chosen.tier;
-      return {
-        entryId: entry.id,
-        subjectId: entry.subjectId,
-        tier,
-        answers,
-        reason:
-          tier === chosen.tier
-            ? chosen.reason
-            : "Outside the listed roles and answers no requirement.",
-      };
-    });
+  const usableEntries = request.ledger.entries.filter((entry) => usable.has(entry.id));
+  const answersOfEntry = (entry: AccomplishmentLedgerEntry) =>
+    (answersByEntry.get(entry.id) ?? []).filter(({ requirementId }) =>
+      priorityOf.has(requirementId),
+    );
+  const partlyCount = new Map<string, number>();
+  for (const entry of usableEntries) {
+    for (const { requirementId, support } of answersOfEntry(entry)) {
+      if (support !== "partly-supports") continue;
+      partlyCount.set(requirementId, (partlyCount.get(requirementId) ?? 0) + 1);
+    }
+  }
+  const ranked = usableEntries.map((entry) =>
+    rank(
+      entry,
+      answersOfEntry(entry),
+      priorityOf,
+      partlyCount,
+      listed.has(entry.subjectId),
+      graded,
+    ),
+  );
+  trimToShortlist(ranked);
+  fillEmptyRoles(ranked, listed);
+  // Kept entries come first, strongest first, so "most relevant first" has an order to follow.
+  const tierOrder = { "must-include": 0, "should-include": 1, cut: 2 } as const;
+  const ordered = [
+    ...ranked.filter(kept).sort((l, r) => tierOrder[l.tier] - tierOrder[r.tier] || byScore(l, r)),
+    ...ranked.filter((item) => !kept(item)),
+  ];
+  const items: CvSelectionItem[] = ordered.map(({ entry, answers, tier, reason }) => ({
+    entryId: entry.id,
+    subjectId: entry.subjectId,
+    tier,
+    answers: [...answers],
+    reason,
+  }));
   const answered = new Set(
     items
       .filter(({ tier }) => tier !== "cut")
