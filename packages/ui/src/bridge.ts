@@ -3715,6 +3715,33 @@ function validateReviewAction(value: unknown): ReviewAction {
         ...(rationale === undefined ? {} : { rationale }),
       };
     }
+    case "finding-decisions": {
+      if (!hasOnlyKeys(action, ["type", "findingIds", "decision", "rationale"])) {
+        return invalidInput();
+      }
+      if (
+        !Array.isArray(action.findingIds) ||
+        action.findingIds.length === 0 ||
+        action.findingIds.length > 200
+      ) {
+        return invalidInput();
+      }
+      const rationale =
+        action.rationale === undefined ? undefined : stringValue(action.rationale, 1_000).trim();
+      if (action.decision === "overridden" && rationale === "") return invalidInput();
+      return {
+        type: action.type,
+        findingIds: action.findingIds.map(identifier),
+        decision: enumValue(action.decision, [
+          "pending",
+          "accepted",
+          "rejected",
+          "deferred",
+          "overridden",
+        ] as const),
+        ...(rationale === undefined ? {} : { rationale }),
+      };
+    }
     case "edit-block":
       if (!hasOnlyKeys(action, ["type", "blockId", "text"])) return invalidInput();
       return {

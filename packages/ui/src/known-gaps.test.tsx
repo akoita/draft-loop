@@ -91,14 +91,14 @@ describe("confirmed coverage gaps (#1873)", () => {
       () => undefined,
       KNOWN_GAP_RATIONALE(),
     );
-    expect(actions).toEqual(
-      ["a", "b"].map((findingId) => ({
-        type: "finding-decision",
-        findingId,
+    expect(actions).toEqual([
+      {
+        type: "finding-decisions",
+        findingIds: ["a", "b"],
         decision: "overridden",
         rationale: KNOWN_GAP_RATIONALE(),
-      })),
-    );
+      },
+    ]);
     expect(result.findings.map((finding) => finding.decision)).toEqual([
       "overridden",
       "overridden",

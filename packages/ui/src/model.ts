@@ -424,6 +424,13 @@ export type ReviewAction =
       readonly decision: FindingDecision;
       readonly rationale?: string;
     }
+  | {
+      /** The same decision on several findings, saved in one request where the host can (#3680). */
+      readonly type: "finding-decisions";
+      readonly findingIds: readonly string[];
+      readonly decision: FindingDecision;
+      readonly rationale?: string;
+    }
   | { readonly type: "edit-block"; readonly blockId: string; readonly text: string }
   | { readonly type: "pause" }
   | { readonly type: "acknowledge-provider-transmission"; readonly fingerprint: string }
@@ -567,6 +574,17 @@ export function reduceReviewState(
             : finding,
         ),
       };
+    case "finding-decisions":
+      return action.findingIds.reduce(
+        (next, findingId) =>
+          reduceReviewState(next, {
+            type: "finding-decision",
+            findingId,
+            decision: action.decision,
+            ...(action.rationale === undefined ? {} : { rationale: action.rationale }),
+          }),
+        state,
+      );
     case "edit-block":
       return {
         ...state,

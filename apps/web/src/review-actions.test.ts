@@ -324,6 +324,28 @@ describe("the shared review screen's actions over HTTP", () => {
     expect(calls).toEqual([]);
   });
 
+  it("saves many finding decisions in one request (#3680)", async () => {
+    const { dispatch, calls } = portOver({
+      ...reviewState,
+      "PUT /v1/workspaces/{workspaceId}/runs/{runId}/findings/decisions": () => ({}),
+    });
+
+    await dispatch({ type: "finding-decisions", findingIds: ["f-1", "f-2"], decision: "deferred" });
+
+    expect(calls[0]).toEqual({
+      operation: "PUT /v1/workspaces/{workspaceId}/runs/{runId}/findings/decisions",
+      input: {
+        path: { workspaceId, runId },
+        body: {
+          decisions: [
+            { findingId: "f-1", decision: "deferred" },
+            { findingId: "f-2", decision: "deferred" },
+          ],
+        },
+      },
+    });
+  });
+
   it("saves Leave it as it is on the run (#3687)", async () => {
     const { dispatch, calls } = portOver({
       ...reviewState,

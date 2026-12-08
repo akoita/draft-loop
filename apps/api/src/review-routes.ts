@@ -54,6 +54,22 @@ const findingDecisionBody = z.strictObject({
   rationale: z.string().trim().min(1).max(maximumRationaleCharacters).optional(),
 });
 
+/** The most decisions one batch records; a review has far fewer findings in practice. */
+const maximumBatchDecisions = 200;
+
+const findingDecisionsBody = z.strictObject({
+  decisions: z
+    .array(
+      z.strictObject({
+        findingId: findingParams.shape.findingId,
+        decision: findingDecisionSchema,
+        rationale: z.string().trim().min(1).max(maximumRationaleCharacters).optional(),
+      }),
+    )
+    .min(1)
+    .max(maximumBatchDecisions),
+});
+
 /** The orchestrator's limit for a reason to approve past failing final CV checks. */
 const maximumReadinessOverrideCharacters = 500;
 
@@ -312,6 +328,48 @@ export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRou
           byAgent: actor !== undefined,
         },
         "finding decided",
+      );
+      return review;
+    },
+  );
+
+  app.put(
+    "/v1/workspaces/:workspaceId/runs/:runId/findings/decisions",
+    {
+      schema: {
+        summary: "Decide many findings of the run's current draft at once",
+        description:
+          "Records the owner's decisions on several findings in order, as the single decision route does, then answers the review once (#3680). Only a run awaiting approval takes decisions (409 review_closed otherwise); a refused decision stops the batch, and the ones before it stay recorded.",
+        params: runParams,
+        body: findingDecisionsBody,
+        response: decisionResponses,
+      },
+    },
+    async (request) => {
+      const { workspaceId, runId } = request.params;
+      const started = Date.now();
+      for (const { findingId, decision, rationale } of request.body.decisions) {
+        await service.recordReviewDecision({
+          root: workspaceRoot(workspaceId),
+          runId,
+          kind: "finding",
+          targetId: findingId,
+          decision,
+          ...(rationale === undefined ? {} : { rationale }),
+        });
+      }
+      const recordedMs = Date.now() - started;
+      const review = await reviewAfter(workspaceId, runId);
+      // Content-free timing for the batch (#3680): how long recording took against the rebuild.
+      request.log.info(
+        {
+          event: "findings_decided",
+          runId,
+          count: request.body.decisions.length,
+          recordedMs,
+          reviewMs: Date.now() - started - recordedMs,
+        },
+        "findings decided",
       );
       return review;
     },
