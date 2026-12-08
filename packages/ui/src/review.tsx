@@ -2447,6 +2447,7 @@ export function ReviewWorkspace({
         onStart={onStart}
         onCancel={onCancel}
         changeModelsAction={modelSettingsAction}
+        {...(modelPairChoice === undefined ? {} : { modelChoice: modelPairChoice(false) })}
         applicationId={startApplicationId}
         turnsAutopilotOn={turnsAutopilotOn}
         {...(applyModelPreset === undefined ? {} : { applyModelPreset })}
