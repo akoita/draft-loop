@@ -11,6 +11,8 @@ import type { AccomplishmentLedgers } from "./ledger-routes.js";
 const ownerToken = "owner-token-for-tests-0123456789abcdef";
 const authorization = `Bearer ${ownerToken}`;
 const path = "/v1/workspaces/owner/profiles/profile-1/ledger";
+// The store keys ledgers by the workspace's own id, which differs from the name in the path.
+const storeId = "workspace-0001";
 
 let app: FastifyInstance | undefined;
 
@@ -41,6 +43,7 @@ async function api(versions: readonly ReturnType<typeof version>[]) {
   };
   const service = {
     listCanonicalCandidateProfileVersions: async () => versions,
+    readWorkspace: async () => ({ id: storeId }),
   } as unknown as ApplicationService;
   app = await buildApi({
     ownerToken,
@@ -86,7 +89,7 @@ describe("accomplishment ledger routes", () => {
   it("answers with the version's ledger and queues nothing when it exists", async () => {
     const { call, ledgers, store } = await api([version(5, "reviewed")]);
     const ledger = fixtureAccomplishmentLedger(2, 5);
-    await store.insert("owner", ledger);
+    await store.insert(storeId, ledger);
     const response = await call("POST");
 
     expect(response).toEqual({
@@ -108,7 +111,7 @@ describe("accomplishment ledger routes", () => {
   it("reads the stored ledger as stale after a newer review, with the new build's state", async () => {
     const { call, store, ledgers } = await api([version(3, "reviewed"), version(6, "reviewed")]);
     const ledger = fixtureAccomplishmentLedger(1, 3);
-    await store.insert("owner", ledger);
+    await store.insert(storeId, ledger);
     const response = await call("GET");
 
     expect(response).toEqual({
@@ -135,7 +138,7 @@ describe("accomplishment ledger routes", () => {
     expect((await call("GET", agentPath)).body.error.code).toBe("no_ledger");
 
     const ledger = fixtureAccomplishmentLedger(1, 3);
-    await store.insert("owner", ledger);
+    await store.insert(storeId, ledger);
     expect(await call("GET", agentPath)).toEqual({
       status: 200,
       body: { ledger, stale: true, withheld: 0 },
@@ -144,7 +147,7 @@ describe("accomplishment ledger routes", () => {
 
   it("saves the candidate's corrections as the next version and refuses a stale base", async () => {
     const { call, store } = await api([version(5, "reviewed")]);
-    await store.insert("owner", fixtureAccomplishmentLedger(2, 5));
+    await store.insert(storeId, fixtureAccomplishmentLedger(2, 5));
     const corrections = `${path}/corrections`;
     const response = await call("POST", corrections, {
       baseVersion: 2,
@@ -165,7 +168,7 @@ describe("accomplishment ledger routes", () => {
       wrong: false,
       usage: "interview-only",
     });
-    expect((await store.newestForProfile("owner", "profile-1"))?.version).toBe(3);
+    expect((await store.newestForProfile(storeId, "profile-1"))?.version).toBe(3);
 
     const stale = await call("POST", corrections, {
       baseVersion: 2,

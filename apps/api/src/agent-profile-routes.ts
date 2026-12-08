@@ -274,7 +274,9 @@ export function registerAgentProfileRoutes(
               apiError("no_reviewed_profile", "The candidate has no reviewed career profile yet."),
             );
         }
-        const ledger = await ledgers.newestForProfile(workspaceId, profile.id);
+        // Ledgers are keyed by the workspace's own id, not the name in the path.
+        const { id } = await service.readWorkspace(workspaceRoot(workspaceId));
+        const ledger = await ledgers.newestForProfile(id, profile.id);
         if (ledger === undefined) {
           return reply
             .code(404)
