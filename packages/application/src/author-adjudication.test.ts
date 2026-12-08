@@ -18,6 +18,11 @@ import { projectCardInstructions } from "./author-project-card-prompts.js";
 import { relevanceWeightedRoomInstructions } from "./author-relevance-prompts.js";
 import { automaticRoundAndVoiceInstructions } from "./author-voice-prompts.js";
 import {
+  completePatchSentence,
+  completeRevisionInstructions,
+  smallPatchSentence,
+} from "./complete-revision-prompts.js";
+import {
   createCriticAdjudicationPrompt,
   criticReadsCompactEvidenceTable,
   criticReportsFindingTargets,
@@ -307,7 +312,7 @@ const retryInstruction = "When retryFeedback is present";
 
 describe("author prompt template versions", () => {
   it("records v18 for new author runs and v11 for the critic", () => {
-    expect(promptTemplateVersion("author")).toBe("cli-author-v23");
+    expect(promptTemplateVersion("author")).toBe("cli-author-v24");
     expect(promptTemplateVersion("critic")).toBe("cli-critic-v13");
   });
 
@@ -834,5 +839,34 @@ describe("author prompt cli-author-v23 (#3570)", () => {
       ).providerInput.cvSelection;
     expect(sent("cli-author-v23")).toEqual(selection);
     expect(sent("cli-author-v22")).toBeUndefined();
+  });
+});
+
+describe("author prompt cli-author-v24 (#3704)", () => {
+  const patchPrompt = (version: string) =>
+    createAuthorAdjudicationPrompt(
+      version,
+      undefined,
+      undefined,
+      [],
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      "patch",
+    ).systemPrompt;
+
+  it("appends the complete-revision rule to v23", () => {
+    const v23 = createAuthorAdjudicationPrompt("cli-author-v23", undefined).systemPrompt;
+    const v24 = createAuthorAdjudicationPrompt("cli-author-v24", undefined).systemPrompt;
+    expect(v24).toBe(`${v23}${completeRevisionInstructions}`);
+    expect(v24).toContain("never add a status caveat that undercuts the work");
+  });
+
+  it("sizes a patch by its findings from v24, and keeps v23's small patch", () => {
+    expect(patchPrompt("cli-author-v23")).toContain(smallPatchSentence);
+    expect(patchPrompt("cli-author-v24")).not.toContain(smallPatchSentence);
+    expect(patchPrompt("cli-author-v24")).toContain(completePatchSentence);
+    expect(patchPrompt("cli-author-v24")).toContain("return a patch, not a proposal");
   });
 });

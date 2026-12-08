@@ -370,7 +370,7 @@ summary, experience, projects, skills, education, certifications and languages.
 It includes each section that retrieved evidence supports, and its section and
 entry order is kept through the artifact and every exporter.
 
-New runs use author template `cli-author-v23`. A resumed run keeps the exact
+New runs use author template `cli-author-v24`. A resumed run keeps the exact
 prompt and output ceiling it started with.
 
 ### Writing for the job
@@ -406,6 +406,11 @@ context, never candidate facts. The author:
   role and should-include entries as room allows, written from and cited to
   the evidence that states them; the selection says what to include, never
   what is true (`cli-author-v23`, #3570);
+- in a revision, answers every accepted blocking finding: an accomplishment a
+  finding says the CV left out is stated in the next version when the evidence
+  supports it, the patch is sized by those findings, and the summary, headline
+  and core areas carry no status caveat that undercuts the work
+  (`cli-author-v24`, #3704);
 - lists the skills and certifications the job asks for first.
 
 A writing policy's section order or emphasis overrides this guidance.

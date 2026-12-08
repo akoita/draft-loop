@@ -160,6 +160,38 @@
         "scope-stretch": 0,
         "unsupported-claim": 0.125
       }
+    },
+    {
+      "recordedAt": "2026-12-08T22:56:13.504Z",
+      "label": "v24-a",
+      "commit": "ad864e73",
+      "models": {
+        "author": {
+          "modelId": "claude-haiku-5-5",
+          "promptTemplateVersion": "cli-author-v24"
+        },
+        "critic": {
+          "modelId": "gpt-6-luna",
+          "promptTemplateVersion": "cli-critic-v13"
+        }
+      },
+      "judge": {
+        "version": "cohort-judge-v1",
+        "model": "gpt-6-luna"
+      },
+      "cases": ["case-nurse", "case-sales", "case-teacher", "case-electrician"],
+      "rounds": 8,
+      "costUsd": 0.389,
+      "failRates": {
+        "no-draft": 0,
+        "placeholder-left": 0,
+        "altered-number": 0,
+        "role-omission": 0.25,
+        "chronology-drift": 0.5,
+        "attribution-inflation": 0,
+        "scope-stretch": 0,
+        "unsupported-claim": 0
+      }
     }
   ]
 }
