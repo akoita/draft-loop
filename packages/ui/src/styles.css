@@ -12972,6 +12972,15 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   white-space: nowrap;
 }
 
+/* Start a new review on an approved application, with the pair it will use (#3664). */
+.new-review-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 8px 0 12px;
+}
+
 /* Phones: each icon gets a finger-sized target (#2948). */
 @media (max-width: 640px) {
   .draft-version-icon {

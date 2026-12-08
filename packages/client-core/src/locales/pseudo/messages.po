@@ -9998,6 +9998,7 @@ msgstr ""
 msgid "Start a conversation"
 msgstr ""
 
+#: packages/ui/src/new-review-offer.tsx
 #: packages/ui/src/review-end-box.ts
 #: packages/ui/src/review.tsx
 #: packages/ui/src/run-details.tsx
@@ -10068,6 +10069,10 @@ msgstr ""
 
 #: packages/ui/src/review.tsx
 msgid "Starting review… Elapsed"
+msgstr ""
+
+#: packages/ui/src/new-review-offer.tsx
+msgid "Starting…"
 msgstr ""
 
 #: packages/ui/src/profile-ledger-model.ts
@@ -12368,6 +12373,12 @@ msgstr ""
 #: apps/web/src/help-menu.tsx
 #: apps/web/src/landing.tsx
 msgid "User guide"
+msgstr ""
+
+#. placeholder {0}: modelDisplayName(author)
+#. placeholder {1}: modelDisplayName(critic)
+#: packages/ui/src/new-review-offer.tsx
+msgid "Uses {0} → {1}. Your approved CV and its export are kept."
 msgstr ""
 
 #: packages/ui/src/cover-letter-kit-screen.tsx

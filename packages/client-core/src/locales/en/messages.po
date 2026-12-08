@@ -9999,6 +9999,7 @@ msgstr "Start"
 msgid "Start a conversation"
 msgstr "Start a conversation"
 
+#: packages/ui/src/new-review-offer.tsx
 #: packages/ui/src/review-end-box.ts
 #: packages/ui/src/review.tsx
 #: packages/ui/src/run-details.tsx
@@ -10070,6 +10071,10 @@ msgstr "Starting review…"
 #: packages/ui/src/review.tsx
 msgid "Starting review… Elapsed"
 msgstr "Starting review… Elapsed"
+
+#: packages/ui/src/new-review-offer.tsx
+msgid "Starting…"
+msgstr "Starting…"
 
 #: packages/ui/src/profile-ledger-model.ts
 msgid "Stated outcome"
@@ -12370,6 +12375,12 @@ msgstr "Used one workspace per job? Choose the folder of that workspace, not an 
 #: apps/web/src/landing.tsx
 msgid "User guide"
 msgstr "User guide"
+
+#. placeholder {0}: modelDisplayName(author)
+#. placeholder {1}: modelDisplayName(critic)
+#: packages/ui/src/new-review-offer.tsx
+msgid "Uses {0} → {1}. Your approved CV and its export are kept."
+msgstr "Uses {0} → {1}. Your approved CV and its export are kept."
 
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Uses:"
