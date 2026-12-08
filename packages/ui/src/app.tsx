@@ -5,6 +5,7 @@ import {
   type ActivityNotice,
   activityTouchesRun,
   activityNotices as noticesForActivity,
+  noticesToShow,
   withNotices,
 } from "./activity-notices-model.js";
 import { pageOutOfSight, sendBrowserNotices, useBrowserNotices } from "./browser-notices.js";
@@ -1732,7 +1733,10 @@ export function App({
         applicationName: (applicationId) => applicationSummaries[applicationId]?.name ?? null,
         applicationOfRun: (runId) => (runId === openRunId ? loadedApplicationId : null),
       });
-      setActivityNotices((current) => withNotices(current, added));
+      // No toast about the review the person is looking at: it reloads and shows the change.
+      const reviewInSight = view.kind === "application" && !pageOutOfSight();
+      const toShow = noticesToShow(added, reviewInSight ? openRunId : null);
+      setActivityNotices((current) => withNotices(current, toShow));
       setActivityRevision((current) => current + 1);
       if (activityTouchesRun(events, openRunId)) reloadOpenReview();
       if (pageOutOfSight()) sendBrowserNotices(added, openActivityNotice);

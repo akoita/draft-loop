@@ -11,6 +11,7 @@ import {
   activityNotices,
   activityTouchesRun,
   maxActivityNotices,
+  noticesToShow,
   withNotices,
 } from "./activity-notices-model.js";
 
@@ -84,6 +85,18 @@ describe("activity notices (#3560)", () => {
     expect(activityTouchesRun([event({ kind: "draft_edited" })], "run-9")).toBe(false);
     expect(activityTouchesRun([event({ kind: "run_started" })], "run-1")).toBe(false);
     expect(activityTouchesRun([event({ kind: "draft_edited" })], null)).toBe(false);
+  });
+
+  it("shows no notice about the review that is on screen", () => {
+    const notices = activityNotices(
+      [
+        event({ kind: "run_awaiting_approval", actor: { kind: "service" } }),
+        event({ kind: "run_awaiting_approval", actor: { kind: "service" }, runId: "run-2" }),
+      ],
+      lookups,
+    );
+    expect(noticesToShow(notices, "run-1").map(({ runId }) => runId)).toEqual(["run-2"]);
+    expect(noticesToShow(notices, null)).toHaveLength(2);
   });
 
   it("shows the newest first and keeps a few", () => {
