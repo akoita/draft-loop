@@ -3324,8 +3324,13 @@ export function ReviewWorkspace({
             {!readOnly &&
             !reviewWorking &&
             endBox === null &&
-            (state.state === "approved" || state.state === "exported") ? (
+            (state.state === "approved" ||
+              state.state === "exported" ||
+              (state.state === "awaiting-approval" && hasArtifact && !state.reviewComplete)) ? (
               <NewReviewOffer
+                uncheckedVersion={
+                  state.state === "awaiting-approval" ? state.artifact.version : null
+                }
                 author={state.providerTransmissionPreflight.author.model}
                 critic={state.providerTransmissionPreflight.critic.model}
                 disabled={

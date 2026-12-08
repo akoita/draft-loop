@@ -113,8 +113,9 @@ describe("nextStepLine", () => {
     expect(next({ ...reviewed, state: "stopped", reviewComplete: false }).line).toBe(
       "Next: start a new review from Run details",
     );
+    // Waiting for approval with an unchecked version: a new review is the only way on.
     expect(next({ ...reviewed, reviewComplete: false }).line).toBe(
-      "Next: resume or retry the review",
+      "Next: start a new review from Run details",
     );
     expect(next({ ...reviewed, state: "provider-error" }, null, ready)).toEqual({
       kind: "waiting",

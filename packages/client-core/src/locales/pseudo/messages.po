@@ -11226,6 +11226,14 @@ msgstr ""
 msgid "The review could not continue:"
 msgstr ""
 
+#: packages/ui/src/review-run-status.ts
+msgid "The review ended before the critic checked this version, so it cannot be approved. Start a new review to get a checked draft you can approve."
+msgstr ""
+
+#: packages/ui/src/new-review-offer.tsx
+msgid "The review ended before version {uncheckedVersion} was checked, so it cannot be approved. A new review uses {pair}; this run stays in the history."
+msgstr ""
+
 #: packages/ui/src/review-no-draft.ts
 msgid "The review has not written a draft yet. Resume or retry it from Run details."
 msgstr ""
@@ -12379,10 +12387,8 @@ msgstr ""
 msgid "User guide"
 msgstr ""
 
-#. placeholder {0}: modelDisplayName(author)
-#. placeholder {1}: modelDisplayName(critic)
 #: packages/ui/src/new-review-offer.tsx
-msgid "Uses {0} → {1}. Your approved CV and its export are kept."
+msgid "Uses {pair}. Your approved CV and its export are kept."
 msgstr ""
 
 #: packages/ui/src/cover-letter-kit-screen.tsx

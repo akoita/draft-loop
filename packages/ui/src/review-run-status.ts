@@ -43,11 +43,18 @@ export function reviewFinished(state: Pick<ReviewScreenState, "state">): boolean
 }
 
 /**
- * Whether this run has ended, so the person can start another review of the same application.
+ * Whether the person can start another review of the same application: this run has ended, or it
+ * waits for approval. A run can wait for approval with a draft no critique finished, when its
+ * budget ran out first; approval is closed then, so a new review is the only way on.
  * Starting one adds a new run; this run, its approval and its export stay as they are.
  */
 export function canStartNewReview(state: Pick<ReviewScreenState, "state">): boolean {
-  return state.state === "stopped" || state.state === "budget-exhausted" || reviewFinished(state);
+  return (
+    state.state === "stopped" ||
+    state.state === "budget-exhausted" ||
+    state.state === "awaiting-approval" ||
+    reviewFinished(state)
+  );
 }
 
 /** The run panel's title for a finished run. */
@@ -110,6 +117,11 @@ export function uncritiquedStatus(state: RunStatusInput): ReviewStatusLine {
       return {
         label,
         detail: t`The review stopped before the critic checked it. Start a new review to get a critiqued draft you can approve or export.`,
+      };
+    case "awaiting-approval":
+      return {
+        label,
+        detail: t`The review ended before the critic checked this version, so it cannot be approved. Start a new review to get a checked draft you can approve.`,
       };
     default:
       return {

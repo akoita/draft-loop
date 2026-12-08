@@ -61,6 +61,7 @@ export const englishHelpGuide: HelpGuide = {
         "A run takes a few minutes, and you can leave the page while it works. If a run stops, the screen says whether it will recover by itself and how long to wait.",
         "If a review stopped before you approved a CV, open Run details on the application and select Start a new review.",
         "Once a CV is approved, Start a new review also sits on the application, with the writer and reviewer models it will use.",
+        "It also sits there when a review ended before its last version was checked: that version cannot be approved, so a new review is the way on.",
       ],
       keywords: ["run", "start", "generate", "write", "model", "author", "critic"],
       screenshot: {

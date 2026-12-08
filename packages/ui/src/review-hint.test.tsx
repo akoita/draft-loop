@@ -50,4 +50,17 @@ describe("the review screen's guided hint", () => {
     expect(approved).toMatch(/Uses [^<]+ → [^<]+\. Your approved CV and its export are kept\./u);
     expect(guided(fixture)).not.toContain("Your approved CV and its export are kept.");
   });
+
+  it("offers a new review when the run waits for approval with a version nobody checked", () => {
+    const fixture = createFixtureReviewState();
+    const unchecked = guided({
+      ...fixture,
+      state: "awaiting-approval" as const,
+      reviewComplete: false,
+    });
+    expect(unchecked).toContain("Start a new review");
+    expect(unchecked).toMatch(/The review ended before version \d+ was checked/u);
+    const checked = guided({ ...fixture, state: "awaiting-approval" as const });
+    expect(checked).not.toContain("this run stays in the history");
+  });
 });

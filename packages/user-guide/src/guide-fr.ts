@@ -61,6 +61,7 @@ export const frenchHelpGuide: HelpGuide = {
         "Une exécution dure quelques minutes, et vous pouvez quitter la page pendant ce temps. Si elle s’arrête, l’écran indique si elle reprendra seule et combien de temps attendre.",
         "Si une relecture s’est arrêtée avant que vous approuviez un CV, ouvrez Détails de l’exécution dans la candidature et sélectionnez Démarrer une nouvelle relecture.",
         "Une fois un CV approuvé, Démarrer une nouvelle relecture figure aussi dans la candidature, avec les modèles de rédaction et de relecture qu’elle utilisera.",
+        "Elle y figure aussi quand une relecture s’est terminée avant la vérification de sa dernière version : cette version ne peut pas être approuvée, une nouvelle relecture est donc la suite.",
       ],
       keywords: ["exécution", "lancer", "générer", "rédiger", "modèle", "auteur", "critique"],
       screenshot: {

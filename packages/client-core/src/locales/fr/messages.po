@@ -11221,6 +11221,14 @@ msgstr "L’action de relecture n’a pas pu aboutir."
 msgid "The review could not continue:"
 msgstr "La relecture n’a pas pu continuer :"
 
+#: packages/ui/src/review-run-status.ts
+msgid "The review ended before the critic checked this version, so it cannot be approved. Start a new review to get a checked draft you can approve."
+msgstr "La relecture s’est terminée avant que le relecteur vérifie cette version, elle ne peut donc pas être approuvée. Démarrez une nouvelle relecture pour obtenir une ébauche vérifiée à approuver."
+
+#: packages/ui/src/new-review-offer.tsx
+msgid "The review ended before version {uncheckedVersion} was checked, so it cannot be approved. A new review uses {pair}; this run stays in the history."
+msgstr "La relecture s’est terminée avant la vérification de la version {uncheckedVersion}, elle ne peut donc pas être approuvée. Une nouvelle relecture utilise {pair} ; cette exécution reste dans l’historique."
+
 #: packages/ui/src/review-no-draft.ts
 msgid "The review has not written a draft yet. Resume or retry it from Run details."
 msgstr "La relecture n’a pas encore écrit de brouillon. Reprenez-la ou relancez-la depuis Détails de l’exécution."
@@ -12374,11 +12382,9 @@ msgstr "Vous utilisiez un espace de travail par offre ? Choisissez le dossier de
 msgid "User guide"
 msgstr "Guide d’utilisation"
 
-#. placeholder {0}: modelDisplayName(author)
-#. placeholder {1}: modelDisplayName(critic)
 #: packages/ui/src/new-review-offer.tsx
-msgid "Uses {0} → {1}. Your approved CV and its export are kept."
-msgstr "Utilise {0} → {1}. Votre CV approuvé et son export sont conservés."
+msgid "Uses {pair}. Your approved CV and its export are kept."
+msgstr "Utilise {pair}. Votre CV approuvé et son export sont conservés."
 
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Uses:"

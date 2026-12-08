@@ -30,7 +30,7 @@ import {
   type FooterBlocker,
 } from "./review-footer.js";
 import { noDraftGuidance } from "./review-no-draft.js";
-import { reviewInProgress } from "./review-run-status.js";
+import { canStartNewReview, reviewInProgress } from "./review-run-status.js";
 
 export type ReviewWorkTabId = "findings" | "coverage" | "job";
 
@@ -79,7 +79,7 @@ export function nextStepLine(
       if (reviewInProgress(state)) return t`Next: wait for the review`;
       if (!state.reviewComplete) {
         if (state.state === "paused") return t`Next: resume the review`;
-        if (runEndedBeforeApproval(state.state))
+        if (runEndedBeforeApproval(state.state) || canStartNewReview(state))
           return t`Next: start a new review from Run details`;
         return t`Next: resume or retry the review`;
       }

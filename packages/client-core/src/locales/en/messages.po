@@ -11227,6 +11227,14 @@ msgstr "The review action could not be completed."
 msgid "The review could not continue:"
 msgstr "The review could not continue:"
 
+#: packages/ui/src/review-run-status.ts
+msgid "The review ended before the critic checked this version, so it cannot be approved. Start a new review to get a checked draft you can approve."
+msgstr "The review ended before the critic checked this version, so it cannot be approved. Start a new review to get a checked draft you can approve."
+
+#: packages/ui/src/new-review-offer.tsx
+msgid "The review ended before version {uncheckedVersion} was checked, so it cannot be approved. A new review uses {pair}; this run stays in the history."
+msgstr "The review ended before version {uncheckedVersion} was checked, so it cannot be approved. A new review uses {pair}; this run stays in the history."
+
 #: packages/ui/src/review-no-draft.ts
 msgid "The review has not written a draft yet. Resume or retry it from Run details."
 msgstr "The review has not written a draft yet. Resume or retry it from Run details."
@@ -12380,11 +12388,9 @@ msgstr "Used one workspace per job? Choose the folder of that workspace, not an 
 msgid "User guide"
 msgstr "User guide"
 
-#. placeholder {0}: modelDisplayName(author)
-#. placeholder {1}: modelDisplayName(critic)
 #: packages/ui/src/new-review-offer.tsx
-msgid "Uses {0} → {1}. Your approved CV and its export are kept."
-msgstr "Uses {0} → {1}. Your approved CV and its export are kept."
+msgid "Uses {pair}. Your approved CV and its export are kept."
+msgstr "Uses {pair}. Your approved CV and its export are kept."
 
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Uses:"
