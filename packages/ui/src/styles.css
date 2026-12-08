@@ -741,8 +741,9 @@ input[type="checkbox"] {
   align-self: stretch;
   width: 8px;
   margin-right: -8px;
-  background: linear-gradient(to right, var(--side-panel-rule), var(--side-panel-rule)) left / 1px
-    100% no-repeat;
+  background:
+    linear-gradient(to right, var(--side-panel-rule), var(--side-panel-rule)) left / 1px 100%
+    no-repeat;
   cursor: col-resize;
   touch-action: none;
 }
@@ -2281,8 +2282,9 @@ input[type="text"].workspace-title-input {
   align-self: stretch;
   width: var(--compare-handle-width, 32px);
   border: 0;
-  background: linear-gradient(to right, var(--compare-split-rule), var(--compare-split-rule))
-    center / 1px 100% no-repeat;
+  background:
+    linear-gradient(to right, var(--compare-split-rule), var(--compare-split-rule)) center / 1px
+    100% no-repeat;
   cursor: col-resize;
   touch-action: none;
 }
@@ -2479,7 +2481,9 @@ input[type="text"].workspace-title-input {
 
   .diff-column-current .pane-heading {
     max-width: calc(
-      var(--draft-width, var(--draft-default-width)) + var(--margin-gap) + var(--margin-column)
+      var(--draft-width, var(--draft-default-width)) +
+      var(--margin-gap) +
+      var(--margin-column)
     );
   }
 }
@@ -2496,8 +2500,9 @@ input[type="text"].workspace-title-input {
   align-self: stretch;
   margin-right: -4px;
   margin-left: calc(-1 * var(--margin-gap) - 4px);
-  background: linear-gradient(to right, var(--draft-width-rule), var(--draft-width-rule)) center /
-    2px 100% no-repeat;
+  background:
+    linear-gradient(to right, var(--draft-width-rule), var(--draft-width-rule)) center / 2px 100%
+    no-repeat;
   cursor: col-resize;
   touch-action: none;
 }

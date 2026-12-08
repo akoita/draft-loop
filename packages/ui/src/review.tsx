@@ -32,7 +32,6 @@ import { relevanceScope } from "./coverage-kinds.js";
 import { RequirementCoveragePanel } from "./coverage-panel.js";
 import { DisplayFold, useDisplayFold } from "./display-fold.js";
 import { useDisplayPreference } from "./display-preference.js";
-import { reviewChord } from "./review-chords.js";
 import { savingEditsBlocker, useDraftEditBuffer } from "./draft-edit-buffer.js";
 import { BlockRedline, type DraftBlockPair, pairDraftSections } from "./draft-redline.js";
 import { DraftVersionActions } from "./draft-version-actions.js";
@@ -121,6 +120,7 @@ import {
 } from "./provider-recovery.js";
 import type { ProviderSignInReadiness } from "./provider-sign-in-readiness.js";
 import { formatReadinessBlockers } from "./readiness-blocker-groups.js";
+import { reviewChord } from "./review-chords.js";
 import type { PendingReviewAction } from "./review-dispatch.js";
 import { reviewEndBox, reviewEndBoxListsGaps, reviewEndBoxText } from "./review-end-box.js";
 import { ReviewEndBoxView } from "./review-end-box-view.js";
@@ -3864,9 +3864,7 @@ export function ReviewWorkspace({
                     {t`… Elapsed`}{" "}
                     {formatElapsedDuration(pendingReviewAction.elapsedSeconds * 1_000)}
                     {t`. Keep this window open while`}
-                    {pendingBulkFindingCount === null
-                      ? t` the decision is`
-                      : t` the decisions are`}{" "}
+                    {pendingBulkFindingCount === null ? t` the decision is` : t` the decisions are`}{" "}
                     {t`saved.`}
                   </p>
                 ) : null}
