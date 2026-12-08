@@ -15,6 +15,10 @@ import type { AuthorRevision } from "./author-revision-memory.js";
 import { structuredRoleInstructions } from "./author-structure-prompts.js";
 import { automaticRoundAndVoiceInstructions } from "./author-voice-prompts.js";
 import {
+  completePatchInstructions,
+  completeRevisionInstructions,
+} from "./complete-revision-prompts.js";
+import {
   type AuthorCvSelection,
   cvSelectionAuthorInstructions,
 } from "./cv-selection-author-input.js";
@@ -139,6 +143,8 @@ interface AuthorPromptTemplate {
   readonly fullDraftBudget: boolean;
   /** Whether the version states, and so may be sent, the run's CV selection (v23, #3570). */
   readonly sendsCvSelection: boolean;
+  /** Whether a patch is sized by the findings it must answer rather than kept small (v24, #3704). */
+  readonly completePatch: boolean;
 }
 
 function authorPromptTemplate(
@@ -150,6 +156,7 @@ function authorPromptTemplate(
   sendsApplicationPlan = false,
   fullDraftBudget = false,
   sendsCvSelection = false,
+  completePatch = false,
 ): AuthorPromptTemplate {
   return Object.freeze({
     guidance,
@@ -160,6 +167,7 @@ function authorPromptTemplate(
     sendsApplicationPlan,
     fullDraftBudget,
     sendsCvSelection,
+    completePatch,
   });
 }
 
@@ -329,6 +337,19 @@ const authorPromptTemplateVersions = Object.freeze({
     true,
     true,
   ),
+  // v24 makes a revision answer every accepted blocking finding and keeps caveats out of the
+  // summary (#3704).
+  "cli-author-v24": authorPromptTemplate(
+    `${structuredFieldInstructions}${compositionalTerminologyInstructions}${roleNeutralJobTailoredCvInstructions}${requirementCoverageInstructions}${candidateDirectionInstructions}${applicationPlanAuthorInstructions}${structuredRoleInstructions}${pageTargetLengthInstructions}${singleStatementInstructions}${namedHeaderStatementInstructions(coherentStatementInstructions)}${fullDraftInstructions}${relevanceWeightedRoomInstructions}${automaticRoundAndVoiceInstructions}${projectCardInstructions}${roleNeutralSectionInstructions}${plainSummaryInstructions}${cvSelectionAuthorInstructions}${completeRevisionInstructions}`,
+    32_768,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+  ),
 } as const satisfies Readonly<Record<string, AuthorPromptTemplate>>);
 
 /**
@@ -338,7 +359,7 @@ const authorPromptTemplateVersions = Object.freeze({
  * author version to `createAuthorAdjudicationPrompt`, never this value.
  */
 export function promptTemplateVersion(role: "author" | "critic"): string {
-  return role === "author" ? "cli-author-v23" : "cli-critic-v13";
+  return role === "author" ? "cli-author-v24" : "cli-critic-v13";
 }
 
 /** Whether the recorded author version states, and so can honour, the candidate's directions. */
@@ -441,7 +462,8 @@ export function createAuthorAdjudicationPrompt(
     authorPromptTemplateVersion === "cli-author-v20" ||
     authorPromptTemplateVersion === "cli-author-v21" ||
     authorPromptTemplateVersion === "cli-author-v22" ||
-    authorPromptTemplateVersion === "cli-author-v23";
+    authorPromptTemplateVersion === "cli-author-v23" ||
+    authorPromptTemplateVersion === "cli-author-v24";
   const usesV5FactualityRules =
     usesV6SystemPrompt || authorPromptTemplateVersion === "cli-author-v5";
   const systemPrompt = usesV6SystemPrompt
@@ -457,7 +479,11 @@ export function createAuthorAdjudicationPrompt(
         ? `${authorRevisionInstructionsV5}${compositionalTerminologyRevisionInstructions}`
         : authorRevisionInstructions;
   const patchInstructions =
-    revisionMode === "patch" && template.revisesByPatch ? targetedRevisionInstructions : "";
+    revisionMode === "patch" && template.revisesByPatch
+      ? template.completePatch
+        ? completePatchInstructions(targetedRevisionInstructions)
+        : targetedRevisionInstructions
+      : "";
   const retry = `${retryFeedback === undefined ? "" : authorRetryInstructions}${revisionInstructions}${patchInstructions}`;
   const retryInput = {
     ...(retryFeedback === undefined ? {} : { retryFeedback }),
