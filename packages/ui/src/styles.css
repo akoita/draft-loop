@@ -4505,19 +4505,37 @@ input[type="text"].workspace-title-input {
   font-size: var(--text-xs);
 }
 
-/* The keyboard model, written under the queue. A shortcut nobody can see is a shortcut
-   nobody uses, and a tooltip is not writing it down. */
+/* The keyboard model, folded under the queue behind one quiet link. Touch screens have no
+   keys to list, so they show none of it. */
 .finding-hints {
+  margin-top: var(--space-4);
+  color: var(--text-4);
+  font-size: var(--text-micro);
+  line-height: 1.7;
+}
+
+.finding-hints-toggle {
+  width: fit-content;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+.finding-hints-toggle:hover {
+  color: var(--text-1);
+}
+
+.finding-hints-list {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1) var(--space-3);
-  margin-top: var(--space-4);
-  border-top: 1px solid var(--border);
-  padding-top: var(--space-3);
-  color: var(--text-4);
-  font-size: var(--text-micro);
-  line-height: 1.7;
+  margin-top: var(--space-2);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .finding-hints {
+    display: none;
+  }
 }
 
 .finding-hint {

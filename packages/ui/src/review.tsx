@@ -120,6 +120,7 @@ import {
 } from "./provider-recovery.js";
 import type { ProviderSignInReadiness } from "./provider-sign-in-readiness.js";
 import { formatReadinessBlockers } from "./readiness-blocker-groups.js";
+import { reviewChord } from "./review-chords.js";
 import type { PendingReviewAction } from "./review-dispatch.js";
 import { reviewEndBox, reviewEndBoxListsGaps, reviewEndBoxText } from "./review-end-box.js";
 import { ReviewEndBoxView } from "./review-end-box-view.js";
@@ -1853,8 +1854,12 @@ export function ReviewWorkspace({
         return;
       }
 
-      if (event.altKey || event.metaKey) {
-        if (event.key === "a" || event.key === "A") {
+      // Cmd chords belong to the browser (select all, reload, print), and Alt chords are read by
+      // physical key, since Option+A types "å" on a Mac.
+      if (event.metaKey) return;
+      if (event.altKey) {
+        const chord = reviewChord(event);
+        if (chord === "approve") {
           if (canApprove) {
             event.preventDefault();
             approveArtifact();
@@ -1862,7 +1867,7 @@ export function ReviewWorkspace({
             event.preventDefault();
             revealApprovalGate();
           }
-        } else if (event.key === "r" || event.key === "R") {
+        } else if (chord === "revision") {
           if (
             state.state === "awaiting-approval" &&
             state.reviewComplete &&
@@ -1872,12 +1877,12 @@ export function ReviewWorkspace({
             event.preventDefault();
             requestRevision();
           }
-        } else if (event.key === "e" || event.key === "E") {
+        } else if (chord === "export") {
           if (canExport) {
             event.preventDefault();
             onAction(exportReviewAction(exportFormat, exportTemplate));
           }
-        } else if (event.key === "p" || event.key === "P") {
+        } else if (chord === "preview") {
           if (canExport && loadExportPreview !== undefined) {
             event.preventDefault();
             setExportPreviewOpen(true);
@@ -4142,41 +4147,50 @@ export function ReviewWorkspace({
                     );
                   })}
                 </section>
-                {/* The keys, written down. A shortcut nobody can see is a shortcut nobody uses. */}
-                <footer className="finding-hints">
-                  <span className="finding-hint">
-                    <kbd>J</kbd>
-                    <kbd>K</kbd> {t`move`}
-                  </span>
-                  <span className="finding-hint">
-                    <kbd>Enter</kbd> {t`open`}
-                  </span>
-                  <span className="finding-hint">
-                    <kbd>A</kbd> {t`accept`}
-                  </span>
-                  <span className="finding-hint">
-                    <kbd>R</kbd> {t`reject`}
-                  </span>
-                  <span className="finding-hint">
-                    <kbd>D</kbd> {t`defer`}
-                  </span>
-                  <span className="finding-hint">
-                    <kbd>O</kbd> {t`override`}
-                  </span>
-                  <span className="finding-hint">
-                    <kbd>Esc</kbd> {t`close`}
-                  </span>
-                  <button
-                    className="finding-hint finding-hint-command"
-                    type="button"
-                    aria-keyshortcuts="Control+K Meta+K"
-                    title={t`Open the command palette`}
-                    onClick={openPalette}
-                  >
-                    <kbd>Ctrl/⌘</kbd>
-                    <kbd>K</kbd> {t`commands`}
-                  </button>
-                </footer>
+                {/* The keys, written down but folded: one quiet line for most reviewers, the whole
+                    list for those who triage from the keyboard. Touch screens have no keys to list. */}
+                <details className="finding-hints">
+                  <summary className="finding-hints-toggle">{t`Keyboard shortcuts`}</summary>
+                  <div className="finding-hints-list">
+                    <span className="finding-hint">
+                      <kbd>J</kbd>
+                      <kbd>K</kbd> {t`move`}
+                    </span>
+                    <span className="finding-hint">
+                      <kbd>Enter</kbd> {t`open`}
+                    </span>
+                    {/* A run that takes no decisions answers none of these keys, so it lists none. */}
+                    {findingDecisionsOpen ? (
+                      <>
+                        <span className="finding-hint">
+                          <kbd>A</kbd> {t`accept`}
+                        </span>
+                        <span className="finding-hint">
+                          <kbd>R</kbd> {t`reject`}
+                        </span>
+                        <span className="finding-hint">
+                          <kbd>D</kbd> {t`defer`}
+                        </span>
+                        <span className="finding-hint">
+                          <kbd>O</kbd> {t`override`}
+                        </span>
+                      </>
+                    ) : null}
+                    <span className="finding-hint">
+                      <kbd>Esc</kbd> {t`close`}
+                    </span>
+                    <button
+                      className="finding-hint finding-hint-command"
+                      type="button"
+                      aria-keyshortcuts="Control+K Meta+K"
+                      title={t`Open the command palette`}
+                      onClick={openPalette}
+                    >
+                      <kbd>Ctrl/⌘</kbd>
+                      <kbd>K</kbd> {t`commands`}
+                    </button>
+                  </div>
+                </details>
               </div>
             </section>
 
