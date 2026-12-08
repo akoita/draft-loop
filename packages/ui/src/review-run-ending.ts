@@ -11,6 +11,7 @@ type RunEndingSource = Pick<
   | "execution"
   | "artifact"
   | "reviewComplete"
+  | "checkedVersion"
   | "round"
   | "findings"
   | "approvalReadiness"
@@ -31,6 +32,7 @@ export function reviewRunEndingFacts(
     interrupted: state.execution.status === "interrupted",
     hasDraft: state.artifact.version > 0,
     currentVersionChecked: state.reviewComplete,
+    checkedVersionAvailable: (state.checkedVersion ?? null) !== null,
     providerFailure:
       failure === null
         ? null

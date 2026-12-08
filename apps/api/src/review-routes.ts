@@ -414,7 +414,7 @@ export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRou
       schema: {
         summary: "Go back to the run's last checked version",
         description:
-          "Makes the newest version a critique finished on the run's draft again, when the current one has no finished critique: a run awaiting approval on an unchecked version, or stopped by a provider error. The run then waits for approval on that version. No model is called and nothing is spent, so it works while model calls are paused. A run whose current version is already checked, or that has no checked version, answers 409 run_state_conflict.",
+          "Makes the newest version a critique finished on the run's draft again: for a run awaiting approval on an unchecked version, a run stopped by a provider error, or a run the owner stopped. The run then waits for approval on that version. No model is called and nothing is spent, so it works while model calls are paused. A run whose current version is already checked, or that has no checked version, answers 409 run_state_conflict.",
         params: runParams,
         response: actionResponses,
       },

@@ -188,6 +188,20 @@ describe("go back to the last checked version (#3684)", () => {
     expect((await engine.approve("run-1")).state).toBe("approved");
   });
 
+  it("reopens a stopped run on its checked version, so it can still be approved (#3685)", async () => {
+    const { engine } = harness();
+    await engine.start(start);
+    await engine.requestRevision("run-1");
+    const stopped = await engine.stop("run-1");
+    expect(stopped.state).toBe("stopped");
+
+    const reopened = await engine.returnToCheckedVersion("run-1");
+
+    expect(reopened.state).toBe("awaiting-approval");
+    expect(reopened.artifact?.version).toBe(1);
+    expect((await engine.approve("run-1")).state).toBe("approved");
+  });
+
   it("refuses a run whose current version is already checked", async () => {
     const { engine } = harness();
     await engine.start(start);
