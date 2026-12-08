@@ -52,11 +52,13 @@ with you here.
    **Your CV is ready to send**. A requirement gap the critic confirmed never
    blocks there: the box lists it as one to prepare for, the findings queue
    leaves it out, and approving records it as a known gap in the run history.
-   A review that stopped before approval says so and offers no Approve or
-   finding decisions. One that used its budget offers **Open it for
-   approval**, which hands over its last reviewed draft without spending more,
-   even while model calls are paused. Both also offer **Start a new review**
-   (priced before it starts) and **Leave it as it is**. A revision starts only
+   A review that ended before approval says why and offers one main action,
+   each choice marked Free or Paid (the price shows before anything is charged). A review stopped,
+   failed for good or waiting on a version no critique finished offers
+   **Bring back version N**, its last checked version, for free. One that used
+   its budget offers **Open it for approval**, even while model calls are
+   paused. Without a checked version, **Start a new review** is the main
+   action. **Leave it as it is** is always there. A revision starts only
    when the run's budget still covers a round like its costliest one, so the
    critic can check what the author writes; otherwise the review waits for
    approval on its last checked version. A run stopped, failed for good or

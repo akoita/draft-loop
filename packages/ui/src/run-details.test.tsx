@@ -2,6 +2,7 @@ import { createRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { ApplicationRunRowView } from "./application-run-list.js";
+import { DisplayPreferenceProvider } from "./display-preference.js";
 import { activateScreenLocale } from "./i18n.js";
 import {
   createFixtureReviewState,
@@ -440,7 +441,13 @@ describe("what stays outside the drawer", () => {
   });
 
   it("leads the Next line to the drawer when starting a new review is the next step", () => {
-    const html = render(stopped);
+    // Show everything: the simple path's What now box offers the new review instead (#3686).
+    const html = renderToStaticMarkup(
+      <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+        <ReviewWorkspace state={stopped} onAction={() => undefined} />
+      </DisplayPreferenceProvider>,
+    );
+    expect(render(stopped)).toContain("This review stopped before approval");
     expect(html).toContain(
       '<button class="next-step-action" type="button">Next: start a new review from Run details</button>',
     );

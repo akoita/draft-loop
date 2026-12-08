@@ -133,6 +133,7 @@ import {
 } from "./review-footer.js";
 import { noDraftGuidance } from "./review-no-draft.js";
 import { PanelToggle, RunTimeline, useCollapsedReviewPanels } from "./review-panels.js";
+import { reviewRunEnding } from "./review-run-ending.js";
 import {
   canStartNewReview,
   hostRetrying,
@@ -1233,6 +1234,8 @@ export function ReviewWorkspace({
     approved: state.approval === "approved",
     findings: state.findings,
     readiness: approvalReadiness,
+    ending: reviewRunEnding(state),
+    checkedVersion: state.checkedVersion ?? null,
   });
   // The box lists the confirmed gaps as things to prepare for (#3638), so the queue leaves them out.
   const queueFindings = useMemo(
@@ -1469,7 +1472,9 @@ export function ReviewWorkspace({
       return;
     }
     if (endBox.kind === "ended") {
-      if (endBox.reopens) onAction({ type: "resume" });
+      if (endBox.main === "open-for-approval") onAction({ type: "resume" });
+      // The host brings back the run's last checked version (#3686).
+      if (endBox.main === "return-to-checked") onAction({ type: "recover-to-review" });
       return;
     }
     if (endBoxPendingGaps.length > 0 && onMarkKnownGaps !== undefined) {

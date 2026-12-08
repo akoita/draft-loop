@@ -1195,6 +1195,14 @@ msgstr "A list of three (\"{0}\") reads as a formula: keep the one that matters.
 msgid "A local model must be served from this machine, so only a loopback address is accepted, with no username or password. Leave this empty to use the workspace default."
 msgstr "A local model must be served from this machine, so only a loopback address is accepted, with no username or password. Leave this empty to use the workspace default."
 
+#: packages/ui/src/review-end-box.ts
+msgid "A model failed for good before any version was checked. Start a new review to get a CV you can approve, or leave it as it is."
+msgstr "A model failed for good before any version was checked. Start a new review to get a CV you can approve, or leave it as it is."
+
+#: packages/ui/src/review-end-box.ts
+msgid "A model failed for good, but your last checked version is safe. Bring it back to approve it, start a new review, or leave it as it is."
+msgstr "A model failed for good, but your last checked version is safe. Bring it back to approve it, start a new review, or leave it as it is."
+
 #: packages/ui/src/application-name.tsx
 msgid "A name such as the role and the company tells it apart on Home once you apply for other roles."
 msgstr "A name such as the role and the company tells it apart on Home once you apply for other roles."
@@ -2226,6 +2234,14 @@ msgstr "Blocking findings resolved or overridden"
 #: packages/ui/src/job-requirements-extraction.tsx
 msgid "Brief"
 msgstr "Brief"
+
+#: packages/ui/src/review-end-box.ts
+msgid "Bring back the checked version"
+msgstr "Bring back the checked version"
+
+#: packages/ui/src/review-end-box.ts
+msgid "Bring back version {version}"
+msgstr "Bring back version {version}"
 
 #: packages/ui/src/review.tsx
 msgid "Bring your career evidence into the loop"
@@ -4479,6 +4495,10 @@ msgstr "Format"
 msgid "Formula: calls × (input tokens × input rate + output tokens × output rate) ÷ 1,000,000; author and critic are added together. The output allocation includes billable reasoning tokens where applicable, but does not change runtime controls."
 msgstr "Formula: calls × (input tokens × input rate + output tokens × output rate) ÷ 1,000,000; author and critic are added together. The output allocation includes billable reasoning tokens where applicable, but does not change runtime controls."
 
+#: packages/ui/src/review-end-box.ts
+msgid "Free"
+msgstr "Free"
+
 #. placeholder {0}: countedNouns.source(state.setup.selectedEvidenceSourceCount)
 #: packages/ui/src/run-details.tsx
 msgid "from {0}"
@@ -5219,6 +5239,10 @@ msgstr "It joins facts from different roles."
 #: packages/ui/src/review-end-box.ts
 msgid "It stopped before handing you its last reviewed draft. Open it to approve that draft for free, start a new review, or leave it as it is."
 msgstr "It stopped before handing you its last reviewed draft. Open it to approve that draft for free, start a new review, or leave it as it is."
+
+#: packages/ui/src/review-end-box.ts
+msgid "It waits for your approval again. Nothing runs and nothing is spent."
+msgstr "It waits for your approval again. Nothing runs and nothing is spent."
 
 #: packages/ui/src/activity-notices-model.ts
 msgid "It will not recover on its own. Open it to see why."
@@ -6935,6 +6959,10 @@ msgstr "Nothing is sent to a provider from this workspace."
 msgid "Nothing leaves this workspace."
 msgstr "Nothing leaves this workspace."
 
+#: packages/ui/src/review-end-box.ts
+msgid "Nothing more runs or is spent. Its last checked version can still be approved: bring it back, start a new review, or leave it as it is."
+msgstr "Nothing more runs or is spent. Its last checked version can still be approved: bring it back, start a new review, or leave it as it is."
+
 #: packages/ui/src/start-requirements-model.ts
 msgid "Nothing was found to review. Extract again, or paste the job text into the application instead."
 msgstr "Nothing was found to review. Extract again, or paste the job text into the application instead."
@@ -7413,6 +7441,10 @@ msgstr "Page {page} of {pageCount}"
 #: packages/ui/src/writing-policy-editor.tsx
 msgid "Page target"
 msgstr "Page target"
+
+#: packages/ui/src/review-end-box.ts
+msgid "Paid"
+msgstr "Paid"
 
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Paragraph by paragraph"
@@ -11073,6 +11105,10 @@ msgstr "The models were configured, but the profile pair could not be saved for 
 msgid "The models were saved, but the previously saved profile pair could not be cleared. Try saving again."
 msgstr "The models were saved, but the previously saved profile pair could not be cleared. Try saving again."
 
+#: packages/ui/src/review-end-box.ts
+msgid "The newest version was never checked"
+msgstr "The newest version was never checked"
+
 #: packages/ui/src/work-journal-intake.tsx
 msgid "The note already waiting stays for review."
 msgstr "The note already waiting stays for review."
@@ -11227,6 +11263,10 @@ msgstr "The review action could not be completed."
 msgid "The review could not continue:"
 msgstr "The review could not continue:"
 
+#: packages/ui/src/review-end-box.ts
+msgid "The review could not finish"
+msgstr "The review could not finish"
+
 #: packages/ui/src/review-no-draft.ts
 msgid "The review has not written a draft yet. Resume or retry it from Run details."
 msgstr "The review has not written a draft yet. Resume or retry it from Run details."
@@ -11250,6 +11290,14 @@ msgstr "The review pauses for your decisions after a round with a blocking findi
 #: packages/ui/src/review-run-status.ts
 msgid "The review pauses here when it needs your decision."
 msgstr "The review pauses here when it needs your decision."
+
+#: packages/ui/src/review-end-box.ts
+msgid "The review ran out of budget before the critic checked it, so it can't be approved. Start a new review to get a CV you can approve, or leave it as it is."
+msgstr "The review ran out of budget before the critic checked it, so it can't be approved. Start a new review to get a CV you can approve, or leave it as it is."
+
+#: packages/ui/src/review-end-box.ts
+msgid "The review ran out of budget before the critic checked it, so it can't be approved. Your last checked version can: bring it back, start a new review, or leave it as it is."
+msgstr "The review ran out of budget before the critic checked it, so it can't be approved. Your last checked version can: bring it back, start a new review, or leave it as it is."
 
 #: packages/ui/src/review.tsx
 msgid "The review sends the job, your profile and selected evidence excerpts to"
@@ -11968,6 +12016,10 @@ msgstr "This version of Redakloop cannot manage a career profile."
 msgid "This version records a failed generation; its cause is shown above."
 msgstr "This version records a failed generation; its cause is shown above."
 
+#: packages/ui/src/review-end-box.ts
+msgid "This version was never checked"
+msgstr "This version was never checked"
+
 #: packages/ui/src/workspace-recovery.tsx
 msgid "This workspace could not be found"
 msgstr "This workspace could not be found"
@@ -12385,6 +12437,10 @@ msgstr "User guide"
 #: packages/ui/src/new-review-offer.tsx
 msgid "Uses {0} → {1}. Your approved CV and its export are kept."
 msgstr "Uses {0} → {1}. Your approved CV and its export are kept."
+
+#: packages/ui/src/review-end-box.ts
+msgid "Uses this review's budget"
+msgstr "Uses this review's budget"
 
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Uses:"
@@ -13143,6 +13199,10 @@ msgstr "You rejected it."
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "You said"
 msgstr "You said"
+
+#: packages/ui/src/review-end-box.ts
+msgid "You stopped this review"
+msgstr "You stopped this review"
 
 #: packages/ui/src/career-interview-live.tsx
 msgid "You used today's live voice time. Keep writing your answers, or talk live again tomorrow."

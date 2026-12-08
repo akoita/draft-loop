@@ -1189,6 +1189,14 @@ msgstr "Une liste de trois (« {0} ») sonne comme une formule : gardez ce qui c
 msgid "A local model must be served from this machine, so only a loopback address is accepted, with no username or password. Leave this empty to use the workspace default."
 msgstr "Un modèle local doit être servi depuis cette machine : seule une adresse de bouclage est acceptée, sans nom d’utilisateur ni mot de passe. Laissez vide pour utiliser la valeur par défaut de l’espace de travail."
 
+#: packages/ui/src/review-end-box.ts
+msgid "A model failed for good before any version was checked. Start a new review to get a CV you can approve, or leave it as it is."
+msgstr "Un modèle a échoué définitivement avant qu’une version soit vérifiée. Démarrez une nouvelle relecture pour obtenir un CV à approuver, ou laissez-la telle quelle."
+
+#: packages/ui/src/review-end-box.ts
+msgid "A model failed for good, but your last checked version is safe. Bring it back to approve it, start a new review, or leave it as it is."
+msgstr "Un modèle a échoué définitivement, mais votre dernière version vérifiée est intacte. Reprenez-la pour l’approuver, démarrez une nouvelle relecture, ou laissez-la telle quelle."
+
 #: packages/ui/src/application-name.tsx
 msgid "A name such as the role and the company tells it apart on Home once you apply for other roles."
 msgstr "Un nom comme le poste et l’entreprise permet de la distinguer sur l’accueil quand vous postulez à d’autres postes."
@@ -2220,6 +2228,14 @@ msgstr "Constats bloquants résolus ou passés outre"
 #: packages/ui/src/job-requirements-extraction.tsx
 msgid "Brief"
 msgstr "Brief"
+
+#: packages/ui/src/review-end-box.ts
+msgid "Bring back the checked version"
+msgstr "Reprendre la version vérifiée"
+
+#: packages/ui/src/review-end-box.ts
+msgid "Bring back version {version}"
+msgstr "Reprendre la version {version}"
 
 #: packages/ui/src/review.tsx
 msgid "Bring your career evidence into the loop"
@@ -4473,6 +4489,10 @@ msgstr "Format"
 msgid "Formula: calls × (input tokens × input rate + output tokens × output rate) ÷ 1,000,000; author and critic are added together. The output allocation includes billable reasoning tokens where applicable, but does not change runtime controls."
 msgstr "Formule : appels × (jetons d’entrée × tarif d’entrée + jetons de sortie × tarif de sortie) ÷ 1 000 000 ; rédacteur et relecteur s’additionnent. La part de sortie inclut les jetons de raisonnement facturables le cas échéant, sans modifier les contrôles d’exécution."
 
+#: packages/ui/src/review-end-box.ts
+msgid "Free"
+msgstr "Gratuit"
+
 #. placeholder {0}: countedNouns.source(state.setup.selectedEvidenceSourceCount)
 #: packages/ui/src/run-details.tsx
 msgid "from {0}"
@@ -5213,6 +5233,10 @@ msgstr "Elle réunit des faits de postes différents."
 #: packages/ui/src/review-end-box.ts
 msgid "It stopped before handing you its last reviewed draft. Open it to approve that draft for free, start a new review, or leave it as it is."
 msgstr "Elle s'est arrêtée avant de vous remettre son dernier brouillon relu. Ouvrez-la pour approuver ce brouillon gratuitement, démarrez une nouvelle relecture ou laissez-la telle quelle."
+
+#: packages/ui/src/review-end-box.ts
+msgid "It waits for your approval again. Nothing runs and nothing is spent."
+msgstr "Elle attend de nouveau votre approbation. Rien ne tourne et rien n’est dépensé."
 
 #: packages/ui/src/activity-notices-model.ts
 msgid "It will not recover on its own. Open it to see why."
@@ -6929,6 +6953,10 @@ msgstr "Rien n’est envoyé à un fournisseur depuis cet espace de travail."
 msgid "Nothing leaves this workspace."
 msgstr "Rien ne quitte cet espace de travail."
 
+#: packages/ui/src/review-end-box.ts
+msgid "Nothing more runs or is spent. Its last checked version can still be approved: bring it back, start a new review, or leave it as it is."
+msgstr "Plus rien ne tourne ni n’est dépensé. Sa dernière version vérifiée peut encore être approuvée : reprenez-la, démarrez une nouvelle relecture, ou laissez-la telle quelle."
+
 #: packages/ui/src/start-requirements-model.ts
 msgid "Nothing was found to review. Extract again, or paste the job text into the application instead."
 msgstr "Rien n’a été trouvé à relire. Extrayez de nouveau, ou collez plutôt le texte de l’offre dans la candidature."
@@ -7407,6 +7435,10 @@ msgstr "Page {page} sur {pageCount}"
 #: packages/ui/src/writing-policy-editor.tsx
 msgid "Page target"
 msgstr "Nombre de pages visé"
+
+#: packages/ui/src/review-end-box.ts
+msgid "Paid"
+msgstr "Payant"
 
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Paragraph by paragraph"
@@ -11067,6 +11099,10 @@ msgstr "Les modèles ont été configurés, mais la paire de profils n’a pas p
 msgid "The models were saved, but the previously saved profile pair could not be cleared. Try saving again."
 msgstr "Les modèles ont été enregistrés, mais la paire de profils enregistrée auparavant n’a pas pu être effacée. Réessayez d’enregistrer."
 
+#: packages/ui/src/review-end-box.ts
+msgid "The newest version was never checked"
+msgstr "La dernière version n’a jamais été vérifiée"
+
 #: packages/ui/src/work-journal-intake.tsx
 msgid "The note already waiting stays for review."
 msgstr "La note déjà en attente reste à relire."
@@ -11221,6 +11257,10 @@ msgstr "L’action de relecture n’a pas pu aboutir."
 msgid "The review could not continue:"
 msgstr "La relecture n’a pas pu continuer :"
 
+#: packages/ui/src/review-end-box.ts
+msgid "The review could not finish"
+msgstr "La relecture n’a pas pu se terminer"
+
 #: packages/ui/src/review-no-draft.ts
 msgid "The review has not written a draft yet. Resume or retry it from Run details."
 msgstr "La relecture n’a pas encore écrit de brouillon. Reprenez-la ou relancez-la depuis Détails de l’exécution."
@@ -11244,6 +11284,14 @@ msgstr "La revue attend vos décisions après un tour avec un constat bloquant. 
 #: packages/ui/src/review-run-status.ts
 msgid "The review pauses here when it needs your decision."
 msgstr "La relecture s’arrête ici quand elle a besoin de votre décision."
+
+#: packages/ui/src/review-end-box.ts
+msgid "The review ran out of budget before the critic checked it, so it can't be approved. Start a new review to get a CV you can approve, or leave it as it is."
+msgstr "La relecture a épuisé son budget avant que le critique la vérifie : elle ne peut pas être approuvée. Démarrez une nouvelle relecture pour obtenir un CV à approuver, ou laissez-la telle quelle."
+
+#: packages/ui/src/review-end-box.ts
+msgid "The review ran out of budget before the critic checked it, so it can't be approved. Your last checked version can: bring it back, start a new review, or leave it as it is."
+msgstr "La relecture a épuisé son budget avant que le critique la vérifie : elle ne peut pas être approuvée. Votre dernière version vérifiée, si : reprenez-la, démarrez une nouvelle relecture, ou laissez-la telle quelle."
 
 #: packages/ui/src/review.tsx
 msgid "The review sends the job, your profile and selected evidence excerpts to"
@@ -11962,6 +12010,10 @@ msgstr "Cette version de Redakloop ne peut pas gérer de profil professionnel."
 msgid "This version records a failed generation; its cause is shown above."
 msgstr "Cette version enregistre une génération échouée ; sa cause est indiquée ci-dessus."
 
+#: packages/ui/src/review-end-box.ts
+msgid "This version was never checked"
+msgstr "Cette version n’a jamais été vérifiée"
+
 #: packages/ui/src/workspace-recovery.tsx
 msgid "This workspace could not be found"
 msgstr "Cet espace de travail est introuvable"
@@ -12379,6 +12431,10 @@ msgstr "Guide d’utilisation"
 #: packages/ui/src/new-review-offer.tsx
 msgid "Uses {0} → {1}. Your approved CV and its export are kept."
 msgstr "Utilise {0} → {1}. Votre CV approuvé et son export sont conservés."
+
+#: packages/ui/src/review-end-box.ts
+msgid "Uses this review's budget"
+msgstr "Utilise le budget de cette relecture"
 
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Uses:"
@@ -13137,6 +13193,10 @@ msgstr "Vous l’avez rejeté."
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "You said"
 msgstr "Vous avez dit"
+
+#: packages/ui/src/review-end-box.ts
+msgid "You stopped this review"
+msgstr "Vous avez arrêté cette relecture"
 
 #: packages/ui/src/career-interview-live.tsx
 msgid "You used today's live voice time. Keep writing your answers, or talk live again tomorrow."
