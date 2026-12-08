@@ -6221,10 +6221,6 @@ msgstr ""
 msgid "New applications, imports and archiving are available again once the current workspace operation finishes."
 msgstr ""
 
-#: packages/ui/src/home-model.ts
-msgid "New applications, imports and archiving are available again once the running review stops."
-msgstr ""
-
 #: packages/ui/src/home-folders.tsx
 msgid "New folder"
 msgstr ""

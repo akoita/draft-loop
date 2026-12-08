@@ -264,6 +264,14 @@ describe("Home dashboard", () => {
     expect(render()).toContain(">Drafting<");
   });
 
+  it("keeps New application open during a run and holds back only the running application", () => {
+    const archive = { onArchiveApplication: () => undefined };
+    const html = render({ ...archive, runningApplicationId: "default" });
+    expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*>New application<\/button>/u);
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Archive [^"]*"/u);
+    expect(render(archive)).not.toMatch(/<button[^>]*disabled=""[^>]*aria-label="Archive [^"]*"/u);
+  });
+
   it("renders the workspace settings section only when it has content", () => {
     expect(render()).not.toContain("Settings");
     const html = render({ settings: <button type="button">Settings</button> });

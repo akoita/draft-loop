@@ -6216,10 +6216,6 @@ msgstr "Les nouvelles candidatures, les imports et l’archivage redeviennent di
 msgid "New applications, imports and archiving are available again once the current workspace operation finishes."
 msgstr "Les nouvelles candidatures, les imports et l’archivage redeviennent disponibles une fois l’opération en cours terminée."
 
-#: packages/ui/src/home-model.ts
-msgid "New applications, imports and archiving are available again once the running review stops."
-msgstr "Les nouvelles candidatures, les imports et l’archivage redeviennent disponibles une fois la relecture en cours arrêtée."
-
 #: packages/ui/src/home-folders.tsx
 msgid "New folder"
 msgstr "Nouveau dossier"

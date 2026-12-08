@@ -1645,6 +1645,10 @@ export function App({
     profilePendingForActiveWorkspace ||
     pendingReviewAction !== null ||
     state?.execution.status === "running";
+  // A running review blocks only what changes its own application: runs execute on the server,
+  // which already caps how many run at once, so Home stays usable meanwhile.
+  const homeActionsDisabled =
+    busy || knowledgePending || profilePendingForActiveWorkspace || pendingReviewAction !== null;
   const modelSettingsDisabledReason =
     state?.execution.status === "running"
       ? t`Stop the review before changing models.`
@@ -2717,11 +2721,7 @@ export function App({
   };
   const reviewRunning = state.execution.status === "running";
   const homeActivity: HomeActivity =
-    profileGenerationForActiveWorkspace !== null
-      ? "profile-generation"
-      : reviewRunning
-        ? "review-run"
-        : "other";
+    profileGenerationForActiveWorkspace !== null ? "profile-generation" : "other";
 
   if (!homeAvailable) return modelEditorScreen ?? reviewWorkspace(null);
 
@@ -2744,7 +2744,7 @@ export function App({
           applicationCapabilities={activePort}
           activityRevision={activityRevision}
           errorMessage={importError}
-          disabled={modelSettingsDisabled}
+          disabled={homeActionsDisabled}
           disabledReason={homeActionsBlockedReason(homeActivity)}
           profileGeneration={profileGenerationForActiveWorkspace}
           runningApplicationId={reviewRunning ? loadedApplicationId : null}
