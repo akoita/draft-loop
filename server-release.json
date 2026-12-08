@@ -2,9 +2,9 @@
   "project": "draft-loop",
   "stage": "client-server-version",
   "channel": "staging",
-  "releaseName": "Model changes at start stay with the application",
+  "releaseName": "A ranked shortlist for the CV selection",
   "stageIssue": 1359,
   "milestone": 117,
-  "summary": "Changing models in an application's start confirmation now sets that application's own pair; the account's default pair stays for every other application. An approved application offers Start a new review on the page itself, naming the models it will use. The accomplishment list's headings use short facts only.",
+  "summary": "The CV selection step, still off by default, now grades every requirement of a long job posting, keeps a ranked shortlist sized for a two-page CV, and no longer keeps an accomplishment for partly matching a requirement that most accomplishments partly match. A change to the review on screen no longer shows a notice about it.",
   "knownLimitations": "Approving a draft and exporting it still happen in Redakloop, not in the assistant. Redakloop is not listed in the Claude or ChatGPT directories yet: a connector is added by its address. Inviting people to a team still goes through the API or an operator; the account menu does not list the team's people yet. Starting from a conversation needs the server's interviewer model. Agents cannot add text evidence yet (#2751). Credit packs sell only where the operator has set up Stripe; staging uses Stripe test mode. Self-service sign-up needs an invite. The interview guide's paid walk is partial (#2623). The dating of relative source ages is not yet checked against a live search (#2579). Claude runs on the direct Claude API, outside the EU, until Claude on Vertex AI is available (#1564). French is beta until the French quality gate (milestone 83) runs. The legal pages show placeholder publisher details until the deployment sets them. Deleting an account from the screen works only for a person alone in their organisation; a team owner asks an operator. The readable copy does not yet include the career interview or research briefs."
 }
