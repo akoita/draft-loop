@@ -56,7 +56,10 @@ with you here.
    finding decisions. One that used its budget offers **Open it for
    approval**, which hands over its last reviewed draft without spending more,
    even while model calls are paused. Both also offer **Start a new review**
-   (priced before it starts) and **Leave it as it is**. Once a draft is
+   (priced before it starts) and **Leave it as it is**. A revision starts only
+   when the run's budget still covers a round like its costliest one, so the
+   critic can check what the author writes; otherwise the review waits for
+   approval on its last checked version. Once a draft is
    approved, **Start a new review** also sits on the application, naming the
    writer and reviewer models the new review will use. Changing models in the
    start confirmation of an application sets that application's own pair; the

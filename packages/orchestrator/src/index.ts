@@ -101,6 +101,7 @@ import {
   attributeRevision,
   classifyRevisionFindings,
 } from "./finding-attribution.js";
+import { revisionBudgetReason } from "./revision-budget.js";
 
 export { omissionEvidenceId } from "./omission-finding-target.js";
 
@@ -1853,6 +1854,37 @@ export function createOrchestrationEngine(
   };
 
   /**
+   * Whether the revision round has not started: nothing ran in it yet and the round before it was
+   * checked, so the current draft is still that checked version.
+   */
+  const revisionNotStarted = (snapshot: RunSnapshot): boolean =>
+    snapshot.artifact !== null &&
+    !snapshot.executionHistory.some(
+      (execution) => execution.runId === snapshot.runId && execution.round === snapshot.round,
+    ) &&
+    hasCompletedIndependentCritique({ ...snapshot, round: snapshot.round - 1 });
+
+  /**
+   * Stops a run on its budget before a revision it could not get checked (#3683): the run goes to
+   * approval on the version the critic last checked, instead of writing one no critique can check.
+   */
+  const keepCheckedVersion = async (
+    snapshot: RunSnapshot,
+    reason: string,
+    now: string,
+  ): Promise<RunSnapshot> => {
+    const checked = {
+      ...snapshot,
+      round: snapshot.round - 1,
+      currentStep: null,
+      readinessDecision: null,
+      approvedArtifact: null,
+    };
+    await emit(checked, "budget.exhausted", { reason, kept: "checked-version" });
+    return transitionToAwaitingApproval(checked, "revision-unaffordable", now);
+  };
+
+  /**
    * Finishes the move to approval for a run an earlier engine left in budget-exhausted (#3639).
    * The budget stop already happened, so nothing runs and nothing is spent.
    */
@@ -1871,6 +1903,12 @@ export function createOrchestrationEngine(
     const step = snapshot.currentStep;
     const now = clock();
     const reason = budgetReason(snapshot, now);
+    if (step === "revision") {
+      const shortfall = reason ?? revisionBudgetReason(snapshot);
+      if (shortfall !== undefined && revisionNotStarted(snapshot)) {
+        return keepCheckedVersion(snapshot, shortfall, now);
+      }
+    }
     if (reason !== undefined) return exhaust(snapshot, reason, now);
 
     // Persist a legacy migration or a paused/error-to-active transition before
