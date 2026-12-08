@@ -19,12 +19,7 @@
         "model": "gpt-6-luna"
       },
       "fixtureSet": {
-        "cases": [
-          "case-nurse",
-          "case-sales",
-          "case-teacher",
-          "case-electrician"
-        ],
+        "cases": ["case-nurse", "case-sales", "case-teacher", "case-electrician"],
         "rounds": 8
       },
       "costUsd": 0.3738,
@@ -58,12 +53,7 @@
         "model": "gpt-6-luna"
       },
       "fixtureSet": {
-        "cases": [
-          "case-nurse",
-          "case-sales",
-          "case-teacher",
-          "case-electrician"
-        ],
+        "cases": ["case-nurse", "case-sales", "case-teacher", "case-electrician"],
         "rounds": 8
       },
       "costUsd": 0.3888,
@@ -97,12 +87,7 @@
         "model": "gpt-6-luna"
       },
       "fixtureSet": {
-        "cases": [
-          "case-nurse",
-          "case-sales",
-          "case-teacher",
-          "case-electrician"
-        ],
+        "cases": ["case-nurse", "case-sales", "case-teacher", "case-electrician"],
         "rounds": 8
       },
       "costUsd": 0.3943,
@@ -136,12 +121,7 @@
         "model": "gpt-6-luna"
       },
       "fixtureSet": {
-        "cases": [
-          "case-nurse",
-          "case-sales",
-          "case-teacher",
-          "case-electrician"
-        ],
+        "cases": ["case-nurse", "case-sales", "case-teacher", "case-electrician"],
         "rounds": 8
       },
       "costUsd": 0.3833,
@@ -175,12 +155,7 @@
         "model": "gpt-6-luna"
       },
       "fixtureSet": {
-        "cases": [
-          "case-nurse",
-          "case-sales",
-          "case-teacher",
-          "case-electrician"
-        ],
+        "cases": ["case-nurse", "case-sales", "case-teacher", "case-electrician"],
         "rounds": 8
       },
       "costUsd": 0.373,
@@ -214,12 +189,7 @@
         "model": "gpt-6-luna"
       },
       "fixtureSet": {
-        "cases": [
-          "case-nurse",
-          "case-sales",
-          "case-teacher",
-          "case-electrician"
-        ],
+        "cases": ["case-nurse", "case-sales", "case-teacher", "case-electrician"],
         "rounds": 8
       },
       "costUsd": 0.389,
