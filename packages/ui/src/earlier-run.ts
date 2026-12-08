@@ -85,6 +85,7 @@ export function chosenRunAllowsAction(type: ReviewAction["type"]): boolean {
     earlierRunAllowsAction(type) ||
     type === "approve" ||
     type === "export" ||
-    type === "finding-decision"
+    type === "finding-decision" ||
+    type === "finding-decisions"
   );
 }

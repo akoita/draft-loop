@@ -62,6 +62,22 @@ export function createReviewActions(
         );
         return;
       }
+      case "finding-decisions": {
+        const { findingIds, decision, rationale } = action;
+        await whileReviewOpen(() =>
+          client.call("PUT /v1/workspaces/{workspaceId}/runs/{runId}/findings/decisions", {
+            path,
+            body: {
+              decisions: findingIds.map((findingId) => ({
+                findingId,
+                decision,
+                ...(rationale === undefined ? {} : { rationale }),
+              })),
+            },
+          }),
+        );
+        return;
+      }
       case "edit-block":
         await whileReviewOpen(() =>
           client.call("PUT /v1/workspaces/{workspaceId}/runs/{runId}/edits/{blockId}", {

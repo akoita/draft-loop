@@ -609,6 +609,38 @@ describe("approve and stop", () => {
     expect(lifecycle).toHaveBeenCalledWith({ root, runId: "run-1", action: "stop" });
   });
 
+  it("records a batch of finding decisions and answers the review once (#3680)", async () => {
+    const recordReviewDecision = vi.fn(async () => undefined);
+    const readRunReview = vi.fn(async () => syntheticReview);
+    await build({ recordReviewDecision, readRunReview } as unknown as Partial<ApplicationService>);
+
+    const response = await app.inject({
+      method: "PUT",
+      url: "/v1/workspaces/workspace-1/runs/run-1/findings/decisions",
+      headers: { authorization },
+      payload: {
+        decisions: [
+          { findingId: "run-1:finding:a:0:coverage", decision: "accepted" },
+          { findingId: "run-1:finding:b:1:coverage", decision: "rejected", rationale: "Covered." },
+        ],
+      },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(recordReviewDecision).toHaveBeenCalledTimes(2);
+    expect(recordReviewDecision).toHaveBeenLastCalledWith(
+      expect.objectContaining({ decision: "rejected", rationale: "Covered." }),
+    );
+    expect(readRunReview).toHaveBeenCalledTimes(1);
+    const empty = await app.inject({
+      method: "PUT",
+      url: "/v1/workspaces/workspace-1/runs/run-1/findings/decisions",
+      headers: { authorization },
+      payload: { decisions: [] },
+    });
+    expect(empty.statusCode).toBe(400);
+  });
+
   it("sets an ended run aside and takes it back (#3687)", async () => {
     const lifecycle = vi.fn(async (_command: { readonly action: string }) => ({
       ...snapshot,

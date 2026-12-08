@@ -143,17 +143,17 @@ same pill (#3425).
 
 ## Surfaces
 
-| Kind   | Surface                                                                                                  |
-| ------ | -------------------------------------------------------------------------------------------------------- |
-| Screen | Review page, Export area and its preview, run details and its Steps, Home's writing policy               |
-| API    | `/v1/workspaces/{id}/runs/{runId}/review`, `.../findings/{findingId}/decision`                           |
-| API    | `.../runs/{runId}/edits/{blockId}`, `.../approve`, `.../revision`, `.../pause`, `.../resume`, `.../stop` |
-| API    | `.../runs/{runId}/exports`, `.../exports/{exportId}/content`, `.../export-preview` (saves nothing)       |
-| API    | `/v1/workspaces/{id}/writing-policy`, `/v1/workspaces/{id}/preference-suggestions`                       |
-| API    | `/v1/workspaces/{id}/models`, `.../budget`, `.../autopilot`, `.../runs/estimate`                         |
-| API    | `GET .../runs/{runId}/trace` (the steps a run executed; content-free, people only)                       |
-| API    | `GET .../runs/{runId}/record` (the plan, each round's findings and the prompt versions; people only)     |
-| MCP    | none yet; run status is planned in [#2440](https://github.com/akoita/draft-loop/issues/2440)             |
+| Kind   | Surface                                                                                                                                     |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Screen | Review page, Export area and its preview, run details and its Steps, Home's writing policy                                                  |
+| API    | `/v1/workspaces/{id}/runs/{runId}/review`, `.../findings/{findingId}/decision`, `.../findings/decisions` (many at once, one review rebuild) |
+| API    | `.../runs/{runId}/edits/{blockId}`, `.../approve`, `.../revision`, `.../pause`, `.../resume`, `.../stop`                                    |
+| API    | `.../runs/{runId}/exports`, `.../exports/{exportId}/content`, `.../export-preview` (saves nothing)                                          |
+| API    | `/v1/workspaces/{id}/writing-policy`, `/v1/workspaces/{id}/preference-suggestions`                                                          |
+| API    | `/v1/workspaces/{id}/models`, `.../budget`, `.../autopilot`, `.../runs/estimate`                                                            |
+| API    | `GET .../runs/{runId}/trace` (the steps a run executed; content-free, people only)                                                          |
+| API    | `GET .../runs/{runId}/record` (the plan, each round's findings and the prompt versions; people only)                                        |
+| MCP    | none yet; run status is planned in [#2440](https://github.com/akoita/draft-loop/issues/2440)                                                |
 
 ## Limits
 

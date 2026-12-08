@@ -772,7 +772,7 @@ describe("desktop trust-centered review", () => {
     }
   });
 
-  it("serializes bulk finding decisions through the existing durable action", async () => {
+  it("sends bulk finding decisions in one action, so the host rebuilds the review once", async () => {
     const initial = createFixtureReviewState();
     const receivedStates: ReviewScreenState[] = [];
     const receivedActions: ReviewAction[] = [];
@@ -790,13 +790,12 @@ describe("desktop trust-centered review", () => {
 
     expect(receivedActions).toEqual([
       {
-        type: "finding-decision",
-        findingId: "finding-unsupported-claim",
+        type: "finding-decisions",
+        findingIds: ["finding-unsupported-claim", "finding-coverage"],
         decision: "accepted",
       },
-      { type: "finding-decision", findingId: "finding-coverage", decision: "accepted" },
     ]);
-    expect(receivedStates[1]?.findings[0]?.decision).toBe("accepted");
+    expect(receivedStates).toHaveLength(1);
     expect(result.findings.map((finding) => finding.decision)).toEqual(["accepted", "accepted"]);
   });
 

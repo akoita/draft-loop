@@ -158,6 +158,17 @@ export async function dispatchFindingDecisions(
   onProgress: (state: ReviewScreenState) => void = () => undefined,
   rationale?: string,
 ): Promise<ReviewScreenState> {
+  // Several decisions go in one request, so the host rebuilds the review once (#3680).
+  if (findingIds.length > 1) {
+    const next = await dispatch(state, {
+      type: "finding-decisions",
+      findingIds,
+      decision,
+      ...(rationale === undefined ? {} : { rationale }),
+    });
+    onProgress(next);
+    return next;
+  }
   let next = state;
   for (const findingId of findingIds) {
     next = await dispatch(next, {

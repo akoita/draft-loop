@@ -3448,6 +3448,20 @@ export interface ApiOperations {
     };
     readonly response: ApiSchemas["RunReview"];
   };
+  "PUT /v1/workspaces/{workspaceId}/runs/{runId}/findings/decisions": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly runId: string;
+    };
+    readonly body: {
+      readonly decisions: readonly ({
+        readonly findingId: string;
+        readonly decision: "pending" | "accepted" | "rejected" | "deferred" | "overridden";
+        readonly rationale?: string;
+      })[];
+    };
+    readonly response: ApiSchemas["RunReview"];
+  };
   "PUT /v1/workspaces/{workspaceId}/runs/{runId}/edits/{blockId}": {
     readonly path: {
       readonly workspaceId: string;

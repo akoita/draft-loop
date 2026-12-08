@@ -295,6 +295,8 @@ export const humanOnlyRoutes: readonly string[] = [
   "PUT /v1/workspaces/:workspaceId/knowledge-selection",
   "PUT /v1/workspaces/:workspaceId/members/:memberId",
   "PUT /v1/workspaces/:workspaceId/work-journal/intake",
+  // Batch decisions for the screen; agents use the single-decision route.
+  "PUT /v1/workspaces/:workspaceId/runs/:runId/findings/decisions",
   "PUT /v1/workspaces/:workspaceId/writing-policy",
 ];
 
