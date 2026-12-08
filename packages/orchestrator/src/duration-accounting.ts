@@ -156,3 +156,28 @@ export function activateDurationAccounting(
   }
   return { activeDurationMs: inspected.activeDurationMs, activeSince: now };
 }
+
+/**
+ * Take a run back after nobody held it: a worker that crashed, or a job that waited in the queue.
+ * The active segment ends at the run's last save, the last moment work is known to have happened,
+ * and a new one starts at `now`, so the wait counts toward no time limit (#3699). Settled and
+ * malformed accounting come back unchanged: the first has nothing to drop, and the second keeps
+ * failing closed. The caller leaves a legacy snapshot, which has no record, as it is.
+ */
+export function retakeDurationAccounting<T extends DurationAccounting>(
+  accounting: T,
+  lastSavedAt: string,
+  now: string,
+): DurationAccounting {
+  const parsed = parseAccounting(accounting);
+  const savedMs = timestampMs(lastSavedAt);
+  const nowMs = timestampMs(now);
+  if (parsed === undefined || parsed.activeSince === null) return accounting;
+  const sinceMs = timestampMs(parsed.activeSince);
+  if (sinceMs === undefined || savedMs === undefined || nowMs === undefined) return accounting;
+  if (nowMs <= savedMs) return accounting;
+  return {
+    activeDurationMs: parsed.activeDurationMs + elapsedSince(sinceMs, savedMs),
+    activeSince: now,
+  };
+}

@@ -91,6 +91,7 @@ import {
   activateDurationAccounting,
   createDurationAccounting,
   type DurationAccounting,
+  retakeDurationAccounting,
   settleDurationAccounting,
 } from "./duration-accounting.js";
 import { failedAttemptCost } from "./failed-attempt-cost.js";
@@ -2818,10 +2819,22 @@ export function createOrchestrationEngine(
     ) {
       throw new Error("The context snapshot does not match the run context.");
     }
+    // Nobody held the run between its last save and this resume, so that wait is not working time.
+    const retaken: RunSnapshot =
+      activeStates.has(snapshot.state) && snapshot.durationAccounting
+        ? {
+            ...snapshot,
+            durationAccounting: retakeDurationAccounting(
+              snapshot.durationAccounting,
+              snapshot.updatedAt,
+              clock(),
+            ),
+          }
+        : snapshot;
     const resumed =
       legacyCriticRecovery || resumeOptions.budget === undefined
-        ? snapshot
-        : { ...snapshot, budget: validateBudget(resumeOptions.budget), updatedAt: clock() };
+        ? retaken
+        : { ...retaken, budget: validateBudget(resumeOptions.budget), updatedAt: clock() };
     const active = legacyCriticRecovery
       ? { ...resumed, state: "provider-error" as const, currentStep: "critic" as const }
       : resumed.state === "paused"
