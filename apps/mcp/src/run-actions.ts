@@ -10,7 +10,7 @@ import { WorkJournalApiError, type WorkspaceApiCall } from "./client.js";
  * stays with the candidate in Redakloop.
  */
 
-export type RunAction = "revision" | "pause" | "resume" | "stop";
+export type RunAction = "revision" | "pause" | "resume" | "stop" | "return-to-checked";
 
 export interface AgentRunAction {
   readonly run_id: string;
@@ -36,6 +36,8 @@ const nextSteps: Readonly<Record<RunAction, string>> = {
   pause: "The run is paused; resume_run continues it.",
   resume: "The run continues from its current step; follow it with get_run_status.",
   stop: "The run is stopped for good; its last draft can still be read.",
+  "return-to-checked":
+    "The run waits for approval on its last checked version; read it with get_review. Approving stays with the candidate in Redakloop.",
 };
 
 /** One key per run, action and round, so a retried call never asks for two rounds. */
@@ -81,6 +83,9 @@ export const resumeRunDescription =
   "Resume a run the candidate paused, only when they asked; a worker continues it from its current step. Needs the review:decide scope.";
 export const stopRunDescription =
   "Stop a run for good, only when the candidate asked in so many words; confirm with them first, since a stopped run never resumes. Its last draft stays readable. Needs the review:decide scope.";
+
+export const returnToCheckedVersionDescription =
+  "Bring back a run's last checked version, only when the candidate asked: for a run waiting for approval on a version the critic never checked, or stopped by a provider error. The run then waits for approval on that version; nothing runs or is spent. Needs the review:decide scope.";
 
 const outputSchema = z.object({
   run_id: z.string(),
@@ -171,5 +176,16 @@ export function registerRunActionTools(
       annotations: annotations(true),
     },
     ({ run_id }) => respond(() => api.act(run_id, "stop")),
+  );
+  server.registerTool(
+    "return_to_checked_version",
+    {
+      title: "Go back to the last checked version",
+      description: returnToCheckedVersionDescription,
+      inputSchema: z.object({ run_id: runId }),
+      outputSchema,
+      annotations: annotations(false),
+    },
+    ({ run_id }) => respond(() => api.act(run_id, "return-to-checked")),
   );
 }

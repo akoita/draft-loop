@@ -409,6 +409,27 @@ export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRou
   );
 
   app.post(
+    "/v1/workspaces/:workspaceId/runs/:runId/return-to-checked",
+    {
+      schema: {
+        summary: "Go back to the run's last checked version",
+        description:
+          "Makes the newest version a critique finished on the run's draft again, when the current one has no finished critique: a run awaiting approval on an unchecked version, or stopped by a provider error. The run then waits for approval on that version. No model is called and nothing is spent, so it works while model calls are paused. A run whose current version is already checked, or that has no checked version, answers 409 run_state_conflict.",
+        params: runParams,
+        response: actionResponses,
+      },
+    },
+    async (request) =>
+      runView(
+        await service.lifecycle({
+          root: workspaceRoot(request.params.workspaceId),
+          runId: request.params.runId,
+          action: "return-to-checked",
+        }),
+      ),
+  );
+
+  app.post(
     "/v1/workspaces/:workspaceId/runs/:runId/revision",
     {
       schema: {

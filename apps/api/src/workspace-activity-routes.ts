@@ -54,6 +54,8 @@ export const agentActivityRoutes: Readonly<Record<string, WorkspaceActivityKind>
   [`POST ${workspace}/runs/:runId/pause`]: "run_paused",
   [`POST ${workspace}/runs/:runId/resume`]: "run_resumed",
   [`POST ${workspace}/runs/:runId/stop`]: "run_stopped",
+  // The run waits for approval again, on its last checked version (#3690).
+  [`POST ${workspace}/runs/:runId/return-to-checked`]: "run_awaiting_approval",
   [`PUT ${workspace}/runs/:runId/findings/:findingId/decision`]: "findings_decided",
   [`PUT ${workspace}/runs/:runId/edits/:blockId`]: "draft_edited",
   [`POST ${workspace}/applications`]: "application_added",

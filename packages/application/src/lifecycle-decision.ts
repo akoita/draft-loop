@@ -1,5 +1,9 @@
 import type { ContextSnapshot } from "@draft-loop/domain";
-import { activeCandidateDirection, type RunSnapshot } from "@draft-loop/orchestrator";
+import {
+  activeCandidateDirection,
+  type OrchestrationEngine,
+  type RunSnapshot,
+} from "@draft-loop/orchestrator";
 import type {
   ArtifactHistoryStoragePort,
   HistoryStoragePort,
@@ -70,6 +74,29 @@ export interface LifecycleOptions {
   readonly candidateDirection?: string;
 }
 
+/** Runs one lifecycle command other than approval, which also applies the review's edits. */
+export function engineLifecycleAction(
+  engine: OrchestrationEngine,
+  action: Exclude<LifecycleAction, "approve">,
+  runId: string,
+  options: LifecycleOptions,
+): Promise<RunSnapshot> {
+  switch (action) {
+    case "pause":
+      return engine.pause(runId);
+    case "stop":
+      return engine.stop(runId);
+    case "revision":
+      return engine.requestRevision(runId, options);
+    case "recover-review":
+      return engine.recoverToReview(runId);
+    case "recover-round-budget":
+      return engine.recoverRoundBudget(runId);
+    case "return-to-checked":
+      return engine.returnToCheckedVersion(runId);
+  }
+}
+
 /** Record one explicit lifecycle command as a decision in run history. */
 export async function saveLifecycleDecision(
   storage: Pick<HistoryStoragePort, "saveDecision">,
@@ -116,7 +143,9 @@ export function lifecycleDecisionRecord(
             ? "Returned to review after a provider failure."
             : action === "recover-round-budget"
               ? "Returned to the last fully reviewed round after an exhausted round limit."
-              : `${action} requested through the CLI command.`;
+              : action === "return-to-checked"
+                ? "Returned to the last checked version: the newer one was never critiqued."
+                : `${action} requested through the CLI command.`;
   return {
     rationale,
     payload: {

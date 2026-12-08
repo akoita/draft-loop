@@ -50,7 +50,13 @@ describe("run action tools (#3412)", () => {
   it("name the review:decide scope, and only stop is destructive", async () => {
     const { client } = await connect();
     const { tools } = await client.listTools();
-    for (const name of ["request_revision", "pause_run", "resume_run", "stop_run"]) {
+    for (const name of [
+      "request_revision",
+      "pause_run",
+      "resume_run",
+      "stop_run",
+      "return_to_checked_version",
+    ]) {
       const tool = tools.find((each) => each.name === name);
       expect(tool?.description, name).toContain("review:decide");
       expect(tool?.annotations?.destructiveHint, name).toBe(name === "stop_run");
@@ -81,9 +87,14 @@ describe("run action tools (#3412)", () => {
     const { client, requests } = await connect();
     await client.callTool({ name: "stop_run", arguments: { run_id: "run_fixture_01" } });
     await client.callTool({ name: "pause_run", arguments: { run_id: "run_fixture_01" } });
+    await client.callTool({
+      name: "return_to_checked_version",
+      arguments: { run_id: "run_fixture_01" },
+    });
     expect(requests.map((each) => `${each.method} ${each.url} ${each.key}`)).toEqual([
       `POST ${base}/stop null`,
       `POST ${base}/pause null`,
+      `POST ${base}/return-to-checked null`,
     ]);
     await client.close();
   });
