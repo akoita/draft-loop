@@ -357,6 +357,12 @@ export interface ReviewScreenState {
   readonly checkedVersion?: number | null;
   /** Whether the person left this ended run as it is (#3687); absent when the host does not say. */
   readonly setAside?: boolean;
+  /**
+   * Which of the run's limits leaves no room for another revision while it waits for approval
+   * (#3699): its rounds, its cost budget or its time limit; null while one fits, absent when the
+   * host does not say.
+   */
+  readonly revisionBlocked?: RevisionBlock | null;
   readonly totalCostUsd: number;
   /** Model calls with no estimated cost, which `totalCostUsd` leaves out; absent when not counted. */
   readonly unpricedCallCount?: number;
@@ -545,6 +551,19 @@ export function reviewFindingSummary(state: ReviewScreenState): ReviewFindingSum
 
 export function unresolvedBlockingFindings(state: ReviewScreenState): readonly ReviewFinding[] {
   return reviewFindingSummary(state).blocking;
+}
+
+/** A limit that refuses another revision: the run's rounds, its cost budget or its time limit. */
+export type RevisionBlock = "rounds" | "cost" | "time";
+
+/** Whether this run can take no more revisions while it waits for approval. */
+export function revisionClosed(
+  state: Pick<ReviewScreenState, "round" | "revisionBlocked" | "providerTransmissionPreflight">,
+): boolean {
+  return (
+    state.round >= state.providerTransmissionPreflight.budget.maxRounds ||
+    (state.revisionBlocked ?? null) !== null
+  );
 }
 
 export function roundLimitRecoveryRequired(state: ReviewScreenState): boolean {

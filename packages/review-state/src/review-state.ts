@@ -18,6 +18,7 @@ import {
   type RunSnapshot,
   retriesAutomatically,
   reviewFindingId,
+  revisionRefusal,
 } from "@draft-loop/orchestrator";
 import { defaultUserSessionTimeoutMs } from "@draft-loop/providers";
 import type { ApplicationRunRowView } from "@draft-loop/ui/application-run-list";
@@ -449,6 +450,10 @@ export function reviewState(
     reviewComplete: hasCompletedIndependentCritique(snapshot),
     checkedVersion: newestCheckedVersion(snapshot)?.artifact.version ?? null,
     setAside: snapshot.setAsideAt != null,
+    revisionBlocked:
+      snapshot.state === "awaiting-approval"
+        ? revisionRefusal(snapshot, new Date().toISOString())
+        : null,
     totalCostUsd: snapshot.totalCostUsd,
     unpricedCallCount: snapshot.executionHistory.filter(({ estimatedUsd }) => estimatedUsd === null)
       .length,

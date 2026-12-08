@@ -503,6 +503,16 @@ msgstr "{0}; coverage and readiness are {notDirectlyComparable}"
 
 #. placeholder {0}: NO_REVISION_LEFT()
 #: packages/ui/src/review-footer.tsx
+msgid "{0}: this review used up its time limit. Keep the flagged points as they are and approve, or start a new review."
+msgstr "{0}: this review used up its time limit. Keep the flagged points as they are and approve, or start a new review."
+
+#. placeholder {0}: NO_REVISION_LEFT()
+#: packages/ui/src/review-footer.tsx
+msgid "{0}: this review's budget cannot pay for another revision and its check. Keep the flagged points as they are and approve, or start a new review."
+msgstr "{0}: this review's budget cannot pay for another revision and its check. Keep the flagged points as they are and approve, or start a new review."
+
+#. placeholder {0}: NO_REVISION_LEFT()
+#: packages/ui/src/review-footer.tsx
 msgid "{0}: this run has used all {maximumRounds} rounds."
 msgstr "{0}: this run has used all {maximumRounds} rounds."
 
@@ -11327,6 +11337,10 @@ msgstr "The reviewed version failed the final CV checks. Approving makes a new v
 #: packages/ui/src/review-end-box.ts
 msgid "The reviewer flagged them in your CV. Keep or change each one, then approve."
 msgstr "The reviewer flagged them in your CV. Keep or change each one, then approve."
+
+#: packages/ui/src/review-end-box.ts
+msgid "The reviewer flagged them in your CV. This review can't revise any more, so keep each one as it is to approve, or start a new review to change them."
+msgstr "The reviewer flagged them in your CV. This review can't revise any more, so keep each one as it is to approve, or start a new review to change them."
 
 #: apps/web/src/interview-guide-model.ts
 msgid "the role"

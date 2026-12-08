@@ -104,6 +104,11 @@ describe("runEnding", () => {
       },
     ],
     [
+      "points on a run whose time or cost limit refuses a revision (#3699)",
+      facts({ pointsToDecide: 2, revisionClosed: true }),
+      { kind: "points", main: "decide-points:free", others: ["new-review:paid"] },
+    ],
+    [
       "a failing final check at the round limit",
       facts({ finalCheckFails: true, roundsLeft: false }),
       { kind: "checks", main: "approve-with-reason:free", others: ["new-review:paid"] },
@@ -212,29 +217,31 @@ describe("runEnding", () => {
               for (const currentVersionChecked of flags)
                 for (const checkedVersionAvailable of flags)
                   for (const roundsLeft of flags)
-                    for (const pointsToDecide of [0, 3])
-                      for (const finalCheckFails of flags)
-                        for (const setAside of flags) {
-                          const input: RunEndingFacts = {
-                            state,
-                            running,
-                            interrupted,
-                            hasDraft,
-                            currentVersionChecked,
-                            checkedVersionAvailable,
-                            providerFailure,
-                            roundsLeft,
-                            pointsToDecide,
-                            finalCheckFails,
-                            setAside,
-                          };
-                          const value = runEnding(input);
-                          if (!runEndingHasWayOn(value)) {
-                            throw new Error(`Dead end: ${JSON.stringify(input)}`);
+                    for (const revisionClosed of flags)
+                      for (const pointsToDecide of [0, 3])
+                        for (const finalCheckFails of flags)
+                          for (const setAside of flags) {
+                            const input: RunEndingFacts = {
+                              state,
+                              running,
+                              interrupted,
+                              hasDraft,
+                              currentVersionChecked,
+                              checkedVersionAvailable,
+                              providerFailure,
+                              roundsLeft,
+                              revisionClosed,
+                              pointsToDecide,
+                              finalCheckFails,
+                              setAside,
+                            };
+                            const value = runEnding(input);
+                            if (!runEndingHasWayOn(value)) {
+                              throw new Error(`Dead end: ${JSON.stringify(input)}`);
+                            }
+                            expect(value.others.length).toBeLessThanOrEqual(3);
+                            checked += 1;
                           }
-                          expect(value.others.length).toBeLessThanOrEqual(3);
-                          checked += 1;
-                        }
     expect(checked).toBeGreaterThan(10_000);
   });
 });

@@ -497,6 +497,16 @@ msgstr "{0} ; la couverture et l’état de préparation sont {notDirectlyCompar
 
 #. placeholder {0}: NO_REVISION_LEFT()
 #: packages/ui/src/review-footer.tsx
+msgid "{0}: this review used up its time limit. Keep the flagged points as they are and approve, or start a new review."
+msgstr "{0} : cette revue a épuisé son temps. Gardez les points signalés tels quels et approuvez, ou lancez une nouvelle revue."
+
+#. placeholder {0}: NO_REVISION_LEFT()
+#: packages/ui/src/review-footer.tsx
+msgid "{0}: this review's budget cannot pay for another revision and its check. Keep the flagged points as they are and approve, or start a new review."
+msgstr "{0} : le budget de cette revue ne couvre pas une autre révision et sa vérification. Gardez les points signalés tels quels et approuvez, ou lancez une nouvelle revue."
+
+#. placeholder {0}: NO_REVISION_LEFT()
+#: packages/ui/src/review-footer.tsx
 msgid "{0}: this run has used all {maximumRounds} rounds."
 msgstr "{0} : cette exécution a utilisé ses {maximumRounds} tours."
 
@@ -11321,6 +11331,10 @@ msgstr "La version relue a échoué aux vérifications finales du CV. Approuver 
 #: packages/ui/src/review-end-box.ts
 msgid "The reviewer flagged them in your CV. Keep or change each one, then approve."
 msgstr "Le relecteur les a signalés dans votre CV. Gardez ou modifiez chacun, puis approuvez."
+
+#: packages/ui/src/review-end-box.ts
+msgid "The reviewer flagged them in your CV. This review can't revise any more, so keep each one as it is to approve, or start a new review to change them."
+msgstr "Le relecteur les a signalés dans votre CV. Cette revue ne peut plus réviser : gardez chacun tel quel pour approuver, ou lancez une nouvelle revue pour les changer."
 
 #: apps/web/src/interview-guide-model.ts
 msgid "the role"

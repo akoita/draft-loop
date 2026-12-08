@@ -551,6 +551,15 @@ describe("revisionUnavailableReason", () => {
     );
   });
 
+  it("explains a spent time or cost limit with what the person can still do (#3699)", () => {
+    expect(revisionUnavailableReason({ ...reviewed, revisionBlocked: "time" }, 3)).toBe(
+      "No revision left: this review used up its time limit. Keep the flagged points as they are and approve, or start a new review.",
+    );
+    expect(revisionUnavailableReason({ ...reviewed, revisionBlocked: "cost" }, 3)).toContain(
+      "budget cannot pay for another revision",
+    );
+  });
+
   it("folds the greyed-out directions field away once the review has ended", () => {
     const stopped: ReviewScreenState = { ...reviewed, state: "stopped" };
     const html = renderToStaticMarkup(

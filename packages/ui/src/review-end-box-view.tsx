@@ -127,16 +127,39 @@ export function ReviewEndBoxView({
           )}
         </>
       ) : text.action === null ? null : (
-        <div className="profile-finish-actions">
-          <button
-            className="button button-primary"
-            type="button"
-            disabled={busy || disabled}
-            onClick={onAction}
-          >
-            {busy && (box.kind === "ready" || box.kind === "checks") ? t`Approving…` : text.action}
-          </button>
-        </div>
+        <>
+          <div className="profile-finish-actions">
+            <button
+              className="button button-primary"
+              type="button"
+              disabled={busy || disabled}
+              onClick={onAction}
+            >
+              {busy && (box.kind === "ready" || box.kind === "checks")
+                ? t`Approving…`
+                : text.action}
+            </button>
+            {/* A run that can take no more revisions offers a new review beside the points (#3699). */}
+            {newReview === null ? null : (
+              <>
+                <button
+                  className="button button-secondary"
+                  type="button"
+                  disabled={newReview.disabled}
+                  onClick={newReview.onStart}
+                >
+                  {newReview.pending ? t`Starting new review…` : reviewEndedChoices.newReview()}
+                </button>
+                <span className="review-end-cost">{reviewEndCostLabel("paid")}</span>
+              </>
+            )}
+          </div>
+          {newReview === null ? null : (
+            <p className="profile-finish-effect">
+              {newReview.blockedReason ?? reviewEndedChoices.newReviewEffect()}
+            </p>
+          )}
+        </>
       )}
       {text.effect === null ? null : <p className="profile-finish-effect">{text.effect}</p>}
       {box.kind !== "checks" || checkReasons.length === 0 ? null : (
