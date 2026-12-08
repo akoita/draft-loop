@@ -151,6 +151,18 @@ export function activityNotices(
   });
 }
 
+/**
+ * The notices worth a toast: one about the run whose review is on screen says nothing new, since
+ * the review itself reloads and shows the change. `shownRunId` is null when no review is in sight.
+ */
+export function noticesToShow(
+  notices: readonly ActivityNotice[],
+  shownRunId: string | null,
+): readonly ActivityNotice[] {
+  if (shownRunId === null) return notices;
+  return notices.filter((notice) => notice.runId !== shownRunId);
+}
+
 /** Adds the new notices at the top and keeps at most `maxActivityNotices`. */
 export function withNotices(
   shown: readonly ActivityNotice[],

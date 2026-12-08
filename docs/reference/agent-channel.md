@@ -469,6 +469,9 @@ becomes visible again. A hidden tab reads nothing.
 | A run reached approval                                              | service   | A notice with **Review now**; the open review reloads |
 | A run ended on its budget or failed without recovering              | service   | A notice saying so; the open review reloads           |
 
+A change to the run whose review is on screen shows no notice: the review
+reloads and shows it.
+
 Notices stay until dismissed, at most four at a time, and many decisions on
 one run read as one notice that counts them. Your own changes make no notice.
 
