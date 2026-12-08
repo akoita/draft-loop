@@ -12,6 +12,7 @@ type RunEndingSource = Pick<
   | "artifact"
   | "reviewComplete"
   | "checkedVersion"
+  | "setAside"
   | "round"
   | "findings"
   | "approvalReadiness"
@@ -45,7 +46,7 @@ export function reviewRunEndingFacts(
         !isConfirmedCoverageGap(finding),
     ).length,
     finalCheckFails: !onlyWordMatchFails(readiness),
-    setAside: options.setAside ?? false,
+    setAside: options.setAside ?? state.setAside ?? false,
   };
 }
 

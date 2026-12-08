@@ -117,6 +117,12 @@ export function createReviewActions(
           path,
         });
         return;
+      case "set-aside":
+        await client.call("POST /v1/workspaces/{workspaceId}/runs/{runId}/set-aside", {
+          path,
+          body: { aside: action.aside },
+        });
+        return;
       case "recover-round-limit":
         return refuse(
           t`This recovery is not available on the hosted service yet. Stop the run and start a new one.`,

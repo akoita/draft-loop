@@ -609,6 +609,30 @@ describe("approve and stop", () => {
     expect(lifecycle).toHaveBeenCalledWith({ root, runId: "run-1", action: "stop" });
   });
 
+  it("sets an ended run aside and takes it back (#3687)", async () => {
+    const lifecycle = vi.fn(async () => ({ ...snapshot, state: "stopped" }));
+    await build({ lifecycle } as unknown as Partial<ApplicationService>);
+    for (const aside of [true, false]) {
+      const response = await app.inject({
+        method: "POST",
+        url: "/v1/workspaces/workspace-1/runs/run-1/set-aside",
+        headers: { authorization },
+        payload: { aside },
+      });
+      expect(response.statusCode).toBe(200);
+    }
+    expect(lifecycle.mock.calls.map(([command]) => (command as { action: string }).action)).toEqual(
+      ["set-aside", "take-back"],
+    );
+    const invalid = await app.inject({
+      method: "POST",
+      url: "/v1/workspaces/workspace-1/runs/run-1/set-aside",
+      headers: { authorization },
+      payload: { aside: "yes" },
+    });
+    expect(invalid.statusCode).toBe(400);
+  });
+
   it("brings back a run's last checked version, queueing nothing (#3690)", async () => {
     const lifecycle = vi.fn(async () => ({ ...snapshot, state: "awaiting-approval" }));
     const enqueueRun = vi.fn(async () => undefined);

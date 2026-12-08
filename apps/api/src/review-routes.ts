@@ -67,6 +67,12 @@ const approveBody = z.strictObject({
     .describe("Required only when the final CV checks fail; recorded with the approval."),
 });
 
+const setAsideBody = z.strictObject({
+  aside: z
+    .boolean()
+    .describe("True leaves the run as it is; false takes that back so its choices show again."),
+});
+
 const revisionBody = z.strictObject({
   candidateDirection: z
     .string()
@@ -425,6 +431,28 @@ export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRou
           root: workspaceRoot(request.params.workspaceId),
           runId: request.params.runId,
           action: "return-to-checked",
+        }),
+      ),
+  );
+
+  app.post(
+    "/v1/workspaces/:workspaceId/runs/:runId/set-aside",
+    {
+      schema: {
+        summary: "Leave an ended run as it is, or take that back",
+        description:
+          "Marks a run that ended before approval (stopped, out of budget, failed, or waiting for approval) as set aside, so every screen shows it left as it is, or clears the mark. Nothing runs and nothing is spent. Any other run answers 409 run_state_conflict.",
+        params: runParams,
+        body: setAsideBody,
+        response: actionResponses,
+      },
+    },
+    async (request) =>
+      runView(
+        await service.lifecycle({
+          root: workspaceRoot(request.params.workspaceId),
+          runId: request.params.runId,
+          action: request.body.aside ? "set-aside" : "take-back",
         }),
       ),
   );

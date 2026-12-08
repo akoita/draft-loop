@@ -92,6 +92,7 @@ export const agentRoutes: Readonly<Record<string, AgentRouteRule>> = {
   [`POST ${workspace}/runs/:runId/resume`]: { scope: "review:decide" },
   [`POST ${workspace}/runs/:runId/stop`]: { scope: "review:decide" },
   [`POST ${workspace}/runs/:runId/return-to-checked`]: { scope: "review:decide" },
+  [`POST ${workspace}/runs/:runId/set-aside`]: { scope: "review:decide" },
   // The findings report (#3424): findings, decisions, coverage and evidence references, never
   // the draft's text or an evidence excerpt.
   [`GET ${workspace}/runs/:runId/findings-report`]: { scope: "review:read" },

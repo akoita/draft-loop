@@ -1615,6 +1615,7 @@ const reviewScreenStateKeys = [
   "approvalReadiness",
   "reviewComplete",
   "checkedVersion",
+  "setAside",
   "totalCostUsd",
   "unpricedCallCount",
   "budgetUsd",
@@ -3727,6 +3728,11 @@ function validateReviewAction(value: unknown): ReviewAction {
       if (!/^[a-f0-9]{64}$/u.test(fingerprint)) return invalidInput();
       return { type: action.type, fingerprint };
     }
+    case "set-aside":
+      if (!hasOnlyKeys(action, ["type", "aside"]) || typeof action.aside !== "boolean") {
+        return invalidInput();
+      }
+      return { type: action.type, aside: action.aside };
     case "pause":
     case "resume":
     case "recover-to-review":
@@ -6107,6 +6113,7 @@ function normalizeReviewState(value: unknown): ReviewStateResult {
     return invalidInput();
   }
   if (value.workspaceName !== undefined) workspaceDisplayName(value.workspaceName);
+  if (value.setAside !== undefined && typeof value.setAside !== "boolean") return invalidInput();
   if (
     value.checkedVersion !== undefined &&
     value.checkedVersion !== null &&

@@ -324,6 +324,20 @@ describe("the shared review screen's actions over HTTP", () => {
     expect(calls).toEqual([]);
   });
 
+  it("saves Leave it as it is on the run (#3687)", async () => {
+    const { dispatch, calls } = portOver({
+      ...reviewState,
+      "POST /v1/workspaces/{workspaceId}/runs/{runId}/set-aside": () => ({}),
+    });
+
+    await dispatch({ type: "set-aside", aside: true });
+
+    expect(calls[0]).toEqual({
+      operation: "POST /v1/workspaces/{workspaceId}/runs/{runId}/set-aside",
+      input: { path: { workspaceId, runId }, body: { aside: true } },
+    });
+  });
+
   it("brings back the run's last checked version, then reads the run again (#3690)", async () => {
     const { dispatch, calls } = portOver({
       ...reviewState,

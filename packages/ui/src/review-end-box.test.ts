@@ -191,3 +191,12 @@ describe("the end-of-review box on the simple path (#3637)", () => {
     expect(reviewEndBox(inputs({ state: "paused" }))).toBeNull();
   });
 });
+
+describe("the set-aside choice (#3687)", () => {
+  it("reads the host's mark through the ending", async () => {
+    const { reviewRunEnding } = await import("./review-run-ending.js");
+    const { createFixtureReviewState } = await import("./model.js");
+    const state = { ...createFixtureReviewState(), state: "stopped" as const, setAside: true };
+    expect(reviewRunEnding(state).main).toEqual({ action: "show-choices", cost: "free" });
+  });
+});

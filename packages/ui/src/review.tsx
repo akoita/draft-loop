@@ -3256,6 +3256,14 @@ export function ReviewWorkspace({
                     )
                   : []
               }
+              setAside={
+                readOnly || endBox.kind !== "ended" || state.setAside === undefined
+                  ? null
+                  : {
+                      value: state.setAside,
+                      onChange: (aside) => onAction({ type: "set-aside", aside }),
+                    }
+              }
               newReview={
                 readOnly || endBox.kind !== "ended"
                   ? null
