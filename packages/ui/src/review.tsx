@@ -109,6 +109,7 @@ import {
   reviewFindingSummary,
   roundLimitRecoveryRequired,
 } from "./model.js";
+import { NewReviewOffer } from "./new-review-offer.js";
 import { OpportunityBriefReviewAction } from "./opportunity-brief-review.js";
 import { ReviewProfileSuggestionsPrompt } from "./profile-fact-suggestions.js";
 import {
@@ -3313,6 +3314,24 @@ export function ReviewWorkspace({
             {/* The hint waits for a draft and a paused review: decisions first, then the export. */}
             {hasArtifact && !reviewWorking && endBox === null ? (
               <ScreenHint screen={state.approval === "approved" ? "approved" : "review"} />
+            ) : null}
+            {!readOnly &&
+            !reviewWorking &&
+            endBox === null &&
+            (state.state === "approved" || state.state === "exported") ? (
+              <NewReviewOffer
+                author={state.providerTransmissionPreflight.author.model}
+                critic={state.providerTransmissionPreflight.critic.model}
+                disabled={
+                  !transmissionReady ||
+                  startDisabledReason !== null ||
+                  pendingReviewAction !== null ||
+                  !canStartNewReview(state)
+                }
+                pending={pendingReviewAction?.action === "start"}
+                blockedReason={startDisabledReason}
+                onStart={() => requestStart({ type: "start" })}
+              />
             ) : null}
             <div className="doc-toolbar">
               <div className="section-heading">

@@ -9993,6 +9993,7 @@ msgstr "Démarrer"
 msgid "Start a conversation"
 msgstr "Démarrer une conversation"
 
+#: packages/ui/src/new-review-offer.tsx
 #: packages/ui/src/review-end-box.ts
 #: packages/ui/src/review.tsx
 #: packages/ui/src/run-details.tsx
@@ -10064,6 +10065,10 @@ msgstr "Démarrage de la relecture…"
 #: packages/ui/src/review.tsx
 msgid "Starting review… Elapsed"
 msgstr "Démarrage de la relecture… Écoulé"
+
+#: packages/ui/src/new-review-offer.tsx
+msgid "Starting…"
+msgstr "Démarrage…"
 
 #: packages/ui/src/profile-ledger-model.ts
 msgid "Stated outcome"
@@ -12364,6 +12369,12 @@ msgstr "Vous utilisiez un espace de travail par offre ? Choisissez le dossier de
 #: apps/web/src/landing.tsx
 msgid "User guide"
 msgstr "Guide d’utilisation"
+
+#. placeholder {0}: modelDisplayName(author)
+#. placeholder {1}: modelDisplayName(critic)
+#: packages/ui/src/new-review-offer.tsx
+msgid "Uses {0} → {1}. Your approved CV and its export are kept."
+msgstr "Utilise {0} → {1}. Votre CV approuvé et son export sont conservés."
 
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Uses:"
