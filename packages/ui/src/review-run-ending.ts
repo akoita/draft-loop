@@ -13,6 +13,7 @@ type RunEndingSource = Pick<
   | "reviewComplete"
   | "checkedVersion"
   | "setAside"
+  | "revisionBlocked"
   | "round"
   | "findings"
   | "approvalReadiness"
@@ -39,6 +40,7 @@ export function reviewRunEndingFacts(
         ? null
         : { automaticRetry: failure.automaticRetry, actions: failure.availableActions },
     roundsLeft: state.round < state.providerTransmissionPreflight.budget.maxRounds,
+    revisionClosed: (state.revisionBlocked ?? null) !== null,
     pointsToDecide: state.findings.filter(
       (finding) =>
         isUnresolvedFinding(finding) &&

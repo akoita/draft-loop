@@ -124,6 +124,11 @@ export interface RunEndingFacts {
   } | null;
   /** Whether another revision round fits the run's round limit. */
   readonly roundsLeft: boolean;
+  /**
+   * Whether a spent cost or time limit refuses another revision although rounds remain (#3699).
+   * Absent reads as false.
+   */
+  readonly revisionClosed?: boolean;
   /** Blocking findings still waiting for the person's decision. */
   readonly pointsToDecide: number;
   /** Whether a final check other than an explained word match fails. */
@@ -181,9 +186,11 @@ function ending(
   };
 }
 
-/** The other choices at approval: another round while one fits, and a new review. */
+/** The other choices at approval: another round while the run's limits allow one, and a new review. */
 function approvalOthers(facts: RunEndingFacts): RunEndingChoice[] {
-  return facts.roundsLeft ? [runBudget("request-revision"), NEW_REVIEW] : [NEW_REVIEW];
+  return facts.roundsLeft && facts.revisionClosed !== true
+    ? [runBudget("request-revision"), NEW_REVIEW]
+    : [NEW_REVIEW];
 }
 
 /** Where this run rests and what it offers. */

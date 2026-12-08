@@ -25,7 +25,13 @@ export interface ReviewEndGap {
 }
 
 export type ReviewEndBox =
-  | { readonly kind: "points"; readonly count: number; readonly gaps: readonly ReviewEndGap[] }
+  | {
+      readonly kind: "points";
+      readonly count: number;
+      readonly gaps: readonly ReviewEndGap[];
+      /** True when the run can take no more revisions, so a change waits for a new review (#3699). */
+      readonly noRevision: boolean;
+    }
   | {
       readonly kind: "ready";
       /** Confirmed gaps, settled or not; Approve settles the pending ones first. */
@@ -70,6 +76,8 @@ export interface ReviewEndBoxInputs {
   readonly ending?: Pick<RunEnding, "kind" | "main"> | null;
   /** The newest checked version, which the ended box offers back. */
   readonly checkedVersion?: number | null;
+  /** True when the run's rounds, cost or time leave no room for another revision (#3699). */
+  readonly revisionClosed?: boolean;
 }
 
 /** The ended box for a run that rests in an ended kind, or null for any other. */
@@ -121,7 +129,14 @@ export function reviewEndBox(inputs: ReviewEndBoxInputs): ReviewEndBox | null {
     id,
     requirement: requirement?.text?.trim() || message,
   }));
-  if (points.length > 0) return { kind: "points", count: points.length, gaps };
+  if (points.length > 0) {
+    return {
+      kind: "points",
+      count: points.length,
+      gaps,
+      noRevision: inputs.revisionClosed === true,
+    };
+  }
   const wordMatchOnly = onlyWordMatchFails(inputs.readiness);
   const readinessFails = inputs.readiness !== null && !inputs.readiness.applicationReady;
   if (!wordMatchOnly || (readinessFails && gaps.length === 0)) return { kind: "checks" };
@@ -162,7 +177,9 @@ export function reviewEndBoxText(box: ReviewEndBox, downloads: boolean): ReviewE
           one: "# point needs your OK",
           other: "# points need your OK",
         }),
-        detail: t`The reviewer flagged them in your CV. Keep or change each one, then approve.`,
+        detail: box.noRevision
+          ? t`The reviewer flagged them in your CV. This review can't revise any more, so keep each one as it is to approve, or start a new review to change them.`
+          : t`The reviewer flagged them in your CV. Keep or change each one, then approve.`,
         action: t`Look at them`,
         effect: null,
       };
