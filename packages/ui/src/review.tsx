@@ -32,6 +32,7 @@ import { relevanceScope } from "./coverage-kinds.js";
 import { RequirementCoveragePanel } from "./coverage-panel.js";
 import { DisplayFold, useDisplayFold } from "./display-fold.js";
 import { useDisplayPreference } from "./display-preference.js";
+import { reviewChord } from "./review-chords.js";
 import { savingEditsBlocker, useDraftEditBuffer } from "./draft-edit-buffer.js";
 import { BlockRedline, type DraftBlockPair, pairDraftSections } from "./draft-redline.js";
 import { DraftVersionActions } from "./draft-version-actions.js";
@@ -1853,8 +1854,12 @@ export function ReviewWorkspace({
         return;
       }
 
-      if (event.altKey || event.metaKey) {
-        if (event.key === "a" || event.key === "A") {
+      // Cmd chords belong to the browser (select all, reload, print), and Alt chords are read by
+      // physical key, since Option+A types "å" on a Mac.
+      if (event.metaKey) return;
+      if (event.altKey) {
+        const chord = reviewChord(event);
+        if (chord === "approve") {
           if (canApprove) {
             event.preventDefault();
             approveArtifact();
@@ -1862,7 +1867,7 @@ export function ReviewWorkspace({
             event.preventDefault();
             revealApprovalGate();
           }
-        } else if (event.key === "r" || event.key === "R") {
+        } else if (chord === "revision") {
           if (
             state.state === "awaiting-approval" &&
             state.reviewComplete &&
@@ -1872,12 +1877,12 @@ export function ReviewWorkspace({
             event.preventDefault();
             requestRevision();
           }
-        } else if (event.key === "e" || event.key === "E") {
+        } else if (chord === "export") {
           if (canExport) {
             event.preventDefault();
             onAction(exportReviewAction(exportFormat, exportTemplate));
           }
-        } else if (event.key === "p" || event.key === "P") {
+        } else if (chord === "preview") {
           if (canExport && loadExportPreview !== undefined) {
             event.preventDefault();
             setExportPreviewOpen(true);
@@ -3859,7 +3864,9 @@ export function ReviewWorkspace({
                     {t`… Elapsed`}{" "}
                     {formatElapsedDuration(pendingReviewAction.elapsedSeconds * 1_000)}
                     {t`. Keep this window open while`}
-                    {pendingBulkFindingCount === null ? t` the decision is` : t` the decisions are`}{" "}
+                    {pendingBulkFindingCount === null
+                      ? t` the decision is`
+                      : t` the decisions are`}{" "}
                     {t`saved.`}
                   </p>
                 ) : null}
@@ -4151,18 +4158,23 @@ export function ReviewWorkspace({
                   <span className="finding-hint">
                     <kbd>Enter</kbd> {t`open`}
                   </span>
-                  <span className="finding-hint">
-                    <kbd>A</kbd> {t`accept`}
-                  </span>
-                  <span className="finding-hint">
-                    <kbd>R</kbd> {t`reject`}
-                  </span>
-                  <span className="finding-hint">
-                    <kbd>D</kbd> {t`defer`}
-                  </span>
-                  <span className="finding-hint">
-                    <kbd>O</kbd> {t`override`}
-                  </span>
+                  {/* A run that takes no decisions answers none of these keys, so it lists none. */}
+                  {findingDecisionsOpen ? (
+                    <>
+                      <span className="finding-hint">
+                        <kbd>A</kbd> {t`accept`}
+                      </span>
+                      <span className="finding-hint">
+                        <kbd>R</kbd> {t`reject`}
+                      </span>
+                      <span className="finding-hint">
+                        <kbd>D</kbd> {t`defer`}
+                      </span>
+                      <span className="finding-hint">
+                        <kbd>O</kbd> {t`override`}
+                      </span>
+                    </>
+                  ) : null}
                   <span className="finding-hint">
                     <kbd>Esc</kbd> {t`close`}
                   </span>

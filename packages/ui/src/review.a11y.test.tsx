@@ -44,6 +44,24 @@ describe("Desktop Review Keyboard Accessibility and WCAG AA Compliance", () => {
     expect(approved).toContain('aria-keyshortcuts="Alt+E"');
   });
 
+  it("lists the decision keys only while the run takes decisions", () => {
+    const state = createFixtureReviewState();
+    const open = renderToStaticMarkup(<ReviewWorkspace state={state} onAction={() => undefined} />);
+    expect(open).toMatch(/<kbd>A<\/kbd> accept/u);
+    expect(open).toMatch(/<kbd>O<\/kbd> override/u);
+
+    for (const ended of ["approved", "stopped"] as const) {
+      const html = renderToStaticMarkup(
+        <ReviewWorkspace state={{ ...state, state: ended }} onAction={() => undefined} />,
+      );
+      expect(html).toMatch(/<kbd>J<\/kbd>/u);
+      expect(html).not.toMatch(/<kbd>A<\/kbd> accept/u);
+      expect(html).not.toMatch(/<kbd>R<\/kbd> reject/u);
+      expect(html).not.toMatch(/<kbd>D<\/kbd> defer/u);
+      expect(html).not.toMatch(/<kbd>O<\/kbd> override/u);
+    }
+  });
+
   it("ensures all editable textareas have accessible aria labels", () => {
     const state = createFixtureReviewState();
     const html = renderToStaticMarkup(<ReviewWorkspace state={state} onAction={() => undefined} />);
