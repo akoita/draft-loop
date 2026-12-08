@@ -610,7 +610,10 @@ describe("approve and stop", () => {
   });
 
   it("sets an ended run aside and takes it back (#3687)", async () => {
-    const lifecycle = vi.fn(async () => ({ ...snapshot, state: "stopped" }));
+    const lifecycle = vi.fn(async (_command: { readonly action: string }) => ({
+      ...snapshot,
+      state: "stopped",
+    }));
     await build({ lifecycle } as unknown as Partial<ApplicationService>);
     for (const aside of [true, false]) {
       const response = await app.inject({
@@ -621,9 +624,10 @@ describe("approve and stop", () => {
       });
       expect(response.statusCode).toBe(200);
     }
-    expect(lifecycle.mock.calls.map(([command]) => (command as { action: string }).action)).toEqual(
-      ["set-aside", "take-back"],
-    );
+    expect(lifecycle.mock.calls.map(([command]) => command.action)).toEqual([
+      "set-aside",
+      "take-back",
+    ]);
     const invalid = await app.inject({
       method: "POST",
       url: "/v1/workspaces/workspace-1/runs/run-1/set-aside",
