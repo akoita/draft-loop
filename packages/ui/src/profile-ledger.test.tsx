@@ -116,6 +116,8 @@ describe("the accomplishment ledger on the career profile", () => {
       fact("b2", "s-bank", "employer", "Bank"),
       fact("b3", "s-bank", "date", "Oct 2010"),
       fact("b4", "s-bank", "date", "May 2013"),
+      fact("b5", "s-bank", "date", "He stayed on the payroll until 2020."),
+      fact("b6", "s-bank", "role", "he became lead"),
       fact("c1", "s-later", "role", "Lead"),
       fact("c2", "s-later", "date", "Jun 2024 to present"),
       fact("d1", "s-project", "project", "**Orbit**, a settlement protocol. Solidity, Foundry."),

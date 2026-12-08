@@ -58,6 +58,31 @@ interface SubjectFacts {
   readonly dates: readonly string[];
 }
 
+/** Narrative words that mark a fact as a sentence about the person, not a heading. */
+const sentencePattern =
+  /\b(he|she|his|her|they|their|became|remained|until|took|also|joined|left|was|were|has|have|had)\b/iu;
+const headingLimit = 60;
+const dateLimit = 30;
+
+/** A value fit for a heading: short, and not a sentence about the person. */
+const headingLike = (value: string, limit: number) =>
+  value.length <= limit && !sentencePattern.test(value) && !/\.$/u.test(value);
+
+/** The first value fit for a heading, else the shortest one. */
+function headingValue(values: readonly string[]): string | undefined {
+  return (
+    values.find((value) => headingLike(value, headingLimit)) ??
+    [...values].sort((left, right) => left.length - right.length)[0]
+  );
+}
+
+/** Dates fit for a heading: a stated range first, else up to two single dates. */
+function headingDates(values: readonly string[]): readonly string[] {
+  const clean = [...new Set(values)].filter((value) => headingLike(value, dateLimit));
+  const range = clean.find((value) => /\s(to|-|–|—|à|au)\s/iu.test(value));
+  return range === undefined ? clean.slice(0, 2) : [range];
+}
+
 function subjectFacts(
   subjectId: string,
   facts: readonly CanonicalCandidateProfileFactResult[],
@@ -67,14 +92,14 @@ function subjectFacts(
       .filter((fact) => fact.subjectId === subjectId && fact.category === category)
       .map((fact) => plainLedgerText(fact.value))
       .filter((value) => value !== "");
-  const [role] = of("role");
-  const [employer] = of("employer");
+  const role = headingValue(of("role"));
+  const employer = headingValue(of("employer"));
   const [project] = of("project");
   return {
     ...(role === undefined ? {} : { role }),
     ...(employer === undefined ? {} : { employer }),
     ...(project === undefined ? {} : { project }),
-    dates: [...new Set(of("date"))],
+    dates: headingDates(of("date")),
   };
 }
 
@@ -113,7 +138,9 @@ export function ledgerRoleTitle(
     .map((id) => byId.get(id))
     .filter((value): value is string => value !== undefined && value.trim() !== "")
     .map(projectName);
-  return values.length === 0 ? t`Role ${entry.subjectId}` : [...new Set(values)].join(" · ");
+  const fit = [...new Set(values.filter((value) => headingLike(value, headingLimit)))];
+  const name = fit.length > 0 ? fit.slice(0, 3).join(" · ") : headingValue(values);
+  return name === undefined ? t`Role ${entry.subjectId}` : name;
 }
 
 /** How much a title says: a title with role, employer and dates names its group best. */
