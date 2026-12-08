@@ -73,8 +73,11 @@ never-say, and its suggestions wait in the same box. Only you decide
 ([agent channel](../reference/agent-channel.md#suggesting-career-profile-updates)).
 
 On the hosted service, the **Accomplishments** section lists what your
-reviewed profile's evidence supports, role by role: what you did, your part,
-its scale, its outcome and why it mattered. A quoted value shows your
+reviewed profile's evidence supports, role by role, newest first: what you did,
+your part, its scale, its outcome and why it mattered. Facts about one job with
+the same years (employer, client, title) share one group, and a project is
+named by its short name. Your part shows only when it says more than an
+inferred "Contributed". A quoted value shows your
 evidence's words; an inferred one is labelled. **List my accomplishments**
 queues a build, which makes one model call per role or project, and **Update the list**
 appears once a newer review makes it stale. Each accomplishment can be
