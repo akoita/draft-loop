@@ -77,6 +77,26 @@ function executorFor(target: pg.Pool | pg.PoolClient): SqlExecutor {
   };
 }
 
+/**
+ * A connection the server drops (a restart, a paused container that comes back) emits `error` on
+ * its client. With no listener Node ends the process, which killed a worker in the middle of a
+ * run. The listeners here only keep the process alive: the query in flight still rejects, so the
+ * caller's own error handling and the run's retry see the failure.
+ */
+export function keepConnectionErrorsFromCrashing(pool: {
+  on(event: "error", listener: (error: Error) => void): unknown;
+  on(
+    event: "connect",
+    listener: (client: { on(event: "error", listener: (error: Error) => void): unknown }) => void,
+  ): unknown;
+}): void {
+  const ignore = () => undefined;
+  pool.on("error", ignore);
+  pool.on("connect", (client) => {
+    client.on("error", ignore);
+  });
+}
+
 /** Opens a pool whose connections resolve names in the requested schema. */
 export function createSqlPool(options: SqlPoolOptions): SqlPool {
   const schema = requireSchemaName(options.schema ?? "public");
@@ -85,6 +105,7 @@ export function createSqlPool(options: SqlPoolOptions): SqlPool {
     max: options.maxConnections ?? 10,
     options: `-c search_path=${schema}`,
   });
+  keepConnectionErrorsFromCrashing(pool);
   const transactionFor =
     (tenantId: string | undefined): SqlSession["transaction"] =>
     async (work, transactionOptions = {}) => {
