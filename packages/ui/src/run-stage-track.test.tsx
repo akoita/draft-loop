@@ -43,6 +43,22 @@ describe("runStageTrack", () => {
     expect(track({ state: "approved", round: 2 }).gate).toBe("done");
   });
 
+  it("says a reviewed run that stopped before approval has ended, not that it is your turn", () => {
+    for (const state of ["stopped", "budget-exhausted"] as const) {
+      const result = track({ state, round: 1, reviewComplete: true });
+      expect(result.now).toEqual({ kind: "ended" });
+      expect(result.gate).toBe("waiting");
+      expect(result.revisionOnRequest).toBe(false);
+      const html = renderToStaticMarkup(
+        <RunStageTrack
+          state={{ ...fixture, execution: idle, state, round: 1, reviewComplete: true }}
+        />,
+      );
+      expect(html).not.toContain("Round 1 · now");
+      expect(html).toContain("The review stopped before approval");
+    }
+  });
+
   it("folds every round but the last two", () => {
     expect(track({ state: "reviewing", round: 2 }).foldedRounds).toBe(0);
     expect(track({ state: "reviewing", round: 4 }).foldedRounds).toBe(2);

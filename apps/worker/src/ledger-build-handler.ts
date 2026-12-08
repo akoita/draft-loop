@@ -1,4 +1,5 @@
 import {
+  type AccomplishmentLedgerBuildPlan,
   type ApplicationService,
   accomplishmentLedgerProfileNotReviewedMessage,
   newestReviewedProfile,
@@ -39,7 +40,37 @@ export interface LedgerBuildHandlerOptions {
   readonly usage?: () =>
     | { readonly calls: number; readonly estimatedUsd: number | null }
     | undefined;
+  /**
+   * The most one build may spend, in US dollars (#3626). Checked between the build's calls with
+   * the pause, so a large profile or a pause stops the build before its next call; 0 refuses
+   * every build. Unset, builds are not capped.
+   */
+  readonly spendCapUsd?: number;
+  /** How often the cap and the pause are checked while a build runs; 2 seconds by default. */
+  readonly checkIntervalMs?: number;
+  /** The build's size and price before its first call: counts only, never content. */
+  readonly onPlan?: (
+    job: LedgerBuildJob,
+    plan: AccomplishmentLedgerBuildPlan & { readonly estimatedUsd: number },
+  ) => void;
 }
+
+/**
+ * A ceiling on what a build costs, from its size, at the dearest rates the ledger may use
+ * (Claude Sonnet: cache write $2.50, cache read $0.10, output $10 per million tokens). Three
+ * characters a token and 1,000 output tokens a call keep it on the high side.
+ */
+export function estimateLedgerBuildUsd(plan: AccomplishmentLedgerBuildPlan): number {
+  if (plan.calls === 0) return 0;
+  const repeatedTokens = plan.repeatedInputCharacters / 3;
+  const usd =
+    (repeatedTokens * 2.5 + (plan.calls - 1) * repeatedTokens * 0.1 + plan.calls * 1_000 * 10) /
+    1_000_000;
+  return Math.round(usd * 100) / 100;
+}
+
+/** Why a running build was stopped before its next call. */
+type StopReason = "over-limit" | "paused";
 
 /**
  * Builds one queued profile version's accomplishment ledger (#3520). The erasure, consent and
@@ -61,8 +92,11 @@ export function createLedgerBuildHandler(
     if (options.consentFor !== undefined && !(await options.consentFor(job))) {
       return { outcome: "consent-required" };
     }
-    if (options.modelCallsPaused !== undefined && (await options.modelCallsPaused())) {
-      return { outcome: "paused" };
+    // A paused build still reads its size, so an operator can price it with no model call.
+    const pausedAtClaim =
+      options.modelCallsPaused !== undefined && (await options.modelCallsPaused());
+    if (options.spendCapUsd !== undefined && options.spendCapUsd <= 0) {
+      return { outcome: "over-limit" };
     }
     const service = options.serviceFor(job);
     if (service.buildAccomplishmentLedger === undefined) return { outcome: "unavailable" };
@@ -73,17 +107,47 @@ export function createLedgerBuildHandler(
     );
     if (newest === undefined) return { outcome: "not-reviewed" };
     if (newest.profile.version !== job.profileVersion) return { outcome: "superseded" };
+    const controller = new AbortController();
+    let stopped: StopReason | undefined;
+    const stop = (reason: StopReason) => {
+      if (stopped !== undefined) return;
+      stopped = reason;
+      controller.abort(new Error(`ledger build stopped: ${reason}`));
+    };
+    const check = async () => {
+      const spent = usage()?.estimatedUsd;
+      if (options.spendCapUsd !== undefined && spent != null && spent >= options.spendCapUsd) {
+        stop("over-limit");
+      } else if (options.modelCallsPaused !== undefined && (await options.modelCallsPaused())) {
+        stop("paused");
+      }
+    };
+    const timer = setInterval(() => {
+      void check().catch(() => undefined);
+    }, options.checkIntervalMs ?? 2_000);
     try {
       const result = await service.buildAccomplishmentLedger({
         root,
         profileId: job.profileId,
         allowProviderData: options.allowProviderData,
+        signal: controller.signal,
+        onPlan: (plan) => {
+          const estimatedUsd = estimateLedgerBuildUsd(plan);
+          options.onPlan?.(job, { ...plan, estimatedUsd });
+          if (pausedAtClaim) stop("paused");
+          else if (options.spendCapUsd !== undefined && estimatedUsd > options.spendCapUsd) {
+            // It would stop partway and save nothing: refuse before the first call instead.
+            stop("over-limit");
+          }
+        },
       });
       return {
         outcome: result.built ? "built" : "kept",
         entries: result.ledger.entries.length,
       };
     } catch (error) {
+      // Stopped on purpose: a settled outcome, so the queue does not retry and spend again.
+      if (stopped !== undefined) return { outcome: stopped };
       // A draft saved over the reviewed version between the read and the build.
       if (
         error instanceof Error &&
@@ -92,6 +156,8 @@ export function createLedgerBuildHandler(
         return { outcome: "not-reviewed" };
       }
       throw error;
+    } finally {
+      clearInterval(timer);
     }
   };
   return async (job) => {
@@ -104,4 +170,18 @@ export function createLedgerBuildHandler(
     });
     return outcome;
   };
+}
+
+/** The per-build cap when the deployment sets none (#3626), in US dollars. */
+export const defaultLedgerBuildSpendCapUsd = 2;
+
+/**
+ * The deployment's per-build cap from `DRAFT_LOOP_LEDGER_BUILD_CAP_USD`: a number of dollars, 0
+ * to refuse every build. Unset or unreadable, the default cap applies, never no cap.
+ */
+export function ledgerBuildSpendCapUsd(env: Readonly<Record<string, string | undefined>>): number {
+  const raw = env.DRAFT_LOOP_LEDGER_BUILD_CAP_USD?.trim();
+  if (raw === undefined || raw === "") return defaultLedgerBuildSpendCapUsd;
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 ? value : defaultLedgerBuildSpendCapUsd;
 }

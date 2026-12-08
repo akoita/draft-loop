@@ -272,6 +272,18 @@ import {
   reviewEvidencePreviewKeys,
   reviewEvidencePreviewResultKeys,
 } from "./start-evidence-preview.js";
+import {
+  normalizeTakenOutResult,
+  type TakenOutInput,
+  type TakenOutResult,
+  validateTakenOutInput,
+} from "./taken-out-contract.js";
+import {
+  normalizeTransmissionGrantResult,
+  type TransmissionGrantInput,
+  type TransmissionGrantResult,
+  validateTransmissionGrantInput,
+} from "./transmission-grant-contract.js";
 import { normalizeWorkspaceDisplayName } from "./workspace-name.js";
 
 // Re-export the safe policy vocabulary from the bridge so consumers that only
@@ -370,7 +382,6 @@ export type {
   RunRequirementEvidenceView,
 } from "./run-requirement-evidence-contract.js";
 export type { RunTraceInput, RunTraceResult, RunTraceSpanView } from "./run-trace-contract.js";
-
 export type {
   SourceEvidenceKindSetInput,
   SourceEvidenceKindSetResult,
@@ -378,6 +389,11 @@ export type {
   SourceEvidenceKindsInput,
   SourceEvidenceKindsResult,
 } from "./source-evidence-kind-contract.js";
+export type { TakenOutClaim, TakenOutInput, TakenOutResult } from "./taken-out-contract.js";
+export type {
+  TransmissionGrantInput,
+  TransmissionGrantResult,
+} from "./transmission-grant-contract.js";
 
 export const supportedFileExtensions = [
   ".docx",
@@ -1598,6 +1614,8 @@ const reviewScreenStateKeys = [
   "approval",
   "approvalReadiness",
   "reviewComplete",
+  "checkedVersion",
+  "setAside",
   "totalCostUsd",
   "unpricedCallCount",
   "budgetUsd",
@@ -2669,6 +2687,8 @@ export interface BridgeCommandInputMap {
   "ledger.correct": LedgerCorrectInput;
   "run.trace": RunTraceInput;
   "run.findings-report": FindingsReportDownloadInput;
+  "run.taken-out": TakenOutInput;
+  "consent.transmission-grant": TransmissionGrantInput;
   "workspace.activity": WorkspaceActivityReadInput;
   "run.requirement-evidence": RunRequirementEvidenceInput;
   "cover-letter-kit.load": CoverLetterKitScopeInput;
@@ -2776,6 +2796,8 @@ export interface BridgeCommandOutputMap {
   "ledger.correct": LedgerResult;
   "run.trace": RunTraceResult;
   "run.findings-report": FindingsReportDownloadResult;
+  "run.taken-out": TakenOutResult;
+  "consent.transmission-grant": TransmissionGrantResult;
   "workspace.activity": WorkspaceActivityReadResult;
   "run.requirement-evidence": RunRequirementEvidenceResult;
   "cover-letter-kit.load": CoverLetterKitLoadResult;
@@ -3693,6 +3715,33 @@ function validateReviewAction(value: unknown): ReviewAction {
         ...(rationale === undefined ? {} : { rationale }),
       };
     }
+    case "finding-decisions": {
+      if (!hasOnlyKeys(action, ["type", "findingIds", "decision", "rationale"])) {
+        return invalidInput();
+      }
+      if (
+        !Array.isArray(action.findingIds) ||
+        action.findingIds.length === 0 ||
+        action.findingIds.length > 200
+      ) {
+        return invalidInput();
+      }
+      const rationale =
+        action.rationale === undefined ? undefined : stringValue(action.rationale, 1_000).trim();
+      if (action.decision === "overridden" && rationale === "") return invalidInput();
+      return {
+        type: action.type,
+        findingIds: action.findingIds.map(identifier),
+        decision: enumValue(action.decision, [
+          "pending",
+          "accepted",
+          "rejected",
+          "deferred",
+          "overridden",
+        ] as const),
+        ...(rationale === undefined ? {} : { rationale }),
+      };
+    }
     case "edit-block":
       if (!hasOnlyKeys(action, ["type", "blockId", "text"])) return invalidInput();
       return {
@@ -3706,6 +3755,11 @@ function validateReviewAction(value: unknown): ReviewAction {
       if (!/^[a-f0-9]{64}$/u.test(fingerprint)) return invalidInput();
       return { type: action.type, fingerprint };
     }
+    case "set-aside":
+      if (!hasOnlyKeys(action, ["type", "aside"]) || typeof action.aside !== "boolean") {
+        return invalidInput();
+      }
+      return { type: action.type, aside: action.aside };
     case "pause":
     case "resume":
     case "recover-to-review":
@@ -3751,9 +3805,11 @@ function validateReviewAction(value: unknown): ReviewAction {
           "modelProfiles",
           "requirementsSource",
           "pageTarget",
+          "autopilot",
         ])
       )
         return invalidInput();
+      if (action.autopilot !== undefined && action.autopilot !== true) return invalidInput();
       if (
         action.requirementsSource !== undefined &&
         action.requirementsSource !== "job-description"
@@ -3783,6 +3839,7 @@ function validateReviewAction(value: unknown): ReviewAction {
           ? {}
           : { requirementsSource: action.requirementsSource }),
         ...(action.pageTarget === undefined ? {} : { pageTarget: action.pageTarget }),
+        ...(action.autopilot === true ? { autopilot: true as const } : {}),
       };
     }
     default:
@@ -4915,6 +4972,16 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
       return {
         type: "run.findings-report",
         input: validateFindingsReportDownloadInput(command.input) ?? invalidInput(),
+      };
+    case "run.taken-out":
+      return {
+        type: "run.taken-out",
+        input: validateTakenOutInput(command.input) ?? invalidInput(),
+      };
+    case "consent.transmission-grant":
+      return {
+        type: "consent.transmission-grant",
+        input: validateTransmissionGrantInput(command.input) ?? invalidInput(),
       };
     case "workspace.activity":
       return {
@@ -6073,6 +6140,14 @@ function normalizeReviewState(value: unknown): ReviewStateResult {
     return invalidInput();
   }
   if (value.workspaceName !== undefined) workspaceDisplayName(value.workspaceName);
+  if (value.setAside !== undefined && typeof value.setAside !== "boolean") return invalidInput();
+  if (
+    value.checkedVersion !== undefined &&
+    value.checkedVersion !== null &&
+    !(Number.isSafeInteger(value.checkedVersion) && (value.checkedVersion as number) > 0)
+  ) {
+    return invalidInput();
+  }
   if (value.exportNote !== undefined && value.exportNote !== null) {
     stringValue(value.exportNote, 1_000);
   }
@@ -7010,6 +7085,10 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
       return normalizeRunTraceResult(value) ?? invalidInput();
     case "run.findings-report":
       return normalizeFindingsReportDownloadResult(value) ?? invalidInput();
+    case "run.taken-out":
+      return normalizeTakenOutResult(value) ?? invalidInput();
+    case "consent.transmission-grant":
+      return normalizeTransmissionGrantResult(value) ?? invalidInput();
     case "workspace.activity":
       return normalizeWorkspaceActivityReadResult(value) ?? invalidInput();
     case "run.requirement-evidence":

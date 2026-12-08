@@ -91,6 +91,8 @@ export const agentRoutes: Readonly<Record<string, AgentRouteRule>> = {
   [`POST ${workspace}/runs/:runId/pause`]: { scope: "review:decide" },
   [`POST ${workspace}/runs/:runId/resume`]: { scope: "review:decide" },
   [`POST ${workspace}/runs/:runId/stop`]: { scope: "review:decide" },
+  [`POST ${workspace}/runs/:runId/return-to-checked`]: { scope: "review:decide" },
+  [`POST ${workspace}/runs/:runId/set-aside`]: { scope: "review:decide" },
   // The findings report (#3424): findings, decisions, coverage and evidence references, never
   // the draft's text or an evidence excerpt.
   [`GET ${workspace}/runs/:runId/findings-report`]: { scope: "review:read" },
@@ -293,6 +295,8 @@ export const humanOnlyRoutes: readonly string[] = [
   "PUT /v1/workspaces/:workspaceId/knowledge-selection",
   "PUT /v1/workspaces/:workspaceId/members/:memberId",
   "PUT /v1/workspaces/:workspaceId/work-journal/intake",
+  // Batch decisions for the screen; agents use the single-decision route.
+  "PUT /v1/workspaces/:workspaceId/runs/:runId/findings/decisions",
   "PUT /v1/workspaces/:workspaceId/writing-policy",
 ];
 

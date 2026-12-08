@@ -27,6 +27,10 @@
       "types": "./src/application.ts",
       "import": "./src/application.ts"
     },
+    "./run-ending": {
+      "types": "./src/run-ending.ts",
+      "import": "./src/run-ending.ts"
+    },
     "./application-folder": {
       "types": "./src/application-folder.ts",
       "import": "./src/application-folder.ts"

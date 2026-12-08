@@ -14,6 +14,7 @@ import {
   automaticRetryTime,
   candidateEditedBlockIds,
   hasCompletedIndependentCritique,
+  newestCheckedVersion,
   type RunSnapshot,
   retriesAutomatically,
   reviewFindingId,
@@ -212,7 +213,12 @@ function providerFailure(
     retryAvailable,
     automaticRetry,
     retryNotBefore,
-    availableActions: [...(retryAvailable ? (["retry"] as const) : []), "stop" as const],
+    availableActions: [
+      ...(retryAvailable ? (["retry"] as const) : []),
+      // A checked version stays approvable whatever failed after it (#3690).
+      ...(newestCheckedVersion(snapshot) === null ? [] : (["return-to-review"] as const)),
+      "stop" as const,
+    ],
     diagnostics: snapshot.lastError.diagnostics ?? [],
   };
 }
@@ -441,6 +447,8 @@ export function reviewState(
       snapshot,
     ),
     reviewComplete: hasCompletedIndependentCritique(snapshot),
+    checkedVersion: newestCheckedVersion(snapshot)?.artifact.version ?? null,
+    setAside: snapshot.setAsideAt != null,
     totalCostUsd: snapshot.totalCostUsd,
     unpricedCallCount: snapshot.executionHistory.filter(({ estimatedUsd }) => estimatedUsd === null)
       .length,

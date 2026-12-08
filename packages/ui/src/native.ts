@@ -101,6 +101,8 @@ import { createRunTraceCapabilities, type RunTraceCapabilities } from "./run-tra
 
 export type { NativeBridge } from "./bridge.js";
 
+import type { TransmissionGrantResult } from "./transmission-grant-contract.js";
+
 /**
  * What a person chose for a workspace before it existed.
  *
@@ -195,6 +197,8 @@ export interface HostProfileCapabilities {
   readonly getCanonicalCandidateProfileProgress?: (
     profileId: string,
   ) => Promise<CanonicalCandidateProfileProgressResult>;
+  /** The companies the person already agreed to send documents to (#3599); absent without it. */
+  readonly getTransmissionGrant?: () => Promise<TransmissionGrantResult>;
   /** Stops a pending generation before any further provider call; nothing is saved. */
   readonly cancelCanonicalCandidateProfileGeneration?: (
     profileId: string,
@@ -1139,6 +1143,19 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
               await capabilityPort.execute({
                 type: "profile.progress",
                 input: { workspaceId: state.workspaceId, profileId },
+              }),
+            );
+          },
+        }
+      : {}),
+    ...(capabilityPort.hasCapability("consent.transmission-grant")
+      ? {
+          getTransmissionGrant: async () => {
+            const state = await load();
+            return unwrap(
+              await capabilityPort.execute({
+                type: "consent.transmission-grant",
+                input: { workspaceId: state.workspaceId },
               }),
             );
           },

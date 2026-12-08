@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { dispatchFindingDecisions } from "./app.js";
+import { DisplayPreferenceProvider } from "./display-preference.js";
 import { findingTitle } from "./finding-title.js";
 import {
   isConfirmedCoverageGap,
@@ -90,14 +91,14 @@ describe("confirmed coverage gaps (#1873)", () => {
       () => undefined,
       KNOWN_GAP_RATIONALE(),
     );
-    expect(actions).toEqual(
-      ["a", "b"].map((findingId) => ({
-        type: "finding-decision",
-        findingId,
+    expect(actions).toEqual([
+      {
+        type: "finding-decisions",
+        findingIds: ["a", "b"],
         decision: "overridden",
         rationale: KNOWN_GAP_RATIONALE(),
-      })),
-    );
+      },
+    ]);
     expect(result.findings.map((finding) => finding.decision)).toEqual([
       "overridden",
       "overridden",
@@ -170,7 +171,12 @@ describe("settled known gaps at approval (#1903)", () => {
         ...wordMatch,
       },
     };
-    const html = renderToStaticMarkup(<ReviewWorkspace state={state} onAction={() => undefined} />);
+    // Show everything keeps this footer; the simple path says it in its What now box (#3638).
+    const html = renderToStaticMarkup(
+      <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+        <ReviewWorkspace state={state} onAction={() => undefined} />
+      </DisplayPreferenceProvider>,
+    );
 
     expect(html).toContain("Approving records your reasons as the override.");
     expect(html).not.toContain("Final CV checks block approval");

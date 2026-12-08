@@ -38,4 +38,16 @@ describe("the review screen's guided hint", () => {
     const running = { ...fixture, execution: { ...fixture.execution, status: "running" as const } };
     expect(guided(running)).not.toContain(hint);
   });
+
+  it("offers a new review on the application once the CV is approved, naming its models", () => {
+    const fixture = createFixtureReviewState();
+    const approved = guided({
+      ...fixture,
+      approval: "approved" as const,
+      state: "exported" as const,
+    });
+    expect(approved).toContain("Start a new review");
+    expect(approved).toMatch(/Uses [^<]+ → [^<]+\. Your approved CV and its export are kept\./u);
+    expect(guided(fixture)).not.toContain("Your approved CV and its export are kept.");
+  });
 });

@@ -262,7 +262,11 @@ draft-loop work-journal show <note>
 draft-loop work-journal approve <note> [--knowledge-base <id>] [--tier sensitive]
 draft-loop work-journal merge <note> --into <note> [--keep-summary this]
 draft-loop work-journal discard <note>
+draft-loop work-journal import-workprint [--dry-run]
 ```
+
+`import-workprint` files the units a Workprint grant covers as pending notes;
+see [Work from Workprint](../reference/agent-channel.md#work-from-workprint).
 
 Agents reach the server through `redakloop-mcp`, with an agent token
 that reaches only the scopes ticked for it. **Agents** in Workspace

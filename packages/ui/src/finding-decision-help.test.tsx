@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { RequirementCoveragePanel } from "./coverage-panel.js";
+import { DisplayPreferenceProvider } from "./display-preference.js";
 import {
   ACCEPT_UNAVAILABLE_NOTE,
   ACCEPTED_WITHOUT_REVISION_NUDGE,
@@ -146,12 +147,15 @@ describe("bulk decisions and word-match coverage warnings", () => {
   });
 
   it("renders the warning and the skip note on the bulk bar", () => {
+    // Show everything: the simple path opens the queue on the blocking findings alone (#3621).
     const html = renderToStaticMarkup(
-      <ReviewWorkspace
-        state={{ ...revisable, findings }}
-        onAction={() => undefined}
-        onBulkFindingDecision={() => undefined}
-      />,
+      <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+        <ReviewWorkspace
+          state={{ ...revisable, findings }}
+          onAction={() => undefined}
+          onBulkFindingDecision={() => undefined}
+        />
+      </DisplayPreferenceProvider>,
     );
     expect(html).toContain("Apply to all 3 shown");
     expect(html).toContain(

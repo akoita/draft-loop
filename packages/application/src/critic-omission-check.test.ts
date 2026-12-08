@@ -11,18 +11,23 @@ import { capBlockingOmissions, omittedAccomplishmentCode } from "./critic-omissi
 import {
   blockingOmissionCheckFindings,
   criticRunsOmissionCheck,
+  ledgerOmissionCheckSystemPrompt,
   maximumOmissionCheckFindings,
+  maximumOmissionCheckLedgerChunks,
   maximumOmissionCheckRoundFindings,
   maximumOmissionCheckSliceChunks,
   mergeOmissionChecks,
   type OmissionCheckInput,
+  type OmissionCheckOmission,
   omissionCheckCvText,
   omissionCheckFindings,
   omissionCheckInput,
   omissionCheckInputs,
   omissionCheckOutputSchema,
+  omissionCheckReadsLedger,
   omissionCheckScope,
   omissionCheckSystemPrompt,
+  omissionCheckSystemPromptFor,
   parseOmissionCheck,
 } from "./critic-omission-check.js";
 
@@ -244,6 +249,13 @@ describe("omission check output", () => {
     expect(findings[1]?.message).toContain("The CV mentioned only");
     const withEntry = omissionCheckFindings(omissions.slice(0, 1), input.themes, () => "e1");
     expect(withEntry[0]?.message).toContain("(ledger:e1 chunk-a, Platform engineer;");
+    // A ledger chunk (#3583) is its own entry: the reference is the chunk alone.
+    const fromLedger = omissionCheckFindings(
+      [{ ...(omissions[0] as OmissionCheckOmission), chunkId: "ledger:e2" }],
+      input.themes,
+      () => "e1",
+    );
+    expect(fromLedger[0]?.message).toContain("(ledger:e2, Platform engineer;");
     expect(capBlockingOmissions(findings).map(({ severity }) => severity)).toEqual([
       "error",
       "error",
@@ -468,5 +480,45 @@ describe("critic prompts v9 and v10", () => {
       expect(criticRunsOmissionCheck(`cli-critic-v${earlier}`)).toBe(false);
       expect(omissionCheckScope(`cli-critic-v${earlier}`)).toBeUndefined();
     }
+  });
+});
+
+describe("omission check over ledger entries (critic v13, #3583)", () => {
+  it("appends the ledger chunks after the evidence, theme-less and capped", () => {
+    const ledgerChunks = Array.from({ length: maximumOmissionCheckLedgerChunks + 3 }, (_, n) => ({
+      id: `ledger:e${n}`,
+      themeIds: ["ignored"],
+      text: `Engineer: Shipped fictional feature ${n}`,
+    }));
+    const slices = omissionCheckInputs(
+      artifact,
+      evidence,
+      plan,
+      [],
+      { achievements: [] },
+      "every-chunk",
+      undefined,
+      [...ledgerChunks, { id: "ledger:blank", themeIds: [], text: " " }],
+    );
+    const sent = slices.flatMap(({ chunks }) => chunks);
+    const ledger = sent.filter(({ id }) => id.startsWith("ledger:"));
+    expect(sent.slice(0, 3).map(({ id }) => id)).toEqual(["chunk-a", "chunk-b", "chunk-c"]);
+    expect(ledger).toHaveLength(maximumOmissionCheckLedgerChunks);
+    expect(ledger.every(({ themeIds }) => themeIds.length === 0)).toBe(true);
+  });
+
+  it("keeps v12's critique and v10's scope, with the ledger instructions", () => {
+    expect(createCriticAdjudicationPrompt("cli-critic-v13")).toBe(
+      createCriticAdjudicationPrompt("cli-critic-v12"),
+    );
+    expect(omissionCheckScope("cli-critic-v13")).toBe("every-chunk");
+    expect(omissionCheckReadsLedger("cli-critic-v13")).toBe(true);
+    expect(omissionCheckReadsLedger("cli-critic-v12")).toBe(false);
+    expect(omissionCheckSystemPromptFor("cli-critic-v12")).toBe(omissionCheckSystemPrompt);
+    expect(omissionCheckSystemPromptFor("cli-critic-v13")).toBe(ledgerOmissionCheckSystemPrompt);
+    expect(
+      ledgerOmissionCheckSystemPrompt.startsWith(omissionCheckSystemPrompt.slice(0, -40)),
+    ).toBe(true);
+    expect(ledgerOmissionCheckSystemPrompt).toMatch(/ledger:.*Return structured output only\.$/u);
   });
 });

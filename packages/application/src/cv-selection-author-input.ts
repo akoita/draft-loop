@@ -28,6 +28,26 @@ export interface AuthorCvSelection {
 /** A must-include entry as the presence check reads it (#3572). */
 export type MustIncludeEntry = Pick<AccomplishmentLedgerEntry, "id" | "action">;
 
+/** A ledger entry as the critic's omission check reads it (#3583): its role and its words. */
+export interface LedgerOmissionEntry extends MustIncludeEntry {
+  readonly role: string;
+  readonly text: string;
+}
+
+/** The given ledger entries with the selection's label of their role, or "" when unframed. */
+export function ledgerOmissionEntries(
+  selection: Pick<CvSelection, "roles">,
+  entries: readonly AccomplishmentLedgerEntry[],
+): readonly LedgerOmissionEntry[] {
+  const labels = new Map(selection.roles.map((role) => [role.subjectId, roleLabel(role)]));
+  return entries.map((entry) => ({
+    id: entry.id,
+    action: entry.action,
+    role: labels.get(entry.subjectId) ?? "",
+    text: ledgerEntryText(entry),
+  }));
+}
+
 /** The selection's entries of the given tiers that the ledger version holds. */
 function entriesOfTiers(
   selection: Pick<CvSelection, "items">,

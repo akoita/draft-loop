@@ -97,12 +97,27 @@ paid measure decides.
 
 1. Requirements are matched to the entries the CV may use, with the same
    hybrid retrieval and optional cross-encoder as the requirement-evidence map.
-2. The critic model grades the pairs in one call, billed on the plan review.
+2. The critic model grades every pair, in up to four calls of 96 pairs, billed
+   on the plan review. A job with many requirements needs more than one call.
 3. Entries no requirement matched are graded once more against the critical
    requirements (#3567), so an older role's strength is read before it is cut.
    A failed call adds nothing.
 4. A fixed rule places each entry in must-include, should-include or cut, with
-   its reason, inside the profile's role frame.
+   its reason, inside the profile's role frame
+   (`packages/application/src/cv-selection-tiers.ts`).
+
+The kept entries form a ranked shortlist of at most 30, the size a two-page CV
+has room for, listed strongest first:
+
+- **Must-include** entries support a critical or high requirement, or support
+  any requirement with a measured outcome. They are never trimmed.
+- **Should-include** entries support a lower requirement, partly support two or
+  more requirements, or show a measured outcome.
+- **One partly match alone** earns no place. It is kept only while the shortlist
+  has room, and only on a critical or high requirement.
+- **A broad requirement**, one that more than eight entries partly support such
+  as years of experience, counts for little and never keeps an entry.
+- **A listed role left empty** keeps its two best matches.
 
 A `run.cv-selection` event keeps the selection, or says why there is none:
 no pinned profile, no requirements, no ledger, a ledger of an older profile
@@ -940,7 +955,7 @@ The critique reviews the draft three ways, and a fourth for a CV not in English:
 
 The language review is added only for a document language other than English
 (#2319). It follows the run's cached prefix as a call instruction, so English
-runs keep `cli-critic-v12` unchanged. The critic reads each cited source in its
+runs keep the critic prompt unchanged. The critic reads each cited source in its
 own language, and the review shows sources as written.
 
 The editorial codes mean:
@@ -990,11 +1005,14 @@ the author makes is still bound by the grounding rules.
 
 The omission check finds supported accomplishments that the CV leaves out or
 reduces to a bare mention (`critic-omission-check.ts`, instructions
-`omission-check-v2`).
+`omission-check-v2`, or `omission-check-v3` from `cli-critic-v13`).
 
 - **What it reads:** every retrieved chunk, in slices of at most 32, one guarded
   call per slice, with the CV's text (sections in order, bullets marked), every
-  supported theme and the plan's cuts.
+  supported theme and the plan's cuts. From `cli-critic-v13`, a run with a CV
+  selection also sends up to 40 usable ledger entries the draft does not carry,
+  including those the selection cut, as theme-less `ledger:<id>` chunks opening
+  with their role; an omission from one names that entry (#3583).
 - **What counts:** an accomplishment from a chunk the plan cites for a theme, or
   from any other chunk when the check names the theme it serves.
 - **What it returns:** at most twelve `coverage-omitted-accomplishment` errors
@@ -1016,7 +1034,7 @@ billed. A run with no candidate chunks skips the check.
 
 ### Critic prompt versions
 
-New runs use `cli-critic-v12`. A resumed run keeps the prompt and omission check
+New runs use `cli-critic-v13`. A resumed run keeps the prompt and omission check
 it started with.
 
 | Version | What it added                                                                                       | Issue |
@@ -1032,6 +1050,7 @@ it started with.
 | v10     | Check over every retrieved chunk; every omission blocks                                             | #2046 |
 | v11     | Each finding names its claim, section or requirement in its own fields, so a revision can target it | #2232 |
 | v12     | A role-neutral example in the employment-gap rule                                                   | #3090 |
+| v13     | The omission check also reads the ledger entries the draft does not carry                           | #3583 |
 
 ### Fallback critic
 

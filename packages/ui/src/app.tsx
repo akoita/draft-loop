@@ -5,6 +5,7 @@ import {
   type ActivityNotice,
   activityTouchesRun,
   activityNotices as noticesForActivity,
+  noticesToShow,
   withNotices,
 } from "./activity-notices-model.js";
 import { pageOutOfSight, sendBrowserNotices, useBrowserNotices } from "./browser-notices.js";
@@ -20,6 +21,7 @@ import type {
 import { ApplicationLanguageControl } from "./application-language.js";
 import {
   ApplicationModelPairControl,
+  applicationPairForValue,
   workspacePairSides,
   workspaceScopedState,
 } from "./application-model-pair.js";
@@ -156,6 +158,17 @@ export async function dispatchFindingDecisions(
   onProgress: (state: ReviewScreenState) => void = () => undefined,
   rationale?: string,
 ): Promise<ReviewScreenState> {
+  // Several decisions go in one request, so the host rebuilds the review once (#3680).
+  if (findingIds.length > 1) {
+    const next = await dispatch(state, {
+      type: "finding-decisions",
+      findingIds,
+      decision,
+      ...(rationale === undefined ? {} : { rationale }),
+    });
+    onProgress(next);
+    return next;
+  }
   let next = state;
   for (const findingId of findingIds) {
     next = await dispatch(next, {
@@ -1074,6 +1087,15 @@ export function App({
             findingsReportCapabilities.download(activeWorkspaceId, runId, format),
     [findingsReportCapabilities, activeWorkspaceId],
   );
+  const takenOutCapability = findingsReportCapabilities?.takenOut;
+  /** Reads what the simple path took out of a run's CV (#3620); undefined on a host without it. */
+  const loadTakenOut = useMemo(
+    () =>
+      takenOutCapability === undefined || activeWorkspaceId === null
+        ? undefined
+        : (runId: string) => takenOutCapability(activeWorkspaceId, runId),
+    [takenOutCapability, activeWorkspaceId],
+  );
   const requirementEvidenceCapabilities = activePort.runRequirementEvidence;
   /** Reads a run's requirement evidence for Run details; undefined on a host without it. */
   const loadRunRequirementEvidence = useMemo(
@@ -1726,7 +1748,10 @@ export function App({
         applicationName: (applicationId) => applicationSummaries[applicationId]?.name ?? null,
         applicationOfRun: (runId) => (runId === openRunId ? loadedApplicationId : null),
       });
-      setActivityNotices((current) => withNotices(current, added));
+      // No toast about the review the person is looking at: it reloads and shows the change.
+      const reviewInSight = view.kind === "application" && !pageOutOfSight();
+      const toShow = noticesToShow(added, reviewInSight ? openRunId : null);
+      setActivityNotices((current) => withNotices(current, toShow));
       setActivityRevision((current) => current + 1);
       if (activityTouchesRun(events, openRunId)) reloadOpenReview();
       if (pageOutOfSight()) sendBrowserNotices(added, openActivityNotice);
@@ -1959,6 +1984,19 @@ export function App({
   const applyModelPresetById = async (presetId: string): Promise<boolean> => {
     const preset = modelProfilePresets.find(({ id }) => id === presetId);
     if (preset === undefined) return false;
+    // On an application of its own, the choice is that application's pair: the account's
+    // default pair stays for every other application (#3670).
+    const pair = applicationPairForValue(presetId);
+    if (
+      loadedApplicationId !== null &&
+      pair !== null &&
+      pair !== undefined &&
+      activePort.setApplicationModels !== undefined &&
+      applicationSummaries[loadedApplicationId]?.isDefault === false
+    ) {
+      await setLoadedApplicationModels(loadedApplicationId, pair);
+      return true;
+    }
     return applyModelProfiles({ author: preset.author, critic: preset.critic });
   };
 
@@ -2639,6 +2677,7 @@ export function App({
       {...(downloadFindingsReport === undefined
         ? {}
         : { onDownloadFindingsReport: downloadFindingsReport })}
+      {...(loadTakenOut === undefined ? {} : { onLoadTakenOut: loadTakenOut })}
       {...(loadRunRequirementEvidence === undefined
         ? {}
         : { onLoadRunRequirementEvidence: loadRunRequirementEvidence })}
@@ -2730,9 +2769,9 @@ export function App({
                 {modelSettingsButton}
                 {writingPolicyNode}
               </div>
-              <HostWorkspaceSettings openEvidence={openEvidenceScreen} />
-              <ScreenLanguageSetting />
               <DisplaySetting />
+              <ScreenLanguageSetting />
+              <HostWorkspaceSettings openEvidence={openEvidenceScreen} />
               {activePort.compactHistory === undefined ? null : (
                 <AdvancedOptions>
                   <AdvancedOption

@@ -1,18 +1,25 @@
 import type { Command } from "commander";
 
 import { ownerServerWorkspace } from "./server-application-import.js";
-import { type ServerConnection, serverRequest } from "./server-client.js";
+import { ServerAnswerError, type ServerConnection, serverRequest } from "./server-client.js";
 import {
   defaultServerUrl,
   readServerToken,
   type ServerImportDependencies,
 } from "./server-import-commands.js";
 import { type ApplicationIo, CliUserError } from "./workflow.js";
+import {
+  defaultWorkprintUrl,
+  readWorkprintGrantToken,
+  readWorkprintNotes,
+  workprintBaseUrl,
+} from "./workprint-import.js";
 
 /**
  * `draft-loop work-journal` (#2024): the candidate reviews the notes agents recorded,
  * through the server's work journal API, as the web's Work journal panel does. The CLI only sends
- * the review; the server checks, merges, screens and publishes.
+ * the review; the server checks, merges, screens and publishes. `import-workprint` (#3648) files
+ * the units a Workprint grant covers as pending notes through the same API.
  */
 
 interface ConnectionOptions {
@@ -242,4 +249,110 @@ export function registerWorkJournalCommands(
     const note = await review(id, options, { action: "discard" });
     report(options, note, `Discarded ${note.id}; an agent cannot record it again.`);
   });
+
+  withConnection(
+    journal
+      .command("import-workprint")
+      .description(
+        "File the work units a Workprint grant covers as pending notes, skipping ones already filed",
+      )
+      .option(
+        "--workprint-url <url>",
+        `Workprint's local read API, loopback only (default: ${defaultWorkprintUrl})`,
+      )
+      .option(
+        "--workprint-token-file <path>",
+        "file holding the Workprint grant token (default: WORKPRINT_GRANT_TOKEN)",
+      )
+      .option("--dry-run", "print the notes that would be filed and send nothing"),
+  ).action(
+    async (
+      options: ConnectionOptions & {
+        workprintUrl?: string;
+        workprintTokenFile?: string;
+        dryRun?: boolean;
+      },
+    ) => {
+      const workprintUrl = workprintBaseUrl(options.workprintUrl ?? defaultWorkprintUrl);
+      const grantToken = await readWorkprintGrantToken(options.workprintTokenFile, environment);
+      const read = await readWorkprintNotes(
+        workprintUrl,
+        grantToken,
+        dependencies.fetch ?? ((input, init) => fetch(input, init)),
+      );
+      const skipped = read.skipped.map((skip) => ({
+        unit_id: skip.unitId ?? null,
+        reason: skip.reason,
+      }));
+      if (options.dryRun === true) {
+        if (options.json === true) {
+          io.write(JSON.stringify({ dry_run: true, notes: read.notes, skipped }, null, 2));
+          return;
+        }
+        for (const { unitId, note } of read.notes) {
+          io.write(`Would file ${unitId}: ${note.title} (${note.outcome ?? "shipped"})`);
+        }
+        for (const skip of read.skipped) {
+          io.write(`Skipped ${skip.unitId ?? "a unit"}: ${skip.reason}.`);
+        }
+        io.write(
+          `Dry run: ${read.notes.length} note${read.notes.length === 1 ? "" : "s"} to file, nothing sent.`,
+        );
+        return;
+      }
+      const { connection, base } = await connect(options);
+      const results: {
+        unit_id: string;
+        status: string;
+        note_id?: string;
+        code?: string;
+      }[] = [];
+      for (const { unitId, note } of read.notes) {
+        try {
+          const { body } = await serverRequest<{ status: string; note_id?: string }>(
+            connection,
+            `${base}/work-journal/notes`,
+            { method: "POST", json: note },
+          );
+          results.push({
+            unit_id: unitId,
+            status: body.status,
+            ...(body.note_id === undefined ? {} : { note_id: body.note_id }),
+          });
+        } catch (error) {
+          // A refusal of this note's content goes on to the next unit; any other stops the import.
+          if (
+            error instanceof ServerAnswerError &&
+            (error.status === 400 || error.status === 422 || error.code === "outcome_not_accepted")
+          ) {
+            results.push({ unit_id: unitId, status: "refused", code: error.code });
+            continue;
+          }
+          throw error;
+        }
+      }
+      if (options.json === true) {
+        io.write(JSON.stringify({ results, skipped }, null, 2));
+        return;
+      }
+      const said: Record<string, string> = {
+        pending: "filed, waits for your review",
+        duplicate: "already in the journal",
+        previously_discarded: "you discarded it before",
+      };
+      for (const result of results) {
+        const line = said[result.status] ?? result.status;
+        io.write(
+          `${result.unit_id}: ${result.status === "refused" ? `refused (${result.code})` : line}${result.note_id === undefined ? "" : ` (${result.note_id})`}.`,
+        );
+      }
+      for (const skip of read.skipped) {
+        io.write(`Skipped ${skip.unitId ?? "a unit"}: ${skip.reason}.`);
+      }
+      const filed = results.filter((result) => result.status === "pending").length;
+      io.write(
+        `${filed} new note${filed === 1 ? "" : "s"} waiting for review; ${results.length - filed} already there or refused, ${read.skipped.length} skipped.`,
+      );
+    },
+  );
 }

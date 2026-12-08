@@ -1657,6 +1657,40 @@ describe("durable orchestration", () => {
     expect((await engine.events("run-1")).map((event) => event.type)).toContain("budget.exhausted");
   });
 
+  it("never saves a run in budget-exhausted on its way to approval (#3639)", async () => {
+    const store = new InMemoryRunStore();
+    const saved: string[] = [];
+    const saveRun = store.saveRun.bind(store);
+    store.saveRun = async (snapshot) => {
+      saved.push(snapshot.state);
+      return saveRun(snapshot);
+    };
+    const { engine } = engineFixture({ store });
+
+    await engine.start(request({ budget: { maxRounds: 3, maxCostUsd: 0 } }));
+
+    expect(saved).not.toContain("budget-exhausted");
+    expect(saved.at(-1)).toBe("awaiting-approval");
+  });
+
+  it("finishes a budget stop an earlier engine left half done on resume (#3639)", async () => {
+    const { engine, store, author } = engineFixture();
+    const stopped = await engine.start(request({ budget: { maxRounds: 3, maxCostUsd: 0 } }));
+    const halfDone = {
+      ...stopped,
+      state: "budget-exhausted" as const,
+      approval: "pending" as const,
+    };
+    await store.saveRun(halfDone);
+
+    // The release accepts it without a change; the queued resume finishes it.
+    expect((await engine.releasePause("run-1")).state).toBe("budget-exhausted");
+    const result = await engine.resume("run-1");
+
+    expect(result.state).toBe("awaiting-approval");
+    expect(author).not.toHaveBeenCalled();
+  });
+
   it("stops before a call whose worst cost would pass the remaining budget, billing nothing", async () => {
     const { engine, author, critic } = engineFixture({
       critic: async (request) => {

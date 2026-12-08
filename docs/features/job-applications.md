@@ -18,6 +18,8 @@ web servers.
 
 1. On Home, choose **New application** and give the job three ways: paste the
    post, attach a job file, or enter the job page's address.
+   On Simple and Guided display the name is optional: Redakloop takes it from
+   the job, and writes in the job ad's language when you keep the default.
 2. A page address is fetched only after you approve it and choose
    **Extract**. Its text goes to the extraction model, which drafts an
    **opportunity brief**. The model is asked for every responsibility and
@@ -36,6 +38,11 @@ web servers.
    editing, change any sentence's kind; saving keeps it in the new version. On the hosted service a run starts only from a reviewed
    brief, so the start checklist keeps the requirements step open until one
    exists.
+   On Simple and Guided display, Redakloop does steps 2 and 3 for you: it
+   extracts the requirements when the application opens, with no consent
+   step since only the job text is sent, and marks the draft reviewed when
+   it holds requirements and no open problem. **View requirements** still
+   opens the brief. Show everything keeps both steps manual.
    Before a start, **Advanced options** in the review step holds the two
    rarely needed choices: starting from the raw job description while the
    brief is still a draft, and a writing policy override for this job only.

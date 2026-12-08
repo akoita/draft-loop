@@ -59,7 +59,8 @@ export const frenchHelpGuide: HelpGuide = {
       paragraphs: [
         "Dans la candidature, lancez une exécution. Un modèle rédige le CV et un second modèle vérifie chaque affirmation à partir de vos éléments de parcours.",
         "Une exécution dure quelques minutes, et vous pouvez quitter la page pendant ce temps. Si elle s’arrête, l’écran indique si elle reprendra seule et combien de temps attendre.",
-        "Si une relecture s’est arrêtée avant que vous approuviez un CV, ouvrez Détails de l’exécution dans la candidature et sélectionnez Démarrer une nouvelle relecture.",
+        "Si une relecture s’est arrêtée avant que vous approuviez un CV, son encadré Et maintenant dit ce qu’il reste à faire. Si une version a été vérifiée, Reprendre la version N la rouvre pour approbation, gratuitement. Sinon, Démarrer une nouvelle relecture affiche son prix avant de commencer.",
+        "Une fois un CV approuvé, Démarrer une nouvelle relecture figure aussi dans la candidature, avec les modèles de rédaction et de relecture qu’elle utilisera.",
       ],
       keywords: ["exécution", "lancer", "générer", "rédiger", "modèle", "auteur", "critique"],
       screenshot: {
@@ -288,7 +289,7 @@ export const frenchHelpGuide: HelpGuide = {
       paragraphs: [
         "Pendant que Redakloop est ouvert, une notification apparaît en bas à droite en une dizaine de secondes quand un agent lance une génération de CV, ajoute une offre, rédige un document, tranche des constats ou modifie un brouillon. Elle apparaît aussi quand une génération attend votre approbation, atteint son budget ou s’arrête sur une erreur dont elle ne se remettra pas seule.",
         "Choisissez Ouvrir ou Relire maintenant pour aller à la génération, ou Ignorer pour fermer la notification. La liste de l’accueil et la relecture ouverte se mettent à jour seules : plus besoin de recharger la page. Vos propres changements n’en créent pas.",
-        "Pour être prévenu quand l’onglet est en arrière-plan, ouvrez Paramètres, Agents et choisissez Me prévenir sous Notifications du navigateur en arrière-plan. Votre navigateur demande son autorisation une fois. Le choix reste dans ce navigateur ; choisissez Arrêter ces notifications pour le désactiver.",
+        "Pour être prévenu quand l’onglet est en arrière-plan, ouvrez Paramètres, Notifications et choisissez Me prévenir sous Notifications du navigateur en arrière-plan. Votre navigateur demande son autorisation une fois. Le choix reste dans ce navigateur ; choisissez Arrêter ces notifications pour le désactiver.",
       ],
       keywords: [
         "notification",

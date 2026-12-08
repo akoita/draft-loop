@@ -914,10 +914,13 @@ reviewed version for the next run.
   first, and loads the latest one when no name is entered. **Existing reviewed
   profiles** loads a reviewed version without deriving or sending anything.
   Source compatibility is checked again before a review starts.
-- **Review blockers.** Empty profiles and drafts with open issues cannot be
-  marked reviewed. Warnings block until they are acknowledged or resolved. A
-  severity group with several issues has one control that sets them all.
-- **Re-extract all sources** does what `--full-extraction` does.
+- **Finish.** One **Finish review** action saves the draft and marks it
+  reviewed; it calls no model. An
+  empty profile cannot be finished. In Guided and Standard display, open
+  issues are kept as they are when you finish; with Show everything, each
+  open issue needs an answer first, and a severity group with several issues
+  has one control that sets them all.
+- **Rebuild… → All files again** does what `--full-extraction` does.
 
 A reviewed profile is a human-reviewed record. It is not a claim about
 application readiness or quality.

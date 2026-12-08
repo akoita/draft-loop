@@ -580,6 +580,26 @@ describe("desktop capability bridge", () => {
         },
       }),
     ).toMatchObject({ input: { action: { type: "start", pageTarget: "one-page" } } });
+    expect(
+      validateBridgeCommand({
+        type: "review.dispatch",
+        input: {
+          workspaceId: "workspace-1",
+          runId: "pending",
+          action: { type: "start", autopilot: true },
+        },
+      }),
+    ).toMatchObject({ input: { action: { type: "start", autopilot: true } } });
+    expect(() =>
+      validateBridgeCommand({
+        type: "review.dispatch",
+        input: {
+          workspaceId: "workspace-1",
+          runId: "pending",
+          action: { type: "start", autopilot: false },
+        },
+      }),
+    ).toThrow();
     for (const pageTarget of ["three-page", "", 1, null]) {
       expect(() =>
         validateBridgeCommand({

@@ -27,13 +27,22 @@ import {
   ledgerBuildMessage,
   ledgerBuildPending,
   ledgerPartLabels,
+  ledgerPartWorthShowing,
   ledgerRoleGroups,
   ledgerStrengthLabels,
+  plainLedgerText,
 } from "./profile-ledger-model.js";
 
-/** How often the section reads again while a build waits, and for how long at most. */
-const pendingReadMs = 5_000;
-const maximumPendingReads = 60;
+/**
+ * How long to wait before the next read while a build waits: every 5 seconds for the first
+ * minute, then every 15 seconds, for about 30 minutes in all (a large profile's build takes
+ * several minutes). Undefined once the section stops reading by itself.
+ */
+export function ledgerPendingReadDelayMs(reads: number): number | undefined {
+  if (reads < 12) return 5_000;
+  if (reads < 12 + 116) return 15_000;
+  return undefined;
+}
 
 export interface ProfileLedgerProps {
   readonly capabilities: LedgerCapabilities;
@@ -88,8 +97,9 @@ export function ProfileLedger({
   const pending = ledgerBuildPending(view);
 
   useEffect(() => {
-    if (!pending || reads >= maximumPendingReads) return;
-    const timer = setTimeout(() => setReads((count) => count + 1), pendingReadMs);
+    const delay = ledgerPendingReadDelayMs(reads);
+    if (!pending || delay === undefined) return;
+    const timer = setTimeout(() => setReads((count) => count + 1), delay);
     return () => clearTimeout(timer);
   }, [pending, reads]);
 
@@ -187,6 +197,9 @@ export function ProfileLedgerView({
         </p>
       )}
       <p className="profile-ledger-status" role="status" aria-live="polite">
+        {pending && message !== undefined ? (
+          <span className="profile-generation-spinner" aria-hidden="true" />
+        ) : null}
         {message ?? ""}
       </p>
       {read && !reviewed && ledger === undefined ? (
@@ -205,7 +218,7 @@ export function ProfileLedgerView({
           >
             {buildLabel}
           </button>
-          <span className="field-hint">{t`Counts as one model call.`}</span>
+          <span className="field-hint">{t`Makes one model call for each role or project.`}</span>
         </div>
       ) : null}
       {ledger === undefined ? null : (
@@ -276,10 +289,14 @@ function LedgerRoles({
                   )}
                 </p>
                 <dl>
-                  <dt>{t`Your part`}</dt>
-                  <dd>
-                    <LedgerValue field={{ ...entry.part, value: parts[entry.part.value] }} />
-                  </dd>
+                  {ledgerPartWorthShowing(entry.part) ? (
+                    <>
+                      <dt>{t`Your part`}</dt>
+                      <dd>
+                        <LedgerValue field={{ ...entry.part, value: parts[entry.part.value] }} />
+                      </dd>
+                    </>
+                  ) : null}
                   {entry.scale === undefined ? null : (
                     <>
                       <dt>{t`Scale`}</dt>
@@ -338,7 +355,7 @@ function LedgerRoles({
 function LedgerValue({ field }: { readonly field: LedgerFieldView }) {
   return (
     <span className="profile-ledger-value">
-      {field.value}
+      {plainLedgerText(field.value)}
       {field.stated === true ? (
         <>
           {" "}
@@ -350,7 +367,7 @@ function LedgerValue({ field }: { readonly field: LedgerFieldView }) {
           <span className="profile-ledger-tag">{t`Inferred`}</span>
         </>
       ) : (
-        <q className="profile-ledger-quote">{field.quote}</q>
+        <q className="profile-ledger-quote">{plainLedgerText(field.quote)}</q>
       )}
     </span>
   );

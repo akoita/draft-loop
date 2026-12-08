@@ -19,6 +19,9 @@ import { defaultModelProfileRegistry } from "./model-profiles.js";
 
 export const accomplishmentLedgerPromptVersion = "accomplishment-ledger-v1";
 
+/** The leading input members every subject's call repeats: subjects, facts and sources. */
+export const accomplishmentLedgerStableInputMembers = 3;
+
 /** The output budget of one ledger call, which lists one subject's accomplishments. */
 export const accomplishmentLedgerMaxOutputTokens = 16_384;
 
@@ -95,12 +98,21 @@ export function createProviderAccomplishmentLedgerExtractionPort(
         contextSnapshotId: request.operationId,
         model,
         systemPrompt: accomplishmentLedgerSystemPrompt,
+        // Every subject's call repeats the subjects, facts and sources, which on a real profile
+        // run to six figures of tokens: they lead the input and are cached, so only the first
+        // call pays the full rate and each later one reads them back (#3626).
+        promptCache: {
+          systemPrompt: accomplishmentLedgerSystemPrompt,
+          callInstructions: "",
+          stableInputMembers: accomplishmentLedgerStableInputMembers,
+          lifetime: "5m",
+        },
         input: JSON.parse(
           JSON.stringify({
-            subjectNumber: request.subjectNumber,
             subjects: request.subjects,
             facts: request.facts,
             sources: request.sources,
+            subjectNumber: request.subjectNumber,
           }),
         ) as JsonObject,
         outputSchema: accomplishmentLedgerProposalJsonSchema as JsonObject,

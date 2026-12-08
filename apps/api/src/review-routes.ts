@@ -8,6 +8,7 @@ import { z } from "zod";
 import { agentDecisionActor, createAgentDecisionLimit } from "./agent-decision-limit.js";
 import { apiError, apiErrorSchema, RunQueueUnavailableError } from "./errors.js";
 import type { IdempotencyStore } from "./idempotency.js";
+import { type ModelCallSwitch, refuseModelCallsPaused } from "./model-call-switch.js";
 import {
   editedReviewBlocks,
   fileApprovalEditSuggestions,
@@ -24,6 +25,11 @@ export interface ReviewRoutesOptions {
   readonly factSuggestions?: FactSuggestionStore;
   /** How many review decisions one agent records an hour (#3410); 200 by default. */
   readonly agentDecisionsPerHour?: number;
+  /**
+   * The global model call switch. Resume reads it itself: a budget-exhausted run resumes while
+   * paused, since it only moves to approval and calls no model (#3639).
+   */
+  readonly modelCallSwitch?: ModelCallSwitch;
 }
 
 const identifierSchema = z
@@ -48,6 +54,22 @@ const findingDecisionBody = z.strictObject({
   rationale: z.string().trim().min(1).max(maximumRationaleCharacters).optional(),
 });
 
+/** The most decisions one batch records; a review has far fewer findings in practice. */
+const maximumBatchDecisions = 200;
+
+const findingDecisionsBody = z.strictObject({
+  decisions: z
+    .array(
+      z.strictObject({
+        findingId: findingParams.shape.findingId,
+        decision: findingDecisionSchema,
+        rationale: z.string().trim().min(1).max(maximumRationaleCharacters).optional(),
+      }),
+    )
+    .min(1)
+    .max(maximumBatchDecisions),
+});
+
 /** The orchestrator's limit for a reason to approve past failing final CV checks. */
 const maximumReadinessOverrideCharacters = 500;
 
@@ -59,6 +81,12 @@ const approveBody = z.strictObject({
     .max(maximumReadinessOverrideCharacters)
     .optional()
     .describe("Required only when the final CV checks fail; recorded with the approval."),
+});
+
+const setAsideBody = z.strictObject({
+  aside: z
+    .boolean()
+    .describe("True leaves the run as it is; false takes that back so its choices show again."),
 });
 
 const revisionBody = z.strictObject({
@@ -306,6 +334,48 @@ export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRou
   );
 
   app.put(
+    "/v1/workspaces/:workspaceId/runs/:runId/findings/decisions",
+    {
+      schema: {
+        summary: "Decide many findings of the run's current draft at once",
+        description:
+          "Records the owner's decisions on several findings in order, as the single decision route does, then answers the review once (#3680). Only a run awaiting approval takes decisions (409 review_closed otherwise); a refused decision stops the batch, and the ones before it stay recorded.",
+        params: runParams,
+        body: findingDecisionsBody,
+        response: decisionResponses,
+      },
+    },
+    async (request) => {
+      const { workspaceId, runId } = request.params;
+      const started = Date.now();
+      for (const { findingId, decision, rationale } of request.body.decisions) {
+        await service.recordReviewDecision({
+          root: workspaceRoot(workspaceId),
+          runId,
+          kind: "finding",
+          targetId: findingId,
+          decision,
+          ...(rationale === undefined ? {} : { rationale }),
+        });
+      }
+      const recordedMs = Date.now() - started;
+      const review = await reviewAfter(workspaceId, runId);
+      // Content-free timing for the batch (#3680): how long recording took against the rebuild.
+      request.log.info(
+        {
+          event: "findings_decided",
+          runId,
+          count: request.body.decisions.length,
+          recordedMs,
+          reviewMs: Date.now() - started - recordedMs,
+        },
+        "findings decided",
+      );
+      return review;
+    },
+  );
+
+  app.put(
     "/v1/workspaces/:workspaceId/runs/:runId/edits/:blockId",
     {
       schema: {
@@ -403,6 +473,49 @@ export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRou
   );
 
   app.post(
+    "/v1/workspaces/:workspaceId/runs/:runId/return-to-checked",
+    {
+      schema: {
+        summary: "Go back to the run's last checked version",
+        description:
+          "Makes the newest version a critique finished on the run's draft again: for a run awaiting approval on an unchecked version, a run stopped by a provider error, or a run the owner stopped. The run then waits for approval on that version. No model is called and nothing is spent, so it works while model calls are paused. A run whose current version is already checked, or that has no checked version, answers 409 run_state_conflict.",
+        params: runParams,
+        response: actionResponses,
+      },
+    },
+    async (request) =>
+      runView(
+        await service.lifecycle({
+          root: workspaceRoot(request.params.workspaceId),
+          runId: request.params.runId,
+          action: "return-to-checked",
+        }),
+      ),
+  );
+
+  app.post(
+    "/v1/workspaces/:workspaceId/runs/:runId/set-aside",
+    {
+      schema: {
+        summary: "Leave an ended run as it is, or take that back",
+        description:
+          "Marks a run that ended before approval (stopped, out of budget, failed, or waiting for approval) as set aside, so every screen shows it left as it is, or clears the mark. Nothing runs and nothing is spent. Any other run answers 409 run_state_conflict.",
+        params: runParams,
+        body: setAsideBody,
+        response: actionResponses,
+      },
+    },
+    async (request) =>
+      runView(
+        await service.lifecycle({
+          root: workspaceRoot(request.params.workspaceId),
+          runId: request.params.runId,
+          action: request.body.aside ? "set-aside" : "take-back",
+        }),
+      ),
+  );
+
+  app.post(
     "/v1/workspaces/:workspaceId/runs/:runId/revision",
     {
       schema: {
@@ -462,14 +575,20 @@ export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRou
       schema: {
         summary: "Resume a paused run; a worker continues it",
         description:
-          "Lifts the owner's pause without running a step, then queues the run so a worker continues from its current step. A retry with the same Idempotency-Key answers the same run and queues it again if needed. In sign-in mode the candidate record needs a current provider transmission consent naming every provider the workspace's models use (409 transmission_consent_required).",
+          "Lifts the owner's pause without running a step, then queues the run so a worker continues from its current step. A run that used its budget is queued to move to approval with no model call, so it resumes even while model calls are paused (503 model_calls_paused for any other run). A retry with the same Idempotency-Key answers the same run and queues it again if needed. In sign-in mode the candidate record needs a current provider transmission consent naming every provider the workspace's models use (409 transmission_consent_required).",
         params: runParams,
         headers: idempotencyHeaders,
         response: queuedActionResponses,
       },
     },
-    async (request) => {
+    async (request, reply) => {
       const { workspaceId, runId } = request.params;
+      if (options.modelCallSwitch !== undefined && (await options.modelCallSwitch())) {
+        const run = await service.status({ root: workspaceRoot(workspaceId), runId });
+        if (run?.state !== "budget-exhausted") {
+          return refuseModelCallsPaused(reply, request.log, "run");
+        }
+      }
       return changeThenQueue(
         workspaceId,
         runId,

@@ -743,6 +743,13 @@ export function createHttpBridge(options: HttpBridgeOptions): NativeBridge {
         const opportunityBrief =
           reviewedBrief(scoped) ?? refuse(t`Review this application's requirements first.`);
         const { modelProfiles, candidateProfile } = action;
+        // The simple path turns autopilot on for the person before the run starts (#3602).
+        if (action.autopilot === true) {
+          await client.call("PUT /v1/workspaces/{workspaceId}/autopilot", {
+            path: { workspaceId },
+            body: { enabled: true },
+          });
+        }
         await client.call("POST /v1/workspaces/{workspaceId}/runs", {
           path: { workspaceId },
           header: { "idempotency-key": idempotencyKey() },

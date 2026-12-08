@@ -15,6 +15,29 @@ opens each folded section: every **Advanced options**, the Prepare panel, and
 on the CV review the approval **Details**, **Traceability**, **See exactly
 what is sent**, and the run's steps and evidence for each requirement.
 
+## What Redakloop decides for you
+
+On Simple and Guided, Redakloop takes the technical choices that have a safe
+default. A **Chosen for you** line says what it chose, and **Change** opens
+the detailed controls in place. Show everything takes none of them.
+
+| Choice                       | What Redakloop does                                       |
+| ---------------------------- | --------------------------------------------------------- |
+| Where your documents are kept | Keeps them together in the one place it makes on the first add. |
+| Building your profile | Builds it, or rebuilds it from the changed files, as soon as you open Career profile, once you have agreed to send your documents and when its price is at most $0.50. A dearer build waits for **Rebuild…**, which shows the price. You still confirm the facts. |
+| The application's name and language | Names it from the job ad when you leave the name empty, and writes in the ad's language. |
+| The job's requirements | Reads them from the job ad when the application opens, and accepts them unless the brief shows a problem. |
+| Models and run settings | Uses your plan's default pair and saved length. The start dialog becomes **Write my CV?** with one line; credits and consent stay in view. |
+| Autopilot | Turns it on when you start, so the run revises on its own. It pauses only for a claim you dispute or a draft that contradicts your documents. |
+| Findings | Opens the list on the blocking findings, the ones only you can settle. Warnings wait under the **Warnings** filter. |
+| Claims with no document | Takes them out while it revises. A **Taken out** list above the approve button names each one, so you can add a document and write the CV again. |
+| A stopped run | Resumes an interrupted step, or retries a failed one once its wait is over. Resuming spends no new credit and stays within the run's own budget. A new review, which spends a credit, still asks, and a run you paused stays paused. |
+| Download | **Approve and download PDF** approves the CV and downloads it in the Modern template. Other templates and formats stay next to it. |
+
+Some choices always stay yours: your own documents, sending them to a model
+the first time, confirming your facts, spending credits, claims you dispute,
+and approving the CV.
+
 ## The first question
 
 The first time you open Home, one card asks **How would you like to start?**
@@ -59,11 +82,15 @@ steps** turns Guided on, **No thanks** hides the offer.
 ## Change it
 
 1. Open **Settings** on Home.
-2. Under **Display**, pick one of the three cards: **Guide me step by step**,
-   **Simple** or **Show everything**. The current one is marked **Current**.
+2. Next to **Display**, pick **Guide me step by step**, **Simple** or **Show
+   everything**. The current choice is highlighted, and a line under it says
+   what it does.
 
-The screens change at once, including sections already open on the screen. A
-line under the cards says where the current choice shows.
+The screens change at once, including sections already open on the screen.
+
+Settings itself follows the choice. **Display**, **Screen language** and the
+model pair always show. **Agents**, **Notifications** and **Advanced options**
+are folded lines that say what is on, and open with Show everything.
 
 ## Where the choice is kept
 

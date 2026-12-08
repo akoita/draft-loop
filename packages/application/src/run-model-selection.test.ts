@@ -16,8 +16,8 @@ describe("new run prompt versions", () => {
       newRunPromptVersion("author", { DRAFT_LOOP_EVAL_AUTHOR_PROMPT_VERSION: "cli-author-v22" }),
     ).toBe("cli-author-v22");
     expect(
-      newRunPromptVersion("critic", { DRAFT_LOOP_EVAL_CRITIC_PROMPT_VERSION: "cli-critic-v11" }),
-    ).toBe("cli-critic-v11");
+      newRunPromptVersion("critic", { DRAFT_LOOP_EVAL_CRITIC_PROMPT_VERSION: "cli-critic-v12" }),
+    ).toBe("cli-critic-v12");
   });
 
   it("refuses a version outside the pinnable pair", () => {

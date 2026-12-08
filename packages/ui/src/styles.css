@@ -4505,19 +4505,37 @@ input[type="text"].workspace-title-input {
   font-size: var(--text-xs);
 }
 
-/* The keyboard model, written under the queue. A shortcut nobody can see is a shortcut
-   nobody uses, and a tooltip is not writing it down. */
+/* The keyboard model, folded under the queue behind one quiet link. Touch screens have no
+   keys to list, so they show none of it. */
 .finding-hints {
+  margin-top: var(--space-4);
+  color: var(--text-4);
+  font-size: var(--text-micro);
+  line-height: 1.7;
+}
+
+.finding-hints-toggle {
+  width: fit-content;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+.finding-hints-toggle:hover {
+  color: var(--text-1);
+}
+
+.finding-hints-list {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1) var(--space-3);
-  margin-top: var(--space-4);
-  border-top: 1px solid var(--border);
-  padding-top: var(--space-3);
-  color: var(--text-4);
-  font-size: var(--text-micro);
-  line-height: 1.7;
+  margin-top: var(--space-2);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .finding-hints {
+    display: none;
+  }
 }
 
 .finding-hint {
@@ -5476,6 +5494,61 @@ input[type="text"].workspace-title-input {
   display: grid;
   gap: var(--space-3);
   margin-top: var(--space-2);
+}
+
+/* What Redakloop chose on the simple path, with a way to change it (#3597). */
+.chosen-for-you-line {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--text-sm);
+}
+
+.chosen-for-you-label {
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.chosen-for-you-change {
+  padding: 0;
+  border: 0;
+  color: var(--text-2);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+  background: none;
+  cursor: pointer;
+}
+
+.chosen-for-you-change:hover {
+  color: var(--text-1);
+  text-decoration-color: currentColor;
+}
+
+.chosen-for-you-controls {
+  margin-top: var(--space-2);
+}
+
+.taken-out {
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.taken-out h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+}
+
+.taken-out ul {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.taken-out-hint {
+  margin: var(--space-2) 0 0;
+  color: var(--text-4);
 }
 
 .advanced-options-hint {
@@ -6841,16 +6914,6 @@ input[type="text"].workspace-title-input {
   font-size: var(--text-xs);
 }
 
-.profile-review-hint {
-  flex: 1 1 14rem;
-  align-self: center;
-  min-width: 0;
-  margin: 0;
-  color: var(--text-3);
-  font-size: var(--text-xs);
-  overflow-wrap: anywhere;
-}
-
 .profile-issue-heading {
   justify-content: flex-start;
 }
@@ -6895,12 +6958,104 @@ input[type="text"].workspace-title-input {
   font-size: var(--text-xs);
 }
 
-.profile-actions {
+.profile-finish {
+  display: grid;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+  border: 2px solid var(--teal);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  background: var(--surface);
+}
+
+.profile-finish-kicker {
+  margin: 0;
+  color: var(--teal);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.profile-finish-detail {
+  margin: 0;
+  color: var(--text-1);
+}
+
+.profile-finish-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.profile-finish-effect {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+
+/* The end of a CV review on the simple path (#3637) reuses the What now box above. */
+.review-end-title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+/* What each choice of an ended review costs (#3686): free, this review's budget, or paid. */
+.review-end-cost {
+  align-self: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0 var(--space-2);
+  color: var(--text-2);
+  font-size: var(--text-xs);
+}
+
+.review-end-cost-free {
+  border-color: transparent;
+  background: var(--teal-wash);
+  color: var(--text-1);
+}
+
+.review-end-reasons summary {
+  cursor: pointer;
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+
+.review-end-reasons ul {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+
+.review-end-gaps {
+  display: grid;
   gap: var(--space-2);
   border-top: 1px solid var(--border);
-  padding-top: var(--space-4);
+  padding-top: var(--space-3);
+}
+
+.review-end-gaps h3 {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.review-end-gaps ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-end-gaps li {
+  border-left: 3px solid var(--text-3);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-2);
+  color: var(--text-1);
 }
 
 /* =========================================================================
@@ -10417,6 +10572,12 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   margin: 0;
 }
 
+.profile-ledger-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .profile-ledger-status:empty {
   display: none;
 }
@@ -11676,10 +11837,6 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   margin: 0;
 }
 
-.display-setting-options {
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-}
-
 .display-choice-option-title {
   display: flex;
   flex-wrap: wrap;
@@ -11741,6 +11898,195 @@ body:has(.workspace-activity) .review-column > .claims-panel {
 .display-choice-option:focus-visible {
   outline: 2px solid var(--teal);
   outline-offset: 2px;
+}
+
+/* Home's Settings panel stays short (#3633): the model pair on one line, Display and screen
+   language as rows, everything else in folds that say what is on. */
+.home-settings .workspace-model-summary {
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.home-settings .workspace-model-summary-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+}
+
+.home-settings .workspace-model-summary-row {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.home-settings .workspace-model-summary-id {
+  display: none;
+}
+
+.display-setting.settings-row {
+  grid-template-columns: 9rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.display-setting.settings-row .display-setting-where {
+  grid-column: 2;
+}
+
+.home-settings .display-setting h3,
+.screen-language label {
+  margin: 0;
+  color: var(--text-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.display-setting-segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-self: start;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.display-setting-segment {
+  border: 0;
+  border-inline-start: 1px solid var(--border-strong);
+  border-radius: 0;
+  padding: var(--space-1) var(--space-3);
+  color: var(--text-1);
+  background: var(--surface);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.display-setting-segment:first-child {
+  border-inline-start: 0;
+}
+
+.display-setting-segment:hover,
+.display-setting-segment[aria-pressed="true"] {
+  background: var(--teal-wash);
+}
+
+.display-setting-segment[aria-pressed="true"] {
+  font-weight: 600;
+}
+
+.display-setting-segment:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: -2px;
+}
+
+.screen-language {
+  display: grid;
+  grid-template-columns: 9rem auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-3);
+}
+
+.screen-language select {
+  width: auto;
+  min-width: 10rem;
+}
+
+.screen-language .subtle {
+  margin: 0;
+}
+
+.settings-fold {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-3);
+}
+
+.settings-fold > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  cursor: pointer;
+  list-style: none;
+}
+
+.settings-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A flex summary loses its marker, so the fold draws its own. */
+.settings-fold > summary::before {
+  content: "\25B8";
+  color: var(--text-3);
+}
+
+.settings-fold[open] > summary::before {
+  content: "\25BE";
+}
+
+.settings-fold-body > .muted {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.settings-fold-title {
+  min-width: 7rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.settings-fold-summary,
+.settings-fold-states {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  color: var(--text-2);
+  font-size: var(--text-xs);
+}
+
+.settings-fold-body {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) 0 0 var(--space-5);
+}
+
+.settings-fold.coding-agents {
+  margin-top: 0;
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-3);
+}
+
+@media (max-width: 640px) {
+  .display-setting.settings-row,
+  .screen-language {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .display-setting.settings-row .display-setting-where {
+    grid-column: 1;
+  }
+
+  .display-setting-segments {
+    flex-direction: column;
+    justify-self: stretch;
+  }
+
+  .display-setting-segment {
+    border-inline-start: 0;
+    border-top: 1px solid var(--border-strong);
+    text-align: start;
+  }
+
+  .display-setting-segment:first-child {
+    border-top: 0;
+  }
+
+  .settings-fold-body {
+    padding-inline-start: 0;
+  }
 }
 
 /* The first-run question on Home (#2790). */
@@ -12660,6 +13006,15 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   white-space: nowrap;
 }
 
+/* Start a new review on an approved application, with the pair it will use (#3664). */
+.new-review-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 8px 0 12px;
+}
+
 /* Phones: each icon gets a finger-sized target (#2948). */
 @media (max-width: 640px) {
   .draft-version-icon {
@@ -12783,6 +13138,108 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   .activity-notice {
     animation: none;
   }
+}
+
+.profile-point-answer {
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+  font-size: var(--text-micro);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.profile-point-open {
+  background: color-mix(in srgb, var(--amber) 16%, transparent);
+  color: var(--amber);
+}
+
+.profile-point-acknowledged,
+.profile-point-resolved {
+  background: color-mix(in srgb, var(--teal) 16%, transparent);
+  color: var(--teal);
+}
+
+.profile-point-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.profile-point-choices .button[aria-pressed="true"] {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: var(--bg, #fff);
+}
+
+.profile-point-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+
+.profile-rebuild {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+
+.profile-rebuild-card {
+  display: grid;
+  gap: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  background: var(--surface);
+}
+
+.profile-rebuild-sent {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.profile-rebuild-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.profile-rebuild-choice {
+  display: grid;
+  gap: var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  background: var(--surface-2);
+  color: var(--text-1);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.profile-rebuild-choice span {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+
+.profile-rebuild-choice[aria-pressed="true"] {
+  border-color: var(--teal);
+  box-shadow: inset 0 0 0 1px var(--teal);
+}
+
+.profile-rebuild-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 /* Phones: every control a finger taps gets at least 44px of hit area (#2948). Buttons, selects

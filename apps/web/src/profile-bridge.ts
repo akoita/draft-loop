@@ -36,6 +36,7 @@ export const hostedProfileCapabilities = [
   "profile.edit",
   "profile.review",
   "profile.catalog",
+  "consent.transmission-grant",
 ] as const;
 
 type ProfileCommandType = (typeof hostedProfileCapabilities)[number];
@@ -236,6 +237,17 @@ export function createProfileAnswers(client: ApiClient, options: ProfileAnswerOp
           { ...profilePath(workspaceId, profileId), body: { expectedVersion } },
         );
         return project(workspaceId, record, profileId);
+      }
+      case "consent.transmission-grant": {
+        // The simple path rebuilds the profile on its own only for a company already agreed to.
+        const consents = await client.call("GET /v1/workspaces/{workspaceId}/consents", {
+          path: { workspaceId: command.input.workspaceId },
+        });
+        const current = consents.current["provider-transmission"];
+        return {
+          providers:
+            current?.action === "granted" ? current.providers.filter(isConsentProvider) : [],
+        };
       }
       case "profile.catalog": {
         const { workspaceId } = command.input;

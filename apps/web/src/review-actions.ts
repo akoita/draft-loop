@@ -20,7 +20,7 @@ async function whileReviewOpen(send: () => Promise<unknown>): Promise<void> {
   } catch (error) {
     if (error instanceof ApiRequestError && error.code === "review_closed") {
       refuse(
-        t`The review is still running, so this change was not saved. Make it once the round finishes.`,
+        t`This review is not waiting for your decisions, so this change was not saved. If it is still running, make it once the round finishes. If it has ended, start a new review from Run details.`,
       );
     }
     throw error;
@@ -59,6 +59,22 @@ export function createReviewActions(
               body: { decision, ...(rationale === undefined ? {} : { rationale }) },
             },
           ),
+        );
+        return;
+      }
+      case "finding-decisions": {
+        const { findingIds, decision, rationale } = action;
+        await whileReviewOpen(() =>
+          client.call("PUT /v1/workspaces/{workspaceId}/runs/{runId}/findings/decisions", {
+            path,
+            body: {
+              decisions: findingIds.map((findingId) => ({
+                findingId,
+                decision,
+                ...(rationale === undefined ? {} : { rationale }),
+              })),
+            },
+          }),
         );
         return;
       }
@@ -112,6 +128,17 @@ export function createReviewActions(
         // preflight already reads as acknowledged and there is nothing more to record.
         return;
       case "recover-to-review":
+        // The hosted service brings back the run's last checked version (#3690).
+        await client.call("POST /v1/workspaces/{workspaceId}/runs/{runId}/return-to-checked", {
+          path,
+        });
+        return;
+      case "set-aside":
+        await client.call("POST /v1/workspaces/{workspaceId}/runs/{runId}/set-aside", {
+          path,
+          body: { aside: action.aside },
+        });
+        return;
       case "recover-round-limit":
         return refuse(
           t`This recovery is not available on the hosted service yet. Stop the run and start a new one.`,

@@ -45,7 +45,10 @@ export function ledgersOf(application: {
 }
 
 export interface LedgerRoutesOptions {
-  readonly service: Pick<ApplicationService, "listCanonicalCandidateProfileVersions">;
+  readonly service: Pick<
+    ApplicationService,
+    "listCanonicalCandidateProfileVersions" | "readWorkspace"
+  >;
   readonly workspaceRoot: (workspaceId: string) => string;
   readonly ledgers: AccomplishmentLedgers;
   /** The time a correction is stated at; tests pass a fixed clock. */
@@ -108,6 +111,10 @@ export function registerLedgerRoutes(parent: FastifyInstance, options: LedgerRou
       }),
       profileId,
     );
+  // The store keys ledgers by the workspace's own id, as the worker and a run read them, not by
+  // the name in the path (#3658).
+  const storeId = async (workspaceId: string) =>
+    (await service.readWorkspace(workspaceRoot(workspaceId))).id;
 
   app.post(
     path,
@@ -134,18 +141,15 @@ export function registerLedgerRoutes(parent: FastifyInstance, options: LedgerRou
           .send(apiError("profile_not_reviewed", "Review this career profile first."));
       }
       const profileVersion = record.profile.version;
-      const existing = await ledgers.store.forProfileVersion(
-        workspaceId,
-        profileId,
-        profileVersion,
-      );
+      const id = await storeId(workspaceId);
+      const existing = await ledgers.store.forProfileVersion(id, profileId, profileVersion);
       if (existing !== undefined) {
         return reply
           .code(200)
           .send({ ledger: existing, stale: false, reviewedVersion: profileVersion });
       }
       await ledgers.queue({ workspaceId, profileId, profileVersion });
-      const previous = await ledgers.store.newestForProfile(workspaceId, profileId);
+      const previous = await ledgers.store.newestForProfile(id, profileId);
       return reply.code(202).send({
         ...(previous === undefined ? {} : { ledger: previous }),
         stale: previous !== undefined,
@@ -170,7 +174,7 @@ export function registerLedgerRoutes(parent: FastifyInstance, options: LedgerRou
       const { workspaceId, profileId } = request.params;
       // The profile first: an unknown workspace answers 404 before the store is read.
       const record = await reviewed(workspaceId, profileId);
-      const ledger = await ledgers.store.newestForProfile(workspaceId, profileId);
+      const ledger = await ledgers.store.newestForProfile(await storeId(workspaceId), profileId);
       const reviewedVersion = record?.profile.version;
       const build =
         reviewedVersion === undefined
@@ -214,7 +218,8 @@ export function registerLedgerRoutes(parent: FastifyInstance, options: LedgerRou
       const { workspaceId, profileId } = request.params;
       const { baseVersion, corrections } = request.body;
       const record = await reviewed(workspaceId, profileId);
-      const base = await ledgers.store.newestForProfile(workspaceId, profileId);
+      const id = await storeId(workspaceId);
+      const base = await ledgers.store.newestForProfile(id, profileId);
       if (base === undefined) {
         return reply.code(404).send(apiError("not_found", "No ledger of this profile."));
       }
@@ -233,7 +238,7 @@ export function registerLedgerRoutes(parent: FastifyInstance, options: LedgerRou
         throw error;
       }
       try {
-        await ledgers.store.insert(workspaceId, next);
+        await ledgers.store.insert(id, next);
       } catch (error) {
         // Another correction saved this version first.
         if (error instanceof AccomplishmentLedgerStoreError && error.code === "duplicate_ledger") {

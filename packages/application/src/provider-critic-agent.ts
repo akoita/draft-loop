@@ -29,13 +29,15 @@ import { withCriticLanguageReview } from "./critic-document-language.js";
 import { capBlockingOmissions, isOmissionFindingCode } from "./critic-omission.js";
 import {
   blockingOmissionCheckFindings,
+  ledgerChunkPrefix,
   mergeOmissionChecks,
   type OmissionCheckOmission,
   omissionCheckFindings,
   omissionCheckInputs,
   omissionCheckOutputSchema,
+  omissionCheckReadsLedger,
   omissionCheckScope,
-  omissionCheckSystemPrompt,
+  omissionCheckSystemPromptFor,
   parseOmissionCheck,
 } from "./critic-omission-check.js";
 import {
@@ -44,8 +46,8 @@ import {
   criticRunPrefix,
   criticStableInputMembers,
 } from "./critic-run-prefix.js";
-import type { MustIncludeEntry } from "./cv-selection-author-input.js";
-import { entryStatedBy } from "./cv-selection-presence.js";
+import type { LedgerOmissionEntry } from "./cv-selection-author-input.js";
+import { entriesCarriedByDraft, entryStatedBy } from "./cv-selection-presence.js";
 import * as providerArtifactInput from "./provider-artifact-input.js";
 import type { PreferredRequirementEvidence } from "./requirement-achievement-plan.js";
 import type { GradedRequirementEvidenceMap } from "./requirement-evidence-grade.js";
@@ -87,7 +89,9 @@ export interface ProviderCriticAgentDependencies {
    */
   readonly mapEvidence?: (() => Promise<PreferredRequirementEvidence | undefined>) | undefined;
   /** The run's ledger entries, so each omission names the entry it states (#3581). */
-  readonly ledgerEntries?: ((runId: string) => readonly MustIncludeEntry[] | undefined) | undefined;
+  readonly ledgerEntries?:
+    | ((runId: string) => readonly LedgerOmissionEntry[] | undefined)
+    | undefined;
 }
 
 /** The provider-backed critic: independent review of one draft against the retrieved evidence. */
@@ -241,6 +245,22 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
       }
       // The slices follow the grade, so a chunk it rejected for a requirement is not cited for it.
       const scope = omissionCheckScope(promptVersion);
+      const entries = deps.ledgerEntries?.(runId);
+      // A v13 check also reads the ledger entries the draft does not carry (#3583).
+      const carried =
+        entries === undefined || !omissionCheckReadsLedger(promptVersion)
+          ? undefined
+          : entriesCarriedByDraft(entries, artifact);
+      const ledgerChunks =
+        entries === undefined || carried === undefined
+          ? []
+          : entries
+              .filter(({ id }) => !carried.has(id))
+              .map(({ id, role, text }) => ({
+                id: `${ledgerChunkPrefix}${id}`,
+                themeIds: [],
+                text: role === "" ? text : `${role}: ${text}`,
+              }));
       const slices =
         scope === undefined
           ? []
@@ -254,6 +274,7 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
               mapEvidence === undefined
                 ? undefined
                 : withoutUnsupportedEvidence(mapEvidence, graded),
+              ledgerChunks,
             );
       let checked: (readonly OmissionCheckOmission[])[];
       try {
@@ -264,7 +285,7 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
             const checkResponse = await adapter.execute({
               contextSnapshotId: context.id,
               model: context.modelConfiguration.critic,
-              systemPrompt: omissionCheckSystemPrompt,
+              systemPrompt: omissionCheckSystemPromptFor(promptVersion),
               input: JSON.parse(JSON.stringify(slice)) as JsonObject,
               outputSchema: omissionCheckOutputSchema,
               outputName: "omission_check",
@@ -308,7 +329,6 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
       }
       // The check owns the omission review of a run that makes it: its findings replace any the
       // critique still reports with that code, and the blocking cap applies to the merged list.
-      const entries = deps.ledgerEntries?.(runId);
       const omissions = omissionCheckFindings(
         mergeOmissionChecks(checked),
         first.themes,

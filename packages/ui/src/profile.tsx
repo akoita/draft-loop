@@ -13,6 +13,8 @@ import type {
   CanonicalCandidateProfileRecordResult,
 } from "./bridge.js";
 import type { CareerEvidenceCapabilities } from "./career-evidence.js";
+import { DisplayFold } from "./display-fold.js";
+import { useDisplayPreference, useShowEverything } from "./display-preference.js";
 import type { CandidateProfileSelection } from "./model.js";
 import { providerDisplayName } from "./model-profile-presentation.js";
 import type { HostProfileCapabilities } from "./native.js";
@@ -41,6 +43,7 @@ import {
   SectionUsageSelect,
   useProfileFactUsage,
 } from "./profile-fact-usage.js";
+import { ProfileFinishBox } from "./profile-finish-box.js";
 import {
   nextProfileGenerationProgress,
   type ProfileGenerationActivity,
@@ -52,13 +55,13 @@ import { ProfileIssueBulkStatus } from "./profile-issue-bulk-status.js";
 import { ProfileLedger } from "./profile-ledger.js";
 import {
   type CanonicalCandidateProfileOutcome,
-  canReviewCanonicalCandidateProfile,
   canSelectReviewedCanonicalCandidateProfile,
   isCanonicalCandidateProfileGenerationCancelled,
   projectCanonicalCandidateProfileOperationResult,
   projectCanonicalCandidateProfileOutcome,
   safeCanonicalCandidateProfileFeedback,
 } from "./profile-outcome.js";
+import { ProfilePointList } from "./profile-points.js";
 import {
   humanizeProfileCategory,
   humanizeProfileFieldLabel,
@@ -66,21 +69,17 @@ import {
   sourceCountLabel,
   truncateProfileText,
 } from "./profile-presentation.js";
+import { ProfileRebuildCard } from "./profile-rebuild-card.js";
+import { finishProfileReview, projectProfileFinish } from "./profile-review-finish.js";
 import {
   factCountLabel,
   issueCountLabel,
   profileFactCategoriesStartOpen,
   profileIssueGroupStartsOpen,
-  profileReviewBlockedReason,
   projectProfileFactCategories,
 } from "./profile-review-navigation.js";
+import { defaultCareerProfileName, projectProfileStatus } from "./profile-status.js";
 import {
-  defaultCareerProfileName,
-  profilePrimaryActionLabel,
-  projectProfileStatus,
-} from "./profile-status.js";
-import {
-  ProfileFullExtractionOption,
   ProfileGenerationAction,
   ProfileStatusSummary,
   ProfileVersionDetails,
@@ -88,6 +87,8 @@ import {
   useEvidenceSourceCount,
   useProfileFreshness,
 } from "./profile-status-view.js";
+import { redakloopDecides } from "./simple-path.js";
+import { useAutoRebuild } from "./simple-path-profile.js";
 
 export { ProfileGenerationAction } from "./profile-status-view.js";
 
@@ -103,6 +104,7 @@ export type CanonicalCandidateProfileCapabilities = Required<
     | "listCanonicalCandidateProfileSummaries"
     | "getCanonicalCandidateProfileProgress"
     | "cancelCanonicalCandidateProfileGeneration"
+    | "getTransmissionGrant"
   >
 > &
   Pick<
@@ -111,6 +113,7 @@ export type CanonicalCandidateProfileCapabilities = Required<
     | "listCanonicalCandidateProfileSummaries"
     | "getCanonicalCandidateProfileProgress"
     | "cancelCanonicalCandidateProfileGeneration"
+    | "getTransmissionGrant"
   >;
 
 export interface ProfileWorkspaceProps {
@@ -467,6 +470,13 @@ function ProfileIssue({
   );
 }
 
+/** Scrolls to a section heading of the review and moves focus there. */
+function focusProfileSection(id: string): void {
+  const target = document.getElementById(id);
+  target?.scrollIntoView({ block: "start" });
+  target?.focus();
+}
+
 export function ProfileDetails({
   record,
   draftFacts,
@@ -479,7 +489,8 @@ export function ProfileDetails({
   onRemoveFact,
   onIssueStatusChange,
   onSave,
-  onReview,
+  onFinish,
+  listsAccomplishments = false,
 }: {
   readonly record: CanonicalCandidateProfileRecordResult;
   readonly draftFacts: readonly CanonicalCandidateProfileFactResult[];
@@ -497,7 +508,9 @@ export function ProfileDetails({
     status: CanonicalCandidateProfileIssueStatus,
   ) => void;
   readonly onSave: () => void;
-  readonly onReview: () => void;
+  readonly onFinish: () => void;
+  /** The host lists accomplishments, so finishing starts that list too. */
+  readonly listsAccomplishments?: boolean;
 }) {
   const factGroups = useMemo(() => groupCanonicalCandidateProfileFacts(draftFacts), [draftFacts]);
   const issueGroups = useMemo(
@@ -505,13 +518,14 @@ export function ProfileDetails({
     [draftIssues],
   );
   const factsById = useMemo(() => new Map(draftFacts.map((fact) => [fact.id, fact])), [draftFacts]);
-  const reviewAllowed = canReviewCanonicalCandidateProfile(record, draftFacts, draftIssues);
-  const reviewHint = profileReviewBlockedReason({
+  const keepOpenPoints = !useShowEverything();
+  const finish = projectProfileFinish({
     record,
     draftFacts,
     draftIssues,
     editable,
-    busy,
+    keepOpenPoints,
+    listsAccomplishments,
   });
   const [filter, setFilter] = useState("");
   const [factsBaseOpen] = useState(() => profileFactCategoriesStartOpen(draftFacts.length));
@@ -635,13 +649,31 @@ export function ProfileDetails({
           <section className="profile-subsection" aria-labelledby="profile-issues-title">
             <div className="section-heading compact">
               <div>
-                <p className="eyebrow">{t`Review blockers`}</p>
-                <h3 id="profile-issues-title" tabIndex={-1}>{t`Issues by severity and status`}</h3>
+                <p className="eyebrow">
+                  {keepOpenPoints ? t`Issues to check` : t`Review blockers`}
+                </p>
+                <h3 id="profile-issues-title" tabIndex={-1}>
+                  {keepOpenPoints
+                    ? t`Where your files may disagree`
+                    : t`Issues by severity and status`}
+                </h3>
               </div>
               <span className="meta-chip">{draftIssues.length}</span>
             </div>
             {draftIssues.length === 0 ? (
               <p className="profile-empty">{t`No issues are recorded in this version.`}</p>
+            ) : keepOpenPoints ? (
+              <ProfilePointList
+                issues={draftIssues}
+                describeMessage={(issue) => safeCanonicalCandidateProfileText(issue.message)}
+                describeFacts={(issue) =>
+                  issue.factIds
+                    .map((factId) => describeReferencedFact(factsById.get(factId)))
+                    .join("; ")
+                }
+                editable={editable}
+                onIssueStatusChange={onIssueStatusChange}
+              />
             ) : (
               <div className="profile-groups">
                 {[...issueGroups.entries()].map(([severity, byStatus]) => (
@@ -709,28 +741,13 @@ export function ProfileDetails({
 
       {/* A failed generation has nothing to save or review. */}
       {failureRecorded ? null : (
-        <div className="profile-actions">
-          <button
-            className="button button-outline"
-            type="button"
-            disabled={!editable || busy}
-            onClick={onSave}
-          >
-            {busy ? t`Saving profile…` : t`Save draft edits`}
-          </button>
-          <button
-            className="button button-primary"
-            type="button"
-            disabled={!editable || busy || !reviewAllowed}
-            aria-describedby={reviewHint === null ? undefined : "profile-review-hint"}
-            onClick={onReview}
-          >{t`Mark latest draft reviewed`}</button>
-          {reviewHint === null ? null : (
-            <p className="profile-review-hint" id="profile-review-hint">
-              {reviewHint}
-            </p>
-          )}
-        </div>
+        <ProfileFinishBox
+          finish={finish}
+          busy={busy}
+          onFinish={onFinish}
+          onSaveForLater={onSave}
+          onShowPoints={() => focusProfileSection("profile-issues-title")}
+        />
       )}
     </>
   );
@@ -858,6 +875,7 @@ export function ProfileWorkspace({
   const normalizedProfileId = profileId.trim();
   const latestVersion = latestVersionOf(history, record);
   const editable = canEditCanonicalCandidateProfile(record, latestVersion);
+  const showEverything = useShowEverything();
   const currentOutcome = projectCanonicalCandidateProfileOutcome(
     record,
     normalizedProfileId,
@@ -1027,6 +1045,32 @@ export function ProfileWorkspace({
     if (candidate !== undefined) loadSavedProfileRef.current?.(candidate);
   }, [savedSummaries, savedSummariesWorkspaceId, workspaceId, busy, profileId, loadedProfileId]);
 
+  // The simple path rebuilds the profile on its own once the person agreed to send (#3599).
+  const deriveRef = useRef<((approvedNow?: boolean) => void) | null>(null);
+  const rebuildForPerson = useCallback(() => deriveRef.current?.(true), []);
+  const { preference: displayPreference } = useDisplayPreference();
+  useAutoRebuild(
+    {
+      enabled:
+        redakloopDecides(displayPreference.mode, "profile-build") &&
+        !busy &&
+        !fixtureMode &&
+        isCanonicalCandidateProfileId(generationProfileId),
+      primaryAction: status.primaryAction,
+      outcomeKind: currentOutcome.kind,
+      sourceCount: evidenceSourceCount,
+      fullExtraction,
+      estimatedHighUsd:
+        derivationEstimate === undefined
+          ? undefined
+          : (derivationEstimate.estimatedUsd?.high ?? null),
+      provider: providerCompany,
+      versionKey: recordKey,
+    },
+    capabilities.getTransmissionGrant,
+    rebuildForPerson,
+  );
+
   if (!available) return null;
 
   // A hidden page runs no effects, so busy changes are reported as they happen: a generation that
@@ -1139,7 +1183,7 @@ export function ProfileWorkspace({
       setHistory(listing.versions);
       setLoadedProfileId(summary.profileId);
       applyRecord(selected);
-      setStatusMessage(t`Loaded reviewed profile version ${summary.version} locally.`);
+      setStatusMessage(t`Now using reviewed version ${summary.version}.`);
     } catch {
       if (!current()) return;
       catalogChoiceRef.current = null;
@@ -1204,7 +1248,8 @@ export function ProfileWorkspace({
         setHistory(listing.versions);
         setLoadedProfileId(id);
         applyRecord(loaded);
-        setStatusMessage(t`Loaded saved profile ${id} version ${loaded.version} locally.`);
+        // Opening a saved profile is not news: the status line stays for what the person did.
+        setStatusMessage("");
       } catch {
         if (!current()) return;
         setLoadedProfileId(null);
@@ -1244,9 +1289,13 @@ export function ProfileWorkspace({
     });
   };
 
-  const derive = (): void => {
+  /** `approvedNow` is set when the person pressed Send on the Rebuild card, which is the approval. */
+  const derive = (approvedNow = false): void => {
     const generatingProfileId = generationProfileId;
-    if (!isCanonicalCandidateProfileId(generatingProfileId) || !providerTransmissionApproved)
+    if (
+      !isCanonicalCandidateProfileId(generatingProfileId) ||
+      !(providerTransmissionApproved || approvedNow)
+    )
       return;
     if (generatingProfileId !== profileId) setProfileId(generatingProfileId);
     setProviderTransmissionApproved(false);
@@ -1313,6 +1362,8 @@ export function ProfileWorkspace({
     }, t`Generating profile…`);
   };
 
+  deriveRef.current = derive;
+
   const cancelGeneration = (): void => {
     const cancel = capabilities.cancelCanonicalCandidateProfileGeneration;
     if (cancel === undefined || cancelRequested) return;
@@ -1351,21 +1402,29 @@ export function ProfileWorkspace({
     });
   };
 
-  const review = (): void => {
+  const keepOpenPoints = !showEverything;
+  // Finishing never starts the accomplishment list (#3626): a build can make many model calls on a
+  // large profile, so it waits for the person's own click in the Accomplishments section, where its
+  // price is shown.
+  const listsAccomplishments = false;
+  // One click finishes: save the draft when it changed, then mark it reviewed.
+  const finish = (): void => {
     if (!editable || record === null) return;
     void withBusy(async () => {
-      const reviewed = await capabilities.reviewCanonicalCandidateProfile(
-        record.profileId,
-        record.version,
+      const reviewed = await finishProfileReview(
+        { record, draftFacts, draftIssues, keepOpenPoints },
+        {
+          edit: capabilities.editCanonicalCandidateProfile,
+          review: capabilities.reviewCanonicalCandidateProfile,
+        },
       );
       const refreshed = await refresh(record.profileId, reviewed.version);
       refreshCatalog();
       return refreshed;
-    });
+    }, t`Finishing your profile…`);
   };
 
   const loading = busy && generationStartedAt === null && record === null;
-  const primaryLabel = profilePrimaryActionLabel(status);
   const sendsFromTop = status.primaryAction === "generate" || status.primaryAction === "update";
   const generationAction = (mode: "generate" | "update") => (
     <>
@@ -1383,17 +1442,42 @@ export function ProfileWorkspace({
         }
         fixtureMode={fixtureMode}
         onApprovalChange={setProviderTransmissionApproved}
-        onDerive={derive}
+        onDerive={() => derive()}
       />
     </>
   );
-  const openReview = (): void => {
-    const target = document.getElementById(
-      status.issueCount > 0 ? "profile-issues-title" : "profile-facts-title",
-    );
-    target?.scrollIntoView({ block: "start" });
-    target?.focus();
-  };
+  const rebuildCard = (label?: string) => (
+    <ProfileRebuildCard
+      {...(label === undefined ? {} : { label })}
+      busy={busy}
+      generating={generationStartedAt !== null}
+      disabled={!isCanonicalCandidateProfileId(generationProfileId)}
+      sourceCount={evidenceSourceCount}
+      providerName={
+        providerCompany === undefined ? undefined : providerDisplayName(providerCompany)
+      }
+      fixtureMode={fixtureMode}
+      fullExtraction={fullExtraction}
+      estimate={
+        fixtureMode ? null : <ProfileDerivationEstimateNote estimate={derivationEstimate} />
+      }
+      onFullExtractionChange={setFullExtraction}
+      onRebuild={() => derive(true)}
+    />
+  );
+  const openReview = (): void =>
+    focusProfileSection(status.issueCount > 0 ? "profile-issues-title" : "profile-facts-title");
+  const topFinish =
+    record === null || status.primaryAction !== "review"
+      ? null
+      : projectProfileFinish({
+          record,
+          draftFacts,
+          draftIssues,
+          editable,
+          keepOpenPoints,
+          listsAccomplishments,
+        });
 
   return (
     <section className="panel profile-panel" aria-labelledby="canonical-profile-title">
@@ -1404,18 +1488,18 @@ export function ProfileWorkspace({
         selected={selectedThisRecord}
       >
         {loading ? null : sendsFromTop ? (
-          generationAction(status.primaryAction === "update" ? "update" : "generate")
-        ) : status.primaryAction === "review" && primaryLabel !== null ? (
-          <div className="profile-generation-action">
-            <button
-              className="button button-primary"
-              type="button"
-              disabled={busy}
-              onClick={openReview}
-            >
-              {primaryLabel}
-            </button>
-          </div>
+          status.primaryAction === "update" ? (
+            rebuildCard(t`Update profile…`)
+          ) : (
+            generationAction("generate")
+          )
+        ) : topFinish !== null ? (
+          <ProfileFinishBox
+            finish={topFinish}
+            busy={busy}
+            onFinish={finish}
+            onShowPoints={openReview}
+          />
         ) : null}
       </ProfileStatusSummary>
       {/* The status line already says what the outcome means; only causes and guidance remain. */}
@@ -1472,7 +1556,42 @@ export function ProfileWorkspace({
           disabled={busy || draftFacts !== record.facts || draftIssues !== record.issues}
         />
       )}
-      {record === null ? null : (
+      {record === null ? null : record.status === "reviewed" && !showEverything ? (
+        <DisplayFold className="profile-reviewed-facts">
+          <summary>
+            {t`Facts and issues of this version`}
+            <span className="profile-group-count"> · {factCountLabel(record.facts.length)}</span>
+          </summary>
+          <ProfileDetails
+            key={`${record.profileId}@${record.version}`}
+            record={record}
+            draftFacts={draftFacts}
+            draftIssues={draftIssues}
+            editable={editable}
+            busy={busy}
+            failureRecorded={currentOutcome.kind === "extraction-failure"}
+            usage={factUsage.controls ?? undefined}
+            onFactValueChange={(factId, value) =>
+              setDraftFacts((facts) =>
+                facts.map((fact) => (fact.id === factId ? { ...fact, value } : fact)),
+              )
+            }
+            onRemoveFact={(factId) =>
+              setDraftFacts((facts) => facts.filter((fact) => fact.id !== factId))
+            }
+            onIssueStatusChange={(issueId, nextStatus) =>
+              setDraftIssues((issues) =>
+                issues.map((issue) =>
+                  issue.id === issueId ? { ...issue, status: nextStatus } : issue,
+                ),
+              )
+            }
+            onSave={save}
+            onFinish={finish}
+            listsAccomplishments={listsAccomplishments}
+          />
+        </DisplayFold>
+      ) : (
         <ProfileDetails
           key={`${record.profileId}@${record.version}`}
           record={record}
@@ -1498,7 +1617,8 @@ export function ProfileWorkspace({
             )
           }
           onSave={save}
-          onReview={review}
+          onFinish={finish}
+          listsAccomplishments={listsAccomplishments}
         />
       )}
       {record === null || capabilities.ledger === undefined ? null : (
@@ -1511,8 +1631,11 @@ export function ProfileWorkspace({
           profileVersion={record.version}
         />
       )}
-      <details className="profile-more">
-        <summary>{t`Details`}</summary>
+      <DisplayFold className="profile-more">
+        <summary>
+          {t`More options`}
+          <span className="profile-group-count"> · {t`other profiles, versions, rebuild`}</span>
+        </summary>
         <div className="profile-more-body">
           <div className="profile-controls">
             <label className="profile-id-label">
@@ -1642,16 +1765,13 @@ export function ProfileWorkspace({
             onChoose={loadVersion}
           />
           {record === null ? null : <ProfileVersionDetails record={record} history={history} />}
-          <ProfileFullExtractionOption
-            checked={fullExtraction}
-            disabled={busy}
-            onChange={setFullExtraction}
-          />
           {sendsFromTop || loading
             ? null
-            : generationAction(record === null ? "generate" : "update")}
+            : record === null
+              ? generationAction("generate")
+              : rebuildCard()}
         </div>
-      </details>
+      </DisplayFold>
     </section>
   );
 }

@@ -42,6 +42,34 @@ with you here.
    checks still fail, one line says how many blocking findings you decided
    and what can change the outcome: a revision while rounds remain, a new
    review at the round limit, or **Approve with override** with your reason.
+   On Simple and Guided display the button reads **Approve and download
+   PDF**: approving also exports the `modern` PDF once. Above it, a
+   **Taken out** list names the claims Redakloop dropped because no document
+   showed them, read from the run's findings report.
+   On Simple and Guided display, one **What now** box replaces the
+   validation banner once the review is done. It names the one next step:
+   points to check, **Approve with a reason** for a failing final check, or
+   **Your CV is ready to send**. A requirement gap the critic confirmed never
+   blocks there: the box lists it as one to prepare for, the findings queue
+   leaves it out, and approving records it as a known gap in the run history.
+   A review that ended before approval says why and offers one main action,
+   each choice marked Free or Paid (the price shows before anything is charged). A review stopped,
+   failed for good or waiting on a version no critique finished offers
+   **Bring back version N**, its last checked version, for free. One that used
+   its budget offers **Open it for approval**, even while model calls are
+   paused. Without a checked version, **Start a new review** is the main
+   action. **Leave it as it is** is always there, and is saved on the run, so
+   the choice holds on every device until **Show the choices again**. A revision starts only
+   when the run's budget still covers a round like its costliest one, so the
+   critic can check what the author writes; otherwise the review waits for
+   approval on its last checked version. A run stopped, failed for good or
+   waiting on a version no critique finished can go back to its last checked
+   version for free and be approved (route `return-to-checked`, agent tool
+   `return_to_checked_version`). Once a draft is
+   approved, **Start a new review** also sits on the application, naming the
+   writer and reviewer models the new review will use. Changing models in the
+   start confirmation of an application sets that application's own pair; the
+   account's default pair, which every other application uses, stays as it is.
 4. Export the approved draft as Markdown, DOCX or PDF, from the `classic`,
    `compact` or `modern` template (`modern` is the default). **Preview**
    (Alt+P) shows the exact file first, page by page, with the page count
@@ -115,17 +143,17 @@ same pill (#3425).
 
 ## Surfaces
 
-| Kind   | Surface                                                                                                  |
-| ------ | -------------------------------------------------------------------------------------------------------- |
-| Screen | Review page, Export area and its preview, run details and its Steps, Home's writing policy               |
-| API    | `/v1/workspaces/{id}/runs/{runId}/review`, `.../findings/{findingId}/decision`                           |
-| API    | `.../runs/{runId}/edits/{blockId}`, `.../approve`, `.../revision`, `.../pause`, `.../resume`, `.../stop` |
-| API    | `.../runs/{runId}/exports`, `.../exports/{exportId}/content`, `.../export-preview` (saves nothing)       |
-| API    | `/v1/workspaces/{id}/writing-policy`, `/v1/workspaces/{id}/preference-suggestions`                       |
-| API    | `/v1/workspaces/{id}/models`, `.../budget`, `.../autopilot`, `.../runs/estimate`                         |
-| API    | `GET .../runs/{runId}/trace` (the steps a run executed; content-free, people only)                       |
-| API    | `GET .../runs/{runId}/record` (the plan, each round's findings and the prompt versions; people only)     |
-| MCP    | none yet; run status is planned in [#2440](https://github.com/akoita/draft-loop/issues/2440)             |
+| Kind   | Surface                                                                                                                                     |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Screen | Review page, Export area and its preview, run details and its Steps, Home's writing policy                                                  |
+| API    | `/v1/workspaces/{id}/runs/{runId}/review`, `.../findings/{findingId}/decision`, `.../findings/decisions` (many at once, one review rebuild) |
+| API    | `.../runs/{runId}/edits/{blockId}`, `.../approve`, `.../revision`, `.../pause`, `.../resume`, `.../stop`                                    |
+| API    | `.../runs/{runId}/exports`, `.../exports/{exportId}/content`, `.../export-preview` (saves nothing)                                          |
+| API    | `/v1/workspaces/{id}/writing-policy`, `/v1/workspaces/{id}/preference-suggestions`                                                          |
+| API    | `/v1/workspaces/{id}/models`, `.../budget`, `.../autopilot`, `.../runs/estimate`                                                            |
+| API    | `GET .../runs/{runId}/trace` (the steps a run executed; content-free, people only)                                                          |
+| API    | `GET .../runs/{runId}/record` (the plan, each round's findings and the prompt versions; people only)                                        |
+| MCP    | none yet; run status is planned in [#2440](https://github.com/akoita/draft-loop/issues/2440)                                                |
 
 ## Limits
 

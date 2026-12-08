@@ -3448,6 +3448,20 @@ export interface ApiOperations {
     };
     readonly response: ApiSchemas["RunReview"];
   };
+  "PUT /v1/workspaces/{workspaceId}/runs/{runId}/findings/decisions": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly runId: string;
+    };
+    readonly body: {
+      readonly decisions: readonly ({
+        readonly findingId: string;
+        readonly decision: "pending" | "accepted" | "rejected" | "deferred" | "overridden";
+        readonly rationale?: string;
+      })[];
+    };
+    readonly response: ApiSchemas["RunReview"];
+  };
   "PUT /v1/workspaces/{workspaceId}/runs/{runId}/edits/{blockId}": {
     readonly path: {
       readonly workspaceId: string;
@@ -3473,6 +3487,23 @@ export interface ApiOperations {
     readonly path: {
       readonly workspaceId: string;
       readonly runId: string;
+    };
+    readonly response: ApiSchemas["Run"];
+  };
+  "POST /v1/workspaces/{workspaceId}/runs/{runId}/return-to-checked": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly runId: string;
+    };
+    readonly response: ApiSchemas["Run"];
+  };
+  "POST /v1/workspaces/{workspaceId}/runs/{runId}/set-aside": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly runId: string;
+    };
+    readonly body: {
+      readonly aside: boolean;
     };
     readonly response: ApiSchemas["Run"];
   };

@@ -102,7 +102,14 @@ export async function sweepBetaRetention(
           eraseOn,
           serviceUrl: ports.serviceUrl,
         });
-        if (await ports.send("beta_inactivity_warning", { to: owner.email, ...message })) sent += 1;
+        if (
+          await ports.send("beta_inactivity_warning", {
+            to: owner.email,
+            lang: owner.locale,
+            ...message,
+          })
+        )
+          sent += 1;
       }
       if (sent === 0) {
         await ports.clearWarning(organisationId);

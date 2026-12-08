@@ -16,7 +16,18 @@ export interface ServerResponse<Body> {
   readonly body: Body;
 }
 
-function serverError(status: number, body: unknown): CliUserError {
+/** A non-2xx answer from the server, with its status and the API's error code for callers. */
+export class ServerAnswerError extends CliUserError {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code: string,
+  ) {
+    super(message);
+  }
+}
+
+function serverError(status: number, body: unknown): ServerAnswerError {
   const error =
     typeof body === "object" && body !== null && "error" in body
       ? (body as { error?: { code?: unknown; message?: unknown } }).error
@@ -24,11 +35,13 @@ function serverError(status: number, body: unknown): CliUserError {
   const code = typeof error?.code === "string" ? error.code : `http_${status}`;
   const message = typeof error?.message === "string" ? ` ${error.message}` : "";
   if (status === 401) {
-    return new CliUserError(
+    return new ServerAnswerError(
       "The server refused the token (401). Check --token-file or DRAFT_LOOP_SERVER_TOKEN.",
+      status,
+      code,
     );
   }
-  return new CliUserError(`The server answered ${status} (${code}).${message}`);
+  return new ServerAnswerError(`The server answered ${status} (${code}).${message}`, status, code);
 }
 
 /**

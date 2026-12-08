@@ -4,6 +4,7 @@ import { modelSelectionSchema } from "@draft-loop/schemas";
 
 export type AnthropicProfileThinking =
   | { readonly type: "disabled" }
+  | { readonly type: "between_tools" }
   | { readonly type: "enabled"; readonly budget_tokens: number };
 
 export type ProfileRuntimeControls =
@@ -22,6 +23,15 @@ export type ProfileRuntimeControls =
     };
 
 type InvalidRequestFactory = () => Error;
+
+/**
+ * How to turn thinking off on an Anthropic model. Claude Sonnet 5.5 refuses
+ * `{ type: "disabled" }` with a 400 and takes `{ type: "between_tools" }` instead; the
+ * other models this service calls (Haiku 5.5, Sonnet 5) accept `disabled`.
+ */
+export function anthropicThinkingOff(modelId: string): AnthropicProfileThinking {
+  return modelId === "claude-sonnet-5-5" ? { type: "between_tools" } : { type: "disabled" };
+}
 
 /**
  * Translate a validated selection snapshot into provider request controls.
@@ -69,7 +79,7 @@ export function resolveProfileRuntimeControls(
     let thinking: AnthropicProfileThinking | undefined;
 
     if (profile.runtime.thinking.mode === "disabled") {
-      thinking = { type: "disabled" };
+      thinking = anthropicThinkingOff(requested.data.modelId);
     } else if (profile.runtime.thinking.mode === "budgeted") {
       const budgetTokens = profile.runtime.thinking.maxTokens;
       if (budgetTokens < 1024 || budgetTokens >= profile.runtime.maxOutputTokens) return fail();

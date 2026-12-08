@@ -1,7 +1,11 @@
 import type { AccomplishmentLedgerEntry } from "@draft-loop/schemas/accomplishment-ledger";
 import { describe, expect, it } from "vitest";
 
-import { chooseCvSelection } from "./cv-selection-tiers.js";
+import {
+  type ChooseCvSelectionRequest,
+  chooseCvSelection,
+  cvSelectionShortlistSize,
+} from "./cv-selection-tiers.js";
 import { buildRoleFrame } from "./role-frame.js";
 
 // Fictional accomplishments, roles and requirements only.
@@ -93,7 +97,11 @@ describe("choosing what the CV must keep", () => {
 
     expect(tier("critical")).toBe("must-include");
     expect(tier("measured-low")).toBe("must-include");
+    // One partly match alone is kept only because the shortlist has room left.
     expect(tier("partly-high")).toBe("should-include");
+    expect(selection.items.find((item) => item.entryId === "partly-high")?.reason).toContain(
+      "room was left",
+    );
     expect(tier("measured-unasked")).toBe("should-include");
     expect(tier("nothing")).toBe("cut");
     expect(tier("project")).toBe("cut");
@@ -113,5 +121,97 @@ describe("choosing what the CV must keep", () => {
     expect(selection.items.map(({ entryId }) => entryId)).toEqual(["critical", "partly-high"]);
     expect(selection.items[0]).toMatchObject({ tier: "should-include" });
     expect(selection.items[0]?.reason).toContain("grading was unavailable");
+  });
+
+  const partly = (chunkId: string) => ({
+    chunkId,
+    origin: "semantic" as const,
+    grade: "partly-supports" as const,
+  });
+  const many = (count: number, subjectId = "s1") =>
+    Array.from({ length: count }, (_, index) => entry(`e${index}`, subjectId, "activity-only"));
+  const choose = (
+    ledgerEntries: AccomplishmentLedgerEntry[],
+    mapEntries: ChooseCvSelectionRequest["graded"]["entries"],
+  ) =>
+    chooseCvSelection({
+      ...request,
+      ledger: { id: "ledger-1", version: 2, entries: ledgerEntries },
+      usableEntryIds: ledgerEntries.map(({ id }) => id),
+      graded: { ...graded, entries: mapEntries },
+    });
+
+  it("keeps an entry that partly supports two requirements, strongest first", () => {
+    const selection = choose(many(3), [
+      { requirementId: "r-crit", candidates: [partly("e1"), partly("e2")] },
+      { requirementId: "r-high", candidates: [partly("e1"), partly("e0")] },
+      { requirementId: "r-low", candidates: [partly("e2")] },
+    ]);
+    expect(selection.items.map(({ entryId, tier }) => [entryId, tier])).toEqual([
+      ["e1", "should-include"],
+      ["e2", "should-include"],
+      ["e0", "should-include"],
+    ]);
+  });
+
+  it("does not keep entries for partly supporting a requirement most entries partly support", () => {
+    const ledgerEntries = [...many(20), entry("other-role", "s2", "activity-only")];
+    const twoRoles = buildRoleFrame([
+      { id: "r1", subjectId: "s1", category: "role", value: "Lead engineer" },
+      { id: "d1", subjectId: "s1", category: "date", value: "2021 - present" },
+      { id: "r2", subjectId: "s2", category: "role", value: "Engineer" },
+      { id: "d2", subjectId: "s2", category: "date", value: "2015 - 2020" },
+    ]);
+    const selection = chooseCvSelection({
+      ...request,
+      roleFrame: twoRoles,
+      ledger: { id: "ledger-1", version: 2, entries: ledgerEntries },
+      usableEntryIds: ledgerEntries.map(({ id }) => id),
+      graded: {
+        ...graded,
+        entries: [
+          { requirementId: "r-crit", candidates: ledgerEntries.map(({ id }) => partly(id)) },
+          {
+            requirementId: "r-high",
+            candidates: [{ ...partly("e3"), grade: "supports" as const }],
+          },
+        ],
+      },
+    });
+    const keptIds = selection.items
+      .filter(({ tier }) => tier !== "cut")
+      .map((item) => item.entryId);
+    // The one real match, and the best match of the role that would otherwise be empty.
+    expect(keptIds).toEqual(["e3", "other-role"]);
+    expect(selection.items.find(({ entryId }) => entryId === "e0")?.reason).toContain(
+      "most entries",
+    );
+  });
+
+  it("trims kept entries to the size a two-page CV has room for", () => {
+    const ledgerEntries = [
+      ...many(cvSelectionShortlistSize + 5),
+      entry("spare", "s1", "activity-only"),
+    ];
+    const selection = choose(ledgerEntries, [
+      {
+        requirementId: "r-low",
+        candidates: ledgerEntries
+          .filter(({ id }) => id !== "spare")
+          .map(({ id }) => ({ ...partly(id), grade: "supports" as const })),
+      },
+      { requirementId: "r-crit", candidates: [partly("e33")] },
+      { requirementId: "r-high", candidates: [partly("spare")] },
+    ]);
+    // A single partly match gets no place when the shortlist is full.
+    expect(selection.items.find(({ entryId }) => entryId === "spare")?.tier).toBe("cut");
+    const keptIds = selection.items
+      .filter(({ tier }) => tier !== "cut")
+      .map((item) => item.entryId);
+    expect(keptIds).toHaveLength(cvSelectionShortlistSize);
+    expect(keptIds[0]).toBe("e33");
+    expect(selection.items.find(({ entryId }) => entryId === "e34")?.reason).toContain(
+      "two-page CV",
+    );
   });
 });

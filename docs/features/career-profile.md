@@ -29,8 +29,27 @@ On every server: self-hosted, hosted and the desktop client over it.
    and otherwise may be used on a CV. Pay and reasons for leaving go in the
    **Employment detail** section, which starts as interview-only: interview
    guides may use them, CVs never do unless you change the level.
-4. Resolve or acknowledge open issues, then mark the draft reviewed. The page
-   says when the profile is behind the evidence.
+4. Finish the review. A **What now** box at the top says where the review
+   stands and offers one action, **Finish review**. It saves your edits and
+   issue decisions and marks the draft reviewed. It calls no model; listing
+   accomplishments stays a separate choice. In Guided and Standard display, each
+   issue has two answers, **It's right as it is** or **I fixed it**, and open
+   issues are kept as they are (acknowledged) when you finish. With Show
+   everything, issues keep their statuses and sources, and each open issue
+   needs an answer first. **Save for later**
+   saves edits without finishing. The page says when the profile is behind
+   the evidence.
+5. Rebuild only when your evidence changed. **More options** (folded, open
+   with Show everything) holds the profile name, other profiles, versions and
+   **Rebuild…**. The Rebuild card says what is sent and where, asks **Only
+   changed files** or **All files again**, and sends only when you press
+   **Send and rebuild**. In Guided and Standard display, a reviewed profile
+   folds its facts and issues away, leaving the status and the
+   accomplishments. There, once you have agreed to send your documents to
+   the company that builds the profile, Redakloop builds the first profile
+   or rebuilds an out-of-date one from the changed files on its own when
+   you open the page, if its estimated price is at most $0.50. A dearer
+   build waits for **Rebuild…**. You still confirm the facts.
 
 Cover letters and interview guides draw on the last reviewed version. A newer
 draft is used once you review it, and a new draft says when one waits. Before
@@ -54,13 +73,25 @@ never-say, and its suggestions wait in the same box. Only you decide
 ([agent channel](../reference/agent-channel.md#suggesting-career-profile-updates)).
 
 On the hosted service, the **Accomplishments** section lists what your
-reviewed profile's evidence supports, role by role: what you did, your part,
-its scale, its outcome and why it mattered. A quoted value shows your
+reviewed profile's evidence supports, role by role, newest first: what you did,
+your part, its scale, its outcome and why it mattered. Facts about one job with
+the same years (employer, client, title) share one group, and a project is
+named by its short name. Your part shows only when it says more than an
+inferred "Contributed". A quoted value shows your
 evidence's words; an inferred one is labelled. **List my accomplishments**
-queues a build, which counts as one model call, and **Update the list**
+queues a build, which makes one model call per role or project, and **Update the list**
 appears once a newer review makes it stale. Each accomplishment can be
 corrected in your own words, marked wrong (it is then never used), or limited
 to interviews or never; each save keeps the earlier version.
+
+Only roles, employers, projects and stated achievements get a call; certificates,
+courses and languages do not. Before its first call a build is priced high from
+its size: one priced above its cap ($2 by default,
+`DRAFT_LOOP_LEDGER_BUILD_CAP_USD`; `0` turns builds off) is refused with no
+call, and a running build stops before its next call once it has spent its cap
+or model calls are paused. A stopped build saves nothing and is not retried.
+The worker logs each build's size and price as `ledger build planned`, also
+while calls are paused.
 
 Usage is separate from sensitivity: usage decides where a fact may appear,
 sensitivity decides what may reach a model provider.
@@ -94,7 +125,7 @@ sensitivity decides what may reach a model provider.
 | API    | `GET`/`PUT /v1/workspaces/{id}/fact-usage`                                 |
 | API    | `GET .../profiles/{profileId}/suggestions`, `POST .../suggestions/accept`  |
 | API    | `POST .../suggestions/{suggestionId}/reject`                               |
-| API    | `GET .../agent-profile`, `GET`/`POST .../agent-profile/suggestions`         |
+| API    | `GET .../agent-profile`, `GET`/`POST .../agent-profile/suggestions`        |
 | API    | `POST`/`GET .../profiles/{profileId}/ledger` (hosted only)                 |
 | API    | `POST .../profiles/{profileId}/ledger/corrections` (hosted only)           |
 | API    | `GET .../agent-profile/ledger` (hosted only)                               |

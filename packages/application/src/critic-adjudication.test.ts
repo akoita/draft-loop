@@ -114,8 +114,8 @@ describe("critic prompt versions", () => {
   });
 
   it("rejects unsupported recorded critic templates", () => {
-    expect(() => createCriticAdjudicationPrompt("cli-critic-v13")).toThrow(
-      'Unsupported critic prompt template version "cli-critic-v13".',
+    expect(() => createCriticAdjudicationPrompt("cli-critic-v14")).toThrow(
+      'Unsupported critic prompt template version "cli-critic-v14".',
     );
   });
 

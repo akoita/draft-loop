@@ -61,7 +61,7 @@ describe("the shared review screen's actions over HTTP", () => {
       ok: false,
       error: {
         message:
-          "The review is still running, so this change was not saved. Make it once the round finishes.",
+          "This review is not waiting for your decisions, so this change was not saved. If it is still running, make it once the round finishes. If it has ended, start a new review from Run details.",
       },
     });
   });
@@ -318,14 +318,61 @@ describe("the shared review screen's actions over HTTP", () => {
   it("refuses what the hosted service does not do yet, calling nothing", async () => {
     const { dispatch, calls } = portOver(reviewState);
 
-    const refusals = await Promise.all([
-      dispatch({ type: "recover-to-review" }),
-      dispatch({ type: "recover-round-limit" }),
-    ]);
+    const refused = await dispatch({ type: "recover-round-limit" });
 
-    for (const refused of refusals) {
-      expect(refused).toMatchObject({ ok: false, error: { code: "operation-failed" } });
-    }
+    expect(refused).toMatchObject({ ok: false, error: { code: "operation-failed" } });
     expect(calls).toEqual([]);
+  });
+
+  it("saves many finding decisions in one request (#3680)", async () => {
+    const { dispatch, calls } = portOver({
+      ...reviewState,
+      "PUT /v1/workspaces/{workspaceId}/runs/{runId}/findings/decisions": () => ({}),
+    });
+
+    await dispatch({ type: "finding-decisions", findingIds: ["f-1", "f-2"], decision: "deferred" });
+
+    expect(calls[0]).toEqual({
+      operation: "PUT /v1/workspaces/{workspaceId}/runs/{runId}/findings/decisions",
+      input: {
+        path: { workspaceId, runId },
+        body: {
+          decisions: [
+            { findingId: "f-1", decision: "deferred" },
+            { findingId: "f-2", decision: "deferred" },
+          ],
+        },
+      },
+    });
+  });
+
+  it("saves Leave it as it is on the run (#3687)", async () => {
+    const { dispatch, calls } = portOver({
+      ...reviewState,
+      "POST /v1/workspaces/{workspaceId}/runs/{runId}/set-aside": () => ({}),
+    });
+
+    await dispatch({ type: "set-aside", aside: true });
+
+    expect(calls[0]).toEqual({
+      operation: "POST /v1/workspaces/{workspaceId}/runs/{runId}/set-aside",
+      input: { path: { workspaceId, runId }, body: { aside: true } },
+    });
+  });
+
+  it("brings back the run's last checked version, then reads the run again (#3690)", async () => {
+    const { dispatch, calls } = portOver({
+      ...reviewState,
+      "POST /v1/workspaces/{workspaceId}/runs/{runId}/return-to-checked": () => ({}),
+    });
+
+    expect(await dispatch({ type: "recover-to-review" })).toEqual({ ok: true, value: shown });
+    expect(calls).toEqual([
+      {
+        operation: "POST /v1/workspaces/{workspaceId}/runs/{runId}/return-to-checked",
+        input: { path: { workspaceId, runId } },
+      },
+      reload,
+    ]);
   });
 });

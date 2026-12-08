@@ -185,6 +185,9 @@ importers:
       '@draft-loop/evaluations':
         specifier: workspace:*
         version: link:../../packages/evaluations
+      '@draft-loop/schemas':
+        specifier: workspace:*
+        version: link:../../packages/schemas
       commander:
         specifier: 15.0.0
         version: 15.0.0

@@ -1,12 +1,23 @@
-import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactNode } from "react";
+import { renderToStaticMarkup as renderPlain } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { ApplicationLanguageControl, proposedJobLanguage } from "./application-language.js";
+import { DisplayPreferenceProvider } from "./display-preference.js";
 import {
   type CreateApplication,
   NewApplicationFormView,
   submitNewApplication,
 } from "./new-application-form.js";
 import { emptyNewApplicationDraft } from "./new-application-model.js";
+
+/** The form as Show everything shows it; the simple path's own tests render it plainly. */
+function renderToStaticMarkup(node: ReactNode): string {
+  return renderPlain(
+    <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+      {node}
+    </DisplayPreferenceProvider>,
+  );
+}
 
 const frenchJob =
   "Nous recherchons une ingénieure plateforme pour rejoindre notre équipe. Vous serez responsable de la conception des outils internes, avec les équipes produit et données.";
@@ -90,5 +101,20 @@ describe("offered languages", () => {
       "French",
       "German (preview)",
     ]);
+  });
+});
+
+describe("New application on the simple path", () => {
+  it("writes in the job ad's language and says so", () => {
+    const html = renderPlain(
+      <NewApplicationFormView
+        {...formProps}
+        draft={{ ...emptyNewApplicationDraft, jobText: frenchJob }}
+        languageChoice
+      />,
+    );
+    expect(html).toContain("Chosen for you:</span> Written in French, like the job ad");
+    expect(html).toContain("Name (optional)");
+    expect(html).not.toMatch(/<button[^>]*type="submit"[^>]*disabled=""/u);
   });
 });

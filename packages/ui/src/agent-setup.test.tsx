@@ -151,7 +151,7 @@ describe("AgentSetup", () => {
       />,
     );
     expect(html).toContain('id="coding-agents"');
-    expect(html).toContain("<h3>Agents</h3>");
+    expect(html).toContain('<span class="settings-fold-title">Agents</span>');
     expect(html).toContain('<details class="agent-setup" open="">');
     expect(html.match(/type="checkbox"/gu)).toHaveLength(9);
     expect(html.match(/checked=""/gu)).toHaveLength(3);
@@ -215,7 +215,7 @@ describe("AgentSetup", () => {
     expect(html).toContain("/guide/#connect-agent");
     expect(html).not.toContain("Create agent token");
     expect(html).not.toContain("redakloop-mcp");
-    expect(html).toContain("<h3>Agents</h3>");
+    expect(html).toContain('<span class="settings-fold-title">Agents</span>');
   });
 
   it("shows nothing until the server says which applies", () => {

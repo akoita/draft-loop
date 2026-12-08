@@ -82,4 +82,41 @@ describe("run for analysis over HTTP", () => {
     expect(calls).toEqual(["GET /v1/workspaces/{workspaceId}/runs/{runId}/analysis"]);
     expect(saved).toEqual(["analysis-run-1.zip"]);
   });
+
+  it("reads what the simple path took out from the JSON report (#3620)", async () => {
+    const calls: { operation: string; input: unknown }[] = [];
+    const client: ApiClient = {
+      call: async (operation, input) => {
+        calls.push({ operation, input });
+        return {
+          version: 1,
+          rounds: [{ number: 1 }, { number: 2 }],
+          findings: [
+            {
+              round: 1,
+              code: "unsupported-claim",
+              message: "Led 40 engineers has no source",
+              decision: "pending",
+            },
+          ],
+        } as never;
+      },
+    };
+    const port = createCapabilityPort(createHttpBridge({ client }));
+    expect(port.hasCapability("run.taken-out")).toBe(true);
+    const result = await port.execute({
+      type: "run.taken-out",
+      input: { workspaceId: "owner", runId: "run-1" },
+    });
+    expect(calls).toEqual([
+      {
+        operation: "GET /v1/workspaces/{workspaceId}/runs/{runId}/findings-report",
+        input: { path: { workspaceId: "owner", runId: "run-1" }, query: { format: "json" } },
+      },
+    ]);
+    expect(result).toEqual({
+      ok: true,
+      value: { runId: "run-1", claims: [{ round: 1, message: "Led 40 engineers has no source" }] },
+    });
+  });
 });

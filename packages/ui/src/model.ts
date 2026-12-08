@@ -350,6 +350,13 @@ export interface ReviewScreenState {
   /** Safe persisted readiness blockers bound to this exact artifact, when available. */
   readonly approvalReadiness?: ApprovalReadiness | null;
   readonly reviewComplete: boolean;
+  /**
+   * The newest version a critique finished on, which the run can go back to and approve (#3685);
+   * null without one, absent when the host does not say.
+   */
+  readonly checkedVersion?: number | null;
+  /** Whether the person left this ended run as it is (#3687); absent when the host does not say. */
+  readonly setAside?: boolean;
   readonly totalCostUsd: number;
   /** Model calls with no estimated cost, which `totalCostUsd` leaves out; absent when not counted. */
   readonly unpricedCallCount?: number;
@@ -417,6 +424,13 @@ export type ReviewAction =
       readonly decision: FindingDecision;
       readonly rationale?: string;
     }
+  | {
+      /** The same decision on several findings, saved in one request where the host can (#3680). */
+      readonly type: "finding-decisions";
+      readonly findingIds: readonly string[];
+      readonly decision: FindingDecision;
+      readonly rationale?: string;
+    }
   | { readonly type: "edit-block"; readonly blockId: string; readonly text: string }
   | { readonly type: "pause" }
   | { readonly type: "acknowledge-provider-transmission"; readonly fingerprint: string }
@@ -434,9 +448,15 @@ export type ReviewAction =
        * page target before the run starts; omit to keep the policy's own target.
        */
       readonly pageTarget?: "one-page" | "two-page";
+      /**
+       * Turn the workspace's autopilot on before the run starts (#3602): on the simple path a
+       * run revises on its own and pauses only for what the person must settle.
+       */
+      readonly autopilot?: true;
     }
   | { readonly type: "resume" }
   | { readonly type: "recover-to-review" }
+  | { readonly type: "set-aside"; readonly aside: boolean }
   | { readonly type: "recover-round-limit" }
   | { readonly type: "stop" }
   | {
@@ -554,6 +574,17 @@ export function reduceReviewState(
             : finding,
         ),
       };
+    case "finding-decisions":
+      return action.findingIds.reduce(
+        (next, findingId) =>
+          reduceReviewState(next, {
+            type: "finding-decision",
+            findingId,
+            decision: action.decision,
+            ...(action.rationale === undefined ? {} : { rationale: action.rationale }),
+          }),
+        state,
+      );
     case "edit-block":
       return {
         ...state,
@@ -604,6 +635,8 @@ export function reduceReviewState(
             execution: { ...state.execution, status: "running" },
           }
         : state;
+    case "set-aside":
+      return { ...state, setAside: action.aside };
     case "recover-to-review":
       return state.state === "provider-error" &&
         state.reviewComplete &&

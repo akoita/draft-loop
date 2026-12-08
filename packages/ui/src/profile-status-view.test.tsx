@@ -38,7 +38,7 @@ const needsReview: ProfileStatus = {
   issueCount: 2,
   primaryAction: "review",
   label: "Needs review: 2 issues",
-  detail: "Resolve or acknowledge each open issue, save, then mark the profile reviewed.",
+  detail: "Check the issues below, then finish the review.",
 };
 
 /** Visible text only: tags, attributes and the visually hidden status prefix removed. */
@@ -202,20 +202,18 @@ describe("career profile page layout", () => {
     expect(primary).toMatch(/<button[^>]*>Generate profile<\/button>/u);
     expect(primary.indexOf("No profile yet")).toBeLessThan(primary.indexOf("Generate profile"));
     expect(primary).toContain("Send my career evidence to Anthropic to build the profile.");
-    expect((html.match(/type="checkbox"/gu) ?? []).length).toBe(2);
+    // The approval beside Generate is the only checkbox; More options adds none.
+    expect((html.match(/type="checkbox"/gu) ?? []).length).toBe(1);
     expect((primary.match(/type="checkbox"/gu) ?? []).length).toBe(1);
   });
 
-  it("keeps the name, pickers, history and re-extraction under a native Details disclosure", () => {
-    expect(details.startsWith('<details class="profile-more"><summary>Details</summary>')).toBe(
-      true,
-    );
+  it("keeps the name, pickers and history folded under More options", () => {
+    expect(details.startsWith('<details class="profile-more"><summary>More options')).toBe(true);
     expect(details).not.toContain('<details class="profile-more" open');
     for (const text of [
       'aria-label="Profile name"',
       "Load latest",
       'aria-label="Existing reviewed profiles"',
-      "Re-extract all sources",
     ]) {
       expect(primary).not.toContain(text);
       expect(details).toContain(text);
@@ -224,7 +222,7 @@ describe("career profile page layout", () => {
     expect(details).not.toContain("Send my career evidence");
   });
 
-  it("uses no internal jargon in the visible text above Details", () => {
+  it("uses no internal jargon in the visible text above More options", () => {
     expect(visibleText(primary)).not.toMatch(jargon);
     expect(primary).not.toContain("Immutable profile history");
   });

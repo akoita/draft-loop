@@ -59,7 +59,8 @@ export const englishHelpGuide: HelpGuide = {
       paragraphs: [
         "On the application, start a run. One model writes the CV and a second model checks each claim against your evidence.",
         "A run takes a few minutes, and you can leave the page while it works. If a run stops, the screen says whether it will recover by itself and how long to wait.",
-        "If a review stopped before you approved a CV, open Run details on the application and select Start a new review.",
+        "If a review stopped before you approved a CV, its What now box says what is left. When a version was checked, Bring back version N reopens it for approval for free. Otherwise, Start a new review says what it costs before it starts.",
+        "Once a CV is approved, Start a new review also sits on the application, with the writer and reviewer models it will use.",
       ],
       keywords: ["run", "start", "generate", "write", "model", "author", "critic"],
       screenshot: {
@@ -243,7 +244,7 @@ export const englishHelpGuide: HelpGuide = {
       paragraphs: [
         "While Redakloop is open, a notice appears at the bottom right within about ten seconds when an agent starts a CV run, adds a job, drafts material, decides findings or edits a draft. One also appears when a run waits for your approval, reaches its budget or stops on an error that will not recover on its own.",
         "Select Open or Review now to go to the run, or Dismiss to close the notice. Home's list and the review you have open update by themselves, so you no longer need to reload the page. Your own changes make no notice.",
-        "To be told while the tab is in the background, open Settings, Agents and select Notify me under Browser notifications in the background. Your browser asks for its permission once. The choice is kept in this browser only; select Stop these notifications to turn it off.",
+        "To be told while the tab is in the background, open Settings, Notifications and select Notify me under Browser notifications in the background. Your browser asks for its permission once. The choice is kept in this browser only; select Stop these notifications to turn it off.",
       ],
       keywords: [
         "notice",

@@ -852,6 +852,7 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
       workspaceRoot: application.workspaceRoot,
       idempotency,
       enqueueRun: application.enqueueRun,
+      modelCallSwitch,
       ...(application.factSuggestions === undefined
         ? {}
         : { factSuggestions: application.factSuggestions }),

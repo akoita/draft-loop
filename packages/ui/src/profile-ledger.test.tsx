@@ -9,8 +9,17 @@ import {
   validateLedgerInput,
 } from "./accomplishment-ledger-contract.js";
 import type { CanonicalCandidateProfileFactResult, CapabilityPort } from "./bridge.js";
-import { ledgerEntryCorrections, ProfileLedgerView } from "./profile-ledger.js";
-import { ledgerBuildMessage, ledgerRoleGroups } from "./profile-ledger-model.js";
+import {
+  ledgerEntryCorrections,
+  ledgerPendingReadDelayMs,
+  ProfileLedgerView,
+} from "./profile-ledger.js";
+import {
+  ledgerBuildMessage,
+  ledgerPartWorthShowing,
+  ledgerRoleGroups,
+  plainLedgerText,
+} from "./profile-ledger-model.js";
 
 const provenance = {
   storeId: "store-1",
@@ -90,6 +99,61 @@ describe("the accomplishment ledger on the career profile", () => {
     expect(groups.map((group) => group.title)).toEqual(["Platform lead · Acme", "Role s-other"]);
   });
 
+  it("merges one job told several ways, runs newest first and names projects briefly", () => {
+    const fact = (id: string, subjectId: string, category: string, value: string) =>
+      ({
+        id,
+        subjectId,
+        category,
+        field: category,
+        value,
+        provenance: [provenance],
+      }) as CanonicalCandidateProfileFactResult;
+    const subjectFacts = [
+      fact("a1", "s-agency", "employer", "Agency"),
+      fact("a2", "s-agency", "date", "2010 to 2013"),
+      fact("b1", "s-bank", "role", "Engineer"),
+      fact("b2", "s-bank", "employer", "Bank"),
+      fact("b3", "s-bank", "date", "Oct 2010"),
+      fact("b4", "s-bank", "date", "May 2013"),
+      fact("b5", "s-bank", "date", "He stayed on the payroll until 2020."),
+      fact("b6", "s-bank", "role", "he became lead"),
+      fact("c1", "s-later", "role", "Lead"),
+      fact("c2", "s-later", "date", "Jun 2024 to present"),
+      fact("d1", "s-project", "project", "**Orbit**, a settlement protocol. Solidity, Foundry."),
+    ];
+    const entry = (id: string, subjectId: string) => ({
+      id,
+      subjectId,
+      roleFactIds: ["x"],
+      action: { value: id },
+      part: { value: "contributed" as const },
+      skills: [],
+      strength: "activity-only" as const,
+    });
+    const groups = ledgerRoleGroups(
+      [
+        entry("e1", "s-agency"),
+        entry("e2", "s-project"),
+        entry("e3", "s-bank"),
+        entry("e4", "s-later"),
+      ],
+      subjectFacts,
+    );
+    expect(groups.map((group) => [group.title, group.entries.map(({ id }) => id)])).toEqual([
+      ["Lead · Jun 2024 to present", ["e4"]],
+      ["Engineer · Bank · Oct 2010 to May 2013", ["e1", "e3"]],
+      ["Orbit", ["e2"]],
+    ]);
+  });
+
+  it("hides an inferred contributed part and drops emphasis marks", () => {
+    expect(ledgerPartWorthShowing({ value: "contributed" })).toBe(false);
+    expect(ledgerPartWorthShowing({ value: "contributed", quote: "I helped" })).toBe(true);
+    expect(ledgerPartWorthShowing({ value: "led" })).toBe(true);
+    expect(plainLedgerText("Built **Resonate**  alone")).toBe("Built Resonate alone");
+  });
+
   it("shows quotes for quoted values and labels inferred ones", () => {
     const html = render();
     expect(html).toContain("Platform lead · Acme");
@@ -120,6 +184,8 @@ describe("the accomplishment ledger on the career profile", () => {
       view: { stale: false, reviewedVersion: 3, build: { status: "pending" } },
     });
     expect(html).toContain("Listing your accomplishments.");
+    expect(html).toContain("you can leave this page");
+    expect(html).toContain('class="profile-generation-spinner"');
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>List my accomplishments/u);
   });
 
@@ -232,5 +298,20 @@ describe("correcting the ledger on the career profile", () => {
         corrections: [{ kind: "correct", entryId: "e1", field: "skills", value: "x" }],
       }),
     ).toBe(undefined);
+  });
+});
+
+describe("reading a pending build again", () => {
+  it("keeps reading for about 30 minutes, often at first", () => {
+    expect(ledgerPendingReadDelayMs(0)).toBe(5_000);
+    expect(ledgerPendingReadDelayMs(12)).toBe(15_000);
+    let waited = 0;
+    let reads = 0;
+    for (let delay = ledgerPendingReadDelayMs(reads); delay !== undefined; reads += 1) {
+      waited += delay;
+      delay = ledgerPendingReadDelayMs(reads + 1);
+    }
+    expect(waited).toBeGreaterThanOrEqual(30 * 60_000);
+    expect(waited).toBeLessThan(31 * 60_000);
   });
 });

@@ -48,39 +48,33 @@ describe("Show everything", () => {
 });
 
 describe("the Display setting in Settings", () => {
-  it("shows all three ways of working as choice cards, the current one marked, with no checkbox", () => {
+  it("shows all three ways of working in one row, the current one pressed, with no checkbox", () => {
     const html = withMode("everything", <DisplaySetting />);
     expect(html).toContain('<h3 id="display-setting-heading">Display</h3>');
     expect(html).toContain(
-      'aria-pressed="false"><span class="display-choice-option-title"><strong>Guide me step by step</strong></span>',
+      '<section class="display-setting settings-row" aria-labelledby="display-setting-heading">',
     );
-    expect(html).toContain(
-      'aria-pressed="false"><span class="display-choice-option-title"><strong>Simple</strong></span>',
-    );
-    expect(html).toContain(
-      'aria-pressed="true"><span class="display-choice-option-title"><strong>Show everything</strong><span class="meta-chip">Current</span>',
-    );
-    expect(html).toContain("Technical choices stay folded under Advanced options.");
-    expect(html).not.toContain(">Change</button>");
-    expect(html).not.toContain("Keep as it is");
+    expect(html).toContain('aria-pressed="false">Guide me step by step</button>');
+    expect(html).toContain('aria-pressed="false">Simple</button>');
+    expect(html).toContain('aria-pressed="true">Show everything</button>');
     expect(html).not.toContain('type="checkbox"');
   });
 
-  it("says where the current way of working shows", () => {
+  it("says what the current way of working does", () => {
     expect(withMode("guided", <DisplaySetting />)).toContain(
-      "the Getting started list or a one-line hint on Home",
+      "We show one thing to do at a time and explain each screen.",
     );
-    expect(withMode(null, <DisplaySetting />)).toContain("every folded section is closed");
+    expect(withMode(null, <DisplaySetting />)).toContain(
+      "Technical choices stay folded under Advanced options.",
+    );
     expect(withMode("everything", <DisplaySetting />)).toContain(
-      "every folded section is open, on this screen too",
+      "Every folded section starts open, so nothing is a click away.",
     );
   });
 
   it("marks Simple as current for a person who never chose", () => {
     const html = withMode(null, <DisplaySetting />);
-    expect(html).toContain(
-      'aria-pressed="true"><span class="display-choice-option-title"><strong>Simple</strong>',
-    );
+    expect(html).toContain('aria-pressed="true">Simple</button>');
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
   });
 

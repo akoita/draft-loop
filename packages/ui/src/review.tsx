@@ -28,8 +28,10 @@ import { approvalSetAside } from "./approval-set-aside-model.js";
 import { AutopilotToggle } from "./autopilot-toggle.js";
 import { CompareSplitHandle, useCompareSplit } from "./compare-split.js";
 import { countedNouns } from "./counted-nouns.js";
+import { relevanceScope } from "./coverage-kinds.js";
 import { RequirementCoveragePanel } from "./coverage-panel.js";
 import { DisplayFold, useDisplayFold } from "./display-fold.js";
+import { useDisplayPreference } from "./display-preference.js";
 import { savingEditsBlocker, useDraftEditBuffer } from "./draft-edit-buffer.js";
 import { BlockRedline, type DraftBlockPair, pairDraftSections } from "./draft-redline.js";
 import { DraftVersionActions } from "./draft-version-actions.js";
@@ -87,6 +89,7 @@ import {
   type JobRequirementsExtractionBinding,
 } from "./job-requirements-extraction.js";
 import {
+  isConfirmedCoverageGap,
   knownGapReadinessOverride,
   MARK_KNOWN_GAPS_NOTE,
   markKnownGapsLabel,
@@ -106,6 +109,7 @@ import {
   reviewFindingSummary,
   roundLimitRecoveryRequired,
 } from "./model.js";
+import { NewReviewOffer } from "./new-review-offer.js";
 import { OpportunityBriefReviewAction } from "./opportunity-brief-review.js";
 import { ReviewProfileSuggestionsPrompt } from "./profile-fact-suggestions.js";
 import {
@@ -116,8 +120,12 @@ import {
 } from "./provider-recovery.js";
 import type { ProviderSignInReadiness } from "./provider-sign-in-readiness.js";
 import { formatReadinessBlockers } from "./readiness-blocker-groups.js";
+import { reviewChord } from "./review-chords.js";
 import type { PendingReviewAction } from "./review-dispatch.js";
+import { reviewEndBox, reviewEndBoxListsGaps, reviewEndBoxText } from "./review-end-box.js";
+import { ReviewEndBoxView } from "./review-end-box-view.js";
 import {
+  compactReadinessBlockers,
   footerBlocker,
   MISSING_EXPORT_LABEL,
   ReviewFooter,
@@ -125,6 +133,7 @@ import {
 } from "./review-footer.js";
 import { noDraftGuidance } from "./review-no-draft.js";
 import { PanelToggle, RunTimeline, useCollapsedReviewPanels } from "./review-panels.js";
+import { reviewRunEnding } from "./review-run-ending.js";
 import {
   canStartNewReview,
   hostRetrying,
@@ -174,6 +183,11 @@ import { RunSwitcher } from "./run-switcher.js";
 import { ScreenHint } from "./screen-hint.js";
 import { sendVerdict } from "./send-verdict.js";
 import { SidePanelHandle, SidePanelToggle, useSidePanelWidth } from "./side-panel-width.js";
+import { redakloopDecides, takesSimplePath } from "./simple-path.js";
+import { useDownloadAfterApproval } from "./simple-path-export.js";
+import { useAutoAcceptBrief } from "./simple-path-requirements.js";
+import { useResumeWhenFree } from "./simple-path-resume.js";
+import { type LoadTakenOut, TakenOutList, useTakenOut } from "./simple-path-taken-out.js";
 import { StartAdvancedOptions } from "./start-advanced-options.js";
 import { revealStartTarget, StartChecklistView, startActionTargets } from "./start-checklist.js";
 import {
@@ -251,6 +265,8 @@ interface ReviewWorkspaceProps {
   readonly onLoadRunTrace?: LoadRunTrace;
   /** Saves the run's findings report as a file (#3423); without it there is no Download report. */
   readonly onDownloadFindingsReport?: DownloadFindingsReport;
+  /** Reads what the simple path took out of the CV (#3620); without it there is no list. */
+  readonly onLoadTakenOut?: LoadTakenOut;
   /** Reads which evidence supports each requirement of a run, for Run details. */
   readonly onLoadRunRequirementEvidence?: LoadRunRequirementEvidence;
   readonly errorMessage?: string | null;
@@ -473,14 +489,25 @@ export function findingQueueFilterCount(
   }
 }
 
+/**
+ * Where the queue opens. On the simple path (#3621) it opens on the blocking findings, the ones
+ * only the person can settle once autopilot stops; the warnings wait behind their own filter.
+ */
 export function initialFindingQueueState(
   findings: readonly ReviewFinding[],
+  focusBlocking = false,
 ): InitialFindingQueueState {
-  const filter = defaultFindingQueueFilter(findings);
+  const fallback = defaultFindingQueueFilter(findings);
+  const filter =
+    focusBlocking && fallback === "needs-action" && findingQueueCounts(findings).blocking > 0
+      ? "blocking"
+      : fallback;
   return {
     filter,
     expandedFindingId:
-      filter === "needs-action" ? (filterFindingQueue(findings, filter)[0]?.id ?? null) : null,
+      filter === "needs-action" || filter === "blocking"
+        ? (filterFindingQueue(findings, filter)[0]?.id ?? null)
+        : null,
   };
 }
 
@@ -945,6 +972,7 @@ export function ReviewWorkspace({
   onSaveJobCopy,
   onLoadRunTrace,
   onDownloadFindingsReport,
+  onLoadTakenOut,
   onLoadRunRequirementEvidence,
   errorMessage,
   startDisabledReason = null,
@@ -999,6 +1027,21 @@ export function ReviewWorkspace({
       : withLatestBriefRefresh(jobRequirements, refreshLatestBrief);
   const briefOperations =
     requirementsBinding === undefined ? undefined : briefOperationsOf(requirementsBinding);
+  // On the simple path Redakloop reads the job ad and accepts its requirements (#3600).
+  const { preference: displayPreference } = useDisplayPreference();
+  const extractsBrief = redakloopDecides(displayPreference.mode, "requirements-extract");
+  useAutoAcceptBrief(
+    latestBrief,
+    briefOperations,
+    redakloopDecides(displayPreference.mode, "requirements-accept") && !readOnly,
+    () => requirementsBinding?.onBriefChanged?.(),
+  );
+  // On the simple path Approve also downloads the CV as a Modern PDF (#3603).
+  useDownloadAfterApproval(
+    state,
+    redakloopDecides(displayPreference.mode, "export-format") && approvalOpen,
+    onAction,
+  );
   const [rawJobChoice, setRawJobChoice] = useState<string | null>(null);
   const [extractionSignal, setExtractionSignal] = useState(0);
   const findingSummary = reviewFindingSummary(state);
@@ -1182,9 +1225,37 @@ export function ReviewWorkspace({
     revealRunPanelRequested.current = false;
     showRunPanel();
   }, [runInProgress, showRunPanel]);
+  const endBox = reviewEndBox({
+    simplePath: takesSimplePath(displayPreference.mode) && approvalOpen,
+    state: state.state,
+    hasArtifact,
+    reviewComplete: state.reviewComplete,
+    working: reviewWorking,
+    approved: state.approval === "approved",
+    findings: state.findings,
+    readiness: approvalReadiness,
+    ending: reviewRunEnding(state),
+    checkedVersion: state.checkedVersion ?? null,
+  });
+  // The box lists the confirmed gaps as things to prepare for (#3638), so the queue leaves them out.
+  const queueFindings = useMemo(
+    () =>
+      reviewEndBoxListsGaps(endBox)
+        ? state.findings.filter((finding) => !isConfirmedCoverageGap(finding))
+        : state.findings,
+    [endBox, state.findings],
+  );
+  const focusBlocking = takesSimplePath(displayPreference.mode);
+  const takenOut = useTakenOut(
+    onLoadTakenOut,
+    state.runId,
+    state.round,
+    redakloopDecides(displayPreference.mode, "unsupported-claims") &&
+      (state.state === "awaiting-approval" || state.approval === "approved"),
+  );
   const initialQueueState = useMemo(
-    () => initialFindingQueueState(state.findings),
-    [state.findings],
+    () => initialFindingQueueState(queueFindings, focusBlocking),
+    [queueFindings, focusBlocking],
   );
   const [findingFilter, setFindingFilter] = useState<FindingQueueFilter>(
     () => initialQueueState.filter,
@@ -1309,7 +1380,7 @@ export function ReviewWorkspace({
   }, [state.artifact, state.findings]);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [confirmedPolicyFingerprint, setConfirmedPolicyFingerprint] = useState<string | null>(null);
-  const queueCounts = findingQueueCounts(state.findings);
+  const queueCounts = findingQueueCounts(queueFindings);
   // Whether a critique has judged the current draft; before it, there is nothing to resolve.
   const critiqued = hasArtifact && state.reviewComplete;
   const { selected: chosenWorkTab, select: selectWorkTab } = useReviewWorkTab(
@@ -1341,11 +1412,17 @@ export function ReviewWorkspace({
     tab?.focus();
   };
   const [coverageCardsShown, setCoverageCardsShown] = useState(false);
-  const filteredFindings = filterFindingQueue(state.findings, findingFilter);
+  const filteredFindings = filterFindingQueue(queueFindings, findingFilter);
   const findingDecisionPending = pendingReviewAction?.action === "finding-decision";
   // An approved run shows its finding decisions as they were recorded; the host refuses new ones.
+  // An approved run shows its decisions as recorded, and a run that stopped before approval takes
+  // none (the host refuses them, #3639), so neither offers the decision buttons.
   const findingDecisionsOpen =
-    approvalOpen && state.state !== "approved" && state.state !== "exported";
+    approvalOpen &&
+    state.state !== "approved" &&
+    state.state !== "exported" &&
+    state.state !== "stopped" &&
+    state.state !== "budget-exhausted";
   const findingDecisionsLocked = !findingDecisionsOpen || findingDecisionPending;
   const bulkDecisionAvailable =
     findingDecisionsOpen &&
@@ -1358,10 +1435,78 @@ export function ReviewWorkspace({
     decisionContext,
   );
   const knownGapIds =
-    findingDecisionsOpen && onMarkKnownGaps !== undefined
+    findingDecisionsOpen && onMarkKnownGaps !== undefined && !reviewEndBoxListsGaps(endBox)
       ? pendingConfirmedGapIds(state.findings)
       : [];
   const knownGapsLabel = markKnownGapsLabel(knownGapIds.length);
+  // On the simple path one "What now" box ends the review (#3637): confirmed gaps never block,
+  // so its Approve settles them as known gaps, then approves once those decisions are saved.
+  const approveAfterGaps = useRef(false);
+  useEffect(() => {
+    if (!approveAfterGaps.current || pendingReviewAction !== null) return;
+    approveAfterGaps.current = false;
+    if (pendingConfirmedGapIds(state.findings).length === 0 && canApprove) approveArtifact();
+  }, [pendingReviewAction, state.findings, canApprove, approveArtifact]);
+  const endBoxPendingGaps = endBox?.kind === "ready" ? endBox.pendingGapIds : [];
+  const endBoxDisabled =
+    endBox === null
+      ? true
+      : endBox.kind === "ready"
+        ? draftEdits.unsaved ||
+          (endBoxPendingGaps.length > 0
+            ? !findingDecisionsOpen || onMarkKnownGaps === undefined
+            : !canApprove)
+        : endBox.kind === "checks"
+          ? !canOverrideReadiness
+          : false;
+  const runEndBoxAction = (): void => {
+    if (endBox === null) return;
+    if (endBox.kind === "points") {
+      setFindingFilter("blocking");
+      setSidePanelCollapsed(false);
+      return;
+    }
+    if (endBox.kind === "checks") {
+      expandGate();
+      setReadinessOverrideOpen(true);
+      return;
+    }
+    if (endBox.kind === "ended") {
+      if (endBox.main === "open-for-approval") onAction({ type: "resume" });
+      // The host brings back the run's last checked version (#3686).
+      if (endBox.main === "return-to-checked") onAction({ type: "recover-to-review" });
+      return;
+    }
+    if (endBoxPendingGaps.length > 0 && onMarkKnownGaps !== undefined) {
+      approveAfterGaps.current = true;
+      onMarkKnownGaps(endBoxPendingGaps);
+      return;
+    }
+    approveArtifact();
+  };
+  // The footer agrees with the box: a draft blocked only by confirmed gaps reads as ready.
+  // Only where the gate would contradict it: confirmed gaps it settles, or a run that ended.
+  const endBoxBlocker =
+    endBox?.kind === "ready" && reviewEndBoxListsGaps(endBox)
+      ? {
+          kind: "ready" as const,
+          text: reviewEndBoxText(endBox, false).title,
+          tone: "safe" as const,
+        }
+      : endBox?.kind === "ended"
+        ? {
+            kind: "waiting" as const,
+            text: reviewEndBoxText(endBox, false).title,
+            tone: "neutral" as const,
+          }
+        : // The box names the failing checks in plain words; their codes stay under Details (#3650).
+          endBox?.kind === "checks"
+          ? {
+              kind: "final-checks" as const,
+              text: reviewEndBoxText(endBox, false).title,
+              tone: "warning" as const,
+            }
+          : null;
   const previousNeedsActionCount = useRef(queueCounts.needsAction);
   const policyConfirmed =
     confirmedPolicyFingerprint === state.providerTransmissionPreflight.fingerprint;
@@ -1369,6 +1514,23 @@ export function ReviewWorkspace({
     !state.providerTransmissionPreflight.required ||
     state.providerTransmissionPreflight.acknowledged;
   const retryRemainingMs = retryWaitMs(state.providerFailure?.retryNotBefore ?? null, nowMs);
+  const resumeRun = useCallback(() => onAction({ type: "resume" }), [onAction]);
+  useResumeWhenFree(
+    {
+      runId: state.runId,
+      round: state.round,
+      executionStatus: state.execution.status,
+      retryReady:
+        state.providerFailure?.availableActions.includes("retry") === true && retryRemainingMs <= 0,
+      step: state.providerFailure?.step ?? null,
+    },
+    // Restarting is shared (#3596): free resumes happen on their own, anything paid still asks.
+    takesSimplePath(displayPreference.mode) &&
+      !readOnly &&
+      transmissionReady &&
+      pendingReviewAction === null,
+    resumeRun,
+  );
   const gateConditions: readonly { id: string; label: string; met: boolean }[] = [
     { id: "draft", label: t`Draft artifact produced`, met: hasArtifact },
     // `reviewComplete` measures that a critique finished, not that it was
@@ -1421,24 +1583,25 @@ export function ReviewWorkspace({
 
     findingQueueContext.current = nextContext;
     previousNeedsActionCount.current = queueCounts.needsAction;
-    const nextQueueState = initialFindingQueueState(state.findings);
+    const nextQueueState = initialFindingQueueState(queueFindings, focusBlocking);
     setFindingFilter(nextQueueState.filter);
     setExpandedFindingId(nextQueueState.expandedFindingId);
     setOverrideEditingFindingId(null);
     setEditedBlockIds(new Set());
     setEditingBlockId(null);
     findingDecisionRequest.current = null;
-  }, [queueCounts.needsAction, state.findings, state.runId, state.workspaceId]);
+  }, [focusBlocking, queueCounts.needsAction, queueFindings, state.runId, state.workspaceId]);
 
   useEffect(() => {
     const previousCount = previousNeedsActionCount.current;
     previousNeedsActionCount.current = queueCounts.needsAction;
     if (previousCount !== 0 || queueCounts.needsAction === 0) return;
 
-    setFindingFilter("needs-action");
-    setExpandedFindingId(filterFindingQueue(state.findings, "needs-action")[0]?.id ?? null);
+    const arrived = initialFindingQueueState(queueFindings, focusBlocking);
+    setFindingFilter(arrived.filter);
+    setExpandedFindingId(arrived.expandedFindingId);
     setOverrideEditingFindingId(null);
-  }, [queueCounts.needsAction, state.findings]);
+  }, [focusBlocking, queueCounts.needsAction, queueFindings]);
 
   useEffect(() => {
     if (!findingDecisionPending && findingDecisionRequest.current !== null) {
@@ -1447,7 +1610,7 @@ export function ReviewWorkspace({
       findingDecisionRequest.current = null;
       if (updatedFinding?.decision !== request.decision) return;
 
-      const visibleFindings = filterFindingQueue(state.findings, findingFilter);
+      const visibleFindings = filterFindingQueue(queueFindings, findingFilter);
       const nextFindingId = nextActionableFindingId(visibleFindings, request.findingId);
       setExpandedFindingId(nextFindingId);
       setOverrideEditingFindingId(null);
@@ -1455,7 +1618,7 @@ export function ReviewWorkspace({
         findingSummaryButtonRefs.current.get(nextFindingId)?.focus();
       }
     }
-  }, [findingDecisionPending, findingFilter, state.findings]);
+  }, [findingDecisionPending, findingFilter, queueFindings, state.findings]);
 
   useEffect(() => {
     if (findingFilter === "needs-action" && queueCounts.needsAction === 0) {
@@ -1598,7 +1761,7 @@ export function ReviewWorkspace({
   // finding runs through the same three calls and lands the reviewer in the same place.
   const revealFindingInQueue = useCallback(
     (findingId: string, target: "summary" | "override" = "summary"): void => {
-      const visible = filterFindingQueue(state.findings, findingFilter).some(
+      const visible = filterFindingQueue(queueFindings, findingFilter).some(
         (finding) => finding.id === findingId,
       );
       if (!visible) setFindingFilter("needs-action");
@@ -1607,7 +1770,7 @@ export function ReviewWorkspace({
       setActiveFindingId(findingId);
       queueFocusRequest.current = { findingId, target };
     },
-    [expandFindings, findingFilter, state.findings],
+    [expandFindings, findingFilter, queueFindings],
   );
 
   // One decision path for both views: the same action, the same "advance to the next
@@ -1696,8 +1859,12 @@ export function ReviewWorkspace({
         return;
       }
 
-      if (event.altKey || event.metaKey) {
-        if (event.key === "a" || event.key === "A") {
+      // Cmd chords belong to the browser (select all, reload, print), and Alt chords are read by
+      // physical key, since Option+A types "å" on a Mac.
+      if (event.metaKey) return;
+      if (event.altKey) {
+        const chord = reviewChord(event);
+        if (chord === "approve") {
           if (canApprove) {
             event.preventDefault();
             approveArtifact();
@@ -1705,7 +1872,7 @@ export function ReviewWorkspace({
             event.preventDefault();
             revealApprovalGate();
           }
-        } else if (event.key === "r" || event.key === "R") {
+        } else if (chord === "revision") {
           if (
             state.state === "awaiting-approval" &&
             state.reviewComplete &&
@@ -1715,12 +1882,12 @@ export function ReviewWorkspace({
             event.preventDefault();
             requestRevision();
           }
-        } else if (event.key === "e" || event.key === "E") {
+        } else if (chord === "export") {
           if (canExport) {
             event.preventDefault();
             onAction(exportReviewAction(exportFormat, exportTemplate));
           }
-        } else if (event.key === "p" || event.key === "P") {
+        } else if (chord === "preview") {
           if (canExport && loadExportPreview !== undefined) {
             event.preventDefault();
             setExportPreviewOpen(true);
@@ -1732,7 +1899,7 @@ export function ReviewWorkspace({
       // A half-typed rationale owns the queue until it is saved or abandoned.
       if (event.ctrlKey || event.shiftKey || overrideEditingFindingId !== null) return;
 
-      const queue = filterFindingQueue(state.findings, findingFilter);
+      const queue = filterFindingQueue(queueFindings, findingFilter);
       if (queue.length === 0) return;
       // A folded queue shows no current finding, so no letter may decide one. Moving through
       // the queue unfolds it instead; the next move lands on a finding the reviewer can see.
@@ -1847,8 +2014,8 @@ export function ReviewWorkspace({
     requestRevision,
     revealApprovalGate,
     revealFindingInQueue,
+    queueFindings,
     state.approval,
-    state.findings,
     state.reviewComplete,
     roundLimitReached,
     state.state,
@@ -2261,7 +2428,12 @@ export function ReviewWorkspace({
 
   const renderStartConfirmation = () => {
     if (pendingStart === null) return null;
-    const action = pendingStart;
+    // On the simple path the run revises on its own (#3602); Show everything keeps the setting.
+    const turnsAutopilotOn =
+      redakloopDecides(displayPreference.mode, "autopilot") && state.setup.autopilot !== true;
+    const action: typeof pendingStart = turnsAutopilotOn
+      ? { ...pendingStart, autopilot: true }
+      : pendingStart;
     const { onStart, onCancel } = startConfirmationHandlers(
       action,
       onAction,
@@ -2285,7 +2457,9 @@ export function ReviewWorkspace({
         onStart={onStart}
         onCancel={onCancel}
         changeModelsAction={modelSettingsAction}
+        {...(modelPairChoice === undefined ? {} : { modelChoice: modelPairChoice(false) })}
         applicationId={startApplicationId}
+        turnsAutopilotOn={turnsAutopilotOn}
         {...(applyModelPreset === undefined ? {} : { applyModelPreset })}
       />
     );
@@ -2588,6 +2762,7 @@ export function ReviewWorkspace({
               key={requirementsBinding.workspaceId}
               binding={requirementsBinding}
               openSignal={extractionSignal}
+              automatic={extractsBrief && latestBrief === null && !readOnly}
             />
           </div>
         ) : null}
@@ -3066,8 +3241,46 @@ export function ReviewWorkspace({
             ? renderProviderTransmissionPreflight()
             : null}
 
+          {endBox === null || comparing ? null : (
+            <ReviewEndBoxView
+              box={endBox}
+              downloads={redakloopDecides(displayPreference.mode, "export-format")}
+              busy={pendingReviewAction !== null}
+              disabled={endBoxDisabled}
+              onAction={runEndBoxAction}
+              checkReasons={
+                endBox.kind === "checks" && approvalReadiness !== null
+                  ? compactReadinessBlockers(
+                      approvalReadiness.blockers,
+                      relevanceScope(state.coverage),
+                    )
+                  : []
+              }
+              setAside={
+                readOnly || endBox.kind !== "ended" || state.setAside === undefined
+                  ? null
+                  : {
+                      value: state.setAside,
+                      onChange: (aside) => onAction({ type: "set-aside", aside }),
+                    }
+              }
+              newReview={
+                readOnly || endBox.kind !== "ended"
+                  ? null
+                  : {
+                      disabled:
+                        !transmissionReady ||
+                        startDisabledReason !== null ||
+                        pendingReviewAction !== null,
+                      pending: pendingReviewAction?.action === "start",
+                      blockedReason: startDisabledReason,
+                      onStart: () => requestStart({ type: "start" }),
+                    }
+              }
+            />
+          )}
           <section
-            hidden={comparing}
+            hidden={comparing || endBox !== null}
             className={`validation-banner validation-${reviewWorking ? "in-progress" : findingSummary.status}`}
             aria-label={t`validation status`}
             role="status"
@@ -3118,8 +3331,26 @@ export function ReviewWorkspace({
             ref={reviewColumnRef}
           >
             {/* The hint waits for a draft and a paused review: decisions first, then the export. */}
-            {hasArtifact && !reviewWorking ? (
+            {hasArtifact && !reviewWorking && endBox === null ? (
               <ScreenHint screen={state.approval === "approved" ? "approved" : "review"} />
+            ) : null}
+            {!readOnly &&
+            !reviewWorking &&
+            endBox === null &&
+            (state.state === "approved" || state.state === "exported") ? (
+              <NewReviewOffer
+                author={state.providerTransmissionPreflight.author.model}
+                critic={state.providerTransmissionPreflight.critic.model}
+                disabled={
+                  !transmissionReady ||
+                  startDisabledReason !== null ||
+                  pendingReviewAction !== null ||
+                  !canStartNewReview(state)
+                }
+                pending={pendingReviewAction?.action === "start"}
+                blockedReason={startDisabledReason}
+                onStart={() => requestStart({ type: "start" })}
+              />
             ) : null}
             <div className="doc-toolbar">
               <div className="section-heading">
@@ -3557,7 +3788,11 @@ export function ReviewWorkspace({
             <RunTrustWarning independentReview={state.providerExposure.independentReview} />
 
             <ReviewWorkTabs
-              next={nextStepLine(state, gateBlocker, approvalReadiness)}
+              next={
+                endBox === null || endBoxBlocker === null
+                  ? nextStepLine(state, gateBlocker, approvalReadiness)
+                  : reviewEndBoxText(endBox, false).title
+              }
               onNext={
                 !readOnly && nextStepOpensRunDetails(state, gateBlocker)
                   ? openRunDetails
@@ -3583,7 +3818,7 @@ export function ReviewWorkspace({
                     <p className="finding-progress" role="status" aria-live="polite">
                       {findingProgressLine({
                         resolved: queueCounts.resolved,
-                        total: state.findings.length,
+                        total: queueFindings.length,
                         needsAction: queueCounts.needsAction,
                         runInProgress,
                         critiqued,
@@ -3668,7 +3903,7 @@ export function ReviewWorkspace({
                     {directFindingDecisions.map((decision) => {
                       const targetIds = bulkDecisionTargetsForDecision(
                         state.findings,
-                        bulkFindingDecisionTargets(state.findings, findingFilter, decision),
+                        bulkFindingDecisionTargets(queueFindings, findingFilter, decision),
                         decision,
                         decisionContext,
                       );
@@ -3925,41 +4160,50 @@ export function ReviewWorkspace({
                     );
                   })}
                 </section>
-                {/* The keys, written down. A shortcut nobody can see is a shortcut nobody uses. */}
-                <footer className="finding-hints">
-                  <span className="finding-hint">
-                    <kbd>J</kbd>
-                    <kbd>K</kbd> {t`move`}
-                  </span>
-                  <span className="finding-hint">
-                    <kbd>Enter</kbd> {t`open`}
-                  </span>
-                  <span className="finding-hint">
-                    <kbd>A</kbd> {t`accept`}
-                  </span>
-                  <span className="finding-hint">
-                    <kbd>R</kbd> {t`reject`}
-                  </span>
-                  <span className="finding-hint">
-                    <kbd>D</kbd> {t`defer`}
-                  </span>
-                  <span className="finding-hint">
-                    <kbd>O</kbd> {t`override`}
-                  </span>
-                  <span className="finding-hint">
-                    <kbd>Esc</kbd> {t`close`}
-                  </span>
-                  <button
-                    className="finding-hint finding-hint-command"
-                    type="button"
-                    aria-keyshortcuts="Control+K Meta+K"
-                    title={t`Open the command palette`}
-                    onClick={openPalette}
-                  >
-                    <kbd>Ctrl/⌘</kbd>
-                    <kbd>K</kbd> {t`commands`}
-                  </button>
-                </footer>
+                {/* The keys, written down but folded: one quiet line for most reviewers, the whole
+                    list for those who triage from the keyboard. Touch screens have no keys to list. */}
+                <details className="finding-hints">
+                  <summary className="finding-hints-toggle">{t`Keyboard shortcuts`}</summary>
+                  <div className="finding-hints-list">
+                    <span className="finding-hint">
+                      <kbd>J</kbd>
+                      <kbd>K</kbd> {t`move`}
+                    </span>
+                    <span className="finding-hint">
+                      <kbd>Enter</kbd> {t`open`}
+                    </span>
+                    {/* A run that takes no decisions answers none of these keys, so it lists none. */}
+                    {findingDecisionsOpen ? (
+                      <>
+                        <span className="finding-hint">
+                          <kbd>A</kbd> {t`accept`}
+                        </span>
+                        <span className="finding-hint">
+                          <kbd>R</kbd> {t`reject`}
+                        </span>
+                        <span className="finding-hint">
+                          <kbd>D</kbd> {t`defer`}
+                        </span>
+                        <span className="finding-hint">
+                          <kbd>O</kbd> {t`override`}
+                        </span>
+                      </>
+                    ) : null}
+                    <span className="finding-hint">
+                      <kbd>Esc</kbd> {t`close`}
+                    </span>
+                    <button
+                      className="finding-hint finding-hint-command"
+                      type="button"
+                      aria-keyshortcuts="Control+K Meta+K"
+                      title={t`Open the command palette`}
+                      onClick={openPalette}
+                    >
+                      <kbd>Ctrl/⌘</kbd>
+                      <kbd>K</kbd> {t`commands`}
+                    </button>
+                  </div>
+                </details>
               </div>
             </section>
 
@@ -3990,6 +4234,8 @@ export function ReviewWorkspace({
             />
           )}
 
+          <TakenOutList claims={takenOut} />
+
           {/* The gate lives in the footer: its blocker line, actions and Details stay on screen
               however long the queue above them grows. */}
           <ReviewFooter
@@ -3998,7 +4244,7 @@ export function ReviewWorkspace({
                 ? comparingRunsBlocker()
                 : draftEdits.unsaved && draftEditable
                   ? savingEditsBlocker()
-                  : gateBlocker
+                  : (endBoxBlocker ?? gateBlocker)
             }
             readOnly={!approvalOpen}
             runningRound={
@@ -4034,6 +4280,8 @@ export function ReviewWorkspace({
                 <p className="warning-copy">
                   {runStatusLine?.label}. {runStatusLine?.detail}
                 </p>
+              ) : endBox !== null && endBoxBlocker !== null ? (
+                <p className="setup-note">{reviewEndBoxText(endBox, false).detail}</p>
               ) : blockingFindings.length > 0 ? (
                 <p className="warning-copy">
                   {state.approval === "approved"
@@ -4096,10 +4344,17 @@ export function ReviewWorkspace({
                   }
                 : null
             }
-            approve={{
-              disabled: !canApprove || pendingReviewAction !== null,
-              onApprove: approveArtifact,
-            }}
+            approve={
+              endBox?.kind === "ready" && endBoxBlocker !== null
+                ? {
+                    disabled: endBoxDisabled || pendingReviewAction !== null,
+                    onApprove: runEndBoxAction,
+                  }
+                : {
+                    disabled: !canApprove || pendingReviewAction !== null,
+                    onApprove: approveArtifact,
+                  }
+            }
             setAside={
               setAside === null
                 ? null
@@ -4120,6 +4375,7 @@ export function ReviewWorkspace({
                     onReasonChange: (reason) =>
                       setReadinessOverrideDraft({ key: readinessOverrideKey, reason }),
                     disabled: pendingReviewAction !== null,
+                    pending: pendingReviewAction?.action === "approve",
                     onSubmit: (reason) =>
                       onAction({ type: "approve", readinessOverrideRationale: reason }),
                   }

@@ -14,6 +14,8 @@ import {
   type AuthorCvSelection,
   authorCvSelection,
   keptEntries,
+  type LedgerOmissionEntry,
+  ledgerOmissionEntries,
   type MustIncludeEntry,
   mustIncludeEntries,
 } from "./cv-selection-author-input.js";
@@ -61,7 +63,7 @@ export interface RunCvSelectionHook {
   /** Every kept entry of that selection, for the thin-draft comparison (#3573). */
   readonly kept: (runId: string) => readonly MustIncludeEntry[] | undefined;
   /** The ledger's entries the CV may use, for omission identity (#3581). */
-  readonly ledgerEntries: (runId: string) => readonly MustIncludeEntry[] | undefined;
+  readonly ledgerEntries: (runId: string) => readonly LedgerOmissionEntry[] | undefined;
 }
 
 export interface RunCvSelectionHookDependencies {
@@ -95,7 +97,7 @@ async function selectForRun(
   readonly author?: AuthorCvSelection;
   readonly mustInclude?: readonly MustIncludeEntry[];
   readonly kept?: readonly MustIncludeEntry[];
-  readonly ledgerEntries?: readonly MustIncludeEntry[];
+  readonly ledgerEntries?: readonly LedgerOmissionEntry[];
 }> {
   const none = (reason: CvSelectionAbsence) => ({ record: { status: "none" as const, reason } });
   const reference = deps.context.candidateProfileReference;
@@ -138,9 +140,10 @@ async function selectForRun(
     ...(author === undefined ? {} : { author }),
     mustInclude: mustIncludeEntries(computed.selection, ledger.entries),
     kept: keptEntries(computed.selection, ledger.entries),
-    ledgerEntries: ledger.entries
-      .filter(ledgerEntryUsableOnCv)
-      .map(({ id, action }) => ({ id, action })),
+    ledgerEntries: ledgerOmissionEntries(
+      computed.selection,
+      ledger.entries.filter(ledgerEntryUsableOnCv),
+    ),
   };
 }
 
@@ -154,7 +157,7 @@ export function runCvSelectionHook(
   const forAuthor = new Map<string, AuthorCvSelection>();
   const mustInclude = new Map<string, readonly MustIncludeEntry[]>();
   const kept = new Map<string, readonly MustIncludeEntry[]>();
-  const ledgerEntries = new Map<string, readonly MustIncludeEntry[]>();
+  const ledgerEntries = new Map<string, readonly LedgerOmissionEntry[]>();
   const run = async (runId: string, call: GradeCall, signal?: AbortSignal) => {
     let outcome: Awaited<ReturnType<typeof selectForRun>>;
     try {

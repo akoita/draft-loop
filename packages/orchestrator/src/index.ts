@@ -101,6 +101,7 @@ import {
   attributeRevision,
   classifyRevisionFindings,
 } from "./finding-attribution.js";
+import { revisionBudgetReason } from "./revision-budget.js";
 
 export { omissionEvidenceId } from "./omission-finding-target.js";
 
@@ -536,6 +537,25 @@ export interface RunSnapshot {
   readonly candidateDirection?: CandidateDirection | null;
   /** The plan step before the first draft; absent on runs that do not plan. */
   readonly applicationPlan?: ApplicationPlanState | null;
+  /**
+   * The newest version a critique finished on, kept so the run can go back to it (#3684) when a
+   * newer version cannot be checked. Absent on snapshots written before it was kept.
+   */
+  readonly checkedVersion?: CheckedVersion | null;
+  /**
+   * When the person chose to leave this ended run as it is (#3687), so every screen shows it set
+   * aside; null or absent when they did not, or took it back.
+   */
+  readonly setAsideAt?: string | null;
+}
+
+/** A version the critic checked, with what its critique left for the person. */
+export interface CheckedVersion {
+  readonly round: number;
+  readonly artifact: DraftArtifact;
+  readonly findings: readonly ValidationIssue[];
+  readonly latestEvaluation: ReadinessEvaluation | null;
+  readonly scoreHistory: readonly ReadinessScoreVector[];
 }
 
 export type RunEventType =
@@ -555,7 +575,9 @@ export type RunEventType =
   | "user.exported"
   | "user.revision-requested"
   | "user.adjudicated-revision-requested"
-  | "user.round-budget-recovered";
+  | "user.round-budget-recovered"
+  | "user.returned-to-checked-version"
+  | "user.set-aside";
 
 export interface RunEventInput {
   readonly id: string;
@@ -639,6 +661,17 @@ export interface OrchestrationEngine {
   readonly stop: (runId: string) => Promise<RunSnapshot>;
   readonly recoverToReview: (runId: string) => Promise<RunSnapshot>;
   readonly recoverRoundBudget: (runId: string) => Promise<RunSnapshot>;
+  /**
+   * Make the newest checked version the run's draft again, when the current one has no finished
+   * critique (#3684), or reopen a stopped run on it (#3685): the run waits for approval on it and
+   * nothing runs or is spent. The stop itself stays a stop, so a step in flight still yields to it.
+   */
+  readonly returnToCheckedVersion: (runId: string) => Promise<RunSnapshot>;
+  /**
+   * Mark an ended run as left as it is, or take the mark back (#3687). Nothing runs; the mark
+   * only changes what the screens offer first.
+   */
+  readonly setAside: (runId: string, aside: boolean) => Promise<RunSnapshot>;
   readonly approve: (runId: string, options?: ApproveOptions) => Promise<RunSnapshot>;
   readonly markExported: (runId: string) => Promise<RunSnapshot>;
   readonly requestRevision: (
@@ -787,6 +820,69 @@ function structurallyValidCritique(output: unknown): output is Critique {
     candidate.schemaVersion === undefined &&
     candidate.artifact === undefined
   );
+}
+
+/** States a run may be set aside in: it ended, or waits on the person, before an approval. */
+const setAsideStates: ReadonlySet<RunState> = new Set([
+  "stopped",
+  "budget-exhausted",
+  "provider-error",
+  "awaiting-approval",
+]);
+
+/** The checked version a snapshot holds right after its critique finished. */
+function checkedVersionOf(snapshot: RunSnapshot): CheckedVersion | null {
+  if (snapshot.artifact === null) return null;
+  return {
+    round: snapshot.round,
+    artifact: snapshot.artifact,
+    findings: snapshot.findings,
+    latestEvaluation: snapshot.latestEvaluation,
+    scoreHistory: snapshot.scoreHistory,
+  };
+}
+
+/**
+ * The newest checked version of a run, from its kept copy or, on runs written before it was kept,
+ * from the history: the draft written in the newest round whose critique finished, and that
+ * critique's findings.
+ */
+export function newestCheckedVersion(snapshot: RunSnapshot): CheckedVersion | null {
+  if (snapshot.checkedVersion != null) return snapshot.checkedVersion;
+  const own = snapshot.executionHistory.filter(
+    (execution) =>
+      execution.runId === snapshot.runId &&
+      execution.contextSnapshotId === snapshot.contextSnapshotId &&
+      execution.status === "completed",
+  );
+  const rounds = own
+    .filter(
+      (execution) => execution.step === "critic" && structurallyValidCritique(execution.output),
+    )
+    .map((execution) => execution.round)
+    .sort((left, right) => right - left);
+  for (const round of rounds) {
+    const draft = own.findLast(
+      (execution) =>
+        execution.round === round && (execution.step === "author" || execution.step === "revision"),
+    );
+    const critique = own.findLast(
+      (execution) => execution.round === round && execution.step === "critic",
+    );
+    const artifact = draft?.output as DraftArtifact | undefined;
+    if (artifact === undefined || typeof artifact !== "object" || !("version" in artifact)) {
+      continue;
+    }
+    const output = critique?.output as Critique;
+    return {
+      round,
+      artifact,
+      findings: [...validateCritique(output), ...output.findings],
+      latestEvaluation: null,
+      scoreHistory: snapshot.scoreHistory.slice(0, round),
+    };
+  }
+  return null;
 }
 
 export function hasCompletedIndependentCritique(
@@ -1846,9 +1942,49 @@ export function createOrchestrationEngine(
       updatedAt: now,
       currentStep: null,
     };
-    await saveAndEmit(exhausted, "budget.exhausted", { reason });
+    // One save (#3639): a job that died between saving budget-exhausted and moving on left the run
+    // there for good, where nothing can approve it. The event still records the budget stop.
+    await emit(exhausted, "budget.exhausted", { reason });
     return transitionToAwaitingApproval(exhausted, reason, now);
   };
+
+  /**
+   * Whether the revision round has not started: nothing ran in it yet and the round before it was
+   * checked, so the current draft is still that checked version.
+   */
+  const revisionNotStarted = (snapshot: RunSnapshot): boolean =>
+    snapshot.artifact !== null &&
+    !snapshot.executionHistory.some(
+      (execution) => execution.runId === snapshot.runId && execution.round === snapshot.round,
+    ) &&
+    hasCompletedIndependentCritique({ ...snapshot, round: snapshot.round - 1 });
+
+  /**
+   * Stops a run on its budget before a revision it could not get checked (#3683): the run goes to
+   * approval on the version the critic last checked, instead of writing one no critique can check.
+   */
+  const keepCheckedVersion = async (
+    snapshot: RunSnapshot,
+    reason: string,
+    now: string,
+  ): Promise<RunSnapshot> => {
+    const checked = {
+      ...snapshot,
+      round: snapshot.round - 1,
+      currentStep: null,
+      readinessDecision: null,
+      approvedArtifact: null,
+    };
+    await emit(checked, "budget.exhausted", { reason, kept: "checked-version" });
+    return transitionToAwaitingApproval(checked, "revision-unaffordable", now);
+  };
+
+  /**
+   * Finishes the move to approval for a run an earlier engine left in budget-exhausted (#3639).
+   * The budget stop already happened, so nothing runs and nothing is spent.
+   */
+  const finishBudgetStop = (snapshot: RunSnapshot): Promise<RunSnapshot> =>
+    transitionToAwaitingApproval(snapshot, "budget-exhausted-recovered", clock());
 
   const executeStep = async (
     initialSnapshot: RunSnapshot,
@@ -1862,6 +1998,12 @@ export function createOrchestrationEngine(
     const step = snapshot.currentStep;
     const now = clock();
     const reason = budgetReason(snapshot, now);
+    if (step === "revision") {
+      const shortfall = reason ?? revisionBudgetReason(snapshot);
+      if (shortfall !== undefined && revisionNotStarted(snapshot)) {
+        return keepCheckedVersion(snapshot, shortfall, now);
+      }
+    }
     if (reason !== undefined) return exhaust(snapshot, reason, now);
 
     // Persist a legacy migration or a paused/error-to-active transition before
@@ -2424,7 +2566,7 @@ export function createOrchestrationEngine(
       classification: execution.findingClassification,
     });
     const settledEvaluation = consensus.evaluation;
-    const updated = {
+    const critiqued = {
       ...snapshot,
       // The rounds stop as before; the findings the person reviews block on a token-match miss
       // only when the critic also reports the gap (#1789).
@@ -2439,6 +2581,7 @@ export function createOrchestrationEngine(
       scoreHistory: [...snapshot.scoreHistory, evaluation.scoreVector],
       updatedAt: now,
     };
+    const updated = { ...critiqued, checkedVersion: checkedVersionOf(critiqued) };
     if (evaluation.ready)
       return transitionToAwaitingApproval(
         { ...updated, state: "awaiting-approval" as const, currentStep: null },
@@ -2656,6 +2799,7 @@ export function createOrchestrationEngine(
       snapshot.state === "exported"
     )
       return snapshot;
+    if (snapshot.state === "budget-exhausted") return finishBudgetStop(snapshot);
     const legacyCriticRecovery =
       snapshot.state === "awaiting-approval" &&
       snapshot.artifact !== null &&
@@ -2733,6 +2877,9 @@ export function createOrchestrationEngine(
 
   const releasePause = async (runId: string): Promise<RunSnapshot> => {
     const snapshot = await loadForAction(runId);
+    // A half-done budget stop (#3639) is finished by the next resume, which has the run's context
+    // to judge readiness, so the release leaves it as it is for the queued job.
+    if (snapshot.state === "budget-exhausted") return snapshot;
     if (snapshot.state !== "paused")
       throw new RunTransitionError("Only a paused run can be resumed.");
     const now = clock();
@@ -3109,6 +3256,63 @@ export function createOrchestrationEngine(
     return updated;
   };
 
+  const returnToCheckedVersion = async (runId: string): Promise<RunSnapshot> => {
+    const snapshot = await loadForAction(runId);
+    if (
+      snapshot.state !== "awaiting-approval" &&
+      snapshot.state !== "provider-error" &&
+      snapshot.state !== "stopped"
+    ) {
+      throw new RunTransitionError(
+        "Only a run awaiting approval, stopped, or stopped by a provider error can go back to its last checked version.",
+      );
+    }
+    if (snapshot.state === "awaiting-approval" && hasCompletedIndependentCritique(snapshot)) {
+      throw new RunTransitionError("This run's current version is already checked.");
+    }
+    const checked = newestCheckedVersion(snapshot);
+    if (checked === null) {
+      throw new RunTransitionError("This run has no checked version to go back to.");
+    }
+    const now = clock();
+    const returned = {
+      ...settledForTransition(snapshot, now),
+      round: checked.round,
+      artifact: checked.artifact,
+      findings: checked.findings,
+      latestEvaluation: checked.latestEvaluation ?? snapshot.latestEvaluation,
+      scoreHistory: checked.scoreHistory,
+      checkedVersion: checked,
+      setAsideAt: null,
+      currentStep: null,
+      approvedArtifact: null,
+      lastError: null,
+    };
+    await emit(returned, "user.returned-to-checked-version", {
+      fromVersion: snapshot.artifact?.version ?? 0,
+      toVersion: checked.artifact.version,
+      fromRound: snapshot.round,
+      toRound: checked.round,
+    });
+    return transitionToAwaitingApproval(returned, "returned-to-checked-version", now);
+  };
+
+  const setAside = async (runId: string, aside: boolean): Promise<RunSnapshot> => {
+    const snapshot = await loadForAction(runId);
+    if (!setAsideStates.has(snapshot.state)) {
+      throw new RunTransitionError("Only a run that ended before approval can be set aside.");
+    }
+    if ((snapshot.setAsideAt != null) === aside) return snapshot;
+    const now = clock();
+    return saveAndEmit(
+      { ...snapshot, setAsideAt: aside ? now : null, updatedAt: now },
+      "user.set-aside",
+      {
+        aside,
+      },
+    );
+  };
+
   const events = (runId: string): Promise<readonly RunEvent[]> => options.store.listEvents(runId);
 
   return {
@@ -3121,6 +3325,8 @@ export function createOrchestrationEngine(
     stop,
     recoverToReview,
     recoverRoundBudget,
+    returnToCheckedVersion,
+    setAside,
     approve,
     markExported,
     requestRevision,
