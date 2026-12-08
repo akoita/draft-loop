@@ -12,6 +12,7 @@ function snapshot(
     totalCostUsd?: number;
     activeDurationMs?: number;
     maxDurationMs?: number;
+    criticRounds?: number[];
   } = {},
 ) {
   return {
@@ -23,7 +24,12 @@ function snapshot(
       ...(overrides.maxDurationMs === undefined ? {} : { maxDurationMs: overrides.maxDurationMs }),
     },
     totalCostUsd: overrides.totalCostUsd ?? 0,
-    executionHistory: [],
+    executionHistory: (overrides.criticRounds ?? []).map((round) => ({
+      runId: "run-1",
+      round,
+      step: "critic",
+      status: "completed",
+    })),
     durationAccounting: { activeDurationMs: overrides.activeDurationMs ?? 0, activeSince: null },
     startedAt: "2026-12-08T08:00:00.000Z",
   } as unknown as Parameters<typeof revisionRefusal>[0];
@@ -39,6 +45,21 @@ describe("revision refusal (#3699)", () => {
   it("names the used-up time limit", () => {
     const run = snapshot({ maxDurationMs: 1_800_000, activeDurationMs: 1_800_000 });
     expect(revisionRefusal(run, now)).toBe("time");
+  });
+
+  it("refuses a revision the time left cannot fit, by the run's own rounds", () => {
+    const tight = snapshot({
+      maxDurationMs: 1_800_000,
+      activeDurationMs: 1_200_000,
+      criticRounds: [1],
+    });
+    expect(revisionRefusal(tight, now)).toBe("time");
+    const roomy = snapshot({
+      maxDurationMs: 1_800_000,
+      activeDurationMs: 600_000,
+      criticRounds: [1],
+    });
+    expect(revisionRefusal(roomy, now)).toBeNull();
   });
 
   it("names the spent cost budget", () => {

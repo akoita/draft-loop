@@ -2020,7 +2020,8 @@ describe("durable orchestration", () => {
       },
     });
 
-    const reviewed = await engine.start(request({ budget: { maxRounds: 3, maxDurationMs: 300 } }));
+    // Room for one more round like the first (#3699), so the revision may start.
+    const reviewed = await engine.start(request({ budget: { maxRounds: 3, maxDurationMs: 500 } }));
     now = "2026-08-12T11:00:00.000Z";
     const revision = await engine.requestRevision("run-1");
     expect(revision.durationAccounting).toEqual({
