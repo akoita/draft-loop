@@ -107,6 +107,7 @@ import {
   type ReviewFinding,
   type ReviewScreenState,
   reviewFindingSummary,
+  revisionClosed,
   roundLimitRecoveryRequired,
 } from "./model.js";
 import { NewReviewOffer } from "./new-review-offer.js";
@@ -1057,12 +1058,11 @@ export function ReviewWorkspace({
   const maximumRounds = state.providerTransmissionPreflight.budget.maxRounds;
   const roundLimitRecovery = roundLimitRecoveryRequired(state);
   const roundLimitReached = state.round >= maximumRounds;
-  // The same signal that disables Request revision: at the round limit no revision can fix an
-  // accepted finding, so Accept stops being a way to resolve a blocking one.
-  const decisionContext = useMemo(
-    () => ({ revisionAvailable: !roundLimitReached }),
-    [roundLimitReached],
-  );
+  // The same signal that disables Request revision: once the run's rounds, cost or time are used
+  // up (#3699), no revision can fix an accepted finding, so Accept stops being a way to resolve a
+  // blocking one.
+  const noRevision = revisionClosed(state);
+  const decisionContext = useMemo(() => ({ revisionAvailable: !noRevision }), [noRevision]);
   const claimById = useMemo(
     () => new Map(state.artifact.claims.map((claim) => [claim.id, claim])),
     [state.artifact.claims],
@@ -1236,6 +1236,7 @@ export function ReviewWorkspace({
     readiness: approvalReadiness,
     ending: reviewRunEnding(state),
     checkedVersion: state.checkedVersion ?? null,
+    revisionClosed: noRevision,
   });
   // The box lists the confirmed gaps as things to prepare for (#3638), so the queue leaves them out.
   const queueFindings = useMemo(
@@ -1876,7 +1877,7 @@ export function ReviewWorkspace({
           if (
             state.state === "awaiting-approval" &&
             state.reviewComplete &&
-            !roundLimitReached &&
+            !noRevision &&
             transmissionReady
           ) {
             event.preventDefault();
@@ -2017,7 +2018,7 @@ export function ReviewWorkspace({
     queueFindings,
     state.approval,
     state.reviewComplete,
-    roundLimitReached,
+    noRevision,
     state.state,
     transmissionReady,
   ]);
@@ -2068,11 +2069,13 @@ export function ReviewWorkspace({
         ? t`Independent critique has not completed.`
         : roundLimitReached
           ? t`Maximum of ${maximumRounds} rounds reached. Create a workspace with a higher limit to continue.`
-          : state.state !== "awaiting-approval"
-            ? t`The run is ${stateLabel(state.state)}, not awaiting approval.`
-            : !transmissionReady
-              ? t`Provider transmission has not been acknowledged.`
-              : runChangeReason;
+          : noRevision
+            ? (revisionUnavailableReason(state, maximumRounds) ?? runChangeReason)
+            : state.state !== "awaiting-approval"
+              ? t`The run is ${stateLabel(state.state)}, not awaiting approval.`
+              : !transmissionReady
+                ? t`Provider transmission has not been acknowledged.`
+                : runChangeReason;
   // A revision that cannot happen in this run at all folds the directions field away, so a
   // greyed-out field never looks usable; a briefly blocked one keeps the field and its text.
   const lastingRevisionBlock = revisionUnavailableReason(state, maximumRounds);
@@ -3265,7 +3268,8 @@ export function ReviewWorkspace({
                     }
               }
               newReview={
-                readOnly || endBox.kind !== "ended"
+                readOnly ||
+                !(endBox.kind === "ended" || (endBox.kind === "points" && endBox.noRevision))
                   ? null
                   : {
                       disabled:
@@ -4312,7 +4316,7 @@ export function ReviewWorkspace({
                   <p>
                     {approvalReadinessNextStep({
                       decidedBlocking: decidedBlockingFindings(state.findings),
-                      revisionAvailable: !roundLimitReached,
+                      revisionAvailable: !noRevision,
                     })}
                   </p>
                   <p>{approvalReadinessGuidance}</p>
@@ -4386,7 +4390,7 @@ export function ReviewWorkspace({
                 chosenRunOpen ||
                 state.state !== "awaiting-approval" ||
                 !state.reviewComplete ||
-                roundLimitReached ||
+                noRevision ||
                 !transmissionReady ||
                 pendingReviewAction !== null,
               onRequest: requestRevision,

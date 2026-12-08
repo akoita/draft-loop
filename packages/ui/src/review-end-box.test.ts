@@ -100,6 +100,12 @@ describe("the end-of-review box on the simple path (#3637)", () => {
     expect(reviewEndBoxText(must(box), true).title).toBe("1 point needs your OK");
   });
 
+  it("says a run past its limits keeps the points or starts a new review (#3699)", () => {
+    const box = reviewEndBox(inputs({ findings: [claim], revisionClosed: true }));
+    expect(box).toMatchObject({ kind: "points", count: 1, noRevision: true });
+    expect(reviewEndBoxText(must(box), true).detail).toContain("can't revise any more");
+  });
+
   it("names the requirement a gap is about when the host resolved it", () => {
     const named = {
       ...gapA,

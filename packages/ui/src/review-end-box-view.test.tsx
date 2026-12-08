@@ -92,6 +92,29 @@ describe("the end of the review on the simple path (#3637)", () => {
     expect(html).not.toContain("Your turn: review the findings, then approve");
   });
 
+  it("keeps or starts a new review when the time limit refuses a revision (#3699)", () => {
+    const accepted: ReviewScreenState = {
+      ...gapsOnly,
+      reviewComplete: true,
+      revisionBlocked: "time",
+      findings: [
+        {
+          id: "claim-1",
+          code: "unsupported-claim",
+          category: "factuality",
+          severity: "error",
+          message: "The claim is not in your documents.",
+          decision: "accepted",
+          agreement: "critic-only",
+        },
+      ],
+    };
+    const html = render(accepted, "guided");
+    expect(html).toContain("1 point needs your OK");
+    expect(html).toContain("This review can&#x27;t revise any more");
+    expect(html).toMatch(/class="button button-secondary"[^>]*>Start a new review<\/button>/u);
+  });
+
   it("offers a new review and leaving it as it is once the budget ran out", () => {
     const html = render({ ...gapsOnly, state: "budget-exhausted" }, "guided");
     expect(html).toMatch(/class="button button-secondary"[^>]*>Start a new review<\/button>/u);

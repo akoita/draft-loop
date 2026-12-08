@@ -91,7 +91,6 @@ import {
   activateDurationAccounting,
   createDurationAccounting,
   type DurationAccounting,
-  inspectDurationAccounting,
   retakeDurationAccounting,
   settleDurationAccounting,
 } from "./duration-accounting.js";
@@ -103,6 +102,7 @@ import {
   classifyRevisionFindings,
 } from "./finding-attribution.js";
 import { revisionBudgetReason } from "./revision-budget.js";
+import { refusalFor, revisionRefusalText, runBudgetReason } from "./revision-refusal.js";
 
 export { omissionEvidenceId } from "./omission-finding-target.js";
 
@@ -136,7 +136,6 @@ import {
   revisionSpanAttributes,
 } from "./run-tracing.js";
 import { RunTransitionError } from "./run-transition-error.js";
-import { hasUnpricedMeteredCall, meteredCalls } from "./unpriced-cost.js";
 
 export type RunState = WorkflowState | "provider-error";
 export {
@@ -1774,29 +1773,8 @@ export function createOrchestrationEngine(
     }
   };
 
-  const budgetReason = (snapshot: RunSnapshot, now: string): string | undefined => {
-    if (snapshot.round > snapshot.budget.maxRounds) return "maximum rounds exhausted";
-    if (
-      snapshot.budget.maxCostUsd !== undefined &&
-      snapshot.totalCostUsd >= snapshot.budget.maxCostUsd
-    )
-      return "maximum cost budget exhausted";
-    if (snapshot.budget.maxCostUsd !== undefined && hasUnpricedMeteredCall(meteredCalls(snapshot)))
-      return "cost budget cannot be enforced: a call's cost could not be estimated";
-    if (
-      snapshot.budget.maxDurationMs !== undefined &&
-      (() => {
-        const accounting = inspectDurationAccounting(
-          snapshot.durationAccounting,
-          snapshot.startedAt,
-          now,
-        );
-        return !accounting.valid || accounting.activeDurationMs >= snapshot.budget.maxDurationMs;
-      })()
-    )
-      return "maximum duration budget exhausted";
-    return undefined;
-  };
+  const budgetReason = (snapshot: RunSnapshot, now: string): string | undefined =>
+    runBudgetReason(snapshot, now);
 
   /**
    * The final CV checks over the current round's artifact and critiques: what approval checks.
@@ -3194,9 +3172,11 @@ export function createOrchestrationEngine(
       );
     }
     const now = clock();
+    // The engine refuses only a spent limit here; a revision the budget may not finish is caught
+    // when it runs and keeps the checked version (#3683).
     const exhaustedReason = budgetReason(snapshot, now);
     if (exhaustedReason !== undefined) {
-      throw new RunTransitionError(`Cannot request revision: ${exhaustedReason}.`);
+      throw new RunTransitionError(revisionRefusalText(refusalFor(exhaustedReason)));
     }
     const { candidateDirection: _earlier, ...activated } = activatedForTransition(snapshot, now);
     const updated = {
@@ -3376,6 +3356,7 @@ export {
   maximumReadinessOverrideRationaleLength,
   readinessOverrideRationale,
 } from "./readiness.js";
+export { type RevisionRefusal, revisionRefusal, revisionRefusalText } from "./revision-refusal.js";
 export type {
   SlimArtifactRef,
   SlimExecutionHistoryRef,

@@ -275,7 +275,10 @@ export function footerBlocker(
  * still running, an unacknowledged transmission).
  */
 export function revisionUnavailableReason(
-  state: Pick<ReviewScreenState, "state" | "approval" | "round" | "reviewComplete">,
+  state: Pick<
+    ReviewScreenState,
+    "state" | "approval" | "round" | "reviewComplete" | "revisionBlocked"
+  >,
   maximumRounds: number,
 ): string | null {
   if (state.approval === "approved" || state.state === "approved" || state.state === "exported") {
@@ -286,6 +289,13 @@ export function revisionUnavailableReason(
   }
   if (state.reviewComplete && state.round >= maximumRounds) {
     return t`${NO_REVISION_LEFT()}: this run has used all ${maximumRounds} rounds.`;
+  }
+  // A spent time or cost limit closes revision too (#3699); the person keeps or approves instead.
+  if (state.reviewComplete && state.revisionBlocked === "time") {
+    return t`${NO_REVISION_LEFT()}: this review used up its time limit. Keep the flagged points as they are and approve, or start a new review.`;
+  }
+  if (state.reviewComplete && state.revisionBlocked === "cost") {
+    return t`${NO_REVISION_LEFT()}: this review's budget cannot pay for another revision and its check. Keep the flagged points as they are and approve, or start a new review.`;
   }
   return null;
 }

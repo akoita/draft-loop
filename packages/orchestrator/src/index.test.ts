@@ -1998,7 +1998,7 @@ describe("durable orchestration", () => {
       state: "awaiting-approval",
       durationAccounting: { activeDurationMs: 250, activeSince: null },
     });
-    await expect(engine.requestRevision("run-1")).rejects.toThrow(/maximum duration budget/i);
+    await expect(engine.requestRevision("run-1")).rejects.toThrow(/used up its time limit/i);
     expect(await store.loadRun("run-1")).toEqual(reviewed);
   });
 
@@ -2156,7 +2156,7 @@ describe("durable orchestration", () => {
     await store.saveRun(legacy);
     const { engine, author, critic } = engineFixture({ store, now: () => now });
 
-    await expect(engine.requestRevision("run-1")).rejects.toThrow(/maximum duration budget/i);
+    await expect(engine.requestRevision("run-1")).rejects.toThrow(/used up its time limit/i);
     expect(await store.loadRun("run-1")).toEqual(legacy);
     expect(author).not.toHaveBeenCalled();
     expect(critic).not.toHaveBeenCalled();

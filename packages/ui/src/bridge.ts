@@ -1616,6 +1616,7 @@ const reviewScreenStateKeys = [
   "reviewComplete",
   "checkedVersion",
   "setAside",
+  "revisionBlocked",
   "totalCostUsd",
   "unpricedCallCount",
   "budgetUsd",
@@ -6141,6 +6142,13 @@ function normalizeReviewState(value: unknown): ReviewStateResult {
   }
   if (value.workspaceName !== undefined) workspaceDisplayName(value.workspaceName);
   if (value.setAside !== undefined && typeof value.setAside !== "boolean") return invalidInput();
+  if (
+    value.revisionBlocked !== undefined &&
+    value.revisionBlocked !== null &&
+    !["rounds", "cost", "time"].includes(value.revisionBlocked as string)
+  ) {
+    return invalidInput();
+  }
   if (
     value.checkedVersion !== undefined &&
     value.checkedVersion !== null &&
