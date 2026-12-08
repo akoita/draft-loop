@@ -1614,6 +1614,7 @@ const reviewScreenStateKeys = [
   "approval",
   "approvalReadiness",
   "reviewComplete",
+  "checkedVersion",
   "totalCostUsd",
   "unpricedCallCount",
   "budgetUsd",
@@ -6106,6 +6107,13 @@ function normalizeReviewState(value: unknown): ReviewStateResult {
     return invalidInput();
   }
   if (value.workspaceName !== undefined) workspaceDisplayName(value.workspaceName);
+  if (
+    value.checkedVersion !== undefined &&
+    value.checkedVersion !== null &&
+    !(Number.isSafeInteger(value.checkedVersion) && (value.checkedVersion as number) > 0)
+  ) {
+    return invalidInput();
+  }
   if (value.exportNote !== undefined && value.exportNote !== null) {
     stringValue(value.exportNote, 1_000);
   }

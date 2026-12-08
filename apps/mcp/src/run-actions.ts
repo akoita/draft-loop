@@ -85,7 +85,7 @@ export const stopRunDescription =
   "Stop a run for good, only when the candidate asked in so many words; confirm with them first, since a stopped run never resumes. Its last draft stays readable. Needs the review:decide scope.";
 
 export const returnToCheckedVersionDescription =
-  "Bring back a run's last checked version, only when the candidate asked: for a run waiting for approval on a version the critic never checked, or stopped by a provider error. The run then waits for approval on that version; nothing runs or is spent. Needs the review:decide scope.";
+  "Bring back a run's last checked version, only when the candidate asked: for a run waiting for approval on a version the critic never checked, stopped by a provider error, or stopped by the candidate. The run then waits for approval on that version; nothing runs or is spent. Needs the review:decide scope.";
 
 const outputSchema = z.object({
   run_id: z.string(),

@@ -657,7 +657,8 @@ export interface OrchestrationEngine {
   readonly recoverRoundBudget: (runId: string) => Promise<RunSnapshot>;
   /**
    * Make the newest checked version the run's draft again, when the current one has no finished
-   * critique (#3684): the run waits for approval on it and nothing runs or is spent.
+   * critique (#3684), or reopen a stopped run on it (#3685): the run waits for approval on it and
+   * nothing runs or is spent. The stop itself stays a stop, so a step in flight still yields to it.
    */
   readonly returnToCheckedVersion: (runId: string) => Promise<RunSnapshot>;
   readonly approve: (runId: string, options?: ApproveOptions) => Promise<RunSnapshot>;
@@ -3238,9 +3239,13 @@ export function createOrchestrationEngine(
 
   const returnToCheckedVersion = async (runId: string): Promise<RunSnapshot> => {
     const snapshot = await loadForAction(runId);
-    if (snapshot.state !== "awaiting-approval" && snapshot.state !== "provider-error") {
+    if (
+      snapshot.state !== "awaiting-approval" &&
+      snapshot.state !== "provider-error" &&
+      snapshot.state !== "stopped"
+    ) {
       throw new RunTransitionError(
-        "Only a run awaiting approval or stopped by a provider error can go back to its last checked version.",
+        "Only a run awaiting approval, stopped, or stopped by a provider error can go back to its last checked version.",
       );
     }
     if (snapshot.state === "awaiting-approval" && hasCompletedIndependentCritique(snapshot)) {

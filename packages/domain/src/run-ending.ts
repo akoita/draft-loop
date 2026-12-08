@@ -112,6 +112,11 @@ export interface RunEndingFacts {
   readonly hasDraft: boolean;
   /** Whether a critique finished on the run's current draft. */
   readonly currentVersionChecked: boolean;
+  /**
+   * Whether the run has a checked version it can go back to and approve (#3685): the current
+   * one or an earlier one. Absent reads as false.
+   */
+  readonly checkedVersionAvailable?: boolean;
   /** For a failed step: whether the host retries it on its own, and what the person can do. */
   readonly providerFailure: {
     readonly automaticRetry: boolean;
@@ -139,6 +144,16 @@ const free = (action: RunEndingAction): RunEndingChoice => ({ action, cost: "fre
 const runBudget = (action: RunEndingAction): RunEndingChoice => ({ action, cost: "run-budget" });
 const NEW_REVIEW: RunEndingChoice = { action: "new-review", cost: "paid" };
 const LEAVE = free("leave");
+
+/**
+ * An ending the run cannot move on from: with a checked version, bringing it back to approve for
+ * free; without one, a new review.
+ */
+function endedChoices(facts: RunEndingFacts): [RunEndingChoice, RunEndingChoice[]] {
+  return facts.checkedVersionAvailable === true
+    ? [free("return-to-checked"), [NEW_REVIEW, LEAVE]]
+    : [NEW_REVIEW, [LEAVE]];
+}
 
 /** Endings the person may set aside: the run waits on them and nothing runs. */
 const settableAside: ReadonlySet<RunEndingKind> = new Set([
@@ -195,17 +210,17 @@ export function runEnding(facts: RunEndingFacts): RunEnding {
     }
     const [main, ...rest] = recovery;
     if (main !== undefined) return ending("provider-waiting", main, [...rest, free("stop")], facts);
-    return ending("provider-unrecoverable", NEW_REVIEW, [LEAVE], facts);
+    return ending("provider-unrecoverable", ...endedChoices(facts), facts);
   }
   if (state === "budget-exhausted") {
     return facts.hasDraft
       ? ending("budget-stopped", free("open-for-approval"), [NEW_REVIEW, LEAVE], facts)
       : ending("budget-stopped", NEW_REVIEW, [LEAVE], facts);
   }
-  if (state === "stopped") return ending("stopped", NEW_REVIEW, [LEAVE], facts);
+  if (state === "stopped") return ending("stopped", ...endedChoices(facts), facts);
   if (state === "awaiting-approval") {
     if (!facts.hasDraft || !facts.currentVersionChecked) {
-      return ending("unchecked", NEW_REVIEW, [LEAVE], facts);
+      return ending("unchecked", ...endedChoices(facts), facts);
     }
     if (facts.pointsToDecide > 0) {
       return ending("points", free("decide-points"), approvalOthers(facts), facts);

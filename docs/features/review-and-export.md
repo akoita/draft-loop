@@ -59,7 +59,10 @@ with you here.
    (priced before it starts) and **Leave it as it is**. A revision starts only
    when the run's budget still covers a round like its costliest one, so the
    critic can check what the author writes; otherwise the review waits for
-   approval on its last checked version. Once a draft is
+   approval on its last checked version. A run stopped, failed for good or
+   waiting on a version no critique finished can go back to its last checked
+   version for free and be approved (route `return-to-checked`, agent tool
+   `return_to_checked_version`). Once a draft is
    approved, **Start a new review** also sits on the application, naming the
    writer and reviewer models the new review will use. Changing models in the
    start confirmation of an application sets that application's own pair; the

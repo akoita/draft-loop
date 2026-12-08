@@ -350,6 +350,11 @@ export interface ReviewScreenState {
   /** Safe persisted readiness blockers bound to this exact artifact, when available. */
   readonly approvalReadiness?: ApprovalReadiness | null;
   readonly reviewComplete: boolean;
+  /**
+   * The newest version a critique finished on, which the run can go back to and approve (#3685);
+   * null without one, absent when the host does not say.
+   */
+  readonly checkedVersion?: number | null;
   readonly totalCostUsd: number;
   /** Model calls with no estimated cost, which `totalCostUsd` leaves out; absent when not counted. */
   readonly unpricedCallCount?: number;

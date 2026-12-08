@@ -128,9 +128,40 @@ describe("runEnding", () => {
       { kind: "budget-stopped", main: "new-review:paid", others: ["leave:free"] },
     ],
     [
-      "a stop",
+      "a stop before any checked version",
       facts({ state: "stopped" }),
       { kind: "stopped", main: "new-review:paid", others: ["leave:free"] },
+    ],
+    [
+      "a stop after a checked version (#3685)",
+      facts({ state: "stopped", checkedVersionAvailable: true }),
+      {
+        kind: "stopped",
+        main: "return-to-checked:free",
+        others: ["new-review:paid", "leave:free"],
+      },
+    ],
+    [
+      "an unchecked newest version with a checked one before it",
+      facts({ currentVersionChecked: false, checkedVersionAvailable: true }),
+      {
+        kind: "unchecked",
+        main: "return-to-checked:free",
+        others: ["new-review:paid", "leave:free"],
+      },
+    ],
+    [
+      "a failed step nothing resumes, after a checked version",
+      facts({
+        state: "provider-error",
+        checkedVersionAvailable: true,
+        providerFailure: { automaticRetry: false, actions: ["stop"] },
+      }),
+      {
+        kind: "provider-unrecoverable",
+        main: "return-to-checked:free",
+        others: ["new-review:paid", "leave:free"],
+      },
     ],
     [
       "a stop the person set aside",
@@ -179,29 +210,31 @@ describe("runEnding", () => {
           for (const interrupted of flags)
             for (const hasDraft of flags)
               for (const currentVersionChecked of flags)
-                for (const roundsLeft of flags)
-                  for (const pointsToDecide of [0, 3])
-                    for (const finalCheckFails of flags)
-                      for (const setAside of flags) {
-                        const input: RunEndingFacts = {
-                          state,
-                          running,
-                          interrupted,
-                          hasDraft,
-                          currentVersionChecked,
-                          providerFailure,
-                          roundsLeft,
-                          pointsToDecide,
-                          finalCheckFails,
-                          setAside,
-                        };
-                        const value = runEnding(input);
-                        if (!runEndingHasWayOn(value)) {
-                          throw new Error(`Dead end: ${JSON.stringify(input)}`);
+                for (const checkedVersionAvailable of flags)
+                  for (const roundsLeft of flags)
+                    for (const pointsToDecide of [0, 3])
+                      for (const finalCheckFails of flags)
+                        for (const setAside of flags) {
+                          const input: RunEndingFacts = {
+                            state,
+                            running,
+                            interrupted,
+                            hasDraft,
+                            currentVersionChecked,
+                            checkedVersionAvailable,
+                            providerFailure,
+                            roundsLeft,
+                            pointsToDecide,
+                            finalCheckFails,
+                            setAside,
+                          };
+                          const value = runEnding(input);
+                          if (!runEndingHasWayOn(value)) {
+                            throw new Error(`Dead end: ${JSON.stringify(input)}`);
+                          }
+                          expect(value.others.length).toBeLessThanOrEqual(3);
+                          checked += 1;
                         }
-                        expect(value.others.length).toBeLessThanOrEqual(3);
-                        checked += 1;
-                      }
     expect(checked).toBeGreaterThan(10_000);
   });
 });
