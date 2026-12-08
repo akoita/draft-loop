@@ -1,6 +1,6 @@
 import { inspectDurationAccounting } from "./duration-accounting.js";
 import type { RunSnapshot } from "./index.js";
-import { revisionBudgetReason } from "./revision-budget.js";
+import { revisionBudgetReason, revisionTimeReason } from "./revision-budget.js";
 import { hasUnpricedMeteredCall, meteredCalls } from "./unpriced-cost.js";
 
 type LimitSnapshot = Pick<
@@ -49,7 +49,8 @@ export function revisionRefusal(snapshot: LimitSnapshot, now: string): RevisionR
   if (snapshot.round >= snapshot.budget.maxRounds) return "rounds";
   const reason = runBudgetReason(snapshot, now);
   if (reason !== undefined) return refusalFor(reason);
-  return revisionBudgetReason(snapshot) === undefined ? null : "cost";
+  if (revisionBudgetReason(snapshot) !== undefined) return "cost";
+  return revisionTimeReason(snapshot, now) === undefined ? null : "time";
 }
 
 /** The limit a `runBudgetReason` names. */

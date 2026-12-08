@@ -101,7 +101,7 @@ import {
   attributeRevision,
   classifyRevisionFindings,
 } from "./finding-attribution.js";
-import { revisionBudgetReason } from "./revision-budget.js";
+import { revisionBudgetReason, revisionTimeReason } from "./revision-budget.js";
 import { refusalFor, revisionRefusalText, runBudgetReason } from "./revision-refusal.js";
 
 export { omissionEvidenceId } from "./omission-finding-target.js";
@@ -1978,7 +1978,8 @@ export function createOrchestrationEngine(
     const now = clock();
     const reason = budgetReason(snapshot, now);
     if (step === "revision") {
-      const shortfall = reason ?? revisionBudgetReason(snapshot);
+      const shortfall =
+        reason ?? revisionBudgetReason(snapshot) ?? revisionTimeReason(snapshot, now);
       if (shortfall !== undefined && revisionNotStarted(snapshot)) {
         return keepCheckedVersion(snapshot, shortfall, now);
       }

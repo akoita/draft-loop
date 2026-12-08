@@ -2,9 +2,9 @@
   "project": "draft-loop",
   "stage": "client-server-version",
   "channel": "staging",
-  "releaseName": "A lost database connection no longer stops a review",
+  "releaseName": "A review's time limit counts only working time",
   "stageIssue": 1359,
   "milestone": 117,
-  "summary": "A dropped database connection no longer ends the worker in the middle of a review, so a review keeps going instead of waiting to be picked up again. Home stays usable while a review runs: another application can be opened and prepared in the meantime. A run waiting for approval whose time or cost limit allows no more revisions no longer offers a refused Request revision: it says why, and offers keeping each point to approve or starting a new review.",
+  "summary": "Time when no worker held a run no longer counts toward its time limit. A revision starts only when the time left fits a round like the run's earlier ones, so the critic can check what the author writes; otherwise the review waits for approval on its last checked version. The stage track no longer marks a critique done for a version no critique finished.",
   "knownLimitations": "Approving a draft and exporting it still happen in Redakloop, not in the assistant. Redakloop is not listed in the Claude or ChatGPT directories yet: a connector is added by its address. Inviting people to a team still goes through the API or an operator; the account menu does not list the team's people yet. Starting from a conversation needs the server's interviewer model. Agents cannot add text evidence yet (#2751). Credit packs sell only where the operator has set up Stripe; staging uses Stripe test mode. Self-service sign-up needs an invite. The interview guide's paid walk is partial (#2623). The dating of relative source ages is not yet checked against a live search (#2579). Claude runs on the direct Claude API, outside the EU, until Claude on Vertex AI is available (#1564). French is beta until the French quality gate (milestone 83) runs. The legal pages show placeholder publisher details until the deployment sets them. Deleting an account from the screen works only for a person alone in their organisation; a team owner asks an operator. The readable copy does not yet include the career interview or research briefs."
 }

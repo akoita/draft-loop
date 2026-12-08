@@ -69,6 +69,9 @@ type StageTrackInput = Pick<
   readonly maxRounds?: number | null;
 };
 
+/** The author's step is done and the critique never finished: nothing is active. */
+const UNCHECKED = 0.5;
+
 /**
  * Where the run sits in its current round: 0 the author's step, 1 the critique, 2 the person's
  * gate, 3 approved; -1 before the first draft.
@@ -83,7 +86,9 @@ function position(input: StageTrackInput): number {
     case "reviewing":
       return 1;
     case "awaiting-approval":
-      return 2;
+      // A version no critique finished waits too (#3699): its critique shows as not done, not
+      // as checked, so the track agrees with the What now box.
+      return input.reviewComplete ? 2 : UNCHECKED;
     case "approved":
     case "exported":
       return 3;
@@ -162,6 +167,7 @@ function endedBeforeApproval(state: StageTrackInput["state"]): boolean {
 
 function stageNow(input: StageTrackInput, at: number, round: number): StageNow {
   if (at < 0) return { kind: "collecting" };
+  if (at === UNCHECKED) return { kind: "ended" };
   if (at === 2) return endedBeforeApproval(input.state) ? { kind: "ended" } : { kind: "deciding" };
   if (at === 3) return { kind: "approved" };
   const actor = at === 0 ? "author" : "critic";

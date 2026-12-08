@@ -43,6 +43,13 @@ describe("runStageTrack", () => {
     expect(track({ state: "approved", round: 2 }).gate).toBe("done");
   });
 
+  it("never marks a version no critique finished as checked (#3699)", () => {
+    const result = track({ state: "awaiting-approval", round: 2, reviewComplete: false });
+    expect(result.rounds[1]?.steps.map((step) => step.status)).toEqual(["done", "waiting"]);
+    expect(result.gate).toBe("waiting");
+    expect(result.now).toEqual({ kind: "ended" });
+  });
+
   it("says a reviewed run that stopped before approval has ended, not that it is your turn", () => {
     for (const state of ["stopped", "budget-exhausted"] as const) {
       const result = track({ state, round: 1, reviewComplete: true });

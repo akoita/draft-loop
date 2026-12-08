@@ -60,7 +60,7 @@ with you here.
    paused. Without a checked version, **Start a new review** is the main
    action. **Leave it as it is** is always there, and is saved on the run, so
    the choice holds on every device until **Show the choices again**. A revision starts only
-   when the run's budget still covers a round like its costliest one, so the
+   when the run's budget and time limit still cover a round like its earlier ones, so the
    critic can check what the author writes; otherwise the review waits for
    approval on its last checked version. A run stopped, failed for good or
    waiting on a version no critique finished can go back to its last checked
