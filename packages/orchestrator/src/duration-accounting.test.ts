@@ -5,6 +5,7 @@ import {
   createDurationAccounting,
   currentActiveDurationMs,
   inspectDurationAccounting,
+  retakeDurationAccounting,
   settleDurationAccounting,
 } from "./duration-accounting.js";
 
@@ -71,5 +72,25 @@ describe("duration accounting", () => {
     expect(() => currentActiveDurationMs(malformed, startedAt, at250)).toThrow(/invalid/i);
     expect(() => settleDurationAccounting(malformed, startedAt, at250)).toThrow(/invalid/i);
     expect(() => activateDurationAccounting(malformed, startedAt, at250)).toThrow(/invalid/i);
+  });
+
+  it("ends the active segment at the last save when a run is taken back", () => {
+    const active = { activeDurationMs: 100, activeSince: startedAt };
+    expect(retakeDurationAccounting(active, at250, "2026-08-12T11:00:00.000Z")).toEqual({
+      activeDurationMs: 350,
+      activeSince: "2026-08-12T11:00:00.000Z",
+    });
+    // A save older than the segment drops nothing and adds nothing.
+    expect(retakeDurationAccounting({ ...active, activeSince: at1000 }, at250, at1000)).toEqual({
+      activeDurationMs: 100,
+      activeSince: at1000,
+    });
+  });
+
+  it("leaves settled and malformed accounting as it is when a run is taken back", () => {
+    const settled = { activeDurationMs: 100, activeSince: null };
+    expect(retakeDurationAccounting(settled, at250, at1000)).toBe(settled);
+    const malformed = { activeDurationMs: -1, activeSince: startedAt };
+    expect(retakeDurationAccounting(malformed, at250, at1000)).toBe(malformed);
   });
 });

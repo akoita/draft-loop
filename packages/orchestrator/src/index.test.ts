@@ -2035,9 +2035,10 @@ describe("durable orchestration", () => {
       activeDurationMs: 200,
       activeSince: null,
     });
+    // The 50 ms the request waited to be taken is not working time either (#3699).
     expect(resumed).toMatchObject({
       state: "awaiting-approval",
-      durationAccounting: { activeDurationMs: 250, activeSince: null },
+      durationAccounting: { activeDurationMs: 200, activeSince: null },
     });
     expect(author).toHaveBeenCalledTimes(2);
     expect(critic).toHaveBeenCalledTimes(2);
@@ -2074,6 +2075,34 @@ describe("durable orchestration", () => {
     expect(resumed).toMatchObject({
       state: "awaiting-approval",
       durationAccounting: { activeDurationMs: 300, activeSince: null },
+    });
+  });
+
+  it("does not count the time nobody held the run toward the duration cap (#3699)", async () => {
+    let now = timestamp;
+    const store = new InMemoryRunStore();
+    const first = engineFixture({ store, now: () => now });
+    await first.engine.begin(request({ budget: { maxRounds: 3, maxDurationMs: 300 } }));
+
+    // The worker is gone for an hour, far past the cap, then another one takes the run.
+    now = "2026-08-12T11:00:00.000Z";
+    const second = engineFixture({
+      store,
+      now: () => now,
+      author: async () => {
+        now = "2026-08-12T11:00:00.100Z";
+        return execution(artifact(), "anthropic", "author-test");
+      },
+      critic: async () => {
+        now = "2026-08-12T11:00:00.200Z";
+        return execution({ findings: [] }, "openai", "critic-test");
+      },
+    });
+    const resumed = await second.engine.resume("run-1", { context: context() });
+
+    expect(resumed).toMatchObject({
+      state: "awaiting-approval",
+      durationAccounting: { activeDurationMs: 200, activeSince: null },
     });
   });
 

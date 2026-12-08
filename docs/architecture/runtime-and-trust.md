@@ -171,6 +171,9 @@ record, holding accumulated active milliseconds and `activeSince` (or `null`).
 - **Segments.** A new run starts active at `startedAt`. Leaving active work
   settles the segment, and a retry, a resume or a revision request starts a new
   one. Nothing uses timers or cancellation.
+- **A run nobody held.** When a resume takes back an active run, the open
+  segment ends at the run's last save and a new one starts. The wait for a
+  worker, after a crash or in the queue, accrues no time.
 - **Old snapshots** use wall-clock time from `startedAt`, until a safe
   transition saves the migrated record.
 - **Safety.** Malformed accounting fails closed at the duration budget, and a
