@@ -134,15 +134,13 @@ export const profileGenerationPresentation = (): HomeStatusPresentation =>
   });
 
 /** The workspace operation that holds back the actions that change applications. */
-export type HomeActivity = "profile-generation" | "review-run" | "other";
+export type HomeActivity = "profile-generation" | "other";
 
 /** Why New application, import, archive and delete are unavailable for now. */
 export function homeActionsBlockedReason(activity: HomeActivity): string {
   switch (activity) {
     case "profile-generation":
       return t`New applications, imports and archiving are available again once the career profile is generated.`;
-    case "review-run":
-      return t`New applications, imports and archiving are available again once the running review stops.`;
     case "other":
       return t`New applications, imports and archiving are available again once the current workspace operation finishes.`;
   }

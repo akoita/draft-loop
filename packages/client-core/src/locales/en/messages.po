@@ -6023,10 +6023,6 @@ msgstr "New applications, imports and archiving are available again once the car
 msgid "New applications, imports and archiving are available again once the current workspace operation finishes."
 msgstr "New applications, imports and archiving are available again once the current workspace operation finishes."
 
-#: packages/ui/src/home-model.ts
-msgid "New applications, imports and archiving are available again once the running review stops."
-msgstr "New applications, imports and archiving are available again once the running review stops."
-
 #: packages/ui/src/home-folders.tsx
 msgid "New folder"
 msgstr "New folder"

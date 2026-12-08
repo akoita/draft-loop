@@ -532,7 +532,8 @@ function ApplicationsList({
               onMove: () => folders.onMove(application, target.folderId),
             })),
           }),
-      busy: disabled || busyApplicationId !== null,
+      // The application whose review is running cannot be archived, deleted or moved meanwhile.
+      busy: disabled || busyApplicationId !== null || application.id === runningApplicationId,
       confirmingDelete: confirmingId === application.id,
       ...(onArchive === undefined ? {} : { onArchive: () => onArchive(application, !isArchived) }),
       ...(onRename === undefined
