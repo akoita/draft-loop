@@ -49,6 +49,13 @@ on last.
 - A new guidance surface adds its own check to that table, so every surface
   reads each state the same way.
 
+What one run offers once it stops moving comes from `runEnding` in
+`packages/domain/src/run-ending.ts` (the review screen reads it through
+`reviewRunEnding`). It names the ending, one main action, the other choices and
+the cost of each: free, the run's own budget, or paid. A new run state or
+action gets a row in `run-ending.test.ts`, whose no-dead-end test checks that
+every ending offers a way to an approvable CV or a priced new review.
+
 ## Decide for the person on the simple path
 
 On Guided and the simple view, Redakloop takes every decision that is

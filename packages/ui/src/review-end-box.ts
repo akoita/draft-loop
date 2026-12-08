@@ -51,7 +51,7 @@ export interface ReviewEndBoxInputs {
 }
 
 /** True when every failing final check is the word match a confirmed gap explains. */
-function onlyWordMatchFails(
+export function onlyWordMatchFails(
   readiness: Pick<ApprovalReadiness, "applicationReady" | "blockers"> | null,
 ): boolean {
   if (readiness === null || readiness.applicationReady) return true;
