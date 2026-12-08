@@ -8,6 +8,7 @@ import { useState } from "react";
 import {
   type ReviewEndBox,
   reviewEndBoxText,
+  reviewEndCostLabel,
   reviewEndedChoices,
   reviewEndGapsHeading,
 } from "./review-end-box.js";
@@ -83,15 +84,23 @@ export function ReviewEndBoxView({
                 {text.action}
               </button>
             )}
+            {text.action === null ? null : (
+              <span className="review-end-cost review-end-cost-free">
+                {reviewEndCostLabel("free")}
+              </span>
+            )}
             {newReview === null ? null : (
-              <button
-                className={`button ${text.action === null ? "button-primary" : "button-secondary"}`}
-                type="button"
-                disabled={newReview.disabled}
-                onClick={newReview.onStart}
-              >
-                {newReview.pending ? t`Starting new review…` : reviewEndedChoices.newReview()}
-              </button>
+              <>
+                <button
+                  className={`button ${text.action === null ? "button-primary" : "button-secondary"}`}
+                  type="button"
+                  disabled={newReview.disabled}
+                  onClick={newReview.onStart}
+                >
+                  {newReview.pending ? t`Starting new review…` : reviewEndedChoices.newReview()}
+                </button>
+                <span className="review-end-cost">{reviewEndCostLabel("paid")}</span>
+              </>
             )}
             <button className="button button-quiet" type="button" onClick={() => setLeft(true)}>
               {reviewEndedChoices.leave()}

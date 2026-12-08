@@ -5,6 +5,7 @@ import {
   reviewEndBox,
   reviewEndBoxListsGaps,
   reviewEndBoxText,
+  reviewEndCostLabel,
   reviewEndGapsHeading,
 } from "./review-end-box.js";
 
@@ -122,17 +123,63 @@ describe("the end-of-review box on the simple path (#3637)", () => {
 
   it("says a review the person stopped has ended, with no action", () => {
     const box = reviewEndBox(inputs({ state: "stopped" }));
-    expect(box).toEqual({ kind: "ended", reopens: false });
+    expect(box).toEqual({
+      kind: "ended",
+      reason: "stopped",
+      main: "new-review",
+      checkedVersion: null,
+    });
     expect(reviewEndBoxText(must(box), true).action).toBeNull();
   });
 
   it("offers to open a run left in budget-exhausted for approval (#3639)", () => {
     const box = reviewEndBox(inputs({ state: "budget-exhausted" }));
-    expect(box).toEqual({ kind: "ended", reopens: true });
+    expect(box).toMatchObject({ kind: "ended", reason: "budget", main: "open-for-approval" });
     expect(reviewEndBoxText(must(box), true)).toMatchObject({
       title: "This review used its budget",
       action: "Open it for approval",
     });
+  });
+
+  it("brings back the checked version of a stopped review (#3686)", () => {
+    const box = reviewEndBox(
+      inputs({
+        state: "stopped",
+        ending: { kind: "stopped", main: { action: "return-to-checked", cost: "free" } },
+        checkedVersion: 2,
+      }),
+    );
+    expect(box).toMatchObject({ reason: "stopped", main: "return-to-checked", checkedVersion: 2 });
+    expect(reviewEndBoxText(must(box), true)).toMatchObject({
+      title: "You stopped this review",
+      action: "Bring back version 2",
+    });
+  });
+
+  it("shows an unchecked newest version even though its critique never finished (#3678)", () => {
+    const box = reviewEndBox(
+      inputs({
+        reviewComplete: false,
+        ending: { kind: "unchecked", main: { action: "return-to-checked", cost: "free" } },
+        checkedVersion: 1,
+      }),
+    );
+    expect(reviewEndBoxText(must(box), true)).toMatchObject({
+      title: "The newest version was never checked",
+      action: "Bring back version 1",
+    });
+  });
+
+  it("offers only a new review when a failed run has nothing checked", () => {
+    const box = reviewEndBox(
+      inputs({
+        state: "provider-error",
+        ending: { kind: "provider-unrecoverable", main: { action: "new-review", cost: "paid" } },
+      }),
+    );
+    expect(box).toMatchObject({ reason: "failed", main: "new-review" });
+    expect(reviewEndBoxText(must(box), true).action).toBeNull();
+    expect(reviewEndCostLabel("paid")).toBe("Paid");
   });
 
   it("shows nothing in Show everything, while the review works, or once approved", () => {
