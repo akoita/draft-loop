@@ -49,6 +49,10 @@ describe("Desktop Review Keyboard Accessibility and WCAG AA Compliance", () => {
     const open = renderToStaticMarkup(<ReviewWorkspace state={state} onAction={() => undefined} />);
     expect(open).toMatch(/<kbd>A<\/kbd> accept/u);
     expect(open).toMatch(/<kbd>O<\/kbd> override/u);
+    // Folded behind one link: the list is there, closed until asked for.
+    expect(open).toMatch(
+      /<details class="finding-hints"><summary class="finding-hints-toggle">Keyboard shortcuts<\/summary>/u,
+    );
 
     for (const ended of ["approved", "stopped"] as const) {
       const html = renderToStaticMarkup(

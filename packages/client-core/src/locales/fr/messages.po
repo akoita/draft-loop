@@ -5380,6 +5380,10 @@ msgstr "Continuer d’attendre"
 msgid "Kept"
 msgstr "Gardées"
 
+#: packages/ui/src/review.tsx
+msgid "Keyboard shortcuts"
+msgstr "Raccourcis clavier"
+
 #: packages/ui/src/run-requirement-evidence.tsx
 msgid "keywords"
 msgstr "mots-clés"
