@@ -318,14 +318,25 @@ describe("the shared review screen's actions over HTTP", () => {
   it("refuses what the hosted service does not do yet, calling nothing", async () => {
     const { dispatch, calls } = portOver(reviewState);
 
-    const refusals = await Promise.all([
-      dispatch({ type: "recover-to-review" }),
-      dispatch({ type: "recover-round-limit" }),
-    ]);
+    const refused = await dispatch({ type: "recover-round-limit" });
 
-    for (const refused of refusals) {
-      expect(refused).toMatchObject({ ok: false, error: { code: "operation-failed" } });
-    }
+    expect(refused).toMatchObject({ ok: false, error: { code: "operation-failed" } });
     expect(calls).toEqual([]);
+  });
+
+  it("brings back the run's last checked version, then reads the run again (#3690)", async () => {
+    const { dispatch, calls } = portOver({
+      ...reviewState,
+      "POST /v1/workspaces/{workspaceId}/runs/{runId}/return-to-checked": () => ({}),
+    });
+
+    expect(await dispatch({ type: "recover-to-review" })).toEqual({ ok: true, value: shown });
+    expect(calls).toEqual([
+      {
+        operation: "POST /v1/workspaces/{workspaceId}/runs/{runId}/return-to-checked",
+        input: { path: { workspaceId, runId } },
+      },
+      reload,
+    ]);
   });
 });
