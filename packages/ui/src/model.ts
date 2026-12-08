@@ -355,6 +355,8 @@ export interface ReviewScreenState {
    * null without one, absent when the host does not say.
    */
   readonly checkedVersion?: number | null;
+  /** Whether the person left this ended run as it is (#3687); absent when the host does not say. */
+  readonly setAside?: boolean;
   readonly totalCostUsd: number;
   /** Model calls with no estimated cost, which `totalCostUsd` leaves out; absent when not counted. */
   readonly unpricedCallCount?: number;
@@ -447,6 +449,7 @@ export type ReviewAction =
     }
   | { readonly type: "resume" }
   | { readonly type: "recover-to-review" }
+  | { readonly type: "set-aside"; readonly aside: boolean }
   | { readonly type: "recover-round-limit" }
   | { readonly type: "stop" }
   | {
@@ -614,6 +617,8 @@ export function reduceReviewState(
             execution: { ...state.execution, status: "running" },
           }
         : state;
+    case "set-aside":
+      return { ...state, setAside: action.aside };
     case "recover-to-review":
       return state.state === "provider-error" &&
         state.reviewComplete &&

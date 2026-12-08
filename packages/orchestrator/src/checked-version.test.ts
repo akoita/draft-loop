@@ -202,6 +202,26 @@ describe("go back to the last checked version (#3684)", () => {
     expect((await engine.approve("run-1")).state).toBe("approved");
   });
 
+  it("keeps the person's set-aside mark until they take it back or the run moves on (#3687)", async () => {
+    const { engine } = harness();
+    await engine.start(start);
+    await engine.requestRevision("run-1");
+    await engine.stop("run-1");
+
+    const aside = await engine.setAside("run-1", true);
+    expect(aside.setAsideAt).toBe("2026-08-12T10:00:00.000Z");
+    expect((await engine.setAside("run-1", false)).setAsideAt).toBeNull();
+    await engine.setAside("run-1", true);
+    expect((await engine.returnToCheckedVersion("run-1")).setAsideAt).toBeNull();
+  });
+
+  it("refuses to set aside a run that is still working or approved", async () => {
+    const { engine } = harness();
+    await engine.start(start);
+    await engine.approve("run-1");
+    await expect(engine.setAside("run-1", true)).rejects.toBeInstanceOf(RunTransitionError);
+  });
+
   it("refuses a run whose current version is already checked", async () => {
     const { engine } = harness();
     await engine.start(start);

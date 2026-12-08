@@ -94,6 +94,10 @@ export function engineLifecycleAction(
       return engine.recoverRoundBudget(runId);
     case "return-to-checked":
       return engine.returnToCheckedVersion(runId);
+    case "set-aside":
+      return engine.setAside(runId, true);
+    case "take-back":
+      return engine.setAside(runId, false);
   }
 }
 
@@ -145,7 +149,11 @@ export function lifecycleDecisionRecord(
               ? "Returned to the last fully reviewed round after an exhausted round limit."
               : action === "return-to-checked"
                 ? "Returned to the last checked version: the newer one was never critiqued."
-                : `${action} requested through the CLI command.`;
+                : action === "set-aside"
+                  ? "Left the run as it is."
+                  : action === "take-back"
+                    ? "Took back leaving the run as it is."
+                    : `${action} requested through the CLI command.`;
   return {
     rationale,
     payload: {

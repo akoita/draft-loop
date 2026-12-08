@@ -542,6 +542,11 @@ export interface RunSnapshot {
    * newer version cannot be checked. Absent on snapshots written before it was kept.
    */
   readonly checkedVersion?: CheckedVersion | null;
+  /**
+   * When the person chose to leave this ended run as it is (#3687), so every screen shows it set
+   * aside; null or absent when they did not, or took it back.
+   */
+  readonly setAsideAt?: string | null;
 }
 
 /** A version the critic checked, with what its critique left for the person. */
@@ -571,7 +576,8 @@ export type RunEventType =
   | "user.revision-requested"
   | "user.adjudicated-revision-requested"
   | "user.round-budget-recovered"
-  | "user.returned-to-checked-version";
+  | "user.returned-to-checked-version"
+  | "user.set-aside";
 
 export interface RunEventInput {
   readonly id: string;
@@ -661,6 +667,11 @@ export interface OrchestrationEngine {
    * nothing runs or is spent. The stop itself stays a stop, so a step in flight still yields to it.
    */
   readonly returnToCheckedVersion: (runId: string) => Promise<RunSnapshot>;
+  /**
+   * Mark an ended run as left as it is, or take the mark back (#3687). Nothing runs; the mark
+   * only changes what the screens offer first.
+   */
+  readonly setAside: (runId: string, aside: boolean) => Promise<RunSnapshot>;
   readonly approve: (runId: string, options?: ApproveOptions) => Promise<RunSnapshot>;
   readonly markExported: (runId: string) => Promise<RunSnapshot>;
   readonly requestRevision: (
@@ -810,6 +821,14 @@ function structurallyValidCritique(output: unknown): output is Critique {
     candidate.artifact === undefined
   );
 }
+
+/** States a run may be set aside in: it ended, or waits on the person, before an approval. */
+const setAsideStates: ReadonlySet<RunState> = new Set([
+  "stopped",
+  "budget-exhausted",
+  "provider-error",
+  "awaiting-approval",
+]);
 
 /** The checked version a snapshot holds right after its critique finished. */
 function checkedVersionOf(snapshot: RunSnapshot): CheckedVersion | null {
@@ -3264,6 +3283,7 @@ export function createOrchestrationEngine(
       latestEvaluation: checked.latestEvaluation ?? snapshot.latestEvaluation,
       scoreHistory: checked.scoreHistory,
       checkedVersion: checked,
+      setAsideAt: null,
       currentStep: null,
       approvedArtifact: null,
       lastError: null,
@@ -3275,6 +3295,22 @@ export function createOrchestrationEngine(
       toRound: checked.round,
     });
     return transitionToAwaitingApproval(returned, "returned-to-checked-version", now);
+  };
+
+  const setAside = async (runId: string, aside: boolean): Promise<RunSnapshot> => {
+    const snapshot = await loadForAction(runId);
+    if (!setAsideStates.has(snapshot.state)) {
+      throw new RunTransitionError("Only a run that ended before approval can be set aside.");
+    }
+    if ((snapshot.setAsideAt != null) === aside) return snapshot;
+    const now = clock();
+    return saveAndEmit(
+      { ...snapshot, setAsideAt: aside ? now : null, updatedAt: now },
+      "user.set-aside",
+      {
+        aside,
+      },
+    );
   };
 
   const events = (runId: string): Promise<readonly RunEvent[]> => options.store.listEvents(runId);
@@ -3290,6 +3326,7 @@ export function createOrchestrationEngine(
     recoverToReview,
     recoverRoundBudget,
     returnToCheckedVersion,
+    setAside,
     approve,
     markExported,
     requestRevision,

@@ -30,6 +30,7 @@ export function ReviewEndBoxView({
   onAction,
   newReview = null,
   checkReasons = [],
+  setAside = null,
 }: {
   readonly box: ReviewEndBox;
   readonly downloads: boolean;
@@ -41,8 +42,21 @@ export function ReviewEndBoxView({
   readonly newReview?: ReviewEndNewReview | null;
   /** For the checks box: what still fails, in the checks' own words, folded under Details. */
   readonly checkReasons?: readonly string[];
+  /**
+   * The host's record of Leave it as it is (#3687), so every screen agrees; null keeps the choice
+   * on this page only.
+   */
+  readonly setAside?: {
+    readonly value: boolean;
+    readonly onChange: (aside: boolean) => void;
+  } | null;
 }) {
-  const [left, setLeft] = useState(false);
+  const [leftHere, setLeftHere] = useState(false);
+  const left = setAside === null ? leftHere : setAside.value;
+  const setLeft = (aside: boolean): void => {
+    if (setAside === null) setLeftHere(aside);
+    else setAside.onChange(aside);
+  };
   const text = reviewEndBoxText(box, downloads);
   if (box.kind === "ended" && left) {
     return (

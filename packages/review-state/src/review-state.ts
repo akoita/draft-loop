@@ -448,6 +448,7 @@ export function reviewState(
     ),
     reviewComplete: hasCompletedIndependentCritique(snapshot),
     checkedVersion: newestCheckedVersion(snapshot)?.artifact.version ?? null,
+    setAside: snapshot.setAsideAt != null,
     totalCostUsd: snapshot.totalCostUsd,
     unpricedCallCount: snapshot.executionHistory.filter(({ estimatedUsd }) => estimatedUsd === null)
       .length,

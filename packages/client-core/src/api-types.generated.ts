@@ -3483,6 +3483,16 @@ export interface ApiOperations {
     };
     readonly response: ApiSchemas["Run"];
   };
+  "POST /v1/workspaces/{workspaceId}/runs/{runId}/set-aside": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly runId: string;
+    };
+    readonly body: {
+      readonly aside: boolean;
+    };
+    readonly response: ApiSchemas["Run"];
+  };
   "POST /v1/workspaces/{workspaceId}/runs/{runId}/revision": {
     readonly path: {
       readonly workspaceId: string;
