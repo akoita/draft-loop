@@ -116,7 +116,7 @@ const identifierPattern = /^[A-Za-z0-9][A-Za-z0-9._:/+@-]{0,159}$/u;
 const timestampPattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/u;
 const outcomePattern = /^[a-z][a-z-]{0,39}$/u;
 // The same bound as the stored ledger (`maximumAccomplishmentLedgerEntries` in the schemas).
-const maximumEntries = 400;
+const maximumEntries = 500;
 const maximumPatterns = 40;
 const maximumSkills = 12;
 const maximumIds = 20;

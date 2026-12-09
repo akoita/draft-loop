@@ -2008,8 +2008,8 @@ msgid "Asking {0} which models are available…"
 msgstr "Interrogation de {0} sur les modèles disponibles…"
 
 #: packages/ui/src/profile-ledger.tsx
-msgid "Asks again about your roles with the longest lists, such as one that holds several projects. What is listed stays."
-msgstr "Interroge de nouveau vos postes aux listes les plus longues, par exemple un poste qui regroupe plusieurs projets. Ce qui est listé reste."
+msgid "Asks first about the projects and roles with nothing listed yet, then about your longest lists while there is room. What is listed stays."
+msgstr "Interroge d'abord les projets et les postes dont rien n'est encore listé, puis vos listes les plus longues tant qu'il reste de la place. Ce qui est listé reste."
 
 #: packages/ui/src/coverage-panel.tsx
 msgid "Assessed by"

@@ -254,7 +254,7 @@ export function ProfileLedgerView({
           >
             {t`Look for more accomplishments`}
           </button>
-          <span className="field-hint">{t`Asks again about your roles with the longest lists, such as one that holds several projects. What is listed stays.`}</span>
+          <span className="field-hint">{t`Asks first about the projects and roles with nothing listed yet, then about your longest lists while there is room. What is listed stays.`}</span>
         </div>
       ) : null}
       {ledger === undefined ? null : (

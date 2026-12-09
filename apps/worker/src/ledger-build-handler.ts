@@ -34,7 +34,13 @@ export interface LedgerBuildHandlerOptions {
   readonly onOutcome?: (
     job: LedgerBuildJob,
     outcome: LedgerBuildJobOutcome,
-    detail: { readonly entries?: number; readonly calls?: number; readonly estimatedUsd?: number },
+    detail: {
+      readonly entries?: number;
+      /** Subjects whose first call listed no entry: a count, never which. */
+      readonly emptySubjects?: number;
+      readonly calls?: number;
+      readonly estimatedUsd?: number;
+    },
   ) => void;
   /** What the job's model calls used so far; the worker's meter by default. */
   readonly usage?: () =>
@@ -85,7 +91,7 @@ export function createLedgerBuildHandler(
   const usage = options.usage ?? currentJobUsage;
   const build = async (
     job: LedgerBuildJob,
-  ): Promise<{ outcome: LedgerBuildJobOutcome; entries?: number }> => {
+  ): Promise<{ outcome: LedgerBuildJobOutcome; entries?: number; emptySubjects?: number }> => {
     if (options.recordErased !== undefined && (await options.recordErased(job))) {
       return { outcome: "record-erased" };
     }
@@ -145,6 +151,7 @@ export function createLedgerBuildHandler(
       return {
         outcome: result.built ? "built" : "kept",
         entries: result.ledger.entries.length,
+        ...(result.notes === undefined ? {} : { emptySubjects: result.notes.emptySubjects }),
       };
     } catch (error) {
       // Stopped on purpose: a settled outcome, so the queue does not retry and spend again.
@@ -162,10 +169,11 @@ export function createLedgerBuildHandler(
     }
   };
   return async (job) => {
-    const { outcome, entries } = await build(job);
+    const { outcome, entries, emptySubjects } = await build(job);
     const used = usage();
     options.onOutcome?.(job, outcome, {
       ...(entries === undefined ? {} : { entries }),
+      ...(emptySubjects === undefined ? {} : { emptySubjects }),
       ...(used === undefined ? {} : { calls: used.calls }),
       ...(used?.estimatedUsd == null ? {} : { estimatedUsd: used.estimatedUsd }),
     });

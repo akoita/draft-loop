@@ -17,7 +17,7 @@ import { nonEmptyString, strictTimestampSchema } from "./schema-primitives.js";
  */
 
 export const accomplishmentLedgerSchemaVersion = 1;
-export const maximumAccomplishmentLedgerEntries = 400;
+export const maximumAccomplishmentLedgerEntries = 500;
 export const maximumAccomplishmentLedgerPatterns = 40;
 export const maximumAccomplishmentLedgerSkills = 12;
 export const maximumAccomplishmentLedgerTextLength = 1_000;

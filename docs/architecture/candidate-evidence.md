@@ -512,9 +512,12 @@ wrong or never-say. The Career profile screen saves them through
 call per subject, metered as `ledger-derivation`. A subject whose call lists
 three entries or more is asked again, up to three calls, each shown what is
 already listed: a role that holds several projects gets a short first answer
-from long sources (#3710). An **extension** of an existing ledger keeps its
-entries and ids, asks only those follow-up calls, and is stored as a version
-that corrects it. Anthropic thinking is off: left
+from long sources (#3710). A project with no role or employer is labelled
+by its own description, and the prompt treats it as work the candidate carried
+out. An **extension** of an existing ledger keeps its entries and ids and is
+stored as a version that corrects it. It makes a first call for each subject
+that holds no entry, and the follow-up calls only while the ledger is under
+half full. A full ledger (500 entries) is returned without a call. Anthropic thinking is off: left
 on, the economy model spent its whole output budget thinking. Every call
 repeats the subjects, facts and sources, so they lead the input as a cached
 prefix: the first call writes it and later calls read it back (#3626).
