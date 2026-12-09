@@ -99,6 +99,26 @@ describe("accomplishment ledger routes", () => {
     expect(ledgers.queue).not.toHaveBeenCalled();
   });
 
+  it("queues an extension of the version's ledger when asked (#3710)", async () => {
+    const { call, store, ledgers } = await api([version(3, "reviewed")]);
+    const existing = fixtureAccomplishmentLedger(1, 3);
+    await store.insert(storeId, existing);
+    const response = await call("POST", path, { extend: true });
+
+    expect(response.status).toBe(202);
+    expect(response.body).toMatchObject({
+      ledger: { version: 1 },
+      stale: false,
+      build: { status: "pending" },
+    });
+    expect(ledgers.queue).toHaveBeenCalledWith({
+      workspaceId: "owner",
+      profileId: "profile-1",
+      profileVersion: 3,
+      extend: true,
+    });
+  });
+
   it("refuses a build before any version is reviewed", async () => {
     const { call, ledgers } = await api([version(1, "draft")]);
     const response = await call("POST");

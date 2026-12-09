@@ -99,6 +99,8 @@ export interface LedgerScreenView {
 export interface LedgerInput {
   readonly workspaceId: string;
   readonly profileId: string;
+  /** On a build: look for accomplishments the existing list misses, keeping its entries. */
+  readonly extend?: true;
 }
 
 export interface LedgerResult {
@@ -345,12 +347,13 @@ function normalizeView(value: unknown): LedgerScreenView | undefined {
 
 export function validateLedgerInput(value: unknown): LedgerInput | undefined {
   const raw = record(value);
-  if (raw === undefined || !onlyKeys(raw, ["workspaceId", "profileId"])) return undefined;
+  if (raw === undefined || !onlyKeys(raw, ["workspaceId", "profileId", "extend"])) return undefined;
   const workspaceId = identifier(raw.workspaceId);
   const profileId = identifier(raw.profileId);
+  if (raw.extend !== undefined && raw.extend !== true) return undefined;
   return workspaceId === undefined || profileId === undefined
     ? undefined
-    : { workspaceId, profileId };
+    : { workspaceId, profileId, ...(raw.extend === true ? { extend: true as const } : {}) };
 }
 
 export function normalizeLedgerResult(value: unknown): LedgerResult | undefined {

@@ -36885,7 +36885,31 @@
     "/v1/workspaces/{workspaceId}/profiles/{profileId}/ledger": {
       "post": {
         "summary": "Build the accomplishment ledger of a career profile",
-        "description": "Queues a build of the profile's newest reviewed version for a worker: one model call per profile subject, from the cited evidence with withheld sections left out. A version that already has its ledger answers 200 with it and queues nothing. Counts as one model call outside a run. 409 profile_not_reviewed when no version is reviewed.",
+        "description": "Queues a build of the profile's newest reviewed version for a worker: one model call per profile subject, from the cited evidence with withheld sections left out. A version that already has its ledger answers 200 with it and queues nothing, unless extend is true: then a build is queued that keeps the ledger's entries, asks the subjects with three entries or more for what they miss, and stores what it finds as a version that corrects it. Counts as one model call outside a run. 409 profile_not_reviewed when no version is reviewed.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "extend": {
+                        "description": "true asks again for accomplishments a version's existing ledger misses; its entries stay.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
         "parameters": [
           {
             "schema": {

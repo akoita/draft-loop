@@ -130,6 +130,7 @@ export function createLedgerBuildHandler(
         root,
         profileId: job.profileId,
         allowProviderData: options.allowProviderData,
+        ...(job.extend === true ? { extend: true } : {}),
         signal: controller.signal,
         onPlan: (plan) => {
           const estimatedUsd = estimateLedgerBuildUsd(plan);

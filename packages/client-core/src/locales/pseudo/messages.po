@@ -2013,6 +2013,10 @@ msgstr ""
 msgid "Asking {0} which models are available…"
 msgstr ""
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "Asks again about your roles with the longest lists, such as one that holds several projects. What is listed stays."
+msgstr ""
+
 #: packages/ui/src/coverage-panel.tsx
 msgid "Assessed by"
 msgstr ""
@@ -5743,8 +5747,16 @@ msgstr ""
 msgid "Look at them"
 msgstr ""
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "Look for more accomplishments"
+msgstr ""
+
 #: packages/ui/src/help-ask.tsx
 msgid "Looking for an answer…"
+msgstr ""
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Looking for more accomplishments did not start. Try again."
 msgstr ""
 
 #: packages/ui/src/career-signposts.tsx

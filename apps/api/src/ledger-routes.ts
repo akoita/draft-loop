@@ -24,6 +24,8 @@ export interface LedgerBuildAddress {
   readonly workspaceId: string;
   readonly profileId: string;
   readonly profileVersion: number;
+  /** Extend the version's existing ledger: only follow-up calls, entries kept (#3710). */
+  readonly extend?: boolean;
 }
 
 /** The tenant's ledgers and the worker's builds of them (#3522). */
@@ -89,6 +91,17 @@ const ledgerViewSchema = z
   .describe("A career profile's accomplishment ledger and where its build stands.")
   .meta({ id: "AccomplishmentLedgerView" });
 
+const buildBody = z
+  .strictObject({
+    extend: z
+      .boolean()
+      .optional()
+      .describe(
+        "true asks again for accomplishments a version's existing ledger misses; its entries stay.",
+      ),
+  })
+  .nullish();
+
 const errorResponses = { 400: apiErrorSchema, 404: apiErrorSchema, 422: apiErrorSchema };
 const path = "/v1/workspaces/:workspaceId/profiles/:profileId/ledger";
 
@@ -122,8 +135,9 @@ export function registerLedgerRoutes(parent: FastifyInstance, options: LedgerRou
       schema: {
         summary: "Build the accomplishment ledger of a career profile",
         description:
-          "Queues a build of the profile's newest reviewed version for a worker: one model call per profile subject, from the cited evidence with withheld sections left out. A version that already has its ledger answers 200 with it and queues nothing. Counts as one model call outside a run. 409 profile_not_reviewed when no version is reviewed.",
+          "Queues a build of the profile's newest reviewed version for a worker: one model call per profile subject, from the cited evidence with withheld sections left out. A version that already has its ledger answers 200 with it and queues nothing, unless extend is true: then a build is queued that keeps the ledger's entries, asks the subjects with three entries or more for what they miss, and stores what it finds as a version that corrects it. Counts as one model call outside a run. 409 profile_not_reviewed when no version is reviewed.",
         params,
+        body: buildBody,
         response: {
           200: ledgerViewSchema,
           202: ledgerViewSchema,
@@ -143,10 +157,20 @@ export function registerLedgerRoutes(parent: FastifyInstance, options: LedgerRou
       const profileVersion = record.profile.version;
       const id = await storeId(workspaceId);
       const existing = await ledgers.store.forProfileVersion(id, profileId, profileVersion);
-      if (existing !== undefined) {
+      const extend = request.body?.extend === true;
+      if (existing !== undefined && !extend) {
         return reply
           .code(200)
           .send({ ledger: existing, stale: false, reviewedVersion: profileVersion });
+      }
+      if (existing !== undefined) {
+        await ledgers.queue({ workspaceId, profileId, profileVersion, extend: true });
+        return reply.code(202).send({
+          ledger: existing,
+          stale: false,
+          reviewedVersion: profileVersion,
+          build: { status: "pending" as const },
+        });
       }
       await ledgers.queue({ workspaceId, profileId, profileVersion });
       const previous = await ledgers.store.newestForProfile(id, profileId);
