@@ -133,6 +133,55 @@ describe("building an accomplishment ledger", () => {
     expect(requests).toHaveLength(1);
   });
 
+  it("extends a version's ledger on request and stores it as a correcting version (#3710)", async () => {
+    const store = createMemoryAccomplishmentLedgerStore();
+    const entry = proposal.entries[0] as (typeof proposal.entries)[number];
+    const named = (value: string) => ({
+      ...entry,
+      fields: entry.fields.map((field) =>
+        field.name === "action"
+          ? { ...field, basis: "inferred", value, excerpt: "", sourceNumber: 0, factNumbers: [1] }
+          : field,
+      ),
+    });
+    let more: readonly string[] = ["Built D"];
+    const ports = (extend: boolean) => ({
+      workspaceId: "owner",
+      profileId: "profile-1",
+      versions: async () => [record(2, "reviewed")],
+      store,
+      readSources: async () => [{ reference: cited, text }],
+      extractor: {
+        extract: async (request: AccomplishmentLedgerExtractionRequest) => ({
+          entries: (request.alreadyListed === undefined
+            ? ["Built A", "Built B", "Built C"]
+            : more
+          ).map(named),
+          patterns: [],
+        }),
+      },
+      now: () => "2026-12-06T10:00:00.000Z",
+      extend,
+    });
+    more = [];
+    const first = await buildAccomplishmentLedger(ports(false));
+    more = ["Built D"];
+    const extended = await buildAccomplishmentLedger(ports(true));
+
+    expect(extended.built).toBe(true);
+    expect(extended.ledger.version).toBe(2);
+    expect(extended.ledger.parentVersion).toBe(1);
+    expect(extended.ledger.entries.slice(0, 3)).toEqual(first.ledger.entries);
+    expect(extended.ledger.entries).toHaveLength(4);
+    expect(await store.forProfileVersion("owner", "profile-1", 2)).toEqual(extended.ledger);
+
+    // Nothing new: the stored ledger stands and no version is added.
+    more = [];
+    const again = await buildAccomplishmentLedger(ports(true));
+    expect(again.built).toBe(false);
+    expect(again.ledger).toEqual(extended.ledger);
+  });
+
   it("numbers a newer profile version's ledger after the last one", async () => {
     const { store, build } = setup([record(2, "reviewed"), record(4, "reviewed")]);
     await store.insert("owner", {

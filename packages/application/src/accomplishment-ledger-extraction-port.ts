@@ -17,7 +17,7 @@ import { createProviderAdapter } from "./local-provider-adapter.js";
 import { meterAdapter } from "./model-call-meter.js";
 import { defaultModelProfileRegistry } from "./model-profiles.js";
 
-export const accomplishmentLedgerPromptVersion = "accomplishment-ledger-v1";
+export const accomplishmentLedgerPromptVersion = "accomplishment-ledger-v2";
 
 /** The leading input members every subject's call repeats: subjects, facts and sources. */
 export const accomplishmentLedgerStableInputMembers = 3;
@@ -37,6 +37,8 @@ fields lists the entry's fields, each with a name: one "action" (what the candid
 Every field has a basis:
 - "quoted": excerpt holds words copied exactly from source sourceNumber, and value is read from them. Never put a number in value that the excerpt does not hold.
 - "inferred": your reading, with entryNumbers and factNumbers naming what it reads from. Use it for consequence when the sources do not say why it mattered. Never infer a number.
+
+When alreadyListed is present, earlier calls already listed those accomplishments for this subject. List only further ones the sources support and that alreadyListed lacks: go through each project, product or workstream the candidate carried out within this subject, one after the other, and through each part of it (what was built, how it was tested or evaluated, how it was secured, operated, migrated and released). Never repeat or reword a listed one; answer with no entries when none remain.
 
 patterns: through-lines (a strength that recurs across this subject's entries) and progressions (growing scope or seniority), each over at least two of your entries.`;
 
@@ -113,6 +115,9 @@ export function createProviderAccomplishmentLedgerExtractionPort(
             facts: request.facts,
             sources: request.sources,
             subjectNumber: request.subjectNumber,
+            ...(request.alreadyListed === undefined
+              ? {}
+              : { alreadyListed: request.alreadyListed }),
           }),
         ) as JsonObject,
         outputSchema: accomplishmentLedgerProposalJsonSchema as JsonObject,

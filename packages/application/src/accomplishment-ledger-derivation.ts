@@ -55,6 +55,11 @@ export interface AccomplishmentLedgerExtractionRequest {
   readonly sources: readonly { readonly number: number; readonly text: string }[];
   /** The one subject whose accomplishments this call lists. */
   readonly subjectNumber: number;
+  /**
+   * On a follow-up call, what the subject's earlier calls already listed, one line each. The
+   * call then lists only what they missed (#3710).
+   */
+  readonly alreadyListed?: readonly string[];
   readonly signal?: AbortSignal;
 }
 
@@ -81,6 +86,12 @@ export interface DeriveAccomplishmentLedgerCommand {
   ) => boolean;
   readonly signal?: AbortSignal;
   /**
+   * A ledger of this profile version to extend. Its entries stay as they are, with their ids;
+   * each subject that holds enough of them is asked once more for what they miss, and the result
+   * is a version that corrects it (#3710).
+   */
+  readonly extend?: AccomplishmentLedger;
+  /**
    * Told the build's size before its first call, so a caller can price it and stop it through
    * `signal` before anything is spent (#3626).
    */
@@ -89,7 +100,7 @@ export interface DeriveAccomplishmentLedgerCommand {
 
 /** A build's size before its first call: counts only, never content. */
 export interface AccomplishmentLedgerBuildPlan {
-  /** One model call per subject that can hold accomplishments. */
+  /** One model call per subject that can hold accomplishments; follow-up calls come on top. */
   readonly calls: number;
   /** Characters of the input every call repeats: subjects, facts and sources. */
   readonly repeatedInputCharacters: number;
@@ -197,6 +208,26 @@ function subjectLabel(subjectId: string, facts: readonly CanonicalCandidateProfi
   );
 }
 
+/** Pattern ids the extended ledger does not hold yet, in order. */
+function freshPatternIds(earlier: readonly { readonly id: string }[], count: number): string[] {
+  const taken = new Set(earlier.map((pattern) => pattern.id));
+  const ids: string[] = [];
+  for (let number = earlier.length + 1; ids.length < count; number += 1) {
+    if (!taken.has(`pattern-${number}`)) ids.push(`pattern-${number}`);
+  }
+  return ids;
+}
+
+/**
+ * The most calls one subject gets. A role that holds several projects, read from long sources,
+ * gets a short first answer; each follow-up call is shown what is listed and asked for the rest
+ * (#3710).
+ */
+export const maximumAccomplishmentLedgerPasses = 3;
+
+/** A call that lists fewer entries than this is the subject's last. */
+export const minimumEntriesForAnotherLedgerPass = 3;
+
 export async function deriveAccomplishmentLedger(
   command: DeriveAccomplishmentLedgerCommand,
   extractor: AccomplishmentLedgerExtractionPort,
@@ -224,7 +255,19 @@ export async function deriveAccomplishmentLedger(
   // a call, so they are shifted into one list here.
   const entriesSoFar: AccomplishmentLedgerProposal["entries"][number][] = [];
   const patternsSoFar: AccomplishmentLedgerProposal["patterns"][number][] = [];
-  const callSubjects = new Set(accomplishmentLedgerCallSubjects(facts));
+  const extended = command.extend;
+  const listedBefore = (subjectId: string) =>
+    (extended?.entries ?? [])
+      .filter((entry) => entry.subjectId === subjectId)
+      .map((entry) => entry.action.value);
+  // An extension asks only the subjects whose list is long enough to have been cut short.
+  const callSubjects = new Set(
+    accomplishmentLedgerCallSubjects(facts).filter(
+      (subjectId) =>
+        extended === undefined ||
+        listedBefore(subjectId).length >= minimumEntriesForAnotherLedgerPass,
+    ),
+  );
   command.onPlan?.({
     calls: callSubjects.size,
     repeatedInputCharacters: JSON.stringify({
@@ -237,30 +280,45 @@ export async function deriveAccomplishmentLedger(
   for (const subject of request.subjects) {
     if (!callSubjects.has(subjectIds[subject.number - 1] as string)) continue;
     command.signal?.throwIfAborted();
-    const answer = accomplishmentLedgerProposalSchema.parse(
-      await extractor.extract({
-        ...request,
-        operationId: `${command.operationId}-${subject.number}`,
-        subjectNumber: subject.number,
-      }),
-    );
-    const offset = entriesSoFar.length;
-    const shift = (numbers: readonly number[]) =>
-      numbers
-        .filter((number) => number >= 1 && number <= answer.entries.length)
-        .map((number) => number + offset);
-    for (const entry of answer.entries) {
-      entriesSoFar.push({
-        ...entry,
-        subjectNumber: subject.number,
-        fields: entry.fields.map((field) => ({
-          ...field,
-          entryNumbers: shift(field.entryNumbers),
-        })),
-      });
-    }
-    for (const pattern of answer.patterns) {
-      patternsSoFar.push({ ...pattern, entryNumbers: shift(pattern.entryNumbers) });
+    const listed: string[] = listedBefore(subjectIds[subject.number - 1] as string);
+    for (
+      let pass = extended === undefined ? 1 : 2;
+      pass <= maximumAccomplishmentLedgerPasses;
+      pass += 1
+    ) {
+      command.signal?.throwIfAborted();
+      const answer = accomplishmentLedgerProposalSchema.parse(
+        await extractor.extract({
+          ...request,
+          operationId:
+            pass === 1
+              ? `${command.operationId}-${subject.number}`
+              : `${command.operationId}-${subject.number}-more-${pass - 1}`,
+          subjectNumber: subject.number,
+          ...(pass === 1 ? {} : { alreadyListed: [...listed] }),
+        }),
+      );
+      const offset = entriesSoFar.length;
+      const shift = (numbers: readonly number[]) =>
+        numbers
+          .filter((number) => number >= 1 && number <= answer.entries.length)
+          .map((number) => number + offset);
+      for (const entry of answer.entries) {
+        entriesSoFar.push({
+          ...entry,
+          subjectNumber: subject.number,
+          fields: entry.fields.map((field) => ({
+            ...field,
+            entryNumbers: shift(field.entryNumbers),
+          })),
+        });
+        listed.push(entry.fields.find((field) => field.name === "action")?.value.trim() ?? "");
+      }
+      for (const pattern of answer.patterns) {
+        patternsSoFar.push({ ...pattern, entryNumbers: shift(pattern.entryNumbers) });
+      }
+      // A short answer means the subject is small or now exhausted: no further call.
+      if (answer.entries.length < minimumEntriesForAnotherLedgerPass) break;
     }
   }
   const proposal = { entries: entriesSoFar, patterns: patternsSoFar };
@@ -281,7 +339,17 @@ export async function deriveAccomplishmentLedger(
   let quotesInferred = 0;
   let fieldsDropped = 0;
   let droppedEntries = 0;
-  const kept = proposal.entries.slice(0, maximumAccomplishmentLedgerEntries).map(entryFields);
+  const earlier = extended?.entries ?? [];
+  const takenIds = new Set(earlier.map((entry) => entry.id));
+  let nextId = earlier.length;
+  const freshId = () => {
+    do nextId += 1;
+    while (takenIds.has(`accomplishment-${nextId}`));
+    return `accomplishment-${nextId}`;
+  };
+  const kept = proposal.entries
+    .slice(0, Math.max(0, maximumAccomplishmentLedgerEntries - earlier.length))
+    .map(entryFields);
   droppedEntries += proposal.entries.length - kept.length;
   // Entry positions in the proposal, mapped to the ids of the entries that survive.
   const idAt = new Map<number, string>();
@@ -305,7 +373,7 @@ export async function deriveAccomplishmentLedger(
       droppedEntries += 1;
       return;
     }
-    idAt.set(index + 1, `accomplishment-${survivors.length + 1}`);
+    idAt.set(index + 1, freshId());
     survivors.push({ position: index + 1, proposed });
   });
 
@@ -403,20 +471,31 @@ export async function deriveAccomplishmentLedger(
           },
         ];
   });
-  const keptPatterns = patterns.slice(0, maximumAccomplishmentLedgerPatterns);
+  const earlierPatterns = extended?.patterns ?? [];
+  const keptPatterns = patterns.slice(
+    0,
+    Math.max(0, maximumAccomplishmentLedgerPatterns - earlierPatterns.length),
+  );
 
   const ledger = accomplishmentLedgerSchema.parse({
     schemaVersion: accomplishmentLedgerSchemaVersion,
     id: command.ledgerId,
     version: command.version,
+    ...(extended === undefined ? {} : { parentVersion: extended.version }),
     createdAt: command.createdAt,
     profile: {
       id: command.profile.id,
       version: command.profile.version,
       checksum: command.profile.checksum,
     },
-    entries,
-    patterns: keptPatterns.map((pattern, index) => ({ id: `pattern-${index + 1}`, ...pattern })),
+    entries: [...earlier, ...entries],
+    patterns: [
+      ...earlierPatterns,
+      ...keptPatterns.map((pattern, index) => ({
+        id: freshPatternIds(earlierPatterns, keptPatterns.length)[index] as string,
+        ...pattern,
+      })),
+    ],
   });
   const check = checkAccomplishmentLedger(ledger, {
     subjectIds: new Set(subjectIds),

@@ -129,6 +129,86 @@ describe("deriving an accomplishment ledger", () => {
     expect(requests[0]?.subjects).toHaveLength(4);
   });
 
+  it("asks a subject again for what a long first answer missed (#3710)", async () => {
+    const named = (action: string) =>
+      proposedEntry({ action: field("action", "inferred", action, "", { factNumbers: [1] }) });
+    const answers = [
+      { entries: [named("Built A"), named("Built B"), named("Built C")], patterns: [] },
+      { entries: [named("Built D")], patterns: [] },
+    ];
+    const requests: AccomplishmentLedgerExtractionRequest[] = [];
+    const { ledger } = await deriveAccomplishmentLedger(
+      {
+        operationId: "op-1",
+        ledgerId: "ledger-1",
+        version: 1,
+        createdAt: "2026-12-06T10:00:00.000Z",
+        profile: { id: "profile-1", version: 2, checksum: "b".repeat(64), facts },
+        sources: [{ reference, text }],
+      },
+      {
+        extract: async (request) => {
+          requests.push(request);
+          return answers[requests.length - 1] ?? { entries: [], patterns: [] };
+        },
+      },
+    );
+
+    // Three entries earn a follow-up call; its single entry ends the subject.
+    expect(requests.map((request) => request.operationId)).toEqual(["op-1-1", "op-1-1-more-1"]);
+    expect(requests[0]?.alreadyListed).toBeUndefined();
+    expect(requests[1]?.alreadyListed).toEqual(["Built A", "Built B", "Built C"]);
+    expect(ledger.entries.map((entry) => entry.action.value)).toEqual([
+      "Built A",
+      "Built B",
+      "Built C",
+      "Built D",
+    ]);
+    expect(new Set(ledger.entries.map((entry) => entry.subjectId)).size).toBe(1);
+  });
+
+  it("extends a ledger with what its long subjects missed, keeping its entries (#3710)", async () => {
+    const named = (action: string) =>
+      proposedEntry({ action: field("action", "inferred", action, "", { factNumbers: [1] }) });
+    const command = {
+      operationId: "op-1",
+      ledgerId: "ledger-1",
+      version: 1,
+      createdAt: "2026-12-06T10:00:00.000Z",
+      profile: { id: "profile-1", version: 2, checksum: "b".repeat(64), facts },
+      sources: [{ reference, text }],
+    };
+    const first = await deriveAccomplishmentLedger(command, {
+      extract: async (request) =>
+        request.alreadyListed === undefined
+          ? { entries: [named("Built A"), named("Built B"), named("Built C")], patterns: [] }
+          : { entries: [], patterns: [] },
+    });
+    const requests: AccomplishmentLedgerExtractionRequest[] = [];
+    const { ledger } = await deriveAccomplishmentLedger(
+      { ...command, version: 2, extend: first.ledger },
+      {
+        extract: async (request) => {
+          requests.push(request);
+          return { entries: [named("Built D")], patterns: [] };
+        },
+      },
+    );
+
+    // No first pass again: one follow-up call, shown what the ledger already lists.
+    expect(requests).toHaveLength(1);
+    expect(requests[0]?.alreadyListed).toEqual(["Built A", "Built B", "Built C"]);
+    expect(ledger.parentVersion).toBe(1);
+    expect(ledger.entries.slice(0, 3)).toEqual(first.ledger.entries);
+    expect(ledger.entries.map((entry) => entry.id)).toEqual([
+      "accomplishment-1",
+      "accomplishment-2",
+      "accomplishment-3",
+      "accomplishment-4",
+    ]);
+    expect(ledger.entries[3]?.action.value).toBe("Built D");
+  });
+
   it("sends numbers instead of ids and keeps a grounded entry as proposed", async () => {
     const { ledger, notes, requests } = await derive({
       entries: [

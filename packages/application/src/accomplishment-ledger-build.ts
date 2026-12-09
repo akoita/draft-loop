@@ -31,6 +31,11 @@ export interface BuildAccomplishmentLedgerCommand {
   readonly root: string;
   readonly profileId: string;
   readonly allowProviderData: boolean;
+  /**
+   * Extends the profile version's ledger when it has one: its long subjects are asked for what
+   * they miss, and the result is stored as a version that corrects it (#3710).
+   */
+  readonly extend?: boolean;
   /** Stops the build before its next provider call; nothing is stored. */
   readonly signal?: AbortSignal;
   /** Told the build's size before its first call (#3626). */
@@ -53,6 +58,8 @@ export interface AccomplishmentLedgerBuildPorts {
   readonly readSources: () => Promise<readonly AccomplishmentLedgerSource[]>;
   readonly extractor: AccomplishmentLedgerExtractionPort;
   readonly now: () => string;
+  /** Extend the version's ledger instead of returning it (#3710). */
+  readonly extend?: boolean;
   readonly signal?: AbortSignal;
   readonly onPlan?: (plan: AccomplishmentLedgerBuildPlan) => void;
 }
@@ -86,7 +93,7 @@ export async function buildAccomplishmentLedger(
     profile.id,
     profile.version,
   );
-  if (existing !== undefined) return { ledger: existing, built: false };
+  if (existing !== undefined && ports.extend !== true) return { ledger: existing, built: false };
 
   const cited = new Set(
     profile.facts.flatMap((fact) => fact.provenance.map((reference) => referenceKey(reference))),
@@ -108,11 +115,16 @@ export async function buildAccomplishmentLedger(
         facts: profile.facts,
       },
       sources,
+      ...(existing === undefined ? {} : { extend: existing }),
       ...(ports.signal === undefined ? {} : { signal: ports.signal }),
       ...(ports.onPlan === undefined ? {} : { onPlan: ports.onPlan }),
     },
     ports.extractor,
   );
+  // An extension that found nothing new is not a version worth keeping.
+  if (existing !== undefined && ledger.entries.length === existing.entries.length) {
+    return { ledger: existing, built: false, notes };
+  }
   try {
     await ports.store.insert(ports.workspaceId, ledger);
   } catch (error) {
