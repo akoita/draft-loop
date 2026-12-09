@@ -18,7 +18,8 @@ pnpm eval:case-pack pack.json ~/eval/ledger/ledger.md
 
 - The profile is the pack's dated roles only, so the ledger is measured on
   what the evidence says.
-- One call per role. The command refuses to start when the calls could cost
+- One call per role, and up to two follow-up calls for a role whose answer
+  lists three entries or more. The command refuses to start when the calls could cost
   more than `--cap-usd` at the model's catalog price.
 - `ledger.json` and `ledger.md` hold candidate material: keep `--out` private.
 - The command prints counts only: entries per role, quoted and inferred

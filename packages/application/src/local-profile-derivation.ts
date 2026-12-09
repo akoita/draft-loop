@@ -176,6 +176,7 @@ export async function buildLocalAccomplishmentLedger(
               allowProviderData: true,
             }),
         now: timestamp,
+        ...(command.extend === true ? { extend: true } : {}),
         ...(command.signal === undefined ? {} : { signal: command.signal }),
         ...(command.onPlan === undefined ? {} : { onPlan: command.onPlan }),
       });
