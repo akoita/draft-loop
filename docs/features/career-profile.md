@@ -83,8 +83,10 @@ queues a build, which makes one model call per role or project, and **Update the
 appears once a newer review makes it stale. A role whose first answer lists
 three accomplishments or more is asked again, up to three calls, because a role
 that holds several projects gets a short first answer. **Look for more
-accomplishments** does the same for a list you already have: what is listed
-stays, and what it finds is added. Each accomplishment can be
+accomplishments** works on a list you already have: it first asks the projects
+and roles with nothing listed yet, then asks the long lists again while the
+list is under half full. What is listed stays, and what it finds is added, up
+to 500 accomplishments. Each accomplishment can be
 corrected in your own words, marked wrong (it is then never used), or limited
 to interviews or never; each save keeps the earlier version.
 

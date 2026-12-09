@@ -109,6 +109,8 @@ export interface AccomplishmentLedgerBuildPlan {
 /** What the application changed in the model's proposal, as counts. */
 export interface AccomplishmentLedgerDerivationNotes {
   readonly proposedEntries: number;
+  /** Subjects whose first call listed no entry. */
+  readonly emptySubjects: number;
   readonly droppedEntries: number;
   /** Quoted fields whose quote or number did not hold and became inferences. */
   readonly quotesInferred: number;
@@ -203,10 +205,23 @@ function subjectsOf(facts: readonly CanonicalCandidateProfileFact[]): readonly s
 function subjectLabel(subjectId: string, facts: readonly CanonicalCandidateProfileFact[]): string {
   const of = (category: string) =>
     facts.find((fact) => fact.subjectId === subjectId && fact.category === category)?.value;
-  return (
-    [of("role"), of("employer")].filter((value) => value !== undefined).join(" at ") || subjectId
-  );
+  const held = [of("role"), of("employer")].filter((value) => value !== undefined).join(" at ");
+  if (held !== "") return held;
+  // A project with no role or employer is named by its own description, never by its id: an
+  // unnamed subject of product descriptions got an empty answer (#3726).
+  const described = facts
+    .filter((fact) => fact.subjectId === subjectId && fact.category === "project")
+    .sort(
+      (left, right) =>
+        Number(/description|name|title/iu.test(right.field)) -
+        Number(/description|name|title/iu.test(left.field)),
+    )[0]?.value;
+  return described === undefined
+    ? subjectId
+    : `Project: ${described.trim().slice(0, maximumSubjectLabelLength)}`;
 }
+
+const maximumSubjectLabelLength = 200;
 
 /** Pattern ids the extended ledger does not hold yet, in order. */
 function freshPatternIds(earlier: readonly { readonly id: string }[], count: number): string[] {
@@ -260,14 +275,17 @@ export async function deriveAccomplishmentLedger(
     (extended?.entries ?? [])
       .filter((entry) => entry.subjectId === subjectId)
       .map((entry) => entry.action.value);
-  // An extension asks only the subjects whose list is long enough to have been cut short.
+  // An extension asks the subjects that hold no entry, and, while the ledger is under half full,
+  // those whose list is long enough to have been cut short (#3726).
+  const roomForLongLists = (extended?.entries.length ?? 0) < maximumAccomplishmentLedgerEntries / 2;
   const callSubjects = new Set(
-    accomplishmentLedgerCallSubjects(facts).filter(
-      (subjectId) =>
-        extended === undefined ||
-        listedBefore(subjectId).length >= minimumEntriesForAnotherLedgerPass,
-    ),
+    accomplishmentLedgerCallSubjects(facts).filter((subjectId) => {
+      if (extended === undefined) return true;
+      const listed = listedBefore(subjectId).length;
+      return listed === 0 || (roomForLongLists && listed >= minimumEntriesForAnotherLedgerPass);
+    }),
   );
+  let emptySubjects = 0;
   command.onPlan?.({
     calls: callSubjects.size,
     repeatedInputCharacters: JSON.stringify({
@@ -281,11 +299,9 @@ export async function deriveAccomplishmentLedger(
     if (!callSubjects.has(subjectIds[subject.number - 1] as string)) continue;
     command.signal?.throwIfAborted();
     const listed: string[] = listedBefore(subjectIds[subject.number - 1] as string);
-    for (
-      let pass = extended === undefined ? 1 : 2;
-      pass <= maximumAccomplishmentLedgerPasses;
-      pass += 1
-    ) {
+    // A subject with nothing listed gets a first call, in an extension too.
+    const firstPass = listed.length === 0 ? 1 : 2;
+    for (let pass = firstPass; pass <= maximumAccomplishmentLedgerPasses; pass += 1) {
       command.signal?.throwIfAborted();
       const answer = accomplishmentLedgerProposalSchema.parse(
         await extractor.extract({
@@ -298,6 +314,7 @@ export async function deriveAccomplishmentLedger(
           ...(pass === 1 ? {} : { alreadyListed: [...listed] }),
         }),
       );
+      if (pass === 1 && answer.entries.length === 0) emptySubjects += 1;
       const offset = entriesSoFar.length;
       const shift = (numbers: readonly number[]) =>
         numbers
@@ -511,6 +528,7 @@ export async function deriveAccomplishmentLedger(
     ledger,
     notes: {
       proposedEntries: proposal.entries.length,
+      emptySubjects,
       droppedEntries,
       quotesInferred,
       fieldsDropped,

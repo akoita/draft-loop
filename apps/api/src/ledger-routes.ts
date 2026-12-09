@@ -135,7 +135,7 @@ export function registerLedgerRoutes(parent: FastifyInstance, options: LedgerRou
       schema: {
         summary: "Build the accomplishment ledger of a career profile",
         description:
-          "Queues a build of the profile's newest reviewed version for a worker: one model call per profile subject, from the cited evidence with withheld sections left out. A version that already has its ledger answers 200 with it and queues nothing, unless extend is true: then a build is queued that keeps the ledger's entries, asks the subjects with three entries or more for what they miss, and stores what it finds as a version that corrects it. Counts as one model call outside a run. 409 profile_not_reviewed when no version is reviewed.",
+          "Queues a build of the profile's newest reviewed version for a worker: one model call per profile subject, from the cited evidence with withheld sections left out. A version that already has its ledger answers 200 with it and queues nothing, unless extend is true: then a build is queued that keeps the ledger's entries, asks the subjects with no entry and, while the ledger is under half full, the subjects with three entries or more for what they miss, and stores what it finds as a version that corrects it. Counts as one model call outside a run. 409 profile_not_reviewed when no version is reviewed.",
         params,
         body: buildBody,
         response: {

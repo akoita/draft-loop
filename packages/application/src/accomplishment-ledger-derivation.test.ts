@@ -209,6 +209,61 @@ describe("deriving an accomplishment ledger", () => {
     expect(ledger.entries[3]?.action.value).toBe("Built D");
   });
 
+  it("names a project by its description and asks an empty subject again in an extension (#3726)", async () => {
+    const placed = (id: string, field: string, value: string) =>
+      ({
+        ...fact(id, "project", value),
+        subjectId: "profile-subject-1",
+        field,
+      }) as CanonicalCandidateProfileFact;
+    const projectFacts = [
+      ...facts,
+      placed("fact-isolation", "isolation", "The API has no route to the internet."),
+      placed("fact-description", "project description", "Ledger replay tool"),
+    ];
+    const command = {
+      operationId: "op-1",
+      ledgerId: "ledger-1",
+      version: 1,
+      createdAt: "2026-12-06T10:00:00.000Z",
+      profile: { id: "profile-1", version: 2, checksum: "b".repeat(64), facts: projectFacts },
+      sources: [{ reference, text }],
+    };
+    const named = (action: string, subjectNumber: number) =>
+      proposedEntry(
+        { action: field("action", "inferred", action, "", { factNumbers: [1] }) },
+        subjectNumber,
+      );
+    // The first build: the role lists one entry, the project answers with none.
+    const first = await deriveAccomplishmentLedger(command, {
+      extract: async (request) =>
+        request.subjectNumber === 1
+          ? { entries: [named("Built A", 1)], patterns: [] }
+          : { entries: [], patterns: [] },
+    });
+    expect(first.notes.emptySubjects).toBe(1);
+
+    const requests: AccomplishmentLedgerExtractionRequest[] = [];
+    const { ledger } = await deriveAccomplishmentLedger(
+      { ...command, version: 2, extend: first.ledger },
+      {
+        extract: async (request) => {
+          requests.push(request);
+          return { entries: [named("Built the isolated fetcher", 2)], patterns: [] };
+        },
+      },
+    );
+
+    expect(requests[0]?.subjects[1]).toEqual({ number: 2, label: "Project: Ledger replay tool" });
+    // Only the empty subject is asked, with a first call that shows nothing as listed.
+    expect(requests.map((request) => request.operationId)).toEqual(["op-1-2"]);
+    expect(requests[0]?.alreadyListed).toBeUndefined();
+    expect(ledger.entries.map((entry) => entry.subjectId)).toEqual([
+      "employment-1",
+      "profile-subject-1",
+    ]);
+  });
+
   it("sends numbers instead of ids and keeps a grounded entry as proposed", async () => {
     const { ledger, notes, requests } = await derive({
       entries: [
