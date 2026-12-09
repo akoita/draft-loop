@@ -18,7 +18,11 @@ import { revisionNeedsFullRewrite } from "./author-full-rewrite.js";
 import { ungroundedAuthorContentFindings } from "./author-grounded-filter.js";
 import { createAuthorGroundingGuide } from "./author-grounding.js";
 import { omittedRequiredSectionFindings } from "./author-omitted-required-sections.js";
-import { followUpRevisionPatches } from "./author-revision-follow-up.js";
+import {
+  adjudicatedFollowUpPlan,
+  automaticFollowUpPlan,
+  followUpRevisionPatches,
+} from "./author-revision-follow-up.js";
 import {
   authorRevisionKey,
   forgetAuthorRevision,
@@ -202,6 +206,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         outputSchema: JsonObject,
         outputName: string,
         revisedArtifact = currentArtifact,
+        revisedFindings = findings,
       ): Promise<ModelResponse<JsonObject>> => {
         // The language sentence ends the call's own instructions, after the run-stable prefix.
         const authorPrompt = withAuthorDocumentLanguage(prompt, context.language);
@@ -245,7 +250,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
                   revisedArtifact === null
                     ? null
                     : modelFacingArtifactWithEvidenceTable(revisedArtifact, context),
-                findings,
+                findings: revisedFindings,
                 ...turnInput,
               }),
             ) as JsonObject,
@@ -275,6 +280,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         const askForPatch = (
           adjudication: typeof pendingAdjudication,
           revisedArtifact: NonNullable<typeof currentArtifact>,
+          revisedFindings = findings,
         ) =>
           callAuthor(
             createAuthorAdjudicationPrompt(
@@ -293,6 +299,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
             authorRevisionPatchJsonSchemaForEvidence(evidenceAliases.aliases) as JsonObject,
             "author_revision_patch",
             revisedArtifact,
+            revisedFindings,
           );
         patchResponse = await askForPatch(pendingAdjudication, currentArtifact);
         const patched = buildPatchedRevision(patchResponse, {
@@ -309,12 +316,17 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         if (!patched.ok) patchRejection = patched.reason;
         if (patched.ok) {
           forgetAuthorRevision(revisionKey);
-          // One request answers few findings: the accepted ones no edit named are asked again.
+          // One request answers few findings: those still open are asked again, a few at a time.
           const followed = await followUpRevisionPatches({
-            pendingAdjudication,
+            plan:
+              pendingAdjudication === undefined
+                ? automaticFollowUpPlan(findings, (group, revisedArtifact) =>
+                    askForPatch(undefined, revisedArtifact, group),
+                  )
+                : adjudicatedFollowUpPlan(pendingAdjudication, patched.edits, askForPatch),
             first: { response: patchResponse, patched },
-            askForPatch,
             patchInputs: { executionId, context, retrievedEvidence },
+            remainingCostUsd,
           });
           const droppedEditFindings = [
             ...droppedRevisionEditFindings(followed.droppedEdits),
