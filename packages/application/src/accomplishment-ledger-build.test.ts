@@ -1,4 +1,5 @@
 import type { CanonicalCandidateProfile } from "@draft-loop/schemas";
+import { maximumAccomplishmentLedgerEntries } from "@draft-loop/schemas/accomplishment-ledger";
 import type { CanonicalCandidateProfileVersionRecord } from "@draft-loop/storage";
 import { createMemoryAccomplishmentLedgerStore } from "@draft-loop/storage/accomplishment-ledgers";
 import { describe, expect, it } from "vitest";
@@ -180,6 +181,44 @@ describe("building an accomplishment ledger", () => {
     const again = await buildAccomplishmentLedger(ports(true));
     expect(again.built).toBe(false);
     expect(again.ledger).toEqual(extended.ledger);
+  });
+
+  it("makes no call to extend a full ledger (#3724)", async () => {
+    const store = createMemoryAccomplishmentLedgerStore();
+    const entry = proposal.entries[0] as (typeof proposal.entries)[number];
+    let calls = 0;
+    const ports = (extend: boolean) => ({
+      workspaceId: "owner",
+      profileId: "profile-1",
+      versions: async () => [record(2, "reviewed")],
+      store,
+      readSources: async () => [{ reference: cited, text }],
+      extractor: {
+        extract: async () => {
+          calls += 1;
+          return { entries: [entry], patterns: [] };
+        },
+      },
+      now: () => "2026-12-06T10:00:00.000Z",
+      extend,
+    });
+    const first = await buildAccomplishmentLedger(ports(false));
+    const one = first.ledger.entries[0] as (typeof first.ledger.entries)[number];
+    await store.insert("owner", {
+      ...first.ledger,
+      version: 2,
+      parentVersion: 1,
+      entries: Array.from({ length: maximumAccomplishmentLedgerEntries }, (_, index) => ({
+        ...one,
+        id: `accomplishment-${index + 1}`,
+      })),
+    });
+    const before = calls;
+    const again = await buildAccomplishmentLedger(ports(true));
+
+    expect(again.built).toBe(false);
+    expect(again.ledger.entries).toHaveLength(maximumAccomplishmentLedgerEntries);
+    expect(calls).toBe(before);
   });
 
   it("numbers a newer profile version's ledger after the last one", async () => {

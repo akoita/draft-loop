@@ -28,3 +28,8 @@ export function proposalPositionsWithinRoom(
   }
   return chosen;
 }
+
+/** Whether a ledger can take one more entry; a full one is never asked to grow (#3724). */
+export function ledgerHasRoom(entries: number, maximum: number): boolean {
+  return entries < maximum;
+}

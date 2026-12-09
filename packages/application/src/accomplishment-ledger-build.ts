@@ -1,5 +1,8 @@
 import type { CanonicalCandidateProfileProvenanceReference } from "@draft-loop/schemas";
-import type { AccomplishmentLedger } from "@draft-loop/schemas/accomplishment-ledger";
+import {
+  type AccomplishmentLedger,
+  maximumAccomplishmentLedgerEntries,
+} from "@draft-loop/schemas/accomplishment-ledger";
 import type { CanonicalCandidateProfileVersionRecord } from "@draft-loop/storage";
 import {
   type AccomplishmentLedgerStore,
@@ -13,6 +16,7 @@ import {
   type AccomplishmentLedgerSource,
   deriveAccomplishmentLedger,
 } from "./accomplishment-ledger-derivation.js";
+import { ledgerHasRoom } from "./accomplishment-ledger-room.js";
 import { CliUserError } from "./cli-user-error.js";
 
 /**
@@ -94,6 +98,13 @@ export async function buildAccomplishmentLedger(
     profile.version,
   );
   if (existing !== undefined && ports.extend !== true) return { ledger: existing, built: false };
+  // A full ledger has no room for what the calls would find, so none is made (#3724).
+  if (
+    existing !== undefined &&
+    !ledgerHasRoom(existing.entries.length, maximumAccomplishmentLedgerEntries)
+  ) {
+    return { ledger: existing, built: false };
+  }
 
   const cited = new Set(
     profile.facts.flatMap((fact) => fact.provenance.map((reference) => referenceKey(reference))),
