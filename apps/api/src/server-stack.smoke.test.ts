@@ -292,6 +292,11 @@ describe.runIf(apiUrl !== undefined)("local server stack", () => {
     ).toEqual([]);
 
     let approved = await send("POST", `${runPath}/approve`, {});
+    // The same retryable 409 not_ready as a decision: the run may still be saving the last one.
+    if (approved.status === 409 && approved.body.error.code === "not_ready") {
+      await new Promise((resolve) => setTimeout(resolve, 1_000));
+      approved = await send("POST", `${runPath}/approve`, {});
+    }
     if (approved.status === 409 && approved.body.error.code === "readiness_blocked") {
       approved = await send("POST", `${runPath}/approve`, {
         readinessOverrideRationale: "Synthetic smoke run: the owner accepts the open checks.",
