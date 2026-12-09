@@ -1192,12 +1192,17 @@ most of what it should hold (#3417). Any of these triggers it:
   edits that pass are applied together, and the content-free
   `revision-edits-dropped` warning counts the rest.
 - **Follow-up patches.** One request answers few findings whatever it is
-  asked (#3714). After an adjudicated revision's first patch applies, the
-  accepted findings no edit names are asked again, 4 per request, against the
-  draft the earlier patches made. At most 3 follow-up requests run. The loop
-  ends early when a request fails, cannot be used or names none of its
-  findings, and the draft reached so far stands. Each request's tokens and cost
-  are added to the revision's.
+  asked (#3714). After the first patch applies, the findings still open are
+  asked again, 4 per request, against the draft the earlier patches made. At
+  most 3 follow-up requests run.
+  - *Adjudicated revision:* the accepted findings no edit names are asked.
+  - *Automatic round:* every blocking finding is asked, because its edits name
+    no finding (#3717).
+  - *Budget:* no follow-up starts unless the run's remaining budget still holds
+    twice the first patch's cost, so the critique that follows fits.
+  - *End:* the loop stops early when a request fails or cannot be used, or when
+    an adjudicated request names none of its findings. The draft reached so far
+    stands, and each request's tokens and cost are added to the revision's.
 - **Fallback.** Malformed JSON, an unmappable evidence reference, no edit that
   passes on its own, or passing edits that still fail together (for example two
   edits to one block) reject the patch. The agent then asks for a
