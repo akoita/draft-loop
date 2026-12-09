@@ -27,8 +27,8 @@ import {
   type AccomplishmentLedgerProposal,
   accomplishmentLedgerProposalSchema,
 } from "@draft-loop/schemas/accomplishment-ledger-extraction";
-
 import { checkAccomplishmentLedger, ledgerNumbers } from "./accomplishment-ledger-check.js";
+import { proposalPositionsWithinRoom } from "./accomplishment-ledger-room.js";
 
 /** One pinned source the ledger may quote: its exact version and its full text. */
 /** A profile fact as stored or as the domain reads it: either may come in. */
@@ -347,14 +347,18 @@ export async function deriveAccomplishmentLedger(
     while (takenIds.has(`accomplishment-${nextId}`));
     return `accomplishment-${nextId}`;
   };
-  const kept = proposal.entries
-    .slice(0, Math.max(0, maximumAccomplishmentLedgerEntries - earlier.length))
-    .map(entryFields);
-  droppedEntries += proposal.entries.length - kept.length;
+  // A nearly full ledger shares its room between the subjects (#3720).
+  const withinRoom = proposalPositionsWithinRoom(
+    proposal.entries.map((entry) => entry.subjectNumber),
+    Math.max(0, maximumAccomplishmentLedgerEntries - earlier.length),
+  );
+  const kept = proposal.entries.map(entryFields);
+  droppedEntries += kept.length - withinRoom.size;
   // Entry positions in the proposal, mapped to the ids of the entries that survive.
   const idAt = new Map<number, string>();
   const survivors: { readonly position: number; readonly proposed: (typeof kept)[number] }[] = [];
   kept.forEach((proposed, index) => {
+    if (!withinRoom.has(index)) return;
     const subjectId = subjectIds[proposed.subjectNumber - 1];
     const roleFactIds = factIdsOf(proposed.roleFactNumbers).filter(
       (id) => facts.find((fact) => fact.id === id)?.subjectId === subjectId,
