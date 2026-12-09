@@ -119,6 +119,22 @@ export function ProfileLedger({
       .finally(() => setBusy(false));
   }, [capabilities, workspaceId, profileId, scope]);
 
+  const extend = useCallback(() => {
+    setBusy(true);
+    setProblem(undefined);
+    const buildScope = scope;
+    capabilities
+      .extendLedger(workspaceId, profileId)
+      .then(
+        (result) => {
+          setRead({ scope: buildScope, view: result.view });
+          setReads(0);
+        },
+        () => setProblem(t`Looking for more accomplishments did not start. Try again.`),
+      )
+      .finally(() => setBusy(false));
+  }, [capabilities, workspaceId, profileId, scope]);
+
   const correctLedger = capabilities.correctLedger;
   const baseVersion = shown?.view?.ledger?.version;
   const correct = useCallback(
@@ -150,6 +166,7 @@ export function ProfileLedger({
       busy={busy}
       problem={problem}
       onBuild={build}
+      onExtend={extend}
       {...(correctLedger === undefined ? {} : { onCorrect: correct })}
     />
   );
@@ -163,6 +180,8 @@ export interface ProfileLedgerViewProps {
   readonly busy: boolean;
   readonly problem: string | undefined;
   readonly onBuild: () => void;
+  /** Looks for accomplishments the list misses; absent where the host cannot. */
+  readonly onExtend?: (() => void) | undefined;
   /** Saves corrections; absent where the host cannot, and the entries are then read only. */
   readonly onCorrect?: ((corrections: readonly LedgerCorrectionInput[]) => void) | undefined;
 }
@@ -175,6 +194,7 @@ export function ProfileLedgerView({
   busy,
   problem,
   onBuild,
+  onExtend,
   onCorrect,
 }: ProfileLedgerViewProps) {
   const id = useId();
@@ -185,6 +205,9 @@ export function ProfileLedgerView({
   // A build is offered for a reviewed profile with no list, a stale list or a failed build.
   const offerBuild =
     read && reviewed && (ledger === undefined || view?.stale === true || pending || failed(view));
+  // More can be looked for on a current list that no build is working on.
+  const offerExtend =
+    onExtend !== undefined && read && reviewed && ledger !== undefined && !offerBuild;
   const buildLabel = ledger === undefined ? t`List my accomplishments` : t`Update the list`;
 
   return (
@@ -219,6 +242,19 @@ export function ProfileLedgerView({
             {buildLabel}
           </button>
           <span className="field-hint">{t`Makes one model call for each role or project.`}</span>
+        </div>
+      ) : null}
+      {offerExtend ? (
+        <div className="profile-ledger-actions">
+          <button
+            className="button button-outline"
+            type="button"
+            disabled={busy}
+            onClick={onExtend}
+          >
+            {t`Look for more accomplishments`}
+          </button>
+          <span className="field-hint">{t`Asks again about your roles with the longest lists, such as one that holds several projects. What is listed stays.`}</span>
         </div>
       ) : null}
       {ledger === undefined ? null : (

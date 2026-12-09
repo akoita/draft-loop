@@ -3255,6 +3255,9 @@ export interface ApiOperations {
       readonly workspaceId: string;
       readonly profileId: string;
     };
+    readonly body: {
+      readonly extend?: boolean;
+    } | null;
     readonly response: ApiSchemas["AccomplishmentLedgerView"];
   };
   "GET /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger": {

@@ -41,15 +41,17 @@ const stored = {
 
 function portOver(handlers: Readonly<Record<string, () => unknown>>) {
   const calls: string[] = [];
+  const bodies: unknown[] = [];
   const client: ApiClient = {
-    call: async (operation) => {
+    call: async (operation, input) => {
       calls.push(operation);
+      bodies.push((input as { readonly body?: unknown } | undefined)?.body);
       const handler = handlers[operation];
       if (handler === undefined) throw new Error(`unexpected call: ${operation}`);
       return (await handler()) as never;
     },
   } as ApiClient;
-  return { port: createCapabilityPort(createHttpBridge({ client })), calls };
+  return { port: createCapabilityPort(createHttpBridge({ client })), calls, bodies };
 }
 
 describe("the accomplishment ledger over HTTP", () => {
@@ -80,6 +82,22 @@ describe("the accomplishment ledger over HTTP", () => {
     });
     const result = await port.execute({ type: "ledger.get", input: { workspaceId, profileId } });
     expect(result.ok && result.value.view).toBe(null);
+  });
+
+  it("asks for an extension of the list when the screen says so (#3710)", async () => {
+    const { port, bodies } = portOver({
+      "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger": () => ({
+        stale: false,
+        reviewedVersion: 3,
+        build: { status: "pending" },
+      }),
+    });
+    await port.execute({ type: "ledger.build", input: { workspaceId, profileId } });
+    await port.execute({
+      type: "ledger.build",
+      input: { workspaceId, profileId, extend: true },
+    });
+    expect(bodies).toEqual([{}, { extend: true }]);
   });
 
   it("queues a build and shows it pending", async () => {

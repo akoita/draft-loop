@@ -104,7 +104,7 @@ export function createLedgerAnswers(client: ApiClient) {
     if (command.type === "ledger.build") {
       const view = await client.call(
         "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger",
-        { path },
+        { path, body: command.input.extend === true ? { extend: true } : {} },
       );
       return { workspaceId, profileId, view: screenLedgerView(view) };
     }

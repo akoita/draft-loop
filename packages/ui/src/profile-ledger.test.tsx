@@ -173,6 +173,15 @@ describe("the accomplishment ledger on the career profile", () => {
     expect(unreviewed).toContain("Review this profile to list its accomplishments.");
   });
 
+  it("offers to look for more on a current list, where the host can (#3710)", () => {
+    const html = render({ view, onExtend: () => undefined });
+    expect(html).toContain("Look for more accomplishments");
+    expect(html).toContain("What is listed stays.");
+    expect(render({ view })).not.toContain("Look for more accomplishments");
+    const stale = render({ view: { ...view, stale: true }, onExtend: () => undefined });
+    expect(stale).not.toContain("Look for more accomplishments");
+  });
+
   it("offers an update when the list is stale", () => {
     const html = render({ view: { ...view, stale: true } });
     expect(html).toContain("Update the list");

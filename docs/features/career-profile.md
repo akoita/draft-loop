@@ -80,7 +80,11 @@ named by its short name. Your part shows only when it says more than an
 inferred "Contributed". A quoted value shows your
 evidence's words; an inferred one is labelled. **List my accomplishments**
 queues a build, which makes one model call per role or project, and **Update the list**
-appears once a newer review makes it stale. Each accomplishment can be
+appears once a newer review makes it stale. A role whose first answer lists
+three accomplishments or more is asked again, up to three calls, because a role
+that holds several projects gets a short first answer. **Look for more
+accomplishments** does the same for a list you already have: what is listed
+stays, and what it finds is added. Each accomplishment can be
 corrected in your own words, marked wrong (it is then never used), or limited
 to interviews or never; each save keeps the earlier version.
 
@@ -155,7 +159,9 @@ sensitivity decides what may reach a model provider.
   version supports, each field quoted from evidence or marked as an
   inference. Only the hosted service keeps it. `POST .../ledger` queues a
   build, one model call per profile subject, counted as one model call
-  outside a run; a version that has its ledger answers with it. `GET`
+  outside a run; a version that has its ledger answers with it, unless the
+  body says `{"extend": true}`, which queues follow-up calls that add what
+  the ledger misses and keep its entries. `GET`
   reads it, says whether a newer review made it stale, and where the build
   stands. Agents read it with `get_accomplishment_ledger`, without entries
   that touch a never-say fact. The web screen shows it under

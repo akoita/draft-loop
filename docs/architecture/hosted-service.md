@@ -219,7 +219,9 @@ person's choices only.
   author company's consent and the model call switch before any call, ends as
   `superseded` when a newer version was reviewed, and as `kept` when the
   version already has its ledger. `POST .../profiles/:profileId/ledger` queues
-  it, and `GET` reads the ledger and the build's state.
+  it, and `GET` reads the ledger and the build's state. A job with `extend`
+  set (the route's `{"extend": true}`) keeps the version's ledger and adds
+  what follow-up calls find, as a version that corrects it.
 - **Derivation routes.** `/v1/workspaces/:id/profiles/:profileId/derivation`
   starts (POST), reads (GET) and cancels (DELETE) a derivation. A start needs
   the record's transmission consent in sign-in mode. The profile's own routes

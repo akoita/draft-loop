@@ -64,6 +64,12 @@ describe("ledger build handler", () => {
     expect(outcomes).toEqual([{ outcome: "built", entries: 2, calls: 3, estimatedUsd: 0.02 }]);
   });
 
+  it("asks the build to extend the ledger when the job says so (#3710)", async () => {
+    const { handle, build } = handler();
+    expect(await handle({ ...job, extend: true })).toBe("built");
+    expect(build).toHaveBeenCalledWith(expect.objectContaining({ extend: true }));
+  });
+
   it("keeps a version that already has its ledger", async () => {
     const { handle } = handler(
       {},

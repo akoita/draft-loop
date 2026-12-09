@@ -9,6 +9,8 @@ export interface LedgerCapabilities {
   readonly getLedger: (workspaceId: string, profileId: string) => Promise<LedgerResult>;
   /** Queues a build of the newest reviewed profile version; counts as one model call. */
   readonly buildLedger: (workspaceId: string, profileId: string) => Promise<LedgerResult>;
+  /** Queues a search for accomplishments the existing list misses; its entries stay. */
+  readonly extendLedger: (workspaceId: string, profileId: string) => Promise<LedgerResult>;
   /** Saves the candidate's corrections as the next version; absent on a host without them. */
   readonly correctLedger?: (
     workspaceId: string,
@@ -30,6 +32,13 @@ export function createLedgerCapabilities(
       unwrap(await port.execute({ type: "ledger.get", input: { workspaceId, profileId } })),
     buildLedger: async (workspaceId, profileId) =>
       unwrap(await port.execute({ type: "ledger.build", input: { workspaceId, profileId } })),
+    extendLedger: async (workspaceId, profileId) =>
+      unwrap(
+        await port.execute({
+          type: "ledger.build",
+          input: { workspaceId, profileId, extend: true },
+        }),
+      ),
     ...(port.hasCapability("ledger.correct")
       ? {
           correctLedger: async (

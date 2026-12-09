@@ -15,6 +15,8 @@ export const ledgerBuildJobSchema = z.strictObject({
   workspaceId: identifierSchema,
   profileId: identifierSchema,
   profileVersion: z.number().int().positive(),
+  /** Extend the version's existing ledger instead of keeping it as it is (#3710). */
+  extend: z.boolean().optional(),
 });
 
 export type LedgerBuildJob = z.infer<typeof ledgerBuildJobSchema>;

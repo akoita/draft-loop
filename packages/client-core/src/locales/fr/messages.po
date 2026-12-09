@@ -2007,6 +2007,10 @@ msgstr "Demandé dans une offre : {title}"
 msgid "Asking {0} which models are available…"
 msgstr "Interrogation de {0} sur les modèles disponibles…"
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "Asks again about your roles with the longest lists, such as one that holds several projects. What is listed stays."
+msgstr "Interroge de nouveau vos postes aux listes les plus longues, par exemple un poste qui regroupe plusieurs projets. Ce qui est listé reste."
+
 #: packages/ui/src/coverage-panel.tsx
 msgid "Assessed by"
 msgstr "Évalué par"
@@ -5738,9 +5742,17 @@ msgstr "Voir les problèmes"
 msgid "Look at them"
 msgstr "Les voir"
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "Look for more accomplishments"
+msgstr "Chercher d’autres réalisations"
+
 #: packages/ui/src/help-ask.tsx
 msgid "Looking for an answer…"
 msgstr "Recherche d’une réponse…"
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Looking for more accomplishments did not start. Try again."
+msgstr "La recherche d’autres réalisations n’a pas démarré. Réessayez."
 
 #: packages/ui/src/career-signposts.tsx
 msgid "Looking for your facts?"
