@@ -18,6 +18,7 @@ import { revisionNeedsFullRewrite } from "./author-full-rewrite.js";
 import { ungroundedAuthorContentFindings } from "./author-grounded-filter.js";
 import { createAuthorGroundingGuide } from "./author-grounding.js";
 import { omittedRequiredSectionFindings } from "./author-omitted-required-sections.js";
+import { followUpRevisionPatches } from "./author-revision-follow-up.js";
 import {
   authorRevisionKey,
   forgetAuthorRevision,
@@ -200,6 +201,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         prompt: AuthorAdjudicationPrompt,
         outputSchema: JsonObject,
         outputName: string,
+        revisedArtifact = currentArtifact,
       ): Promise<ModelResponse<JsonObject>> => {
         // The language sentence ends the call's own instructions, after the run-stable prefix.
         const authorPrompt = withAuthorDocumentLanguage(prompt, context.language);
@@ -240,9 +242,9 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
                 round,
                 executionId,
                 currentArtifact:
-                  currentArtifact === null
+                  revisedArtifact === null
                     ? null
-                    : modelFacingArtifactWithEvidenceTable(currentArtifact, context),
+                    : modelFacingArtifactWithEvidenceTable(revisedArtifact, context),
                 findings,
                 ...turnInput,
               }),
@@ -270,23 +272,29 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         authorPromptSupportsTargetedRevision(promptVersion) &&
         !revisionNeedsFullRewrite({ findings, requirementCoverage, currentArtifact })
       ) {
-        patchResponse = await callAuthor(
-          createAuthorAdjudicationPrompt(
-            promptVersion,
-            pendingAdjudication,
-            undefined,
-            groundingGuide,
-            undefined,
-            maxOutputTokens,
-            requirementCoverage,
-            candidateDirection,
-            "patch",
-            applicationPlan,
-            deps.cvSelection?.(runId),
-          ),
-          authorRevisionPatchJsonSchemaForEvidence(evidenceAliases.aliases) as JsonObject,
-          "author_revision_patch",
-        );
+        const askForPatch = (
+          adjudication: typeof pendingAdjudication,
+          revisedArtifact: NonNullable<typeof currentArtifact>,
+        ) =>
+          callAuthor(
+            createAuthorAdjudicationPrompt(
+              promptVersion,
+              adjudication,
+              undefined,
+              groundingGuide,
+              undefined,
+              maxOutputTokens,
+              requirementCoverage,
+              candidateDirection,
+              "patch",
+              applicationPlan,
+              deps.cvSelection?.(runId),
+            ),
+            authorRevisionPatchJsonSchemaForEvidence(evidenceAliases.aliases) as JsonObject,
+            "author_revision_patch",
+            revisedArtifact,
+          );
+        patchResponse = await askForPatch(pendingAdjudication, currentArtifact);
         const patched = buildPatchedRevision(patchResponse, {
           executionId,
           context,
@@ -301,16 +309,25 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         if (!patched.ok) patchRejection = patched.reason;
         if (patched.ok) {
           forgetAuthorRevision(revisionKey);
+          // One request answers few findings: the accepted ones no edit named are asked again.
+          const followed = await followUpRevisionPatches({
+            pendingAdjudication,
+            first: { response: patchResponse, patched },
+            askForPatch,
+            patchInputs: { executionId, context, retrievedEvidence },
+          });
           const droppedEditFindings = [
-            ...droppedRevisionEditFindings(patched.droppedEdits),
-            ...(await roleFindings(patched.artifact, runId, currentArtifact)),
+            ...droppedRevisionEditFindings(followed.droppedEdits),
+            ...(await roleFindings(followed.artifact, runId, currentArtifact)),
           ];
           return {
-            ...responseExecution(patchResponse, patched.artifact),
+            ...responseExecution(followed.response, followed.artifact),
             ...(droppedEditFindings.length === 0 ? {} : { outputFindings: droppedEditFindings }),
-            appliedEdits: patched.edits,
+            // Later patches name blocks of the draft the earlier ones made, so their keys do not
+            // describe this round's change; attribution is then read from the two drafts.
+            ...(followed.followUps === 0 ? { appliedEdits: patched.edits } : {}),
             revisionMode: "patch" as const,
-            ...(patched.droppedEdits === 0 ? {} : { droppedRevisionEdits: patched.droppedEdits }),
+            ...(followed.droppedEdits === 0 ? {} : { droppedRevisionEdits: followed.droppedEdits }),
           };
         }
       }

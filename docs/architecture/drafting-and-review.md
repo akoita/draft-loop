@@ -1191,6 +1191,13 @@ most of what it should hold (#3417). Any of these triggers it:
   leaves a section empty, or grounding would remove or shorten its block. The
   edits that pass are applied together, and the content-free
   `revision-edits-dropped` warning counts the rest.
+- **Follow-up patches.** One request answers few findings whatever it is
+  asked (#3714). After an adjudicated revision's first patch applies, the
+  accepted findings no edit names are asked again, 4 per request, against the
+  draft the earlier patches made. At most 3 follow-up requests run. The loop
+  ends early when a request fails, cannot be used or names none of its
+  findings, and the draft reached so far stands. Each request's tokens and cost
+  are added to the revision's.
 - **Fallback.** Malformed JSON, an unmappable evidence reference, no edit that
   passes on its own, or passing edits that still fail together (for example two
   edits to one block) reject the patch. The agent then asks for a
