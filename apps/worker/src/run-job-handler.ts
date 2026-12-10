@@ -16,7 +16,7 @@ import {
   retriesAutomatically,
 } from "@draft-loop/orchestrator";
 import type { RunJob, RunJobHandler } from "@draft-loop/run-queue";
-
+import { type MemorySample, withMemorySamples } from "./memory-sampler.js";
 import type { RunCredits } from "./run-credit-settlement.js";
 
 /** What one job did with its run; ids and this word are all the worker logs. */
@@ -125,6 +125,8 @@ export interface RunJobHandlerOptions {
   /** The least wait after any other retryable failure. Defaults to 10 seconds. */
   readonly failureRetryMs?: number;
   readonly now?: () => Date;
+  /** Called every 30 s while a job runs and once when it ends, with the worker's memory. */
+  readonly onMemory?: (job: RunJob, sample: MemorySample, final: boolean) => void;
   /** Called after each job with what it did and the run as it last and first read it, if it exists. */
   readonly onOutcome?: (
     job: RunJob,
@@ -280,10 +282,16 @@ export function createRunJobHandler(options: RunJobHandlerOptions): RunJobHandle
   return async (job, control) => {
     let first: RunSnapshot | undefined;
     let last: RunSnapshot | undefined;
-    const outcome = await run(job, control.requeue, (snapshot) => {
-      first ??= snapshot;
-      last = snapshot;
-    });
+    const tracked = () =>
+      run(job, control.requeue, (snapshot) => {
+        first ??= snapshot;
+        last = snapshot;
+      });
+    const { onMemory } = options;
+    const outcome =
+      onMemory === undefined
+        ? await tracked()
+        : await withMemorySamples(tracked, (sample, final) => onMemory(job, sample, final));
     options.onOutcome?.(job, outcome, last, first);
     // After the job's own log line; a failure here fails the job, and its retry closes the
     // reservation, since the ledger acts once.
