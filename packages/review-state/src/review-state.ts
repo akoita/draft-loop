@@ -244,17 +244,22 @@ export function reviewArtifact(
         : {}),
     })),
   }));
-  const claims: readonly ReviewClaim[] = artifact.claims.map((claim) => ({
-    id: claim.id,
-    text: claim.text,
-    status: claim.status,
-    evidence: claim.evidence.map((evidence) => ({
-      sourcePath: evidence.sourcePath,
-      locator: "linked claim evidence",
-      excerpt: evidence.excerpt,
-      status: "supports",
-    })),
-  }));
+  const claims: readonly ReviewClaim[] = artifact.claims.map((claim) => {
+    const distinct = distinctEvidence(claim.evidence);
+    const shown = distinct.slice(0, shownEvidencePerClaim);
+    return {
+      id: claim.id,
+      text: claim.text,
+      status: claim.status,
+      evidence: shown.map((evidence) => ({
+        sourcePath: evidence.sourcePath,
+        locator: "linked claim evidence",
+        excerpt: evidence.excerpt,
+        status: "supports" as const,
+      })),
+      ...(distinct.length > shown.length ? { moreEvidence: distinct.length - shown.length } : {}),
+    };
+  });
   return {
     id: artifact.id,
     version: artifact.version,
@@ -262,6 +267,25 @@ export function reviewArtifact(
     sections,
     claims,
   };
+}
+
+/**
+ * The excerpts a claim shows. A full-source run can link dozens of whole source chunks to one
+ * claim, which made a review answer weigh megabytes; the screen shows the first few distinct
+ * ones and counts the rest.
+ */
+export const shownEvidencePerClaim = 3;
+
+function distinctEvidence<
+  Evidence extends { readonly sourcePath: string; readonly excerpt: string },
+>(evidence: readonly Evidence[]): readonly Evidence[] {
+  const seen = new Set<string>();
+  return evidence.filter((item) => {
+    const key = `${item.sourcePath}\u0000${item.excerpt}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 function previousArtifact(snapshot: RunSnapshot, current: ReviewArtifact): ReviewArtifact | null {

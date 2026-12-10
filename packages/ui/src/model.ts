@@ -95,6 +95,8 @@ export interface ReviewClaim {
   readonly text: string;
   readonly status: "unverified" | "verified" | "disputed";
   readonly evidence: readonly ReviewEvidence[];
+  /** Further distinct excerpts linked to the claim that the review does not send. */
+  readonly moreEvidence?: number;
 }
 
 export interface ReviewBlock {
