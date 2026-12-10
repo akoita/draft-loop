@@ -37,16 +37,19 @@ describe("run state cache", () => {
   it("fetches a large value again only after its row changed", async () => {
     const { session, rows, valueReads } = fakeSession();
     const state = createRunState(session);
-    await state.set("run:run-1", large("a"));
+    await state.set("draft-loop:orchestration:run:run-1", large("a"));
 
-    await expect(state.get("run:run-1")).resolves.toBe(large("a"));
-    await expect(state.get("run:run-1")).resolves.toBe(large("a"));
-    expect(valueReads).toEqual(["run:run-1"]);
+    await expect(state.get("draft-loop:orchestration:run:run-1")).resolves.toBe(large("a"));
+    await expect(state.get("draft-loop:orchestration:run:run-1")).resolves.toBe(large("a"));
+    expect(valueReads).toEqual(["draft-loop:orchestration:run:run-1"]);
 
     // Another process (the worker) rewrites the row: the version moves, so the value is read.
-    rows.set("run:run-1", { value: large("b"), version: 99 });
-    await expect(state.get("run:run-1")).resolves.toBe(large("b"));
-    expect(valueReads).toEqual(["run:run-1", "run:run-1"]);
+    rows.set("draft-loop:orchestration:run:run-1", { value: large("b"), version: 99 });
+    await expect(state.get("draft-loop:orchestration:run:run-1")).resolves.toBe(large("b"));
+    expect(valueReads).toEqual([
+      "draft-loop:orchestration:run:run-1",
+      "draft-loop:orchestration:run:run-1",
+    ]);
   });
 
   it("reads small values every time and forgets a deleted row", async () => {
@@ -57,20 +60,34 @@ describe("run state cache", () => {
     await state.get("small");
     expect(valueReads).toEqual(["small", "small"]);
 
-    await state.set("run:run-2", large("c"));
-    await state.get("run:run-2");
-    rows.delete("run:run-2");
-    await expect(state.get("run:run-2")).resolves.toBeUndefined();
+    await state.set("draft-loop:orchestration:run:run-2", large("c"));
+    await state.get("draft-loop:orchestration:run:run-2");
+    rows.delete("draft-loop:orchestration:run:run-2");
+    await expect(state.get("draft-loop:orchestration:run:run-2")).resolves.toBeUndefined();
+  });
+
+  it("keeps only run snapshots, not execution records", async () => {
+    const { session, valueReads } = fakeSession();
+    const state = createRunState(session);
+    const key = "draft-loop:orchestration:execution:run-1:author";
+    await state.set(key, large("e"));
+    await state.get(key);
+    await state.get(key);
+    expect(valueReads).toEqual([key, key]);
   });
 
   it("never serves one session's row to a session that sees another row under the key", async () => {
     const tenantA = fakeSession();
     const tenantB = fakeSession();
-    await createRunState(tenantA.session).set("run:run-1", large("a"));
-    await createRunState(tenantB.session).set("run:run-1", large("b"));
-    tenantB.rows.set("run:run-1", { value: large("b"), version: 42 });
+    await createRunState(tenantA.session).set("draft-loop:orchestration:run:run-1", large("a"));
+    await createRunState(tenantB.session).set("draft-loop:orchestration:run:run-1", large("b"));
+    tenantB.rows.set("draft-loop:orchestration:run:run-1", { value: large("b"), version: 42 });
 
-    await expect(createRunState(tenantA.session).get("run:run-1")).resolves.toBe(large("a"));
-    await expect(createRunState(tenantB.session).get("run:run-1")).resolves.toBe(large("b"));
+    await expect(
+      createRunState(tenantA.session).get("draft-loop:orchestration:run:run-1"),
+    ).resolves.toBe(large("a"));
+    await expect(
+      createRunState(tenantB.session).get("draft-loop:orchestration:run:run-1"),
+    ).resolves.toBe(large("b"));
   });
 });

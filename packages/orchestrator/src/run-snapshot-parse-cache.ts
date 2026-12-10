@@ -2,7 +2,7 @@ import type { RunSnapshot } from "./index.js";
 
 /** Snapshot text at least this long keeps its parsed form, so rereading it costs no parse. */
 const parsedSnapshotMinimumLength = 256 * 1024;
-const parsedSnapshotEntries = 4;
+const parsedSnapshotEntries = 2;
 const parsedSnapshots = new Map<string, { readonly text: string; readonly run: RunSnapshot }>();
 
 /**
