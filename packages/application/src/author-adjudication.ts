@@ -12,6 +12,11 @@ import { pageTargetLengthInstructions } from "./author-length-prompts.js";
 import { projectCardInstructions } from "./author-project-card-prompts.js";
 import { relevanceWeightedRoomInstructions } from "./author-relevance-prompts.js";
 import type { AuthorRevision } from "./author-revision-memory.js";
+import {
+  realRoomRetrySentence,
+  realRoomSentence,
+  singleLimitGuidance,
+} from "./author-single-limit-prompts.js";
 import { structuredRoleInstructions } from "./author-structure-prompts.js";
 import { automaticRoundAndVoiceInstructions } from "./author-voice-prompts.js";
 import {
@@ -34,11 +39,15 @@ export type AuthorOutputBudget = Readonly<{ readonly maxOutputTokens: number }>;
 const conciseBudgetWording =
   "Shorten wording and avoid redundant claims while preserving distinct supported facts, required sections, chronology, and evidence citations.";
 
+const comfortablyBelowCapSentence =
+  "Keep comfortably below the cap to leave room for structured-output overhead.";
+
 function authorOutputBudgetInstructions(
   { maxOutputTokens }: AuthorOutputBudget,
   fullDraft: boolean,
+  realRoom = false,
 ): string {
-  return ` The maximum generated output for this request is ${maxOutputTokens} tokens, including JSON structure and claim text, not just visible CV prose. Return one compact JSON proposal matching the requested schema, without Markdown fences, commentary, or repeated copies of the proposal. Keep comfortably below the cap to leave room for structured-output overhead. ${fullDraft ? fullDraftBudgetWording : conciseBudgetWording} These constraints apply on every attempt, including factuality corrections.`;
+  return ` The maximum generated output for this request is ${maxOutputTokens} tokens, including JSON structure and claim text, not just visible CV prose. Return one compact JSON proposal matching the requested schema, without Markdown fences, commentary, or repeated copies of the proposal. ${realRoom ? realRoomSentence : comfortablyBelowCapSentence} ${fullDraft ? fullDraftBudgetWording : conciseBudgetWording} These constraints apply on every attempt, including factuality corrections.`;
 }
 
 const authorSystemPrompt =
@@ -49,6 +58,12 @@ const adjudicatedRevisionInstructions =
 
 const authorRetryInstructions =
   " When retryFeedback is present, output_token_budget_exceeded means return a materially more concise proposal. Apply each retryFeedback.corrections instruction only at its exact path. A factual-claim-text correction requires supported wording or omission; an invalid-evidence-reference correction requires an approved retrievedEvidence ID that supports the claim or omission; an uncovered-substantive-text correction requires contiguous substantive claim coverage or removal of unsupported block text. Never reconstruct or request rejected content.";
+
+// v25 asks a retry that did not fit to shorten the least relevant blocks, not to be "more concise".
+const authorRetryInstructionsV25 = authorRetryInstructions.replace(
+  " When retryFeedback is present, output_token_budget_exceeded means return a materially more concise proposal.",
+  realRoomRetrySentence,
+);
 
 /**
  * Unversioned: appended only when an in-process revision of a rejected
@@ -126,6 +141,8 @@ const candidateDirectionInstructions =
 const targetedRevisionInstructions =
   " This request is a targeted revision: return a patch, not a proposal, and ignore any instruction above to return one complete CV or proposal. The patch is {edits: [...]}, and each edit replaces, inserts or deletes one block of currentArtifact. Identify blocks and sections by the id values in currentArtifact.sections[].id and currentArtifact.sections[].blocks[].id; use only ids that appear there. A replace names blockId and carries the complete new block; an insert names sectionId and afterBlockId (null to insert at the start of the section) and carries the new block; a delete names blockId. Set unused members to null. Every block you do not name stays exactly as it is, so edit only the blocks that an accepted finding, a requirement judged uncovered, or the candidate direction requires, and make every change an accepted finding asks for. Do not delete a block that covers a requirement unless another block states that requirement. A new block carries its claims, and its claims follow every grounding, citation and claim-coverage rule above, citing only retrievedEvidence[].id values. Set each edit's findingIds to the pendingAdjudication.plan.decisions[].findingId values of the accepted findings it addresses, or to an empty list when there is none; never invent a finding id. Keep the patch small.";
 
+const authorV24Guidance = `${structuredFieldInstructions}${compositionalTerminologyInstructions}${roleNeutralJobTailoredCvInstructions}${requirementCoverageInstructions}${candidateDirectionInstructions}${applicationPlanAuthorInstructions}${structuredRoleInstructions}${pageTargetLengthInstructions}${singleStatementInstructions}${namedHeaderStatementInstructions(coherentStatementInstructions)}${fullDraftInstructions}${relevanceWeightedRoomInstructions}${automaticRoundAndVoiceInstructions}${projectCardInstructions}${roleNeutralSectionInstructions}${plainSummaryInstructions}${cvSelectionAuthorInstructions}${completeRevisionInstructions}`;
+
 interface AuthorPromptTemplate {
   /** Version-specific guidance placed after the shared claim-coverage instructions. */
   readonly guidance: string;
@@ -145,6 +162,8 @@ interface AuthorPromptTemplate {
   readonly sendsCvSelection: boolean;
   /** Whether a patch is sized by the findings it must answer rather than kept small (v24, #3704). */
   readonly completePatch: boolean;
+  /** Whether the prompt states the real output room and a fit-shortening retry (v25). */
+  readonly statesRealRoom: boolean;
 }
 
 function authorPromptTemplate(
@@ -157,6 +176,7 @@ function authorPromptTemplate(
   fullDraftBudget = false,
   sendsCvSelection = false,
   completePatch = false,
+  statesRealRoom = false,
 ): AuthorPromptTemplate {
   return Object.freeze({
     guidance,
@@ -168,6 +188,7 @@ function authorPromptTemplate(
     fullDraftBudget,
     sendsCvSelection,
     completePatch,
+    statesRealRoom,
   });
 }
 
@@ -340,8 +361,22 @@ const authorPromptTemplateVersions = Object.freeze({
   // v24 makes a revision answer every accepted blocking finding and keeps caveats out of the
   // summary (#3704).
   "cli-author-v24": authorPromptTemplate(
-    `${structuredFieldInstructions}${compositionalTerminologyInstructions}${roleNeutralJobTailoredCvInstructions}${requirementCoverageInstructions}${candidateDirectionInstructions}${applicationPlanAuthorInstructions}${structuredRoleInstructions}${pageTargetLengthInstructions}${singleStatementInstructions}${namedHeaderStatementInstructions(coherentStatementInstructions)}${fullDraftInstructions}${relevanceWeightedRoomInstructions}${automaticRoundAndVoiceInstructions}${projectCardInstructions}${roleNeutralSectionInstructions}${plainSummaryInstructions}${cvSelectionAuthorInstructions}${completeRevisionInstructions}`,
+    authorV24Guidance,
     32_768,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+  ),
+  // v25 keeps one rule for each length and layout limit, states the real output room and the
+  // precedence of the grounding rules once (#3732).
+  "cli-author-v25": authorPromptTemplate(
+    singleLimitGuidance(authorV24Guidance),
+    32_768,
+    true,
     true,
     true,
     true,
@@ -359,7 +394,7 @@ const authorPromptTemplateVersions = Object.freeze({
  * author version to `createAuthorAdjudicationPrompt`, never this value.
  */
 export function promptTemplateVersion(role: "author" | "critic"): string {
-  return role === "author" ? "cli-author-v24" : "cli-critic-v13";
+  return role === "author" ? "cli-author-v25" : "cli-critic-v13";
 }
 
 /** Whether the recorded author version states, and so can honour, the candidate's directions. */
@@ -463,7 +498,8 @@ export function createAuthorAdjudicationPrompt(
     authorPromptTemplateVersion === "cli-author-v21" ||
     authorPromptTemplateVersion === "cli-author-v22" ||
     authorPromptTemplateVersion === "cli-author-v23" ||
-    authorPromptTemplateVersion === "cli-author-v24";
+    authorPromptTemplateVersion === "cli-author-v24" ||
+    authorPromptTemplateVersion === "cli-author-v25";
   const usesV5FactualityRules =
     usesV6SystemPrompt || authorPromptTemplateVersion === "cli-author-v5";
   const systemPrompt = usesV6SystemPrompt
@@ -471,7 +507,7 @@ export function createAuthorAdjudicationPrompt(
     : usesV5FactualityRules
       ? authorSystemPromptV5
       : authorSystemPrompt;
-  const shared = `${systemPrompt}${authorOutputBudgetInstructions(outputBudget, template.fullDraftBudget)}${usesV5FactualityRules ? authorGroundingGuideInstructionsV5 : authorGroundingGuideInstructions}${claimCoverageInstructions}${guidance}`;
+  const shared = `${systemPrompt}${authorOutputBudgetInstructions(outputBudget, template.fullDraftBudget, template.statesRealRoom)}${usesV5FactualityRules ? authorGroundingGuideInstructionsV5 : authorGroundingGuideInstructions}${claimCoverageInstructions}${guidance}`;
   const revisionInstructions =
     revision === undefined
       ? ""
@@ -484,7 +520,7 @@ export function createAuthorAdjudicationPrompt(
         ? completePatchInstructions(targetedRevisionInstructions)
         : targetedRevisionInstructions
       : "";
-  const retry = `${retryFeedback === undefined ? "" : authorRetryInstructions}${revisionInstructions}${patchInstructions}`;
+  const retry = `${retryFeedback === undefined ? "" : template.statesRealRoom ? authorRetryInstructionsV25 : authorRetryInstructions}${revisionInstructions}${patchInstructions}`;
   const retryInput = {
     ...(retryFeedback === undefined ? {} : { retryFeedback }),
     ...(revision === undefined ? {} : { revision }),

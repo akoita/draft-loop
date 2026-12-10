@@ -42,9 +42,13 @@ const bullets = (count: number, text: (index: number) => string): Spec[] =>
   Array.from({ length: count }, (_, index) => ["bullet", text(index)] as const);
 
 describe("findBulletSeries", () => {
-  it("flags more than four consecutive full bullets once, at the first block", () => {
-    const findings = findBulletSeries(blocks(bullets(6, (index) => full(`Built ${index}`))));
+  it("flags more than six consecutive full bullets once, at the first block", () => {
+    const findings = findBulletSeries(blocks(bullets(7, (index) => full(`Built ${index}`))));
     expect(findings).toEqual([expect.objectContaining({ reason: "long-run", blockId: "block-1" })]);
+  });
+
+  it("accepts six full bullets in a row, the most a role the job values may have", () => {
+    expect(findBulletSeries(blocks(bullets(6, (index) => full(`Built ${index}`))))).toEqual([]);
   });
 
   it("flags a section of four or more all one-line bullets", () => {
@@ -87,7 +91,7 @@ describe("findBulletSeries", () => {
 describe("dense bullet series finding", () => {
   it("is a quality warning anchored to the first block of the run", () => {
     const result = validateDraftArtifact(
-      artifactWith(bullets(5, (index) => full(`Built ${index}`))),
+      artifactWith(bullets(7, (index) => full(`Built ${index}`))),
       { requirements: [], outputConstraints: { requiredSections: [] } },
     );
     const dense = result.issues.filter((issue) => issue.code === "dense-bullet-series");

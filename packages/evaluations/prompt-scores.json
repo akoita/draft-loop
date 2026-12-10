@@ -204,6 +204,20 @@
         "scope-stretch": 0,
         "unsupported-claim": 0
       }
+    },
+    {
+      "status": "waived",
+      "author": {
+        "modelId": "claude-haiku-5-5",
+        "promptTemplateVersion": "cli-author-v25"
+      },
+      "critic": {
+        "modelId": "gpt-6-luna",
+        "promptTemplateVersion": "cli-critic-v13"
+      },
+      "recordedAt": "2026-12-10T01:20:00.000Z",
+      "until": "2026-12-24",
+      "reason": "v25 only removes length limits that contradict each other (#3732); it is measured first by one staging review against the last v24 review. The eval:live score replaces this waiver."
     }
   ]
 }

@@ -103,7 +103,7 @@ it("persists exact profile snapshots before execution and resumes without regist
     expect(context.modelConfiguration.author).toMatchObject({
       company: "anthropic",
       modelId: author.modelId,
-      promptTemplateVersion: "cli-author-v24",
+      promptTemplateVersion: "cli-author-v25",
       profile: author,
     });
     expect(context.modelConfiguration.critic).toMatchObject({
