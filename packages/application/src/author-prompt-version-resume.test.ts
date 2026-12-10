@@ -15,6 +15,7 @@ import {
   singleStatementInstructions,
 } from "./author-fact-prompts.js";
 import { pageTargetLengthInstructions } from "./author-length-prompts.js";
+import { withoutPrecedence } from "./author-single-limit-prompts.js";
 import { createCriticAdjudicationPrompt } from "./critic-adjudication.js";
 import { namedHeaderStatementInstructions } from "./header-and-summary-prompts.js";
 import { createLocalApplicationDriver } from "./local.js";
@@ -68,7 +69,7 @@ it.each([
   { recorded: "cli-author-v15", structuredGuidance: true, budget: 32_768, patchFirst: true },
   { recorded: "cli-author-v16", structuredGuidance: true, budget: 32_768, patchFirst: true },
 ])(
-  "resumes a $recorded run with its prompt and $budget-token budget while new runs record cli-author-v24",
+  "resumes a $recorded run with its prompt and $budget-token budget while new runs record cli-author-v25",
   async ({ recorded, structuredGuidance, budget, patchFirst }) => {
     const resumedCalls = patchFirst === true ? 3 : 2;
     const root = await mkdtemp(join(tmpdir(), "author-prompt-version-"));
@@ -240,24 +241,32 @@ it.each([
       const fresh = await driver.start({ root, allowProviderData: true }, io);
       expect(fresh.state, JSON.stringify(fresh.lastError)).toBe("awaiting-approval");
       const current = await contextModels(root, fresh.contextSnapshotId);
-      expect(current.modelConfiguration.author.promptTemplateVersion).toBe("cli-author-v24");
+      expect(current.modelConfiguration.author.promptTemplateVersion).toBe("cli-author-v25");
       expect(current.modelConfiguration.critic.promptTemplateVersion).toBe("cli-critic-v13");
       expect(systemPrompts).toHaveLength(resumedCalls + 1);
       expect(systemPrompts[resumedCalls]).toBe(
-        `${createAuthorAdjudicationPrompt("cli-author-v24", undefined).systemPrompt}\n\n${evidenceReferenceTableInstructions}`,
+        `${createAuthorAdjudicationPrompt("cli-author-v25", undefined).systemPrompt}\n\n${evidenceReferenceTableInstructions}`,
       );
       expect(systemPrompts[resumedCalls]).toContain(
         "Bullet markers should be several lines apart; never stack short bullets.",
       );
       expect(systemPrompts[resumedCalls]).toContain("paragraph blocks of the form `Label: items`");
       expect(systemPrompts[resumedCalls]).toContain("never a fragment copied from a source");
-      expect(systemPrompts[resumedCalls]).toContain(pageTargetLengthInstructions);
-      expect(systemPrompts[resumedCalls]).toContain(singleStatementInstructions);
+      expect(systemPrompts[resumedCalls]).toContain(
+        withoutPrecedence(pageTargetLengthInstructions),
+      );
+      expect(systemPrompts[resumedCalls]).toContain(withoutPrecedence(singleStatementInstructions));
       // v22 keeps v16's statement rules with its own header rule (#3296).
       expect(systemPrompts[resumedCalls]).toContain(
-        namedHeaderStatementInstructions(coherentStatementInstructions),
+        withoutPrecedence(namedHeaderStatementInstructions(coherentStatementInstructions)),
       );
-      expect(systemPrompts[resumedCalls]).toContain(fullDraftInstructions);
+      // v25 states the two-page bullet total once, without v17's pointer to the earlier counts.
+      expect(systemPrompts[resumedCalls]).toContain(
+        withoutPrecedence(fullDraftInstructions).replace(
+          "use the upper end of the counts above, ",
+          "",
+        ),
+      );
       // A resumed earlier run keeps its exact prompt, without the v17 full-draft guidance.
       expect(systemPrompts[0]).not.toContain(fullDraftInstructions);
       expect(systemPrompts[0]).toContain("Shorten wording and avoid redundant claims");

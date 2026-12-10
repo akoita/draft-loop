@@ -370,7 +370,7 @@ summary, experience, projects, skills, education, certifications and languages.
 It includes each section that retrieved evidence supports, and its section and
 entry order is kept through the artifact and every exporter.
 
-New runs use author template `cli-author-v24`. A resumed run keeps the exact
+New runs use author template `cli-author-v25`. A resumed run keeps the exact
 prompt and output ceiling it started with.
 
 ### Writing for the job
@@ -411,6 +411,9 @@ context, never candidate facts. The author:
   supports it, the patch is sized by those findings, and the summary, headline
   and core areas carry no status caveat that undercuts the work
   (`cli-author-v24`, #3704);
+- states each length and layout limit once, says the grounding rules come
+  first once, and states its real output room instead of asking to stay
+  "comfortably below the cap" (`cli-author-v25`, #3732);
 - lists the skills and certifications the job asks for first.
 
 A writing policy's section order or emphasis overrides this guidance.
@@ -447,11 +450,12 @@ words ("cinq ans") must be supported by a cited fact, as English ones are.
 ### Shape of each role
 
 - **Per role or project:** a role line, a context paragraph of 1 to 3 lines
-  (what it was, scope, team, stack), then 2 to 4 bullets of about 45 to 70
-  words. Older roles get 0 to 2 bullets.
+  (what it was, scope, team, stack), then bullets of about 30 to 70 words,
+  sized by how much the job values the role: up to 6 for a role that proves
+  the job's central themes, 0 to 2 for an older or less relevant one.
 - **One statement per bullet.** Each bullet states one achievement; separate
   facts are never joined with semicolons, and short bullets are never stacked.
-- **Whole CV:** never more than 4 bullets in a row.
+- **Whole CV:** never more than 6 bullets in a row.
 - **Professional prose.** The author rewrites supported sentences into
   candidate-focused prose and action-led bullets. It keeps documented limits,
   such as production versus staging or credential status, and never copies
@@ -1120,7 +1124,7 @@ unless the table says so.
 | `editorial-fragment` (summary)   | A summary paragraph is three or more short phrases joined by semicolons instead of sentences (#2908)                                                                                                                                                                                                                    |
 | `editorial-project-name`         | The summary or Core areas names a project or product that the cited evidence gives only as a project title (a bold name, a `project` heading or a Projects line), and the draft never gives as an employer, skill or qualification; one warning per block (#3160)                                                       |
 | `duplicate-content` (Core areas) | A Core areas line shares at least 70% of its content word pairs with an Experience or Projects bullet (#2908)                                                                                                                                                                                                           |
-| `dense-bullet-series`            | More than 4 bullets in a row, a section of 4 or more one-line bullets, or adjacent bullets where either has under about 30 words; one warning per run of bullets, asking to expand an item or move it into the context paragraph, never to join facts with semicolons (#1874)                                           |
+| `dense-bullet-series`            | More than 6 bullets in a row, a section of 4 or more one-line bullets, or adjacent bullets where either has under about 30 words; one warning per run of bullets, asking to expand an item or move it into the context paragraph, never to join facts with semicolons (#1874)                                           |
 | `repeated-fact`                  | The same fact is in more than one section: the shorter of two claims has at least four content words and the longer holds at least 80% of them, after dropping function words and endings (#1859)                                                                                                                       |
 | `missing-cv-header`              | A CV with an experience section has no header or an empty one, or the header still shows placeholders (one finding per block, #1878). A warning during the loop, an **error at approval** (#1902): the candidate replaces the placeholders or overrides with a reason, and the export prints a `Header warning:` line   |
 | `experience-out-of-order`        | An Experience role header ending in a `\| <date range>` segment ended later than the dated role listed above it, an ongoing role counting as newest; the same year without months on both sides is never judged. An **error**, so the revision reorders the roles (#3474)                                               |
@@ -1195,12 +1199,12 @@ most of what it should hold (#3417). Any of these triggers it:
   asked (#3714). After the first patch applies, the findings still open are
   asked again, 4 per request, against the draft the earlier patches made. At
   most 3 follow-up requests run.
-  - *Adjudicated revision:* the accepted findings no edit names are asked.
-  - *Automatic round:* every blocking finding is asked, because its edits name
+  - _Adjudicated revision:_ the accepted findings no edit names are asked.
+  - _Automatic round:_ every blocking finding is asked, because its edits name
     no finding (#3717).
-  - *Budget:* no follow-up starts unless the run's remaining budget still holds
+  - _Budget:_ no follow-up starts unless the run's remaining budget still holds
     twice the first patch's cost, so the critique that follows fits.
-  - *End:* the loop stops early when a request fails or cannot be used, or when
+  - _End:_ the loop stops early when a request fails or cannot be used, or when
     an adjudicated request names none of its findings. The draft reached so far
     stands, and each request's tokens and cost are added to the revision's.
 - **Fallback.** Malformed JSON, an unmappable evidence reference, no edit that

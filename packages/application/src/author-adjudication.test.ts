@@ -16,6 +16,12 @@ import { coherentStatementInstructions } from "./author-fact-prompts.js";
 import type { AuthorGroundingGuideEntry } from "./author-grounding.js";
 import { projectCardInstructions } from "./author-project-card-prompts.js";
 import { relevanceWeightedRoomInstructions } from "./author-relevance-prompts.js";
+import {
+  realRoomRetrySentence,
+  realRoomSentence,
+  singlePrecedenceSentence,
+  withoutPrecedence,
+} from "./author-single-limit-prompts.js";
 import { automaticRoundAndVoiceInstructions } from "./author-voice-prompts.js";
 import {
   completePatchSentence,
@@ -254,7 +260,7 @@ describe("author adjudication provider handoff", () => {
     expect(prompt.providerInput.retryFeedback).toBe(feedback);
     expect(prompt.systemPrompt).toContain("When retryFeedback is present");
     expect(prompt.systemPrompt).toContain(
-      "output_token_budget_exceeded means return a materially more concise proposal",
+      "output_token_budget_exceeded means the proposal did not fit",
     );
     expect(prompt.systemPrompt).toContain(
       "Apply each retryFeedback.corrections instruction only at its exact path",
@@ -312,7 +318,7 @@ const retryInstruction = "When retryFeedback is present";
 
 describe("author prompt template versions", () => {
   it("records v18 for new author runs and v11 for the critic", () => {
-    expect(promptTemplateVersion("author")).toBe("cli-author-v24");
+    expect(promptTemplateVersion("author")).toBe("cli-author-v25");
     expect(promptTemplateVersion("critic")).toBe("cli-critic-v13");
   });
 
@@ -868,5 +874,54 @@ describe("author prompt cli-author-v24 (#3704)", () => {
     expect(patchPrompt("cli-author-v24")).not.toContain(smallPatchSentence);
     expect(patchPrompt("cli-author-v24")).toContain(completePatchSentence);
     expect(patchPrompt("cli-author-v24")).toContain("return a patch, not a proposal");
+  });
+});
+
+describe("author prompt cli-author-v25", () => {
+  const v24 = createAuthorAdjudicationPrompt("cli-author-v24", undefined).systemPrompt;
+  const v25 = createAuthorAdjudicationPrompt("cli-author-v25", undefined).systemPrompt;
+  const occurrences = (text: string, part: string) => text.split(part).length - 1;
+
+  it("states each length and layout limit once", () => {
+    for (const clash of [
+      "at most 2 to 4 substantive bullet blocks",
+      "12 to 20 bullets",
+      "never more than 4 bullet blocks in a row",
+      "3 to 4 lines (roughly 45 to 70 words)",
+      "one or two full sentences",
+      '"Core areas" with three to five bullets',
+      "This replaces the earlier guidance",
+      "use the upper end of the counts above",
+    ]) {
+      expect(v24, clash).toContain(clash);
+      expect(v25, clash).not.toContain(clash);
+    }
+    expect(occurrences(v25, "16 to 20 bullets")).toBe(1);
+    expect(occurrences(v25, "Write the summary as 2 to 3 sentences")).toBe(1);
+    expect(occurrences(v25, "up to 6 bullets")).toBe(1);
+    expect(v25).toContain('"Core areas" with three to five labelled paragraph blocks');
+  });
+
+  it("says once, at the end of its guidance, that the grounding rules come first", () => {
+    expect(occurrences(v24, "This guidance does not override")).toBe(7);
+    expect(occurrences(v25, "This guidance does not override")).toBe(0);
+    expect(occurrences(v25, singlePrecedenceSentence)).toBe(1);
+  });
+
+  it("states the real output room, and a retry that did not fit shortens the least relevant blocks", () => {
+    expect(v24).toContain("Keep comfortably below the cap");
+    expect(v25).not.toContain("Keep comfortably below the cap");
+    expect(v25).toContain(realRoomSentence);
+    const retried = (version: string) =>
+      createAuthorAdjudicationPrompt(version, undefined, retryFeedback()).systemPrompt;
+    expect(retried("cli-author-v24")).toContain("materially more concise");
+    expect(retried("cli-author-v25")).not.toContain("materially more concise");
+    expect(retried("cli-author-v25")).toContain(realRoomRetrySentence);
+  });
+
+  it("keeps v24's grounding, selection and complete-revision rules", () => {
+    expect(v25).toContain(cvSelectionAuthorInstructions);
+    expect(v25).toContain(withoutPrecedence(completeRevisionInstructions));
+    expect(v25.startsWith(v24.slice(0, v24.indexOf("Keep comfortably below the cap")))).toBe(true);
   });
 });

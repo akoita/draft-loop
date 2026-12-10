@@ -1,5 +1,6 @@
 /** Most consecutive bullet blocks a section may hold before the run reads as a wall of bullets. */
-const MAX_BULLETS_IN_A_ROW = 4;
+// Matches the author rule that a role the job values most may have up to 6 bullets in a row.
+const MAX_BULLETS_IN_A_ROW = 6;
 /** A section of at least this many blocks that is all short bullets reads as a list of fragments. */
 const MIN_SHORT_SECTION_BLOCKS = 4;
 /** A bullet of at most this many words fits on one line. */
@@ -30,7 +31,7 @@ function words(text: string): number {
 /**
  * Finds bullet blocks that crowd a section: bullet markers should sit several lines apart. One
  * finding is emitted per run of consecutive bullets, anchored to its first block, for the first
- * matching rule: more than four bullets in a row, a section of four or more blocks that are all
+ * matching rule: more than six bullets in a row, a section of four or more blocks that are all
  * one-line bullets, or two adjacent bullets where either is under about thirty words.
  */
 export function findBulletSeries(blocks: readonly BulletSeriesBlock[]): BulletSeriesFinding[] {
