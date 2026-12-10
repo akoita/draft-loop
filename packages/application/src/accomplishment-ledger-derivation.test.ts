@@ -255,6 +255,38 @@ describe("deriving an accomplishment ledger", () => {
     );
 
     expect(requests[0]?.subjects[1]).toEqual({ number: 2, label: "Project: Ledger replay tool" });
+
+    // Achievements alone, with no project fact, are named by what they are about (#3728).
+    const achievement = (id: string, field: string) =>
+      ({
+        ...fact(id, "achievement", "Row counts matched."),
+        subjectId: "profile-subject-2",
+        field,
+      }) as CanonicalCandidateProfileFact;
+    const labelled: AccomplishmentLedgerExtractionRequest[] = [];
+    await deriveAccomplishmentLedger(
+      {
+        ...command,
+        profile: {
+          ...command.profile,
+          facts: [
+            ...facts,
+            achievement("fact-scope", "migration scope"),
+            achievement("fact-gate", "verification gate"),
+          ],
+        },
+      },
+      {
+        extract: async (request) => {
+          labelled.push(request);
+          return { entries: [], patterns: [] };
+        },
+      },
+    );
+    expect(labelled[0]?.subjects[1]).toEqual({
+      number: 2,
+      label: "Project: migration scope; verification gate",
+    });
     // Only the empty subject is asked, with a first call that shows nothing as listed.
     expect(requests.map((request) => request.operationId)).toEqual(["op-1-2"]);
     expect(requests[0]?.alreadyListed).toBeUndefined();

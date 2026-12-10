@@ -216,9 +216,19 @@ function subjectLabel(subjectId: string, facts: readonly CanonicalCandidateProfi
         Number(/description|name|title/iu.test(right.field)) -
         Number(/description|name|title/iu.test(left.field)),
     )[0]?.value;
-  return described === undefined
-    ? subjectId
-    : `Project: ${described.trim().slice(0, maximumSubjectLabelLength)}`;
+  if (described !== undefined) {
+    return `Project: ${described.trim().slice(0, maximumSubjectLabelLength)}`;
+  }
+  // Achievements with no role, employer or project fact: named by what the facts are about (#3728).
+  const about = [
+    ...new Set(
+      facts
+        .filter((fact) => fact.subjectId === subjectId && fact.category === "achievement")
+        .map((fact) => fact.field.trim())
+        .filter((field) => field !== "" && field !== "achievement"),
+    ),
+  ].join("; ");
+  return about === "" ? subjectId : `Project: ${about.slice(0, maximumSubjectLabelLength)}`;
 }
 
 const maximumSubjectLabelLength = 200;
