@@ -1689,6 +1689,11 @@ msgstr "Déjà dans {displayName}."
 msgid "Already invited?"
 msgstr "Déjà invité ?"
 
+#. placeholder {0}: countedNouns.excerpt(claim.moreEvidence)
+#: packages/ui/src/review.tsx
+msgid "Also linked: {0}"
+msgstr "Également liés : {0}"
+
 #: apps/web/src/sensitivity-model.ts
 msgid "Always allow"
 msgstr "Toujours autoriser"

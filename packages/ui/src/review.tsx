@@ -3660,7 +3660,7 @@ export function ReviewWorkspace({
                           claim.evidence.map((reference) => (
                             <div
                               className={`evidence-row evidence-${reference.status}`}
-                              key={`${reference.sourcePath}-${reference.locator}`}
+                              key={`${reference.sourcePath}-${reference.excerpt}`}
                             >
                               <span aria-hidden="true">↳</span>
                               <span>
@@ -3671,6 +3671,11 @@ export function ReviewWorkspace({
                               <span className="status-tag">{reference.status}</span>
                             </div>
                           ))
+                        )}
+                        {claim.moreEvidence === undefined ? null : (
+                          <p className="field-hint">
+                            {t`Also linked: ${countedNouns.excerpt(claim.moreEvidence)}`}
+                          </p>
                         )}
                       </article>
                     );
