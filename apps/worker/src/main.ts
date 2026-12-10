@@ -215,6 +215,16 @@ const worker = await startWorker({
         ),
     }),
     recordErased,
+    // A worker killed for memory leaves no error; these lines show what grew before it (#3754).
+    onMemory: (job, sample, final) =>
+      console.info(
+        logLine("INFO", "run memory", {
+          tenantId: job.tenantId,
+          runId: job.runId,
+          final,
+          ...sample,
+        }),
+      ),
     onOutcome: (job, outcome, run, before) => {
       for (const line of failedCallLines(job, run, before)) console.error(line);
       console.info(logLine("INFO", "run job finished", runOutcomeFields(job, outcome, run)));
