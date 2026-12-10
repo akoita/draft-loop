@@ -42,6 +42,20 @@ const proposalField = z.strictObject({
   factNumbers: numbers("For an inference: profile facts it reads from."),
 });
 
+/**
+ * Why a subject's answer lists no entry (#3734). A fixed set rather than free text, so a build
+ * can count and log it without carrying candidate material.
+ */
+export const accomplishmentLedgerNoEntriesReasons = [
+  "has-entries",
+  "no-work-in-sources",
+  "work-not-by-candidate",
+  "subject-unclear",
+  "all-already-listed",
+] as const;
+export type AccomplishmentLedgerNoEntriesReason =
+  (typeof accomplishmentLedgerNoEntriesReasons)[number];
+
 export const accomplishmentLedgerProposalSchema = z.strictObject({
   entries: z
     .array(
@@ -64,8 +78,21 @@ export const accomplishmentLedgerProposalSchema = z.strictObject({
       entryNumbers: numbers("At least two entries, by position from 1."),
     }),
   ),
+  noEntriesReason: z
+    .enum(accomplishmentLedgerNoEntriesReasons)
+    .describe(
+      "has-entries when entries is not empty; otherwise why: no-work-in-sources, work-not-by-candidate, subject-unclear or all-already-listed.",
+    ),
 });
 export type AccomplishmentLedgerProposal = z.infer<typeof accomplishmentLedgerProposalSchema>;
+
+/**
+ * The proposal as the application reads it: an answer from a call made before the reason
+ * existed, or from a test double, may leave the reason out, which counts as unstated.
+ */
+export const accomplishmentLedgerAnswerSchema = accomplishmentLedgerProposalSchema.partial({
+  noEntriesReason: true,
+});
 
 /** Draft-7 JSON schema for the provider-facing ledger proposal. */
 export const accomplishmentLedgerProposalJsonSchema: Record<string, unknown> = (() => {

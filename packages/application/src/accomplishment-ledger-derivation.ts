@@ -24,8 +24,9 @@ import {
   maximumAccomplishmentLedgerTextLength,
 } from "@draft-loop/schemas/accomplishment-ledger";
 import {
+  type AccomplishmentLedgerNoEntriesReason,
   type AccomplishmentLedgerProposal,
-  accomplishmentLedgerProposalSchema,
+  accomplishmentLedgerAnswerSchema,
 } from "@draft-loop/schemas/accomplishment-ledger-extraction";
 import { checkAccomplishmentLedger, ledgerNumbers } from "./accomplishment-ledger-check.js";
 import { proposalPositionsWithinRoom } from "./accomplishment-ledger-room.js";
@@ -111,6 +112,14 @@ export interface AccomplishmentLedgerDerivationNotes {
   readonly proposedEntries: number;
   /** Subjects whose first call listed no entry. */
   readonly emptySubjects: number;
+  /**
+   * Each empty first call, by subject number, with the reason the model gave (#3734); "unstated"
+   * for an answer without one.
+   */
+  readonly emptySubjectReasons: readonly Readonly<{
+    readonly subjectNumber: number;
+    readonly reason: AccomplishmentLedgerNoEntriesReason | "unstated";
+  }>[];
   readonly droppedEntries: number;
   /** Quoted fields whose quote or number did not hold and became inferences. */
   readonly quotesInferred: number;
@@ -296,6 +305,10 @@ export async function deriveAccomplishmentLedger(
     }),
   );
   let emptySubjects = 0;
+  const emptySubjectReasons: {
+    subjectNumber: number;
+    reason: AccomplishmentLedgerNoEntriesReason | "unstated";
+  }[] = [];
   command.onPlan?.({
     calls: callSubjects.size,
     repeatedInputCharacters: JSON.stringify({
@@ -313,7 +326,7 @@ export async function deriveAccomplishmentLedger(
     const firstPass = listed.length === 0 ? 1 : 2;
     for (let pass = firstPass; pass <= maximumAccomplishmentLedgerPasses; pass += 1) {
       command.signal?.throwIfAborted();
-      const answer = accomplishmentLedgerProposalSchema.parse(
+      const answer = accomplishmentLedgerAnswerSchema.parse(
         await extractor.extract({
           ...request,
           operationId:
@@ -324,7 +337,13 @@ export async function deriveAccomplishmentLedger(
           ...(pass === 1 ? {} : { alreadyListed: [...listed] }),
         }),
       );
-      if (pass === 1 && answer.entries.length === 0) emptySubjects += 1;
+      if (pass === 1 && answer.entries.length === 0) {
+        emptySubjects += 1;
+        emptySubjectReasons.push({
+          subjectNumber: subject.number,
+          reason: answer.noEntriesReason ?? "unstated",
+        });
+      }
       const offset = entriesSoFar.length;
       const shift = (numbers: readonly number[]) =>
         numbers
@@ -539,6 +558,7 @@ export async function deriveAccomplishmentLedger(
     notes: {
       proposedEntries: proposal.entries.length,
       emptySubjects,
+      emptySubjectReasons,
       droppedEntries,
       quotesInferred,
       fieldsDropped,

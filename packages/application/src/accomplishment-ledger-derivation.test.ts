@@ -1,4 +1,5 @@
 import type { CanonicalCandidateProfileFact } from "@draft-loop/schemas";
+import { accomplishmentLedgerProposalJsonSchema } from "@draft-loop/schemas/accomplishment-ledger-extraction";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -242,6 +243,8 @@ describe("deriving an accomplishment ledger", () => {
           : { entries: [], patterns: [] },
     });
     expect(first.notes.emptySubjects).toBe(1);
+    // An answer without a reason, as before #3734, still parses and counts as unstated.
+    expect(first.notes.emptySubjectReasons).toEqual([{ subjectNumber: 2, reason: "unstated" }]);
 
     const requests: AccomplishmentLedgerExtractionRequest[] = [];
     const { ledger } = await deriveAccomplishmentLedger(
@@ -364,5 +367,50 @@ describe("deriving an accomplishment ledger", () => {
       fieldsDropped: 1,
       droppedPatterns: 1,
     });
+  });
+});
+
+describe("why a subject lists nothing (#3734)", () => {
+  it("requires a reason in the provider schema and keeps the one the model gave", async () => {
+    expect((accomplishmentLedgerProposalJsonSchema as { required?: string[] }).required).toContain(
+      "noEntriesReason",
+    );
+    const { notes } = await deriveAccomplishmentLedger(
+      {
+        operationId: "op-1",
+        ledgerId: "ledger-1",
+        version: 1,
+        createdAt: "2026-12-06T10:00:00.000Z",
+        profile: { id: "profile-1", version: 2, checksum: "b".repeat(64), facts },
+        sources: [{ reference, text }],
+      },
+      {
+        extract: async () => ({
+          entries: [],
+          patterns: [],
+          noEntriesReason: "subject-unclear",
+        }),
+      },
+    );
+    expect(notes.emptySubjects).toBe(notes.emptySubjectReasons.length);
+    expect(notes.emptySubjectReasons.every((empty) => empty.reason === "subject-unclear")).toBe(
+      true,
+    );
+  });
+
+  it("refuses a reason outside the fixed set", async () => {
+    await expect(
+      deriveAccomplishmentLedger(
+        {
+          operationId: "op-1",
+          ledgerId: "ledger-1",
+          version: 1,
+          createdAt: "2026-12-06T10:00:00.000Z",
+          profile: { id: "profile-1", version: 2, checksum: "b".repeat(64), facts },
+          sources: [{ reference, text }],
+        },
+        { extract: async () => ({ entries: [], patterns: [], noEntriesReason: "free text" }) },
+      ),
+    ).rejects.toThrow();
   });
 });

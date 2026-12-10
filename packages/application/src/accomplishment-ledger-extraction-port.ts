@@ -17,7 +17,7 @@ import { createProviderAdapter } from "./local-provider-adapter.js";
 import { meterAdapter } from "./model-call-meter.js";
 import { defaultModelProfileRegistry } from "./model-profiles.js";
 
-export const accomplishmentLedgerPromptVersion = "accomplishment-ledger-v4";
+export const accomplishmentLedgerPromptVersion = "accomplishment-ledger-v5";
 
 /** The leading input members every subject's call repeats: subjects, facts and sources. */
 export const accomplishmentLedgerStableInputMembers = 3;
@@ -42,7 +42,9 @@ Every field has a basis:
 
 When alreadyListed is present, earlier calls already listed those accomplishments for this subject. List only further ones the sources support and that alreadyListed lacks: go through each project, product or workstream the candidate carried out within this subject, one after the other, and through each part of it (what was built, how it was tested or evaluated, how it was secured, operated, migrated and released). Never repeat or reword a listed one; answer with no entries when none remain.
 
-patterns: through-lines (a strength that recurs across this subject's entries) and progressions (growing scope or seniority), each over at least two of your entries.`;
+patterns: through-lines (a strength that recurs across this subject's entries) and progressions (growing scope or seniority), each over at least two of your entries.
+
+noEntriesReason: "has-entries" when you list at least one entry. When you list none, say why: "no-work-in-sources" (the sources and facts describe no work for this subject), "work-not-by-candidate" (the work described is someone else's), "subject-unclear" (you cannot tell which work this subject is) or "all-already-listed" (alreadyListed holds everything the sources support).`;
 
 /**
  * The model for a ledger call. On Anthropic, thinking is disabled: left to the provider, the
