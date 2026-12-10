@@ -38,6 +38,8 @@ export interface LedgerBuildHandlerOptions {
       readonly entries?: number;
       /** Subjects whose first call listed no entry: a count, never which. */
       readonly emptySubjects?: number;
+      /** The same empty subjects counted by the reason the model gave (#3734), never which. */
+      readonly emptySubjectReasons?: Readonly<Record<string, number>>;
       readonly calls?: number;
       readonly estimatedUsd?: number;
     },
@@ -91,7 +93,12 @@ export function createLedgerBuildHandler(
   const usage = options.usage ?? currentJobUsage;
   const build = async (
     job: LedgerBuildJob,
-  ): Promise<{ outcome: LedgerBuildJobOutcome; entries?: number; emptySubjects?: number }> => {
+  ): Promise<{
+    outcome: LedgerBuildJobOutcome;
+    entries?: number;
+    emptySubjects?: number;
+    emptySubjectReasons?: Record<string, number>;
+  }> => {
     if (options.recordErased !== undefined && (await options.recordErased(job))) {
       return { outcome: "record-erased" };
     }
@@ -151,7 +158,12 @@ export function createLedgerBuildHandler(
       return {
         outcome: result.built ? "built" : "kept",
         entries: result.ledger.entries.length,
-        ...(result.notes === undefined ? {} : { emptySubjects: result.notes.emptySubjects }),
+        ...(result.notes === undefined
+          ? {}
+          : {
+              emptySubjects: result.notes.emptySubjects,
+              emptySubjectReasons: countReasons(result.notes.emptySubjectReasons),
+            }),
       };
     } catch (error) {
       // Stopped on purpose: a settled outcome, so the queue does not retry and spend again.
@@ -169,16 +181,24 @@ export function createLedgerBuildHandler(
     }
   };
   return async (job) => {
-    const { outcome, entries, emptySubjects } = await build(job);
+    const { outcome, entries, emptySubjects, emptySubjectReasons } = await build(job);
     const used = usage();
     options.onOutcome?.(job, outcome, {
       ...(entries === undefined ? {} : { entries }),
       ...(emptySubjects === undefined ? {} : { emptySubjects }),
+      ...(emptySubjectReasons === undefined ? {} : { emptySubjectReasons }),
       ...(used === undefined ? {} : { calls: used.calls }),
       ...(used?.estimatedUsd == null ? {} : { estimatedUsd: used.estimatedUsd }),
     });
     return outcome;
   };
+}
+
+/** Empty subjects counted by reason: the log says how many and why, never which subject. */
+function countReasons(reasons: readonly { readonly reason: string }[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const { reason } of reasons) counts[reason] = (counts[reason] ?? 0) + 1;
+  return counts;
 }
 
 /** The per-build cap when the deployment sets none (#3626), in US dollars. */

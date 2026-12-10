@@ -48,10 +48,10 @@ A **brief** is a provider-independent, versioned record of the job: role,
 employer, responsibilities, requirements, priorities and candidate
 instructions. Every field cites its source.
 
-| Source kind                                       | May support                                                  |
-| ------------------------------------------------- | ------------------------------------------------------------ |
+| Source kind                                       | May support                                                            |
+| ------------------------------------------------- | ---------------------------------------------------------------------- |
 | Job posting, social announcement, company context | Opportunity facts (role, employer, location, requirements, priorities) |
-| Candidate instructions                            | Only the instruction fields, never opportunity facts         |
+| Candidate instructions                            | Only the instruction fields, never opportunity facts                   |
 
 Opportunity requirements are employer context, never candidate facts. Each
 source records its provenance: approved URL, local file, pasted content or
@@ -517,7 +517,10 @@ by its own description (achievements alone, by what their facts are about), and 
 out. An **extension** of an existing ledger keeps its entries and ids and is
 stored as a version that corrects it. It makes a first call for each subject
 that holds no entry, and the follow-up calls only while the ledger is under
-half full. A full ledger (500 entries) is returned without a call. Anthropic thinking is off: left
+half full. A full ledger (500 entries) is returned without a call. A call that lists nothing names why from a fixed set (no work in the sources, not the
+candidate's work, subject unclear, all already listed), and the worker's
+`ledger build finished` line counts empty subjects per reason, never which
+subject (#3734). Anthropic thinking is off: left
 on, the economy model spent its whole output budget thinking. Every call
 repeats the subjects, facts and sources, so they lead the input as a cached
 prefix: the first call writes it and later calls read it back (#3626).
@@ -535,12 +538,12 @@ prefix: the first call writes it and later calls read it back (#3626).
 Patterns come from one subject's call, so a progression across roles is not
 found yet.
 
-| Part     | What it holds                                                                                          |
-| -------- | ------------------------------------------------------------------------------------------------------ |
-| Profile  | The profile id, version and checksum it was built from. A new profile version makes it stale.          |
-| Entry    | Subject (one employment or project) and role facts, action, part (owned, led, contributed), scale, outcome, why it mattered, skills, proof strength. |
-| Field    | Quoted (the evidence's words and the exact source version) or inferred (the entries and facts it reads from). |
-| Pattern  | A through-line or a progression over at least two entries; always an inference.                       |
+| Part    | What it holds                                                                                                                                        |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Profile | The profile id, version and checksum it was built from. A new profile version makes it stale.                                                        |
+| Entry   | Subject (one employment or project) and role facts, action, part (owned, led, contributed), scale, outcome, why it mattered, skills, proof strength. |
+| Field   | Quoted (the evidence's words and the exact source version) or inferred (the entries and facts it reads from).                                        |
+| Pattern | A through-line or a progression over at least two entries; always an inference.                                                                      |
 
 `checkAccomplishmentLedger` in `packages/application` refuses a ledger that
 cites a subject or fact the profile lacks, quotes words its source does not
