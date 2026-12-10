@@ -1,6 +1,10 @@
 import { StorageSecurityError, StorageValidationError } from "@draft-loop/storage/errors";
 import { describe, expect, it } from "vitest";
-import { cachedRunStateMinimumLength, forgetCachedRunState } from "./run-state.js";
+import {
+  cachedRunStateMinimumLength,
+  enableRunStateCache,
+  forgetCachedRunState,
+} from "./run-state.js";
 import { createTestSchema } from "./test-schema.js";
 
 /** Set by the CI `Server storage` job and by developers with a local server; skipped otherwise. */
@@ -32,6 +36,7 @@ describe.runIf(connectionString !== undefined)("Postgres run state", () => {
     const { open, drop } = await createTestSchema(url, "run_state");
     const tenantA = await open("tenant-a");
     const tenantB = await open("tenant-b");
+    enableRunStateCache();
     const large = (fill: string) => fill.repeat(cachedRunStateMinimumLength);
     try {
       await tenantA.set("draft-loop:orchestration:run:run-1", large("a"));
@@ -43,6 +48,7 @@ describe.runIf(connectionString !== undefined)("Postgres run state", () => {
       await tenantA.set("draft-loop:orchestration:run:run-1", large("c"));
       await expect(tenantA.get("draft-loop:orchestration:run:run-1")).resolves.toBe(large("c"));
     } finally {
+      enableRunStateCache(false);
       forgetCachedRunState();
       await tenantA.close();
       await tenantB.close();

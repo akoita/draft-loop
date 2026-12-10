@@ -157,6 +157,7 @@ export {
   type RecordNames,
   recordNameMaxLength,
 } from "./record-names.js";
+export { enableRunStateCache } from "./run-state.js";
 export { ensureRuntimeRole, parseRuntimeRoleMembers } from "./runtime-role.js";
 export {
   createSpendPool,

@@ -18,13 +18,26 @@ const largeValues = new Map<string, { readonly version: string; readonly value: 
 
 function remember(key: string, version: string, value: string): void {
   largeValues.delete(key);
-  if (!key.startsWith(cachedKeyPrefix) || value.length < cachedRunStateMinimumLength) return;
+  if (!cacheEnabled || !key.startsWith(cachedKeyPrefix)) return;
+  if (value.length < cachedRunStateMinimumLength) return;
   largeValues.set(key, { version, value });
   while (largeValues.size > cachedRunStateEntries) {
     const oldest = largeValues.keys().next().value;
     if (oldest === undefined) break;
     largeValues.delete(oldest);
   }
+}
+
+let cacheEnabled = false;
+
+/**
+ * Turns the large-value cache on for this process. Only the API calls it: one review read asks
+ * for the same run several times. The worker leaves it off, since it already holds its run and
+ * the embedding model in a tight memory limit.
+ */
+export function enableRunStateCache(enabled = true): void {
+  cacheEnabled = enabled;
+  if (!enabled) largeValues.clear();
 }
 
 /** Forgets every remembered value; tests use it to start clean. */

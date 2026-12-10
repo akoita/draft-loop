@@ -106,6 +106,7 @@ import { refusalFor, revisionRefusalText, runBudgetReason } from "./revision-ref
 import { parsedRunSnapshot } from "./run-snapshot-parse-cache.js";
 
 export { omissionEvidenceId } from "./omission-finding-target.js";
+export { enableParsedRunSnapshotCache } from "./run-snapshot-parse-cache.js";
 
 import { lostCoverageFindings } from "./lost-coverage.js";
 import { RunHeldByPersonError, runVersion, unseenPersonHold } from "./person-hold.js";
