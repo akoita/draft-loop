@@ -25,11 +25,24 @@ export type ProfileRuntimeControls =
 type InvalidRequestFactory = () => Error;
 
 /**
- * How to turn thinking off on an Anthropic model. Claude Sonnet 5.5 refuses
- * `{ type: "disabled" }` with a 400 and takes `{ type: "between_tools" }` instead; the
- * other models this service calls (Haiku 5.5, Sonnet 5) accept `disabled`.
+ * Claude models whose thinking is always on: they refuse `{ type: "disabled" }` and every
+ * thinking budget with a 400 at any effort level, so the least thinking they take is low effort.
  */
-export function anthropicThinkingOff(modelId: string): AnthropicProfileThinking {
+const alwaysThinkingAnthropicModels: ReadonlySet<string> = new Set([
+  "claude-opus-5-5",
+  "claude-fable-5",
+  "claude-fable-5-1",
+  "claude-fable-5-2",
+]);
+
+/**
+ * How to turn thinking off on an Anthropic model, or undefined when the model cannot: then the
+ * request sends no thinking field and low effort. Claude Sonnet 5.5 refuses
+ * `{ type: "disabled" }` with a 400 and takes `{ type: "between_tools" }` instead; the other
+ * models this service calls (Haiku 5.5, Sonnet 5) accept `disabled`.
+ */
+export function anthropicThinkingOff(modelId: string): AnthropicProfileThinking | undefined {
+  if (alwaysThinkingAnthropicModels.has(modelId)) return undefined;
   return modelId === "claude-sonnet-5-5" ? { type: "between_tools" } : { type: "disabled" };
 }
 
@@ -75,11 +88,13 @@ export function resolveProfileRuntimeControls(
   }
 
   if (provider === "anthropic") {
-    const effort = profile.runtime.effort;
+    let effort = profile.runtime.effort;
     let thinking: AnthropicProfileThinking | undefined;
 
     if (profile.runtime.thinking.mode === "disabled") {
       thinking = anthropicThinkingOff(requested.data.modelId);
+      // A model that always thinks gets the least thinking it takes: low effort.
+      if (thinking === undefined) effort = "low";
     } else if (profile.runtime.thinking.mode === "budgeted") {
       const budgetTokens = profile.runtime.thinking.maxTokens;
       if (budgetTokens < 1024 || budgetTokens >= profile.runtime.maxOutputTokens) return fail();
