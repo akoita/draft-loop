@@ -2,9 +2,9 @@
   "project": "draft-loop",
   "stage": "client-server-version",
   "channel": "staging",
-  "releaseName": "The CV writer follows one rule for each length limit",
+  "releaseName": "A finished review opens in seconds",
   "stageIssue": 1359,
   "milestone": 117,
-  "summary": "New CV reviews use writer version 25: each length and layout limit is stated once (bullets sized by how much the job values each role, 16 to 20 on two pages, one summary length, Core areas as labelled paragraphs), and the bullets-in-a-row check now allows the 6 bullets a central role may have. Requests the model API refused on fallback and on Opus 5.5 now carry a thinking setting it accepts.",
+  "summary": "Opening a review no longer rereads and reparses the whole run for every part of the page: a large run is fetched again only when it changed, and its parsed form is reused, so a finished full-source review opens in about a second instead of 10 to 70. A change refused because the review moved on now reloads the page and says so, and slow review reads log each step's time.",
   "knownLimitations": "Approving a draft and exporting it still happen in Redakloop, not in the assistant. Redakloop is not listed in the Claude or ChatGPT directories yet: a connector is added by its address. Inviting people to a team still goes through the API or an operator; the account menu does not list the team's people yet. Starting from a conversation needs the server's interviewer model. Agents cannot add text evidence yet (#2751). Credit packs sell only where the operator has set up Stripe; staging uses Stripe test mode. Self-service sign-up needs an invite. The interview guide's paid walk is partial (#2623). The dating of relative source ages is not yet checked against a live search (#2579). Claude runs on the direct Claude API, outside the EU, until Claude on Vertex AI is available (#1564). French is beta until the French quality gate (milestone 83) runs. The legal pages show placeholder publisher details until the deployment sets them. Deleting an account from the screen works only for a person alone in their organisation; a team owner asks an operator. The readable copy does not yet include the career interview or research briefs."
 }

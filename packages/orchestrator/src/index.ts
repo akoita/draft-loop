@@ -58,7 +58,6 @@ import {
   withoutJudgedUncoveredFindings,
   withWordMatchGapsConfirmed,
 } from "@draft-loop/validation";
-
 import { buildAuthorAdjudicationPlan } from "./adjudication.js";
 import {
   type ApplicationPlanner,
@@ -103,6 +102,7 @@ import {
 } from "./finding-attribution.js";
 import { revisionBudgetReason, revisionTimeReason } from "./revision-budget.js";
 import { refusalFor, revisionRefusalText, runBudgetReason } from "./revision-refusal.js";
+import { parsedRunSnapshot } from "./run-snapshot-parse-cache.js";
 
 export { omissionEvidenceId } from "./omission-finding-target.js";
 
@@ -1519,7 +1519,7 @@ export function createStorageRunStore(
   const listEvents = async (runId: string): Promise<readonly RunEvent[]> => {
     const snapshotValue = await storage.get(runKey(runId));
     if (snapshotValue === undefined) return [];
-    const workspaceId = (JSON.parse(snapshotValue) as RunSnapshot).workspaceId;
+    const workspaceId = parsedRunSnapshot(runId, snapshotValue, freeze).workspaceId;
     const events = await storage.listAuditEvents(workspaceId);
     return immutable(
       events
@@ -1534,7 +1534,7 @@ export function createStorageRunStore(
       const value = await storage.get(runKey(runId));
       // A freshly parsed value shares nothing, so freezing it is enough; cloning a run snapshot
       // that carries its whole execution history would double the cost of every status read.
-      if (value !== undefined) return freeze(JSON.parse(value) as RunSnapshot);
+      if (value !== undefined) return parsedRunSnapshot(runId, value, freeze);
       const projected = await storage.getLatestRunSnapshot?.(runId);
       return projected === undefined
         ? undefined
