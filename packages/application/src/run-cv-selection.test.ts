@@ -92,6 +92,19 @@ describe("run CV selection", () => {
     expect(hook?.forAuthor("run-2")).toBeUndefined();
   });
 
+  it("selects from a ledger longer than 200 entries", async () => {
+    const { deps, events } = await setup();
+    const base = fixtureAccomplishmentLedger(1, 5);
+    const first = base.entries[0];
+    if (first === undefined) throw new Error("The fixture ledger has no entry.");
+    const entries = Array.from({ length: 260 }, (_, index) => ({ ...first, id: `a${index + 1}` }));
+    await deps.storage.accomplishmentLedgers?.insert("ws", { ...base, entries });
+    await runCvSelectionHook(deps, true)?.select("run-1", supports);
+    const payload = events[0]?.payload as { status: string; selection?: { items: unknown[] } };
+    expect(payload.status).toBe("selected");
+    expect(payload.selection?.items).toHaveLength(260);
+  });
+
   it("says why there is no selection when the ledger is missing or stale", async () => {
     const missing = await setup();
     await runCvSelectionHook(missing.deps, true)?.select("run-1", supports);

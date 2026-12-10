@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { type CvSelection, cvSelectionSchema, cvSelectionUnknownIds } from "./cv-selection.js";
+import { maximumAccomplishmentLedgerEntries } from "./accomplishment-ledger.js";
+import {
+  type CvSelection,
+  cvSelectionSchema,
+  cvSelectionUnknownIds,
+  maximumCvSelectionEntries,
+} from "./cv-selection.js";
 
 // Fictional roles and requirements only.
 const selection: CvSelection = {
@@ -51,6 +57,21 @@ describe("the CV selection record", () => {
         requirementIds: new Set(["r1"]),
       }),
     ).toEqual(["a2", "r2"]);
+  });
+
+  it("holds a tier for every entry of a full ledger", () => {
+    expect(maximumCvSelectionEntries).toBe(maximumAccomplishmentLedgerEntries);
+    const cut = (index: number) => ({
+      entryId: `entry-${index}`,
+      subjectId: "s2",
+      tier: "cut" as const,
+      answers: [],
+      reason: "Answers no requirement; the role keeps its line.",
+    });
+    const items = Array.from({ length: maximumAccomplishmentLedgerEntries }, (_, i) => cut(i));
+    expect(cvSelectionSchema.safeParse({ ...selection, items }).success).toBe(true);
+    const tooMany = [...items, cut(items.length)];
+    expect(cvSelectionSchema.safeParse({ ...selection, items: tooMany }).success).toBe(false);
   });
 
   it("refuses duplicates and a kept entry that answers nothing outside the listed roles", () => {
