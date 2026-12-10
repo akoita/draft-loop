@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { maximumAccomplishmentLedgerEntries } from "./accomplishment-ledger.js";
 import { nonEmptyString, strictTimestampSchema } from "./schema-primitives.js";
 
 /**
@@ -16,7 +17,11 @@ export type CvSelectionTier = (typeof cvSelectionTiers)[number];
 /** How strongly an entry answers a requirement, as graded. */
 export const cvSelectionSupports = ["supports", "partly-supports"] as const;
 
-const maximumEntries = 200;
+/**
+ * Every usable ledger entry gets a tier, so a selection is as long as its ledger. A smaller bound
+ * here made the whole selection step fail on a ledger past it, and the run went on without one.
+ */
+export const maximumCvSelectionEntries = maximumAccomplishmentLedgerEntries;
 const maximumRoles = 60;
 const maximumRequirements = 200;
 const maximumReasonLength = 300;
@@ -50,7 +55,7 @@ export const cvSelectionSchema = z
     createdAt: strictTimestampSchema,
     ledger: z.strictObject({ id: idSchema, version: z.number().int().positive() }),
     roles: z.array(cvSelectionRoleSchema).max(maximumRoles),
-    items: z.array(cvSelectionItemSchema).max(maximumEntries),
+    items: z.array(cvSelectionItemSchema).max(maximumCvSelectionEntries),
     /** Requirements no kept entry answers. */
     unansweredRequirementIds: z.array(idSchema).max(maximumRequirements),
   })

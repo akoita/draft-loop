@@ -14825,7 +14825,7 @@
                         }
                       },
                       "items": {
-                        "maxItems": 200,
+                        "maxItems": 500,
                         "type": "array",
                         "items": {
                           "type": "object",
@@ -29812,7 +29812,7 @@
                         }
                       },
                       "items": {
-                        "maxItems": 200,
+                        "maxItems": 500,
                         "type": "array",
                         "items": {
                           "type": "object",

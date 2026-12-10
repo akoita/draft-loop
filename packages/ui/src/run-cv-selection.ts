@@ -43,7 +43,8 @@ export type RunCvSelectionView =
     }
   | { readonly status: "none"; readonly reason: CvSelectionViewAbsence };
 
-const maximumItems = 200;
+/** As many as an accomplishment list holds: every listed entry gets a tier (no schemas import here). */
+const maximumItems = 500;
 const maximumRequirements = 50;
 const maximumText = 2_000;
 
