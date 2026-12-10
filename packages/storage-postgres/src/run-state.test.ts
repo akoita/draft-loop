@@ -34,14 +34,14 @@ describe.runIf(connectionString !== undefined)("Postgres run state", () => {
     const tenantB = await open("tenant-b");
     const large = (fill: string) => fill.repeat(cachedRunStateMinimumLength);
     try {
-      await tenantA.set("run:run-1", large("a"));
-      await tenantB.set("run:run-1", large("b"));
-      await expect(tenantA.get("run:run-1")).resolves.toBe(large("a"));
-      await expect(tenantB.get("run:run-1")).resolves.toBe(large("b"));
-      await expect(tenantA.get("run:run-1")).resolves.toBe(large("a"));
+      await tenantA.set("draft-loop:orchestration:run:run-1", large("a"));
+      await tenantB.set("draft-loop:orchestration:run:run-1", large("b"));
+      await expect(tenantA.get("draft-loop:orchestration:run:run-1")).resolves.toBe(large("a"));
+      await expect(tenantB.get("draft-loop:orchestration:run:run-1")).resolves.toBe(large("b"));
+      await expect(tenantA.get("draft-loop:orchestration:run:run-1")).resolves.toBe(large("a"));
 
-      await tenantA.set("run:run-1", large("c"));
-      await expect(tenantA.get("run:run-1")).resolves.toBe(large("c"));
+      await tenantA.set("draft-loop:orchestration:run:run-1", large("c"));
+      await expect(tenantA.get("draft-loop:orchestration:run:run-1")).resolves.toBe(large("c"));
     } finally {
       forgetCachedRunState();
       await tenantA.close();

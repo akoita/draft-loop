@@ -5,7 +5,9 @@ import type { SqlSession } from "./sql-client.js";
 
 /** Values at least this long are kept in memory, so a reread costs one tiny query. */
 export const cachedRunStateMinimumLength = 256 * 1024;
-const cachedRunStateEntries = 4;
+const cachedRunStateEntries = 2;
+/** Only run snapshots are reread within one request; execution records are read once. */
+const cachedKeyPrefix = "draft-loop:orchestration:run:";
 
 /**
  * Large values the process read last, by key. A hit is checked against the row's version, its
@@ -16,7 +18,7 @@ const largeValues = new Map<string, { readonly version: string; readonly value: 
 
 function remember(key: string, version: string, value: string): void {
   largeValues.delete(key);
-  if (value.length < cachedRunStateMinimumLength) return;
+  if (!key.startsWith(cachedKeyPrefix) || value.length < cachedRunStateMinimumLength) return;
   largeValues.set(key, { version, value });
   while (largeValues.size > cachedRunStateEntries) {
     const oldest = largeValues.keys().next().value;
