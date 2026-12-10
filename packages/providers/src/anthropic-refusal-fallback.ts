@@ -1,6 +1,7 @@
 import type { MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/messages/messages.js";
 
 import type { ModelPricing, ProviderValidationDiagnostic } from "./index.js";
+import { anthropicThinkingOff } from "./profile-runtime-controls.js";
 
 /**
  * The beta that makes a refusal carry a fallback credit token. Sent on the refused request and on
@@ -61,8 +62,26 @@ export function anthropicRefusal(value: unknown): AnthropicRefusal | undefined {
 }
 
 /**
+ * Thinking turned off the refused model's way may be refused by the fallback model: only Claude
+ * Sonnet 5.5 takes `between_tools`, so a Sonnet 5.5 body retried on Sonnet 5 would get a 400.
+ * The retry turns thinking off the fallback model's own way, or leaves it to the model's default
+ * when that model cannot turn it off. Any other thinking setting goes unchanged.
+ */
+function withFallbackThinking(
+  parameters: MessageCreateParamsNonStreaming,
+  fallbackModelId: string,
+): MessageCreateParamsNonStreaming {
+  const thinking = (parameters as { readonly thinking?: { readonly type?: unknown } }).thinking;
+  if (thinking?.type !== "between_tools" && thinking?.type !== "disabled") return parameters;
+  const { thinking: _refusedModelThinking, ...rest } = parameters;
+  const off = anthropicThinkingOff(fallbackModelId);
+  return (off === undefined ? rest : { ...rest, thinking: off }) as MessageCreateParamsNonStreaming;
+}
+
+/**
  * The retry: the refused body unchanged but for the model, so the credit matches, with the credit
  * in best-effort mode so an expired or unmatched token still lets the fallback answer at full price.
+ * Thinking turned off changes to the fallback model's own way, which best-effort mode also covers.
  */
 export function refusalFallbackParameters(
   parameters: MessageCreateParamsNonStreaming,
@@ -70,7 +89,7 @@ export function refusalFallbackParameters(
   refusal: AnthropicRefusal,
 ): MessageCreateParamsNonStreaming {
   return {
-    ...parameters,
+    ...withFallbackThinking(parameters, fallbackModelId),
     model: fallbackModelId,
     ...(refusal.creditToken === null
       ? {}

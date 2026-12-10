@@ -1,6 +1,7 @@
+import type { MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/messages/messages.js";
 import type { ModelSelection } from "@draft-loop/domain";
 import { describe, expect, it, vi } from "vitest";
-
+import { refusalFallbackParameters } from "./anthropic-refusal-fallback.js";
 import {
   AnthropicAdapter,
   type AnthropicClient,
@@ -106,6 +107,28 @@ describe("Claude refusal fallback", () => {
       refusalFallback: { fromModel: "claude-sonnet-5-5", category: "cyber", credit: true },
     });
     expect(JSON.stringify(response)).not.toContain("Synthetic explanation");
+  });
+
+  it("turns thinking off the fallback model's way: Sonnet 5 refuses between_tools", () => {
+    const refusal = { category: "cyber", creditToken: null };
+    const body = {
+      model: "claude-sonnet-5-5",
+      max_tokens: 1024,
+      messages: [],
+      thinking: { type: "between_tools" },
+    } as unknown as MessageCreateParamsNonStreaming;
+
+    expect(refusalFallbackParameters(body, "claude-sonnet-5", refusal)).toMatchObject({
+      model: "claude-sonnet-5",
+      thinking: { type: "disabled" },
+    });
+    expect(refusalFallbackParameters(body, "claude-opus-5-5", refusal)).not.toHaveProperty(
+      "thinking",
+    );
+    const adaptive = { ...body, thinking: { type: "adaptive" } } as MessageCreateParamsNonStreaming;
+    expect(refusalFallbackParameters(adaptive, "claude-sonnet-5", refusal).thinking).toEqual({
+      type: "adaptive",
+    });
   });
 
   it("counts both calls' tokens and cost, each at its own model's rates", async () => {

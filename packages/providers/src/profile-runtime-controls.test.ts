@@ -203,6 +203,24 @@ describe("profile runtime controls at provider adapters", () => {
     expect(fixture.seen?.thinking).toEqual({ type: "between_tools" });
   });
 
+  it("asks Claude Opus 5.5, which always thinks, for low effort instead of thinking off", async () => {
+    const selected = selection(
+      profile("anthropic", "author", {
+        modelId: "claude-opus-5-5",
+        effort: "medium",
+        thinking: { mode: "disabled" },
+        maxOutputTokens: 4096,
+      }),
+    );
+    const fixture = anthropicFixture();
+    const adapter = new AnthropicAdapter(fixture.client, { configuredModel: selected });
+
+    await adapter.execute(request(selected, 4096));
+
+    expect(fixture.seen).not.toHaveProperty("thinking");
+    expect(fixture.seen?.output_config).toMatchObject({ effort: "low" });
+  });
+
   it("sends the Haiku 5.5 economy profile without parameters the model rejects", async () => {
     const selected = selection(
       profile("anthropic", "author", {
