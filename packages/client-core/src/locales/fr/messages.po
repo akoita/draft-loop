@@ -11861,8 +11861,8 @@ msgid "This review has ended. Start a new review from Run details to revise agai
 msgstr "Cette relecture est terminée. Lancez une nouvelle relecture depuis Détails de l’exécution pour réviser de nouveau."
 
 #: apps/web/src/review-actions.ts
-msgid "This review is not waiting for your decisions, so this change was not saved. If it is still running, make it once the round finishes. If it has ended, start a new review from Run details."
-msgstr "Cette relecture n’attend pas vos décisions, donc ce changement n’a pas été enregistré. Si elle tourne encore, refaites-le à la fin du tour. Si elle est terminée, lancez une nouvelle relecture depuis Détails de l’exécution."
+msgid "This review moved on since the page was read, for example to the next Autopilot round, so this change was not saved. The page now shows where the review stands."
+msgstr "Cette relecture a avancé depuis l'affichage de la page, par exemple vers le tour suivant du pilote automatique : ce changement n'a donc pas été enregistré. La page montre maintenant où en est la relecture."
 
 #: packages/ui/src/review-end-box.ts
 msgid "This review stays as it is and spends nothing more. Its draft stays in Run details, where you can start a new review any time."
