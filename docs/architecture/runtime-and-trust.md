@@ -173,7 +173,9 @@ record, holding accumulated active milliseconds and `activeSince` (or `null`).
   one. Nothing uses timers or cancellation.
 - **A run nobody held.** When a resume takes back an active run, the open
   segment ends at the run's last save and a new one starts. The wait for a
-  worker, after a crash or in the queue, accrues no time.
+  worker, after a crash or in the queue, accrues no time. A stop or a pause
+  does the same when the last save is more than 15 minutes old; a run saved
+  more recently counts as working up to that moment.
 - **Old snapshots** use wall-clock time from `startedAt`, until a safe
   transition saves the migrated record.
 - **Safety.** Malformed accounting fails closed at the duration budget, and a

@@ -7,6 +7,8 @@ import {
   inspectDurationAccounting,
   retakeDurationAccounting,
   settleDurationAccounting,
+  settleDurationAccountingFromOutside,
+  unheldRunAfterMs,
 } from "./duration-accounting.js";
 
 const startedAt = "2026-08-12T10:00:00.000Z";
@@ -92,5 +94,59 @@ describe("duration accounting", () => {
     expect(retakeDurationAccounting(settled, at250, at1000)).toBe(settled);
     const malformed = { activeDurationMs: -1, activeSince: startedAt };
     expect(retakeDurationAccounting(malformed, at250, at1000)).toBe(malformed);
+  });
+
+  it("ends the active segment at the last save when a person stops a run nobody held", () => {
+    const active = { activeDurationMs: 100, activeSince: startedAt };
+    // Saved 250 ms into the segment, stopped two hours later: the two hours are a wait.
+    expect(
+      settleDurationAccountingFromOutside(active, startedAt, at250, "2026-08-12T12:00:00.250Z"),
+    ).toEqual({ activeDurationMs: 350, activeSince: null });
+    // A save older than the segment adds nothing.
+    expect(
+      settleDurationAccountingFromOutside(
+        { ...active, activeSince: at1000 },
+        startedAt,
+        at250,
+        "2026-08-12T12:00:00.000Z",
+      ),
+    ).toEqual({ activeDurationMs: 100, activeSince: null });
+  });
+
+  it("counts the time up to the stop when the run was saved recently", () => {
+    const active = { activeDurationMs: 100, activeSince: startedAt };
+    const atLimit = new Date(Date.parse(at250) + unheldRunAfterMs).toISOString();
+    expect(settleDurationAccountingFromOutside(active, startedAt, at250, at1000)).toEqual({
+      activeDurationMs: 1100,
+      activeSince: null,
+    });
+    expect(settleDurationAccountingFromOutside(active, startedAt, at250, atLimit)).toEqual({
+      activeDurationMs: 100 + 250 + unheldRunAfterMs,
+      activeSince: null,
+    });
+  });
+
+  it("settles settled, legacy and malformed accounting as before when stopped from outside", () => {
+    const late = "2026-08-12T12:00:00.000Z";
+    expect(
+      settleDurationAccountingFromOutside(
+        { activeDurationMs: 100, activeSince: null },
+        startedAt,
+        at250,
+        late,
+      ),
+    ).toEqual({ activeDurationMs: 100, activeSince: null });
+    expect(settleDurationAccountingFromOutside(undefined, startedAt, at250, at1000)).toEqual({
+      activeDurationMs: 1000,
+      activeSince: null,
+    });
+    expect(() =>
+      settleDurationAccountingFromOutside(
+        { activeDurationMs: -1, activeSince: startedAt },
+        startedAt,
+        at250,
+        late,
+      ),
+    ).toThrow("The persisted duration accounting is invalid.");
   });
 });

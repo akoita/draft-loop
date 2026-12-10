@@ -92,6 +92,7 @@ import {
   type DurationAccounting,
   retakeDurationAccounting,
   settleDurationAccounting,
+  settleDurationAccountingFromOutside,
 } from "./duration-accounting.js";
 import { failedAttemptCost } from "./failed-attempt-cost.js";
 import { type FailedProviderCall, failedProviderCall } from "./failed-provider-call.js";
@@ -1758,6 +1759,27 @@ export function createOrchestrationEngine(
     }
   };
 
+  /**
+   * Settles a run a person stops or pauses. Nobody may have held it since its last save, and that
+   * wait is not working time (#3746).
+   */
+  const settledForOutsideAction = (snapshot: RunSnapshot, now: string): RunSnapshot => {
+    if (!activeStates.has(snapshot.state)) return settledForTransition(snapshot, now);
+    try {
+      return {
+        ...snapshot,
+        durationAccounting: settleDurationAccountingFromOutside(
+          snapshot.durationAccounting,
+          snapshot.startedAt,
+          snapshot.updatedAt,
+          now,
+        ),
+      };
+    } catch {
+      return snapshot;
+    }
+  };
+
   const activatedForTransition = (snapshot: RunSnapshot, now: string): RunSnapshot => {
     try {
       return {
@@ -2858,7 +2880,7 @@ export function createOrchestrationEngine(
       throw new RunTransitionError("Only an active run can be paused.");
     const now = clock();
     const updated = {
-      ...settledForTransition(snapshot, now),
+      ...settledForOutsideAction(snapshot, now),
       state: "paused" as const,
       updatedAt: now,
     };
@@ -2893,7 +2915,7 @@ export function createOrchestrationEngine(
       throw new RunTransitionError("The run is already terminal.");
     const now = clock();
     const updated = {
-      ...settledForTransition(snapshot, now),
+      ...settledForOutsideAction(snapshot, now),
       state: "stopped" as const,
       currentStep: null,
       updatedAt: now,
