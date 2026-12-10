@@ -1033,9 +1033,10 @@ reduces to a bare mention (`critic-omission-check.ts`, instructions
   accomplishments than a CV has room for, so a longer blocking list never
   empties.
 - **What blocks after the first critique:** only the omissions that blocked in
-  the last checked version, matched by their evidence (#3758). A later round's
-  other omissions are warnings, so a revision that answers its blocking
-  omissions ends with none.
+  the last checked version (#3758). A later round's other omissions are
+  warnings, so a revision that answers its blocking omissions ends with none.
+  An omission matches by its ledger entry, or by its evidence chunk when its
+  quoted accomplishment shares half of its significant words (#3760).
 - **What it never asks for:** what the plan cuts, what the job does not ask for,
   or what the evidence does not state.
 
