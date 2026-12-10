@@ -181,3 +181,44 @@ export function retakeDurationAccounting<T extends DurationAccounting>(
     activeSince: now,
   };
 }
+
+/**
+ * How long a step goes without a save before its run is taken as held by nobody (#3746). A step
+ * saves when it ends, and no step lasts this long.
+ */
+export const unheldRunAfterMs = 15 * 60_000;
+
+/**
+ * Settle accounting when a person stops or pauses a run from outside the step in flight (#3746).
+ * A run whose last save is older than `unheldRunAfterMs` was held by nobody: its worker crashed,
+ * or its job never started. Its active segment ends at that save, so the wait counts toward no
+ * time limit. A run saved more recently is taken as working and settles at `now`, as do settled,
+ * legacy and malformed accounting, which keep `settleDurationAccounting`'s behaviour.
+ */
+export function settleDurationAccountingFromOutside(
+  accounting: unknown,
+  startedAt: string,
+  lastSavedAt: string,
+  now: string,
+): DurationAccounting {
+  const parsed = parseAccounting(accounting);
+  const savedMs = timestampMs(lastSavedAt);
+  const nowMs = timestampMs(now);
+  const sinceMs =
+    parsed === undefined || parsed.activeSince === null
+      ? undefined
+      : timestampMs(parsed.activeSince);
+  if (
+    parsed === undefined ||
+    sinceMs === undefined ||
+    savedMs === undefined ||
+    nowMs === undefined ||
+    nowMs - savedMs <= unheldRunAfterMs
+  ) {
+    return settleDurationAccounting(accounting, startedAt, now);
+  }
+  return {
+    activeDurationMs: parsed.activeDurationMs + elapsedSince(sinceMs, savedMs),
+    activeSince: null,
+  };
+}

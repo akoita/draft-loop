@@ -105,7 +105,7 @@ function execution<T>(output: T, provider: string, modelId: string): AgentExecut
   };
 }
 
-function harness() {
+function harness(now: () => string = () => "2026-08-12T10:00:00.000Z") {
   const store = new InMemoryRunStore();
   let drafts = 0;
   let critiques = 0;
@@ -130,7 +130,7 @@ function harness() {
     },
     store,
     contextResolver: async () => context,
-    now: () => "2026-08-12T10:00:00.000Z",
+    now,
   });
   return { engine, store };
 }
@@ -226,5 +226,48 @@ describe("go back to the last checked version (#3684)", () => {
     const { engine } = harness();
     await engine.start(start);
     await expect(engine.returnToCheckedVersion("run-1")).rejects.toBeInstanceOf(RunTransitionError);
+  });
+});
+
+describe("working time of a run nobody held (#3746)", () => {
+  /** A run whose revision was asked for at 10:05 and that no worker has taken since. */
+  async function revisionNeverStarted() {
+    const clock = { now: "2026-08-12T10:00:00.000Z" };
+    const { engine } = harness(() => clock.now);
+    await engine.start(start);
+    clock.now = "2026-08-12T10:05:00.000Z";
+    const revising = await engine.requestRevision("run-1");
+    expect(revising.state).toBe("revising");
+    return { engine, clock, worked: revising.durationAccounting?.activeDurationMs ?? 0 };
+  }
+
+  it("counts no working time for the wait when the run is stopped two hours later", async () => {
+    const { engine, clock, worked } = await revisionNeverStarted();
+    clock.now = "2026-08-12T12:05:00.000Z";
+
+    const stopped = await engine.stop("run-1");
+
+    expect(stopped.durationAccounting).toEqual({ activeDurationMs: worked, activeSince: null });
+  });
+
+  it("counts no working time for the wait when the run is paused two hours later", async () => {
+    const { engine, clock, worked } = await revisionNeverStarted();
+    clock.now = "2026-08-12T12:05:00.000Z";
+
+    const paused = await engine.pause("run-1");
+
+    expect(paused.durationAccounting).toEqual({ activeDurationMs: worked, activeSince: null });
+  });
+
+  it("still counts a step in flight when the run is stopped soon after its last save", async () => {
+    const { engine, clock, worked } = await revisionNeverStarted();
+    clock.now = "2026-08-12T10:07:00.000Z";
+
+    const stopped = await engine.stop("run-1");
+
+    expect(stopped.durationAccounting).toEqual({
+      activeDurationMs: worked + 120_000,
+      activeSince: null,
+    });
   });
 });
