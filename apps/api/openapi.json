@@ -39401,8 +39401,8 @@
     },
     "/v1/workspaces/{workspaceId}/runs/{runId}/resume": {
       "post": {
-        "summary": "Resume a paused run; a worker continues it",
-        "description": "Lifts the owner's pause without running a step, then queues the run so a worker continues from its current step. A run that used its budget is queued to move to approval with no model call, so it resumes even while model calls are paused (503 model_calls_paused for any other run). A retry with the same Idempotency-Key answers the same run and queues it again if needed. In sign-in mode the candidate record needs a current provider transmission consent naming every provider the workspace's models use (409 transmission_consent_required).",
+        "summary": "Resume a paused or interrupted run; a worker continues it",
+        "description": "Lifts the owner's pause without running a step, then queues the run so a worker continues from its current step. A run that is drafting, reviewing or revising is queued again as it is, which restarts one whose job was lost; the queue holds one job per run. A run that used its budget is queued to move to approval with no model call, so it resumes even while model calls are paused (503 model_calls_paused for any other run). A retry with the same Idempotency-Key answers the same run and queues it again if needed. In sign-in mode the candidate record needs a current provider transmission consent naming every provider the workspace's models use (409 transmission_consent_required).",
         "parameters": [
           {
             "schema": {
