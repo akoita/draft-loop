@@ -9,7 +9,7 @@ import {
   createOrchestrationEngine,
   InMemoryRunStore,
 } from "./index.js";
-import { blockingOmissionEvidenceIds, withCarriedOmissionBlocking } from "./omission-carry.js";
+import { blockingOmissions, withCarriedOmissionBlocking } from "./omission-carry.js";
 
 const checksum = "a".repeat(64);
 const text = "TypeScript experience and clear technical communication.";
@@ -218,10 +218,46 @@ describe("omissions that block after a run's first critique (#3758)", () => {
     expect(withCarriedOmissionBlocking(answer, [])).toBe(answer);
     expect(withCarriedOmissionBlocking(answer, undefined)).toBe(answer);
     expect([
-      ...blockingOmissionEvidenceIds([
-        omission("chunk-a", "error"),
-        omission("chunk-b", "warning"),
-      ]),
+      ...blockingOmissions([omission("chunk-a", "error"), omission("chunk-b", "warning")]).keys(),
     ]).toEqual(["chunk-a"]);
+  });
+
+  it("carries an omission of a chunk only when it is the same accomplishment (#3760)", () => {
+    const stated = (reference: string, accomplishment: string): CritiqueFinding => ({
+      ...omission("chunk-a", "error"),
+      id: `finding-${accomplishment}`,
+      message: `The CV left out "${accomplishment}" (${reference}, Engineer; serves Delivery). Move: Add it.`,
+    });
+    const before = [
+      stated(
+        "chunk-a",
+        "Schema revalidation on every call, runtime drift quarantine and attestations",
+      ),
+      stated("ledger:entry-1 chunk-b", "Led the migration of forty services"),
+    ];
+    const answer = execution<Critique>(
+      {
+        findings: [
+          stated(
+            "chunk-a",
+            "Reproducible evaluation harness over public malicious and benign samples",
+          ),
+          stated("chunk-a", "Runtime drift quarantine with schema revalidation on each call"),
+          stated("ledger:entry-1 chunk-b", "Moved forty services to the new platform"),
+          stated("ledger:entry-2 chunk-b", "Led the migration of forty services"),
+        ],
+      },
+      "openai",
+      "critic-test",
+    );
+
+    const carried = withCarriedOmissionBlocking(answer, before);
+
+    expect(carried.output.findings.map(({ severity }) => severity)).toEqual([
+      "warning",
+      "error",
+      "error",
+      "warning",
+    ]);
   });
 });
