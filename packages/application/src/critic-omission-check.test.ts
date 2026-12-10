@@ -454,6 +454,28 @@ describe("omission check over every chunk (critic v10, #2046)", () => {
     ).toEqual(["error", "error", "error", "warning", "warning"]);
   });
 
+  it("blocks with the first three answers on v13 and keeps the others as warnings (#3756)", () => {
+    const input = onlySlice(
+      omissionCheckInputs(artifact, evidence, plan, [], noAchievements, "every-chunk"),
+    );
+    const findings = omissionCheckFindings(
+      Array.from({ length: maximumOmissionCheckRoundFindings }, (_, index) => ({
+        chunkId: `chunk-${index}`,
+        themeId: "theme-1",
+        accomplishment: `Accomplishment ${index}`,
+        role: "Engineer",
+        status: "left-out" as const,
+        move: "Add it.",
+      })),
+      input.themes,
+    );
+    const capped = capBlockingOmissions(findings, blockingOmissionCheckFindings("cli-critic-v13"));
+    expect(capped).toHaveLength(maximumOmissionCheckRoundFindings);
+    expect(capped.filter(({ severity }) => severity === "error")).toEqual(findings.slice(0, 3));
+    expect(capped.slice(3).every(({ severity }) => severity === "warning")).toBe(true);
+    expect(blockingOmissionCheckFindings("cli-critic-v12")).toBe(maximumOmissionCheckRoundFindings);
+  });
+
   it("tells the check that a chunk may cite no theme", () => {
     expect(omissionCheckSystemPrompt).toContain("a slice of the retrieved evidence");
     expect(omissionCheckSystemPrompt).toContain("is empty when it cites none");

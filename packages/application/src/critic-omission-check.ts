@@ -407,10 +407,12 @@ export function omissionCheckScope(templateVersion: string): OmissionCheckScope 
 
 /**
  * How many of the check's findings may block a round: v9 keeps the critique contract's three,
- * v10 lets every merged answer block.
+ * v10 to v12 let every merged answer block, and v13 blocks with the first three again (#3756).
+ * A long evidence base always holds more than twelve supported accomplishments a CV has no room
+ * for, so twelve blocked every round whatever the revision did; the others now stay as warnings.
  */
 export function blockingOmissionCheckFindings(templateVersion: string): number | undefined {
   const scope = checkVersions.get(templateVersion);
-  if (scope === undefined) return undefined;
+  if (scope === undefined || omissionCheckReadsLedger(templateVersion)) return undefined;
   return scope === "every-chunk" ? maximumOmissionCheckRoundFindings : undefined;
 }

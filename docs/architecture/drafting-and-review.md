@@ -1024,10 +1024,14 @@ reduces to a bare mention (`critic-omission-check.ts`, instructions
   with their role; an omission from one names that entry (#3583).
 - **What counts:** an accomplishment from a chunk the plan cites for a theme, or
   from any other chunk when the check names the theme it serves.
-- **What it returns:** at most twelve `coverage-omitted-accomplishment` errors
+- **What it returns:** at most twelve `coverage-omitted-accomplishment` findings
   per round, each with a short quote, the chunk id, the role, the theme and one
-  move. They are merged once per chunk and accomplishment, replace any the
-  critique reports, and each one blocks.
+  move. They are merged once per chunk and accomplishment, in retrieval rank
+  order, and replace any the critique reports.
+- **What blocks:** the first three of a round's list are errors and the others
+  are warnings (#3756). A long evidence base always holds more supported
+  accomplishments than a CV has room for, so a longer blocking list never
+  empties.
 - **What it never asks for:** what the plan cuts, what the job does not ask for,
   or what the evidence does not state.
 
@@ -1059,7 +1063,7 @@ it started with.
 | v10     | Check over every retrieved chunk; every omission blocks                                             | #2046 |
 | v11     | Each finding names its claim, section or requirement in its own fields, so a revision can target it | #2232 |
 | v12     | A role-neutral example in the employment-gap rule                                                   | #3090 |
-| v13     | The omission check also reads the ledger entries the draft does not carry                           | #3583 |
+| v13     | The omission check also reads the ledger entries the draft does not carry; three omissions block    | #3583 |
 
 ### Fallback critic
 
