@@ -776,8 +776,9 @@ describe("revision, pause and resume", () => {
 
   it("lifts a pause without running a step, then queues the run", async () => {
     const releasePause = vi.fn(async () => ({ ...snapshot, state: "drafting" }));
+    const status = vi.fn(async () => ({ ...snapshot, state: "paused" }));
     const enqueueRun = vi.fn(async () => undefined);
-    await build({ releasePause } as unknown as Partial<ApplicationService>, enqueueRun);
+    await build({ releasePause, status } as unknown as Partial<ApplicationService>, enqueueRun);
 
     const response = await app.inject({
       method: "POST",
@@ -788,6 +789,24 @@ describe("revision, pause and resume", () => {
     expect(response.statusCode).toBe(200);
     expect(response.json().state).toBe("drafting");
     expect(releasePause).toHaveBeenCalledWith({ root, runId: "run-1" });
+    expect(enqueueRun).toHaveBeenCalledWith("workspace-1", "run-1");
+  });
+
+  it("queues a revising run again without lifting a pause it does not have", async () => {
+    const releasePause = vi.fn(async () => ({ ...snapshot, state: "drafting" }));
+    const status = vi.fn(async () => ({ ...snapshot, state: "revising", round: 2 }));
+    const enqueueRun = vi.fn(async () => undefined);
+    await build({ releasePause, status } as unknown as Partial<ApplicationService>, enqueueRun);
+
+    const response = await app.inject({
+      method: "POST",
+      url: "/v1/workspaces/workspace-1/runs/run-1/resume",
+      headers: { authorization, "idempotency-key": "resume-key-0002" },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({ state: "revising", round: 2 });
+    expect(releasePause).not.toHaveBeenCalled();
     expect(enqueueRun).toHaveBeenCalledWith("workspace-1", "run-1");
   });
 });

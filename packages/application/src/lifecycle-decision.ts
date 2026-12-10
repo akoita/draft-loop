@@ -101,9 +101,29 @@ export function engineLifecycleAction(
   }
 }
 
+/**
+ * The newest saved round at or before `round`, or null when the run has none yet.
+ *
+ * A round reaches history when its first step is saved. A run whose next round was asked for but
+ * never started, because its job was lost or no worker took it yet, has no row for that round, and
+ * a decision pointing at it could not be saved: the run was stopped, and the stop then answered
+ * that the run was still being saved, for as long as the round stayed missing.
+ */
+export async function newestSavedRoundId(
+  storage: Pick<HistoryStoragePort, "getRound">,
+  runId: string,
+  round: number,
+): Promise<string | null> {
+  for (let candidate = round; candidate >= 1; candidate -= 1) {
+    const id = `${runId}:round:${candidate}`;
+    if ((await storage.getRound(id)) !== undefined) return id;
+  }
+  return null;
+}
+
 /** Record one explicit lifecycle command as a decision in run history. */
 export async function saveLifecycleDecision(
-  storage: Pick<HistoryStoragePort, "saveDecision">,
+  storage: Pick<HistoryStoragePort, "saveDecision" | "getRound">,
   workspaceId: string,
   action: LifecycleAction,
   snapshot: RunSnapshot,
@@ -114,7 +134,11 @@ export async function saveLifecycleDecision(
     id: `decision-${runId}-${action}-${snapshot.round}-${Date.now()}`,
     workspaceId,
     runId,
-    roundId: `${runId}:round:${action === "revision" ? snapshot.round - 1 : snapshot.round}`,
+    roundId: await newestSavedRoundId(
+      storage,
+      runId,
+      action === "revision" ? snapshot.round - 1 : snapshot.round,
+    ),
     artifactId: snapshot.artifact?.id ?? null,
     type: action === "approve" ? "approve" : "reject-finding",
     rationale: record.rationale,

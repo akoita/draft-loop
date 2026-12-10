@@ -1,5 +1,6 @@
 import type { ApplicationService, RunReview } from "@draft-loop/application";
 import { maximumCandidateDirectionCharacters, type RunSnapshot } from "@draft-loop/orchestrator";
+import { executingRunStates } from "@draft-loop/review-state";
 import type { FactSuggestionStore } from "@draft-loop/storage/fact-suggestions";
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
@@ -573,9 +574,9 @@ export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRou
     "/v1/workspaces/:workspaceId/runs/:runId/resume",
     {
       schema: {
-        summary: "Resume a paused run; a worker continues it",
+        summary: "Resume a paused or interrupted run; a worker continues it",
         description:
-          "Lifts the owner's pause without running a step, then queues the run so a worker continues from its current step. A run that used its budget is queued to move to approval with no model call, so it resumes even while model calls are paused (503 model_calls_paused for any other run). A retry with the same Idempotency-Key answers the same run and queues it again if needed. In sign-in mode the candidate record needs a current provider transmission consent naming every provider the workspace's models use (409 transmission_consent_required).",
+          "Lifts the owner's pause without running a step, then queues the run so a worker continues from its current step. A run that is drafting, reviewing or revising is queued again as it is, which restarts one whose job was lost; the queue holds one job per run. A run that used its budget is queued to move to approval with no model call, so it resumes even while model calls are paused (503 model_calls_paused for any other run). A retry with the same Idempotency-Key answers the same run and queues it again if needed. In sign-in mode the candidate record needs a current provider transmission consent naming every provider the workspace's models use (409 transmission_consent_required).",
         params: runParams,
         headers: idempotencyHeaders,
         response: queuedActionResponses,
@@ -596,9 +597,15 @@ export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRou
         request.headers["idempotency-key"],
         {},
         async () => {
+          const root = workspaceRoot(workspaceId);
+          // A run left drafting, reviewing or revising with no job, because the request that
+          // moved it died before queueing it, has no pause to lift: it is queued again as it is.
+          // The queue holds one job per run, so a run a worker still works on is not run twice.
+          const current = await service.status({ root, runId });
+          if (current !== undefined && executingRunStates.has(current.state)) return current;
           if (service.releasePause === undefined)
             throw new Error("The hosted service cannot release a paused run.");
-          return service.releasePause({ root: workspaceRoot(workspaceId), runId });
+          return service.releasePause({ root, runId });
         },
       );
     },

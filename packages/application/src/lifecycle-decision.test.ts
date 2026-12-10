@@ -1,7 +1,11 @@
 import type { RunSnapshot } from "@draft-loop/orchestrator";
 import { describe, expect, it } from "vitest";
 
-import { lifecycleDecisionRecord } from "./lifecycle-decision.js";
+import {
+  lifecycleDecisionRecord,
+  newestSavedRoundId,
+  saveLifecycleDecision,
+} from "./lifecycle-decision.js";
 
 function snapshot(approvedArtifact: RunSnapshot["approvedArtifact"]): RunSnapshot {
   return { approvedArtifact } as RunSnapshot;
@@ -39,5 +43,36 @@ describe("lifecycle decision record", () => {
     expect(lifecycleDecisionRecord("revision", snapshot(null)).rationale).toBe(
       "Revision requested through the explicit CLI command.",
     );
+  });
+});
+
+describe("lifecycle decision round", () => {
+  const saved = (ids: readonly string[]) => ({
+    getRound: async (id: string) => (ids.includes(id) ? ({ id } as never) : undefined),
+  });
+
+  it("points at the newest saved round when the current one never started", async () => {
+    expect(await newestSavedRoundId(saved(["run-1:round:1"]), "run-1", 2)).toBe("run-1:round:1");
+    expect(await newestSavedRoundId(saved(["run-1:round:1", "run-1:round:2"]), "run-1", 2)).toBe(
+      "run-1:round:2",
+    );
+    expect(await newestSavedRoundId(saved([]), "run-1", 1)).toBeNull();
+  });
+
+  it("saves a stop on a run whose asked-for round has no history yet", async () => {
+    const decisions: { roundId: string | null }[] = [];
+    await saveLifecycleDecision(
+      {
+        ...saved(["run-1:round:1"]),
+        saveDecision: async (input) => {
+          decisions.push(input);
+          return { ...input, checksum: "a".repeat(64) };
+        },
+      },
+      "workspace-1",
+      "stop",
+      { runId: "run-1", round: 2, artifact: null } as unknown as RunSnapshot,
+    );
+    expect(decisions.map(({ roundId }) => roundId)).toEqual(["run-1:round:1"]);
   });
 });
