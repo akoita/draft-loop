@@ -109,6 +109,7 @@ export { omissionEvidenceId } from "./omission-finding-target.js";
 export { enableParsedRunSnapshotCache } from "./run-snapshot-parse-cache.js";
 
 import { lostCoverageFindings } from "./lost-coverage.js";
+import { withCarriedOmissionBlocking } from "./omission-carry.js";
 import { RunHeldByPersonError, runVersion, unseenPersonHold } from "./person-hold.js";
 import {
   type ApprovedArtifactBinding,
@@ -2237,22 +2238,26 @@ export function createOrchestrationEngine(
       const candidateDirection = activeCandidateDirection(snapshot);
       const execution =
         step === "critic"
-          ? await options.critic.execute({
-              executionId: id,
-              runId: snapshot.runId,
-              round: snapshot.round,
-              context,
-              artifact: snapshot.artifact as DraftArtifact,
-              deterministicFindings: snapshot.findings,
-              ...(candidateDirection === undefined ? {} : { candidateDirection }),
-              ...(applicationPlan === undefined ? {} : { applicationPlan }),
-              ...(coverageRequests === undefined
-                ? {}
-                : { coverageJudgementRequests: coverageRequests.requests }),
-              ...(retrievedEvidence ? { retrievedEvidence } : {}),
-              ...remainingCostField(snapshot),
-              ...(signal === undefined ? {} : { signal }),
-            })
+          ? withCarriedOmissionBlocking(
+              await options.critic.execute({
+                executionId: id,
+                runId: snapshot.runId,
+                round: snapshot.round,
+                context,
+                artifact: snapshot.artifact as DraftArtifact,
+                deterministicFindings: snapshot.findings,
+                ...(candidateDirection === undefined ? {} : { candidateDirection }),
+                ...(applicationPlan === undefined ? {} : { applicationPlan }),
+                ...(coverageRequests === undefined
+                  ? {}
+                  : { coverageJudgementRequests: coverageRequests.requests }),
+                ...(retrievedEvidence ? { retrievedEvidence } : {}),
+                ...remainingCostField(snapshot),
+                ...(signal === undefined ? {} : { signal }),
+              }),
+              // After a run's first critique, an omission blocks only where it blocked before (#3758).
+              newestCheckedVersion(snapshot)?.findings,
+            )
           : await options.author.execute({
               executionId: id,
               runId: snapshot.runId,

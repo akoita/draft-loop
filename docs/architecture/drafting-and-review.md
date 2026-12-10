@@ -1032,6 +1032,10 @@ reduces to a bare mention (`critic-omission-check.ts`, instructions
   are warnings (#3756). A long evidence base always holds more supported
   accomplishments than a CV has room for, so a longer blocking list never
   empties.
+- **What blocks after the first critique:** only the omissions that blocked in
+  the last checked version, matched by their evidence (#3758). A later round's
+  other omissions are warnings, so a revision that answers its blocking
+  omissions ends with none.
 - **What it never asks for:** what the plan cuts, what the job does not ask for,
   or what the evidence does not state.
 
