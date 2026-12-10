@@ -129,8 +129,8 @@ export interface RunWorker {
 
 /**
  * Starts taking run jobs, and brief extractions and profile derivations when given their handlers,
- * as the restricted runtime role. It never migrates. It also supervises the queues, which is what retries the job of
- * a worker that stopped sending heartbeats.
+ * as the restricted runtime role. It never migrates. It also supervises the queues, which is what
+ * retries the job of a worker that stopped sending heartbeats: once as it starts, then every minute.
  */
 export async function startRunWorker(
   options: RunWorkerOptions,
@@ -150,6 +150,10 @@ export async function startRunWorker(
   };
   await boss.start();
   try {
+    // pg-boss runs its first supervision pass a minute after it starts, and a worker that finds no
+    // job stops before that. Without a pass here, the job of a worker that was killed would stay
+    // active for good, and its run would never resume (#3752).
+    await boss.supervise().catch((error: unknown) => options.onError?.(asError(error)));
     // Refreshed often against a long heartbeat window, so a few missed beats are not a crash (#3510).
     await boss.work<RunJob>(
       runQueueName,
