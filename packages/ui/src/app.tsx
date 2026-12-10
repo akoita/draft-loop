@@ -1478,6 +1478,9 @@ export function App({
         setImportError(
           reason instanceof Error ? reason.message : t`The review action could not be completed.`,
         );
+        // The run may have moved on since the screen was read, for example when Autopilot
+        // started the next round: show it as the server now holds it.
+        reloadOpenReview();
       }
     });
   };

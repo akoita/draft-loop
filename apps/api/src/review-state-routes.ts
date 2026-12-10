@@ -46,6 +46,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { apiError, apiErrorSchema } from "./errors.js";
 import { runApplicationName } from "./export-routes.js";
+import { createStepTimer, slowReadLogMs } from "./step-timer.js";
 
 export interface ReviewStateRoutesOptions {
   readonly service: ApplicationService;
@@ -237,17 +238,26 @@ export function registerReviewStateRoutes(
     root: string,
     runId: string,
     requirementTexts: ReadonlyMap<string, string>,
+    timer: ReturnType<typeof createStepTimer>,
   ): Promise<{
     readonly evidenceMode: RunEvidenceModeView | null;
     readonly authorInput: RunAuthorInputView | null;
     readonly writingPolicy: RunWritingPolicyProjection | undefined;
     readonly cvSelection: RunCvSelectionView | undefined;
   }> => {
-    const mode = await service.readRunEvidenceMode?.({ root, runId });
-    const input = await service.readRunAuthorInput?.({ root, runId });
+    const mode = await timer.step("evidenceMode", () =>
+      service.readRunEvidenceMode?.({ root, runId }),
+    );
+    const input = await timer.step("authorInput", () =>
+      service.readRunAuthorInput?.({ root, runId }),
+    );
     // The policy the run used, so its details never read "no policy" when one applied (#1968).
-    const policy = await service.readRunWritingPolicy?.({ root, runId });
-    const selection = await service.readRunCvSelection?.({ root, runId });
+    const policy = await timer.step("policy", () =>
+      service.readRunWritingPolicy?.({ root, runId }),
+    );
+    const selection = await timer.step("cvSelection", () =>
+      service.readRunCvSelection?.({ root, runId }),
+    );
     return {
       cvSelection:
         selection === undefined ? undefined : runCvSelectionView(selection, requirementTexts),
@@ -349,11 +359,19 @@ export function registerReviewStateRoutes(
       const { workspaceId } = request.params;
       const { applicationId, runId } = request.query;
       const root = workspaceRoot(workspaceId);
-      const workspace = await service.readWorkspace(root);
+      // A slow open is logged with each step's time, never with what a step read.
+      const timer = createStepTimer();
+      reply.raw.once("finish", () => {
+        const timing = timer.summary();
+        if (timing.totalMs >= slowReadLogMs) request.log.info(timing, "review state read slowly");
+      });
+      const workspace = await timer.step("workspace", () => service.readWorkspace(root));
       const scope =
         applicationId === undefined
           ? undefined
-          : await service.getApplication?.({ root, applicationId });
+          : await timer.step("application", () =>
+              service.getApplication?.({ root, applicationId }),
+            );
       if (applicationId !== undefined && scope === undefined) {
         return reply.code(404).send(apiError("not_found", "No such application."));
       }
@@ -363,33 +381,41 @@ export function registerReviewStateRoutes(
           .send(apiError("not_found", "That run does not belong to this application."));
       }
       // Without an application, the job is the default application's: it is always listed first.
-      const jobApplication = scope ?? (await service.listApplications?.({ root }))?.[0];
+      const jobApplication =
+        scope ??
+        (await timer.step("applications", () => service.listApplications?.({ root })))?.[0];
       // The screens address the workspace by the id in the path, never the driver's own.
       const descriptor = { ...pairDescriptor(workspace, scope), id: workspaceId };
-      const setup = await readiness(root, descriptor, jobApplication);
+      const setup = await timer.step("readiness", () =>
+        readiness(root, descriptor, jobApplication),
+      );
       const preflight = hostedPreflight(descriptor);
       const shownRunId =
         runId ?? (scope === undefined ? undefined : newestApplicationRunId(scope.runs));
       const snapshot: RunSnapshot | undefined =
         shownRunId === null
           ? undefined
-          : await service.status({
-              root,
-              ...(shownRunId === undefined ? {} : { runId: shownRunId }),
-            });
+          : await timer.step("status", () =>
+              service.status({
+                root,
+                ...(shownRunId === undefined ? {} : { runId: shownRunId }),
+              }),
+            );
       if (snapshot === undefined) {
         if (runId !== undefined) return reply.code(404).send(apiError("not_found", "No such run."));
         const decisions = recordedDecisions(undefined, workspaceId);
         return reviewStateView(emptyReviewState(descriptor, setup, preflight, decisions));
       }
-      const review = await service.readRunReview?.({ root, runId: snapshot.runId });
-      const requirements = await service.readRunRequirements?.({ root, runId: snapshot.runId });
+      const review = await timer.step("review", () =>
+        service.readRunReview?.({ root, runId: snapshot.runId }),
+      );
+      const requirements = await timer.step("requirements", () =>
+        service.readRunRequirements?.({ root, runId: snapshot.runId }),
+      );
       const requirementTexts = new Map((requirements ?? []).map(({ id, text }) => [id, text]));
-      const details = await runDetails(root, snapshot.runId, requirementTexts);
-      const suggestions = await runProfileSuggestions(
-        options.factSuggestions,
-        workspaceId,
-        snapshot,
+      const details = await runDetails(root, snapshot.runId, requirementTexts, timer);
+      const suggestions = await timer.step("suggestions", () =>
+        runProfileSuggestions(options.factSuggestions, workspaceId, snapshot),
       );
       return reviewStateView({
         ...withCoverageKinds(
@@ -398,7 +424,7 @@ export function registerReviewStateRoutes(
             snapshot,
             independentReviewView(review?.independentReview ?? undefined),
             recordedDecisions(review, workspaceId),
-            await newestExportName(root, snapshot.runId),
+            await timer.step("exports", () => newestExportName(root, snapshot.runId)),
             setup,
             preflight,
             // The worker retries a failed step itself (#1763), so the screen never offers it.
@@ -410,10 +436,8 @@ export function registerReviewStateRoutes(
             // The application's runs for the run list and the comparison, as the desktop lists them.
             scope === undefined
               ? null
-              : await applicationRunRows(
-                  root,
-                  scope,
-                  newestApplicationRunId(scope.runs) ?? undefined,
+              : await timer.step("runRows", () =>
+                  applicationRunRows(root, scope, newestApplicationRunId(scope.runs) ?? undefined),
                 ),
           ),
           requirements,

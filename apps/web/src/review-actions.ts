@@ -12,7 +12,8 @@ export type DownloadFile = (bytes: Blob, fileName: string) => void;
 
 /**
  * Sends a review decision, and words the refusal of a run still being reviewed for the person: a
- * screen read before a step failed and was retried can still offer an edit (#2490).
+ * screen read before a step failed and was retried, or before Autopilot started the next round,
+ * can still offer an edit (#2490). The screen reloads the run after the refusal.
  */
 async function whileReviewOpen(send: () => Promise<unknown>): Promise<void> {
   try {
@@ -20,7 +21,7 @@ async function whileReviewOpen(send: () => Promise<unknown>): Promise<void> {
   } catch (error) {
     if (error instanceof ApiRequestError && error.code === "review_closed") {
       refuse(
-        t`This review is not waiting for your decisions, so this change was not saved. If it is still running, make it once the round finishes. If it has ended, start a new review from Run details.`,
+        t`This review moved on since the page was read, for example to the next Autopilot round, so this change was not saved. The page now shows where the review stands.`,
       );
     }
     throw error;
