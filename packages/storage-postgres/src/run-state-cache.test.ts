@@ -1,5 +1,10 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { cachedRunStateMinimumLength, createRunState, forgetCachedRunState } from "./run-state.js";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  cachedRunStateMinimumLength,
+  createRunState,
+  enableRunStateCache,
+  forgetCachedRunState,
+} from "./run-state.js";
 import type { SqlSession } from "./sql-client.js";
 
 /** One table row per key, with a version that changes on every write, as `xmin`/`ctid` do. */
@@ -32,6 +37,7 @@ function fakeSession() {
 const large = (fill: string) => fill.repeat(cachedRunStateMinimumLength);
 
 describe("run state cache", () => {
+  beforeEach(() => enableRunStateCache());
   afterEach(() => forgetCachedRunState());
 
   it("fetches a large value again only after its row changed", async () => {

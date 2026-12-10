@@ -1,8 +1,9 @@
 import process from "node:process";
-
 import { readRunBudgetCeiling } from "@draft-loop/application";
+import { enableParsedRunSnapshotCache } from "@draft-loop/orchestrator";
 import {
   createPostgresTenantDirectory,
+  enableRunStateCache,
   startConfiguredCloudSqlProxy,
 } from "@draft-loop/storage-postgres";
 import { readApiMail } from "./api-mail.js";
@@ -243,4 +244,7 @@ for (const signal of ["SIGTERM", "SIGINT"] as const) {
   });
 }
 
+// A review read loads the same run several times; the API keeps the last two large runs.
+enableRunStateCache();
+enableParsedRunSnapshotCache();
 await app.listen({ host: config.host, port: config.port });
