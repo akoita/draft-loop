@@ -513,7 +513,7 @@ call per subject, metered as `ledger-derivation`. A subject whose call lists
 three entries or more is asked again, up to three calls, each shown what is
 already listed: a role that holds several projects gets a short first answer
 from long sources (#3710). A project with no role or employer is labelled
-by its own description, and the prompt treats it as work the candidate carried
+by its own description (achievements alone, by what their facts are about), and the prompt treats it as work the candidate carried
 out. An **extension** of an existing ledger keeps its entries and ids and is
 stored as a version that corrects it. It makes a first call for each subject
 that holds no entry, and the follow-up calls only while the ledger is under
