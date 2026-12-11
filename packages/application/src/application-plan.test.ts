@@ -379,6 +379,7 @@ describe("provider application planner", () => {
   it("selects before the plan on the critic model and bills it on the review (#3543)", async () => {
     const order: string[] = [];
     const cvSelection: RunCvSelectionHook = {
+      restore: async () => "none",
       forAuthor: () => undefined,
       mustInclude: () => undefined,
       kept: () => undefined,

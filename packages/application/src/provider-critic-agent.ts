@@ -89,6 +89,8 @@ export interface ProviderCriticAgentDependencies {
    * critic's achievement plan and cite chunks for the omission check's themes. Absent uses words.
    */
   readonly mapEvidence?: (() => Promise<PreferredRequirementEvidence | undefined>) | undefined;
+  /** Reads back the run's recorded CV selection after a worker restart (#3786). */
+  readonly restoreCvSelection?: ((runId: string) => Promise<unknown>) | undefined;
   /** The run's ledger entries, so each omission names the entry it states (#3581). */
   readonly ledgerEntries?:
     | ((runId: string) => readonly LedgerOmissionEntry[] | undefined)
@@ -246,6 +248,7 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
       }
       // The slices follow the grade, so a chunk it rejected for a requirement is not cited for it.
       const scope = omissionCheckScope(promptVersion);
+      await deps.restoreCvSelection?.(runId);
       const entries = deps.ledgerEntries?.(runId);
       // A v13 check also reads the ledger entries the draft does not carry (#3583).
       const carried =
