@@ -370,7 +370,7 @@ summary, experience, projects, skills, education, certifications and languages.
 It includes each section that retrieved evidence supports, and its section and
 entry order is kept through the artifact and every exporter.
 
-New runs use author template `cli-author-v26`. A resumed run keeps the exact
+New runs use author template `cli-author-v27`. A resumed run keeps the exact
 prompt and output ceiling it started with.
 
 ### Writing for the job
@@ -419,6 +419,10 @@ context, never candidate facts. The author:
   started, cutting the blocks least relevant to the job and never a finding's
   answer; and states a limited scope in positive words, such as "on staging",
   with no clause about what is not built or not live (`cli-author-v26`, #3764);
+- in a request that only shortens, reads `pageFit`, the lines a revised CV
+  runs past its page target and each block's lines, and deletes or shortens
+  the blocks least relevant to the job; every other request keeps version 26's
+  prompt (`cli-author-v27`, #3772);
 - lists the skills and certifications the job asks for first.
 
 A writing policy's section order or emphasis overrides this guidance.
@@ -1227,6 +1231,21 @@ most of what it should hold (#3417). Any of these triggers it:
   - _End:_ the loop stops early when a request fails or cannot be used, or when
     an adjudicated request names none of its findings. The draft reached so far
     stands, and each request's tokens and cost are added to the revision's.
+- **Page fit.** From `cli-author-v27` the revised draft is measured as its
+  default export lays it out: Modern for a two-page or unset target, Compact
+  for one page (#3772). The page count is the rendered PDF's.
+  - _Request:_ past the target, one more patch request only shortens. It
+    carries `pageFit`: the pages, the target, the lines to remove (the measured
+    overflow plus 2) and each block's lines.
+  - _Kept blocks:_ header lines, role header lines and text this revision
+    wrote are marked `keep`; an edit to one is left out.
+  - _Used edits:_ a delete, or a replace by a shorter text. Inserts are left
+    out, and the patch is used only when the laid-out height drops.
+  - _Limits:_ at most 2 requests, under the follow-up patches' budget rule. A
+    request that fails or cannot be used ends the loop; its cost is added.
+  - _Warning:_ a draft still past its target gets a `page-target-exceeded`
+    warning. A first draft and a full-proposal revision get the warning but no
+    shortening request.
 - **Fallback.** Malformed JSON, an unmappable evidence reference, no edit that
   passes on its own, or passing edits that still fail together (for example two
   edits to one block) reject the patch. The agent then asks for a

@@ -232,6 +232,20 @@
       "recordedAt": "2026-12-11T00:55:00.000Z",
       "until": "2026-12-24",
       "reason": "v26 adds two revision rules to v25: the draft's length against its room, and a limited scope stated in positive words (#3764). It is measured first by one staging review against the last v25 review. The eval:live score replaces this waiver."
+    },
+    {
+      "status": "waived",
+      "author": {
+        "modelId": "claude-haiku-5-5",
+        "promptTemplateVersion": "cli-author-v27"
+      },
+      "critic": {
+        "modelId": "gpt-6-luna",
+        "promptTemplateVersion": "cli-critic-v13"
+      },
+      "recordedAt": "2026-12-11T17:30:00.000Z",
+      "until": "2026-12-24",
+      "reason": "v27 keeps v26's prompt for every drafting and revision request and adds one request that only shortens a revised CV measured past its page target (#3772). It is measured first by one staging review against the last v26 review. The eval:live score replaces this waiver."
     }
   ]
 }
