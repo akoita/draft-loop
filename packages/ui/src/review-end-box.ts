@@ -78,6 +78,11 @@ export interface ReviewEndBoxInputs {
   readonly checkedVersion?: number | null;
   /** True when the run's rounds, cost or time leave no room for another revision (#3699). */
   readonly revisionClosed?: boolean;
+  /**
+   * True when the final checks fail only on "left out" findings the person set aside, so their
+   * decisions are the override and the box reads as ready (#3762).
+   */
+  readonly setAsideSettled?: boolean;
 }
 
 /** The ended box for a run that rests in an ended kind, or null for any other. */
@@ -139,7 +144,8 @@ export function reviewEndBox(inputs: ReviewEndBoxInputs): ReviewEndBox | null {
   }
   const wordMatchOnly = onlyWordMatchFails(inputs.readiness);
   const readinessFails = inputs.readiness !== null && !inputs.readiness.applicationReady;
-  if (!wordMatchOnly || (readinessFails && gaps.length === 0)) return { kind: "checks" };
+  if (inputs.setAsideSettled !== true && (!wordMatchOnly || (readinessFails && gaps.length === 0)))
+    return { kind: "checks" };
   return {
     kind: "ready",
     gaps,
