@@ -1,6 +1,11 @@
 import type { ContextSnapshot, ScoredEvidenceChunk } from "@draft-loop/domain";
 import { CallCostBudgetError } from "@draft-loop/orchestrator";
-import type { JsonObject, ModelRequest, ModelResponse } from "@draft-loop/providers";
+import {
+  type JsonObject,
+  type ModelRequest,
+  type ModelResponse,
+  ProviderAdapterError,
+} from "@draft-loop/providers";
 import type { DraftArtifact } from "@draft-loop/schemas";
 import { describe, expect, it, vi } from "vitest";
 
@@ -571,6 +576,97 @@ describe("omission check over every chunk (critic v10, #2046)", () => {
       ["chunk-5", "error"],
       ["chunk-7", "warning"],
     ]);
+  });
+
+  describe("every terminal error carries the step's settled calls once (#3788)", () => {
+    const priced = (calls: readonly number[]) => ({
+      inputTokens: 100 * calls.length,
+      estimatedUsd: calls.reduce((sum, usd) => sum + usd, 0),
+    });
+    /** Two check slices billed $0.02 and $0.03, then the critique as `final` decides. */
+    function failingCritic(
+      final: (request: ModelRequest<JsonObject>) => ModelResponse<JsonObject>,
+    ) {
+      const requests: ModelRequest<JsonObject>[] = [];
+      const agent = createProviderCriticAgent({
+        context: v10,
+        promptContext: v10,
+        dataPolicy: () => ({}) as ModelRequest<JsonObject>["dataPolicy"],
+        criticCompany: "openai",
+        criticModel: "c",
+        userError: (message) => new Error(message),
+        createAdapter: async () => ({
+          execute: async (request: ModelRequest<JsonObject>) => {
+            requests.push(request);
+            if (request.outputName !== "omission_check") return final(request);
+            const slice = requests.filter(({ outputName }) => outputName === "omission_check");
+            return response({ omissions: [] }, slice.length === 1 ? 0.02 : 0.03, 100);
+          },
+        }),
+      });
+      const run = () =>
+        agent
+          .execute({ ...critique(1), retrievedEvidence: many, applicationPlan: plan } as never)
+          .catch((caught: unknown) => caught);
+      return { run, requests };
+    }
+    const billedOf = (error: unknown) =>
+      (error as { billed?: { usage: { inputTokens: number }; cost: { estimatedUsd: number } } })
+        .billed;
+
+    it("adds the checks' spend to an invalid critique's own bill", async () => {
+      const error = await failingCritic(() =>
+        response({ findings: "not a list" }, 0.04, 100),
+      ).run();
+      expect(error).toBeInstanceOf(ProviderAdapterError);
+      expect((error as ProviderAdapterError).code).toBe("invalid-response");
+      expect((error as ProviderAdapterError).retryable).toBe(true);
+      expect(billedOf(error)?.usage.inputTokens).toBe(priced([0.02, 0.03, 0.04]).inputTokens);
+      expect(billedOf(error)?.cost.estimatedUsd).toBeCloseTo(0.09);
+    });
+
+    it("keeps the checks' spend on a refused or unbilled final call", async () => {
+      const refused = await failingCritic(() => {
+        throw new CallCostBudgetError(1, 0);
+      }).run();
+      expect(refused).toBeInstanceOf(CallCostBudgetError);
+      expect(billedOf(refused)?.cost.estimatedUsd).toBeCloseTo(0.05);
+      const unbilled = await failingCritic(() => {
+        throw new ProviderAdapterError("openai", "transient", "down", { retryable: true });
+      }).run();
+      expect((unbilled as ProviderAdapterError).code).toBe("transient");
+      expect(billedOf(unbilled)?.cost.estimatedUsd).toBeCloseTo(0.05);
+    });
+
+    it("adds a billed provider failure's own usage once", async () => {
+      const error = await failingCritic(() => {
+        throw new ProviderAdapterError("openai", "invalid-response", "cut off", {
+          retryable: true,
+          billed: {
+            usage: { inputTokens: 100, outputTokens: 10, totalTokens: 110 },
+            cost: { estimatedUsd: 0.04 },
+          },
+        });
+      }).run();
+      expect(billedOf(error)?.cost.estimatedUsd).toBeCloseTo(0.09);
+      expect(billedOf(error)?.usage.inputTokens).toBe(300);
+    });
+
+    it("carries the spend on a cancellation", async () => {
+      const error = await failingCritic(() => {
+        throw Object.assign(new Error("aborted"), { name: "AbortError" });
+      }).run();
+      expect((error as Error).name).toBe("AbortError");
+      expect(billedOf(error)?.cost.estimatedUsd).toBeCloseTo(0.05);
+    });
+
+    it("leaves a successful critique's total unchanged", async () => {
+      const { run } = failingCritic(() =>
+        response({ findings: [], coverageJudgements: [] }, 0.04, 100),
+      );
+      const execution = (await run()) as { estimatedUsd: number };
+      expect(execution.estimatedUsd).toBeCloseTo(0.09);
+    });
   });
 
   it("carries what the earlier slices billed when the guard refuses a later call", async () => {

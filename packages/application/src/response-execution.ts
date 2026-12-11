@@ -1,5 +1,12 @@
 import type { AgentExecution } from "@draft-loop/orchestrator";
-import type { JsonObject, ModelResponse } from "@draft-loop/providers";
+import {
+  addBilledUsage,
+  type BilledUsage,
+  type JsonObject,
+  type ModelResponse,
+  ProviderAdapterError,
+  withBilledUsage,
+} from "@draft-loop/providers";
 
 export function responseExecution<T>(
   response: ModelResponse<JsonObject>,
@@ -55,4 +62,36 @@ export function withBilledCall<T>(
         ? null
         : execution.estimatedUsd + call.cost.estimatedUsd,
   };
+}
+
+function billedUsageOf(value: unknown): BilledUsage | undefined {
+  const billed = (value as { readonly billed?: unknown } | null)?.billed as
+    | Partial<BilledUsage>
+    | undefined;
+  const usage = billed?.usage;
+  if (
+    usage === undefined ||
+    !Number.isSafeInteger(usage.inputTokens) ||
+    !Number.isSafeInteger(usage.outputTokens) ||
+    billed?.cost === undefined
+  ) {
+    return undefined;
+  }
+  return billed as BilledUsage;
+}
+
+/**
+ * The error with what earlier calls of the same step billed added to what the failing call billed
+ * itself, so the run's record counts every settled call once (#3788). The error keeps its class,
+ * category, diagnostics and retry flag; only `billed` changes. A frozen error is returned as is.
+ */
+export function withEarlierBill(error: unknown, earlier: BilledUsage | undefined): unknown {
+  if (earlier === undefined || typeof error !== "object" || error === null) return error;
+  if (error instanceof ProviderAdapterError) return withBilledUsage(error, earlier);
+  try {
+    Object.assign(error, { billed: addBilledUsage(billedUsageOf(error), earlier) });
+  } catch {
+    // A frozen error cannot carry the bill; the step's own record still has the failing call.
+  }
+  return error;
 }
