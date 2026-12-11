@@ -69,6 +69,29 @@ export interface RequirementEvidenceGradeAnswer {
 
 export type RequirementEvidenceGradingStatus = "graded" | "failed";
 
+/**
+ * How much of a map its grades cover (#3779), from distinct validated pairs against the map's
+ * pairs: nothing to grade, no usable verdict, some pairs or every pair. Internal only: it is not
+ * written to the audit trail, so the recorded grade summary keeps its format.
+ */
+export type RequirementEvidenceGradingCompleteness =
+  | "no-candidates"
+  | "no-usable-verdicts"
+  | "partial"
+  | "complete";
+
+export interface RequirementEvidenceGradingCoverage {
+  readonly completeness: RequirementEvidenceGradingCompleteness;
+  readonly expectedPairs: number;
+  readonly gradedPairs: number;
+  /** Expected and graded pairs per requirement, in map order. */
+  readonly requirements: readonly {
+    readonly requirementId: string;
+    readonly expectedPairs: number;
+    readonly gradedPairs: number;
+  }[];
+}
+
 export interface GradedRequirementEvidenceCandidate extends RequirementEvidenceCandidate {
   readonly grade?: RequirementEvidenceGrade;
   /** The grader's one-line reason; shown to the person, never written to the audit trail. */
@@ -80,6 +103,8 @@ export interface GradedRequirementEvidenceMap extends RequirementEvidenceMap {
     readonly status: RequirementEvidenceGradingStatus;
     readonly instructionsVersion: string;
     readonly gradedPairs: number;
+    /** Absent on maps graded before #3779; read it with `gradingCompleteness`. */
+    readonly completeness?: RequirementEvidenceGradingCompleteness;
   };
   readonly entries: readonly {
     readonly requirementId: string;
@@ -174,7 +199,48 @@ export function parseRequirementEvidenceGrades(
   );
 }
 
-/** Folds checked grades into the map; a failed call marks the map as such and grades nothing. */
+/** The map's distinct pairs that the answers grade, against every pair the map holds. */
+export function requirementEvidenceGradingCoverage(
+  map: Pick<RequirementEvidenceMap, "entries">,
+  answers: readonly RequirementEvidenceGradeAnswer[],
+): RequirementEvidenceGradingCoverage {
+  const answered = new Set(
+    answers.map(({ requirementId, chunkId }) => pairKey(requirementId, chunkId)),
+  );
+  const requirements = map.entries.map(({ requirementId, candidates }) => {
+    const pairs = new Set(candidates.map(({ chunkId }) => pairKey(requirementId, chunkId)));
+    return {
+      requirementId,
+      expectedPairs: pairs.size,
+      gradedPairs: [...pairs].filter((key) => answered.has(key)).length,
+    };
+  });
+  const expectedPairs = requirements.reduce((sum, entry) => sum + entry.expectedPairs, 0);
+  const gradedPairs = requirements.reduce((sum, entry) => sum + entry.gradedPairs, 0);
+  const completeness: RequirementEvidenceGradingCompleteness =
+    expectedPairs === 0
+      ? "no-candidates"
+      : gradedPairs === 0
+        ? "no-usable-verdicts"
+        : gradedPairs < expectedPairs
+          ? "partial"
+          : "complete";
+  return { completeness, expectedPairs, gradedPairs, requirements };
+}
+
+/** A map's grading completeness; a map graded before #3779 reads as complete when graded. */
+export function gradingCompleteness(
+  map: Pick<GradedRequirementEvidenceMap, "grading">,
+): RequirementEvidenceGradingCompleteness | "failed" {
+  if (map.grading.status === "failed") return "failed";
+  return map.grading.completeness ?? "complete";
+}
+
+/**
+ * Folds checked grades into the map. A failed call, or answers with no usable verdict for a map
+ * that has pairs, marks the map failed and grades nothing (#3779): an empty answer is not a
+ * negative verdict. A pair without an answer stays ungraded; a missing verdict is never guessed.
+ */
 export function applyRequirementEvidenceGrades(
   map: RequirementEvidenceMap,
   answers: readonly RequirementEvidenceGradeAnswer[] | undefined,
@@ -182,12 +248,15 @@ export function applyRequirementEvidenceGrades(
   const byKey = new Map(
     (answers ?? []).map((answer) => [pairKey(answer.requirementId, answer.chunkId), answer]),
   );
+  const coverage = requirementEvidenceGradingCoverage(map, [...byKey.values()]);
+  const failed = answers === undefined || coverage.completeness === "no-usable-verdicts";
   return Object.freeze({
     ...map,
     grading: Object.freeze({
-      status: answers === undefined ? "failed" : "graded",
+      status: failed ? "failed" : "graded",
       instructionsVersion: requirementEvidenceGradeInstructionsVersion,
-      gradedPairs: byKey.size,
+      gradedPairs: coverage.gradedPairs,
+      ...(failed ? {} : { completeness: coverage.completeness }),
     }),
     entries: map.entries.map(({ requirementId, candidates }) => ({
       requirementId,
@@ -213,8 +282,12 @@ export function requirementEvidenceGradeSummary(map: GradedRequirementEvidenceMa
   const grades = map.entries.flatMap(({ candidates }) => candidates.map(({ grade }) => grade));
   const count = (grade: RequirementEvidenceGrade) =>
     grades.filter((value) => value === grade).length;
+  // The recorded summary keeps its format: completeness stays internal (#3779).
+  const { status, instructionsVersion, gradedPairs } = map.grading;
   return {
-    ...map.grading,
+    status,
+    instructionsVersion,
+    gradedPairs,
     supports: count("supports"),
     partlySupports: count("partly-supports"),
     doesNotSupport: count("does-not-support"),

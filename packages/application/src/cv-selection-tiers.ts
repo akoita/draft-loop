@@ -11,7 +11,10 @@ import {
   cvSelectionSchemaVersion,
 } from "@draft-loop/schemas/cv-selection";
 
-import type { GradedRequirementEvidenceMap } from "./requirement-evidence-grade.js";
+import {
+  type GradedRequirementEvidenceMap,
+  gradingCompleteness,
+} from "./requirement-evidence-grade.js";
 import type { RoleFrame } from "./role-frame.js";
 
 /*
@@ -59,17 +62,21 @@ function answersOf(
 ): ReadonlyMap<string, { requirementId: string; support: Support }[]> {
   const answers = new Map<string, { requirementId: string; support: Support }[]>();
   const graded = request.graded.grading.status === "graded";
+  // A partly graded map keeps every explicit verdict; a pair a failed batch left ungraded falls
+  // back to the retrieval rule instead of reading as unsupported (#3779).
+  const partial = gradingCompleteness(request.graded) === "partial";
   for (const { requirementId, candidates } of request.graded.entries) {
     candidates.forEach((candidate, index) => {
-      const support: Support | undefined = graded
-        ? candidate.grade === "supports"
-          ? "supports"
-          : candidate.grade === "partly-supports"
+      const support: Support | undefined =
+        graded && !(partial && candidate.grade === undefined)
+          ? candidate.grade === "supports"
+            ? "supports"
+            : candidate.grade === "partly-supports"
+              ? "partly-supports"
+              : undefined
+          : index < ungradedCandidates
             ? "partly-supports"
-            : undefined
-        : index < ungradedCandidates
-          ? "partly-supports"
-          : undefined;
+            : undefined;
       if (support === undefined) return;
       const list = answers.get(candidate.chunkId) ?? [];
       list.push({ requirementId, support });
