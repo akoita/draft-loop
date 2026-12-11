@@ -163,6 +163,146 @@ describe("run tools", () => {
     await client.close();
   });
 
+  describe("a retried start reuses its operation (#3790)", () => {
+    /** A fake API with the run route's replay contract: one run per key and request. */
+    function replayingApi() {
+      const runs = new Map<string, { body: string; runId: string }>();
+      let created = 0;
+      const { config, requests } = scripted({
+        [`GET ${base}/applications/app_fixture_0001`]: json(application),
+      });
+      const fetchApi = config.fetch;
+      config.fetch = (async (url: string, init: RequestInit) => {
+        if (`${init.method} ${url}` !== `POST ${base}/runs`) return fetchApi(url, init);
+        requests.push({
+          line: `POST ${url}`,
+          headers: init.headers as Record<string, string>,
+          body: JSON.parse(String(init.body)),
+        });
+        const key = (init.headers as Record<string, string>)["idempotency-key"] ?? "";
+        const body = String(init.body);
+        const known = runs.get(key);
+        if (known !== undefined && known.body !== body) {
+          return json(
+            { error: { code: "idempotency_conflict", message: "Used for another request." } },
+            409,
+          )();
+        }
+        if (known === undefined) {
+          created += 1;
+          runs.set(key, { body, runId: `run_fixture${created}` });
+        }
+        return json({ runId: runs.get(key)?.runId, state: "drafting" }, 201)();
+      }) as typeof fetch;
+      return { config, requests, created: () => created };
+    }
+
+    it("answers an operation_id and returns the first run when it is sent again", async () => {
+      const api = replayingApi();
+      const client = await connect(api.config);
+      const first = await client.callTool({
+        name: "start_cv_run",
+        arguments: { application_id: "app_fixture_0001" },
+      });
+      const operation = (first.structuredContent as { operation_id: string }).operation_id;
+      expect(operation).toMatch(/^[0-9a-f-]{36}$/u);
+      // The answer was lost: the agent retries with the same operation, twice at once.
+      const retries = await Promise.all(
+        [0, 1].map(() =>
+          client.callTool({
+            name: "start_cv_run",
+            arguments: { application_id: "app_fixture_0001", operation_id: operation },
+          }),
+        ),
+      );
+      for (const retry of retries) {
+        expect(retry.structuredContent).toMatchObject({
+          operation_id: operation,
+          run_id: "run_fixture1",
+        });
+      }
+      expect(api.created()).toBe(1);
+      const keys = api.requests
+        .filter(({ line }) => line === `POST ${base}/runs`)
+        .map(({ headers }) => headers["idempotency-key"]);
+      expect(new Set(keys)).toEqual(new Set([operation]));
+      // A deliberate new start takes no operation id and starts a second run.
+      const fresh = await client.callTool({
+        name: "start_cv_run",
+        arguments: { application_id: "app_fixture_0001" },
+      });
+      expect(fresh.structuredContent).toMatchObject({ run_id: "run_fixture2" });
+      await client.close();
+    });
+
+    it("refuses a reused operation once the reviewed brief changed", async () => {
+      const api = replayingApi();
+      const client = await connect(api.config);
+      await client.callTool({
+        name: "start_cv_run",
+        arguments: { application_id: "app_fixture_0001", operation_id: "op-fixture-0001" },
+      });
+      const fetchApi = api.config.fetch;
+      api.config.fetch = (async (url: string, init: RequestInit) =>
+        url === `${base}/applications/app_fixture_0001`
+          ? json({
+              ...application,
+              briefs: [
+                ...application.briefs,
+                {
+                  briefId: "brief_newer",
+                  latestVersion: 1,
+                  status: "reviewed",
+                  createdAt: "2026-11-09T10:00Z",
+                },
+              ],
+            })()
+          : fetchApi(url, init)) as typeof fetch;
+      const changed = await (await connect(api.config)).callTool({
+        name: "start_cv_run",
+        arguments: { application_id: "app_fixture_0001", operation_id: "op-fixture-0001" },
+      });
+      expect(parsed(changed).error).toMatchObject({
+        code: "operation_changed",
+        retryable: false,
+      });
+      expect(api.created()).toBe(1);
+      await client.close();
+    });
+
+    it("says to retry shortly while the first start still runs", async () => {
+      const { config } = scripted({
+        [`GET ${base}/applications/app_fixture_0001`]: json(application),
+        [`POST ${base}/runs`]: json(
+          { error: { code: "idempotency_in_progress", message: "Still running. Retry shortly." } },
+          409,
+        ),
+      });
+      const client = await connect(config);
+      const busy = await client.callTool({
+        name: "start_cv_run",
+        arguments: { application_id: "app_fixture_0001", operation_id: "op-fixture-0001" },
+      });
+      expect(parsed(busy).error).toMatchObject({
+        code: "idempotency_in_progress",
+        retryable: true,
+      });
+      await client.close();
+    });
+
+    it("refuses a malformed operation id before calling the API", async () => {
+      const { config, requests } = scripted({});
+      const client = await connect(config);
+      const refused = await client.callTool({
+        name: "start_cv_run",
+        arguments: { application_id: "app_fixture_0001", operation_id: "bad id" },
+      });
+      expect(refused.isError).toBe(true);
+      expect(requests).toEqual([]);
+      await client.close();
+    });
+  });
+
   it("start nothing until the candidate reviewed the job's requirements", async () => {
     const { config, requests } = scripted({
       [`GET ${base}/applications/app_fixture_0001`]: json({

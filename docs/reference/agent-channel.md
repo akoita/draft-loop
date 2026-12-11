@@ -565,9 +565,14 @@ the other.
   draft and deciding findings stay with the candidate in Redakloop.
 
 The token list in Settings shows what each token used this month.
-`start_cv_run` sends a new `Idempotency-Key` on each call, so the agent never
-calls it twice for one request. `init` never issues `runs:start`: the
-candidate sets the spend limit on the token form.
+`start_cv_run` answers an `operation_id`, which it sends as the run route's
+`Idempotency-Key`. An agent whose start answer was lost calls it again with
+that `operation_id`: the API returns the first run and reserves nothing more.
+A key reused for another application or brief version answers
+`operation_changed`. A call without `operation_id` is a new start.
+
+`init` never issues `runs:start`: the candidate sets the spend limit on the
+token form.
 
 `init` issues a token with `journal`, `applications:read` and `jobs:write`.
 To choose others, name them with `--scope`, repeated; `drafts:read` is given
