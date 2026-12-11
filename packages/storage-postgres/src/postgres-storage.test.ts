@@ -193,6 +193,26 @@ describe.runIf(connectionString !== undefined)("Postgres storage", () => {
           entityId: "run-1",
         }),
       ).resolves.toMatchObject({ id: `${snapshot.id}:audit` });
+      const snapshotEvents = await storage.auditEvents.listEntityAuditEvents({
+        workspaceId: "workspace-1",
+        eventType: "run-snapshot.appended",
+        entityType: "run-snapshot",
+        entityId: "run-1",
+      });
+      expect(snapshotEvents).toEqual(
+        (await storage.listAuditEvents("workspace-1")).filter(
+          (event) => event.eventType === "run-snapshot.appended" && event.entityId === "run-1",
+        ),
+      );
+      expect(snapshotEvents.length).toBeGreaterThan(0);
+      await expect(
+        storage.auditEvents.listEntityAuditEvents({
+          workspaceId: "workspace-1",
+          eventType: "run-snapshot.appended",
+          entityType: "run-snapshot",
+          entityId: "run-2",
+        }),
+      ).resolves.toEqual([]);
     } finally {
       await storage.close();
       await drop();

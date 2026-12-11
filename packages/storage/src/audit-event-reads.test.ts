@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
 
-import { createAuditEventReads, latestAuditEventSql } from "./audit-event-reads.js";
+import {
+  createAuditEventReads,
+  entityAuditEventsSql,
+  latestAuditEventSql,
+} from "./audit-event-reads.js";
 import { type JsonValue, openSqliteStorage, type SqliteStorage } from "./index.js";
 
 const createdAt = "2026-10-15T10:00:00.000Z";
@@ -86,6 +90,45 @@ describe("targeted audit event reads", () => {
         entityId: "run-a",
       }),
     ).resolves.toBeUndefined();
+  });
+
+  it("lists one entity's events of one type in chain order, as the full trail would", async () => {
+    const storage = await seeded();
+    await append(storage, { eventType: "orchestration.event", entityId: "run-a" }, { sequence: 1 });
+    await append(storage, { eventType: "run-snapshot.appended", entityId: "run-a" }, { big: 1 });
+    await append(storage, { eventType: "orchestration.event", entityId: "run-b" }, { sequence: 1 });
+    await append(storage, { eventType: "orchestration.event", entityId: "run-a" }, { sequence: 2 });
+    await append(
+      storage,
+      { workspaceId: "workspace-b", eventType: "orchestration.event", entityId: "run-a" },
+      { sequence: 9 },
+    );
+    await append(
+      storage,
+      { eventType: "orchestration.event", entityType: "application", entityId: "run-a" },
+      { sequence: 8 },
+    );
+
+    const query = {
+      workspaceId: "workspace-a",
+      eventType: "orchestration.event",
+      entityType: "run",
+      entityId: "run-a",
+    };
+    const listed = await storage.auditEvents.listEntityAuditEvents(query);
+    expect(listed.map((event) => event.payload)).toEqual([{ sequence: 1 }, { sequence: 2 }]);
+    expect(listed).toEqual(
+      (await storage.listAuditEvents("workspace-a")).filter(
+        (event) =>
+          event.eventType === query.eventType &&
+          event.entityType === query.entityType &&
+          event.entityId === query.entityId,
+      ),
+    );
+    await expect(
+      storage.auditEvents.listEntityAuditEvents({ ...query, entityId: "run-c" }),
+    ).resolves.toEqual([]);
+    expect(entityAuditEventsSql).toMatch(/entity_id = \? ORDER BY sequence$/u);
   });
 
   it("asks SQLite for one row and converts only that row", async () => {

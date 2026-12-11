@@ -112,6 +112,13 @@ export function createAuditEventReads(executor: SqlExecutor): AuditEventReadsPor
       );
       return row === undefined ? undefined : auditFromRow(row);
     },
+    listEntityAuditEvents: async ({ workspaceId, eventType, entityType, entityId }) => {
+      const rows = await executor.query(
+        `SELECT ${auditEventColumns} FROM audit_events WHERE workspace_id = $1 AND event_type = $2 AND entity_type = $3 AND entity_id = $4 ORDER BY sequence`,
+        [workspaceId, eventType, entityType, entityId],
+      );
+      return rows.map(auditFromRow);
+    },
     verifyAuditChain: async (workspaceId) => {
       const walk = startAuditChainWalk(workspaceId);
       let lastSequence = 0;
