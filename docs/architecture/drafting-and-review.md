@@ -370,7 +370,7 @@ summary, experience, projects, skills, education, certifications and languages.
 It includes each section that retrieved evidence supports, and its section and
 entry order is kept through the artifact and every exporter.
 
-New runs use author template `cli-author-v25`. A resumed run keeps the exact
+New runs use author template `cli-author-v26`. A resumed run keeps the exact
 prompt and output ceiling it started with.
 
 ### Writing for the job
@@ -414,6 +414,11 @@ context, never candidate facts. The author:
 - states each length and layout limit once, says the grounding rules come
   first once, and states its real output room instead of asking to stay
   "comfortably below the cap" (`cli-author-v25`, #3732);
+- in a revision, reads `draftLength`, the draft's word count against the 1,700
+  words a two-page CV holds: above that room the revision ends shorter than it
+  started, cutting the blocks least relevant to the job and never a finding's
+  answer; and states a limited scope in positive words, such as "on staging",
+  with no clause about what is not built or not live (`cli-author-v26`, #3764);
 - lists the skills and certifications the job asks for first.
 
 A writing policy's section order or emphasis overrides this guidance.
