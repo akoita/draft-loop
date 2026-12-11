@@ -1,7 +1,7 @@
 import type { JsonObject, ModelRequest, ModelResponse } from "@draft-loop/providers";
 import { describe, expect, it } from "vitest";
 
-import { fairBreadthEntries, selectionBreadthPass } from "./cv-selection-breadth.js";
+import { breadthNeeds, fairBreadthEntries, selectionBreadthPass } from "./cv-selection-breadth.js";
 import {
   applyRequirementEvidenceGrades,
   maximumGradedPairs,
@@ -136,5 +136,103 @@ describe("breadth pass budget (#3780)", () => {
         signal: controller.signal,
       }),
     ).rejects.toThrow("aborted");
+  });
+});
+
+describe("a second look for an uncovered requirement (#3781)", () => {
+  // A fictional warehouse scheduling accomplishment retrieved for teamwork only.
+  const teamwork = { id: "r-teamwork", text: "Teamwork", priority: "critical" };
+  const reliability = { id: "r-reliability", text: "Reliability", priority: "critical" };
+  const mapWith = (reliabilityCandidates: { chunkId: string; grade?: string }[]) =>
+    applyRequirementEvidenceGrades(
+      {
+        mode: "semantic",
+        chunkCount: 3,
+        entries: [
+          { requirementId: "r-teamwork", candidates: [{ chunkId: "e-sched", origin: "semantic" }] },
+          {
+            requirementId: "r-reliability",
+            candidates: reliabilityCandidates.map(({ chunkId }) => ({
+              chunkId,
+              origin: "semantic" as const,
+            })),
+          },
+        ],
+      },
+      [
+        {
+          requirementId: "r-teamwork",
+          chunkId: "e-sched",
+          grade: "supports",
+          reason: "Fictional.",
+        },
+        ...reliabilityCandidates.flatMap(({ chunkId, grade }) =>
+          grade === undefined
+            ? []
+            : [{ requirementId: "r-reliability", chunkId, grade, reason: "Fictional." } as never],
+        ),
+      ],
+    );
+  const eligible = ["e-sched", "e-new", "e-hidden"].map((id) => ({ id, text: `Fictional ${id}` }));
+
+  async function askedPairs(graded: ReturnType<typeof mapWith>, usable = ["e-sched", "e-new"]) {
+    const { call, requests } = recordingCall();
+    await selectionBreadthPass({
+      graded,
+      usableEntryIds: usable,
+      eligible: eligible as never,
+      requirements: [teamwork, reliability],
+      call,
+    });
+    const pairs =
+      (requests[0]?.input as { pairs?: { requirementId: string; chunkId: string }[] } | undefined)
+        ?.pairs ?? [];
+    return pairs.map(({ requirementId, chunkId }) => `${requirementId}/${chunkId}`);
+  }
+
+  it("sends the scheduling entry to the reliability grader even though teamwork retrieved it", async () => {
+    const pairs = await askedPairs(mapWith([]));
+    expect(pairs).toContain("r-reliability/e-sched");
+    // Unexamined evidence comes first, and the supported teamwork need gets no second look.
+    expect(pairs.indexOf("r-reliability/e-new")).toBeLessThan(
+      pairs.indexOf("r-reliability/e-sched"),
+    );
+    expect(pairs).not.toContain("r-teamwork/e-sched");
+  });
+
+  it("respects a known negative for the same pair and never repeats a judgement", async () => {
+    const pairs = await askedPairs(mapWith([{ chunkId: "e-sched", grade: "does-not-support" }]));
+    expect(pairs).not.toContain("r-reliability/e-sched");
+    expect(pairs).toContain("r-reliability/e-new");
+  });
+
+  it("tells unknown, partial and supported needs apart and serves the unknown first", () => {
+    const needs = breadthNeeds(mapWith([{ chunkId: "e-new", grade: "partly-supports" }]), [
+      teamwork,
+      reliability,
+      { id: "r-cost", text: "Cost control", priority: "critical" },
+      { id: "r-nice", text: "Nice to have", priority: "medium" },
+    ]);
+    expect(needs.map(({ requirementId, support }) => [requirementId, support])).toEqual([
+      ["r-teamwork", "supported"],
+      ["r-reliability", "partial"],
+      ["r-cost", "unknown"],
+    ]);
+    const first = fairBreadthEntries(
+      needs.map(({ requirementId, rank }) => ({ requirementId, rank, chunkIds: ["e-x"] })),
+      1,
+    );
+    expect(first.map(({ requirementId }) => requirementId)).toEqual(["r-cost"]);
+  });
+
+  it("gives no second look when every critical need is supported", async () => {
+    const pairs = await askedPairs(mapWith([{ chunkId: "e-new", grade: "supports" }]), ["e-sched"]);
+    expect(pairs).toEqual([]);
+  });
+
+  it("never brings back an entry that is excluded or interview-only", async () => {
+    // e-hidden is readable text but not usable on the CV, so it never takes a slot.
+    const pairs = await askedPairs(mapWith([]), ["e-sched", "e-new"]);
+    expect(pairs.some((pair) => pair.endsWith("/e-hidden"))).toBe(false);
   });
 });
