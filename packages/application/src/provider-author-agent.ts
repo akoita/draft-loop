@@ -108,6 +108,8 @@ export interface ProviderAuthorAgentDependencies {
   readonly recordCallEvidence?: RecordCallEvidence | undefined;
   /** The map's candidates per requirement, when the writer use is on (#2983). */
   readonly preferredEvidence?: () => Promise<PreferredRequirementEvidence | undefined>;
+  /** Reads back the run's recorded CV selection after a worker restart (#3786). */
+  readonly restoreCvSelection?: ((runId: string) => Promise<unknown>) | undefined;
   /** The writer's view of the run's CV selection (#3570); absent sends none. */
   readonly cvSelection?: ((runId: string) => AuthorCvSelection | undefined) | undefined;
   /** The selection's must-include entries (#3572); absent checks none. */
@@ -176,6 +178,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
       if (achievementPlan.status === "no-evidence") {
         throw deps.userError("Drafting requires retrieved candidate evidence.");
       }
+      await deps.restoreCvSelection?.(runId);
       try {
         // Every requirement a sent chunk speaks to counts as matched, not only the one the plan
         // gave that chunk to (#1775).

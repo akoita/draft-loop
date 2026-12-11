@@ -10,18 +10,20 @@ import type {
 } from "@draft-loop/storage";
 import type { AccomplishmentLedgerStore } from "@draft-loop/storage/accomplishment-ledgers";
 
-import {
-  type AuthorCvSelection,
-  authorCvSelection,
-  keptEntries,
-  type LedgerOmissionEntry,
-  ledgerOmissionEntries,
-  type MustIncludeEntry,
-  mustIncludeEntries,
+import type {
+  AuthorCvSelection,
+  LedgerOmissionEntry,
+  MustIncludeEntry,
 } from "./cv-selection-author-input.js";
 import { computeCvSelection } from "./cv-selection-compute.js";
-import { ledgerEntryUsableOnCv } from "./ledger-requirement-match.js";
 import type { RequirementEvidenceMapUnavailableReason } from "./requirement-evidence-map.js";
+import {
+  type CvSelectionInputs,
+  type CvSelectionRestore,
+  cvSelectionInputs,
+  cvSelectionRestoreEventType,
+  restoreCvSelection,
+} from "./run-cv-selection-restore.js";
 import { loadPinnedProfile } from "./run-profile-fact-retrieval.js";
 import type { GradeCall } from "./run-requirement-evidence-grade.js";
 
@@ -54,8 +56,13 @@ export interface RunCvSelectionHook {
     signal?: AbortSignal,
   ) => Promise<CvSelectionBill | undefined>;
   /**
-   * The writer's view of the selection this process made for the run (#3570); undefined before
-   * the selection, without one, or after a restart.
+   * Reads back the selection the run recorded, once per run, when this process has none (#3786):
+   * a worker that resumes a run after planning calls it before the accessors below. Never grades.
+   */
+  readonly restore: (runId: string) => Promise<CvSelectionRestore["status"] | "in-memory">;
+  /**
+   * The writer's view of the run's selection (#3570); undefined before the selection, without
+   * one, or after a restart until `restore` ran.
    */
   readonly forAuthor: (runId: string) => AuthorCvSelection | undefined;
   /** The must-include entries of that selection, for the presence check (#3572). */
@@ -68,6 +75,7 @@ export interface RunCvSelectionHook {
 
 export interface RunCvSelectionHookDependencies {
   readonly storage: Pick<AuditTrailStoragePort, "appendAuditEvent"> &
+    Partial<Pick<AuditTrailStoragePort, "auditEvents">> &
     Partial<Pick<CanonicalCandidateProfileStoragePort, "getCanonicalCandidateProfile">> & {
       readonly accomplishmentLedgers?: AccomplishmentLedgerStore;
     };
@@ -94,10 +102,7 @@ async function selectForRun(
 ): Promise<{
   readonly record: RunCvSelectionRecord;
   readonly bill?: CvSelectionBill;
-  readonly author?: AuthorCvSelection;
-  readonly mustInclude?: readonly MustIncludeEntry[];
-  readonly kept?: readonly MustIncludeEntry[];
-  readonly ledgerEntries?: readonly LedgerOmissionEntry[];
+  readonly inputs?: CvSelectionInputs;
 }> {
   const none = (reason: CvSelectionAbsence) => ({ record: { status: "none" as const, reason } });
   const reference = deps.context.candidateProfileReference;
@@ -133,17 +138,10 @@ async function selectForRun(
     ...(encoder === undefined ? {} : { encoder }),
     ...(signal === undefined ? {} : { signal }),
   });
-  const author = authorCvSelection(computed.selection, ledger.entries);
   return {
     record: { status: "selected", selection: computed.selection },
     ...(computed.billed === undefined ? {} : { bill: computed.billed }),
-    ...(author === undefined ? {} : { author }),
-    mustInclude: mustIncludeEntries(computed.selection, ledger.entries),
-    kept: keptEntries(computed.selection, ledger.entries),
-    ledgerEntries: ledgerOmissionEntries(
-      computed.selection,
-      ledger.entries.filter(ledgerEntryUsableOnCv),
-    ),
+    inputs: cvSelectionInputs(computed.selection, ledger.entries),
   };
 }
 
@@ -154,11 +152,47 @@ export function runCvSelectionHook(
 ): RunCvSelectionHook | undefined {
   if (!enabled) return undefined;
   const done = new Map<string, Promise<CvSelectionBill | undefined>>();
-  const forAuthor = new Map<string, AuthorCvSelection>();
-  const mustInclude = new Map<string, readonly MustIncludeEntry[]>();
-  const kept = new Map<string, readonly MustIncludeEntry[]>();
-  const ledgerEntries = new Map<string, readonly LedgerOmissionEntry[]>();
+  const inputs = new Map<string, CvSelectionInputs>();
+  const restored = new Map<string, Promise<CvSelectionRestore["status"] | "in-memory">>();
+  const readBack = async (runId: string): Promise<CvSelectionRestore> => {
+    const auditEvents = deps.storage.auditEvents;
+    const ledgers = deps.storage.accomplishmentLedgers;
+    if (auditEvents === undefined || ledgers === undefined) return { status: "none" };
+    const outcome: CvSelectionRestore = await restoreCvSelection(
+      { workspaceId: deps.workspaceId, context: deps.context, auditEvents, ledgers },
+      runId,
+    ).catch((): CvSelectionRestore => ({ status: "degraded", reason: "unreadable-record" }));
+    if (outcome.status === "degraded") {
+      // Content-free: the reason code only, so a degraded resume is visible in the run's history.
+      await deps.storage
+        .appendAuditEvent({
+          id: `cv-selection-restore:${runId}:${randomUUID()}`,
+          workspaceId: deps.workspaceId,
+          eventType: cvSelectionRestoreEventType,
+          entityType: "run",
+          entityId: runId,
+          payload: { status: "degraded", reason: outcome.reason },
+          createdAt: new Date().toISOString(),
+        })
+        .catch(() => undefined);
+    }
+    if (outcome.status !== "none" && outcome.inputs !== undefined) {
+      inputs.set(runId, outcome.inputs);
+    }
+    return outcome;
+  };
+  const restore = (runId: string) => {
+    if (inputs.has(runId)) return Promise.resolve("in-memory" as const);
+    const pending = restored.get(runId);
+    if (pending !== undefined) return pending;
+    const started = readBack(runId).then(({ status }) => status);
+    restored.set(runId, started);
+    return started;
+  };
   const run = async (runId: string, call: GradeCall, signal?: AbortSignal) => {
+    // A resumed plan step reads back the selection it already made instead of grading again.
+    const recorded = await restore(runId);
+    if (recorded !== "none") return undefined;
     let outcome: Awaited<ReturnType<typeof selectForRun>>;
     try {
       outcome = await selectForRun(deps, call, signal);
@@ -179,17 +213,15 @@ export function runCvSelectionHook(
     } catch {
       // The selection is guidance for now: a lost record never fails the run.
     }
-    if (outcome.author !== undefined) forAuthor.set(runId, outcome.author);
-    if (outcome.mustInclude !== undefined) mustInclude.set(runId, outcome.mustInclude);
-    if (outcome.kept !== undefined) kept.set(runId, outcome.kept);
-    if (outcome.ledgerEntries !== undefined) ledgerEntries.set(runId, outcome.ledgerEntries);
+    if (outcome.inputs !== undefined) inputs.set(runId, outcome.inputs);
     return outcome.bill;
   };
   return {
-    forAuthor: (runId) => forAuthor.get(runId),
-    mustInclude: (runId) => mustInclude.get(runId),
-    kept: (runId) => kept.get(runId),
-    ledgerEntries: (runId) => ledgerEntries.get(runId),
+    restore,
+    forAuthor: (runId) => inputs.get(runId)?.author,
+    mustInclude: (runId) => inputs.get(runId)?.mustInclude,
+    kept: (runId) => inputs.get(runId)?.kept,
+    ledgerEntries: (runId) => inputs.get(runId)?.ledgerEntries,
     select: (runId, call, signal) => {
       const pending = done.get(runId);
       if (pending !== undefined) return pending.then(() => undefined);

@@ -201,6 +201,7 @@ export function authorRecorderDependencies(
   | "cvSelection"
   | "selectionMustInclude"
   | "selectionKept"
+  | "restoreCvSelection"
 > {
   if (recorders === undefined) return {};
   return {
@@ -213,6 +214,7 @@ export function authorRecorderDependencies(
     ...(recorders.cvSelection === undefined
       ? {}
       : {
+          restoreCvSelection: recorders.cvSelection.restore,
           cvSelection: recorders.cvSelection.forAuthor,
           selectionMustInclude: recorders.cvSelection.mustInclude,
           selectionKept: recorders.cvSelection.kept,
