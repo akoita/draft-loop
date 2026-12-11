@@ -7,7 +7,6 @@ import {
   isTitleBlockSection,
   type LengthPageTarget,
   layoutBlocks,
-  layoutSectionBlocks,
   pdfPageCount,
   profileFromTemplate,
   renderArtifact,
@@ -18,6 +17,13 @@ import {
   type DraftArtifact,
 } from "@draft-loop/schemas";
 
+import {
+  type RoleEntry,
+  roleBlocksToSpare,
+  roleEntries,
+  roleHeaderTexts,
+  soleRoleBlockIds,
+} from "./author-page-fit-roles.js";
 import { revisionFollowUpCostReserve } from "./author-revision-follow-up.js";
 import {
   buildPatchedRevision,
@@ -117,7 +123,7 @@ export interface AuthorPageFit {
 
 /**
  * The page-fit input of a shortening request. A block stays when it is a line of the header, a
- * role's header line, or text this revision wrote: `before` is the draft the revision started
+ * role's header line, the only bullet of a role, or text this revision wrote: `before` is the draft the revision started
  * from, and a block whose text it does not hold answers a finding of this round.
  */
 export function authorPageFit(
@@ -130,22 +136,17 @@ export function authorPageFit(
   const earlierTexts = new Set(
     before.sections.flatMap(({ blocks }) => blocks.map(({ text }) => text)),
   );
+  const soleRoleBlocks = soleRoleBlockIds(roleEntries(artifact, profile));
   const blocks = artifact.sections.flatMap((section) => {
     const header = isTitleBlockSection(section);
-    const roleHeaders = new Set(
-      header
-        ? []
-        : layoutSectionBlocks(section, profile)
-            .filter(({ kind }) => kind === "role")
-            .map(({ text }) => text),
-    );
+    const roleHeaders = roleHeaderTexts(section, profile);
     return section.blocks.map((block) => {
       const role = block.type !== "bullet" && roleHeaders.has(block.text);
       const kind = block.type === "bullet" ? "bullet" : role ? "role" : "paragraph";
       return {
         blockId: block.id,
         lines: blockLines({ kind, text: block.text }, profile).length,
-        keep: header || role || !earlierTexts.has(block.text),
+        keep: header || role || soleRoleBlocks.has(block.id) || !earlierTexts.has(block.text),
       };
     });
   });
@@ -160,12 +161,14 @@ export function authorPageFit(
 /**
  * The edits of a shortening request that may be applied: a delete of a block that may go, or a
  * replace of one by a shorter text. An insert, an edit to a block that stays and a replace that is
- * not shorter are left out, and a malformed patch gives none. No edit names a finding.
+ * not shorter are left out, and a malformed patch gives none. Where the deletes would take every
+ * bullet of one of `roles`, the role's first bullet stays. No edit names a finding.
  */
 export function usablePageFitEdits(
   output: unknown,
   artifact: Pick<DraftArtifact, "sections">,
   pageFit: Pick<AuthorPageFit, "blocks">,
+  roles: readonly RoleEntry[] = [],
 ): readonly AuthorRevisionEdit[] {
   const parsed = authorRevisionPatchSchema.safeParse(output);
   if (!parsed.success) return [];
@@ -173,10 +176,16 @@ export function usablePageFitEdits(
   const textById = new Map(
     artifact.sections.flatMap(({ blocks }) => blocks.map(({ id, text }) => [id, text] as const)),
   );
+  const spared = roleBlocksToSpare(
+    roles,
+    new Set(
+      parsed.data.edits.flatMap(({ op, blockId }) => (op === "delete" && blockId ? [blockId] : [])),
+    ),
+  );
   return parsed.data.edits
     .filter((edit) => {
       if (edit.op === "insert" || edit.blockId === null || kept.has(edit.blockId)) return false;
-      if (edit.op === "delete") return true;
+      if (edit.op === "delete") return !spared.has(edit.blockId);
       const current = textById.get(edit.blockId);
       return (
         current !== undefined && edit.block !== null && edit.block.text.length < current.length
@@ -235,6 +244,7 @@ export async function fitRevisionToPageTarget(input: {
   readonly firstCostUsd: number | null;
 }): Promise<PageFittedRevision> {
   const { before, pageTarget } = input;
+  const profile = profileFromTemplate(getRenderingTemplate(defaultExportTemplateId(pageTarget)));
   let state: PageFittedRevision = {
     response: input.response,
     artifact: input.artifact,
@@ -264,7 +274,12 @@ export async function fitRevisionToPageTarget(input: {
       return state;
     }
     const unused = { ...state, response: withAddedUsage(state.response, response) };
-    const edits = usablePageFitEdits(response.output, state.artifact, pageFit);
+    const edits = usablePageFitEdits(
+      response.output,
+      state.artifact,
+      pageFit,
+      roleEntries(state.artifact, profile),
+    );
     if (edits.length === 0) return unused;
     const patched = buildPatchedRevision(
       { ...response, output: { edits } as unknown as JsonObject },
