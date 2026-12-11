@@ -10,6 +10,7 @@ import {
   createAuthorAdjudicationPrompt,
 } from "./author-adjudication.js";
 import { buildAuthorArtifact } from "./author-output.js";
+import { draftLengthInstructions, twoPageRoomWords } from "./author-revision-length-prompts.js";
 import { resetAuthorRevisionMemoryForTests } from "./author-revision-memory.js";
 import { applyAuthorRevisionPatch } from "./author-revision-patch.js";
 import { createProviderAuthorAgent } from "./provider-author-agent.js";
@@ -708,5 +709,37 @@ describe("author prompt cli-author-v10", () => {
     for (const version of ["cli-author-v1", "cli-author-v8", "cli-author-v9"]) {
       expect(authorPromptSupportsTargetedRevision(version)).toBe(false);
     }
+  });
+});
+
+describe("author prompt cli-author-v26 in a revision request", () => {
+  beforeEach(() => resetAuthorRevisionMemoryForTests());
+
+  const emptyPatch = () => ({ edits: [] }) as unknown as JsonObject;
+  const draftLengthOf = (sent: ModelRequest<JsonObject> | undefined) =>
+    (sent?.input as { readonly draftLength?: unknown } | undefined)?.draftLength;
+
+  it("tells a patch request how long the draft is against its two-page room", async () => {
+    const previous = currentArtifact();
+    const { author, requests } = agent([emptyPatch(), fullProposal()], "cli-author-v26");
+
+    await author.execute(request(previous));
+
+    expect(requests[0]?.outputName).toBe("author_revision_patch");
+    // Three blocks of six words each.
+    expect(draftLengthOf(requests[0])).toEqual({ words: 18, room: twoPageRoomWords });
+    expect(requests[0]?.systemPrompt).toContain(draftLengthInstructions);
+  });
+
+  it("sends no length for a first draft or on an earlier version", async () => {
+    const first = agent([fullProposal()], "cli-author-v26");
+    await first.author.execute(request(null));
+    expect(draftLengthOf(first.requests[0])).toBeUndefined();
+
+    const earlier = agent([emptyPatch(), fullProposal()], "cli-author-v25");
+    await earlier.author.execute(request(currentArtifact()));
+    expect(earlier.requests[0]?.outputName).toBe("author_revision_patch");
+    expect(draftLengthOf(earlier.requests[0])).toBeUndefined();
+    expect(earlier.requests[0]?.systemPrompt).not.toContain("draftLength");
   });
 });

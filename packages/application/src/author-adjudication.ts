@@ -11,6 +11,10 @@ import type { AuthorGroundingGuideEntry } from "./author-grounding.js";
 import { pageTargetLengthInstructions } from "./author-length-prompts.js";
 import { projectCardInstructions } from "./author-project-card-prompts.js";
 import { relevanceWeightedRoomInstructions } from "./author-relevance-prompts.js";
+import {
+  type AuthorDraftLength,
+  revisionLengthGuidance,
+} from "./author-revision-length-prompts.js";
 import type { AuthorRevision } from "./author-revision-memory.js";
 import {
   realRoomRetrySentence,
@@ -164,6 +168,8 @@ interface AuthorPromptTemplate {
   readonly completePatch: boolean;
   /** Whether the prompt states the real output room and a fit-shortening retry (v25). */
   readonly statesRealRoom: boolean;
+  /** Whether the version states, and so may be sent, the length of the draft under revision (v26). */
+  readonly sendsDraftLength: boolean;
 }
 
 function authorPromptTemplate(
@@ -177,6 +183,7 @@ function authorPromptTemplate(
   sendsCvSelection = false,
   completePatch = false,
   statesRealRoom = false,
+  sendsDraftLength = false,
 ): AuthorPromptTemplate {
   return Object.freeze({
     guidance,
@@ -189,6 +196,7 @@ function authorPromptTemplate(
     sendsCvSelection,
     completePatch,
     statesRealRoom,
+    sendsDraftLength,
   });
 }
 
@@ -385,6 +393,21 @@ const authorPromptTemplateVersions = Object.freeze({
     true,
     true,
   ),
+  // v26 tells a revision how long the draft is against its two-page room and states a limited
+  // scope in positive words (#3764).
+  "cli-author-v26": authorPromptTemplate(
+    revisionLengthGuidance(singleLimitGuidance(authorV24Guidance)),
+    32_768,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+  ),
 } as const satisfies Readonly<Record<string, AuthorPromptTemplate>>);
 
 /**
@@ -394,7 +417,7 @@ const authorPromptTemplateVersions = Object.freeze({
  * author version to `createAuthorAdjudicationPrompt`, never this value.
  */
 export function promptTemplateVersion(role: "author" | "critic"): string {
-  return role === "author" ? "cli-author-v25" : "cli-critic-v13";
+  return role === "author" ? "cli-author-v26" : "cli-critic-v13";
 }
 
 /** Whether the recorded author version states, and so can honour, the candidate's directions. */
@@ -445,6 +468,8 @@ export interface AuthorAdjudicationPrompt {
     readonly applicationPlan?: NonNullable<AuthorRequest["applicationPlan"]>;
     /** The run's CV selection: what to include, never evidence (#3570). */
     readonly cvSelection?: AuthorCvSelection;
+    /** The length of the draft under revision and its room (v26, #3764). */
+    readonly draftLength?: AuthorDraftLength;
   }>;
 }
 
@@ -472,6 +497,8 @@ export function createAuthorAdjudicationPrompt(
   revisionMode: "patch" | undefined = undefined,
   applicationPlan: AuthorRequest["applicationPlan"] = undefined,
   cvSelection: AuthorCvSelection | undefined = undefined,
+  /** The length of the draft a revision starts from; only a version that states it receives it. */
+  draftLength: AuthorDraftLength | undefined = undefined,
 ): AuthorAdjudicationPrompt {
   const template = versionTemplate(authorPromptTemplateVersion);
   const guidance = template.guidance;
@@ -499,7 +526,8 @@ export function createAuthorAdjudicationPrompt(
     authorPromptTemplateVersion === "cli-author-v22" ||
     authorPromptTemplateVersion === "cli-author-v23" ||
     authorPromptTemplateVersion === "cli-author-v24" ||
-    authorPromptTemplateVersion === "cli-author-v25";
+    authorPromptTemplateVersion === "cli-author-v25" ||
+    authorPromptTemplateVersion === "cli-author-v26";
   const usesV5FactualityRules =
     usesV6SystemPrompt || authorPromptTemplateVersion === "cli-author-v5";
   const systemPrompt = usesV6SystemPrompt
@@ -534,6 +562,7 @@ export function createAuthorAdjudicationPrompt(
       : {}),
     ...(template.sendsApplicationPlan && applicationPlan !== undefined ? { applicationPlan } : {}),
     ...(template.sendsCvSelection && cvSelection !== undefined ? { cvSelection } : {}),
+    ...(template.sendsDraftLength && draftLength !== undefined ? { draftLength } : {}),
   };
   if (pendingAdjudication === undefined) {
     return {

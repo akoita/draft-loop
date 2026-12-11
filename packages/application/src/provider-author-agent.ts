@@ -23,6 +23,7 @@ import {
   automaticFollowUpPlan,
   followUpRevisionPatches,
 } from "./author-revision-follow-up.js";
+import { authorDraftLength } from "./author-revision-length-prompts.js";
 import {
   authorRevisionKey,
   forgetAuthorRevision,
@@ -195,6 +196,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
       const promptVersion = context.modelConfiguration.author.promptTemplateVersion;
       const maxOutputTokens = context.modelConfiguration.author.profile?.runtime.maxOutputTokens;
       const groundingGuide = createAuthorGroundingGuide(retrievedEvidence);
+      const pageTarget = context.writingPolicy?.preferences?.pageTarget;
       const modelEvidence = modelFacingRunEvidence(retrievedEvidence, achievementPlan);
       const evidenceAliases = createAuthorEvidenceAliases(retrievedEvidence.map(({ id }) => id));
       const adapter = guardCallCost(
@@ -295,6 +297,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
               "patch",
               applicationPlan,
               deps.cvSelection?.(runId),
+              authorDraftLength(revisedArtifact, pageTarget),
             ),
             authorRevisionPatchJsonSchemaForEvidence(evidenceAliases.aliases) as JsonObject,
             "author_revision_patch",
@@ -359,6 +362,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
             undefined,
             applicationPlan,
             deps.cvSelection?.(runId),
+            authorDraftLength(currentArtifact, pageTarget),
           ),
           authorArtifactProposalJsonSchemaForEvidence(evidenceAliases.aliases) as JsonObject,
           "author_artifact_proposal",

@@ -318,7 +318,7 @@ const retryInstruction = "When retryFeedback is present";
 
 describe("author prompt template versions", () => {
   it("records v18 for new author runs and v11 for the critic", () => {
-    expect(promptTemplateVersion("author")).toBe("cli-author-v25");
+    expect(promptTemplateVersion("author")).toBe("cli-author-v26");
     expect(promptTemplateVersion("critic")).toBe("cli-critic-v13");
   });
 
