@@ -2437,7 +2437,7 @@ export interface ApiSchemas {
     readonly sequence: number;
     readonly kind: "run_started" | "run_revision_requested" | "run_paused" | "run_resumed" | "run_stopped" | "findings_decided" | "draft_edited" | "run_awaiting_approval" | "run_failed" | "application_added" | "material_drafted";
     readonly actor: {
-      readonly kind: "agent" | "service";
+      readonly kind: "agent" | "service" | "person";
       readonly client_id: string | null;
     };
     readonly run_id: string | null;

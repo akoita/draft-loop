@@ -459,7 +459,8 @@ secret kept on their settings row, and works without a sign-in:
 ### Live notices on the web screen
 
 While a Redakloop tab is visible, the screen learns within about ten seconds
-what an agent or the service did to the workspace's runs, without a reload.
+what an agent, the service or the person's other tabs and devices did to the
+workspace's runs, without a reload.
 It reads the activity feed every ten seconds, and at once when the tab
 becomes visible again. A hidden tab reads nothing.
 
@@ -469,12 +470,16 @@ becomes visible again. A hidden tab reads nothing.
 | Findings decided, a draft edited, a revision, pause, resume or stop | agent     | A notice; the open review reloads when it is that run |
 | A run reached approval                                              | service   | A notice with **Review now**; the open review reloads |
 | A run ended on its budget or failed without recovering              | service   | A notice saying so; the open review reloads           |
+| Any change made in another tab or device of the same account        | person    | No notice; Home's list is read again                  |
+| A new run of the application whose review is on screen              | anyone    | The open review reloads and lists the new run         |
 
 A change to the run whose review is on screen shows no notice: the review
 reloads and shows it.
 
 Notices stay until dismissed, at most four at a time, and many decisions on
-one run read as one notice that counts them. Your own changes make no notice.
+one run read as one notice that counts them. Your own changes make no notice,
+and they reload an open review only when they start a new run of its
+application, so a tab never reloads under its own edits.
 
 **Browser notifications in the background**, in Settings, Notifications, also sends
 each notice to the operating system while the tab is hidden or the window is
@@ -484,8 +489,9 @@ minute; a click on the notification brings the tab forward and opens the run.
 
 The feed is `GET /v1/workspaces/{workspaceId}/activity?after=`: people only,
 never an agent token. Without `after` it returns no events and the cursor to
-ask from next. An event holds ids, the kind, `agent` or `service` and the
-assistant's client id, never material. Events are kept seven days and erased
+ask from next. An event holds ids, the kind, `agent`, `service` or `person`
+and the assistant's client id, never material. The API records the same
+changes for an agent token and for the person's own session. Events are kept seven days and erased
 with the record and the organisation.
 
 ```mermaid
@@ -496,6 +502,7 @@ sequenceDiagram
   participant Feed as workspace_activity
   participant Tab as Open web tab
   Agent->>API: start_cv_run, decide_findings, ...
+  Note over API: the person's other tabs record the same, as person
   API->>Feed: one event per successful change
   Worker->>Feed: run reached approval, budget or failed
   Tab->>API: GET activity?after=cursor (every 10 s while visible)

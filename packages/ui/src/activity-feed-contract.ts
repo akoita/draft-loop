@@ -23,10 +23,14 @@ export type WorkspaceActivityKind = (typeof workspaceActivityKinds)[number];
 export interface WorkspaceActivityEvent {
   readonly sequence: number;
   readonly kind: WorkspaceActivityKind;
-  /** An agent (with its assistant's client id when it signed in as one), or the service. */
+  /**
+   * An agent (with its assistant's client id when it signed in as one), the service, or the person
+   * through their own session in another tab or device (#3776).
+   */
   readonly actor:
     | { readonly kind: "agent"; readonly clientId: string | null }
-    | { readonly kind: "service" };
+    | { readonly kind: "service" }
+    | { readonly kind: "person" };
   readonly runId: string | null;
   readonly applicationId: string | null;
   readonly createdAt: string;
@@ -102,6 +106,7 @@ function normalizeEvent(value: unknown): WorkspaceActivityEvent | undefined {
   }
   let normalizedActor: WorkspaceActivityEvent["actor"];
   if (actor.kind === "service") normalizedActor = { kind: "service" };
+  else if (actor.kind === "person") normalizedActor = { kind: "person" };
   else if (actor.kind === "agent") {
     const clientId = actor.clientId;
     if (clientId !== null && (typeof clientId !== "string" || !clientPattern.test(clientId))) {

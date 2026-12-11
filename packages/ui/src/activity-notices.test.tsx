@@ -87,6 +87,30 @@ describe("activity notices (#3560)", () => {
     expect(activityTouchesRun([event({ kind: "draft_edited" })], null)).toBe(false);
   });
 
+  it("reloads the open review when its application gets a new run from anyone (#3776)", () => {
+    const person = { kind: "person" } as const;
+    const started = event({ kind: "run_started", runId: "run-14", actor: person });
+    expect(activityTouchesRun([started], "run-12", "app-1")).toBe(true);
+    expect(activityTouchesRun([event({ runId: "run-14" })], "run-12", "app-1")).toBe(true);
+    expect(activityTouchesRun([started], "run-12", "app-2")).toBe(false);
+    expect(activityTouchesRun([started], "run-14", "app-1")).toBe(false);
+    expect(activityTouchesRun([started], null, null)).toBe(false);
+    // The person's own other changes never reload a tab under its own edits.
+    expect(activityTouchesRun([event({ kind: "draft_edited", actor: person })], "run-1")).toBe(
+      false,
+    );
+  });
+
+  it("gives no notice for the person's own changes from another tab (#3776)", () => {
+    const person = { kind: "person" } as const;
+    expect(
+      activityNotices(
+        [event({ actor: person }), event({ kind: "findings_decided", actor: person })],
+        lookups,
+      ),
+    ).toEqual([]);
+  });
+
   it("shows no notice about the review that is on screen", () => {
     const notices = activityNotices(
       [
@@ -134,10 +158,16 @@ describe("activity feed contract (#3560)", () => {
     expect(validateWorkspaceActivityReadInput({ workspaceId: "w 1", after: 0 })).toBeUndefined();
     const result = normalizeWorkspaceActivityReadResult({
       cursor: 4,
-      events: [event({}), { ...event({}), kind: "future_kind" }, { nonsense: true }],
+      events: [
+        event({}),
+        { ...event({}), kind: "future_kind" },
+        { nonsense: true },
+        event({ sequence: 2, actor: { kind: "person" } }),
+        { ...event({ sequence: 3 }), actor: { kind: "someone" } },
+      ],
     });
     expect(result?.cursor).toBe(4);
-    expect(result?.events).toEqual([event({})]);
+    expect(result?.events).toEqual([event({}), event({ sequence: 2, actor: { kind: "person" } })]);
     expect(normalizeWorkspaceActivityReadResult({ events: [] })).toBeUndefined();
   });
 });

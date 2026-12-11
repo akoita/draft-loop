@@ -27,7 +27,7 @@ export function createActivityFeedAnswers(client: ApiClient) {
         actor:
           event.actor.kind === "agent"
             ? { kind: "agent", clientId: event.actor.client_id }
-            : { kind: "service" },
+            : { kind: event.actor.kind },
         runId: event.run_id,
         applicationId: event.application_id,
         createdAt: event.created_at,

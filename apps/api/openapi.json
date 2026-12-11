@@ -13993,7 +13993,8 @@
                 "type": "string",
                 "enum": [
                   "agent",
-                  "service"
+                  "service",
+                  "person"
                 ]
               },
               "client_id": {
@@ -14008,7 +14009,7 @@
               "kind",
               "client_id"
             ],
-            "description": "Who acted: an agent, or the service on its own."
+            "description": "Who acted: an agent, the service on its own, or the person in another tab or device."
           },
           "run_id": {
             "type": [
@@ -28973,7 +28974,8 @@
                 "type": "string",
                 "enum": [
                   "agent",
-                  "service"
+                  "service",
+                  "person"
                 ]
               },
               "client_id": {
@@ -28989,7 +28991,7 @@
               "client_id"
             ],
             "additionalProperties": false,
-            "description": "Who acted: an agent, or the service on its own."
+            "description": "Who acted: an agent, the service on its own, or the person in another tab or device."
           },
           "run_id": {
             "type": [
@@ -44818,7 +44820,7 @@
     "/v1/workspaces/{workspaceId}/activity": {
       "get": {
         "summary": "Read the workspace's recent activity",
-        "description": "What an agent or the service did to the workspace's runs after the cursor, oldest first, at most 100 events: a run started, paused, resumed, stopped or sent back for revision, findings decided, a draft block edited, a job or material added, a run waiting for approval or failed. Ids and kinds only, never material. Without `after`, no events and the cursor to ask from next. Events are kept seven days.",
+        "description": "What an agent, the service or the person's own session did to the workspace's runs after the cursor, oldest first, at most 100 events: a run started, paused, resumed, stopped or sent back for revision, findings decided, a draft block edited, a job or material added, a run waiting for approval or failed. Ids and kinds only, never material. Without `after`, no events and the cursor to ask from next. Events are kept seven days.",
         "parameters": [
           {
             "schema": {

@@ -74,6 +74,13 @@ export async function expectWorkspaceActivityStore(
   const tokenEvent = (await store.listAfter("owner", page.cursor, 100)).events[0];
   expect(tokenEvent?.actor).toEqual({ kind: "agent", clientId: null });
 
+  // The person's own session in another tab is kept as the person (#3776).
+  const tokenCursor = tokenEvent?.sequence ?? page.cursor;
+  await store.append({ ...started, runId: "run-2", actor: { kind: "person" } });
+  const personEvent = (await store.listAfter("owner", tokenCursor, 100)).events[0];
+  expect(personEvent?.actor).toEqual({ kind: "person" });
+  expect(personEvent?.runId).toBe("run-2");
+
   // Malformed events are refused, not stored.
   await expect(
     store.append({ ...started, kind: "anything" as WorkspaceActivityInput["kind"] }),
