@@ -1239,6 +1239,9 @@ most of what it should hold (#3417). Any of these triggers it:
     overflow plus 2) and each block's lines.
   - _Kept blocks:_ header lines, role header lines and text this revision
     wrote are marked `keep`; an edit to one is left out.
+  - _Roles:_ no role is emptied (#3796). A role's only bullet, or its only
+    line when it has no bullet, is marked `keep`. Where the deletes would take
+    every bullet of a role, its first bullet stays.
   - _Used edits:_ a delete, or a replace by a shorter text. Inserts are left
     out, and the patch is used only when the laid-out height drops.
   - _Limits:_ at most 2 requests, under the follow-up patches' budget rule. A
