@@ -103,6 +103,11 @@ import {
 } from "./finding-attribution.js";
 import { revisionBudgetReason, revisionTimeReason } from "./revision-budget.js";
 import { refusalFor, revisionRefusalText, runBudgetReason } from "./revision-refusal.js";
+import {
+  type RunEventAuditStorage,
+  runEventAuditRecords,
+  runEventAuditType,
+} from "./run-event-reads.js";
 import { parsedRunSnapshot } from "./run-snapshot-parse-cache.js";
 
 export { omissionEvidenceId } from "./omission-finding-target.js";
@@ -714,6 +719,7 @@ export interface StorageRunStore extends RunStore {}
 interface AuditStorage extends StoragePort {
   readonly appendAuditEvent: (input: AuditEventInput) => Promise<unknown>;
   readonly listAuditEvents: (workspaceId: string) => Promise<readonly AuditRecord[]>;
+  readonly auditEvents?: NonNullable<RunEventAuditStorage<AuditRecord>["auditEvents"]>;
   readonly saveRunSnapshot?: (input: RunSnapshotRecordInput) => Promise<unknown>;
   readonly listDecisions?: (runId: string) => Promise<readonly { readonly payload: JsonValue }[]>;
   readonly getLatestRunSnapshot?: (runId: string) => Promise<
@@ -1523,10 +1529,9 @@ export function createStorageRunStore(
     const snapshotValue = await storage.get(runKey(runId));
     if (snapshotValue === undefined) return [];
     const workspaceId = parsedRunSnapshot(runId, snapshotValue, freeze).workspaceId;
-    const events = await storage.listAuditEvents(workspaceId);
+    const events = await runEventAuditRecords(storage, workspaceId, runId);
     return immutable(
       events
-        .filter((event) => event.eventType === "orchestration.event" && event.entityId === runId)
         .map((event) => event.payload as unknown as RunEvent)
         .sort((left, right) => left.sequence - right.sequence),
     );
@@ -1592,7 +1597,7 @@ export function createStorageRunStore(
       await storage.appendAuditEvent({
         id: `orchestration-event:${input.runId}:${event.sequence}`,
         workspaceId: input.workspaceId,
-        eventType: "orchestration.event",
+        eventType: runEventAuditType,
         entityType: "run",
         entityId: input.runId,
         payload: asJson(event),

@@ -96,6 +96,7 @@ function brokenMemoryStorage(): HistoryRecordsStorage {
     listAuditEvents: async (workspaceId) => audit.filter((row) => row.workspaceId === workspaceId),
     auditEvents: {
       findLatestAuditEvent: async () => undefined,
+      listEntityAuditEvents: async () => [],
       verifyAuditChain: async () => ({ ok: true, eventCount: audit.length, problems: [] }),
     },
     saveOpportunityBrief: async (workspaceId, brief) => {

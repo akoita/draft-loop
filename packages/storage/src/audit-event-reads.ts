@@ -27,6 +27,8 @@ export interface LatestAuditEventQuery {
 export interface AuditEventReadsPort {
   /** The newest matching event, or `undefined` when there is none. Parses only that payload. */
   readonly findLatestAuditEvent: (query: LatestAuditEventQuery) => Promise<AuditEvent | undefined>;
+  /** Every matching event in chain order. Reads and parses only those payloads. */
+  readonly listEntityAuditEvents: (query: LatestAuditEventQuery) => Promise<readonly AuditEvent[]>;
   /** Re-checks a workspace's chain and the run snapshots its snapshot events refer to. */
   readonly verifyAuditChain: (workspaceId: string) => Promise<AuditChainVerification>;
 }
@@ -66,6 +68,9 @@ export function auditFromRow(row: Record<string, unknown>): AuditEvent {
  */
 export const latestAuditEventSql = `SELECT ${auditEventColumns} FROM audit_events WHERE workspace_id = ? AND event_type = ? AND entity_type = ? AND entity_id = ? ORDER BY sequence DESC LIMIT 1`;
 
+/** One entity's events of one type in chain order, under the same payload-free filter. */
+export const entityAuditEventsSql = `SELECT ${auditEventColumns} FROM audit_events WHERE workspace_id = ? AND event_type = ? AND entity_type = ? AND entity_id = ? ORDER BY sequence`;
+
 export function createAuditEventReads(
   database: AuditReadDatabase,
   ensureOpen: () => void,
@@ -77,6 +82,13 @@ export function createAuditEventReads(
         .prepare(latestAuditEventSql)
         .get(workspaceId, eventType, entityType, entityId);
       return row === undefined ? undefined : auditFromRow(row);
+    },
+    listEntityAuditEvents: async ({ workspaceId, eventType, entityType, entityId }) => {
+      ensureOpen();
+      return database
+        .prepare(entityAuditEventsSql)
+        .all(workspaceId, eventType, entityType, entityId)
+        .map(auditFromRow);
     },
     verifyAuditChain: async (workspaceId) => {
       ensureOpen();
