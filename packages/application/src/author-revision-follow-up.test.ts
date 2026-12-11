@@ -135,6 +135,27 @@ describe("follow-up revision patches", () => {
     expect(followed).toMatchObject({ artifact: "v3", followUps: 2 });
   });
 
+  it("asks an automatic round again about warnings on facts, after its blocking findings", async () => {
+    const findings = [
+      { severity: "warning", code: "scope", category: "factuality" },
+      { severity: "warning", code: "style", category: "quality" },
+      { severity: "error", code: "left-out", category: "coverage" },
+      { severity: "warning", code: "uncategorised" },
+      { severity: "warning", code: "date", category: "factuality" },
+    ];
+    const ask = vi.fn(async (_group: readonly unknown[], _artifact: unknown) => response());
+    buildPatchedRevision.mockReturnValueOnce(patched("v2", []));
+    const followed = await followUpRevisionPatches({
+      plan: automaticFollowUpPlan(findings, ask),
+      first: { response: response(), patched: patched("v1", []) },
+      patchInputs: {} as Input["patchInputs"],
+    });
+    expect(
+      ask.mock.calls.map(([group]) => group.map((finding) => (finding as { code: string }).code)),
+    ).toEqual([["left-out", "scope", "date"]]);
+    expect(followed).toMatchObject({ artifact: "v2", followUps: 1 });
+  });
+
   it("starts no follow-up that would eat the budget the critique needs", async () => {
     const ask = vi.fn<Ask>(async () => response(1, 0.1));
     buildPatchedRevision.mockImplementation(() => patched("next", ["f2"]));

@@ -17,8 +17,9 @@ import {
  * earlier patches produced, until none is left, a request answers none, or the calls run out.
  *
  * An automatic round has no accepted findings and its edits name none, so its blocking findings
- * are all asked again, a few at a time (#3717): which of them the first patch answered is not
- * known, and the author leaves a finding the draft already answers alone.
+ * and its warnings about a fact are all asked again, a few at a time (#3717, #3766): which of
+ * them the first patch answered is not known, and the author leaves a finding the draft already
+ * answers alone.
  */
 
 /** The most follow-up patch requests one revision makes after its first patch. */
@@ -107,20 +108,32 @@ export function adjudicatedFollowUpPlan(
   };
 }
 
-/** The follow-up plan of an automatic round: every blocking finding, by its position. */
-export function automaticFollowUpPlan<Finding extends { readonly severity: string }>(
+/**
+ * The follow-up plan of an automatic round: every blocking finding, then every warning about a
+ * fact, by position. A warning that a claim says more than its evidence (scope, ownership, a
+ * number) reaches the first patch among all the round's findings, where it is easily left
+ * unanswered, and a wrong fact matters more on a CV than any other warning (#3766).
+ */
+export function automaticFollowUpPlan<
+  Finding extends { readonly severity: string; readonly category?: string | undefined },
+>(
   findings: readonly Finding[],
   askForPatch: (
     group: readonly Finding[],
     revisedArtifact: DraftArtifact,
   ) => Promise<ModelResponse<JsonObject>>,
 ): RevisionFollowUpPlan {
-  const blocking = findings.filter(({ severity }) => severity === "error");
+  const asked = [
+    ...findings.filter(({ severity }) => severity === "error"),
+    ...findings.filter(
+      ({ severity, category }) => severity !== "error" && category === "factuality",
+    ),
+  ];
   return {
-    unanswered: blocking.map((_, index) => String(index)),
+    unanswered: asked.map((_, index) => String(index)),
     ask: (group, revisedArtifact) =>
       askForPatch(
-        group.map((key) => blocking[Number(key)] as Finding),
+        group.map((key) => asked[Number(key)] as Finding),
         revisedArtifact,
       ),
     acceptedFindingIds: () => undefined,

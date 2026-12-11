@@ -1215,7 +1215,9 @@ most of what it should hold (#3417). Any of these triggers it:
   most 3 follow-up requests run.
   - _Adjudicated revision:_ the accepted findings no edit names are asked.
   - _Automatic round:_ every blocking finding is asked, because its edits name
-    no finding (#3717).
+    no finding (#3717). Warnings about a fact, such as an overstated scope or
+    ownership, are asked after them (#3766); other warnings are asked once, in
+    the first request.
   - _Budget:_ no follow-up starts unless the run's remaining budget still holds
     twice the first patch's cost, so the critique that follows fits.
   - _End:_ the loop stops early when a request fails or cannot be used, or when
