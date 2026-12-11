@@ -40,6 +40,7 @@ import {
   omissionCheckSystemPromptFor,
   parseOmissionCheck,
 } from "./critic-omission-check.js";
+import { criticRanksOmissions, rankOmissionChecks } from "./critic-omission-ranking.js";
 import {
   criticCallInstructions,
   criticRunOutputSchemas,
@@ -330,7 +331,11 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
       // The check owns the omission review of a run that makes it: its findings replace any the
       // critique still reports with that code, and the blocking cap applies to the merged list.
       const omissions = omissionCheckFindings(
-        mergeOmissionChecks(checked),
+        mergeOmissionChecks(
+          criticRanksOmissions(promptVersion)
+            ? [rankOmissionChecks(slices, checked, context.requirements ?? [])]
+            : checked,
+        ),
         first.themes,
         entries === undefined ? undefined : (text) => entryStatedBy(text, entries),
       );

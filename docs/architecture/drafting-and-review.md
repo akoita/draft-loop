@@ -1031,8 +1031,12 @@ reduces to a bare mention (`critic-omission-check.ts`, instructions
   from any other chunk when the check names the theme it serves.
 - **What it returns:** at most twelve `coverage-omitted-accomplishment` findings
   per round, each with a short quote, the chunk id, the role, the theme and one
-  move. They are merged once per chunk and accomplishment, in retrieval rank
-  order, and replace any the critique reports.
+  move. They are merged once per chunk and accomplishment and replace any the
+  critique reports.
+- **Their order:** on `cli-critic-v13`, the most job-relevant first (#3768):
+  an accomplishment from a chunk a theme cites, then the theme's best
+  requirement priority, then each slice's first answer before any slice's
+  second, then retrieval rank. Earlier versions keep retrieval rank order.
 - **What blocks:** the first three of a round's list are errors and the others
   are warnings (#3756). A long evidence base always holds more supported
   accomplishments than a CV has room for, so a longer blocking list never

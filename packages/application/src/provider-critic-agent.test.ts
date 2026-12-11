@@ -545,6 +545,34 @@ describe("omission check over every chunk (critic v10, #2046)", () => {
     });
   });
 
+  it("blocks on the most job-relevant three on critic v13, not on the first slice's (#3768)", async () => {
+    const v13 = {
+      ...v10,
+      modelConfiguration: {
+        ...v10.modelConfiguration,
+        critic: { ...v10.modelConfiguration.critic, promptTemplateVersion: "cli-critic-v13" },
+      },
+    } as ContextSnapshot;
+    const execution = await slicedCritic([], () => false, v13).execute({
+      ...critique(1),
+      retrievedEvidence: many,
+      applicationPlan: plan,
+    } as never);
+
+    // The chunk the plan cites leads, then each slice's first answer before any second one.
+    expect(
+      execution.output.findings.map(({ message, severity }) => [
+        /\((chunk-\d+), Engineer/u.exec(message)?.[1],
+        severity,
+      ]),
+    ).toEqual([
+      ["chunk-1", "error"],
+      ["chunk-33", "error"],
+      ["chunk-5", "error"],
+      ["chunk-7", "warning"],
+    ]);
+  });
+
   it("carries what the earlier slices billed when the guard refuses a later call", async () => {
     const bill = (calls: number) => ({
       usage: {
