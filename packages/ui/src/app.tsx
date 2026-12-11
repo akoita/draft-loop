@@ -1718,8 +1718,9 @@ export function App({
     );
   };
 
-  // What an agent or the service did, read while the tab is visible (#3560): a notice for each
-  // change, Home's list read again, and the open review reloaded when the change is to its run.
+  // What an agent, the service or the person's other tabs did, read while the tab is visible
+  // (#3560, #3776): a notice for each agent or service change, Home's list read again, and the open
+  // review reloaded when its run changes or its application gets a new run.
   const [activityNotices, setActivityNotices] = useState<readonly ActivityNotice[]>([]);
   const [activityRevision, setActivityRevision] = useState(0);
   const openRunId = state?.runId ?? null;
@@ -1756,7 +1757,7 @@ export function App({
       const toShow = noticesToShow(added, reviewInSight ? openRunId : null);
       setActivityNotices((current) => withNotices(current, toShow));
       setActivityRevision((current) => current + 1);
-      if (activityTouchesRun(events, openRunId)) reloadOpenReview();
+      if (activityTouchesRun(events, openRunId, loadedApplicationId)) reloadOpenReview();
       if (pageOutOfSight()) sendBrowserNotices(added, openActivityNotice);
     },
     browserNotices === "on",

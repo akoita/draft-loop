@@ -18,7 +18,9 @@ function eventOf(row: Record<string, unknown>): WorkspaceActivityEvent {
     actor:
       row.actor_kind === "agent"
         ? { kind: "agent", clientId: row.actor_client === null ? null : String(row.actor_client) }
-        : { kind: "service" },
+        : row.actor_kind === "person"
+          ? { kind: "person" }
+          : { kind: "service" },
     runId: row.run_id === null ? null : String(row.run_id),
     applicationId: row.application_id === null ? null : String(row.application_id),
     createdAt:

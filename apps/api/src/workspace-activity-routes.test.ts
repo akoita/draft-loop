@@ -96,7 +96,7 @@ describe("workspace activity feed (#3559)", () => {
     expect(bad.statusCode).toBe(400);
   });
 
-  it("records each successful agent change, and nothing for people, reads or refusals", async () => {
+  it("records each successful change, the person's own as person, and nothing for reads or refusals", async () => {
     const store = createMemoryWorkspaceActivityStore();
     const server = Fastify();
     app = server;
@@ -147,7 +147,7 @@ describe("workspace activity feed (#3559)", () => {
       url: "/v1/workspaces/workspace-1/runs/run-9/findings/f-1/decision",
       headers: { "x-agent": "1" },
     });
-    // A refusal, a read and a person's own change record nothing.
+    // A refusal and a read record nothing.
     await server.inject({
       method: "PUT",
       url: "/v1/workspaces/workspace-1/runs/run-9/findings/f-1/decision",
@@ -158,7 +158,12 @@ describe("workspace activity feed (#3559)", () => {
       url: "/v1/workspaces/workspace-1/runs/run-9",
       headers: agent,
     });
-    await server.inject({ method: "POST", url: "/v1/workspaces/workspace-1/runs", payload: {} });
+    // The person's own session, from another tab (#3776).
+    await server.inject({
+      method: "POST",
+      url: "/v1/workspaces/workspace-1/runs",
+      payload: { applicationId: "app-3" },
+    });
     await server.inject({
       method: "POST",
       url: "/v1/workspaces/workspace-1/applications",
@@ -186,6 +191,12 @@ describe("workspace activity feed (#3559)", () => {
         actor: { kind: "agent", clientId: null },
         runId: "run-9",
         applicationId: null,
+      },
+      {
+        kind: "run_started",
+        actor: { kind: "person" },
+        runId: "run-9",
+        applicationId: "app-3",
       },
       {
         kind: "application_added",

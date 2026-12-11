@@ -1,6 +1,7 @@
 /**
- * Workspace activity (#3559): a short, content-free feed of what an agent or the worker did to a
- * workspace's runs, so an open web tab can tell the person and refresh without a reload. An event
+ * Workspace activity (#3559): a short, content-free feed of what an agent, the worker or the person
+ * in another tab or device did to a workspace's runs, so an open web tab can tell the person and
+ * refresh without a reload. An event
  * holds ids, a kind and who acted, never candidate material. Events older than
  * `workspaceActivityRetentionMs` are dropped as new ones arrive. This module holds the port and an
  * in-memory implementation for tests and single-process stacks; Postgres implements it too.
@@ -22,10 +23,14 @@ export const workspaceActivityKinds = [
 
 export type WorkspaceActivityKind = (typeof workspaceActivityKinds)[number];
 
-/** Who acted: an agent through its token or assistant connection, or the worker on its own. */
+/**
+ * Who acted: an agent through its token or assistant connection, the worker on its own, or the
+ * person through their own signed-in session (another tab or device, #3776).
+ */
 export type WorkspaceActivityActor =
   | { readonly kind: "agent"; readonly clientId: string | null }
-  | { readonly kind: "service" };
+  | { readonly kind: "service" }
+  | { readonly kind: "person" };
 
 export interface WorkspaceActivityInput {
   readonly workspaceId: string;
@@ -102,6 +107,9 @@ export function requireWorkspaceActivityInput(
   const actor = input.actor;
   if (actor?.kind === "service") {
     return { ...pick(input), actor: { kind: "service" } };
+  }
+  if (actor?.kind === "person") {
+    return { ...pick(input), actor: { kind: "person" } };
   }
   if (actor?.kind !== "agent") fail("actor");
   const clientId = (actor as { readonly clientId: string | null }).clientId;

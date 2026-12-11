@@ -45,8 +45,8 @@ export const workspaceActivityPath = "/v1/workspaces/:workspaceId/activity";
 const workspace = "/v1/workspaces/:workspaceId";
 
 /**
- * The agent routes that change a run or add work, keyed as Fastify names a route, and the event
- * each success records. A route an agent only reads records nothing.
+ * The routes that change a run or add work, keyed as Fastify names a route, and the event each
+ * success records, whether an agent or the person's own session called it. A read records nothing.
  */
 export const agentActivityRoutes: Readonly<Record<string, WorkspaceActivityKind>> = {
   [`POST ${workspace}/runs`]: "run_started",
@@ -82,7 +82,7 @@ export const workspaceActivityEventSchema = z
     kind: z.enum(workspaceActivityKinds),
     actor: z
       .object({
-        kind: z.enum(["agent", "service"]),
+        kind: z.enum(["agent", "service", "person"]),
         client_id: z
           .string()
           .nullable()
@@ -90,7 +90,9 @@ export const workspaceActivityEventSchema = z
             "The assistant's client for an assistant's sign-in; null for a token or the service.",
           ),
       })
-      .describe("Who acted: an agent, or the service on its own."),
+      .describe(
+        "Who acted: an agent, the service on its own, or the person in another tab or device.",
+      ),
     run_id: z.string().nullable(),
     application_id: z.string().nullable(),
     created_at: z.string(),
@@ -121,7 +123,7 @@ function stringField(value: unknown, field: string): string | null {
   return typeof found === "string" && found.length > 0 ? found : null;
 }
 
-/** The run and application a successful agent request acted on, from its path, body and answer. */
+/** The run and application a successful request acted on, from its path, body and answer. */
 function subjectOf(
   request: FastifyRequest,
   kind: WorkspaceActivityKind,
@@ -146,12 +148,13 @@ function subjectOf(
 }
 
 /**
- * The workspace activity feed (#3559): what an agent or the worker did to the workspace's runs,
- * after a cursor, so an open web tab can tell the person and refresh. Events are ids and kinds,
- * never material. People read it; an agent's token never reaches this route.
+ * The workspace activity feed (#3559): what an agent, the worker or the person's own session did to
+ * the workspace's runs, after a cursor, so an open web tab can tell the person and refresh. Events
+ * are ids and kinds, never material. People read it; an agent's token never reaches this route.
  *
- * Every successful agent request on a route in `agentActivityRoutes` records one event: a failure
- * to save it is logged and never changes the agent's answer.
+ * Every successful request on a route in `agentActivityRoutes` records one event: an agent's with
+ * its client, the person's own as `person` (#3776), so a run started in one tab shows in the
+ * others. A failure to save it is logged and never changes the answer.
  */
 export function registerWorkspaceActivityRoutes(
   parent: FastifyInstance,
@@ -164,7 +167,7 @@ export function registerWorkspaceActivityRoutes(
       schema: {
         summary: "Read the workspace's recent activity",
         description:
-          "What an agent or the service did to the workspace's runs after the cursor, oldest first, at most 100 events: a run started, paused, resumed, stopped or sent back for revision, findings decided, a draft block edited, a job or material added, a run waiting for approval or failed. Ids and kinds only, never material. Without `after`, no events and the cursor to ask from next. Events are kept seven days.",
+          "What an agent, the service or the person's own session did to the workspace's runs after the cursor, oldest first, at most 100 events: a run started, paused, resumed, stopped or sent back for revision, findings decided, a draft block edited, a job or material added, a run waiting for approval or failed. Ids and kinds only, never material. Without `after`, no events and the cursor to ask from next. Events are kept seven days.",
         params,
         querystring: query,
         response: {
@@ -193,21 +196,24 @@ export function registerWorkspaceActivityRoutes(
   );
 
   parent.addHook("onSend", async (request, reply, payload) => {
-    const agent = request.agentToken;
-    if (agent === undefined || reply.statusCode < 200 || reply.statusCode >= 300) return payload;
+    if (reply.statusCode < 200 || reply.statusCode >= 300) return payload;
     const kind = agentActivityRoutes[routeKey(request)];
     if (kind === undefined) return payload;
     const workspaceId = stringField(request.params, "workspaceId");
     const store = options.activityFor(request);
     if (workspaceId === null || store === undefined) return payload;
     const subject = subjectOf(request, kind, payload);
+    const agent = request.agentToken;
     // Saved before the answer leaves, since Cloud Run may pause the instance after it; a failure
-    // is logged and never changes the agent's answer.
+    // is logged and never changes the answer.
     try {
       await store.append({
         workspaceId,
         kind,
-        actor: { kind: "agent", clientId: agent.clientId ?? null },
+        actor:
+          agent === undefined
+            ? { kind: "person" }
+            : { kind: "agent", clientId: agent.clientId ?? null },
         ...subject,
       });
     } catch (error) {

@@ -288,7 +288,7 @@ export const frenchHelpGuide: HelpGuide = {
       title: "Notifications quand un agent ou une génération avance",
       paragraphs: [
         "Pendant que Redakloop est ouvert, une notification apparaît en bas à droite en une dizaine de secondes quand un agent lance une génération de CV, ajoute une offre, rédige un document, tranche des constats ou modifie un brouillon. Elle apparaît aussi quand une génération attend votre approbation, atteint son budget ou s’arrête sur une erreur dont elle ne se remettra pas seule.",
-        "Choisissez Ouvrir ou Relire maintenant pour aller à la génération, ou Ignorer pour fermer la notification. La liste de l’accueil et la relecture ouverte se mettent à jour seules : plus besoin de recharger la page. Vos propres changements n’en créent pas.",
+        "Choisissez Ouvrir ou Relire maintenant pour aller à la génération, ou Ignorer pour fermer la notification. La liste de l’accueil et la relecture ouverte se mettent à jour seules : plus besoin de recharger la page. Vos propres changements n’en créent pas, mais une génération lancée dans un autre onglet ou sur un autre appareil apparaît quand même dans la relecture ouverte.",
         "Pour être prévenu quand l’onglet est en arrière-plan, ouvrez Paramètres, Notifications et choisissez Me prévenir sous Notifications du navigateur en arrière-plan. Votre navigateur demande son autorisation une fois. Le choix reste dans ce navigateur ; choisissez Arrêter ces notifications pour le désactiver.",
       ],
       keywords: [

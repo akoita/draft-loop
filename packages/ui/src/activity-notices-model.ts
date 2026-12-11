@@ -33,24 +33,38 @@ const reviewChangingKinds: ReadonlySet<WorkspaceActivityKind> = new Set([
   "run_failed",
 ]);
 
-/** Whether the events change the run the screen shows, so it reloads it. */
+/**
+ * Whether the events change the review the screen shows, so it reloads it: a change to its run by
+ * an agent or the service, or a new run of its application by anyone (#3776), so the run list
+ * shows the new run. The person's own other changes come from the screen itself or another tab;
+ * they do not reload it, so a tab never reloads under its own edits.
+ */
 export function activityTouchesRun(
   events: readonly WorkspaceActivityEvent[],
   runId: string | null,
+  applicationId: string | null = null,
 ): boolean {
-  return (
-    runId !== null &&
-    events.some((event) => event.runId === runId && reviewChangingKinds.has(event.kind))
+  return events.some(
+    (event) =>
+      (event.kind === "run_started" &&
+        applicationId !== null &&
+        event.applicationId === applicationId &&
+        event.runId !== runId) ||
+      (runId !== null &&
+        event.actor.kind !== "person" &&
+        event.runId === runId &&
+        reviewChangingKinds.has(event.kind)),
   );
 }
 
 function actorName(actor: WorkspaceActivityEvent["actor"]): string {
-  if (actor.kind === "service") return "Redakloop";
+  // The person's own changes give no notice, so only an agent or the service is named.
+  if (actor.kind !== "agent") return "Redakloop";
   return actor.clientId === null ? t`An agent` : assistantName(actor.clientId);
 }
 
 function actorKey(actor: WorkspaceActivityEvent["actor"]): string {
-  return actor.kind === "service" ? "service" : `agent:${actor.clientId ?? ""}`;
+  return actor.kind === "agent" ? `agent:${actor.clientId ?? ""}` : actor.kind;
 }
 
 function title(
@@ -130,6 +144,8 @@ export function activityNotices(
 ): readonly ActivityNotice[] {
   const groups = new Map<string, { event: WorkspaceActivityEvent; count: number }>();
   for (const event of events) {
+    // The person made this change themselves, in this tab or another: it refreshes, never tells.
+    if (event.actor.kind === "person") continue;
     const subject = event.runId ?? event.applicationId ?? "";
     const key = `${event.kind}|${subject}|${actorKey(event.actor)}`;
     const held = groups.get(key);

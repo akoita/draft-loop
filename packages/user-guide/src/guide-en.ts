@@ -243,7 +243,7 @@ export const englishHelpGuide: HelpGuide = {
       title: "Notices when an agent or a run moves",
       paragraphs: [
         "While Redakloop is open, a notice appears at the bottom right within about ten seconds when an agent starts a CV run, adds a job, drafts material, decides findings or edits a draft. One also appears when a run waits for your approval, reaches its budget or stops on an error that will not recover on its own.",
-        "Select Open or Review now to go to the run, or Dismiss to close the notice. Home's list and the review you have open update by themselves, so you no longer need to reload the page. Your own changes make no notice.",
+        "Select Open or Review now to go to the run, or Dismiss to close the notice. Home's list and the review you have open update by themselves, so you no longer need to reload the page. Your own changes make no notice, but a run you start in another tab or on another device still shows up in the open review.",
         "To be told while the tab is in the background, open Settings, Notifications and select Notify me under Browser notifications in the background. Your browser asks for its permission once. The choice is kept in this browser only; select Stop these notifications to turn it off.",
       ],
       keywords: [
