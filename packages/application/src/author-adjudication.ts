@@ -9,6 +9,8 @@ import {
 } from "./author-fact-prompts.js";
 import type { AuthorGroundingGuideEntry } from "./author-grounding.js";
 import { pageTargetLengthInstructions } from "./author-length-prompts.js";
+import type { AuthorPageFit } from "./author-page-fit.js";
+import { pageFitInstructions } from "./author-page-fit-prompts.js";
 import { projectCardInstructions } from "./author-project-card-prompts.js";
 import { relevanceWeightedRoomInstructions } from "./author-relevance-prompts.js";
 import {
@@ -170,6 +172,8 @@ interface AuthorPromptTemplate {
   readonly statesRealRoom: boolean;
   /** Whether the version states, and so may be sent, the length of the draft under revision (v26). */
   readonly sendsDraftLength: boolean;
+  /** Whether the version states, and so may make, a request that only shortens the CV (v27). */
+  readonly fitsPageTarget: boolean;
 }
 
 function authorPromptTemplate(
@@ -184,6 +188,7 @@ function authorPromptTemplate(
   completePatch = false,
   statesRealRoom = false,
   sendsDraftLength = false,
+  fitsPageTarget = false,
 ): AuthorPromptTemplate {
   return Object.freeze({
     guidance,
@@ -197,6 +202,7 @@ function authorPromptTemplate(
     completePatch,
     statesRealRoom,
     sendsDraftLength,
+    fitsPageTarget,
   });
 }
 
@@ -408,6 +414,22 @@ const authorPromptTemplateVersions = Object.freeze({
     true,
     true,
   ),
+  // v27 keeps v26's guidance and adds a request that only shortens a revised CV measured past
+  // its page target (#3772).
+  "cli-author-v27": authorPromptTemplate(
+    revisionLengthGuidance(singleLimitGuidance(authorV24Guidance)),
+    32_768,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+  ),
 } as const satisfies Readonly<Record<string, AuthorPromptTemplate>>);
 
 /**
@@ -417,7 +439,7 @@ const authorPromptTemplateVersions = Object.freeze({
  * author version to `createAuthorAdjudicationPrompt`, never this value.
  */
 export function promptTemplateVersion(role: "author" | "critic"): string {
-  return role === "author" ? "cli-author-v26" : "cli-critic-v13";
+  return role === "author" ? "cli-author-v27" : "cli-critic-v13";
 }
 
 /** Whether the recorded author version states, and so can honour, the candidate's directions. */
@@ -430,6 +452,11 @@ export function authorPromptSupportsCandidateDirection(
 /** Whether the recorded author version states, and so can answer a revision with, a patch. */
 export function authorPromptSupportsTargetedRevision(authorPromptTemplateVersion: string): boolean {
   return versionTemplate(authorPromptTemplateVersion).revisesByPatch;
+}
+
+/** Whether the recorded author version states, and so may make, a request that only shortens. */
+export function authorPromptFitsPageTarget(authorPromptTemplateVersion: string): boolean {
+  return versionTemplate(authorPromptTemplateVersion).fitsPageTarget;
 }
 
 /** Whether the recorded author version states, and so drafts from, the reviewed application plan. */
@@ -470,6 +497,8 @@ export interface AuthorAdjudicationPrompt {
     readonly cvSelection?: AuthorCvSelection;
     /** The length of the draft under revision and its room (v26, #3764). */
     readonly draftLength?: AuthorDraftLength;
+    /** The measured overflow a shortening request removes (v27, #3772). */
+    readonly pageFit?: AuthorPageFit;
   }>;
 }
 
@@ -499,6 +528,8 @@ export function createAuthorAdjudicationPrompt(
   cvSelection: AuthorCvSelection | undefined = undefined,
   /** The length of the draft a revision starts from; only a version that states it receives it. */
   draftLength: AuthorDraftLength | undefined = undefined,
+  /** Makes a patch request one that only shortens; only a version that states it may be asked. */
+  pageFit: AuthorPageFit | undefined = undefined,
 ): AuthorAdjudicationPrompt {
   const template = versionTemplate(authorPromptTemplateVersion);
   const guidance = template.guidance;
@@ -527,7 +558,8 @@ export function createAuthorAdjudicationPrompt(
     authorPromptTemplateVersion === "cli-author-v23" ||
     authorPromptTemplateVersion === "cli-author-v24" ||
     authorPromptTemplateVersion === "cli-author-v25" ||
-    authorPromptTemplateVersion === "cli-author-v26";
+    authorPromptTemplateVersion === "cli-author-v26" ||
+    authorPromptTemplateVersion === "cli-author-v27";
   const usesV5FactualityRules =
     usesV6SystemPrompt || authorPromptTemplateVersion === "cli-author-v5";
   const systemPrompt = usesV6SystemPrompt
@@ -548,7 +580,8 @@ export function createAuthorAdjudicationPrompt(
         ? completePatchInstructions(targetedRevisionInstructions)
         : targetedRevisionInstructions
       : "";
-  const retry = `${retryFeedback === undefined ? "" : template.statesRealRoom ? authorRetryInstructionsV25 : authorRetryInstructions}${revisionInstructions}${patchInstructions}`;
+  const shortens = pageFit !== undefined && template.fitsPageTarget && patchInstructions !== "";
+  const retry = `${retryFeedback === undefined ? "" : template.statesRealRoom ? authorRetryInstructionsV25 : authorRetryInstructions}${revisionInstructions}${patchInstructions}${shortens ? pageFitInstructions : ""}`;
   const retryInput = {
     ...(retryFeedback === undefined ? {} : { retryFeedback }),
     ...(revision === undefined ? {} : { revision }),
@@ -562,7 +595,8 @@ export function createAuthorAdjudicationPrompt(
       : {}),
     ...(template.sendsApplicationPlan && applicationPlan !== undefined ? { applicationPlan } : {}),
     ...(template.sendsCvSelection && cvSelection !== undefined ? { cvSelection } : {}),
-    ...(template.sendsDraftLength && draftLength !== undefined ? { draftLength } : {}),
+    ...(template.sendsDraftLength && draftLength !== undefined && !shortens ? { draftLength } : {}),
+    ...(shortens ? { pageFit } : {}),
   };
   if (pendingAdjudication === undefined) {
     return {

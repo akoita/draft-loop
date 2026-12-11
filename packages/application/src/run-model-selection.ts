@@ -13,7 +13,7 @@ import type { WorkspaceConfig } from "./local.js";
 export const promptVersionPins = Object.freeze({
   author: {
     variable: "DRAFT_LOOP_EVAL_AUTHOR_PROMPT_VERSION",
-    allowed: ["cli-author-v25", "cli-author-v26"],
+    allowed: ["cli-author-v26", "cli-author-v27"],
   },
   critic: {
     variable: "DRAFT_LOOP_EVAL_CRITIC_PROMPT_VERSION",

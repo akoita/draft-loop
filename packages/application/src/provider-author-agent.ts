@@ -8,6 +8,7 @@ import {
 
 import {
   type AuthorAdjudicationPrompt,
+  authorPromptFitsPageTarget,
   authorPromptSupportsTargetedRevision,
   createAuthorAdjudicationPrompt,
 } from "./author-adjudication.js";
@@ -18,6 +19,12 @@ import { revisionNeedsFullRewrite } from "./author-full-rewrite.js";
 import { ungroundedAuthorContentFindings } from "./author-grounded-filter.js";
 import { createAuthorGroundingGuide } from "./author-grounding.js";
 import { omittedRequiredSectionFindings } from "./author-omitted-required-sections.js";
+import {
+  type AuthorPageFit,
+  fitRevisionToPageTarget,
+  measurePageFit,
+  pageTargetFindings,
+} from "./author-page-fit.js";
 import {
   adjudicatedFollowUpPlan,
   automaticFollowUpPlan,
@@ -197,6 +204,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
       const maxOutputTokens = context.modelConfiguration.author.profile?.runtime.maxOutputTokens;
       const groundingGuide = createAuthorGroundingGuide(retrievedEvidence);
       const pageTarget = context.writingPolicy?.preferences?.pageTarget;
+      const fitsPageTarget = authorPromptFitsPageTarget(promptVersion);
       const modelEvidence = modelFacingRunEvidence(retrievedEvidence, achievementPlan);
       const evidenceAliases = createAuthorEvidenceAliases(retrievedEvidence.map(({ id }) => id));
       const adapter = guardCallCost(
@@ -283,6 +291,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
           adjudication: typeof pendingAdjudication,
           revisedArtifact: NonNullable<typeof currentArtifact>,
           revisedFindings = findings,
+          pageFit?: AuthorPageFit,
         ) =>
           callAuthor(
             createAuthorAdjudicationPrompt(
@@ -298,6 +307,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
               applicationPlan,
               deps.cvSelection?.(runId),
               authorDraftLength(revisedArtifact, pageTarget),
+              pageFit,
             ),
             authorRevisionPatchJsonSchemaForEvidence(evidenceAliases.aliases) as JsonObject,
             "author_revision_patch",
@@ -331,16 +341,34 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
             patchInputs: { executionId, context, retrievedEvidence },
             remainingCostUsd,
           });
+          // A revised draft measured past its page target is shortened by its own request (#3772).
+          const fitted = fitsPageTarget
+            ? await fitRevisionToPageTarget({
+                response: followed.response,
+                artifact: followed.artifact,
+                before: currentArtifact,
+                pageTarget,
+                ask: (pageFit, revisedArtifact) =>
+                  askForPatch(undefined, revisedArtifact, [], pageFit),
+                patchInputs: { executionId, context, retrievedEvidence },
+                remainingCostUsd,
+                firstCostUsd: patchResponse.cost.estimatedUsd,
+              })
+            : undefined;
+          const revised = fitted ?? { ...followed, cuts: 0 };
           const droppedEditFindings = [
             ...droppedRevisionEditFindings(followed.droppedEdits),
-            ...(await roleFindings(followed.artifact, runId, currentArtifact)),
+            ...(await roleFindings(revised.artifact, runId, currentArtifact)),
+            ...(fitted === undefined ? [] : pageTargetFindings(fitted.measure)),
           ];
           return {
-            ...responseExecution(followed.response, followed.artifact),
+            ...responseExecution(revised.response, revised.artifact),
             ...(droppedEditFindings.length === 0 ? {} : { outputFindings: droppedEditFindings }),
             // Later patches name blocks of the draft the earlier ones made, so their keys do not
             // describe this round's change; attribution is then read from the two drafts.
-            ...(followed.followUps === 0 ? { appliedEdits: patched.edits } : {}),
+            ...(followed.followUps === 0 && revised.cuts === 0
+              ? { appliedEdits: patched.edits }
+              : {}),
             revisionMode: "patch" as const,
             ...(followed.droppedEdits === 0 ? {} : { droppedRevisionEdits: followed.droppedEdits }),
           };
@@ -401,6 +429,9 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
           ? []
           : thinRetryFindings(revision.rejectedProposal, grounded.artifact)),
         ...(await roleFindings(grounded.artifact, runId, currentArtifact)),
+        ...(fitsPageTarget
+          ? pageTargetFindings(measurePageFit(grounded.artifact, pageTarget))
+          : []),
       ]);
       return {
         ...responseExecution(response, grounded.artifact),

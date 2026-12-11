@@ -10,6 +10,7 @@ import {
   createAuthorAdjudicationPrompt,
 } from "./author-adjudication.js";
 import { buildAuthorArtifact } from "./author-output.js";
+import { pageFitInstructions } from "./author-page-fit-prompts.js";
 import { draftLengthInstructions, twoPageRoomWords } from "./author-revision-length-prompts.js";
 import { resetAuthorRevisionMemoryForTests } from "./author-revision-memory.js";
 import { applyAuthorRevisionPatch } from "./author-revision-patch.js";
@@ -275,7 +276,9 @@ function contextFor(version: string): ContextSnapshot {
 }
 
 /** An author agent over a fake adapter answering with the queued model-facing outputs. */
-function agent(outputs: JsonObject[], version = "cli-author-v10") {
+type QueuedOutput = JsonObject | ((request: ModelRequest<JsonObject>) => JsonObject);
+
+function agent(outputs: QueuedOutput[], version = "cli-author-v10") {
   const requests: ModelRequest<JsonObject>[] = [];
   const agentContext = contextFor(version);
   const author = createProviderAuthorAgent({
@@ -291,8 +294,9 @@ function agent(outputs: JsonObject[], version = "cli-author-v10") {
     createAdapter: async () => ({
       execute: async (request) => {
         requests.push(request);
-        const output = outputs.shift();
-        if (output === undefined) throw new Error("No queued author output.");
+        const queued = outputs.shift();
+        if (queued === undefined) throw new Error("No queued author output.");
+        const output = typeof queued === "function" ? queued(request) : queued;
         return {
           output,
           contextSnapshotId: "context",
@@ -741,5 +745,116 @@ describe("author prompt cli-author-v26 in a revision request", () => {
     expect(earlier.requests[0]?.outputName).toBe("author_revision_patch");
     expect(draftLengthOf(earlier.requests[0])).toBeUndefined();
     expect(earlier.requests[0]?.systemPrompt).not.toContain("draftLength");
+  });
+});
+
+describe("author prompt cli-author-v27 in a revision that runs past its page target", () => {
+  beforeEach(() => resetAuthorRevisionMemoryForTests());
+
+  // Eighty two-line bullets run to three pages of the Modern layout; fifty fit on two.
+  const bulletCount = 80;
+  const longBullet = (index: number) =>
+    `Reduced deployment time of platform capability number ${index} for the payments group, covering design, rollout, monitoring and the handover to operations in 2021.`;
+  const longEvidence = Array.from({ length: bulletCount }, (_, index) =>
+    chunk(`chunk-long-${index}`, longBullet(index), index + 1),
+  );
+  const longSections = (chunkId: (index: number) => string) => [
+    {
+      title: "Experience",
+      kind: "experience",
+      blocks: longEvidence.map((_, index) => block("bullet", longBullet(index), chunkId(index))),
+    },
+  ];
+  const longArtifact = () =>
+    buildAuthorArtifact({
+      proposal: { sections: longSections((index) => `chunk-long-${index}`) },
+      executionId: "execution-current",
+      context: { language: "en", evidenceManifest: manifest },
+      retrievedEvidence: longEvidence,
+      createdAt: "2026-10-01T00:00:00.000Z",
+    });
+  const deleteBlocks = (artifact: DraftArtifact, from: number, count: number) =>
+    ({
+      edits: (artifact.sections[0]?.blocks ?? [])
+        .slice(from, from + count)
+        .map(({ id }) => ({ ...noEdit, op: "delete", blockId: id })),
+    }) as unknown as JsonObject;
+  const longRequest = (artifact: DraftArtifact | null) =>
+    request(artifact, { retrievedEvidence: longEvidence });
+  const inputOf = (sent: ModelRequest<JsonObject> | undefined) =>
+    sent?.input as
+      | {
+          readonly pageFit?: { readonly linesOver: number; readonly blocks: readonly unknown[] };
+          readonly draftLength?: unknown;
+          readonly findings?: unknown;
+        }
+      | undefined;
+  const pageTargetFinding = (execution: { outputFindings?: readonly { code: string }[] }) =>
+    execution.outputFindings?.find(({ code }) => code === "page-target-exceeded");
+
+  it("asks one more patch that only shortens, and uses it when the CV then fits", async () => {
+    const previous = longArtifact();
+    // The shortening request names blocks of the draft the first patch made, as the model reads it.
+    const cut = (sent: ModelRequest<JsonObject>) =>
+      deleteBlocks((sent.input as { currentArtifact: DraftArtifact }).currentArtifact, 40, 30);
+    const { author, requests } = agent([deleteBlocks(previous, 0, 1), cut], "cli-author-v27");
+
+    const execution = await author.execute(longRequest(previous));
+
+    expect(requests.map(({ outputName }) => outputName)).toEqual([
+      "author_revision_patch",
+      "author_revision_patch",
+    ]);
+    expect(requests[0]?.systemPrompt).not.toContain(pageFitInstructions);
+    expect(inputOf(requests[0])?.pageFit).toBeUndefined();
+    expect(requests[1]?.systemPrompt).toContain(pageFitInstructions);
+    expect(inputOf(requests[1])?.pageFit?.linesOver).toBeGreaterThan(0);
+    expect(inputOf(requests[1])?.pageFit?.blocks).toHaveLength(bulletCount - 1);
+    expect(inputOf(requests[1])?.draftLength).toBeUndefined();
+    expect(inputOf(requests[1])?.findings).toEqual([]);
+    expect(execution.output.sections[0]?.blocks).toHaveLength(bulletCount - 31);
+    expect(execution.revisionMode).toBe("patch");
+    // Two patches made this draft, so the first one's edits no longer describe the change.
+    expect(execution.appliedEdits).toBeUndefined();
+    expect(execution.estimatedUsd).toBeCloseTo(1);
+    expect(pageTargetFinding(execution)).toBeUndefined();
+  });
+
+  it("warns when the CV still runs past its target after the shortening requests", async () => {
+    const previous = longArtifact();
+    const { author, requests } = agent(
+      [deleteBlocks(previous, 0, 1), { edits: [] } as unknown as JsonObject],
+      "cli-author-v27",
+    );
+
+    const execution = await author.execute(longRequest(previous));
+
+    expect(requests).toHaveLength(2);
+    expect(execution.output.sections[0]?.blocks).toHaveLength(bulletCount - 1);
+    expect(pageTargetFinding(execution)).toMatchObject({ severity: "warning", category: "format" });
+    expect(execution.estimatedUsd).toBeCloseTo(1);
+  });
+
+  it("warns about a first draft past its target without another request", async () => {
+    const { author, requests } = agent(
+      [{ sections: longSections((index) => `E${index + 1}`) } as unknown as JsonObject],
+      "cli-author-v27",
+    );
+
+    const execution = await author.execute(longRequest(null));
+
+    expect(requests).toHaveLength(1);
+    expect(pageTargetFinding(execution)).toMatchObject({ severity: "warning" });
+  });
+
+  it("measures nothing on an earlier version", async () => {
+    const previous = longArtifact();
+    const { author, requests } = agent([deleteBlocks(previous, 0, 1)], "cli-author-v26");
+
+    const execution = await author.execute(longRequest(previous));
+
+    expect(requests).toHaveLength(1);
+    expect(pageTargetFinding(execution)).toBeUndefined();
+    expect(execution.appliedEdits).toHaveLength(1);
   });
 });

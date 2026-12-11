@@ -65,7 +65,10 @@ with you here.
    the choice holds on every device until **Show the choices again**. A revision starts only
    when the run's budget and time limit still cover a round like its earlier ones, so the
    critic can check what the author writes; otherwise the review waits for
-   approval on its last checked version. A run stopped, failed for good or
+   approval on its last checked version. A revised CV is measured in the
+   layout it exports with by default: past its page target it is shortened
+   before the critic reads it, and a **page target** warning says so when it
+   still runs over. A run stopped, failed for good or
    waiting on a version no critique finished can go back to its last checked
    version for free and be approved (route `return-to-checked`, agent tool
    `return_to_checked_version`). A run waiting for approval whose rounds, cost

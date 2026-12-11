@@ -1,0 +1,8 @@
+/**
+ * Call instructions of a shortening request, stated from `cli-author-v27` (#3772). They follow
+ * the targeted-revision instructions, whose patch format they reuse, and replace their rule about
+ * which blocks to edit: this request answers no finding, it only brings the CV back to its page
+ * target. The input it describes is built by `authorPageFit`.
+ */
+export const pageFitInstructions =
+  " This request only shortens the CV, so the rule above about which blocks to edit does not apply here. pageFit measures currentArtifact as its exported PDF lays it out: it runs to pageFit.pages pages against a target of pageFit.targetPages, and pageFit.linesOver is the number of text lines to remove so that it fits. pageFit.blocks gives, for each block id, the lines the block takes and keep. A block with keep true stays exactly as it is: it is a header line, a role's title, employer and dates, or text this revision just wrote to answer a finding. Return a patch whose edits remove at least pageFit.linesOver lines in total. Delete the blocks that matter least for this job, which frees all their lines, or replace a block with a shorter one that keeps its strongest fact, which frees only the lines it no longer fills. Cut first what the job's requirements do not ask for: detail of the oldest roles, a second example of a point another block already makes, and long lists such as certifications or tools, which can become one line. Do not delete the only block that states a job requirement, do not insert a block, and write no new fact: a shorter block cites the evidence of the claims it keeps. No finding is answered here, so set every edit's findingIds to an empty list.";
