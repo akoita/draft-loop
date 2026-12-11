@@ -2,6 +2,7 @@ import type { JsonObject, ModelResponse } from "@draft-loop/providers";
 
 import {
   type GradedRequirementEvidenceMap,
+  maximumGradedPairs,
   parseRequirementEvidenceGrades,
   type RequirementEvidenceGradeAnswer,
   requirementEvidenceGradeInput,
@@ -46,6 +47,52 @@ function isAbort(error: unknown, signal: AbortSignal | undefined): boolean {
   return signal?.aborted === true || (error instanceof Error && error.name === "AbortError");
 }
 
+/**
+ * The breadth call's pairs, shared fairly among the critical requirements (#3780). Taking the
+ * first pairs in requirement order gave the first requirement every slot it could fill and left a
+ * later one with none, so the requirement order decided which need was read. Requirements take
+ * turns, ordered by id so the order they arrive in changes nothing, one pair per turn, until the
+ * cap is reached or every requirement's candidates are used; a requirement with few candidates
+ * leaves its turns to the others. Pairs are distinct and the cap is never passed.
+ */
+export function fairBreadthEntries(
+  requirements: readonly { readonly requirementId: string; readonly chunkIds: readonly string[] }[],
+  cap: number,
+): RequirementEvidenceMap["entries"] {
+  const queues = [...new Map(requirements.map((entry) => [entry.requirementId, entry])).values()]
+    .sort((left, right) =>
+      left.requirementId < right.requirementId
+        ? -1
+        : left.requirementId > right.requirementId
+          ? 1
+          : 0,
+    )
+    .map(({ requirementId, chunkIds }) => ({
+      requirementId,
+      rest: [...new Set(chunkIds)],
+      taken: [] as string[],
+    }));
+  let room = Math.max(0, cap);
+  let progressed = true;
+  while (room > 0 && progressed) {
+    progressed = false;
+    for (const queue of queues) {
+      if (room === 0) break;
+      const next = queue.rest.shift();
+      if (next === undefined) continue;
+      queue.taken.push(next);
+      room -= 1;
+      progressed = true;
+    }
+  }
+  return queues
+    .filter(({ taken }) => taken.length > 0)
+    .map(({ requirementId, taken }) => ({
+      requirementId,
+      candidates: taken.map((chunkId) => ({ chunkId, origin: "keyword" as const })),
+    }));
+}
+
 export async function selectionBreadthPass(
   request: BreadthPassRequest,
 ): Promise<BreadthPassResult> {
@@ -53,16 +100,19 @@ export async function selectionBreadthPass(
   const matched = new Set(
     request.graded.entries.flatMap(({ candidates }) => candidates.map(({ chunkId }) => chunkId)),
   );
-  const unmatched = request.usableEntryIds.filter((id) => !matched.has(id));
+  // Only entries the grader can read take a slot, so the fair share is never spent on a pair
+  // the grading input would drop.
+  const readable = new Set(request.eligible.map(({ id }) => id));
+  const unmatched = request.usableEntryIds.filter((id) => !matched.has(id) && readable.has(id));
   const critical = request.requirements.filter(({ priority }) => priority === "critical");
   if (unmatched.length === 0 || critical.length === 0) return unchanged;
   const breadthMap: RequirementEvidenceMap = {
     mode: request.graded.mode,
     chunkCount: request.graded.chunkCount,
-    entries: critical.map(({ id }) => ({
-      requirementId: id,
-      candidates: unmatched.map((chunkId) => ({ chunkId, origin: "keyword" as const })),
-    })),
+    entries: fairBreadthEntries(
+      critical.map(({ id }) => ({ requirementId: id, chunkIds: unmatched })),
+      maximumGradedPairs,
+    ),
   };
   const input = requirementEvidenceGradeInput(
     breadthMap,
