@@ -714,6 +714,10 @@ msgstr ""
 msgid "{count} / {limit}"
 msgstr ""
 
+#: packages/ui/src/set-aside-override.ts
+msgid "{count} left-out findings set aside in review: {reasons}"
+msgstr ""
+
 #: apps/web/src/operator.tsx
 #: packages/ui/src/profile-freshness.ts
 msgid "{count} new"
@@ -4346,6 +4350,10 @@ msgid "Final CV checks block approval:"
 msgstr ""
 
 #: packages/ui/src/review.tsx
+msgid "Final CV checks fail only on findings you set aside"
+msgstr ""
+
+#: packages/ui/src/review.tsx
 msgid "Final CV checks fail only on known gaps"
 msgstr ""
 
@@ -5553,6 +5561,10 @@ msgstr ""
 
 #: packages/ui/src/run-cv-selection-view.tsx
 msgid "Left out ({count})"
+msgstr ""
+
+#: packages/ui/src/set-aside-override.ts
+msgid "Left-out content set aside in review"
 msgstr ""
 
 #: packages/ui/src/career-evidence-card.tsx
@@ -8129,6 +8141,10 @@ msgstr ""
 
 #: packages/ui/src/review.tsx
 msgid "Ready for review"
+msgstr ""
+
+#: packages/ui/src/set-aside-override.ts
+msgid "Ready to approve: the final checks fail only on the left-out content you set aside"
 msgstr ""
 
 #: packages/ui/src/review-footer.tsx
@@ -10878,6 +10894,10 @@ msgstr ""
 
 #: packages/ui/src/review.tsx
 msgid "The final CV checks fail only on the gaps you marked as known. Approving records your reasons as the override."
+msgstr ""
+
+#: packages/ui/src/review.tsx
+msgid "The final CV checks fail only on the left-out content you set aside. Approving records your decisions as the override."
 msgstr ""
 
 #: packages/ui/src/app.tsx
