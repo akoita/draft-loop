@@ -708,6 +708,10 @@ msgstr "{count, plural, one {Cette offre contient # consigne écrite pour les ou
 msgid "{count} / {limit}"
 msgstr "{count} / {limit}"
 
+#: packages/ui/src/set-aside-override.ts
+msgid "{count} left-out findings set aside in review: {reasons}"
+msgstr "{count} constats sur des contenus laissés de côté écartés en relecture : {reasons}"
+
 #: apps/web/src/operator.tsx
 #: packages/ui/src/profile-freshness.ts
 msgid "{count} new"
@@ -4340,6 +4344,10 @@ msgid "Final CV checks block approval:"
 msgstr "Les vérifications finales du CV bloquent l’approbation :"
 
 #: packages/ui/src/review.tsx
+msgid "Final CV checks fail only on findings you set aside"
+msgstr "Les vérifications finales du CV n’échouent que sur des constats que vous avez écartés"
+
+#: packages/ui/src/review.tsx
 msgid "Final CV checks fail only on known gaps"
 msgstr "Les vérifications finales du CV n’échouent que sur des lacunes connues"
 
@@ -5549,6 +5557,10 @@ msgstr "Retiré de la lettre"
 #: packages/ui/src/run-cv-selection-view.tsx
 msgid "Left out ({count})"
 msgstr "Écartées ({count})"
+
+#: packages/ui/src/set-aside-override.ts
+msgid "Left-out content set aside in review"
+msgstr "Contenu laissé de côté écarté en relecture"
 
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Legacy evidence takes one URL at a time"
@@ -8125,6 +8137,10 @@ msgstr "Prêt"
 #: packages/ui/src/review.tsx
 msgid "Ready for review"
 msgstr "Prêt pour la relecture"
+
+#: packages/ui/src/set-aside-override.ts
+msgid "Ready to approve: the final checks fail only on the left-out content you set aside"
+msgstr "Prêt à approuver : les vérifications finales n’échouent que sur les contenus laissés de côté que vous avez écartés"
 
 #: packages/ui/src/review-footer.tsx
 #: packages/ui/src/send-verdict.ts
@@ -10874,6 +10890,10 @@ msgstr "Le fichier dépasse 10 Mo."
 #: packages/ui/src/review.tsx
 msgid "The final CV checks fail only on the gaps you marked as known. Approving records your reasons as the override."
 msgstr "Les vérifications finales du CV n’échouent que sur les lacunes que vous avez marquées comme connues. Approuver enregistre vos motifs comme dérogation."
+
+#: packages/ui/src/review.tsx
+msgid "The final CV checks fail only on the left-out content you set aside. Approving records your decisions as the override."
+msgstr "Les vérifications finales du CV n’échouent que sur les contenus laissés de côté que vous avez écartés. Approuver enregistre vos décisions comme dérogation."
 
 #: packages/ui/src/app.tsx
 msgid "The finding decisions could not be completed."

@@ -714,6 +714,10 @@ msgstr "{count, plural, one {This job ad has # instruction written for AI tools}
 msgid "{count} / {limit}"
 msgstr "{count} / {limit}"
 
+#: packages/ui/src/set-aside-override.ts
+msgid "{count} left-out findings set aside in review: {reasons}"
+msgstr "{count} left-out findings set aside in review: {reasons}"
+
 #: apps/web/src/operator.tsx
 #: packages/ui/src/profile-freshness.ts
 msgid "{count} new"
@@ -4346,6 +4350,10 @@ msgid "Final CV checks block approval:"
 msgstr "Final CV checks block approval:"
 
 #: packages/ui/src/review.tsx
+msgid "Final CV checks fail only on findings you set aside"
+msgstr "Final CV checks fail only on findings you set aside"
+
+#: packages/ui/src/review.tsx
 msgid "Final CV checks fail only on known gaps"
 msgstr "Final CV checks fail only on known gaps"
 
@@ -5555,6 +5563,10 @@ msgstr "Left out"
 #: packages/ui/src/run-cv-selection-view.tsx
 msgid "Left out ({count})"
 msgstr "Left out ({count})"
+
+#: packages/ui/src/set-aside-override.ts
+msgid "Left-out content set aside in review"
+msgstr "Left-out content set aside in review"
 
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Legacy evidence takes one URL at a time"
@@ -8131,6 +8143,10 @@ msgstr "Ready"
 #: packages/ui/src/review.tsx
 msgid "Ready for review"
 msgstr "Ready for review"
+
+#: packages/ui/src/set-aside-override.ts
+msgid "Ready to approve: the final checks fail only on the left-out content you set aside"
+msgstr "Ready to approve: the final checks fail only on the left-out content you set aside"
 
 #: packages/ui/src/review-footer.tsx
 #: packages/ui/src/send-verdict.ts
@@ -10880,6 +10896,10 @@ msgstr "The file is larger than 10 MB."
 #: packages/ui/src/review.tsx
 msgid "The final CV checks fail only on the gaps you marked as known. Approving records your reasons as the override."
 msgstr "The final CV checks fail only on the gaps you marked as known. Approving records your reasons as the override."
+
+#: packages/ui/src/review.tsx
+msgid "The final CV checks fail only on the left-out content you set aside. Approving records your decisions as the override."
+msgstr "The final CV checks fail only on the left-out content you set aside. Approving records your decisions as the override."
 
 #: packages/ui/src/app.tsx
 msgid "The finding decisions could not be completed."

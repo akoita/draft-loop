@@ -183,6 +183,7 @@ import type { LoadRunTrace } from "./run-steps.js";
 import { RunSwitcher } from "./run-switcher.js";
 import { ScreenHint } from "./screen-hint.js";
 import { sendVerdict } from "./send-verdict.js";
+import { SET_ASIDE_SETTLED_BLOCKER, setAsideReadinessOverride } from "./set-aside-override.js";
 import { SidePanelHandle, SidePanelToggle, useSidePanelWidth } from "./side-panel-width.js";
 import { redakloopDecides, takesSimplePath } from "./simple-path.js";
 import { useDownloadAfterApproval } from "./simple-path-export.js";
@@ -1097,9 +1098,17 @@ export function ReviewWorkspace({
   // change the version the host checks again at approval (#1902), so neither waits for a
   // separate override.
   const knownGapOverride = knownGapReadinessOverride(approvalReadiness, state.findings);
+  // A draft that is not ready shows the "left out" findings it sets aside before it approves
+  // (#3389). When the final checks fail only on those, the decisions are the override (#3762).
+  const setAside = useMemo(
+    () => approvalSetAside(approvalReadiness, state.findings, state.artifact.claims),
+    [approvalReadiness, state.findings, state.artifact.claims],
+  );
+  const setAsideOverride = setAsideReadinessOverride(approvalReadiness, setAside);
+  const settledOverride = knownGapOverride ?? setAsideOverride;
   const editNote = approvalEditNote(state.artifact, editedBlockIds);
   const readinessSettled =
-    approvalReadiness?.applicationReady !== false || knownGapOverride !== null || editNote !== null;
+    approvalReadiness?.applicationReady !== false || settledOverride !== null || editNote !== null;
   const canApprove =
     approvalOpen &&
     hasArtifact &&
@@ -1117,7 +1126,7 @@ export function ReviewWorkspace({
     state.reviewComplete &&
     blockingFindings.length === 0 &&
     approvalReadiness?.applicationReady === false &&
-    knownGapOverride === null &&
+    settledOverride === null &&
     !draftEdits.unsaved;
   const canExport = approvalOpen && canExportReview(state, pendingReviewAction);
   const loadExportPreview = useExportPreview();
@@ -1154,24 +1163,26 @@ export function ReviewWorkspace({
       ? noDraftGuidance(state.state).label
       : knownGapOverride !== null && state.approval !== "approved"
         ? t`Final CV checks fail only on known gaps`
-        : approvalReadiness?.applicationReady === false && state.approval !== "approved"
-          ? editNote !== null
-            ? t`Final CV checks run again on your edits`
-            : t`Final CV checks block approval`
-          : roundLimitRecovery
-            ? t`Round limit recovery required`
-            : !state.reviewComplete
-              ? (runStatusLine?.label ?? "")
-              : state.state === "provider-error"
-                ? t`Provider recovery remains before approval`
-                : findingSummary.status === "blocked"
-                  ? countedNouns.blockingFinding(blockingFindings.length)
-                  : findingSummary.status === "warnings"
-                    ? plural(warnings.length, {
-                        one: "# unresolved warning",
-                        other: "# unresolved warnings",
-                      })
-                    : t`No unresolved findings`;
+        : setAsideOverride !== null && state.approval !== "approved"
+          ? t`Final CV checks fail only on findings you set aside`
+          : approvalReadiness?.applicationReady === false && state.approval !== "approved"
+            ? editNote !== null
+              ? t`Final CV checks run again on your edits`
+              : t`Final CV checks block approval`
+            : roundLimitRecovery
+              ? t`Round limit recovery required`
+              : !state.reviewComplete
+                ? (runStatusLine?.label ?? "")
+                : state.state === "provider-error"
+                  ? t`Provider recovery remains before approval`
+                  : findingSummary.status === "blocked"
+                    ? countedNouns.blockingFinding(blockingFindings.length)
+                    : findingSummary.status === "warnings"
+                      ? plural(warnings.length, {
+                          one: "# unresolved warning",
+                          other: "# unresolved warnings",
+                        })
+                      : t`No unresolved findings`;
   const [jobUrl, setJobUrl] = useState("");
   const [exportFormat, setExportFormat] = useState<ExportFormat>("markdown");
   const [exportTemplate, setExportTemplate] = useExportTemplate(
@@ -1237,6 +1248,7 @@ export function ReviewWorkspace({
     ending: reviewRunEnding(state),
     checkedVersion: state.checkedVersion ?? null,
     revisionClosed: noRevision,
+    setAsideSettled: setAsideOverride !== null,
   });
   // The box lists the confirmed gaps as things to prepare for (#3638), so the queue leaves them out.
   const queueFindings = useMemo(
@@ -1339,17 +1351,12 @@ export function ReviewWorkspace({
   const approveNow = useCallback((): void => {
     attemptApproval();
     onAction(
-      knownGapOverride === null
+      settledOverride === null
         ? { type: "approve" }
-        : { type: "approve", readinessOverrideRationale: knownGapOverride },
+        : { type: "approve", readinessOverrideRationale: settledOverride },
     );
-  }, [attemptApproval, knownGapOverride, onAction]);
-  // A draft that is not ready shows the "left out" findings it sets aside before it approves
-  // (#3389); the button and Alt+A both open that step, and its own button approves.
-  const setAside = useMemo(
-    () => approvalSetAside(approvalReadiness, state.findings, state.artifact.claims),
-    [approvalReadiness, state.findings, state.artifact.claims],
-  );
+  }, [attemptApproval, settledOverride, onAction]);
+  // The button and Alt+A both open the set-aside step (#3389), and its own button approves.
   const [setAsideOpenRunId, setSetAsideOpenRunId] = useState<string | null>(null);
   const approveArtifact = useCallback((): void => {
     if (setAside === null) approveNow();
@@ -1805,7 +1812,12 @@ export function ReviewWorkspace({
   // The rail's Findings button: in a folded side panel or under the Coverage tab the queue
   // appears on the next render, where the palette's focus effect lands; otherwise it is already
   // on screen.
-  const gateBlocker = footerBlocker(state, approvalReadiness, verdict, editNote !== null);
+  const checksBlocker = footerBlocker(state, approvalReadiness, verdict, editNote !== null);
+  // Findings the person set aside are the only failing checks, so the footer says approve (#3762).
+  const gateBlocker =
+    setAsideOverride !== null && checksBlocker.kind === "final-checks"
+      ? { kind: "ready" as const, text: SET_ASIDE_SETTLED_BLOCKER(), tone: "safe" as const }
+      : checksBlocker;
   const openFindings = (): void => {
     const queue = findingQueueRef.current;
     if (sidePanel.collapsed) setSidePanelCollapsed(false);
@@ -4304,6 +4316,8 @@ export function ReviewWorkspace({
                 </p>
               ) : knownGapOverride !== null && state.approval !== "approved" ? (
                 <p className="warning-copy">{t`The final CV checks fail only on the gaps you marked as known. Approving records your reasons as the override.`}</p>
+              ) : setAsideOverride !== null && state.approval !== "approved" ? (
+                <p className="warning-copy">{t`The final CV checks fail only on the left-out content you set aside. Approving records your decisions as the override.`}</p>
               ) : approvalReadiness?.applicationReady === false &&
                 editNote !== null &&
                 state.approval !== "approved" ? (
