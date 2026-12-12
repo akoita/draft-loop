@@ -32,6 +32,7 @@ import { recordErasureGrants } from "./record-erasure-migration.js";
 import { createRecordNames } from "./record-names.js";
 import { createResearchBriefStore } from "./research-briefs.js";
 import { createRunHistory } from "./run-history.js";
+import { createRunListFields } from "./run-list-fields.js";
 import { createRunSpanStore } from "./run-spans.js";
 import { createRunState } from "./run-state.js";
 import { createSavedApplicationMaterialStore } from "./saved-application-material.js";
@@ -137,6 +138,7 @@ function tenantStorage(client: SqlSession) {
     ...createKnowledgeBaseRecords(client),
     ...createKnowledgeRunRecords(client),
     ...createRunState(client),
+    ...createRunListFields(client),
     ...createLexicalIndex(client),
     ...createUsageReads(client),
     ...createRecordArchiveRows(client),

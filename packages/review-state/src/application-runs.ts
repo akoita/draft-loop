@@ -1,4 +1,9 @@
-import type { ApplicationService, ApplicationView, RunModels } from "@draft-loop/application";
+import type {
+  ApplicationService,
+  ApplicationView,
+  RunListRow,
+  RunModels,
+} from "@draft-loop/application";
 
 import {
   type ApplicationRunInput,
@@ -46,7 +51,7 @@ export type ApplicationRunRowsReader = (
  * its summary's `updatedAt` changes, and its models, which never change, are read once.
  */
 export function createApplicationRunRowsReader(
-  service: Pick<ApplicationService, "status" | "readRunModels">,
+  service: Pick<ApplicationService, "status" | "readRunModels" | "readRunListRows">,
 ): ApplicationRunRowsReader {
   const rows = new Map<string, ApplicationRunInput>();
   const models = new Map<string, RunModels>();
@@ -60,17 +65,44 @@ export function createApplicationRunRowsReader(
     return read;
   }
 
+  /** A row from the store's list fields, which need no run snapshot or context read. */
+  function listedRow(root: string, listed: RunListRow): ApplicationRunInput {
+    if (listed.models !== undefined) remember(models, `${root}:${listed.runId}`, listed.models);
+    const runModels = listed.models ?? models.get(`${root}:${listed.runId}`);
+    const score = meanReadinessScore(listed.scoreVector as Readonly<Record<string, number>> | null);
+    return {
+      runId: listed.runId,
+      startedAt: listed.startedAt,
+      authorModel: (runModels?.author.modelId ?? "").slice(0, maximumModelLength),
+      criticModel: (runModels?.critic.modelId ?? "").slice(0, maximumModelLength),
+      ...(runModels?.author.effort === undefined ? {} : { authorEffort: runModels.author.effort }),
+      ...(runModels?.critic.effort === undefined ? {} : { criticEffort: runModels.critic.effort }),
+      round: listed.round,
+      state: listed.state,
+      ...(score === undefined ? {} : { score }),
+    };
+  }
+
+  const rowKey = (root: string, runId: string, updatedAt: string) =>
+    `${root}:${runId}:${updatedAt}`;
+
   async function rowFor(
     root: string,
     runId: string,
     updatedAt: string,
     latest: boolean,
+    listed: RunListRow | undefined,
   ): Promise<ApplicationRunInput | undefined> {
-    const key = `${root}:${runId}:${updatedAt}`;
+    const key = rowKey(root, runId, updatedAt);
     // The latest run may still be moving while its summary's `updatedAt` stands still, since
     // that projection is written only when a run comes back; read it fresh every time.
     const cached = latest ? undefined : rows.get(key);
     if (cached !== undefined) return cached;
+    if (listed !== undefined) {
+      const row = listedRow(root, listed);
+      if (!latest) remember(rows, key, row);
+      return row;
+    }
     const snapshot = await service.status({ root, runId });
     if (snapshot === undefined) return undefined;
     const runModels = await modelsFor(root, runId);
@@ -104,6 +136,21 @@ export function createApplicationRunRowsReader(
       })),
       latestRunId,
     ).slice(0, maximumApplicationRuns);
+    // Every run not already cached is read in one store call when the store can; a run it does
+    // not return is read whole below.
+    const uncached = newest.filter(
+      (summary) =>
+        summary.latest ||
+        !rows.has(rowKey(root, summary.runId, updatedAt.get(summary.runId) ?? "")),
+    );
+    const listedRows =
+      uncached.length === 0
+        ? undefined
+        : await service.readRunListRows?.({
+            root,
+            runIds: uncached.map((summary) => summary.runId),
+          });
+    const listed = new Map((listedRows ?? []).map((row) => [row.runId, row]));
     const rowsRead: (ApplicationRunInput | undefined)[] = new Array(newest.length);
     let next = 0;
     const readNext = async (): Promise<void> => {
@@ -117,6 +164,7 @@ export function createApplicationRunRowsReader(
           summary.runId,
           updatedAt.get(summary.runId) ?? "",
           summary.latest,
+          listed.get(summary.runId),
         );
       }
     };
