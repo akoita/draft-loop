@@ -905,6 +905,10 @@ msgstr "{listed} listed from a recent lookup."
 msgid "{matched} (not a valid choice)"
 msgstr "{matched} (not a valid choice)"
 
+#: packages/ui/src/getting-started.tsx
+msgid "{more, plural, one {# more} other {# more}}"
+msgstr "{more, plural, one {# more} other {# more}}"
+
 #: apps/web/src/application-material-model.ts
 msgid "{name} ({role}), about {cost} a draft"
 msgstr "{name} ({role}), about {cost} a draft"
@@ -1961,6 +1965,10 @@ msgstr "Approved fact that proves it:"
 #: packages/ui/src/review-footer.tsx
 msgid "Approved past the final CV checks with a recorded reason · ready to export"
 msgstr "Approved past the final CV checks with a recorded reason · ready to export"
+
+#: packages/ui/src/next-step.ts
+msgid "approved, not downloaded"
+msgstr "approved, not downloaded"
 
 #. placeholder {0}: compactReadinessBlockers( readiness.blockers, relevanceScope(state.coverage), ).join("; ")
 #: packages/ui/src/review-footer.tsx
@@ -3658,6 +3666,10 @@ msgstr "Download v{version} as Markdown"
 msgid "Download Word"
 msgstr "Download Word"
 
+#: packages/ui/src/next-step.ts
+msgid "downloaded"
+msgstr "downloaded"
+
 #: packages/ui/src/home-model.ts
 #: packages/ui/src/run-stage-track.tsx
 msgid "Draft"
@@ -3682,6 +3694,10 @@ msgstr "Draft an issue"
 #: packages/ui/src/review.tsx
 msgid "Draft artifact produced"
 msgstr "Draft artifact produced"
+
+#: packages/ui/src/next-step.ts
+msgid "draft being written"
+msgstr "draft being written"
 
 #. placeholder {0}: assessment.requirementText ?? assessment.requirementId
 #: packages/ui/src/coverage-panel.tsx
@@ -8919,6 +8935,10 @@ msgstr "Review in progress · nothing to do yet"
 msgid "Review issues"
 msgstr "Review issues"
 
+#: packages/ui/src/next-step.ts
+msgid "review not started"
+msgstr "review not started"
+
 #: packages/ui/src/work-journal-intake.tsx
 #: packages/ui/src/work-journal-pending.tsx
 msgid "Review notes"
@@ -8955,6 +8975,10 @@ msgstr "Review requirements"
 #: packages/ui/src/workspace-activity.tsx
 msgid "Review running"
 msgstr "Review running"
+
+#: packages/ui/src/next-step.ts
+msgid "review stopped"
+msgstr "review stopped"
 
 #: packages/ui/src/profile-fact-suggestions.tsx
 msgid "Review suggested updates"
@@ -12673,6 +12697,10 @@ msgstr "Waiting for the first draft"
 msgid "Waiting for you"
 msgstr "Waiting for you"
 
+#: packages/ui/src/next-step.ts
+msgid "waiting for your review"
+msgstr "waiting for your review"
+
 #: apps/web/src/operator.tsx
 msgid "Waitlist"
 msgstr "Waitlist"
@@ -13498,6 +13526,14 @@ msgstr "Your organisation has no plan yet. Ask the owner to choose one."
 #: packages/client-core/src/refusal-text.ts
 msgid "Your organisation has other members, so this needs a sign-in with a second factor. Set up a passkey or an authenticator app under Sign-in security in the account menu, sign in again and retry."
 msgstr "Your organisation has other members, so this needs a sign-in with a second factor. Set up a passkey or an authenticator app under Sign-in security in the account menu, sign in again and retry."
+
+#: packages/ui/src/getting-started.tsx
+msgid "Your other applications: {names}, and {rest}."
+msgstr "Your other applications: {names}, and {rest}."
+
+#: packages/ui/src/getting-started.tsx
+msgid "Your other applications: {names}."
+msgstr "Your other applications: {names}."
 
 #: packages/ui/src/cover-letter-annotated-screen.tsx
 msgid "Your paragraph {number}"

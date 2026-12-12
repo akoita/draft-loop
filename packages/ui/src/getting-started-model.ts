@@ -5,6 +5,7 @@ import type { HomeApplicationsState, HomeProfileStatus } from "./home-model.js";
 import {
   type ApplicationStage,
   applicationStage,
+  firstJourneyDone,
   followedApplication,
   followedApplications,
   hasCareerEvidence,
@@ -21,6 +22,12 @@ export interface GettingStartedStep {
   readonly application: ApplicationSummaryView | null;
   /** The followed application's stage (see `nextStep`), on the review step only. */
   readonly stage?: ApplicationStage;
+}
+
+/** Another open application the guide names beside the one it follows (#3819). */
+export interface GettingStartedOther {
+  readonly application: ApplicationSummaryView;
+  readonly stage: ApplicationStage;
 }
 
 export interface GettingStartedInputs {
@@ -43,19 +50,22 @@ export type GettingStartedView =
       /** The first step not done; the list is never shown once every step is. */
       readonly current: GettingStartedStep;
       readonly position: number;
+      /** The other listed applications, most recent first, so none goes unmentioned. */
+      readonly others: readonly GettingStartedOther[];
     };
 
 /**
  * The steps in order, each ticked from what the record holds. The review and download steps
- * follow one application, the one the person worked on last, so an older finished application
- * never ticks them for a newer one. A host without a profile workflow skips the profile step
- * rather than show one the person cannot finish.
+ * follow one application, the one the person worked on last, so an older approved application
+ * never ticks them for a newer one. Once a CV was downloaded from any application the first
+ * journey is done, and both steps stay ticked whatever job comes next. A host without a profile
+ * workflow skips the profile step rather than show one the person cannot finish.
  */
 export function gettingStartedSteps(inputs: GettingStartedInputs): readonly GettingStartedStep[] {
   const applications = followedApplications(inputs.applications);
   const followed = followedApplication(applications);
   const stage = followed === null ? "start-review" : applicationStage(followed);
-  const exported = stage === "done";
+  const exported = stage === "done" || firstJourneyDone(inputs.applications);
   const approved = exported || stage === "export";
   const steps: GettingStartedStep[] = [
     { key: "career", done: hasCareerEvidence(inputs), application: null },
@@ -101,5 +111,22 @@ export function gettingStartedView(
   if (preference.mode === "standard") {
     return preference.guideHidden ? { kind: "hidden" } : { kind: "offer" };
   }
-  return { kind: "guide", folded: preference.guideHidden, steps, current, position: index + 1 };
+  return {
+    kind: "guide",
+    folded: preference.guideHidden,
+    steps,
+    current,
+    position: index + 1,
+    others: otherApplications(inputs),
+  };
+}
+
+/** The listed applications the guide does not follow, most recent first. */
+export function otherApplications(inputs: GettingStartedInputs): readonly GettingStartedOther[] {
+  const applications = followedApplications(inputs.applications);
+  const followed = followedApplication(applications);
+  return applications
+    .filter((application) => application !== followed)
+    .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt))
+    .map((application) => ({ application, stage: applicationStage(application) }));
 }

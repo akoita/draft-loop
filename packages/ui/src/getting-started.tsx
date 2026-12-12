@@ -1,15 +1,21 @@
-import { t } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
 
 import type { ApplicationSummaryView } from "./application-contract.js";
 import { useDisplayPreference } from "./display-preference.js";
 import {
   type GettingStartedInputs,
+  type GettingStartedOther,
   type GettingStartedStep,
   type GettingStartedStepKey,
   gettingStartedView,
 } from "./getting-started-model.js";
 import { helpSectionForStage, useHelpSection } from "./help-context.js";
-import { applicationStageAction, nextStep, nextStepSentence } from "./next-step.js";
+import {
+  applicationStageAction,
+  applicationStageLabel,
+  nextStep,
+  nextStepSentence,
+} from "./next-step.js";
 import { ScreenHint } from "./screen-hint.js";
 
 export interface GettingStartedActions {
@@ -31,6 +37,21 @@ function stepDetail(step: GettingStartedStep): string {
       : stepText(step.key).detail;
   const name = step.application?.name;
   return name === undefined ? detail : t`${name}: ${detail}`;
+}
+
+/** How many other applications the guide names before it only counts them. */
+const namedOthers = 3;
+
+/** One line that names the applications the guide does not follow, each with its state. */
+function othersLine(others: readonly GettingStartedOther[]): string {
+  const names = others
+    .slice(0, namedOthers)
+    .map(({ application, stage }) => `${application.name} (${applicationStageLabel(stage)})`)
+    .join(", ");
+  const more = others.length - namedOthers;
+  if (more <= 0) return t`Your other applications: ${names}.`;
+  const rest = plural(more, { one: "# more", other: "# more" });
+  return t`Your other applications: ${names}, and ${rest}.`;
 }
 
 function stepText(key: GettingStartedStepKey): { title: string; detail: string; action: string } {
@@ -90,7 +111,8 @@ function stepAction(
 /**
  * The Getting started guide at the top of Home (#2791). Guided people see one numbered list from
  * their career story to a downloaded CV, each step ticked from the record's real state, with one
- * button on the current step. The review and download steps name the application they follow. People on the simple view get a one-line offer instead.
+ * button on the current step. The review and download steps name the application they follow,
+ * and one line names the others. People on the simple view get a one-line offer instead.
  */
 export function GettingStarted({
   inputs,
@@ -201,6 +223,10 @@ export function GettingStarted({
           const text = stepText(step.key);
           const isCurrent = step === view.current;
           const action = isCurrent ? stepAction(step, actions) : undefined;
+          // Under the application step still open, so no other application goes unmentioned.
+          const namesOthers =
+            view.others.length > 0 &&
+            step.key === (view.current.key === "download" ? "download" : "review");
           return (
             <li
               key={step.key}
@@ -217,6 +243,9 @@ export function GettingStarted({
                 ) : (
                   <p>{stepDetail(step)}</p>
                 )}
+                {namesOthers ? (
+                  <p className="getting-started-others">{othersLine(view.others)}</p>
+                ) : null}
               </div>
               {action === undefined ? null : (
                 <button type="button" className="button button-primary" onClick={action}>

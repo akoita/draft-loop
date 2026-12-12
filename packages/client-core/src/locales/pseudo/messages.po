@@ -905,6 +905,10 @@ msgstr ""
 msgid "{matched} (not a valid choice)"
 msgstr ""
 
+#: packages/ui/src/getting-started.tsx
+msgid "{more, plural, one {# more} other {# more}}"
+msgstr ""
+
 #: apps/web/src/application-material-model.ts
 msgid "{name} ({role}), about {cost} a draft"
 msgstr ""
@@ -1960,6 +1964,10 @@ msgstr ""
 
 #: packages/ui/src/review-footer.tsx
 msgid "Approved past the final CV checks with a recorded reason · ready to export"
+msgstr ""
+
+#: packages/ui/src/next-step.ts
+msgid "approved, not downloaded"
 msgstr ""
 
 #. placeholder {0}: compactReadinessBlockers( readiness.blockers, relevanceScope(state.coverage), ).join("; ")
@@ -3658,6 +3666,10 @@ msgstr ""
 msgid "Download Word"
 msgstr ""
 
+#: packages/ui/src/next-step.ts
+msgid "downloaded"
+msgstr ""
+
 #: packages/ui/src/home-model.ts
 #: packages/ui/src/run-stage-track.tsx
 msgid "Draft"
@@ -3681,6 +3693,10 @@ msgstr ""
 
 #: packages/ui/src/review.tsx
 msgid "Draft artifact produced"
+msgstr ""
+
+#: packages/ui/src/next-step.ts
+msgid "draft being written"
 msgstr ""
 
 #. placeholder {0}: assessment.requirementText ?? assessment.requirementId
@@ -8918,6 +8934,10 @@ msgstr ""
 msgid "Review issues"
 msgstr ""
 
+#: packages/ui/src/next-step.ts
+msgid "review not started"
+msgstr ""
+
 #: packages/ui/src/work-journal-intake.tsx
 #: packages/ui/src/work-journal-pending.tsx
 msgid "Review notes"
@@ -8953,6 +8973,10 @@ msgstr ""
 #: packages/client-core/src/application-list-model.ts
 #: packages/ui/src/workspace-activity.tsx
 msgid "Review running"
+msgstr ""
+
+#: packages/ui/src/next-step.ts
+msgid "review stopped"
 msgstr ""
 
 #: packages/ui/src/profile-fact-suggestions.tsx
@@ -12672,6 +12696,10 @@ msgstr ""
 msgid "Waiting for you"
 msgstr ""
 
+#: packages/ui/src/next-step.ts
+msgid "waiting for your review"
+msgstr ""
+
 #: apps/web/src/operator.tsx
 msgid "Waitlist"
 msgstr ""
@@ -13496,6 +13524,14 @@ msgstr ""
 
 #: packages/client-core/src/refusal-text.ts
 msgid "Your organisation has other members, so this needs a sign-in with a second factor. Set up a passkey or an authenticator app under Sign-in security in the account menu, sign in again and retry."
+msgstr ""
+
+#: packages/ui/src/getting-started.tsx
+msgid "Your other applications: {names}, and {rest}."
+msgstr ""
+
+#: packages/ui/src/getting-started.tsx
+msgid "Your other applications: {names}."
 msgstr ""
 
 #: packages/ui/src/cover-letter-annotated-screen.tsx

@@ -242,6 +242,70 @@ describe("the guide on Home", () => {
     expect(html).toContain(">Open the application</button>");
   });
 
+  it("names the other open applications under the step still open", () => {
+    const app = (id: string, day: number, overrides: Partial<ApplicationSummaryView> = {}) =>
+      application({ id, name: id, updatedAt: `2026-11-${day}T00:00:00.000Z`, ...overrides });
+    const inputs = (...applications: ApplicationSummaryView[]): GettingStartedInputs => ({
+      evidence: documents(1),
+      legacyEvidenceSourceCount: 0,
+      profile: { kind: "reviewed", version: 1 },
+      applications: { status: "ready", applications },
+    });
+    const alone = render("guided", false, inputs(app("Followed", 25)));
+    expect(alone).not.toContain("Your other applications");
+
+    const several = render(
+      "guided",
+      false,
+      inputs(
+        app("Stopped", 21, { status: "in-review", runCount: 1, latestRunEnded: true }),
+        app("Followed", 25, { status: "in-review", runCount: 1 }),
+        app("Writing", 22, { status: "drafting", runCount: 1 }),
+        app("Archived", 24, { archivedAt: "2026-11-24T00:00:00.000Z" }),
+      ),
+    );
+    expect(several).toContain("Followed: Read the draft");
+    expect(several).toContain(
+      "Your other applications: Writing (draft being written), Stopped (review stopped).",
+    );
+    expect(several).not.toContain("Archived");
+
+    const many = render(
+      "guided",
+      false,
+      inputs(
+        app("Followed", 25, { status: "approved", runCount: 1 }),
+        app("A", 24),
+        app("B", 23),
+        app("C", 22),
+        app("D", 21),
+        app("E", 20),
+      ),
+    );
+    expect(many).toContain(
+      "A (review not started), B (review not started), C (review not started), and 2 more.",
+    );
+    // The line sits under Download it, the step still open, not under the ticked review step.
+    expect(many.indexOf("Your other applications")).toBeGreaterThan(many.indexOf("Download it"));
+  });
+
+  it("stays done when a new job follows the first download", () => {
+    const inputs: GettingStartedInputs = {
+      evidence: documents(1),
+      legacyEvidenceSourceCount: 0,
+      profile: { kind: "reviewed", version: 1 },
+      applications: {
+        status: "ready",
+        applications: [
+          application({ id: "old", status: "exported", exportCount: 1 }),
+          application({ id: "new", name: "New", updatedAt: "2026-11-30T00:00:00.000Z" }),
+        ],
+      },
+    };
+    expect(gettingStartedView(guided, inputs).kind).toBe("complete");
+    expect(render("guided", true, inputs)).toContain("New: Start the review to get a first draft.");
+  });
+
   it("is absent when the host keeps no preference", () => {
     expect(renderToStaticMarkup(<GettingStarted inputs={empty} actions={noActions} />)).toBe("");
   });
