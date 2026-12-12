@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-
 import type { ContextSnapshot } from "@draft-loop/domain";
 import type { CrossEncoder, TextEmbedder } from "@draft-loop/embeddings";
 import type { JsonObject, ModelResponse } from "@draft-loop/providers";
@@ -9,6 +8,7 @@ import type {
   CanonicalCandidateProfileStoragePort,
 } from "@draft-loop/storage";
 import type { AccomplishmentLedgerStore } from "@draft-loop/storage/accomplishment-ledgers";
+import type { PlanSelectionSource } from "./application-plan-selection-input.js";
 
 import type {
   AuthorCvSelection,
@@ -71,6 +71,8 @@ export interface RunCvSelectionHook {
   readonly kept: (runId: string) => readonly MustIncludeEntry[] | undefined;
   /** The ledger's entries the CV may use, for omission identity (#3581). */
   readonly ledgerEntries: (runId: string) => readonly LedgerOmissionEntry[] | undefined;
+  /** The selection and its entries, for the plan's own view of it (#3792). */
+  readonly forPlan?: (runId: string) => PlanSelectionSource | undefined;
 }
 
 export interface RunCvSelectionHookDependencies {
@@ -222,6 +224,7 @@ export function runCvSelectionHook(
     mustInclude: (runId) => inputs.get(runId)?.mustInclude,
     kept: (runId) => inputs.get(runId)?.kept,
     ledgerEntries: (runId) => inputs.get(runId)?.ledgerEntries,
+    forPlan: (runId) => inputs.get(runId)?.plan,
     select: (runId, call, signal) => {
       const pending = done.get(runId);
       if (pending !== undefined) return pending.then(() => undefined);

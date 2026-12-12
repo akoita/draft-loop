@@ -34,7 +34,11 @@ import {
   normalizeApplicationPlanReviewOutput,
   planReviewDiagnostics,
 } from "./application-plan-review-output.js";
-import { authorPromptSupportsApplicationPlan } from "./author-adjudication.js";
+import { planCvSelection, planSelectionInstructions } from "./application-plan-selection-input.js";
+import {
+  authorPromptPlansFromSelection,
+  authorPromptSupportsApplicationPlan,
+} from "./author-adjudication.js";
 import { createAuthorEvidenceAliases } from "./author-evidence-aliases.js";
 import {
   authorPromptCacheLifetime,
@@ -315,6 +319,29 @@ export function createProviderApplicationPlanner(
     return error;
   };
 
+  /**
+   * The selection as the plan calls read it (#3792), with the instructions that state it; nothing
+   * on an author version that does not state it, or for a run without a selection.
+   */
+  const selectionPlan = (request: ApplicationPlanRequest) => {
+    let stated = false;
+    try {
+      stated = authorPromptPlansFromSelection(
+        request.context.modelConfiguration.author.promptTemplateVersion,
+      );
+    } catch {
+      stated = false;
+    }
+    const source = stated ? deps.cvSelection?.forPlan?.(request.runId) : undefined;
+    const view =
+      source === undefined
+        ? undefined
+        : planCvSelection(source, request.retrievedEvidence ?? [], request.context.requirements);
+    return view === undefined
+      ? { instructions: "", input: {} }
+      : { instructions: planSelectionInstructions, input: { selectionPlan: view } };
+  };
+
   const reviewPlan = async (
     request: ApplicationPlanRequest & { readonly plan: ApplicationPlan },
   ): Promise<AgentExecution<ApplicationPlanReview>> => {
@@ -355,11 +382,12 @@ export function createProviderApplicationPlanner(
     plan: async (request) => {
       await select(request);
       try {
+        const selected = selectionPlan(request);
         const { response, output } = await call(
           "author",
           afterSelection(request),
-          applicationPlanSystemPrompt,
-          {},
+          `${applicationPlanSystemPrompt}${selected.instructions}`,
+          selected.input,
           planSchema(request),
           "application_plan",
         );
@@ -379,8 +407,12 @@ export function createProviderApplicationPlanner(
       const { response, output } = await call(
         "author",
         request,
-        applicationPlanRevisionSystemPrompt,
-        { applicationPlan: request.plan, planReview: request.review },
+        `${applicationPlanRevisionSystemPrompt}${selectionPlan(request).instructions}`,
+        {
+          applicationPlan: request.plan,
+          planReview: request.review,
+          ...selectionPlan(request).input,
+        },
         planSchema(request),
         "application_plan",
       );
