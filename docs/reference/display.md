@@ -72,11 +72,28 @@ The current step has one button that opens the right screen. **Hide the
 guide** folds the list to one line that names the next step, and **Show the
 guide** brings it back.
 
-The guide ends with your first downloaded CV, from any application. The list
-becomes one line that says every step is done, with a **New application**
-button, and a new job never reopens it. Once you hide that line, Home keeps
-one hint line with the next step, such as "Acme: the CV is approved. Pick a
-template and export it."
+The guide ends with your first downloaded CV, from any application, and a new
+job never reopens it. What Home shows in its place depends on what waits:
+
+| After the first download | Home shows                                                     |
+| ------------------------ | -------------------------------------------------------------- |
+| An application waits     | **Next for you**, below                                        |
+| Nothing waits            | One line that says every step is done, with **New application** |
+| You hid that line        | One hint line with the next step                               |
+
+## Next for you
+
+Once a CV is downloaded, Home lists the applications whose next move is yours.
+Guided, Simple and people who have not chosen see it. Show everything does not.
+
+- **Rows.** One per application, most recent first, three at most. Each shows
+  the application's status chip, what to do, and **Open**.
+- **What counts.** A first review to start, a draft to decide on, a review
+  that stopped, or an approved CV to download.
+- **Left out.** Drafts being written and downloaded CVs, counted in one line.
+- **Show all in Applications** turns on the list's **Needs you** filter.
+
+The strip disappears when no application waits.
 
 Guided also puts one line at the top of Career evidence, Career profile, New
 application and the CV review. It says what to do on that screen. Once a CV

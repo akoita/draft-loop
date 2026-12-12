@@ -213,6 +213,11 @@ msgstr "{0, plural, one {(# failed)} other {(# failed)}}"
 msgid "{0, plural, one {{roleLabel} profile} other {{roleLabel} profiles}}"
 msgstr "{0, plural, one {{roleLabel} profile} other {{roleLabel} profiles}}"
 
+#. placeholder {0}: view.waiting
+#: packages/ui/src/next-for-you.tsx
+msgid "{0, plural, one {# application} other {# applications}}"
+msgstr "{0, plural, one {# application} other {# applications}}"
+
 #. placeholder {0}: blocking.length
 #: packages/ui/src/review-footer.tsx
 msgid "{0, plural, one {# blocking finding needs a decision} other {# blocking findings need a decision}}"
@@ -242,6 +247,16 @@ msgstr "{0, plural, one {# brief version} other {# brief versions}}"
 #: packages/ui/src/simple-path-taken-out.tsx
 msgid "{0, plural, one {# claim taken out because no document shows it} other {# claims taken out because no document shows them}}"
 msgstr "{0, plural, one {# claim taken out because no document shows it} other {# claims taken out because no document shows them}}"
+
+#. placeholder {0}: view.downloaded
+#: packages/ui/src/next-for-you.tsx
+msgid "{0, plural, one {# downloaded} other {# downloaded}}"
+msgstr "{0, plural, one {# downloaded} other {# downloaded}}"
+
+#. placeholder {0}: view.writing
+#: packages/ui/src/next-for-you.tsx
+msgid "{0, plural, one {# draft being written} other {# drafts being written}}"
+msgstr "{0, plural, one {# draft being written} other {# drafts being written}}"
 
 #. placeholder {0}: counts.exports
 #: packages/ui/src/application-import-model.ts
@@ -6326,6 +6341,10 @@ msgstr "New store folder name"
 msgid "next"
 msgstr "next"
 
+#: packages/ui/src/next-for-you.tsx
+msgid "Next for you"
+msgstr "Next for you"
+
 #: packages/ui/src/run-stage-track.tsx
 msgid "Next round"
 msgstr "Next round"
@@ -6892,6 +6911,10 @@ msgstr "Not known"
 msgid "not linked to candidate materials"
 msgstr "not linked to candidate materials"
 
+#: packages/ui/src/next-for-you.tsx
+msgid "Not listed, nothing to do there: {list}."
+msgstr "Not listed, nothing to do there: {list}."
+
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Not named in the job posting"
 msgstr "Not named in the job posting"
@@ -7196,6 +7219,7 @@ msgstr "open"
 #: packages/ui/src/activity-notices.tsx
 #: packages/ui/src/home-applications-view.tsx
 #: packages/ui/src/home.tsx
+#: packages/ui/src/next-for-you.tsx
 #: packages/ui/src/profile-issue-bulk-status.tsx
 #: packages/ui/src/profile.tsx
 msgid "Open"
@@ -7206,6 +7230,10 @@ msgstr "Open"
 #: packages/ui/src/home.tsx
 msgid "Open {0}"
 msgstr "Open {0}"
+
+#: packages/ui/src/next-for-you.tsx
+msgid "Open {name}"
+msgstr "Open {name}"
 
 #: apps/web/src/operator-trace.tsx
 msgid "Open a run from its feedback note with View the run's trace, or type the ids from the note's context. Steps, models, errors, tokens and cost only: never what the member wrote. Each read is written to the audit log."
@@ -9805,6 +9833,10 @@ msgstr "Show {0}"
 #: packages/ui/src/coverage-panel.tsx
 msgid "show all"
 msgstr "show all"
+
+#: packages/ui/src/next-for-you.tsx
+msgid "Show all in Applications"
+msgstr "Show all in Applications"
 
 #: packages/ui/src/review-footer.tsx
 msgid "Show approval and export controls"

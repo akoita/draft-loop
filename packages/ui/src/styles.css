@@ -12200,6 +12200,16 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   color: var(--text-2);
 }
 
+/* Next for you (#3821) reuses the guide's frame; a row leads with its application's chip. */
+.next-for-you-row .home-chip {
+  flex: none;
+}
+
+.next-for-you .next-for-you-rest {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
 /* The one-line hint on each guided screen (#2792). */
 .screen-hint {
   display: flex;

@@ -117,6 +117,7 @@ export const frenchHelpGuide: HelpGuide = {
       paragraphs: [
         "Dans les Réglages, Affichage propose trois choix. Guidé montre une chose à faire à la fois, Simple montre le parcours de base, et Tout afficher ouvre toutes les options.",
         "Les choix techniques, comme les modèles, se trouvent sous Options avancées en bas d’une carte. Le parcours de base n’en a jamais besoin.",
+        "Après votre premier CV téléchargé, l’Accueil affiche Pour vous maintenant : les candidatures qui attendent une relecture, une nouvelle relecture ou un téléchargement. Tout afficher dans Candidatures filtre la liste sur celles-ci.",
       ],
       keywords: [
         "réglages",

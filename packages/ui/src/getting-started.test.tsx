@@ -328,7 +328,11 @@ describe("the guide on Home", () => {
         applications: { status: "ready", applications: [again] },
       }).kind,
     ).toBe("complete");
-    expect(render("guided", true, inputs)).toContain("New: Start the review to get a first draft.");
+    // Next for you takes the guide's place and names the new job.
+    const html = render("guided", true, inputs);
+    expect(html).toContain("Next for you");
+    expect(html).toContain("<strong>New</strong>");
+    expect(html).toContain("Start the review to get a first draft.");
   });
 
   it("is absent when the host keeps no preference", () => {
