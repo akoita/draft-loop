@@ -6219,6 +6219,10 @@ msgstr "Needs review"
 msgid "Needs review: {0}"
 msgstr "Needs review: {0}"
 
+#: packages/client-core/src/home-list-model.ts
+msgid "Needs you"
+msgstr "Needs you"
+
 #: packages/ui/src/run-comparison-facts.ts
 msgid "Neither run used a career profile version"
 msgstr "Neither run used a career profile version"
@@ -6437,6 +6441,10 @@ msgstr "No agent is connected yet. Connect one below."
 #: packages/ui/src/home.tsx
 msgid "No application matches this search or filter."
 msgstr "No application matches this search or filter."
+
+#: packages/ui/src/home.tsx
+msgid "No application needs you right now."
+msgstr "No application needs you right now."
 
 #: apps/mobile/src/applications-screen.tsx
 msgid "No applications yet. Add one on the web, and it shows here."
@@ -9862,6 +9870,10 @@ msgstr "Show the draft line this claim comes from"
 #: packages/ui/src/getting-started.tsx
 msgid "Show the guide"
 msgstr "Show the guide"
+
+#: packages/ui/src/getting-started.tsx
+msgid "Show the ones that need you"
+msgstr "Show the ones that need you"
 
 #: packages/ui/src/coverage-panel.tsx
 msgid "Show this block in the draft"

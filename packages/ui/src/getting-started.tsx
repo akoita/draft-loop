@@ -10,6 +10,7 @@ import {
   gettingStartedView,
 } from "./getting-started-model.js";
 import { helpSectionForStage, useHelpSection } from "./help-context.js";
+import { applicationNeedsYou } from "./home-list-model.js";
 import {
   applicationStageAction,
   applicationStageLabel,
@@ -24,6 +25,8 @@ export interface GettingStartedActions {
   /** Absent when the host cannot create applications; the step then shows no button. */
   readonly onNewApplication?: (() => void) | undefined;
   readonly onOpenApplication: (application: ApplicationSummaryView) => void;
+  /** Opens the Applications list on its Needs you filter; absent hides the link. */
+  readonly onShowNeedsYou?: (() => void) | undefined;
 }
 
 /** The step's detail, led by the application's name when the step opens one. */
@@ -244,7 +247,19 @@ export function GettingStarted({
                   <p>{stepDetail(step)}</p>
                 )}
                 {namesOthers ? (
-                  <p className="getting-started-others">{othersLine(view.others)}</p>
+                  <p className="getting-started-others">
+                    {othersLine(view.others)}{" "}
+                    {actions.onShowNeedsYou !== undefined &&
+                    view.others.some(({ application }) => applicationNeedsYou(application)) ? (
+                      <button
+                        type="button"
+                        className="link-action"
+                        onClick={actions.onShowNeedsYou}
+                      >
+                        {t`Show the ones that need you`}
+                      </button>
+                    ) : null}
+                  </p>
                 ) : null}
               </div>
               {action === undefined ? null : (

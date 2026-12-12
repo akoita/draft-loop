@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ApplicationSummaryView } from "./application-contract.js";
 import {
+  applicationNeedsYou,
   applicationQueryNarrows,
   applicationStatusCounts,
   applicationStatusFilterLabel,
@@ -136,6 +137,7 @@ describe("application query", () => {
   it("counts each status chip under the current search", () => {
     expect(applicationStatusCounts(all, "")).toEqual({
       all: 4,
+      "needs-you": 3,
       collecting: 0,
       drafting: 1,
       "in-review": 2,
@@ -144,12 +146,30 @@ describe("application query", () => {
     });
     expect(applicationStatusCounts(all, "engineer")).toEqual({
       all: 2,
+      "needs-you": 1,
       collecting: 0,
       drafting: 0,
       "in-review": 1,
       approved: 0,
       exported: 1,
     });
+  });
+
+  it("keeps under Needs you only the applications whose next move is the person's", () => {
+    const stage = (overrides: Partial<ApplicationSummaryView>) =>
+      applicationNeedsYou(application({ status: "collecting", ...overrides }));
+    expect(stage({})).toBe(true);
+    expect(stage({ status: "drafting", runCount: 1 })).toBe(false);
+    expect(stage({ status: "in-review", runCount: 1 })).toBe(true);
+    expect(stage({ status: "drafting", runCount: 1, latestRunEnded: true })).toBe(true);
+    expect(stage({ status: "approved", runCount: 1 })).toBe(true);
+    expect(stage({ status: "approved", runCount: 1, exportCount: 1 })).toBe(false);
+    expect(stage({ status: "exported", runCount: 1, exportCount: 1 })).toBe(false);
+    expect(applicationStatusFilterLabel("needs-you")).toBe("Needs you");
+    expect(isApplicationStatusFilter("needs-you")).toBe(true);
+    expect(
+      ids(queryApplications(all, { ...defaultApplicationListQuery, status: "needs-you" })),
+    ).toEqual(["northwind", "kestrel", "societe"]);
   });
 
   it("says when a query narrows the list", () => {

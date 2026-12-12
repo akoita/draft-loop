@@ -528,10 +528,15 @@ With more than six applications, Home shows a toolbar above the list:
 | Control      | What it does                                                                               |
 | ------------ | ------------------------------------------------------------------------------------------ |
 | Search       | Keeps applications whose name holds every word typed, ignoring case and accents            |
-| Status chips | All, Collecting inputs, Drafting, In review, Approved or Exported, each with its count     |
+| Status chips | All, Needs you, Collecting inputs, Drafting, In review, Approved or Exported, with counts  |
 | Sort         | Last activity (the default), Name (A to Z), Date created or Status                         |
 | View         | Cards, or List with one row per application and a "⋯" menu for Archive, Restore and Delete |
 
+- **Needs you** keeps the applications whose next move is yours: start the
+  first review, decide on a draft, start again after a review that stopped, or
+  download an approved CV. A draft being written and a downloaded CV are left
+  out. The Getting started guide links to it, and the toolbar then shows on a
+  short list too.
 - **Remembered.** View and sort are kept on this device in browser storage;
   they never reach the server. Search and status filter start empty each time.
 - **Archived applications** follow the same search, filter, sort and view
