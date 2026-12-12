@@ -11,7 +11,7 @@ Use this only when the candidate asks you to start a CV run for one application.
 2. Call `estimate_run` with its id. Tell the candidate what one run reserves, what remains of this connection's monthly limit, and the run's round limit. If `writer_recall_note` is not null, tell them what it says in full: it is a recorded result about the chosen writer, not a prediction, and it blocks nothing.
 3. If `within_cap` is false, stop: say the cap is spent until next month, or the candidate raises this agent's limit in Redakloop's Settings > Agents.
 4. Ask the candidate to confirm. Start nothing without a clear yes.
-5. Call `start_cv_run` once. Never call it again for the same request, even after an error that looks temporary; tell the candidate instead.
+5. Call `start_cv_run` once, and keep the `operation_id` it answers. If its answer is lost or an error says to retry, call it again with the same `application_id` and that `operation_id`: it returns the run already started instead of starting another. Never call it again without the `operation_id` for the same request.
 6. Say the run drafts and critiques on its own, and that they approve the draft and decide findings in Redakloop. To follow it, call `get_run_status` with the run id.
 
 When `start_cv_run` says the requirements are not reviewed, tell the candidate to review the job's requirements in Redakloop first.

@@ -1008,3 +1008,4 @@ export function assertNoRetrievalRegression(report: RetrievalBenchmarkReport): v
   }
 }
 export * from "./case-pack-scorer.js";
+export * from "./omission-review-replay.js";

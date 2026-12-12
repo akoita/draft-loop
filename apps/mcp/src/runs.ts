@@ -34,6 +34,8 @@ export interface AgentRunEstimate {
 }
 
 export interface AgentStartedRun {
+  /** The start's operation id: send it again to retry this start without starting a second run. */
+  readonly operation_id: string;
   readonly application_id: string;
   readonly run_id: string;
   readonly state: string;
@@ -44,7 +46,7 @@ export interface AgentStartedRun {
 
 export interface RunsApi {
   estimate(applicationId?: string): Promise<AgentRunEstimate>;
-  start(applicationId: string): Promise<AgentStartedRun>;
+  start(applicationId: string, operationId?: string): Promise<AgentStartedRun>;
 }
 
 interface EstimateBody {
@@ -91,6 +93,29 @@ function pathId(id: string): string {
     ]);
   }
   return encodeURIComponent(id);
+}
+
+/** What the API accepts as an Idempotency-Key, so a client's operation id passes unchanged. */
+export const operationIdPattern = /^[A-Za-z0-9._:-]{8,128}$/u;
+
+/**
+ * A retried start (#3790): the operation id is the API's Idempotency-Key, so a retry of a start
+ * whose answer was lost returns the first run and reserves nothing more. A key reused for another
+ * application or brief is refused, and a start still running elsewhere is retried shortly.
+ */
+function replayFinal(error: unknown): never {
+  if (error instanceof WorkJournalApiError && error.code === "idempotency_conflict") {
+    throw new WorkJournalApiError(
+      "operation_changed",
+      "This operation_id already started a run for another application or job requirements version. Retry only with the same application; a new start, when the candidate asks for one, takes a new operation_id.",
+      ["operation_id"],
+      false,
+    );
+  }
+  if (error instanceof WorkJournalApiError && error.code === "idempotency_in_progress") {
+    throw new WorkJournalApiError(error.code, error.message, error.fields, true);
+  }
+  return capFinal(error);
 }
 
 /** A spent cap waits for next month, not a moment: the agent tells the candidate instead. */
@@ -144,7 +169,15 @@ export function createRunsApi(call: WorkspaceApiCall): RunsApi {
         writer_recall_note: writerRecallNoteText(body.writerRecall),
       };
     },
-    start: async (applicationId) => {
+    start: async (applicationId, operationId) => {
+      if (operationId !== undefined && !operationIdPattern.test(operationId)) {
+        throw new WorkJournalApiError(
+          "invalid_operation_id",
+          "operation_id must be 8 to 128 letters, digits, dots, underscores, colons or hyphens.",
+          ["operation_id"],
+        );
+      }
+      const operation = operationId ?? randomUUID();
       const application = (await call(`/applications/${pathId(applicationId)}`, {
         method: "GET",
       })) as ApplicationBody;
@@ -160,13 +193,14 @@ export function createRunsApi(call: WorkspaceApiCall): RunsApi {
       }
       const run = (await call("/runs", {
         method: "POST",
-        headers: { "content-type": "application/json", "idempotency-key": randomUUID() },
+        headers: { "content-type": "application/json", "idempotency-key": operation },
         body: JSON.stringify({
           applicationId: application.id,
           opportunityBrief: { briefId: brief.briefId, version: brief.latestVersion },
         }),
-      }).catch(capFinal)) as { readonly runId: string; readonly state: string };
+      }).catch(replayFinal)) as { readonly runId: string; readonly state: string };
       return {
+        operation_id: operation,
         application_id: application.id,
         run_id: run.runId,
         state: run.state,
@@ -183,7 +217,7 @@ export const estimateRunDescription =
   "Price a CV run on the workspace's current settings before starting one: the most credits it can need, its round limit, what remains of this agent token's monthly spend cap with what one run reserves against it, and writer_recall_note when the chosen writer scored below the recall bar in a recorded evaluation (tell the candidate; it blocks nothing). It starts nothing and costs nothing. Needs the runs:start scope.";
 
 export const startCvRunDescription =
-  "Start a CV run for one job application, on the job requirements the candidate reviewed, with the models they chose. It spends money: call estimate_run first, start a run only when the candidate asked for one, and never start the same run twice. It reserves the workspace's per-run cost limit against this token's monthly cap and is refused past it. The candidate approves the draft in Redakloop. Needs the runs:start scope.";
+  "Start a CV run for one job application, on the job requirements the candidate reviewed, with the models they chose. It spends money: call estimate_run first, start a run only when the candidate asked for one, and never start the same run twice. It reserves the workspace's per-run cost limit against this token's monthly cap and is refused past it. The candidate approves the draft in Redakloop. Every start answers an operation_id: if a start's answer is lost, call again with the same application_id and that operation_id, which returns the run it started instead of starting another; a new run the candidate asks for takes no operation_id or a new one. Needs the runs:start scope.";
 
 type Failure = (error: unknown) => {
   isError: boolean;
@@ -243,8 +277,18 @@ export function registerRunTools(server: McpServer, api: RunsApi, failure: Failu
     {
       title: "Start a CV run",
       description: startCvRunDescription,
-      inputSchema: z.object({ application_id: applicationId }),
+      inputSchema: z.object({
+        application_id: applicationId,
+        operation_id: z
+          .string()
+          .regex(operationIdPattern)
+          .optional()
+          .describe(
+            "Only to retry a start whose answer was lost: the operation_id that start answered or that you chose for it. Omit it for a new run.",
+          ),
+      }),
       outputSchema: z.object({
+        operation_id: z.string(),
         application_id: z.string(),
         run_id: z.string(),
         state: z.string(),
@@ -259,9 +303,9 @@ export function registerRunTools(server: McpServer, api: RunsApi, failure: Failu
         openWorldHint: false,
       },
     },
-    async ({ application_id }) => {
+    async ({ application_id, operation_id }) => {
       try {
-        return answer({ ...(await api.start(application_id)) });
+        return answer({ ...(await api.start(application_id, operation_id)) });
       } catch (error) {
         return failure(error);
       }
