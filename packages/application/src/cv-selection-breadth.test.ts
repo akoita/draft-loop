@@ -56,8 +56,9 @@ describe("breadth pass budget (#3780)", () => {
     ]) {
       const requests = await breadthRequest(order, 60);
       expect(requests).toHaveLength(1);
-      const pairs = (requests[0]?.input as { pairs: { requirementId: string; chunkId: string }[] })
-        .pairs;
+      const pairs =
+        (requests[0]?.input as { pairs: { requirementId: string; chunkId: string }[] } | undefined)
+          ?.pairs ?? [];
       expect(pairs).toHaveLength(maximumGradedPairs);
       expect(perRequirement(pairs)).toEqual({ "r-a": 32, "r-b": 32, "r-c": 32 });
       const keys = pairs.map(({ requirementId, chunkId }) => `${requirementId}/${chunkId}`);
@@ -109,7 +110,7 @@ describe("breadth pass budget (#3780)", () => {
       requirements: [critical("r-a")],
       call,
     });
-    const pairs = (requests[0]?.input as { pairs: { chunkId: string }[] }).pairs;
+    const pairs = (requests[0]?.input as { pairs: { chunkId: string }[] } | undefined)?.pairs ?? [];
     expect(pairs.map(({ chunkId }) => chunkId)).toEqual(["entry-3"]);
     const failed = await selectionBreadthPass({
       graded,
