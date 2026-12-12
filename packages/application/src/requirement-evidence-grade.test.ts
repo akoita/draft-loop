@@ -149,6 +149,7 @@ describe("requirement-evidence grade", () => {
       status: "graded",
       instructionsVersion: "evidence-grade-v1",
       gradedPairs: 2,
+      completeness: "partial",
     });
     expect(graded.entries[0]?.candidates[0]).toMatchObject({
       chunkId: "lead",
