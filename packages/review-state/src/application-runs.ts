@@ -11,6 +11,12 @@ import {
 } from "@draft-loop/ui/application-run-list";
 
 const maximumModelLength = 200;
+/**
+ * How many runs' snapshots are read at once. A cold list read them one by one, about a second
+ * each, so opening an application with many runs took 20 seconds; a few at a time keeps well
+ * inside the API's database pool.
+ */
+export const applicationRunReadConcurrency = 4;
 /** The most rows and model pairs each cache keeps; the oldest entries go first. */
 export const maximumCachedApplicationRuns = 500;
 
@@ -98,16 +104,26 @@ export function createApplicationRunRowsReader(
       })),
       latestRunId,
     ).slice(0, maximumApplicationRuns);
-    const read: ApplicationRunInput[] = [];
-    for (const summary of newest) {
-      const row = await rowFor(
-        root,
-        summary.runId,
-        updatedAt.get(summary.runId) ?? "",
-        summary.latest,
-      );
-      if (row !== undefined) read.push(row);
-    }
+    const rowsRead: (ApplicationRunInput | undefined)[] = new Array(newest.length);
+    let next = 0;
+    const readNext = async (): Promise<void> => {
+      while (next < newest.length) {
+        const index = next;
+        next += 1;
+        const summary = newest[index];
+        if (summary === undefined) continue;
+        rowsRead[index] = await rowFor(
+          root,
+          summary.runId,
+          updatedAt.get(summary.runId) ?? "",
+          summary.latest,
+        );
+      }
+    };
+    await Promise.all(
+      Array.from({ length: Math.min(applicationRunReadConcurrency, newest.length) }, readNext),
+    );
+    const read = rowsRead.filter((row): row is ApplicationRunInput => row !== undefined);
     return (
       normalizeApplicationRuns(
         markChosenRun(orderApplicationRuns(read, latestRunId), application.chosenRun?.runId),
