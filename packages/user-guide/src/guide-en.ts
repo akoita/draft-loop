@@ -109,6 +109,7 @@ export const englishHelpGuide: HelpGuide = {
       paragraphs: [
         "In Settings, Display offers three choices. Guided shows one thing to do at a time, Simple shows the basic path, and Show everything opens every option.",
         "Technical choices, such as models, sit under Advanced options at the bottom of a card. You never need them for the basic path.",
+        "After your first downloaded CV, Home shows Next for you: the applications that wait for a review, a new review or a download. Show all in Applications filters the list to them.",
       ],
       keywords: ["settings", "guided", "simple", "advanced", "options", "language", "theme"],
       screenshot: { alt: "Settings, Display: Guide me step by step, Simple and Show everything." },

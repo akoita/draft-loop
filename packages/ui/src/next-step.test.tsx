@@ -6,8 +6,11 @@ import type { CareerEvidenceStatus } from "./career-evidence.js";
 import { DisplayPreferenceProvider } from "./display-preference.js";
 import { GettingStarted } from "./getting-started.js";
 import { gettingStartedView } from "./getting-started-model.js";
+import { nextForYouView } from "./next-for-you-model.js";
 import {
   applicationCardStatus,
+  applicationStage,
+  applicationStageAction,
   type NextStepInputs,
   type NextStepStage,
   nextStep,
@@ -70,6 +73,8 @@ const table: readonly {
   readonly sentence: string;
   /** The Getting started step that is current, or null when every step is done. */
   readonly guideStep: string | null;
+  /** The applications Next for you lists in the guide's place, in order; absent for no strip. */
+  readonly strip?: readonly string[];
 }[] = [
   {
     name: "no documents",
@@ -160,6 +165,7 @@ const table: readonly {
     stage: "done",
     sentence: "New: The CV is downloaded.",
     guideStep: null,
+    strip: ["Old"],
   },
   {
     // The first journey is done for good: a new job never reopens the guide (#3819).
@@ -171,6 +177,7 @@ const table: readonly {
     stage: "start-review",
     sentence: "New: Start the review to get a first draft.",
     guideStep: null,
+    strip: ["New"],
   },
   {
     name: "archived downloaded, newer in review",
@@ -187,6 +194,20 @@ const table: readonly {
     stage: "reviewing",
     sentence: "New: Read the draft, accept or reject each finding",
     guideStep: null,
+    strip: ["New"],
+  },
+  {
+    name: "downloaded, with a draft being written and two that wait",
+    inputs: withApps(
+      application({ id: "done", name: "Done", status: "exported", exportCount: 1, ...newer }),
+      application({ id: "writing", name: "Writing", status: "drafting", runCount: 1 }),
+      application({ id: "approved", name: "Approved", status: "approved", runCount: 1, ...older }),
+      application({ id: "waiting", name: "Waiting", status: "in-review", runCount: 1 }),
+    ),
+    stage: "done",
+    sentence: "Done: The CV is downloaded.",
+    guideStep: null,
+    strip: ["Approved", "Waiting"],
   },
 ];
 
@@ -213,7 +234,8 @@ describe("the next step", () => {
       else expect(chip).not.toBe("Stopped");
     }
 
-    // Once the guide is hidden, its folded line or the Home hint says exactly the next step.
+    // Once the guide is hidden, its folded line or the Home hint says exactly the next step,
+    // unless Next for you has taken its place.
     const hint = renderToStaticMarkup(
       <DisplayPreferenceProvider
         value={{ preference: { mode: "guided", guideHidden: true }, choose: () => undefined }}
@@ -228,7 +250,21 @@ describe("the next step", () => {
         />
       </DisplayPreferenceProvider>,
     );
-    expect(hint).toContain(nextStepSentence(step));
+    if (row.strip === undefined) {
+      expect(hint).toContain(nextStepSentence(step));
+      expect(hint).not.toContain("Next for you");
+    } else {
+      // Next for you says each waiting application's move in the words every surface uses.
+      const view = nextForYouView({ mode: "guided", guideHidden: true }, row.inputs);
+      const rows = view.kind === "strip" ? view.rows : [];
+      expect(rows.map(({ application }) => application.name)).toEqual(row.strip);
+      for (const { application, stage } of rows) {
+        expect(stage).toBe(applicationStage(application));
+        expect(hint).toContain(`<strong>${application.name}</strong>`);
+        expect(hint).toContain(applicationStageAction(stage));
+        expect(hint).toContain(applicationCardStatus(application).label);
+      }
+    }
   });
 
   it("follows no archived application or one without a job", () => {

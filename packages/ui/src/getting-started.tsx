@@ -11,6 +11,8 @@ import {
 } from "./getting-started-model.js";
 import { helpSectionForStage, useHelpSection } from "./help-context.js";
 import { applicationNeedsYou } from "./home-list-model.js";
+import { NextForYou } from "./next-for-you.js";
+import { nextForYouView } from "./next-for-you-model.js";
 import {
   applicationStageAction,
   applicationStageLabel,
@@ -115,7 +117,8 @@ function stepAction(
  * The Getting started guide at the top of Home (#2791). Guided people see one numbered list from
  * their career story to a downloaded CV, each step ticked from the record's real state, with one
  * button on the current step. The review and download steps name the application they follow,
- * and one line names the others. People on the simple view get a one-line offer instead.
+ * and one line names the others. People on the simple view get a one-line offer instead. Once a
+ * CV was downloaded, Next for you lists the applications that wait in the guide's place.
  */
 export function GettingStarted({
   inputs,
@@ -130,6 +133,20 @@ export function GettingStarted({
   useHelpSection(loading ? null : helpSectionForStage(nextStep(inputs).stage));
   if (choose === undefined) return null;
   const view = gettingStartedView(preference, inputs);
+  // Once the first journey is done, the applications that wait take the guide's place (#3821).
+  const strip =
+    !loading && (view.kind === "hidden" || view.kind === "complete")
+      ? nextForYouView(preference, inputs)
+      : null;
+  if (strip?.kind === "strip") {
+    return (
+      <NextForYou
+        view={strip}
+        onOpenApplication={actions.onOpenApplication}
+        onShowNeedsYou={actions.onShowNeedsYou}
+      />
+    );
+  }
   // Guided keeps a line on Home once the guide is hidden or done, so it never looks like Simple.
   if (view.kind === "hidden") {
     // Guided keeps the next step on Home, worked out like every other guidance surface.
