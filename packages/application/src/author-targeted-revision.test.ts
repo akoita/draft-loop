@@ -812,7 +812,10 @@ describe("author prompt cli-author-v27 in a revision that runs past its page tar
     expect(inputOf(requests[1])?.pageFit?.blocks).toHaveLength(bulletCount - 1);
     expect(inputOf(requests[1])?.draftLength).toBeUndefined();
     expect(inputOf(requests[1])?.findings).toEqual([]);
-    expect(execution.output.sections[0]?.blocks).toHaveLength(bulletCount - 31);
+    // Of the 30 deletes offered, only those the page target needs are used (#3785).
+    const kept = execution.output.sections[0]?.blocks.length ?? 0;
+    expect(kept).toBeLessThan(bulletCount - 1);
+    expect(kept).toBeGreaterThan(bulletCount - 31);
     expect(execution.revisionMode).toBe("patch");
     // Two patches made this draft, so the first one's edits no longer describe the change.
     expect(execution.appliedEdits).toBeUndefined();
