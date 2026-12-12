@@ -161,6 +161,33 @@ const table: readonly {
     sentence: "New: The CV is downloaded.",
     guideStep: null,
   },
+  {
+    // The first journey is done for good: a new job never reopens the guide (#3819).
+    name: "older downloaded, newer without a run",
+    inputs: withApps(
+      application({ id: "old", name: "Old", status: "exported", exportCount: 1, ...older }),
+      application({ id: "new", name: "New", ...newer }),
+    ),
+    stage: "start-review",
+    sentence: "New: Start the review to get a first draft.",
+    guideStep: null,
+  },
+  {
+    name: "archived downloaded, newer in review",
+    inputs: withApps(
+      application({
+        id: "old",
+        status: "exported",
+        exportCount: 1,
+        archivedAt: "2026-11-01T00:00:00.000Z",
+        ...older,
+      }),
+      application({ id: "new", name: "New", status: "in-review", runCount: 1, ...newer }),
+    ),
+    stage: "reviewing",
+    sentence: "New: Read the draft, accept or reject each finding",
+    guideStep: null,
+  },
 ];
 
 describe("the next step", () => {

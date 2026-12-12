@@ -66,6 +66,20 @@ export function followedApplication(
   );
 }
 
+/**
+ * True once a CV was downloaded from any application, archived ones included. The first journey
+ * is then done for good (#3819): a new job never sends the person back into Getting started.
+ */
+export function firstJourneyDone(state: HomeApplicationsState): boolean {
+  return (
+    state.status === "ready" &&
+    state.applications.some(
+      // A download counts even when a newer review of the same application is going on.
+      (application) => application.exportCount > 0 || applicationStage(application) === "done",
+    )
+  );
+}
+
 export function hasCareerEvidence(inputs: NextStepInputs): boolean {
   if (inputs.legacyEvidenceSourceCount > 0) return true;
   return inputs.evidence.kind === "selected" && inputs.evidence.sourceCount > 0;
@@ -110,6 +124,24 @@ export function applicationStageAction(stage: ApplicationStage): string {
       return t`The CV is approved. Pick a template and export it.`;
     case "done":
       return t`The CV is downloaded. Select New application for your next job.`;
+  }
+}
+
+/** An application's stage in a few words, for a line that names several applications. */
+export function applicationStageLabel(stage: ApplicationStage): string {
+  switch (stage) {
+    case "start-review":
+      return t`review not started`;
+    case "drafting":
+      return t`draft being written`;
+    case "reviewing":
+      return t`waiting for your review`;
+    case "review-ended":
+      return t`review stopped`;
+    case "export":
+      return t`approved, not downloaded`;
+    case "done":
+      return t`downloaded`;
   }
 }
 

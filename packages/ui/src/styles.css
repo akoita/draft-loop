@@ -12194,6 +12194,12 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   font-size: var(--text-sm);
 }
 
+/* The other open applications, under the step still open (#3819). */
+.getting-started-text .getting-started-others {
+  margin-top: var(--space-1);
+  color: var(--text-2);
+}
+
 /* The one-line hint on each guided screen (#2792). */
 .screen-hint {
   display: flex;

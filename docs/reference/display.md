@@ -64,12 +64,18 @@ approved application does not tick them for a newer one. When that
 application's last review stopped or ran out of budget, step 4 says to start a
 new review from **Run details**.
 
+With several applications, one line under the open step names the others with
+their state, such as "Globex (review stopped)". It names three and counts the
+rest.
+
 The current step has one button that opens the right screen. **Hide the
 guide** folds the list to one line that names the next step, and **Show the
-guide** brings it back. Once the application you worked on last is downloaded,
-the list becomes one line that says every step is done, with a **New
-application** button for the next job. Once you hide that line, Home keeps one
-hint line with the next step, such as "Acme: the CV is approved. Pick a
+guide** brings it back.
+
+The guide ends with your first downloaded CV, from any application. The list
+becomes one line that says every step is done, with a **New application**
+button, and a new job never reopens it. Once you hide that line, Home keeps
+one hint line with the next step, such as "Acme: the CV is approved. Pick a
 template and export it."
 
 Guided also puts one line at the top of Career evidence, Career profile, New
