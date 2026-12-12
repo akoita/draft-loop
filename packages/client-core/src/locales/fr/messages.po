@@ -6213,6 +6213,10 @@ msgstr "À relire"
 msgid "Needs review: {0}"
 msgstr "À relire : {0}"
 
+#: packages/client-core/src/home-list-model.ts
+msgid "Needs you"
+msgstr "À faire"
+
 #: packages/ui/src/run-comparison-facts.ts
 msgid "Neither run used a career profile version"
 msgstr "Aucune des deux exécutions n’a utilisé de version du profil professionnel"
@@ -6431,6 +6435,10 @@ msgstr "Aucun agent n’est encore connecté. Connectez-en un ci-dessous."
 #: packages/ui/src/home.tsx
 msgid "No application matches this search or filter."
 msgstr "Aucune candidature ne correspond à cette recherche ou à ce filtre."
+
+#: packages/ui/src/home.tsx
+msgid "No application needs you right now."
+msgstr "Aucune candidature n’attend votre action pour le moment."
 
 #: apps/mobile/src/applications-screen.tsx
 msgid "No applications yet. Add one on the web, and it shows here."
@@ -9856,6 +9864,10 @@ msgstr "Afficher la ligne de l’ébauche d’où vient cette affirmation"
 #: packages/ui/src/getting-started.tsx
 msgid "Show the guide"
 msgstr "Afficher le guide"
+
+#: packages/ui/src/getting-started.tsx
+msgid "Show the ones that need you"
+msgstr "Afficher celles qui attendent votre action"
 
 #: packages/ui/src/coverage-panel.tsx
 msgid "Show this block in the draft"

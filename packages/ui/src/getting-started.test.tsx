@@ -269,6 +269,23 @@ describe("the guide on Home", () => {
       "Your other applications: Writing (draft being written), Stopped (review stopped).",
     );
     expect(several).not.toContain("Archived");
+    // The link to the Needs you filter shows only where the host offers it and one waits.
+    expect(several).not.toContain("Show the ones that need you");
+    const linked = (...applications: ApplicationSummaryView[]) =>
+      renderToStaticMarkup(
+        <DisplayPreferenceProvider value={{ preference: guided, choose: () => {} }}>
+          <GettingStarted
+            inputs={inputs(...applications)}
+            actions={{ ...noActions, onShowNeedsYou: () => undefined }}
+          />
+        </DisplayPreferenceProvider>,
+      );
+    expect(
+      linked(app("Followed", 25), app("Stopped", 21, { runCount: 1, latestRunEnded: true })),
+    ).toContain("Show the ones that need you");
+    expect(
+      linked(app("Followed", 25), app("Writing", 22, { status: "drafting", runCount: 1 })),
+    ).not.toContain("Show the ones that need you");
 
     const many = render(
       "guided",

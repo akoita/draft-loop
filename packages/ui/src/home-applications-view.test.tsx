@@ -84,6 +84,27 @@ describe("applications toolbar", () => {
     expect(html).toContain('In review<span class="numeric">1</span>');
   });
 
+  it("keeps under Needs you the applications whose next move is the person's", () => {
+    const html = render(seven, {
+      initialApplicationQuery: { search: "", status: "needs-you", sort: "name" },
+    });
+    expect(html).toContain('aria-pressed="true">Needs you<span class="numeric">2</span>');
+    // In review and approved wait for the person; drafts being written and a download do not.
+    expect(namesInOrder(html)).toEqual([
+      "Employer 6 · Engineer",
+      "Northwind Bank · Platform Engineer",
+    ]);
+  });
+
+  it("shows the toolbar on a short list while Needs you is on, and says when nothing waits", () => {
+    const html = render(seven.slice(1, 4), {
+      initialApplicationQuery: { search: "", status: "needs-you", sort: "activity" },
+    });
+    expect(html).toContain('aria-pressed="true">Needs you<span class="numeric">0</span>');
+    expect(html).toContain("No application needs you right now.");
+    expect(html).toContain("Clear search and filter");
+  });
+
   it("applies the search, status filter and sort it starts with", () => {
     const html = render(seven, {
       initialApplicationQuery: { search: "engineer", status: "all", sort: "name" },

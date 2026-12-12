@@ -96,6 +96,7 @@ import { HostHomeEvidence } from "./host-panels.js";
 import { useInlineRename } from "./inline-rename.js";
 import { safeKnowledgeBaseDisplayName } from "./knowledge.js";
 import type { HostApplicationCapabilities, HostProfileCapabilities } from "./native.js";
+import { onNeedsYouRequest, requestNeedsYou } from "./needs-you-request.js";
 import { NewApplicationDialog } from "./new-application-form.js";
 import { applicationCardStatus } from "./next-step.js";
 import {
@@ -491,6 +492,15 @@ function ApplicationsList({
     () => initialQuery ?? { ...defaultApplicationListQuery, sort: stored.sort },
   );
   const [view, setView] = useState(() => initialView ?? stored.view);
+  const listTop = useRef<HTMLDivElement>(null);
+  useEffect(
+    () =>
+      onNeedsYouRequest(() => {
+        setQuery((current) => ({ ...current, search: "", status: "needs-you" }));
+        listTop.current?.scrollIntoView({ block: "nearest" });
+      }),
+    [],
+  );
   const changeQuery = (next: ApplicationListQuery) => {
     setQuery(next);
     if (next.sort !== query.sort) {
@@ -516,7 +526,9 @@ function ApplicationsList({
     applicationsByActivity(homeApplications(state.applications)),
   );
   // Below the threshold the panel is today's card grid, in activity order, with no toolbar.
-  const toolbar = showApplicationToolbar(active.length + archived.length);
+  // A guidance link can ask for Needs you on a short list; the toolbar then shows, to clear it.
+  const toolbar =
+    showApplicationToolbar(active.length + archived.length) || query.status === "needs-you";
   const shownQuery = toolbar ? query : defaultApplicationListQuery;
   const shownView = toolbar ? view : "cards";
   const shownActive = queryApplications(active, shownQuery);
@@ -631,6 +643,7 @@ function ApplicationsList({
         : group(shownActive, t`Applications`);
   return (
     <>
+      <div ref={listTop} />
       {toolbar ? (
         <ApplicationsToolbar
           query={query}
@@ -652,7 +665,11 @@ function ApplicationsList({
       {activeGroups}
       {narrowedToNothing ? (
         <div className="empty-state home-empty-applications" role="status">
-          <p>{t`No application matches this search or filter.`}</p>
+          <p>
+            {shownQuery.status === "needs-you" && shownQuery.search.trim() === ""
+              ? t`No application needs you right now.`
+              : t`No application matches this search or filter.`}
+          </p>
           <button
             className="button button-outline"
             type="button"
@@ -826,7 +843,13 @@ export function HomeView({
           <FirstRunQuestion />
           <GettingStarted
             inputs={{ evidence, legacyEvidenceSourceCount, profile, applications }}
-            actions={{ onManageEvidence, onManageProfile, onNewApplication, onOpenApplication }}
+            actions={{
+              onManageEvidence,
+              onManageProfile,
+              onNewApplication,
+              onOpenApplication,
+              onShowNeedsYou: requestNeedsYou,
+            }}
           />
 
           {/* Evidence first, then the profile built from it: one pipeline, not two choices. */}

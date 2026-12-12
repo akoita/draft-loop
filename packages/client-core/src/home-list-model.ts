@@ -2,7 +2,7 @@
  * Search, status filter and sort for the applications list on Home. Pure, so every order and
  * match is testable without a DOM; the list itself comes from the host unchanged.
  */
-import { applicationStatuses } from "@draft-loop/domain/application";
+import { applicationStage, applicationStatuses } from "@draft-loop/domain/application";
 import { t } from "@lingui/core/macro";
 import type { ApplicationStatus, ApplicationSummaryView } from "./application-contract.js";
 import { applicationStatusLabel, applicationsByActivity } from "./application-list-model.js";
@@ -17,15 +17,46 @@ export const applicationSortLabels = (): Readonly<Record<ApplicationSortOrder, s
   status: t`Status`,
 });
 
-export type ApplicationStatusFilter = "all" | ApplicationStatus;
+/** `needs-you` cuts across the statuses: every application whose next move is the person's. */
+export type ApplicationStatusFilter = "all" | "needs-you" | ApplicationStatus;
 
 export const applicationStatusFilters: readonly ApplicationStatusFilter[] = [
   "all",
+  "needs-you",
   ...applicationStatuses,
 ];
 
 export function applicationStatusFilterLabel(filter: ApplicationStatusFilter): string {
-  return filter === "all" ? t`All` : applicationStatusLabel(filter);
+  if (filter === "all") return t`All`;
+  return filter === "needs-you" ? t`Needs you` : applicationStatusLabel(filter);
+}
+
+/**
+ * True while the application's next move is the person's (#3820): start its first review, decide
+ * on a draft, start again after a review that stopped, or download an approved CV. A draft being
+ * written and a downloaded CV wait for nobody.
+ */
+export function applicationNeedsYou(
+  application: Pick<
+    ApplicationSummaryView,
+    "status" | "runCount" | "exportCount" | "latestRunEnded"
+  >,
+): boolean {
+  const stage = applicationStage({
+    status: application.status,
+    runCount: application.runCount,
+    exportCount: application.exportCount,
+    newestRunEnded: application.latestRunEnded === true,
+  });
+  return stage !== "drafting" && stage !== "done";
+}
+
+function matchesStatusFilter(
+  application: ApplicationSummaryView,
+  filter: ApplicationStatusFilter,
+): boolean {
+  if (filter === "all") return true;
+  return filter === "needs-you" ? applicationNeedsYou(application) : application.status === filter;
 }
 
 export interface ApplicationListQuery {
@@ -117,7 +148,7 @@ export function queryApplications(
   return sortApplications(
     applications.filter(
       (application) =>
-        (query.status === "all" || application.status === query.status) &&
+        matchesStatusFilter(application, query.status) &&
         matchesApplicationSearch(application, query.search),
     ),
     query.sort,
@@ -131,6 +162,7 @@ export function applicationStatusCounts(
 ): Readonly<Record<ApplicationStatusFilter, number>> {
   const counts: Record<ApplicationStatusFilter, number> = {
     all: 0,
+    "needs-you": 0,
     collecting: 0,
     drafting: 0,
     "in-review": 0,
@@ -141,6 +173,7 @@ export function applicationStatusCounts(
     if (!matchesApplicationSearch(application, search)) continue;
     counts.all += 1;
     counts[application.status] += 1;
+    if (applicationNeedsYou(application)) counts["needs-you"] += 1;
   }
   return counts;
 }
