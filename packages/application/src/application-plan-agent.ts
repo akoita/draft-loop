@@ -5,6 +5,7 @@ import type {
   ApplicationPlanRequest,
 } from "@draft-loop/orchestrator";
 import {
+  addBilledUsage,
   type JsonObject,
   type ModelRequest,
   type ModelResponse,
@@ -286,52 +287,93 @@ export function createProviderApplicationPlanner(
     selectionBills.delete(runId);
     return withBilledCall(execution, bill);
   };
+  /**
+   * The request with the selection's settled spend taken off what the run may still spend
+   * (#3787): the run's total does not hold it until the plan review records it, so without this
+   * the plan and its review were each priced against a remainder the selection already spent.
+   */
+  const afterSelection = <Request extends ApplicationPlanRequest>(request: Request): Request => {
+    const spent = selectionBills.get(request.runId)?.cost.estimatedUsd ?? 0;
+    return request.remainingCostUsd === undefined || spent === 0
+      ? request
+      : { ...request, remainingCostUsd: request.remainingCostUsd - spent };
+  };
+  /**
+   * A failed plan or review call carries the selection's bill, once, so the run counts it even
+   * when the call that would have recorded it never succeeds (#3787).
+   */
+  const withSelectionBillOnFailure = (runId: string, error: unknown): unknown => {
+    const bill = selectionBills.get(runId);
+    if (bill === undefined || typeof error !== "object" || error === null) return error;
+    try {
+      const earlier = (error as { readonly billed?: CvSelectionBill }).billed;
+      Object.assign(error, { billed: addBilledUsage(earlier, bill) });
+      selectionBills.delete(runId);
+    } catch {
+      // A frozen error keeps the bill for the review's record instead.
+    }
+    return error;
+  };
+
+  const reviewPlan = async (
+    request: ApplicationPlanRequest & { readonly plan: ApplicationPlan },
+  ): Promise<AgentExecution<ApplicationPlanReview>> => {
+    const { response, output } = await call(
+      "critic",
+      afterSelection(request),
+      applicationPlanReviewSystemPrompt,
+      { applicationPlan: request.plan },
+      () => applicationPlanReviewJsonSchema as JsonObject,
+      "application_plan_review",
+    );
+    const parsed = applicationPlanReviewSchema.safeParse(
+      normalizeApplicationPlanReviewOutput(output, request.plan),
+    );
+    if (!parsed.success) {
+      throw invalidPlan(
+        response,
+        "The critic returned an invalid plan review.",
+        planReviewDiagnostics(parsed.error.issues),
+      );
+    }
+    const issues = validateApplicationPlanReview(parsed.data, request.plan);
+    if (issues.length > 0) {
+      throw invalidPlan(
+        response,
+        "The critic returned an invalid plan review.",
+        issues.map(({ code, path }) => ({ code, path })),
+      );
+    }
+    return withSelectionBill(
+      request.runId,
+      responseExecution<ApplicationPlanReview>(response, parsed.data),
+    );
+  };
 
   return {
     applies: runPlansApplication,
     plan: async (request) => {
       await select(request);
-      const { response, output } = await call(
-        "author",
-        request,
-        applicationPlanSystemPrompt,
-        {},
-        planSchema(request),
-        "application_plan",
-      );
-      return responseExecution(response, parsePlan(response, output, request));
+      try {
+        const { response, output } = await call(
+          "author",
+          afterSelection(request),
+          applicationPlanSystemPrompt,
+          {},
+          planSchema(request),
+          "application_plan",
+        );
+        return responseExecution(response, parsePlan(response, output, request));
+      } catch (error) {
+        throw withSelectionBillOnFailure(request.runId, error);
+      }
     },
     review: async (request) => {
-      const { response, output } = await call(
-        "critic",
-        request,
-        applicationPlanReviewSystemPrompt,
-        { applicationPlan: request.plan },
-        () => applicationPlanReviewJsonSchema as JsonObject,
-        "application_plan_review",
-      );
-      const parsed = applicationPlanReviewSchema.safeParse(
-        normalizeApplicationPlanReviewOutput(output, request.plan),
-      );
-      if (!parsed.success) {
-        throw invalidPlan(
-          response,
-          "The critic returned an invalid plan review.",
-          planReviewDiagnostics(parsed.error.issues),
-        );
+      try {
+        return await reviewPlan(request);
+      } catch (error) {
+        throw withSelectionBillOnFailure(request.runId, error);
       }
-      const issues = validateApplicationPlanReview(parsed.data, request.plan);
-      if (issues.length > 0) {
-        throw invalidPlan(
-          response,
-          "The critic returned an invalid plan review.",
-          issues.map(({ code, path }) => ({ code, path })),
-        );
-      }
-      return withSelectionBill(
-        request.runId,
-        responseExecution<ApplicationPlanReview>(response, parsed.data),
-      );
     },
     revise: async (request) => {
       const { response, output } = await call(

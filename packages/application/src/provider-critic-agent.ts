@@ -52,7 +52,7 @@ import { entriesCarriedByDraft, entryStatedBy } from "./cv-selection-presence.js
 import * as providerArtifactInput from "./provider-artifact-input.js";
 import type { PreferredRequirementEvidence } from "./requirement-achievement-plan.js";
 import type { GradedRequirementEvidenceMap } from "./requirement-evidence-grade.js";
-import { responseExecution, withBilledCall } from "./response-execution.js";
+import { responseExecution, withBilledCall, withEarlierBill } from "./response-execution.js";
 import { type RecordCallEvidence, reportCallEvidence } from "./run-call-evidence.js";
 import { criticOutputBudget } from "./run-model-profiles.js";
 import {
@@ -214,12 +214,9 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
       // critique before the check was sent (#2044). A v10 run makes one call per slice of the
       // retrieved evidence (#2046); a refusal mid-way carries what the earlier slices billed.
       let billed: BilledUsage | undefined;
-      const withBill = (error: unknown) => {
-        if (error instanceof CallCostBudgetError && billed !== undefined) {
-          Object.assign(error, { billed });
-        }
-        return error;
-      };
+      // Every terminal error carries what the earlier calls billed plus what the failing call
+      // billed itself, once (#3788): an invalid critique used to carry its own response only.
+      const withBill = (error: unknown) => withEarlierBill(error, billed);
       // The slices are independent, so a few run at once (#2233); the guard reserves each call's
       // worst cost before sending it, so calls in flight together still fit the run's budget.
       // The evidence grade (#2996) is one call on the first round, billed like the check slices.
@@ -324,7 +321,7 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
           context,
         );
       } catch (error) {
-        throw invalidCritiqueError(response, error);
+        throw withBill(invalidCritiqueError(response, error));
       }
       const first = slices[0];
       if (first === undefined || billed === undefined) {
