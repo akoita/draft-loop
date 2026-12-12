@@ -24,6 +24,7 @@ import {
   cvSelectionRestoreEventType,
   restoreCvSelection,
 } from "./run-cv-selection-restore.js";
+import { retryTransient, type TransientRetryOptions } from "./run-cv-selection-retry.js";
 import { loadPinnedProfile } from "./run-profile-fact-retrieval.js";
 import type { GradeCall } from "./run-requirement-evidence-grade.js";
 
@@ -31,7 +32,9 @@ import type { GradeCall } from "./run-requirement-evidence-grade.js";
  * The run's CV selection step (#3543): when the run pins a reviewed profile version that has a
  * ledger, the plan step selects from it first, with one grading call on the critic model, and
  * appends a `run.cv-selection` event. Without a ledger the event says why and the run goes on as
- * before. A failure is recorded and never fails the run; an abort is rethrown. Off unless the
+ * before. A failure is recorded and never fails the run; an abort is rethrown. A database read or
+ * write that fails is tried again first, so a refused connection does not cost the run its
+ * selection (#3810). Off unless the
  * DRAFT_LOOP_CV_SELECTION setting is `on` (the kill switch), until the paid measure decides.
  */
 
@@ -91,6 +94,8 @@ export interface RunCvSelectionHookDependencies {
   /** The pinned profile's facts; defaults to the verified read of the pinned version. */
   readonly loadFacts?: () => Promise<Parameters<typeof computeCvSelection>[0]["facts"]>;
   readonly now?: () => string;
+  /** The waits between tries of a failed database read or write; tests pass none. */
+  readonly retry?: Pick<TransientRetryOptions, "delaysMs" | "sleep">;
 }
 
 function isAbort(error: unknown, signal: AbortSignal | undefined): boolean {
@@ -107,25 +112,26 @@ async function selectForRun(
   readonly inputs?: CvSelectionInputs;
 }> {
   const none = (reason: CvSelectionAbsence) => ({ record: { status: "none" as const, reason } });
+  const retried = <T>(read: () => Promise<T>) => retryTransient(read, { ...deps.retry, signal });
   const reference = deps.context.candidateProfileReference;
   if (reference === undefined) return none("no-profile");
   const requirements = deps.context.requirements ?? [];
   if (requirements.length === 0) return none("no-requirements");
   const store = deps.storage.accomplishmentLedgers;
   if (store === undefined) return none("storage-unavailable");
-  const ledger = await store.forProfileVersion(
-    deps.workspaceId,
-    reference.profileId,
-    reference.version,
+  const ledger = await retried(() =>
+    store.forProfileVersion(deps.workspaceId, reference.profileId, reference.version),
   );
   if (ledger === undefined) {
-    const newest = await store.newestForProfile(deps.workspaceId, reference.profileId);
+    const newest = await retried(() =>
+      store.newestForProfile(deps.workspaceId, reference.profileId),
+    );
     return none(newest === undefined ? "no-ledger" : "stale-ledger");
   }
-  const facts = await (
+  const facts = await retried(
     deps.loadFacts ??
-    (async () => (await loadPinnedProfile(deps.storage, deps.workspaceId, reference)).facts)
-  )();
+      (async () => (await loadPinnedProfile(deps.storage, deps.workspaceId, reference)).facts),
+  );
   const opened = (await deps.openEmbedder?.().catch(() => undefined)) ?? {
     unavailableReason: "no-model" as const,
   };
@@ -160,10 +166,18 @@ export function runCvSelectionHook(
     const auditEvents = deps.storage.auditEvents;
     const ledgers = deps.storage.accomplishmentLedgers;
     if (auditEvents === undefined || ledgers === undefined) return { status: "none" };
-    const outcome: CvSelectionRestore = await restoreCvSelection(
-      { workspaceId: deps.workspaceId, context: deps.context, auditEvents, ledgers },
-      runId,
-    ).catch((): CvSelectionRestore => ({ status: "degraded", reason: "unreadable-record" }));
+    const outcome: CvSelectionRestore = await retryTransient(
+      () =>
+        restoreCvSelection(
+          { workspaceId: deps.workspaceId, context: deps.context, auditEvents, ledgers },
+          runId,
+        ),
+      deps.retry,
+    ).catch((): CvSelectionRestore => {
+      // The read itself failed: the next step of this run asks again instead of keeping this.
+      restored.delete(runId);
+      return { status: "degraded", reason: "unreadable-record" };
+    });
     if (outcome.status === "degraded") {
       // Content-free: the reason code only, so a degraded resume is visible in the run's history.
       await deps.storage
@@ -187,14 +201,17 @@ export function runCvSelectionHook(
     if (inputs.has(runId)) return Promise.resolve("in-memory" as const);
     const pending = restored.get(runId);
     if (pending !== undefined) return pending;
-    const started = readBack(runId).then(({ status }) => status);
+    // Remembered before the read starts, so a failed read can forget itself.
+    const started = Promise.resolve().then(() => readBack(runId).then(({ status }) => status));
     restored.set(runId, started);
     return started;
   };
   const run = async (runId: string, call: GradeCall, signal?: AbortSignal) => {
-    // A resumed plan step reads back the selection it already made instead of grading again.
-    const recorded = await restore(runId);
-    if (recorded !== "none") return undefined;
+    // A resumed plan step reads back the selection it already made instead of grading again. A
+    // record that could not be read or used leaves no inputs, and the run selects again: a rare
+    // second grading call costs less than a CV written without a selection (#3810).
+    await restore(runId);
+    if (inputs.has(runId)) return undefined;
     let outcome: Awaited<ReturnType<typeof selectForRun>>;
     try {
       outcome = await selectForRun(deps, call, signal);
@@ -203,7 +220,7 @@ export function runCvSelectionHook(
       outcome = { record: { status: "none", reason: "failed" } };
     }
     try {
-      await deps.storage.appendAuditEvent({
+      const event = {
         id: `cv-selection:${runId}:${randomUUID()}`,
         workspaceId: deps.workspaceId,
         eventType: cvSelectionEventType,
@@ -211,7 +228,8 @@ export function runCvSelectionHook(
         entityId: runId,
         payload: JSON.parse(JSON.stringify(outcome.record)),
         createdAt: new Date().toISOString(),
-      });
+      };
+      await retryTransient(() => deps.storage.appendAuditEvent(event), { ...deps.retry, signal });
     } catch {
       // The selection is guidance for now: a lost record never fails the run.
     }

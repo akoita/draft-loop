@@ -121,9 +121,11 @@ has room for, listed strongest first:
 
 A `run.cv-selection` event keeps the selection, or says why there is none:
 no pinned profile, no requirements, no ledger, a ledger of an older profile
-version, or a failure. The step never fails the run. The writer receives the
-kept entries from `cli-author-v23` (#3570), only in the process that made the
-selection: a run resumed after a restart drafts without it. From
+version, or a failure. The step never fails the run. A database read or write
+of the step that fails is tried again three times, without a second grading
+call (#3810). The writer receives the kept entries from `cli-author-v23`
+(#3570). A run resumed after a restart reads its recorded selection back
+(#3786), and selects again when that record cannot be read or used. From
 `cli-author-v28` the plan calls read it too, as a bounded `selectionPlan`
 input (#3792):
 

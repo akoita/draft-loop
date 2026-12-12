@@ -32,7 +32,8 @@ const neverGrade: GradeCall = async () => {
 };
 
 /** One shared history and ledger store; each `hook()` is a fresh worker process. */
-async function history() {
+async function history(refusedReads = 0) {
+  let refused = refusedReads;
   const events: AuditEvent[] = [];
   const ledgers = createMemoryAccomplishmentLedgerStore();
   await ledgers.insert("ws", fixtureAccomplishmentLedger(1, 5));
@@ -44,14 +45,19 @@ async function history() {
           return event as never;
         },
         auditEvents: {
-          findLatestAuditEvent: async (query) =>
-            events.findLast(
+          findLatestAuditEvent: async (query) => {
+            if (refused > 0) {
+              refused -= 1;
+              throw new Error("connection refused");
+            }
+            return events.findLast(
               (event) =>
                 event.workspaceId === query.workspaceId &&
                 event.eventType === query.eventType &&
                 event.entityType === query.entityType &&
                 event.entityId === query.entityId,
-            ),
+            );
+          },
           listEntityAuditEvents: async () => [],
           verifyAuditChain: async () => ({ valid: true }) as never,
         },
@@ -61,6 +67,7 @@ async function history() {
       context,
       loadFacts: async () => facts,
       now: () => "2026-12-06T10:00:00.000Z",
+      retry: { delaysMs: [] },
     };
     const created = runCvSelectionHook(deps, true);
     if (created === undefined) throw new Error("The selection setting is on.");
@@ -167,6 +174,24 @@ describe("restoring a run's CV selection on a fresh worker", () => {
     expect(await resumed.restore("run-1")).toBe("degraded");
     expect(snapshot(resumed, "run-1").mustInclude).toBeUndefined();
     expect(events.at(-1)?.payload).toEqual({ status: "degraded", reason: "ledger-missing" });
+    // A record the run cannot use leaves no selection, so the plan step selects again (#3810).
+    await resumed.select("run-1", supports);
+    expect(snapshot(resumed, "run-1").mustInclude).toBeDefined();
+  });
+
+  it("selects when the read-back was refused, and asks again at the next step (#3810)", async () => {
+    const refusedOnce = await history(1);
+    const fresh = refusedOnce.hook();
+    await fresh.select("run-1", supports);
+    expect(snapshot(fresh, "run-1").mustInclude).toBeDefined();
+    expect(
+      refusedOnce.events.filter(({ eventType }) => eventType === "run.cv-selection"),
+    ).toHaveLength(1);
+
+    const refusedAgain = await history(1);
+    const resumed = refusedAgain.hook();
+    expect(await resumed.restore("run-1")).toBe("degraded");
+    expect(await resumed.restore("run-1")).toBe("none");
   });
 
   it("restores nothing for a run that recorded no selection or another workspace's run", async () => {

@@ -52,6 +52,7 @@ async function setup(ledgerProfileVersion?: number) {
     context,
     loadFacts: async () => facts,
     now: () => "2026-12-06T10:00:00.000Z",
+    retry: { delaysMs: [] },
   };
   return { deps, events };
 }
@@ -127,5 +128,54 @@ describe("run CV selection", () => {
     );
     expect(await hook?.select("run-1", supports)).toBeUndefined();
     expect(events[0]?.payload).toEqual({ status: "none", reason: "failed" });
+  });
+
+  it("tries a refused read again and still selects (#3810)", async () => {
+    const { deps, events } = await setup(5);
+    let reads = 0;
+    const waits: number[] = [];
+    const hook = runCvSelectionHook(
+      {
+        ...deps,
+        loadFacts: async () => {
+          reads += 1;
+          if (reads < 3) throw new Error("connection refused");
+          return facts;
+        },
+        retry: { delaysMs: [10, 20, 30], sleep: async (ms) => void waits.push(ms) },
+      },
+      true,
+    );
+    expect(await hook?.select("run-1", supports)).toEqual(billed);
+    expect(waits).toEqual([10, 20]);
+    expect(events[0]?.payload).toMatchObject({ status: "selected" });
+  });
+
+  it("tries a refused record again without grading twice (#3810)", async () => {
+    const { deps, events } = await setup(5);
+    let writes = 0;
+    let grades = 0;
+    const hook = runCvSelectionHook(
+      {
+        ...deps,
+        storage: {
+          ...deps.storage,
+          appendAuditEvent: async (event) => {
+            writes += 1;
+            if (writes === 1) throw new Error("connection refused");
+            return deps.storage.appendAuditEvent(event);
+          },
+        },
+        retry: { delaysMs: [1], sleep: async () => undefined },
+      },
+      true,
+    );
+    const graded: GradeCall = async (...args) => {
+      grades += 1;
+      return supports(...args);
+    };
+    await hook?.select("run-1", graded);
+    expect(grades).toBe(1);
+    expect(events).toHaveLength(1);
   });
 });
