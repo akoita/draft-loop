@@ -303,6 +303,14 @@ describe("the guide on Home", () => {
       },
     };
     expect(gettingStartedView(guided, inputs).kind).toBe("complete");
+    // A new review of the downloaded application does not reopen the guide either.
+    const again = application({ status: "in-review", runCount: 2, exportCount: 1 });
+    expect(
+      gettingStartedView(guided, {
+        ...inputs,
+        applications: { status: "ready", applications: [again] },
+      }).kind,
+    ).toBe("complete");
     expect(render("guided", true, inputs)).toContain("New: Start the review to get a first draft.");
   });
 

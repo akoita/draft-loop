@@ -73,7 +73,10 @@ export function followedApplication(
 export function firstJourneyDone(state: HomeApplicationsState): boolean {
   return (
     state.status === "ready" &&
-    state.applications.some((application) => applicationStage(application) === "done")
+    state.applications.some(
+      // A download counts even when a newer review of the same application is going on.
+      (application) => application.exportCount > 0 || applicationStage(application) === "done",
+    )
   );
 }
 
