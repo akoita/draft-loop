@@ -402,7 +402,7 @@ returns career evidence, and approving stays with the candidate.
 | `stop_run`                  | `review:decide`     | Stops a run for good, after the candidate confirms                                                                                           |
 | `return_to_checked_version` | `review:decide`     | Brings back a run's last checked version when the newer one was never critiqued; spends nothing                                              |
 | `estimate_run`              | `runs:start`        | Prices a run, says what remains of the token's monthly spend cap, and passes on a recorded evaluation of the writer below the recall bar     |
-| `start_cv_run`              | `runs:start`        | Starts a CV run on the newest reviewed brief, within the cap                                                                                 |
+| `start_cv_run`              | `runs:start`        | Starts a CV run on the newest reviewed brief and the newest reviewed career profile, within the cap                                          |
 | `draft_cover_letter`        | `runs:start`        | Drafts and saves a cover letter, within the cap                                                                                              |
 | `draft_interview_prep`      | `runs:start`        | Drafts and saves interview questions with talking points, within the cap                                                                     |
 | `get_cover_letter_kit`      | `runs:start`        | Prepares and saves a cover letter writing kit with its cited facts, never a letter, within the cap                                           |

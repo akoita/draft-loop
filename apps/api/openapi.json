@@ -35678,7 +35678,7 @@
                     "additionalProperties": false
                   },
                   "candidateProfile": {
-                    "description": "A reviewed career profile version bound to this run, as the shared screens choose it. It must be bound to the workspace's current knowledge selection.",
+                    "description": "A reviewed career profile version bound to this run, as the shared screens choose it. It must be bound to the workspace's current knowledge selection. Without it the run uses the workspace's newest reviewed profile version, when there is one.",
                     "type": "object",
                     "properties": {
                       "profileId": {

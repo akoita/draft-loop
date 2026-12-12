@@ -112,7 +112,11 @@ async function build(
   app = await buildApi({
     ownerToken,
     application: {
-      service: scriptedService(methods),
+      // No reviewed profile unless a test scripts one: a start then pins none (#3814).
+      service: scriptedService({
+        listCanonicalCandidateProfileVersions: async () => [],
+        ...methods,
+      }),
       workspaceRoot: (workspaceId) => `/tenants/owner/workspaces/${workspaceId}`,
       enqueueRun,
       budgetCeiling: { maxRounds: 5, maxCostUsd: 3, maxDurationMs: 1_800_000 },
@@ -393,6 +397,49 @@ describe("runs", () => {
       ["workspace-1", "run-1"],
       ["workspace-1", "run-1"],
     ]);
+  });
+
+  it("pins the newest reviewed profile when the start names none (#3814)", async () => {
+    const begin = vi.fn(async () => snapshot);
+    const version = (number: number, status: string) => ({
+      checksum: "c".repeat(64),
+      profile: {
+        id: "profile-1",
+        version: number,
+        status,
+        updatedAt: `2026-01-0${number}T00:00:00.000Z`,
+      },
+    });
+    await build({
+      readWorkspace: async () => descriptor,
+      begin,
+      listCanonicalCandidateProfileVersions: (async () => [
+        version(1, "reviewed"),
+        version(2, "reviewed"),
+        version(3, "draft"),
+      ]) as never,
+    });
+
+    const unnamed = await app.inject(beginRequest("key-00000011", { applicationId: "default" }));
+    const named = await app.inject(
+      beginRequest("key-00000012", {
+        applicationId: "default",
+        candidateProfile: { profileId: "profile-1", version: 1 },
+      }),
+    );
+
+    expect(unnamed.statusCode).toBe(201);
+    expect(named.statusCode).toBe(201);
+    expect(begin).toHaveBeenNthCalledWith(1, {
+      root: "/tenants/owner/workspaces/workspace-1",
+      applicationId: "default",
+      candidateProfile: { profileId: "profile-1", version: 2 },
+    });
+    expect(begin).toHaveBeenNthCalledWith(2, {
+      root: "/tenants/owner/workspaces/workspace-1",
+      applicationId: "default",
+      candidateProfile: { profileId: "profile-1", version: 1 },
+    });
   });
 
   it("begins a run with exact model profiles and refuses a pair the service refuses", async () => {

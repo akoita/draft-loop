@@ -329,6 +329,7 @@ async function rig(options: RigOptions = {}): Promise<Rig> {
     // Briefs are read by the driver's reference for the API's id, never by the history id.
     getOpportunity: async (command: { root: string; briefId: string }) =>
       command.root === "r1" ? briefs.get(command.briefId) : undefined,
+    listCanonicalCandidateProfileVersions: async () => [],
     begin,
   } as unknown as ApplicationService;
 

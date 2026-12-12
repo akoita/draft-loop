@@ -195,6 +195,7 @@ function fakeApplication(): TenantApplication {
     service: {
       readWorkspace: async () => scenario.workspace,
       getApplication: async () => scenario.application,
+      listCanonicalCandidateProfileVersions: async () => [],
       begin,
     } as unknown as ApplicationService,
     workspaceRoot: (workspaceId) => workspaceId,
