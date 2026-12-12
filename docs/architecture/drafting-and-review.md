@@ -123,8 +123,20 @@ A `run.cv-selection` event keeps the selection, or says why there is none:
 no pinned profile, no requirements, no ledger, a ledger of an older profile
 version, or a failure. The step never fails the run. The writer receives the
 kept entries from `cli-author-v23` (#3570), only in the process that made the
-selection: a run resumed after a restart drafts without it. The plan does not
-read the selection yet.
+selection: a run resumed after a restart drafts without it. From
+`cli-author-v28` the plan calls read it too, as a bounded `selectionPlan`
+input (#3792):
+
+- **Per requirement:** the preferred example and up to two alternatives, each
+  with its role, tier, a short fact and the retrieved evidence ids that state
+  it. Supported comes before partly supported, then must-include first.
+- **Cuts:** up to 12 entries the selection left out on purpose.
+- **Gaps:** the requirements no citable kept entry answers. An entry that no
+  retrieved chunk states is never offered as an example.
+
+The view is guidance, not evidence: only the entry's short action is sent,
+never its excerpt, and candidate directions take precedence. A run without a
+selection, or on an earlier author version, sends the plan request unchanged.
 
 **Run details** shows it as "Accomplishments selected": each kept entry by
 tier with its words from the ledger version, its role, the requirements it
@@ -370,7 +382,7 @@ summary, experience, projects, skills, education, certifications and languages.
 It includes each section that retrieved evidence supports, and its section and
 entry order is kept through the artifact and every exporter.
 
-New runs use author template `cli-author-v27`. A resumed run keeps the exact
+New runs use author template `cli-author-v28`. A resumed run keeps the exact
 prompt and output ceiling it started with.
 
 ### Writing for the job
@@ -423,6 +435,8 @@ context, never candidate facts. The author:
   runs past its page target and each block's lines, and deletes or shortens
   the blocks least relevant to the job; every other request keeps version 26's
   prompt (`cli-author-v27`, #3772);
+- plans from the run's CV selection when there is one; drafting and revision
+  keep version 27's prompt (`cli-author-v28`, #3792);
 - lists the skills and certifications the job asks for first.
 
 A writing policy's section order or emphasis overrides this guidance.

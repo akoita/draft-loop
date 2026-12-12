@@ -174,6 +174,8 @@ interface AuthorPromptTemplate {
   readonly sendsDraftLength: boolean;
   /** Whether the version states, and so may make, a request that only shortens the CV (v27). */
   readonly fitsPageTarget: boolean;
+  /** Whether the version's plan calls state, and so may be sent, the selection's plan view (v28). */
+  readonly plansFromSelection: boolean;
 }
 
 function authorPromptTemplate(
@@ -189,6 +191,7 @@ function authorPromptTemplate(
   statesRealRoom = false,
   sendsDraftLength = false,
   fitsPageTarget = false,
+  plansFromSelection = false,
 ): AuthorPromptTemplate {
   return Object.freeze({
     guidance,
@@ -203,6 +206,7 @@ function authorPromptTemplate(
     statesRealRoom,
     sendsDraftLength,
     fitsPageTarget,
+    plansFromSelection,
   });
 }
 
@@ -430,6 +434,23 @@ const authorPromptTemplateVersions = Object.freeze({
     true,
     true,
   ),
+  // v28 keeps v27's drafting and revision prompt; its plan calls also read the run's CV selection
+  // as a bounded plan view (#3792).
+  "cli-author-v28": authorPromptTemplate(
+    revisionLengthGuidance(singleLimitGuidance(authorV24Guidance)),
+    32_768,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+  ),
 } as const satisfies Readonly<Record<string, AuthorPromptTemplate>>);
 
 /**
@@ -439,7 +460,7 @@ const authorPromptTemplateVersions = Object.freeze({
  * author version to `createAuthorAdjudicationPrompt`, never this value.
  */
 export function promptTemplateVersion(role: "author" | "critic"): string {
-  return role === "author" ? "cli-author-v27" : "cli-critic-v13";
+  return role === "author" ? "cli-author-v28" : "cli-critic-v13";
 }
 
 /** Whether the recorded author version states, and so can honour, the candidate's directions. */
@@ -457,6 +478,11 @@ export function authorPromptSupportsTargetedRevision(authorPromptTemplateVersion
 /** Whether the recorded author version states, and so may make, a request that only shortens. */
 export function authorPromptFitsPageTarget(authorPromptTemplateVersion: string): boolean {
   return versionTemplate(authorPromptTemplateVersion).fitsPageTarget;
+}
+
+/** Whether the recorded author version's plan calls state the selection's plan view (#3792). */
+export function authorPromptPlansFromSelection(authorPromptTemplateVersion: string): boolean {
+  return versionTemplate(authorPromptTemplateVersion).plansFromSelection;
 }
 
 /** Whether the recorded author version states, and so drafts from, the reviewed application plan. */
@@ -559,7 +585,8 @@ export function createAuthorAdjudicationPrompt(
     authorPromptTemplateVersion === "cli-author-v24" ||
     authorPromptTemplateVersion === "cli-author-v25" ||
     authorPromptTemplateVersion === "cli-author-v26" ||
-    authorPromptTemplateVersion === "cli-author-v27";
+    authorPromptTemplateVersion === "cli-author-v27" ||
+    authorPromptTemplateVersion === "cli-author-v28";
   const usesV5FactualityRules =
     usesV6SystemPrompt || authorPromptTemplateVersion === "cli-author-v5";
   const systemPrompt = usesV6SystemPrompt

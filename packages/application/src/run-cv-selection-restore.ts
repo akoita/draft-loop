@@ -4,6 +4,7 @@ import type { CvSelection } from "@draft-loop/schemas/cv-selection";
 import { runCvSelectionRecordSchema } from "@draft-loop/schemas/run-record";
 import type { AuditTrailStoragePort } from "@draft-loop/storage";
 import type { AccomplishmentLedgerStore } from "@draft-loop/storage/accomplishment-ledgers";
+import type { PlanSelectionSource } from "./application-plan-selection-input.js";
 
 import {
   type AuthorCvSelection,
@@ -33,6 +34,8 @@ export interface CvSelectionInputs {
   readonly mustInclude: readonly MustIncludeEntry[];
   readonly kept: readonly MustIncludeEntry[];
   readonly ledgerEntries: readonly LedgerOmissionEntry[];
+  /** What the plan's view of the selection is projected from (#3792). */
+  readonly plan?: PlanSelectionSource;
 }
 
 /** Why a recorded selection could not be restored in full; content-free. */
@@ -71,6 +74,7 @@ export function cvSelectionInputs(
     mustInclude: mustIncludeEntries(selection, entries),
     kept: keptEntries(selection, entries),
     ledgerEntries: ledgerOmissionEntries(selection, entries.filter(ledgerEntryUsableOnCv)),
+    plan: { selection, entries: entries.filter(ledgerEntryUsableOnCv) },
   };
 }
 
