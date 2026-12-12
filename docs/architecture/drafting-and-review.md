@@ -713,7 +713,18 @@ After each draft, an entry the draft does not carry is a blocking
 revision restores it before the candidate reviews the draft. A block carries
 an entry when it holds most of the words of the entry's action, or a fair
 share of them while citing the entry's own excerpt; a shared cited chunk alone
-never counts (#3571). With a selection of at least 6 kept entries, a draft
+never counts (#3571). Word overlap alone is not proof (#3783): the matcher
+tells four cases apart, without a model call.
+
+| Presence     | When                                                                             | Carried |
+| ------------ | -------------------------------------------------------------------------------- | ------- |
+| `verified`   | Fair share of the words, the action's numbers, and a citation of its own excerpt | Yes     |
+| `possible`   | Most of the words, but no such citation, or a number of the action is missing    | Yes     |
+| `unresolved` | A citation of its excerpt in other words, as in a translation                    | No      |
+| `absent`     | None of these                                                                    | No      |
+
+A block that denies the action, or that sits under another role's header line,
+gives no credit. With a selection of at least 6 kept entries, a draft
 carrying fewer than half of them also gets the blocking `thin-draft` finding,
 with counts only (#3573); a draft gets one `thin-draft` finding at most.
 

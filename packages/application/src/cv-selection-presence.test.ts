@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { entriesCarriedByDraft, entryStatedBy } from "./cv-selection-presence.js";
+import {
+  entriesCarriedByDraft,
+  entryPresenceInDraft,
+  entryStatedBy,
+} from "./cv-selection-presence.js";
 
 // Fictional accomplishments, evidence and drafts only.
 const chunk =
@@ -83,5 +87,130 @@ describe("entryStatedBy (#3581)", () => {
     ).toBe("warehouse");
     expect(entryStatedBy("Mentored four junior engineers", entries)).toBe("mentor");
     expect(entryStatedBy("Ran the office party", entries)).toBeUndefined();
+  });
+});
+
+describe("entryPresenceInDraft (#3783)", () => {
+  const inventory = {
+    id: "inventory",
+    role: "Operations analyst, Northwind",
+    action: quoted(
+      "Automated monthly inventory checks across 12 warehouses",
+      "Automated monthly inventory checks across 12 warehouses",
+    ),
+  };
+  const audit = {
+    id: "audit",
+    role: "Operations analyst, Northwind",
+    action: quoted(
+      "Prepared the yearly stock audit with the finance team",
+      "Automated monthly inventory checks across 12 warehouses",
+    ),
+  };
+  const other = {
+    id: "other",
+    role: "Store manager, Fabrikam",
+    action: { basis: "inferred", value: "Trained seasonal staff", readsFrom: {} } as never,
+  };
+  const all = [inventory, audit, other];
+  const excerpt =
+    "At Northwind I automated monthly inventory checks across 12 warehouses and prepared the yearly stock audit.";
+
+  function shaped(
+    blocks: { readonly text: string; readonly type?: string; readonly cites?: boolean }[],
+    kind = "experience",
+  ) {
+    return {
+      sections: [
+        { id: "s", kind, blocks: blocks.map((block, index) => ({ id: `b${index}`, ...block })) },
+      ],
+      claims: blocks.flatMap((block, index) =>
+        block.cites === false ? [] : [{ blockId: `b${index}`, evidence: [{ excerpt }] }],
+      ),
+    };
+  }
+  const presence = (blocks: Parameters<typeof shaped>[0], kind?: string) =>
+    entryPresenceInDraft(all, shaped(blocks, kind)).get("inventory");
+
+  it("verifies an exact, cited statement", () => {
+    expect(presence([{ text: "Automated monthly inventory checks across 12 warehouses." }])).toBe(
+      "verified",
+    );
+  });
+
+  it("verifies a shorter cited description that keeps the number", () => {
+    expect(presence([{ text: "Automated inventory checks for 12 sites every month." }])).toBe(
+      "verified",
+    );
+  });
+
+  it("calls matching words without a citation possible, not verified", () => {
+    expect(
+      presence([
+        { text: "Automated monthly inventory checks across 12 warehouses.", cites: false },
+      ]),
+    ).toBe("possible");
+  });
+
+  it("does not verify a paraphrase that leaves out the action's number", () => {
+    expect(presence([{ text: "Automated the monthly inventory checks of the warehouses." }])).toBe(
+      "possible",
+    );
+  });
+
+  it("gives a negated statement no credit, cited or not", () => {
+    expect(
+      presence([{ text: "Never automated monthly inventory checks across 12 warehouses." }]),
+    ).toBe("absent");
+    const carried = entriesCarriedByDraft(
+      all,
+      shaped([{ text: "Did not automate monthly inventory checks across 12 warehouses." }]),
+    );
+    expect(carried.has("inventory")).toBe(false);
+  });
+
+  it("does not read a negation elsewhere in the block as a denial", () => {
+    expect(
+      presence([
+        {
+          text: "Automated monthly inventory checks across 12 warehouses, so a count never ran late.",
+        },
+      ]),
+    ).toBe("verified");
+    expect(
+      presence([{ text: "Automated not only monthly inventory checks across 12 warehouses." }]),
+    ).toBe("verified");
+  });
+
+  it("gives the same words under another role's header line no credit", () => {
+    const blocks = [
+      { text: "Store manager | Fabrikam | 2015 to 2018", type: "paragraph" },
+      { text: "Automated monthly inventory checks across 12 warehouses.", type: "bullet" },
+    ];
+    expect(presence(blocks)).toBe("absent");
+    const own = [{ text: "Operations analyst | Northwind | 2019 to 2023", type: "paragraph" }];
+    expect(presence([...own, ...blocks.slice(1)])).toBe("verified");
+  });
+
+  it("leaves a cited translation unresolved and does not count it as carried", () => {
+    const blocks = [{ text: "Automatisation des contrôles mensuels des stocks de 12 entrepôts." }];
+    expect(presence(blocks)).toBe("unresolved");
+    expect(entriesCarriedByDraft(all, shaped(blocks)).size).toBe(0);
+  });
+
+  it("does not let two accomplishments that share a quote prove each other", () => {
+    const found = entryPresenceInDraft(
+      all,
+      shaped([{ text: "Automated monthly inventory checks across 12 warehouses." }]),
+    );
+    expect(found.get("inventory")).toBe("verified");
+    expect(found.get("audit")).toBe("unresolved");
+    expect(found.get("other")).toBe("absent");
+  });
+
+  it("ignores header and skills sections", () => {
+    const blocks = [{ text: "Automated monthly inventory checks across 12 warehouses." }];
+    expect(presence(blocks, "skills")).toBe("absent");
+    expect(presence(blocks, "header")).toBe("absent");
   });
 });
