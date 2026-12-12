@@ -190,6 +190,7 @@ const baseMethods: Partial<ApplicationService> = {
   readRunEvidenceMode: async () => undefined,
   readRunAuthorInput: async () => undefined,
   readRunModels: async () => undefined,
+  readRunListRows: async () => undefined,
   readRunWritingPolicy: async () => undefined,
   readRunCvSelection: async () => undefined,
 };

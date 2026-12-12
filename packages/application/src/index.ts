@@ -74,6 +74,7 @@ import type {
   RunExportsCommand,
 } from "./run-exports.js";
 import type { RunInputs } from "./run-inputs-read.js";
+import type { RunListRow, RunListRowsCommand } from "./run-list-rows-read.js";
 import type { RunModels } from "./run-models-read.js";
 import type { ReleasePauseCommand } from "./run-pause-release.js";
 import type { RunRecordCommand } from "./run-record-read.js";
@@ -650,6 +651,13 @@ export interface ApplicationDriver {
   ) => Promise<RunCvSelectionDetails | undefined>;
   /** The author and critic models a run was configured with; `undefined` without a context. */
   readonly readRunModels?: (command: StatusCommand) => Promise<RunModels | undefined>;
+  /**
+   * Several runs as a run list shows them, in one store read; `undefined` when the store cannot,
+   * so the caller reads each run whole.
+   */
+  readonly readRunListRows?: (
+    command: RunListRowsCommand,
+  ) => Promise<readonly RunListRow[] | undefined>;
   /** Which retrieved evidence each author call cited, from the saved run alone (#2010). */
   readonly readRunEvidenceUsage?: (command: StatusCommand) => Promise<RunEvidenceUsage | undefined>;
   /** Which evidence supports each requirement, from the run's evidence map (#3009). */
@@ -936,6 +944,10 @@ export function createApplicationService(driver: ApplicationDriver): Application
       driver.readRunModels === undefined
         ? undefined
         : driver.readRunModels({ ...command, root: requireRoot(command.root) }),
+    readRunListRows: async (command) =>
+      driver.readRunListRows === undefined
+        ? undefined
+        : driver.readRunListRows({ ...command, root: requireRoot(command.root) }),
     readRunEvidenceUsage: async (command) =>
       driver.readRunEvidenceUsage === undefined
         ? undefined
@@ -1189,6 +1201,12 @@ export {
   type RunProfileInput,
   readRunInputs,
 } from "./run-inputs-read.js";
+export {
+  type RunListRow,
+  type RunListRowsCommand,
+  readRunListRows,
+  runListModels,
+} from "./run-list-rows-read.js";
 export {
   quarantinedRunMaterial,
   type RunMaterial,

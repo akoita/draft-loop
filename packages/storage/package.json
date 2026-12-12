@@ -163,6 +163,10 @@
       "types": "./src/accomplishment-ledgers-conformance.ts",
       "import": "./src/accomplishment-ledgers-conformance.ts"
     },
+    "./run-list-fields": {
+      "types": "./src/run-list-fields.ts",
+      "import": "./src/run-list-fields.ts"
+    },
     "./fact-suggestions": {
       "types": "./src/fact-suggestions.ts",
       "import": "./src/fact-suggestions.ts"

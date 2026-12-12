@@ -11,6 +11,7 @@ import { readRunCvSelection } from "./run-cv-selection-read.js";
 import { readRunEvidenceUsage } from "./run-evidence-usage.js";
 import { openRunHistory } from "./run-history-read.js";
 import { readRunInputs } from "./run-inputs-read.js";
+import { readRunListRows } from "./run-list-rows-read.js";
 import { readRunModels } from "./run-models-read.js";
 import { readRunRecord } from "./run-record-read.js";
 import { readRunRequirementEvidence } from "./run-requirement-evidence-read.js";
@@ -98,6 +99,7 @@ export function withRunHistoryReaders(
     readRunApplicationPlan: async (command) => readRunApplicationPlan(command),
     readRunAuthorInput: async (command) => readRunAuthorInput(command),
     readRunModels: async (command) => readRunModels(command),
+    readRunListRows: async (command) => readRunListRows(command),
     readRunRecord: async (command) => readRunRecord(command),
     readRunCvSelection: async (command) => readRunCvSelection(command),
     readRunEvidenceUsage: async (command) => readRunEvidenceUsage(command),

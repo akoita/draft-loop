@@ -59,4 +59,47 @@ describe("application run rows", () => {
 
     expect(rows?.map((row) => row.runId)).toEqual(["run-03", "run-01"]);
   });
+
+  it("reads the rows in one store call and reads only the runs it misses whole", async () => {
+    const runs = [summary(0), summary(1), summary(2)];
+    const statusReads: string[] = [];
+    const listCalls: (readonly string[])[] = [];
+    const reader = createApplicationRunRowsReader({
+      readRunModels: async () => undefined,
+      readRunListRows: async ({ runIds }) => {
+        listCalls.push(runIds);
+        return runIds
+          .filter((runId) => runId !== "run-01")
+          .map((runId) => ({
+            runId,
+            state: "approved",
+            round: 3,
+            startedAt: runs.find((run) => run.id === runId)?.startedAt ?? "",
+            scoreVector: { relevance: 0.5, evidence: 1 },
+            models: {
+              author: { company: "anthropic", modelId: "claude-haiku", effort: "low" as const },
+              critic: { company: "openai", modelId: "gpt-luna" },
+            },
+          }));
+      },
+      status: async ({ runId }) => {
+        statusReads.push(runId ?? "");
+        const run = runs.find((candidate) => candidate.id === runId);
+        return run === undefined ? undefined : snapshot(run.id, run.startedAt);
+      },
+    });
+
+    const rows = await reader("/workspace", { runs }, "run-03");
+    expect(listCalls).toEqual([["run-03", "run-02", "run-01"]]);
+    expect(statusReads).toEqual(["run-01"]);
+    expect(rows?.map((row) => [row.runId, row.round, row.authorModel])).toEqual([
+      ["run-03", 3, "claude-haiku"],
+      ["run-02", 3, "claude-haiku"],
+      ["run-01", 2, ""],
+    ]);
+
+    // A second read asks the store again only for the latest run, whose row may still move.
+    await reader("/workspace", { runs }, "run-03");
+    expect(listCalls[1]).toEqual(["run-03"]);
+  });
 });

@@ -82,6 +82,7 @@ export const hostedDriverMethods = [
   "readRunAuthorInput",
   "readRunApplicationPlan",
   "readRunModels",
+  "readRunListRows",
   "readRunRecord",
   "readRunCvSelection",
   "readRunEvidenceUsage",
