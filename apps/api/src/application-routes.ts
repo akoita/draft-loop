@@ -30,6 +30,7 @@ import {
   keepJobPage,
   screenedSources,
 } from "./job-page-brief.js";
+import { beginWithDefaultProfile, defaultRunStartProfile } from "./run-start-profile.js";
 import {
   applicationView,
   applicationViewSchema,
@@ -209,7 +210,7 @@ const beginRunBody = z.strictObject({
     .strictObject({ profileId: identifierSchema, version: z.number().int().positive() })
     .optional()
     .describe(
-      "A reviewed career profile version bound to this run, as the shared screens choose it. It must be bound to the workspace's current knowledge selection.",
+      "A reviewed career profile version bound to this run, as the shared screens choose it. It must be bound to the workspace's current knowledge selection. Without it the run uses the workspace's newest reviewed profile version, when there is one.",
     ),
 });
 
@@ -514,6 +515,17 @@ export function registerApplicationRoutes(
           ? {}
           : { candidateProfile: { ...request.body.candidateProfile } }),
       };
+      // A start that names no profile runs on the newest reviewed one (#3814).
+      const defaultProfile =
+        request.body.candidateProfile === undefined
+          ? await defaultRunStartProfile(service, command.root)
+          : undefined;
+      const begin = (runId?: string) =>
+        beginWithDefaultProfile(
+          runId === undefined ? command : { ...command, runId },
+          defaultProfile,
+          (pinned) => service.begin(pinned),
+        );
       const snapshot = await idempotency.once(
         `runs:${workspaceId}`,
         request.headers["idempotency-key"],
@@ -530,9 +542,9 @@ export function registerApplicationRoutes(
                   modelProfiles: command.modelProfiles,
                 },
                 request.log,
-                (runId) => service.begin({ ...command, runId }),
+                (runId) => begin(runId),
               )
-            : service.begin(command),
+            : begin(),
       );
       // Outside the replay cache on purpose: a run saved by a request whose queueing failed is
       // queued by the retry, and repeated queueing collapses in the queue.

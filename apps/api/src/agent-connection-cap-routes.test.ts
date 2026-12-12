@@ -130,6 +130,7 @@ async function signInApi(caps?: AgentConnectionCapStore): Promise<FastifyInstanc
     readWorkspace: async () => descriptor,
     getApplication: async () => undefined,
     getOpportunity: async () => undefined,
+    listCanonicalCandidateProfileVersions: async () => [],
     begin: async (command: unknown) => {
       begun.push(command);
       return snapshot;

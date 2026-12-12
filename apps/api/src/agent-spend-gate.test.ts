@@ -52,6 +52,7 @@ beforeEach(async () => {
   const service = {
     readWorkspace: async () => descriptor,
     getApplication: async () => undefined,
+    listCanonicalCandidateProfileVersions: async () => [],
     begin: async (command: unknown) => {
       if (failNext) {
         failNext = false;

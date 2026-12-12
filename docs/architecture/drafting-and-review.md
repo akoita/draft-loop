@@ -119,6 +119,10 @@ has room for, listed strongest first:
   as years of experience, counts for little and never keeps an entry.
 - **A listed role left empty** keeps its two best matches.
 
+A run pins the profile version its start names. A start that names none, such
+as an agent's or a new review of an application already reviewed, pins the
+workspace's newest reviewed version (#3814, `apps/api/src/run-start-profile.ts`).
+
 A `run.cv-selection` event keeps the selection, or says why there is none:
 no pinned profile, no requirements, no ledger, a ledger of an older profile
 version, or a failure. The step never fails the run. A database read or write
