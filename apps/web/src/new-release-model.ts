@@ -71,3 +71,25 @@ export function watchForNewRelease(watch: ReleaseWatch): () => void {
   const stopTimer = watch.every(RELEASE_CHECK_INTERVAL_MS, check);
   return stop;
 }
+
+export interface HealthWatch {
+  /** Reads the server's health again; a failure is the reader's to report. */
+  readonly read: () => void;
+  readonly onFocus: (check: () => void) => () => void;
+  readonly every: (intervalMs: number, check: () => void) => () => void;
+}
+
+/**
+ * Reads health now, on focus and on the release check's timer. A release that changes only the
+ * server names the same entry script, so it shows no new-release notice; reading health again
+ * keeps the version the Help menu shows current without a reload.
+ */
+export function watchServerHealth(watch: HealthWatch): () => void {
+  watch.read();
+  const stopFocus = watch.onFocus(watch.read);
+  const stopTimer = watch.every(RELEASE_CHECK_INTERVAL_MS, watch.read);
+  return () => {
+    stopFocus();
+    stopTimer();
+  };
+}

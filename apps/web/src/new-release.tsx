@@ -3,6 +3,25 @@ import { useEffect, useState } from "react";
 
 import { NEW_RELEASE_MESSAGE, watchForNewRelease } from "./new-release-model.js";
 
+/** Calls back when the tab regains focus or becomes visible; returns how to stop. */
+export function onBrowserFocus(check: () => void): () => void {
+  const visible = () => {
+    if (document.visibilityState === "visible") check();
+  };
+  window.addEventListener("focus", check);
+  document.addEventListener("visibilitychange", visible);
+  return () => {
+    window.removeEventListener("focus", check);
+    document.removeEventListener("visibilitychange", visible);
+  };
+}
+
+/** Calls back every interval; returns how to stop. */
+export function browserEvery(intervalMs: number, check: () => void): () => void {
+  const timer = window.setInterval(check, intervalMs);
+  return () => window.clearInterval(timer);
+}
+
 /** The entry script the running page loaded. */
 function runningEntryScript(): string | null {
   return document.querySelector('script[type="module"][src]')?.getAttribute("src") ?? null;
@@ -21,21 +40,8 @@ function useNewRelease(): boolean {
           return response.text();
         },
         onNewRelease: () => setAvailable(true),
-        onFocus: (check) => {
-          const visible = () => {
-            if (document.visibilityState === "visible") check();
-          };
-          window.addEventListener("focus", check);
-          document.addEventListener("visibilitychange", visible);
-          return () => {
-            window.removeEventListener("focus", check);
-            document.removeEventListener("visibilitychange", visible);
-          };
-        },
-        every: (intervalMs, check) => {
-          const timer = window.setInterval(check, intervalMs);
-          return () => window.clearInterval(timer);
-        },
+        onFocus: onBrowserFocus,
+        every: browserEvery,
       }),
     [],
   );

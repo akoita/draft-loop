@@ -11,6 +11,8 @@ import { t } from "@lingui/core/macro";
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useDisplayPreference } from "./display-preference.js";
 import { type ServerRelease, WebHelpMenu } from "./help-menu.js";
+import { browserEvery, onBrowserFocus } from "./new-release.js";
+import { watchServerHealth } from "./new-release-model.js";
 import { OperatorButton, OperatorPage } from "./operator.js";
 import { operatorTarget } from "./operator-model.js";
 import { RecordContext } from "./record-context.js";
@@ -155,18 +157,24 @@ export function Shell({
 
   useEffect(() => {
     let current = true;
-    client.call("GET /v1/health", {}).then(
-      (served) => {
-        if (!current) return;
-        setHealth("serving");
-        if (served.version !== undefined) {
-          setServerRelease({ version: served.version, releasedOn: served.releasedOn });
-        }
-      },
-      () => current && setHealth("unreachable"),
-    );
+    const stop = watchServerHealth({
+      read: () =>
+        void client.call("GET /v1/health", {}).then(
+          (served) => {
+            if (!current) return;
+            setHealth("serving");
+            if (served.version !== undefined) {
+              setServerRelease({ version: served.version, releasedOn: served.releasedOn });
+            }
+          },
+          () => current && setHealth("unreachable"),
+        ),
+      onFocus: onBrowserFocus,
+      every: browserEvery,
+    });
     return () => {
       current = false;
+      stop();
     };
   }, [client]);
 

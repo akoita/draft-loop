@@ -9,6 +9,7 @@ import {
   RELEASE_CHECK_INTERVAL_MS,
   type ReleaseWatch,
   watchForNewRelease,
+  watchServerHealth,
 } from "./new-release-model.js";
 
 const page = (src: string) =>
@@ -106,5 +107,38 @@ describe("a new release while the tab is open (#1904)", () => {
     expect(html).toContain(NEW_RELEASE_MESSAGE());
     expect(html).toContain('role="status"');
     expect(html).toContain(">Reload</button>");
+  });
+});
+
+describe("the server version while the tab is open", () => {
+  it("reads health now, on focus and on the release timer, until stopped", () => {
+    let reads = 0;
+    const hooks: { focus?: () => void; timer?: () => void; interval?: number } = {};
+    const stopped = { focus: false, timer: false };
+    const stop = watchServerHealth({
+      read: () => {
+        reads += 1;
+      },
+      onFocus: (check) => {
+        hooks.focus = check;
+        return () => {
+          stopped.focus = true;
+        };
+      },
+      every: (interval, check) => {
+        hooks.interval = interval;
+        hooks.timer = check;
+        return () => {
+          stopped.timer = true;
+        };
+      },
+    });
+    expect(reads).toBe(1);
+    hooks.focus?.();
+    hooks.timer?.();
+    expect(reads).toBe(3);
+    expect(hooks.interval).toBe(RELEASE_CHECK_INTERVAL_MS);
+    stop();
+    expect(stopped).toEqual({ focus: true, timer: true });
   });
 });
