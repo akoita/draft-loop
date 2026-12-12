@@ -68,7 +68,9 @@ with you here.
    approval on its last checked version. A revised CV is measured in the
    layout it exports with by default: past its page target it is shortened
    before the critic reads it, and a **page target** warning says so when it
-   still runs over. Shortening never leaves a role without a line under it. A run stopped, failed for good or
+   still runs over. Shortening never leaves a role without a line under it, keeps the only
+   line that covers an important requirement, and cuts no more than the page
+   needs. A run stopped, failed for good or
    waiting on a version no critique finished can go back to its last checked
    version for free and be approved (route `return-to-checked`, agent tool
    `return_to_checked_version`). A run waiting for approval whose rounds, cost

@@ -1255,6 +1255,11 @@ most of what it should hold (#3417). Any of these triggers it:
     every bullet of a role, its first bullet stays.
   - _Used edits:_ a delete, or a replace by a shorter text. Inserts are left
     out, and the patch is used only when the laid-out height drops.
+  - _Proof:_ a block that alone covers a critical or high requirement is
+    marked `keep` (#3785). Edits that would uncover such a requirement are left
+    out; a patch that still uncovers one is not used.
+  - _Fewest cuts:_ when the patch brings the draft within its pages, every edit
+    the fit does not need is given back, largest block first.
   - _Limits:_ at most 2 requests, under the follow-up patches' budget rule. A
     request that fails or cannot be used ends the loop; its cost is added.
   - _Warning:_ a draft still past its target gets a `page-target-exceeded`

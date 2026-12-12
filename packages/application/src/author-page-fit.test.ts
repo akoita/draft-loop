@@ -290,7 +290,12 @@ describe("fitRevisionToPageTarget", () => {
     expect(asked).toHaveLength(1);
     expect(asked[0]?.linesOver).toBeGreaterThan(0);
     expect(fitted.cuts).toBe(1);
-    expect(blocksOf(fitted.artifact)).toHaveLength(blocksOf(artifact).length - 30);
+    // The request offered 30 deletes; only as many as two pages need are used (#3785).
+    const removed = blocksOf(artifact).length - blocksOf(fitted.artifact).length;
+    expect(removed).toBeGreaterThan(0);
+    expect(removed).toBeLessThan(30);
+    const oneBack = measurePageFit(draft(80 - removed + 1), undefined);
+    expect(oneBack.pages).toBeGreaterThan(2);
     expect(fitted.measure.pages).toBeLessThanOrEqual(2);
     expect(pageTargetFindings(fitted.measure)).toEqual([]);
     expect(fitted.response.cost.estimatedUsd).toBeCloseTo(0.3);

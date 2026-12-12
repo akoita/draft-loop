@@ -1,3 +1,4 @@
+import type { JobRequirement } from "@draft-loop/domain";
 import type { AgentExecution } from "@draft-loop/orchestrator";
 import type { JsonObject, ModelResponse } from "@draft-loop/providers";
 import {
@@ -17,6 +18,7 @@ import {
   type DraftArtifact,
 } from "@draft-loop/schemas";
 
+import { pageFitEditsToUse, soleProofBlockIds } from "./author-page-fit-proof.js";
 import {
   type RoleEntry,
   roleBlocksToSpare,
@@ -123,7 +125,8 @@ export interface AuthorPageFit {
 
 /**
  * The page-fit input of a shortening request. A block stays when it is a line of the header, a
- * role's header line, the only bullet of a role, or text this revision wrote: `before` is the draft the revision started
+ * role's header line, the only bullet of a role, the only cover of one of the priority
+ * `requirements` (#3785), or text this revision wrote: `before` is the draft the revision started
  * from, and a block whose text it does not hold answers a finding of this round.
  */
 export function authorPageFit(
@@ -131,12 +134,14 @@ export function authorPageFit(
   before: Pick<DraftArtifact, "sections">,
   pageTarget: LengthPageTarget | undefined,
   measure: PageFitMeasure = measurePageFit(artifact, pageTarget),
+  requirements: readonly Pick<JobRequirement, "text" | "priority">[] = [],
 ): AuthorPageFit {
   const profile = profileFromTemplate(getRenderingTemplate(defaultExportTemplateId(pageTarget)));
   const earlierTexts = new Set(
     before.sections.flatMap(({ blocks }) => blocks.map(({ text }) => text)),
   );
   const soleRoleBlocks = soleRoleBlockIds(roleEntries(artifact, profile));
+  const soleProofBlocks = soleProofBlockIds(artifact, requirements);
   const blocks = artifact.sections.flatMap((section) => {
     const header = isTitleBlockSection(section);
     const roleHeaders = roleHeaderTexts(section, profile);
@@ -146,7 +151,12 @@ export function authorPageFit(
       return {
         blockId: block.id,
         lines: blockLines({ kind, text: block.text }, profile).length,
-        keep: header || role || soleRoleBlocks.has(block.id) || !earlierTexts.has(block.text),
+        keep:
+          header ||
+          role ||
+          soleRoleBlocks.has(block.id) ||
+          soleProofBlocks.has(block.id) ||
+          !earlierTexts.has(block.text),
       };
     });
   });
@@ -222,7 +232,8 @@ export interface PageFittedRevision {
 /**
  * Shorten a revised draft that runs past its page target. Each request is asked against the draft
  * reached so far and is used only when its usable edits apply, ground and lower the laid-out
- * height; otherwise the loop ends and the draft reached so far stands, so a failed request never
+ * height. Of those edits, the ones that would uncover a priority requirement are left out, and
+ * only as many as the page target needs are applied (#3785); otherwise the loop ends and the draft reached so far stands, so a failed request never
  * costs the revision. Every request's bill is added. No request starts unless the run's remaining
  * budget still holds `revisionFollowUpCostReserve` times the first patch's cost, as for a
  * follow-up patch, so the critique that follows fits.
@@ -265,7 +276,8 @@ export async function fitRevisionToPageTarget(input: {
     ) {
       return state;
     }
-    const pageFit = authorPageFit(state.artifact, before, pageTarget, state.measure);
+    const { requirements } = input.patchInputs.context;
+    const pageFit = authorPageFit(state.artifact, before, pageTarget, state.measure, requirements);
     let response: ModelResponse<JsonObject>;
     try {
       response = await input.ask(pageFit, state.artifact);
@@ -274,18 +286,28 @@ export async function fitRevisionToPageTarget(input: {
       return state;
     }
     const unused = { ...state, response: withAddedUsage(state.response, response) };
-    const edits = usablePageFitEdits(
-      response.output,
-      state.artifact,
-      pageFit,
-      roleEntries(state.artifact, profile),
-    );
-    if (edits.length === 0) return unused;
-    const patched = buildPatchedRevision(
-      { ...response, output: { edits } as unknown as JsonObject },
-      { ...input.patchInputs, currentArtifact: state.artifact, acceptedFindingIds: undefined },
-    );
-    if (!patched.ok) return unused;
+    const current = state.artifact;
+    const apply = (edits: readonly AuthorRevisionEdit[]): DraftArtifact | undefined => {
+      const patched = buildPatchedRevision(
+        { ...response, output: { edits } as unknown as JsonObject },
+        { ...input.patchInputs, currentArtifact: current, acceptedFindingIds: undefined },
+      );
+      return patched.ok ? patched.artifact : undefined;
+    };
+    const edits = pageFitEditsToUse({
+      edits: usablePageFitEdits(response.output, current, pageFit, roleEntries(current, profile)),
+      artifact: current,
+      requirements,
+      lines: new Map(pageFit.blocks.map(({ blockId, lines }) => [blockId, lines])),
+      apply,
+      fits: (artifact) => {
+        const { pages, targetPages } = measurePageFit(artifact, pageTarget);
+        return pages <= targetPages;
+      },
+    });
+    const artifact = edits.length === 0 ? undefined : apply(edits);
+    if (artifact === undefined) return unused;
+    const patched = { artifact };
     const measure = measurePageFit(patched.artifact, pageTarget);
     if (measure.heightPt >= state.measure.heightPt) return unused;
     state = {
