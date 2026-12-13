@@ -3144,6 +3144,10 @@ msgid "Correct a fact"
 msgstr ""
 
 #: packages/ui/src/profile-ledger.tsx
+msgid "Correct the one that is not accurate, or mark it as wrong. A new review then writes from the corrected list."
+msgstr ""
+
+#: packages/ui/src/profile-ledger.tsx
 msgid "Correct this accomplishment"
 msgstr ""
 
@@ -6520,6 +6524,10 @@ msgid "No"
 msgstr ""
 
 #: packages/ui/src/profile-ledger.tsx
+msgid "No accomplishment in your list is worded like this line."
+msgstr ""
+
+#: packages/ui/src/profile-ledger.tsx
 msgid "No accomplishment matches. Try fewer or other words."
 msgstr ""
 
@@ -6939,6 +6947,10 @@ msgstr ""
 
 #: packages/ui/src/opportunity-job-reading.ts
 msgid "Not a requirement"
+msgstr ""
+
+#: packages/ui/src/review.tsx
+msgid "Not accurate? See the accomplishments behind this"
 msgstr ""
 
 #: packages/ui/src/model-preset-cards.tsx
@@ -9710,6 +9722,10 @@ msgid "Search the text, page or kind"
 msgstr ""
 
 #: packages/ui/src/profile-ledger.tsx
+msgid "Search the whole list for a word of it instead."
+msgstr ""
+
+#: packages/ui/src/profile-ledger.tsx
 msgid "Search your accomplishments"
 msgstr ""
 
@@ -9946,6 +9962,10 @@ msgstr ""
 
 #: packages/ui/src/coverage-panel.tsx
 msgid "show all"
+msgstr ""
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Show all {total} accomplishments"
 msgstr ""
 
 #: packages/ui/src/next-for-you.tsx
@@ -10732,6 +10752,10 @@ msgstr ""
 
 #: packages/client-core/src/api-client.ts
 msgid "The {name} path parameter is missing."
+msgstr ""
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "The accomplishments closest to this line"
 msgstr ""
 
 #: packages/ui/src/cover-letter-annotated-screen.tsx

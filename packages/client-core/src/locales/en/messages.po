@@ -3144,6 +3144,10 @@ msgid "Correct a fact"
 msgstr "Correct a fact"
 
 #: packages/ui/src/profile-ledger.tsx
+msgid "Correct the one that is not accurate, or mark it as wrong. A new review then writes from the corrected list."
+msgstr "Correct the one that is not accurate, or mark it as wrong. A new review then writes from the corrected list."
+
+#: packages/ui/src/profile-ledger.tsx
 msgid "Correct this accomplishment"
 msgstr "Correct this accomplishment"
 
@@ -6521,6 +6525,10 @@ msgid "No"
 msgstr "No"
 
 #: packages/ui/src/profile-ledger.tsx
+msgid "No accomplishment in your list is worded like this line."
+msgstr "No accomplishment in your list is worded like this line."
+
+#: packages/ui/src/profile-ledger.tsx
 msgid "No accomplishment matches. Try fewer or other words."
 msgstr "No accomplishment matches. Try fewer or other words."
 
@@ -6941,6 +6949,10 @@ msgstr "Normal"
 #: packages/ui/src/opportunity-job-reading.ts
 msgid "Not a requirement"
 msgstr "Not a requirement"
+
+#: packages/ui/src/review.tsx
+msgid "Not accurate? See the accomplishments behind this"
+msgstr "Not accurate? See the accomplishments behind this"
 
 #: packages/ui/src/model-preset-cards.tsx
 msgid "Not available with your current sign-in"
@@ -9711,6 +9723,10 @@ msgid "Search the text, page or kind"
 msgstr "Search the text, page or kind"
 
 #: packages/ui/src/profile-ledger.tsx
+msgid "Search the whole list for a word of it instead."
+msgstr "Search the whole list for a word of it instead."
+
+#: packages/ui/src/profile-ledger.tsx
 msgid "Search your accomplishments"
 msgstr "Search your accomplishments"
 
@@ -9948,6 +9964,10 @@ msgstr "Show {0}"
 #: packages/ui/src/coverage-panel.tsx
 msgid "show all"
 msgstr "show all"
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Show all {total} accomplishments"
+msgstr "Show all {total} accomplishments"
 
 #: packages/ui/src/next-for-you.tsx
 msgid "Show all in Applications"
@@ -10734,6 +10754,10 @@ msgstr "The"
 #: packages/client-core/src/api-client.ts
 msgid "The {name} path parameter is missing."
 msgstr "The {name} path parameter is missing."
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "The accomplishments closest to this line"
+msgstr "The accomplishments closest to this line"
 
 #: packages/ui/src/cover-letter-annotated-screen.tsx
 msgid "The AI drafts a letter from your career record. Each paragraph gets a note: why it is there, which fact backs it, and a prompt to say it your way. You write your version beside it. Only your version is saved and downloaded."
