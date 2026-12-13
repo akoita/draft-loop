@@ -1307,6 +1307,7 @@ export function ReviewWorkspace({
   // A draft line is a two-state cell: a marked-up reading view, or the editor. Only one line
   // is open at a time, and which one is session-local UI state, not part of the run.
   const [editingBlockId, setEditingBlockId] = useState<string | null>(null);
+  const [openedBlockId, setOpenedBlockId] = useState<string | null>(null);
   const [draftView, setDraftView] = useState<"changes" | "full">("changes");
   const [compareOpen, setCompareOpen] = useState(false);
   // The command palette: every action in this workspace reachable by name, with the reason
@@ -2369,6 +2370,7 @@ export function ReviewWorkspace({
     const openLine = () => {
       highlightClaim();
       setEditingBlockId(block.id);
+      setOpenedBlockId(block.id);
     };
 
     return (
@@ -2441,6 +2443,16 @@ export function ReviewWorkspace({
             draftEdits.change(block.id, event.target.value);
           }}
         />
+        {/* Under the line last opened, so it survives the editor's blur and a Tab reaches it. */}
+        {onOpenAccomplishments === undefined || openedBlockId !== block.id ? null : (
+          <button
+            className="block-accomplishments"
+            type="button"
+            // Keeps the editor open under the pointer, so the link does not move before the click.
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => onOpenAccomplishments(draftEdits.text(block.id, block.text))}
+          >{t`Not accurate? See the accomplishments behind this line`}</button>
+        )}
       </div>
     );
   };

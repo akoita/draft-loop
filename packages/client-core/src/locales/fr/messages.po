@@ -6948,6 +6948,10 @@ msgstr "Pas une exigence"
 msgid "Not accurate? See the accomplishments behind this"
 msgstr "Pas exact ? Voir les réalisations derrière ce point"
 
+#: packages/ui/src/review.tsx
+msgid "Not accurate? See the accomplishments behind this line"
+msgstr "Pas exact ? Voir les réalisations derrière cette ligne"
+
 #: packages/ui/src/model-preset-cards.tsx
 msgid "Not available with your current sign-in"
 msgstr "Non disponible avec votre connexion actuelle"

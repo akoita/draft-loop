@@ -2682,6 +2682,26 @@ input[type="text"].workspace-title-input {
   font-weight: 600;
 }
 
+/* A quiet text link on the paper, under the line last opened. */
+.block-accomplishments {
+  position: relative;
+  display: block;
+  margin: var(--space-1) 0 0 var(--space-2);
+  border: 0;
+  padding: 0;
+  color: var(--paper-mark);
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.block-accomplishments:focus-visible {
+  outline: 2px solid var(--paper-focus);
+  outline-offset: 2px;
+}
+
 .sheet .artifact-section-removed h3 {
   color: var(--paper-del-ink);
 }

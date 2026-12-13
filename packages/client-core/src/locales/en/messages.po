@@ -6954,6 +6954,10 @@ msgstr "Not a requirement"
 msgid "Not accurate? See the accomplishments behind this"
 msgstr "Not accurate? See the accomplishments behind this"
 
+#: packages/ui/src/review.tsx
+msgid "Not accurate? See the accomplishments behind this line"
+msgstr "Not accurate? See the accomplishments behind this line"
+
 #: packages/ui/src/model-preset-cards.tsx
 msgid "Not available with your current sign-in"
 msgstr "Not available with your current sign-in"
