@@ -117,5 +117,7 @@ describe("the review's link to the accomplishments behind a finding (#3859)", ()
     );
     expect(without).not.toContain(label);
     expect(withLink).toContain(label);
+    // The draft's own link waits for a line to be opened, so the sheet stays a document.
+    expect(withLink).not.toContain("block-accomplishments");
   });
 });

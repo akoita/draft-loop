@@ -6953,6 +6953,10 @@ msgstr ""
 msgid "Not accurate? See the accomplishments behind this"
 msgstr ""
 
+#: packages/ui/src/review.tsx
+msgid "Not accurate? See the accomplishments behind this line"
+msgstr ""
+
 #: packages/ui/src/model-preset-cards.tsx
 msgid "Not available with your current sign-in"
 msgstr ""

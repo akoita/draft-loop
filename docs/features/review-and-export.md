@@ -36,6 +36,7 @@ with you here.
    that your career profile itself is wrong, select **Not accurate? See the
    accomplishments behind this**: the [career profile](career-profile.md)
    opens on the accomplishments closest to that line, ready to correct.
+   The same link appears under a line of the draft once you open it.
 3. Approve the draft, or ask for another round; a worker drafts it. You can
    pause, resume or stop a run. When the draft is not ready and you rejected
    or overrode a blocking finding about left-out content, approving first
