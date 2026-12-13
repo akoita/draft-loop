@@ -68,6 +68,32 @@ describe("thinSelectionDraftFindings (#3573)", () => {
     expect(thinSelectionDraftFindings(kept, half)).toEqual([]);
   });
 
+  it("counts entries that say the same accomplishment once (#3835)", () => {
+    const repeated = [
+      ...kept.slice(0, 4),
+      entry("d1", "Designed the payment ledger service for settlements"),
+      entry("d2", "Mentored four junior engineers weekly"),
+      entry("d3", "Migrated the reporting warehouse"),
+      entry("d4", "Designed the payment ledger service"),
+    ];
+    // Four distinct accomplishments, eight entries: two carried is half, not a quarter.
+    expect(
+      thinSelectionDraftFindings(
+        repeated,
+        draft("Designed the payment ledger service. Mentored four junior engineers."),
+      ),
+    ).toEqual([]);
+    const [finding] = thinSelectionDraftFindings(
+      [...repeated, ...kept.slice(4)],
+      draft("Designed the payment ledger service."),
+    );
+    expect(finding?.message).toContain("1 of the 6");
+  });
+
+  it("never calls a draft thin when it is over its page target (#3835)", () => {
+    expect(thinSelectionDraftFindings(kept, draft("Nothing"), true)).toEqual([]);
+  });
+
   it("keeps one thin-draft finding", () => {
     const thin = {
       code: "thin-draft",

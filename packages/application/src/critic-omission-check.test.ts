@@ -454,6 +454,47 @@ describe("omission check over every chunk (critic v10, #2046)", () => {
     ).toEqual(["error", "error", "error", "warning", "warning"]);
   });
 
+  it("warns instead of blocking on an entry the selection cut on purpose (#3834)", () => {
+    const input = onlySlice(
+      omissionCheckInputs(artifact, evidence, plan, [], noAchievements, "every-chunk"),
+    );
+    const omission = (chunkId: string, accomplishment: string) => ({
+      chunkId,
+      themeId: "theme-1",
+      accomplishment,
+      role: "Engineer",
+      status: "left-out" as const,
+      move: "Add it.",
+    });
+    const findings = omissionCheckFindings(
+      [
+        omission("ledger:entry-cut", "Cut ledger entry"),
+        omission("chunk-a", "Matched cut entry"),
+        omission("ledger:entry-kept", "Selected ledger entry"),
+        omission("chunk-b", "Outside the ledger"),
+      ],
+      input.themes,
+      (text) => (text === "Matched cut entry" ? "entry-cut-2" : undefined),
+      (entryId) => entryId === "entry-cut" || entryId === "entry-cut-2",
+    );
+
+    expect(findings.map(({ severity }) => severity)).toEqual([
+      "warning",
+      "warning",
+      "error",
+      "error",
+    ]);
+    expect(findings[0]?.message).toContain("The selection for this job set it aside");
+    expect(findings[2]?.message).not.toContain("set it aside");
+    // A warning never takes one of the blocking places.
+    expect(capBlockingOmissions(findings, 1).map(({ severity }) => severity)).toEqual([
+      "warning",
+      "warning",
+      "error",
+      "warning",
+    ]);
+  });
+
   it("blocks with the first three answers on v13 and keeps the others as warnings (#3756)", () => {
     const input = onlySlice(
       omissionCheckInputs(artifact, evidence, plan, [], noAchievements, "every-chunk"),

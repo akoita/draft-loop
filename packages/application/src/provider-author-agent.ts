@@ -139,6 +139,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
       Parameters<typeof missingSelectionEntryFindings>[1],
     runId: string,
     previous: Parameters<typeof lostSelectionEntryFindings>[1],
+    overPageTarget = false,
   ) => {
     const frame = await deps.roleFrame?.();
     const mustInclude = deps.selectionMustInclude?.(runId) ?? [];
@@ -151,7 +152,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         : missingRoleFindings(frame, artifact, context.candidateInstructions)),
       ...missingSelectionEntryFindings(mustInclude, artifact),
       ...lostSelectionEntryFindings(kept, previous, artifact, missing),
-      ...thinSelectionDraftFindings(kept, artifact),
+      ...thinSelectionDraftFindings(kept, artifact, overPageTarget),
     ];
   };
   return {
@@ -361,7 +362,12 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
           const revised = fitted ?? { ...followed, cuts: 0 };
           const droppedEditFindings = [
             ...droppedRevisionEditFindings(followed.droppedEdits),
-            ...(await roleFindings(revised.artifact, runId, currentArtifact)),
+            ...(await roleFindings(
+              revised.artifact,
+              runId,
+              currentArtifact,
+              fitted !== undefined && fitted.measure.linesOver > 0,
+            )),
             ...(fitted === undefined ? [] : pageTargetFindings(fitted.measure)),
           ];
           return {
@@ -425,16 +431,20 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         omittedRequiredSections: grounded.omittedRequiredSections,
         revisedRejectedProposal: revision !== undefined,
       });
+      const pageMeasure = measurePageFit(grounded.artifact, pageTarget);
       const outputFindings = withOneThinDraft([
         ...ungroundedAuthorContentFindings(grounded),
         ...omittedRequiredSectionFindings(grounded.omittedRequiredSections),
         ...(revision === undefined
           ? []
           : thinRetryFindings(revision.rejectedProposal, grounded.artifact)),
-        ...(await roleFindings(grounded.artifact, runId, currentArtifact)),
-        ...(fitsPageTarget
-          ? pageTargetFindings(measurePageFit(grounded.artifact, pageTarget))
-          : []),
+        ...(await roleFindings(
+          grounded.artifact,
+          runId,
+          currentArtifact,
+          pageMeasure.linesOver > 0,
+        )),
+        ...(fitsPageTarget ? pageTargetFindings(pageMeasure) : []),
       ]);
       return {
         ...responseExecution(response, grounded.artifact),

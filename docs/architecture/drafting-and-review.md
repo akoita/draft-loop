@@ -759,6 +759,8 @@ A block that denies the action, or that sits under another role's header line,
 gives no credit. With a selection of at least 6 kept entries, a draft
 carrying fewer than half of them also gets the blocking `thin-draft` finding,
 with counts only (#3573); a draft gets one `thin-draft` finding at most.
+Kept entries that say the same accomplishment count once, and a draft over its
+page target never gets `thin-draft` (#3835).
 
 The author step still fails with the original diagnostics when a failure is not
 confined to a block, such as a repair emptying a required section, or when no
@@ -1088,6 +1090,9 @@ reduces to a bare mention (`critic-omission-check.ts`, instructions
   are warnings (#3756). A long evidence base always holds more supported
   accomplishments than a CV has room for, so a longer blocking list never
   empties.
+- **What never blocks:** an omission from a ledger entry the run's selection
+  cut. It is a warning that says the selection set it aside (#3834), and it
+  does not count toward the three.
 - **What blocks after the first critique:** only the omissions that blocked in
   the last checked version (#3758). A later round's other omissions are
   warnings, so a revision that answers its blocking omissions ends with none.
