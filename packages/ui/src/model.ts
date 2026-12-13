@@ -106,6 +106,11 @@ export interface ReviewBlock {
   readonly claimIds: readonly string[];
   /** The text is the candidate's own: an edit recorded in the review or applied at approval. */
   readonly edited?: boolean;
+  /**
+   * The candidate added this line in the review. `afterBlockId` names the block it follows while
+   * the addition is only recorded; approval makes it a block of the draft.
+   */
+  readonly added?: { readonly additionId: string; readonly afterBlockId?: string };
 }
 
 export interface ReviewSection {

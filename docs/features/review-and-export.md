@@ -169,6 +169,7 @@ same pill (#3425).
 | Screen | Review page, Export area and its preview, run details and its Steps, Home's writing policy                                                  |
 | API    | `/v1/workspaces/{id}/runs/{runId}/review`, `.../findings/{findingId}/decision`, `.../findings/decisions` (many at once, one review rebuild) |
 | API    | `.../runs/{runId}/edits/{blockId}`, `.../approve`, `.../revision`, `.../pause`, `.../resume`, `.../stop`                                    |
+| API    | `.../runs/{runId}/additions/{additionId}` (a line added from one accomplishment; people only)                                               |
 | API    | `.../runs/{runId}/exports`, `.../exports/{exportId}/content`, `.../export-preview` (saves nothing)                                          |
 | API    | `/v1/workspaces/{id}/writing-policy`, `/v1/workspaces/{id}/preference-suggestions`                                                          |
 | API    | `/v1/workspaces/{id}/models`, `.../budget`, `.../autopilot`, `.../runs/estimate`                                                            |

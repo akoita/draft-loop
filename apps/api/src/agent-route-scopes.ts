@@ -269,6 +269,9 @@ export const humanOnlyRoutes: readonly string[] = [
   "POST /v1/workspaces/:workspaceId/preference-suggestions/:suggestionId/accept",
   "POST /v1/workspaces/:workspaceId/preference-suggestions/:suggestionId/dismiss",
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/derivation",
+  // A line the person adds to the draft under review from their own accomplishments (#3876).
+  "PUT /v1/workspaces/:workspaceId/runs/:runId/additions/:additionId",
+  "DELETE /v1/workspaces/:workspaceId/runs/:runId/additions/:additionId",
   // The candidate's own corrections to their accomplishment ledger (#3530).
   // The candidate's own check of their ledger for contradictions: it spends their model calls.
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/ledger/contradictions",

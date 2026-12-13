@@ -127,6 +127,12 @@ const reviewDraftSchema = z
             text: z.string().describe("The candidate's latest edit when edited, else the draft's."),
             edited: z.boolean(),
             claimIds: z.array(z.string()),
+            added: z
+              .object({ additionId: z.string(), afterBlockId: z.string().optional() })
+              .optional()
+              .describe(
+                "Present on a line the owner added in the review; afterBlockId while it is not approved yet.",
+              ),
           }),
         ),
       }),

@@ -1,5 +1,10 @@
-import type { CandidateBlockEdit } from "@draft-loop/orchestrator";
-import type { DecisionRecord } from "@draft-loop/storage";
+import type { CandidateBlockAddition, CandidateBlockEdit } from "@draft-loop/orchestrator";
+import {
+  type ArtifactEvidenceReference,
+  artifactEvidenceReferenceSchema,
+} from "@draft-loop/schemas";
+import type { DecisionRecord, JsonValue } from "@draft-loop/storage";
+import { z } from "zod";
 
 import type { FindingDecision, RecordReviewDecisionCommand } from "./index.js";
 
@@ -11,14 +16,26 @@ const findingDecisions: ReadonlySet<string> = new Set([
   "overridden",
 ]);
 
+/** A line the candidate added to the draft under review, as recorded. */
+export interface RecordedReviewAddition {
+  readonly afterBlockId: string;
+  readonly text: string;
+  readonly evidence: readonly ArtifactEvidenceReference[];
+}
+
 interface RecordedReviewChoices {
   readonly decisions: ReadonlyMap<string, FindingDecision>;
   readonly edits: ReadonlyMap<string, string>;
+  /** By addition id, in the order the candidate first added them. */
+  readonly additions: ReadonlyMap<string, RecordedReviewAddition>;
 }
 
+const evidenceListSchema = z.array(artifactEvidenceReferenceSchema);
+
 /**
- * The candidate's latest decision per finding, and latest edit per block of the artifact under
- * review: an edit recorded against an earlier version does not carry over to a revision (#1900).
+ * The candidate's latest decision per finding, and latest edit per block and added lines of the
+ * artifact under review: an edit or an addition recorded against an earlier version does not carry
+ * over to a revision (#1900). An addition recorded again with an empty text is taken back.
  */
 export function recordedChoices(
   records: readonly DecisionRecord[],
@@ -26,6 +43,7 @@ export function recordedChoices(
 ): RecordedReviewChoices {
   const decisions = new Map<string, FindingDecision>();
   const edits = new Map<string, string>();
+  const additions = new Map<string, RecordedReviewAddition>();
   const ordered = [...records].sort((left, right) => left.createdAt.localeCompare(right.createdAt));
   for (const { payload, artifactId: recordArtifactId } of ordered) {
     if (typeof payload !== "object" || payload === null || Array.isArray(payload)) continue;
@@ -47,8 +65,85 @@ export function recordedChoices(
       typeof replacementText === "string"
     )
       edits.set(blockId, replacementText);
+    if (action === "add-block" && recordArtifactId === artifactId) {
+      const { additionId, afterBlockId, text, evidence } = payload as Readonly<
+        Record<string, unknown>
+      >;
+      const references = evidenceListSchema.safeParse(evidence);
+      if (
+        typeof additionId !== "string" ||
+        typeof afterBlockId !== "string" ||
+        typeof text !== "string" ||
+        !references.success
+      )
+        continue;
+      if (text.trim() === "") additions.delete(additionId);
+      else additions.set(additionId, { afterBlockId, text, evidence: references.data });
+    }
   }
-  return { decisions, edits };
+  return { decisions, edits, additions };
+}
+
+/** The lines the candidate added to one artifact version, as approval applies them. */
+export function recordedReviewAdditions(
+  records: readonly DecisionRecord[],
+  artifactId: string,
+): readonly CandidateBlockAddition[] {
+  return [...recordedChoices(records, artifactId).additions].map(([additionId, addition]) => ({
+    additionId,
+    ...addition,
+  }));
+}
+
+/** What the decision log stores for one review choice: its type, its reason and its payload. */
+export function reviewDecisionRecord(command: RecordReviewDecisionCommand): {
+  readonly type: "accept-finding" | "reject-finding" | "edit";
+  readonly rationale: string;
+  readonly payload: JsonValue;
+} {
+  switch (command.kind) {
+    case "edit":
+      return {
+        type: "edit",
+        rationale: "Candidate edited an artifact block in the desktop review.",
+        payload: {
+          action: "edit-block",
+          blockId: command.targetId,
+          replacementText: command.replacementText,
+        },
+      };
+    case "addition":
+      return {
+        type: "edit",
+        rationale:
+          command.text.trim() === ""
+            ? "Candidate took back a line added in the review."
+            : "Candidate added a line to the draft in the review.",
+        payload: {
+          action: "add-block",
+          additionId: command.targetId,
+          afterBlockId: command.afterBlockId,
+          text: command.text,
+          evidence: JSON.parse(JSON.stringify(command.evidence)) as JsonValue,
+        },
+      };
+    case "finding":
+      return {
+        type: findingDecisionType(command.decision),
+        rationale: command.rationale ?? `Candidate marked the finding as ${command.decision}.`,
+        payload: {
+          action: "finding-decision",
+          findingId: command.targetId,
+          decision: command.decision,
+        },
+      };
+  }
+}
+
+/** The block of the draft a block edit or an added line must name; none for a finding decision. */
+export function reviewDecisionBlockId(command: RecordReviewDecisionCommand): string | undefined {
+  if (command.kind === "edit") return command.targetId;
+  return command.kind === "addition" ? command.afterBlockId : undefined;
 }
 
 /** The candidate's latest edit per block of one artifact version, as approval applies them. */

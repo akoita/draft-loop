@@ -9,6 +9,7 @@ import type { RunSnapshot, RunTracer } from "@draft-loop/orchestrator";
 import type { OutputFormat, PdfPrinter } from "@draft-loop/rendering";
 import type {
   AdjudicatedRevisionEffectOverride,
+  ArtifactEvidenceReference,
   AuthorAdjudicationDecisionInput,
   IndependentReadinessReport,
 } from "@draft-loop/schemas";
@@ -499,6 +500,20 @@ export type RecordReviewDecisionCommand =
       readonly kind: "edit";
       readonly targetId: string;
       readonly replacementText: string;
+      readonly actor?: `agent:${string}`;
+    }
+  | {
+      readonly root: string;
+      readonly runId: string;
+      /** A line the candidate adds to the draft under review; `targetId` names the addition. */
+      readonly kind: "addition";
+      readonly targetId: string;
+      /** The block of the draft the line follows. */
+      readonly afterBlockId: string;
+      /** The line; empty takes a recorded addition back. */
+      readonly text: string;
+      /** What the line rests on, resolved by the caller from the candidate's own material. */
+      readonly evidence: readonly ArtifactEvidenceReference[];
       readonly actor?: `agent:${string}`;
     };
 

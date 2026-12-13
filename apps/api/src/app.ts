@@ -145,6 +145,7 @@ import { registerRequestTrace, requestIdFrom } from "./request-trace.js";
 import { registerResearchBriefRoutes } from "./research-brief-routes.js";
 import type { ResearchRuns } from "./research-runs.js";
 import { registerResponseCompression } from "./response-compression.js";
+import { registerReviewAdditionRoutes } from "./review-addition-routes.js";
 import { registerReviewRoutes } from "./review-routes.js";
 import { registerReviewStateRoutes } from "./review-state-routes.js";
 import { registerRunRecordRoutes } from "./run-record-routes.js";
@@ -1035,6 +1036,11 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
           : { researchBriefs: application.researchBriefs }),
       });
       if (application.accomplishmentLedgers !== undefined) {
+        registerReviewAdditionRoutes(app, {
+          service: application.service,
+          workspaceRoot: application.workspaceRoot,
+          ledgers: application.accomplishmentLedgers,
+        });
         registerLedgerContradictionRoutes(app, {
           service: application.service,
           workspaceRoot: application.workspaceRoot,

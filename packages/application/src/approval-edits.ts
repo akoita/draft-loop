@@ -10,7 +10,7 @@ import type {
 } from "@draft-loop/storage";
 
 import type { LifecycleOptions } from "./lifecycle-decision.js";
-import { recordedReviewEdits } from "./recorded-review-choices.js";
+import { recordedReviewAdditions, recordedReviewEdits } from "./recorded-review-choices.js";
 
 export { findingDecisionType } from "./recorded-review-choices.js";
 
@@ -19,8 +19,8 @@ type ApprovalStorage = Pick<HistoryStoragePort, "listDecisions"> &
   Parameters<typeof createStorageRunStore>[0];
 
 /**
- * Approve a run with the candidate's review edits (#1900): the latest edit per block recorded
- * against the artifact under review, on the desktop, the CLI and the hosted API alike, so the
+ * Approve a run with the candidate's review edits (#1900): the latest edit per block and the
+ * lines added, as recorded against the artifact under review, on the desktop, the CLI and the hosted API alike, so the
  * approved and exported CV carries them. The version the edits make joins the artifact history
  * before anything records a decision against it.
  */
@@ -31,11 +31,11 @@ export async function approveWithReviewEdits(
   options: LifecycleOptions,
 ): Promise<RunSnapshot> {
   const artifactId = (await createStorageRunStore(storage).loadRun(runId))?.artifact?.id;
-  const candidateEdits =
-    artifactId === undefined
-      ? []
-      : recordedReviewEdits(await storage.listDecisions(runId), artifactId);
-  const approved = await engine.approve(runId, { ...options, candidateEdits });
+  const records = artifactId === undefined ? [] : await storage.listDecisions(runId);
+  const candidateEdits = artifactId === undefined ? [] : recordedReviewEdits(records, artifactId);
+  const candidateAdditions =
+    artifactId === undefined ? [] : recordedReviewAdditions(records, artifactId);
+  const approved = await engine.approve(runId, { ...options, candidateEdits, candidateAdditions });
   const version = approved.artifact;
   if (version !== null && version.id !== artifactId)
     await storage.saveArtifactVersion({
