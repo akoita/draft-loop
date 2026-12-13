@@ -53,14 +53,25 @@ export function ledgerEntriesNear(
     .map(({ id }) => id);
 }
 
+/** Findings whose message itself describes an accomplishment, with no quote and no claim. */
+const accomplishmentFindingCodes: ReadonlySet<string> = new Set([
+  "coverage-omitted-accomplishment",
+]);
+
 /**
- * The line a finding stands for. A finding about a selected accomplishment quotes it in the
- * list's own words, and that quote finds it exactly; otherwise the CV claim the finding is about
- * is the line, and the finding's own message when it names no claim.
+ * The line a finding stands for, or null when the finding is not about an accomplishment (#3867):
+ * a missing section or a format rule has no entry behind it. A finding about a selected
+ * accomplishment quotes it in the list's own words, and that quote finds it exactly; otherwise the
+ * CV claim the finding is about is the line, and the message of a left-out accomplishment.
  */
-export function findingAccomplishmentLine(message: string, claimText?: string): string {
-  const quoted = /"([^"]{20,})"/u.exec(message)?.[1];
-  return (quoted ?? claimText ?? message).trim();
+export function findingAccomplishmentLine(
+  finding: { readonly code: string; readonly message: string },
+  claimText?: string,
+): string | null {
+  const quoted = /"([^"]{20,})"/u.exec(finding.message)?.[1];
+  const line =
+    quoted ?? claimText ?? (accomplishmentFindingCodes.has(finding.code) ? finding.message : null);
+  return line === null || line.trim() === "" ? null : line.trim();
 }
 
 /** The line whose accomplishments the list shows alone, and how to show the whole list again. */
