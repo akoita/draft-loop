@@ -93,6 +93,7 @@ import type { InviteMailer } from "./invite-mail.js";
 import { type KnowledgeOwnership, registerKnowledgeAccess } from "./knowledge-access.js";
 import { registerKnowledgeRoutes } from "./knowledge-routes.js";
 import { registerKnowledgeSourceFileRoutes } from "./knowledge-source-file-routes.js";
+import { registerLedgerContradictionRoutes } from "./ledger-contradiction-routes.js";
 import { type AccomplishmentLedgers, ledgersOf, registerLedgerRoutes } from "./ledger-routes.js";
 
 import { type LegalPublisher, registerLegalPages } from "./legal-pages.js";
@@ -1033,6 +1034,22 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
           ? {}
           : { researchBriefs: application.researchBriefs }),
       });
+      if (application.accomplishmentLedgers !== undefined) {
+        registerLedgerContradictionRoutes(app, {
+          service: application.service,
+          workspaceRoot: application.workspaceRoot,
+          ledgers: application.accomplishmentLedgers,
+          material: {
+            get route() {
+              return interview.route;
+            },
+            get allowProviderData() {
+              return interview.allowProviderData;
+            },
+          },
+          ...(application.consents === undefined ? {} : { consents: application.consents }),
+        });
+      }
       registerCoverLetterCheckRoutes(app, {
         service: application.service,
         workspaceRoot: application.workspaceRoot,

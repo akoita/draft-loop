@@ -140,6 +140,7 @@ sensitivity decides what may reach a model provider.
 | API    | `GET .../agent-profile`, `GET`/`POST .../agent-profile/suggestions`        |
 | API    | `POST`/`GET .../profiles/{profileId}/ledger` (hosted only)                 |
 | API    | `POST .../profiles/{profileId}/ledger/corrections` (hosted only)           |
+| API    | `POST .../profiles/{profileId}/ledger/contradictions` (hosted only)        |
 | API    | `GET .../agent-profile/ledger` (hosted only)                               |
 | MCP    | `get_profile`, `suggest_profile_update`, `list_profile_suggestions`        |
 | MCP    | `get_accomplishment_ledger`                                                |
@@ -174,6 +175,14 @@ sensitivity decides what may reach a model provider.
   stands. Agents read it with `get_accomplishment_ledger`, without entries
   that touch a never-say fact. The web screen shows it under
   Accomplishments, grouped by role, with a button that queues a build.
+- `POST .../ledger/contradictions` checks the newest ledger for the same work
+  listed with a different part, figure, date or extent. It makes one call to
+  `claude-haiku-5-5` over one compact line per entry and returns the groups
+  with one question each. Nothing is stored or changed. **Limit:** the plan's
+  model calls per day. **Cost cap:** US$0.50 a check, refused before the call
+  when the list is priced above it. **Kill switch:** the global model call
+  switch, or a plan override of `modelCallsPerDay`. It needs the consent to
+  send material to Anthropic, and only people may call it.
 - `POST .../ledger/corrections` saves the candidate's corrections as the next
   ledger version, with no model call: a field in their own words, an entry
   marked wrong, or a usage level. It names the version it corrects and
