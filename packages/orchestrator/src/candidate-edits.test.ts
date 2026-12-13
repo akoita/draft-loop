@@ -1,11 +1,13 @@
 import { createContextSnapshot, createWorkspace } from "@draft-loop/domain";
-import type { DraftArtifact } from "@draft-loop/schemas";
+import { type DraftArtifact, draftArtifactSchema } from "@draft-loop/schemas";
 import { describe, expect, it } from "vitest";
 
 import {
   applyCandidateEdits,
+  CANDIDATE_ADDITION_RATIONALE,
   CANDIDATE_EDIT_RATIONALE,
   CANDIDATE_EDIT_VERSION_SUFFIX,
+  candidateAddedBlockIds,
   candidateEditedBlockIds,
 } from "./candidate-edits.js";
 import { reviewFindingId } from "./consensus-stop.js";
@@ -233,7 +235,105 @@ describe("applyCandidateEdits", () => {
   });
 });
 
+describe("applyCandidateEdits with added lines", () => {
+  const reviewed = artifact("2026-08-12T10:00:00.000Z");
+  const evidence = [
+    { sourcePath: "/local/candidate/resume.md", excerpt: "Ran the weekly design review." },
+  ];
+  const addition = {
+    additionId: "a1",
+    afterBlockId: "summary-block-1",
+    text: " Ran the weekly design review. ",
+    evidence,
+  };
+
+  it("adds one bullet after the named block with an unverified claim and its evidence", () => {
+    const added = applyCandidateEdits(reviewed, [], editedAt, [addition]);
+
+    expect(added).toMatchObject({ version: 2, parentVersionId: "artifact-1" });
+    expect(added?.sections[0]?.blocks).toEqual([
+      reviewed.sections[0]?.blocks[0],
+      {
+        id: "candidate-added-a1",
+        type: "bullet",
+        text: "Ran the weekly design review.",
+        claimIds: ["claim-candidate-added-a1"],
+      },
+    ]);
+    expect(added?.claims[1]).toEqual({
+      id: "claim-candidate-added-a1",
+      text: "Ran the weekly design review.",
+      sectionId: "summary-1",
+      blockId: "candidate-added-a1",
+      substantive: true,
+      status: "unverified",
+      evidence,
+    });
+    expect(added?.claims[0]).toEqual(reviewed.claims[0]);
+    expect(added?.decisions).toEqual([
+      {
+        id: "decision-candidate-add-a1",
+        type: "edit",
+        rationale: CANDIDATE_ADDITION_RATIONALE,
+        createdAt: editedAt,
+        claimId: "claim-candidate-added-a1",
+      },
+    ]);
+    if (added === null || added === undefined) throw new Error("Expected a version.");
+    expect([...candidateAddedBlockIds(added)]).toEqual(["candidate-added-a1"]);
+    expect(candidateEditedBlockIds(added).size).toBe(0);
+    expect(draftArtifactSchema.safeParse(added).success).toBe(true);
+  });
+
+  it("keeps the order given after one block, and the latest text of an addition", () => {
+    const added = applyCandidateEdits(reviewed, [edit], editedAt, [
+      addition,
+      { ...addition, additionId: "a2", text: "Second line." },
+      { ...addition, text: "First line, reworded." },
+    ]);
+
+    expect(added?.sections[0]?.blocks.map((block) => block.text)).toEqual([
+      edit.text,
+      "Second line.",
+      "First line, reworded.",
+    ]);
+  });
+
+  it("refuses an addition after a block the draft does not have, or an empty one", () => {
+    expect(() =>
+      applyCandidateEdits(reviewed, [], editedAt, [{ ...addition, afterBlockId: "missing" }]),
+    ).toThrow(RunTransitionError);
+    expect(() => applyCandidateEdits(reviewed, [], editedAt, [{ ...addition, text: " " }])).toThrow(
+      RunTransitionError,
+    );
+  });
+});
+
 describe("approval with the candidate's review edits", () => {
+  it("approves a version with an added line, and blocks one without evidence", async () => {
+    const { store } = await drafted();
+    const line = {
+      additionId: "a1",
+      afterBlockId: "summary-block-1",
+      text: "Ran the weekly design review.",
+      evidence: [
+        { sourcePath: "/local/candidate/resume.md", excerpt: "Ran the weekly design review." },
+      ],
+    };
+
+    await expect(
+      engine(store).approve("run-1", { candidateAdditions: [{ ...line, evidence: [] }] }),
+    ).rejects.toMatchObject({
+      code: "edits_readiness_blocked",
+      message: expect.stringContaining("unsupported-claim"),
+    });
+
+    const approved = await engine(store).approve("run-1", { candidateAdditions: [line] });
+    expect(approved.state).toBe("approved");
+    expect(approved.approvedArtifact?.id).toBe(`artifact-1${CANDIDATE_EDIT_VERSION_SUFFIX}`);
+    expect(approved.artifact?.sections[0]?.blocks[1]?.text).toBe(line.text);
+  });
+
   it("approves and exports the edited version", async () => {
     const { store } = await drafted();
 
