@@ -12,7 +12,7 @@ import { openSqliteStorage } from "@draft-loop/storage";
 import { describe, expect, it, vi } from "vitest";
 
 import { createLocalApplicationDriver } from "./local.js";
-import { saveTypedHistory } from "./local-typed-history.js";
+import { roundCritiqued, saveTypedHistory } from "./local-typed-history.js";
 
 const silent = { write: () => undefined };
 function execution<T>(output: T, provider: string): AgentExecution<T> {
@@ -169,6 +169,40 @@ describe("automatic revision typed history", () => {
       expect(byRound(2)).toEqual(["uncovered-requirement"]);
       await saveTypedHistory(f.storage, f.config, f.snapshot);
       expect(await f.storage.listFindings(f.snapshot.runId)).toHaveLength(findings.length);
+    } finally {
+      await f.cleanup();
+    }
+  });
+
+  it("keeps the round before's findings out of a round saved before its own critique", async () => {
+    const f = await fixture();
+    try {
+      // The snapshot as it stood when round 2's revision had failed: no critique of round 2 yet,
+      // and the findings are still round 1's.
+      const pending = {
+        ...f.snapshot,
+        state: "provider-error" as const,
+        executionHistory: f.snapshot.executionHistory.filter(
+          ({ round, step }) => !(round === 2 && step === "critic"),
+        ),
+        findings: [
+          {
+            id: "carried",
+            code: "carried-from-round-one",
+            severity: "warning" as const,
+            message: "Raised by round 1's critique.",
+            category: "quality" as const,
+          },
+        ],
+      };
+      expect(roundCritiqued(pending)).toBe(false);
+      expect(roundCritiqued(f.snapshot)).toBe(true);
+      await saveTypedHistory(f.storage, f.config, pending);
+      await saveTypedHistory(f.storage, f.config, f.snapshot);
+      const codes = (await f.storage.listFindings(f.snapshot.runId))
+        .filter(({ roundId }) => roundId === "two-round-run:round:2")
+        .map(({ code }) => code);
+      expect(codes).toEqual(["uncovered-requirement"]);
     } finally {
       await f.cleanup();
     }
