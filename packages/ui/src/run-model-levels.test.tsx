@@ -12,14 +12,14 @@ import { type StartReviewAction, startConfirmationSummary } from "./start-confir
 const fixture = createFixtureReviewState();
 const start: StartReviewAction = { type: "start" };
 
-/** Balanced: the writer's own level is medium and the reviewer's is low. */
+/** Balanced: the writer's own level is high and the reviewer's is low. */
 const balanced: ModelProfileReferences = {
-  author: { id: "economy-anthropic-author", version: 3 },
+  author: { id: "economy-anthropic-author", version: 6 },
   critic: { id: "balanced-openai-critic", version: 1 },
 };
 const raised: ModelProfileReferences = {
   ...balanced,
-  author: { ...balanced.author, effort: "high" },
+  author: { ...balanced.author, effort: "xhigh" },
 };
 const lowered: ModelProfileReferences = {
   ...balanced,
@@ -61,11 +61,11 @@ describe("reasoning levels before and after a run", () => {
 
     expect(summary(balanced).preset).toBe("Balanced");
     expect(summary(balanced).models.map(({ reasoning }) => reasoning)).toEqual([
-      "Medium reasoning (default)",
+      "High reasoning (default)",
       "Low reasoning (default)",
     ]);
-    expect(summary(raised).preset).toBe("Balanced · writer high");
-    expect(summary(raised).models[0].reasoning).toBe("High reasoning");
+    expect(summary(raised).preset).toBe("Balanced · writer extra high");
+    expect(summary(raised).models[0].reasoning).toBe("Extra high reasoning");
     expect(summary(lowered).preset).toBe("Balanced · writer low");
     expect(summary(lowered).models[0].reasoning).toBe("Low reasoning");
     expect(startConfirmationSummary(fixture, { action: start }).models[0].reasoning).toBeNull();

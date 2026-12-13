@@ -14,12 +14,12 @@ import {
 } from "./model-profile-picker-state.js";
 
 const balanced: ModelProfileReferences = {
-  author: { id: "economy-anthropic-author", version: 3 },
+  author: { id: "economy-anthropic-author", version: 6 },
   critic: { id: "balanced-openai-critic", version: 1 },
 };
 const writerHigh: ModelProfileReferences = {
   ...balanced,
-  author: { ...balanced.author, effort: "high" },
+  author: { ...balanced.author, effort: "xhigh" },
 };
 
 function renderPicker(applied: ModelProfileReferences): string {
@@ -47,7 +47,7 @@ function renderPicker(applied: ModelProfileReferences): string {
 
 describe("chosen reasoning levels on the shared screens", () => {
   it("names a preset with its changed levels so the cards still show where it started", () => {
-    expect(withModelProfileLevels("Balanced", writerHigh)).toBe("Balanced · writer high");
+    expect(withModelProfileLevels("Balanced", writerHigh)).toBe("Balanced · writer extra high");
     expect(
       withModelProfileLevels("Balanced", {
         author: { ...balanced.author, effort: "xhigh" },
@@ -55,8 +55,8 @@ describe("chosen reasoning levels on the shared screens", () => {
       }),
     ).toBe("Balanced · writer extra high, reviewer max");
     expect(withModelProfileLevels("Balanced", balanced)).toBe("Balanced");
-    expect(appliedPairName(writerHigh)).toBe("Balanced · writer high");
-    expect(applicationPairLabel(writerHigh)).toBe("Preset Balanced · writer high");
+    expect(appliedPairName(writerHigh)).toBe("Balanced · writer extra high");
+    expect(applicationPairLabel(writerHigh)).toBe("Preset Balanced · writer extra high");
   });
 
   it("matches a preset whatever its levels, but tells a changed level apart", () => {
@@ -77,9 +77,9 @@ describe("chosen reasoning levels on the shared screens", () => {
     const html = renderPicker(writerHigh);
     expect(html).toContain('aria-label="Writer reasoning"');
     expect(html).toContain('aria-label="Reviewer reasoning"');
-    expect(html).toMatch(/<option value="high" selected="">High<\/option>/);
+    expect(html).toMatch(/<option value="xhigh" selected="">Extra high<\/option>/);
     expect(html).toContain("Low (default)</option>");
-    expect(html).toContain('<span class="model-preset-card-note"> · writer high</span>');
+    expect(html).toContain('<span class="model-preset-card-note"> · writer extra high</span>');
     // A chosen level never hides the pair's list-rate scenario.
     expect(html).not.toContain("not in the registered catalog");
     expect(html).toContain("More reasoning usually costs more");

@@ -16,7 +16,7 @@ const economy: ModelProfileReferences = {
   critic: { id: "economy-openai-critic", version: 1 },
 };
 const balanced: ModelProfileReferences = {
-  author: { id: "economy-anthropic-author", version: 3 },
+  author: { id: "economy-anthropic-author", version: 6 },
   critic: { id: "standard-openai-critic", version: 2 },
 };
 const development: ModelProfileReferences = {

@@ -3,9 +3,9 @@ import type { ModelProfileReference, ModelProfileReferences } from "./index.js";
 /**
  * Profile versions that new runs no longer use, each mapped to the version that replaces it.
  * A saved workspace pair or an application's own pair keeps naming the version it was saved with,
- * so a fix shipped as a new version never reached it (#3017). Only a version that fails on every
- * use and has a same-model successor belongs here; a resumed run keeps the version recorded in its
- * own snapshot.
+ * so a fix shipped as a new version never reached it (#3017). Only a version that fails or writes
+ * a thin draft on every use and has a same-model successor belongs here; a resumed run keeps the
+ * version recorded in its own snapshot.
  */
 interface Supersession {
   /** The version new runs use instead. */
@@ -18,6 +18,9 @@ const supersededVersions: ReadonlyMap<string, Supersession> = new Map([
   // Haiku 5.5 at medium effort spent its whole output budget on adaptive thinking (max_tokens).
   ["economy-anthropic-author@2", { version: 5, failedEffort: "medium" }],
   ["economy-anthropic-author@4", { version: 5, failedEffort: "medium" }],
+  // Sonnet 5.5 at medium effort writes a thin first draft since 11 December 2026 (#3830).
+  ["economy-anthropic-author@1", { version: 6, failedEffort: "medium" }],
+  ["economy-anthropic-author@3", { version: 6, failedEffort: "medium" }],
 ]);
 
 function current(reference: ModelProfileReference): ModelProfileReference {

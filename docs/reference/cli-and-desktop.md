@@ -112,9 +112,9 @@ and account or provider availability is unchecked.
 | `development-mistral` | Mistral Large 4 (public preview)               | GPT-6 Luna                                                    | Mistral, OpenAI            |
 
 - **Balanced** sits between economy and standard on cost.
-  Its writer, and the `balanced-anthropic` writer, is `economy-anthropic-author@3`:
-  Claude Sonnet 5.5 with a 64,000-token output budget. A workspace that saved
-  version 1 keeps its 32,768-token budget until the preset is chosen again.
+  Its writer, and the `balanced-anthropic` writer, is `economy-anthropic-author@6`:
+  Claude Sonnet 5.5 at high reasoning with a 64,000-token output budget. A pair
+  saved on version 1 or 3 starts its new runs on version 6.
 - **The two Anthropic-only pairs** suit a deployment without an OpenAI budget.
 - **The two Google writer pairs** run in the CLI with
   your own Gemini key. A Redakloop server does not route Gemini yet
@@ -394,9 +394,9 @@ found a conflict only you can settle".
 **Run details** and the review footer say why the loop stopped or paused. The
 CLI run output shows the raw reason after `stop=`.
 
-| Reason                | Shown as                                                                           | Meaning                                                                                                                                                  |
-| --------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `consensus-ready`     | Stopped: author and critic agree it's ready                                        | The draft is ready, and the previous round's blocking findings are resolved.                                                                             |
+| Reason                | Shown as                                                                           | Meaning                                                                                                                                                                                                                                                                                              |
+| --------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `consensus-ready`     | Stopped: author and critic agree it's ready                                        | The draft is ready, and the previous round's blocking findings are resolved.                                                                                                                                                                                                                         |
 | `persisting-findings` | Paused: the same blocking finding persisted for two rounds — decide it to continue | The same finding blocked two rounds in a row, with or without autopilot. Only an exact match counts. The footer line clears once you decide the finding. At the round limit the line reads "Paused: the same blocking finding came back and no revision is left — reject or override it to approve". |
 
 ## Applications
