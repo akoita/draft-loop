@@ -747,7 +747,7 @@ msgid "{count} points to settle"
 msgstr ""
 
 #: packages/ui/src/profile-ledger-contradictions.tsx
-msgid "{count} questions from this check."
+msgid "{count} questions to answer."
 msgstr ""
 
 #: packages/ui/src/readiness-blocker-groups.ts
@@ -1136,7 +1136,7 @@ msgid "1 point to settle"
 msgstr ""
 
 #: packages/ui/src/profile-ledger-contradictions.tsx
-msgid "1 question from this check."
+msgid "1 question to answer."
 msgstr ""
 
 #: packages/ui/src/job-requirements-extraction.tsx
@@ -2570,10 +2570,6 @@ msgstr ""
 
 #: packages/ui/src/start-confirmation.tsx
 msgid "ChatGPT session"
-msgstr ""
-
-#: packages/ui/src/profile-ledger-contradictions.tsx
-msgid "Check again"
 msgstr ""
 
 #: packages/ui/src/cover-letter-check-panel.tsx
@@ -5861,6 +5857,10 @@ msgstr ""
 msgid "Look for more accomplishments"
 msgstr ""
 
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "Look for more questions"
+msgstr ""
+
 #: packages/ui/src/help-ask.tsx
 msgid "Looking for an answer…"
 msgstr ""
@@ -6749,6 +6749,10 @@ msgstr ""
 
 #: packages/ui/src/review.tsx
 msgid "No network transmission"
+msgstr ""
+
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "No new question was found."
 msgstr ""
 
 #: apps/web/src/operator.tsx

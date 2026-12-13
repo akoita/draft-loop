@@ -104,6 +104,21 @@ describe("findLedgerContradictions", () => {
     expect(request.input.entries).toHaveLength(2);
   });
 
+  it("tells the model the groups already asked and never returns one again", async () => {
+    const execute = vi.fn(async (_request: unknown) => ({
+      output: { contradictions: [{ entry_ids: ["2", "1"], kinds: ["part"], question: "Again?" }] },
+    }));
+    const result = await findLedgerContradictions(options(execute), entries, [
+      ["a", "b"],
+      ["a", "gone"],
+    ]);
+    expect(result.contradictions).toEqual([]);
+    const request = execute.mock.calls[0]?.[0] as unknown as {
+      input: { already_asked: unknown };
+    };
+    expect(request.input.already_asked).toEqual([["1", "2"]]);
+  });
+
   it("makes no call for a ledger with fewer than two lines", async () => {
     const execute = vi.fn();
     expect(await findLedgerContradictions(options(execute), entries.slice(0, 1))).toEqual({

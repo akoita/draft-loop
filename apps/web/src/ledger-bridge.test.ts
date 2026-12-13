@@ -150,7 +150,7 @@ describe("the accomplishment ledger over HTTP", () => {
     expect(entry?.review).toEqual({ wrong: false, usage: "never-say" });
   });
   it("checks the list for contradictions with one call and keeps only what the screen shows", async () => {
-    const { port, calls } = portOver({
+    const { port, calls, bodies } = portOver({
       "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/contradictions": () => ({
         ledgerVersion: 1,
         checkedEntries: 2,
@@ -165,9 +165,15 @@ describe("the accomplishment ledger over HTTP", () => {
       type: "ledger.contradictions",
       input: { workspaceId, profileId },
     });
+    await port.execute({
+      type: "ledger.contradictions",
+      input: { workspaceId, profileId, asked: [["e1", "e2"]] },
+    });
     expect(calls).toEqual([
       "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/contradictions",
+      "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/contradictions",
     ]);
+    expect(bodies).toEqual([{}, { asked: [["e1", "e2"]] }]);
     expect(result.ok ? result.value : undefined).toEqual({
       workspaceId,
       profileId,

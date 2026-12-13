@@ -41,6 +41,8 @@ export interface LedgerContradictionCheckProps {
   readonly checking: boolean;
   /** The last check's groups; undefined before any check this visit. */
   readonly contradictions: readonly LedgerContradictionView[] | undefined;
+  /** True when the last check found nothing new. */
+  readonly exhausted?: boolean | undefined;
   readonly onCheck: () => void;
   readonly onCorrect: (corrections: readonly LedgerCorrectionInput[]) => void;
 }
@@ -51,6 +53,7 @@ export function LedgerContradictionCheck({
   busy,
   checking,
   contradictions,
+  exhausted,
   onCheck,
   onCorrect,
 }: LedgerContradictionCheckProps) {
@@ -75,7 +78,9 @@ export function LedgerContradictionCheck({
           disabled={busy || checking}
           onClick={onCheck}
         >
-          {contradictions === undefined ? t`Check my list for contradictions` : t`Check again`}
+          {contradictions === undefined
+            ? t`Check my list for contradictions`
+            : t`Look for more questions`}
         </button>
         <span className="field-hint">{t`Makes one model call over your whole list.`}</span>
       </div>
@@ -87,12 +92,14 @@ export function LedgerContradictionCheck({
           </>
         ) : contradictions === undefined ? (
           ""
+        ) : exhausted === true ? (
+          t`No new question was found.`
         ) : count === 0 ? (
           t`Nothing left to settle from this check.`
         ) : count === 1 ? (
-          t`1 question from this check.`
+          t`1 question to answer.`
         ) : (
-          t`${count} questions from this check.`
+          t`${count} questions to answer.`
         )}
       </p>
       {count === 0 ? null : (

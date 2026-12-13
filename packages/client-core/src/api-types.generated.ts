@@ -4096,6 +4096,9 @@ export interface ApiOperations {
       readonly workspaceId: string;
       readonly profileId: string;
     };
+    readonly body: {
+      readonly asked?: readonly (readonly (string)[])[];
+    } | null;
     readonly response: {
       readonly ledgerVersion: number;
       readonly checkedEntries: number;

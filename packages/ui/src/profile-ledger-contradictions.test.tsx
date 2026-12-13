@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createLedgerCapabilities } from "./accomplishment-ledger-capabilities.js";
 import type { LedgerEntryView } from "./accomplishment-ledger-contract.js";
+import { validateLedgerContradictionsInput } from "./accomplishment-ledger-contract.js";
 import type { CapabilityPort } from "./bridge.js";
 import { normalizeLedgerContradictionsResult } from "./ledger-contradictions-contract.js";
 import {
@@ -63,13 +64,13 @@ describe("checking the accomplishment list for contradictions", () => {
 
   it("shows each question with the entries it is about", () => {
     const html = render({ contradictions });
-    expect(html).toContain("1 question from this check.");
+    expect(html).toContain("1 question to answer.");
     expect(html).toContain("Did you build this screen or extend an existing one?");
     expect(html).toContain("Built the batch administration screen");
     expect(html).toContain("Evolved the batch administration screen");
     expect(html).not.toContain("Ran the on-call rota");
     expect(html).toContain("These do not conflict");
-    expect(html).toContain("Check again");
+    expect(html).toContain("Look for more questions");
   });
 
   it("says so when the check found nothing, and locks the button while it runs", () => {
@@ -77,6 +78,10 @@ describe("checking the accomplishment list for contradictions", () => {
     const running = render({ checking: true });
     expect(running).toContain("Reading your list.");
     expect(running).toMatch(/<button[^>]*disabled=""[^>]*>Check my list for contradictions/u);
+  });
+
+  it("says when another look found nothing new", () => {
+    expect(render({ contradictions, exhausted: true })).toContain("No new question was found.");
   });
 
   it("drops a question once fewer than two of its entries are open", () => {
@@ -109,6 +114,17 @@ describe("the contradiction check's contract", () => {
     expect(normalizeLedgerContradictionsResult({ ...result, ledgerVersion: "4" })).toBe(undefined);
   });
 
+  it("validates the groups already asked", () => {
+    const input = { workspaceId: "w", profileId: "p", asked: [["e1", "e2"]] };
+    expect(validateLedgerContradictionsInput(input)).toEqual(input);
+    expect(validateLedgerContradictionsInput({ workspaceId: "w", profileId: "p" })).toEqual({
+      workspaceId: "w",
+      profileId: "p",
+    });
+    expect(validateLedgerContradictionsInput({ ...input, asked: [["e1"]] })).toBe(undefined);
+    expect(validateLedgerContradictionsInput({ ...input, asked: "e1" })).toBe(undefined);
+  });
+
   it("is offered only where the host has the command", async () => {
     const executed: unknown[] = [];
     const port = (commands: readonly string[]): CapabilityPort =>
@@ -128,8 +144,13 @@ describe("the contradiction check's contract", () => {
       unwrap as never,
     );
     expect(await withCheck?.checkContradictions?.("w", "p")).toEqual(result);
+    await withCheck?.checkContradictions?.("w", "p", [["e1", "e2"]]);
     expect(executed).toEqual([
       { type: "ledger.contradictions", input: { workspaceId: "w", profileId: "p" } },
+      {
+        type: "ledger.contradictions",
+        input: { workspaceId: "w", profileId: "p", asked: [["e1", "e2"]] },
+      },
     ]);
   });
 });

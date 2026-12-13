@@ -5,6 +5,7 @@ import {
   ledgerContradictionKinds,
   ledgerContradictionModel,
   ledgerContradictionPromptVersion,
+  maximumAskedLedgerContradictions,
 } from "@draft-loop/application/ledger-contradictions";
 import { CallCostBudgetError } from "@draft-loop/orchestrator";
 import type { ConsentLedger } from "@draft-loop/storage/consent-ledger";
@@ -43,6 +44,18 @@ export interface LedgerContradictionRoutesOptions
 
 const params = z.strictObject({ workspaceId: z.string().min(1), profileId: z.string().min(1) });
 
+const bodySchema = z
+  .strictObject({
+    asked: z
+      .array(z.array(z.string().min(1).max(200)).min(2).max(12))
+      .max(maximumAskedLedgerContradictions)
+      .optional()
+      .describe(
+        "Groups of entry ids the candidate was already asked about: the check returns only groups not asked yet.",
+      ),
+  })
+  .nullish();
+
 const responseSchema = z.strictObject({
   ledgerVersion: z.number().int().describe("The ledger version that was checked."),
   checkedEntries: z.number().int().describe("Entries read: all but those marked wrong."),
@@ -70,8 +83,9 @@ export function registerLedgerContradictionRoutes(
     {
       schema: {
         summary: "Check a career profile's accomplishment ledger for contradictions",
-        description: `Makes one model call over the newest ledger, one compact line per entry not marked wrong, and returns the groups of entries that describe the same work and disagree on the candidate's part, a figure, a date or the extent of the work, each with one question for the candidate. Nothing is stored and nothing is changed: answers go through the ledger's corrections. Counted in the plan's model calls per day. 404 when the profile has no ledger; 409 consent_required without the consent to send material to Anthropic; 409 cost_cap_reached when the check could pass US$${ledgerContradictionsMaxCostUsd}; 503 when no model is configured or model calls are paused. Only people may call it.`,
+        description: `Makes one model call over the newest ledger, one compact line per entry not marked wrong, and returns the groups of entries that describe the same work and disagree on the candidate's part, a figure, a date or the extent of the work, each with one question for the candidate, at most 20 groups a call. A body with "asked" lists the groups already asked, so the call returns only new ones. Nothing is stored and nothing is changed: answers go through the ledger's corrections. Counted in the plan's model calls per day. 404 when the profile has no ledger; 409 consent_required without the consent to send material to Anthropic; 409 cost_cap_reached when the check could pass US$${ledgerContradictionsMaxCostUsd}; 503 when no model is configured or model calls are paused. Only people may call it.`,
         params,
+        body: bodySchema,
         response: { 200: responseSchema, ...errors },
       },
     },
@@ -143,6 +157,7 @@ export function registerLedgerContradictionRoutes(
             contextId: profileId,
           },
           ledger.entries,
+          request.body?.asked ?? [],
         );
         request.log.info(
           {

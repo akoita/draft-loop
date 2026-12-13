@@ -741,8 +741,8 @@ msgid "{count} points to settle"
 msgstr "{count} points à trancher"
 
 #: packages/ui/src/profile-ledger-contradictions.tsx
-msgid "{count} questions from this check."
-msgstr "{count} questions issues de cette vérification."
+msgid "{count} questions to answer."
+msgstr "{count} questions auxquelles répondre."
 
 #: packages/ui/src/readiness-blocker-groups.ts
 msgid "{count} readiness report findings block readiness"
@@ -1130,8 +1130,8 @@ msgid "1 point to settle"
 msgstr "1 point à trancher"
 
 #: packages/ui/src/profile-ledger-contradictions.tsx
-msgid "1 question from this check."
-msgstr "1 question issue de cette vérification."
+msgid "1 question to answer."
+msgstr "1 question à laquelle répondre."
 
 #: packages/ui/src/job-requirements-extraction.tsx
 msgid "1 responsibility"
@@ -2565,10 +2565,6 @@ msgstr "caractères. Expliquez pourquoi le texte est sûr ; ne collez pas le tex
 #: packages/ui/src/start-confirmation.tsx
 msgid "ChatGPT session"
 msgstr "Session ChatGPT"
-
-#: packages/ui/src/profile-ledger-contradictions.tsx
-msgid "Check again"
-msgstr "Vérifier à nouveau"
 
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "Check my letter"
@@ -5856,6 +5852,10 @@ msgstr "Les voir"
 msgid "Look for more accomplishments"
 msgstr "Chercher d’autres réalisations"
 
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "Look for more questions"
+msgstr "Chercher d’autres questions"
+
 #: packages/ui/src/help-ask.tsx
 msgid "Looking for an answer…"
 msgstr "Recherche d’une réponse…"
@@ -6745,6 +6745,10 @@ msgstr "Aucun profil de modèle : valeurs par défaut du fournisseur, fenêtres 
 #: packages/ui/src/review.tsx
 msgid "No network transmission"
 msgstr "Aucune transmission réseau"
+
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "No new question was found."
+msgstr "Aucune nouvelle question trouvée."
 
 #: apps/web/src/operator.tsx
 msgid "No note matches this search."

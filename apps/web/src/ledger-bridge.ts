@@ -101,7 +101,13 @@ export function createLedgerAnswers(client: ApiClient) {
     if (command.type === "ledger.contradictions") {
       const found = await client.call(
         "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/contradictions",
-        { path },
+        {
+          path,
+          body:
+            command.input.asked === undefined
+              ? {}
+              : { asked: command.input.asked.map((ids) => [...ids]) },
+        },
       );
       return {
         workspaceId,
