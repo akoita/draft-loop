@@ -6,7 +6,12 @@ import {
 import type { BridgeCommand } from "@draft-loop/ui/bridge";
 
 /** The accomplishment ledger commands the hosted service serves (#3526). */
-export const hostedLedgerCapabilities = ["ledger.get", "ledger.build", "ledger.correct"] as const;
+export const hostedLedgerCapabilities = [
+  "ledger.get",
+  "ledger.build",
+  "ledger.correct",
+  "ledger.contradictions",
+] as const;
 
 type LedgerCommandType = (typeof hostedLedgerCapabilities)[number];
 export type LedgerCommand = Extract<BridgeCommand, { type: LedgerCommandType }>;
@@ -93,6 +98,19 @@ export function createLedgerAnswers(client: ApiClient) {
   return async (command: LedgerCommand): Promise<unknown> => {
     const { workspaceId, profileId } = command.input;
     const path = { workspaceId, profileId };
+    if (command.type === "ledger.contradictions") {
+      const found = await client.call(
+        "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/contradictions",
+        { path },
+      );
+      return {
+        workspaceId,
+        profileId,
+        ledgerVersion: found.ledgerVersion,
+        checkedEntries: found.checkedEntries,
+        contradictions: found.contradictions,
+      };
+    }
     if (command.type === "ledger.correct") {
       const { baseVersion, corrections } = command.input;
       const view = await client.call(

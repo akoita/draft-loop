@@ -1,4 +1,8 @@
 import { t } from "@lingui/core/macro";
+import {
+  type LedgerContradictionsResult,
+  normalizeLedgerContradictionsResult,
+} from "./ledger-contradictions-contract.js";
 /**
  * Renderer-safe contracts for the desktop capability boundary.
  *
@@ -2686,6 +2690,7 @@ export interface BridgeCommandInputMap {
   "ledger.get": LedgerInput;
   "ledger.build": LedgerInput;
   "ledger.correct": LedgerCorrectInput;
+  "ledger.contradictions": LedgerInput;
   "run.trace": RunTraceInput;
   "run.findings-report": FindingsReportDownloadInput;
   "run.taken-out": TakenOutInput;
@@ -2795,6 +2800,7 @@ export interface BridgeCommandOutputMap {
   "ledger.get": LedgerResult;
   "ledger.build": LedgerResult;
   "ledger.correct": LedgerResult;
+  "ledger.contradictions": LedgerContradictionsResult;
   "run.trace": RunTraceResult;
   "run.findings-report": FindingsReportDownloadResult;
   "run.taken-out": TakenOutResult;
@@ -4967,6 +4973,11 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
         type: "ledger.correct",
         input: validateLedgerCorrectInput(command.input) ?? invalidInput(),
       };
+    case "ledger.contradictions":
+      return {
+        type: "ledger.contradictions",
+        input: validateLedgerInput(command.input) ?? invalidInput(),
+      };
     case "run.trace":
       return { type: "run.trace", input: validateRunTraceInput(command.input) ?? invalidInput() };
     case "run.findings-report":
@@ -7089,6 +7100,8 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
     case "ledger.build":
     case "ledger.correct":
       return normalizeLedgerResult(value) ?? invalidInput();
+    case "ledger.contradictions":
+      return normalizeLedgerContradictionsResult(value) ?? invalidInput();
     case "run.trace":
       return normalizeRunTraceResult(value) ?? invalidInput();
     case "run.findings-report":

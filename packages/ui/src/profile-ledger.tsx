@@ -22,7 +22,9 @@ import {
   ledgerParts,
 } from "./accomplishment-ledger-contract.js";
 import type { CanonicalCandidateProfileFactResult } from "./bridge.js";
+import type { LedgerContradictionView } from "./ledger-contradictions-contract.js";
 import { factUsageLevelLabels } from "./profile-fact-usage.js";
+import { LedgerContradictionCheck } from "./profile-ledger-contradictions.js";
 import {
   ledgerBuildMessage,
   ledgerBuildPending,
@@ -60,6 +62,11 @@ export interface ProfileLedgerProps {
 interface LedgerRead {
   readonly scope: string;
   readonly view: LedgerScreenView | null;
+}
+
+interface LedgerCheck {
+  readonly scope: string;
+  readonly contradictions: readonly LedgerContradictionView[];
 }
 
 export function ProfileLedger({
@@ -160,6 +167,22 @@ export function ProfileLedger({
     [correctLedger, workspaceId, profileId, baseVersion, scope],
   );
 
+  const checkContradictions = capabilities.checkContradictions;
+  const [check, setCheck] = useState<LedgerCheck | null>(null);
+  const [checking, setChecking] = useState(false);
+  const checkList = useCallback(() => {
+    if (checkContradictions === undefined) return;
+    setChecking(true);
+    setProblem(undefined);
+    const checkScope = scope;
+    checkContradictions(workspaceId, profileId)
+      .then(
+        (result) => setCheck({ scope: checkScope, contradictions: result.contradictions }),
+        () => setProblem(t`The check did not run. Nothing changed; try again later.`),
+      )
+      .finally(() => setChecking(false));
+  }, [checkContradictions, workspaceId, profileId, scope]);
+
   return (
     <ProfileLedgerView
       view={shown === null ? undefined : shown.view}
@@ -170,6 +193,13 @@ export function ProfileLedger({
       onBuild={build}
       onExtend={extend}
       {...(correctLedger === undefined ? {} : { onCorrect: correct })}
+      {...(checkContradictions === undefined
+        ? {}
+        : {
+            onCheck: checkList,
+            checking,
+            contradictions: check?.scope === scope ? check.contradictions : undefined,
+          })}
     />
   );
 }
@@ -186,6 +216,11 @@ export interface ProfileLedgerViewProps {
   readonly onExtend?: (() => void) | undefined;
   /** Saves corrections; absent where the host cannot, and the entries are then read only. */
   readonly onCorrect?: ((corrections: readonly LedgerCorrectionInput[]) => void) | undefined;
+  /** Checks the list for contradictions with one model call; absent where the host cannot. */
+  readonly onCheck?: (() => void) | undefined;
+  readonly checking?: boolean | undefined;
+  /** The last check's groups; undefined before any check this visit. */
+  readonly contradictions?: readonly LedgerContradictionView[] | undefined;
 }
 
 /** What the section shows for one read, without reading: tested by rendering it. */
@@ -198,6 +233,9 @@ export function ProfileLedgerView({
   onBuild,
   onExtend,
   onCorrect,
+  onCheck,
+  checking,
+  contradictions,
 }: ProfileLedgerViewProps) {
   const id = useId();
   const read = view !== undefined;
@@ -261,6 +299,20 @@ export function ProfileLedgerView({
       ) : null}
       {ledger === undefined || onCorrect === undefined ? null : (
         <LedgerPartQuestions entries={ledger.entries} busy={busy} onCorrect={onCorrect} />
+      )}
+      {ledger === undefined ||
+      onCorrect === undefined ||
+      onCheck === undefined ||
+      ledger.entries.length < 2 ? null : (
+        <LedgerContradictionCheck
+          entries={ledger.entries}
+          facts={facts}
+          busy={busy}
+          checking={checking === true}
+          contradictions={contradictions}
+          onCheck={onCheck}
+          onCorrect={onCorrect}
+        />
       )}
       {ledger === undefined ? null : (
         <LedgerRoles entries={ledger.entries} facts={facts} busy={busy} onCorrect={onCorrect} />

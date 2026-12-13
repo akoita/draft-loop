@@ -96,6 +96,12 @@ When one role lists the same work with two different parts for you, a
 part on each and confirm: the answers are saved as your own words, with no
 model call, and the question does not come back.
 
+**Check my list for contradictions** finds the same work told two ways when the
+entries share few words or sit under different roles. It makes one capped model
+call over the whole list and shows one question per group. Set your part, mark
+an entry wrong, or say the entries do not conflict. The questions last for the
+visit; your answers are saved as corrections.
+
 Only roles, employers, projects and stated achievements get a call; certificates,
 courses and languages do not. Before its first call a build is priced high from
 its size: one priced above its cap ($2 by default,
