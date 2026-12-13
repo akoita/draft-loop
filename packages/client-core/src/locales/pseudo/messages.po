@@ -6449,6 +6449,10 @@ msgstr ""
 msgid "next"
 msgstr ""
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Next finding with accomplishments"
+msgstr ""
+
 #: packages/ui/src/next-for-you.tsx
 msgid "Next for you"
 msgstr ""
