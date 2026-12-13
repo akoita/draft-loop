@@ -1017,6 +1017,10 @@ msgstr "Jetons de sortie par appel ({role})"
 msgid "{role} planned calls"
 msgstr "Appels prévus ({role})"
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "{shown} of {total} shown"
+msgstr "{shown} sur {total} affichées"
+
 #: packages/ui/src/app.tsx
 msgid "{shown}, and the model you chose."
 msgstr "{shown}, et le modèle que vous avez choisi."
@@ -1289,6 +1293,10 @@ msgstr "Une relecture est déjà en cours."
 #: apps/web/src/interview-guide-model.ts
 msgid "A technology I have not used"
 msgstr "Une technologie que je n’ai pas utilisée"
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "A word, a project, an employer"
+msgstr "Un mot, un projet, un employeur"
 
 #: packages/ui/src/findings-report-download.tsx
 msgid "a zip with the report, every draft version and what changed"
@@ -6443,6 +6451,10 @@ msgstr "Atouts"
 msgid "No"
 msgstr "Non"
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "No accomplishment matches. Try fewer or other words."
+msgstr "Aucune réalisation ne correspond. Essayez moins de mots, ou d’autres."
+
 #: packages/ui/src/knowledge.tsx
 msgid "No active knowledge bases are available."
 msgstr "Aucune base de connaissances active n’est disponible."
@@ -9612,6 +9624,10 @@ msgstr "Chercher dans le guide"
 #: apps/web/src/operator.tsx
 msgid "Search the text, page or kind"
 msgstr "Rechercher dans le texte, la page ou le type"
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Search your accomplishments"
+msgstr "Chercher dans vos réalisations"
 
 #: packages/ui/src/profile-fact-usage.tsx
 msgid "Section usage"
