@@ -298,7 +298,12 @@ export function ProfileLedgerView({
         </div>
       ) : null}
       {ledger === undefined || onCorrect === undefined ? null : (
-        <LedgerPartQuestions entries={ledger.entries} busy={busy} onCorrect={onCorrect} />
+        <LedgerPartQuestions
+          entries={ledger.entries}
+          facts={facts}
+          busy={busy}
+          onCorrect={onCorrect}
+        />
       )}
       {ledger === undefined ||
       onCorrect === undefined ||

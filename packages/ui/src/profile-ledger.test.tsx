@@ -202,6 +202,12 @@ describe("the accomplishment ledger on the career profile", () => {
     const html = render({ view: doubtful, onCorrect: () => undefined });
     expect(html).toContain("1 point to settle");
     expect(html).toContain("Confirm my part");
+    expect(html).toContain("Suggested for all of them: Led it.");
+    expect(html).toContain("Your evidence says so in its own words.");
+    expect(html).toContain("Accept: Led it");
+    expect(html).toContain("These are different things");
+    expect(html).toContain('profile-ledger-question-role">Platform lead · Acme');
+    expect(html).not.toContain("suggestions</button>");
     expect(render({ onCorrect: () => undefined })).not.toContain("point to settle");
   });
 

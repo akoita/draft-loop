@@ -92,9 +92,13 @@ to interviews or never; each save keeps the earlier version. A list of eight or
 more has a search box that filters it by word, project or employer.
 
 When one role lists the same work with two different parts for you, a
-**points to settle** box above the list shows the entries together. Set your
-part on each and confirm: the answers are saved as your own words, with no
-model call, and the question does not come back.
+**points to settle** box above the list shows the entries side by side with
+their role. It suggests one part for all of them: the one you already stated,
+else the one your evidence gives in its own words, else the smaller claim.
+Accept it in one click, accept every suggestion at once, pick another part, or
+set a part for each entry. The answers are saved as your own words, with no
+model call, and the question does not come back. **These are different
+things** sets a question aside on this device and saves nothing.
 
 **Check my list for contradictions** finds the same work told two ways when the
 entries share few words or sit under different roles. It makes one capped model
