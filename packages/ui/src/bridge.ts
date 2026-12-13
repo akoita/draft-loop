@@ -3758,6 +3758,22 @@ function validateReviewAction(value: unknown): ReviewAction {
         blockId: identifier(action.blockId),
         text: stringValue(action.text, 20_000),
       };
+    case "add-line":
+      if (
+        !hasOnlyKeys(action, ["type", "additionId", "profileId", "entryId", "afterBlockId", "text"])
+      )
+        return invalidInput();
+      return {
+        type: action.type,
+        additionId: identifier(action.additionId),
+        profileId: identifier(action.profileId),
+        entryId: identifier(action.entryId),
+        afterBlockId: identifier(action.afterBlockId),
+        text: stringValue(action.text, 1_000),
+      };
+    case "remove-added-line":
+      if (!hasOnlyKeys(action, ["type", "additionId"])) return invalidInput();
+      return { type: action.type, additionId: identifier(action.additionId) };
     case "acknowledge-provider-transmission": {
       if (!hasOnlyKeys(action, ["type", "fingerprint"])) return invalidInput();
       const fingerprint = stringValue(action.fingerprint, 64);

@@ -1596,6 +1596,10 @@ msgstr ""
 msgid "Add the target job description."
 msgstr ""
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Add this to the CV"
+msgstr ""
+
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Add to legacy workspace evidence"
 msgstr ""
@@ -1624,6 +1628,10 @@ msgstr ""
 msgid "Added a new version of that file to {displayName}."
 msgstr ""
 
+#: packages/ui/src/review.tsx
+msgid "added by you"
+msgstr ""
+
 #: apps/web/src/operator-funnel.tsx
 msgid "Added career evidence"
 msgstr ""
@@ -1632,8 +1640,16 @@ msgstr ""
 msgid "Added to {displayName}."
 msgstr ""
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Added to the draft as your own line. Edit or remove it there, then decide the finding."
+msgstr ""
+
 #: apps/web/src/application-material.tsx
 msgid "Address it to"
+msgstr ""
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Adds a line under the matching role, in this entry's words. You can edit or remove it in the draft."
 msgstr ""
 
 #: packages/ui/src/advanced-options.tsx
@@ -8680,6 +8696,10 @@ msgstr ""
 #. placeholder {0}: ruleSentence(rule)
 #: apps/web/src/private-sections.tsx
 msgid "Remove rule: {0}"
+msgstr ""
+
+#: packages/ui/src/review.tsx
+msgid "Remove this line you added"
 msgstr ""
 
 #: packages/ui/src/profile-fact-suggestions-model.ts

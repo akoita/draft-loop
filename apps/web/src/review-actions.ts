@@ -87,6 +87,26 @@ export function createReviewActions(
           }),
         );
         return;
+      case "add-line":
+        await whileReviewOpen(() =>
+          client.call("PUT /v1/workspaces/{workspaceId}/runs/{runId}/additions/{additionId}", {
+            path: { ...path, additionId: action.additionId },
+            body: {
+              profileId: action.profileId,
+              entryId: action.entryId,
+              afterBlockId: action.afterBlockId,
+              text: action.text,
+            },
+          }),
+        );
+        return;
+      case "remove-added-line":
+        await whileReviewOpen(() =>
+          client.call("DELETE /v1/workspaces/{workspaceId}/runs/{runId}/additions/{additionId}", {
+            path: { ...path, additionId: action.additionId },
+          }),
+        );
+        return;
       case "approve": {
         const rationale = action.readinessOverrideRationale;
         try {

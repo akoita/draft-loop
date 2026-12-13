@@ -41,8 +41,13 @@ with you here.
    changes the next review, not the draft on screen. To fix the draft too,
    select **Use this wording in the CV line** on an entry: the line takes
    the entry's text as your own edit, which you can adjust. Then decide the
-   finding. **Next finding with accomplishments** opens the next one that
-   has entries behind it.
+   finding. When the finding says the draft leaves an accomplishment out,
+   select **Add this to the CV** instead: the entry becomes a line under
+   the matching role, marked **added by you**, which you can edit or remove
+   in the draft. It carries the entry's source quotes as evidence, the
+   critic does not read it, and the final CV checks do at approval.
+   **Next finding with accomplishments** opens the next one that has
+   entries behind it.
 3. Approve the draft, or ask for another round; a worker drafts it. You can
    pause, resume or stop a run. When the draft is not ready and you rejected
    or overrode a blocking finding about left-out content, approving first

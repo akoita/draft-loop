@@ -1590,6 +1590,10 @@ msgstr "Ajoutez le poste visé"
 msgid "Add the target job description."
 msgstr "Ajoutez l’offre d’emploi visée."
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Add this to the CV"
+msgstr "Ajouter au CV"
+
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Add to legacy workspace evidence"
 msgstr "Ajouter aux éléments hérités de l’espace de travail"
@@ -1618,6 +1622,10 @@ msgstr "Ajouté le {when}"
 msgid "Added a new version of that file to {displayName}."
 msgstr "Nouvelle version de ce fichier ajoutée à {displayName}."
 
+#: packages/ui/src/review.tsx
+msgid "added by you"
+msgstr "ajoutée par vous"
+
 #: apps/web/src/operator-funnel.tsx
 msgid "Added career evidence"
 msgstr "Ont ajouté des éléments de parcours"
@@ -1626,9 +1634,17 @@ msgstr "Ont ajouté des éléments de parcours"
 msgid "Added to {displayName}."
 msgstr "Ajouté à {displayName}."
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Added to the draft as your own line. Edit or remove it there, then decide the finding."
+msgstr "Ajoutée au brouillon comme votre propre ligne. Modifiez-la ou retirez-la là-bas, puis décidez du constat."
+
 #: apps/web/src/application-material.tsx
 msgid "Address it to"
 msgstr "Destinataire"
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Adds a line under the matching role, in this entry's words. You can edit or remove it in the draft."
+msgstr "Ajoute une ligne sous le poste correspondant, avec les mots de cette entrée. Vous pouvez la modifier ou la retirer dans le brouillon."
 
 #: packages/ui/src/advanced-options.tsx
 msgid "Advanced options"
@@ -8676,6 +8692,10 @@ msgstr "Retirer du dossier"
 #: apps/web/src/private-sections.tsx
 msgid "Remove rule: {0}"
 msgstr "Retirer la règle : {0}"
+
+#: packages/ui/src/review.tsx
+msgid "Remove this line you added"
+msgstr "Retirer cette ligne que vous avez ajoutée"
 
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "Removed from your profile"

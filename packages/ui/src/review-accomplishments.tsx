@@ -26,6 +26,8 @@ export interface ReviewAccomplishments {
   readonly problem?: string | undefined;
   /** Absent on a host that cannot save corrections: the entries are then read-only. */
   readonly correct?: ((corrections: readonly LedgerCorrectionInput[]) => void) | undefined;
+  /** The reviewed profile the entries belong to, once read. */
+  readonly profileId?: string | undefined;
 }
 
 /** The host capabilities the one read uses. */
@@ -150,6 +152,7 @@ export function useReviewAccomplishments(
       facts: loaded.facts,
       busy,
       problem,
+      profileId: loaded.profileId,
       ...(correctLedger === undefined ? {} : { correct }),
     };
   }, [available, held, over, ended, loaded, busy, problem, correctLedger, correct]);
@@ -168,6 +171,8 @@ export function ReviewAccomplishmentsPanel({
   onClose,
   onOpenProfile,
   onUseWording,
+  onAddLine,
+  addedEntryIds,
   onNext,
 }: {
   readonly line: string;
@@ -177,6 +182,13 @@ export function ReviewAccomplishmentsPanel({
   readonly onOpenProfile?: (() => void) | undefined;
   /** Puts an entry's wording in the draft line this panel is about, for the person to adjust. */
   readonly onUseWording?: ((text: string) => void) | undefined;
+  /**
+   * Adds a line built from an entry to the draft, under the role named by the entry's group
+   * title: offered when the panel is about something the draft leaves out, so no line exists.
+   */
+  readonly onAddLine?: ((entry: LedgerEntryView, roleTitle: string) => void) | undefined;
+  /** The entries a line of the draft was already added from. */
+  readonly addedEntryIds?: ReadonlySet<string> | undefined;
   /** Opens the accomplishments of the next finding that has some, so the person chains through. */
   readonly onNext?: (() => void) | undefined;
 }) {
@@ -266,7 +278,22 @@ export function ReviewAccomplishmentsPanel({
                     busy={busy}
                     onCorrect={correct}
                     footer={
-                      onUseWording === undefined || entry.review?.wrong === true ? null : (
+                      entry.review?.wrong === true ? null : onAddLine !== undefined ? (
+                        <p className="review-accomplishments-use">
+                          {addedEntryIds?.has(entry.id) === true ? null : (
+                            <button
+                              className="button button-outline"
+                              type="button"
+                              onClick={() => onAddLine(entry, group.title)}
+                            >{t`Add this to the CV`}</button>
+                          )}
+                          <span className="field-hint" role="status" aria-live="polite">
+                            {addedEntryIds?.has(entry.id) === true
+                              ? t`Added to the draft as your own line. Edit or remove it there, then decide the finding.`
+                              : t`Adds a line under the matching role, in this entry's words. You can edit or remove it in the draft.`}
+                          </span>
+                        </p>
+                      ) : onUseWording === undefined ? null : (
                         <p className="review-accomplishments-use">
                           <button
                             className="button button-outline"

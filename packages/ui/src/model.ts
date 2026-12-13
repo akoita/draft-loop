@@ -451,6 +451,16 @@ export type ReviewAction =
       readonly rationale?: string;
     }
   | { readonly type: "edit-block"; readonly blockId: string; readonly text: string }
+  /** Adds a line built from one accomplishment after a block, or rewords a line already added. */
+  | {
+      readonly type: "add-line";
+      readonly additionId: string;
+      readonly profileId: string;
+      readonly entryId: string;
+      readonly afterBlockId: string;
+      readonly text: string;
+    }
+  | { readonly type: "remove-added-line"; readonly additionId: string }
   | { readonly type: "pause" }
   | { readonly type: "acknowledge-provider-transmission"; readonly fingerprint: string }
   | {
@@ -627,6 +637,44 @@ export function reduceReviewState(
             blocks: section.blocks.map((block) =>
               block.id === action.blockId ? { ...block, text: action.text } : block,
             ),
+          })),
+        },
+      };
+    case "add-line": {
+      const id = `candidate-added-${action.additionId}`;
+      const line: ReviewBlock = {
+        id,
+        type: "bullet",
+        text: action.text,
+        claimIds: [],
+        added: {
+          additionId: action.additionId,
+          afterBlockId: action.afterBlockId,
+          profileId: action.profileId,
+          entryId: action.entryId,
+        },
+      };
+      return {
+        ...state,
+        artifact: {
+          ...state.artifact,
+          sections: state.artifact.sections.map((section) => ({
+            ...section,
+            blocks: section.blocks
+              .filter((block) => block.id !== id)
+              .flatMap((block) => (block.id === action.afterBlockId ? [block, line] : [block])),
+          })),
+        },
+      };
+    }
+    case "remove-added-line":
+      return {
+        ...state,
+        artifact: {
+          ...state.artifact,
+          sections: state.artifact.sections.map((section) => ({
+            ...section,
+            blocks: section.blocks.filter((block) => block.added?.additionId !== action.additionId),
           })),
         },
       };
