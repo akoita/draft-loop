@@ -112,6 +112,7 @@ describe("approval with review edits", () => {
         targetId: "a1",
         afterBlockId: anchor.id,
         evidence: [{ sourcePath: "resume.md", excerpt: "Built TypeScript tools." }],
+        source: { profileId: "profile-1", entryId: "entry-1" },
       };
 
       await expect(
@@ -126,7 +127,12 @@ describe("approval with review edits", () => {
           id: "candidate-added-a1",
           type: "bullet",
           text: "Built TypeScript tools.",
-          added: { additionId: "a1", afterBlockId: anchor.id },
+          added: {
+            additionId: "a1",
+            afterBlockId: anchor.id,
+            profileId: "profile-1",
+            entryId: "entry-1",
+          },
         },
       ]);
 

@@ -65,6 +65,8 @@ export interface ReviewDecisions {
     readonly additionId: string;
     readonly afterBlockId: string;
     readonly text: string;
+    readonly profileId?: string;
+    readonly entryId?: string;
   }[];
   readonly history: readonly {
     readonly findingId: string;
@@ -264,7 +266,12 @@ export function reviewArtifact(
           type: "bullet" as const,
           text: addition.text,
           claimIds: [],
-          added: { additionId: addition.additionId, afterBlockId: block.id },
+          added: {
+            additionId: addition.additionId,
+            afterBlockId: block.id,
+            ...(addition.profileId === undefined ? {} : { profileId: addition.profileId }),
+            ...(addition.entryId === undefined ? {} : { entryId: addition.entryId }),
+          },
         })),
     ]),
   }));

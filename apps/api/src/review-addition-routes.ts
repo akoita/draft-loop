@@ -108,6 +108,7 @@ export function registerReviewAdditionRoutes(
         afterBlockId,
         text,
         evidence: ledgerEntryEvidence(entry),
+        source: { profileId, entryId },
       });
       const after = await review(workspaceId, runId);
       if (after === undefined) throw new Error("The run's review could not be read.");

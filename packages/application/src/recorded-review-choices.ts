@@ -21,6 +21,8 @@ export interface RecordedReviewAddition {
   readonly afterBlockId: string;
   readonly text: string;
   readonly evidence: readonly ArtifactEvidenceReference[];
+  /** The accomplishment the line is built from, when the record names one. */
+  readonly source?: { readonly profileId: string; readonly entryId: string };
 }
 
 interface RecordedReviewChoices {
@@ -31,6 +33,7 @@ interface RecordedReviewChoices {
 }
 
 const evidenceListSchema = z.array(artifactEvidenceReferenceSchema);
+const additionSourceSchema = z.object({ profileId: z.string().min(1), entryId: z.string().min(1) });
 
 /**
  * The candidate's latest decision per finding, and latest edit per block and added lines of the
@@ -66,7 +69,7 @@ export function recordedChoices(
     )
       edits.set(blockId, replacementText);
     if (action === "add-block" && recordArtifactId === artifactId) {
-      const { additionId, afterBlockId, text, evidence } = payload as Readonly<
+      const { additionId, afterBlockId, text, evidence, source } = payload as Readonly<
         Record<string, unknown>
       >;
       const references = evidenceListSchema.safeParse(evidence);
@@ -78,7 +81,15 @@ export function recordedChoices(
       )
         continue;
       if (text.trim() === "") additions.delete(additionId);
-      else additions.set(additionId, { afterBlockId, text, evidence: references.data });
+      else {
+        const named = additionSourceSchema.safeParse(source);
+        additions.set(additionId, {
+          afterBlockId,
+          text,
+          evidence: references.data,
+          ...(named.success ? { source: named.data } : {}),
+        });
+      }
     }
   }
   return { decisions, edits, additions };
@@ -89,10 +100,14 @@ export function recordedReviewAdditions(
   records: readonly DecisionRecord[],
   artifactId: string,
 ): readonly CandidateBlockAddition[] {
-  return [...recordedChoices(records, artifactId).additions].map(([additionId, addition]) => ({
-    additionId,
-    ...addition,
-  }));
+  return [...recordedChoices(records, artifactId).additions].map(
+    ([additionId, { afterBlockId, text, evidence }]) => ({
+      additionId,
+      afterBlockId,
+      text,
+      evidence,
+    }),
+  );
 }
 
 /** What the decision log stores for one review choice: its type, its reason and its payload. */
@@ -125,6 +140,7 @@ export function reviewDecisionRecord(command: RecordReviewDecisionCommand): {
           afterBlockId: command.afterBlockId,
           text: command.text,
           evidence: JSON.parse(JSON.stringify(command.evidence)) as JsonValue,
+          ...(command.source === undefined ? {} : { source: { ...command.source } }),
         },
       };
     case "finding":

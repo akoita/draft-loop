@@ -12168,6 +12168,12 @@
                           },
                           "afterBlockId": {
                             "type": "string"
+                          },
+                          "profileId": {
+                            "type": "string"
+                          },
+                          "entryId": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -27282,6 +27288,12 @@
                             "type": "string"
                           },
                           "afterBlockId": {
+                            "type": "string"
+                          },
+                          "profileId": {
+                            "type": "string"
+                          },
+                          "entryId": {
                             "type": "string"
                           }
                         },

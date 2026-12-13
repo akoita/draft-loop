@@ -221,6 +221,8 @@ function recordedDecisions(review: RunReview | undefined, workspaceName: string)
           additionId: block.added.additionId,
           afterBlockId: block.added.afterBlockId,
           text: block.text,
+          ...(block.added.profileId === undefined ? {} : { profileId: block.added.profileId }),
+          ...(block.added.entryId === undefined ? {} : { entryId: block.added.entryId }),
         });
       else if (block.edited) edits[block.id] = block.text;
     }

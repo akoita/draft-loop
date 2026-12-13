@@ -1804,6 +1804,8 @@ export interface ApiSchemas {
         readonly added?: {
           readonly additionId: string;
           readonly afterBlockId?: string;
+          readonly profileId?: string;
+          readonly entryId?: string;
         };
       })[];
     })[];

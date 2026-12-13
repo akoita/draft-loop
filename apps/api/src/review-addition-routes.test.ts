@@ -118,6 +118,7 @@ describe("review addition routes", () => {
       targetId: "a1",
       afterBlockId: "block-1",
       text: "Ran the design review.",
+      source: { profileId, entryId: entry.id },
     });
     expect(Array.isArray(command.evidence)).toBe(true);
   });

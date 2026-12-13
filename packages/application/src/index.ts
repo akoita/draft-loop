@@ -514,6 +514,8 @@ export type RecordReviewDecisionCommand =
       readonly text: string;
       /** What the line rests on, resolved by the caller from the candidate's own material. */
       readonly evidence: readonly ArtifactEvidenceReference[];
+      /** The accomplishment the line is built from, kept so a rewording names it again. */
+      readonly source?: { readonly profileId: string; readonly entryId: string };
       readonly actor?: `agent:${string}`;
     };
 

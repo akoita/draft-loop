@@ -110,7 +110,13 @@ export interface ReviewBlock {
    * The candidate added this line in the review. `afterBlockId` names the block it follows while
    * the addition is only recorded; approval makes it a block of the draft.
    */
-  readonly added?: { readonly additionId: string; readonly afterBlockId?: string };
+  readonly added?: {
+    readonly additionId: string;
+    readonly afterBlockId?: string;
+    /** The accomplishment a recorded line is built from; a rewording names it again. */
+    readonly profileId?: string;
+    readonly entryId?: string;
+  };
 }
 
 export interface ReviewSection {

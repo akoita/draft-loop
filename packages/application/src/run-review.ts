@@ -38,7 +38,13 @@ export interface RunReviewBlock {
   readonly draftedText?: string;
   readonly claimIds: readonly string[];
   /** Present on a line the candidate added in the review: the addition's id and its anchor. */
-  readonly added?: { readonly additionId: string; readonly afterBlockId?: string };
+  readonly added?: {
+    readonly additionId: string;
+    readonly afterBlockId?: string;
+    /** The accomplishment a recorded line is built from. */
+    readonly profileId?: string;
+    readonly entryId?: string;
+  };
 }
 
 export interface RunReviewSection {
@@ -152,7 +158,7 @@ function reviewDraft(
                 text: addition.text,
                 edited: false,
                 claimIds: [],
-                added: { additionId, afterBlockId: block.id },
+                added: { additionId, afterBlockId: block.id, ...addition.source },
               })),
           ];
         }),
