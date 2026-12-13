@@ -5,7 +5,11 @@ import {
   thinDraftMinimumRejectedBlocks,
 } from "./author-thin-retry.js";
 import type { MustIncludeEntry } from "./cv-selection-author-input.js";
-import { entriesCarriedByDraft } from "./cv-selection-presence.js";
+import {
+  carriedWordShare,
+  entriesCarriedByDraft,
+  significantWords,
+} from "./cv-selection-presence.js";
 
 type OutputFinding = NonNullable<AgentExecution<unknown>["outputFindings"]>[number];
 
@@ -62,23 +66,55 @@ export function lostSelectionEntryFindings(
 }
 
 /**
+ * Groups kept entries that say the same accomplishment (#3835): two entries whose action words
+ * overlap by the carried share, in either direction, count once. A selection often holds the same
+ * work filed under two roles or two sources, and a draft states it once.
+ */
+function equivalentEntryGroups(kept: readonly MustIncludeEntry[]): string[][] {
+  const groups: { ids: string[]; words: Set<string>[] }[] = [];
+  for (const { id, action } of kept) {
+    const words = new Set(significantWords(action.value));
+    const same = groups.find(({ words: members }) =>
+      members.some((member) => {
+        const smaller = Math.min(words.size, member.size);
+        if (smaller === 0) return false;
+        const shared = [...words].filter((word) => member.has(word)).length;
+        return shared / smaller >= carriedWordShare;
+      }),
+    );
+    if (same === undefined) groups.push({ ids: [id], words: [words] });
+    else {
+      same.ids.push(id);
+      same.words.push(words);
+    }
+  }
+  return groups.map(({ ids }) => ids);
+}
+
+/**
  * The thin-draft finding against the selection's size (#3573): a draft carrying fewer than half
- * of the selection's kept entries, when it kept enough for the comparison to mean anything.
- * Counts only.
+ * of the selection's kept accomplishments, when it kept enough for the comparison to mean
+ * anything. Entries that say the same accomplishment count once, carried when the draft states any
+ * of them, and a draft already over its page target is never thin: it has to lose lines, not gain
+ * them (#3835). Counts only.
  */
 export function thinSelectionDraftFindings(
   kept: readonly MustIncludeEntry[],
   draft: Parameters<typeof entriesCarriedByDraft>[1],
+  overPageTarget = false,
 ): readonly OutputFinding[] {
-  if (kept.length < thinDraftMinimumRejectedBlocks) return [];
-  const carried = entriesCarriedByDraft(kept, draft).size;
-  if (carried >= kept.length * thinDraftKeptShare) return [];
+  if (overPageTarget) return [];
+  const groups = equivalentEntryGroups(kept);
+  if (groups.length < thinDraftMinimumRejectedBlocks) return [];
+  const carriedIds = entriesCarriedByDraft(kept, draft);
+  const carried = groups.filter((ids) => ids.some((id) => carriedIds.has(id))).length;
+  if (carried >= groups.length * thinDraftKeptShare) return [];
   return [
     {
       code: thinDraftCode,
       category: "coverage",
       severity: "error",
-      message: `This draft carries ${carried} of the ${kept.length} accomplishments selected for this job. Request a revision so it covers them again.`,
+      message: `This draft carries ${carried} of the ${groups.length} accomplishments selected for this job. Request a revision so it covers them again.`,
     },
   ];
 }

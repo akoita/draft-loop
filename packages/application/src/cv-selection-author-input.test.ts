@@ -1,7 +1,7 @@
 import type { AccomplishmentLedgerEntry } from "@draft-loop/schemas/accomplishment-ledger";
 import { describe, expect, it } from "vitest";
 
-import { authorCvSelection } from "./cv-selection-author-input.js";
+import { authorCvSelection, ledgerOmissionEntries } from "./cv-selection-author-input.js";
 
 // Fictional accomplishments and roles only.
 const inferred = (value: string) => ({
@@ -79,5 +79,22 @@ describe("authorCvSelection", () => {
     expect(
       authorCvSelection({ roles: [], items: [item("d", "old", "cut")] }, entries),
     ).toBeUndefined();
+  });
+});
+
+describe("ledgerOmissionEntries (#3834)", () => {
+  it("marks the entries the selection cut and leaves the others unmarked", () => {
+    const view = ledgerOmissionEntries(
+      {
+        roles: [{ subjectId: "now", role: "Lead engineer", employer: "Northwind" }] as never,
+        items: [item("a", "now", "must-include"), item("b", "now", "cut")],
+      },
+      entries.slice(0, 3),
+    );
+    expect(view.map(({ id, cut }) => [id, cut])).toEqual([
+      ["a", undefined],
+      ["b", true],
+      ["c", undefined],
+    ]);
   });
 });

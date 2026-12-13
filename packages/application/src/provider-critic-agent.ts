@@ -338,6 +338,9 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
         ),
         first.themes,
         entries === undefined ? undefined : (text) => entryStatedBy(text, entries),
+        entries === undefined
+          ? undefined
+          : (entryId) => entries.some(({ id, cut }) => id === entryId && cut === true),
       );
       const merged: Critique = {
         ...critique,

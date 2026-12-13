@@ -32,19 +32,25 @@ export type MustIncludeEntry = Pick<AccomplishmentLedgerEntry, "id" | "action">;
 export interface LedgerOmissionEntry extends MustIncludeEntry {
   readonly role: string;
   readonly text: string;
+  /** True when the selection cut the entry for this job: leaving it out was a choice (#3834). */
+  readonly cut?: true;
 }
 
 /** The given ledger entries with the selection's label of their role, or "" when unframed. */
 export function ledgerOmissionEntries(
-  selection: Pick<CvSelection, "roles">,
+  selection: Pick<CvSelection, "roles"> & Partial<Pick<CvSelection, "items">>,
   entries: readonly AccomplishmentLedgerEntry[],
 ): readonly LedgerOmissionEntry[] {
   const labels = new Map(selection.roles.map((role) => [role.subjectId, roleLabel(role)]));
+  const cut = new Set(
+    (selection.items ?? []).filter(({ tier }) => tier === "cut").map(({ entryId }) => entryId),
+  );
   return entries.map((entry) => ({
     id: entry.id,
     action: entry.action,
     role: labels.get(entry.subjectId) ?? "",
     text: ledgerEntryText(entry),
+    ...(cut.has(entry.id) ? { cut: true as const } : {}),
   }));
 }
 

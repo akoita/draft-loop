@@ -343,7 +343,8 @@ export function mergeOmissionChecks(
 
 /**
  * The check's answers as critique findings. Each omission serves a supported theme, so it is an
- * error; `capBlockingOmissions` then keeps at most three blocking on a `cli-critic-v9` run, the
+ * error, unless the run's selection cut that ledger entry on purpose: then it is a warning
+ * (#3834). `capBlockingOmissions` then keeps at most three blocking on a `cli-critic-v9` run, the
  * way the in-critique review was capped (#2026), and every one of a round's merged answers on a
  * `cli-critic-v10` run (#2046).
  */
@@ -352,6 +353,8 @@ export function omissionCheckFindings(
   themes: readonly OmissionCheckTheme[],
   /** The ledger entry an accomplishment states, when the run has a ledger (#3581). */
   entryFor: (accomplishment: string) => string | undefined = () => undefined,
+  /** Whether the run's selection cut a ledger entry for this job (#3834). */
+  cutBySelection: (entryId: string) => boolean = () => false,
 ): readonly Critique["findings"][number][] {
   const titles = new Map(themes.map(({ id, title }) => [id, title]));
   return omissions.map((omission, index) => {
@@ -364,12 +367,19 @@ export function omissionCheckFindings(
       : entryFor(omission.accomplishment);
     const reference =
       entryId === undefined ? omission.chunkId : `ledger:${entryId} ${omission.chunkId}`;
-    const message = `The CV ${status} "${omission.accomplishment}" (${reference}, ${omission.role}; serves ${omission.themeId}${theme === undefined ? "" : ` ${theme}`}). Move: ${omission.move}`;
+    // The selection cut this entry on purpose: the check's second opinion is advice, not a blocker.
+    const cut = cutBySelection(
+      entryId ??
+        (omission.chunkId.startsWith(ledgerChunkPrefix)
+          ? omission.chunkId.slice(ledgerChunkPrefix.length)
+          : ""),
+    );
+    const message = `The CV ${status} "${omission.accomplishment}" (${reference}, ${omission.role}; serves ${omission.themeId}${theme === undefined ? "" : ` ${theme}`}).${cut ? " The selection for this job set it aside, so adding it is your choice." : ""} Move: ${omission.move}`;
     return {
       id: `omission-${index + 1}`,
       code: omittedAccomplishmentCode,
       category: "coverage",
-      severity: "error",
+      severity: cut ? "warning" : "error",
       message: bounded(message, maximumCritiqueMessageCharacters) ?? message,
     };
   });
