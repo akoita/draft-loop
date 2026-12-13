@@ -141,8 +141,8 @@ const tableQueries: Readonly<
     "SELECT * FROM exports WHERE workspace_id = $1 ORDER BY created_at, id",
     [s.historyId],
   ],
-  // The orchestrator's keys name a run: `run:<id>`, or `<kind>:<id>:...` for its executions,
-  // artifacts and latest steps. Run ids are safe identifiers without a colon.
+  // The orchestrator's keys name a run: `run:<id>` and the run list's `list:<id>`, or
+  // `<kind>:<id>:...` for its executions, artifacts and latest steps. Run ids are safe identifiers without a colon.
   run_state_entries: (s) => [
     `SELECT * FROM run_state_entries AS e
      WHERE EXISTS (
@@ -151,6 +151,7 @@ const tableQueries: Readonly<
          OR starts_with(e.key, $2 || 'execution:' || r.id || ':')
          OR starts_with(e.key, $2 || 'artifact:' || r.id || ':')
          OR starts_with(e.key, $2 || 'latest:' || r.id || ':')
+         OR e.key = $2 || 'list:' || r.id
      )
      ORDER BY key COLLATE "C"`,
     [s.runIds, orchestrationPrefix],
