@@ -54,4 +54,23 @@ describe("database errors", () => {
     expect(response.headers["retry-after"]).toBe("1");
     expect(response.json().error.code).toBe("not_ready");
   });
+
+  it.each([
+    { code: "57P01" },
+    { code: "57P03" },
+    { code: "ECONNREFUSED" },
+    { message: "timeout exceeded when trying to connect" },
+  ])("answers an unreachable database with a retryable 503 (#3832): %o", async (failure) => {
+    const app = Fastify();
+    app.setErrorHandler(sendError);
+    app.get("/runs", async () => {
+      throw Object.assign(new Error(failure.message ?? "database down"), failure);
+    });
+    const response = await app.inject({ method: "GET", url: "/runs" });
+    await app.close();
+
+    expect(response.statusCode).toBe(503);
+    expect(response.headers["retry-after"]).toBe("30");
+    expect(response.json().error.code).toBe("service_unavailable");
+  });
 });

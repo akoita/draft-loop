@@ -8,6 +8,9 @@ import { t } from "@lingui/core/macro";
 /** How often an open tab checks, besides whenever it regains focus. */
 export const RELEASE_CHECK_INTERVAL_MS = 5 * 60 * 1000;
 
+/** How often a tab whose service is down checks again, so it clears soon after a restart. */
+export const SERVICE_DOWN_RECHECK_MS = 15 * 1000;
+
 export const NEW_RELEASE_MESSAGE = () => t`A new version of Redakloop is available.`;
 
 /** The module script an HTML page loads, as written in its `src`, or null without one. */

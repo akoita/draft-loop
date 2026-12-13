@@ -15,6 +15,8 @@ describe("the web work journal", () => {
     expect(workJournalProblem(new ApiRequestError(429, "rate_limited", "Too many notes."))).toBe(
       "Too many notes.",
     );
-    expect(workJournalProblem(new TypeError("fetch failed"))).toContain("could not be reached");
+    expect(workJournalProblem(new TypeError("fetch failed"))).toContain(
+      "cannot be reached right now",
+    );
   });
 });

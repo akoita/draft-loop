@@ -2275,6 +2275,10 @@ msgstr "Constats bloquants résolus ou passés outre"
 msgid "Brief"
 msgstr "Brief"
 
+#: apps/web/src/shell-actions.tsx
+msgid "Briefly unavailable"
+msgstr "Brièvement indisponible"
+
 #: packages/ui/src/review-end-box.ts
 msgid "Bring back the checked version"
 msgstr "Reprendre la version vérifiée"
@@ -8325,6 +8329,14 @@ msgstr "Redakloop / Politique de rédaction"
 msgid "Redakloop application data"
 msgstr "Données de candidature Redakloop"
 
+#: packages/client-core/src/api-client.ts
+msgid "Redakloop cannot be reached right now. If your internet connection works, this is a short update or maintenance: it comes back on its own within a few minutes, and your work is saved."
+msgstr "Redakloop est injoignable pour le moment. Si votre connexion internet fonctionne, il s’agit d’une courte mise à jour ou maintenance : le service revient de lui-même d’ici quelques minutes, et votre travail est enregistré."
+
+#: apps/web/src/sign-in.tsx
+msgid "Redakloop cannot be reached right now. If your internet connection works, this is a short update or maintenance: reload the page in a few minutes."
+msgstr "Redakloop est injoignable pour le moment. Si votre connexion internet fonctionne, il s’agit d’une courte mise à jour ou maintenance : rechargez la page dans quelques minutes."
+
 #: apps/mobile/src/sign-in-flow.ts
 msgid "Redakloop cannot be reached. Check your connection, then try again."
 msgstr "Redakloop est injoignable. Vérifiez votre connexion, puis réessayez."
@@ -8340,6 +8352,14 @@ msgstr "Redakloop rédige un CV et une lettre de motivation pour chaque offre à
 #: apps/web/src/operator-feedback-reply.tsx
 msgid "Redakloop emails this reply to the member who sent the note, in their language when known. Their address stays on the server."
 msgstr "Redakloop envoie cette réponse par email au membre qui a écrit l’avis, dans sa langue si elle est connue. Son adresse reste sur le serveur."
+
+#: packages/client-core/src/refusal-text.ts
+msgid "Redakloop is briefly unavailable for maintenance or an update. It comes back on its own within a few minutes; your work is saved."
+msgstr "Redakloop est brièvement indisponible pour une maintenance ou une mise à jour. Le service revient de lui-même d’ici quelques minutes ; votre travail est enregistré."
+
+#: apps/web/src/shell-actions.tsx
+msgid "Redakloop is briefly unavailable, usually for maintenance or an update. It comes back on its own within a few minutes and this page reconnects by itself. Your work is saved."
+msgstr "Redakloop est brièvement indisponible, en général pour une maintenance ou une mise à jour. Le service revient de lui-même d’ici quelques minutes et cette page se reconnecte toute seule. Votre travail est enregistré."
 
 #: packages/ui/src/job-requirements-extraction.tsx
 msgid "Redakloop is fetching the job page you approved. Its text then goes to {providerName} ({modelName}) to split into requirements."
@@ -9750,10 +9770,6 @@ msgid "Server version"
 msgstr "Version du serveur"
 
 #: apps/web/src/shell-actions.tsx
-msgid "Service is down"
-msgstr "Service indisponible"
-
-#: apps/web/src/shell-actions.tsx
 msgid "Service is up"
 msgstr "Service disponible"
 
@@ -9973,6 +9989,10 @@ msgstr "Se déconnecter"
 #: packages/client-core/src/oidc-session.ts
 msgid "Sign-in could not be completed. Try again."
 msgstr "La connexion n’a pas pu aboutir. Réessayez."
+
+#: packages/client-core/src/oidc-session.ts
+msgid "Sign-in is briefly unavailable, usually for maintenance or an update. Try again in a few minutes."
+msgstr "La connexion est brièvement indisponible, en général pour une maintenance ou une mise à jour. Réessayez dans quelques minutes."
 
 #: packages/ui/src/start-checklist-model.ts
 msgid "Sign-in is on Home, under Settings."
@@ -11007,10 +11027,6 @@ msgstr "Le service hébergé lance une exécution à partir des exigences relues
 msgid "The hosted service takes a job as the application's own job or pasted text."
 msgstr "Le service hébergé prend une offre comme offre propre à la candidature ou comme texte collé."
 
-#: packages/client-core/src/oidc-session.ts
-msgid "The identity provider cannot be reached. Try again later."
-msgstr "Le fournisseur d’identité est injoignable. Réessayez plus tard."
-
 #: packages/client-core/src/oidc-model.ts
 msgid "The identity provider did not say when the token expires."
 msgstr "Le fournisseur d’identité n’a pas indiqué quand le jeton expire."
@@ -11520,18 +11536,6 @@ msgstr "Le serveur a refusé la modification. Vérifiez le titre, le résumé et
 #: packages/client-core/src/refusal-text.ts
 msgid "The server stopped waiting before this finished (error 504). It does not recover on its own: try again. Nothing you saved is lost."
 msgstr "Le serveur a cessé d'attendre avant la fin (erreur 504). Cela ne se rétablit pas seul : réessayez. Rien de ce que vous avez enregistré n'est perdu."
-
-#: apps/web/src/sign-in.tsx
-msgid "The service cannot be reached. Check your connection and reload the page."
-msgstr "Le service est injoignable. Vérifiez votre connexion et rechargez la page."
-
-#: apps/web/src/shell-actions.tsx
-msgid "The service cannot be reached. Your work is saved; try again in a moment."
-msgstr "Le service est injoignable. Votre travail est enregistré ; réessayez dans un instant."
-
-#: packages/client-core/src/api-client.ts
-msgid "The service could not be reached. Check your connection and try again."
-msgstr "Le service n’a pas pu être joint. Vérifiez votre connexion et réessayez."
 
 #: packages/ui/src/provider-sign-in-readiness.ts
 msgid "The service provides the models"

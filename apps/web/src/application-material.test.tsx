@@ -337,7 +337,7 @@ describe("the prepare panel's model", () => {
       "Slow.",
     );
     expect(applicationMaterialProblem(new TypeError("fetch failed"))).toContain(
-      "could not be reached",
+      "cannot be reached right now",
     );
   });
 

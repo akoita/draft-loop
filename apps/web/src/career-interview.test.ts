@@ -52,7 +52,9 @@ describe("the web career interview", () => {
     expect(careerInterviewProblem(new ApiRequestError(429, "rate_limited", "Slow down."))).toBe(
       "Slow down.",
     );
-    expect(careerInterviewProblem(new TypeError("fetch failed"))).toContain("could not be reached");
+    expect(careerInterviewProblem(new TypeError("fetch failed"))).toContain(
+      "cannot be reached right now",
+    );
     expect(
       careerInterviewRefused(new ApiRequestError(403, "consent_required", "Consent needed.")),
     ).toEqual({ code: "consent_required", message: "Consent needed." });

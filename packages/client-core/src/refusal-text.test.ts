@@ -28,7 +28,7 @@ describe("refusal text", () => {
     });
     expect(refused.params).toEqual({ resource: "run" });
     expect(describeError(refused)).toBe("No such run.");
-    expect(describeError(new TypeError("fetch failed"))).toContain("could not be reached");
+    expect(describeError(new TypeError("fetch failed"))).toContain("cannot be reached right now");
   });
 
   it("says when a plan's daily model calls outside runs come back (#2487)", () => {

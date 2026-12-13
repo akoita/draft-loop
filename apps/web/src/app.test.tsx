@@ -112,7 +112,7 @@ describe("web screen", () => {
   it("says when the service cannot say how to sign in", () => {
     const html = renderToStaticMarkup(<ServiceUnreachable />);
 
-    expect(html).toContain('role="alert">The service cannot be reached.');
+    expect(html).toContain('role="alert">Redakloop cannot be reached right now.');
   });
 });
 

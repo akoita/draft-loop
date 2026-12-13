@@ -194,5 +194,5 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
 /** What to tell the owner about a failed call; the API's messages are written for them. */
 export function describeError(error: unknown): string {
   if (error instanceof ApiRequestError) return refusalText(error);
-  return t`The service could not be reached. Check your connection and try again.`;
+  return t`Redakloop cannot be reached right now. If your internet connection works, this is a short update or maintenance: it comes back on its own within a few minutes, and your work is saved.`;
 }

@@ -53,7 +53,7 @@ describe("record export and deletion", () => {
         new ApiRequestError(403, "forbidden", "Only an organisation's owners and admins erase."),
       ),
     ).toBe("Only an organisation's owners and admins erase.");
-    expect(deleteRefusal(new TypeError("offline"))).toContain("could not be reached");
+    expect(deleteRefusal(new TypeError("offline"))).toContain("cannot be reached right now");
   });
 
   it("drops the deleted record from the list", () => {

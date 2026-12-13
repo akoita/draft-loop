@@ -8,7 +8,7 @@ export type Health = "checking" | "serving" | "unreachable";
 const healthLabels = (): Readonly<Record<Health, string>> => ({
   checking: t`Checking the service`,
   serving: t`Service is up`,
-  unreachable: t`Service is down`,
+  unreachable: t`Briefly unavailable`,
 });
 
 /**
@@ -27,13 +27,13 @@ export function ServiceStatus({ health }: { readonly health: Health }) {
   );
 }
 
-/** The red strip at the top of the page while the service cannot be reached. */
+/** The strip at the top of the page while the service cannot be reached: it says that passes. */
 export function ServiceDown() {
   return (
     <p
       className="service-down"
       role="alert"
-    >{t`The service cannot be reached. Your work is saved; try again in a moment.`}</p>
+    >{t`Redakloop is briefly unavailable, usually for maintenance or an update. It comes back on its own within a few minutes and this page reconnects by itself. Your work is saved.`}</p>
   );
 }
 
