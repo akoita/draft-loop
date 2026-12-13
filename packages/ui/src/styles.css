@@ -10594,6 +10594,12 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   gap: var(--space-3);
 }
 
+.profile-ledger-search {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 32rem;
+}
+
 .profile-ledger-role {
   display: grid;
   gap: var(--space-2);

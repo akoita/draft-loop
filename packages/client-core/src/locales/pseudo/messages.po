@@ -1023,6 +1023,10 @@ msgstr ""
 msgid "{role} planned calls"
 msgstr ""
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "{shown} of {total} shown"
+msgstr ""
+
 #: packages/ui/src/app.tsx
 msgid "{shown}, and the model you chose."
 msgstr ""
@@ -1294,6 +1298,10 @@ msgstr ""
 
 #: apps/web/src/interview-guide-model.ts
 msgid "A technology I have not used"
+msgstr ""
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "A word, a project, an employer"
 msgstr ""
 
 #: packages/ui/src/findings-report-download.tsx
@@ -6448,6 +6456,10 @@ msgstr ""
 msgid "No"
 msgstr ""
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "No accomplishment matches. Try fewer or other words."
+msgstr ""
+
 #: packages/ui/src/knowledge.tsx
 msgid "No active knowledge bases are available."
 msgstr ""
@@ -9616,6 +9628,10 @@ msgstr ""
 
 #: apps/web/src/operator.tsx
 msgid "Search the text, page or kind"
+msgstr ""
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Search your accomplishments"
 msgstr ""
 
 #: packages/ui/src/profile-fact-usage.tsx

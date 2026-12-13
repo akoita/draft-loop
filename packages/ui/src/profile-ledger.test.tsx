@@ -166,6 +166,20 @@ describe("the accomplishment ledger on the career profile", () => {
     expect(html).not.toContain("List my accomplishments");
   });
 
+  it("offers a search on a long list only (#3837)", () => {
+    expect(render()).not.toContain("Search your accomplishments");
+    const first = view.ledger?.entries[0];
+    if (view.ledger === undefined || first === undefined) throw new Error("fixture");
+    const long: LedgerScreenView = {
+      ...view,
+      ledger: {
+        ...view.ledger,
+        entries: Array.from({ length: 8 }, (_, index) => ({ ...first, id: `l${index}` })),
+      },
+    };
+    expect(render({ view: long })).toContain("Search your accomplishments");
+  });
+
   it("offers a build when there is no list, and only for a reviewed profile", () => {
     expect(render({ view: null })).toContain("List my accomplishments");
     const unreviewed = render({ view: null, reviewed: false });

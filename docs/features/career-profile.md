@@ -88,7 +88,8 @@ and roles with nothing listed yet, then asks the long lists again while the
 list is under half full. What is listed stays, and what it finds is added, up
 to 500 accomplishments. Each accomplishment can be
 corrected in your own words, marked wrong (it is then never used), or limited
-to interviews or never; each save keeps the earlier version.
+to interviews or never; each save keeps the earlier version. A list of eight or
+more has a search box that filters it by word, project or employer.
 
 Only roles, employers, projects and stated achievements get a call; certificates,
 courses and languages do not. Before its first call a build is priced high from

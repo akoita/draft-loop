@@ -32,6 +32,7 @@ import {
   ledgerStrengthLabels,
   plainLedgerText,
 } from "./profile-ledger-model.js";
+import { ledgerSearchMinimumEntries, searchLedgerGroups } from "./profile-ledger-search.js";
 
 /**
  * How long to wait before the next read while a build waits: every 5 seconds for the first
@@ -293,15 +294,39 @@ function LedgerRoles({
   readonly busy: boolean;
   readonly onCorrect: ProfileLedgerViewProps["onCorrect"];
 }) {
+  const searchId = useId();
+  const [query, setQuery] = useState("");
   if (entries.length === 0) {
     return <p className="muted">{t`Your evidence names no accomplishments yet.`}</p>;
   }
   const parts = ledgerPartLabels();
   const strengths = ledgerStrengthLabels();
   const usages = factUsageLevelLabels();
+  const searchable = entries.length >= ledgerSearchMinimumEntries;
+  const groups = searchLedgerGroups(ledgerRoleGroups(entries, facts), searchable ? query : "");
+  const shown = groups.reduce((total, group) => total + group.entries.length, 0);
+  const total = entries.length;
   return (
     <div className="profile-ledger-roles">
-      {ledgerRoleGroups(entries, facts).map((group) => (
+      {searchable ? (
+        <div className="profile-ledger-search">
+          <label htmlFor={searchId}>{t`Search your accomplishments`}</label>
+          <input
+            id={searchId}
+            type="search"
+            value={query}
+            placeholder={t`A word, a project, an employer`}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          <span className="field-hint" role="status" aria-live="polite">
+            {query.trim() === "" ? "" : t`${shown} of ${total} shown`}
+          </span>
+        </div>
+      ) : null}
+      {groups.length === 0 ? (
+        <p className="muted">{t`No accomplishment matches. Try fewer or other words.`}</p>
+      ) : null}
+      {groups.map((group) => (
         <section key={group.subjectId} className="profile-ledger-role">
           <h4>{group.title}</h4>
           <ul className="profile-ledger-entries">
