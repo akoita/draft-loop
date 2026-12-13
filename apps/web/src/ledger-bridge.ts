@@ -103,10 +103,12 @@ export function createLedgerAnswers(client: ApiClient) {
         "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/contradictions",
         {
           path,
-          body:
-            command.input.asked === undefined
+          body: {
+            ...(command.input.asked === undefined
               ? {}
-              : { asked: command.input.asked.map((ids) => [...ids]) },
+              : { asked: command.input.asked.map((ids) => [...ids]) }),
+            ...(command.input.focus === undefined ? {} : { focus: command.input.focus }),
+          },
         },
       );
       return {

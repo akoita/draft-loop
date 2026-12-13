@@ -53,6 +53,14 @@ const bodySchema = z
       .describe(
         "Groups of entry ids the candidate was already asked about: the check returns only groups not asked yet.",
       ),
+    focus: z
+      .string()
+      .min(1)
+      .max(200)
+      .optional()
+      .describe(
+        "An entry id: the check looks only for entries that tell the same work as this one and returns only groups that hold it.",
+      ),
   })
   .nullish();
 
@@ -83,7 +91,7 @@ export function registerLedgerContradictionRoutes(
     {
       schema: {
         summary: "Check a career profile's accomplishment ledger for contradictions",
-        description: `Makes one model call over the newest ledger, one compact line per entry not marked wrong, and returns the groups of entries that describe the same work and disagree on the candidate's part, a figure, a date or the extent of the work, each with one question for the candidate, at most 20 groups a call. A body with "asked" lists the groups already asked, so the call returns only new ones. Nothing is stored and nothing is changed: answers go through the ledger's corrections. Counted in the plan's model calls per day. 404 when the profile has no ledger; 409 consent_required without the consent to send material to Anthropic; 409 cost_cap_reached when the check could pass US$${ledgerContradictionsMaxCostUsd}; 503 when no model is configured or model calls are paused. Only people may call it.`,
+        description: `Makes one model call over the newest ledger, one compact line per entry not marked wrong, and returns the groups of entries that describe the same work and disagree on the candidate's part, a figure, a date or the extent of the work, each with one question for the candidate, at most 20 groups a call. A body with "asked" lists the groups already asked, so the call returns only new ones; with "focus", an entry id, it returns only groups that hold that entry. Nothing is stored and nothing is changed: answers go through the ledger's corrections. Counted in the plan's model calls per day. 404 when the profile has no ledger; 409 consent_required without the consent to send material to Anthropic; 409 cost_cap_reached when the check could pass US$${ledgerContradictionsMaxCostUsd}; 503 when no model is configured or model calls are paused. Only people may call it.`,
         params,
         body: bodySchema,
         response: { 200: responseSchema, ...errors },
@@ -95,6 +103,15 @@ export function registerLedgerContradictionRoutes(
       const ledger = await ledgers.store.newestForProfile(storeId, profileId);
       if (ledger === undefined) {
         return reply.code(404).send(apiError("not_found", "No ledger of this profile."));
+      }
+      const focus = request.body?.focus;
+      if (
+        focus !== undefined &&
+        !ledger.entries.some((entry) => entry.id === focus && entry.review?.wrong !== true)
+      ) {
+        return reply
+          .code(404)
+          .send(apiError("not_found", "No such accomplishment to check in this ledger."));
       }
       if (material.route === undefined || !material.allowProviderData) {
         return reply
@@ -158,6 +175,7 @@ export function registerLedgerContradictionRoutes(
           },
           ledger.entries,
           request.body?.asked ?? [],
+          focus,
         );
         request.log.info(
           {

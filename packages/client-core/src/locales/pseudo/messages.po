@@ -2597,6 +2597,10 @@ msgstr ""
 msgid "Check these numbers: none of the sources states {0}."
 msgstr ""
 
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "Check this against my list"
+msgstr ""
+
 #: packages/ui/src/approval-set-aside.tsx
 msgid "Check what approving sets aside"
 msgstr ""
@@ -5869,6 +5873,10 @@ msgstr ""
 msgid "Looking for more accomplishments did not start. Try again."
 msgstr ""
 
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "Looking for the same work told differently."
+msgstr ""
+
 #: packages/ui/src/career-signposts.tsx
 msgid "Looking for your facts?"
 msgstr ""
@@ -7097,6 +7105,10 @@ msgstr ""
 
 #: apps/web/src/operator.tsx
 msgid "Nothing here."
+msgstr ""
+
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "Nothing in your list disagrees with this one."
 msgstr ""
 
 #: packages/ui/src/review.tsx

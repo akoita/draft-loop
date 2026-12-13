@@ -119,6 +119,32 @@ describe("findLedgerContradictions", () => {
     expect(request.input.already_asked).toEqual([["1", "2"]]);
   });
 
+  it("checks one entry: names it to the model and keeps only groups that hold it", async () => {
+    const three = [...entries.slice(0, 2), entry("d", "Wrote the release notes")];
+    const execute = vi.fn(async (_request: unknown) => ({
+      output: {
+        contradictions: [
+          { entry_ids: ["1", "2"], kinds: ["extent"], question: "Built or evolved?" },
+          { entry_ids: ["2", "3"], kinds: ["part"], question: "Not about the focus" },
+        ],
+      },
+    }));
+    const result = await findLedgerContradictions(options(execute), three, [], "a");
+    expect(result.contradictions).toEqual([
+      { entryIds: ["a", "b"], kinds: ["extent"], question: "Built or evolved?" },
+    ]);
+    const request = execute.mock.calls[0]?.[0] as unknown as { input: { focus: unknown } };
+    expect(request.input.focus).toBe("1");
+  });
+
+  it("makes no call for a focus that is not an open entry", async () => {
+    const execute = vi.fn();
+    expect(
+      (await findLedgerContradictions(options(execute), entries, [], "c")).contradictions,
+    ).toEqual([]);
+    expect(execute).not.toHaveBeenCalled();
+  });
+
   it("makes no call for a ledger with fewer than two lines", async () => {
     const execute = vi.fn();
     expect(await findLedgerContradictions(options(execute), entries.slice(0, 1))).toEqual({

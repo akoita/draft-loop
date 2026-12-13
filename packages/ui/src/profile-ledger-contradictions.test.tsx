@@ -7,6 +7,7 @@ import type { CapabilityPort } from "./bridge.js";
 import { normalizeLedgerContradictionsResult } from "./ledger-contradictions-contract.js";
 import {
   LedgerContradictionCheck,
+  LedgerEntryCheck,
   openLedgerContradictions,
 } from "./profile-ledger-contradictions.js";
 
@@ -94,6 +95,44 @@ describe("checking the accomplishment list for contradictions", () => {
   });
 });
 
+describe("checking one accomplishment against the list", () => {
+  const first = entries[0] as LedgerEntryView;
+  const renderEntry = (overrides: Partial<Parameters<typeof LedgerEntryCheck>[0]> = {}) =>
+    renderToStaticMarkup(
+      <LedgerEntryCheck
+        entry={first}
+        entries={entries}
+        facts={[]}
+        busy={false}
+        checking={false}
+        contradictions={undefined}
+        onCheck={() => undefined}
+        onCorrect={() => undefined}
+        {...overrides}
+      />,
+    );
+
+  it("offers the check, then shows its questions under the entry", () => {
+    expect(renderEntry()).toContain("Check this against my list");
+    expect(renderEntry({ checking: true })).toContain(
+      "Looking for the same work told differently.",
+    );
+    const html = renderEntry({ contradictions });
+    expect(html).toContain("Did you build this screen or extend an existing one?");
+    expect(html).toContain("Evolved the batch administration screen");
+  });
+
+  it("says so when nothing disagrees, and ignores groups without the entry", () => {
+    expect(renderEntry({ contradictions: [] })).toContain(
+      "Nothing in your list disagrees with this one.",
+    );
+    const elsewhere = [{ ...contradictions[0], entryIds: ["e2", "e3"] }] as typeof contradictions;
+    expect(renderEntry({ contradictions: elsewhere })).toContain(
+      "Nothing in your list disagrees with this one.",
+    );
+  });
+});
+
 describe("the contradiction check's contract", () => {
   const result = {
     workspaceId: "w",
@@ -123,6 +162,9 @@ describe("the contradiction check's contract", () => {
     });
     expect(validateLedgerContradictionsInput({ ...input, asked: [["e1"]] })).toBe(undefined);
     expect(validateLedgerContradictionsInput({ ...input, asked: "e1" })).toBe(undefined);
+    const focused = { workspaceId: "w", profileId: "p", focus: "e1" };
+    expect(validateLedgerContradictionsInput(focused)).toEqual(focused);
+    expect(validateLedgerContradictionsInput({ ...focused, focus: "" })).toBe(undefined);
   });
 
   it("is offered only where the host has the command", async () => {

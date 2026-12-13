@@ -122,6 +122,89 @@ export function LedgerContradictionCheck({
   );
 }
 
+export interface LedgerEntryCheckProps {
+  readonly entry: LedgerEntryView;
+  readonly entries: readonly LedgerEntryView[];
+  readonly facts: readonly CanonicalCandidateProfileFactResult[];
+  readonly busy: boolean;
+  /** True while this entry's check runs. */
+  readonly checking: boolean;
+  /** The groups its last check found; undefined before any check of it this visit. */
+  readonly contradictions: readonly LedgerContradictionView[] | undefined;
+  readonly onCheck: () => void;
+  readonly onCorrect: (corrections: readonly LedgerCorrectionInput[]) => void;
+}
+
+/**
+ * Check one accomplishment against the list (#3854): one model call that looks only for entries
+ * telling the same work as this one, and the questions it returns, shown under the entry.
+ */
+export function LedgerEntryCheck({
+  entry,
+  entries,
+  facts,
+  busy,
+  checking,
+  contradictions,
+  onCheck,
+  onCorrect,
+}: LedgerEntryCheckProps) {
+  const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
+  const keyOf = (group: { readonly entries: readonly LedgerEntryView[] }) =>
+    group.entries.map((member) => member.id).join(" ");
+  const open =
+    contradictions === undefined
+      ? []
+      : openLedgerContradictions(contradictions, entries).filter(
+          (group) =>
+            !dismissed.has(keyOf(group)) && group.entries.some((member) => member.id === entry.id),
+        );
+  return (
+    <div className="profile-ledger-entry-check">
+      <div className="profile-ledger-actions">
+        <button
+          className="button button-outline"
+          type="button"
+          disabled={busy || checking}
+          onClick={onCheck}
+        >
+          {t`Check this against my list`}
+        </button>
+        <span className="profile-ledger-status" role="status" aria-live="polite">
+          {checking ? (
+            <>
+              <span className="profile-generation-spinner" aria-hidden="true" />
+              {t`Looking for the same work told differently.`}
+            </>
+          ) : contradictions === undefined ? (
+            ""
+          ) : open.length === 0 ? (
+            t`Nothing in your list disagrees with this one.`
+          ) : (
+            ""
+          )}
+        </span>
+      </div>
+      {open.length === 0 ? null : (
+        <ul className="profile-ledger-question-list">
+          {open.map((group) => (
+            <li key={keyOf(group)}>
+              <LedgerContradictionQuestion
+                question={group.question}
+                entries={group.entries}
+                facts={facts}
+                busy={busy}
+                onCorrect={onCorrect}
+                onDismiss={() => setDismissed((current) => new Set([...current, keyOf(group)]))}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function LedgerContradictionQuestion({
   question,
   entries,

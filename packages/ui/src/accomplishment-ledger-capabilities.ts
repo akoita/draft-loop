@@ -29,6 +29,8 @@ export interface LedgerCapabilities {
     profileId: string,
     /** Groups of entry ids already asked about: only new groups come back. */
     asked?: readonly (readonly string[])[],
+    /** An entry id: only groups that hold this entry are looked for. */
+    focus?: string,
   ) => Promise<LedgerContradictionsResult>;
 }
 
@@ -73,6 +75,7 @@ export function createLedgerCapabilities(
             workspaceId: string,
             profileId: string,
             asked: readonly (readonly string[])[] = [],
+            focus?: string,
           ) =>
             unwrap(
               await port.execute({
@@ -81,6 +84,7 @@ export function createLedgerCapabilities(
                   workspaceId,
                   profileId,
                   ...(asked.length === 0 ? {} : { asked: asked.slice(-maximumAskedLedgerGroups) }),
+                  ...(focus === undefined ? {} : { focus }),
                 },
               }),
             ),

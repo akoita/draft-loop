@@ -108,6 +108,8 @@ export interface LedgerContradictionsInput {
   readonly workspaceId: string;
   readonly profileId: string;
   readonly asked?: readonly (readonly string[])[] | undefined;
+  /** An entry id: only groups that hold this entry are looked for. */
+  readonly focus?: string | undefined;
 }
 
 /** The most already-asked groups one check sends: the newest ones. */
@@ -117,9 +119,14 @@ export function validateLedgerContradictionsInput(
   value: unknown,
 ): LedgerContradictionsInput | undefined {
   const raw = record(value);
-  if (raw === undefined || !onlyKeys(raw, ["workspaceId", "profileId", "asked"])) return undefined;
-  const scope = validateLedgerInput({ workspaceId: raw.workspaceId, profileId: raw.profileId });
-  if (scope === undefined) return undefined;
+  if (raw === undefined || !onlyKeys(raw, ["workspaceId", "profileId", "asked", "focus"])) {
+    return undefined;
+  }
+  const located = validateLedgerInput({ workspaceId: raw.workspaceId, profileId: raw.profileId });
+  if (located === undefined) return undefined;
+  const focus = raw.focus === undefined ? undefined : identifier(raw.focus);
+  if (raw.focus !== undefined && focus === undefined) return undefined;
+  const scope = { ...located, ...(focus === undefined ? {} : { focus }) };
   if (raw.asked === undefined) return scope;
   if (!Array.isArray(raw.asked) || raw.asked.length > maximumAskedLedgerGroups) return undefined;
   const asked: string[][] = [];
