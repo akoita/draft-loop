@@ -9,7 +9,7 @@ import { t } from "@lingui/core/macro";
  */
 
 import type { FactUsageLevel } from "@draft-loop/domain/fact-usage";
-import { useCallback, useContext, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import type { LedgerCapabilities } from "./accomplishment-ledger-capabilities.js";
 import {
   type LedgerCorrectableField,
@@ -527,6 +527,7 @@ export function LedgerEntryItem({
   onCheckEntry,
   checkingEntry,
   entryChecks,
+  footer,
 }: {
   readonly entry: LedgerEntryView;
   readonly entries: readonly LedgerEntryView[];
@@ -536,6 +537,8 @@ export function LedgerEntryItem({
   readonly onCheckEntry?: ProfileLedgerViewProps["onCheckEntry"];
   readonly checkingEntry?: ProfileLedgerViewProps["checkingEntry"];
   readonly entryChecks?: ProfileLedgerViewProps["entryChecks"];
+  /** What a host adds under the entry, such as the review's own action on it. */
+  readonly footer?: ReactNode;
 }) {
   const parts = ledgerPartLabels();
   const strengths = ledgerStrengthLabels();
@@ -628,6 +631,7 @@ export function LedgerEntryItem({
           onCorrect={onCorrect}
         />
       )}
+      {footer}
     </li>
   );
 }

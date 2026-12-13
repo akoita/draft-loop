@@ -10730,6 +10730,13 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   margin: 0;
 }
 
+.review-accomplishments-use {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+  margin-top: var(--space-2);
+}
+
 .review-accomplishments-head {
   display: flex;
   align-items: center;

@@ -5,7 +5,7 @@ import type { LedgerCorrectionInput, LedgerEntryView } from "./accomplishment-le
 import type { CanonicalCandidateProfileFactResult } from "./bridge.js";
 import type { ReviewedCanonicalCandidateProfileCatalogResult } from "./profile-catalog.js";
 import { LedgerEntryItem } from "./profile-ledger.js";
-import { ledgerRoleGroups } from "./profile-ledger-model.js";
+import { ledgerRoleGroups, plainLedgerText } from "./profile-ledger-model.js";
 import { ledgerEntriesNear } from "./profile-ledger-near.js";
 import { searchLedgerGroups } from "./profile-ledger-search.js";
 
@@ -167,15 +167,19 @@ export function ReviewAccomplishmentsPanel({
   accomplishments,
   onClose,
   onOpenProfile,
+  onUseWording,
 }: {
   readonly line: string;
   readonly accomplishments: ReviewAccomplishments;
   readonly onClose: () => void;
   /** Opens the whole list on the career profile. */
   readonly onOpenProfile?: (() => void) | undefined;
+  /** Puts an entry's wording in the draft line this panel is about, for the person to adjust. */
+  readonly onUseWording?: ((text: string) => void) | undefined;
 }) {
   const searchId = useId();
   const [query, setQuery] = useState("");
+  const [usedEntryId, setUsedEntryId] = useState<string | null>(null);
   const { status, entries, facts, busy, problem, correct } = accomplishments;
   const nearIds = useMemo(() => new Set(ledgerEntriesNear(entries, line)), [entries, line]);
   const searching = query.trim() !== "";
@@ -258,6 +262,25 @@ export function ReviewAccomplishmentsPanel({
                     facts={facts}
                     busy={busy}
                     onCorrect={correct}
+                    footer={
+                      onUseWording === undefined || entry.review?.wrong === true ? null : (
+                        <p className="review-accomplishments-use">
+                          <button
+                            className="button button-outline"
+                            type="button"
+                            onClick={() => {
+                              onUseWording(plainLedgerText(entry.action.value));
+                              setUsedEntryId(entry.id);
+                            }}
+                          >{t`Use this wording in the CV line`}</button>
+                          <span className="field-hint" role="status" aria-live="polite">
+                            {usedEntryId === entry.id
+                              ? t`The CV line now says this. Edit it there if needed, then decide the finding about it.`
+                              : t`Replaces the line's text with what this entry says you did. You can still edit it.`}
+                          </span>
+                        </p>
+                      )
+                    }
                   />
                 ))}
               </ul>
