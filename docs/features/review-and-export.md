@@ -41,7 +41,8 @@ with you here.
    changes the next review, not the draft on screen. To fix the draft too,
    select **Use this wording in the CV line** on an entry: the line takes
    the entry's text as your own edit, which you can adjust. Then decide the
-   finding.
+   finding. **Next finding with accomplishments** opens the next one that
+   has entries behind it.
 3. Approve the draft, or ask for another round; a worker drafts it. You can
    pause, resume or stop a run. When the draft is not ready and you rejected
    or overrode a blocking finding about left-out content, approving first

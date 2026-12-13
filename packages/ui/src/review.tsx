@@ -4023,6 +4023,19 @@ export function ReviewWorkspace({
                       finding.claimId === undefined ? undefined : claimById.get(finding.claimId);
                     const accomplishmentLine = findingAccomplishmentLine(finding, claim?.text);
                     const findingPanelOpen = accomplishmentsFor === `finding:${finding.id}`;
+                    const nextAccomplishmentFinding = !findingPanelOpen
+                      ? undefined
+                      : filteredFindings
+                          .slice(filteredFindings.indexOf(finding) + 1)
+                          .find(
+                            (later) =>
+                              findingAccomplishmentLine(
+                                later,
+                                later.claimId === undefined
+                                  ? undefined
+                                  : claimById.get(later.claimId)?.text,
+                              ) !== null,
+                          );
                     const findingBlockId =
                       finding.claimId === undefined
                         ? null
@@ -4219,6 +4232,16 @@ export function ReviewWorkspace({
                                   : {
                                       onOpenProfile: () =>
                                         onOpenAccomplishments(accomplishmentLine),
+                                    })}
+                                {...(nextAccomplishmentFinding === undefined
+                                  ? {}
+                                  : {
+                                      onNext: () => {
+                                        setAccomplishmentsFor(
+                                          `finding:${nextAccomplishmentFinding.id}`,
+                                        );
+                                        revealFindingInQueue(nextAccomplishmentFinding.id);
+                                      },
                                     })}
                                 {...(findingBlockId === null || !draftEditable
                                   ? {}

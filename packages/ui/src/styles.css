@@ -10737,6 +10737,12 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   margin-top: var(--space-2);
 }
 
+.review-accomplishments-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 .review-accomplishments-head {
   display: flex;
   align-items: center;

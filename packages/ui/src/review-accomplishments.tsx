@@ -168,6 +168,7 @@ export function ReviewAccomplishmentsPanel({
   onClose,
   onOpenProfile,
   onUseWording,
+  onNext,
 }: {
   readonly line: string;
   readonly accomplishments: ReviewAccomplishments;
@@ -176,6 +177,8 @@ export function ReviewAccomplishmentsPanel({
   readonly onOpenProfile?: (() => void) | undefined;
   /** Puts an entry's wording in the draft line this panel is about, for the person to adjust. */
   readonly onUseWording?: ((text: string) => void) | undefined;
+  /** Opens the accomplishments of the next finding that has some, so the person chains through. */
+  readonly onNext?: (() => void) | undefined;
 }) {
   const searchId = useId();
   const [query, setQuery] = useState("");
@@ -288,11 +291,18 @@ export function ReviewAccomplishmentsPanel({
           ))}
         </>
       )}
-      {onOpenProfile === undefined ? null : (
-        <p>
-          <button className="button button-quiet" type="button" onClick={onOpenProfile}>
-            {t`Open the whole list in Career profile`}
-          </button>
+      {onOpenProfile === undefined && onNext === undefined ? null : (
+        <p className="review-accomplishments-foot">
+          {onNext === undefined ? null : (
+            <button className="button button-outline" type="button" onClick={onNext}>
+              {t`Next finding with accomplishments`}
+            </button>
+          )}
+          {onOpenProfile === undefined ? null : (
+            <button className="button button-quiet" type="button" onClick={onOpenProfile}>
+              {t`Open the whole list in Career profile`}
+            </button>
+          )}
         </p>
       )}
     </section>

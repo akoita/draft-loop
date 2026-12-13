@@ -94,6 +94,21 @@ describe("accomplishments corrected inside the review (#3869)", () => {
     expect(html).toContain("You can still edit it.");
   });
 
+  it("offers the next finding with accomplishments when there is one", () => {
+    const label = "Next finding with accomplishments";
+    expect(render("A line", ready())).not.toContain(label);
+    expect(
+      renderToStaticMarkup(
+        <ReviewAccomplishmentsPanel
+          line="A line"
+          accomplishments={ready()}
+          onClose={() => undefined}
+          onNext={() => undefined}
+        />,
+      ),
+    ).toContain(label);
+  });
+
   it("keeps a search inside the review short", () => {
     expect(maximumReviewSearchEntries).toBeLessThanOrEqual(8);
   });
