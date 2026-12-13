@@ -9,7 +9,12 @@ import { createLocalApplicationDriver, readWorkspace } from "./local.js";
 import { storageFactory } from "./local-storage-factory.js";
 import { cvSelectionEventType } from "./run-cv-selection.js";
 import { readRunCvSelection } from "./run-cv-selection-read.js";
-import { decisionsByRoundPlace, readRunRecord, writerCalls } from "./run-record-read.js";
+import {
+  decisionsByRoundPlace,
+  readRunRecord,
+  recordRoundState,
+  writerCalls,
+} from "./run-record-read.js";
 
 function decision(
   createdAt: string,
@@ -30,6 +35,26 @@ function decision(
     checksum: "checksum",
   };
 }
+
+describe("run record round state", () => {
+  const run = { round: 2, state: "awaiting-approval" };
+
+  it("reports the run's state for its current round, whatever its row was saved as", () => {
+    expect(recordRoundState({ number: 2, state: "provider-error" }, run, 2)).toBe(
+      "awaiting-approval",
+    );
+  });
+
+  it("reports a round that a later one followed as revised", () => {
+    expect(recordRoundState({ number: 1, state: "drafting" }, run, 2)).toBe("revised");
+  });
+
+  it("keeps the saved state of the last saved round while the next has no row yet", () => {
+    expect(
+      recordRoundState({ number: 1, state: "awaiting-approval" }, { ...run, state: "revising" }, 1),
+    ).toBe("awaiting-approval");
+  });
+});
 
 describe("run record decisions", () => {
   it("keeps the latest decision per round and finding place", () => {

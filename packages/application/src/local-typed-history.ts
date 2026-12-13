@@ -141,7 +141,17 @@ export async function saveTypedHistory(
     if (round < 1 || saved.has(`${snapshot.runId}:round:${round}`)) continue;
     await saveRoundFindings(storage, config, revision, round);
   }
-  await saveRoundFindings(storage, config, snapshot, snapshot.round);
+  // Until the round's own critique completes, the snapshot still carries the round before's
+  // findings: saved then, a failed or pending revision left them under this round beside its own.
+  if (roundCritiqued(snapshot)) await saveRoundFindings(storage, config, snapshot, snapshot.round);
+}
+
+/** Whether the snapshot's findings come from its current round's critique. */
+export function roundCritiqued(snapshot: Pick<RunSnapshot, "round" | "executionHistory">): boolean {
+  return snapshot.executionHistory.some(
+    ({ round, step, status }) =>
+      round === snapshot.round && step === "critic" && status === "completed",
+  );
 }
 
 /** Save one round's critique findings once each, under the round they were raised in. */

@@ -96,6 +96,22 @@ export function writerCalls(history: readonly ExecutionRecord[]): RunRecordWrite
 }
 
 /**
+ * A round's state as the record reports it. A round's row is written once and never changes, so
+ * it keeps the state of the moment it was first saved: a round saved while its revision had
+ * failed read `provider-error` after the retry finished it. The run's current round reports the
+ * run's state, and a round a later one followed reports `revised`.
+ */
+export function recordRoundState(
+  round: { readonly number: number; readonly state: string },
+  run: { readonly round: number; readonly state: string },
+  lastSavedRound: number | undefined,
+): string {
+  if (round.number === run.round) return run.state;
+  if (lastSavedRound !== undefined && round.number < lastSavedRound) return "revised";
+  return round.state;
+}
+
+/**
  * What one run recorded about how it worked (#3391): its application plan, each round's findings
  * with the person's decisions, and its prompt versions. Resolves to `undefined` for an unknown run
  * or one of another workspace. Reads only what the run already recorded.
@@ -134,15 +150,17 @@ export async function readRunRecord(command: RunRecordCommand): Promise<RunRecor
         : runCvSelectionRecordSchema.safeParse(selectionEvent.payload).data;
     const decided = decisionsByRoundPlace(await storage.listDecisions(snapshot.runId));
     const findings = await storage.listFindings(snapshot.runId);
-    const rounds = [...(await storage.listRounds(snapshot.runId))]
-      .sort((left, right) => left.number - right.number)
-      .map(({ id, number, state }) => ({
-        number,
-        state,
-        findings: findings
-          .filter(({ roundId }) => roundId === id)
-          .map((finding) => recordFinding(finding, decided)),
-      }));
+    const savedRounds = [...(await storage.listRounds(snapshot.runId))].sort(
+      (left, right) => left.number - right.number,
+    );
+    const lastSavedRound = savedRounds.at(-1)?.number;
+    const rounds = savedRounds.map(({ id, number, state }) => ({
+      number,
+      state: recordRoundState({ number, state }, snapshot, lastSavedRound),
+      findings: findings
+        .filter(({ roundId }) => roundId === id)
+        .map((finding) => recordFinding(finding, decided)),
+    }));
     return {
       runId: snapshot.runId,
       applicationPlan:

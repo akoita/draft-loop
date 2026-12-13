@@ -567,6 +567,11 @@ recorded about how it worked (#3391). It reads run history and records nothing.
 | `writerCalls`     | Every writer call in order, with its round, status and content-free sizes      | Sizes absent on runs that predate them    |
 | `cvSelection`     | The CV selection from the ledger, or why the run has none (#3544)              | Absent when the selection step was off    |
 
+A round holds the findings of its own critique only: a round whose revision
+failed or is pending has none until its critic answers. The run's current
+round reports the run's state, and a round that a later one followed reports
+`revised`.
+
 Each writer call carries counts only, never draft text (#3418):
 
 - `draftSizes`, on a completed full proposal: the proposed sections and blocks,
