@@ -1362,6 +1362,10 @@ msgstr "accept"
 msgid "Accept"
 msgstr "Accept"
 
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "Accept all {settled} suggestions"
+msgstr "Accept all {settled} suggestions"
+
 #: packages/ui/src/finding-decision-help.ts
 msgid "Accept all skips word-match findings"
 msgstr "Accept all skips word-match findings"
@@ -1370,9 +1374,18 @@ msgstr "Accept all skips word-match findings"
 msgid "Accept notes from agents"
 msgstr "Accept notes from agents"
 
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "Accept the next {settled} suggestions"
+msgstr "Accept the next {settled} suggestions"
+
 #: packages/ui/src/work-without-pull-request-setting.tsx
 msgid "Accept these notes"
 msgstr "Accept these notes"
+
+#. placeholder {0}: labels[proposal.part]
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "Accept: {0}"
+msgstr "Accept: {0}"
 
 #: packages/ui/src/review.tsx
 msgid "Accepted · no revision left"
@@ -1879,6 +1892,10 @@ msgstr "Applied as {0}"
 #: packages/ui/src/model-profile-picker.tsx
 msgid "Applied next-run selection: workspace model settings (legacy path)."
 msgstr "Applied next-run selection: workspace model settings (legacy path)."
+
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "Applies the suggested part to each question, including those not shown yet. You can correct any accomplishment later."
+msgstr "Applies the suggested part to each question, including those not shown yet. You can correct any accomplishment later."
 
 #: packages/ui/src/app.tsx
 msgid "Apply a preset or save custom destinations. Cancel leaves the workspace's configured pair unchanged."
@@ -9841,6 +9858,10 @@ msgstr "Server version"
 msgid "Service is up"
 msgstr "Service is up"
 
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "Set a different part for each"
+msgstr "Set a different part for each"
+
 #: packages/ui/src/connected-agents.tsx
 msgid "Set a limit"
 msgstr "Set a limit"
@@ -10478,6 +10499,11 @@ msgstr "suggested"
 #: packages/ui/src/profile-fact-suggestions.tsx
 msgid "Suggested"
 msgstr "Suggested"
+
+#. placeholder {0}: labels[proposal.part]
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "Suggested for all of them: {0}."
+msgstr "Suggested for all of them: {0}."
 
 #: packages/ui/src/preference-suggestions-panel.tsx
 msgid "Suggested preferences"
@@ -11298,6 +11324,10 @@ msgstr "The models were configured, but the profile pair could not be saved for 
 msgid "The models were saved, but the previously saved profile pair could not be cleared. Try saving again."
 msgstr "The models were saved, but the previously saved profile pair could not be cleared. Try saving again."
 
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "The more cautious reading: nothing in your evidence settles it."
+msgstr "The more cautious reading: nothing in your evidence settles it."
+
 #: packages/ui/src/review-end-box.ts
 msgid "The newest version was never checked"
 msgstr "The newest version was never checked"
@@ -11568,8 +11598,8 @@ msgid "The run's progress is in the side panel while it runs."
 msgstr "The run's progress is in the side panel while it runs."
 
 #: packages/ui/src/profile-ledger-questions.tsx
-msgid "The same work is listed more than once with a different part for you. Say which is true: a CV states your part from this."
-msgstr "The same work is listed more than once with a different part for you. Say which is true: a CV states your part from this."
+msgid "The same work is listed more than once with a different part for you. Accept the suggestion or say which is true: a CV states your part from this."
+msgstr "The same work is listed more than once with a different part for you. Accept the suggestion or say which is true: a CV states your part from this."
 
 #: packages/ui/src/profile-ledger-contradictions.tsx
 msgid "The same work told two ways"
@@ -11770,6 +11800,10 @@ msgstr "There is no previous version to compare with."
 #: apps/web/src/account-page.tsx
 msgid "These actions delete data for good and cannot be undone. Each one asks you to type a confirmation first."
 msgstr "These actions delete data for good and cannot be undone. Each one asks you to type a confirmation first."
+
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "These are different things"
+msgstr "These are different things"
 
 #: packages/ui/src/export-preview.tsx
 msgid "These are the template's pages as a PDF. Word lays out the same text, but its line breaks can differ slightly."
@@ -13401,6 +13435,10 @@ msgstr "You rejected it."
 msgid "You said"
 msgstr "You said"
 
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "You said so on one of them."
+msgstr "You said so on one of them."
+
 #: packages/ui/src/review-end-box.ts
 msgid "You stopped this review"
 msgstr "You stopped this review"
@@ -13589,6 +13627,10 @@ msgstr "Your email address is confirmed and you are on the waitlist. We will ema
 msgid "Your evidence names no accomplishments yet."
 msgstr "Your evidence names no accomplishments yet."
 
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "Your evidence says so in its own words."
+msgstr "Your evidence says so in its own words."
+
 #: packages/ui/src/profile.tsx
 msgid "Your facts"
 msgstr "Your facts"
@@ -13666,7 +13708,6 @@ msgid "Your paragraph {number}"
 msgstr "Your paragraph {number}"
 
 #: packages/ui/src/profile-ledger-contradictions.tsx
-#: packages/ui/src/profile-ledger-questions.tsx
 #: packages/ui/src/profile-ledger.tsx
 msgid "Your part"
 msgstr "Your part"

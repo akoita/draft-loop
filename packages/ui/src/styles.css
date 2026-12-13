@@ -10626,6 +10626,31 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   margin: 0;
 }
 
+.profile-ledger-question-role {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+
+.profile-ledger-question-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.profile-ledger-question-pair .profile-ledger-question-entry {
+  align-content: start;
+  justify-items: start;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.profile-ledger-question-each {
+  width: 100%;
+}
+
 .profile-ledger-question-entry select {
   max-width: 16rem;
 }
