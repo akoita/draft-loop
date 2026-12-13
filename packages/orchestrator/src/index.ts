@@ -78,7 +78,11 @@ import {
   type CandidateDirection,
   normalizeCandidateDirectionText,
 } from "./candidate-direction.js";
-import { applyCandidateEdits, type CandidateBlockEdit } from "./candidate-edits.js";
+import {
+  applyCandidateEdits,
+  type CandidateBlockAddition,
+  type CandidateBlockEdit,
+} from "./candidate-edits.js";
 import { notBefore, notBeforeWithinClockStep } from "./causal-timestamp.js";
 import {
   assessConsensus,
@@ -156,9 +160,13 @@ export {
 export type { AuthorRetryCorrection, AuthorRetryCorrectionKind } from "./author-retry-feedback.js";
 export {
   applyCandidateEdits,
+  CANDIDATE_ADDITION_RATIONALE,
   CANDIDATE_EDIT_RATIONALE,
   CANDIDATE_EDIT_VERSION_SUFFIX,
+  type CandidateBlockAddition,
   type CandidateBlockEdit,
+  candidateAddedBlockId,
+  candidateAddedBlockIds,
   candidateEditedBlockIds,
 } from "./candidate-edits.js";
 export { COVERAGE_BLOCK_DROPPED_CODE, droppedCoverageFindings } from "./dropped-coverage.js";
@@ -653,6 +661,11 @@ export interface ApproveOptions {
    * binds a new version carrying them and re-runs the final checks on it (#1899).
    */
   readonly candidateEdits?: readonly CandidateBlockEdit[];
+  /**
+   * The lines the candidate added in the review. Approval binds a new version carrying them and
+   * runs the final checks on it, as for edits.
+   */
+  readonly candidateAdditions?: readonly CandidateBlockAddition[];
 }
 
 export interface OrchestrationEngine {
@@ -2995,6 +3008,7 @@ export function createOrchestrationEngine(
       snapshot.artifact,
       approveOptions?.candidateEdits ?? [],
       now,
+      approveOptions?.candidateAdditions ?? [],
     );
     const approvedVersion = edited ?? snapshot.artifact;
     const readinessDecision = currentReadinessDecision(snapshot, approvedVersion, context, now);
