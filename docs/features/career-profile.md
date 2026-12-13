@@ -91,6 +91,11 @@ corrected in your own words, marked wrong (it is then never used), or limited
 to interviews or never; each save keeps the earlier version. A list of eight or
 more has a search box that filters it by word, project or employer.
 
+When one role lists the same work with two different parts for you, a
+**points to settle** box above the list shows the entries together. Set your
+part on each and confirm: the answers are saved as your own words, with no
+model call, and the question does not come back.
+
 Only roles, employers, projects and stated achievements get a call; certificates,
 courses and languages do not. Before its first call a build is priced high from
 its size: one priced above its cap ($2 by default,

@@ -32,6 +32,7 @@ import {
   ledgerStrengthLabels,
   plainLedgerText,
 } from "./profile-ledger-model.js";
+import { LedgerPartQuestions } from "./profile-ledger-questions.js";
 import { ledgerSearchMinimumEntries, searchLedgerGroups } from "./profile-ledger-search.js";
 
 /**
@@ -258,6 +259,9 @@ export function ProfileLedgerView({
           <span className="field-hint">{t`Asks first about the projects and roles with nothing listed yet, then about your longest lists while there is room. What is listed stays.`}</span>
         </div>
       ) : null}
+      {ledger === undefined || onCorrect === undefined ? null : (
+        <LedgerPartQuestions entries={ledger.entries} busy={busy} onCorrect={onCorrect} />
+      )}
       {ledger === undefined ? null : (
         <LedgerRoles entries={ledger.entries} facts={facts} busy={busy} onCorrect={onCorrect} />
       )}

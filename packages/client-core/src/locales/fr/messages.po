@@ -736,6 +736,10 @@ msgstr "{count} nouvelles"
 msgid "{count} not used yet"
 msgstr "{count} pas encore utilisées"
 
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "{count} points to settle"
+msgstr "{count} points à trancher"
+
 #: packages/ui/src/readiness-blocker-groups.ts
 msgid "{count} readiness report findings block readiness"
 msgstr "{count} constats du rapport de préparation bloquent la préparation"
@@ -865,6 +869,10 @@ msgstr "{label} non enregistré pour {missing}, la comparaison est donc impossib
 #: packages/ui/src/run-comparison-facts.ts
 msgid "{label} not recorded for either run, so it cannot be compared"
 msgstr "{label} non enregistré pour aucune des deux exécutions, la comparaison est donc impossible"
+
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "{later} more after these."
+msgstr "{later} autres ensuite."
 
 #: apps/web/src/feedback.tsx
 msgid "{left} characters left"
@@ -1112,6 +1120,10 @@ msgstr "/1M en entrée · $"
 #: packages/ui/src/model-profile-budget.tsx
 msgid "/1M output"
 msgstr "/1M en sortie"
+
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "1 point to settle"
+msgstr "1 point à trancher"
 
 #: packages/ui/src/job-requirements-extraction.tsx
 msgid "1 responsibility"
@@ -2937,6 +2949,10 @@ msgstr "Confirmer un fait"
 #: packages/ui/src/career-interview-panel.tsx
 msgid "Confirm as evidence"
 msgstr "Confirmer comme élément de parcours"
+
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "Confirm my part"
+msgstr "Confirmer mon rôle"
 
 #: apps/web/src/operator-confirm.tsx
 msgid "Confirm operator access"
@@ -11511,6 +11527,10 @@ msgstr "L’exécution est encore en cours d’enregistrement ; réessayez dans 
 msgid "The run's progress is in the side panel while it runs."
 msgstr "La progression de l’exécution s’affiche dans le panneau latéral pendant qu’elle tourne."
 
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "The same work is listed more than once with a different part for you. Say which is true: a CV states your part from this."
+msgstr "Le même travail figure plusieurs fois, avec un rôle différent pour vous. Indiquez ce qui est vrai : un CV énonce votre rôle à partir de cette liste."
+
 #: packages/ui/src/home-model.ts
 msgid "The saved career profile could not be read. Open it to try again."
 msgstr "Le profil professionnel enregistré n’a pas pu être lu. Ouvrez-le pour réessayer."
@@ -13597,6 +13617,7 @@ msgstr "Vos autres candidatures : {names}."
 msgid "Your paragraph {number}"
 msgstr "Votre paragraphe {number}"
 
+#: packages/ui/src/profile-ledger-questions.tsx
 #: packages/ui/src/profile-ledger.tsx
 msgid "Your part"
 msgstr "Votre rôle"
