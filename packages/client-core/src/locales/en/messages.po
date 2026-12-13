@@ -747,8 +747,8 @@ msgid "{count} points to settle"
 msgstr "{count} points to settle"
 
 #: packages/ui/src/profile-ledger-contradictions.tsx
-msgid "{count} questions from this check."
-msgstr "{count} questions from this check."
+msgid "{count} questions to answer."
+msgstr "{count} questions to answer."
 
 #: packages/ui/src/readiness-blocker-groups.ts
 msgid "{count} readiness report findings block readiness"
@@ -1136,8 +1136,8 @@ msgid "1 point to settle"
 msgstr "1 point to settle"
 
 #: packages/ui/src/profile-ledger-contradictions.tsx
-msgid "1 question from this check."
-msgstr "1 question from this check."
+msgid "1 question to answer."
+msgstr "1 question to answer."
 
 #: packages/ui/src/job-requirements-extraction.tsx
 msgid "1 responsibility"
@@ -2571,10 +2571,6 @@ msgstr "characters. Say why the text is safe; do not paste the text itself."
 #: packages/ui/src/start-confirmation.tsx
 msgid "ChatGPT session"
 msgstr "ChatGPT session"
-
-#: packages/ui/src/profile-ledger-contradictions.tsx
-msgid "Check again"
-msgstr "Check again"
 
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "Check my letter"
@@ -5862,6 +5858,10 @@ msgstr "Look at them"
 msgid "Look for more accomplishments"
 msgstr "Look for more accomplishments"
 
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "Look for more questions"
+msgstr "Look for more questions"
+
 #: packages/ui/src/help-ask.tsx
 msgid "Looking for an answer…"
 msgstr "Looking for an answer…"
@@ -6751,6 +6751,10 @@ msgstr "No model profiles: provider defaults, unknown context windows."
 #: packages/ui/src/review.tsx
 msgid "No network transmission"
 msgstr "No network transmission"
+
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "No new question was found."
+msgstr "No new question was found."
 
 #: apps/web/src/operator.tsx
 msgid "No note matches this search."

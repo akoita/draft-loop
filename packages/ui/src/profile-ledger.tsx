@@ -66,7 +66,10 @@ interface LedgerRead {
 
 interface LedgerCheck {
   readonly scope: string;
+  /** Every group asked this visit, over all checks. */
   readonly contradictions: readonly LedgerContradictionView[];
+  /** True when the last check found nothing new. */
+  readonly exhausted: boolean;
 }
 
 export function ProfileLedger({
@@ -175,13 +178,23 @@ export function ProfileLedger({
     setChecking(true);
     setProblem(undefined);
     const checkScope = scope;
-    checkContradictions(workspaceId, profileId)
+    const before = check?.scope === scope ? check.contradictions : [];
+    checkContradictions(
+      workspaceId,
+      profileId,
+      before.map(({ entryIds }) => entryIds),
+    )
       .then(
-        (result) => setCheck({ scope: checkScope, contradictions: result.contradictions }),
+        (result) =>
+          setCheck({
+            scope: checkScope,
+            contradictions: [...before, ...result.contradictions],
+            exhausted: result.contradictions.length === 0,
+          }),
         () => setProblem(t`The check did not run. Nothing changed; try again later.`),
       )
       .finally(() => setChecking(false));
-  }, [checkContradictions, workspaceId, profileId, scope]);
+  }, [checkContradictions, workspaceId, profileId, scope, check]);
 
   return (
     <ProfileLedgerView
@@ -199,6 +212,7 @@ export function ProfileLedger({
             onCheck: checkList,
             checking,
             contradictions: check?.scope === scope ? check.contradictions : undefined,
+            exhausted: check?.scope === scope && check.exhausted,
           })}
     />
   );
@@ -221,6 +235,8 @@ export interface ProfileLedgerViewProps {
   readonly checking?: boolean | undefined;
   /** The last check's groups; undefined before any check this visit. */
   readonly contradictions?: readonly LedgerContradictionView[] | undefined;
+  /** True when the last check found nothing new. */
+  readonly exhausted?: boolean | undefined;
 }
 
 /** What the section shows for one read, without reading: tested by rendering it. */
@@ -236,6 +252,7 @@ export function ProfileLedgerView({
   onCheck,
   checking,
   contradictions,
+  exhausted,
 }: ProfileLedgerViewProps) {
   const id = useId();
   const read = view !== undefined;
@@ -315,6 +332,7 @@ export function ProfileLedgerView({
           busy={busy}
           checking={checking === true}
           contradictions={contradictions}
+          exhausted={exhausted === true}
           onCheck={onCheck}
           onCorrect={onCorrect}
         />

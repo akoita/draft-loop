@@ -103,6 +103,35 @@ export interface LedgerInput {
   readonly extend?: true;
 }
 
+/** A contradiction check: the groups of entry ids already asked about are not returned again. */
+export interface LedgerContradictionsInput {
+  readonly workspaceId: string;
+  readonly profileId: string;
+  readonly asked?: readonly (readonly string[])[] | undefined;
+}
+
+/** The most already-asked groups one check sends: the newest ones. */
+export const maximumAskedLedgerGroups = 200;
+
+export function validateLedgerContradictionsInput(
+  value: unknown,
+): LedgerContradictionsInput | undefined {
+  const raw = record(value);
+  if (raw === undefined || !onlyKeys(raw, ["workspaceId", "profileId", "asked"])) return undefined;
+  const scope = validateLedgerInput({ workspaceId: raw.workspaceId, profileId: raw.profileId });
+  if (scope === undefined) return undefined;
+  if (raw.asked === undefined) return scope;
+  if (!Array.isArray(raw.asked) || raw.asked.length > maximumAskedLedgerGroups) return undefined;
+  const asked: string[][] = [];
+  for (const group of raw.asked) {
+    if (!Array.isArray(group) || group.length < 2 || group.length > 12) return undefined;
+    const ids = group.map(identifier);
+    if (ids.some((id) => id === undefined)) return undefined;
+    asked.push(ids as string[]);
+  }
+  return { ...scope, asked };
+}
+
 export interface LedgerResult {
   readonly workspaceId: string;
   readonly profileId: string;

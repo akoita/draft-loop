@@ -39,10 +39,12 @@ import {
   maximumCanonicalCandidateProfileValueLength,
 } from "@draft-loop/domain";
 import {
+  type LedgerContradictionsInput,
   type LedgerCorrectInput,
   type LedgerInput,
   type LedgerResult,
   normalizeLedgerResult,
+  validateLedgerContradictionsInput,
   validateLedgerCorrectInput,
   validateLedgerInput,
 } from "./accomplishment-ledger-contract.js";
@@ -2690,7 +2692,7 @@ export interface BridgeCommandInputMap {
   "ledger.get": LedgerInput;
   "ledger.build": LedgerInput;
   "ledger.correct": LedgerCorrectInput;
-  "ledger.contradictions": LedgerInput;
+  "ledger.contradictions": LedgerContradictionsInput;
   "run.trace": RunTraceInput;
   "run.findings-report": FindingsReportDownloadInput;
   "run.taken-out": TakenOutInput;
@@ -4976,7 +4978,7 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
     case "ledger.contradictions":
       return {
         type: "ledger.contradictions",
-        input: validateLedgerInput(command.input) ?? invalidInput(),
+        input: validateLedgerContradictionsInput(command.input) ?? invalidInput(),
       };
     case "run.trace":
       return { type: "run.trace", input: validateRunTraceInput(command.input) ?? invalidInput() };

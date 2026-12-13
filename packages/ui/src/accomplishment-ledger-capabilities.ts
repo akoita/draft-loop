@@ -2,7 +2,11 @@
  * What the career profile can do with its accomplishment ledger (#3526), built from the capability
  * port only when the host offers both commands. A host without them shows no ledger.
  */
-import type { LedgerCorrectionInput, LedgerResult } from "./accomplishment-ledger-contract.js";
+import {
+  type LedgerCorrectionInput,
+  type LedgerResult,
+  maximumAskedLedgerGroups,
+} from "./accomplishment-ledger-contract.js";
 import type { BridgeResult, CapabilityPort } from "./bridge.js";
 import type { LedgerContradictionsResult } from "./ledger-contradictions-contract.js";
 
@@ -23,6 +27,8 @@ export interface LedgerCapabilities {
   readonly checkContradictions?: (
     workspaceId: string,
     profileId: string,
+    /** Groups of entry ids already asked about: only new groups come back. */
+    asked?: readonly (readonly string[])[],
   ) => Promise<LedgerContradictionsResult>;
 }
 
@@ -63,11 +69,19 @@ export function createLedgerCapabilities(
       : {}),
     ...(port.hasCapability("ledger.contradictions")
       ? {
-          checkContradictions: async (workspaceId: string, profileId: string) =>
+          checkContradictions: async (
+            workspaceId: string,
+            profileId: string,
+            asked: readonly (readonly string[])[] = [],
+          ) =>
             unwrap(
               await port.execute({
                 type: "ledger.contradictions",
-                input: { workspaceId, profileId },
+                input: {
+                  workspaceId,
+                  profileId,
+                  ...(asked.length === 0 ? {} : { asked: asked.slice(-maximumAskedLedgerGroups) }),
+                },
               }),
             ),
         }
