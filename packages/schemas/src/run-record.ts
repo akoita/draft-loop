@@ -81,6 +81,42 @@ export const runCvSelectionRecordSchema = z.discriminatedUnion("status", [
   z.strictObject({ status: z.literal("none"), reason: z.enum(cvSelectionAbsences) }),
 ]);
 
+const modelSettingsSchema = z.strictObject({
+  modelId: z.string(),
+  promptTemplateVersion: z.string(),
+  profileId: z.string().optional(),
+  profileVersion: z.number().int().optional(),
+  effort: z.string().optional(),
+  thinking: z.string().optional(),
+  maxOutputTokens: count.optional(),
+});
+
+/**
+ * A content-free fingerprint of what the run's model calls were given (#3827): a short hash per
+ * part of the run's context, the model settings it was configured with, and each call's size.
+ * Two runs with the same hash for a part were given the same content for it. Holds no material.
+ */
+export const runRecordInputFingerprintSchema = z.strictObject({
+  /** Each part of the run's context by name, as twelve hex characters of its hash. */
+  context: z.record(z.string(), z.string()),
+  models: z.strictObject({ author: modelSettingsSchema, critic: modelSettingsSchema }),
+  /** Every model call of the run in order. */
+  calls: z.array(
+    z.strictObject({
+      round: z.number().int().nonnegative(),
+      step: z.string(),
+      status: z.string(),
+      attempt: z.number().int().positive().optional(),
+      inputTokens: count,
+      outputTokens: count,
+      cachedInputTokens: count.optional(),
+      /** How many evidence chunks the call was sent, and the hash of where they came from. */
+      evidenceChunks: count.optional(),
+      evidence: z.string().optional(),
+    }),
+  ),
+});
+
 export const runRecordSchema = z.strictObject({
   runId: z.string(),
   /** The plan the draft followed; `null` for a run that did not plan. */
@@ -98,11 +134,14 @@ export const runRecordSchema = z.strictObject({
   writerCalls: z.array(runRecordWriterCallSchema),
   /** Absent when the run did not run the selection step. */
   cvSelection: runCvSelectionRecordSchema.optional(),
+  /** Absent without a recorded context. */
+  inputFingerprint: runRecordInputFingerprintSchema.optional(),
 });
 
 export type RunRecordFinding = z.infer<typeof runRecordFindingSchema>;
 export type RunRecordRound = z.infer<typeof runRecordRoundSchema>;
 export type RunRecordWriterCall = z.infer<typeof runRecordWriterCallSchema>;
+export type RunRecordInputFingerprint = z.infer<typeof runRecordInputFingerprintSchema>;
 export type RunRecord = z.infer<typeof runRecordSchema>;
 export type RunCvSelectionRecord = z.infer<typeof runCvSelectionRecordSchema>;
 export type CvSelectionAbsence = (typeof cvSelectionAbsences)[number];

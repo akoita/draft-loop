@@ -2052,6 +2052,40 @@ export interface ApiSchemas {
       readonly status: "none";
       readonly reason: "no-profile" | "no-requirements" | "no-ledger" | "stale-ledger" | "storage-unavailable" | "failed";
     };
+    readonly inputFingerprint?: {
+      readonly context: Record<string, never>;
+      readonly models: {
+        readonly author: {
+          readonly modelId: string;
+          readonly promptTemplateVersion: string;
+          readonly profileId?: string;
+          readonly profileVersion?: number;
+          readonly effort?: string;
+          readonly thinking?: string;
+          readonly maxOutputTokens?: number;
+        };
+        readonly critic: {
+          readonly modelId: string;
+          readonly promptTemplateVersion: string;
+          readonly profileId?: string;
+          readonly profileVersion?: number;
+          readonly effort?: string;
+          readonly thinking?: string;
+          readonly maxOutputTokens?: number;
+        };
+      };
+      readonly calls: readonly ({
+        readonly round: number;
+        readonly step: string;
+        readonly status: string;
+        readonly attempt?: number;
+        readonly inputTokens: number;
+        readonly outputTokens: number;
+        readonly cachedInputTokens?: number;
+        readonly evidenceChunks?: number;
+        readonly evidence?: string;
+      })[];
+    };
   };
   "RunRequirementEvidence": {
     readonly runId: string;

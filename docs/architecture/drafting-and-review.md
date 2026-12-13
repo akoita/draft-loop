@@ -559,18 +559,25 @@ first can spend 3,000 more. The
 `GET /v1/workspaces/:workspaceId/runs/:runId/record` returns what a run
 recorded about how it worked (#3391). It reads run history and records nothing.
 
-| Part              | Content                                                                        | When absent                               |
-| ----------------- | ------------------------------------------------------------------------------ | ----------------------------------------- |
-| `applicationPlan` | The plan the draft followed, its review and whether it was revised             | `null` for a run that did not plan        |
-| `rounds`          | Every round in order, each with its findings and the person's decision on each | A finding without a decision is `pending` |
-| `promptVersions`  | The writer's and the critic's prompt versions                                  | `null` without a recorded context         |
-| `writerCalls`     | Every writer call in order, with its round, status and content-free sizes      | Sizes absent on runs that predate them    |
-| `cvSelection`     | The CV selection from the ledger, or why the run has none (#3544)              | Absent when the selection step was off    |
+| Part               | Content                                                                        | When absent                               |
+| ------------------ | ------------------------------------------------------------------------------ | ----------------------------------------- |
+| `applicationPlan`  | The plan the draft followed, its review and whether it was revised             | `null` for a run that did not plan        |
+| `rounds`           | Every round in order, each with its findings and the person's decision on each | A finding without a decision is `pending` |
+| `promptVersions`   | The writer's and the critic's prompt versions                                  | `null` without a recorded context         |
+| `writerCalls`      | Every writer call in order, with its round, status and content-free sizes      | Sizes absent on runs that predate them    |
+| `cvSelection`      | The CV selection from the ledger, or why the run has none (#3544)              | Absent when the selection step was off    |
+| `inputFingerprint` | A hash per part of the run's context, the model settings and each call's size  | Absent without a recorded context         |
 
 A round holds the findings of its own critique only: a round whose revision
 failed or is pending has none until its critic answers. The run's current
 round reports the run's state, and a round that a later one followed reports
 `revised`.
+
+`inputFingerprint` compares two runs part by part without reading their
+material. Two runs with the same hash for a context part were given the same
+content for it. It also states each model's prompt version, profile, effort,
+thinking mode and output limit, and lists every call's token counts with the
+count and hash of the evidence chunks it was sent.
 
 Each writer call carries counts only, never draft text (#3418):
 

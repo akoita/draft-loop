@@ -18,6 +18,7 @@ import {
   parseRunApplicationPlanPayload,
 } from "./run-application-plan.js";
 import { cvSelectionEventType } from "./run-cv-selection.js";
+import { runInputFingerprint } from "./run-input-fingerprint.js";
 
 export interface RunRecordCommand {
   readonly root: string;
@@ -161,6 +162,7 @@ export async function readRunRecord(command: RunRecordCommand): Promise<RunRecor
         .filter(({ roundId }) => roundId === id)
         .map((finding) => recordFinding(finding, decided)),
     }));
+    const inputFingerprint = runInputFingerprint(context, snapshot.executionHistory);
     return {
       runId: snapshot.runId,
       applicationPlan:
@@ -175,6 +177,7 @@ export async function readRunRecord(command: RunRecordCommand): Promise<RunRecor
             },
       writerCalls: writerCalls(snapshot.executionHistory),
       ...(cvSelection === undefined ? {} : { cvSelection }),
+      ...(inputFingerprint === undefined ? {} : { inputFingerprint }),
     };
   } finally {
     await storage.close();
