@@ -110,11 +110,12 @@ one, with its questions shown under it. Set your part, mark
 an entry wrong, or say the entries do not conflict. The questions last for the
 visit; your answers are saved as corrections.
 
-A finding of a review and a line of its draft link here: **Not accurate? See
-the accomplishments behind this** opens this list narrowed to the entries
-worded closest to that line, at most eight, with no model call. Correct or mark the wrong
-one, or select **Show all accomplishments**. Entries are matched on wording, so
-a line reworded far from the list can match none; search the list then.
+A review shows these entries where you read. On a finding or an opened line of
+the draft, **Not accurate? See the accomplishments behind this** opens the
+entries worded closest to that line under it, at most eight, with the same
+correction controls and no model call. The list is read once per visit. When
+no entry matches, search the list from the same panel. **Open the whole list in
+Career profile** opens this page narrowed to the same entries.
 
 Only roles, employers, projects and stated achievements get a call; certificates,
 courses and languages do not. Before its first call a build is priced high from

@@ -33,6 +33,14 @@ describe("the accomplishments behind a line (#3859)", () => {
     expect(ledgerEntriesNear(entries, line)).toEqual(["e1", "e2"]);
   });
 
+  it("finds a long entry from a short line", () => {
+    const long = entry(
+      "e9",
+      "Contributed to the supervision interface rewrite by adding batch retries and alert routing",
+    );
+    expect(ledgerEntriesNear([long], "Rewrote the supervision interface")).toEqual(["e9"]);
+  });
+
   it("matches nothing on one shared word or an empty line", () => {
     expect(ledgerEntriesNear(entries, "Led the payments migration")).toEqual([]);
     expect(ledgerEntriesNear(entries, "")).toEqual([]);

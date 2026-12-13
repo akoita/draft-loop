@@ -34,9 +34,11 @@ with you here.
    line; tap it for the rounds.
 2. Decide each finding, or edit a block directly. When a finding shows
    that your career profile itself is wrong, select **Not accurate? See the
-   accomplishments behind this**: the [career profile](career-profile.md)
-   opens on the accomplishments closest to that line, ready to correct.
-   The same link appears under a line of the draft once you open it.
+   accomplishments behind this**: the closest accomplishments of your
+   [career profile](career-profile.md) open under the finding, ready to
+   correct without leaving the review. The same link appears under a line
+   of the draft once you open it. A correction is saved to the profile; it
+   changes the next review, not the draft on screen.
 3. Approve the draft, or ask for another round; a worker drafts it. You can
    pause, resume or stop a run. When the draft is not ready and you rejected
    or overrode a blocking finding about left-out content, approving first

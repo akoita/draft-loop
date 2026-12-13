@@ -8,7 +8,7 @@ import type { LedgerEntryView } from "./accomplishment-ledger-contract.js";
  * carried through the review.
  */
 
-/** Share of an entry's words the line must hold for the entry to count as behind it. */
+/** Share of the shorter text's words both must hold for the entry to count as behind the line. */
 export const nearLedgerWordShare = 0.5;
 
 /** The most entries one line opens: past that the match is too loose to help. */
@@ -29,7 +29,7 @@ function words(text: string): Set<string> {
 }
 
 /**
- * Ids of the entries whose action shares the carried part of its words with the line, closest
+ * Ids of the entries whose action and the line share the carried part of their words, closest
  * first. An entry needs two shared words at least, so one common word never matches.
  */
 export function ledgerEntriesNear(
@@ -43,7 +43,9 @@ export function ledgerEntriesNear(
       const entryWords = words(entry.action.value);
       let shared = 0;
       for (const word of entryWords) if (lineWords.has(word)) shared += 1;
-      const share = entryWords.size === 0 ? 0 : shared / entryWords.size;
+      // Against the shorter of the two, so a long entry still answers a short line.
+      const smaller = Math.min(entryWords.size, lineWords.size);
+      const share = smaller === 0 ? 0 : shared / smaller;
       return shared >= 2 && share >= nearLedgerWordShare
         ? [{ id: entry.id, share, shared, index }]
         : [];
