@@ -31,6 +31,7 @@ async function api(
     readonly consents?: unknown;
     readonly route?: boolean;
     readonly ledger?: boolean;
+    readonly body?: unknown;
   } = {},
 ) {
   const store = createMemoryAccomplishmentLedgerStore();
@@ -62,7 +63,11 @@ async function api(
     },
     ...(overrides.consents === null ? {} : { consents: overrides.consents ?? allowed }),
   } as unknown as LedgerContradictionRoutesOptions);
-  const response = await app.inject({ method: "POST", url });
+  const response = await app.inject({
+    method: "POST",
+    url,
+    ...(overrides.body === undefined ? {} : { payload: overrides.body as never }),
+  });
   return { status: response.statusCode, body: response.json(), execute, ledger };
 }
 
@@ -92,7 +97,7 @@ describe("ledger contradiction check route", () => {
         { entryIds: [first.id, second.id], kinds: ["part"], question: "Built or extended?" },
       ],
       model: { provider: "anthropic", model: "claude-haiku-5-5" },
-      promptVersion: "ledger-contradictions-v4",
+      promptVersion: "ledger-contradictions-v5",
       costUsd: 0.01,
     });
     expect(result.execute).toHaveBeenCalledTimes(1);
@@ -116,5 +121,18 @@ describe("ledger contradiction check route", () => {
       },
     });
     expect([capped.status, capped.body.error.code]).toEqual([409, "cost_cap_reached"]);
+  });
+
+  it("checks one accomplishment, and answers 404 for one the ledger does not hold", async () => {
+    const missing = await api({ body: { focus: "no-such-entry" } });
+    expect(missing.status).toBe(404);
+    expect(missing.execute).not.toHaveBeenCalled();
+    const found = await api({ body: { focus: "placeholder" } });
+    expect(found.status).toBe(404);
+    const focus = found.ledger.entries[0]?.id as string;
+    const focused = await api({ body: { focus } });
+    expect(focused.status).toBe(200);
+    const request = focused.execute.mock.calls[0]?.[0] as { input: { focus: unknown } };
+    expect(request.input.focus).toBe("1");
   });
 });

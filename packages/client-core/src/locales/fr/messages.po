@@ -2591,6 +2591,10 @@ msgstr "Vérifiez les problèmes ci-dessous, puis terminez la relecture."
 msgid "Check these numbers: none of the sources states {0}."
 msgstr "Vérifiez ces chiffres : aucune source n'indique {0}."
 
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "Check this against my list"
+msgstr "Comparer au reste de ma liste"
+
 #: packages/ui/src/approval-set-aside.tsx
 msgid "Check what approving sets aside"
 msgstr "Vérifier ce que l’approbation écarte"
@@ -5864,6 +5868,10 @@ msgstr "Recherche d’une réponse…"
 msgid "Looking for more accomplishments did not start. Try again."
 msgstr "La recherche d’autres réalisations n’a pas démarré. Réessayez."
 
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "Looking for the same work told differently."
+msgstr "Recherche du même travail raconté autrement."
+
 #: packages/ui/src/career-signposts.tsx
 msgid "Looking for your facts?"
 msgstr "Vous cherchez vos faits ?"
@@ -7093,6 +7101,10 @@ msgstr "Des notes pour écrire, pas des phrases à copier. Préparé par {0} le 
 #: apps/web/src/operator.tsx
 msgid "Nothing here."
 msgstr "Rien ici."
+
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "Nothing in your list disagrees with this one."
+msgstr "Rien dans votre liste ne contredit cette réalisation."
 
 #: packages/ui/src/review.tsx
 msgid "Nothing is running to stop."

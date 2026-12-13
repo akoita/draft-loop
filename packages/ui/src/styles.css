@@ -10647,6 +10647,12 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   border-radius: var(--radius-md);
 }
 
+.profile-ledger-entry-check {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
 .profile-ledger-question-each {
   width: 100%;
 }

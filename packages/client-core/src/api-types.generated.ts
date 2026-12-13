@@ -4098,6 +4098,7 @@ export interface ApiOperations {
     };
     readonly body: {
       readonly asked?: readonly (readonly (string)[])[];
+      readonly focus?: string;
     } | null;
     readonly response: {
       readonly ledgerVersion: number;

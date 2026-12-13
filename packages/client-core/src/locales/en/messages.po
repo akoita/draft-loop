@@ -2597,6 +2597,10 @@ msgstr "Check the issues below, then finish the review."
 msgid "Check these numbers: none of the sources states {0}."
 msgstr "Check these numbers: none of the sources states {0}."
 
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "Check this against my list"
+msgstr "Check this against my list"
+
 #: packages/ui/src/approval-set-aside.tsx
 msgid "Check what approving sets aside"
 msgstr "Check what approving sets aside"
@@ -5870,6 +5874,10 @@ msgstr "Looking for an answer…"
 msgid "Looking for more accomplishments did not start. Try again."
 msgstr "Looking for more accomplishments did not start. Try again."
 
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "Looking for the same work told differently."
+msgstr "Looking for the same work told differently."
+
 #: packages/ui/src/career-signposts.tsx
 msgid "Looking for your facts?"
 msgstr "Looking for your facts?"
@@ -7099,6 +7107,10 @@ msgstr "Notes to write from, not sentences to copy. Prepared by {0} on {1}."
 #: apps/web/src/operator.tsx
 msgid "Nothing here."
 msgstr "Nothing here."
+
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "Nothing in your list disagrees with this one."
+msgstr "Nothing in your list disagrees with this one."
 
 #: packages/ui/src/review.tsx
 msgid "Nothing is running to stop."

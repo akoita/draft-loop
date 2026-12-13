@@ -169,11 +169,15 @@ describe("the accomplishment ledger over HTTP", () => {
       type: "ledger.contradictions",
       input: { workspaceId, profileId, asked: [["e1", "e2"]] },
     });
-    expect(calls).toEqual([
+    expect(calls.slice(0, 2)).toEqual([
       "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/contradictions",
       "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/contradictions",
     ]);
-    expect(bodies).toEqual([{}, { asked: [["e1", "e2"]] }]);
+    await port.execute({
+      type: "ledger.contradictions",
+      input: { workspaceId, profileId, focus: "e1" },
+    });
+    expect(bodies).toEqual([{}, { asked: [["e1", "e2"]] }, { focus: "e1" }]);
     expect(result.ok ? result.value : undefined).toEqual({
       workspaceId,
       profileId,

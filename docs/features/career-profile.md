@@ -104,7 +104,9 @@ things** sets a question aside on this device and saves nothing.
 entries share few words or sit under different roles. It makes one capped model
 call over the whole list and shows one question per group, at most 20 a
 call. **Look for more questions** makes one more call that skips the groups
-already asked. Set your part, mark
+already asked. Each accomplishment also has **Check this against my
+list**: one call that looks only for entries telling the same work as that
+one, with its questions shown under it. Set your part, mark
 an entry wrong, or say the entries do not conflict. The questions last for the
 visit; your answers are saved as corrections.
 
@@ -191,7 +193,8 @@ sensitivity decides what may reach a model provider.
   listed with a different part, figure, date or extent. It makes one call, with thinking off, to
   `claude-haiku-5-5` over one compact line per entry and returns the groups
   with one question each, at most 20 groups of two to four entries. A body
-  with `asked` (groups of entry ids) returns only groups not asked yet. Nothing is stored or changed. **Limit:** the plan's
+  with `asked` (groups of entry ids) returns only groups not asked yet; with `focus` (an entry id) it returns
+  only groups that hold that entry. Nothing is stored or changed. **Limit:** the plan's
   model calls per day. **Cost cap:** US$0.50 a check, refused before the call
   when the list is priced above it. **Kill switch:** the global model call
   switch, or a plan override of `modelCallsPerDay`. It needs the consent to
