@@ -3,7 +3,7 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
     # Let a release age two weeks before it reaches CI, as for actions.
     cooldown:
       default-days: 14
@@ -22,9 +22,17 @@ updates:
           - react-dom
           - "@types/react"
           - "@types/react-dom"
-      # Every other minor and patch bump lands as one monthly PR. Majors stay
-      # one PR each, because each may need code changes.
-      minor-and-patch:
+      # Every other minor and patch bump lands in one weekly PR for tooling
+      # and one for what ships. Majors stay one PR each, because each may need
+      # code changes. Security fixes skip these groups and the cooldown, so
+      # they open at once (security updates are on in the repository settings).
+      dev-dependencies:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+      production-dependencies:
+        dependency-type: production
         update-types:
           - minor
           - patch
@@ -34,7 +42,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
     cooldown:
       default-days: 14
     open-pull-requests-limit: 5
