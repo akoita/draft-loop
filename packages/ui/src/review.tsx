@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import type { LedgerEntryView } from "./accomplishment-ledger-contract.js";
 import type { ApplicationJobResult } from "./application-job-contract.js";
 import {
   ApplicationJobStep,
@@ -113,6 +114,7 @@ import {
 import { NewReviewOffer } from "./new-review-offer.js";
 import { OpportunityBriefReviewAction } from "./opportunity-brief-review.js";
 import { ReviewProfileSuggestionsPrompt } from "./profile-fact-suggestions.js";
+import { plainLedgerText } from "./profile-ledger-model.js";
 import { findingAccomplishmentLine } from "./profile-ledger-near.js";
 import {
   automaticRetryLine,
@@ -126,6 +128,7 @@ import {
   type ReviewAccomplishments,
   ReviewAccomplishmentsPanel,
 } from "./review-accomplishments.js";
+import { addedLineAnchor, additionIdForEntry } from "./review-added-line.js";
 import { reviewChord } from "./review-chords.js";
 import type { PendingReviewAction } from "./review-dispatch.js";
 import { reviewEndBox, reviewEndBoxListsGaps, reviewEndBoxText } from "./review-end-box.js";
@@ -1095,9 +1098,37 @@ export function ReviewWorkspace({
       ),
     [state.artifact],
   );
+  // A line the person added is reworded through its own record, which names the accomplishment
+  // it is built from again; any other line is a block edit.
+  const addedLines = useMemo(
+    () =>
+      new Map(
+        state.artifact.sections.flatMap((section) =>
+          section.blocks.flatMap((block) => {
+            const { additionId, afterBlockId, profileId, entryId } = block.added ?? {};
+            return additionId === undefined ||
+              afterBlockId === undefined ||
+              profileId === undefined ||
+              entryId === undefined
+              ? []
+              : [[block.id, { additionId, afterBlockId, profileId, entryId }] as const];
+          }),
+        ),
+      ),
+    [state.artifact],
+  );
+  const addedEntryIds = useMemo(
+    () => new Set([...addedLines.values()].map(({ entryId }) => entryId)),
+    [addedLines],
+  );
   const saveBlockEdit = useCallback(
-    (blockId: string, text: string) => onAction({ type: "edit-block", blockId, text }),
-    [onAction],
+    (blockId: string, text: string) => {
+      const added = addedLines.get(blockId);
+      return added === undefined
+        ? onAction({ type: "edit-block", blockId, text })
+        : onAction({ type: "add-line", ...added, text });
+    },
+    [onAction, addedLines],
   );
   const draftEdits = useDraftEditBuffer({
     savedText: savedBlockText,
@@ -1393,6 +1424,32 @@ export function ReviewWorkspace({
     draftEdits.change(blockId, text);
     locateDraftBlock(blockId);
   };
+  // A left-out accomplishment becomes a line of the draft under its role (#3877): recorded as the
+  // person's own, with the entry's sources as its evidence, and shown where it lands.
+  const [revealAddedLine, setRevealAddedLine] = useState<string | null>(null);
+  const addAccomplishmentLine = (entry: LedgerEntryView, roleTitle: string): void => {
+    const profileId = accomplishments?.profileId;
+    const anchor = addedLineAnchor(state.artifact.sections, roleTitle);
+    if (profileId === undefined || anchor === null) return;
+    const additionId = additionIdForEntry(entry.id);
+    onAction({
+      type: "add-line",
+      additionId,
+      profileId,
+      entryId: entry.id,
+      afterBlockId: anchor.afterBlockId,
+      text: plainLedgerText(entry.action.value),
+    });
+    setRevealAddedLine(`candidate-added-${additionId}`);
+  };
+  useEffect(() => {
+    // The line's shell exists once the host's state holds the added line.
+    if (revealAddedLine === null || !addedLines.has(revealAddedLine)) return;
+    draftBlockShellRefs.current
+      .get(revealAddedLine)
+      ?.scrollIntoView({ block: "center", behavior: "smooth" });
+    setRevealAddedLine(null);
+  }, [revealAddedLine, addedLines]);
   const draftSections = useMemo(
     () => pairDraftSections(state.artifact, state.previousArtifact),
     [state.artifact, state.previousArtifact],
@@ -2383,9 +2440,12 @@ export function ReviewWorkspace({
     const sourceState = blockSourceState(block, claimById);
     const isLinked = linkedClaimId !== null && block.claimIds.includes(linkedClaimId);
     const isEditing = editingBlockId === block.id;
-    const isEdited = editedBlockIds.has(block.id) || block.edited === true;
+    // A line the person added is theirs whole: it carries its own mark, never "edited".
+    const isEdited =
+      block.added === undefined && (editedBlockIds.has(block.id) || block.edited === true);
     const highlightClaim = () => setLinkedClaimId(block.claimIds[0] ?? null);
     const blockPanelOpen = accomplishmentsFor === `block:${block.id}`;
+    const addedLine = addedLines.get(block.id);
     const openLine = () => {
       highlightClaim();
       setEditingBlockId(block.id);
@@ -2411,6 +2471,11 @@ export function ReviewWorkspace({
             {isEdited ? <span className="block-edited-flag">{t`edited`}</span> : null}
           </span>
         ) : null}
+        {block.added === undefined ? null : (
+          <span className="block-margin">
+            <span className="block-edited-flag">{t`added by you`}</span>
+          </span>
+        )}
         <div className="block-view" hidden={isEditing}>
           <BlockRedline
             previousText={pair.previousText}
@@ -2462,6 +2527,15 @@ export function ReviewWorkspace({
             draftEdits.change(block.id, event.target.value);
           }}
         />
+        {addedLine === undefined || !draftEditable ? null : (
+          <button
+            className="block-accomplishments"
+            type="button"
+            onClick={() =>
+              onAction({ type: "remove-added-line", additionId: addedLine.additionId })
+            }
+          >{t`Remove this line you added`}</button>
+        )}
         {/* Under the line last opened, so it survives the editor's blur and a Tab reaches it. */}
         {(accomplishments === undefined && onOpenAccomplishments === undefined) ||
         openedBlockId !== block.id ? null : (
@@ -4249,6 +4323,11 @@ export function ReviewWorkspace({
                                       onUseWording: (text: string) =>
                                         applyAccomplishmentWording(findingBlockId, text),
                                     })}
+                                {...(findingBlockId !== null ||
+                                !draftEditable ||
+                                accomplishments.profileId === undefined
+                                  ? {}
+                                  : { onAddLine: addAccomplishmentLine, addedEntryIds })}
                               />
                             )}
                             {isEditingOverride ? (

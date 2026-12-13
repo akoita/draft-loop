@@ -94,6 +94,27 @@ describe("accomplishments corrected inside the review (#3869)", () => {
     expect(html).toContain("You can still edit it.");
   });
 
+  it("offers to add an entry to the CV when the panel has no line to rewrite (#3877)", () => {
+    const line = "Built a supervision interface for the nightly batch jobs";
+    const label = "Add this to the CV";
+    expect(render(line, ready())).not.toContain(label);
+    const panel = (addedEntryIds: ReadonlySet<string>) =>
+      renderToStaticMarkup(
+        <ReviewAccomplishmentsPanel
+          line={line}
+          accomplishments={ready()}
+          onClose={() => undefined}
+          onAddLine={() => undefined}
+          addedEntryIds={addedEntryIds}
+        />,
+      );
+    expect(panel(new Set())).toContain(label);
+    expect(panel(new Set())).toContain("under the matching role");
+    const added = panel(new Set(["e1"]));
+    expect(added).not.toContain(label);
+    expect(added).toContain("Added to the draft as your own line.");
+  });
+
   it("offers the next finding with accomplishments when there is one", () => {
     const label = "Next finding with accomplishments";
     expect(render("A line", ready())).not.toContain(label);

@@ -1596,6 +1596,10 @@ msgstr "Add the job you want"
 msgid "Add the target job description."
 msgstr "Add the target job description."
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Add this to the CV"
+msgstr "Add this to the CV"
+
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Add to legacy workspace evidence"
 msgstr "Add to legacy workspace evidence"
@@ -1624,6 +1628,10 @@ msgstr "Added {when}"
 msgid "Added a new version of that file to {displayName}."
 msgstr "Added a new version of that file to {displayName}."
 
+#: packages/ui/src/review.tsx
+msgid "added by you"
+msgstr "added by you"
+
 #: apps/web/src/operator-funnel.tsx
 msgid "Added career evidence"
 msgstr "Added career evidence"
@@ -1632,9 +1640,17 @@ msgstr "Added career evidence"
 msgid "Added to {displayName}."
 msgstr "Added to {displayName}."
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Added to the draft as your own line. Edit or remove it there, then decide the finding."
+msgstr "Added to the draft as your own line. Edit or remove it there, then decide the finding."
+
 #: apps/web/src/application-material.tsx
 msgid "Address it to"
 msgstr "Address it to"
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Adds a line under the matching role, in this entry's words. You can edit or remove it in the draft."
+msgstr "Adds a line under the matching role, in this entry's words. You can edit or remove it in the draft."
 
 #: packages/ui/src/advanced-options.tsx
 msgid "Advanced options"
@@ -8682,6 +8698,10 @@ msgstr "Remove from folder"
 #: apps/web/src/private-sections.tsx
 msgid "Remove rule: {0}"
 msgstr "Remove rule: {0}"
+
+#: packages/ui/src/review.tsx
+msgid "Remove this line you added"
+msgstr "Remove this line you added"
 
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "Removed from your profile"

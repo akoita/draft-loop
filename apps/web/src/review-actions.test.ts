@@ -106,6 +106,40 @@ describe("the shared review screen's actions over HTTP", () => {
     });
   });
 
+  it("adds a line from an accomplishment, and takes it back", async () => {
+    const { dispatch, calls } = portOver({
+      ...reviewState,
+      "PUT /v1/workspaces/{workspaceId}/runs/{runId}/additions/{additionId}": () => ({}),
+      "DELETE /v1/workspaces/{workspaceId}/runs/{runId}/additions/{additionId}": () => ({}),
+    });
+
+    await dispatch({
+      type: "add-line",
+      additionId: "e-0123456789abcdef",
+      profileId: "profile-1",
+      entryId: "entry-1",
+      afterBlockId: "block-1",
+      text: "Ran the design review.",
+    });
+    expect(calls[0]).toMatchObject({
+      operation: "PUT /v1/workspaces/{workspaceId}/runs/{runId}/additions/{additionId}",
+      input: {
+        path: { workspaceId, runId, additionId: "e-0123456789abcdef" },
+        body: {
+          profileId: "profile-1",
+          entryId: "entry-1",
+          afterBlockId: "block-1",
+          text: "Ran the design review.",
+        },
+      },
+    });
+
+    await dispatch({ type: "remove-added-line", additionId: "e-0123456789abcdef" });
+    expect(calls.find(({ operation }) => operation.startsWith("DELETE "))?.input).toEqual({
+      path: { workspaceId, runId, additionId: "e-0123456789abcdef" },
+    });
+  });
+
   it("approves, and shows failing final checks rather than an error", async () => {
     let approvals = 0;
     const { dispatch, calls } = portOver({
