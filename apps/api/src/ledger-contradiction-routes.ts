@@ -3,7 +3,7 @@ import { failedCallCostUsd, guardCallCost } from "@draft-loop/application/call-c
 import {
   findLedgerContradictions,
   ledgerContradictionKinds,
-  ledgerContradictionModelId,
+  ledgerContradictionModel,
   ledgerContradictionPromptVersion,
 } from "@draft-loop/application/ledger-contradictions";
 import { CallCostBudgetError } from "@draft-loop/orchestrator";
@@ -99,12 +99,7 @@ export function registerLedgerContradictionRoutes(
           );
       }
 
-      const model = {
-        company: "anthropic",
-        modelId: ledgerContradictionModelId,
-        role: "author",
-        promptTemplateVersion: ledgerContradictionPromptVersion,
-      } as const;
+      const model = ledgerContradictionModel();
       const price = catalogModelPricing(model);
       const routed = material.route({
         configuredModel: model,
