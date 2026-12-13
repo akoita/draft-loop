@@ -180,6 +180,31 @@ describe("the accomplishment ledger on the career profile", () => {
     expect(render({ view: long })).toContain("Search your accomplishments");
   });
 
+  it("asks about the same work listed with two parts, where corrections can be saved", () => {
+    const first = view.ledger?.entries[0];
+    if (view.ledger === undefined || first === undefined) throw new Error("fixture");
+    const doubtful: LedgerScreenView = {
+      ...view,
+      ledger: {
+        ...view.ledger,
+        entries: [
+          first,
+          {
+            ...first,
+            id: "e1b",
+            action: { value: "Helped move billing onto event sourcing" },
+            part: { value: "contributed" },
+          },
+        ],
+      },
+    };
+    expect(render({ view: doubtful })).not.toContain("point to settle");
+    const html = render({ view: doubtful, onCorrect: () => undefined });
+    expect(html).toContain("1 point to settle");
+    expect(html).toContain("Confirm my part");
+    expect(render({ onCorrect: () => undefined })).not.toContain("point to settle");
+  });
+
   it("offers a build when there is no list, and only for a reviewed profile", () => {
     expect(render({ view: null })).toContain("List my accomplishments");
     const unreviewed = render({ view: null, reviewed: false });

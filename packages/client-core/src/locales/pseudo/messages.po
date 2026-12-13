@@ -742,6 +742,10 @@ msgstr ""
 msgid "{count} not used yet"
 msgstr ""
 
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "{count} points to settle"
+msgstr ""
+
 #: packages/ui/src/readiness-blocker-groups.ts
 msgid "{count} readiness report findings block readiness"
 msgstr ""
@@ -870,6 +874,10 @@ msgstr ""
 
 #: packages/ui/src/run-comparison-facts.ts
 msgid "{label} not recorded for either run, so it cannot be compared"
+msgstr ""
+
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "{later} more after these."
 msgstr ""
 
 #: apps/web/src/feedback.tsx
@@ -1117,6 +1125,10 @@ msgstr ""
 
 #: packages/ui/src/model-profile-budget.tsx
 msgid "/1M output"
+msgstr ""
+
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "1 point to settle"
 msgstr ""
 
 #: packages/ui/src/job-requirements-extraction.tsx
@@ -2942,6 +2954,10 @@ msgstr ""
 
 #: packages/ui/src/career-interview-panel.tsx
 msgid "Confirm as evidence"
+msgstr ""
+
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "Confirm my part"
 msgstr ""
 
 #: apps/web/src/operator-confirm.tsx
@@ -11516,6 +11532,10 @@ msgstr ""
 msgid "The run's progress is in the side panel while it runs."
 msgstr ""
 
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "The same work is listed more than once with a different part for you. Say which is true: a CV states your part from this."
+msgstr ""
+
 #: packages/ui/src/home-model.ts
 msgid "The saved career profile could not be read. Open it to try again."
 msgstr ""
@@ -13602,6 +13622,7 @@ msgstr ""
 msgid "Your paragraph {number}"
 msgstr ""
 
+#: packages/ui/src/profile-ledger-questions.tsx
 #: packages/ui/src/profile-ledger.tsx
 msgid "Your part"
 msgstr ""

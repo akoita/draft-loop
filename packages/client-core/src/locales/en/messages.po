@@ -742,6 +742,10 @@ msgstr "{count} new"
 msgid "{count} not used yet"
 msgstr "{count} not used yet"
 
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "{count} points to settle"
+msgstr "{count} points to settle"
+
 #: packages/ui/src/readiness-blocker-groups.ts
 msgid "{count} readiness report findings block readiness"
 msgstr "{count} readiness report findings block readiness"
@@ -871,6 +875,10 @@ msgstr "{label} not recorded for {missing}, so it cannot be compared"
 #: packages/ui/src/run-comparison-facts.ts
 msgid "{label} not recorded for either run, so it cannot be compared"
 msgstr "{label} not recorded for either run, so it cannot be compared"
+
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "{later} more after these."
+msgstr "{later} more after these."
 
 #: apps/web/src/feedback.tsx
 msgid "{left} characters left"
@@ -1118,6 +1126,10 @@ msgstr "/1M input · $"
 #: packages/ui/src/model-profile-budget.tsx
 msgid "/1M output"
 msgstr "/1M output"
+
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "1 point to settle"
+msgstr "1 point to settle"
 
 #: packages/ui/src/job-requirements-extraction.tsx
 msgid "1 responsibility"
@@ -2943,6 +2955,10 @@ msgstr "Confirm a fact"
 #: packages/ui/src/career-interview-panel.tsx
 msgid "Confirm as evidence"
 msgstr "Confirm as evidence"
+
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "Confirm my part"
+msgstr "Confirm my part"
 
 #: apps/web/src/operator-confirm.tsx
 msgid "Confirm operator access"
@@ -11517,6 +11533,10 @@ msgstr "The run is still being saved; retry in a moment."
 msgid "The run's progress is in the side panel while it runs."
 msgstr "The run's progress is in the side panel while it runs."
 
+#: packages/ui/src/profile-ledger-questions.tsx
+msgid "The same work is listed more than once with a different part for you. Say which is true: a CV states your part from this."
+msgstr "The same work is listed more than once with a different part for you. Say which is true: a CV states your part from this."
+
 #: packages/ui/src/home-model.ts
 msgid "The saved career profile could not be read. Open it to try again."
 msgstr "The saved career profile could not be read. Open it to try again."
@@ -13603,6 +13623,7 @@ msgstr "Your other applications: {names}."
 msgid "Your paragraph {number}"
 msgstr "Your paragraph {number}"
 
+#: packages/ui/src/profile-ledger-questions.tsx
 #: packages/ui/src/profile-ledger.tsx
 msgid "Your part"
 msgstr "Your part"
