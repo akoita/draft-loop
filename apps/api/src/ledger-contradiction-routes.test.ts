@@ -76,8 +76,8 @@ describe("ledger contradiction check route", () => {
       execute: async () => ({
         output: {
           contradictions: [
-            { entry_ids: [first.id, second.id], kinds: ["part"], question: "Built or extended?" },
-            { entry_ids: [first.id, "unknown"], kinds: ["date"], question: "Dropped" },
+            { entry_ids: ["1", "2"], kinds: ["part"], question: "Built or extended?" },
+            { entry_ids: ["1", "99"], kinds: ["date"], question: "Dropped" },
           ],
         },
         modelId: "claude-haiku-5-5",
@@ -92,7 +92,7 @@ describe("ledger contradiction check route", () => {
         { entryIds: [first.id, second.id], kinds: ["part"], question: "Built or extended?" },
       ],
       model: { provider: "anthropic", model: "claude-haiku-5-5" },
-      promptVersion: "ledger-contradictions-v1",
+      promptVersion: "ledger-contradictions-v2",
       costUsd: 0.01,
     });
     expect(result.execute).toHaveBeenCalledTimes(1);
