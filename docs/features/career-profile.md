@@ -110,6 +110,12 @@ one, with its questions shown under it. Set your part, mark
 an entry wrong, or say the entries do not conflict. The questions last for the
 visit; your answers are saved as corrections.
 
+A finding of a review links here: **Not accurate? See the accomplishments
+behind this** opens this list narrowed to the entries worded closest to the
+finding's line, at most eight, with no model call. Correct or mark the wrong
+one, or select **Show all accomplishments**. Entries are matched on wording, so
+a line reworded far from the list can match none; search the list then.
+
 Only roles, employers, projects and stated achievements get a call; certificates,
 courses and languages do not. Before its first call a build is priced high from
 its size: one priced above its cap ($2 by default,

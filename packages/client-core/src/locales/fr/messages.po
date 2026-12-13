@@ -3138,6 +3138,10 @@ msgid "Correct a fact"
 msgstr "Corriger un fait"
 
 #: packages/ui/src/profile-ledger.tsx
+msgid "Correct the one that is not accurate, or mark it as wrong. A new review then writes from the corrected list."
+msgstr "Corrigez celle qui n’est pas exacte, ou marquez-la comme fausse. Une nouvelle révision écrira alors à partir de la liste corrigée."
+
+#: packages/ui/src/profile-ledger.tsx
 msgid "Correct this accomplishment"
 msgstr "Corriger cette réalisation"
 
@@ -6515,6 +6519,10 @@ msgid "No"
 msgstr "Non"
 
 #: packages/ui/src/profile-ledger.tsx
+msgid "No accomplishment in your list is worded like this line."
+msgstr "Aucune réalisation de votre liste n’est formulée comme cette ligne."
+
+#: packages/ui/src/profile-ledger.tsx
 msgid "No accomplishment matches. Try fewer or other words."
 msgstr "Aucune réalisation ne correspond. Essayez moins de mots, ou d’autres."
 
@@ -6935,6 +6943,10 @@ msgstr "Normal"
 #: packages/ui/src/opportunity-job-reading.ts
 msgid "Not a requirement"
 msgstr "Pas une exigence"
+
+#: packages/ui/src/review.tsx
+msgid "Not accurate? See the accomplishments behind this"
+msgstr "Pas exact ? Voir les réalisations derrière ce point"
 
 #: packages/ui/src/model-preset-cards.tsx
 msgid "Not available with your current sign-in"
@@ -9705,6 +9717,10 @@ msgid "Search the text, page or kind"
 msgstr "Rechercher dans le texte, la page ou le type"
 
 #: packages/ui/src/profile-ledger.tsx
+msgid "Search the whole list for a word of it instead."
+msgstr "Cherchez plutôt un de ses mots dans toute la liste."
+
+#: packages/ui/src/profile-ledger.tsx
 msgid "Search your accomplishments"
 msgstr "Chercher dans vos réalisations"
 
@@ -9942,6 +9958,10 @@ msgstr "Afficher {0}"
 #: packages/ui/src/coverage-panel.tsx
 msgid "show all"
 msgstr "tout afficher"
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Show all {total} accomplishments"
+msgstr "Afficher les {total} réalisations"
 
 #: packages/ui/src/next-for-you.tsx
 msgid "Show all in Applications"
@@ -10728,6 +10748,10 @@ msgstr "Le"
 #: packages/client-core/src/api-client.ts
 msgid "The {name} path parameter is missing."
 msgstr "Le paramètre de chemin {name} est manquant."
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "The accomplishments closest to this line"
+msgstr "Les réalisations les plus proches de cette ligne"
 
 #: packages/ui/src/cover-letter-annotated-screen.tsx
 msgid "The AI drafts a letter from your career record. Each paragraph gets a note: why it is there, which fact backs it, and a prompt to say it your way. You write your version beside it. Only your version is saved and downloaded."

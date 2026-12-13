@@ -113,6 +113,7 @@ import {
 import { NewReviewOffer } from "./new-review-offer.js";
 import { OpportunityBriefReviewAction } from "./opportunity-brief-review.js";
 import { ReviewProfileSuggestionsPrompt } from "./profile-fact-suggestions.js";
+import { findingAccomplishmentLine } from "./profile-ledger-near.js";
 import {
   automaticRetryLine,
   ProviderFailureStopButton,
@@ -296,6 +297,8 @@ interface ReviewWorkspaceProps {
   readonly onOpenHome?: () => void;
   /** Opens the Career profile page, where suggested updates wait (#3168). */
   readonly onOpenProfile?: () => void;
+  /** Opens the accomplishments of the career profile closest to a line of the review (#3859). */
+  readonly onOpenAccomplishments?: (line: string) => void;
   /** The run pair's provider sign-in as the host's status reads report it, for the checklist. */
   readonly providerSignInReadiness?: ProviderSignInReadiness;
   /**
@@ -989,6 +992,7 @@ export function ReviewWorkspace({
   writingPolicyAction,
   onOpenHome,
   onOpenProfile,
+  onOpenAccomplishments,
   providerSignInReadiness,
   setupSummary,
   modelPairChoice,
@@ -4125,6 +4129,19 @@ export function ReviewWorkspace({
                               context={decisionContext}
                               baseId={detailsId}
                             />
+                            {onOpenAccomplishments === undefined ? null : (
+                              <p className="finding-accomplishments">
+                                <button
+                                  className="button button-quiet"
+                                  type="button"
+                                  onClick={() =>
+                                    onOpenAccomplishments(
+                                      findingAccomplishmentLine(finding.message, claim?.text),
+                                    )
+                                  }
+                                >{t`Not accurate? See the accomplishments behind this`}</button>
+                              </p>
+                            )}
                             {isEditingOverride ? (
                               <section
                                 className="override-editor"

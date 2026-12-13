@@ -9,7 +9,7 @@ import { t } from "@lingui/core/macro";
  */
 
 import type { FactUsageLevel } from "@draft-loop/domain/fact-usage";
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import type { LedgerCapabilities } from "./accomplishment-ledger-capabilities.js";
 import {
   type LedgerCorrectableField,
@@ -34,6 +34,7 @@ import {
   ledgerStrengthLabels,
   plainLedgerText,
 } from "./profile-ledger-model.js";
+import { LedgerNearContext, ledgerEntriesNear } from "./profile-ledger-near.js";
 import { LedgerPartQuestions } from "./profile-ledger-questions.js";
 import { ledgerSearchMinimumEntries, searchLedgerGroups } from "./profile-ledger-search.js";
 
@@ -432,18 +433,51 @@ function LedgerRoles({
 }) {
   const searchId = useId();
   const [query, setQuery] = useState("");
+  const near = useContext(LedgerNearContext);
+  const nearRef = useRef<HTMLDivElement>(null);
+  const nearText = near?.text;
+  useEffect(() => {
+    if (nearText !== undefined) nearRef.current?.scrollIntoView?.({ block: "start" });
+  }, [nearText]);
   if (entries.length === 0) {
     return <p className="muted">{t`Your evidence names no accomplishments yet.`}</p>;
   }
   const parts = ledgerPartLabels();
   const strengths = ledgerStrengthLabels();
   const usages = factUsageLevelLabels();
-  const searchable = entries.length >= ledgerSearchMinimumEntries;
-  const groups = searchLedgerGroups(ledgerRoleGroups(entries, facts), searchable ? query : "");
+  const nearIds = near === null ? null : new Set(ledgerEntriesNear(entries, near.text));
+  const searchable = nearIds === null && entries.length >= ledgerSearchMinimumEntries;
+  const groups = searchLedgerGroups(
+    ledgerRoleGroups(
+      nearIds === null ? entries : entries.filter(({ id }) => nearIds.has(id)),
+      facts,
+    ),
+    searchable ? query : "",
+  );
   const shown = groups.reduce((total, group) => total + group.entries.length, 0);
   const total = entries.length;
   return (
     <div className="profile-ledger-roles">
+      {near === null || nearIds === null ? null : (
+        <div className="profile-ledger-near" ref={nearRef}>
+          <p>
+            <strong>
+              {nearIds.size === 0
+                ? t`No accomplishment in your list is worded like this line.`
+                : t`The accomplishments closest to this line`}
+            </strong>
+          </p>
+          <blockquote>{near.text}</blockquote>
+          <p className="field-hint">
+            {nearIds.size === 0
+              ? t`Search the whole list for a word of it instead.`
+              : t`Correct the one that is not accurate, or mark it as wrong. A new review then writes from the corrected list.`}
+          </p>
+          <button className="button button-quiet" type="button" onClick={near.clear}>
+            {t`Show all ${total} accomplishments`}
+          </button>
+        </div>
+      )}
       {searchable ? (
         <div className="profile-ledger-search">
           <label htmlFor={searchId}>{t`Search your accomplishments`}</label>
@@ -459,7 +493,7 @@ function LedgerRoles({
           </span>
         </div>
       ) : null}
-      {groups.length === 0 ? (
+      {groups.length === 0 && nearIds === null ? (
         <p className="muted">{t`No accomplishment matches. Try fewer or other words.`}</p>
       ) : null}
       {groups.map((group) => (

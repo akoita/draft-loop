@@ -32,7 +32,10 @@ with you here.
    by round: the author drafts (round 1) or revises (later rounds), the
    critic critiques, and you approve. On a narrow screen it folds to one
    line; tap it for the rounds.
-2. Decide each finding, or edit a block directly.
+2. Decide each finding, or edit a block directly. When a finding shows
+   that your career profile itself is wrong, select **Not accurate? See the
+   accomplishments behind this**: the [career profile](career-profile.md)
+   opens on the accomplishments closest to that line, ready to correct.
 3. Approve the draft, or ask for another round; a worker drafts it. You can
    pause, resume or stop a run. When the draft is not ready and you rejected
    or overrode a blocking finding about left-out content, approving first

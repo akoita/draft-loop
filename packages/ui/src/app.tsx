@@ -111,6 +111,7 @@ import {
 } from "./page-navigation.js";
 import { hasCanonicalCandidateProfileCapabilities, ProfileWorkspace } from "./profile.js";
 import type { ProfileGenerationActivity } from "./profile-generation-progress.js";
+import { LedgerNearContext } from "./profile-ledger-near.js";
 import { serverHeldProviderSignIn } from "./provider-sign-in-readiness.js";
 import { BrandMark, ReviewWorkspace } from "./review.js";
 import { createReviewActionDispatcher, type PendingReviewAction } from "./review-dispatch.js";
@@ -970,6 +971,14 @@ export function App({
   const activePort = useMemo(() => port ?? createReviewScreenPort(), [port]);
   const [state, setState] = useState<ReviewScreenState | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [ledgerNearText, setLedgerNearText] = useState<string | null>(null);
+  const ledgerNear = useMemo(
+    () =>
+      ledgerNearText === null
+        ? null
+        : { text: ledgerNearText, clear: () => setLedgerNearText(null) },
+    [ledgerNearText],
+  );
   // The startup load found no open workspace: show the start page without an error.
   const [noWorkspaceOpen, setNoWorkspaceOpen] = useState(false);
   // Opening a workspace lands on Home; an application's review is one screen inside it.
@@ -1663,7 +1672,14 @@ export function App({
     openPage(to);
   };
   const goHome = () => leaveFor(homeView);
-  const openProfileScreen = () => leaveFor(profileView);
+  const openProfileScreen = () => {
+    setLedgerNearText(null);
+    leaveFor(profileView);
+  };
+  const openAccomplishmentsNear = (line: string) => {
+    setLedgerNearText(line);
+    leaveFor(profileView);
+  };
   const openEvidenceScreen = () => leaveFor(evidenceView);
 
   /**
@@ -2424,18 +2440,20 @@ export function App({
         }
         className="profile-knowledge-lock"
       >
-        <ProfileWorkspace
-          key={`${state.workspaceId}:${profileResetEpoch}`}
-          workspaceId={state.workspaceId}
-          capabilities={profileCapabilities}
-          selectedProfile={selectedCandidateProfile}
-          onSelectionChange={onCandidateProfileSelectionChange}
-          onPendingChange={profilePendingChange}
-          onGenerationChange={profileGenerationChange}
-          evidence={activePort}
-          providerCompany={state.providerTransmissionPreflight.author.company}
-          fixtureMode={state.setup.fixtureMode}
-        />
+        <LedgerNearContext.Provider value={ledgerNear}>
+          <ProfileWorkspace
+            key={`${state.workspaceId}:${profileResetEpoch}`}
+            workspaceId={state.workspaceId}
+            capabilities={profileCapabilities}
+            selectedProfile={selectedCandidateProfile}
+            onSelectionChange={onCandidateProfileSelectionChange}
+            onPendingChange={profilePendingChange}
+            onGenerationChange={profileGenerationChange}
+            evidence={activePort}
+            providerCompany={state.providerTransmissionPreflight.author.company}
+            fixtureMode={state.setup.fixtureMode}
+          />
+        </LedgerNearContext.Provider>
       </fieldset>
     );
 
@@ -2686,7 +2704,14 @@ export function App({
         ? {}
         : { onLoadRunRequirementEvidence: loadRunRequirementEvidence })}
       {...(homeAvailable ? { onOpenHome: goHome } : {})}
-      {...(profileCapabilities === null ? {} : { onOpenProfile: openProfileScreen })}
+      {...(profileCapabilities === null
+        ? {}
+        : {
+            onOpenProfile: openProfileScreen,
+            ...(profileCapabilities.ledger === undefined
+              ? {}
+              : { onOpenAccomplishments: openAccomplishmentsNear }),
+          })}
       // The server holds the provider keys (#2866).
       providerSignInReadiness={serverHeldProviderSignIn()}
       {...(homeAvailable && (state.state === "collecting" || state.state === "stopped")
