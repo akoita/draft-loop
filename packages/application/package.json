@@ -147,6 +147,10 @@
       "types": "./src/application-material-model.ts",
       "import": "./src/application-material-model.ts"
     },
+    "./ledger-contradictions": {
+      "types": "./src/ledger-contradictions.ts",
+      "import": "./src/ledger-contradictions.ts"
+    },
     "./call-cost-guard": {
       "types": "./src/call-cost-guard.ts",
       "import": "./src/call-cost-guard.ts"

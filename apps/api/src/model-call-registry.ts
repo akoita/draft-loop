@@ -103,6 +103,15 @@ export const modelCallPaths: ReadonlyArray<ModelCallPath> = [
     reaches: ["apps/worker/src/ledger-build-handler.ts"],
   },
   {
+    id: "ledger-contradictions",
+    routes: [{ method: "POST", url: `${workspace}/profiles/:profileId/ledger/contradictions` }],
+    whilePaused: "refused",
+    limit: "The plan's model calls per day (model-call-gate.ts).",
+    costCap: `One call per check, bounded by ${outputTokens}; each check also stops at US$0.50.`,
+    killSwitch: "A plan override of modelCallsPerDay for one organisation.",
+    reaches: ["apps/api/src/ledger-contradiction-routes.ts"],
+  },
+  {
     id: "career-interview",
     routes: [
       {

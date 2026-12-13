@@ -4091,6 +4091,27 @@ export interface ApiOperations {
     };
     readonly response: ApiSchemas["ApplicationMaterialDraft"];
   };
+  "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/contradictions": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly profileId: string;
+    };
+    readonly response: {
+      readonly ledgerVersion: number;
+      readonly checkedEntries: number;
+      readonly contradictions: readonly ({
+        readonly entryIds: readonly (string)[];
+        readonly kinds: readonly ("part" | "figure" | "date" | "extent")[];
+        readonly question: string;
+      })[];
+      readonly model: {
+        readonly provider: string;
+        readonly model: string;
+      } | null;
+      readonly promptVersion: string | null;
+      readonly costUsd: number;
+    };
+  };
   "POST /v1/workspaces/{workspaceId}/applications/{applicationId}/cover-letter-check": {
     readonly path: {
       readonly workspaceId: string;

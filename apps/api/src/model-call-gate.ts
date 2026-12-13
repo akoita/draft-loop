@@ -34,6 +34,10 @@ const meteredRoutes: ReadonlyArray<{
   { method: "POST", url: `${applicationRoute}/research`, prepare: true },
   { method: "POST", url: "/v1/workspaces/:workspaceId/profiles/:profileId/derivation" },
   { method: "POST", url: "/v1/workspaces/:workspaceId/profiles/:profileId/ledger" },
+  {
+    method: "POST",
+    url: "/v1/workspaces/:workspaceId/profiles/:profileId/ledger/contradictions",
+  },
 ];
 
 type MeteredRequest = Pick<FastifyRequest, "method" | "routeOptions" | "body">;
