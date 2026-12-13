@@ -151,6 +151,10 @@
       "types": "./src/ledger-contradictions.ts",
       "import": "./src/ledger-contradictions.ts"
     },
+    "./ledger-entry-evidence": {
+      "types": "./src/ledger-entry-evidence.ts",
+      "import": "./src/ledger-entry-evidence.ts"
+    },
     "./call-cost-guard": {
       "types": "./src/call-cost-guard.ts",
       "import": "./src/call-cost-guard.ts"

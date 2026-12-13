@@ -12,6 +12,8 @@ import type {
 } from "@draft-loop/application";
 import {
   automaticRetryTime,
+  candidateAddedBlockId,
+  candidateAddedBlockIds,
   candidateEditedBlockIds,
   hasCompletedIndependentCritique,
   newestCheckedVersion,
@@ -58,6 +60,14 @@ export interface ReviewDecisions {
   readonly decisions: Readonly<Record<string, FindingDecision>>;
   readonly rationales: Readonly<Record<string, string>>;
   readonly edits: Readonly<Record<string, string>>;
+  /** Lines the person added in this review, each after one block of the draft. */
+  readonly additions?: readonly {
+    readonly additionId: string;
+    readonly afterBlockId: string;
+    readonly text: string;
+    readonly profileId?: string;
+    readonly entryId?: string;
+  }[];
   readonly history: readonly {
     readonly findingId: string;
     readonly decision: FindingDecision;
@@ -230,19 +240,40 @@ export function reviewArtifact(
 ): ReviewArtifact {
   if (artifact === null) throw new Error("The run has no draft artifact yet.");
   const approvedEdits = candidateEditedBlockIds(artifact);
+  const approvedAdditions = candidateAddedBlockIds(artifact);
+  const addedPrefix = candidateAddedBlockId("");
   const sections: readonly ReviewSection[] = artifact.sections.map((section) => ({
     id: section.id,
     title: section.title,
     kind: section.kind,
-    blocks: section.blocks.map((block) => ({
-      id: block.id,
-      type: block.type,
-      text: overrides.edits[block.id] ?? block.text,
-      claimIds: [...block.claimIds],
-      ...(overrides.edits[block.id] !== undefined || approvedEdits.has(block.id)
-        ? { edited: true }
-        : {}),
-    })),
+    blocks: section.blocks.flatMap((block) => [
+      {
+        id: block.id,
+        type: block.type,
+        text: overrides.edits[block.id] ?? block.text,
+        claimIds: [...block.claimIds],
+        ...(overrides.edits[block.id] !== undefined || approvedEdits.has(block.id)
+          ? { edited: true }
+          : {}),
+        ...(approvedAdditions.has(block.id)
+          ? { added: { additionId: block.id.slice(addedPrefix.length) } }
+          : {}),
+      },
+      ...(overrides.additions ?? [])
+        .filter((addition) => addition.afterBlockId === block.id)
+        .map((addition) => ({
+          id: candidateAddedBlockId(addition.additionId),
+          type: "bullet" as const,
+          text: addition.text,
+          claimIds: [],
+          added: {
+            additionId: addition.additionId,
+            afterBlockId: block.id,
+            ...(addition.profileId === undefined ? {} : { profileId: addition.profileId }),
+            ...(addition.entryId === undefined ? {} : { entryId: addition.entryId }),
+          },
+        })),
+    ]),
   }));
   const claims: readonly ReviewClaim[] = artifact.claims.map((claim) => {
     const distinct = distinctEvidence(claim.evidence);

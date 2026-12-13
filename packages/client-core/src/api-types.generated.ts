@@ -1801,6 +1801,12 @@ export interface ApiSchemas {
         readonly text: string;
         readonly edited: boolean;
         readonly claimIds: readonly (string)[];
+        readonly added?: {
+          readonly additionId: string;
+          readonly afterBlockId?: string;
+          readonly profileId?: string;
+          readonly entryId?: string;
+        };
       })[];
     })[];
     readonly claims: readonly ({
@@ -4090,6 +4096,28 @@ export interface ApiOperations {
       readonly applicationId: string;
     };
     readonly response: ApiSchemas["ApplicationMaterialDraft"];
+  };
+  "PUT /v1/workspaces/{workspaceId}/runs/{runId}/additions/{additionId}": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly runId: string;
+      readonly additionId: string;
+    };
+    readonly body: {
+      readonly profileId: string;
+      readonly entryId: string;
+      readonly afterBlockId: string;
+      readonly text: string;
+    };
+    readonly response: ApiSchemas["RunReview"];
+  };
+  "DELETE /v1/workspaces/{workspaceId}/runs/{runId}/additions/{additionId}": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly runId: string;
+      readonly additionId: string;
+    };
+    readonly response: ApiSchemas["RunReview"];
   };
   "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/contradictions": {
     readonly path: {

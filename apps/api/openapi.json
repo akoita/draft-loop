@@ -12158,6 +12158,27 @@
                         "items": {
                           "type": "string"
                         }
+                      },
+                      "added": {
+                        "description": "Present on a line the owner added in the review; afterBlockId while it is not approved yet.",
+                        "type": "object",
+                        "properties": {
+                          "additionId": {
+                            "type": "string"
+                          },
+                          "afterBlockId": {
+                            "type": "string"
+                          },
+                          "profileId": {
+                            "type": "string"
+                          },
+                          "entryId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "additionId"
+                        ]
                       }
                     },
                     "required": [
@@ -27258,6 +27279,28 @@
                         "items": {
                           "type": "string"
                         }
+                      },
+                      "added": {
+                        "description": "Present on a line the owner added in the review; afterBlockId while it is not approved yet.",
+                        "type": "object",
+                        "properties": {
+                          "additionId": {
+                            "type": "string"
+                          },
+                          "afterBlockId": {
+                            "type": "string"
+                          },
+                          "profileId": {
+                            "type": "string"
+                          },
+                          "entryId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "additionId"
+                        ],
+                        "additionalProperties": false
                       }
                     },
                     "required": [
@@ -44357,6 +44400,221 @@
             }
           },
           "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspaces/{workspaceId}/runs/{runId}/additions/{additionId}": {
+      "put": {
+        "summary": "Add a line to the run's current draft from one accomplishment",
+        "description": "Records a line the owner adds after one block of the draft under review, built from one accomplishment of their reviewed career profile; sending the same addition id again replaces its text or its place. The line carries the accomplishment's source quotes as its evidence and the critic has not read it. The review shows it after its block, and approval makes it a bullet of the approved version, on which the final CV checks run. 404 when the profile has no ledger or the ledger has no such entry; 409 entry_not_usable when the entry is marked wrong or kept out of CVs; 409 review_closed when the run is not awaiting approval. Only people may call it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "profileId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "description": "The reviewed career profile the entry is in."
+                  },
+                  "entryId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "description": "The accomplishment of that profile's newest ledger the line is built from."
+                  },
+                  "afterBlockId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "description": "The block of the draft the line follows."
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000,
+                    "description": "The line, in the owner's words."
+                  }
+                },
+                "required": [
+                  "profileId",
+                  "entryId",
+                  "afterBlockId",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "runId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$"
+            },
+            "in": "path",
+            "name": "additionId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunReview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Take back a line added to the run's current draft",
+        "description": "Removes a line the owner added in this review. 404 when the draft under review has no such added line; 409 review_closed when the run is not awaiting approval. Only people may call it.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "runId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$"
+            },
+            "in": "path",
+            "name": "additionId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunReview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
             "description": "Default Response",
             "content": {
               "application/json": {

@@ -2,6 +2,8 @@ import { resolve } from "node:path";
 
 import type { ContextSnapshot, IndependentReviewRecord } from "@draft-loop/domain";
 import {
+  candidateAddedBlockId,
+  candidateAddedBlockIds,
   candidateEditedBlockIds,
   createStorageRunStore,
   type RunSnapshot,
@@ -12,7 +14,11 @@ import { contextSnapshotSchema, type DraftArtifact } from "@draft-loop/schemas";
 import type { FindingDecision, RecordReviewDecisionCommand } from "./index.js";
 import { readWorkspace } from "./local.js";
 import { storageFactory } from "./local-storage-factory.js";
-import { recordedChoices } from "./recorded-review-choices.js";
+import {
+  type RecordedReviewAddition,
+  recordedChoices,
+  reviewDecisionBlockId,
+} from "./recorded-review-choices.js";
 import { RunActionError } from "./run-action-error.js";
 import { runRequirementTexts } from "./run-context-read.js";
 
@@ -31,6 +37,14 @@ export interface RunReviewBlock {
   /** The author's text, present while an edit recorded in this review replaces it. */
   readonly draftedText?: string;
   readonly claimIds: readonly string[];
+  /** Present on a line the candidate added in the review: the addition's id and its anchor. */
+  readonly added?: {
+    readonly additionId: string;
+    readonly afterBlockId?: string;
+    /** The accomplishment a recorded line is built from. */
+    readonly profileId?: string;
+    readonly entryId?: string;
+  };
 }
 
 export interface RunReviewSection {
@@ -103,8 +117,14 @@ export interface RunReview {
   readonly candidateDirection: string | null;
 }
 
-function reviewDraft(artifact: DraftArtifact, edits: ReadonlyMap<string, string>): RunReviewDraft {
+function reviewDraft(
+  artifact: DraftArtifact,
+  edits: ReadonlyMap<string, string>,
+  additions: ReadonlyMap<string, RecordedReviewAddition>,
+): RunReviewDraft {
   const approvedEdits = candidateEditedBlockIds(artifact);
+  const approvedAdditions = candidateAddedBlockIds(artifact);
+  const addedPrefix = candidateAddedBlockId("");
   return {
     id: artifact.id,
     version: artifact.version,
@@ -115,16 +135,32 @@ function reviewDraft(artifact: DraftArtifact, edits: ReadonlyMap<string, string>
         id: section.id,
         title: section.title,
         kind: section.kind,
-        blocks: section.blocks.map((block) => {
+        blocks: section.blocks.flatMap((block): RunReviewBlock[] => {
           const edit = edits.get(block.id);
-          return {
-            id: block.id,
-            type: block.type,
-            text: edit ?? block.text,
-            edited: edit !== undefined || approvedEdits.has(block.id),
-            ...(edit === undefined ? {} : { draftedText: block.text }),
-            claimIds: [...block.claimIds],
-          };
+          return [
+            {
+              id: block.id,
+              type: block.type,
+              text: edit ?? block.text,
+              edited: edit !== undefined || approvedEdits.has(block.id),
+              ...(edit === undefined ? {} : { draftedText: block.text }),
+              claimIds: [...block.claimIds],
+              ...(approvedAdditions.has(block.id)
+                ? { added: { additionId: block.id.slice(addedPrefix.length) } }
+                : {}),
+            },
+            // Lines recorded in this review follow their anchor until approval makes them blocks.
+            ...[...additions]
+              .filter(([, addition]) => addition.afterBlockId === block.id)
+              .map(([additionId, addition]) => ({
+                id: candidateAddedBlockId(additionId),
+                type: "bullet",
+                text: addition.text,
+                edited: false,
+                claimIds: [],
+                added: { additionId, afterBlockId: block.id, ...addition.source },
+              })),
+          ];
         }),
       })),
     claims: artifact.claims.map((claim) => ({
@@ -177,7 +213,7 @@ export async function readRunReview(command: RunReviewCommand): Promise<RunRevie
     const requirementTexts = new Map(
       context === undefined ? [] : runRequirementTexts(context).map(({ id, text }) => [id, text]),
     );
-    const { decisions, edits } = recordedChoices(
+    const { decisions, edits, additions } = recordedChoices(
       await storage.listDecisions(snapshot.runId),
       snapshot.artifact?.id,
     );
@@ -209,7 +245,7 @@ export async function readRunReview(command: RunReviewCommand): Promise<RunRevie
     const readinessDecision = snapshot.readinessDecision ?? null;
     return {
       snapshot,
-      draft: snapshot.artifact === null ? null : reviewDraft(snapshot.artifact, edits),
+      draft: snapshot.artifact === null ? null : reviewDraft(snapshot.artifact, edits, additions),
       findings,
       independentReview: context?.modelConfiguration.independentReview ?? null,
       readiness: reviewReadiness(snapshot),
@@ -255,7 +291,7 @@ export async function assertReviewDecisionTarget(
               command.targetId,
           )
         : (snapshot.artifact?.sections.some((section) =>
-            section.blocks.some((block) => block.id === command.targetId),
+            section.blocks.some((block) => block.id === reviewDecisionBlockId(command)),
           ) ?? false);
     if (!known)
       throw new RunActionError(

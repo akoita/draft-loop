@@ -32,7 +32,7 @@ import type {
   WorkspaceHistoryStorage,
   WritingPolicyVersionRecord,
 } from "@draft-loop/storage";
-import { approveWithReviewEdits, findingDecisionType } from "./approval-edits.js";
+import { approveWithReviewEdits } from "./approval-edits.js";
 import { assertRevisionDirection } from "./candidate-direction.js";
 import {
   candidateKnowledgeEvidenceChecksum,
@@ -105,6 +105,7 @@ import { noopAgents } from "./noop-agents.js";
 import { createOpportunityDraft } from "./opportunity-intake.js";
 import { createOpportunityPersistenceService } from "./opportunity-persistence.js";
 import { modelFacingContext } from "./provider-context.js";
+import { reviewDecisionBlockId, reviewDecisionRecord } from "./recorded-review-choices.js";
 import { timestamp } from "./response-execution.js";
 import {
   reviewedOpportunityContext,
@@ -1700,40 +1701,24 @@ export async function recordReviewDecision(command: RecordReviewDecisionCommand)
     if (command.kind === "finding" && !command.targetId.startsWith(`${command.runId}:finding:`)) {
       throw new CliUserError("The review finding identifier is invalid for this run.");
     }
+    const blockId = reviewDecisionBlockId(command);
     if (
-      command.kind === "edit" &&
+      blockId !== undefined &&
       !snapshot.artifact?.sections.some((section) =>
-        section.blocks.some((block) => block.id === command.targetId),
+        section.blocks.some((block) => block.id === blockId),
       )
     ) {
       throw new CliUserError("The edited block does not exist in the current artifact.");
     }
-    const createdAt = timestamp();
     await storage.saveDecision({
       id: `decision-${command.runId}-${randomUUID()}`,
       workspaceId: config.id,
       runId: command.runId,
       roundId: await decisionRoundId(storage, snapshot),
       artifactId: snapshot.artifact?.id ?? null,
-      type: command.kind === "edit" ? "edit" : findingDecisionType(command.decision),
-      rationale:
-        command.kind === "edit"
-          ? "Candidate edited an artifact block in the desktop review."
-          : (command.rationale ?? `Candidate marked the finding as ${command.decision}.`),
+      ...reviewDecisionRecord(command),
       actor: command.actor ?? "user:desktop",
-      createdAt,
-      payload:
-        command.kind === "edit"
-          ? {
-              action: "edit-block",
-              blockId: command.targetId,
-              replacementText: command.replacementText,
-            }
-          : {
-              action: "finding-decision",
-              findingId: command.targetId,
-              decision: command.decision,
-            },
+      createdAt: timestamp(),
     });
   } finally {
     await storage.close();

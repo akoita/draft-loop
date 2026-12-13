@@ -212,11 +212,22 @@ function reviewedBrief(application: ApplicationView | undefined): OpportunityBri
 function recordedDecisions(review: RunReview | undefined, workspaceName: string): ReviewDecisions {
   const decisions: Record<string, ReviewDecisions["decisions"][string]> = {};
   const edits: Record<string, string> = {};
+  const additions: NonNullable<ReviewDecisions["additions"]>[number][] = [];
   for (const finding of review?.findings ?? []) decisions[finding.id] = finding.decision;
   for (const section of review?.draft?.sections ?? []) {
-    for (const block of section.blocks) if (block.edited) edits[block.id] = block.text;
+    for (const block of section.blocks) {
+      if (block.added?.afterBlockId !== undefined)
+        additions.push({
+          additionId: block.added.additionId,
+          afterBlockId: block.added.afterBlockId,
+          text: block.text,
+          ...(block.added.profileId === undefined ? {} : { profileId: block.added.profileId }),
+          ...(block.added.entryId === undefined ? {} : { entryId: block.added.entryId }),
+        });
+      else if (block.edited) edits[block.id] = block.text;
+    }
   }
-  return { decisions, rationales: {}, edits, history: [], workspaceName };
+  return { decisions, rationales: {}, edits, additions, history: [], workspaceName };
 }
 
 /**
