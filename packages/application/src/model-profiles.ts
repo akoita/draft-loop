@@ -374,4 +374,22 @@ export const defaultModelProfileRegistry = createModelProfileRegistry([
     },
     knownLimits: { maxOutputTokens: 128000, contextWindowTokens: 1000000 },
   },
+  // From 11 December 2026 Sonnet 5.5 at medium effort wrote a first draft a third as long as
+  // before from the same input (4,000 to 7,000 output tokens against 18,000 to 52,000), and the
+  // draft left out most selected accomplishments. At high effort the same review wrote the full
+  // draft again (#3830). Version 6 is version 3 at high effort.
+  {
+    id: "economy-anthropic-author",
+    version: 6,
+    provider: "anthropic",
+    modelId: "claude-sonnet-5-5",
+    tier: "economy",
+    roles: ["author"],
+    runtime: {
+      effort: "high",
+      maxOutputTokens: 64000,
+      thinking: { mode: "provider-default" },
+    },
+    knownLimits: { maxOutputTokens: 128000, contextWindowTokens: 1000000 },
+  },
 ]);

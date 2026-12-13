@@ -32,7 +32,25 @@ describe("currentModelProfileReferences", () => {
     ).toEqual({ id: "economy-anthropic-author", version: 5, effort: "high" });
   });
 
-  it.each([1, 3, 5])("keeps economy author version %i", (version) => {
+  it.each([1, 3])(
+    "replaces Sonnet author version %i at medium effort with version 6",
+    (version) => {
+      expect(
+        currentModelProfileReferences({
+          author: { id: "economy-anthropic-author", version, effort: "medium" },
+          critic,
+        }).author,
+      ).toEqual({ id: "economy-anthropic-author", version: 6 });
+      expect(
+        currentModelProfileReferences({
+          author: { id: "economy-anthropic-author", version, effort: "xhigh" },
+          critic,
+        }).author,
+      ).toEqual({ id: "economy-anthropic-author", version: 6, effort: "xhigh" });
+    },
+  );
+
+  it.each([5, 6])("keeps economy author version %i", (version) => {
     const references = { author: { id: "economy-anthropic-author", version }, critic };
 
     expect(currentModelProfileReferences(references)).toBe(references);
@@ -51,6 +69,24 @@ describe("resolveRequestedRunModelProfiles", () => {
       id: "economy-anthropic-author",
       version: 5,
       runtime: { effort: "low" },
+    });
+  });
+
+  it("starts a new run on version 6 at high effort when a saved pair names version 3", () => {
+    const resolved = resolveRequestedRunModelProfiles(
+      {
+        author: { id: "economy-anthropic-author", version: 3 },
+        critic: { id: "balanced-openai-critic", version: 1 },
+      },
+      defaultModelProfileRegistry,
+      apiKeys,
+    );
+
+    expect(resolved?.author).toMatchObject({
+      id: "economy-anthropic-author",
+      version: 6,
+      modelId: "claude-sonnet-5-5",
+      runtime: { effort: "high", maxOutputTokens: 64000 },
     });
   });
 });
