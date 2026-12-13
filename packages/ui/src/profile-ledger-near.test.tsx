@@ -47,17 +47,39 @@ describe("the accomplishments behind a line (#3859)", () => {
     );
   });
 
-  it("reads a finding's line from its quote, its claim, then its message", () => {
+  it("reads a finding's line from its quote, its claim, then a left-out accomplishment", () => {
     expect(
       findingAccomplishmentLine(
-        'The draft leaves out an accomplishment: "Ran the on-call rota for the payments team". Add it.',
+        {
+          code: "selection-entry-missing",
+          message:
+            'The draft leaves out an accomplishment: "Ran the on-call rota for the payments team". Add it.',
+        },
         "A claim",
       ),
     ).toBe("Ran the on-call rota for the payments team");
     expect(
-      findingAccomplishmentLine("The claim overstates ownership.", "Built the interface"),
+      findingAccomplishmentLine(
+        { code: "unsupported-claim", message: "The claim overstates ownership." },
+        "Built the interface",
+      ),
     ).toBe("Built the interface");
-    expect(findingAccomplishmentLine(" The summary is thin. ")).toBe("The summary is thin.");
+    expect(
+      findingAccomplishmentLine({
+        code: "coverage-omitted-accomplishment",
+        message: " The CV leaves out the billing migration. ",
+      }),
+    ).toBe("The CV leaves out the billing migration.");
+  });
+
+  it("has no line for a finding that is not about an accomplishment (#3867)", () => {
+    expect(
+      findingAccomplishmentLine({
+        code: "required-section-evidence-omitted",
+        message:
+          "The draft leaves out the Education section although your career evidence supports it.",
+      }),
+    ).toBeNull();
   });
 
   const render = (text: string) =>

@@ -3981,6 +3981,7 @@ export function ReviewWorkspace({
                   {filteredFindings.map((finding) => {
                     const claim =
                       finding.claimId === undefined ? undefined : claimById.get(finding.claimId);
+                    const accomplishmentLine = findingAccomplishmentLine(finding, claim?.text);
                     const isExpanded = expandedFindingId === finding.id;
                     const summaryId = findingDomId("finding-summary", finding.id);
                     const detailsId = findingDomId("finding-details", finding.id);
@@ -4141,16 +4142,13 @@ export function ReviewWorkspace({
                               context={decisionContext}
                               baseId={detailsId}
                             />
-                            {onOpenAccomplishments === undefined ? null : (
+                            {onOpenAccomplishments === undefined ||
+                            accomplishmentLine === null ? null : (
                               <p className="finding-accomplishments">
                                 <button
                                   className="button button-quiet"
                                   type="button"
-                                  onClick={() =>
-                                    onOpenAccomplishments(
-                                      findingAccomplishmentLine(finding.message, claim?.text),
-                                    )
-                                  }
+                                  onClick={() => onOpenAccomplishments(accomplishmentLine)}
                                 >{t`Not accurate? See the accomplishments behind this`}</button>
                               </p>
                             )}
