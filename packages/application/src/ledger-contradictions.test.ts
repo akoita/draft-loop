@@ -31,24 +31,33 @@ const entries = [
 ];
 
 describe("ledgerContradictionLines", () => {
-  it("sends one compact line per entry and leaves out entries marked wrong", () => {
-    expect(ledgerContradictionLines(entries)).toEqual([
-      { id: "a", role: "s", did: "Built a batch administration interface", part: "owned" },
-      { id: "b", role: "s", did: "Evolved the operators' back office", part: "contributed" },
+  it("sends one compact, numbered line per entry and leaves out entries marked wrong", () => {
+    const { lines, entryIds } = ledgerContradictionLines(entries);
+    expect(lines).toEqual([
+      { id: "1", role: "r1", did: "Built a batch administration interface", part: "owned" },
+      { id: "2", role: "r1", did: "Evolved the operators' back office", part: "contributed" },
+    ]);
+    expect([...entryIds]).toEqual([
+      ["1", "a"],
+      ["2", "b"],
     ]);
   });
 });
 
 describe("ledgerContradictionsOf", () => {
-  const ids = new Set(["a", "b", "d"]);
+  const ids = new Map([
+    ["1", "a"],
+    ["2", "b"],
+    ["4", "d"],
+  ]);
   it("keeps well-formed groups over known entries, once each", () => {
     const output = {
       contradictions: [
-        { entry_ids: ["a", "b", "zz"], kinds: ["part", "other"], question: " Built or evolved? " },
-        { entry_ids: ["b", "a"], kinds: ["part"], question: "Again?" },
-        { entry_ids: ["a"], kinds: ["part"], question: "One entry" },
-        { entry_ids: ["a", "d"], kinds: [], question: "No kind" },
-        { entry_ids: ["a", "d"], kinds: ["figure"], question: "" },
+        { entry_ids: ["1", " 2", "99"], kinds: ["part", "other"], question: " Built or evolved? " },
+        { entry_ids: ["2", "1"], kinds: ["part"], question: "Again?" },
+        { entry_ids: ["1"], kinds: ["part"], question: "One entry" },
+        { entry_ids: ["1", "4"], kinds: [], question: "No kind" },
+        { entry_ids: ["1", "4"], kinds: ["figure"], question: "" },
         "junk",
       ],
     };
@@ -59,7 +68,7 @@ describe("ledgerContradictionsOf", () => {
   });
 
   it("returns at most the maximum number of groups", () => {
-    const many = new Set(Array.from({ length: 200 }, (_, index) => `e${index}`));
+    const many = new Map(Array.from({ length: 200 }, (_, index) => [`e${index}`, `e${index}`]));
     const output = {
       contradictions: Array.from({ length: 90 }, (_, index) => ({
         entry_ids: [`e${index}`, `e${index + 100}`],
@@ -81,7 +90,7 @@ describe("findLedgerContradictions", () => {
 
   it("makes one call over the lines and returns the groups", async () => {
     const execute = vi.fn(async (_request: unknown) => ({
-      output: { contradictions: [{ entry_ids: ["a", "b"], kinds: ["part"], question: "Which?" }] },
+      output: { contradictions: [{ entry_ids: ["1", "2"], kinds: ["part"], question: "Which?" }] },
     }));
     const result = await findLedgerContradictions(options(execute), entries);
     expect(result).toEqual({

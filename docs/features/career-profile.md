@@ -184,7 +184,7 @@ sensitivity decides what may reach a model provider.
 - `POST .../ledger/contradictions` checks the newest ledger for the same work
   listed with a different part, figure, date or extent. It makes one call to
   `claude-haiku-5-5` over one compact line per entry and returns the groups
-  with one question each. Nothing is stored or changed. **Limit:** the plan's
+  with one question each, at most 20 groups. Nothing is stored or changed. **Limit:** the plan's
   model calls per day. **Cost cap:** US$0.50 a check, refused before the call
   when the list is priced above it. **Kill switch:** the global model call
   switch, or a plan override of `modelCallsPerDay`. It needs the consent to
