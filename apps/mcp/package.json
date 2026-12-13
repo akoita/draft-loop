@@ -24,8 +24,8 @@
   "dependencies": {
     "@draft-loop/schemas": "workspace:*",
     "@modelcontextprotocol/sdk": "1.32.2",
-    "jose": "6.2.12",
-    "tsx": "4.23.12",
+    "jose": "6.2.18",
+    "tsx": "4.23.15",
     "zod": "4.6.7"
   }
 }

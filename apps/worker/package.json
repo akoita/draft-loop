@@ -29,22 +29,22 @@
     "@draft-loop/storage-postgres": "workspace:*",
     "@draft-loop/support": "workspace:*",
     "@google-cloud/storage": "8.3.0",
-    "@opentelemetry/api": "1.9.1",
-    "@opentelemetry/exporter-trace-otlp-http": "0.223.0",
+    "@opentelemetry/api": "1.10.0",
+    "@opentelemetry/exporter-trace-otlp-http": "0.301.2",
     "@opentelemetry/resources": "2.12.0",
     "@opentelemetry/sdk-trace-base": "2.12.0",
-    "google-auth-library": "11.3.2",
-    "tsx": "4.23.12"
+    "google-auth-library": "11.3.4",
+    "tsx": "4.23.15"
   },
   "devDependencies": {
-    "@anthropic-ai/sdk": "1.5.0",
+    "@anthropic-ai/sdk": "1.14.0",
     "@draft-loop/api": "workspace:*",
     "@draft-loop/ingestion": "workspace:*",
     "@draft-loop/ui": "workspace:*",
     "@draft-loop/web": "workspace:*",
     "@types/pg": "8.23.1",
-    "jose": "6.2.12",
-    "openai": "7.45.1",
+    "jose": "6.2.18",
+    "openai": "7.65.0",
     "pg": "8.23.1"
   }
 }

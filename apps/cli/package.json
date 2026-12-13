@@ -24,8 +24,8 @@
     "@draft-loop/application": "workspace:*",
     "@draft-loop/evaluations": "workspace:*",
     "@draft-loop/schemas": "workspace:*",
-    "commander": "15.0.0",
-    "tsx": "4.23.12"
+    "commander": "15.1.0",
+    "tsx": "4.23.15"
   },
   "devDependencies": {
     "@draft-loop/storage": "workspace:*"
