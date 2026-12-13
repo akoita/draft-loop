@@ -10622,6 +10622,10 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   font-weight: 600;
 }
 
+.profile-ledger-question-text {
+  margin: 0;
+}
+
 .profile-ledger-question-entry select {
   max-width: 16rem;
 }

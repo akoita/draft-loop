@@ -149,4 +149,31 @@ describe("the accomplishment ledger over HTTP", () => {
     expect(entry?.outcome).toEqual({ value: "Same day", stated: true });
     expect(entry?.review).toEqual({ wrong: false, usage: "never-say" });
   });
+  it("checks the list for contradictions with one call and keeps only what the screen shows", async () => {
+    const { port, calls } = portOver({
+      "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/contradictions": () => ({
+        ledgerVersion: 1,
+        checkedEntries: 2,
+        contradictions: [{ entryIds: ["e1", "e2"], kinds: ["part"], question: "Which one?" }],
+        model: "a-model",
+        promptVersion: "v1",
+        costUsd: 0.01,
+      }),
+    });
+    expect(port.hasCapability("ledger.contradictions")).toBe(true);
+    const result = await port.execute({
+      type: "ledger.contradictions",
+      input: { workspaceId, profileId },
+    });
+    expect(calls).toEqual([
+      "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/contradictions",
+    ]);
+    expect(result.ok ? result.value : undefined).toEqual({
+      workspaceId,
+      profileId,
+      ledgerVersion: 1,
+      checkedEntries: 2,
+      contradictions: [{ entryIds: ["e1", "e2"], kinds: ["part"], question: "Which one?" }],
+    });
+  });
 });

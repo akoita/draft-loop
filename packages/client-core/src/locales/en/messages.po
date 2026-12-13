@@ -746,6 +746,10 @@ msgstr "{count} not used yet"
 msgid "{count} points to settle"
 msgstr "{count} points to settle"
 
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "{count} questions from this check."
+msgstr "{count} questions from this check."
+
 #: packages/ui/src/readiness-blocker-groups.ts
 msgid "{count} readiness report findings block readiness"
 msgstr "{count} readiness report findings block readiness"
@@ -1130,6 +1134,10 @@ msgstr "/1M output"
 #: packages/ui/src/profile-ledger-questions.tsx
 msgid "1 point to settle"
 msgstr "1 point to settle"
+
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "1 question from this check."
+msgstr "1 question from this check."
 
 #: packages/ui/src/job-requirements-extraction.tsx
 msgid "1 responsibility"
@@ -2547,9 +2555,17 @@ msgstr "characters. Say why the text is safe; do not paste the text itself."
 msgid "ChatGPT session"
 msgstr "ChatGPT session"
 
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "Check again"
+msgstr "Check again"
+
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "Check my letter"
 msgstr "Check my letter"
+
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "Check my list for contradictions"
+msgstr "Check my list for contradictions"
 
 #: packages/ui/src/profile.tsx
 msgid "Check that the selected career evidence includes the facts you need, then retry. Retrying sends your selected career evidence again and may use provider credits."
@@ -2956,6 +2972,7 @@ msgstr "Confirm a fact"
 msgid "Confirm as evidence"
 msgstr "Confirm as evidence"
 
+#: packages/ui/src/profile-ledger-contradictions.tsx
 #: packages/ui/src/profile-ledger-questions.tsx
 msgid "Confirm my part"
 msgstr "Confirm my part"
@@ -5861,6 +5878,10 @@ msgstr "Maintenance is taking longer than planned. Changes are still paused and 
 msgid "Makes one model call for each role or project."
 msgstr "Makes one model call for each role or project."
 
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "Makes one model call over your whole list."
+msgstr "Makes one model call over your whole list."
+
 #: packages/ui/src/application-setup-summary.tsx
 msgid "Manage"
 msgstr "Manage"
@@ -5877,6 +5898,7 @@ msgstr "Managing people"
 msgid "Many dashes"
 msgstr "Many dashes"
 
+#: packages/ui/src/profile-ledger-contradictions.tsx
 #: packages/ui/src/profile-ledger.tsx
 msgid "Mark as wrong"
 msgstr "Mark as wrong"
@@ -7073,6 +7095,10 @@ msgstr "Nothing is sent to a provider from this workspace."
 msgid "Nothing leaves this workspace."
 msgstr "Nothing leaves this workspace."
 
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "Nothing left to settle from this check."
+msgstr "Nothing left to settle from this check."
+
 #: packages/ui/src/review-end-box.ts
 msgid "Nothing more runs or is spent. Its last checked version can still be approved: bring it back, start a new review, or leave it as it is."
 msgstr "Nothing more runs or is spent. Its last checked version can still be approved: bring it back, start a new review, or leave it as it is."
@@ -8200,6 +8226,10 @@ msgstr "Reading your files…"
 #: apps/web/src/private-sections.tsx
 msgid "Reading your knowledge bases…"
 msgstr "Reading your knowledge bases…"
+
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "Reading your list. This can take a minute."
+msgstr "Reading your list. This can take a minute."
 
 #: packages/ui/src/application-setup-summary.tsx
 msgid "Reading your reviewed career profiles…"
@@ -10816,6 +10846,10 @@ msgstr "The career profile could not be derived. Try again."
 msgid "The check did not finish. Your letter is unchanged; try again."
 msgstr "The check did not finish. Your letter is unchanged; try again."
 
+#: packages/ui/src/profile-ledger.tsx
+msgid "The check did not run. Nothing changed; try again later."
+msgstr "The check did not run. Nothing changed; try again later."
+
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "The claim check is paused for now. The other checks ran."
 msgstr "The claim check is paused for now. The other checks ran."
@@ -11537,6 +11571,10 @@ msgstr "The run's progress is in the side panel while it runs."
 msgid "The same work is listed more than once with a different part for you. Say which is true: a CV states your part from this."
 msgstr "The same work is listed more than once with a different part for you. Say which is true: a CV states your part from this."
 
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "The same work told two ways"
+msgstr "The same work told two ways"
+
 #: packages/ui/src/home-model.ts
 msgid "The saved career profile could not be read. Open it to try again."
 msgstr "The saved career profile could not be read. Open it to try again."
@@ -11736,6 +11774,10 @@ msgstr "These actions delete data for good and cannot be undone. Each one asks y
 #: packages/ui/src/export-preview.tsx
 msgid "These are the template's pages as a PDF. Word lays out the same text, but its line breaks can differ slightly."
 msgstr "These are the template's pages as a PDF. Word lays out the same text, but its line breaks can differ slightly."
+
+#: packages/ui/src/profile-ledger-contradictions.tsx
+msgid "These do not conflict"
+msgstr "These do not conflict"
 
 #: apps/web/src/credits-model.ts
 msgid "These models"
@@ -13623,6 +13665,7 @@ msgstr "Your other applications: {names}."
 msgid "Your paragraph {number}"
 msgstr "Your paragraph {number}"
 
+#: packages/ui/src/profile-ledger-contradictions.tsx
 #: packages/ui/src/profile-ledger-questions.tsx
 #: packages/ui/src/profile-ledger.tsx
 msgid "Your part"

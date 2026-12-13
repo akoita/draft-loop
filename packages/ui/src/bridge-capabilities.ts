@@ -30,6 +30,7 @@ export const bridgeCapabilities = [
   "ledger.get",
   "ledger.build",
   "ledger.correct",
+  "ledger.contradictions",
   "knowledge.create",
   "knowledge.open",
   "knowledge.list",

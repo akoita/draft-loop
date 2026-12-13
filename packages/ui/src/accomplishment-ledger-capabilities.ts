@@ -4,6 +4,7 @@
  */
 import type { LedgerCorrectionInput, LedgerResult } from "./accomplishment-ledger-contract.js";
 import type { BridgeResult, CapabilityPort } from "./bridge.js";
+import type { LedgerContradictionsResult } from "./ledger-contradictions-contract.js";
 
 export interface LedgerCapabilities {
   readonly getLedger: (workspaceId: string, profileId: string) => Promise<LedgerResult>;
@@ -18,6 +19,11 @@ export interface LedgerCapabilities {
     baseVersion: number,
     corrections: readonly LedgerCorrectionInput[],
   ) => Promise<LedgerResult>;
+  /** Checks the list for contradictions with one model call; absent on a host without it. */
+  readonly checkContradictions?: (
+    workspaceId: string,
+    profileId: string,
+  ) => Promise<LedgerContradictionsResult>;
 }
 
 export const ledgerCommands = ["ledger.get", "ledger.build"] as const;
@@ -51,6 +57,17 @@ export function createLedgerCapabilities(
               await port.execute({
                 type: "ledger.correct",
                 input: { workspaceId, profileId, baseVersion, corrections },
+              }),
+            ),
+        }
+      : {}),
+    ...(port.hasCapability("ledger.contradictions")
+      ? {
+          checkContradictions: async (workspaceId: string, profileId: string) =>
+            unwrap(
+              await port.execute({
+                type: "ledger.contradictions",
+                input: { workspaceId, profileId },
               }),
             ),
         }
