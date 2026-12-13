@@ -186,7 +186,7 @@ sensitivity decides what may reach a model provider.
   that touch a never-say fact. The web screen shows it under
   Accomplishments, grouped by role, with a button that queues a build.
 - `POST .../ledger/contradictions` checks the newest ledger for the same work
-  listed with a different part, figure, date or extent. It makes one call to
+  listed with a different part, figure, date or extent. It makes one call, with thinking off, to
   `claude-haiku-5-5` over one compact line per entry and returns the groups
   with one question each, at most 20 groups. Nothing is stored or changed. **Limit:** the plan's
   model calls per day. **Cost cap:** US$0.50 a check, refused before the call

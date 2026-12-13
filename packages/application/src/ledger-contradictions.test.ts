@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import {
   findLedgerContradictions,
   ledgerContradictionLines,
+  ledgerContradictionMaxOutputTokens,
+  ledgerContradictionModel,
   ledgerContradictionsOf,
   maximumLedgerContradictions,
 } from "./ledger-contradictions.js";
@@ -109,5 +111,16 @@ describe("findLedgerContradictions", () => {
       checkedEntries: 1,
     });
     expect(execute).not.toHaveBeenCalled();
+  });
+});
+
+describe("ledgerContradictionModel", () => {
+  it("turns thinking off and bounds the answer, so the whole budget is the answer's", () => {
+    const model = ledgerContradictionModel();
+    expect(model.modelId).toBe("claude-haiku-5-5");
+    expect(model.profile?.runtime.thinking).toEqual({ mode: "disabled" });
+    expect(model.profile?.runtime.maxOutputTokens).toBeLessThanOrEqual(
+      ledgerContradictionMaxOutputTokens,
+    );
   });
 });

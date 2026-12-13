@@ -92,7 +92,7 @@ describe("ledger contradiction check route", () => {
         { entryIds: [first.id, second.id], kinds: ["part"], question: "Built or extended?" },
       ],
       model: { provider: "anthropic", model: "claude-haiku-5-5" },
-      promptVersion: "ledger-contradictions-v2",
+      promptVersion: "ledger-contradictions-v3",
       costUsd: 0.01,
     });
     expect(result.execute).toHaveBeenCalledTimes(1);
