@@ -114,6 +114,7 @@ import type { ProfileGenerationActivity } from "./profile-generation-progress.js
 import { LedgerNearContext } from "./profile-ledger-near.js";
 import { serverHeldProviderSignIn } from "./provider-sign-in-readiness.js";
 import { BrandMark, ReviewWorkspace } from "./review.js";
+import { useReviewAccomplishments } from "./review-accomplishments.js";
 import { createReviewActionDispatcher, type PendingReviewAction } from "./review-dispatch.js";
 import {
   appliedSelectionFromSaved,
@@ -1298,6 +1299,12 @@ export function App({
   const profileCapabilities = hasCanonicalCandidateProfileCapabilities(activePort)
     ? activePort
     : null;
+  // Read once the review has findings to correct from, then kept for the visit (#3869).
+  const reviewAccomplishments = useReviewAccomplishments(
+    profileCapabilities,
+    state?.workspaceId,
+    state !== null && state.artifact.sections.length > 0,
+  );
   const selectedCandidateProfile =
     state !== null && candidateProfileSelection?.workspaceId === state.workspaceId
       ? candidateProfileSelection.profile
@@ -2711,6 +2718,7 @@ export function App({
             ...(profileCapabilities.ledger === undefined
               ? {}
               : { onOpenAccomplishments: openAccomplishmentsNear }),
+            accomplishments: reviewAccomplishments,
           })}
       // The server holds the provider keys (#2866).
       providerSignInReadiness={serverHeldProviderSignIn()}

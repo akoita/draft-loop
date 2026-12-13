@@ -122,6 +122,10 @@ import {
 } from "./provider-recovery.js";
 import type { ProviderSignInReadiness } from "./provider-sign-in-readiness.js";
 import { formatReadinessBlockers } from "./readiness-blocker-groups.js";
+import {
+  type ReviewAccomplishments,
+  ReviewAccomplishmentsPanel,
+} from "./review-accomplishments.js";
 import { reviewChord } from "./review-chords.js";
 import type { PendingReviewAction } from "./review-dispatch.js";
 import { reviewEndBox, reviewEndBoxListsGaps, reviewEndBoxText } from "./review-end-box.js";
@@ -299,6 +303,8 @@ interface ReviewWorkspaceProps {
   readonly onOpenProfile?: () => void;
   /** Opens the accomplishments of the career profile closest to a line of the review (#3859). */
   readonly onOpenAccomplishments?: (line: string) => void;
+  /** The accomplishment list, shown and corrected under a finding or a draft line (#3869). */
+  readonly accomplishments?: ReviewAccomplishments | undefined;
   /** The run pair's provider sign-in as the host's status reads report it, for the checklist. */
   readonly providerSignInReadiness?: ProviderSignInReadiness;
   /**
@@ -993,6 +999,7 @@ export function ReviewWorkspace({
   onOpenHome,
   onOpenProfile,
   onOpenAccomplishments,
+  accomplishments,
   providerSignInReadiness,
   setupSummary,
   modelPairChoice,
@@ -1308,6 +1315,8 @@ export function ReviewWorkspace({
   // is open at a time, and which one is session-local UI state, not part of the run.
   const [editingBlockId, setEditingBlockId] = useState<string | null>(null);
   const [openedBlockId, setOpenedBlockId] = useState<string | null>(null);
+  // The finding or draft line whose accomplishments are open under it (#3869); one at a time.
+  const [accomplishmentsFor, setAccomplishmentsFor] = useState<string | null>(null);
   const [draftView, setDraftView] = useState<"changes" | "full">("changes");
   const [compareOpen, setCompareOpen] = useState(false);
   // The command palette: every action in this workspace reachable by name, with the reason
@@ -2367,6 +2376,7 @@ export function ReviewWorkspace({
     const isEditing = editingBlockId === block.id;
     const isEdited = editedBlockIds.has(block.id) || block.edited === true;
     const highlightClaim = () => setLinkedClaimId(block.claimIds[0] ?? null);
+    const blockPanelOpen = accomplishmentsFor === `block:${block.id}`;
     const openLine = () => {
       highlightClaim();
       setEditingBlockId(block.id);
@@ -2444,14 +2454,32 @@ export function ReviewWorkspace({
           }}
         />
         {/* Under the line last opened, so it survives the editor's blur and a Tab reaches it. */}
-        {onOpenAccomplishments === undefined || openedBlockId !== block.id ? null : (
+        {(accomplishments === undefined && onOpenAccomplishments === undefined) ||
+        openedBlockId !== block.id ? null : (
           <button
             className="block-accomplishments"
             type="button"
+            aria-expanded={accomplishments === undefined ? undefined : blockPanelOpen}
             // Keeps the editor open under the pointer, so the link does not move before the click.
             onMouseDown={(event) => event.preventDefault()}
-            onClick={() => onOpenAccomplishments(draftEdits.text(block.id, block.text))}
+            onClick={() =>
+              accomplishments === undefined
+                ? onOpenAccomplishments?.(draftEdits.text(block.id, block.text))
+                : setAccomplishmentsFor(blockPanelOpen ? null : `block:${block.id}`)
+            }
           >{t`Not accurate? See the accomplishments behind this line`}</button>
+        )}
+        {accomplishments === undefined || !blockPanelOpen ? null : (
+          <ReviewAccomplishmentsPanel
+            line={draftEdits.text(block.id, block.text)}
+            accomplishments={accomplishments}
+            onClose={() => setAccomplishmentsFor(null)}
+            {...(onOpenAccomplishments === undefined
+              ? {}
+              : {
+                  onOpenProfile: () => onOpenAccomplishments(draftEdits.text(block.id, block.text)),
+                })}
+          />
         )}
       </div>
     );
@@ -3982,6 +4010,7 @@ export function ReviewWorkspace({
                     const claim =
                       finding.claimId === undefined ? undefined : claimById.get(finding.claimId);
                     const accomplishmentLine = findingAccomplishmentLine(finding, claim?.text);
+                    const findingPanelOpen = accomplishmentsFor === `finding:${finding.id}`;
                     const isExpanded = expandedFindingId === finding.id;
                     const summaryId = findingDomId("finding-summary", finding.id);
                     const detailsId = findingDomId("finding-details", finding.id);
@@ -4142,15 +4171,40 @@ export function ReviewWorkspace({
                               context={decisionContext}
                               baseId={detailsId}
                             />
-                            {onOpenAccomplishments === undefined ||
+                            {(accomplishments === undefined &&
+                              onOpenAccomplishments === undefined) ||
                             accomplishmentLine === null ? null : (
                               <p className="finding-accomplishments">
                                 <button
                                   className="button button-quiet"
                                   type="button"
-                                  onClick={() => onOpenAccomplishments(accomplishmentLine)}
+                                  aria-expanded={
+                                    accomplishments === undefined ? undefined : findingPanelOpen
+                                  }
+                                  onClick={() =>
+                                    accomplishments === undefined
+                                      ? onOpenAccomplishments?.(accomplishmentLine)
+                                      : setAccomplishmentsFor(
+                                          findingPanelOpen ? null : `finding:${finding.id}`,
+                                        )
+                                  }
                                 >{t`Not accurate? See the accomplishments behind this`}</button>
                               </p>
+                            )}
+                            {accomplishments === undefined ||
+                            accomplishmentLine === null ||
+                            !findingPanelOpen ? null : (
+                              <ReviewAccomplishmentsPanel
+                                line={accomplishmentLine}
+                                accomplishments={accomplishments}
+                                onClose={() => setAccomplishmentsFor(null)}
+                                {...(onOpenAccomplishments === undefined
+                                  ? {}
+                                  : {
+                                      onOpenProfile: () =>
+                                        onOpenAccomplishments(accomplishmentLine),
+                                    })}
+                              />
                             )}
                             {isEditingOverride ? (
                               <section

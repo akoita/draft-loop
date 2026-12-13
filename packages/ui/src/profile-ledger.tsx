@@ -442,9 +442,6 @@ function LedgerRoles({
   if (entries.length === 0) {
     return <p className="muted">{t`Your evidence names no accomplishments yet.`}</p>;
   }
-  const parts = ledgerPartLabels();
-  const strengths = ledgerStrengthLabels();
-  const usages = factUsageLevelLabels();
   const nearIds = near === null ? null : new Set(ledgerEntriesNear(entries, near.text));
   const searchable = nearIds === null && entries.length >= ledgerSearchMinimumEntries;
   const groups = searchLedgerGroups(
@@ -501,100 +498,137 @@ function LedgerRoles({
           <h4>{group.title}</h4>
           <ul className="profile-ledger-entries">
             {group.entries.map((entry) => (
-              <li
+              <LedgerEntryItem
                 key={entry.id}
-                className={
-                  entry.review?.wrong === true
-                    ? "profile-ledger-entry profile-ledger-entry-wrong"
-                    : "profile-ledger-entry"
-                }
-              >
-                <p className="profile-ledger-action">
-                  <LedgerValue field={entry.action} />{" "}
-                  <span className="profile-ledger-tag">{strengths[entry.strength]}</span>
-                  {entry.review?.wrong === true ? (
-                    <span className="profile-ledger-tag">{t`Marked wrong: never used`}</span>
-                  ) : null}
-                  {entry.review?.usage === undefined ? null : (
-                    <span className="profile-ledger-tag">{usages[entry.review.usage]}</span>
-                  )}
-                </p>
-                <dl>
-                  {ledgerPartWorthShowing(entry.part) ? (
-                    <>
-                      <dt>{t`Your part`}</dt>
-                      <dd>
-                        <LedgerValue field={{ ...entry.part, value: parts[entry.part.value] }} />
-                      </dd>
-                    </>
-                  ) : null}
-                  {entry.scale === undefined ? null : (
-                    <>
-                      <dt>{t`Scale`}</dt>
-                      <dd>
-                        <LedgerValue field={entry.scale} />
-                      </dd>
-                    </>
-                  )}
-                  {entry.outcome === undefined ? null : (
-                    <>
-                      <dt>{t`Outcome`}</dt>
-                      <dd>
-                        <LedgerValue field={entry.outcome} />
-                      </dd>
-                    </>
-                  )}
-                  {entry.consequence === undefined ? null : (
-                    <>
-                      <dt>{t`Why it mattered`}</dt>
-                      <dd>
-                        <LedgerValue field={entry.consequence} />
-                      </dd>
-                    </>
-                  )}
-                  {entry.skills.length === 0 ? null : (
-                    <>
-                      <dt>{t`Skills shown`}</dt>
-                      <dd>
-                        {entry.skills.map((skill) => (
-                          <span key={`${entry.id}:${skill.value}`} className="profile-ledger-skill">
-                            <LedgerValue field={skill} />
-                          </span>
-                        ))}
-                      </dd>
-                    </>
-                  )}
-                </dl>
-                {onCorrect === undefined ? null : (
-                  <LedgerEntryEditor
-                    // A saved correction changes the entry, which starts the form afresh.
-                    key={JSON.stringify(entry)}
-                    entry={entry}
-                    busy={busy}
-                    onCorrect={onCorrect}
-                  />
-                )}
-                {onCorrect === undefined ||
-                onCheckEntry === undefined ||
-                entries.length < 2 ||
-                entry.review?.wrong === true ? null : (
-                  <LedgerEntryCheck
-                    entry={entry}
-                    entries={entries}
-                    facts={facts}
-                    busy={busy || checkingEntry !== undefined}
-                    checking={checkingEntry === entry.id}
-                    contradictions={entryChecks?.[entry.id]}
-                    onCheck={() => onCheckEntry(entry.id)}
-                    onCorrect={onCorrect}
-                  />
-                )}
-              </li>
+                entry={entry}
+                entries={entries}
+                facts={facts}
+                busy={busy}
+                onCorrect={onCorrect}
+                onCheckEntry={onCheckEntry}
+                checkingEntry={checkingEntry}
+                entryChecks={entryChecks}
+              />
             ))}
           </ul>
         </section>
       ))}
     </div>
+  );
+}
+
+/** One accomplishment as the list shows it, with its correction form (#3869 reuses it in the review). */
+export function LedgerEntryItem({
+  entry,
+  entries,
+  facts,
+  busy,
+  onCorrect,
+  onCheckEntry,
+  checkingEntry,
+  entryChecks,
+}: {
+  readonly entry: LedgerEntryView;
+  readonly entries: readonly LedgerEntryView[];
+  readonly facts: readonly CanonicalCandidateProfileFactResult[];
+  readonly busy: boolean;
+  readonly onCorrect: ProfileLedgerViewProps["onCorrect"];
+  readonly onCheckEntry?: ProfileLedgerViewProps["onCheckEntry"];
+  readonly checkingEntry?: ProfileLedgerViewProps["checkingEntry"];
+  readonly entryChecks?: ProfileLedgerViewProps["entryChecks"];
+}) {
+  const parts = ledgerPartLabels();
+  const strengths = ledgerStrengthLabels();
+  const usages = factUsageLevelLabels();
+  return (
+    <li
+      className={
+        entry.review?.wrong === true
+          ? "profile-ledger-entry profile-ledger-entry-wrong"
+          : "profile-ledger-entry"
+      }
+    >
+      <p className="profile-ledger-action">
+        <LedgerValue field={entry.action} />{" "}
+        <span className="profile-ledger-tag">{strengths[entry.strength]}</span>
+        {entry.review?.wrong === true ? (
+          <span className="profile-ledger-tag">{t`Marked wrong: never used`}</span>
+        ) : null}
+        {entry.review?.usage === undefined ? null : (
+          <span className="profile-ledger-tag">{usages[entry.review.usage]}</span>
+        )}
+      </p>
+      <dl>
+        {ledgerPartWorthShowing(entry.part) ? (
+          <>
+            <dt>{t`Your part`}</dt>
+            <dd>
+              <LedgerValue field={{ ...entry.part, value: parts[entry.part.value] }} />
+            </dd>
+          </>
+        ) : null}
+        {entry.scale === undefined ? null : (
+          <>
+            <dt>{t`Scale`}</dt>
+            <dd>
+              <LedgerValue field={entry.scale} />
+            </dd>
+          </>
+        )}
+        {entry.outcome === undefined ? null : (
+          <>
+            <dt>{t`Outcome`}</dt>
+            <dd>
+              <LedgerValue field={entry.outcome} />
+            </dd>
+          </>
+        )}
+        {entry.consequence === undefined ? null : (
+          <>
+            <dt>{t`Why it mattered`}</dt>
+            <dd>
+              <LedgerValue field={entry.consequence} />
+            </dd>
+          </>
+        )}
+        {entry.skills.length === 0 ? null : (
+          <>
+            <dt>{t`Skills shown`}</dt>
+            <dd>
+              {entry.skills.map((skill) => (
+                <span key={`${entry.id}:${skill.value}`} className="profile-ledger-skill">
+                  <LedgerValue field={skill} />
+                </span>
+              ))}
+            </dd>
+          </>
+        )}
+      </dl>
+      {onCorrect === undefined ? null : (
+        <LedgerEntryEditor
+          // A saved correction changes the entry, which starts the form afresh.
+          key={JSON.stringify(entry)}
+          entry={entry}
+          busy={busy}
+          onCorrect={onCorrect}
+        />
+      )}
+      {onCorrect === undefined ||
+      onCheckEntry === undefined ||
+      entries.length < 2 ||
+      entry.review?.wrong === true ? null : (
+        <LedgerEntryCheck
+          entry={entry}
+          entries={entries}
+          facts={facts}
+          busy={busy || checkingEntry !== undefined}
+          checking={checkingEntry === entry.id}
+          contradictions={entryChecks?.[entry.id]}
+          onCheck={() => onCheckEntry(entry.id)}
+          onCorrect={onCorrect}
+        />
+      )}
+    </li>
   );
 }
 

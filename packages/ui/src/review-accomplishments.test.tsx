@@ -1,0 +1,84 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+
+import {
+  maximumReviewSearchEntries,
+  type ReviewAccomplishments,
+  ReviewAccomplishmentsPanel,
+} from "./review-accomplishments.js";
+
+// Fictional accomplishments only.
+const entry = (id: string, action: string) =>
+  ({
+    id,
+    subjectId: "s",
+    roleFactIds: [],
+    action: { value: action },
+    part: { value: "led" },
+    skills: [],
+    strength: "activity-only",
+  }) as never;
+
+const ready = (overrides: Partial<ReviewAccomplishments> = {}): ReviewAccomplishments => ({
+  status: "ready",
+  entries: [
+    entry("e1", "Built the supervision interface for nightly batch jobs"),
+    entry("e2", "Ran the on-call rota for the payments team"),
+  ],
+  facts: [],
+  busy: false,
+  correct: () => undefined,
+  ...overrides,
+});
+
+const render = (line: string, accomplishments: ReviewAccomplishments) =>
+  renderToStaticMarkup(
+    <ReviewAccomplishmentsPanel
+      line={line}
+      accomplishments={accomplishments}
+      onClose={() => undefined}
+      onOpenProfile={() => undefined}
+    />,
+  );
+
+describe("accomplishments corrected inside the review (#3869)", () => {
+  it("shows the entries closest to the line with their correction controls", () => {
+    const html = render("Built a supervision interface for the nightly batch jobs", ready());
+    expect(html).toContain("From your career profile, closest to this line");
+    expect(html).toContain("Built the supervision interface");
+    expect(html).toContain("Mark as wrong");
+    expect(html).not.toContain("on-call rota");
+    expect(html).toContain("Open the whole list in Career profile");
+  });
+
+  it("offers a search when no entry is worded like the line", () => {
+    const html = render("Negotiated supplier contracts across three countries", ready());
+    expect(html).toContain("No accomplishment in your list is worded like this line.");
+    expect(html).toContain("Search your accomplishments");
+    expect(html).not.toContain("Mark as wrong");
+  });
+
+  it("is read-only on a host that cannot save corrections", () => {
+    const html = render(
+      "Built a supervision interface for the nightly batch jobs",
+      ready({ correct: undefined }),
+    );
+    expect(html).toContain("Built the supervision interface");
+    expect(html).not.toContain("Mark as wrong");
+  });
+
+  it("says what it waits for or why it has nothing", () => {
+    const empty = { entries: [], facts: [], busy: false };
+    expect(render("A line", { ...empty, status: "loading" })).toContain(
+      "Loading your accomplishments…",
+    );
+    expect(render("A line", { ...empty, status: "none" })).toContain(
+      "has no accomplishment list yet",
+    );
+    expect(render("A line", { ...empty, status: "failed" })).toContain("could not be loaded");
+  });
+
+  it("keeps a search inside the review short", () => {
+    expect(maximumReviewSearchEntries).toBeLessThanOrEqual(8);
+  });
+});

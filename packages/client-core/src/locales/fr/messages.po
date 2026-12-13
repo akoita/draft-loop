@@ -834,6 +834,10 @@ msgstr "{first} et {second}"
 msgid "{first}, {second} and {third}"
 msgstr "{first}, {second} et {third}"
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "{found} found"
+msgstr "{found} trouvées"
+
 #: packages/ui/src/run-details.tsx
 msgid "{fromModel} declined the {stepName} call in round {round} ({category}), so {toModel} answered it."
 msgstr "{fromModel} a refusé l'appel de {stepName} au tour {round} ({category}), donc {toModel} y a répondu."
@@ -1315,6 +1319,7 @@ msgid "A technology I have not used"
 msgstr "Une technologie que je n’ai pas utilisée"
 
 #: packages/ui/src/profile-ledger.tsx
+#: packages/ui/src/review-accomplishments.tsx
 msgid "A word, a project, an employer"
 msgstr "Un mot, un projet, un employeur"
 
@@ -1412,6 +1417,10 @@ msgstr "Les listes de réalisations ne sont pas lisibles ici."
 #: packages/ui/src/profile-ledger.tsx
 msgid "Accomplishments"
 msgstr "Réalisations"
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Accomplishments behind this line"
+msgstr "Réalisations derrière cette ligne"
 
 #: packages/ui/src/run-cv-selection-view.tsx
 msgid "Accomplishments selected"
@@ -2841,6 +2850,7 @@ msgstr "fermer"
 #: packages/ui/src/export-preview.tsx
 #: packages/ui/src/help-panel.tsx
 #: packages/ui/src/opportunity-brief-review.tsx
+#: packages/ui/src/review-accomplishments.tsx
 #: packages/ui/src/run-details.tsx
 #: packages/ui/src/writing-policy-editor.tsx
 msgid "Close"
@@ -3140,6 +3150,10 @@ msgstr "Corriger un fait"
 #: packages/ui/src/profile-ledger.tsx
 msgid "Correct the one that is not accurate, or mark it as wrong. A new review then writes from the corrected list."
 msgstr "Corrigez celle qui n’est pas exacte, ou marquez-la comme fausse. Une nouvelle révision écrira alors à partir de la liste corrigée."
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Correct the one that is not accurate, or mark it as wrong. It is saved to your career profile; a new review writes from the corrected list."
+msgstr "Corrigez celle qui n’est pas exacte, ou marquez-la comme fausse. C’est enregistré dans votre profil de carrière ; une nouvelle révision écrira à partir de la liste corrigée."
 
 #: packages/ui/src/profile-ledger.tsx
 msgid "Correct this accomplishment"
@@ -4528,6 +4542,10 @@ msgstr "Finalisation de votre profil…"
 msgid "Finishing…"
 msgstr "Finalisation…"
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "First {maximumReviewSearchEntries} of {found} shown. Add a word to narrow it."
+msgstr "Les {maximumReviewSearchEntries} premières sur {found} sont affichées. Ajoutez un mot pour préciser."
+
 #: packages/ui/src/workspace-setup.tsx
 msgid "First steps"
 msgstr "Premiers pas"
@@ -4654,6 +4672,14 @@ msgstr "D’après le texte de l’offre"
 #: packages/ui/src/job-description-panel.tsx
 msgid "From the workspace's job file."
 msgstr "Depuis le fichier de l’offre de l’espace de travail."
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "From your career profile"
+msgstr "Depuis votre profil de carrière"
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "From your career profile, closest to this line"
+msgstr "Depuis votre profil de carrière, au plus près de cette ligne"
 
 #: packages/ui/src/cover-letter-help.tsx
 #: packages/ui/src/review.tsx
@@ -5812,6 +5838,10 @@ msgstr "Chargement de la version…"
 msgid "Loading the writing policy…"
 msgstr "Chargement de la politique de rédaction…"
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Loading your accomplishments…"
+msgstr "Chargement de vos réalisations…"
+
 #: apps/mobile/src/applications-screen.tsx
 msgid "Loading your applications"
 msgstr "Chargement de vos candidatures"
@@ -6521,6 +6551,10 @@ msgstr "Non"
 #: packages/ui/src/profile-ledger.tsx
 msgid "No accomplishment in your list is worded like this line."
 msgstr "Aucune réalisation de votre liste n’est formulée comme cette ligne."
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "No accomplishment in your list is worded like this line. Search for a word of it."
+msgstr "Aucune réalisation de votre liste n’est formulée comme cette ligne. Cherchez un de ses mots."
 
 #: packages/ui/src/profile-ledger.tsx
 msgid "No accomplishment matches. Try fewer or other words."
@@ -7436,6 +7470,10 @@ msgstr "Ouvre le panneau Préparer, sous le brouillon, pour écrire une lettre d
 #: packages/ui/src/review.tsx
 msgid "Open the previous version beside the draft"
 msgstr "Ouvrir la version précédente à côté de l’ébauche"
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Open the whole list in Career profile"
+msgstr "Ouvrir toute la liste dans Profil de carrière"
 
 #: packages/ui/src/app.tsx
 msgid "Open workspace"
@@ -9725,6 +9763,7 @@ msgid "Search the whole list for a word of it instead."
 msgstr "Cherchez plutôt un de ses mots dans toute la liste."
 
 #: packages/ui/src/profile-ledger.tsx
+#: packages/ui/src/review-accomplishments.tsx
 msgid "Search your accomplishments"
 msgstr "Chercher dans vos réalisations"
 
@@ -13498,6 +13537,7 @@ msgid "Your accomplishment list belongs to an older version of your profile. Reb
 msgstr "Votre liste de réalisations correspond à une version plus ancienne de votre profil. Reconstruisez-la depuis l’écran Profil professionnel."
 
 #: packages/ui/src/profile-ledger.tsx
+#: packages/ui/src/review-accomplishments.tsx
 msgid "Your accomplishments could not be loaded."
 msgstr "Vos réalisations n'ont pas pu être chargées."
 
@@ -13598,6 +13638,10 @@ msgstr "Votre coach a dit"
 #: packages/ui/src/profile-ledger.tsx
 msgid "Your correction was not saved. Reload the page and try again."
 msgstr "Votre correction n'a pas été enregistrée. Rechargez la page et réessayez."
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Your correction was not saved. Try again."
+msgstr "Votre correction n’a pas été enregistrée. Réessayez."
 
 #: packages/ui/src/review-end-box.ts
 msgid "Your CV is ready to send"
@@ -13839,6 +13883,10 @@ msgstr "Votre référence :"
 #: apps/web/src/operator-feedback-reply.tsx
 msgid "Your replies"
 msgstr "Vos réponses"
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Your reviewed career profile has no accomplishment list yet."
+msgstr "Votre profil de carrière revu n’a pas encore de liste de réalisations."
 
 #: packages/client-core/src/oidc-session.ts
 msgid "Your sign-in has expired. Sign in again."

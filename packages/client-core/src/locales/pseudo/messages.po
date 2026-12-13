@@ -840,6 +840,10 @@ msgstr ""
 msgid "{first}, {second} and {third}"
 msgstr ""
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "{found} found"
+msgstr ""
+
 #: packages/ui/src/run-details.tsx
 msgid "{fromModel} declined the {stepName} call in round {round} ({category}), so {toModel} answered it."
 msgstr ""
@@ -1321,6 +1325,7 @@ msgid "A technology I have not used"
 msgstr ""
 
 #: packages/ui/src/profile-ledger.tsx
+#: packages/ui/src/review-accomplishments.tsx
 msgid "A word, a project, an employer"
 msgstr ""
 
@@ -1417,6 +1422,10 @@ msgstr ""
 
 #: packages/ui/src/profile-ledger.tsx
 msgid "Accomplishments"
+msgstr ""
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Accomplishments behind this line"
 msgstr ""
 
 #: packages/ui/src/run-cv-selection-view.tsx
@@ -2847,6 +2856,7 @@ msgstr ""
 #: packages/ui/src/export-preview.tsx
 #: packages/ui/src/help-panel.tsx
 #: packages/ui/src/opportunity-brief-review.tsx
+#: packages/ui/src/review-accomplishments.tsx
 #: packages/ui/src/run-details.tsx
 #: packages/ui/src/writing-policy-editor.tsx
 msgid "Close"
@@ -3145,6 +3155,10 @@ msgstr ""
 
 #: packages/ui/src/profile-ledger.tsx
 msgid "Correct the one that is not accurate, or mark it as wrong. A new review then writes from the corrected list."
+msgstr ""
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Correct the one that is not accurate, or mark it as wrong. It is saved to your career profile; a new review writes from the corrected list."
 msgstr ""
 
 #: packages/ui/src/profile-ledger.tsx
@@ -4534,6 +4548,10 @@ msgstr ""
 msgid "Finishing…"
 msgstr ""
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "First {maximumReviewSearchEntries} of {found} shown. Add a word to narrow it."
+msgstr ""
+
 #: packages/ui/src/workspace-setup.tsx
 msgid "First steps"
 msgstr ""
@@ -4659,6 +4677,14 @@ msgstr ""
 
 #: packages/ui/src/job-description-panel.tsx
 msgid "From the workspace's job file."
+msgstr ""
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "From your career profile"
+msgstr ""
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "From your career profile, closest to this line"
 msgstr ""
 
 #: packages/ui/src/cover-letter-help.tsx
@@ -5817,6 +5843,10 @@ msgstr ""
 msgid "Loading the writing policy…"
 msgstr ""
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Loading your accomplishments…"
+msgstr ""
+
 #: apps/mobile/src/applications-screen.tsx
 msgid "Loading your applications"
 msgstr ""
@@ -6525,6 +6555,10 @@ msgstr ""
 
 #: packages/ui/src/profile-ledger.tsx
 msgid "No accomplishment in your list is worded like this line."
+msgstr ""
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "No accomplishment in your list is worded like this line. Search for a word of it."
 msgstr ""
 
 #: packages/ui/src/profile-ledger.tsx
@@ -7440,6 +7474,10 @@ msgstr ""
 
 #: packages/ui/src/review.tsx
 msgid "Open the previous version beside the draft"
+msgstr ""
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Open the whole list in Career profile"
 msgstr ""
 
 #: packages/ui/src/app.tsx
@@ -9730,6 +9768,7 @@ msgid "Search the whole list for a word of it instead."
 msgstr ""
 
 #: packages/ui/src/profile-ledger.tsx
+#: packages/ui/src/review-accomplishments.tsx
 msgid "Search your accomplishments"
 msgstr ""
 
@@ -13503,6 +13542,7 @@ msgid "Your accomplishment list belongs to an older version of your profile. Reb
 msgstr ""
 
 #: packages/ui/src/profile-ledger.tsx
+#: packages/ui/src/review-accomplishments.tsx
 msgid "Your accomplishments could not be loaded."
 msgstr ""
 
@@ -13602,6 +13642,10 @@ msgstr ""
 
 #: packages/ui/src/profile-ledger.tsx
 msgid "Your correction was not saved. Reload the page and try again."
+msgstr ""
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Your correction was not saved. Try again."
 msgstr ""
 
 #: packages/ui/src/review-end-box.ts
@@ -13843,6 +13887,10 @@ msgstr ""
 
 #: apps/web/src/operator-feedback-reply.tsx
 msgid "Your replies"
+msgstr ""
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Your reviewed career profile has no accomplishment list yet."
 msgstr ""
 
 #: packages/client-core/src/oidc-session.ts
