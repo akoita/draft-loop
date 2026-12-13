@@ -38,7 +38,10 @@ with you here.
    [career profile](career-profile.md) open under the finding, ready to
    correct without leaving the review. The same link appears under a line
    of the draft once you open it. A correction is saved to the profile; it
-   changes the next review, not the draft on screen.
+   changes the next review, not the draft on screen. To fix the draft too,
+   select **Use this wording in the CV line** on an entry: the line takes
+   the entry's text as your own edit, which you can adjust. Then decide the
+   finding.
 3. Approve the draft, or ask for another round; a worker drafts it. You can
    pause, resume or stop a run. When the draft is not ready and you rejected
    or overrode a blocking finding about left-out content, approving first

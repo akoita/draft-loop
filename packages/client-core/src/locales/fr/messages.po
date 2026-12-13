@@ -8730,6 +8730,10 @@ msgstr "Remplacer la politique"
 msgid "Replace the job description"
 msgstr "Remplacer l’offre d’emploi"
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Replaces the line's text with what this entry says you did. You can still edit it."
+msgstr "Remplace le texte de la ligne par ce que cette réalisation dit que vous avez fait. Vous pouvez encore le modifier."
+
 #: apps/web/src/operator.tsx
 msgid "Reply by email"
 msgstr "Répondre par email"
@@ -11066,6 +11070,10 @@ msgstr "Le CV est approuvé. Choisissez un modèle et exportez-le."
 msgid "The CV is downloaded. Select New application for your next job."
 msgstr "Le CV est téléchargé. Sélectionnez Nouvelle candidature pour votre prochain poste."
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "The CV line now says this. Edit it there if needed, then decide the finding about it."
+msgstr "La ligne du CV dit maintenant cela. Modifiez-la sur place si besoin, puis décidez du point qui la concerne."
+
 #: packages/ui/src/application-language.tsx
 msgid "The CV, cover letter and interview questions of new runs use this language."
 msgstr "Le CV, la lettre de motivation et les questions d’entretien des nouvelles exécutions utilisent cette langue."
@@ -12718,6 +12726,10 @@ msgstr "Utiliser ce préréglage"
 #: packages/ui/src/run-draft-choice.tsx
 msgid "Use this run's draft"
 msgstr "Utiliser cette ébauche"
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Use this wording in the CV line"
+msgstr "Utiliser cette formulation dans la ligne du CV"
 
 #: apps/web/src/records-model.ts
 msgid "Use up to {recordNameMaxLength} characters."

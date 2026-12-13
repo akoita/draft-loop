@@ -78,6 +78,22 @@ describe("accomplishments corrected inside the review (#3869)", () => {
     expect(render("A line", { ...empty, status: "failed" })).toContain("could not be loaded");
   });
 
+  it("offers an entry's wording for the CV line only when the review can edit it (#3871)", () => {
+    const line = "Built a supervision interface for the nightly batch jobs";
+    const label = "Use this wording in the CV line";
+    expect(render(line, ready())).not.toContain(label);
+    const html = renderToStaticMarkup(
+      <ReviewAccomplishmentsPanel
+        line={line}
+        accomplishments={ready()}
+        onClose={() => undefined}
+        onUseWording={() => undefined}
+      />,
+    );
+    expect(html).toContain(label);
+    expect(html).toContain("You can still edit it.");
+  });
+
   it("keeps a search inside the review short", () => {
     expect(maximumReviewSearchEntries).toBeLessThanOrEqual(8);
   });

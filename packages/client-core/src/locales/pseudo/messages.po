@@ -8735,6 +8735,10 @@ msgstr ""
 msgid "Replace the job description"
 msgstr ""
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Replaces the line's text with what this entry says you did. You can still edit it."
+msgstr ""
+
 #: apps/web/src/operator.tsx
 msgid "Reply by email"
 msgstr ""
@@ -11071,6 +11075,10 @@ msgstr ""
 msgid "The CV is downloaded. Select New application for your next job."
 msgstr ""
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "The CV line now says this. Edit it there if needed, then decide the finding about it."
+msgstr ""
+
 #: packages/ui/src/application-language.tsx
 msgid "The CV, cover letter and interview questions of new runs use this language."
 msgstr ""
@@ -12722,6 +12730,10 @@ msgstr ""
 
 #: packages/ui/src/run-draft-choice.tsx
 msgid "Use this run's draft"
+msgstr ""
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Use this wording in the CV line"
 msgstr ""
 
 #: apps/web/src/records-model.ts

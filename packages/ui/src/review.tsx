@@ -1384,6 +1384,15 @@ export function ReviewWorkspace({
     setEditingBlockId(blockId);
     draftBlockRefs.current.get(blockId)?.focus();
   };
+  // An accomplishment's wording replaces a line's text as the person's own edit (#3871): shown in
+  // the line, saved like typing, and theirs to adjust.
+  const applyAccomplishmentWording = (blockId: string, text: string): void => {
+    setEditedBlockIds((current) =>
+      current.has(blockId) ? current : new Set(current).add(blockId),
+    );
+    draftEdits.change(blockId, text);
+    locateDraftBlock(blockId);
+  };
   const draftSections = useMemo(
     () => pairDraftSections(state.artifact, state.previousArtifact),
     [state.artifact, state.previousArtifact],
@@ -2479,6 +2488,9 @@ export function ReviewWorkspace({
               : {
                   onOpenProfile: () => onOpenAccomplishments(draftEdits.text(block.id, block.text)),
                 })}
+            {...(draftEditable
+              ? { onUseWording: (text: string) => applyAccomplishmentWording(block.id, text) }
+              : {})}
           />
         )}
       </div>
@@ -4011,6 +4023,10 @@ export function ReviewWorkspace({
                       finding.claimId === undefined ? undefined : claimById.get(finding.claimId);
                     const accomplishmentLine = findingAccomplishmentLine(finding, claim?.text);
                     const findingPanelOpen = accomplishmentsFor === `finding:${finding.id}`;
+                    const findingBlockId =
+                      finding.claimId === undefined
+                        ? null
+                        : claimBlockId(state.artifact, finding.claimId);
                     const isExpanded = expandedFindingId === finding.id;
                     const summaryId = findingDomId("finding-summary", finding.id);
                     const detailsId = findingDomId("finding-details", finding.id);
@@ -4203,6 +4219,12 @@ export function ReviewWorkspace({
                                   : {
                                       onOpenProfile: () =>
                                         onOpenAccomplishments(accomplishmentLine),
+                                    })}
+                                {...(findingBlockId === null || !draftEditable
+                                  ? {}
+                                  : {
+                                      onUseWording: (text: string) =>
+                                        applyAccomplishmentWording(findingBlockId, text),
                                     })}
                               />
                             )}
