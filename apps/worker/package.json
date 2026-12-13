@@ -28,7 +28,7 @@
     "@draft-loop/storage-gcs": "workspace:*",
     "@draft-loop/storage-postgres": "workspace:*",
     "@draft-loop/support": "workspace:*",
-    "@google-cloud/storage": "8.3.0",
+    "@google-cloud/storage": "9.0.0",
     "@opentelemetry/api": "1.9.1",
     "@opentelemetry/exporter-trace-otlp-http": "0.223.0",
     "@opentelemetry/resources": "2.12.0",
