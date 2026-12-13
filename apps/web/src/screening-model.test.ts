@@ -217,7 +217,7 @@ describe("releasing", () => {
     expect(releaseRefusal(new ApiRequestError(400, "invalid_request", "Bad reason."))).toBe(
       "Bad reason.",
     );
-    expect(releaseRefusal(new Error("offline"))).toContain("could not be reached");
+    expect(releaseRefusal(new Error("offline"))).toContain("cannot be reached right now");
   });
 
   it("calls the release route, and sends nothing for a blank reason", async () => {

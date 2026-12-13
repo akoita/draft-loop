@@ -8,11 +8,11 @@ import { type HostPanels, HostPanelsContext } from "@draft-loop/ui/host-panels";
 import { ScreenLanguageMenu } from "@draft-loop/ui/screen-language";
 import { HeaderThemeToggle } from "@draft-loop/ui/theme";
 import { t } from "@lingui/core/macro";
-import { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useDisplayPreference } from "./display-preference.js";
 import { type ServerRelease, WebHelpMenu } from "./help-menu.js";
 import { browserEvery, onBrowserFocus } from "./new-release.js";
-import { watchServerHealth } from "./new-release-model.js";
+import { SERVICE_DOWN_RECHECK_MS, watchServerHealth } from "./new-release-model.js";
 import { OperatorButton, OperatorPage } from "./operator.js";
 import { operatorTarget } from "./operator-model.js";
 import { RecordContext } from "./record-context.js";
@@ -155,20 +155,22 @@ export function Shell({
     return () => window.removeEventListener("hashchange", follow);
   }, []);
 
+  const readHealth = useRef<() => void>(() => undefined);
   useEffect(() => {
     let current = true;
+    readHealth.current = () =>
+      void client.call("GET /v1/health", {}).then(
+        (served) => {
+          if (!current) return;
+          setHealth("serving");
+          if (served.version !== undefined) {
+            setServerRelease({ version: served.version, releasedOn: served.releasedOn });
+          }
+        },
+        () => current && setHealth("unreachable"),
+      );
     const stop = watchServerHealth({
-      read: () =>
-        void client.call("GET /v1/health", {}).then(
-          (served) => {
-            if (!current) return;
-            setHealth("serving");
-            if (served.version !== undefined) {
-              setServerRelease({ version: served.version, releasedOn: served.releasedOn });
-            }
-          },
-          () => current && setHealth("unreachable"),
-        ),
+      read: () => readHealth.current(),
       onFocus: onBrowserFocus,
       every: browserEvery,
     });
@@ -177,6 +179,12 @@ export function Shell({
       stop();
     };
   }, [client]);
+
+  // While the service is down, look again often so the strip clears soon after it is back (#3832).
+  useEffect(() => {
+    if (health !== "unreachable") return;
+    return browserEvery(SERVICE_DOWN_RECHECK_MS, () => readHealth.current());
+  }, [health]);
 
   const common = (
     <>

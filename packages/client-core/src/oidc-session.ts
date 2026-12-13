@@ -29,7 +29,7 @@ export const signInNotices = () =>
     refused: t`The identity provider did not sign you in. Try again.`,
     mismatch: t`This sign-in was not started from this tab. Sign in again.`,
     failed: t`Sign-in could not be completed. Try again.`,
-    unreachable: t`The identity provider cannot be reached. Try again later.`,
+    unreachable: t`Sign-in is briefly unavailable, usually for maintenance or an update. Try again in a few minutes.`,
   }) as const;
 
 /** The session ended or a sign-in failed; `notice` says why, for the sign-in screen. */

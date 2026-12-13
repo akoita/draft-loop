@@ -65,7 +65,7 @@ export function ServiceUnreachable() {
         <p
           className="problem"
           role="alert"
-        >{t`The service cannot be reached. Check your connection and reload the page.`}</p>
+        >{t`Redakloop cannot be reached right now. If your internet connection works, this is a short update or maintenance: reload the page in a few minutes.`}</p>
       </main>
     </>
   );

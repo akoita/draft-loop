@@ -423,6 +423,21 @@ export function sendError(error: FastifyError, request: FastifyRequest, reply: F
       .send(apiError("not_ready", "The run is still being saved; retry in a moment."));
     return;
   }
+  // The database restarting (its weekly maintenance, a failover) or out of connections: the
+  // request did nothing and the next one after the restart succeeds, so say so (#3832).
+  if (isDatabaseUnavailable(error)) {
+    request.log.warn({ err: { type: error.name, code: error.code } }, "database unavailable");
+    void reply
+      .code(503)
+      .header("retry-after", "30")
+      .send(
+        apiError(
+          "service_unavailable",
+          "Redakloop is briefly unavailable for maintenance or an update. It comes back on its own within a few minutes; your work is saved.",
+        ),
+      );
+    return;
+  }
   const status = error.statusCode ?? 500;
   if (status >= 400 && status < 500) {
     // Fastify's own client errors, such as a body over the size limit or malformed JSON. Their
@@ -440,6 +455,39 @@ export function sendError(error: FastifyError, request: FastifyRequest, reply: F
 }
 
 const postgresForeignKeyViolation = "23503";
+
+/**
+ * Postgres codes for a server that is shutting down, starting up or refusing connections, plus the
+ * socket codes and pool messages node-postgres reports when it cannot reach the server at all.
+ */
+const databaseUnavailableCodes = new Set([
+  "57P01", // admin_shutdown: maintenance or a restart ended the connection
+  "57P02", // crash_shutdown
+  "57P03", // cannot_connect_now: the server is starting up
+  "53300", // too_many_connections
+  "08000",
+  "08001",
+  "08003",
+  "08004",
+  "08006",
+  "ECONNREFUSED",
+  "ECONNRESET",
+  "ETIMEDOUT",
+  "EHOSTUNREACH",
+]);
+
+const databaseUnavailableMessages = [
+  "timeout exceeded when trying to connect",
+  "Connection terminated",
+  "connection terminated",
+];
+
+/** True when the error says the database could not be reached, not that a query was wrong. */
+export function isDatabaseUnavailable(error: { code?: unknown; message?: unknown }): boolean {
+  if (typeof error.code === "string" && databaseUnavailableCodes.has(error.code)) return true;
+  const message = typeof error.message === "string" ? error.message : "";
+  return databaseUnavailableMessages.some((part) => message.includes(part));
+}
 
 /** A database error's constraint name, which names a schema object and never a value. */
 function constraintOf(error: FastifyError): string | undefined {

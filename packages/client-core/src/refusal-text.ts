@@ -50,6 +50,8 @@ function knownText(refusal: Refusal): string | undefined {
       return t`Your organisation has other members, so this needs a sign-in with a second factor. Set up a passkey or an authenticator app under Sign-in security in the account menu, sign in again and retry.`;
     case "feedback_cap_reached":
       return t`You have sent the most notes a member can send in 24 hours. Try again later.`;
+    case "service_unavailable":
+      return t`Redakloop is briefly unavailable for maintenance or an update. It comes back on its own within a few minutes; your work is saved.`;
     case "service_maintenance":
       return t`Changes are paused for planned maintenance. They come back on their own; reading and downloading still work.`;
     case "model_calls_paused":

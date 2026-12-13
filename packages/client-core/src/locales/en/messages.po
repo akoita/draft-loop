@@ -2281,6 +2281,10 @@ msgstr "Blocking findings resolved or overridden"
 msgid "Brief"
 msgstr "Brief"
 
+#: apps/web/src/shell-actions.tsx
+msgid "Briefly unavailable"
+msgstr "Briefly unavailable"
+
 #: packages/ui/src/review-end-box.ts
 msgid "Bring back the checked version"
 msgstr "Bring back the checked version"
@@ -8331,6 +8335,14 @@ msgstr "Redakloop / Writing policy"
 msgid "Redakloop application data"
 msgstr "Redakloop application data"
 
+#: packages/client-core/src/api-client.ts
+msgid "Redakloop cannot be reached right now. If your internet connection works, this is a short update or maintenance: it comes back on its own within a few minutes, and your work is saved."
+msgstr "Redakloop cannot be reached right now. If your internet connection works, this is a short update or maintenance: it comes back on its own within a few minutes, and your work is saved."
+
+#: apps/web/src/sign-in.tsx
+msgid "Redakloop cannot be reached right now. If your internet connection works, this is a short update or maintenance: reload the page in a few minutes."
+msgstr "Redakloop cannot be reached right now. If your internet connection works, this is a short update or maintenance: reload the page in a few minutes."
+
 #: apps/mobile/src/sign-in-flow.ts
 msgid "Redakloop cannot be reached. Check your connection, then try again."
 msgstr "Redakloop cannot be reached. Check your connection, then try again."
@@ -8346,6 +8358,14 @@ msgstr "Redakloop drafts a CV and a cover letter for each job from your own docu
 #: apps/web/src/operator-feedback-reply.tsx
 msgid "Redakloop emails this reply to the member who sent the note, in their language when known. Their address stays on the server."
 msgstr "Redakloop emails this reply to the member who sent the note, in their language when known. Their address stays on the server."
+
+#: packages/client-core/src/refusal-text.ts
+msgid "Redakloop is briefly unavailable for maintenance or an update. It comes back on its own within a few minutes; your work is saved."
+msgstr "Redakloop is briefly unavailable for maintenance or an update. It comes back on its own within a few minutes; your work is saved."
+
+#: apps/web/src/shell-actions.tsx
+msgid "Redakloop is briefly unavailable, usually for maintenance or an update. It comes back on its own within a few minutes and this page reconnects by itself. Your work is saved."
+msgstr "Redakloop is briefly unavailable, usually for maintenance or an update. It comes back on its own within a few minutes and this page reconnects by itself. Your work is saved."
 
 #: packages/ui/src/job-requirements-extraction.tsx
 msgid "Redakloop is fetching the job page you approved. Its text then goes to {providerName} ({modelName}) to split into requirements."
@@ -9756,10 +9776,6 @@ msgid "Server version"
 msgstr "Server version"
 
 #: apps/web/src/shell-actions.tsx
-msgid "Service is down"
-msgstr "Service is down"
-
-#: apps/web/src/shell-actions.tsx
 msgid "Service is up"
 msgstr "Service is up"
 
@@ -9979,6 +9995,10 @@ msgstr "Sign out"
 #: packages/client-core/src/oidc-session.ts
 msgid "Sign-in could not be completed. Try again."
 msgstr "Sign-in could not be completed. Try again."
+
+#: packages/client-core/src/oidc-session.ts
+msgid "Sign-in is briefly unavailable, usually for maintenance or an update. Try again in a few minutes."
+msgstr "Sign-in is briefly unavailable, usually for maintenance or an update. Try again in a few minutes."
 
 #: packages/ui/src/start-checklist-model.ts
 msgid "Sign-in is on Home, under Settings."
@@ -11013,10 +11033,6 @@ msgstr "The hosted service starts a run from the reviewed requirements."
 msgid "The hosted service takes a job as the application's own job or pasted text."
 msgstr "The hosted service takes a job as the application's own job or pasted text."
 
-#: packages/client-core/src/oidc-session.ts
-msgid "The identity provider cannot be reached. Try again later."
-msgstr "The identity provider cannot be reached. Try again later."
-
 #: packages/client-core/src/oidc-model.ts
 msgid "The identity provider did not say when the token expires."
 msgstr "The identity provider did not say when the token expires."
@@ -11526,18 +11542,6 @@ msgstr "The server refused the edit. Check the title, summary and technologies."
 #: packages/client-core/src/refusal-text.ts
 msgid "The server stopped waiting before this finished (error 504). It does not recover on its own: try again. Nothing you saved is lost."
 msgstr "The server stopped waiting before this finished (error 504). It does not recover on its own: try again. Nothing you saved is lost."
-
-#: apps/web/src/sign-in.tsx
-msgid "The service cannot be reached. Check your connection and reload the page."
-msgstr "The service cannot be reached. Check your connection and reload the page."
-
-#: apps/web/src/shell-actions.tsx
-msgid "The service cannot be reached. Your work is saved; try again in a moment."
-msgstr "The service cannot be reached. Your work is saved; try again in a moment."
-
-#: packages/client-core/src/api-client.ts
-msgid "The service could not be reached. Check your connection and try again."
-msgstr "The service could not be reached. Check your connection and try again."
 
 #: packages/ui/src/provider-sign-in-readiness.ts
 msgid "The service provides the models"
