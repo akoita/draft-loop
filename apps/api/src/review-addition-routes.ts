@@ -15,7 +15,7 @@ import { runReviewSchema, runReviewView } from "./review-routes.js";
 export interface ReviewAdditionRoutesOptions extends Pick<LedgerRoutesOptions, "workspaceRoot"> {
   readonly service: Pick<
     ApplicationService,
-    "readWorkspace" | "readRunReview" | "recordReviewDecision"
+    "readWorkspace" | "readRunReview" | "recordReviewDecision" | "getCanonicalCandidateProfile"
   >;
   readonly ledgers: Pick<LedgerRoutesOptions["ledgers"], "store">;
 }
@@ -73,13 +73,27 @@ export function registerReviewAdditionRoutes(
   const review = async (workspaceId: string, runId: string) =>
     service.readRunReview?.({ root: workspaceRoot(workspaceId), runId });
 
+  /** The facts of the profile version the ledger was built from; none when it cannot be read. */
+  const profileFacts = async (
+    root: string,
+    profile: { readonly id: string; readonly version: number } | undefined,
+  ) => {
+    if (profile === undefined) return [];
+    const record = await service.getCanonicalCandidateProfile({
+      root,
+      profileId: profile.id,
+      version: profile.version,
+    });
+    return record?.profile.facts ?? [];
+  };
+
   app.put(
     reviewAdditionPath,
     {
       schema: {
         summary: "Add a line to the run's current draft from one accomplishment",
         description:
-          "Records a line the owner adds after one block of the draft under review, built from one accomplishment of their reviewed career profile; sending the same addition id again replaces its text or its place. The line carries the accomplishment's source quotes as its evidence and the critic has not read it. The review shows it after its block, and approval makes it a bullet of the approved version, on which the final CV checks run. 404 when the profile has no ledger or the ledger has no such entry; 409 entry_not_usable when the entry is marked wrong or kept out of CVs; 409 review_closed when the run is not awaiting approval. Only people may call it.",
+          "Records a line the owner adds after one block of the draft under review, built from one accomplishment of their reviewed career profile; sending the same addition id again replaces its text or its place. The line carries as its evidence the accomplishment's source quotes and, for an inferred field, those of the profile facts it reads from, and the critic has not read it. The review shows it after its block, and approval makes it a bullet of the approved version, on which the final CV checks run. 404 when the profile has no ledger or the ledger has no such entry; 409 entry_not_usable when the entry is marked wrong or kept out of CVs; 409 review_closed when the run is not awaiting approval. Only people may call it.",
         params,
         body,
         response: responses,
@@ -107,7 +121,10 @@ export function registerReviewAdditionRoutes(
         targetId: additionId,
         afterBlockId,
         text,
-        evidence: ledgerEntryEvidence(entry),
+        evidence: ledgerEntryEvidence(entry, {
+          entries: ledger?.entries ?? [],
+          facts: await profileFacts(root, ledger?.profile),
+        }),
         source: { profileId, entryId },
       });
       const after = await review(workspaceId, runId);

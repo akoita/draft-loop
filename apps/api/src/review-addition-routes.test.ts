@@ -82,20 +82,34 @@ async function api(entryReview?: { wrong: boolean; usage?: "never-say" }) {
   await store.insert(storeId, { ...base, entries: [entry] });
   const recordReviewDecision = vi.fn(async () => undefined);
   const readRunReview = vi.fn(async () => review([block, added]));
+  const getCanonicalCandidateProfile = vi.fn(async () => ({ profile: { facts: [] } }));
   app = Fastify();
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
   registerReviewAdditionRoutes(app, {
-    service: { readWorkspace: async () => ({ id: storeId }), recordReviewDecision, readRunReview },
+    service: {
+      readWorkspace: async () => ({ id: storeId }),
+      recordReviewDecision,
+      readRunReview,
+      getCanonicalCandidateProfile,
+    },
     workspaceRoot: (workspaceId: string) => workspaceId,
     ledgers: { store },
   } as unknown as ReviewAdditionRoutesOptions);
-  return { entry, profileId: base.profile.id, recordReviewDecision, readRunReview };
+  return {
+    entry,
+    profile: base.profile,
+    profileId: base.profile.id,
+    recordReviewDecision,
+    readRunReview,
+    getCanonicalCandidateProfile,
+  };
 }
 
 describe("review addition routes", () => {
   it("records the line with the evidence read from the entry, and answers the review", async () => {
-    const { entry, profileId, recordReviewDecision } = await api();
+    const { entry, profile, profileId, recordReviewDecision, getCanonicalCandidateProfile } =
+      await api();
     const response = await app?.inject({
       method: "PUT",
       url,
@@ -121,6 +135,11 @@ describe("review addition routes", () => {
       source: { profileId, entryId: entry.id },
     });
     expect(Array.isArray(command.evidence)).toBe(true);
+    expect(getCanonicalCandidateProfile).toHaveBeenCalledWith({
+      root: "owner",
+      profileId: profile.id,
+      version: profile.version,
+    });
   });
 
   it("refuses evidence from the client, an unknown entry and an entry kept out of CVs", async () => {

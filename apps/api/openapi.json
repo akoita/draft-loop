@@ -44415,7 +44415,7 @@
     "/v1/workspaces/{workspaceId}/runs/{runId}/additions/{additionId}": {
       "put": {
         "summary": "Add a line to the run's current draft from one accomplishment",
-        "description": "Records a line the owner adds after one block of the draft under review, built from one accomplishment of their reviewed career profile; sending the same addition id again replaces its text or its place. The line carries the accomplishment's source quotes as its evidence and the critic has not read it. The review shows it after its block, and approval makes it a bullet of the approved version, on which the final CV checks run. 404 when the profile has no ledger or the ledger has no such entry; 409 entry_not_usable when the entry is marked wrong or kept out of CVs; 409 review_closed when the run is not awaiting approval. Only people may call it.",
+        "description": "Records a line the owner adds after one block of the draft under review, built from one accomplishment of their reviewed career profile; sending the same addition id again replaces its text or its place. The line carries as its evidence the accomplishment's source quotes and, for an inferred field, those of the profile facts it reads from, and the critic has not read it. The review shows it after its block, and approval makes it a bullet of the approved version, on which the final CV checks run. 404 when the profile has no ledger or the ledger has no such entry; 409 entry_not_usable when the entry is marked wrong or kept out of CVs; 409 review_closed when the run is not awaiting approval. Only people may call it.",
         "requestBody": {
           "required": true,
           "content": {

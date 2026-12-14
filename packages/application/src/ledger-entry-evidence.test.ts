@@ -69,6 +69,55 @@ describe("ledgerEntryEvidence", () => {
   });
 });
 
+describe("ledgerEntryEvidence for an inferred field", () => {
+  const inferredFrom = (entryIds: string[], factIds: string[]) =>
+    ({
+      basis: "inferred",
+      value: "Rebuilt the billing export",
+      readsFrom: { entryIds, factIds },
+    }) as AccomplishmentLedgerEntry["action"];
+  const bare = { ...entry, scale: null, outcome: null };
+  const facts = [
+    { id: "fact-1", value: "Billing lead", provenance: [{ ...source, quote: "I led billing." }] },
+    { id: "fact-2", value: "Export rebuilt in 2024", provenance: [source] },
+    {
+      id: "fact-3",
+      value: "Named in a press page",
+      provenance: [{ ...source, kind: "public-corroboration" as const, quote: "Press." }],
+    },
+  ];
+
+  it("cites the candidate's sources of the facts it reads from", () => {
+    const evidence = ledgerEntryEvidence(
+      { ...bare, action: inferredFrom([], ["fact-1", "fact-2", "fact-3", "missing"]) },
+      { facts },
+    );
+    expect(evidence.map(({ excerpt }) => excerpt)).toEqual([
+      "I led billing.",
+      "Export rebuilt in 2024",
+    ]);
+    expect(evidence[0]?.sourcePath).toBe("career-profile/source/source-1");
+  });
+
+  it("cites the quotes of the usable entries it reads from, never itself", () => {
+    const other = { ...entry, id: "entry-2" };
+    const wrong = {
+      ...entry,
+      id: "entry-3",
+      action: quoted("Other", "Another quote."),
+      review: { wrong: true, reviewedAt: "2026-10-01T10:00:00.000Z" },
+    };
+    const evidence = ledgerEntryEvidence(
+      { ...bare, action: inferredFrom(["entry-1", "entry-2", "entry-3"], []) },
+      { entries: [entry, other, wrong] },
+    );
+    expect(evidence.map(({ excerpt }) => excerpt)).toEqual([
+      "I rebuilt the billing export in 2024.",
+      "For 40 customers",
+    ]);
+  });
+});
+
 describe("ledgerEntryUsableInCv", () => {
   it("refuses an entry marked wrong or kept out of CVs", () => {
     const reviewedAt = "2026-10-01T10:00:00.000Z";
