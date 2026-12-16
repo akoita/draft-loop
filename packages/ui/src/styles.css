@@ -12894,6 +12894,28 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   overflow-wrap: anywhere;
 }
 
+.cover-letter-annotated-wording summary {
+  cursor: pointer;
+  color: var(--text-3);
+}
+
+.cover-letter-annotated-wording[open] summary {
+  margin-bottom: var(--space-2);
+}
+
+.cover-letter-annotated-mine-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.cover-letter-annotated-move {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
 .cover-letter-annotated-generic {
   background: none;
   color: inherit;

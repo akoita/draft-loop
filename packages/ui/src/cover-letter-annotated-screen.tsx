@@ -2,14 +2,19 @@ import { t } from "@lingui/core/macro";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import type { AnnotatedDraftView } from "./cover-letter-annotated-contract.js";
 import {
+  type AnnotatedOrder,
   annotatedParagraphRole,
   annotatedPrompt,
   annotatedSegments,
   annotatedWhy,
   answeredRequirement,
+  draftOrder,
   genericPhraseSpans,
   initialRewrites,
+  moveAnnotatedParagraph,
+  readAnnotatedOrder,
   rewriteParagraphs,
+  writeAnnotatedOrder,
 } from "./cover-letter-annotated-model.js";
 import type {
   AnnotatedDraftCapabilities,
@@ -45,8 +50,12 @@ export interface CoverLetterAnnotatedPanelProps {
   readonly kit: CoverLetterKitView | undefined;
   /** False until the saved draft and letter are read, so the screen does not offer a draft. */
   readonly loaded: boolean;
-  /** The person's version, one box per drafted paragraph. */
+  /** The person's version, one box per drafted paragraph, in the order they chose. */
   readonly rewrites: readonly string[];
+  /** The order the person put the drafted paragraphs in (#3884); the draft's order when absent. */
+  readonly order?: AnnotatedOrder;
+  /** Moves the person's paragraph at a position one place up (-1) or down (+1). */
+  readonly onMove?: (position: number, step: -1 | 1) => void;
   readonly savedLetter: OwnCoverLetterView | undefined;
   readonly busy: boolean;
   readonly working?: "prepare" | "save" | "download" | undefined;
@@ -83,6 +92,10 @@ export function CoverLetterAnnotatedPanel(props: CoverLetterAnnotatedPanelProps)
       </section>
     );
   }
+  const order =
+    props.order !== undefined && props.order.length === draft.paragraphs.length
+      ? props.order
+      : draftOrder(draft.paragraphs.length);
   const own = rewriteParagraphs(props.rewrites);
   const ownText = letterText(own);
   const changed = letterChanged(ownText, props.savedLetter?.paragraphs);
@@ -108,23 +121,33 @@ export function CoverLetterAnnotatedPanel(props: CoverLetterAnnotatedPanelProps)
         </button>
       </div>
       <p className="cover-letter-kit-note">
-        {t`Drafted by ${draft.model} on ${formatDate(draft.createdAt) ?? draft.createdAt}. Read each paragraph, then write it your way in the box beside it. Only your version is saved and downloaded. Underlined phrases are generic: leave them out of yours.`}
+        {t`Drafted by ${draft.model} on ${formatDate(draft.createdAt) ?? draft.createdAt}. Read each note, then write the paragraph your way in the box beside it. The AI's wording stays folded: open it only to check a detail. Only your version is saved and downloaded.`}
+      </p>
+      <p className="cover-letter-kit-note">
+        {t`Choose your order first. Your paragraph 1 opens your letter, so move up the point you would lead with, then write each paragraph.`}
       </p>
       <ol className="cover-letter-annotated-rows">
-        {draft.paragraphs.map((paragraph, index) => (
-          <AnnotatedRow
-            // The draft's paragraphs never move, so the position is a stable key.
-            // biome-ignore lint/suspicious/noArrayIndexKey: fixed paragraph order
-            key={index}
-            index={index}
-            draft={draft}
-            kit={props.kit}
-            rewrite={props.rewrites[index] ?? ""}
-            busy={busy}
-            onRewrite={(text) => props.onRewrite(index, text)}
-            paragraph={paragraph}
-          />
-        ))}
+        {order.map((index, position) => {
+          const paragraph = draft.paragraphs[index];
+          if (paragraph === undefined) return null;
+          return (
+            <AnnotatedRow
+              // Each drafted paragraph appears once, so its place in the draft is a stable key.
+              key={index}
+              index={index}
+              position={position}
+              draft={draft}
+              kit={props.kit}
+              rewrite={props.rewrites[position] ?? ""}
+              busy={busy}
+              onRewrite={(text) => props.onRewrite(position, text)}
+              onMove={
+                props.onMove === undefined ? undefined : (step) => props.onMove?.(position, step)
+              }
+              paragraph={paragraph}
+            />
+          );
+        })}
       </ol>
       <div className="cover-letter-annotated-footer">
         <p className="cover-letter-kit-note">{t`Write each paragraph from the notes, not by editing the draft's sentences. A model's sentences reworded one by one keep its structure and can still be spotted.`}</p>
@@ -182,24 +205,32 @@ export function CoverLetterAnnotatedPanel(props: CoverLetterAnnotatedPanelProps)
 
 function AnnotatedRow({
   index,
+  position,
   draft,
   kit,
   paragraph,
   rewrite,
   busy,
   onRewrite,
+  onMove,
 }: {
+  /** The paragraph's place in the drafted letter. */
   readonly index: number;
+  /** Its place in the person's letter. */
+  readonly position: number;
   readonly draft: AnnotatedDraftView;
   readonly kit: CoverLetterKitView | undefined;
   readonly paragraph: AnnotatedDraftView["paragraphs"][number];
   readonly rewrite: string;
   readonly busy: boolean;
   readonly onRewrite: (text: string) => void;
+  readonly onMove: ((step: -1 | 1) => void) | undefined;
 }) {
   const field = useId();
   const prompt = useId();
   const number = index + 1;
+  const mine = position + 1;
+  const last = position === draft.paragraphs.length - 1;
   const role = annotatedParagraphRole(paragraph, index, draft.paragraphs.length);
   const requirement = answeredRequirement(paragraph, kit);
   const facts = [
@@ -212,18 +243,21 @@ function AnnotatedRow({
     <li className="cover-letter-annotated-row">
       <div className="cover-letter-annotated-model">
         <h4>{t`Draft, paragraph ${number}`}</h4>
-        <p className="cover-letter-annotated-text">
-          {annotatedSegments(paragraph.text).map((segment, at) =>
-            segment.generic ? (
-              // biome-ignore lint/suspicious/noArrayIndexKey: segments of a fixed text
-              <mark key={at} className="cover-letter-annotated-generic">
-                {segment.text}
-              </mark>
-            ) : (
-              segment.text
-            ),
-          )}
-        </p>
+        <details className="cover-letter-annotated-wording">
+          <summary>{t`Show the AI's wording`}</summary>
+          <p className="cover-letter-annotated-text">
+            {annotatedSegments(paragraph.text).map((segment, at) =>
+              segment.generic ? (
+                // biome-ignore lint/suspicious/noArrayIndexKey: segments of a fixed text
+                <mark key={at} className="cover-letter-annotated-generic">
+                  {segment.text}
+                </mark>
+              ) : (
+                segment.text
+              ),
+            )}
+          </p>
+        </details>
         <dl className="cover-letter-annotated-note">
           <dt>{t`Why it is there`}</dt>
           <dd>{annotatedWhy(role, requirement)}</dd>
@@ -242,7 +276,31 @@ function AnnotatedRow({
         </dl>
       </div>
       <div className="cover-letter-annotated-mine">
-        <label htmlFor={field}>{t`Your paragraph ${number}`}</label>
+        <div className="cover-letter-annotated-mine-head">
+          <label htmlFor={field}>{t`Your paragraph ${mine}`}</label>
+          {onMove === undefined ? null : (
+            <span className="cover-letter-annotated-move">
+              <button
+                type="button"
+                className="button button-outline button-small"
+                disabled={busy || position === 0}
+                aria-label={t`Move your paragraph ${mine} up`}
+                onClick={() => onMove(-1)}
+              >
+                {t`Up`}
+              </button>
+              <button
+                type="button"
+                className="button button-outline button-small"
+                disabled={busy || last}
+                aria-label={t`Move your paragraph ${mine} down`}
+                onClick={() => onMove(1)}
+              >
+                {t`Down`}
+              </button>
+            </span>
+          )}
+        </div>
         <textarea
           id={field}
           className="input cover-letter-annotated-input"
@@ -274,6 +332,14 @@ export interface CoverLetterAnnotatedScreenProps {
   readonly describeProblem?: (error: unknown) => string;
 }
 
+function browserStorage(): Pick<Storage, "getItem" | "setItem"> | undefined {
+  try {
+    return typeof globalThis.localStorage === "undefined" ? undefined : globalThis.localStorage;
+  } catch {
+    return undefined;
+  }
+}
+
 function messageOf(error: unknown): string {
   return error instanceof Error && error.message !== "" ? error.message : t`Something went wrong.`;
 }
@@ -287,6 +353,7 @@ export function CoverLetterAnnotatedScreen(props: CoverLetterAnnotatedScreenProp
   const [kit, setKit] = useState<CoverLetterKitView | undefined>(undefined);
   const [letter, setLetter] = useState<OwnCoverLetterView | undefined>(undefined);
   const [rewrites, setRewrites] = useState<readonly string[]>([]);
+  const [order, setOrder] = useState<AnnotatedOrder>([]);
   const [loaded, setLoaded] = useState(false);
   const [working, setWorking] = useState<CoverLetterAnnotatedPanelProps["working"]>(undefined);
   const [problem, setProblem] = useState<string | undefined>(undefined);
@@ -303,6 +370,11 @@ export function CoverLetterAnnotatedScreen(props: CoverLetterAnnotatedScreenProp
         setLetter(saved.letter ?? undefined);
         setDraft(drafted ?? undefined);
         setRewrites(initialRewrites(drafted?.paragraphs.length ?? 0, saved.letter?.paragraphs));
+        setOrder(
+          drafted == null
+            ? []
+            : readAnnotatedOrder(browserStorage(), drafted.id, drafted.paragraphs.length),
+        );
         setLoaded(true);
       },
       (error: unknown) => {
@@ -355,6 +427,14 @@ export function CoverLetterAnnotatedScreen(props: CoverLetterAnnotatedScreenProp
       kit={kit}
       loaded={loaded}
       rewrites={rewrites}
+      order={order}
+      onMove={(position, step) => {
+        if (draft === undefined) return;
+        const moved = moveAnnotatedParagraph(order, rewrites, position, step);
+        setOrder(moved.order);
+        setRewrites(moved.rewrites);
+        writeAnnotatedOrder(browserStorage(), draft.id, moved.order);
+      }}
       savedLetter={letter}
       busy={working !== undefined}
       working={working}
@@ -368,6 +448,7 @@ export function CoverLetterAnnotatedScreen(props: CoverLetterAnnotatedScreenProp
         run("prepare", async () => {
           const drafted = await drafts.prepare({ workspaceId, applicationId });
           setDraft(drafted);
+          setOrder(draftOrder(drafted.paragraphs.length));
           // The person's version stays; it is laid out again beside the new paragraphs.
           setRewrites((current) =>
             initialRewrites(drafted.paragraphs.length, rewriteParagraphs(current)),

@@ -606,8 +606,9 @@ the notes instead. The screen is `packages/ui/src/cover-letter-annotated-screen.
 ```mermaid
 flowchart LR
   load["Newest drafted letter"] -->|none yet| prepare["Prepare the annotated draft: one draft call"]
-  prepare --> rows
-  load --> rows["Each paragraph: note, underlines, your box"]
+  prepare --> order
+  load --> order["Choose your order: Up and Down, paragraph 1 opens"]
+  order --> rows["Each paragraph: note, folded AI wording, your box"]
   rows --> save["Save my letter: written_by candidate"]
   save --> download["Download Word or PDF, no confirm"]
 ```
@@ -623,6 +624,11 @@ flowchart LR
   drafts one on the candidate's press, through the material route with
   `drafted_for: "annotated-draft"`. That version is saved with the mark, so
   usage counts can tell it from a full draft, and no critic checks it.
+- **Order first.** The candidate puts the paragraphs in their own order with
+  **Up** and **Down** before writing; their paragraph 1 opens the letter. A box
+  moves with its note, and the browser remembers the order per drafted letter.
+  The model's wording stays folded under each note, so the candidate writes
+  from the notes rather than editing the model's sentences (#3884).
 - **The column.** One box per paragraph, filled from the candidate's newest own
   letter. **Save my letter** sends the boxes to the versions route based on the
   drafted letter with `written_by: "candidate"`, which saves their own letter
