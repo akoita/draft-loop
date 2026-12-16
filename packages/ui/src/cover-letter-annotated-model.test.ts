@@ -9,7 +9,6 @@ import {
   answeredRequirement,
   genericPhraseSpans,
   initialRewrites,
-  ownWordsShare,
   rewriteParagraphs,
 } from "./cover-letter-annotated-model.js";
 import { fixtureKit } from "./cover-letter-kit-fixture.test-support.js";
@@ -83,23 +82,6 @@ describe("generic phrases", () => {
       "outstanding",
     ]);
     expect(annotatedSegments("Plain words.")).toEqual([{ text: "Plain words.", generic: false }]);
-  });
-});
-
-describe("the own-words meter", () => {
-  const draft = "I cut month-end report time by 40% at Fictional Ltd, for twelve teams.";
-
-  it("counts a word as copied only inside five words in a row the draft has", () => {
-    expect(ownWordsShare("", draft)).toBeUndefined();
-    expect(ownWordsShare(draft, draft)).toEqual({ words: 13, ownWords: 0, share: 0 });
-    const mine = "At Fictional Ltd my reports got faster, which twelve teams noticed.";
-    expect(ownWordsShare(mine, draft)).toEqual({ words: 11, ownWords: 11, share: 1 });
-    // Six copied words in eight, whatever the case and punctuation.
-    expect(ownWordsShare("Honestly, I CUT month-end report time by forty", draft)).toEqual({
-      words: 8,
-      ownWords: 2,
-      share: 2 / 8,
-    });
   });
 });
 

@@ -2,7 +2,6 @@ import { t } from "@lingui/core/macro";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import type { AnnotatedDraftView } from "./cover-letter-annotated-contract.js";
 import {
-  annotatedDraftText,
   annotatedParagraphRole,
   annotatedPrompt,
   annotatedSegments,
@@ -10,7 +9,6 @@ import {
   answeredRequirement,
   genericPhraseSpans,
   initialRewrites,
-  ownWordsShare,
   rewriteParagraphs,
 } from "./cover-letter-annotated-model.js";
 import type {
@@ -36,8 +34,9 @@ import { formatDate, formatDateTime, formatList } from "./locale-format.js";
  * letter, and downloaded with no confirm step. The notes need no model call.
  *
  * It asks for no "I accept the risk" choice (#3277): the drafted letter is a reference that is
- * never saved as the person's or downloaded from here, and the meter shows how much of their
- * version is in their own words.
+ * never saved as the person's or downloaded from here. It shows no own-words score (#3884): edited
+ * model sentences keep the model's structure, so a word-overlap share would suggest a safety it
+ * cannot measure.
  */
 
 export interface CoverLetterAnnotatedPanelProps {
@@ -86,7 +85,6 @@ export function CoverLetterAnnotatedPanel(props: CoverLetterAnnotatedPanelProps)
   }
   const own = rewriteParagraphs(props.rewrites);
   const ownText = letterText(own);
-  const meter = ownWordsShare(ownText, annotatedDraftText(draft));
   const changed = letterChanged(ownText, props.savedLetter?.paragraphs);
   const problem = ownLetterProblem(ownText);
   const status = changed
@@ -129,7 +127,7 @@ export function CoverLetterAnnotatedPanel(props: CoverLetterAnnotatedPanelProps)
         ))}
       </ol>
       <div className="cover-letter-annotated-footer">
-        <OwnWordsMeter share={meter} />
+        <p className="cover-letter-kit-note">{t`Write each paragraph from the notes, not by editing the draft's sentences. A model's sentences reworded one by one keep its structure and can still be spotted.`}</p>
         <p className="cover-letter-kit-status" role="status">
           {status}
         </p>
@@ -262,33 +260,6 @@ function AnnotatedRow({
         )}
       </div>
     </li>
-  );
-}
-
-function OwnWordsMeter({ share }: { readonly share: ReturnType<typeof ownWordsShare> }) {
-  const label = useId();
-  if (share === undefined) {
-    return (
-      <p className="cover-letter-kit-note">{t`Write your version in the boxes. A meter here shows how much of it is in your own words.`}</p>
-    );
-  }
-  const percent = Math.round(share.share * 100);
-  return (
-    <div className="cover-letter-annotated-meter">
-      <span id={label}>{t`In your own words: ${percent}%`}</span>
-      <meter
-        aria-labelledby={label}
-        min={0}
-        max={1}
-        low={0.5}
-        high={0.8}
-        optimum={1}
-        value={share.share}
-      />
-      <span className="cover-letter-kit-note">
-        {t`${share.ownWords} of ${share.words} words. Five words in a row taken from the draft count as copied.`}
-      </span>
-    </div>
   );
 }
 
