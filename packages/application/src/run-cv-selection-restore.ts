@@ -15,6 +15,7 @@ import {
   type MustIncludeEntry,
   mustIncludeEntries,
 } from "./cv-selection-author-input.js";
+import { type SelectionFill, selectionFills } from "./cv-selection-fill.js";
 import { ledgerEntryUsableOnCv } from "./ledger-requirement-match.js";
 
 /*
@@ -33,6 +34,8 @@ export interface CvSelectionInputs {
   readonly author?: AuthorCvSelection;
   readonly mustInclude: readonly MustIncludeEntry[];
   readonly kept: readonly MustIncludeEntry[];
+  /** The must-include entries with what adding one to a draft needs (#3891). */
+  readonly fills: readonly SelectionFill[];
   readonly ledgerEntries: readonly LedgerOmissionEntry[];
   /** What the plan's view of the selection is projected from (#3792). */
   readonly plan?: PlanSelectionSource;
@@ -67,12 +70,15 @@ export interface CvSelectionRestoreDependencies {
 export function cvSelectionInputs(
   selection: CvSelection,
   entries: readonly AccomplishmentLedgerEntry[],
+  /** The pinned profile's facts, which an inferred entry's evidence reads from; none when unread. */
+  facts: readonly unknown[] = [],
 ): CvSelectionInputs {
   const author = authorCvSelection(selection, entries);
   return {
     ...(author === undefined ? {} : { author }),
     mustInclude: mustIncludeEntries(selection, entries),
     kept: keptEntries(selection, entries),
+    fills: selectionFills(selection, entries, facts),
     ledgerEntries: ledgerOmissionEntries(selection, entries.filter(ledgerEntryUsableOnCv)),
     plan: { selection, entries: entries.filter(ledgerEntryUsableOnCv) },
   };

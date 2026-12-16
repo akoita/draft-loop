@@ -201,6 +201,7 @@ export function authorRecorderDependencies(
   | "cvSelection"
   | "selectionMustInclude"
   | "selectionKept"
+  | "selectionFills"
   | "restoreCvSelection"
 > {
   if (recorders === undefined) return {};
@@ -218,6 +219,9 @@ export function authorRecorderDependencies(
           cvSelection: recorders.cvSelection.forAuthor,
           selectionMustInclude: recorders.cvSelection.mustInclude,
           selectionKept: recorders.cvSelection.kept,
+          ...(recorders.cvSelection.fills === undefined
+            ? {}
+            : { selectionFills: recorders.cvSelection.fills }),
         }),
   };
 }
