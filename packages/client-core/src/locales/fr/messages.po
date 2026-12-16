@@ -1580,6 +1580,10 @@ msgstr "Ajoutez l’offre d’emploi depuis un fichier ou une URL publique, puis
 msgid "Add the job you want"
 msgstr "Ajoutez le poste visé"
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Add the one the finding names to the draft. If one is not accurate, correct it or mark it as wrong first."
+msgstr "Ajoutez au brouillon celle que le constat désigne. Si l'une d'elles est inexacte, corrigez-la ou marquez-la comme fausse d'abord."
+
 #: packages/ui/src/start-checklist-model.ts
 msgid "Add the target job description."
 msgstr "Ajoutez l’offre d’emploi visée."
@@ -1635,6 +1639,10 @@ msgstr "Ajoutée au brouillon comme votre propre ligne. Modifiez-la ou retirez-l
 #: apps/web/src/application-material.tsx
 msgid "Address it to"
 msgstr "Destinataire"
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Adds a line at the end of that role, in this entry's words. You can edit or remove it in the draft."
+msgstr "Ajoute une ligne à la fin de ce poste, avec les mots de cette réalisation. Vous pouvez la modifier ou la retirer dans le brouillon."
 
 #: packages/ui/src/review-accomplishments.tsx
 msgid "Adds a line under the matching role, in this entry's words. You can edit or remove it in the draft."
@@ -4699,6 +4707,10 @@ msgstr "Depuis votre profil de carrière"
 msgid "From your career profile, closest to this line"
 msgstr "Depuis votre profil de carrière, au plus près de cette ligne"
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "From your career profile, closest to what the draft leaves out"
+msgstr "Dans votre profil de carrière, au plus près de ce que le brouillon omet"
+
 #: packages/ui/src/cover-letter-help.tsx
 #: packages/ui/src/review.tsx
 msgid "Full draft"
@@ -5681,6 +5693,10 @@ msgstr "La laisser telle quelle"
 #: apps/web/src/feedback.tsx
 msgid "Leave out passwords and other people's details."
 msgstr "N’indiquez ni mot de passe ni informations sur d’autres personnes."
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Leave the review and open the whole list in Career profile"
+msgstr "Quitter la relecture et ouvrir toute la liste dans le profil de carrière"
 
 #: packages/ui/src/profile-ledger-model.ts
 msgid "Led it"
@@ -6902,6 +6918,10 @@ msgstr "Plus de révision disponible : Tout accepter ignore les constats bloquan
 msgid "No revision left: use Reject or Override"
 msgstr "Plus de révision disponible : utilisez Rejeter ou Passer outre"
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "No role of the draft clearly matches. Check this choice."
+msgstr "Aucun poste du brouillon ne correspond nettement. Vérifiez ce choix."
+
 #: apps/web/src/private-sections.tsx
 msgid "No rules: every section can be used."
 msgstr "Aucune règle : toutes les sections peuvent être utilisées."
@@ -7496,10 +7516,6 @@ msgstr "Ouvre le panneau Préparer, sous le brouillon, pour écrire une lettre d
 #: packages/ui/src/review.tsx
 msgid "Open the previous version beside the draft"
 msgstr "Ouvrir la version précédente à côté de l’ébauche"
-
-#: packages/ui/src/review-accomplishments.tsx
-msgid "Open the whole list in Career profile"
-msgstr "Ouvrir toute la liste dans Profil de carrière"
 
 #: packages/ui/src/app.tsx
 msgid "Open workspace"
@@ -8139,6 +8155,10 @@ msgstr "Tarifs publics de l’API sans cache"
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Published {0}"
 msgstr "Publié le {0}"
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Put it under"
+msgstr "La placer sous"
 
 #: packages/ui/src/model-profile-picker.tsx
 msgid "Quality for real CVs has not been validated for these presets, and account availability is not checked. OpenAI Codex user-session routes cannot use these profiles. Redakloop never switches your sign-in automatically."
@@ -9818,6 +9838,10 @@ msgstr "sections dont le titre contient « {0} »"
 msgid "See exactly what is sent"
 msgstr "Voir exactement ce qui est envoyé"
 
+#: packages/ui/src/review.tsx
+msgid "See the accomplishments this finding names"
+msgstr "Voir les réalisations que ce constat désigne"
+
 #: packages/ui/src/agent-setup-model.ts
 msgid "See your job applications and how their runs stand"
 msgstr "Voir vos candidatures et l’état de leurs exécutions"
@@ -11135,6 +11159,10 @@ msgstr "L’opération de bureau n’a pas pu aboutir."
 #: apps/web/src/record-actions.tsx
 msgid "The download holds your documents, each job application with its job text, letters and exported drafts, your profile, work journal and consent history, in files you can open."
 msgstr "Le téléchargement contient vos documents, chaque candidature avec le texte de l'offre, ses lettres et ses brouillons exportés, votre profil, votre journal de travail et l'historique de vos consentements, dans des fichiers que vous pouvez ouvrir."
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "The draft already has a line close to this one: “{similar}”"
+msgstr "Le brouillon contient déjà une ligne proche de celle-ci : « {similar} »"
 
 #: apps/web/src/application-material-model.ts
 msgid "The draft cited something your record does not support, so it was refused. Try again, or add the missing facts to your record."

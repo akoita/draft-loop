@@ -48,7 +48,7 @@ describe("accomplishments corrected inside the review (#3869)", () => {
     expect(html).toContain("Built the supervision interface");
     expect(html).toContain("Mark as wrong");
     expect(html).not.toContain("on-call rota");
-    expect(html).toContain("Open the whole list in Career profile");
+    expect(html).toContain("Leave the review and open the whole list in Career profile");
   });
 
   it("offers a search when no entry is worded like the line", () => {
@@ -113,6 +113,34 @@ describe("accomplishments corrected inside the review (#3869)", () => {
     const added = panel(new Set(["e1"]));
     expect(added).not.toContain(label);
     expect(added).toContain("Added to the draft as your own line.");
+  });
+
+  it("shows the role the line goes under and a line the draft already has (#3890)", () => {
+    const html = renderToStaticMarkup(
+      <ReviewAccomplishmentsPanel
+        line="Built a supervision interface for the nightly batch jobs"
+        accomplishments={ready()}
+        onClose={() => undefined}
+        onAddLine={() => undefined}
+        placesFor={() => ({
+          options: [
+            { afterBlockId: "a1", roleHeader: "Engineer, Sample Freight | 2018 - 2022" },
+            { afterBlockId: "b2", roleHeader: "Staff Engineer, Example Ledger | 2022 - Present" },
+          ],
+          suggested: { afterBlockId: "b2", roleHeader: "Staff Engineer, Example Ledger" },
+          matched: false,
+        })}
+        similarLine={() => "Built a supervision screen."}
+      />,
+    );
+    expect(html).toContain("Put it under");
+    expect(html).toContain('<option value="b2" selected="">Staff Engineer, Example Ledger');
+    expect(html).toContain("No role of the draft clearly matches.");
+    expect(html).toContain(
+      "The draft already has a line close to this one: “Built a supervision screen.”",
+    );
+    expect(html).toContain("closest to what the draft leaves out");
+    expect(html).not.toContain("Career profile</button>");
   });
 
   it("offers the next finding with accomplishments when there is one", () => {

@@ -1586,6 +1586,10 @@ msgstr "Add the job description from a file or a public URL, then extract and re
 msgid "Add the job you want"
 msgstr "Add the job you want"
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Add the one the finding names to the draft. If one is not accurate, correct it or mark it as wrong first."
+msgstr "Add the one the finding names to the draft. If one is not accurate, correct it or mark it as wrong first."
+
 #: packages/ui/src/start-checklist-model.ts
 msgid "Add the target job description."
 msgstr "Add the target job description."
@@ -1641,6 +1645,10 @@ msgstr "Added to the draft as your own line. Edit or remove it there, then decid
 #: apps/web/src/application-material.tsx
 msgid "Address it to"
 msgstr "Address it to"
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Adds a line at the end of that role, in this entry's words. You can edit or remove it in the draft."
+msgstr "Adds a line at the end of that role, in this entry's words. You can edit or remove it in the draft."
 
 #: packages/ui/src/review-accomplishments.tsx
 msgid "Adds a line under the matching role, in this entry's words. You can edit or remove it in the draft."
@@ -4705,6 +4713,10 @@ msgstr "From your career profile"
 msgid "From your career profile, closest to this line"
 msgstr "From your career profile, closest to this line"
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "From your career profile, closest to what the draft leaves out"
+msgstr "From your career profile, closest to what the draft leaves out"
+
 #: packages/ui/src/cover-letter-help.tsx
 #: packages/ui/src/review.tsx
 msgid "Full draft"
@@ -5687,6 +5699,10 @@ msgstr "Leave it as it is"
 #: apps/web/src/feedback.tsx
 msgid "Leave out passwords and other people's details."
 msgstr "Leave out passwords and other people's details."
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Leave the review and open the whole list in Career profile"
+msgstr "Leave the review and open the whole list in Career profile"
 
 #: packages/ui/src/profile-ledger-model.ts
 msgid "Led it"
@@ -6908,6 +6924,10 @@ msgstr "No revision left: Accept all skips blocking findings; use Reject or Over
 msgid "No revision left: use Reject or Override"
 msgstr "No revision left: use Reject or Override"
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "No role of the draft clearly matches. Check this choice."
+msgstr "No role of the draft clearly matches. Check this choice."
+
 #: apps/web/src/private-sections.tsx
 msgid "No rules: every section can be used."
 msgstr "No rules: every section can be used."
@@ -7502,10 +7522,6 @@ msgstr "Open the Prepare panel under the draft to write a cover letter or interv
 #: packages/ui/src/review.tsx
 msgid "Open the previous version beside the draft"
 msgstr "Open the previous version beside the draft"
-
-#: packages/ui/src/review-accomplishments.tsx
-msgid "Open the whole list in Career profile"
-msgstr "Open the whole list in Career profile"
 
 #: packages/ui/src/app.tsx
 msgid "Open workspace"
@@ -8145,6 +8161,10 @@ msgstr "Public uncached API list rates"
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Published {0}"
 msgstr "Published {0}"
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Put it under"
+msgstr "Put it under"
 
 #: packages/ui/src/model-profile-picker.tsx
 msgid "Quality for real CVs has not been validated for these presets, and account availability is not checked. OpenAI Codex user-session routes cannot use these profiles. Redakloop never switches your sign-in automatically."
@@ -9824,6 +9844,10 @@ msgstr "sections whose heading contains \"{0}\""
 msgid "See exactly what is sent"
 msgstr "See exactly what is sent"
 
+#: packages/ui/src/review.tsx
+msgid "See the accomplishments this finding names"
+msgstr "See the accomplishments this finding names"
+
 #: packages/ui/src/agent-setup-model.ts
 msgid "See your job applications and how their runs stand"
 msgstr "See your job applications and how their runs stand"
@@ -11141,6 +11165,10 @@ msgstr "The desktop operation could not be completed."
 #: apps/web/src/record-actions.tsx
 msgid "The download holds your documents, each job application with its job text, letters and exported drafts, your profile, work journal and consent history, in files you can open."
 msgstr "The download holds your documents, each job application with its job text, letters and exported drafts, your profile, work journal and consent history, in files you can open."
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "The draft already has a line close to this one: “{similar}”"
+msgstr "The draft already has a line close to this one: “{similar}”"
 
 #: apps/web/src/application-material-model.ts
 msgid "The draft cited something your record does not support, so it was refused. Try again, or add the missing facts to your record."

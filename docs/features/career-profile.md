@@ -114,8 +114,9 @@ A review shows these entries where you read. On a finding or an opened line of
 the draft, **Not accurate? See the accomplishments behind this** opens the
 entries worded closest to that line under it, at most eight, with the same
 correction controls and no model call. The list is read once per visit. When
-no entry matches, search the list from the same panel. **Open the whole list in
-Career profile** opens this page narrowed to the same entries.
+no entry matches, search the list from the same panel. **Leave the review and
+open the whole list in Career profile** opens this page narrowed to the same
+entries; a finding about a left-out accomplishment does not offer it.
 
 Only roles, employers, projects and stated achievements get a call; certificates,
 courses and languages do not. Before its first call a build is priced high from

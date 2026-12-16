@@ -8,6 +8,7 @@ import { LedgerEntryItem } from "./profile-ledger.js";
 import { ledgerRoleGroups, plainLedgerText } from "./profile-ledger-model.js";
 import { ledgerEntriesNear } from "./profile-ledger-near.js";
 import { searchLedgerGroups } from "./profile-ledger-search.js";
+import type { AddedLinePlaces } from "./review-added-line.js";
 
 /**
  * The accomplishments of the career profile, corrected inside the review (#3869). A finding or a
@@ -165,6 +166,92 @@ export const maximumReviewSearchEntries = 6;
  * The accomplishments behind one line, shown under it. With no entry worded like the line, a
  * search over the whole list takes its place, so the person is never sent away empty-handed.
  */
+const shortHeader = (header: string): string =>
+  header.length > 70 ? `${header.slice(0, 69).trimEnd()}…` : header;
+
+/**
+ * Adds the entry to the draft as a line (#3877). The role it goes under is shown and can be
+ * changed before adding (#3890): a draft's headers are not always clear enough to pick it alone.
+ */
+function AddLineControl({
+  added,
+  places,
+  similar,
+  onAdd,
+}: {
+  readonly added: boolean;
+  readonly places: AddedLinePlaces | null;
+  readonly similar: string | undefined;
+  readonly onAdd: (afterBlockId?: string) => void;
+}) {
+  const selectId = useId();
+  const [chosen, setChosen] = useState<string | null>(null);
+  const roles = places?.options.filter(({ roleHeader }) => roleHeader !== undefined) ?? [];
+  const afterBlockId = chosen ?? places?.suggested.afterBlockId;
+  if (added)
+    return (
+      <p className="review-accomplishments-use">
+        <span className="field-hint" role="status" aria-live="polite">
+          {t`Added to the draft as your own line. Edit or remove it there, then decide the finding.`}
+        </span>
+      </p>
+    );
+  return (
+    <div className="review-accomplishments-use">
+      {similar === undefined ? null : (
+        <p className="field-hint review-accomplishments-similar">
+          {t`The draft already has a line close to this one: “${similar}”`}
+        </p>
+      )}
+      {roles.length < 2 ? null : (
+        <p className="review-accomplishments-place">
+          <label htmlFor={selectId}>{t`Put it under`}</label>
+          <select
+            id={selectId}
+            value={afterBlockId ?? ""}
+            onChange={(event) => setChosen(event.target.value)}
+          >
+            {roles.map(({ afterBlockId: id, roleHeader }) => (
+              <option key={id} value={id}>
+                {shortHeader(roleHeader ?? "")}
+              </option>
+            ))}
+          </select>
+          {places?.matched === false && chosen === null ? (
+            <span className="field-hint">{t`No role of the draft clearly matches. Check this choice.`}</span>
+          ) : null}
+        </p>
+      )}
+      <p>
+        <button className="button button-outline" type="button" onClick={() => onAdd(afterBlockId)}>
+          {t`Add this to the CV`}
+        </button>
+        <span className="field-hint" role="status" aria-live="polite">
+          {roles.length < 2
+            ? t`Adds a line under the matching role, in this entry's words. You can edit or remove it in the draft.`
+            : t`Adds a line at the end of that role, in this entry's words. You can edit or remove it in the draft.`}
+        </span>
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Groups and their entries in the order of the match, closest first, so the entry a finding names
+ * is the first one read whatever its role's place in the career.
+ */
+export function closestFirst<
+  Group extends { readonly entries: readonly { readonly id: string }[] },
+>(groups: readonly Group[], rank: ReadonlyMap<string, number>): Group[] {
+  const of = (id: string) => rank.get(id) ?? Number.POSITIVE_INFINITY;
+  return groups
+    .map((group) => ({
+      ...group,
+      entries: [...group.entries].sort((a, b) => of(a.id) - of(b.id)),
+    }))
+    .sort((a, b) => of(a.entries[0]?.id ?? "") - of(b.entries[0]?.id ?? ""));
+}
+
 export function ReviewAccomplishmentsPanel({
   line,
   accomplishments,
@@ -172,6 +259,8 @@ export function ReviewAccomplishmentsPanel({
   onOpenProfile,
   onUseWording,
   onAddLine,
+  placesFor,
+  similarLine,
   addedEntryIds,
   onNext,
 }: {
@@ -186,7 +275,15 @@ export function ReviewAccomplishmentsPanel({
    * Adds a line built from an entry to the draft, under the role named by the entry's group
    * title: offered when the panel is about something the draft leaves out, so no line exists.
    */
-  readonly onAddLine?: ((entry: LedgerEntryView, roleTitle: string) => void) | undefined;
+  readonly onAddLine?:
+    | ((entry: LedgerEntryView, roleTitle: string, afterBlockId?: string) => void)
+    | undefined;
+  /** The roles of the draft a line built from the entry can go under, and the suggested one. */
+  readonly placesFor?:
+    | ((entry: LedgerEntryView, roleTitle: string) => AddedLinePlaces | null)
+    | undefined;
+  /** A line of the draft that already says about what the entry says. */
+  readonly similarLine?: ((entry: LedgerEntryView) => string | undefined) | undefined;
   /** The entries a line of the draft was already added from. */
   readonly addedEntryIds?: ReadonlySet<string> | undefined;
   /** Opens the accomplishments of the next finding that has some, so the person chains through. */
@@ -196,13 +293,21 @@ export function ReviewAccomplishmentsPanel({
   const [query, setQuery] = useState("");
   const [usedEntryId, setUsedEntryId] = useState<string | null>(null);
   const { status, entries, facts, busy, problem, correct } = accomplishments;
-  const nearIds = useMemo(() => new Set(ledgerEntriesNear(entries, line)), [entries, line]);
+  const nearRank = useMemo(
+    () => new Map(ledgerEntriesNear(entries, line).map((id, rank) => [id, rank] as const)),
+    [entries, line],
+  );
+  const nearIds = nearRank;
+  const adding = onAddLine !== undefined;
   const searching = query.trim() !== "";
   const groups = searching
     ? searchLedgerGroups(ledgerRoleGroups(entries, facts), query)
-    : ledgerRoleGroups(
-        entries.filter(({ id }) => nearIds.has(id)),
-        facts,
+    : closestFirst(
+        ledgerRoleGroups(
+          entries.filter(({ id }) => nearIds.has(id)),
+          facts,
+        ),
+        nearRank,
       );
   const found = groups.reduce((total, group) => total + group.entries.length, 0);
   let room = searching ? maximumReviewSearchEntries : Number.POSITIVE_INFINITY;
@@ -216,7 +321,9 @@ export function ReviewAccomplishmentsPanel({
       <header className="review-accomplishments-head">
         <strong>
           {status === "ready" && !searching && nearIds.size > 0
-            ? t`From your career profile, closest to this line`
+            ? adding
+              ? t`From your career profile, closest to what the draft leaves out`
+              : t`From your career profile, closest to this line`
             : t`From your career profile`}
         </strong>
         <button className="button button-quiet" type="button" onClick={onClose}>
@@ -246,7 +353,11 @@ export function ReviewAccomplishmentsPanel({
             <p className="muted">{t`No accomplishment in your list is worded like this line. Search for a word of it.`}</p>
           ) : null}
           {!searching && nearIds.size > 0 ? (
-            <p className="field-hint">{t`Correct the one that is not accurate, or mark it as wrong. It is saved to your career profile; a new review writes from the corrected list.`}</p>
+            <p className="field-hint">
+              {adding
+                ? t`Add the one the finding names to the draft. If one is not accurate, correct it or mark it as wrong first.`
+                : t`Correct the one that is not accurate, or mark it as wrong. It is saved to your career profile; a new review writes from the corrected list.`}
+            </p>
           ) : null}
           <div className="profile-ledger-search">
             <label htmlFor={searchId}>{t`Search your accomplishments`}</label>
@@ -279,20 +390,12 @@ export function ReviewAccomplishmentsPanel({
                     onCorrect={correct}
                     footer={
                       entry.review?.wrong === true ? null : onAddLine !== undefined ? (
-                        <p className="review-accomplishments-use">
-                          {addedEntryIds?.has(entry.id) === true ? null : (
-                            <button
-                              className="button button-outline"
-                              type="button"
-                              onClick={() => onAddLine(entry, group.title)}
-                            >{t`Add this to the CV`}</button>
-                          )}
-                          <span className="field-hint" role="status" aria-live="polite">
-                            {addedEntryIds?.has(entry.id) === true
-                              ? t`Added to the draft as your own line. Edit or remove it there, then decide the finding.`
-                              : t`Adds a line under the matching role, in this entry's words. You can edit or remove it in the draft.`}
-                          </span>
-                        </p>
+                        <AddLineControl
+                          added={addedEntryIds?.has(entry.id) === true}
+                          places={placesFor?.(entry, group.title) ?? null}
+                          similar={similarLine?.(entry)}
+                          onAdd={(afterBlockId) => onAddLine(entry, group.title, afterBlockId)}
+                        />
                       ) : onUseWording === undefined ? null : (
                         <p className="review-accomplishments-use">
                           <button
@@ -327,7 +430,7 @@ export function ReviewAccomplishmentsPanel({
           )}
           {onOpenProfile === undefined ? null : (
             <button className="button button-quiet" type="button" onClick={onOpenProfile}>
-              {t`Open the whole list in Career profile`}
+              {t`Leave the review and open the whole list in Career profile`}
             </button>
           )}
         </p>

@@ -42,9 +42,11 @@ with you here.
    select **Use this wording in the CV line** on an entry: the line takes
    the entry's text as your own edit, which you can adjust. Then decide the
    finding. When the finding says the draft leaves an accomplishment out,
-   select **Add this to the CV** instead: the entry becomes a line under
-   the matching role, marked **added by you**, which you can edit or remove
-   in the draft. It carries the entry's source quotes as evidence, the
+   select **See the accomplishments this finding names**, then **Add this
+   to the CV**: the entry becomes the last line of the role shown under
+   **Put it under**, marked **added by you**, which you can edit or remove
+   in the draft. Change the role there when the suggestion is wrong; the
+   panel says when the draft already has a close line. It carries the entry's source quotes as evidence, the
    critic does not read it, and the final CV checks do at approval.
    **Next finding with accomplishments** opens the next one that has
    entries behind it.
