@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { createFixtureReviewState, type ReviewSection, reduceReviewState } from "./model.js";
-import { addedLineAnchor, additionIdForEntry } from "./review-added-line.js";
+import {
+  addedLineAnchor,
+  addedLinePlaces,
+  additionIdForEntry,
+  draftRoles,
+  similarDraftLine,
+} from "./review-added-line.js";
 
 const bullet = (id: string, text = "Did synthetic work.") =>
   ({ id, type: "bullet", text, claimIds: [] }) as const;
@@ -49,6 +55,67 @@ describe("addedLineAnchor", () => {
       afterBlockId: "s1",
     });
     expect(addedLineAnchor([], "Anything")).toBeNull();
+  });
+});
+
+describe("a draft whose roles are loosely laid out (#3889)", () => {
+  const loose: readonly ReviewSection[] = [
+    {
+      id: "experience",
+      title: "Experience",
+      kind: "experience",
+      blocks: [
+        header("h1", "Independent | Example R&D | Jun 2024 to present, Sampletown"),
+        header("h1intro", "Own platform work since June 2024."),
+        bullet("a1", "Built a Python agent runtime with Sampletool adapters."),
+        header("h2", "Example Consulting, assignments in bank teams"),
+        bullet("b1", "Fixed the LEDGERDEMO traceability prototype after its audit."),
+        bullet("b2", "Deployed the Samplex research project across three pilots."),
+        header("loose1", "Education: a degree, 2008 to 2009."),
+        header("loose2", "Skills: Python, Go."),
+      ],
+    },
+  ];
+
+  it("keeps the introduction in its role and leaves loose text out of the roles", () => {
+    expect(draftRoles(loose).map(({ header: text, afterBlockId }) => [text, afterBlockId])).toEqual(
+      [
+        ["Independent | Example R&D | Jun 2024 to present, Sampletown", "a1"],
+        ["Example Consulting, assignments in bank teams", "b2"],
+      ],
+    );
+  });
+
+  it("puts a line under the role whose lines name the same product", () => {
+    const places = addedLinePlaces(
+      loose,
+      "Nodes run as services",
+      "Set up Samplemon supervision for LEDGERDEMO with Samplekey sign-in",
+    );
+    expect(places?.matched).toBe(true);
+    expect(places?.suggested.afterBlockId).toBe("b2");
+    expect(places?.options).toHaveLength(2);
+  });
+
+  it("puts a line under the role of the same years, after its last line", () => {
+    expect(addedLineAnchor(loose, "A side project · 2025", "Wrote a parser.")?.afterBlockId).toBe(
+      "a1",
+    );
+  });
+
+  it("suggests the last role, never the loose text after it, when nothing matches", () => {
+    const places = addedLinePlaces(loose, "Unrelated Bakery", "Baked bread.");
+    expect(places?.matched).toBe(false);
+    expect(places?.suggested.afterBlockId).toBe("b2");
+  });
+
+  it("finds a line of the draft that already says the same", () => {
+    expect(
+      similarDraftLine(loose, "Fixed the LEDGERDEMO traceability prototype following an audit"),
+    ).toBe("Fixed the LEDGERDEMO traceability prototype after its audit.");
+    expect(
+      similarDraftLine(loose, "Negotiated supplier contracts in three countries"),
+    ).toBeUndefined();
   });
 });
 

@@ -1586,6 +1586,10 @@ msgstr ""
 msgid "Add the job you want"
 msgstr ""
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Add the one the finding names to the draft. If one is not accurate, correct it or mark it as wrong first."
+msgstr ""
+
 #: packages/ui/src/start-checklist-model.ts
 msgid "Add the target job description."
 msgstr ""
@@ -1640,6 +1644,10 @@ msgstr ""
 
 #: apps/web/src/application-material.tsx
 msgid "Address it to"
+msgstr ""
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Adds a line at the end of that role, in this entry's words. You can edit or remove it in the draft."
 msgstr ""
 
 #: packages/ui/src/review-accomplishments.tsx
@@ -4705,6 +4713,10 @@ msgstr ""
 msgid "From your career profile, closest to this line"
 msgstr ""
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "From your career profile, closest to what the draft leaves out"
+msgstr ""
+
 #: packages/ui/src/cover-letter-help.tsx
 #: packages/ui/src/review.tsx
 msgid "Full draft"
@@ -5685,6 +5697,10 @@ msgstr ""
 
 #: apps/web/src/feedback.tsx
 msgid "Leave out passwords and other people's details."
+msgstr ""
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Leave the review and open the whole list in Career profile"
 msgstr ""
 
 #: packages/ui/src/profile-ledger-model.ts
@@ -6907,6 +6923,10 @@ msgstr ""
 msgid "No revision left: use Reject or Override"
 msgstr ""
 
+#: packages/ui/src/review-accomplishments.tsx
+msgid "No role of the draft clearly matches. Check this choice."
+msgstr ""
+
 #: apps/web/src/private-sections.tsx
 msgid "No rules: every section can be used."
 msgstr ""
@@ -7500,10 +7520,6 @@ msgstr ""
 
 #: packages/ui/src/review.tsx
 msgid "Open the previous version beside the draft"
-msgstr ""
-
-#: packages/ui/src/review-accomplishments.tsx
-msgid "Open the whole list in Career profile"
 msgstr ""
 
 #: packages/ui/src/app.tsx
@@ -8143,6 +8159,10 @@ msgstr ""
 #. placeholder {0}: formatDate(fact.publishedOn) ?? fact.publishedOn
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Published {0}"
+msgstr ""
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "Put it under"
 msgstr ""
 
 #: packages/ui/src/model-profile-picker.tsx
@@ -9823,6 +9843,10 @@ msgstr ""
 msgid "See exactly what is sent"
 msgstr ""
 
+#: packages/ui/src/review.tsx
+msgid "See the accomplishments this finding names"
+msgstr ""
+
 #: packages/ui/src/agent-setup-model.ts
 msgid "See your job applications and how their runs stand"
 msgstr ""
@@ -11139,6 +11163,10 @@ msgstr ""
 
 #: apps/web/src/record-actions.tsx
 msgid "The download holds your documents, each job application with its job text, letters and exported drafts, your profile, work journal and consent history, in files you can open."
+msgstr ""
+
+#: packages/ui/src/review-accomplishments.tsx
+msgid "The draft already has a line close to this one: “{similar}”"
 msgstr ""
 
 #: apps/web/src/application-material-model.ts

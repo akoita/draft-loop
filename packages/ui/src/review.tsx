@@ -128,7 +128,12 @@ import {
   type ReviewAccomplishments,
   ReviewAccomplishmentsPanel,
 } from "./review-accomplishments.js";
-import { addedLineAnchor, additionIdForEntry } from "./review-added-line.js";
+import {
+  addedLineAnchor,
+  addedLinePlaces,
+  additionIdForEntry,
+  similarDraftLine,
+} from "./review-added-line.js";
 import { reviewChord } from "./review-chords.js";
 import type { PendingReviewAction } from "./review-dispatch.js";
 import { reviewEndBox, reviewEndBoxListsGaps, reviewEndBoxText } from "./review-end-box.js";
@@ -1427,9 +1432,16 @@ export function ReviewWorkspace({
   // A left-out accomplishment becomes a line of the draft under its role (#3877): recorded as the
   // person's own, with the entry's sources as its evidence, and shown where it lands.
   const [revealAddedLine, setRevealAddedLine] = useState<string | null>(null);
-  const addAccomplishmentLine = (entry: LedgerEntryView, roleTitle: string): void => {
+  const addAccomplishmentLine = (
+    entry: LedgerEntryView,
+    roleTitle: string,
+    afterBlockId?: string,
+  ): void => {
     const profileId = accomplishments?.profileId;
-    const anchor = addedLineAnchor(state.artifact.sections, roleTitle);
+    const anchor =
+      afterBlockId === undefined
+        ? addedLineAnchor(state.artifact.sections, roleTitle, entry.action.value)
+        : { afterBlockId };
     if (profileId === undefined || anchor === null) return;
     const additionId = additionIdForEntry(entry.id);
     onAction({
@@ -4291,7 +4303,11 @@ export function ReviewWorkspace({
                                           findingPanelOpen ? null : `finding:${finding.id}`,
                                         )
                                   }
-                                >{t`Not accurate? See the accomplishments behind this`}</button>
+                                >
+                                  {findingBlockId === null
+                                    ? t`See the accomplishments this finding names`
+                                    : t`Not accurate? See the accomplishments behind this`}
+                                </button>
                               </p>
                             )}
                             {accomplishments === undefined ||
@@ -4301,7 +4317,7 @@ export function ReviewWorkspace({
                                 line={accomplishmentLine}
                                 accomplishments={accomplishments}
                                 onClose={() => setAccomplishmentsFor(null)}
-                                {...(onOpenAccomplishments === undefined
+                                {...(onOpenAccomplishments === undefined || findingBlockId === null
                                   ? {}
                                   : {
                                       onOpenProfile: () =>
@@ -4327,7 +4343,21 @@ export function ReviewWorkspace({
                                 !draftEditable ||
                                 accomplishments.profileId === undefined
                                   ? {}
-                                  : { onAddLine: addAccomplishmentLine, addedEntryIds })}
+                                  : {
+                                      onAddLine: addAccomplishmentLine,
+                                      addedEntryIds,
+                                      placesFor: (entry: LedgerEntryView, roleTitle: string) =>
+                                        addedLinePlaces(
+                                          state.artifact.sections,
+                                          roleTitle,
+                                          entry.action.value,
+                                        ),
+                                      similarLine: (entry: LedgerEntryView) =>
+                                        similarDraftLine(
+                                          state.artifact.sections,
+                                          plainLedgerText(entry.action.value),
+                                        ),
+                                    })}
                               />
                             )}
                             {isEditingOverride ? (
