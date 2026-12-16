@@ -504,7 +504,8 @@ Each application page on the web shows an optional **Prepare** panel after the C
 **Cover letters are material to rewrite (#3276).** Recruiters and AI-detection
 tools often spot a letter written entirely by a model, and it can count
 against the application. The Cover letter tab therefore opens with **Write the
-letter yourself**, which says so. The first **Draft cover letter** on an
+letter yourself**, which says so and adds that heavy AI polishing of a letter
+the candidate wrote can be spotted too. The first **Draft cover letter** on an
 application asks the candidate to accept that risk; the browser remembers the
 choice for that application. A saved letter that is still the model's text,
 drafted or revised by the critic with no item rewritten, carries **AI draft:

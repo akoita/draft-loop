@@ -8478,8 +8478,8 @@ msgid "Recording… speak your answer."
 msgstr "Recording… speak your answer."
 
 #: apps/web/src/cover-letter-risk.tsx
-msgid "Recruiters and AI-detection tools often spot a letter written entirely by AI, and it can count against you. Use what Redakloop gives you here as material, then write the letter in your own words."
-msgstr "Recruiters and AI-detection tools often spot a letter written entirely by AI, and it can count against you. Use what Redakloop gives you here as material, then write the letter in your own words."
+msgid "Recruiters and AI-detection tools often spot a letter written entirely by AI, and it can count against you. Use what Redakloop gives you here as material, then write the letter in your own words. Heavy AI polishing of a letter you wrote can be spotted too."
+msgstr "Recruiters and AI-detection tools often spot a letter written entirely by AI, and it can count against you. Use what Redakloop gives you here as material, then write the letter in your own words. Heavy AI polishing of a letter you wrote can be spotted too."
 
 #: apps/web/src/landing.tsx
 #: apps/web/src/oidc-sign-in.tsx
