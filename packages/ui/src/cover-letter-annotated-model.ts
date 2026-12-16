@@ -1,10 +1,7 @@
 import { emptySuperlatives, stockPhrases } from "@draft-loop/application/writing-tells";
 import { t } from "@lingui/core/macro";
 
-import type {
-  AnnotatedDraftParagraphView,
-  AnnotatedDraftView,
-} from "./cover-letter-annotated-contract.js";
+import type { AnnotatedDraftParagraphView } from "./cover-letter-annotated-contract.js";
 import type { CoverLetterKitView } from "./cover-letter-kit-contract.js";
 import { letterParagraphs } from "./cover-letter-kit-model.js";
 
@@ -207,4 +204,86 @@ export function initialRewrites(
   return Array.from({ length: draftParagraphs }, (_, index) =>
     index === draftParagraphs - 1 ? own.slice(index).join("\n\n") : (own[index] ?? ""),
   );
+}
+
+/** The order the person put the drafted paragraphs in: positions in the draft, first to last. */
+export type AnnotatedOrder = readonly number[];
+
+/** The draft's own order, 0 to `paragraphs` - 1. */
+export function draftOrder(paragraphs: number): number[] {
+  return Array.from({ length: paragraphs }, (_, index) => index);
+}
+
+/** True when `order` holds each of the draft's paragraph positions exactly once. */
+export function isAnnotatedOrder(order: unknown, paragraphs: number): order is AnnotatedOrder {
+  if (!Array.isArray(order) || order.length !== paragraphs) return false;
+  const seen = new Set<number>();
+  for (const entry of order) {
+    if (!Number.isInteger(entry) || entry < 0 || entry >= paragraphs || seen.has(entry)) {
+      return false;
+    }
+    seen.add(entry);
+  }
+  return true;
+}
+
+/**
+ * Moves the person's paragraph at `position` one place up (-1) or down (+1). Their box moves with
+ * its note, so what they wrote stays beside the paragraph it answers. Out of range is a no-op.
+ */
+export function moveAnnotatedParagraph(
+  order: AnnotatedOrder,
+  rewrites: readonly string[],
+  position: number,
+  step: -1 | 1,
+): { readonly order: number[]; readonly rewrites: string[] } {
+  const target = position + step;
+  const nextOrder = [...order];
+  const nextRewrites = [...rewrites];
+  if (position < 0 || target < 0 || position >= order.length || target >= order.length) {
+    return { order: nextOrder, rewrites: nextRewrites };
+  }
+  [nextOrder[position], nextOrder[target]] = [
+    nextOrder[target] as number,
+    nextOrder[position] as number,
+  ];
+  [nextRewrites[position], nextRewrites[target]] = [
+    nextRewrites[target] ?? "",
+    nextRewrites[position] ?? "",
+  ];
+  return { order: nextOrder, rewrites: nextRewrites };
+}
+
+const annotatedOrderKey = (draftId: string) => `draft-loop.annotated-order.${draftId}`;
+
+/**
+ * The order the person chose for this drafted letter on this device, so their saved paragraphs
+ * open beside the same notes. A missing, blocked or malformed entry reads as the draft's order.
+ */
+export function readAnnotatedOrder(
+  storage: Pick<Storage, "getItem"> | undefined,
+  draftId: string,
+  paragraphs: number,
+): number[] {
+  if (storage === undefined) return draftOrder(paragraphs);
+  try {
+    const raw: unknown = JSON.parse(storage.getItem(annotatedOrderKey(draftId)) ?? "null");
+    return isAnnotatedOrder(raw, paragraphs) ? [...raw] : draftOrder(paragraphs);
+  } catch {
+    return draftOrder(paragraphs);
+  }
+}
+
+/** Remembers the chosen order, ignoring quota and security failures. */
+export function writeAnnotatedOrder(
+  storage: Pick<Storage, "setItem"> | undefined,
+  draftId: string,
+  order: AnnotatedOrder,
+): void {
+  if (storage === undefined) return;
+  try {
+    storage.setItem(annotatedOrderKey(draftId), JSON.stringify(order));
+  } catch {
+    // A blocked store only means the order is not remembered.
+  }
 }

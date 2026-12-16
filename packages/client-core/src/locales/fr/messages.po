@@ -2764,6 +2764,10 @@ msgstr "Choisissez ce que votre agent peut faire, puis créez son jeton."
 msgid "Choose which models write and review your next runs. Changing this does not affect runs already in progress. Sending candidate material still asks for your approval each time."
 msgstr "Choisissez les modèles qui rédigent et relisent vos prochaines exécutions. Ce choix n’affecte pas les exécutions en cours. L’envoi du contenu du candidat demande toujours votre accord à chaque fois."
 
+#: packages/ui/src/cover-letter-annotated-screen.tsx
+msgid "Choose your order first. Your paragraph 1 opens your letter, so move up the point you would lead with, then write each paragraph."
+msgstr "Choisissez d’abord votre ordre. Votre paragraphe 1 ouvre votre lettre : remontez le point par lequel vous commenceriez, puis écrivez chaque paragraphe."
+
 #: packages/ui/src/run-draft-choice.tsx
 msgid "Choosing…"
 msgstr "Sélection…"
@@ -3721,6 +3725,10 @@ msgstr "Terminé · approuvé et exporté"
 msgid "Done speaking"
 msgstr "J’ai fini de parler"
 
+#: packages/ui/src/cover-letter-annotated-screen.tsx
+msgid "Down"
+msgstr "Descendre"
+
 #: apps/web/src/evidence-panels.tsx
 msgid "Download"
 msgstr "Télécharger"
@@ -3877,8 +3885,8 @@ msgstr "Rédigé par"
 #. placeholder {0}: draft.model
 #. placeholder {1}: formatDate(draft.createdAt) ?? draft.createdAt
 #: packages/ui/src/cover-letter-annotated-screen.tsx
-msgid "Drafted by {0} on {1}. Read each paragraph, then write it your way in the box beside it. Only your version is saved and downloaded. Underlined phrases are generic: leave them out of yours."
-msgstr "Rédigé par {0} le {1}. Lisez chaque paragraphe, puis écrivez-le à votre façon dans la case à côté. Seule votre version est enregistrée et téléchargée. Les expressions soulignées sont génériques : laissez-les de côté."
+msgid "Drafted by {0} on {1}. Read each note, then write the paragraph your way in the box beside it. The AI's wording stays folded: open it only to check a detail. Only your version is saved and downloaded."
+msgstr "Rédigé par {0} le {1}. Lisez chaque note, puis écrivez le paragraphe à votre façon dans la case à côté. La formulation de l’IA reste repliée : ouvrez-la seulement pour vérifier un détail. Seule votre version est enregistrée et téléchargée."
 
 #: packages/client-core/src/application-list-model.ts
 msgid "Drafting"
@@ -6245,6 +6253,14 @@ msgstr "Aller au tri des critiques"
 #: packages/ui/src/review.tsx
 msgid "Move to the document under review"
 msgstr "Aller au document en relecture"
+
+#: packages/ui/src/cover-letter-annotated-screen.tsx
+msgid "Move your paragraph {mine} down"
+msgstr "Descendre votre paragraphe {mine}"
+
+#: packages/ui/src/cover-letter-annotated-screen.tsx
+msgid "Move your paragraph {mine} up"
+msgstr "Remonter votre paragraphe {mine}"
 
 #. placeholder {0}: application.name
 #. placeholder {1}: folder.name
@@ -10077,6 +10093,10 @@ msgstr "Afficher le panneau latéral"
 msgid "show summary only"
 msgstr "n’afficher que le résumé"
 
+#: packages/ui/src/cover-letter-annotated-screen.tsx
+msgid "Show the AI's wording"
+msgstr "Voir la formulation de l’IA"
+
 #: packages/ui/src/review-end-box.ts
 msgid "Show the choices again"
 msgstr "Revoir les choix"
@@ -12607,6 +12627,10 @@ msgstr "Non pris en charge avec la route configurée."
 msgid "Unvalidated"
 msgstr "Non validé"
 
+#: packages/ui/src/cover-letter-annotated-screen.tsx
+msgid "Up"
+msgstr "Remonter"
+
 #: packages/ui/src/profile-freshness.ts
 msgid "Up to date with your career evidence"
 msgstr "À jour par rapport à vos éléments de parcours"
@@ -13812,8 +13836,8 @@ msgid "Your other applications: {names}."
 msgstr "Vos autres candidatures : {names}."
 
 #: packages/ui/src/cover-letter-annotated-screen.tsx
-msgid "Your paragraph {number}"
-msgstr "Votre paragraphe {number}"
+msgid "Your paragraph {mine}"
+msgstr "Votre paragraphe {mine}"
 
 #: packages/ui/src/profile-ledger-contradictions.tsx
 #: packages/ui/src/profile-ledger.tsx

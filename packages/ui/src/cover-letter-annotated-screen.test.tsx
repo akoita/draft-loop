@@ -86,6 +86,30 @@ describe("the annotated draft screen", () => {
     expect(html).toMatch(/disabled="">Save my letter/);
   });
 
+  it("asks for the person's order first and folds the AI's wording", () => {
+    const html = render({ onMove: () => {} });
+    expect(html).toContain("Choose your order first.");
+    expect(html).toContain('<details class="cover-letter-annotated-wording"><summary>');
+    expect(html).not.toMatch(/<details[^>]*open/);
+    expect(html).toMatch(/disabled="" aria-label="Move your paragraph 1 up"/);
+    expect(html).toMatch(/disabled="" aria-label="Move your paragraph 3 down"/);
+    expect(html).toContain('aria-label="Move your paragraph 2 up"');
+    expect(html).not.toMatch(/disabled="" aria-label="Move your paragraph 2 up"/);
+  });
+
+  it("lays the notes out in the person's order beside their boxes", () => {
+    const html = render({ order: [1, 0, 2], rewrites: ["Mine first", "", ""] });
+    const proofAt = html.indexOf("Draft, paragraph 2");
+    const openingAt = html.indexOf("Draft, paragraph 1");
+    expect(proofAt).toBeGreaterThan(-1);
+    expect(openingAt).toBeGreaterThan(proofAt);
+    // The person's first box sits beside the proof paragraph they moved up.
+    expect(html.indexOf("Mine first")).toBeGreaterThan(proofAt);
+    expect(html.indexOf("Mine first")).toBeLessThan(openingAt);
+    // No move buttons without a handler.
+    expect(html).not.toContain("Move your paragraph");
+  });
+
   it("flags generic phrases in the person's box and shows no own-words score", () => {
     const html = render({
       rewrites: [

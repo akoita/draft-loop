@@ -2770,6 +2770,10 @@ msgstr "Choose what your agent may do, then create its token."
 msgid "Choose which models write and review your next runs. Changing this does not affect runs already in progress. Sending candidate material still asks for your approval each time."
 msgstr "Choose which models write and review your next runs. Changing this does not affect runs already in progress. Sending candidate material still asks for your approval each time."
 
+#: packages/ui/src/cover-letter-annotated-screen.tsx
+msgid "Choose your order first. Your paragraph 1 opens your letter, so move up the point you would lead with, then write each paragraph."
+msgstr "Choose your order first. Your paragraph 1 opens your letter, so move up the point you would lead with, then write each paragraph."
+
 #: packages/ui/src/run-draft-choice.tsx
 msgid "Choosing…"
 msgstr "Choosing…"
@@ -3727,6 +3731,10 @@ msgstr "Done · approved and exported"
 msgid "Done speaking"
 msgstr "Done speaking"
 
+#: packages/ui/src/cover-letter-annotated-screen.tsx
+msgid "Down"
+msgstr "Down"
+
 #: apps/web/src/evidence-panels.tsx
 msgid "Download"
 msgstr "Download"
@@ -3883,8 +3891,8 @@ msgstr "Drafted by"
 #. placeholder {0}: draft.model
 #. placeholder {1}: formatDate(draft.createdAt) ?? draft.createdAt
 #: packages/ui/src/cover-letter-annotated-screen.tsx
-msgid "Drafted by {0} on {1}. Read each paragraph, then write it your way in the box beside it. Only your version is saved and downloaded. Underlined phrases are generic: leave them out of yours."
-msgstr "Drafted by {0} on {1}. Read each paragraph, then write it your way in the box beside it. Only your version is saved and downloaded. Underlined phrases are generic: leave them out of yours."
+msgid "Drafted by {0} on {1}. Read each note, then write the paragraph your way in the box beside it. The AI's wording stays folded: open it only to check a detail. Only your version is saved and downloaded."
+msgstr "Drafted by {0} on {1}. Read each note, then write the paragraph your way in the box beside it. The AI's wording stays folded: open it only to check a detail. Only your version is saved and downloaded."
 
 #: packages/client-core/src/application-list-model.ts
 msgid "Drafting"
@@ -6251,6 +6259,14 @@ msgstr "Move to critique triage"
 #: packages/ui/src/review.tsx
 msgid "Move to the document under review"
 msgstr "Move to the document under review"
+
+#: packages/ui/src/cover-letter-annotated-screen.tsx
+msgid "Move your paragraph {mine} down"
+msgstr "Move your paragraph {mine} down"
+
+#: packages/ui/src/cover-letter-annotated-screen.tsx
+msgid "Move your paragraph {mine} up"
+msgstr "Move your paragraph {mine} up"
 
 #. placeholder {0}: application.name
 #. placeholder {1}: folder.name
@@ -10083,6 +10099,10 @@ msgstr "Show side panel"
 msgid "show summary only"
 msgstr "show summary only"
 
+#: packages/ui/src/cover-letter-annotated-screen.tsx
+msgid "Show the AI's wording"
+msgstr "Show the AI's wording"
+
 #: packages/ui/src/review-end-box.ts
 msgid "Show the choices again"
 msgstr "Show the choices again"
@@ -12613,6 +12633,10 @@ msgstr "Unsupported with the configured route."
 msgid "Unvalidated"
 msgstr "Unvalidated"
 
+#: packages/ui/src/cover-letter-annotated-screen.tsx
+msgid "Up"
+msgstr "Up"
+
 #: packages/ui/src/profile-freshness.ts
 msgid "Up to date with your career evidence"
 msgstr "Up to date with your career evidence"
@@ -13818,8 +13842,8 @@ msgid "Your other applications: {names}."
 msgstr "Your other applications: {names}."
 
 #: packages/ui/src/cover-letter-annotated-screen.tsx
-msgid "Your paragraph {number}"
-msgstr "Your paragraph {number}"
+msgid "Your paragraph {mine}"
+msgstr "Your paragraph {mine}"
 
 #: packages/ui/src/profile-ledger-contradictions.tsx
 #: packages/ui/src/profile-ledger.tsx
