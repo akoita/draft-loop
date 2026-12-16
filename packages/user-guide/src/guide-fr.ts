@@ -158,7 +158,7 @@ export const frenchHelpGuide: HelpGuide = {
       paragraphs: [
         "Vous pouvez connecter Redakloop à ChatGPT ou à l’application Claude et demander simplement, par exemple « liste mes candidatures Redakloop » ou « rédige un CV pour l’offre de designer produit ». L’assistant indique le coût avant de lancer une rédaction et peut la suivre pour vous.",
         "Pour le connecter, ajoutez Redakloop comme connecteur personnalisé dans votre assistant, avec l’adresse https://mcp.redakloop.com/mcp. Dans ChatGPT, ouvrez Plugins, sélectionnez + puis Add custom MCP server. Dans Claude, ouvrez Connecteurs dans ses paramètres puis sélectionnez Ajouter un connecteur personnalisé. Choisissez OAuth si on vous le demande et laissez l’identifiant et le secret du client vides : l’assistant s’enregistre seul et ouvre la page de connexion de Redakloop. Pour Claude Code, une ligne suffit : /plugin install redakloop-hosted --marketplace akoita/draft-loop. Pour Codex : codex mcp add redakloop --url https://mcp.redakloop.com/mcp, puis codex mcp login redakloop.",
-        "Connectez-vous avec votre compte Redakloop et choisissez ce que l’assistant peut faire. Il ne peut jamais valider, exporter ni modifier un brouillon : cela reste entre vos mains, dans Redakloop. Chaque assistant reçoit une limite de dépense mensuelle, que vous changez dans Réglages, Agents. Pour le déconnecter, retirez le connecteur dans votre assistant.",
+        "Connectez-vous avec votre compte Redakloop, ou choisissez Continuer avec Claude pour utiliser votre compte Claude, puis choisissez ce que l’assistant peut faire. Il ne peut jamais valider, exporter ni modifier un brouillon : cela reste entre vos mains, dans Redakloop. Chaque assistant reçoit une limite de dépense mensuelle, que vous changez dans Réglages, Agents. Pour le déconnecter, retirez le connecteur dans votre assistant.",
       ],
       keywords: [
         "ChatGPT",
@@ -197,6 +197,7 @@ export const frenchHelpGuide: HelpGuide = {
         "Redakloop n’enregistre votre contenu qu’après votre consentement, et le garde dans l’UE. Il n’envoie aux fournisseurs de modèles que le contenu dont une étape a besoin.",
         "Marquez une section comme privée pour la garder hors des brouillons et loin des fournisseurs de modèles. Depuis le menu du compte, vous pouvez tout télécharger. Pour supprimer tous vos documents et candidatures, ou votre compte, ouvrez Paramètres du compte dans ce menu : les deux se trouvent dans sa Zone dangereuse et vous demandent d’abord de saisir une confirmation.",
         "Pour vous connecter plus vite, ouvrez Sécurité de connexion dans le menu du compte et configurez une clé d’accès. Après votre mot de passe, votre empreinte, votre visage, votre code PIN ou votre téléphone remplace alors le code à six chiffres. Gardez votre application d’authentification en secours : Essayer une autre méthode passe de l’une à l’autre. Cochez Se souvenir de moi pour rester connecté sur cet appareil jusqu’à 30 jours.",
+        "Vous pouvez aussi vous connecter avec votre compte Claude : choisissez Continuer avec Claude sur la page de connexion. Si votre compte Redakloop utilise la même adresse e-mail, connectez-vous une fois avec votre mot de passe Redakloop pour relier les deux. Redakloop ne reçoit alors que l’identifiant, l’adresse e-mail et le nom de votre compte Claude. Un nouveau compte demande toujours une invitation à la bêta.",
       ],
       keywords: [
         "consentement",
@@ -211,6 +212,7 @@ export const frenchHelpGuide: HelpGuide = {
         "passkey",
         "connexion",
         "authentification",
+        "Continuer avec Claude",
       ],
     },
     {
