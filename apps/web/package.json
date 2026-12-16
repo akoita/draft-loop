@@ -28,6 +28,6 @@
   "devDependencies": {
     "@vitejs/plugin-react": "6.1.1",
     "tsx": "4.23.12",
-    "vite": "8.2.4"
+    "vite": "8.2.6"
   }
 }
