@@ -1,18 +1,3 @@
 # Findings the image scan accepts for now. Each entry names why and expires, so the scan fails
-# again if nobody fixes it.
-vulnerabilities:
-  - id: CVE-2026-102554
-    statement: guava in Keycloak 26.8.2, no Keycloak release ships the fix yet (#2892)
-    expired_at: 2026-12-17
-  - id: CVE-2026-119373
-    statement: sqlite-libs in the Keycloak 26.8.2-3 base image, no Keycloak image ships the fix yet; Keycloak keeps its data in Postgres (#3362)
-    expired_at: 2026-12-15
-  - id: CVE-2026-119379
-    statement: sqlite-libs in the Keycloak 26.8.2-3 base image, no Keycloak image ships the fix yet; Keycloak keeps its data in Postgres (#3362)
-    expired_at: 2026-12-15
-  - id: CVE-2026-119586
-    statement: sqlite-libs in the Keycloak 26.8.2-3 base image, no Keycloak image ships the fix yet; Keycloak keeps its data in Postgres (#3362)
-    expired_at: 2026-12-15
-  - id: CVE-2026-136270
-    statement: glibc in the Keycloak 26.8.2-3 base image, no Keycloak image ships the fix yet (26.8.2-4 checked); it concerns set-user-ID programs run by a local user, and the container runs one unprivileged Keycloak process (#3774)
-    expired_at: 2026-12-18
+# again if nobody fixes it. Keycloak 26.8.3 cleared every earlier entry (#2892, #3362, #3774).
+vulnerabilities: []
