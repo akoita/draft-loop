@@ -17,6 +17,6 @@
     "@electron-forge/shared-types": "7.11.2",
     "electron": "44.10.0",
     "playwright-core": "1.63.0",
-    "vite": "8.2.4"
+    "vite": "8.2.6"
   }
 }
