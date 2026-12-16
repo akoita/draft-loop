@@ -1,0 +1,179 @@
+import type { ArtifactEvidenceReference, DraftArtifact } from "@draft-loop/schemas";
+import type { AccomplishmentLedgerEntry } from "@draft-loop/schemas/accomplishment-ledger";
+import type { CvSelection } from "@draft-loop/schemas/cv-selection";
+
+import { entriesCarriedByDraft } from "./cv-selection-presence.js";
+import { type LedgerEvidenceContext, ledgerEntryEvidence } from "./ledger-entry-evidence.js";
+
+/*
+ * A must-include accomplishment the writer left out is added by code (#3891). The selection chose
+ * it for the job and the draft holds its role, so the only thing missing is the line: it is added
+ * under that role in the accomplishment's own words, with the sources the entry rests on, before
+ * the critic reads the draft. No model call. An entry with no source to cite, or whose role the
+ * draft does not hold, is left to the presence finding. Off unless the setting is `on`, until a
+ * measured review decides.
+ */
+
+export const cvSelectionFillSetting = "DRAFT_LOOP_CV_SELECTION_FILL";
+export const selectionFillCode = "selection-entry-added";
+export const selectionFillBlockPrefix = "selection-added-";
+
+export function cvSelectionFillEnabled(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return env[cvSelectionFillSetting]?.trim().toLowerCase() === "on";
+}
+
+/** What adding one must-include entry needs: its words, its role and what it cites. */
+export interface SelectionFill extends Pick<AccomplishmentLedgerEntry, "id" | "action"> {
+  readonly role?: string | undefined;
+  readonly employer?: string | undefined;
+  readonly evidence: readonly ArtifactEvidenceReference[];
+}
+
+/** The selection's must-include entries with their role and the evidence a line from them cites. */
+export function selectionFills(
+  selection: Pick<CvSelection, "roles" | "items">,
+  entries: readonly AccomplishmentLedgerEntry[],
+  facts: readonly unknown[] = [],
+): readonly SelectionFill[] {
+  // A caller's facts may be a narrow view without sources: only sourced facts can be cited.
+  const sourced = facts.filter(
+    (fact): fact is NonNullable<LedgerEvidenceContext["facts"]>[number] =>
+      typeof fact === "object" && fact !== null && "provenance" in fact && "id" in fact,
+  );
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  const roles = new Map(selection.roles.map((role) => [role.subjectId, role]));
+  return selection.items.flatMap((item) => {
+    const entry = item.tier === "must-include" ? byId.get(item.entryId) : undefined;
+    if (entry === undefined) return [];
+    const role = roles.get(item.subjectId);
+    return [
+      {
+        id: entry.id,
+        action: entry.action,
+        role: role?.role,
+        employer: role?.employer,
+        evidence: ledgerEntryEvidence(entry, { entries, facts: sourced }),
+      },
+    ];
+  });
+}
+
+const legalSuffixes = new Set(["sa", "sas", "sasu", "sarl", "inc", "ltd", "llc", "gmbh", "corp"]);
+
+function words(text: string): string[] {
+  return (
+    text
+      .normalize("NFKD")
+      .replace(/\p{M}/gu, "")
+      .toLowerCase()
+      .match(/[\p{L}\p{N}]+/gu) ?? []
+  );
+}
+
+/** The words that name a fill's role in the draft: its employer's, else its title's. */
+function nameWords(fill: SelectionFill): readonly string[] {
+  const all = words(fill.employer ?? fill.role ?? "");
+  const kept = all.filter((word) => !legalSuffixes.has(word));
+  return kept.length === 0 ? all : kept;
+}
+
+type Block = DraftArtifact["sections"][number]["blocks"][number];
+
+/** The last line of the role a fill belongs to: its header, then every line to the next role. */
+function roleLastBlock(blocks: readonly Block[], fill: SelectionFill): Block | undefined {
+  const wanted = nameWords(fill);
+  if (wanted.length === 0) return undefined;
+  const header = blocks.findIndex((block) => {
+    if (block.type === "bullet") return false;
+    const held = new Set(words(block.text));
+    return wanted.every((word) => held.has(word));
+  });
+  if (header < 0) return undefined;
+  let last = header;
+  let bullets = 0;
+  for (let index = header + 1; index < blocks.length; index += 1) {
+    const block = blocks[index] as Block;
+    // A paragraph right under the header introduces the role; one after a bullet opens the next.
+    if (block.type !== "bullet" && bullets > 0) break;
+    if (block.type === "bullet") bullets += 1;
+    last = index;
+  }
+  return blocks[last];
+}
+
+const blockId = (entryId: string) =>
+  `${selectionFillBlockPrefix}${entryId.replace(/[^A-Za-z0-9-]+/gu, "-")}`;
+
+export interface SelectionFillResult {
+  readonly artifact: DraftArtifact;
+  /** The entries added, in the order given. */
+  readonly added: readonly SelectionFill[];
+}
+
+/** The draft with every missing must-include entry that can be placed and cited added to it. */
+export function fillMissingSelectionEntries(
+  artifact: DraftArtifact,
+  fills: readonly SelectionFill[],
+): SelectionFillResult {
+  const carried = entriesCarriedByDraft(
+    fills.map(({ id, action }) => ({ id, action })),
+    artifact,
+  );
+  const existing = new Set(
+    artifact.sections.flatMap((section) => section.blocks.map((block) => block.id)),
+  );
+  const after = new Map<string, SelectionFill[]>();
+  const added: SelectionFill[] = [];
+  for (const fill of fills) {
+    if (carried.has(fill.id) || fill.evidence.length === 0 || existing.has(blockId(fill.id)))
+      continue;
+    if (fill.action.value.trim() === "") continue;
+    for (const section of artifact.sections) {
+      if (section.kind !== "experience") continue;
+      const last = roleLastBlock(section.blocks, fill);
+      if (last === undefined) continue;
+      after.set(last.id, [...(after.get(last.id) ?? []), fill]);
+      added.push(fill);
+      break;
+    }
+  }
+  if (added.length === 0) return { artifact, added };
+  const claims: DraftArtifact["claims"] = [];
+  const sections = artifact.sections.map((section) => ({
+    ...section,
+    blocks: section.blocks.flatMap((block) => [
+      block,
+      ...(after.get(block.id) ?? []).map((fill) => {
+        const id = blockId(fill.id);
+        const text = fill.action.value.trim();
+        claims.push({
+          id: `claim-${id}`,
+          text,
+          sectionId: section.id,
+          blockId: id,
+          substantive: true,
+          status: "unverified",
+          evidence: [...fill.evidence],
+        });
+        return { id, type: "bullet" as const, text, claimIds: [`claim-${id}`] };
+      }),
+    ]),
+  }));
+  return { artifact: { ...artifact, sections, claims: [...artifact.claims, ...claims] }, added };
+}
+
+/** One warning that tells the person which lines the app added, so they can reword or cut them. */
+export function selectionFillFindings(added: readonly SelectionFill[]) {
+  if (added.length === 0) return [];
+  const count = added.length;
+  return [
+    {
+      code: selectionFillCode,
+      category: "coverage" as const,
+      severity: "warning" as const,
+      message: `The writer left out ${count} accomplishment${count === 1 ? "" : "s"} selected as must-include for this job. ${count === 1 ? "It was" : "They were"} added under ${count === 1 ? "its role" : "their roles"} in the words of your career profile: ${added.map(({ action }) => `"${action.value.trim()}"`).join("; ")}. Reword or remove ${count === 1 ? "it" : "them"} in the draft if needed.`,
+    },
+  ];
+}

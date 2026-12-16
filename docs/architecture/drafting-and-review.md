@@ -119,6 +119,14 @@ has room for, listed strongest first:
   as years of experience, counts for little and never keeps an entry.
 - **A listed role left empty** keeps its two best matches.
 
+With `DRAFT_LOOP_CV_SELECTION_FILL=on` as well, the author step adds each
+must-include entry its draft leaves out
+(`packages/application/src/cv-selection-fill.ts`). The line goes under the
+entry's role in the accomplishment's own words, and its claim cites the sources
+the entry rests on. One warning lists the added lines. An entry with nothing to
+cite, or whose role the draft does not hold, keeps its blocking finding. No
+model call. It is off by default until a measured review decides.
+
 A run pins the profile version its start names. A start that names none, such
 as an agent's or a new review of an application already reviewed, pins the
 workspace's newest reviewed version (#3814, `apps/api/src/run-start-profile.ts`).

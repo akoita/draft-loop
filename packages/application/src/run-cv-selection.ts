@@ -16,6 +16,7 @@ import type {
   MustIncludeEntry,
 } from "./cv-selection-author-input.js";
 import { computeCvSelection } from "./cv-selection-compute.js";
+import type { SelectionFill } from "./cv-selection-fill.js";
 import type { RequirementEvidenceMapUnavailableReason } from "./requirement-evidence-map.js";
 import {
   type CvSelectionInputs,
@@ -72,6 +73,8 @@ export interface RunCvSelectionHook {
   readonly mustInclude: (runId: string) => readonly MustIncludeEntry[] | undefined;
   /** Every kept entry of that selection, for the thin-draft comparison (#3573). */
   readonly kept: (runId: string) => readonly MustIncludeEntry[] | undefined;
+  /** The must-include entries ready to be added to a draft that lacks them (#3891). */
+  readonly fills?: (runId: string) => readonly SelectionFill[] | undefined;
   /** The ledger's entries the CV may use, for omission identity (#3581). */
   readonly ledgerEntries: (runId: string) => readonly LedgerOmissionEntry[] | undefined;
   /** The selection and its entries, for the plan's own view of it (#3792). */
@@ -149,7 +152,7 @@ async function selectForRun(
   return {
     record: { status: "selected", selection: computed.selection },
     ...(computed.billed === undefined ? {} : { bill: computed.billed }),
-    inputs: cvSelectionInputs(computed.selection, ledger.entries),
+    inputs: cvSelectionInputs(computed.selection, ledger.entries, facts),
   };
 }
 
@@ -241,6 +244,7 @@ export function runCvSelectionHook(
     forAuthor: (runId) => inputs.get(runId)?.author,
     mustInclude: (runId) => inputs.get(runId)?.mustInclude,
     kept: (runId) => inputs.get(runId)?.kept,
+    fills: (runId) => inputs.get(runId)?.fills,
     ledgerEntries: (runId) => inputs.get(runId)?.ledgerEntries,
     forPlan: (runId) => inputs.get(runId)?.plan,
     select: (runId, call, signal) => {

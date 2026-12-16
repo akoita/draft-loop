@@ -1,0 +1,171 @@
+import type { DraftArtifact } from "@draft-loop/schemas";
+import type { AccomplishmentLedgerEntry } from "@draft-loop/schemas/accomplishment-ledger";
+import { describe, expect, it } from "vitest";
+
+import {
+  cvSelectionFillEnabled,
+  fillMissingSelectionEntries,
+  type SelectionFill,
+  selectionFillFindings,
+  selectionFills,
+} from "./cv-selection-fill.js";
+
+// Fictional accomplishments, roles and drafts only.
+const source = {
+  storeId: "store-1",
+  knowledgeBaseId: "kb-1",
+  sourceId: "source-1",
+  versionId: "version-1",
+  kind: "candidate-provided" as const,
+};
+const entry = (id: string, subjectId: string, value: string, excerpt?: string) =>
+  ({
+    id,
+    subjectId,
+    roleFactIds: [],
+    action:
+      excerpt === undefined
+        ? { basis: "inferred", value, readsFrom: { entryIds: [], factIds: [] } }
+        : { basis: "quoted", value, excerpt, source },
+    part: { basis: "inferred", value: "owned", readsFrom: { entryIds: [], factIds: [] } },
+    scale: null,
+    outcome: null,
+    consequence: null,
+    skills: [],
+    strength: "no-outcome",
+  }) as unknown as AccomplishmentLedgerEntry;
+
+const block = (id: string, type: "paragraph" | "bullet", text: string) => ({
+  id,
+  type,
+  text,
+  claimIds: [],
+});
+const draft = {
+  id: "artifact-1",
+  sections: [
+    {
+      id: "summary",
+      kind: "summary",
+      title: "Summary",
+      blocks: [block("s1", "paragraph", "An engineer.")],
+    },
+    {
+      id: "experience",
+      kind: "experience",
+      title: "Experience",
+      blocks: [
+        block("r1", "paragraph", "Staff Engineer | Example Ledger | 2022 to present"),
+        block("r1intro", "paragraph", "Platform work for the settlement team."),
+        block("r1b1", "bullet", "Designed the payment ledger service for settlements."),
+        block("r2", "paragraph", "Engineer, Sample Freight SAS"),
+        block("r2b1", "bullet", "Automated the nightly release pipelines."),
+        block("loose", "paragraph", "Skills: Go, SQL."),
+      ],
+    },
+  ],
+  claims: [],
+} as unknown as DraftArtifact;
+
+const fill = (id: string, value: string, employer: string | undefined, cited = true) =>
+  ({
+    id,
+    action: { basis: "inferred", value, readsFrom: {} },
+    employer,
+    evidence: cited ? [{ sourcePath: "career-profile/source/source-1", excerpt: "A quote." }] : [],
+  }) as unknown as SelectionFill;
+
+describe("selectionFills", () => {
+  it("gives each must-include entry its role and the evidence its line cites", () => {
+    const fills = selectionFills(
+      {
+        roles: [{ subjectId: "sub-1", role: "Engineer", employer: "Sample Freight SAS" }],
+        items: [
+          { entryId: "a", subjectId: "sub-1", tier: "must-include" },
+          { entryId: "b", subjectId: "sub-1", tier: "should-include" },
+          { entryId: "gone", subjectId: "sub-1", tier: "must-include" },
+        ],
+      } as never,
+      [
+        entry("a", "sub-1", "Mentored four junior engineers", "I mentored four juniors."),
+        entry("b", "sub-1", "Wrote the on-call guide"),
+      ],
+    );
+    expect(fills).toHaveLength(1);
+    expect(fills[0]).toMatchObject({ id: "a", employer: "Sample Freight SAS", role: "Engineer" });
+    expect(fills[0]?.evidence).toEqual([
+      {
+        sourcePath: "career-profile/source/source-1",
+        locator: "version:version-1",
+        excerpt: "I mentored four juniors.",
+      },
+    ]);
+  });
+});
+
+describe("fillMissingSelectionEntries (#3891)", () => {
+  it("adds a missing entry after the last line of its role, with a cited unverified claim", () => {
+    const { artifact, added } = fillMissingSelectionEntries(draft, [
+      fill("e:1", "Mentored four junior engineers", "Sample Freight SAS"),
+      fill("e2", "Migrated the reporting warehouse", "Example Ledger"),
+    ]);
+    expect(added.map(({ id }) => id)).toEqual(["e:1", "e2"]);
+    expect(artifact.sections[1]?.blocks.map(({ id }) => id)).toEqual([
+      "r1",
+      "r1intro",
+      "r1b1",
+      "selection-added-e2",
+      "r2",
+      "r2b1",
+      "selection-added-e-1",
+      "loose",
+    ]);
+    expect(artifact.claims).toEqual([
+      expect.objectContaining({
+        id: "claim-selection-added-e2",
+        blockId: "selection-added-e2",
+        sectionId: "experience",
+        substantive: true,
+        status: "unverified",
+        text: "Migrated the reporting warehouse",
+      }),
+      expect.objectContaining({ id: "claim-selection-added-e-1" }),
+    ]);
+    expect(artifact.claims[0]?.evidence).toHaveLength(1);
+  });
+
+  it("leaves a draft that carries the entry, an uncited entry and an absent role alone", () => {
+    const result = fillMissingSelectionEntries(draft, [
+      fill("carried", "Designed the payment ledger service", "Example Ledger"),
+      fill("uncited", "Mentored four junior engineers", "Sample Freight", false),
+      fill("no-role", "Negotiated vendor hosting contracts", "Unrelated Bakery"),
+      fill("unnamed", "Published quarterly reliability reviews", undefined),
+    ]);
+    expect(result.added).toEqual([]);
+    expect(result.artifact).toBe(draft);
+  });
+
+  it("adds an entry once when run again on its own result", () => {
+    const fills = [fill("e2", "Migrated the reporting warehouse", "Example Ledger")];
+    const once = fillMissingSelectionEntries(draft, fills);
+    expect(fillMissingSelectionEntries(once.artifact, fills).added).toEqual([]);
+  });
+});
+
+describe("selectionFillFindings", () => {
+  it("tells the person which lines were added, as one warning", () => {
+    expect(selectionFillFindings([])).toEqual([]);
+    const [finding] = selectionFillFindings([
+      fill("e2", "Migrated the reporting warehouse", "Example Ledger"),
+    ]);
+    expect(finding).toMatchObject({ code: "selection-entry-added", severity: "warning" });
+    expect(finding?.message).toContain('"Migrated the reporting warehouse"');
+  });
+});
+
+describe("cvSelectionFillEnabled", () => {
+  it("is on only when the setting says on", () => {
+    expect(cvSelectionFillEnabled({})).toBe(false);
+    expect(cvSelectionFillEnabled({ DRAFT_LOOP_CV_SELECTION_FILL: " On " })).toBe(true);
+  });
+});
