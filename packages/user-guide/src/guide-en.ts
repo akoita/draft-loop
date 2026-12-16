@@ -133,7 +133,7 @@ export const englishHelpGuide: HelpGuide = {
       paragraphs: [
         'You can connect Redakloop to ChatGPT or the Claude app and ask in plain words, such as "list my Redakloop applications" or "draft a CV for the product designer job". The assistant shows the cost before it starts a run and can follow it for you.',
         "To connect, add Redakloop as a custom connector in your assistant with the address https://mcp.redakloop.com/mcp. In ChatGPT, open Plugins, select + and then Add custom MCP server. In Claude, open Connectors in its settings and select Add custom connector. Choose OAuth if asked and leave the client ID and secret empty: the assistant registers itself and opens the Redakloop sign-in page. For Claude Code, one line is enough: /plugin install redakloop-hosted --marketplace akoita/draft-loop. For Codex: codex mcp add redakloop --url https://mcp.redakloop.com/mcp, then codex mcp login redakloop.",
-        "Sign in with your Redakloop account and choose what the assistant may do. It can never approve, export or edit a draft: those stay with you, in Redakloop. Each assistant gets a monthly spending limit, which you change in Settings, Agents. To disconnect it, remove the connector in your assistant.",
+        "Sign in with your Redakloop account, or choose Continue with Claude to use your Claude account, then choose what the assistant may do. It can never approve, export or edit a draft: those stay with you, in Redakloop. Each assistant gets a monthly spending limit, which you change in Settings, Agents. To disconnect it, remove the connector in your assistant.",
       ],
       keywords: [
         "ChatGPT",
@@ -162,6 +162,7 @@ export const englishHelpGuide: HelpGuide = {
         "Redakloop stores your material only after you give consent, and keeps it in the EU. It sends model providers only the material a step needs.",
         "Mark a section as private to keep it out of drafts and away from model providers. From the account menu you can download everything. To delete all your documents and applications, or your account, open Account settings in that menu: both sit in its Danger zone and ask you to type a confirmation first.",
         "To sign in faster, open Sign-in security in the account menu and set up a passkey. After your password, your fingerprint, face, PIN or phone then replaces the six-digit code. Keep your authenticator app as a backup: Try another way switches between them. Tick Remember me to stay signed in on that device for up to 30 days.",
+        "You can also sign in with your Claude account: choose Continue with Claude on the sign-in page. If your Redakloop account uses the same email address, sign in once with your Redakloop password to link the two. Redakloop then receives only your Claude account's identifier, email address and name. A new account still needs a beta invite.",
       ],
       keywords: [
         "consent",
@@ -176,6 +177,7 @@ export const englishHelpGuide: HelpGuide = {
         "sign in",
         "authenticator",
         "two-factor",
+        "Continue with Claude",
       ],
     },
     {

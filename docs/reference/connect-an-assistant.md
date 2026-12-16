@@ -29,7 +29,9 @@ flowchart LR
 
    Choose OAuth if asked, and leave the client ID and secret empty.
 
-2. Sign in with your Redakloop account. The assistant never sees your password.
+2. Sign in with your Redakloop account, or choose **Continue with Claude**
+   ([Sign in with Claude](sign-in-with-claude.md)). The assistant never sees
+   your password.
 3. Choose what the assistant may do. Each choice is a permission below.
 4. Ask in plain words, such as "list my job applications in Redakloop".
 
