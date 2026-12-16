@@ -115,7 +115,7 @@ describe("accomplishments corrected inside the review (#3869)", () => {
     expect(added).toContain("Added to the draft as your own line.");
   });
 
-  it("shows the role the line goes under and a line the draft already has (#3890)", () => {
+  it("shows the role the line goes under and a line the draft already has (#3889)", () => {
     const html = renderToStaticMarkup(
       <ReviewAccomplishmentsPanel
         line="Built a supervision interface for the nightly batch jobs"

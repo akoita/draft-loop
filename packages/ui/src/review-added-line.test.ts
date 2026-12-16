@@ -58,7 +58,7 @@ describe("addedLineAnchor", () => {
   });
 });
 
-describe("a draft whose roles are loosely laid out (#3890)", () => {
+describe("a draft whose roles are loosely laid out (#3889)", () => {
   const loose: readonly ReviewSection[] = [
     {
       id: "experience",

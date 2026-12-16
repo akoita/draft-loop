@@ -171,7 +171,7 @@ const shortHeader = (header: string): string =>
 
 /**
  * Adds the entry to the draft as a line (#3877). The role it goes under is shown and can be
- * changed before adding (#3890): a draft's headers are not always clear enough to pick it alone.
+ * changed before adding (#3889): a draft's headers are not always clear enough to pick it alone.
  */
 function AddLineControl({
   added,

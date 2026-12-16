@@ -1,7 +1,7 @@
 import type { ReviewSection } from "./model.js";
 
 /**
- * Where a line added from an accomplishment goes in the draft (#3877, #3890). A role of the
+ * Where a line added from an accomplishment goes in the draft (#3877, #3889). A role of the
  * Experience section starts at a paragraph and runs through its bullets to the next paragraph
  * that follows a bullet; a paragraph right under the header is the role's introduction, not a new
  * role. The line follows the role's last line. The role is the one the entry most likely belongs
