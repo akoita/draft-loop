@@ -466,12 +466,6 @@ msgstr ""
 msgid "{0} of {1} seats used, {2} invites not used yet, {3} left."
 msgstr ""
 
-#. placeholder {0}: share.ownWords
-#. placeholder {1}: share.words
-#: packages/ui/src/cover-letter-annotated-screen.tsx
-msgid "{0} of {1} words. Five words in a row taken from the draft count as copied."
-msgstr ""
-
 #. placeholder {0}: requirements.covered
 #. placeholder {1}: responsibilities.covered
 #: packages/ui/src/coverage-kinds.ts
@@ -5253,10 +5247,6 @@ msgstr ""
 
 #: packages/ui/src/knowledge.tsx
 msgid "In use"
-msgstr ""
-
-#: packages/ui/src/cover-letter-annotated-screen.tsx
-msgid "In your own words: {percent}%"
 msgstr ""
 
 #: packages/ui/src/draft-version-actions.tsx
@@ -13335,6 +13325,10 @@ msgstr ""
 msgid "Write a reply first."
 msgstr ""
 
+#: packages/ui/src/cover-letter-annotated-screen.tsx
+msgid "Write each paragraph from the notes, not by editing the draft's sentences. A model's sentences reworded one by one keep its structure and can still be spotted."
+msgstr ""
+
 #: packages/ui/src/application-language.tsx
 msgid "Write in {label}"
 msgstr ""
@@ -13389,10 +13383,6 @@ msgstr ""
 
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Write your letter here, in your own words."
-msgstr ""
-
-#: packages/ui/src/cover-letter-annotated-screen.tsx
-msgid "Write your version in the boxes. A meter here shows how much of it is in your own words."
 msgstr ""
 
 #: packages/ui/src/model-profile-budget.tsx

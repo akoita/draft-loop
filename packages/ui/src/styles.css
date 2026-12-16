@@ -12945,21 +12945,6 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   gap: var(--space-2);
 }
 
-.cover-letter-annotated-meter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-.cover-letter-annotated-meter meter {
-  flex: 1 1 8rem;
-  max-width: 16rem;
-  height: 0.75rem;
-}
-
 .cover-letter-annotated [role="alert"] {
   color: var(--red);
 }

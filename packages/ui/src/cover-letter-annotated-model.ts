@@ -190,54 +190,6 @@ export function annotatedSegments(text: string): AnnotatedSegment[] {
   return segments;
 }
 
-/** How many words in a row the person must share with the draft for them to count as copied. */
-export const copiedRunWords = 5;
-
-function meterWords(text: string): string[] {
-  return (
-    text
-      .toLowerCase()
-      .replaceAll("’", "'")
-      .match(/[\p{L}\p{N}]+(?:['-][\p{L}\p{N}]+)*/gu) ?? []
-  );
-}
-
-export interface OwnWordsShare {
-  /** The words in the person's version. */
-  readonly words: number;
-  /** The ones not inside a run of `copiedRunWords` words that the draft also has. */
-  readonly ownWords: number;
-  /** ownWords / words, from 0 to 1. */
-  readonly share: number;
-}
-
-/**
- * The share of the person's words not copied from the draft: a word is copied when it sits in a
- * run of five words in a row that the draft also has, case and punctuation aside. Undefined
- * before the person writes a word.
- */
-export function ownWordsShare(own: string, draft: string): OwnWordsShare | undefined {
-  const words = meterWords(own);
-  if (words.length === 0) return undefined;
-  const source = meterWords(draft);
-  const runs = new Set<string>();
-  for (let start = 0; start + copiedRunWords <= source.length; start += 1) {
-    runs.add(source.slice(start, start + copiedRunWords).join(" "));
-  }
-  const copied = new Array<boolean>(words.length).fill(false);
-  for (let start = 0; start + copiedRunWords <= words.length; start += 1) {
-    if (!runs.has(words.slice(start, start + copiedRunWords).join(" "))) continue;
-    for (let index = start; index < start + copiedRunWords; index += 1) copied[index] = true;
-  }
-  const ownWords = copied.filter((isCopied) => !isCopied).length;
-  return { words: words.length, ownWords, share: ownWords / words.length };
-}
-
-/** The draft's whole text, for the meter. */
-export function annotatedDraftText(draft: AnnotatedDraftView): string {
-  return draft.paragraphs.map((paragraph) => paragraph.text).join("\n\n");
-}
-
 /** The person's letter: each rewrite box's paragraphs, empty boxes left out. */
 export function rewriteParagraphs(rewrites: readonly string[]): string[] {
   return rewrites.flatMap(letterParagraphs);

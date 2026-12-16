@@ -81,11 +81,12 @@ describe("the annotated draft screen", () => {
     expect(html).toContain("Say this your way");
     expect(html).toContain('<mark class="cover-letter-annotated-generic">passionate about</mark>');
     expect(html).toContain("<dt>Generic phrases</dt><dd>“passionate about”</dd>");
-    expect(html).toContain("A meter here shows how much of it is in your own words.");
+    expect(html).toContain("Write each paragraph from the notes, not by editing the draft");
+    expect(html).not.toContain("<meter");
     expect(html).toMatch(/disabled="">Save my letter/);
   });
 
-  it("measures the person's own words and flags generic phrases in their box", () => {
+  it("flags generic phrases in the person's box and shows no own-words score", () => {
     const html = render({
       rewrites: [
         "Your new office is close to home, and I am thrilled to apply.",
@@ -93,8 +94,8 @@ describe("the annotated draft screen", () => {
         "",
       ],
     });
-    expect(html).toContain("In your own words: ");
-    expect(html).toContain("<meter");
+    expect(html).not.toContain("In your own words");
+    expect(html).not.toContain("<meter");
     expect(html).toContain("Generic in yours: “I am thrilled to”");
     expect(html).toContain("Not saved yet");
     expect(html).not.toMatch(/disabled="">Save my letter/);

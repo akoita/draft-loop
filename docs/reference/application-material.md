@@ -599,14 +599,15 @@ The second choice (#3281) shows a letter a model drafted, paragraph by
 paragraph, beside a column where the candidate writes their own version. Only
 that column is saved and downloaded, so the screen asks for no risk choice:
 the drafted letter is a reference, never saved as theirs or downloaded from
-here. The screen is `packages/ui/src/cover-letter-annotated-screen.tsx`.
+here. It shows no own-words score (#3884): model sentences reworded one by
+one keep the model's structure, so the screen asks the candidate to write from
+the notes instead. The screen is `packages/ui/src/cover-letter-annotated-screen.tsx`.
 
 ```mermaid
 flowchart LR
   load["Newest drafted letter"] -->|none yet| prepare["Prepare the annotated draft: one draft call"]
   prepare --> rows
   load --> rows["Each paragraph: note, underlines, your box"]
-  rows --> meter["In your own words: share"]
   rows --> save["Save my letter: written_by candidate"]
   save --> download["Download Word or PDF, no confirm"]
 ```
@@ -617,7 +618,6 @@ flowchart LR
 | Which fact backs it | The paragraph's citations: career facts, then employer facts                                  |
 | Say this your way | A fixed English and French prompt for the paragraph's role                                      |
 | Underlines        | The writing check's stock phrases and Check my letter's empty superlatives, as whole words      |
-| Meter             | Share of the candidate's words outside any five-word run the draft also has                     |
 
 - **Drafting.** With no drafted letter yet, **Prepare the annotated draft**
   drafts one on the candidate's press, through the material route with
