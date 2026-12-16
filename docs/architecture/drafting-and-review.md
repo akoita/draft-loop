@@ -120,11 +120,12 @@ has room for, listed strongest first:
 - **A listed role left empty** keeps its two best matches.
 
 With `DRAFT_LOOP_CV_SELECTION_FILL=on` as well, the author step adds each
-must-include entry its draft leaves out
+chosen entry its draft leaves out, must-include entries first
 (`packages/application/src/cv-selection-fill.ts`). The line goes under the
 entry's role in the accomplishment's own words, and its claim cites the sources
 the entry rests on. One warning lists the added lines. An entry with nothing to
-cite, or whose role the draft does not hold, keeps its blocking finding. No
+cite, or whose role the draft does not hold, keeps its finding. A resumed
+step reads the profile's facts again, so its lines stay cited. No
 model call. It is off by default until a measured review decides.
 
 The same setting restores a dated role the draft leaves out of Experience

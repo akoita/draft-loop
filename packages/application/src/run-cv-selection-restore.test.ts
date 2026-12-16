@@ -83,6 +83,8 @@ const snapshot = (
   author: hook.forAuthor(runId),
   mustInclude: hook.mustInclude(runId),
   kept: hook.kept(runId),
+  // The same fills, evidence included, since the resumed worker reads the facts again (#3895).
+  fills: hook.fills?.(runId),
   ledgerEntries: hook.ledgerEntries(runId),
 });
 
