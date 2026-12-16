@@ -109,6 +109,41 @@ function roleLastBlock(blocks: readonly Block[], fill: SelectionFill): Block | u
   return blocks[last];
 }
 
+/** Product, tool and version names of a text: words with a capital or a digit, past the first. */
+function names(text: string): Set<string> {
+  const tokens = text.normalize("NFKD").match(/[\p{L}\p{N}][\p{L}\p{N}.+#-]*/gu) ?? [];
+  return new Set(
+    tokens
+      .slice(1)
+      .filter((token) => token.length >= 3 && /[\p{Lu}\p{N}]/u.test(token))
+      .map((token) => token.toLowerCase().replace(/[.-]+$/u, "")),
+  );
+}
+
+const hostKinds = new Set(["experience", "projects"]);
+
+/**
+ * Where a line with no role header goes (#3899): after the group of lines that shares the most
+ * names with it, at least two; failing that, at the end of the Projects section.
+ */
+function contentHost(sections: DraftArtifact["sections"], fill: SelectionFill): Block | undefined {
+  const wanted = names(fill.action.value);
+  let best: { readonly block: Block; readonly shared: number } | undefined;
+  for (const section of sections) {
+    if (!hostKinds.has(section.kind)) continue;
+    section.blocks.forEach((block, index) => {
+      const held = names(block.text);
+      const shared = [...wanted].filter((name) => held.has(name)).length;
+      if (shared < 2 || (best !== undefined && shared <= best.shared)) return;
+      let last = index;
+      while (section.blocks[last + 1]?.type === "bullet") last += 1;
+      best = { block: section.blocks[last] as Block, shared };
+    });
+  }
+  if (best !== undefined) return best.block;
+  return sections.find((section) => section.kind === "projects")?.blocks.at(-1);
+}
+
 const blockId = (entryId: string) =>
   `${selectionFillBlockPrefix}${entryId.replace(/[^A-Za-z0-9-]+/gu, "-")}`;
 
@@ -136,14 +171,14 @@ export function fillMissingSelectionEntries(
     if (carried.has(fill.id) || fill.evidence.length === 0 || existing.has(blockId(fill.id)))
       continue;
     if (fill.action.value.trim() === "") continue;
-    for (const section of artifact.sections) {
-      if (section.kind !== "experience") continue;
-      const last = roleLastBlock(section.blocks, fill);
-      if (last === undefined) continue;
-      after.set(last.id, [...(after.get(last.id) ?? []), fill]);
-      added.push(fill);
-      break;
-    }
+    const last =
+      artifact.sections
+        .filter((section) => section.kind === "experience")
+        .map((section) => roleLastBlock(section.blocks, fill))
+        .find((block) => block !== undefined) ?? contentHost(artifact.sections, fill);
+    if (last === undefined) continue;
+    after.set(last.id, [...(after.get(last.id) ?? []), fill]);
+    added.push(fill);
   }
   if (added.length === 0) return { artifact, added };
   const claims: DraftArtifact["claims"] = [];
@@ -179,7 +214,7 @@ export function selectionFillFindings(added: readonly SelectionFill[]) {
       code: selectionFillCode,
       category: "coverage" as const,
       severity: "warning" as const,
-      message: `The writer left out ${count} accomplishment${count === 1 ? "" : "s"} selected for this job. ${count === 1 ? "It was" : "They were"} added under ${count === 1 ? "its role" : "their roles"} in the words of your career profile: ${added.map(({ action }) => `"${action.value.trim()}"`).join("; ")}. Reword or remove ${count === 1 ? "it" : "them"} in the draft if needed.`,
+      message: `The writer left out ${count} accomplishment${count === 1 ? "" : "s"} selected for this job. ${count === 1 ? "It was" : "They were"} added where ${count === 1 ? "it belongs" : "they belong"} in the words of your career profile: ${added.map(({ action }) => `"${action.value.trim()}"`).join("; ")}. Reword or remove ${count === 1 ? "it" : "them"} in the draft if needed.`,
     },
   ];
 }
