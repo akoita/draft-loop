@@ -17,5 +17,7 @@ data
 docs
 # The self-hosted stack's key files and settings; its scripts are mounted, never copied.
 deploy
-# The Keycloak image copies its theme (deploy/keycloak/Dockerfile).
+# The Keycloak image copies its theme and builds its provider (deploy/keycloak/Dockerfile).
 !deploy/keycloak/themes
+!deploy/keycloak/providers
+deploy/keycloak/providers/*/target

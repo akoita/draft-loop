@@ -1,8 +1,9 @@
 # The hosted service's Keycloak image
 
 For whoever deploys or changes sign-in. The image is stock Keycloak with its
-build options baked in and Redakloop's theme, `draftloop`, in
-`themes/draftloop`. It holds no realm, secret or setting.
+build options baked in, Redakloop's theme, `draftloop`, in
+`themes/draftloop`, and one provider, `providers/idp-hint`. It holds no
+realm, secret or setting.
 
 ## What the theme changes
 
@@ -48,3 +49,27 @@ lacks sends no themed mail.
 The email arrives in the catcher; its link walks the three pages above. A
 page that still shows Keycloak's words means the realm does not name the
 theme, or the browser's language is neither English nor French.
+
+## Sign in with Claude: the `idp_hint` provider
+
+When a person connects our connector in Claude and picks **Continue with
+Claude**, Claude adds `idp_hint=claude` to the authorization request
+([Anthropic's guide](https://platform.claude.com/docs/en/manage-claude/oauth-apps/sign-in-from-your-connector)).
+Keycloak reads only its own `kc_idp_hint`, so the provider
+`redakloop-idp-hint` ("Redakloop idp_hint redirector" in the flow editor)
+reads Claude's parameter instead.
+
+| Request                                | What happens                              |
+| -------------------------------------- | ----------------------------------------- |
+| `idp_hint` names an allowed provider   | Straight to that provider, once           |
+| Same request back at the sign-in page  | The sign-in page, so a cancel never loops |
+| No hint, or a provider not on the list | The sign-in page                          |
+| Provider missing or disabled           | The sign-in page                          |
+
+The allowed list is the authenticator's **Allowed providers** setting,
+`claude` by default. The realm settings put the step in the browser flow,
+after the session cookie and before the sign-in form, and add the `claude`
+identity provider only where its secret exists.
+
+The image build runs the provider's tests. To run them alone:
+`mvn -f deploy/keycloak/providers/idp-hint/pom.xml package` (Java 21).
