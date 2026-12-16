@@ -29,7 +29,7 @@
   border-radius: calc(8em / 14);
   background: var(--claude-button-fill);
   font:
-    500 0.875rem/1.4286 ui-sans-serif,
+    500 0.875rem / 1.4286 ui-sans-serif,
     system-ui,
     -apple-system,
     "Segoe UI",
