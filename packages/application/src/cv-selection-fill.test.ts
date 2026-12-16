@@ -145,6 +145,45 @@ describe("fillMissingSelectionEntries (#3891)", () => {
     expect(result.artifact).toBe(draft);
   });
 
+  it("places project work with no role by the names it shares, else in Projects (#3905)", () => {
+    const withProjects = {
+      ...draft,
+      sections: [
+        ...draft.sections,
+        {
+          id: "projects",
+          kind: "projects",
+          title: "Projects",
+          blocks: [
+            block("p1", "paragraph", "Sample Router: an agent runtime on Example ADK 2.0"),
+            block("p1b1", "bullet", "Wrote the budget guardrail."),
+            block("p2", "paragraph", "Sample Atlas"),
+            block("p2b1", "bullet", "Drew the maps."),
+          ],
+        },
+      ],
+    } as unknown as DraftArtifact;
+    const { artifact, added } = fillMissingSelectionEntries(withProjects, [
+      fill("named", "Built a Python layer on Example ADK 2.0 with specialist agents", undefined),
+      fill("plain", "Wrote the contributor handbook", undefined),
+    ]);
+    expect(added.map(({ id }) => id)).toEqual(["named", "plain"]);
+    expect(artifact.sections[2]?.blocks.map(({ id }) => id)).toEqual([
+      "p1",
+      "p1b1",
+      "selection-added-named",
+      "p2",
+      "p2b1",
+      "selection-added-plain",
+    ]);
+    // Without a Projects section and without shared names, the finding keeps the entry.
+    expect(
+      fillMissingSelectionEntries(draft, [
+        fill("plain", "Wrote the contributor handbook", undefined),
+      ]).added,
+    ).toEqual([]);
+  });
+
   it("adds an entry once when run again on its own result", () => {
     const fills = [fill("e2", "Migrated the reporting warehouse", "Example Ledger")];
     const once = fillMissingSelectionEntries(draft, fills);
