@@ -76,7 +76,7 @@ const fill = (id: string, value: string, employer: string | undefined, cited = t
   }) as unknown as SelectionFill;
 
 describe("selectionFills", () => {
-  it("gives each must-include entry its role and the evidence its line cites", () => {
+  it("gives each chosen entry, must-include first, its role and the evidence its line cites", () => {
     const fills = selectionFills(
       {
         roles: [{ subjectId: "sub-1", role: "Engineer", employer: "Sample Freight SAS" }],
@@ -91,7 +91,7 @@ describe("selectionFills", () => {
         entry("b", "sub-1", "Wrote the on-call guide"),
       ],
     );
-    expect(fills).toHaveLength(1);
+    expect(fills.map(({ id }) => id)).toEqual(["a", "b"]);
     expect(fills[0]).toMatchObject({ id: "a", employer: "Sample Freight SAS", role: "Engineer" });
     expect(fills[0]?.evidence).toEqual([
       {

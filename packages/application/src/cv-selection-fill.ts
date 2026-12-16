@@ -6,7 +6,8 @@ import { entriesCarriedByDraft } from "./cv-selection-presence.js";
 import { type LedgerEvidenceContext, ledgerEntryEvidence } from "./ledger-entry-evidence.js";
 
 /*
- * A must-include accomplishment the writer left out is added by code (#3891). The selection chose
+ * An accomplishment chosen for the job (must-include, then should-include, #3895) that the
+ * writer left out is added by code (#3891). The selection chose
  * it for the job and the draft holds its role, so the only thing missing is the line: it is added
  * under that role in the accomplishment's own words, with the sources the entry rests on, before
  * the critic reads the draft. No model call. An entry with no source to cite, or whose role the
@@ -24,14 +25,14 @@ export function cvSelectionFillEnabled(
   return env[cvSelectionFillSetting]?.trim().toLowerCase() === "on";
 }
 
-/** What adding one must-include entry needs: its words, its role and what it cites. */
+/** What adding one chosen entry needs: its words, its role and what it cites. */
 export interface SelectionFill extends Pick<AccomplishmentLedgerEntry, "id" | "action"> {
   readonly role?: string | undefined;
   readonly employer?: string | undefined;
   readonly evidence: readonly ArtifactEvidenceReference[];
 }
 
-/** The selection's must-include entries with their role and the evidence a line from them cites. */
+/** The selection's chosen entries, must-include first (#3895), with their role and evidence. */
 export function selectionFills(
   selection: Pick<CvSelection, "roles" | "items">,
   entries: readonly AccomplishmentLedgerEntry[],
@@ -44,8 +45,13 @@ export function selectionFills(
   );
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
   const roles = new Map(selection.roles.map((role) => [role.subjectId, role]));
-  return selection.items.flatMap((item) => {
-    const entry = item.tier === "must-include" ? byId.get(item.entryId) : undefined;
+  // Must-include entries first, so a later cut to the page target takes the others first.
+  const chosen = [
+    ...selection.items.filter((item) => item.tier === "must-include"),
+    ...selection.items.filter((item) => item.tier === "should-include"),
+  ];
+  return chosen.flatMap((item) => {
+    const entry = byId.get(item.entryId);
     if (entry === undefined) return [];
     const role = roles.get(item.subjectId);
     return [
@@ -112,7 +118,7 @@ export interface SelectionFillResult {
   readonly added: readonly SelectionFill[];
 }
 
-/** The draft with every missing must-include entry that can be placed and cited added to it. */
+/** The draft with every missing chosen entry that can be placed and cited added to it. */
 export function fillMissingSelectionEntries(
   artifact: DraftArtifact,
   fills: readonly SelectionFill[],
@@ -173,7 +179,7 @@ export function selectionFillFindings(added: readonly SelectionFill[]) {
       code: selectionFillCode,
       category: "coverage" as const,
       severity: "warning" as const,
-      message: `The writer left out ${count} accomplishment${count === 1 ? "" : "s"} selected as must-include for this job. ${count === 1 ? "It was" : "They were"} added under ${count === 1 ? "its role" : "their roles"} in the words of your career profile: ${added.map(({ action }) => `"${action.value.trim()}"`).join("; ")}. Reword or remove ${count === 1 ? "it" : "them"} in the draft if needed.`,
+      message: `The writer left out ${count} accomplishment${count === 1 ? "" : "s"} selected for this job. ${count === 1 ? "It was" : "They were"} added under ${count === 1 ? "its role" : "their roles"} in the words of your career profile: ${added.map(({ action }) => `"${action.value.trim()}"`).join("; ")}. Reword or remove ${count === 1 ? "it" : "them"} in the draft if needed.`,
     },
   ];
 }

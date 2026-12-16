@@ -64,6 +64,8 @@ export interface CvSelectionRestoreDependencies {
   readonly context: Pick<ContextSnapshot, "candidateProfileReference">;
   readonly auditEvents: Pick<AuditTrailStoragePort["auditEvents"], "findLatestAuditEvent">;
   readonly ledgers: AccomplishmentLedgerStore;
+  /** The pinned profile's facts, so a restored selection can still cite its fills (#3895). */
+  readonly loadFacts?: () => Promise<readonly unknown[]>;
 }
 
 /** The writer, presence and omission inputs of a selection over its pinned ledger's entries. */
@@ -127,7 +129,9 @@ export async function restoreCvSelection(
       .map(({ id }) => id),
   );
   const usable = ledger.entries.filter((entry) => !restricted.has(entry.id));
-  const inputs = cvSelectionInputs(selection, usable);
+  // A failed read only leaves the fills without evidence; the selection itself is restored.
+  const facts = (await deps.loadFacts?.().catch(() => undefined)) ?? [];
+  const inputs = cvSelectionInputs(selection, usable, facts);
   const dropped = selection.items.some(
     (item) => item.tier !== "cut" && restricted.has(item.entryId),
   );

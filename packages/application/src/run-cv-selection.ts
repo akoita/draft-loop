@@ -105,6 +105,15 @@ function isAbort(error: unknown, signal: AbortSignal | undefined): boolean {
   return signal?.aborted === true || (error instanceof Error && error.name === "AbortError");
 }
 
+/** Reads the facts of the run's pinned profile version. */
+const pinnedFacts = (deps: RunCvSelectionHookDependencies) =>
+  deps.loadFacts ??
+  (async () => {
+    const reference = deps.context.candidateProfileReference;
+    if (reference === undefined) return [];
+    return (await loadPinnedProfile(deps.storage, deps.workspaceId, reference)).facts;
+  });
+
 async function selectForRun(
   deps: RunCvSelectionHookDependencies,
   call: GradeCall,
@@ -131,10 +140,7 @@ async function selectForRun(
     );
     return none(newest === undefined ? "no-ledger" : "stale-ledger");
   }
-  const facts = await retried(
-    deps.loadFacts ??
-      (async () => (await loadPinnedProfile(deps.storage, deps.workspaceId, reference)).facts),
-  );
+  const facts = await retried(pinnedFacts(deps));
   const opened = (await deps.openEmbedder?.().catch(() => undefined)) ?? {
     unavailableReason: "no-model" as const,
   };
@@ -172,7 +178,13 @@ export function runCvSelectionHook(
     const outcome: CvSelectionRestore = await retryTransient(
       () =>
         restoreCvSelection(
-          { workspaceId: deps.workspaceId, context: deps.context, auditEvents, ledgers },
+          {
+            workspaceId: deps.workspaceId,
+            context: deps.context,
+            auditEvents,
+            ledgers,
+            loadFacts: pinnedFacts(deps),
+          },
           runId,
         ),
       deps.retry,
