@@ -127,6 +127,12 @@ the entry rests on. One warning lists the added lines. An entry with nothing to
 cite, or whose role the draft does not hold, keeps its blocking finding. No
 model call. It is off by default until a measured review decides.
 
+The same setting restores a dated role the draft leaves out of Experience
+(`packages/application/src/author-role-restore.ts`), before the entries are
+added. The role line states title, employer and dates from the reviewed
+profile, sits in career order, and cites the candidate's sources of those
+facts. A role whose facts carry no source keeps its blocking finding.
+
 A run pins the profile version its start names. A start that names none, such
 as an agent's or a new review of an application already reviewed, pins the
 workspace's newest reviewed version (#3814, `apps/api/src/run-start-profile.ts`).

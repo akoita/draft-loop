@@ -40,6 +40,7 @@ import {
 } from "./author-revision-memory.js";
 import { authorRevisionProposal, buildAuthorRevisionReport } from "./author-revision-report.js";
 import { missingRoleFindings } from "./author-role-presence.js";
+import { restoreMissingRoles, roleRestoredFindings } from "./author-role-restore.js";
 import {
   authorPromptCacheLifetime,
   authorRunOutputSchemas,
@@ -153,19 +154,25 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
     previous: Parameters<typeof lostSelectionEntryFindings>[1],
     overPageTarget = false,
   ) => {
-    const filled = fillSelection
-      ? fillMissingSelectionEntries(draft, deps.selectionFills?.(runId) ?? [])
-      : { artifact: draft, added: [] };
-    const artifact = filled.artifact;
     const frame = await deps.roleFrame?.();
+    // Roles first (#3893), so a restored role can receive its accomplishments (#3891).
+    const roles =
+      fillSelection && frame !== undefined
+        ? restoreMissingRoles(draft, frame, context.candidateInstructions)
+        : { artifact: draft, restored: [] };
+    const filled = fillSelection
+      ? fillMissingSelectionEntries(roles.artifact, deps.selectionFills?.(runId) ?? [])
+      : { artifact: roles.artifact, added: [] };
+    const artifact = filled.artifact;
     const mustInclude = deps.selectionMustInclude?.(runId) ?? [];
     const kept = deps.selectionKept?.(runId) ?? [];
     const carried = entriesCarriedByDraft(mustInclude, artifact);
     const missing = new Set(mustInclude.filter(({ id }) => !carried.has(id)).map(({ id }) => id));
     return {
       artifact,
-      filled: filled.added.length,
+      filled: filled.added.length + roles.restored.length,
       findings: [
+        ...roleRestoredFindings(roles.restored),
         ...selectionFillFindings(filled.added),
         ...(frame === undefined
           ? []
