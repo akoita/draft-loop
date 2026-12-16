@@ -84,7 +84,7 @@ export const englishHelpGuide: HelpGuide = {
       title: "Prepare for the job",
       paragraphs: [
         "On an application, open Prepare to draft a cover letter or an interview preparation guide from the same evidence. It is folded by default.",
-        "Write your cover letter yourself. Recruiters and AI-detection tools, such as Pangram, often spot a letter written entirely by AI, and it can count against you.",
+        "Write your cover letter yourself. Recruiters and AI-detection tools, such as Pangram, often spot a letter written entirely by AI, and it can count against you. Heavy AI polishing of a letter you wrote can be spotted too.",
         "The Cover letter tab asks how much help you want. Writing kit, the default, shows the job's main requirements with the facts that prove them, ways to open, a paragraph outline and phrases to avoid. Write your letter beside it, save it and download it as Word or PDF.",
         "Annotated draft shows an AI letter paragraph by paragraph, each with why it is there, the fact behind it and a prompt to say it your way. Generic phrases are underlined. Write your version in the box beside each paragraph: a meter shows how much is in your own words, and only your version is saved and downloaded.",
         "Full draft writes the letter with AI, after you accept the risk once for the application. Use it as material and rewrite it in your own words. A letter still marked AI draft asks once more before you download it.",
