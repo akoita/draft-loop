@@ -66,34 +66,47 @@ interface DraftShape {
   }[];
 }
 
-/** The blocking findings for dated roles of the frame that the draft's Experience leaves out. */
-export function missingRoleFindings(
+/** Whether a block of the draft names the role: every word of its employer, else of its title. */
+export function blockNamesRole(text: string, role: RoleFrame["roles"][number]): boolean {
+  return names(new Set(words(text)), nameWords(role));
+}
+
+/** The dated roles of the frame that no Experience block names, in the frame's order. */
+export function rolesMissingFromDraft(
   frame: RoleFrame,
   artifact: DraftShape,
   candidateInstructions = "",
-): readonly OutputFinding[] {
+): readonly RoleFrame["roles"][number][] {
   const experience = artifact.sections.filter((section) => section.kind === "experience");
   if (experience.length === 0) return [];
   const blocks = experience.flatMap((section) =>
     section.blocks.map((block) => new Set(words(block.text))),
   );
   const instructed = new Set(words(candidateInstructions));
-  const findings: OutputFinding[] = [];
-  for (const role of frame.roles) {
-    if (role.range === undefined) continue;
+  return frame.roles.filter((role) => {
+    if (role.range === undefined) return false;
     const wanted = nameWords(role);
-    if (wanted.length === 0) continue;
-    if (role.employer !== undefined && names(instructed, wanted)) continue;
-    if (blocks.some((block) => names(block, wanted))) continue;
+    if (wanted.length === 0) return false;
+    if (role.employer !== undefined && names(instructed, wanted)) return false;
+    return !blocks.some((block) => names(block, wanted));
+  });
+}
+
+/** The blocking findings for dated roles of the frame that the draft's Experience leaves out. */
+export function missingRoleFindings(
+  frame: RoleFrame,
+  artifact: DraftShape,
+  candidateInstructions = "",
+): readonly OutputFinding[] {
+  return rolesMissingFromDraft(frame, artifact, candidateInstructions).map((role) => {
     const label = [role.role, role.employer].filter((part) => part !== undefined).join(", ");
-    findings.push({
+    return {
       code: missingRoleCode,
       category: "coverage",
       severity: "error",
       message: `Experience leaves out your role ${label} (${role.dates}). Every dated role appears, at least as a role line: request a revision to restore it.`,
-    });
-  }
-  return findings;
+    };
+  });
 }
 
 /**

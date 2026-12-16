@@ -18,6 +18,15 @@ export interface RoleFrameEntry {
   readonly range?: RoleDateRange | undefined;
   /** Facts that place the role: role, employer and dates. */
   readonly factIds: readonly string[];
+  /** The candidate's own sources of those facts, when the facts read carry them (#3893). */
+  readonly sources?: readonly RoleFrameSource[];
+}
+
+/** One passage of the candidate's material that states a placing fact. */
+export interface RoleFrameSource {
+  readonly sourceId: string;
+  readonly versionId: string;
+  readonly excerpt: string;
 }
 
 export interface RoleFrame {
@@ -26,7 +35,27 @@ export interface RoleFrame {
   readonly undatedSubjectIds: readonly string[];
 }
 
-type FrameFact = Pick<CanonicalCandidateProfileFact, "id" | "category" | "subjectId" | "value">;
+type FrameFact = Pick<CanonicalCandidateProfileFact, "id" | "category" | "subjectId" | "value"> & {
+  readonly provenance?:
+    | readonly {
+        readonly sourceId: string;
+        readonly versionId: string;
+        readonly kind: string;
+        readonly quote?: string | undefined;
+      }[]
+    | undefined;
+};
+
+const sourcesOf = (facts: readonly FrameFact[]): readonly RoleFrameSource[] =>
+  facts.flatMap((fact) =>
+    (fact.provenance ?? [])
+      .filter(({ kind }) => kind === "candidate-provided")
+      .map(({ sourceId, versionId, quote }) => ({
+        sourceId,
+        versionId,
+        excerpt: quote ?? fact.value,
+      })),
+  );
 
 const placingCategories = new Set(["role", "employer", "date"]);
 
@@ -60,6 +89,7 @@ export function buildRoleFrame(facts: readonly FrameFact[]): RoleFrame {
       dates,
       range,
       factIds: placing.map((fact) => fact.id),
+      ...(sourcesOf(placing).length === 0 ? {} : { sources: sourcesOf(placing) }),
     };
   });
   const dated = entries.filter((entry) => entry.range !== undefined);
