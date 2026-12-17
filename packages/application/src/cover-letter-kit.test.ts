@@ -235,6 +235,53 @@ describe("cover letter writing kit", () => {
     expect(draft.kit.requirements.map((entry) => entry.requirement_id)).toEqual(["req_1"]);
   });
 
+  it("drops an outline tag for a listed requirement the kit did not choose", async () => {
+    const tagged = {
+      ...valid,
+      outline: valid.outline.map((entry) =>
+        entry.paragraph === 3
+          ? { ...entry, requirementIds: [...entry.requirementIds, "req_4"] }
+          : entry,
+      ),
+    } as CoverLetterKitAnswer;
+    const { port, requests } = scripted(tagged);
+    const draft = await draftCoverLetterKit(port, input);
+    expect(requests).toHaveLength(1);
+    expect(draft.kit.outline[2]?.requirement_ids).toEqual(["req_2", "req_3"]);
+  });
+
+  it("reads a requirement named by its text and keeps the first three known", async () => {
+    const loose = {
+      ...valid,
+      requirements: [
+        { requirementId: "Strong SQL reporting", factIds: ["f3", "f1"] },
+        ...valid.requirements.slice(1),
+        { requirementId: "req_4", factIds: ["f5"] },
+      ],
+    } as CoverLetterKitAnswer;
+    const draft = await draftCoverLetterKit(scripted(loose).port, input);
+    expect(draft.kit.requirements.map((entry) => entry.requirement_id)).toEqual([
+      "req_1",
+      "req_2",
+      "req_3",
+    ]);
+  });
+
+  it("still refuses a requirement id the brief does not list", async () => {
+    const invented = {
+      ...valid,
+      requirements: [{ requirementId: "req_9", factIds: ["f3"] }, ...valid.requirements.slice(1)],
+      outline: valid.outline.map((entry) =>
+        entry.paragraph === 2 ? { ...entry, requirementIds: ["req_9"] } : entry,
+      ),
+    } as CoverLetterKitAnswer;
+    const refusal = (await draftCoverLetterKit(scripted(invented).port, {
+      ...input,
+      maximumAttempts: 1,
+    }).catch((error: unknown) => error)) as CoverLetterKitError;
+    expect(refusal.violations.map((each) => each.code)).toContain("unknown_requirement");
+  });
+
   it("refuses to start without a fact or a requirement", async () => {
     const { port, requests } = scripted(valid);
     await expect(
