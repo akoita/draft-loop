@@ -15,6 +15,7 @@ import { z } from "zod";
 
 import {
   type BriefExtractions,
+  isFailedReading,
   isUnreadFirstDraft,
   queueLiveBriefExtraction,
 } from "./brief-extraction.js";
@@ -340,13 +341,16 @@ export function registerApplicationRoutes(
       });
       // An unread first draft with nothing queued, on a day the allowance is spent, was most
       // likely left by the limit: say so until the day resets, so the person knows why.
+      // A reading whose model call failed saved an empty version with the failure as an issue.
       const extraction =
         queued === undefined &&
         briefExtractions !== undefined &&
         isUnreadFirstDraft(record) &&
         (await options.briefExtractionAllowance?.spent(request)) === true
           ? ("limited" as const)
-          : queued;
+          : queued === undefined && briefExtractions !== undefined && isFailedReading(record)
+            ? ("failed" as const)
+            : queued;
       return { ...opportunityView(record), ...(extraction === undefined ? {} : { extraction }) };
     },
   );

@@ -105,7 +105,7 @@ async function api(options: { readonly fixtureMode?: boolean } = {}) {
     });
     return { status: response.statusCode, body: response.json() };
   };
-  return { server, extractions, create };
+  return { server, extractions, create, briefs };
 }
 
 describe("queueing a live brief's extraction", () => {
@@ -135,6 +135,40 @@ describe("queueing a live brief's extraction", () => {
       briefId: "brief-1",
       version: 1,
     });
+  });
+
+  it("says a reading whose model call failed is failed, not that nothing was found", async () => {
+    const { server, extractions, create, briefs } = await api();
+    await create(cleanText);
+    const record = briefs.get("brief-1");
+    if (record === undefined) throw new Error("The brief was not saved.");
+    briefs.set("brief-1", {
+      ...record,
+      brief: {
+        ...record.brief,
+        version: 2,
+        priorVersion: 1,
+        issues: [
+          {
+            id: "issue-1",
+            code: "extraction-failure",
+            status: "open",
+            severity: "error",
+            message: "Opportunity source extraction failed; no facts were applied.",
+            sourceIds: ["posting"],
+          },
+        ],
+      },
+    } as OpportunityBriefVersionRecord);
+    extractions.state.mockResolvedValue(undefined);
+
+    const read = await server.inject({
+      method: "GET",
+      url: "/v1/workspaces/r1/opportunities/brief-1",
+      headers: { authorization },
+    });
+
+    expect(read.json().extraction).toBe("failed");
   });
 
   it("never queues a job text that screening flagged", async () => {

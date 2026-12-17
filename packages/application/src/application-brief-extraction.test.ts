@@ -279,6 +279,22 @@ describe("extracting a live hosted brief from its application's job text", () =>
     expect(latest?.brief.role?.value).toBe("Staff Engineer");
   });
 
+  it("says a reading failed when the model call fails, with the error's class only", async () => {
+    const { service, created, extract, setOnCall } = await liveBrief();
+    setOnCall(async () => {
+      throw new RangeError("the provider said something that quotes the job ad");
+    });
+
+    const result = await extract();
+
+    expect(result?.outcome).toBe("reading-failed");
+    expect(result?.failure).toMatch(/^[A-Za-z][A-Za-z0-9_]*$/u);
+    expect(result?.failure).not.toContain("quotes");
+    const latest = await service.getOpportunity({ root, briefId: created.brief.id });
+    expect(latest?.brief.requirements).toEqual([]);
+    expect(latest?.brief.issues).toMatchObject([{ code: "extraction-failure", status: "open" }]);
+  });
+
   it("keeps an edit the person saved while the provider answered", async () => {
     const { service, created, extract, setOnCall } = await liveBrief();
     setOnCall(async () => {

@@ -17,6 +17,18 @@ export function isUnreadFirstDraft(record: OpportunityBriefVersionRecord): boole
   return brief.version === 1 && brief.role === null && brief.requirements.length === 0;
 }
 
+/**
+ * Whether the worker read this version and its model call failed: it saved no facts, only an open
+ * `extraction-failure` issue. Said as `failed`, never as "no requirements found".
+ */
+export function isFailedReading(record: OpportunityBriefVersionRecord): boolean {
+  const { brief } = record;
+  return (
+    brief.requirements.length === 0 &&
+    brief.issues.some((issue) => issue.code === "extraction-failure" && issue.status === "open")
+  );
+}
+
 /** One version of a brief in a workspace, as the API addresses it. */
 export interface BriefExtractionVersion {
   readonly workspaceId: string;

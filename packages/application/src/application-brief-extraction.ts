@@ -31,6 +31,11 @@ export interface ExtractApplicationBriefCommand {
 export type ApplicationBriefExtractionOutcome =
   /** The extracted role, employer and requirements were saved as the next draft version. */
   | "extracted"
+  /**
+   * The model call or its answer failed: the next draft version holds no facts, only an open
+   * `extraction-failure` issue, so the person is told to extract again or paste the job.
+   */
+  | "reading-failed"
   /** No such application or brief, or the brief belongs to another application. */
   | "missing"
   /** The brief is past the queued version or reviewed: the person's edit wins. */
@@ -42,8 +47,19 @@ export type ApplicationBriefExtractionOutcome =
 
 export interface ApplicationBriefExtractionResult {
   readonly outcome: ApplicationBriefExtractionOutcome;
-  /** The saved version when the outcome is `extracted`. */
+  /** The saved version when the outcome is `extracted` or `reading-failed`. */
   readonly record?: OpportunityBriefVersionRecord;
+  /**
+   * Why a reading failed, for the log: the error's class name, or `invalid-answer` when the model
+   * answered but its answer was refused. Never a message, which could quote the job ad.
+   */
+  readonly failure?: string;
+}
+
+/** An error's class name only: its message could quote the job ad or the model's answer. */
+function errorKind(error: unknown): string {
+  const name = error instanceof Error ? error.constructor.name || error.name : typeof error;
+  return /^[A-Za-z][A-Za-z0-9_]{0,63}$/u.test(name) ? name : "unknown";
 }
 
 function checksumOf(text: string): string {
@@ -139,7 +155,20 @@ export async function extractApplicationBrief(
         : { userSessionTimeoutMs: options.userSessionTimeoutMs }),
     });
     // A failed call comes back as an issue on the brief, as the desktop's extraction reports it.
-    const extracted = await processOpportunityExtraction(extractor, {
+    // The port is watched so the log can say whether the call or its answer failed.
+    let callFailure: string | undefined;
+    const watched: typeof extractor = {
+      ...extractor,
+      extract: async (request) => {
+        try {
+          return await extractor.extract(request);
+        } catch (error) {
+          callFailure = errorKind(error);
+          throw error;
+        }
+      },
+    };
+    const extracted = await processOpportunityExtraction(watched, {
       operationId: `extraction-${checksumOf(
         ["application-brief-extraction", brief.id, String(brief.version), checksum].join("\u0000"),
       ).slice(0, 32)}`,
@@ -175,7 +204,10 @@ export async function extractApplicationBrief(
         },
         createdAt: command.createdAt ?? new Date().toISOString(),
       });
-      return { outcome: "extracted", record };
+      const failed = extracted.issues.some((issue) => issue.code === "extraction-failure");
+      return failed
+        ? { outcome: "reading-failed", record, failure: callFailure ?? "invalid-answer" }
+        : { outcome: "extracted", record };
     } catch (error) {
       // The person saved a version while the provider answered: theirs wins.
       if (error instanceof Error && error.message === opportunityBriefVersionStaleErrorMessage) {
