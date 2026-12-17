@@ -74,3 +74,60 @@
   fill: #d97757;
   stroke: none;
 }
+
+/* Google's Sign in with Google button, as its branding rules give it: the standard full-colour G,
+   light or dark, 12px left of the logo, 10px between logo and text, 12px right of the text
+   (https://developers.google.com/identity/branding-guidelines). */
+.google-button {
+  --google-button-fill: #ffffff;
+  --google-button-text: #1f1f1f;
+  --google-button-border: #747775;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10em / 14);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(40em / 14);
+  padding: calc(8em / 14) calc(12em / 14);
+  border: 1px solid var(--google-button-border);
+  border-radius: calc(8em / 14);
+  background: var(--google-button-fill);
+  font:
+    500 0.875rem / 1.4286 "Google Sans",
+    Roboto,
+    Arial,
+    sans-serif;
+  font-size: 0.875rem;
+  letter-spacing: 0.25px;
+  text-transform: none;
+  cursor: pointer;
+}
+.pf-v5-theme-dark .google-button {
+  --google-button-fill: #131314;
+  --google-button-text: #e3e3e3;
+  --google-button-border: #8e918f;
+}
+.google-button,
+.google-button:link,
+.google-button:visited,
+.google-button:hover,
+.google-button:focus,
+.google-button:active {
+  color: var(--google-button-text);
+  text-decoration: none;
+}
+.google-button:hover {
+  box-shadow:
+    0 1px 2px 0 rgba(60, 64, 67, 0.3),
+    0 1px 3px 1px rgba(60, 64, 67, 0.15);
+}
+.google-button:focus-visible {
+  outline: 2px solid var(--google-button-text);
+  outline-offset: 2px;
+}
+.google-button svg {
+  flex: none;
+  width: calc(20em / 14);
+  height: calc(20em / 14);
+}
