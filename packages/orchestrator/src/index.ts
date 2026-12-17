@@ -117,7 +117,7 @@ import { parsedRunSnapshot } from "./run-snapshot-parse-cache.js";
 export { omissionEvidenceId } from "./omission-finding-target.js";
 export { enableParsedRunSnapshotCache } from "./run-snapshot-parse-cache.js";
 
-import { lostCoverageFindings } from "./lost-coverage.js";
+import { lostCoverageFindings, previousRoundDraft } from "./lost-coverage.js";
 import { withCarriedOmissionBlocking } from "./omission-carry.js";
 import { RunHeldByPersonError, runVersion, unseenPersonHold } from "./person-hold.js";
 import {
@@ -2566,6 +2566,8 @@ export function createOrchestrationEngine(
       previous: previousRoundCoverageAssessments(snapshot),
       current: execution.coverageJudgement?.assessments,
       findings: snapshot.findings,
+      previousArtifact: previousRoundDraft(snapshot),
+      currentArtifact: (snapshot.artifact as DraftArtifact | null) ?? undefined,
     });
     const combined = withoutJudgedUncoveredFindings(
       [...snapshot.findings, ...critiqueIssues, ...execution.output.findings, ...lostCoverage],

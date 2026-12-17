@@ -1009,7 +1009,8 @@ covered:
   unless the revision already reported it as dropped (#1861). When the critic
   judges it uncovered, the finding is blocking and is raised even after a
   dropped-block warning, so a revision cannot lose a requirement unannounced
-  (#3582).
+  (#3582). It stays a warning when the revision kept every block the previous
+  critique cited for it, word for word: then only the verdict changed (#3929).
 - **`selection-entry-lost`:** a kept entry of the run's CV selection that the
   previous version carried is missing from the revision. It is blocking and
   names the accomplishment, unless it is already a `selection-entry-missing`
