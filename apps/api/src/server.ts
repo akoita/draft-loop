@@ -33,6 +33,7 @@ import { readScreeningShadowConfig, screeningShadowFrom } from "./screening-shad
 import { readServiceNoticeSecret, secretServiceNotice } from "./service-notice.js";
 import { readSupportSettings } from "./support-config.js";
 import { readSupportLimitsSecret, secretSupportLimits } from "./support-limits.js";
+import { createWaitlistAccessMailer } from "./waitlist-access-mail.js";
 import { createWaitlistConfirmMailer } from "./waitlist-confirm-mail.js";
 import { cloudRunJobWake, noWake } from "./worker-wake.js";
 
@@ -194,6 +195,7 @@ const app = await buildApi({
                       logInviteSignInError,
                     ),
               waitlistConfirmMailer: createWaitlistConfirmMailer(mail),
+              waitlistAccessMailer: createWaitlistAccessMailer(mail),
               feedbackReplyMailer: createFeedbackReplyMailer(mail),
             }),
         // The waitlist and the public landing page exist only while the beta is open (#2567).

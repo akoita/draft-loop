@@ -16,6 +16,7 @@ export {
   type BetaWaitlist,
   type BetaWaitlistEntry,
   createBetaWaitlist,
+  type WaitlistJoinOutcome,
 } from "./beta-waitlist.js";
 export { createCandidateRecordAccess } from "./candidate-records.js";
 export { createCareerInterviewSessionStore } from "./career-interview-sessions.js";

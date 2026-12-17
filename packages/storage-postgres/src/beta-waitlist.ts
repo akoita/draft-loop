@@ -37,7 +37,9 @@ export interface BetaWaitlist {
    * Adds the email unconfirmed with a new confirmation token's hash, or renews the token of an
    * unconfirmed entry. Resolves `send` when the caller should email the link: never for a
    * confirmed entry, nor sooner than `resendAfterMs` after the last email, nor past `maxSends`,
-   * nor for an email that {@link hasPlace already has a place}, which stores nothing.
+   * nor for an email that {@link hasPlace already has a place}, which stores nothing on the
+   * waitlist. Such an email resolves `access` instead when the caller should email it that it
+   * already has access: at most `maxSends` a day, `resendAfterMs` apart, counted on its invite.
    */
   readonly joinUnconfirmed: (input: {
     readonly email: string;
@@ -48,7 +50,7 @@ export interface BetaWaitlist {
     readonly now: Date;
     readonly resendAfterMs: number;
     readonly maxSends: number;
-  }) => Promise<"send" | "skip">;
+  }) => Promise<WaitlistJoinOutcome>;
   /**
    * Confirms the entry whose token hash matches and whose link is younger than `validMs`.
    * Resolves `confirmed` the first time, `again` for a link opened twice, and `unknown` for an
@@ -83,6 +85,15 @@ export interface BetaWaitlist {
 export type WaitlistLocale = "en" | "fr";
 
 export type WaitlistConfirmOutcome = "confirmed" | "again" | "unknown";
+
+/**
+ * `send`: email the confirmation link. `access`: the email holds an open or redeemed invite;
+ * email it that it already has access. `skip`: email nothing.
+ */
+export type WaitlistJoinOutcome = "send" | "access" | "skip";
+
+/** The window in which an invite's access notes count toward `maxSends`. */
+const accessNoteWindowMs = 24 * 60 * 60 * 1000;
 
 function iso(value: unknown): string {
   return (value instanceof Date ? value : new Date(String(value))).toISOString();
@@ -167,7 +178,29 @@ export function createBetaWaitlist(client: SqlSession): BetaWaitlist {
           input.maxSends,
         ],
       );
-      return rows.length > 0 ? "send" : "skip";
+      if (rows.length > 0) return "send";
+      // The email may hold a place: note it on one of its invites, a redeemed one first, so a
+      // person who forgot they were invited hears so, without the screen telling anyone else.
+      const noted = await client.query(
+        `UPDATE beta_invites SET
+           access_note_sent_at = $2::timestamptz,
+           access_note_sends = CASE WHEN access_note_sent_at IS NULL OR access_note_sent_at < $5
+             THEN 1 ELSE access_note_sends + 1 END
+         WHERE id = (SELECT id FROM beta_invites
+                      WHERE email = $1 AND revoked_at IS NULL
+                      ORDER BY redeemed_at IS NULL, created_at DESC, id LIMIT 1)
+           AND (access_note_sent_at IS NULL OR access_note_sent_at < $3)
+           AND (access_note_sends < $4 OR access_note_sent_at < $5)
+         RETURNING id`,
+        [
+          normalizeMemberEmail(input.email),
+          at,
+          new Date(input.now.getTime() - input.resendAfterMs).toISOString(),
+          input.maxSends,
+          new Date(input.now.getTime() - accessNoteWindowMs).toISOString(),
+        ],
+      );
+      return noted.length > 0 ? "access" : "skip";
     },
 
     confirm: async ({ tokenHash, now, validMs }) => {

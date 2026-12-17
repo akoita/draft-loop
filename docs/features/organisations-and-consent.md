@@ -87,14 +87,14 @@ Before turning registration off, prepare the invites sent earlier with
 invite's missing sign-in and answers how many got a password email, already
 had a password, or failed; call it again for the failures.
 
-| Person                 | Joins the waitlist                                  | Signs in                                                                                                                                                      |
-| ---------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| New visitor            | Gets a confirmation link, then waits once confirmed | Sees "Create your Redakloop account", which asks for a code and offers **Join the waitlist** with the signed-in email; every other route answers `no_account` |
-| Waiting, not confirmed | A fresh link, at most 3, 10 minutes apart           | Same as a new visitor                                                                                                                                         |
-| Waiting, confirmed     | Nothing changes and no mail is sent                 | Same as a new visitor                                                                                                                                         |
-| Holds an open invite   | Nothing is stored and no mail is sent               | Accepts the terms; the invite of the verified email is used, with no code                                                                                     |
-| Has an account         | Nothing is stored and no mail is sent               | Goes into the app; a new tab opens it directly while the provider's session lasts                                                                             |
-| Invite withdrawn       | Joins like a new visitor                            | Same as a new visitor                                                                                                                                         |
+| Person                 | Joins the waitlist                                                                   | Signs in                                                                                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| New visitor            | Gets a confirmation link, then waits once confirmed                                  | Sees "Create your Redakloop account", which asks for a code and offers **Join the waitlist** with the signed-in email; every other route answers `no_account` |
+| Waiting, not confirmed | A fresh link, at most 3, 10 minutes apart                                            | Same as a new visitor                                                                                                                                         |
+| Waiting, confirmed     | Nothing changes and no mail is sent                                                  | Same as a new visitor                                                                                                                                         |
+| Holds an open invite   | Nothing is stored; an email says the address already has access, with a sign-in link | Accepts the terms; the invite of the verified email is used, with no code                                                                                     |
+| Has an account         | Same as an open invite                                                               | Goes into the app; a new tab opens it directly while the provider's session lasts                                                                             |
+| Invite withdrawn       | Joins like a new visitor                                                             | Same as a new visitor                                                                                                                                         |
 
 The sign-in page itself offers no account creation during the beta. Under
 its sign-in options, "New to Redakloop? Join the waitlist" links to the
@@ -106,9 +106,13 @@ after sign-out. Its landing page then says "Welcome back" and folds the
 waitlist behind a "Not your account?" link. Deleting the account clears the
 flag.
 
-The waitlist answers every case the same way, so it reveals nobody. A wrong
-code, another email's code or a used code is refused, and five refusals make
-the sign-in wait 15 minutes.
+The waitlist answers every case the same way, so it reveals nobody. Only the
+mailbox learns that an address already has access. That email links straight
+to sign-in and says where to get a password; one address gets at most 3 a day,
+10 minutes apart.
+
+A wrong code, another email's code or a used code is refused, and five
+refusals make the sign-in wait 15 minutes.
 
 ## What the screen shows
 

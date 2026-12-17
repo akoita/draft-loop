@@ -11,6 +11,7 @@ import { applicationFoldersMigration } from "./application-folders-migration.js"
 import { approvalEmailMigration } from "./approval-email-migration.js";
 import { approvalEmailUnsubscribeMigration } from "./approval-email-unsubscribe-migration.js";
 import { betaAccountCapMigration } from "./beta-account-cap-migration.js";
+import { betaInviteAccessNoteMigration } from "./beta-invite-access-note-migration.js";
 import { betaInvitesMigration } from "./beta-invites-migration.js";
 import { betaTermsAcceptanceMigration } from "./beta-terms-acceptance-migration.js";
 import { betaWaitlistMigration } from "./beta-waitlist-migration.js";
@@ -886,6 +887,7 @@ export const postgresMigrations: readonly PostgresMigration[] = [
   accomplishmentLedgerCorrectionsMigration,
   workspaceActivityMigration,
   workspaceActivityPersonMigration,
+  betaInviteAccessNoteMigration,
 ];
 
 /** Serializes concurrent migrators on one database; any constant shared by all of them works. */

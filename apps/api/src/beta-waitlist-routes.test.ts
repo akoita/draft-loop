@@ -11,6 +11,7 @@ import {
 } from "./beta-waitlist-routes.js";
 import type { InviteMailer } from "./invite-mail.js";
 import { cloudLoggingOptions } from "./logging.js";
+import type { WaitlistAccessMailer } from "./waitlist-access-mail.js";
 import type { WaitlistConfirmMailer } from "./waitlist-confirm-mail.js";
 
 const ownerToken = "owner-token-for-tests-0123456789abcdef";
@@ -65,7 +66,8 @@ function fakeWaitlist(placed: readonly string[] = []) {
         }
         const key = email.trim().toLowerCase();
         const sent = sends.get(key) ?? 0;
-        if (listed.has(key) || placed.includes(key) || sent >= maxSends) return "skip";
+        if (placed.includes(key)) return "access";
+        if (listed.has(key) || sent >= maxSends) return "skip";
         sends.set(key, sent + 1);
         pending.set(tokenHash, key);
         return "send";
@@ -87,6 +89,7 @@ async function start(
   waitlist: BetaWaitlist,
   inviteMailer?: InviteMailer,
   waitlistConfirmMailer?: WaitlistConfirmMailer,
+  waitlistAccessMailer?: WaitlistAccessMailer,
 ): Promise<void> {
   lines = [];
   app = await buildApi({
@@ -94,6 +97,7 @@ async function start(
     betaWaitlist: waitlist,
     ...(inviteMailer === undefined ? {} : { inviteMailer }),
     ...(waitlistConfirmMailer === undefined ? {} : { waitlistConfirmMailer }),
+    ...(waitlistAccessMailer === undefined ? {} : { waitlistAccessMailer }),
     logger: cloudLoggingOptions({
       write: (line) => lines.push(JSON.parse(line) as Record<string, unknown>),
     }),
@@ -267,12 +271,13 @@ describe("the beta waitlist (#2566)", () => {
     expect(mailer).toHaveBeenCalledTimes(1);
   });
 
-  it("answers an account's or an invitee's email like a new one, and emails them nothing", async () => {
+  it("answers an account's or an invitee's email like a new one, and emails them their access", async () => {
     const mailer = vi.fn<WaitlistConfirmMailer>(async () => true);
-    await start(fakeWaitlist(["ada@example.test", "bob@example.test"]), undefined, mailer);
+    const access = vi.fn<WaitlistAccessMailer>(async () => true);
+    await start(fakeWaitlist(["ada@example.test", "bob@example.test"]), undefined, mailer, access);
 
     const fresh = await join({ email: "cy@example.test", consent: true });
-    const member = await join({ email: " Ada@Example.Test ", consent: true });
+    const member = await join({ email: " Ada@Example.Test ", consent: true, locale: "fr" });
     const invitee = await join({ email: "bob@example.test", consent: true });
 
     expect(member.statusCode).toBe(202);
@@ -280,6 +285,20 @@ describe("the beta waitlist (#2566)", () => {
     expect(invitee.json()).toEqual(fresh.json());
     expect(mailer).toHaveBeenCalledTimes(1);
     expect(mailer.mock.calls[0]?.[0]).toMatchObject({ email: "cy@example.test" });
+    expect(access.mock.calls.map(([sent]) => sent)).toEqual([
+      { email: " Ada@Example.Test ", locale: "fr" },
+      { email: "bob@example.test" },
+    ]);
+  });
+
+  it("emails an invitee nothing where the server has no access note", async () => {
+    const mailer = vi.fn<WaitlistConfirmMailer>(async () => true);
+    await start(fakeWaitlist(["ada@example.test"]), undefined, mailer);
+
+    const member = await join({ email: "ada@example.test", consent: true });
+
+    expect(member.statusCode).toBe(202);
+    expect(mailer).not.toHaveBeenCalled();
   });
 
   it("answers an account's email the same where the server sends no mail", async () => {
