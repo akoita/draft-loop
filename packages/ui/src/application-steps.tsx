@@ -87,7 +87,7 @@ export interface JobDescriptionInputsProps {
   readonly ready: boolean;
   readonly url: string;
   readonly onUrlChange: (url: string) => void;
-  /** Opens the file picker; absent when the host cannot add files. */
+  /** Opens the file picker; absent when the host cannot add files, which hides its button. */
   readonly onChooseFile?: () => void;
   /** Fetches the URL after review; absent when the host cannot add URLs. */
   readonly onFetchUrl?: () => void;
@@ -103,14 +103,11 @@ export function JobDescriptionInputs({
 }: JobDescriptionInputsProps) {
   return (
     <>
-      <button
-        className="button button-quiet"
-        type="button"
-        disabled={onChooseFile === undefined}
-        onClick={() => onChooseFile?.()}
-      >
-        {ready ? t`Replace job description` : t`Add job description`}
-      </button>
+      {onChooseFile === undefined ? null : (
+        <button className="button button-quiet" type="button" onClick={onChooseFile}>
+          {ready ? t`Replace job description` : t`Add job description`}
+        </button>
+      )}
       <label className="url-input-label">
         <span>{t`Or provide a public URL`}</span>
         <input

@@ -28,6 +28,7 @@ function failedFetch(code: IngestionIssueCode | undefined): JobPageFetch {
 describe("a job page that cannot be read (#1836)", () => {
   const cases: readonly [IngestionIssueCode, string][] = [
     ["fetch-failure", "Redakloop could not reach this job page."],
+    ["site-refused", "The job site refused to show this page to Redakloop."],
     ["unsafe-url", "Redakloop only fetches public https pages"],
     ["fetch-timeout", "The job page took too long to answer."],
     ["response-too-large", "The job page is too large to read."],

@@ -150,6 +150,7 @@ export type IngestionIssueCode =
   | "fetch-timeout"
   | "response-too-large"
   | "fetch-failure"
+  | "site-refused"
   | "unsupported-content-type"
   | "extracted-content-too-large"
   | "extracted-content-invalid";
@@ -1351,6 +1352,7 @@ function urlIssue(
     | "fetch-timeout"
     | "response-too-large"
     | "fetch-failure"
+    | "site-refused"
     | "unsupported-content-type"
     | "extracted-content-too-large",
   sourcePath: string,
@@ -1362,6 +1364,7 @@ function urlIssue(
     "fetch-timeout": "The URL request exceeded the configured timeout.",
     "response-too-large": "The URL response exceeds the configured size limit.",
     "fetch-failure": "The URL could not be fetched.",
+    "site-refused": "The site answered but refused to serve the page.",
     "unsupported-content-type": "The URL response content type is not supported.",
     "extracted-content-too-large":
       "The URL response contains more extracted text than the configured limit.",
@@ -1992,7 +1995,13 @@ export async function ingestUrl(
     }
 
     if (response.status < 200 || response.status >= 300) {
-      return { source: null, issues: [urlIssue("fetch-failure", originalUrl)] };
+      // A site that answers 401, 403 or 429 is up but turned the server away.
+      const refused = [401, 403, 429].includes(response.status);
+      void response.body?.cancel().catch(() => undefined);
+      return {
+        source: null,
+        issues: [urlIssue(refused ? "site-refused" : "fetch-failure", originalUrl)],
+      };
     }
 
     const mediaType = responseMediaType(response, currentUrl);

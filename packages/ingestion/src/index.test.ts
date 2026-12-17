@@ -1097,6 +1097,22 @@ describe("URL source ingestion", () => {
     expect(failure.issues[0]?.message).not.toContain(secret);
   });
 
+  it("tells a site that refused the server apart from one that could not be reached", async () => {
+    for (const status of [401, 403, 429]) {
+      const refused = await ingestUrl("https://example.com/jobs/1", {
+        fetcher: async () => new Response("Sign in", { status }),
+      });
+      expect(refused.source).toBeNull();
+      expect(refused.issues).toMatchObject([{ code: "site-refused" }]);
+    }
+    for (const status of [404, 500]) {
+      const failed = await ingestUrl("https://example.com/jobs/1", {
+        fetcher: async () => new Response("Gone", { status }),
+      });
+      expect(failed.issues).toMatchObject([{ code: "fetch-failure" }]);
+    }
+  });
+
   it("accepts supported text content types and rejects non-text responses", async () => {
     const html = await ingestUrl("https://example.com/profile", {
       fetcher: async () =>
