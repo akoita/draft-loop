@@ -356,6 +356,47 @@ function trimmedAnswer(answer: CoverLetterKitAnswer): CoverLetterKitAnswer {
   };
 }
 
+/**
+ * The answer held to the kit's own requirements before the rules check it. A requirement named
+ * by its text instead of its id gets the id; when the answer lists more known requirements than
+ * the kit answers, it keeps the first, most important ones; an outline paragraph's tag naming a
+ * listed requirement the kit did not choose is dropped. Prod's Haiku kits were refused twice for
+ * such tags alone, though every note and citation held. An unknown id still breaks a rule.
+ */
+function answerWithinKit(
+  context: CoverLetterKitContext,
+  answer: CoverLetterKitAnswer,
+): CoverLetterKitAnswer {
+  const listed = new Set(context.requirements.map((entry) => entry.id));
+  const byText = new Map(
+    context.requirements.map((entry) => [entry.text.trim().toLowerCase(), entry.id]),
+  );
+  const idOf = (id: string) => (listed.has(id) ? id : (byText.get(id.toLowerCase()) ?? id));
+  const named = answer.requirements.map((entry) => ({
+    ...entry,
+    requirementId: idOf(entry.requirementId),
+  }));
+  const seen = new Set<string>();
+  const known = named.filter((entry) => {
+    if (!listed.has(entry.requirementId) || seen.has(entry.requirementId)) return false;
+    seen.add(entry.requirementId);
+    return true;
+  });
+  const count = coverLetterKitRequirementCount(context);
+  const requirements = known.length >= count ? known.slice(0, count) : named;
+  const chosen = new Set(requirements.map((entry) => entry.requirementId));
+  return {
+    ...answer,
+    requirements,
+    outline: answer.outline.map((entry) => ({
+      ...entry,
+      requirementIds: entry.requirementIds
+        .map(idOf)
+        .filter((id) => chosen.has(id) || !listed.has(id)),
+    })),
+  };
+}
+
 /** A valid answer as the kit the API returns and saves, each citation's text from the record. */
 function kitOf(
   input: CoverLetterKitInput,
@@ -425,7 +466,7 @@ export async function draftCoverLetterKit(
   let violations: CoverLetterKitViolation[] = [];
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     const reply = await port.draft({ context, refusedRules });
-    const answer = trimmedAnswer(reply.answer);
+    const answer = answerWithinKit(context, trimmedAnswer(reply.answer));
     violations = coverLetterKitViolations(input, context, answer);
     if (violations.length === 0) {
       const parsed = (() => {
