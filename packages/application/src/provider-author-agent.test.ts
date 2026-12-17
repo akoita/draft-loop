@@ -482,6 +482,39 @@ describe("provider author agent grounded blocks", () => {
     );
   });
 
+  it("writes a required section the draft lacks from the profile (#3914)", async () => {
+    const roleFrame = async () => ({
+      ...buildRoleFrame([]),
+      sectionFacts: [
+        {
+          id: "k1",
+          category: "skill" as const,
+          value: "TypeScript",
+          sources: [{ sourceId: "source", versionId: "v1", excerpt: "TypeScript" }],
+        },
+      ],
+    });
+    const withSkills = {
+      ...context,
+      jobDescription: "TypeScript tools",
+      outputConstraints: { requiredSections: ["Skills"] },
+    } as unknown as ContextSnapshot;
+    const { author } = agent([twoBlockProposal()], withSkills, {
+      roleFrame,
+      fillMissingSelection: true,
+    });
+
+    const execution = await author.execute(request("run-1"));
+
+    expect(execution.output.sections.at(-1)).toMatchObject({
+      id: "section-added-skills",
+      title: "Skills",
+    });
+    expect(execution.outputFindings).toContainEqual(
+      expect.objectContaining({ code: "required-section-added", severity: "warning" }),
+    );
+  });
+
   it("adds no warning when every block is grounded", async () => {
     const { author } = agent([proposal(acceptedText)]);
 

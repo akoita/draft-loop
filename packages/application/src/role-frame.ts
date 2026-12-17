@@ -1,5 +1,6 @@
 import type { CanonicalCandidateProfileFact } from "@draft-loop/domain";
 import { parseRoleDateRange, type RoleDateRange, roleDateAfter } from "@draft-loop/validation";
+import type { SectionFact } from "./author-section-restore.js";
 
 /*
  * The role frame (#3536): every employment in the run's reviewed profile, with its role,
@@ -33,6 +34,11 @@ export interface RoleFrame {
   readonly roles: readonly RoleFrameEntry[];
   /** Subjects whose dates could not be read; they follow the dated roles. */
   readonly undatedSubjectIds: readonly string[];
+  /**
+   * The profile facts a left-out required section is written from (#3914), read with the frame so
+   * the pinned profile is loaded once; absent restores no section.
+   */
+  readonly sectionFacts?: readonly SectionFact[];
 }
 
 type FrameFact = Pick<CanonicalCandidateProfileFact, "id" | "category" | "subjectId" | "value"> & {

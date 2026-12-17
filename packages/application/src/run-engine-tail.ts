@@ -13,6 +13,7 @@ import { type RunAuthorInputTotalsSource, runAuthorInputRecorder } from "./run-a
 import { type RunCallEvidenceModeSource, runCallEvidenceRecorder } from "./run-call-evidence.js";
 import { createRunCoverageJudgementPlanner } from "./run-coverage-judgement.js";
 import { type RunCvSelectionHookDependencies, runCvSelectionHook } from "./run-cv-selection.js";
+import { runFactUsage } from "./run-fact-usage-snapshot.js";
 import type { RunOptions } from "./run-model-profiles.js";
 import {
   type RequirementEvidenceGradeHook,
@@ -43,7 +44,7 @@ export function runEngineTail(
           readonly port: RetrievalPort;
           readonly selectionContext?: Pick<
             ContextSnapshot,
-            "requirements" | "candidateProfileReference"
+            "id" | "requirements" | "candidateProfileReference"
           >;
           readonly retrievalModelTier?: EmbeddingModelTier;
         })
@@ -72,7 +73,16 @@ export function runEngineTail(
         ),
         recordCallEvidence: runCallEvidenceRecorder(storage, workspaceId, retrieval),
         ...withSelection(selectionHook(retrieval, storage, workspaceId)),
-        ...withRoleFrame(runRoleFrameLoader(storage, workspaceId, retrieval?.selectionContext)),
+        ...withRoleFrame(
+          runRoleFrameLoader(storage, workspaceId, retrieval?.selectionContext, () =>
+            runFactUsage({
+              storage,
+              root,
+              workspaceId,
+              contextSnapshotId: retrieval?.selectionContext?.id ?? "",
+            }),
+          ),
+        ),
       },
       runRequirementEvidenceGradeHook(retrieval, storage, workspaceId),
       preferredEvidenceFromMap(retrieval?.requirementEvidenceMap),
