@@ -452,6 +452,7 @@ const authorPromptTemplateVersions = Object.freeze({
     true,
   ),
   // v29 keeps v28 and keeps the evidence's undercutting caveats out of every CV line (#3927).
+  // Withdrawn for new runs (#3933): its first review replaced a caveat with an overstatement.
   "cli-author-v29": authorPromptTemplate(
     withNoUndercuttingCaveats(revisionLengthGuidance(singleLimitGuidance(authorV24Guidance))),
     32_768,
@@ -476,7 +477,7 @@ const authorPromptTemplateVersions = Object.freeze({
  * author version to `createAuthorAdjudicationPrompt`, never this value.
  */
 export function promptTemplateVersion(role: "author" | "critic"): string {
-  return role === "author" ? "cli-author-v29" : "cli-critic-v13";
+  return role === "author" ? "cli-author-v28" : "cli-critic-v13";
 }
 
 /** Whether the recorded author version states, and so can honour, the candidate's directions. */
