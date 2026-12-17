@@ -1257,6 +1257,10 @@ msgid "A name such as the role and the company tells it apart on Home once you a
 msgstr "Un nom comme le poste et l’entreprise permet de la distinguer sur l’accueil quand vous postulez à d’autres postes."
 
 #: packages/ui/src/run-details.tsx
+msgid "A new review adds another run with the models set for new runs. This run keeps its draft and findings, and you can still approve it."
+msgstr "Une nouvelle relecture ajoute une exécution avec les modèles choisis pour les nouvelles exécutions. Cette exécution garde son brouillon et ses constats, et vous pouvez toujours l'approuver."
+
+#: packages/ui/src/run-details.tsx
 msgid "A new review adds another run with the models set for new runs. This run, its approval and its export are kept."
 msgstr "Une nouvelle relecture ajoute une exécution avec les modèles choisis pour les nouvelles exécutions. Cette exécution, son approbation et son export sont conservés."
 

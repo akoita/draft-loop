@@ -685,6 +685,8 @@ export function RunDetailsDrawer({
               </p>
             ) : runFinished ? (
               <p className="setup-note">{t`A new review adds another run with the models set for new runs. This run, its approval and its export are kept.`}</p>
+            ) : startable ? (
+              <p className="setup-note">{t`A new review adds another run with the models set for new runs. This run keeps its draft and findings, and you can still approve it.`}</p>
             ) : null}
             {stopReason === null ? null : (
               <p className="setup-note" role="status">

@@ -43,11 +43,18 @@ export function reviewFinished(state: Pick<ReviewScreenState, "state">): boolean
 }
 
 /**
- * Whether this run has ended, so the person can start another review of the same application.
- * Starting one adds a new run; this run, its approval and its export stay as they are.
+ * Whether this run has ended or waits only for the person, so they can start another review of
+ * the same application. A run waiting for approval runs no step, so a new review never runs beside
+ * it (#3916). Starting one adds a new run; this run, its draft, its approval and its export stay as
+ * they are.
  */
 export function canStartNewReview(state: Pick<ReviewScreenState, "state">): boolean {
-  return state.state === "stopped" || state.state === "budget-exhausted" || reviewFinished(state);
+  return (
+    state.state === "stopped" ||
+    state.state === "budget-exhausted" ||
+    state.state === "awaiting-approval" ||
+    reviewFinished(state)
+  );
 }
 
 /** The run panel's title for a finished run. */

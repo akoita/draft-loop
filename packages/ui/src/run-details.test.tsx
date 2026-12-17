@@ -330,6 +330,10 @@ describe("RunDetailsDrawer", () => {
       /<button class="button button-primary" type="button">Start a new review</u,
     );
     expect(renderDrawer(fixture)).not.toContain("Start a new review");
+    // A run waiting for approval runs no step, so a new review can follow it (#3916).
+    const waiting = renderDrawer({ ...fixture, state: "awaiting-approval" });
+    expect(waiting).toMatch(/type="button">Start a new review</u);
+    expect(waiting).toContain("you can still approve it");
     const blocked = renderToStaticMarkup(
       <RunDetailsDrawer
         id="run-details"

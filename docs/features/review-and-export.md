@@ -93,6 +93,9 @@ with you here.
    `return_to_checked_version`). A run waiting for approval whose rounds, cost
    or time limit allows no revision hides **Request revision** and says why;
    its points box offers keeping each point to approve, or a new review.
+   Any run waiting for approval also offers **Start a new review** in
+   **Run details**; the waiting run keeps its draft and findings and can
+   still be approved.
    Once a draft is
    approved, **Start a new review** also sits on the application, naming the
    writer and reviewer models the new review will use. Changing models in the
