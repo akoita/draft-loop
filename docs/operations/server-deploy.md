@@ -55,6 +55,12 @@ Each server tag also publishes the self-hosted stack's images from the
 | Older tags | Run the workflow by hand with an existing tag                                                |
 | Visibility | A new package starts private; the owner makes it public once, so an install needs no sign-in |
 
+Each commit on `main` also publishes `linux/amd64` images named by the commit,
+`ghcr.io/akoita/draft-loop-<app>:sha-<commit>`, from the
+[Server commit images](../../.github/workflows/server-commit-images.yml)
+workflow. A release reuses them instead of building again. Install from the
+version tags, not from these.
+
 ### Server release notes
 
 Each server tag that passed on staging gets a GitHub Release titled
