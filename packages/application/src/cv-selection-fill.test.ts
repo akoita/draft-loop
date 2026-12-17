@@ -184,6 +184,22 @@ describe("fillMissingSelectionEntries (#3891)", () => {
     ).toEqual([]);
   });
 
+  it("says why each missing entry was not added (#3915)", () => {
+    const { added, skipped } = fillMissingSelectionEntries(draft, [
+      fill("held", "Designed the payment ledger service", "Example Ledger"),
+      fill("unsourced", "Ran the incident reviews", "Example Ledger", false),
+      fill("figure", "Cut build time by 30%", "Example Ledger"),
+      fill("homeless", "Wrote the contributor handbook", undefined),
+      fill("placed", "Led the audit preparation", "Example Ledger"),
+    ]);
+    expect(added.map(({ id }) => id)).toEqual(["placed"]);
+    expect([...(skipped ?? [])]).toEqual([
+      ["unsourced", "no-source"],
+      ["figure", "figure-not-shown"],
+      ["homeless", "no-place"],
+    ]);
+  });
+
   it("leaves out a line whose figure its cited excerpts do not show (#3912)", () => {
     const figure = fill(
       "fig",

@@ -66,6 +66,7 @@ import {
   fillMissingSelectionEntries,
   type SelectionFill,
   selectionFillFindings,
+  selectionFillSkipSentences,
 } from "./cv-selection-fill.js";
 import { entriesCarriedByDraft } from "./cv-selection-presence.js";
 import { withDocumentLanguage } from "./document-language-instruction.js";
@@ -190,7 +191,16 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         ...(frame === undefined
           ? []
           : missingRoleFindings(frame, artifact, context.candidateInstructions)),
-        ...missingSelectionEntryFindings(mustInclude, artifact),
+        ...missingSelectionEntryFindings(
+          mustInclude,
+          artifact,
+          new Map(
+            [...(filled.skipped ?? [])].map(([id, reason]) => [
+              id,
+              selectionFillSkipSentences[reason],
+            ]),
+          ),
+        ),
         ...lostSelectionEntryFindings(kept, previous, artifact, missing),
         ...thinSelectionDraftFindings(kept, artifact, overPageTarget),
       ],
