@@ -197,7 +197,7 @@ export const frenchHelpGuide: HelpGuide = {
         "Redakloop n’enregistre votre contenu qu’après votre consentement, et le garde dans l’UE. Il n’envoie aux fournisseurs de modèles que le contenu dont une étape a besoin.",
         "Marquez une section comme privée pour la garder hors des brouillons et loin des fournisseurs de modèles. Depuis le menu du compte, vous pouvez tout télécharger. Pour supprimer tous vos documents et candidatures, ou votre compte, ouvrez Paramètres du compte dans ce menu : les deux se trouvent dans sa Zone dangereuse et vous demandent d’abord de saisir une confirmation.",
         "Pour vous connecter plus vite, ouvrez Sécurité de connexion dans le menu du compte et configurez une clé d’accès. Après votre mot de passe, votre empreinte, votre visage, votre code PIN ou votre téléphone remplace alors le code à six chiffres. Gardez votre application d’authentification en secours : Essayer une autre méthode passe de l’une à l’autre. Cochez Se souvenir de moi pour rester connecté sur cet appareil jusqu’à 30 jours.",
-        "Vous pouvez aussi vous connecter avec votre compte Claude : choisissez Continuer avec Claude sur la page de connexion. Si votre compte Redakloop utilise la même adresse e-mail, connectez-vous une fois avec votre mot de passe Redakloop pour relier les deux. Redakloop ne reçoit alors que l’identifiant, l’adresse e-mail et le nom de votre compte Claude. Un nouveau compte demande toujours une invitation à la bêta.",
+        "Vous pouvez aussi vous connecter avec votre compte Claude ou Google : choisissez Continuer avec Claude ou Continuer avec Google sur la page de connexion. Si votre compte Redakloop utilise la même adresse e-mail, connectez-vous une fois avec votre mot de passe Redakloop pour relier les deux. Redakloop ne reçoit alors que l’identifiant, l’adresse e-mail et le nom de ce compte. Un nouveau compte demande toujours une invitation à la bêta.",
       ],
       keywords: [
         "consentement",
@@ -213,6 +213,7 @@ export const frenchHelpGuide: HelpGuide = {
         "connexion",
         "authentification",
         "Continuer avec Claude",
+        "Continuer avec Google",
       ],
     },
     {

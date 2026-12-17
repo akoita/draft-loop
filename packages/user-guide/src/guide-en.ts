@@ -162,7 +162,7 @@ export const englishHelpGuide: HelpGuide = {
         "Redakloop stores your material only after you give consent, and keeps it in the EU. It sends model providers only the material a step needs.",
         "Mark a section as private to keep it out of drafts and away from model providers. From the account menu you can download everything. To delete all your documents and applications, or your account, open Account settings in that menu: both sit in its Danger zone and ask you to type a confirmation first.",
         "To sign in faster, open Sign-in security in the account menu and set up a passkey. After your password, your fingerprint, face, PIN or phone then replaces the six-digit code. Keep your authenticator app as a backup: Try another way switches between them. Tick Remember me to stay signed in on that device for up to 30 days.",
-        "You can also sign in with your Claude account: choose Continue with Claude on the sign-in page. If your Redakloop account uses the same email address, sign in once with your Redakloop password to link the two. Redakloop then receives only your Claude account's identifier, email address and name. A new account still needs a beta invite.",
+        "You can also sign in with your Claude or Google account: choose Continue with Claude or Continue with Google on the sign-in page. If your Redakloop account uses the same email address, sign in once with your Redakloop password to link the two. Redakloop then receives only that account's identifier, email address and name. A new account still needs a beta invite.",
       ],
       keywords: [
         "consent",
@@ -178,6 +178,7 @@ export const englishHelpGuide: HelpGuide = {
         "authenticator",
         "two-factor",
         "Continue with Claude",
+        "Continue with Google",
       ],
     },
     {
