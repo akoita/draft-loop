@@ -164,7 +164,7 @@ describe("fillMissingSelectionEntries (#3891)", () => {
       ],
     } as unknown as DraftArtifact;
     const { artifact, added } = fillMissingSelectionEntries(withProjects, [
-      fill("named", "Built a Python layer on Example ADK 2.0 with specialist agents", undefined),
+      fill("named", "Built a Python layer on Example ADK with specialist agents", undefined),
       fill("plain", "Wrote the contributor handbook", undefined),
     ]);
     expect(added.map(({ id }) => id)).toEqual(["named", "plain"]);
@@ -182,6 +182,22 @@ describe("fillMissingSelectionEntries (#3891)", () => {
         fill("plain", "Wrote the contributor handbook", undefined),
       ]).added,
     ).toEqual([]);
+  });
+
+  it("leaves out a line whose figure its cited excerpts do not show (#3912)", () => {
+    const figure = fill(
+      "fig",
+      "Halved support tickets, 40% fewer escalations",
+      "Sample Freight SAS",
+    );
+    expect(fillMissingSelectionEntries(draft, [figure]).added).toEqual([]);
+    const shown = {
+      ...figure,
+      evidence: [
+        { sourcePath: "career-profile/source/source-1", excerpt: "Escalations fell by 40%." },
+      ],
+    } as SelectionFill;
+    expect(fillMissingSelectionEntries(draft, [shown]).added.map(({ id }) => id)).toEqual(["fig"]);
   });
 
   it("adds an entry once when run again on its own result", () => {

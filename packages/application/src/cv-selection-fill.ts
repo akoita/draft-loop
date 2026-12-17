@@ -2,6 +2,8 @@ import type { ArtifactEvidenceReference, DraftArtifact } from "@draft-loop/schem
 import type { AccomplishmentLedgerEntry } from "@draft-loop/schemas/accomplishment-ledger";
 import type { CvSelection } from "@draft-loop/schemas/cv-selection";
 
+import { extractMetricKeys } from "@draft-loop/validation";
+
 import { entriesCarriedByDraft } from "./cv-selection-presence.js";
 import { type LedgerEvidenceContext, ledgerEntryEvidence } from "./ledger-entry-evidence.js";
 
@@ -171,6 +173,12 @@ export function fillMissingSelectionEntries(
     if (carried.has(fill.id) || fill.evidence.length === 0 || existing.has(blockId(fill.id)))
       continue;
     if (fill.action.value.trim() === "") continue;
+    // The final checks refuse a figure the cited excerpts do not show, and only the person can
+    // settle that: such a line would stop the review, so its finding stays instead (#3912).
+    const shown = new Set(
+      extractMetricKeys(fill.evidence.map(({ excerpt }) => excerpt).join("\n")),
+    );
+    if (extractMetricKeys(fill.action.value).some((metric) => !shown.has(metric))) continue;
     const last =
       artifact.sections
         .filter((section) => section.kind === "experience")

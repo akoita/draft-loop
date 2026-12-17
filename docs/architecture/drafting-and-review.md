@@ -125,7 +125,7 @@ chosen entry its draft leaves out, must-include entries first
 entry's role in the accomplishment's own words, and its claim cites the sources
 the entry rests on. Project work with no dated role goes after the lines that
 share at least two names with it, else at the end of Projects. One warning lists the added lines. An entry with nothing to
-cite, or whose role the draft does not hold, keeps its finding. A resumed
+cite, with a figure its cited excerpts do not show, or whose role the draft does not hold, keeps its finding. A resumed
 step reads the profile's facts again, so its lines stay cited. No
 model call. It is off by default until a measured review decides.
 
