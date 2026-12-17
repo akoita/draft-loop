@@ -424,7 +424,7 @@ summary, experience, projects, skills, education, certifications and languages.
 It includes each section that retrieved evidence supports, and its section and
 entry order is kept through the artifact and every exporter.
 
-New runs use author template `cli-author-v28`. A resumed run keeps the exact
+New runs use author template `cli-author-v29`. A resumed run keeps the exact
 prompt and output ceiling it started with.
 
 ### Writing for the job
@@ -479,6 +479,9 @@ context, never candidate facts. The author:
   prompt (`cli-author-v27`, #3772);
 - plans from the run's CV selection when there is one; drafting and revision
   keep version 27's prompt (`cli-author-v28`, #3792);
+- never repeats a caveat from the evidence that undercuts the work, such as
+  invented or sample data, a fixture or a feature kept disabled, in any line
+  (`cli-author-v29`, #3927);
 - lists the skills and certifications the job asks for first.
 
 A writing policy's section order or emphasis overrides this guidance.

@@ -260,6 +260,20 @@
       "recordedAt": "2026-12-12T03:15:00.000Z",
       "until": "2026-12-24",
       "reason": "v28 keeps v27's prompt for every drafting and revision request. Its plan calls also read the run's CV selection as a bounded plan view, only on a run that has a selection (#3792). It is measured first by one staging review against the last v27 review. The eval:live score replaces this waiver."
+    },
+    {
+      "status": "waived",
+      "author": {
+        "modelId": "claude-haiku-5-5",
+        "promptTemplateVersion": "cli-author-v29"
+      },
+      "critic": {
+        "modelId": "gpt-6-luna",
+        "promptTemplateVersion": "cli-critic-v13"
+      },
+      "recordedAt": "2026-12-17T13:00:00.000Z",
+      "until": "2026-12-31",
+      "reason": "v29 keeps v28's prompt and adds one rule: no CV line repeats a caveat from the evidence that undercuts the work (#3927). It is measured first by one staging review against the last v28 review. The eval:live score replaces this waiver."
     }
   ]
 }

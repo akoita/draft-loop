@@ -1,7 +1,7 @@
 import type { AuthorRequest } from "@draft-loop/orchestrator";
-
 import { applicationPlanAuthorInstructions } from "./application-plan-prompts.js";
 import { fullerBulletInstructions } from "./author-bullet-prompts.js";
+import { withNoUndercuttingCaveats } from "./author-caveat-prompts.js";
 import { fullDraftBudgetWording, fullDraftInstructions } from "./author-completeness-prompts.js";
 import {
   coherentStatementInstructions,
@@ -451,6 +451,22 @@ const authorPromptTemplateVersions = Object.freeze({
     true,
     true,
   ),
+  // v29 keeps v28 and keeps the evidence's undercutting caveats out of every CV line (#3927).
+  "cli-author-v29": authorPromptTemplate(
+    withNoUndercuttingCaveats(revisionLengthGuidance(singleLimitGuidance(authorV24Guidance))),
+    32_768,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+  ),
 } as const satisfies Readonly<Record<string, AuthorPromptTemplate>>);
 
 /**
@@ -460,7 +476,7 @@ const authorPromptTemplateVersions = Object.freeze({
  * author version to `createAuthorAdjudicationPrompt`, never this value.
  */
 export function promptTemplateVersion(role: "author" | "critic"): string {
-  return role === "author" ? "cli-author-v28" : "cli-critic-v13";
+  return role === "author" ? "cli-author-v29" : "cli-critic-v13";
 }
 
 /** Whether the recorded author version states, and so can honour, the candidate's directions. */
@@ -586,7 +602,8 @@ export function createAuthorAdjudicationPrompt(
     authorPromptTemplateVersion === "cli-author-v25" ||
     authorPromptTemplateVersion === "cli-author-v26" ||
     authorPromptTemplateVersion === "cli-author-v27" ||
-    authorPromptTemplateVersion === "cli-author-v28";
+    authorPromptTemplateVersion === "cli-author-v28" ||
+    authorPromptTemplateVersion === "cli-author-v29";
   const usesV5FactualityRules =
     usesV6SystemPrompt || authorPromptTemplateVersion === "cli-author-v5";
   const systemPrompt = usesV6SystemPrompt
