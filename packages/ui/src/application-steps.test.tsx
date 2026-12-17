@@ -146,10 +146,12 @@ describe("application step states", () => {
 describe("job step source", () => {
   it("names an approved job page without showing its address", () => {
     const note = applicationJobStepNote("approved-page", false);
-    expect(note).toBe("Job page approved when you created this application.");
+    expect(note).toBe(
+      "You allowed Redakloop to read this job page when you created this application.",
+    );
     expect(note).not.toMatch(/https?:/u);
     expect(applicationJobStepNote("approved-page", true)).toBe(
-      "Job page approved when you created this application.",
+      "You allowed Redakloop to read this job page when you created this application.",
     );
   });
 
@@ -359,7 +361,7 @@ describe("ReviewWorkspace as three steps", () => {
       disabled: false,
       ...(jobFromUrl ? { jobFromUrl: true } : {}),
     });
-    const renderScreen = (jobFromUrl: boolean) =>
+    const renderScreen = (jobFromUrl: boolean, host: "files" | "paste-copy" = "files") =>
       renderToStaticMarkup(
         <ReviewWorkspace
           state={collecting({
@@ -369,7 +371,9 @@ describe("ReviewWorkspace as three steps", () => {
             nextSteps: [jobDescriptionSteps()[jobFromUrl ? 1 : 0] ?? ""],
           })}
           onAction={() => undefined}
-          onSelectFiles={() => undefined}
+          {...(host === "files"
+            ? { onSelectFiles: () => undefined }
+            : { onSaveJobCopy: vi.fn(async () => ({}) as never) })}
           onAddUrl={() => undefined}
           startCandidateProfile={{ version: 2 }}
           startDisabledReason={null}
@@ -401,7 +405,9 @@ describe("ReviewWorkspace as three steps", () => {
     it("names the approved page as the source and offers extraction as the one primary action", () => {
       const job = renderJob(true);
       expect(job).toContain('aria-current="step"');
-      expect(job).toContain("Job page approved when you created this application.");
+      expect(job).toContain(
+        "You allowed Redakloop to read this job page when you created this application.",
+      );
       expect(job).not.toContain("Add the job description from a file or a public URL");
       // No address is shown or invented: the URL never crosses the bridge.
       expect(job.replace(/placeholder="[^"]*"/gu, "")).not.toMatch(/https?:/u);
@@ -425,6 +431,15 @@ describe("ReviewWorkspace as three steps", () => {
       expect(job.indexOf("Extract requirements<")).toBeLessThan(
         job.indexOf("<summary>Replace the job description</summary>"),
       );
+    });
+
+    it("offers a paste box for an unread job page where the host cannot pick files", () => {
+      const job = stepHtml(renderScreen(true, "paste-copy"), "job");
+      const disclosure = job.slice(job.indexOf("<summary>Replace the job description</summary>"));
+      expect(disclosure).toContain("Paste the job description, as the page showed it");
+      expect(disclosure).toContain("Save the description");
+      // No file button that could never open a picker.
+      expect(disclosure).not.toContain("Replace job description<");
     });
 
     it("leaves a pasted-text or file application's step 1 as it was", () => {

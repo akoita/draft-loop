@@ -18,6 +18,8 @@ export function jobPageFetchRefusal(code: IngestionIssueCode | undefined): strin
     case "unsupported-content-type":
     case "unsupported-media-type":
       return "The address is not a web page Redakloop can read. Paste the job text instead.";
+    case "site-refused":
+      return "The job site refused to show this page to Redakloop. Sites such as LinkedIn often do. Paste the job text instead, or try again later.";
     case "redirect-limit":
       return "The job page redirected too many times. Check the address, or paste the job text instead.";
     case "empty-content":

@@ -83,7 +83,7 @@ import {
   useExportPreview,
   useHasApplicationPanel,
 } from "./host-panels.js";
-import { JobDescriptionPanel } from "./job-description-panel.js";
+import { JobCopyActions, JobDescriptionPanel } from "./job-description-panel.js";
 import {
   briefOperationsOf,
   JobRequirementsExtraction,
@@ -2876,16 +2876,31 @@ export function ReviewWorkspace({
         ?.scrollIntoView?.({ block: "center", behavior: "smooth" });
     };
     const compact = setupSummary !== undefined;
+    // A job page the service could not read is replaced by the person's paste, kept as the
+    // page's copy; extraction then reads that copy instead of the page.
+    const jobPastedCopy =
+      jobSource === "approved-page" && onSaveJobCopy !== undefined ? (
+        <JobCopyActions
+          initialPasting
+          save={async (text) => {
+            await onSaveJobCopy(text);
+            extractRequirements();
+          }}
+        />
+      ) : null;
     const jobDescriptionInputs = (
-      <JobDescriptionInputs
-        ready={jobStepOffersExtraction(jobSource, state.setup.jobDescriptionReady)}
-        url={jobUrl}
-        onUrlChange={setJobUrl}
-        {...(onSelectFiles === undefined
-          ? {}
-          : { onChooseFile: () => onSelectFiles("job-description") })}
-        {...(onAddUrl === undefined ? {} : { onFetchUrl: () => submitUrl("job-description") })}
-      />
+      <>
+        {jobPastedCopy}
+        <JobDescriptionInputs
+          ready={jobStepOffersExtraction(jobSource, state.setup.jobDescriptionReady)}
+          url={jobUrl}
+          onUrlChange={setJobUrl}
+          {...(onSelectFiles === undefined
+            ? {}
+            : { onChooseFile: () => onSelectFiles("job-description") })}
+          {...(onAddUrl === undefined ? {} : { onFetchUrl: () => submitUrl("job-description") })}
+        />
+      </>
     );
     const requirementsControls = (
       <>

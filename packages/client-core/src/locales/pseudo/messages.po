@@ -5487,10 +5487,6 @@ msgstr ""
 msgid "Job page address"
 msgstr ""
 
-#: packages/ui/src/application-steps-model.ts
-msgid "Job page approved when you created this application."
-msgstr ""
-
 #: packages/ui/src/new-application-form.tsx
 #: packages/ui/src/opportunity-brief-review-model.ts
 msgid "Job posting"
@@ -13520,6 +13516,10 @@ msgstr ""
 #: packages/ui/src/career-interview-panel.tsx
 #: packages/ui/src/run-stage-track.tsx
 msgid "You"
+msgstr ""
+
+#: packages/ui/src/application-steps-model.ts
+msgid "You allowed Redakloop to read this job page when you created this application."
 msgstr ""
 
 #: apps/web/src/beta-sign-up.tsx

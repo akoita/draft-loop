@@ -324,6 +324,46 @@ describe("the shared screens' commands over HTTP", () => {
     });
   });
 
+  it("extracts a job page the person pasted from that text, without fetching the page again", async () => {
+    const { port, calls } = portOver({
+      "GET /v1/workspaces/{workspaceId}/applications/{applicationId}": () => ledgerApplication,
+      "GET /v1/workspaces/{workspaceId}/applications/{applicationId}/job": () => ({
+        origin: "url",
+        text: "Senior engineer. Build the exchange core.",
+        url: "https://jobs.example.test/1",
+        copySource: "pasted",
+      }),
+      "POST /v1/workspaces/{workspaceId}/opportunities": () => {
+        throw new Error("stop after the request");
+      },
+    });
+
+    await port.execute({
+      type: "opportunity.create",
+      input: {
+        workspaceId,
+        applicationId: "app-ledger",
+        sources: [{ id: "job", kind: "workspace-job-description", classification: "job-posting" }],
+        providerTransmissionApproved: true,
+      },
+    });
+
+    const created = calls.find(
+      ({ operation }) => operation === "POST /v1/workspaces/{workspaceId}/opportunities",
+    );
+    expect(created?.input).toMatchObject({
+      body: {
+        sources: [
+          {
+            id: "job",
+            kind: "pasted-content",
+            content: "Senior engineer. Build the exchange core.",
+          },
+        ],
+      },
+    });
+  });
+
   it("creates an application from an attached job file, sent as raw bytes with its type", async () => {
     const { port, calls } = portOver({
       "POST /v1/workspaces/{workspaceId}/applications/from-file": () => ledgerApplication,

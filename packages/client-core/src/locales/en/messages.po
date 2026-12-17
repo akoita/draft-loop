@@ -5488,10 +5488,6 @@ msgstr "Job page"
 msgid "Job page address"
 msgstr "Job page address"
 
-#: packages/ui/src/application-steps-model.ts
-msgid "Job page approved when you created this application."
-msgstr "Job page approved when you created this application."
-
 #: packages/ui/src/new-application-form.tsx
 #: packages/ui/src/opportunity-brief-review-model.ts
 msgid "Job posting"
@@ -13522,6 +13518,10 @@ msgstr "Yes"
 #: packages/ui/src/run-stage-track.tsx
 msgid "You"
 msgstr "You"
+
+#: packages/ui/src/application-steps-model.ts
+msgid "You allowed Redakloop to read this job page when you created this application."
+msgstr "You allowed Redakloop to read this job page when you created this application."
 
 #: apps/web/src/beta-sign-up.tsx
 msgid "You are signed in, but this sign-in has no Redakloop account yet. Enter the invite code you received by email to create it."

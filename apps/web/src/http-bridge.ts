@@ -479,7 +479,10 @@ export function createHttpBridge(options: HttpBridgeOptions): NativeBridge {
             "GET /v1/workspaces/{workspaceId}/applications/{applicationId}/job",
             { path: { workspaceId, applicationId: scoped.id } },
           );
-          if (job.origin === "url" && job.url !== null) {
+          // A job page the person pasted, because the service could not read it, is read as
+          // pasted text: fetching the page again would fail the same way.
+          const pastedCopy = job.origin === "url" && job.copySource === "pasted" ? job.text : null;
+          if (job.origin === "url" && job.url !== null && pastedCopy === null) {
             sources.push({
               id: source.id,
               kind: "approved-url" as const,
@@ -490,12 +493,13 @@ export function createHttpBridge(options: HttpBridgeOptions): NativeBridge {
             });
             continue;
           }
-          if (job.text === null) return refuse(t`Paste this application's job description first.`);
+          const text = pastedCopy ?? job.text;
+          if (text === null) return refuse(t`Paste this application's job description first.`);
           sources.push({
             id: source.id,
             kind: "pasted-content" as const,
             classification: source.classification,
-            content: job.text,
+            content: text,
             ...(source.capturedAt === undefined ? {} : { capturedAt: source.capturedAt }),
           });
         }
