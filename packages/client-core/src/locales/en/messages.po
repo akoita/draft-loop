@@ -1263,6 +1263,10 @@ msgid "A name such as the role and the company tells it apart on Home once you a
 msgstr "A name such as the role and the company tells it apart on Home once you apply for other roles."
 
 #: packages/ui/src/run-details.tsx
+msgid "A new review adds another run with the models set for new runs. This run keeps its draft and findings, and you can still approve it."
+msgstr "A new review adds another run with the models set for new runs. This run keeps its draft and findings, and you can still approve it."
+
+#: packages/ui/src/run-details.tsx
 msgid "A new review adds another run with the models set for new runs. This run, its approval and its export are kept."
 msgstr "A new review adds another run with the models set for new runs. This run, its approval and its export are kept."
 
