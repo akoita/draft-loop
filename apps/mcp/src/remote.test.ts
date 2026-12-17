@@ -7,6 +7,7 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import {
   maximumRemoteBodyBytes,
+  noAccountMessage,
   protectedResourcePath,
   remoteMcpPath,
   remoteOptionsFromEnvironment,
@@ -163,7 +164,11 @@ describe("with OAuth sign-in", () => {
   });
 
   /** A remote server whose API knows one signed-in person, with the workspaces given. */
-  async function signedIn(workspaces: readonly string[], calls: ApiCall[] = []): Promise<string> {
+  async function signedIn(
+    workspaces: readonly string[],
+    calls: ApiCall[] = [],
+    { noAccount = false } = {},
+  ): Promise<string> {
     server = await serveRemoteMcp({
       baseUrl: "http://api.example.test",
       workspaceId: "owner",
@@ -178,6 +183,11 @@ describe("with OAuth sign-in", () => {
           return new Response("{}", { status: 401 });
         if (authorization === `Bearer ${tokens.unscoped}`)
           return new Response("{}", { status: 403 });
+        if (noAccount)
+          return Response.json(
+            { error: { code: "no_account", message: "Not a member." } },
+            { status: 403 },
+          );
         return String(input).endsWith("/v1/workspaces")
           ? Response.json({ workspaces: workspaces.map((id) => ({ id })) })
           : Response.json({ applications: [] });
@@ -238,13 +248,35 @@ describe("with OAuth sign-in", () => {
     expect(expired.status).toBe(401);
     expect(expired.headers.get("www-authenticate")).toContain('error="invalid_token"');
     expect(unscoped.status).toBe(403);
-    expect((await post(await signedInAgain([]), tokens.member)).status).toBe(403);
+  });
+
+  it("keeps a sign-in without a Redakloop account connected and says how to finish sign-up", async () => {
+    // No workspace in the list, or the API's own `no_account` refusal.
+    for (const [workspaces, noAccount] of [
+      [[], false],
+      [["ws-1"], true],
+    ] as const) {
+      const client = await connect(await signedInAgain(workspaces, { noAccount }), tokens.member);
+
+      const { tools } = await client.listTools();
+      const result = await client.callTool({ name: "list_applications", arguments: {} });
+
+      expect(tools.map((tool) => tool.name)).toContain("list_applications");
+      expect(result.isError).toBe(true);
+      expect(result.content).toEqual([{ type: "text", text: noAccountMessage }]);
+      await client.close();
+    }
   });
 
   /** A second server in one test replaces the first. */
-  async function signedInAgain(workspaces: readonly string[]): Promise<string> {
-    await new Promise((resolve) => server?.close(resolve));
-    return signedIn(workspaces);
+  async function signedInAgain(
+    workspaces: readonly string[],
+    options: { readonly noAccount?: boolean } = {},
+  ): Promise<string> {
+    await new Promise((resolve) =>
+      server === undefined ? resolve(undefined) : server.close(resolve),
+    );
+    return signedIn(workspaces, [], options);
   }
 
   it("runs the tools in the signed-in person's own workspace, not the configured one", async () => {

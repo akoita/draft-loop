@@ -255,6 +255,7 @@ function scopeChallenge(
 
 type WorkspaceLookup =
   | { readonly outcome: "found"; readonly workspaceId: string }
+  | { readonly outcome: "no_account" }
   | { readonly outcome: "refused"; readonly status: 401 | 403 | 502; readonly message: string };
 
 /**
@@ -276,6 +277,12 @@ async function workspaceOf(options: RemoteMcpOptions, token: string): Promise<Wo
     return { outcome: "refused", status: 401, message: "The sign-in has expired or is not valid." };
   }
   if (response.status === 403) {
+    const refusal = (await response.json().catch(() => undefined)) as
+      | { readonly error?: { readonly code?: unknown } }
+      | undefined;
+    if (refusal?.error?.code === "no_account") {
+      return { outcome: "no_account" };
+    }
     return {
       outcome: "refused",
       status: 403,
@@ -290,10 +297,51 @@ async function workspaceOf(options: RemoteMcpOptions, token: string): Promise<Wo
   const id = body?.workspaces?.[0]?.id;
   if (typeof id !== "string") {
     return response.ok
-      ? { outcome: "refused", status: 403, message: "This account has no Redakloop workspace." }
+      ? { outcome: "no_account" }
       : { outcome: "refused", status: 502, message: "Redakloop could not answer." };
   }
   return { outcome: "found", workspaceId: id };
+}
+
+/** What a tool call answers when the signed-in person has no Redakloop account yet. */
+export const noAccountMessage =
+  "You signed in, but this sign-in has no Redakloop account yet. Open https://redakloop.com, " +
+  "sign in with the same account and finish creating your account, then ask again. If you " +
+  "already use Redakloop with another sign-in, disconnect Redakloop in your assistant and " +
+  "connect again with that one.";
+
+/**
+ * Answers each tool call in `body` with {@link noAccountMessage} as a tool error, and returns
+ * whether it did; a body without a tool call is left to the server.
+ */
+function answerToolCallsWithoutAccount(response: ServerResponse, body: unknown): boolean {
+  const messages = Array.isArray(body) ? body : [body];
+  const isCall = (message: unknown) =>
+    (message as { method?: unknown } | null)?.method === "tools/call";
+  if (!messages.some(isCall)) return false;
+  const answers = messages.flatMap((message): Record<string, unknown>[] => {
+    const { id } = (message ?? {}) as { id?: unknown };
+    if (id === undefined || id === null) return [];
+    return isCall(message)
+      ? [
+          {
+            jsonrpc: "2.0",
+            id,
+            result: { content: [{ type: "text", text: noAccountMessage }], isError: true },
+          },
+        ]
+      : [
+          {
+            jsonrpc: "2.0",
+            id,
+            error: { code: -32600, message: noAccountMessage },
+          },
+        ];
+  });
+  response
+    .writeHead(200, { "content-type": "application/json" })
+    .end(JSON.stringify(Array.isArray(body) ? answers : answers[0]));
+  return true;
 }
 
 /**
@@ -363,7 +411,12 @@ export function createRemoteMcpHandler(
         );
       }
       const lookup = await workspaceOf(options, token);
-      if (lookup.outcome === "refused") {
+      if (lookup.outcome === "no_account") {
+        // Signed in, but sign-up was never finished. Refusing the exchange reads to an
+        // assistant as a broken server, so the connection stays up and every tool call says
+        // what to do instead; listing tools needs no workspace.
+        if (answerToolCallsWithoutAccount(response, body)) return;
+      } else if (lookup.outcome === "refused") {
         return answer(
           response,
           lookup.status,
@@ -371,7 +424,7 @@ export function createRemoteMcpHandler(
           lookup.status === 401 ? { "www-authenticate": challenge(oauth, "invalid_token") } : {},
         );
       }
-      ({ workspaceId } = lookup);
+      if (lookup.outcome === "found") ({ workspaceId } = lookup);
     }
     if (body === unread) body = await readBody(request, response);
     if (body === unreadable) return;
