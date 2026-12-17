@@ -28,7 +28,12 @@ export interface BriefExtractionHandlerOptions {
   readonly consentFor?: (job: BriefExtractionJob) => Promise<boolean>;
   /** Whether the job's candidate record is erased or being erased, checked before anything else. */
   readonly recordErased?: (job: BriefExtractionJob) => Promise<boolean>;
-  readonly onOutcome?: (job: BriefExtractionJob, outcome: BriefExtractionJobOutcome) => void;
+  readonly onOutcome?: (
+    job: BriefExtractionJob,
+    outcome: BriefExtractionJobOutcome,
+    /** Why a reading failed: an error class name, never a message. */
+    failure?: string,
+  ) => void;
 }
 
 /**
@@ -39,12 +44,14 @@ export interface BriefExtractionHandlerOptions {
 export function createBriefExtractionHandler(
   options: BriefExtractionHandlerOptions,
 ): BriefExtractionJobHandler {
-  const extract = async (job: BriefExtractionJob): Promise<BriefExtractionJobOutcome> => {
+  const extract = async (
+    job: BriefExtractionJob,
+  ): Promise<{ outcome: BriefExtractionJobOutcome; failure?: string }> => {
     if (options.recordErased !== undefined && (await options.recordErased(job))) {
-      return "record-erased";
+      return { outcome: "record-erased" };
     }
     if (options.consentFor !== undefined && !(await options.consentFor(job))) {
-      return "consent-required";
+      return { outcome: "consent-required" };
     }
     const service = options.serviceFor(job);
     if (service.extractApplicationBrief === undefined) {
@@ -57,10 +64,12 @@ export function createBriefExtractionHandler(
       expectedVersion: job.version,
       allowProviderData: options.allowProviderData,
     });
-    return result.outcome;
+    return result.failure === undefined
+      ? { outcome: result.outcome }
+      : { outcome: result.outcome, failure: result.failure };
   };
   return async (job) => {
-    const outcome = await extract(job);
-    options.onOutcome?.(job, outcome);
+    const { outcome, failure } = await extract(job);
+    options.onOutcome?.(job, outcome, failure);
   };
 }

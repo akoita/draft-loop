@@ -255,8 +255,14 @@ const worker = await startWorker({
     ...(authorConsentFor === undefined ? {} : { consentFor: authorConsentFor }),
     recordErased,
     // The job is ids only, so its line carries no candidate material.
-    onOutcome: (job, outcome) =>
-      console.info(logLine("INFO", "brief extraction finished", { ...job, outcome })),
+    onOutcome: (job, outcome, failure) =>
+      console.info(
+        logLine(outcome === "reading-failed" ? "WARNING" : "INFO", "brief extraction finished", {
+          ...job,
+          outcome,
+          ...(failure === undefined ? {} : { failure }),
+        }),
+      ),
   },
   // The career profile is derived here once the API queues it, as the desktop derives it locally.
   profiles: {
