@@ -26,6 +26,7 @@ import {
   measurePageFit,
   pageTargetFindings,
 } from "./author-page-fit.js";
+import { withoutAppWrittenBlocks } from "./author-revision-base.js";
 import {
   adjudicatedFollowUpPlan,
   automaticFollowUpPlan,
@@ -221,7 +222,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
       executionId,
       runId,
       round,
-      currentArtifact,
+      currentArtifact: submittedArtifact,
       findings,
       pendingAdjudication,
       retryFeedback,
@@ -240,6 +241,9 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
       if (achievementPlan.status === "no-evidence") {
         throw deps.userError("Drafting requires retrieved candidate evidence.");
       }
+      // The writer revises only its own lines; the app adds its own again afterwards (#3925).
+      const currentArtifact =
+        submittedArtifact === null ? null : withoutAppWrittenBlocks(submittedArtifact);
       await deps.restoreCvSelection?.(runId);
       try {
         // Every requirement a sent chunk speaks to counts as matched, not only the one the plan
@@ -424,7 +428,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
           const presence = await roleFindings(
             revised.artifact,
             runId,
-            currentArtifact,
+            submittedArtifact,
             fitted !== undefined && fitted.measure.linesOver > 0,
           );
           const droppedEditFindings = [
@@ -497,7 +501,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
       const presence = await roleFindings(
         grounded.artifact,
         runId,
-        currentArtifact,
+        submittedArtifact,
         pageMeasure.linesOver > 0,
       );
       const outputFindings = withOneThinDraft([

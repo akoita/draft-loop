@@ -371,6 +371,66 @@ function fullProposal(): JsonObject {
 describe("provider author agent targeted revisions", () => {
   beforeEach(() => resetAuthorRevisionMemoryForTests());
 
+  it("revises a draft holding an app-added line with a patch, without showing the writer that line (#3925)", async () => {
+    const written = currentArtifact();
+    const id = ids(written);
+    const added = "selection-added-entry-1";
+    const addedText = "Ran the on-call rotation for four teams.";
+    const previous: DraftArtifact = {
+      ...written,
+      sections: written.sections.map((section) =>
+        section.id === id.experienceSection
+          ? {
+              ...section,
+              blocks: [
+                ...section.blocks,
+                { id: added, type: "bullet", text: addedText, claimIds: [`claim-${added}`] },
+              ],
+            }
+          : section,
+      ),
+      claims: [
+        ...written.claims,
+        {
+          id: `claim-${added}`,
+          text: addedText,
+          sectionId: id.experienceSection,
+          blockId: added,
+          substantive: true,
+          status: "unverified",
+          evidence: [
+            {
+              sourcePath: "career-profile/source/profile-source",
+              locator: "version:1",
+              excerpt: addedText,
+            },
+          ],
+        },
+      ],
+    };
+    const { author, requests } = agent([
+      {
+        edits: [
+          {
+            ...noEdit,
+            op: "replace",
+            blockId: id.deployBlock,
+            block: aliasedBlock("bullet", "Reduced deployment time by 40 percent.", alias.deploy),
+            findingIds: ["f-1"],
+          },
+        ],
+      },
+    ]);
+
+    const execution = await author.execute(
+      request(previous, { pendingAdjudication: adjudication }),
+    );
+
+    expect(requests).toHaveLength(1);
+    expect(JSON.stringify(requests[0]?.input)).not.toContain(addedText);
+    expect(execution.revisionMode).toBe("patch");
+  });
+
   it("applies the patch locally, keeps unflagged blocks identical and records the edit's findings", async () => {
     const previous = currentArtifact();
     const id = ids(previous);

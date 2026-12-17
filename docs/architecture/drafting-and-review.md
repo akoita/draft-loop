@@ -149,6 +149,12 @@ Last, it puts Experience in date order
 its lines so the most recent comes first, and one warning says so. Words never
 change, and a role whose end date cannot be compared keeps its place.
 
+A revision starts from the writer's own lines
+(`packages/application/src/author-revision-base.ts`). The lines the app added
+cite the career profile, not a retrieved passage, so the writer could not cite
+them again: a targeted revision would be refused whole and a full one could
+empty a required section. The app adds them again after each revision (#3925).
+
 A run pins the profile version its start names. A start that names none, such
 as an agent's or a new review of an application already reviewed, pins the
 workspace's newest reviewed version (#3814, `apps/api/src/run-start-profile.ts`).
