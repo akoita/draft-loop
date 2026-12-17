@@ -324,6 +324,11 @@ function vocabularyFor(section: string): SectionVocabulary | undefined {
   return sectionVocabularies.find((vocabulary) => vocabulary.identities.includes(identity));
 }
 
+/** The section vocabulary a required-section name belongs to, named by its first identity. */
+export function requiredSectionFamily(section: string): string | undefined {
+  return vocabularyFor(section)?.identities[0];
+}
+
 /** Identify required-section names covered by the existing Skills vocabulary. */
 export function isSkillsRequiredSection(section: string): boolean {
   return vocabularyFor(section)?.identities.includes("skills") ?? false;

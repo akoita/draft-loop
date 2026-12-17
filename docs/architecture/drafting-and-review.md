@@ -125,7 +125,7 @@ chosen entry its draft leaves out, must-include entries first
 entry's role in the accomplishment's own words, and its claim cites the sources
 the entry rests on. Project work with no dated role goes after the lines that
 share at least two names with it, else at the end of Projects. One warning lists the added lines. An entry with nothing to
-cite, or whose role the draft does not hold, keeps its finding. A resumed
+cite, with a figure its cited excerpts do not show, or whose role the draft does not hold, keeps its finding, which says which of the three stopped it. A resumed
 step reads the profile's facts again, so its lines stay cited. No
 model call. It is off by default until a measured review decides.
 
@@ -134,6 +134,15 @@ The same setting restores a dated role the draft leaves out of Experience
 added. The role line states title, employer and dates from the reviewed
 profile, sits in career order, and cites the candidate's sources of those
 facts. A role whose facts carry no source keeps its blocking finding.
+
+It also writes a required Education, Skills, Certifications or Languages
+section the draft lacks (`packages/application/src/author-section-restore.ts`),
+after the entries are added. The section holds the profile's facts of that kind
+that the candidate's material states, that the run's usage levels allow in a
+CV, and whose figures their sources show. Skills go on one line, the ones the
+job names first; the other sections get one line per degree, certificate or
+language. One warning names the sections written. A section the profile cannot
+fill keeps its blocking finding.
 
 A run pins the profile version its start names. A start that names none, such
 as an agent's or a new review of an application already reviewed, pins the

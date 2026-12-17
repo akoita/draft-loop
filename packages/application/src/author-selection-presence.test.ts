@@ -32,6 +32,15 @@ describe("missingSelectionEntryFindings", () => {
     expect(findings[0]?.message).toContain("Mentored four junior engineers");
   });
 
+  it("adds why the app could not add the entry itself (#3915)", () => {
+    const [finding] = missingSelectionEntryFindings(
+      [entry("b", "Mentored four junior engineers")],
+      draft("Designed the payment ledger service."),
+      new Map([["b", "The app could not add it itself: reason."]]),
+    );
+    expect(finding?.message).toMatch(/states it\. The app could not add it itself: reason\.$/u);
+  });
+
   it("raises nothing without must-include entries", () => {
     expect(missingSelectionEntryFindings([], draft("Anything"))).toEqual([]);
   });

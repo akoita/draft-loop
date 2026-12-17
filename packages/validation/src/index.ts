@@ -355,7 +355,7 @@ function metricKey(match: string): string {
   return `${currency}${number}${suffix}${percentage}`;
 }
 
-function extractMetricKeys(value: string): readonly string[] {
+export function extractMetricKeys(value: string): readonly string[] {
   const keys: string[] = [];
   const pattern =
     /(?<![\p{L}\p{N}])(?:(?:[$€£¥]\s*)|(?:usd\s+|eur\s+|gbp\s+|jpy\s+))?\d[\d,]*(?:\.\d+)?(?:\s*(?:[kmbx]|%|percent|percentage))?(?![\p{L}\p{N}])/giu;

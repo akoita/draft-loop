@@ -46,6 +46,7 @@ import {
   authorRunOutputSchemas,
   runStableInputMembers,
 } from "./author-run-prefix.js";
+import { restoreMissingSections, sectionRestoredFindings } from "./author-section-restore.js";
 import {
   lostSelectionEntryFindings,
   missingSelectionEntryFindings,
@@ -65,6 +66,7 @@ import {
   fillMissingSelectionEntries,
   type SelectionFill,
   selectionFillFindings,
+  selectionFillSkipSentences,
 } from "./cv-selection-fill.js";
 import { entriesCarriedByDraft } from "./cv-selection-presence.js";
 import { withDocumentLanguage } from "./document-language-instruction.js";
@@ -163,21 +165,42 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
     const filled = fillSelection
       ? fillMissingSelectionEntries(roles.artifact, deps.selectionFills?.(runId) ?? [])
       : { artifact: roles.artifact, added: [] };
-    const artifact = filled.artifact;
+    // Sections last (#3914): a required section the draft still lacks is written from the profile.
+    const sections =
+      fillSelection && frame?.sectionFacts !== undefined
+        ? restoreMissingSections(
+            filled.artifact,
+            frame.sectionFacts,
+            context.outputConstraints.requiredSections,
+            context.jobDescription,
+          )
+        : { artifact: filled.artifact, restored: [] };
+    const artifact = sections.artifact;
     const mustInclude = deps.selectionMustInclude?.(runId) ?? [];
     const kept = deps.selectionKept?.(runId) ?? [];
     const carried = entriesCarriedByDraft(mustInclude, artifact);
     const missing = new Set(mustInclude.filter(({ id }) => !carried.has(id)).map(({ id }) => id));
     return {
       artifact,
-      filled: filled.added.length + roles.restored.length,
+      filled: filled.added.length + roles.restored.length + sections.restored.length,
+      restoredSections: sections.restored,
       findings: [
         ...roleRestoredFindings(roles.restored),
+        ...sectionRestoredFindings(sections.restored),
         ...selectionFillFindings(filled.added),
         ...(frame === undefined
           ? []
           : missingRoleFindings(frame, artifact, context.candidateInstructions)),
-        ...missingSelectionEntryFindings(mustInclude, artifact),
+        ...missingSelectionEntryFindings(
+          mustInclude,
+          artifact,
+          new Map(
+            [...(filled.skipped ?? [])].map(([id, reason]) => [
+              id,
+              selectionFillSkipSentences[reason],
+            ]),
+          ),
+        ),
         ...lostSelectionEntryFindings(kept, previous, artifact, missing),
         ...thinSelectionDraftFindings(kept, artifact, overPageTarget),
       ],
@@ -469,7 +492,11 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
       );
       const outputFindings = withOneThinDraft([
         ...ungroundedAuthorContentFindings(grounded),
-        ...omittedRequiredSectionFindings(grounded.omittedRequiredSections),
+        ...omittedRequiredSectionFindings(
+          grounded.omittedRequiredSections.filter(
+            (section) => !presence.restoredSections.includes(section),
+          ),
+        ),
         ...(revision === undefined
           ? []
           : thinRetryFindings(revision.rejectedProposal, grounded.artifact)),

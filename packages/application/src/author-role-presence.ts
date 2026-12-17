@@ -1,7 +1,9 @@
 import type { ContextSnapshot } from "@draft-loop/domain";
+import type { FactUsageSettings } from "@draft-loop/domain/fact-usage";
 import type { AgentExecution } from "@draft-loop/orchestrator";
 import type { CanonicalCandidateProfileStoragePort } from "@draft-loop/storage";
 
+import { sectionFactsOf } from "./author-section-restore.js";
 import { buildRoleFrame, type RoleFrame } from "./role-frame.js";
 import { loadPinnedProfile } from "./run-profile-fact-retrieval.js";
 
@@ -117,13 +119,21 @@ export function runRoleFrameLoader(
   storage: Partial<Pick<CanonicalCandidateProfileStoragePort, "getCanonicalCandidateProfile">>,
   workspaceId: string,
   context: Pick<ContextSnapshot, "candidateProfileReference"> | undefined,
+  /** The run's usage levels (#3914); absent, or a failed read, restores no section. */
+  usage?: () => Promise<FactUsageSettings>,
 ): (() => Promise<RoleFrame | undefined>) | undefined {
   const reference = context?.candidateProfileReference;
   if (reference === undefined) return undefined;
   let frame: Promise<RoleFrame | undefined> | undefined;
   return () => {
     frame ??= loadPinnedProfile(storage, workspaceId, reference).then(
-      (profile) => buildRoleFrame(profile.facts),
+      async (profile) => {
+        const frame = buildRoleFrame(profile.facts);
+        const levels = await usage?.().catch(() => undefined);
+        return levels === undefined
+          ? frame
+          : { ...frame, sectionFacts: sectionFactsOf(profile.facts, levels) };
+      },
       () => undefined,
     );
     return frame;

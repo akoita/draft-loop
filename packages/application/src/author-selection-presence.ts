@@ -25,16 +25,18 @@ export const missingSelectionEntryCode = "selection-entry-missing";
 export function missingSelectionEntryFindings(
   mustInclude: readonly MustIncludeEntry[],
   draft: Parameters<typeof entriesCarriedByDraft>[1],
+  /** Why the app could not add an entry itself, as a sentence by entry id (#3915). */
+  whyNotAdded: ReadonlyMap<string, string> = new Map(),
 ): readonly OutputFinding[] {
   if (mustInclude.length === 0) return [];
   const carried = entriesCarriedByDraft(mustInclude, draft);
   return mustInclude
     .filter(({ id }) => !carried.has(id))
-    .map(({ action }) => ({
+    .map(({ id, action }) => ({
       code: missingSelectionEntryCode,
       category: "coverage",
       severity: "error",
-      message: `The draft leaves out an accomplishment selected as must-include for this job: "${action.value}". Add it to its role, written from the evidence that states it.`,
+      message: `The draft leaves out an accomplishment selected as must-include for this job: "${action.value}". Add it to its role, written from the evidence that states it.${whyNotAdded.has(id) ? ` ${whyNotAdded.get(id)}` : ""}`,
     }));
 }
 

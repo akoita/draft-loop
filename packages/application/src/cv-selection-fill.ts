@@ -2,6 +2,8 @@ import type { ArtifactEvidenceReference, DraftArtifact } from "@draft-loop/schem
 import type { AccomplishmentLedgerEntry } from "@draft-loop/schemas/accomplishment-ledger";
 import type { CvSelection } from "@draft-loop/schemas/cv-selection";
 
+import { extractMetricKeys } from "@draft-loop/validation";
+
 import { entriesCarriedByDraft } from "./cv-selection-presence.js";
 import { type LedgerEvidenceContext, ledgerEntryEvidence } from "./ledger-entry-evidence.js";
 
@@ -147,10 +149,25 @@ function contentHost(sections: DraftArtifact["sections"], fill: SelectionFill): 
 const blockId = (entryId: string) =>
   `${selectionFillBlockPrefix}${entryId.replace(/[^A-Za-z0-9-]+/gu, "-")}`;
 
+/** Why a missing entry was not added (#3915): nothing to cite, a figure unshown, or no place. */
+export type SelectionFillSkipReason = "no-source" | "figure-not-shown" | "no-place";
+
+/** The sentence a presence finding adds for an entry the app could not add itself. */
+export const selectionFillSkipSentences: Readonly<Record<SelectionFillSkipReason, string>> = {
+  "no-source":
+    "The app could not add it itself: no passage of your own material in the career profile states it.",
+  "figure-not-shown":
+    "The app could not add it itself: it holds a figure that the passages it cites do not show.",
+  "no-place":
+    "The app could not add it itself: the draft holds no role or project to put it under.",
+};
+
 export interface SelectionFillResult {
   readonly artifact: DraftArtifact;
   /** The entries added, in the order given. */
   readonly added: readonly SelectionFill[];
+  /** Why each missing entry that was not added was skipped, by entry id (#3915). */
+  readonly skipped?: ReadonlyMap<string, SelectionFillSkipReason>;
 }
 
 /** The draft with every missing chosen entry that can be placed and cited added to it. */
@@ -167,20 +184,36 @@ export function fillMissingSelectionEntries(
   );
   const after = new Map<string, SelectionFill[]>();
   const added: SelectionFill[] = [];
+  const skipped = new Map<string, SelectionFillSkipReason>();
   for (const fill of fills) {
-    if (carried.has(fill.id) || fill.evidence.length === 0 || existing.has(blockId(fill.id)))
-      continue;
+    if (carried.has(fill.id) || existing.has(blockId(fill.id))) continue;
     if (fill.action.value.trim() === "") continue;
+    if (fill.evidence.length === 0) {
+      skipped.set(fill.id, "no-source");
+      continue;
+    }
+    // The final checks refuse a figure the cited excerpts do not show, and only the person can
+    // settle that: such a line would stop the review, so its finding stays instead (#3912).
+    const shown = new Set(
+      extractMetricKeys(fill.evidence.map(({ excerpt }) => excerpt).join("\n")),
+    );
+    if (extractMetricKeys(fill.action.value).some((metric) => !shown.has(metric))) {
+      skipped.set(fill.id, "figure-not-shown");
+      continue;
+    }
     const last =
       artifact.sections
         .filter((section) => section.kind === "experience")
         .map((section) => roleLastBlock(section.blocks, fill))
         .find((block) => block !== undefined) ?? contentHost(artifact.sections, fill);
-    if (last === undefined) continue;
+    if (last === undefined) {
+      skipped.set(fill.id, "no-place");
+      continue;
+    }
     after.set(last.id, [...(after.get(last.id) ?? []), fill]);
     added.push(fill);
   }
-  if (added.length === 0) return { artifact, added };
+  if (added.length === 0) return { artifact, added, skipped };
   const claims: DraftArtifact["claims"] = [];
   const sections = artifact.sections.map((section) => ({
     ...section,
@@ -202,7 +235,11 @@ export function fillMissingSelectionEntries(
       }),
     ]),
   }));
-  return { artifact: { ...artifact, sections, claims: [...artifact.claims, ...claims] }, added };
+  return {
+    artifact: { ...artifact, sections, claims: [...artifact.claims, ...claims] },
+    added,
+    skipped,
+  };
 }
 
 /** One warning that tells the person which lines the app added, so they can reword or cut them. */
