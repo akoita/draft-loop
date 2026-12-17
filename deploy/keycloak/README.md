@@ -7,15 +7,15 @@ realm, secret or setting.
 
 ## What the theme changes
 
-| Part  | Page or email                            | What a person sees                                                   |
-| ----- | ---------------------------------------- | -------------------------------------------------------------------- |
-| Email | Execute-actions (`UPDATE_PASSWORD` only) | "Your Redakloop beta invite" with one **Create your account** button |
-| Login | Confirmation before the form             | "Create your Redakloop account" and **Choose my password**           |
-| Login | Password form                            | "Choose your password"                                               |
-| Login | After the password                       | "Your password is set" and **Continue to Redakloop**                 |
-| Login | Sign-in                                  | "Sign in to Redakloop", buttons and links in Redakloop's teal        |
-| Login | Sign-in, identity providers              | **Continue with Claude** in Anthropic's own button, light or dark    |
-| Login | Sign-in, identity providers              | **Continue with Google** in Google's own button, light or dark       |
+| Part  | Page or email                            | What a person sees                                                                                                 |
+| ----- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Email | Execute-actions (`UPDATE_PASSWORD` only) | "Your Redakloop beta invite" with one **Create your account** button                                               |
+| Login | Confirmation before the form             | "Create your Redakloop account" and **Choose my password**                                                         |
+| Login | Password form                            | "Choose your password"                                                                                             |
+| Login | After the password                       | "Your password is set" and **Continue to Redakloop**                                                               |
+| Login | Sign-in                                  | "Sign in to Redakloop", buttons and links in Redakloop's teal                                                      |
+| Login | Sign-in, identity providers              | **Continue with Claude** in Anthropic's own button, light or dark; "Join the waitlist" link to `REDAKLOOP_WEB_URL` |
+| Login | Sign-in, identity providers              | **Continue with Google** in Google's own button, light or dark                                                     |
 
 Every other email and page keeps Keycloak's words. Each text exists in
 English and French, in `messages/messages_<locale>.properties`.

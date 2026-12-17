@@ -131,3 +131,9 @@
   width: calc(20em / 14);
   height: calc(20em / 14);
 }
+
+/* "New to Redakloop? Join the waitlist" under the sign-in options (social-providers.ftl). */
+.draftloop-join {
+  margin-top: 1.5rem;
+  text-align: center;
+}

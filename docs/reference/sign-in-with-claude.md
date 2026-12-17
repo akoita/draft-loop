@@ -27,7 +27,8 @@ flowchart LR
    sign-ins need only Claude.
 
 A person without a Redakloop account still needs a beta invite. Signing in
-with Claude does not create one.
+with Claude does not create one: the next screen offers **Join the waitlist**
+with the email address of the Claude account, so joining takes one click.
 
 ## What Redakloop receives
 

@@ -7,7 +7,7 @@ import {
   signInNotices,
 } from "@draft-loop/client-core/oidc-session";
 import { t } from "@lingui/core/macro";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AccountScreenLanguage } from "./account-screen-language.js";
 import { Shell } from "./app.js";
 import { BetaSignUp } from "./beta-sign-up.js";
@@ -237,6 +237,9 @@ export function OidcApp({
     };
   }, [phase, session, navigation]);
 
+  // The sign-up screen reads the signed-in address from it to offer the waitlist.
+  const signedInToken = useCallback(() => session.accessToken(), [session]);
+
   const client = useMemo(() => {
     if (phase !== "signed-in") return undefined;
     function end(message: string | undefined, atProvider: boolean) {
@@ -305,6 +308,7 @@ export function OidcApp({
           setAccountVersion((version) => version + 1);
         }}
         onSignOut={() => client.end(undefined, true)}
+        accessToken={signedInToken}
       />
     );
 
