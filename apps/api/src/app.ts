@@ -166,6 +166,7 @@ import {
 } from "./tenant-context.js";
 import { registerUsageFunnelRoutes, type UsageFunnelRoutesOptions } from "./usage-funnel-routes.js";
 import { registerUsageRoutes } from "./usage-routes.js";
+import type { WaitlistAccessMailer } from "./waitlist-access-mail.js";
 import type { WaitlistConfirmMailer } from "./waitlist-confirm-mail.js";
 import { contentSecurityPolicy, registerWebScreen } from "./web-screen.js";
 import { registerWorkJournalRoutes, type SourceEvidenceKinds } from "./work-journal-routes.js";
@@ -298,6 +299,8 @@ export interface ApiOptions {
   readonly inviteMailer?: InviteMailer;
   /** Emails each waitlist sign-up a confirmation link; absent where the deployment sets no sender. */
   readonly waitlistConfirmMailer?: WaitlistConfirmMailer;
+  /** Emails a waitlist joiner who already has an invite or account that they have access. */
+  readonly waitlistAccessMailer?: WaitlistAccessMailer;
   /** The operator's usage funnel reads (#2834); without them the funnel route is absent. */
   readonly usageFunnel?: UsageFunnelRoutesOptions["source"];
   /** Emails the operator's reply to a feedback note (#2878); absent where no sender is set. */
@@ -1253,6 +1256,9 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
       ...(options.waitlistConfirmMailer === undefined
         ? {}
         : { confirmMailer: options.waitlistConfirmMailer }),
+      ...(options.waitlistAccessMailer === undefined
+        ? {}
+        : { accessMailer: options.waitlistAccessMailer }),
     });
   }
   if (options.feedback !== undefined) {

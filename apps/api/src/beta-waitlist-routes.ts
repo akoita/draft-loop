@@ -8,6 +8,7 @@ import { emailInvite } from "./beta-sign-up-routes.js";
 import { apiError, apiErrorSchema } from "./errors.js";
 import type { InviteMailer } from "./invite-mail.js";
 import { operatorPageQuery } from "./operator-page-query.js";
+import type { WaitlistAccessMailer } from "./waitlist-access-mail.js";
 import { type WaitlistConfirmMailer, waitlistConfirmHours } from "./waitlist-confirm-mail.js";
 
 /** Public: a visitor joins before any account exists. Listed with the public routes. */
@@ -48,6 +49,11 @@ export interface BetaWaitlistRoutesOptions {
    * Without it, a sign-up is listed at once.
    */
   readonly confirmMailer?: WaitlistConfirmMailer;
+  /**
+   * Emails an address that already holds an open or redeemed invite that it has access, with a
+   * sign-in link. The screen's answer stays the same, so only the mailbox learns it.
+   */
+  readonly accessMailer?: WaitlistAccessMailer;
   readonly now?: () => Date;
 }
 
@@ -65,7 +71,7 @@ export function registerBetaWaitlistRoutes(
   options: BetaWaitlistRoutesOptions,
 ): void {
   const app = parent.withTypeProvider<ZodTypeProvider>();
-  const { waitlist, confirmMailer } = options;
+  const { waitlist, confirmMailer, accessMailer } = options;
   const now = options.now ?? (() => new Date());
   const windows = new Map<string, { start: number; joins: number }>();
 
@@ -86,7 +92,7 @@ export function registerBetaWaitlistRoutes(
       schema: {
         summary: "Join the beta waitlist",
         description:
-          "Public. Takes an email and the visitor's consent to keep it until they are invited, for at most six months. Where the server sends mail, a new email gets a confirmation link valid 48 hours, and waits unconfirmed until it is opened; one address gets at most 3 links, 10 minutes apart. `confirm` says whether this server asks for that. Answers 202 whether or not the email was already listed. 400 invalid_input for an address that is not an email, 429 rate_limited after 5 joins in an hour from one address.",
+          "Public. Takes an email and the visitor's consent to keep it until they are invited, for at most six months. Where the server sends mail, a new email gets a confirmation link valid 48 hours, and waits unconfirmed until it is opened; one address gets at most 3 links, 10 minutes apart. An email that already holds an open or redeemed invite stores nothing and gets a note that it already has access, with a sign-in link: at most 3 a day, 10 minutes apart. `confirm` says whether this server asks for that. Answers 202 whether or not the email was already listed. 400 invalid_input for an address that is not an email, 429 rate_limited after 5 joins in an hour from one address.",
         security: [],
         body: z.strictObject({
           email: z.string().max(320),
@@ -134,13 +140,13 @@ export function registerBetaWaitlistRoutes(
             resendAfterMs: waitlistResendAfterMs,
             maxSends: waitlistConfirmSends,
           });
+          const localized = locale === undefined ? {} : { locale };
           const emailed =
-            outcome === "send" &&
-            (await confirmMailer({
-              email,
-              token,
-              ...(locale === undefined ? {} : { locale }),
-            }));
+            outcome === "send"
+              ? await confirmMailer({ email, token, ...localized })
+              : outcome === "access" && accessMailer !== undefined
+                ? await accessMailer({ email, ...localized })
+                : false;
           request.log.info(
             { event: "waitlist_join", confirmation: outcome, emailed },
             "waitlist join",

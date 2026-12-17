@@ -232,7 +232,7 @@ describe.runIf(connectionString !== undefined)("Postgres beta waitlist", () => {
         now,
       });
 
-    it("stores nothing and sends no link for an account's email, however it is written", async () => {
+    it("stores nothing and sends an access note, not a link, for an account's email", async () => {
       await withDirectory(async ({ betaWaitlist, betaInvites }) => {
         const { code } = await betaInvites.create({ email: "ada@example.test", now });
         expect((await redeem(betaInvites, code)).redeemed).toBe(true);
@@ -245,7 +245,7 @@ describe.runIf(connectionString !== undefined)("Postgres beta waitlist", () => {
             now: later(1),
             ...spacing,
           }),
-        ).resolves.toBe("skip");
+        ).resolves.toBe("access");
         await expect(
           betaWaitlist.join({ email: "ada@example.test", consentVersion, now: later(2) }),
         ).resolves.toBe(false);
@@ -269,9 +269,34 @@ describe.runIf(connectionString !== undefined)("Postgres beta waitlist", () => {
             now: later(1),
             ...spacing,
           }),
-        ).resolves.toBe("skip");
+        ).resolves.toBe("access");
         await expect(betaWaitlist.deleteJoinedBefore(later(60))).resolves.toBe(0);
         await expect(betaInvites.stateCounts()).resolves.toMatchObject({ open: 1 });
+      });
+    });
+
+    it("spaces and caps an invitee's access notes like confirmation links, per day", async () => {
+      await withDirectory(async ({ betaWaitlist, betaInvites }) => {
+        await betaInvites.create({ email: "ada@example.test", now });
+        await betaInvites.create({ email: "ada@example.test", now: later(1) });
+        const join = (minutes: number) =>
+          betaWaitlist.joinUnconfirmed({
+            email: "ada@example.test",
+            consentVersion,
+            tokenHash: hashA,
+            now: later(minutes),
+            ...spacing,
+          });
+
+        // Two invites for one email still count as one address.
+        await expect(join(2)).resolves.toBe("access");
+        await expect(join(5)).resolves.toBe("skip");
+        await expect(join(13)).resolves.toBe("access");
+        await expect(join(24)).resolves.toBe("access");
+        await expect(join(36)).resolves.toBe("skip");
+        // A day after the last note, the count starts again.
+        await expect(join(24 + 24 * 60 + 1)).resolves.toBe("access");
+        await expect(betaWaitlist.deleteJoinedBefore(later(48 * 60))).resolves.toBe(0);
       });
     });
 
