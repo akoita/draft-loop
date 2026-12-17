@@ -58,8 +58,20 @@ Each server tag also publishes the self-hosted stack's images from the
 Each commit on `main` also publishes `linux/amd64` images named by the commit,
 `ghcr.io/akoita/draft-loop-<app>:sha-<commit>`, from the
 [Server commit images](../../.github/workflows/server-commit-images.yml)
-workflow. A release reuses them instead of building again. Install from the
+workflow. A release copies them instead of building again. Install from the
 version tags, not from these.
+
+Each of these images is also tagged `content-<key>`, where the key hashes what
+the image is built from ([`scripts/server-image-key.mjs`](../../scripts/server-image-key.mjs)):
+
+- **Inputs:** the app's workspace packages and their workspace dependencies,
+  the root files except Markdown and the release notes' JSON, `scripts/` and
+  the workflow.
+- **Unchanged inputs:** the commit's `sha-<commit>` tag points at the existing
+  image, with no build. Its digest stays the same, so a deploy can leave that
+  app running. Its revision label names the commit that built it.
+- **Weekly rebuild:** the key includes the ISO week, so every image is rebuilt
+  once a week with its base image's updates.
 
 ### Server release notes
 

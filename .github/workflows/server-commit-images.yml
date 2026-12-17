@@ -1,9 +1,13 @@
 name: Server commit images
 
-# Builds the server images of each commit on main and publishes them named by the commit:
-# ghcr.io/akoita/draft-loop-<app>:sha-<commit>. A release reuses them instead of building again
-# (#3908). They hold code and the pinned embedding model only, never data, keys or settings. The
-# tagged, multi-platform images come from the Server images workflow.
+# Publishes the server images of each commit on main named by the commit:
+# ghcr.io/akoita/draft-loop-<app>:sha-<commit>. A release copies them instead of building again
+# (#3908). An image is also named by what it is built from, content-<key>
+# (scripts/server-image-key.mjs): a commit that does not change an app's inputs gives that app's
+# existing image its sha tag, so the digest stays the same and a deploy can leave the app running.
+# Every image rebuilds once a week for its base image's updates. They hold code and the pinned
+# embedding model only, never data, keys or settings. The tagged, multi-platform images come from
+# the Server images workflow.
 on:
   push:
     branches: [main]
@@ -35,15 +39,33 @@ jobs:
           persist-credentials: false
       - name: Set up Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Name the image by its inputs
+        env:
+          APP: ${{ matrix.app }}
+        run: |
+          key=$(node scripts/server-image-key.mjs "$APP")
+          echo "IMAGE=ghcr.io/akoita/draft-loop-$APP" >> "$GITHUB_ENV"
+          echo "KEY=$key" >> "$GITHUB_ENV"
+          echo "Inputs key: $key"
       - name: Sign in to GHCR
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # An unchanged app keeps its image: the sha tag points at the same manifest.
+      - name: Reuse the image of the same inputs
+        id: reuse
+        run: |
+          if docker buildx imagetools inspect "$IMAGE:content-$KEY" >/dev/null 2>&1; then
+            docker buildx imagetools create --tag "$IMAGE:sha-$GITHUB_SHA" "$IMAGE:content-$KEY"
+            echo "Reused $IMAGE:content-$KEY for $GITHUB_SHA." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "reused=true" >> "$GITHUB_OUTPUT"
+          fi
       # One plain image manifest for one platform, so a release can copy it as it is. The
       # release sets the version shown in the Help menu when it deploys, not at build time.
       - name: Build and push
+        if: steps.reuse.outputs.reused != 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -52,7 +74,9 @@ jobs:
           push: true
           provenance: false
           sbom: false
-          tags: ghcr.io/akoita/draft-loop-${{ matrix.app }}:sha-${{ github.sha }}
+          tags: |
+            ${{ env.IMAGE }}:sha-${{ github.sha }}
+            ${{ env.IMAGE }}:content-${{ env.KEY }}
           labels: |
             org.opencontainers.image.source=https://github.com/akoita/draft-loop
             org.opencontainers.image.title=draft-loop-${{ matrix.app }}
