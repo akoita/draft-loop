@@ -118,13 +118,13 @@ disconnect.
 
 ## When it fails
 
-| The assistant says                     | What to do                                          |
-| -------------------------------------- | --------------------------------------------------- |
-| It was not granted a permission        | Connect again and add that permission               |
-| It has no monthly spend cap            | Set its limit in Settings > Agents (you removed it) |
-| It reached its monthly cap             | Raise the limit, or wait for next month             |
-| The account has no Redakloop workspace | Sign up in Redakloop first, then connect again      |
-| It needs an export to read your CV     | Approve the CV and export it in Redakloop           |
+| The assistant says                        | What to do                                                                                                       |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| It was not granted a permission           | Connect again and add that permission                                                                            |
+| It has no monthly spend cap               | Set its limit in Settings > Agents (you removed it)                                                              |
+| It reached its monthly cap                | Raise the limit, or wait for next month                                                                          |
+| This sign-in has no Redakloop account yet | Finish sign-up at redakloop.com with that sign-in, then ask again; or reconnect with the sign-in you already use |
+| It needs an export to read your CV        | Approve the CV and export it in Redakloop                                                                        |
 
 ## Related
 
