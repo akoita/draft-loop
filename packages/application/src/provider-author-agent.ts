@@ -39,6 +39,7 @@ import {
   takeAuthorRevision,
 } from "./author-revision-memory.js";
 import { authorRevisionProposal, buildAuthorRevisionReport } from "./author-revision-report.js";
+import { orderExperienceRoles, rolesReorderedFindings } from "./author-role-order.js";
 import { missingRoleFindings } from "./author-role-presence.js";
 import { restoreMissingRoles, roleRestoredFindings } from "./author-role-restore.js";
 import {
@@ -175,18 +176,27 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
             context.jobDescription,
           )
         : { artifact: filled.artifact, restored: [] };
-    const artifact = sections.artifact;
+    // Order last (#3918): restored and written roles alike, newest first.
+    const ordered = fillSelection
+      ? orderExperienceRoles(sections.artifact)
+      : { artifact: sections.artifact, reordered: false };
+    const artifact = ordered.artifact;
     const mustInclude = deps.selectionMustInclude?.(runId) ?? [];
     const kept = deps.selectionKept?.(runId) ?? [];
     const carried = entriesCarriedByDraft(mustInclude, artifact);
     const missing = new Set(mustInclude.filter(({ id }) => !carried.has(id)).map(({ id }) => id));
     return {
       artifact,
-      filled: filled.added.length + roles.restored.length + sections.restored.length,
+      filled:
+        filled.added.length +
+        roles.restored.length +
+        sections.restored.length +
+        (ordered.reordered ? 1 : 0),
       restoredSections: sections.restored,
       findings: [
         ...roleRestoredFindings(roles.restored),
         ...sectionRestoredFindings(sections.restored),
+        ...rolesReorderedFindings(ordered.reordered),
         ...selectionFillFindings(filled.added),
         ...(frame === undefined
           ? []

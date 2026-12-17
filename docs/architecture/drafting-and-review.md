@@ -144,6 +144,11 @@ job names first; the other sections get one line per degree, certificate or
 language. One warning names the sections written. A section the profile cannot
 fill keeps its blocking finding.
 
+Last, it puts Experience in date order
+(`packages/application/src/author-role-order.ts`): each dated role moves with
+its lines so the most recent comes first, and one warning says so. Words never
+change, and a role whose end date cannot be compared keeps its place.
+
 A run pins the profile version its start names. A start that names none, such
 as an agent's or a new review of an application already reviewed, pins the
 workspace's newest reviewed version (#3814, `apps/api/src/run-start-profile.ts`).
