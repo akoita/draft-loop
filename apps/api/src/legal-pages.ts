@@ -1,14 +1,11 @@
+import { legalVersion } from "@draft-loop/domain/legal-version";
 import type { FastifyInstance } from "fastify";
 
 import { legalTextsEn } from "./legal-text-en.js";
 import { legalTextsFr } from "./legal-text-fr.js";
 
-/**
- * The version of the terms and privacy policy a sign-up accepts (#2462), as the date it took
- * effect. Change it with any change that matters to users: the web screen's sign-up sends the
- * same literal, so its type check fails until it shows the new version.
- */
-export const legalVersion = "2026-11-20";
+/** The terms version a sign-up accepts; the web sign-up screen sends the same constant. */
+export { legalVersion };
 
 export type LegalPageId = "terms" | "privacy" | "notice";
 export type LegalLanguage = "en" | "fr";

@@ -1,4 +1,5 @@
 import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
+import { legalVersion } from "@draft-loop/domain/legal-version";
 import { t } from "@lingui/core/macro";
 
 /** What the sign-up screen says for each refusal, and whether trying again can help. */
@@ -70,11 +71,10 @@ export function signUpRefusal(error: unknown, withoutCode = false): SignUpRefusa
 }
 
 /**
- * The terms and privacy policy version the sign-up accepts: the date on the legal pages, which
- * must match the API's `legalVersion` (apps/api/src/legal-pages.ts). An outdated one is refused
- * with `terms_not_accepted`.
+ * The terms and privacy policy version the sign-up accepts: the API's own constant, the date on the
+ * legal pages. An outdated one is refused with `terms_not_accepted`.
  */
-export const acceptedTermsVersion = "2026-11-18";
+export const acceptedTermsVersion: string = legalVersion;
 
 /**
  * Redeems an invite with the accepted terms; resolves when the account exists. Without a code the

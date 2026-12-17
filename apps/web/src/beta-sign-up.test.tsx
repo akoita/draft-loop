@@ -1,4 +1,5 @@
 import { ApiRequestError } from "@draft-loop/client-core/api-client";
+import { legalVersion } from "@draft-loop/domain/legal-version";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { BetaSignUpView } from "./beta-sign-up.js";
@@ -55,6 +56,11 @@ describe("beta sign-up refusals", () => {
     expect(call).toHaveBeenNthCalledWith(2, "POST /v1/sign-up", {
       body: { accepted_terms: acceptedTermsVersion },
     });
+  });
+
+  it("accepts the same terms version the API requires", () => {
+    // A web literal once lagged the API's version, so every sign-up was refused as outdated.
+    expect(acceptedTermsVersion).toBe(legalVersion);
   });
 
   it("says no invite names the signed-in address when sign-up went without a code", () => {

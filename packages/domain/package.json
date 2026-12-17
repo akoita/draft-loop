@@ -66,6 +66,10 @@
     "./document-language": {
       "types": "./src/document-language.ts",
       "import": "./src/document-language.ts"
+    },
+    "./legal-version": {
+      "types": "./src/legal-version.ts",
+      "import": "./src/legal-version.ts"
     }
   },
   "files": [
