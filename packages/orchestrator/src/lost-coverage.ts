@@ -1,3 +1,4 @@
+import type { DraftArtifact } from "@draft-loop/schemas";
 import type { RequirementCoverageAssessment, ValidationIssue } from "@draft-loop/validation";
 
 import { COVERAGE_BLOCK_DROPPED_CODE } from "./dropped-coverage.js";
@@ -15,18 +16,25 @@ const lostCoverageMessage =
  * requirement already reported as dropped by the revision is not reported twice, unless the
  * critic now judges it uncovered. That judgement makes the finding blocking, so a revision cannot
  * lose a requirement unannounced (#3582); a word-match or possible loss stays a warning.
+ *
+ * Given both drafts, a judgement loss whose covering lines the revision kept word for word is
+ * the checker changing its verdict, not the draft losing the proof: it stays a warning (#3929).
  */
 export function lostCoverageFindings(input: {
   readonly previous: readonly RequirementCoverageAssessment[] | undefined;
   readonly current: readonly RequirementCoverageAssessment[] | undefined;
   readonly findings: readonly ValidationIssue[];
+  /** The draft the previous critique judged, and the one this critique judged. */
+  readonly previousArtifact?: DraftArtifact | undefined;
+  readonly currentArtifact?: DraftArtifact | undefined;
 }): readonly ValidationIssue[] {
   if (input.previous === undefined || input.current === undefined) return Object.freeze([]);
-  const coveredBefore = new Set(
+  const coveredBefore = new Map(
     input.previous
       .filter((assessment) => assessment.status === "covered")
-      .map((assessment) => assessment.requirementId),
+      .map((assessment) => [assessment.requirementId, assessment] as const),
   );
+  const keptVerbatim = keptCoveringLines(input.previousArtifact, input.currentArtifact);
   const alreadyReported = new Set(
     input.findings
       .filter((finding) => finding.code === COVERAGE_BLOCK_DROPPED_CODE)
@@ -46,7 +54,10 @@ export function lostCoverageFindings(input: {
       continue;
     }
     reported.add(requirementId);
-    const lostByJudgement = assessment.status === "uncovered" && assessment.basis === "judgement";
+    const lostByJudgement =
+      assessment.status === "uncovered" &&
+      assessment.basis === "judgement" &&
+      !keptVerbatim(coveredBefore.get(requirementId));
     findings.push(
       Object.freeze({
         code: COVERAGE_LOST_CODE,
@@ -58,4 +69,64 @@ export function lostCoverageFindings(input: {
     );
   }
   return Object.freeze(findings);
+}
+
+const blockTexts = (artifact: DraftArtifact): ReadonlyMap<string, string> =>
+  new Map(
+    artifact.sections.flatMap((section) =>
+      section.blocks.map((block) => [block.id, block.text.trim()] as const),
+    ),
+  );
+
+/**
+ * Whether every block the previous critique cited as covering a requirement is still in the
+ * current draft with the same text, under any id: a revision gives its kept blocks new ids.
+ */
+function keptCoveringLines(
+  previous: DraftArtifact | undefined,
+  current: DraftArtifact | undefined,
+): (assessment: RequirementCoverageAssessment | undefined) => boolean {
+  if (previous === undefined || current === undefined) return () => false;
+  const before = blockTexts(previous);
+  const now = new Set(blockTexts(current).values());
+  return (assessment) => {
+    const cited = assessment?.evidence ?? [];
+    return (
+      cited.length > 0 &&
+      cited.every(({ blockId }) => {
+        const text = before.get(blockId);
+        return text !== undefined && text !== "" && now.has(text);
+      })
+    );
+  };
+}
+
+/** The draft the previous round's critique judged: that round's last completed draft or revision. */
+export function previousRoundDraft(snapshot: {
+  readonly runId: string;
+  readonly contextSnapshotId: string;
+  readonly round: number;
+  readonly executionHistory: readonly {
+    readonly runId: string;
+    readonly contextSnapshotId: string;
+    readonly round: number;
+    readonly step: string;
+    readonly status: string;
+    readonly output?: unknown;
+  }[];
+}): DraftArtifact | undefined {
+  const output = snapshot.executionHistory
+    .filter(
+      (execution) =>
+        execution.runId === snapshot.runId &&
+        execution.contextSnapshotId === snapshot.contextSnapshotId &&
+        execution.round === snapshot.round - 1 &&
+        (execution.step === "author" || execution.step === "revision") &&
+        execution.status === "completed" &&
+        execution.output !== undefined,
+    )
+    .at(-1)?.output;
+  return typeof output === "object" && output !== null && "sections" in output
+    ? (output as DraftArtifact)
+    : undefined;
 }
