@@ -48072,7 +48072,7 @@
     "/v1/waitlist": {
       "post": {
         "summary": "Join the beta waitlist",
-        "description": "Public. Takes an email and the visitor's consent to keep it until they are invited, for at most six months. Where the server sends mail, a new email gets a confirmation link valid 48 hours, and waits unconfirmed until it is opened; one address gets at most 3 links, 10 minutes apart. `confirm` says whether this server asks for that. Answers 202 whether or not the email was already listed. 400 invalid_input for an address that is not an email, 429 rate_limited after 5 joins in an hour from one address.",
+        "description": "Public. Takes an email and the visitor's consent to keep it until they are invited, for at most six months. Where the server sends mail, a new email gets a confirmation link valid 48 hours, and waits unconfirmed until it is opened; one address gets at most 3 links, 10 minutes apart. An email that already holds an open or redeemed invite stores nothing and gets a note that it already has access, with a sign-in link: at most 3 a day, 10 minutes apart. `confirm` says whether this server asks for that. Answers 202 whether or not the email was already listed. 400 invalid_input for an address that is not an email, 429 rate_limited after 5 joins in an hour from one address.",
         "requestBody": {
           "required": true,
           "content": {

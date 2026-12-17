@@ -14,7 +14,11 @@ import {
 } from "@draft-loop/mail";
 import { createSecretManagerCredentialResolver } from "@draft-loop/model-gateway";
 
-export type ApiMailTemplate = "beta_invite" | "waitlist_confirm" | "feedback_reply";
+export type ApiMailTemplate =
+  | "beta_invite"
+  | "waitlist_confirm"
+  | "waitlist_access"
+  | "feedback_reply";
 
 export interface ApiMail {
   /** The service's public address, the only site a message links to. */
