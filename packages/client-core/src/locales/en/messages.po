@@ -5505,6 +5505,7 @@ msgstr "Job requirements reviewed"
 msgid "Jobs you held: employer, title, dates and what you did."
 msgstr "Jobs you held: employer, title, dates and what you did."
 
+#: apps/web/src/beta-sign-up.tsx
 #: apps/web/src/landing.tsx
 msgid "Join the waitlist"
 msgstr "Join the waitlist"
@@ -5517,6 +5518,10 @@ msgstr "Joined {0}"
 #: apps/web/src/landing.tsx
 msgid "Joining"
 msgstr "Joining"
+
+#: apps/web/src/beta-sign-up.tsx
+msgid "Joining the waitlist"
+msgstr "Joining the waitlist"
 
 #: packages/ui/src/findings-report-download.tsx
 msgid "JSON"
@@ -6795,6 +6800,10 @@ msgstr "No invite matches."
 #: apps/web/src/operator.tsx
 msgid "No invite sent yet."
 msgstr "No invite sent yet."
+
+#: apps/web/src/beta-sign-up.tsx
+msgid "No invite yet?"
+msgstr "No invite yet?"
 
 #: apps/web/src/beta-sign-up.tsx
 msgid "No invite? The beta is invite-only for now."
@@ -10945,6 +10954,10 @@ msgstr "The author revises from every critic finding on its own. The review paus
 #: apps/web/src/beta-sign-up-model.ts
 msgid "The beta is full for now. Your code stays valid: try again when places open."
 msgstr "The beta is full for now. Your code stays valid: try again when places open."
+
+#: apps/web/src/beta-sign-up.tsx
+msgid "The beta is invite-only for now. Join the waitlist with {email} and we will email you an invite when your place is ready."
+msgstr "The beta is invite-only for now. Join the waitlist with {email} and we will email you an invite when your place is ready."
 
 #: packages/ui/src/opportunity-brief-review-model.ts
 #: packages/ui/src/opportunity-brief-review.tsx

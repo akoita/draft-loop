@@ -81,4 +81,9 @@
           </#list>
       </ul>
   </div>
+  <#-- Sign-up is closed during the invite-only beta, so newcomers are pointed to the web waitlist.
+       draftloopWebUrl comes from the Keycloak service's REDAKLOOP_WEB_URL (theme.properties). -->
+  <#if (properties.draftloopWebUrl!"")?has_content>
+    <p id="draftloop-join" class="draftloop-join">${msg("draftloopNewHere")} <a href="${properties.draftloopWebUrl}">${msg("draftloopJoinWaitlist")}</a></p>
+  </#if>
 </#macro>

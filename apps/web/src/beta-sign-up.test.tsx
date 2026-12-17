@@ -3,7 +3,12 @@ import { legalVersion } from "@draft-loop/domain/legal-version";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { BetaSignUpView } from "./beta-sign-up.js";
-import { acceptedTermsVersion, redeemInvite, signUpRefusal } from "./beta-sign-up-model.js";
+import {
+  acceptedTermsVersion,
+  accessTokenEmail,
+  redeemInvite,
+  signUpRefusal,
+} from "./beta-sign-up-model.js";
 
 const refused = (status: number, code: string) => new ApiRequestError(status, code, "Refused.");
 
@@ -127,5 +132,50 @@ describe("beta sign-up screen", () => {
       <BetaSignUpView code="ABCD" accepted busy={false} {...handlers} />,
     );
     expect(ticked).toMatch(/<button type="submit">Create my account/u);
+  });
+
+  it("offers the waitlist with the signed-in address when it is known", () => {
+    const html = renderToStaticMarkup(
+      <BetaSignUpView
+        code=""
+        accepted={false}
+        busy={false}
+        email="ada@example.test"
+        onJoinWaitlist={() => {}}
+        waitlistNotice="Thanks. You are on the waitlist."
+        {...handlers}
+      />,
+    );
+
+    expect(html).toContain("No invite yet?");
+    expect(html).toContain("Join the waitlist with ada@example.test");
+    expect(html).toMatch(/<button type="button" class="secondary">Join the waitlist/u);
+    expect(html).toContain('role="status"');
+    expect(html).not.toContain("The beta is invite-only for now.</p>");
+  });
+
+  it("only says the beta is invite-only when no address is known", () => {
+    const html = renderToStaticMarkup(
+      <BetaSignUpView code="" accepted={false} busy={false} {...handlers} />,
+    );
+
+    expect(html).toContain("No invite? The beta is invite-only for now.");
+    expect(html).not.toContain("Join the waitlist");
+  });
+});
+
+describe("access token email", () => {
+  const token = (payload: object) =>
+    `h.${Buffer.from(JSON.stringify(payload)).toString("base64url")}.s`;
+
+  it("reads the address from the payload", () => {
+    expect(accessTokenEmail(token({ email: "zoë@example.test" }))).toBe("zoë@example.test");
+  });
+
+  it("gives nothing for a token without an address or one that is not a JWT", () => {
+    expect(accessTokenEmail(token({ sub: "1" }))).toBeUndefined();
+    expect(accessTokenEmail(token({ email: "not-an-address" }))).toBeUndefined();
+    expect(accessTokenEmail("opaque")).toBeUndefined();
+    expect(accessTokenEmail("a.%%%.b")).toBeUndefined();
   });
 });

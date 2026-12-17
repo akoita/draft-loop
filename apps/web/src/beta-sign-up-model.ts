@@ -89,3 +89,21 @@ export async function redeemInvite(client: ApiClient, code?: string): Promise<vo
         : { code: trimmed, accepted_terms: acceptedTermsVersion },
   });
 }
+
+/**
+ * The email address an access token names, read from its payload without checking it: the screen
+ * only offers it as the waitlist address, and the API checks what it is sent. `undefined` when the
+ * token is not a JWT or names no address.
+ */
+export function accessTokenEmail(token: string): string | undefined {
+  const payload = token.split(".")[1];
+  if (payload === undefined) return undefined;
+  try {
+    const base64 = payload.replace(/-/gu, "+").replace(/_/gu, "/");
+    const json = new TextDecoder().decode(Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)));
+    const email = (JSON.parse(json) as { email?: unknown }).email;
+    return typeof email === "string" && email.includes("@") ? email : undefined;
+  } catch {
+    return undefined;
+  }
+}

@@ -1,9 +1,11 @@
 import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
-import { useState } from "react";
-import { redeemInvite, signUpRefusal } from "./beta-sign-up-model.js";
+import { currentScreenLanguage } from "@draft-loop/ui/i18n";
+import { useEffect, useState } from "react";
+import { accessTokenEmail, redeemInvite, signUpRefusal } from "./beta-sign-up-model.js";
 import { legalLinks } from "./landing.js";
 import { PreferencesBar } from "./shell-actions.js";
+import { joinWaitlist, waitlistNotice } from "./waitlist-model.js";
 
 export interface BetaSignUpViewProps {
   readonly code: string;
@@ -22,6 +24,13 @@ export interface BetaSignUpViewProps {
   readonly onAcceptedChange: (accepted: boolean) => void;
   readonly onSubmit: () => void;
   readonly onSignOut: () => void;
+  /** The address the person signed in with, offered for the waitlist when they have no invite. */
+  readonly email?: string;
+  /** Joins the waitlist with `email`; without it the screen only says the beta is invite-only. */
+  readonly onJoinWaitlist?: () => void;
+  readonly joiningWaitlist?: boolean;
+  /** What the waitlist said after the last attempt. */
+  readonly waitlistNotice?: string;
 }
 
 /**
@@ -39,6 +48,10 @@ export function BetaSignUpView({
   onAcceptedChange,
   onSubmit,
   onSignOut,
+  email,
+  onJoinWaitlist,
+  joiningWaitlist = false,
+  waitlistNotice: waitlistMessage,
 }: BetaSignUpViewProps) {
   return (
     <>
@@ -106,7 +119,29 @@ export function BetaSignUpView({
             {t`I have an invite code`}
           </button>
         )}
-        <p>{t`No invite? The beta is invite-only for now.`}</p>
+        {email === undefined || onJoinWaitlist === undefined ? (
+          <p>{t`No invite? The beta is invite-only for now.`}</p>
+        ) : (
+          <section aria-labelledby="sign-up-waitlist">
+            <h2 id="sign-up-waitlist">{t`No invite yet?`}</h2>
+            <p>
+              {t`The beta is invite-only for now. Join the waitlist with ${email} and we will email you an invite when your place is ready.`}
+            </p>
+            {waitlistMessage === undefined ? null : (
+              <p className="notice" role="status">
+                {waitlistMessage}
+              </p>
+            )}
+            <button
+              type="button"
+              className="secondary"
+              disabled={joiningWaitlist}
+              onClick={onJoinWaitlist}
+            >
+              {joiningWaitlist ? t`Joining the waitlist` : t`Join the waitlist`}
+            </button>
+          </section>
+        )}
         <button type="button" className="link" onClick={onSignOut}>
           {t`Sign out`}
         </button>
@@ -121,15 +156,42 @@ export interface BetaSignUpProps {
   readonly initialCode?: string;
   readonly onSignedUp: () => void;
   readonly onSignOut: () => void;
+  /** The signed-in access token, whose email address the waitlist offer names. */
+  readonly accessToken?: () => Promise<string>;
+  /** The waitlist call; the landing page's by default. */
+  readonly join?: typeof joinWaitlist;
 }
 
-/** The sign-up screen and its one call. */
-export function BetaSignUp({ client, initialCode, onSignedUp, onSignOut }: BetaSignUpProps) {
+/** The sign-up screen, its one call, and the waitlist for a sign-in that has no invite. */
+export function BetaSignUp({
+  client,
+  initialCode,
+  onSignedUp,
+  onSignOut,
+  accessToken,
+  join = joinWaitlist,
+}: BetaSignUpProps) {
   const [code, setCode] = useState(initialCode ?? "");
   const [askCode, setAskCode] = useState(initialCode !== undefined);
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | undefined>();
+  const [email, setEmail] = useState<string | undefined>();
+  const [joining, setJoining] = useState(false);
+  const [listed, setListed] = useState<string | undefined>();
+  useEffect(() => {
+    if (accessToken === undefined) return;
+    let current = true;
+    accessToken().then(
+      (token) => {
+        if (current) setEmail(accessTokenEmail(token));
+      },
+      () => {},
+    );
+    return () => {
+      current = false;
+    };
+  }, [accessToken]);
   return (
     <BetaSignUpView
       code={code}
@@ -141,6 +203,20 @@ export function BetaSignUp({ client, initialCode, onSignedUp, onSignOut }: BetaS
       onCodeChange={setCode}
       onAcceptedChange={setAccepted}
       onSignOut={onSignOut}
+      {...(email === undefined
+        ? {}
+        : {
+            email,
+            joiningWaitlist: joining,
+            ...(listed === undefined ? {} : { waitlistNotice: listed }),
+            onJoinWaitlist: () => {
+              setJoining(true);
+              void join(email, fetch, currentScreenLanguage()).then((outcome) => {
+                setJoining(false);
+                setListed(waitlistNotice(outcome));
+              });
+            },
+          })}
       onSubmit={() => {
         setBusy(true);
         setNotice(undefined);
