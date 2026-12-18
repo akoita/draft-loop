@@ -82,6 +82,16 @@ export const compactEvidenceReferenceTableInstructions =
 export const minimumCompactedExcerptCharacters = 40;
 
 /**
+ * Whether a locator names source lines, so the critic can find the excerpt inside a chunk. A line
+ * the app wrote from the career profile cites a source version instead: a pointer to the chunk
+ * holding its excerpt showed the critic that chunk's whole text, and the critic judged the line
+ * against the chunk's other subject (#3949).
+ */
+function namesSourceLines(locator: string | undefined): boolean {
+  return locator?.startsWith("line:") === true;
+}
+
+/**
  * The evidence table with each excerpt found in a retrieved chunk replaced by that chunk's id. A
  * full-source critique cites most of the source, so repeating every excerpt sent the source
  * twice: about 360k input tokens per critique against the author's 175k (#1986). Replacing only
@@ -94,6 +104,7 @@ export const minimumCompactedExcerptCharacters = 40;
  * 381k uncached characters: the rest was the claims' reference id lists (5,715 ids of
  * `evidence-reference-N`) and the two 64-character hashes repeated on each of 282 pointer
  * entries. Ids are now `ref-N`, and a pointer entry names only the chunk and the locator (#2030).
+ * An excerpt whose locator names no lines keeps its own text (#3949).
  */
 export function modelFacingArtifactWithCompactEvidenceTable(
   artifact: DraftArtifact,
@@ -111,7 +122,7 @@ export function modelFacingArtifactWithCompactEvidenceTable(
     Object.entries(table.evidenceReferences).map(([referenceId, reference]) => {
       const chunkId =
         chunkIdByText.get(reference.excerpt) ??
-        (reference.locator !== undefined &&
+        (namesSourceLines(reference.locator) &&
         reference.excerpt.length >= minimumCompactedExcerptCharacters
           ? chunkIdContaining(reference.excerpt)
           : undefined);

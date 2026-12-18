@@ -433,6 +433,15 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
           );
           const droppedEditFindings = [
             ...droppedRevisionEditFindings(followed.droppedEdits),
+            ...ungroundedAuthorContentFindings({
+              removedBlocks: 0,
+              shortenedBlocks: followed.shortenedBlocks,
+            }),
+            ...omittedRequiredSectionFindings(
+              patched.omittedRequiredSections.filter(
+                (section) => !presence.restoredSections.includes(section),
+              ),
+            ),
             ...presence.findings,
             ...(fitted === undefined ? [] : pageTargetFindings(fitted.measure)),
           ];

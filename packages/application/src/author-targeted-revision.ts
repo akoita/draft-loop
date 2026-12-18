@@ -8,6 +8,7 @@ import {
 } from "@draft-loop/schemas";
 
 import { buildGroundedAuthorArtifact } from "./author-output.js";
+import { toleratedPatchSectionOmissions, untouchedBlocksKept } from "./author-patch-grounding.js";
 import {
   type AuthorRevisionPatchRejection,
   applyAuthorRevisionPatch,
@@ -19,6 +20,10 @@ export interface PatchedRevision {
   readonly edits: readonly AppliedRevisionEdit[];
   /** Edits of the patch left out because they could not be applied or grounded on their own. */
   readonly droppedEdits: number;
+  /** Required sections the patched draft lacks because its base lacked them (#3948). */
+  readonly omittedRequiredSections: readonly string[];
+  /** Lines the patch wrote that grounding shortened to what their evidence carries (#3948). */
+  readonly shortenedBlocks: number;
 }
 
 export interface PatchedRevisionInputs {
@@ -42,9 +47,9 @@ type PatchAttempt =
 
 /**
  * Apply these edits and build the patched artifact with the same grounding, citation and coverage
- * validation as a full proposal. A patched draft keeps every block the patch does not name, so a
- * block that grounding would leave out or shorten is not accepted here: that would silently lose a
- * line nobody flagged.
+ * validation as a full proposal. A patched draft keeps every block the patch does not name, so
+ * grounding may remove no block and shorten only one the patch wrote: anything else would silently
+ * lose a line nobody flagged.
  */
 function patchWith(
   edits: readonly AuthorRevisionEdit[],
@@ -68,14 +73,28 @@ function patchWith(
       retrievedEvidence: inputs.retrievedEvidence,
       requiredSections: context.outputConstraints.requiredSections,
     });
-    if (grounded.removedBlocks > 0 || grounded.shortenedBlocks > 0) {
+    if (
+      grounded.removedBlocks > 0 ||
+      (grounded.shortenedBlocks > 0 &&
+        !untouchedBlocksKept(inputs.currentArtifact, edits, grounded.artifact))
+    ) {
       return { ok: false, reason: "ungrounded-edit" };
     }
-    // A patch cannot add a section, so a draft missing a required one goes to the full revision.
-    if (grounded.omittedRequiredSections.length > 0) {
-      return { ok: false, reason: "invalid-artifact" };
-    }
-    return { ok: true, artifact: grounded.artifact, edits: applied.edits };
+    // A patch cannot add a section: a draft missing one the app cannot write again is refused.
+    const omittedRequiredSections = toleratedPatchSectionOmissions({
+      omitted: grounded.omittedRequiredSections,
+      base: inputs.currentArtifact,
+      requiredSections: context.outputConstraints.requiredSections,
+      retrievedEvidence: inputs.retrievedEvidence,
+    });
+    if (omittedRequiredSections === undefined) return { ok: false, reason: "invalid-artifact" };
+    return {
+      ok: true,
+      artifact: grounded.artifact,
+      edits: applied.edits,
+      omittedRequiredSections,
+      shortenedBlocks: grounded.shortenedBlocks,
+    };
   } catch {
     return { ok: false, reason: "invalid-artifact" };
   }

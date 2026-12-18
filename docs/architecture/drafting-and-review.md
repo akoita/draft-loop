@@ -1105,7 +1105,10 @@ Rules that apply to the whole critique:
 - **Evidence arrives as a compact table** (`reference-table-v2`, #1986). A claim
   whose evidence is a retrieved chunk's whole text, or at least 40 characters
   with a line locator, cites the chunk id (`ref-N`) instead of repeating the
-  text, so the source is never sent twice.
+  text, so the source is never sent twice. A line the app wrote from the
+  career profile cites a source version, not lines, so it keeps its excerpt:
+  a pointer showed the critic the whole chunk, and it judged the line against
+  the chunk's other subject (#3949).
 
 Accepted findings reach the author through the adjudicated revision, so a move
 the author makes is still bound by the grounding rules.
@@ -1301,6 +1304,13 @@ most of what it should hold (#3417). Any of these triggers it:
   edit names are copied with their claims and evidence. The result goes through
   the same citation completion, grounding and validation as any proposal, and a
   deleted covering block still raises `coverage-block-dropped`.
+- **What grounding may change.** Grounding may shorten a line the patch wrote,
+  and the `ungrounded-author-content-dropped` warning counts it. It may not
+  remove a block or change a line the patch did not name (#3948).
+- **Missing sections.** A revision starts without the sections the app wrote,
+  so a patched draft may lack a required section its base lacked when the app
+  can write it again; the app then restores it. A section the patch empties,
+  or one the app cannot write, still refuses the patch (#3948).
 - **Finding ids.** An adjudicated revision's edits may name only accepted
   findings. An automatic round has no adjudication, so its edits' finding ids
   are ignored and recorded as empty instead of rejecting the edit (#2855).
@@ -1308,7 +1318,7 @@ most of what it should hold (#3417). Any of these triggers it:
   round as accepted, quality warnings included (#2908).
 - **Dropped edits.** When the whole patch fails, each edit is tried on its own
   (#2846). An edit fails when it names an unknown block, section or finding id,
-  leaves a section empty, or grounding would remove or shorten its block. The
+  leaves a section empty, or grounding would remove its block. The
   edits that pass are applied together, and the content-free
   `revision-edits-dropped` warning counts the rest.
 - **Follow-up patches.** One request answers few findings whatever it is
