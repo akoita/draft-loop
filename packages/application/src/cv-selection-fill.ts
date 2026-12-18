@@ -5,6 +5,11 @@ import type { CvSelection } from "@draft-loop/schemas/cv-selection";
 import { extractMetricKeys } from "@draft-loop/validation";
 
 import { entriesCarriedByDraft } from "./cv-selection-presence.js";
+import {
+  type ProjectHeading,
+  projectHeadingOf,
+  withAddedProjectsSection,
+} from "./cv-selection-project-host.js";
 import { type LedgerEvidenceContext, ledgerEntryEvidence } from "./ledger-entry-evidence.js";
 
 /*
@@ -31,6 +36,9 @@ export function cvSelectionFillEnabled(
 export interface SelectionFill extends Pick<AccomplishmentLedgerEntry, "id" | "action"> {
   readonly role?: string | undefined;
   readonly employer?: string | undefined;
+  /** The profile subject it belongs to, and the project's cited name when no role holds it. */
+  readonly subjectId?: string | undefined;
+  readonly project?: ProjectHeading | undefined;
   readonly evidence: readonly ArtifactEvidenceReference[];
 }
 
@@ -56,12 +64,15 @@ export function selectionFills(
     const entry = byId.get(item.entryId);
     if (entry === undefined) return [];
     const role = roles.get(item.subjectId);
+    const project = role === undefined ? projectHeadingOf(item.subjectId, facts) : undefined;
     return [
       {
         id: entry.id,
         action: entry.action,
         role: role?.role,
         employer: role?.employer,
+        subjectId: item.subjectId,
+        ...(project === undefined ? {} : { project }),
         evidence: ledgerEntryEvidence(entry, { entries, facts: sourced }),
       },
     ];
@@ -184,6 +195,9 @@ export function fillMissingSelectionEntries(
   );
   const after = new Map<string, SelectionFill[]>();
   const added: SelectionFill[] = [];
+  // Project work with no place in a draft that has no Projects section gets one (#3946).
+  const homeless: SelectionFill[] = [];
+  const hasProjects = artifact.sections.some(({ kind }) => kind === "projects");
   const skipped = new Map<string, SelectionFillSkipReason>();
   for (const fill of fills) {
     if (carried.has(fill.id) || existing.has(blockId(fill.id))) continue;
@@ -207,7 +221,10 @@ export function fillMissingSelectionEntries(
         .map((section) => roleLastBlock(section.blocks, fill))
         .find((block) => block !== undefined) ?? contentHost(artifact.sections, fill);
     if (last === undefined) {
-      skipped.set(fill.id, "no-place");
+      if (fill.role === undefined && fill.employer === undefined && !hasProjects) {
+        homeless.push(fill);
+        added.push(fill);
+      } else skipped.set(fill.id, "no-place");
       continue;
     }
     after.set(last.id, [...(after.get(last.id) ?? []), fill]);
@@ -236,7 +253,16 @@ export function fillMissingSelectionEntries(
     ]),
   }));
   return {
-    artifact: { ...artifact, sections, claims: [...artifact.claims, ...claims] },
+    artifact: withAddedProjectsSection(
+      { ...artifact, sections, claims: [...artifact.claims, ...claims] },
+      homeless.map((fill) => ({
+        blockId: blockId(fill.id),
+        text: fill.action.value.trim(),
+        subjectId: fill.subjectId,
+        project: fill.project,
+        evidence: fill.evidence,
+      })),
+    ),
     added,
     skipped,
   };
