@@ -287,6 +287,26 @@ describe("ReviewWorkspace as three steps", () => {
     return html.slice(start, html.indexOf("</li>", start));
   };
 
+  it("replaces a set job in the dialog filled with it, not in folded inputs", () => {
+    const html = renderToStaticMarkup(
+      <ReviewWorkspace
+        state={collecting()}
+        onAction={() => undefined}
+        onReplaceJob={async () => undefined}
+        onOpenHome={() => undefined}
+        setupSummary={<div id="summary">SETUP SUMMARY</div>}
+      />,
+    );
+    const job = stepHtml(html, "job");
+    expect(job).toMatch(
+      /<button[^>]*job-replace-button[^>]*>Replace the job description<\/button>/u,
+    );
+    expect(job).not.toContain("<summary>Replace the job description</summary>");
+    expect(job).not.toContain('aria-label="Target job description URL"');
+    // The dialog opens only when asked.
+    expect(html).not.toContain('data-purpose="replace-job"');
+  });
+
   it("puts the job, the profile and the review in their steps", () => {
     const html = render();
     const job = stepHtml(html, "job");
@@ -440,6 +460,8 @@ describe("ReviewWorkspace as three steps", () => {
       expect(disclosure).toContain("Save the description");
       // No file button that could never open a picker.
       expect(disclosure).not.toContain("Replace job description<");
+      // The person can close the inputs and keep the description already extracted.
+      expect(disclosure).toMatch(/<button[^>]*>Keep the current job description<\/button>/u);
     });
 
     it("leaves a pasted-text or file application's step 1 as it was", () => {

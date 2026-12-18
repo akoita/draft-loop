@@ -275,6 +275,13 @@ export interface ApplicationStoragePort
     page: ApplicationJobPage,
     updatedAt: string,
   ) => Promise<ApplicationStoreRecord>;
+  /** Gives a created application a new job source, for a replaced job description. */
+  readonly replaceJobSource: (
+    workspaceId: string,
+    applicationId: string,
+    jobSource: ApplicationJobSource,
+    updatedAt: string,
+  ) => Promise<void>;
   /** The name a person gave the default application, or `undefined` before they chose one. */
   readonly getDefaultApplicationName: (workspaceId: string) => Promise<string | undefined>;
   /** Sets a created application's model pair, or clears it with `null`. */
@@ -656,6 +663,20 @@ export function createApplicationStorage(
           .prepare(`${applicationSelect} WHERE workspace_id = ? AND application_id = ?`)
           .get(workspaceId, applicationId) as NonNullable<typeof current>,
       );
+    },
+    replaceJobSource: async (workspaceId, applicationId, jobSource, updatedAt) => {
+      ensureOpen();
+      const parsed = applicationJobSourceSchema.parse(jobSource);
+      const changed = database
+        .prepare(
+          "UPDATE applications SET job_source_json = ?, updated_at = ? WHERE workspace_id = ? AND application_id = ?",
+        )
+        .run(JSON.stringify(parsed), updatedAt, workspaceId, applicationId) as {
+        readonly changes?: number;
+      };
+      if (changed.changes === 0) {
+        throw new StorageValidationError(`Application ${applicationId} was not found`);
+      }
     },
     getDefaultApplicationName: async (workspaceId) => {
       ensureOpen();

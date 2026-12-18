@@ -100,6 +100,7 @@ export const hostedBridgeCapabilities = [
   "application.get",
   "application.job",
   "application.job-copy",
+  "application.job-replace",
   "application.create",
   "application.archive",
   "application.rename",
@@ -367,6 +368,38 @@ export function createHttpBridge(options: HttpBridgeOptions): NativeBridge {
           {
             path: { workspaceId, applicationId: scoped.id },
             body: text === undefined ? {} : { text },
+          },
+        );
+        return applicationJobResult(workspaceId, job);
+      }
+      case "application.job-replace": {
+        const { workspaceId, jobText, jobUrl, jobFile } = command.input;
+        const scoped = await scopedApplication(workspaceId, command.input.applicationId);
+        const path = { workspaceId, applicationId: scoped.id };
+        if (jobFile !== undefined) {
+          const contentType = sourceMediaType(jobFile.name);
+          if (contentType === undefined) {
+            return refuse(t`Attach a PDF, DOCX, Markdown or plain text file.`);
+          }
+          // The API reads the file's text and keeps it as the job; the file is not stored.
+          const job = await client.call(
+            "PUT /v1/workspaces/{workspaceId}/applications/{applicationId}/job/from-file",
+            {
+              path,
+              query: { fileName: jobFile.name },
+              body: new Blob([new Uint8Array(jobFile.bytes)], { type: contentType }),
+              contentType,
+            },
+          );
+          return applicationJobResult(workspaceId, job);
+        }
+        const job = await client.call(
+          "PUT /v1/workspaces/{workspaceId}/applications/{applicationId}/job",
+          {
+            path,
+            // The person approved fetching the address in the form that gave it.
+            body:
+              jobUrl === undefined ? { jobText: jobText ?? "" } : { jobUrl, jobUrlApproved: true },
           },
         );
         return applicationJobResult(workspaceId, job);

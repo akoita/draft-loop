@@ -4,6 +4,7 @@ import { t } from "@lingui/core/macro";
  * application can reuse. Home's New application form holds the draft; the application screen's
  * Profile step lists the reviewed profiles. Every state is testable without a DOM.
  */
+import type { ApplicationJobResult } from "./application-job-contract.js";
 import type { CandidateProfileSelection } from "./model.js";
 import type { HostProfileCapabilities } from "./native.js";
 import { parseReviewedCanonicalCandidateProfileCatalogResult } from "./profile-catalog.js";
@@ -112,6 +113,11 @@ function isWebAddress(value: string): boolean {
 /** The first thing wrong with the draft, in the order the fields appear; null when it is valid. */
 export function newApplicationProblem(draft: NewApplicationDraft): string | null {
   if (draft.name.trim() === "") return newApplicationNameMessage();
+  return newApplicationJobProblem(draft);
+}
+
+/** The first thing wrong with the draft's job alone, for replacing an application's job. */
+export function newApplicationJobProblem(draft: NewApplicationDraft): string | null {
   if (draft.jobKind === "text") {
     return draft.jobText.trim() === "" ? newApplicationJobTextMessage() : null;
   }
@@ -126,6 +132,21 @@ export function newApplicationProblem(draft: NewApplicationDraft): string | null
 export function newApplicationJobInput(draft: NewApplicationDraft): NewApplicationJob {
   if (draft.jobKind === "file" && draft.jobFile !== null) return { file: draft.jobFile };
   return draft.jobKind === "url" ? { url: draft.jobUrl.trim() } : draft.jobText;
+}
+
+/**
+ * The form's draft for replacing an application's job, filled with the job it has now: its text
+ * to edit, and its job page address. The address is approved again only if the person picks it.
+ */
+export function replaceJobDraft(job: ApplicationJobResult | null): NewApplicationDraft {
+  const text = job?.text ?? "";
+  const url = job?.url ?? "";
+  return {
+    ...emptyNewApplicationDraft,
+    jobKind: text === "" && url !== "" ? "url" : "text",
+    jobText: text,
+    jobUrl: url,
+  };
 }
 
 /** A new application's job: pasted text, an approved job page, or an attached file. */

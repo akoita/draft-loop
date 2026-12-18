@@ -3120,6 +3120,44 @@
           "token"
         ]
       },
+      "JobAdInstructionsInput": {
+        "type": "object",
+        "properties": {
+          "instructions": {
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "description": "The sentence as the job ad has it."
+                },
+                "words": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The words or phrases it asks an AI tool to add; empty when it names none."
+                },
+                "hidden": {
+                  "type": "boolean",
+                  "description": "True when the page hid the sentence from its reader, such as in white text."
+                }
+              },
+              "required": [
+                "text",
+                "words",
+                "hidden"
+              ]
+            }
+          }
+        },
+        "required": [
+          "instructions"
+        ],
+        "description": "Instructions in the job ad written for AI tools rather than for the candidate, such as a word to add or a phrase to start with. They are left out of what the models read; hidden page text is left out whatever it says."
+      },
       "WorkspaceInput": {
         "type": "object",
         "properties": {
@@ -4875,156 +4913,6 @@
           "lastError"
         ]
       },
-      "ApplicationFolderInput": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "createdAt": {
-            "type": "string"
-          },
-          "updatedAt": {
-            "type": "string"
-          },
-          "applicationCount": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991,
-            "description": "Applications in the folder, archived ones included."
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "createdAt",
-          "updatedAt",
-          "applicationCount"
-        ]
-      },
-      "ApplicationFolderListInput": {
-        "type": "object",
-        "properties": {
-          "folders": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ApplicationFolderInput"
-            }
-          }
-        },
-        "required": [
-          "folders"
-        ]
-      },
-      "DeletedApplicationFolderInput": {
-        "type": "object",
-        "properties": {
-          "folderId": {
-            "type": "string"
-          },
-          "movedApplications": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991,
-            "description": "Applications that went back to no folder; none is deleted."
-          }
-        },
-        "required": [
-          "folderId",
-          "movedApplications"
-        ]
-      },
-      "ApplicationImportInput": {
-        "type": "object",
-        "properties": {
-          "applicationId": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "imported",
-              "already-imported"
-            ],
-            "description": "already-imported when an earlier import of the same application finished."
-          },
-          "counts": {
-            "type": "object",
-            "properties": {
-              "runs": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "briefs": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "briefVersions": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              }
-            },
-            "required": [
-              "runs",
-              "briefs",
-              "briefVersions"
-            ]
-          }
-        },
-        "required": [
-          "applicationId",
-          "name",
-          "status",
-          "counts"
-        ]
-      },
-      "JobAdInstructionsInput": {
-        "type": "object",
-        "properties": {
-          "instructions": {
-            "maxItems": 12,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "text": {
-                  "type": "string",
-                  "description": "The sentence as the job ad has it."
-                },
-                "words": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "description": "The words or phrases it asks an AI tool to add; empty when it names none."
-                },
-                "hidden": {
-                  "type": "boolean",
-                  "description": "True when the page hid the sentence from its reader, such as in white text."
-                }
-              },
-              "required": [
-                "text",
-                "words",
-                "hidden"
-              ]
-            }
-          }
-        },
-        "required": [
-          "instructions"
-        ],
-        "description": "Instructions in the job ad written for AI tools rather than for the candidate, such as a word to add or a phrase to start with. They are left out of what the models read; hidden page text is left out whatever it says."
-      },
       "ApplicationJobInput": {
         "type": "object",
         "properties": {
@@ -5548,6 +5436,118 @@
           "copySource",
           "earlier",
           "aiInstructions"
+        ]
+      },
+      "ApplicationFolderInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "applicationCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Applications in the folder, archived ones included."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "createdAt",
+          "updatedAt",
+          "applicationCount"
+        ]
+      },
+      "ApplicationFolderListInput": {
+        "type": "object",
+        "properties": {
+          "folders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApplicationFolderInput"
+            }
+          }
+        },
+        "required": [
+          "folders"
+        ]
+      },
+      "DeletedApplicationFolderInput": {
+        "type": "object",
+        "properties": {
+          "folderId": {
+            "type": "string"
+          },
+          "movedApplications": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Applications that went back to no folder; none is deleted."
+          }
+        },
+        "required": [
+          "folderId",
+          "movedApplications"
+        ]
+      },
+      "ApplicationImportInput": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "imported",
+              "already-imported"
+            ],
+            "description": "already-imported when an earlier import of the same application finished."
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "runs": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "briefs": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "briefVersions": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "runs",
+              "briefs",
+              "briefVersions"
+            ]
+          }
+        },
+        "required": [
+          "applicationId",
+          "name",
+          "status",
+          "counts"
         ]
       },
       "OpportunityVersionsInput": {
@@ -18803,6 +18803,46 @@
         ],
         "additionalProperties": false
       },
+      "JobAdInstructions": {
+        "type": "object",
+        "properties": {
+          "instructions": {
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "description": "The sentence as the job ad has it."
+                },
+                "words": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The words or phrases it asks an AI tool to add; empty when it names none."
+                },
+                "hidden": {
+                  "type": "boolean",
+                  "description": "True when the page hid the sentence from its reader, such as in white text."
+                }
+              },
+              "required": [
+                "text",
+                "words",
+                "hidden"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "instructions"
+        ],
+        "additionalProperties": false,
+        "description": "Instructions in the job ad written for AI tools rather than for the candidate, such as a word to add or a phrase to start with. They are left out of what the models read; hidden page text is left out whatever it says."
+      },
       "Workspace": {
         "type": "object",
         "properties": {
@@ -20563,163 +20603,6 @@
         ],
         "additionalProperties": false
       },
-      "ApplicationFolder": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "createdAt": {
-            "type": "string"
-          },
-          "updatedAt": {
-            "type": "string"
-          },
-          "applicationCount": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991,
-            "description": "Applications in the folder, archived ones included."
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "createdAt",
-          "updatedAt",
-          "applicationCount"
-        ],
-        "additionalProperties": false
-      },
-      "ApplicationFolderList": {
-        "type": "object",
-        "properties": {
-          "folders": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ApplicationFolder"
-            }
-          }
-        },
-        "required": [
-          "folders"
-        ],
-        "additionalProperties": false
-      },
-      "DeletedApplicationFolder": {
-        "type": "object",
-        "properties": {
-          "folderId": {
-            "type": "string"
-          },
-          "movedApplications": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991,
-            "description": "Applications that went back to no folder; none is deleted."
-          }
-        },
-        "required": [
-          "folderId",
-          "movedApplications"
-        ],
-        "additionalProperties": false
-      },
-      "ApplicationImport": {
-        "type": "object",
-        "properties": {
-          "applicationId": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "imported",
-              "already-imported"
-            ],
-            "description": "already-imported when an earlier import of the same application finished."
-          },
-          "counts": {
-            "type": "object",
-            "properties": {
-              "runs": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "briefs": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "briefVersions": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              }
-            },
-            "required": [
-              "runs",
-              "briefs",
-              "briefVersions"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "applicationId",
-          "name",
-          "status",
-          "counts"
-        ],
-        "additionalProperties": false
-      },
-      "JobAdInstructions": {
-        "type": "object",
-        "properties": {
-          "instructions": {
-            "maxItems": 12,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "text": {
-                  "type": "string",
-                  "description": "The sentence as the job ad has it."
-                },
-                "words": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "description": "The words or phrases it asks an AI tool to add; empty when it names none."
-                },
-                "hidden": {
-                  "type": "boolean",
-                  "description": "True when the page hid the sentence from its reader, such as in white text."
-                }
-              },
-              "required": [
-                "text",
-                "words",
-                "hidden"
-              ],
-              "additionalProperties": false
-            }
-          }
-        },
-        "required": [
-          "instructions"
-        ],
-        "additionalProperties": false,
-        "description": "Instructions in the job ad written for AI tools rather than for the candidate, such as a word to add or a phrase to start with. They are left out of what the models read; hidden page text is left out whatever it says."
-      },
       "ApplicationJob": {
         "type": "object",
         "properties": {
@@ -21244,6 +21127,123 @@
           "copySource",
           "earlier",
           "aiInstructions"
+        ],
+        "additionalProperties": false
+      },
+      "ApplicationFolder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "applicationCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Applications in the folder, archived ones included."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "createdAt",
+          "updatedAt",
+          "applicationCount"
+        ],
+        "additionalProperties": false
+      },
+      "ApplicationFolderList": {
+        "type": "object",
+        "properties": {
+          "folders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApplicationFolder"
+            }
+          }
+        },
+        "required": [
+          "folders"
+        ],
+        "additionalProperties": false
+      },
+      "DeletedApplicationFolder": {
+        "type": "object",
+        "properties": {
+          "folderId": {
+            "type": "string"
+          },
+          "movedApplications": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Applications that went back to no folder; none is deleted."
+          }
+        },
+        "required": [
+          "folderId",
+          "movedApplications"
+        ],
+        "additionalProperties": false
+      },
+      "ApplicationImport": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "imported",
+              "already-imported"
+            ],
+            "description": "already-imported when an earlier import of the same application finished."
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "runs": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "briefs": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "briefVersions": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "runs",
+              "briefs",
+              "briefVersions"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "applicationId",
+          "name",
+          "status",
+          "counts"
         ],
         "additionalProperties": false
       },
@@ -38083,6 +38083,104 @@
             }
           }
         }
+      },
+      "put": {
+        "summary": "Replace a job application's job description",
+        "description": "Replaces the application's job with new text, or with a job page address and the person's approval to fetch it, checked as a new application's job is. Nothing is fetched now; the requirements are then extracted again from the new job. An application that already has a review keeps its job.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "jobText": {
+                    "description": "The new job description, as the person pasted or edited it.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200000
+                  },
+                  "jobUrl": {
+                    "description": "A new job page address, fetched only when requirements are extracted.",
+                    "type": "string",
+                    "maxLength": 2048,
+                    "format": "uri"
+                  },
+                  "jobUrlApproved": {
+                    "description": "The person's approval to fetch jobUrl.",
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,78}[A-Za-z0-9])?$"
+            },
+            "in": "path",
+            "name": "applicationId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationJob"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/workspaces/{workspaceId}/applications/{applicationId}/job/copy": {
@@ -49702,6 +49800,134 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Application"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspaces/{workspaceId}/applications/{applicationId}/job/from-file": {
+      "put": {
+        "summary": "Replace a job application's job description with a file",
+        "description": "Send the job description file itself as the request body, with its media type as the Content-Type: application/pdf, application/vnd.openxmlformats-officedocument.wordprocessingml.document, text/markdown, text/plain. Its text replaces the application's job exactly as pasted text would; the file is not stored. An application that already has a review keeps its job (422). Another type answers 415, a file over the upload limit 413, and a file with no readable text 422.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/pdf": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "text/markdown": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "in": "query",
+            "name": "fileName",
+            "required": true,
+            "description": "The attached file's name; used to read it, never stored."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,78}[A-Za-z0-9])?$"
+            },
+            "in": "path",
+            "name": "applicationId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationJob"
                 }
               }
             }

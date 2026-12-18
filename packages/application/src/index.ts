@@ -40,7 +40,10 @@ import type {
   MoveApplicationCommand,
   RenameApplicationFolderCommand,
 } from "./application-folders.js";
-import type { RecordApplicationJobPageCommand } from "./application-job-page.js";
+import type {
+  RecordApplicationJobPageCommand,
+  ReplaceApplicationJobCommand,
+} from "./application-job-page.js";
 import type { CanonicalCandidateProfileDerivationResult } from "./candidate-profile-derivation.js";
 import type { CanonicalCandidateProfileDerivationEstimate } from "./candidate-profile-derivation-estimate.js";
 import type {
@@ -717,6 +720,8 @@ export interface ApplicationDriver {
    * extraction. The hosted driver offers it.
    */
   readonly recordApplicationJobPage?: (command: RecordApplicationJobPageCommand) => Promise<void>;
+  /** Gives a created application a new job description. The hosted driver offers it. */
+  readonly replaceApplicationJob?: (command: ReplaceApplicationJobCommand) => Promise<void>;
   /** A run's completed, verifiable exports, newest first. The hosted driver offers it. */
   readonly listRunExports?: (command: RunExportsCommand) => Promise<readonly RunExport[]>;
   /** One export's document, verified against its recorded checksum. The hosted driver offers it. */
@@ -992,6 +997,11 @@ export function createApplicationService(driver: ApplicationDriver): Application
         throw new CliUserError("This application driver fetches a job page as it extracts it.");
       return driver.recordApplicationJobPage({ ...command, root: requireRoot(command.root) });
     },
+    replaceApplicationJob: async (command) => {
+      if (driver.replaceApplicationJob === undefined)
+        throw new CliUserError("Replacing an application's job is not available here.");
+      return driver.replaceApplicationJob({ ...command, root: requireRoot(command.root) });
+    },
     listRunExports: async (command) =>
       driver.listRunExports === undefined
         ? []
@@ -1109,7 +1119,9 @@ export * from "./application-bundle-import.js";
 export * from "./application-folders.js";
 export {
   type RecordApplicationJobPageCommand,
+  type ReplaceApplicationJobCommand,
   recordApplicationJobPage,
+  replaceApplicationJob,
 } from "./application-job-page.js";
 export * from "./candidate-profile.js";
 export * from "./candidate-profile-derivation.js";

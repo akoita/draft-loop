@@ -30,6 +30,49 @@ const applicationParams = z.strictObject({
 
 const errorResponses = { 400: apiErrorSchema, 404: apiErrorSchema, 422: apiErrorSchema };
 
+const replaceJobBody = z
+  .strictObject({
+    jobText: z
+      .string()
+      .trim()
+      .min(1)
+      .max(applicationPastedJobMaxLength)
+      .optional()
+      .describe("The new job description, as the person pasted or edited it."),
+    jobUrl: z
+      .url({ protocol: /^https$/u })
+      .max(2_048)
+      .optional()
+      .describe("A new job page address, fetched only when requirements are extracted."),
+    jobUrlApproved: z.literal(true).optional().describe("The person's approval to fetch jobUrl."),
+  })
+  .refine((body) => (body.jobText === undefined) !== (body.jobUrl === undefined), {
+    message: "Give the job text or a job page address.",
+  })
+  .refine((body) => (body.jobUrl === undefined) === (body.jobUrlApproved === undefined), {
+    message: "A job page address needs the person's approval to fetch it, and only then.",
+  });
+
+/** Replaces the application's job through the service, which the hosted driver offers. */
+export async function replaceJob(
+  service: Pick<ApplicationService, "replaceApplicationJob">,
+  command: Parameters<NonNullable<ApplicationService["replaceApplicationJob"]>>[0],
+): Promise<void> {
+  if (service.replaceApplicationJob === undefined) {
+    throw new CliUserError("Replacing an application's job is not available in this service.");
+  }
+  await service.replaceApplicationJob(command);
+}
+
+/** The person replaces an application's job only before its first review: a run reads that job. */
+export function assertJobReplaceable(view: { readonly runs: readonly unknown[] }): void {
+  if (view.runs.length > 0) {
+    throw new CliUserError(
+      "This application already has a review, so its job description stays as it is. Create a new application for another job.",
+    );
+  }
+}
+
 const saveCopyBody = z.strictObject({
   text: z
     .string()
@@ -52,6 +95,40 @@ export function registerApplicationJobCopyRoutes(
   const app = parent.withTypeProvider<ZodTypeProvider>();
   const { service, workspaceRoot, jobPageFetcher } = options;
   const now = options.now ?? (() => new Date());
+
+  app.put(
+    "/v1/workspaces/:workspaceId/applications/:applicationId/job",
+    {
+      schema: {
+        summary: "Replace a job application's job description",
+        description:
+          "Replaces the application's job with new text, or with a job page address and the person's approval to fetch it, checked as a new application's job is. Nothing is fetched now; the requirements are then extracted again from the new job. An application that already has a review keeps its job.",
+        params: applicationParams,
+        body: replaceJobBody,
+        response: { 200: applicationJobSchema, ...errorResponses },
+      },
+    },
+    async (request, reply) => {
+      const { workspaceId, applicationId } = request.params;
+      const root = workspaceRoot(workspaceId);
+      const view = await service.getApplication({ root, applicationId });
+      if (view === undefined) {
+        return reply.code(404).send(apiError("not_found", "No such application."));
+      }
+      assertJobReplaceable(view);
+      const { jobText, jobUrl } = request.body;
+      await replaceJob(service, {
+        root,
+        applicationId,
+        jobSource:
+          jobUrl === undefined
+            ? { kind: "pasted-text", text: jobText ?? "" }
+            : { kind: "approved-url", url: jobUrl, approved: true },
+      });
+      const saved = await service.getApplication({ root, applicationId });
+      return applicationJob(saved ?? view);
+    },
+  );
 
   app.post(
     "/v1/workspaces/:workspaceId/applications/:applicationId/job/copy",

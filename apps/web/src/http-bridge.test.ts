@@ -473,6 +473,50 @@ describe("the shared screens' commands over HTTP", () => {
     });
   });
 
+  it("replaces the application's job with edited text, an approved address or a file", async () => {
+    const replaced = {
+      origin: "pasted-text",
+      text: "Platform Engineer, edited",
+      url: null,
+      savedAt: null,
+      copySource: null,
+      earlier: null,
+    };
+    const { port, calls } = portOver({
+      "GET /v1/workspaces/{workspaceId}/applications": listed,
+      "PUT /v1/workspaces/{workspaceId}/applications/{applicationId}/job": () => replaced,
+      "PUT /v1/workspaces/{workspaceId}/applications/{applicationId}/job/from-file": () => replaced,
+    });
+
+    const text = await port.execute({
+      type: "application.job-replace",
+      input: { workspaceId, jobText: "Platform Engineer, edited" },
+    });
+    await port.execute({
+      type: "application.job-replace",
+      input: { workspaceId, jobUrl: "https://jobs.example.test/2" },
+    });
+    await port.execute({
+      type: "application.job-replace",
+      input: {
+        workspaceId,
+        jobFile: {
+          name: "job.md",
+          mediaType: "text/markdown",
+          bytes: new Uint8Array([35, 32, 74]),
+        },
+      },
+    });
+
+    expect(text).toEqual({ ok: true, value: { workspaceId, ...replaced, truncated: false } });
+    const puts = calls.filter((call) => call.operation.startsWith("PUT"));
+    expect(puts.map((call) => call.input)).toMatchObject([
+      { path: { applicationId: "default" }, body: { jobText: "Platform Engineer, edited" } },
+      { body: { jobUrl: "https://jobs.example.test/2", jobUrlApproved: true } },
+      { query: { fileName: "job.md" }, contentType: "text/markdown" },
+    ]);
+  });
+
   it("creates, reads, lists, edits and reviews a brief, projected as the desktop projects it", async () => {
     const { port, calls } = portOver({
       "POST /v1/workspaces/{workspaceId}/opportunities": () => opportunity,

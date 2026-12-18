@@ -259,6 +259,9 @@ export const humanOnlyRoutes: readonly string[] = [
   "POST /v1/workspaces/:workspaceId/applications/:applicationId/research",
   // Reading a job page needs the person's approval in Redakloop, as adding one by address does.
   "POST /v1/workspaces/:workspaceId/applications/:applicationId/job/copy",
+  // Replacing the job may approve a page fetch, which stays with the person.
+  "PUT /v1/workspaces/:workspaceId/applications/:applicationId/job",
+  "PUT /v1/workspaces/:workspaceId/applications/:applicationId/job/from-file",
   "POST /v1/workspaces/:workspaceId/applications/:applicationId/material/:materialId/versions",
   "POST /v1/workspaces/:workspaceId/applications/from-file",
   "POST /v1/workspaces/:workspaceId/career-interview/sessions",

@@ -4010,6 +4010,10 @@ msgstr "Modifier et accepter"
 msgid "Edit policy"
 msgstr "Modifier la politique"
 
+#: packages/ui/src/new-application-form.tsx
+msgid "Edit the job description, or give another one. Its requirements are then extracted again. Cancel keeps the current description and its requirements."
+msgstr "Modifiez la description de l’offre ou donnez-en une autre. Ses exigences sont ensuite extraites à nouveau. Annuler garde la description actuelle et ses exigences."
+
 #: packages/ui/src/writing-policy-editor.tsx
 msgid "Edit writing policy"
 msgstr "Modifier la politique de rédaction"
@@ -5560,6 +5564,10 @@ msgstr "Gardez des parties de vos documents, comme Salaire ou Santé, hors de po
 #: packages/ui/src/career-interview-live.tsx
 msgid "Keep talking to go on, or press Done speaking."
 msgstr "Continuez à parler, ou appuyez sur J’ai fini de parler."
+
+#: packages/ui/src/application-steps.tsx
+msgid "Keep the current job description"
+msgstr "Garder la description actuelle de l’offre"
 
 #: apps/web/src/sensitivity-model.ts
 msgid "Keep the heading text to 200 characters or fewer."
@@ -8777,6 +8785,10 @@ msgstr "Rouvrir"
 msgid "Reopen the workspace to refresh the review."
 msgstr "Rouvrez l’espace de travail pour actualiser la relecture."
 
+#: packages/ui/src/new-application-form.tsx
+msgid "Replace and extract again"
+msgstr "Remplacer et extraire à nouveau"
+
 #: packages/ui/src/application-steps.tsx
 msgid "Replace job description"
 msgstr "Remplacer l’offre d’emploi"
@@ -8786,6 +8798,7 @@ msgid "Replace policy"
 msgstr "Remplacer la politique"
 
 #: packages/ui/src/application-steps.tsx
+#: packages/ui/src/new-application-form.tsx
 msgid "Replace the job description"
 msgstr "Remplacer l’offre d’emploi"
 
@@ -9745,6 +9758,7 @@ msgstr "enregistrement…"
 #: packages/ui/src/career-interview-panel.tsx
 #: packages/ui/src/cover-letter-annotated-screen.tsx
 #: packages/ui/src/cover-letter-kit-screen.tsx
+#: packages/ui/src/new-application-form.tsx
 #: packages/ui/src/opportunity-brief-review.tsx
 #: packages/ui/src/work-journal-panel.tsx
 #: packages/ui/src/writing-policy-editor.tsx
@@ -11364,6 +11378,10 @@ msgstr "La fiche de poste ne nomme pas encore d'employeur. Ajoutez-le à la fich
 #: packages/ui/src/job-description-panel.tsx
 msgid "The job description could not be read."
 msgstr "L’offre d’emploi n’a pas pu être lue."
+
+#: packages/ui/src/replace-job-dialog.tsx
+msgid "The job description could not be replaced."
+msgstr "La description de l’offre n’a pas pu être remplacée."
 
 #: packages/ui/src/career-evidence-card.tsx
 #: packages/ui/src/review.tsx

@@ -88,6 +88,7 @@ import {
   briefOperationsOf,
   JobRequirementsExtraction,
   type JobRequirementsExtractionBinding,
+  runJobRequirementsExtraction,
 } from "./job-requirements-extraction.js";
 import {
   isConfirmedCoverageGap,
@@ -111,6 +112,11 @@ import {
   revisionClosed,
   roundLimitRecoveryRequired,
 } from "./model.js";
+import {
+  type NewApplicationDraft,
+  type NewApplicationJob,
+  replaceJobDraft,
+} from "./new-application-model.js";
 import { NewReviewOffer } from "./new-review-offer.js";
 import { OpportunityBriefReviewAction } from "./opportunity-brief-review.js";
 import { ReviewProfileSuggestionsPrompt } from "./profile-fact-suggestions.js";
@@ -124,6 +130,7 @@ import {
 } from "./provider-recovery.js";
 import type { ProviderSignInReadiness } from "./provider-sign-in-readiness.js";
 import { formatReadinessBlockers } from "./readiness-blocker-groups.js";
+import { ReplaceJobDialog } from "./replace-job-dialog.js";
 import {
   type ReviewAccomplishments,
   ReviewAccomplishmentsPanel,
@@ -276,6 +283,11 @@ interface ReviewWorkspaceProps {
   readonly onReadJob?: () => Promise<ApplicationJobResult>;
   /** Saves a copy of a job page that has none: read once more, or the pasted text (#2593). */
   readonly onSaveJobCopy?: (text?: string) => Promise<ApplicationJobResult>;
+  /**
+   * Replaces the application's job: new text, an approved job page or a file. With it, Replace
+   * the job description opens a dialog filled with the current one instead of the inline inputs.
+   */
+  readonly onReplaceJob?: (job: NewApplicationJob) => Promise<void>;
   /** Reads a run's trace for the Steps section of Run details; without it there is none. */
   readonly onLoadRunTrace?: LoadRunTrace;
   /** Saves the run's findings report as a file (#3423); without it there is no Download report. */
@@ -989,6 +1001,7 @@ export function ReviewWorkspace({
   jobRequirements,
   onReadJob,
   onSaveJobCopy,
+  onReplaceJob,
   onLoadRunTrace,
   onDownloadFindingsReport,
   onLoadTakenOut,
@@ -1048,6 +1061,23 @@ export function ReviewWorkspace({
       : withLatestBriefRefresh(jobRequirements, refreshLatestBrief);
   const briefOperations =
     requirementsBinding === undefined ? undefined : briefOperationsOf(requirementsBinding);
+  // Replace the job description opens a dialog filled with the current one, so a slip loses
+  // nothing; once replaced, the requirements are extracted again from the new job.
+  const [replacementDraft, setReplacementDraft] = useState<NewApplicationDraft | null>(null);
+  const openJobReplacementDialog =
+    onReplaceJob === undefined
+      ? undefined
+      : () => {
+          const show = (job: ApplicationJobResult | null) =>
+            setReplacementDraft(replaceJobDraft(job));
+          if (onReadJob === undefined) show(null);
+          else onReadJob().then(show, () => show(null));
+        };
+  const extractReplacedJob = () => {
+    const create = requirementsBinding?.createOpportunity;
+    if (create === undefined) return;
+    void runJobRequirementsExtraction(create).then(() => requirementsBinding?.onBriefChanged?.());
+  };
   // On the simple path Redakloop reads the job ad and accepts its requirements (#3600).
   const { preference: displayPreference } = useDisplayPreference();
   const extractsBrief = redakloopDecides(displayPreference.mode, "requirements-extract");
@@ -3066,10 +3096,27 @@ export function ReviewWorkspace({
                     {...(applicationName === undefined ? {} : { applicationName })}
                     content={{
                       job: (
-                        <ApplicationJobStep id={startJobCardId} ready={jobReady} source={jobSource}>
-                          {jobDescriptionInputs}
-                          {requirementsControls}
-                        </ApplicationJobStep>
+                        <>
+                          <ApplicationJobStep
+                            id={startJobCardId}
+                            ready={jobReady}
+                            source={jobSource}
+                            {...(openJobReplacementDialog === undefined || readOnly
+                              ? {}
+                              : { onReplace: openJobReplacementDialog })}
+                          >
+                            {jobDescriptionInputs}
+                            {requirementsControls}
+                          </ApplicationJobStep>
+                          {replacementDraft === null || onReplaceJob === undefined ? null : (
+                            <ReplaceJobDialog
+                              initialDraft={replacementDraft}
+                              replaceJob={onReplaceJob}
+                              onReplaced={extractReplacedJob}
+                              onClose={() => setReplacementDraft(null)}
+                            />
+                          )}
+                        </>
                       ),
                       profile: setupSummary,
                       review: (

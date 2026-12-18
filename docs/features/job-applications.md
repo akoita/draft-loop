@@ -27,9 +27,14 @@ web servers.
    a copy of the page's text, dated, so the job stays readable after the
    page expires.
    The review's **Job** tab shows it with the page's address.
-   If the page cannot be read, the step says why and offers **Paste text or
-   attach a file** in place. Creating an application again with the same
-   address opens the one you already have instead of a second one.
+   If the page cannot be read, the step says why and offers **Replace the job
+   description**. Creating an application again with the same address opens
+   the one you already have instead of a second one.
+   **Replace the job description** opens the New application form's job
+   posting part, filled with the current text and address. Paste or edit
+   text, give another address, or attach a file; saving extracts the
+   requirements again. **Cancel** keeps the job and its requirements. An
+   application with a review keeps its job.
 3. Check the brief, edit it, and mark the version reviewed. A run pins one
    reviewed version. **How Redakloop read the job** shows the role's mission,
    seniority, scope and domain, quoted or marked inferred, implied
@@ -64,6 +69,7 @@ until an owner or admin releases it
   `apps/api/src/application-lifecycle-routes.test.ts`,
   `packages/ui/src/job-description-panel.test.tsx`,
   `packages/ui/src/new-application-form.test.tsx`,
+  `apps/api/src/application-job-copy-routes.test.ts`,
   `packages/ui/src/opportunity-brief-review.test.tsx` and
   `packages/ui/src/home-list-model.test.ts`.
 - After a change to the extraction prompt or model, run the paid
@@ -77,6 +83,7 @@ until an owner or admin releases it
 | Screen | Home list and folders, New application form, opportunity brief review, Job tab |
 | API    | `/v1/workspaces/{id}/applications`, `.../applications/from-file`, `.../job`    |
 | API    | `POST .../applications/{applicationId}/job/copy`                               |
+| API    | `PUT .../applications/{applicationId}/job`, `PUT .../job/from-file` (replace)  |
 | API    | `/v1/workspaces/{id}/opportunities`, `.../{briefId}/versions`, `.../review`    |
 | API    | `/v1/workspaces/{id}/application-folders`                                      |
 | API    | `POST /v1/workspaces/{id}/application-imports` (from a v0.8 desktop workspace) |
