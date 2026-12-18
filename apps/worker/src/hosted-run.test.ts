@@ -514,7 +514,10 @@ describe.runIf(connectionString !== undefined)("hosted run on Postgres", () => {
 
     try {
       const workspacePath = "/v1/workspaces/exit-1";
-      expect((await call("PUT", workspacePath, { fixtureMode: true })).status).toBe(201);
+      // Autopilot off: each run pauses after round 1 so the person asks for the revision below.
+      expect(
+        (await call("PUT", workspacePath, { fixtureMode: true, autopilot: false })).status,
+      ).toBe(201);
       const base = await call("POST", "/v1/knowledge-bases", { displayName: "Career" });
       const upload = await api.inject({
         method: "POST",
