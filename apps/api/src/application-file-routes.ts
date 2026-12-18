@@ -8,7 +8,7 @@ import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 
-import { assertJobReplaceable } from "./application-job-copy-routes.js";
+import { assertJobReplaceable, replaceJob } from "./application-job-copy-routes.js";
 import { applicationJob, applicationJobSchema } from "./application-lifecycle-routes.js";
 import { apiError, apiErrorSchema } from "./errors.js";
 import { applicationView, applicationViewSchema } from "./views.js";
@@ -152,7 +152,7 @@ export function registerApplicationFileRoutes(
           },
           maxBytes,
         );
-        await service.replaceApplicationJob({
+        await replaceJob(service, {
           root,
           applicationId,
           jobSource: { kind: "pasted-text", text },

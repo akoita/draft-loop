@@ -47,7 +47,13 @@ afterEach(async () => {
 describe("application storage", () => {
   it("replaces a created application's job source, and refuses an unknown application", async () => {
     const { applications } = storage;
-    await applications.insertApplication({ workspaceId, id: "app-a", name: "A", jobSource, createdAt });
+    await applications.insertApplication({
+      workspaceId,
+      id: "app-a",
+      name: "A",
+      jobSource,
+      createdAt,
+    });
     const later = "2030-01-02T00:00:00.000Z";
     const replaced = { kind: "stored-text", text: "Platform Engineer, edited" } as const;
 

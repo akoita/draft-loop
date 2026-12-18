@@ -57,7 +57,11 @@ async function build(options: {
     },
   );
   const replaceApplicationJob = vi.fn(
-    async ({ jobSource }: { readonly jobSource: ApplicationJobSource | { kind: "pasted-text"; text: string } }) => {
+    async ({
+      jobSource,
+    }: {
+      readonly jobSource: ApplicationJobSource | { kind: "pasted-text"; text: string };
+    }) => {
       source =
         jobSource.kind === "pasted-text"
           ? { kind: "stored-text", text: (jobSource as { text: string }).text }

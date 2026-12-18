@@ -8,7 +8,7 @@ import {
   NewApplicationFormView,
   submitNewApplication,
 } from "./new-application-form.js";
-import { emptyNewApplicationDraft } from "./new-application-model.js";
+import { emptyNewApplicationDraft, replaceJobDraft } from "./new-application-model.js";
 
 /** The form as Show everything shows it; the simple path's own tests render it plainly. */
 function renderToStaticMarkup(node: ReactNode): string {
@@ -49,6 +49,46 @@ const props = {
 const submitDisabled = /<button[^>]*type="submit"[^>]*disabled=""/u;
 
 describe("New application form", () => {
+  it("replaces a job in its job posting part alone, filled with the current description", () => {
+    const draft = replaceJobDraft({
+      workspaceId: "workspace-1",
+      origin: "url",
+      text: "Platform Engineer at Example Ledger",
+      truncated: false,
+      url: "https://jobs.example.test/1",
+      savedAt: null,
+      copySource: "page",
+      earlier: null,
+    });
+    expect(draft).toMatchObject({ jobKind: "text", jobUrl: "https://jobs.example.test/1" });
+    expect(draft.urlApproved).toBe(false);
+
+    const html = renderToStaticMarkup(
+      <NewApplicationFormView {...props} draft={draft} purpose="replace-job" languageChoice />,
+    );
+    expect(html).toContain("Replace the job description");
+    expect(html).toContain("Cancel keeps the current description");
+    expect(html).toContain("Platform Engineer at Example Ledger");
+    expect(html).toContain("Attach file");
+    expect(html).toContain("Replace and extract again");
+    expect(html).not.toContain("Company and role");
+    expect(html).not.toContain("Create application");
+    expect(html).not.toMatch(submitDisabled);
+    // Only an address with nothing to edit opens on the address.
+    expect(
+      replaceJobDraft({
+        workspaceId: "workspace-1",
+        origin: "url",
+        text: null,
+        truncated: false,
+        url: "https://jobs.example.test/1",
+        savedAt: null,
+        copySource: null,
+        earlier: null,
+      }).jobKind,
+    ).toBe("url");
+  });
+
   it("is a modal that asks for a name and pasted text, and says what is missing", () => {
     const html = renderToStaticMarkup(<NewApplicationFormView {...props} />);
     expect(html).toContain('role="dialog"');

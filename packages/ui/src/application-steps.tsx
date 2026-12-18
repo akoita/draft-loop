@@ -137,6 +137,11 @@ export interface ApplicationJobStepProps {
   readonly source?: ApplicationJobSource;
   /** The job description inputs, folded once the job description is added. */
   readonly children: readonly [ReactNode, ReactNode];
+  /**
+   * Opens the replacement dialog, filled with the current job. With it, a set job is replaced
+   * there and the folded inputs are not shown.
+   */
+  readonly onReplace?: () => void;
 }
 
 /**
@@ -149,6 +154,7 @@ export function ApplicationJobStep({
   ready,
   source = "document",
   children: [inputs, requirements],
+  onReplace,
 }: ApplicationJobStepProps) {
   const sourceSet = ready || source === "approved-page";
   const [replacing, setReplacing] = useState(false);
@@ -169,7 +175,20 @@ export function ApplicationJobStep({
   return (
     <div id={id} className="application-step-job">
       <p className="setup-note">{applicationJobStepNote(source, ready)}</p>
-      {sourceSet ? (
+      {sourceSet && onReplace !== undefined ? (
+        <>
+          <OpenJobReplacement.Provider value={onReplace}>
+            {requirements}
+          </OpenJobReplacement.Provider>
+          <button
+            className="button button-outline job-replace-button"
+            type="button"
+            onClick={onReplace}
+          >
+            {t`Replace the job description`}
+          </button>
+        </>
+      ) : sourceSet ? (
         <>
           <OpenJobReplacement.Provider value={openReplacement}>
             {requirements}

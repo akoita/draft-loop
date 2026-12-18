@@ -17,6 +17,7 @@ import {
   type NewApplicationJobKind,
   newApplicationJobFileAccept,
   newApplicationJobInput,
+  newApplicationJobProblem,
   newApplicationProblem,
   withChosenJobFile,
 } from "./new-application-model.js";
@@ -43,6 +44,11 @@ export interface NewApplicationFormViewProps {
   readonly onFolderChange?: (folderId: string) => void;
   /** True offers the document language, with the pasted job's own language as a proposal. */
   readonly languageChoice?: boolean;
+  /**
+   * `replace-job` shows only the job posting part, to replace an existing application's job:
+   * no name, folder or language, and Cancel keeps the job it has.
+   */
+  readonly purpose?: "create" | "replace-job";
 }
 
 /**
@@ -63,16 +69,18 @@ export function NewApplicationFormView({
   folderId = "",
   onFolderChange,
   languageChoice = false,
+  purpose = "create",
 }: NewApplicationFormViewProps) {
+  const replacing = purpose === "replace-job";
   // On the simple path Redakloop names the application and picks its language from the job when
   // the person leaves them (#3609); the fields stay there to change.
   const { preference } = useDisplayPreference();
   const decidesName = redakloopDecides(preference.mode, "application-name");
   const decidesLanguage = redakloopDecides(preference.mode, "cv-language");
   const completed = decidesName ? simplePathDraft(draft, languageChoice && decidesLanguage) : draft;
-  const problem = newApplicationProblem(completed);
+  const problem = replacing ? newApplicationJobProblem(draft) : newApplicationProblem(completed);
   const proposal =
-    languageChoice && draft.jobKind === "text"
+    languageChoice && !replacing && draft.jobKind === "text"
       ? proposedJobLanguage(draft.jobText, draft.language)
       : undefined;
   const chosenLanguage =
@@ -96,6 +104,7 @@ export function NewApplicationFormView({
         aria-modal="true"
         aria-labelledby="new-application-title"
         aria-describedby="new-application-copy"
+        {...(replacing ? { "data-purpose": "replace-job" } : {})}
         ref={dialogRef}
       >
         <form
@@ -105,29 +114,43 @@ export function NewApplicationFormView({
             if (!busy && problem === null) onSubmit();
           }}
         >
-          <h2 id="new-application-title">{t`New application`}</h2>
-          <ScreenHint screen="new-application" />
-          <p
-            className="modal-copy"
-            id="new-application-copy"
-          >{t`Name the role and give its job posting. The application then opens on its three steps, starting with extracting and reviewing the requirements.`}</p>
-          <p className="subtle">{t`Redakloop is tuned and tested on software and tech roles so far. It works for other jobs too, so check those drafts a little more closely. Support for more professions is on our roadmap.`}</p>
-          <label className="new-application-field">
-            <span>{decidesName ? t`Name (optional)` : t`Name`}</span>
-            <input
-              type="text"
-              value={draft.name}
-              maxLength={120}
-              disabled={busy}
-              placeholder={
-                decidesName && draft.name.trim() === "" && completed.name !== t`New application`
-                  ? completed.name
-                  : t`Company and role`
-              }
-              onChange={(event) => onDraftChange({ ...draft, name: event.target.value })}
-            />
-          </label>
-          {folders.length === 0 || onFolderChange === undefined ? null : (
+          {replacing ? (
+            <>
+              <h2 id="new-application-title">{t`Replace the job description`}</h2>
+              <p
+                className="modal-copy"
+                id="new-application-copy"
+              >{t`Edit the job description, or give another one. Its requirements are then extracted again. Cancel keeps the current description and its requirements.`}</p>
+            </>
+          ) : (
+            <>
+              <h2 id="new-application-title">{t`New application`}</h2>
+              <ScreenHint screen="new-application" />
+              <p
+                className="modal-copy"
+                id="new-application-copy"
+              >{t`Name the role and give its job posting. The application then opens on its three steps, starting with extracting and reviewing the requirements.`}</p>
+              <p className="subtle">{t`Redakloop is tuned and tested on software and tech roles so far. It works for other jobs too, so check those drafts a little more closely. Support for more professions is on our roadmap.`}</p>
+            </>
+          )}
+          {replacing ? null : (
+            <label className="new-application-field">
+              <span>{decidesName ? t`Name (optional)` : t`Name`}</span>
+              <input
+                type="text"
+                value={draft.name}
+                maxLength={120}
+                disabled={busy}
+                placeholder={
+                  decidesName && draft.name.trim() === "" && completed.name !== t`New application`
+                    ? completed.name
+                    : t`Company and role`
+                }
+                onChange={(event) => onDraftChange({ ...draft, name: event.target.value })}
+              />
+            </label>
+          )}
+          {replacing || folders.length === 0 || onFolderChange === undefined ? null : (
             <label className="new-application-field">
               <span>{t`Folder`}</span>
               <select
@@ -215,7 +238,7 @@ export function NewApplicationFormView({
               </div>
             )}
           </div>
-          {languageChoice ? (
+          {languageChoice && !replacing ? (
             <div className="new-application-field">
               <DocumentLanguageSelect
                 value={draft.language}
@@ -261,7 +284,13 @@ export function NewApplicationFormView({
               disabled={busy || problem !== null}
               {...(problem === null ? {} : { "aria-describedby": "new-application-problem" })}
             >
-              {busy ? t`Creating…` : t`Create application`}
+              {replacing
+                ? busy
+                  ? t`Saving…`
+                  : t`Replace and extract again`
+                : busy
+                  ? t`Creating…`
+                  : t`Create application`}
             </button>
           </div>
         </form>

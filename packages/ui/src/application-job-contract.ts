@@ -42,6 +42,23 @@ export interface ApplicationJobCopyInput extends ApplicationJobInput {
   readonly text?: string;
 }
 
+/**
+ * Replaces the application's job: new text, an approved job page address or an attached file,
+ * exactly one of them. The file carries its name, type and bytes, never a path.
+ */
+export interface ApplicationJobReplaceInput extends ApplicationJobInput {
+  readonly jobText?: string;
+  /** An approved job page address: the person approved fetching it when they gave it. */
+  readonly jobUrl?: string;
+  readonly jobFile?: ApplicationJobReplaceFile;
+}
+
+export interface ApplicationJobReplaceFile {
+  readonly name: string;
+  readonly mediaType: string;
+  readonly bytes: Uint8Array;
+}
+
 /** An earlier copy of a job page, kept when a later read of the page gave different text. */
 export interface SavedJobPageCopy {
   readonly text: string;
@@ -102,6 +119,13 @@ export const applicationJobCopyInputKeys = exactKeys<ApplicationJobCopyInput>()(
   "workspaceId",
   "applicationId",
   "text",
+]);
+export const applicationJobReplaceInputKeys = exactKeys<ApplicationJobReplaceInput>()([
+  "workspaceId",
+  "applicationId",
+  "jobText",
+  "jobUrl",
+  "jobFile",
 ]);
 const resultKeys = exactKeys<ApplicationJobResult>()([
   "workspaceId",

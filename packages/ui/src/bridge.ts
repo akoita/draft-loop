@@ -111,9 +111,11 @@ import {
 import {
   type ApplicationJobCopyInput,
   type ApplicationJobInput,
+  type ApplicationJobReplaceInput,
   type ApplicationJobResult,
   applicationJobCopyInputKeys,
   applicationJobInputKeys,
+  applicationJobReplaceInputKeys,
   normalizeApplicationJobResult,
 } from "./application-job-contract.js";
 import { normalizeApplicationRuns } from "./application-run-list.js";
@@ -332,6 +334,7 @@ export type {
   ApplicationJobCopyInput,
   ApplicationJobInput,
   ApplicationJobOrigin,
+  ApplicationJobReplaceInput,
   ApplicationJobResult,
 } from "./application-job-contract.js";
 export type {
@@ -2670,6 +2673,7 @@ export interface BridgeCommandInputMap {
   "application.get": ApplicationGetInput;
   "application.job": ApplicationJobInput;
   "application.job-copy": ApplicationJobCopyInput;
+  "application.job-replace": ApplicationJobReplaceInput;
   "application.create": ApplicationCreateInput;
   "application.import": ApplicationImportInput;
   "application.archive": ApplicationArchiveInput;
@@ -2780,6 +2784,7 @@ export interface BridgeCommandOutputMap {
   "application.get": ApplicationRecordResult;
   "application.job": ApplicationJobResult;
   "application.job-copy": ApplicationJobResult;
+  "application.job-replace": ApplicationJobResult;
   "application.create": ApplicationRecordResult;
   "application.import": ApplicationImportResult;
   "application.archive": ApplicationRecordResult;
@@ -3922,6 +3927,23 @@ function validateApplicationJobCopyInput(value: unknown): ApplicationJobCopyInpu
   };
 }
 
+/** Exactly one new job: text, an approved address or a file; the address was approved in the form. */
+function validateApplicationJobReplaceInput(value: unknown): ApplicationJobReplaceInput {
+  const input = requireRecord(value);
+  if (!hasOnlyKeys(input, applicationJobReplaceInputKeys)) return invalidInput();
+  const given = [input.jobText, input.jobUrl, input.jobFile].filter((job) => job !== undefined);
+  if (given.length !== 1) return invalidInput();
+  const applicationId = optionalIdentifier(input.applicationId);
+  const base = {
+    workspaceId: identifier(input.workspaceId),
+    ...(applicationId === undefined ? {} : { applicationId }),
+  };
+  if (input.jobFile !== undefined)
+    return { ...base, jobFile: applicationJobFileValue(input.jobFile) };
+  if (input.jobUrl !== undefined) return { ...base, jobUrl: urlValue(input.jobUrl) };
+  return { ...base, jobText: proseValue(input.jobText, maximumApplicationJobTextLength) };
+}
+
 function validateApplicationCreateInput(value: unknown): ApplicationCreateInput {
   const input = requireRecord(value);
   if (!hasOnlyKeys(input, applicationCreateKeys)) return invalidInput();
@@ -4898,6 +4920,11 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
       return {
         type: "application.job-copy",
         input: validateApplicationJobCopyInput(command.input),
+      };
+    case "application.job-replace":
+      return {
+        type: "application.job-replace",
+        input: validateApplicationJobReplaceInput(command.input),
       };
     case "application.create":
       return { type: "application.create", input: validateApplicationCreateInput(command.input) };
@@ -7086,6 +7113,7 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
       return normalizeApplicationList(value);
     case "application.job":
     case "application.job-copy":
+    case "application.job-replace":
       return normalizeApplicationJobResult(value) ?? invalidInput();
     case "application.get":
     case "application.create":

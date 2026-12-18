@@ -180,6 +180,8 @@ export interface HostOpportunityCapabilities {
   readonly getApplicationJob?: () => Promise<ApplicationJobResult>;
   /** Saves a copy of the loaded application's job page: read once more, or the pasted text. */
   readonly saveApplicationJobCopy?: (text?: string) => Promise<ApplicationJobResult>;
+  /** Replaces the loaded application's job: new text, an approved job page or a file. */
+  readonly replaceApplicationJob?: (job: NewApplicationJob) => Promise<ApplicationJobResult>;
   readonly editOpportunity?: (
     input: Omit<OpportunityEditInput, "workspaceId">,
   ) => Promise<OpportunityRecordResult>;
@@ -1046,6 +1048,27 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
                 input: {
                   workspaceId: state.workspaceId,
                   ...(applicationId === undefined ? {} : { applicationId }),
+                },
+              }),
+            );
+          },
+        }
+      : {}),
+    ...(capabilityPort.hasCapability("application.job-replace")
+      ? {
+          replaceApplicationJob: async (job: NewApplicationJob) => {
+            const state = await load();
+            return unwrap(
+              await capabilityPort.execute({
+                type: "application.job-replace",
+                input: {
+                  workspaceId: state.workspaceId,
+                  ...(applicationId === undefined ? {} : { applicationId }),
+                  ...(typeof job === "string"
+                    ? { jobText: job }
+                    : "url" in job
+                      ? { jobUrl: job.url }
+                      : { jobFile: job.file }),
                 },
               }),
             );

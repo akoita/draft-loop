@@ -44,10 +44,7 @@ const replaceJobBody = z
       .max(2_048)
       .optional()
       .describe("A new job page address, fetched only when requirements are extracted."),
-    jobUrlApproved: z
-      .literal(true)
-      .optional()
-      .describe("The person's approval to fetch jobUrl."),
+    jobUrlApproved: z.literal(true).optional().describe("The person's approval to fetch jobUrl."),
   })
   .refine((body) => (body.jobText === undefined) !== (body.jobUrl === undefined), {
     message: "Give the job text or a job page address.",
@@ -55,6 +52,17 @@ const replaceJobBody = z
   .refine((body) => (body.jobUrl === undefined) === (body.jobUrlApproved === undefined), {
     message: "A job page address needs the person's approval to fetch it, and only then.",
   });
+
+/** Replaces the application's job through the service, which the hosted driver offers. */
+export async function replaceJob(
+  service: Pick<ApplicationService, "replaceApplicationJob">,
+  command: Parameters<NonNullable<ApplicationService["replaceApplicationJob"]>>[0],
+): Promise<void> {
+  if (service.replaceApplicationJob === undefined) {
+    throw new CliUserError("Replacing an application's job is not available in this service.");
+  }
+  await service.replaceApplicationJob(command);
+}
 
 /** The person replaces an application's job only before its first review: a run reads that job. */
 export function assertJobReplaceable(view: { readonly runs: readonly unknown[] }): void {
@@ -109,7 +117,7 @@ export function registerApplicationJobCopyRoutes(
       }
       assertJobReplaceable(view);
       const { jobText, jobUrl } = request.body;
-      await service.replaceApplicationJob({
+      await replaceJob(service, {
         root,
         applicationId,
         jobSource:

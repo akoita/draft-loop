@@ -98,6 +98,7 @@ import {
   type HostSetupPort,
   type WorkspaceModelSelection,
 } from "./native.js";
+import type { NewApplicationJob } from "./new-application-model.js";
 import {
   backTarget,
   goBack,
@@ -2702,6 +2703,14 @@ export function App({
       {...(activePort.saveApplicationJobCopy === undefined
         ? {}
         : { onSaveJobCopy: activePort.saveApplicationJobCopy })}
+      {...(activePort.replaceApplicationJob === undefined
+        ? {}
+        : {
+            onReplaceJob: async (job: NewApplicationJob) => {
+              await activePort.replaceApplicationJob?.(job);
+              reloadOpenReview();
+            },
+          })}
       {...(loadRunTrace === undefined ? {} : { onLoadRunTrace: loadRunTrace })}
       {...(downloadFindingsReport === undefined
         ? {}

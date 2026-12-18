@@ -8,6 +8,7 @@ export const bridgeCapabilities = [
   "application.get",
   "application.job",
   "application.job-copy",
+  "application.job-replace",
   "application.create",
   "application.import",
   "application.archive",

@@ -4016,6 +4016,10 @@ msgstr ""
 msgid "Edit policy"
 msgstr ""
 
+#: packages/ui/src/new-application-form.tsx
+msgid "Edit the job description, or give another one. Its requirements are then extracted again. Cancel keeps the current description and its requirements."
+msgstr ""
+
 #: packages/ui/src/writing-policy-editor.tsx
 msgid "Edit writing policy"
 msgstr ""
@@ -8786,6 +8790,10 @@ msgstr ""
 msgid "Reopen the workspace to refresh the review."
 msgstr ""
 
+#: packages/ui/src/new-application-form.tsx
+msgid "Replace and extract again"
+msgstr ""
+
 #: packages/ui/src/application-steps.tsx
 msgid "Replace job description"
 msgstr ""
@@ -8795,6 +8803,7 @@ msgid "Replace policy"
 msgstr ""
 
 #: packages/ui/src/application-steps.tsx
+#: packages/ui/src/new-application-form.tsx
 msgid "Replace the job description"
 msgstr ""
 
@@ -9754,6 +9763,7 @@ msgstr ""
 #: packages/ui/src/career-interview-panel.tsx
 #: packages/ui/src/cover-letter-annotated-screen.tsx
 #: packages/ui/src/cover-letter-kit-screen.tsx
+#: packages/ui/src/new-application-form.tsx
 #: packages/ui/src/opportunity-brief-review.tsx
 #: packages/ui/src/work-journal-panel.tsx
 #: packages/ui/src/writing-policy-editor.tsx
@@ -11372,6 +11382,10 @@ msgstr ""
 
 #: packages/ui/src/job-description-panel.tsx
 msgid "The job description could not be read."
+msgstr ""
+
+#: packages/ui/src/replace-job-dialog.tsx
+msgid "The job description could not be replaced."
 msgstr ""
 
 #: packages/ui/src/career-evidence-card.tsx

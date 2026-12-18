@@ -124,6 +124,39 @@ describe("application.job bridge command", () => {
     }
   });
 
+  it("validates the replace command: exactly one new job, never a path or an empty text", () => {
+    const text = {
+      type: "application.job-replace",
+      input: {
+        workspaceId: "workspace-1",
+        applicationId: "morpho-staff",
+        jobText: "Staff Engineer",
+      },
+    };
+    expect(bridgeCapabilities).toContain("application.job-replace");
+    expect(validateBridgeCommand(text)).toEqual(text);
+    const file = {
+      type: "application.job-replace",
+      input: {
+        workspaceId: "workspace-1",
+        jobFile: { name: "job.pdf", mediaType: "application/pdf", bytes: new Uint8Array([1]) },
+      },
+    };
+    expect(validateBridgeCommand(file)).toEqual(file);
+    for (const input of [
+      { workspaceId: "workspace-1" },
+      { workspaceId: "workspace-1", jobText: "   " },
+      { workspaceId: "workspace-1", jobText: "Job", jobUrl: "https://jobs.example.com" },
+      { workspaceId: "workspace-1", jobUrl: "file:///etc/passwd" },
+      {
+        workspaceId: "workspace-1",
+        jobFile: { name: "../job.pdf", mediaType: "application/pdf", bytes: new Uint8Array([1]) },
+      },
+    ]) {
+      expect(() => validateBridgeCommand({ type: "application.job-replace", input })).toThrow();
+    }
+  });
+
   it("validates the copy command: an optional pasted text, never a path or an empty text", () => {
     const save = {
       type: "application.job-copy",
