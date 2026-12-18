@@ -447,10 +447,8 @@ export function sendError(error: FastifyError, request: FastifyRequest, reply: F
       .send(apiError(clientErrorCode(error), "The request could not be processed."));
     return;
   }
-  request.log.error(
-    { err: { type: error.name, code: error.code, constraint: constraintOf(error) } },
-    "request failed",
-  );
+  // The logger's error serializer keeps the type, code and stack frames, never the message.
+  request.log.error({ err: error, constraint: constraintOf(error) }, "request failed");
   void reply.code(500).send(apiError("internal", "The server could not complete the request."));
 }
 

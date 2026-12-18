@@ -7,6 +7,7 @@ import {
   type RunSnapshot,
 } from "@draft-loop/orchestrator";
 import {
+  ArtifactExportValidationError,
   builtInRenderingTemplates,
   extensionForFormat,
   getRenderingTemplate,
@@ -89,8 +90,20 @@ async function renderChecked(
     const rendered = renderedPrintedPdf(artifact, printed.pdf, renderOptions);
     return { rendered, qa: assertPrintedPdfRenderingQa(artifact, rendered, printed) };
   }
-  const rendered = renderArtifact(artifact, format, renderOptions);
-  return { rendered, qa: assertExportRenderingQa(artifact, rendered) };
+  try {
+    const rendered = renderArtifact(artifact, format, renderOptions);
+    return { rendered, qa: assertExportRenderingQa(artifact, rendered) };
+  } catch (error) {
+    // A draft the renderer refuses is a refusal the person can act on, not a server failure.
+    // Only the issue codes are named: an issue's message can quote the draft.
+    if (error instanceof ArtifactExportValidationError)
+      throw new CliUserError(
+        `The approved draft cannot be exported (${[
+          ...new Set(error.issues.map((issue) => issue.code)),
+        ].join(", ")}).`,
+      );
+    throw error;
+  }
 }
 
 /** What `readExportReadyRun` hands a caller about to render an approved run. */
@@ -130,8 +143,11 @@ async function readExportReadyRun(
   if (readinessFailure !== null) throw new CliUserError(readinessFailure);
   const format = parseExportFormat(formatInput);
   if (format === undefined) throw new CliUserError(`Unsupported export format: ${formatInput}.`);
+  // An approval past the final CV checks already accepted the sections the draft lacks, so the
+  // export renders what the person approved instead of refusing it again.
+  const approvedPastChecks = snapshot.approvedArtifact?.readinessOverride !== undefined;
   const renderOptions: RenderOptions = {
-    requiredSections: config.requiredSections,
+    requiredSections: approvedPastChecks ? [] : config.requiredSections,
     ...(config.maxWords === undefined ? {} : { maxWords: config.maxWords }),
     ...(config.maxCharacters === undefined ? {} : { maxCharacters: config.maxCharacters }),
     allowUnbackedClaims: false,
