@@ -80,7 +80,9 @@ The current curated choices use three tiers:
 | **Balanced** | Claude Sonnet 5.5 + GPT-6.1 Terra | Middle-cost configuration                    |
 | **Standard** | Claude Opus 5.5 + GPT-6.1 Sol     | Opt-in configuration for more demanding work |
 
-These are configuration choices, not validated CV-quality rankings. Premium
+These are configuration choices, not validated CV-quality rankings. A planned
+[model pair benchmark](#later--model-pair-benchmark) will measure the pairs on
+the same cases and choose each tier's default from the result. Premium
 choices are deferred. Older exact profile versions remain available for
 compatibility with existing selections and saved runs. The Sonnet 5.5 profile,
 the economy author before Haiku 5.5, is reused as the Balanced author. GPT-6.1
@@ -284,6 +286,7 @@ flowchart LR
 | Next    | [Client-server version](#next--client-server-version) ([ADR 0011, accepted](adr/0011-client-server-version.md)) | A professional, hosted version with traceability, reusing the local-first packages, while the local-first version keeps evolving beside it | A hosted parity run matches the local result under the [hosted parity rules](evaluation/hosted-parity.md) (#1358); the owner decisions phase 2 needs are recorded (#1357); deferred local-first issues are reassessed for either version                                                             |
 | Next    | [Manual parity: review and export](#next--manual-parity-review-and-export)                                      | Review and export at parity with the manual loop                                                                                           | See the section below                                                                                                                                                                                                                                                                                |
 | Next    | [Prepare an application](#next--prepare-an-application)                                                         | Cover letters you keep, then interview preparation in Redakloop and in your agent                                                          | Milestone 91, then the agent read tools and answer practice                                                                                                                                                                                                                                          |
+| Later   | [Model pair benchmark](#later--model-pair-benchmark)                                                            | Choose each tier's default writer and critic pair from measured results                                                                    | Paid runs wait for the owner's go; see the section below (#3943)                                                                                                                                                                                                                                     |
 | Later   | Production-ready beta                                                                                           | Distribute a safe, dependable desktop application                                                                                          | Signed installers, safe migrations, recovery, accessibility, and platform evidence                                                                                                                                                                                                                   |
 | Later   | Controlled expansion                                                                                            | Extend a proven workflow without weakening trust boundaries                                                                                | Core CV evidence plus separate integration, privacy, and threat decisions                                                                                                                                                                                                                            |
 | Later   | [Job suggestions and job board](#later--job-suggestions-and-job-board)                                          | Suggest fitting jobs from each user's evidence, then let employers post jobs                                                               | Starts after the first production version; see the section below                                                                                                                                                                                                                                     |
@@ -739,6 +742,41 @@ Spans and eval records stay local and content-free; message content is
 captured only for invented fixtures. Model internals are out of scope: the
 hosted reference pair cannot be inspected, so interpretation means explaining
 behaviour from structured records.
+
+### Later — Model pair benchmark
+
+Default model pairs are still configuration choices. Runs on one application
+cannot rank models: code changes between runs, and provider behaviour drifts.
+In December the Sonnet 5.5 writer began writing thin first drafts at medium
+effort with identical inputs (#3830). Rollup
+[#3943](https://github.com/akoita/draft-loop/issues/3943) plans a repeatable
+benchmark instead.
+
+```mermaid
+flowchart LR
+  cases["Synthetic cases<br/>with case packs"] --> runner["Matrix runner<br/>pairs × cases × repeats"]
+  runner --> gates{"Hard gates<br/>no invented claims,<br/>few failures"}
+  gates -- pass --> scores["Scores: recall, coverage,<br/>findings left, judge, cost"]
+  scores --> pick["Per tier: cheapest pair<br/>within the quality margin"]
+  pick --> defaults["Dated score per pair,<br/>new defaults"]
+  defaults --> canary["Drift canary on<br/>model or prompt changes"]
+```
+
+- **Pairs:** writer and critic from different companies, each with a pinned
+  reasoning effort. The first set crosses Haiku 5.5 and Sonnet 5.5 writers
+  with GPT-6 Luna and GPT-6.1 Terra critics.
+- **Cases:** synthetic fictional cases only (ADR 0011, D16), sized like a
+  real career profile, including roles outside software and French cases.
+- **Decision rule:** drop pairs that fail a hard gate; per tier, keep the
+  cheapest pair within a set quality margin of the best, within the tier's
+  cost target (#1597).
+
+The free steps (cases, runner, judge, exact pricing) can enter any sprint. The
+pilot and the benchmark are paid runs, each started only on the owner's go
+with a cap, and never in GitHub Actions.
+
+**Exit criterion:** every tier's default pair has a dated benchmark score, and
+a drift canary re-checks it after each model or prompt change.
 
 ### Later — Production-ready beta
 
