@@ -62,6 +62,8 @@ with you here.
    checks still fail, one line says how many blocking findings you decided
    and what can change the outcome: a revision while rounds remain, a new
    review at the round limit, or **Approve with override** with your reason.
+   A draft approved with override exports as approved, even when it lacks a
+   section the workspace requires.
    On Simple and Guided display the button reads **Approve and download
    PDF**: approving also exports the `modern` PDF once. Above it, a
    **Taken out** list names the claims Redakloop dropped because no document
