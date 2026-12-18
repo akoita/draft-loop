@@ -3,6 +3,7 @@ import type { AgentExecution } from "@draft-loop/orchestrator";
 import type { AuthorArtifactProposal } from "@draft-loop/schemas";
 
 import { omittedRequiredSections } from "./author-omitted-required-sections.js";
+import { isRestorableRequiredSection } from "./author-section-restore.js";
 import { type CompleteCvProposalIssue, completeCvProposalIssues } from "./complete-cv.js";
 
 type ProposalSection = AuthorArtifactProposal["sections"][number];
@@ -144,7 +145,9 @@ export interface GroundedFilterFailure {
  * blocks; nothing is rewritten with new wording. Sections left without blocks
  * are removed. A required section the author's own proposal left out does not
  * fail the proposal: it is named in the result so the caller can report it. A
- * required section that only a repair would empty still fails. Returns a failure
+ * section the app can write from the profile (Education, Skills, Certifications,
+ * Languages) that a repair empties is named the same way; any other required
+ * section that only a repair would empty still fails. Returns a failure
  * with its reason when an issue cannot be confined to a block or when no
  * section would remain, so the caller keeps failing closed and can say why.
  */
@@ -156,10 +159,17 @@ export function groundAuthorProposal(
   let current = proposal;
   let removedBlocks = 0;
   const shortened = new Set<ProposalBlock>();
-  const omitted = omittedRequiredSections(proposal, requiredSections, retrievedEvidence);
-  const checkedSections = requiredSections.filter((section) => !omitted.includes(section));
+  const omitted = [...omittedRequiredSections(proposal, requiredSections, retrievedEvidence)];
+  let checkedSections = requiredSections.filter((section) => !omitted.includes(section));
   for (;;) {
     const issues = completeCvProposalIssues(current, retrievedEvidence, checkedSections);
+    // A repair that empties a section the app can rebuild names it instead of failing (#3941).
+    const emptied = omittedRequiredSections(current, checkedSections, retrievedEvidence);
+    if (emptied.length > 0 && emptied.every(isRestorableRequiredSection)) {
+      omitted.push(...emptied);
+      checkedSections = checkedSections.filter((section) => !emptied.includes(section));
+      continue;
+    }
     if (issues.length === 0) {
       return {
         proposal: current,

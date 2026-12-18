@@ -763,6 +763,9 @@ A required section the author's own proposal leaves out, although the evidence
 supports it, does not fail the step. The draft is kept and carries one blocking
 `required-section-evidence-omitted` finding for each such section. A targeted
 revision cannot add a section, so that draft is revised as a full proposal.
+When a block repair empties a required Education, Skills, Certifications or
+Languages section, which the app can rebuild, the section is handled the same way
+(#3941). Emptying any other required section still fails the proposal.
 
 A retry after a rejected proposal is compared with that proposal (#3416). When
 the rejected proposal had at least 6 blocks and the retry keeps fewer than half

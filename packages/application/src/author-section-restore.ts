@@ -62,6 +62,11 @@ type ProfileFact = Pick<
     | undefined;
 };
 
+/** Whether the app can write this required section from the profile's section facts. */
+export function isRestorableRequiredSection(required: string): boolean {
+  return families[requiredSectionFamily(required) ?? ""] !== undefined;
+}
+
 const sectionCategories = new Set(Object.values(families).map(({ category }) => category));
 
 /**
