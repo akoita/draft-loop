@@ -268,6 +268,35 @@ h3 {
   font-size: 0.95rem;
 }
 
+/* The Claude connector directory listing, named in plain text: no Anthropic mark. */
+.listing {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+  padding: 8px 16px;
+  border: 1px solid var(--teal);
+  border-radius: 999px;
+  background: var(--teal-wash);
+  color: var(--teal-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.listing:hover {
+  background: rgba(15, 125, 110, 0.18);
+}
+
+.listing-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+
 .visual {
   position: relative;
   border-radius: var(--radius);
@@ -571,6 +600,13 @@ h3 {
 
 .assist .actions {
   margin-top: 24px;
+  align-items: center;
+}
+
+.text-link {
+  color: var(--teal-ink);
+  font-weight: 600;
+  font-size: 0.95rem;
 }
 
 .chat {

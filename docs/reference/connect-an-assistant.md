@@ -23,8 +23,10 @@ flowchart LR
 1. Add Redakloop in your assistant's connector settings, with the address
    above:
    - **ChatGPT:** **Plugins**, **+**, then **Add custom MCP server**.
-   - **Claude app:** **Connectors** in its settings, then **Add custom
-     connector**.
+   - **Claude app:** open Redakloop in the
+     [Claude connector directory](https://claude.ai/directory/connectors/redakloop)
+     and connect it. **Add custom connector** in its settings, with the address
+     above, also works.
    - **Claude Code and Codex:** run the command in the table below.
 
    Choose OAuth if asked, and leave the client ID and secret empty.
