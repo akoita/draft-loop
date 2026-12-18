@@ -2817,7 +2817,19 @@ describe("autopilot", () => {
     expect(result.autopilotPause).toBe("conflict");
   });
 
-  it("pauses on a disputed claim", async () => {
+  it("revises once on a factuality finding that the revision clears", async () => {
+    const { engine, author } = autopilotFixture((request) => ({
+      findings: request.round === 1 ? [blockingFinding("factuality")] : [],
+    }));
+
+    const result = await engine.start(request({ budget: { maxRounds: 4 } }));
+
+    expect(result).toMatchObject({ state: "awaiting-approval", round: 2 });
+    expect(author).toHaveBeenCalledTimes(2);
+    expect(result.autopilotPause).toBeNull();
+  });
+
+  it("pauses on a disputed claim that one revision did not settle", async () => {
     const { engine, author } = autopilotFixture(
       () => ({ findings: [blockingFinding("coverage")] }),
       (request) => {
@@ -2829,10 +2841,10 @@ describe("autopilot", () => {
       },
     );
 
-    const result = await engine.start(request());
+    const result = await engine.start(request({ budget: { maxRounds: 4 } }));
 
-    expect(result).toMatchObject({ state: "awaiting-approval", round: 1 });
-    expect(author).toHaveBeenCalledOnce();
+    expect(result).toMatchObject({ state: "awaiting-approval", round: 2 });
+    expect(author).toHaveBeenCalledTimes(2);
   });
 
   it("still stops as soon as the draft is ready", async () => {

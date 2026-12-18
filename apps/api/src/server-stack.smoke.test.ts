@@ -171,9 +171,10 @@ describe.runIf(apiUrl !== undefined)("local server stack", () => {
   it(
     "sets up a workspace through the API and reads its run back once the worker has drafted it",
     async () => {
-      expect(await send("PUT", workspacePath, { fixtureMode: true })).toMatchObject({
-        status: 201,
-      });
+      // Autopilot off: each run pauses after round 1 so the smoke asks for the revision itself.
+      expect(
+        await send("PUT", workspacePath, { fixtureMode: true, autopilot: false }),
+      ).toMatchObject({ status: 201 });
       // In sign-in mode a record stores material and starts runs only with recorded consent.
       if (member !== undefined) {
         for (const consent of [

@@ -27,15 +27,16 @@ describe("autopilot decision", () => {
     ).toBe("stop");
   });
 
-  it("pauses on a conflict that would otherwise have continued", () => {
-    expect(
-      autopilotDecision({
-        stopReason: "blocked-findings",
-        round: 1,
-        maxRounds: 3,
-        conflicts: { disputedClaims: 1, factualityErrors: 0 },
-      }),
-    ).toBe("pause-on-conflict");
+  it("revises once on a conflict, then pauses on a conflict that is still there", () => {
+    const input = { stopReason: "blocked-findings", maxRounds: 3 } as const;
+    for (const conflicts of [
+      { disputedClaims: 1, factualityErrors: 0 },
+      { disputedClaims: 0, factualityErrors: 1 },
+    ]) {
+      expect(autopilotDecision({ ...input, round: 1, conflicts })).toBe("continue");
+      expect(autopilotDecision({ ...input, round: 2, conflicts })).toBe("pause-on-conflict");
+    }
+    expect(autopilotDecision({ ...input, round: 2, conflicts: none })).toBe("continue");
   });
 
   it("pauses on a persisting blocking finding, before the conflict reason", () => {

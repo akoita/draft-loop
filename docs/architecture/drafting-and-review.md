@@ -1468,7 +1468,9 @@ every reason in plain language (`packages/ui/src/stop-reason.ts`).
 With the off-by-default workspace autopilot, the loop keeps revising through
 blocking findings and stable scores until the round limit. It pauses earlier
 only when the draft is ready, a blocking finding persists, or on a conflict: a
-disputed claim or a blocking factuality finding.
+disputed claim or a blocking factuality finding. A conflict gets one revision
+first: in round 1 the writer revises to bring the claim back in line with its
+evidence, and a conflict from round 2 on pauses the run.
 
 The conflict pause replaces the evaluation's reason in the run event and is
 kept on the snapshot as `autopilotPause`, from which the review state marks
