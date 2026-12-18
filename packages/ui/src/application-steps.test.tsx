@@ -440,6 +440,8 @@ describe("ReviewWorkspace as three steps", () => {
       expect(disclosure).toContain("Save the description");
       // No file button that could never open a picker.
       expect(disclosure).not.toContain("Replace job description<");
+      // The person can close the inputs and keep the description already extracted.
+      expect(disclosure).toMatch(/<button[^>]*>Keep the current job description<\/button>/u);
     });
 
     it("leaves a pasted-text or file application's step 1 as it was", () => {

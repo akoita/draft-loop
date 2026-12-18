@@ -5561,6 +5561,10 @@ msgstr "Gardez des parties de vos documents, comme Salaire ou Santé, hors de po
 msgid "Keep talking to go on, or press Done speaking."
 msgstr "Continuez à parler, ou appuyez sur J’ai fini de parler."
 
+#: packages/ui/src/application-steps.tsx
+msgid "Keep the current job description"
+msgstr "Garder la description actuelle de l’offre"
+
 #: apps/web/src/sensitivity-model.ts
 msgid "Keep the heading text to 200 characters or fewer."
 msgstr "Limitez le texte du titre à 200 caractères."

@@ -5566,6 +5566,10 @@ msgstr ""
 msgid "Keep talking to go on, or press Done speaking."
 msgstr ""
 
+#: packages/ui/src/application-steps.tsx
+msgid "Keep the current job description"
+msgstr ""
+
 #: apps/web/src/sensitivity-model.ts
 msgid "Keep the heading text to 200 characters or fewer."
 msgstr ""

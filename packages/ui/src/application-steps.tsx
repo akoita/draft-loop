@@ -9,7 +9,7 @@ import {
   applicationStepIds,
   applicationStepStatusText,
 } from "./application-steps-model.js";
-import { OpenJobReplacement } from "./job-replacement.js";
+import { CloseJobReplacement, OpenJobReplacement } from "./job-replacement.js";
 
 export interface ApplicationStepsViewProps {
   readonly steps: readonly ApplicationStepState[];
@@ -162,6 +162,10 @@ export function ApplicationJobStep({
       summary?.focus();
     });
   }, []);
+  const closeReplacement = useCallback(() => {
+    setReplacing(false);
+    replacement.current?.querySelector("summary")?.focus();
+  }, []);
   return (
     <div id={id} className="application-step-job">
       <p className="setup-note">{applicationJobStepNote(source, ready)}</p>
@@ -177,7 +181,12 @@ export function ApplicationJobStep({
             onToggle={(event) => setReplacing(event.currentTarget.open)}
           >
             <summary>{t`Replace the job description`}</summary>
-            {inputs}
+            <CloseJobReplacement.Provider value={closeReplacement}>
+              {inputs}
+            </CloseJobReplacement.Provider>
+            <button className="button button-quiet" type="button" onClick={closeReplacement}>
+              {t`Keep the current job description`}
+            </button>
           </details>
         </>
       ) : (
