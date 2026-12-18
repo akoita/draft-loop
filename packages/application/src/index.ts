@@ -165,8 +165,8 @@ export interface ReconfigureWorkspaceModelsCommand {
  * Turn autopilot on or off for a workspace.
  *
  * With autopilot on, a run keeps revising through blocking findings until the
- * round limit and pauses for the candidate only when the draft is ready or a
- * conflict needs them: a disputed claim or a blocking factuality finding.
+ * round limit and pauses only when the draft is ready or a conflict (a disputed
+ * claim or blocking factuality finding) is still there after one revision.
  */
 export interface ConfigureAutopilotCommand {
   readonly root: string;
