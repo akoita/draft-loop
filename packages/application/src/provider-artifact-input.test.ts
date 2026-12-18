@@ -243,4 +243,24 @@ describe("compact evidence reference table (#1986)", () => {
     );
     expect(minimumCompactedExcerptCharacters).toBe(40);
   });
+
+  it("keeps the excerpt of a line the app wrote from the career profile (#3949)", () => {
+    const chunk = { id: "chunk-1", text: `Other project.\n${"m".repeat(200)}\nTail.` };
+    const profileLine = {
+      ...required(largeReferences()[0]),
+      excerpt: "m".repeat(200),
+      locator: "version:3",
+    };
+    const artifact = fixtureArtifact([[profileLine]]);
+    const context = contextWithManifest([
+      { path: profileLine.sourcePath, checksum: profileLine.sourceChecksum ?? "" },
+    ]);
+
+    const compact = modelFacingArtifactWithCompactEvidenceTable(artifact, context, [chunk]);
+
+    // A version names no lines, so a pointer would show the critic the chunk's whole text.
+    expect(Object.values(compact.evidenceReferences)).toEqual([
+      expect.objectContaining({ excerpt: "m".repeat(200), locator: "version:3" }),
+    ]);
+  });
 });

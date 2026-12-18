@@ -74,6 +74,8 @@ export interface FollowedRevision {
   readonly response: ModelResponse<JsonObject>;
   readonly artifact: DraftArtifact;
   readonly droppedEdits: number;
+  /** Lines the patches wrote that grounding shortened (#3948). */
+  readonly shortenedBlocks: number;
   /** How many follow-up patches were applied. */
   readonly followUps: number;
 }
@@ -166,6 +168,7 @@ export async function followUpRevisionPatches(input: {
     response: first.response,
     artifact: first.patched.artifact,
     droppedEdits: first.patched.droppedEdits,
+    shortenedBlocks: first.patched.shortenedBlocks,
     followUps: 0,
   };
   const firstCost = costOf(first.response);
@@ -199,6 +202,7 @@ export async function followUpRevisionPatches(input: {
       response: withAddedUsage(response, state.response),
       artifact: patched.artifact,
       droppedEdits: state.droppedEdits + patched.droppedEdits,
+      shortenedBlocks: state.shortenedBlocks + patched.shortenedBlocks,
       followUps: state.followUps + 1,
     };
     // A finding asked once is not asked again: the author answered it or could not.
