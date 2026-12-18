@@ -45,6 +45,23 @@ afterEach(async () => {
 });
 
 describe("application storage", () => {
+  it("replaces a created application's job source, and refuses an unknown application", async () => {
+    const { applications } = storage;
+    await applications.insertApplication({ workspaceId, id: "app-a", name: "A", jobSource, createdAt });
+    const later = "2030-01-02T00:00:00.000Z";
+    const replaced = { kind: "stored-text", text: "Platform Engineer, edited" } as const;
+
+    await applications.replaceJobSource(workspaceId, "app-a", replaced, later);
+
+    expect(await applications.getApplication(workspaceId, "app-a")).toMatchObject({
+      jobSource: replaced,
+      updatedAt: later,
+    });
+    await expect(
+      applications.replaceJobSource(workspaceId, "app-missing", replaced, later),
+    ).rejects.toThrow("app-missing");
+  });
+
   it("keeps run and brief bindings immutable in the database", async () => {
     const { applications } = storage;
     await applications.insertApplication({

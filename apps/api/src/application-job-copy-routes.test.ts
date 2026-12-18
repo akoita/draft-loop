@@ -44,6 +44,7 @@ afterEach(async () => {
 async function build(options: {
   readonly jobSource?: ApplicationJobSource;
   readonly jobPageFetcher?: (input: string | URL | Request) => Promise<Response>;
+  readonly runs?: readonly unknown[];
 }) {
   let source: ApplicationJobSource = options.jobSource ?? {
     kind: "approved-url",
@@ -55,9 +56,18 @@ async function build(options: {
       if (source.kind === "approved-url") source = { ...source, page };
     },
   );
+  const replaceApplicationJob = vi.fn(
+    async ({ jobSource }: { readonly jobSource: ApplicationJobSource | { kind: "pasted-text"; text: string } }) => {
+      source =
+        jobSource.kind === "pasted-text"
+          ? { kind: "stored-text", text: (jobSource as { text: string }).text }
+          : (jobSource as ApplicationJobSource);
+    },
+  );
   const service = {
-    getApplication: async () => view(source),
+    getApplication: async () => ({ ...view(source), runs: options.runs ?? [] }),
     recordApplicationJobPage,
+    replaceApplicationJob,
   } as unknown as ApplicationService;
   app = await buildApi({
     ownerToken,
@@ -72,7 +82,7 @@ async function build(options: {
         : { jobPageFetcher: options.jobPageFetcher as never }),
     },
   });
-  return { recordApplicationJobPage };
+  return { recordApplicationJobPage, replaceApplicationJob };
 }
 
 describe("saving a copy of a job page (#2593)", () => {
@@ -162,5 +172,70 @@ describe("saving a copy of a job page (#2593)", () => {
       payload: { text: "   " },
     });
     expect(empty.statusCode).toBe(400);
+  });
+});
+
+describe("replacing a job application's job description", () => {
+  const jobUrlRoute = "/v1/workspaces/workspace-1/applications/app-page/job";
+  const replace = (payload: object) =>
+    app.inject({ method: "PUT", url: jobUrlRoute, headers: { authorization }, payload });
+  const upload = (contentType: string, body: string) =>
+    app.inject({
+      method: "PUT",
+      url: `${jobUrlRoute}/from-file?fileName=job.md`,
+      headers: { authorization, "content-type": contentType },
+      payload: Buffer.from(body),
+    });
+
+  it("replaces the job with edited text, read back as the application's job", async () => {
+    const { replaceApplicationJob } = await build({});
+
+    const response = await replace({ jobText: "  Platform Engineer, edited  " });
+
+    expect(response.statusCode, response.body).toBe(200);
+    expect(replaceApplicationJob).toHaveBeenCalledWith({
+      root: "/tenants/owner/workspaces/workspace-1",
+      applicationId: "app-page",
+      jobSource: { kind: "pasted-text", text: "Platform Engineer, edited" },
+    });
+    expect(response.json()).toMatchObject({ text: "Platform Engineer, edited" });
+  });
+
+  it("replaces the job with an approved job page address, and only an approved one", async () => {
+    const { replaceApplicationJob } = await build({
+      jobSource: { kind: "stored-text", text: jobText } as ApplicationJobSource,
+    });
+
+    expect((await replace({ jobUrl: url })).statusCode).toBe(400);
+    expect((await replace({ jobUrl: url, jobText })).statusCode).toBe(400);
+    const response = await replace({ jobUrl: url, jobUrlApproved: true });
+
+    expect(response.statusCode, response.body).toBe(200);
+    expect(replaceApplicationJob).toHaveBeenCalledWith(
+      expect.objectContaining({ jobSource: { kind: "approved-url", url, approved: true } }),
+    );
+    expect(response.json()).toMatchObject({ origin: "url", url });
+  });
+
+  it("replaces the job with an attached file's text; the file itself is not kept", async () => {
+    const { replaceApplicationJob } = await build({});
+
+    const response = await upload("text/markdown", `# Platform Engineer\n\n${jobText}\n`);
+
+    expect(response.statusCode, response.body).toBe(200);
+    expect(replaceApplicationJob).toHaveBeenCalledWith(
+      expect.objectContaining({
+        jobSource: { kind: "pasted-text", text: `# Platform Engineer\n\n${jobText}` },
+      }),
+    );
+    expect((await upload("image/png", "png")).statusCode).toBe(415);
+  });
+
+  it("keeps the job of an application that already has a review", async () => {
+    const { replaceApplicationJob } = await build({ runs: [{ runId: "run-1" }] });
+
+    expect((await replace({ jobText: "Another job" })).statusCode).toBe(422);
+    expect((await upload("text/plain", jobText)).statusCode).toBe(422);
+    expect(replaceApplicationJob).not.toHaveBeenCalled();
   });
 });

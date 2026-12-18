@@ -3387,6 +3387,18 @@ export interface ApiOperations {
     };
     readonly response: ApiSchemas["ApplicationJob"];
   };
+  "PUT /v1/workspaces/{workspaceId}/applications/{applicationId}/job": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly applicationId: string;
+    };
+    readonly body: {
+      readonly jobText?: string;
+      readonly jobUrl?: string;
+      readonly jobUrlApproved?: true;
+    };
+    readonly response: ApiSchemas["ApplicationJob"];
+  };
   "POST /v1/workspaces/{workspaceId}/applications/{applicationId}/job/copy": {
     readonly path: {
       readonly workspaceId: string;
@@ -4668,6 +4680,18 @@ export interface ApiOperations {
     readonly body: Blob;
     readonly contentType: "application/pdf" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document" | "text/markdown" | "text/plain";
     readonly response: ApiSchemas["Application"];
+  };
+  "PUT /v1/workspaces/{workspaceId}/applications/{applicationId}/job/from-file": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly applicationId: string;
+    };
+    readonly query: {
+      readonly fileName: string;
+    };
+    readonly body: Blob;
+    readonly contentType: "application/pdf" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document" | "text/markdown" | "text/plain";
+    readonly response: ApiSchemas["ApplicationJob"];
   };
   "GET /v1/approval-email/unsubscribe": {
     readonly query: {

@@ -1,6 +1,6 @@
 import { extractApplicationBrief } from "./application-brief-extraction.js";
 import { importApplicationBundle } from "./application-bundle-import.js";
-import { recordApplicationJobPage } from "./application-job-page.js";
+import { recordApplicationJobPage, replaceApplicationJob } from "./application-job-page.js";
 import { CliUserError } from "./cli-user-error.js";
 import { previewRunExport } from "./export-preview.js";
 import { withPresetModelProfiles } from "./hosted-default-model-profiles.js";
@@ -157,6 +157,8 @@ export function createHostedApplicationDriver(
       inHostedContext(() => extractApplicationBrief(command, options.local)),
     // The text an approved job page gave, kept for that extraction so the page is fetched once.
     recordApplicationJobPage: (command) => inHostedContext(() => recordApplicationJobPage(command)),
+    // A replaced job description, kept in the application's record as a new one's would be.
+    replaceApplicationJob: (command) => inHostedContext(() => replaceApplicationJob(command)),
     // A hosted policy arrives as text: the server never reads a file the client names.
     configureWritingPolicy: (command, io) =>
       inHostedContext(async () => {

@@ -294,6 +294,17 @@ export function createApplications(client: SqlSession): ApplicationStoragePort {
       }
       return applicationFromRow(updated);
     },
+    replaceJobSource: async (workspaceId, applicationId, jobSource, updatedAt) => {
+      const parsed = applicationJobSourceSchema.parse(jobSource);
+      const changed = await client.query(
+        `UPDATE applications SET job_source_json = $1, updated_at = $2
+         WHERE workspace_id = $3 AND application_id = $4 RETURNING application_id`,
+        [JSON.stringify(parsed), updatedAt, workspaceId, applicationId],
+      );
+      if (changed.length === 0) {
+        throw new StorageValidationError(`Application ${applicationId} was not found`);
+      }
+    },
     getDefaultApplicationName: async (workspaceId) => {
       const [row] = await client.query(
         "SELECT name FROM default_application_names WHERE workspace_id = $1",

@@ -356,7 +356,7 @@ async function describeStoredApplication(
   });
 }
 
-async function persistJobSource(
+export async function persistJobSource(
   root: string,
   id: string,
   input: ApplicationJobSourceInput,

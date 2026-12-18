@@ -3,11 +3,13 @@ import {
   hostedKnowledgeSourceMediaTypes,
   jobDescriptionFileText,
 } from "@draft-loop/application";
-import { applicationNameSchema } from "@draft-loop/schemas/application";
+import { applicationIdSchema, applicationNameSchema } from "@draft-loop/schemas/application";
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 
+import { assertJobReplaceable } from "./application-job-copy-routes.js";
+import { applicationJob, applicationJobSchema } from "./application-lifecycle-routes.js";
 import { apiError, apiErrorSchema } from "./errors.js";
 import { applicationView, applicationViewSchema } from "./views.js";
 
@@ -23,19 +25,26 @@ const identifierSchema = z
   .string()
   .regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u, "must be a safe identifier");
 const workspaceParams = z.strictObject({ workspaceId: identifierSchema });
+const applicationParams = z.strictObject({
+  workspaceId: identifierSchema,
+  applicationId: applicationIdSchema,
+});
 
-/** The application's name, and the file's own name to read it by; never a path. */
+/** The file's own name to read it by; never a path. */
+const fileNameSchema = z
+  .string()
+  .min(1)
+  .max(200)
+  .refine(
+    (name) => ![...name].some((character) => character < " " || "\u007f/\\".includes(character)),
+    "must be a file name without a path",
+  )
+  .describe("The attached file's name; used to read it, never stored.");
+
+/** The application's name, and the file's own name to read it by. */
 const fileQuery = z.strictObject({
   name: applicationNameSchema.describe("The new application's name."),
-  fileName: z
-    .string()
-    .min(1)
-    .max(200)
-    .refine(
-      (name) => ![...name].some((character) => character < " " || "\u007f/\\".includes(character)),
-      "must be a file name without a path",
-    )
-    .describe("The attached file's name; used to read it, never stored."),
+  fileName: fileNameSchema,
 });
 
 /**
@@ -98,6 +107,58 @@ export function registerApplicationFileRoutes(
           jobSource: { kind: "pasted-text", text },
         });
         return reply.code(201).send(applicationView(created));
+      },
+    );
+    upload.put(
+      "/v1/workspaces/:workspaceId/applications/:applicationId/job/from-file",
+      {
+        bodyLimit: maxBytes,
+        schema: {
+          summary: "Replace a job application's job description with a file",
+          description: `Send the job description file itself as the request body, with its media type as the Content-Type: ${hostedKnowledgeSourceMediaTypes.join(", ")}. Its text replaces the application's job exactly as pasted text would; the file is not stored. An application that already has a review keeps its job (422). Another type answers 415, a file over the upload limit 413, and a file with no readable text 422.`,
+          consumes: [...hostedKnowledgeSourceMediaTypes],
+          params: applicationParams,
+          querystring: z.strictObject({ fileName: fileNameSchema }),
+          body: z.unknown().meta({ type: "string", format: "binary" }),
+          response: {
+            200: applicationJobSchema,
+            400: apiErrorSchema,
+            404: apiErrorSchema,
+            413: apiErrorSchema,
+            415: apiErrorSchema,
+            422: apiErrorSchema,
+          },
+        },
+      },
+      async (request, reply) => {
+        if (!Buffer.isBuffer(request.body)) {
+          return reply
+            .code(415)
+            .send(apiError("unsupported_media_type", "Send the file as the request body."));
+        }
+        const { workspaceId, applicationId } = request.params;
+        const root = workspaceRoot(workspaceId);
+        const view = await service.getApplication({ root, applicationId });
+        if (view === undefined) {
+          return reply.code(404).send(apiError("not_found", "No such application."));
+        }
+        assertJobReplaceable(view);
+        const mediaType = (request.headers["content-type"] ?? "").split(";")[0]?.trim() ?? "";
+        const text = await jobDescriptionFileText(
+          {
+            name: request.query.fileName,
+            mediaType: mediaType.toLowerCase(),
+            bytes: new Uint8Array(request.body),
+          },
+          maxBytes,
+        );
+        await service.replaceApplicationJob({
+          root,
+          applicationId,
+          jobSource: { kind: "pasted-text", text },
+        });
+        const saved = await service.getApplication({ root, applicationId });
+        return applicationJob(saved ?? view);
       },
     );
   });
