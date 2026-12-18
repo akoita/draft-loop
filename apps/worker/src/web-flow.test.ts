@@ -141,7 +141,10 @@ describe.runIf(connectionString !== undefined)("web screen flow on Postgres", ()
       const created = await client.call("PUT /v1/workspaces/{workspaceId}", {
         path: workspace,
         // Autopilot off: the run pauses after round 1 so the person asks for the revision below.
-        body: { ...setupRequestBody({ ...balancedFirstRun(), fixtureMode: true }), autopilot: false },
+        body: {
+          ...setupRequestBody({ ...balancedFirstRun(), fixtureMode: true }),
+          autopilot: false,
+        },
       });
       expect(created).toMatchObject({ fixtureMode: true });
 
