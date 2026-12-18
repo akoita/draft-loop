@@ -139,7 +139,6 @@ describe("fillMissingSelectionEntries (#3891)", () => {
       fill("carried", "Designed the payment ledger service", "Example Ledger"),
       fill("uncited", "Mentored four junior engineers", "Sample Freight", false),
       fill("no-role", "Negotiated vendor hosting contracts", "Unrelated Bakery"),
-      fill("unnamed", "Published quarterly reliability reviews", undefined),
     ]);
     expect(result.added).toEqual([]);
     expect(result.artifact).toBe(draft);
@@ -176,12 +175,39 @@ describe("fillMissingSelectionEntries (#3891)", () => {
       "p2b1",
       "selection-added-plain",
     ]);
-    // Without a Projects section and without shared names, the finding keeps the entry.
+  });
+
+  it("writes a Projects section after Experience when the draft has none (#3946)", () => {
+    const project = {
+      text: "Sample Atlas",
+      evidence: [{ sourcePath: "career-profile/source/source-1", excerpt: "Sample Atlas" }],
+    };
+    const { artifact, added, skipped } = fillMissingSelectionEntries(
+      { ...draft, language: "en" } as DraftArtifact,
+      [
+        { ...fill("maps", "Drew the maps", undefined), subjectId: "atlas", project },
+        { ...fill("tiles", "Cut the tiles", undefined), subjectId: "atlas", project },
+        { ...fill("plain", "Wrote the contributor handbook", undefined), subjectId: "other" },
+      ],
+    );
+    expect(added.map(({ id }) => id)).toEqual(["maps", "tiles", "plain"]);
+    expect([...(skipped ?? [])]).toEqual([]);
+    const projects = artifact.sections[2];
+    expect(projects).toMatchObject({ id: "section-added-projects", title: "Projects", order: 2 });
+    expect(projects?.blocks.map(({ id, type }) => `${type}:${id}`)).toEqual([
+      "paragraph:selection-added-project-atlas",
+      "bullet:selection-added-maps",
+      "bullet:selection-added-tiles",
+      "bullet:selection-added-plain",
+    ]);
     expect(
-      fillMissingSelectionEntries(draft, [
+      artifact.claims.find(({ blockId }) => blockId === "selection-added-project-atlas"),
+    ).toMatchObject({ text: "Sample Atlas", evidence: project.evidence });
+    expect(
+      fillMissingSelectionEntries({ ...draft, language: "fr" } as DraftArtifact, [
         fill("plain", "Wrote the contributor handbook", undefined),
-      ]).added,
-    ).toEqual([]);
+      ]).artifact.sections[2]?.title,
+    ).toBe("Projets");
   });
 
   it("says why each missing entry was not added (#3915)", () => {
@@ -189,7 +215,7 @@ describe("fillMissingSelectionEntries (#3891)", () => {
       fill("held", "Designed the payment ledger service", "Example Ledger"),
       fill("unsourced", "Ran the incident reviews", "Example Ledger", false),
       fill("figure", "Cut build time by 30%", "Example Ledger"),
-      fill("homeless", "Wrote the contributor handbook", undefined),
+      fill("homeless", "Wrote the contributor handbook", "Unrelated Bakery"),
       fill("placed", "Led the audit preparation", "Example Ledger"),
     ]);
     expect(added.map(({ id }) => id)).toEqual(["placed"]);
