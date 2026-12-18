@@ -225,6 +225,24 @@ describe("filterGroundedAuthorProposal", () => {
     ).toBeUndefined();
   });
 
+  it("names a Skills section a repair empties instead of failing (#3941)", () => {
+    const skillsEvidence = [...evidence, chunk("skills", "Skills: TypeScript, PostgreSQL.", 3)];
+    const input = authorArtifactProposalSchema.parse({
+      sections: [
+        ...proposal([grounded]).sections,
+        { title: "Skills", kind: "skills", blocks: [block({ ...inventedMetric, cite: "skills" })] },
+      ],
+    });
+
+    const result = groundAuthorProposal(input, skillsEvidence, ["Skills"]);
+
+    expect(result).toMatchObject({ removedBlocks: 1, omittedRequiredSections: ["Skills"] });
+    expect("proposal" in result && result.proposal.sections.map(({ title }) => title)).toEqual([
+      "Summary",
+      "Experience",
+    ]);
+  });
+
   it("keeps failing closed when no section would remain", () => {
     const input = authorArtifactProposalSchema.parse({
       sections: [{ title: "Experience", kind: "experience", blocks: [block(inventedMetric)] }],
