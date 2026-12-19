@@ -13,6 +13,7 @@ function asJsonObject(value: unknown): JsonObject {
   return JSON.parse(JSON.stringify(value)) as JsonObject;
 }
 
+export { saveRunHistory } from "./run-history-save.js";
 /**
  * The saved round a review decision belongs to. A round's row is written once its draft exists,
  * so while the author revises, the snapshot's round has no row yet and the findings being decided
