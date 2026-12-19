@@ -89,7 +89,9 @@ function publicOrigin(text: string | undefined): string | undefined {
 /** robots.txt: the public pages and their sitemap when indexing is on, nothing otherwise. */
 export function robotsText(site: PublicSiteOptions): string {
   if (!site.indexing || site.origin === undefined) return "User-agent: *\nDisallow: /\n";
-  return `User-agent: *\nAllow: /\nDisallow: /v1/\n\nSitemap: ${site.origin}/sitemap.xml\n`;
+  // The landing page's script asks these two public routes how to start. A crawler that runs
+  // scripts but may not fetch them renders "Redakloop cannot be reached" instead of the landing.
+  return `User-agent: *\nAllow: /\nAllow: /v1/auth/config\nAllow: /v1/service-notice\nDisallow: /v1/\n\nSitemap: ${site.origin}/sitemap.xml\n`;
 }
 
 function alternates(origin: string, group: (typeof pageGroups)[number]) {

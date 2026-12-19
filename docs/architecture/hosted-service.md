@@ -116,7 +116,10 @@ The landing page (`/`), `/about/`, `/guide/` (each with a `fr/` version),
   self-hosted servers stay out of search results.
 - **Indexing on.** `DRAFT_LOOP_SEARCH_INDEXING=on` needs an https
   `DRAFT_LOOP_PUBLIC_URL`, or the API stops at start. `robots.txt` allows the
-  pages, blocks `/v1/` and names the sitemap. Public pages get a `Link` header
+  pages, blocks `/v1/` and names the sitemap. It still allows
+  `/v1/auth/config` and `/v1/service-notice`, which the landing page's script
+  reads to start; without them a rendering crawler such as Google's sees
+  "Redakloop cannot be reached". Public pages get a `Link` header
   with their canonical address and language versions.
 - **Origin in the pages.** The public pages' HTML writes `__SITE_ORIGIN__`
   where an absolute address belongs: canonical, language links, share image
