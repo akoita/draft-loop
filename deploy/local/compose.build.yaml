@@ -11,18 +11,27 @@ services:
     build:
       context: ../..
       dockerfile: apps/worker/Dockerfile
+      args:
+        # bun (default) runs the AOT executable; node runs the esbuild bundle.
+        RUNTIME: ${DRAFT_LOOP_RUNTIME:-bun}
     image: draft-loop-worker:self-hosted
 
   page-fetcher:
     build:
       context: ../..
       dockerfile: apps/page-fetcher/Dockerfile
+      args:
+        # bun (default) runs the AOT executable; node runs the esbuild bundle.
+        RUNTIME: ${DRAFT_LOOP_RUNTIME:-bun}
     image: draft-loop-page-fetcher:self-hosted
 
   api:
     build:
       context: ../..
       dockerfile: apps/api/Dockerfile
+      args:
+        # bun (default) runs the AOT executable; node runs the esbuild bundle.
+        RUNTIME: ${DRAFT_LOOP_RUNTIME:-bun}
     image: draft-loop-api:self-hosted
     ports: !override
       - "127.0.0.1:${DRAFT_LOOP_PORT:-8081}:8080"
@@ -31,4 +40,7 @@ services:
     build:
       context: ../..
       dockerfile: apps/worker/Dockerfile
+      args:
+        # bun (default) runs the AOT executable; node runs the esbuild bundle.
+        RUNTIME: ${DRAFT_LOOP_RUNTIME:-bun}
     image: draft-loop-worker:self-hosted

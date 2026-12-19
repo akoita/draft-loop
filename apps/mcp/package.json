@@ -20,6 +20,7 @@
   "scripts": {
     "start": "node bin/redakloop-mcp.mjs",
     "typecheck": "tsc -p tsconfig.json",
+    "compile": "bun compile src/main.ts --outfile dist/mcp",
     "bundle": "node ../../scripts/bundle-service.mjs . src/main.ts"
   },
   "dependencies": {

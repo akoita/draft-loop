@@ -14,14 +14,19 @@ launch until its health address first answers 2xx, then reads the memory the
 service holds. It prints one JSON line with the median, p95, minimum and
 maximum.
 
-Prerequisites: Node 24.22.1, `pnpm install`, and for the API a Postgres
+Prerequisites: Node 24.22.1, Bun 1.5.0, `pnpm install`, and for the API a Postgres
 migrated with `apps/worker/src/migrate.ts` plus an environment file
 ([Local server stack](local-server-stack.md) lists the settings).
 
 ```sh
-# A bundle or any command; settings come from the environment file.
-node scripts/bundle-service.mjs apps/page-fetcher src/main.ts
+# The Bun executable (default); settings come from the environment file.
+pnpm --filter @draft-loop/page-fetcher compile
 echo PORT=21001 > /tmp/fetcher.env
+node scripts/measure-startup.mjs --runs 5 --env-file /tmp/fetcher.env \
+  --health http://127.0.0.1:21001/healthz -- apps/page-fetcher/dist/page-fetcher
+
+# The Node fallback: an esbuild bundle.
+node scripts/bundle-service.mjs apps/page-fetcher src/main.ts
 node scripts/measure-startup.mjs --runs 5 --env-file /tmp/fetcher.env \
   --health http://127.0.0.1:21001/healthz -- node --enable-source-maps apps/page-fetcher/dist/main.mjs
 
@@ -77,6 +82,8 @@ Node:
 1. In Cloud Run, send all of that service's traffic to its previous revision.
    This takes effect at once and needs no build.
 2. Build its image with `--build-arg RUNTIME=node` in the next release.
+   Locally, `DRAFT_LOOP_RUNTIME=node pnpm server:up --build` does the same for
+   the Compose stack.
 
 Expected result: the service starts its esbuild bundle with
 `node --enable-source-maps` and answers its health check as before.

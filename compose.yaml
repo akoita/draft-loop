@@ -125,6 +125,9 @@ services:
     build:
       context: .
       dockerfile: apps/page-fetcher/Dockerfile
+      args:
+        # bun (default) runs the AOT executable; node runs the esbuild bundle.
+        RUNTIME: ${DRAFT_LOOP_RUNTIME:-bun}
     image: draft-loop-page-fetcher:local
     healthcheck:
       test:
@@ -140,6 +143,9 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
+      args:
+        # bun (default) runs the AOT executable; node runs the esbuild bundle.
+        RUNTIME: ${DRAFT_LOOP_RUNTIME:-bun}
     image: draft-loop-api:local
     depends_on:
       migrate:
@@ -209,6 +215,9 @@ services:
     build:
       context: .
       dockerfile: apps/worker/Dockerfile
+      args:
+        # bun (default) runs the AOT executable; node runs the esbuild bundle.
+        RUNTIME: ${DRAFT_LOOP_RUNTIME:-bun}
     image: draft-loop-worker:local
     depends_on:
       migrate:

@@ -17,6 +17,7 @@
     "start": "tsx src/server.ts",
     "typecheck": "tsc -p tsconfig.json",
     "openapi": "tsx src/write-openapi.ts",
+    "compile": "bun compile src/server.ts --outfile dist/api",
     "bundle": "node ../../scripts/bundle-service.mjs . src/server.ts"
   },
   "dependencies": {

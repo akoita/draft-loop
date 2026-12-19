@@ -16,6 +16,7 @@
     "start": "tsx src/main.ts",
     "migrate": "tsx src/migrate.ts",
     "typecheck": "tsc -p tsconfig.json",
+    "compile": "bun compile src/main.ts --outfile dist/worker",
     "bundle": "node ../../scripts/bundle-service.mjs . src/main.ts"
   },
   "dependencies": {
