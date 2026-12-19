@@ -75,16 +75,32 @@ describe("bundle-service", () => {
     }
   });
 
-  it("runs the page fetcher as a Bun executable, with Node as the rollback", async () => {
-    const dockerfile = await readFile(
-      new URL("../apps/page-fetcher/Dockerfile", import.meta.url),
-      "utf8",
-    );
-    assert.match(dockerfile, /^ARG RUNTIME=bun$/mu);
-    assert.match(dockerfile, /^FROM oven\/bun:\d+\.\d+\.\d+-debian AS compiled$/mu);
-    assert.match(dockerfile, /RUN bun compile src\/main\.ts --outfile \/out\/page-fetcher\n/u);
-    assert.match(dockerfile, /^FROM base AS runtime-node$/mu);
-    assert.match(dockerfile, /^FROM base AS runtime-bun$/mu);
-    assert.match(dockerfile, /\nFROM runtime-\$\{RUNTIME\}\n$/u);
+  it("runs every server as a Bun executable, with Node as the rollback", async () => {
+    const executables = {
+      api: ["src/server.ts", "api"],
+      mcp: ["src/main.ts", "mcp"],
+      "page-fetcher": ["src/main.ts", "page-fetcher"],
+      worker: ["src/main.ts", "worker"],
+    };
+    for (const [app, [entry, executable]] of Object.entries(executables)) {
+      const dockerfile = await readFile(
+        new URL(`../apps/${app}/Dockerfile`, import.meta.url),
+        "utf8",
+      );
+      assert.match(dockerfile, /^ARG RUNTIME=bun$/mu, app);
+      assert.match(dockerfile, /^FROM oven\/bun:\d+\.\d+\.\d+-debian AS compiled$/mu, app);
+      assert.ok(
+        dockerfile.includes(`RUN bun compile ${entry} --outfile /out/${executable}\n`),
+        `${app} compiles ${entry}`,
+      );
+      assert.ok(
+        dockerfile.includes(`COPY --from=compiled /out/${executable} /app/${executable}\n`),
+        `${app} copies its executable`,
+      );
+      assert.match(dockerfile, new RegExp(`\\nCMD \\["/app/${executable}"[\\],]`, "u"), app);
+      assert.match(dockerfile, /^FROM base AS runtime-node$/mu, app);
+      assert.match(dockerfile, /^FROM base AS runtime-bun$/mu, app);
+      assert.match(dockerfile, /\nFROM runtime-\$\{RUNTIME\}\n$/u, app);
+    }
   });
 });
