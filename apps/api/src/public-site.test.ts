@@ -60,6 +60,9 @@ describe("search engine files", () => {
   it("lists the sitemap and keeps the API out when indexing is on", () => {
     const robots = robotsText({ indexing: true, origin });
     expect(robots).toContain("Disallow: /v1/");
+    // The landing page's script needs them, or a rendering crawler sees "cannot be reached".
+    expect(robots).toContain("Allow: /v1/auth/config\n");
+    expect(robots).toContain("Allow: /v1/service-notice\n");
     expect(robots).toContain(`Sitemap: ${origin}/sitemap.xml`);
   });
 
