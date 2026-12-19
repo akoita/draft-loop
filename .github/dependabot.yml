@@ -12,6 +12,12 @@ updates:
     # entry cannot update; the next entry owns it.
     exclude-paths:
       - "apps/mobile/**"
+    ignore:
+      # 9.0.0 authenticates even with a custom endpoint, so the storage tests
+      # and the local Compose stack fail against the Cloud Storage emulator.
+      # Lift this once a release (or our setup) serves the emulator again.
+      - dependency-name: "@google-cloud/storage"
+        versions: [">=9.0.0"]
     groups:
       # The Vertex SDK pins a range of the core SDK, so a major of one needs
       # the other in the same change.
