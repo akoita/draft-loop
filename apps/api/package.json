@@ -37,7 +37,7 @@
     "@draft-loop/user-guide": "workspace:*",
     "@fastify/compress": "9.3.0",
     "@fastify/helmet": "13.2.0",
-    "@fastify/static": "10.1.6",
+    "@fastify/static": "11.0.0",
     "@fastify/swagger": "9.9.0",
     "@fastify/websocket": "11.3.4",
     "@google-cloud/storage": "8.3.0",
