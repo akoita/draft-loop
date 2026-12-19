@@ -1,7 +1,7 @@
 # The hosted page fetcher image, built from the repository root:
-# `docker build -f apps/page-fetcher/Dockerfile .`. It runs the workspace's TypeScript sources with
-# tsx, so the image needs no separate build step. It holds no database, no secret and no candidate
-# material: the API asks it for each hop of an approved job page's fetch (#1837).
+# `docker build -f apps/page-fetcher/Dockerfile .`. It runs a JavaScript bundle (`dist/main.mjs`)
+# built here, so a cold start compiles no TypeScript. It holds no database, no secret and no
+# candidate material: the API asks it for each hop of an approved job page's fetch (#1837).
 
 # Install stage: pnpm and its store stay here, out of the image.
 FROM node:24.22.1-bookworm-slim AS dependencies
@@ -18,6 +18,8 @@ COPY . .
 RUN chmod -R a+rX,go-w /app
 # Only the fetcher's production dependency graph, exactly as the lockfile pins it.
 RUN pnpm install --frozen-lockfile --prod --filter "@draft-loop/page-fetcher..."
+# The fetcher and its workspace packages, bundled once here instead of compiled at every start.
+RUN node scripts/bundle-service.mjs apps/page-fetcher src/main.ts
 
 FROM node:24.22.1-bookworm-slim
 
@@ -33,4 +35,4 @@ RUN apt-get update \
 USER node
 WORKDIR /app/apps/page-fetcher
 EXPOSE 8080
-CMD ["/app/node_modules/.bin/tsx", "src/main.ts"]
+CMD ["node", "--enable-source-maps", "dist/main.mjs"]

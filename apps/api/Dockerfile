@@ -26,7 +26,7 @@ RUN pnpm install --frozen-lockfile --prod --filter "@draft-loop/api..." \
 # checked file by file against its SHA-256; the api serves it from its own origin.
 RUN /app/node_modules/.bin/tsx packages/application/src/speech-model-install-command.ts /app/speech-models
 # The server and its workspace packages, bundled once here instead of compiled at every start.
-RUN cd apps/api && node scripts/bundle-server.mjs
+RUN node scripts/bundle-service.mjs apps/api src/server.ts
 
 # Web stage: the screen's static files, built with its development dependencies.
 FROM node:24.22.1-bookworm-slim AS web
