@@ -35,6 +35,7 @@ describe("public text check", () => {
       "server-v0.26.11, commit 01ed6b9 and 66ab896d4b0e3f8a1c2d3e4f5a6b7c8d9e0f1a2b",
       "packages/application/src/quality-digest.ts:42",
       "Co-Authored-By: Claude <noreply@anthropic.com>",
+      "Signed-off-by: dependabot[bot] <support@github.com>",
       "candidate@example.test, Example Ledger, ops@northwind.example",
       "pnpm --filter @draft-loop/api openapi; mermaid@11.4.1; actions/checkout@v7",
       "listen on 127.0.0.1:55432 or 10.0.0.4; docs range 192.0.2.10",
