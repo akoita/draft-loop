@@ -40,6 +40,7 @@ contributors, maintainers, and operators to the current information they need.
 | Make a common code change: API route, shared screen, checklist           | [Engineering guides](engineering/README.md)                                                                                                                                                                           |
 | Develop and test the server locally                                      | [Local server stack](operations/local-server-stack.md)                                                                                                                                                                |
 | Deploy the hosted service                                                | [Server deploy](operations/server-deploy.md)                                                                                                                                                                          |
+| Measure a server's cold start and memory | [Server startup measurements](operations/server-startup.md) |
 | List Redakloop in an assistant directory | [Directory listing](operations/directory-listing.md) |
 | Sell credit packs through Stripe in test mode | [Stripe test mode](operations/stripe-test-mode.md) |
 
