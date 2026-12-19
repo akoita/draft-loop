@@ -214,9 +214,13 @@ post-logout address.
 
 All images build from the repository root on `node:24.22.1-bookworm-slim`. Each
 installs only its app's production dependencies from the lockfile, in a
-separate stage. The worker and the page fetcher run their TypeScript sources
-with `tsx`. The API bundles its server with esbuild at build time and starts
-`dist/server.mjs` with `node`, so a cold start compiles nothing.
+separate stage. Each service image bundles its entry point and workspace
+packages with esbuild at build time (`scripts/bundle-service.mjs`) and starts
+the bundle with `node`, so a cold start compiles nothing: `dist/server.mjs`
+for the API, `dist/main.mjs` for the worker and the page fetcher. One-off jobs
+in the worker image, such as the migration job, still run their TypeScript
+sources with `tsx`. This Compose stack starts the same commands through its
+secrets wrapper (`deploy/local/init/with-secrets.sh`).
 
 | Image          | Contents beyond its app                                                                                     |
 | -------------- | ----------------------------------------------------------------------------------------------------------- |

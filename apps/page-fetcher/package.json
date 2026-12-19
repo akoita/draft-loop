@@ -14,10 +14,12 @@
   ],
   "scripts": {
     "start": "tsx src/main.ts",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "bundle": "node ../../scripts/bundle-service.mjs . src/main.ts"
   },
   "dependencies": {
     "@draft-loop/ingestion": "workspace:*",
+    "esbuild": "0.28.2",
     "tsx": "4.23.12"
   }
 }

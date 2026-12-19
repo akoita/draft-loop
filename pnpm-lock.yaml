@@ -231,6 +231,9 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: 1.32.2
         version: 1.32.2(zod@4.6.7)
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
       jose:
         specifier: 6.2.12
         version: 6.2.12
@@ -246,6 +249,9 @@ importers:
       '@draft-loop/ingestion':
         specifier: workspace:*
         version: link:../../packages/ingestion
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
       tsx:
         specifier: 4.23.12
         version: 4.23.12
@@ -334,6 +340,9 @@ importers:
       '@opentelemetry/sdk-trace-base':
         specifier: 2.12.0
         version: 2.12.0(@opentelemetry/api@1.9.1)
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
       google-auth-library:
         specifier: 11.3.2
         version: 11.3.2

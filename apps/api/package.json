@@ -17,7 +17,7 @@
     "start": "tsx src/server.ts",
     "typecheck": "tsc -p tsconfig.json",
     "openapi": "tsx src/write-openapi.ts",
-    "bundle": "node scripts/bundle-server.mjs"
+    "bundle": "node ../../scripts/bundle-service.mjs . src/server.ts"
   },
   "dependencies": {
     "@draft-loop/application": "workspace:*",

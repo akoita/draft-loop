@@ -1,5 +1,6 @@
 # The hosted worker image, built from the repository root: `docker build -f apps/worker/Dockerfile .`.
-# It runs the workspace's TypeScript sources with tsx, so the image needs no separate build step.
+# The worker runs a JavaScript bundle (`dist/main.mjs`) built here, so a cold start compiles no
+# TypeScript. One-off jobs (migrations, checks) still run their TypeScript sources with tsx.
 # Cloud project identifiers, credentials and bucket names come from the runtime, never from here.
 
 # Model stage: the pinned default embedding model (about 350 MB), downloaded from only the manifest
@@ -46,6 +47,8 @@ RUN pnpm install --frozen-lockfile --prod --filter "@draft-loop/worker..." \
 # size and SHA-256 against the manifest, so a bad download fails the build.
 COPY --from=embedding-model /download/files /tmp/embedding-model
 RUN /app/node_modules/.bin/tsx apps/worker/src/install-embedding-model.ts /tmp/embedding-model /app/models
+# The worker and its workspace packages, bundled once here instead of compiled at every start.
+RUN node scripts/bundle-service.mjs apps/worker src/main.ts
 
 FROM node:24.22.1-bookworm-slim
 
@@ -64,4 +67,4 @@ RUN apt-get update \
 USER node
 WORKDIR /app/apps/worker
 # The same image runs the migration job: `/app/node_modules/.bin/tsx src/migrate.ts`.
-CMD ["/app/node_modules/.bin/tsx", "src/main.ts"]
+CMD ["node", "--enable-source-maps", "dist/main.mjs"]
