@@ -1335,6 +1335,9 @@ most of what it should hold (#3417). Any of these triggers it:
   - _End:_ the loop stops early when a request fails or cannot be used, or when
     an adjudicated request names none of its findings. The draft reached so far
     stands, and each request's tokens and cost are added to the revision's.
+  - _Version:_ the round's revision is one version above the draft the round
+    started from, whatever number of requests made it, so the run's history
+    can follow the chain of drafts (#3953).
 - **Page fit.** From `cli-author-v27` the revised draft is measured as its
   default export lays it out: Modern for a two-page or unset target, Compact
   for one page (#3772). The page count is the rendered PDF's.

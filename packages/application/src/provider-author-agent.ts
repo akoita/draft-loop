@@ -40,6 +40,7 @@ import {
   takeAuthorRevision,
 } from "./author-revision-memory.js";
 import { authorRevisionProposal, buildAuthorRevisionReport } from "./author-revision-report.js";
+import { asRoundRevision } from "./author-revision-version.js";
 import { orderExperienceRoles, rolesReorderedFindings } from "./author-role-order.js";
 import { missingRoleFindings } from "./author-role-presence.js";
 import { restoreMissingRoles, roleRestoredFindings } from "./author-role-restore.js";
@@ -446,7 +447,11 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
             ...(fitted === undefined ? [] : pageTargetFindings(fitted.measure)),
           ];
           return {
-            ...responseExecution(revised.response, presence.artifact),
+            // One version per round, whatever number of patches made it (#3953).
+            ...responseExecution(
+              revised.response,
+              asRoundRevision(presence.artifact, currentArtifact),
+            ),
             ...(droppedEditFindings.length === 0 ? {} : { outputFindings: droppedEditFindings }),
             // Later patches name blocks of the draft the earlier ones made, so their keys do not
             // describe this round's change; attribution is then read from the two drafts.
