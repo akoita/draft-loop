@@ -30,8 +30,28 @@ function checksum(value: unknown): string {
     .digest("hex");
 }
 
-function invalid(): never {
-  throw new Error("Artifact history is missing or inconsistent; typed history was not projected.");
+/** Which consistency check refused the history: content-free, so a log may carry it (#3953). */
+export type ArtifactHistoryCheck =
+  | "workspace"
+  | "artifact-shape"
+  | "artifact-changed"
+  | "snapshot-record"
+  | "snapshot-payload"
+  | "execution-round"
+  | "artifact-cycle"
+  | "stored-artifact"
+  | "parent-version";
+
+/** The history could not be projected; `check` names the check that refused it. */
+export class ArtifactHistoryError extends Error {
+  constructor(readonly check: ArtifactHistoryCheck) {
+    super("Artifact history is missing or inconsistent; typed history was not projected.");
+    this.name = "ArtifactHistoryError";
+  }
+}
+
+function invalid(check: ArtifactHistoryCheck): never {
+  throw new ArtifactHistoryError(check);
 }
 
 /** Validate the complete chain before writing, then replay immutable artifacts parent-first. */
@@ -52,16 +72,17 @@ export async function prepareArtifactHistory(
   workspaceId: string,
   snapshot: RunSnapshot,
 ): Promise<ArtifactHistory> {
-  if (snapshot.workspaceId !== workspaceId) invalid();
+  if (snapshot.workspaceId !== workspaceId) invalid("workspace");
   const artifacts = new Map<string, DraftArtifact>();
   const rounds = new Map<number, RunSnapshot>();
   const revisions: RunSnapshot[] = [];
   const remember = (value: unknown): DraftArtifact => {
     const parsed = draftArtifactSchema.safeParse(value);
-    if (!parsed.success) invalid();
+    if (!parsed.success) invalid("artifact-shape");
     const artifact = value as DraftArtifact;
     const previous = artifacts.get(artifact.id);
-    if (previous !== undefined && !isDeepStrictEqual(previous, artifact)) invalid();
+    if (previous !== undefined && !isDeepStrictEqual(previous, artifact))
+      invalid("artifact-changed");
     artifacts.set(artifact.id, artifact);
     return artifact;
   };
@@ -76,7 +97,7 @@ export async function prepareArtifactHistory(
       record.runId !== snapshot.runId ||
       record.contextSnapshotId !== snapshot.contextSnapshotId
     )
-      invalid();
+      invalid("snapshot-record");
     const historical = await resolveSnapshotPayload(storage, record.payload, references);
     if (
       historical.workspaceId !== workspaceId ||
@@ -86,20 +107,20 @@ export async function prepareArtifactHistory(
       historical.artifact?.id !== (record.artifactId ?? undefined) ||
       !Array.isArray(historical.executionHistory)
     )
-      invalid();
+      invalid("snapshot-payload");
     if (historical.artifact !== null) remember(historical.artifact);
     if (historical.round <= snapshot.round) rounds.set(historical.round, historical);
     if (historical.state === "revising") revisions.push(historical);
   }
   rounds.set(snapshot.round, snapshot);
   for (const execution of snapshot.executionHistory) {
-    if (!rounds.has(execution.round)) invalid();
+    if (!rounds.has(execution.round)) invalid("execution-round");
   }
   const chain: DraftArtifact[] = [];
   const visited = new Set<string>();
   let artifact = snapshot.artifact === null ? null : remember(snapshot.artifact);
   while (artifact !== null) {
-    if (visited.has(artifact.id)) invalid();
+    if (visited.has(artifact.id)) invalid("artifact-cycle");
     visited.add(artifact.id);
     const stored = await storage.getArtifactVersion(artifact.id);
     if (
@@ -111,11 +132,11 @@ export async function prepareArtifactHistory(
         stored.checksum !== checksum(artifact) ||
         !isDeepStrictEqual(stored.payload, artifact))
     )
-      invalid();
+      invalid("stored-artifact");
     chain.push(artifact);
     if (artifact.parentVersionId === null) break;
     const parent = artifacts.get(artifact.parentVersionId);
-    if (parent === undefined || parent.version !== artifact.version - 1) invalid();
+    if (parent === undefined || parent.version !== artifact.version - 1) invalid("parent-version");
     artifact = parent;
   }
   for (const item of chain.reverse()) {

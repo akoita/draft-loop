@@ -99,7 +99,7 @@ import {
 } from "./local-provider-adapter.js";
 import { localJobRequirements } from "./local-requirements.js";
 import { storageFactory } from "./local-storage-factory.js";
-import { decisionRoundId, saveTypedHistory } from "./local-typed-history.js";
+import { decisionRoundId, saveRunHistory, saveTypedHistory } from "./local-typed-history.js";
 import type { ModelProfileRegistry } from "./model-profiles.js";
 import { noopAgents } from "./noop-agents.js";
 import { createOpportunityDraft } from "./opportunity-intake.js";
@@ -1571,7 +1571,7 @@ async function createRun(
       );
     }
     const snapshot = advance ? await runEngine.start(request) : await runEngine.begin(request);
-    await saveTypedHistory(storage, config, snapshot);
+    await saveRunHistory(() => saveTypedHistory(storage, config, snapshot), io);
     await saveWorkspaceConfig(root, { ...config, latestRunId: runId });
     outputEvents(await runEngine.events(runId), io);
     outputSnapshot(snapshot, io);
@@ -1646,7 +1646,7 @@ export async function resumeRun(
       budget: budget(config),
       ...(options.signal === undefined ? {} : { signal: options.signal }),
     });
-    await saveTypedHistory(storage, config, snapshot);
+    await saveRunHistory(() => saveTypedHistory(storage, config, snapshot), io);
     outputEvents(await runEngine.events(runId), io);
     outputSnapshot(snapshot, io);
     return snapshot;
