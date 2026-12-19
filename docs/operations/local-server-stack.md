@@ -217,7 +217,9 @@ installs only its app's production dependencies from the lockfile, in a
 separate stage. Each service image bundles its entry point and workspace
 packages with esbuild at build time (`scripts/bundle-service.mjs`) and starts
 the bundle with `node`, so a cold start compiles nothing: `dist/server.mjs`
-for the API, `dist/main.mjs` for the worker and the page fetcher. One-off jobs
+for the API, `dist/main.mjs` for the worker and the MCP server. The page
+fetcher runs an executable that Bun 1.5 compiles ahead of time (#3960);
+`--build-arg RUNTIME=node` builds its Node bundle instead, to roll back. One-off jobs
 in the worker image, such as the migration job, still run their TypeScript
 sources with `tsx`. This Compose stack starts the same commands through its
 secrets wrapper (`deploy/local/init/with-secrets.sh`).

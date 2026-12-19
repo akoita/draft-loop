@@ -68,3 +68,14 @@ took 6.4–8.0 s to load its code, against 1.7 s bundled.
 The Bun 1.5 AOT spike measured the same services at 16 ms, 35 ms and 223 ms,
 holding 29 MB, 34 MB and 112 MB
 ([#3958](https://github.com/akoita/draft-loop/issues/3958)).
+
+## Roll back a Bun image
+
+The page fetcher image runs on Bun by default (#3960). To go back to Node:
+
+1. In Cloud Run, send all traffic to the service's previous revision. This
+   takes effect at once and needs no build.
+2. Build the image with `--build-arg RUNTIME=node` in the next release.
+
+Expected result: the service starts `node --enable-source-maps dist/main.mjs`
+and answers `/healthz` as before.
