@@ -4,6 +4,7 @@ import type { CvSelection } from "@draft-loop/schemas/cv-selection";
 
 import { extractMetricKeys } from "@draft-loop/validation";
 
+import { withNamedFigureEvidence } from "./cv-selection-fill-figures.js";
 import { entriesCarriedByDraft } from "./cv-selection-presence.js";
 import {
   type ProjectHeading,
@@ -73,7 +74,12 @@ export function selectionFills(
         employer: role?.employer,
         subjectId: item.subjectId,
         ...(project === undefined ? {} : { project }),
-        evidence: ledgerEntryEvidence(entry, { entries, facts: sourced }),
+        // A named figure past the end of the entry's quote is cited from where it is stated.
+        evidence: withNamedFigureEvidence(
+          entry.action,
+          ledgerEntryEvidence(entry, { entries, facts: sourced }),
+          sourced,
+        ),
       },
     ];
   });

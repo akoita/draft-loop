@@ -24,7 +24,7 @@ export interface LedgerEvidenceContext {
 
 type Source = { readonly sourceId: string; readonly versionId: string; readonly kind: string };
 
-const sourceReference = (source: Source, excerpt: string): ArtifactEvidenceReference => ({
+export const sourceReference = (source: Source, excerpt: string): ArtifactEvidenceReference => ({
   sourcePath: `career-profile/source/${source.sourceId}`,
   locator: `version:${source.versionId}`,
   excerpt,
