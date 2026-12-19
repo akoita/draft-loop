@@ -101,6 +101,23 @@ describe("bundle-service", () => {
       assert.match(dockerfile, /^FROM base AS runtime-node$/mu, app);
       assert.match(dockerfile, /^FROM base AS runtime-bun$/mu, app);
       assert.match(dockerfile, /\nFROM runtime-\$\{RUNTIME\}\n$/u, app);
+      const bundle = `/app/apps/${app}/dist/${entry.slice(4, -3)}.mjs`;
+      assert.ok(
+        dockerfile.includes(
+          `exec node --enable-source-maps ${bundle} "$@"\\n' > /app/${executable}`,
+        ),
+        `${app}'s Node image answers to /app/${executable} too`,
+      );
+    }
+  });
+
+  it("lets Compose builds choose the runtime, Bun by default", async () => {
+    for (const file of ["../compose.yaml", "../deploy/local/compose.build.yaml"]) {
+      const compose = await readFile(new URL(file, import.meta.url), "utf8");
+      const builds = compose.match(/dockerfile: apps\/[a-z-]+\/Dockerfile/gu) ?? [];
+      const args = compose.match(/RUNTIME: \$\{DRAFT_LOOP_RUNTIME:-bun\}/gu) ?? [];
+      assert.ok(builds.length > 0, file);
+      assert.equal(args.length, builds.length, file);
     }
   });
 });

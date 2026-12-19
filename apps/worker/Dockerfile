@@ -80,6 +80,9 @@ WORKDIR /app/apps/worker
 # The same image runs the migration job: `/app/node_modules/.bin/tsx src/migrate.ts`.
 
 FROM base AS runtime-node
+# The same path as the Bun executable, so a command that names it works on both runtimes.
+RUN printf '#!/bin/sh\nexec node --enable-source-maps /app/apps/worker/dist/main.mjs "$@"\n' > /app/worker \
+  && chmod 755 /app/worker
 USER node
 CMD ["node", "--enable-source-maps", "dist/main.mjs"]
 

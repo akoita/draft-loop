@@ -204,6 +204,10 @@ The server has two Compose stacks in a clone:
 - `pnpm self-hosted:up` builds and starts the self-hosted stack from source,
   and `pnpm self-hosted:test` checks it the way a person installs it.
 
+Both stacks run the server as Bun executables compiled ahead of time, with
+Node as the fallback (`DRAFT_LOOP_RUNTIME=node`); see
+[server runtimes](CONTRIBUTING.md#server-runtimes).
+
 For the normal quality gate, run:
 
 ```sh

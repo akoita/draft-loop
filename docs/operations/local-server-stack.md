@@ -25,6 +25,17 @@ Then open `http://127.0.0.1:58080/` and sign in with the owner token
 To delete the stored data as well, run `docker compose down --volumes`. If a
 service stays unhealthy, `docker compose logs <service>` shows why.
 
+The services run as Bun executables, as in a deployment. Docker compiles
+them inside the image build, so you do not need Bun installed. To run them on
+Node instead, for example to tell a Bun fault from a code fault, rebuild with:
+
+```sh
+DRAFT_LOOP_RUNTIME=node pnpm server:up --build
+```
+
+`DRAFT_LOOP_RUNTIME=bun`, or no value, goes back to the default. The same
+variable works for `pnpm self-hosted:up`.
+
 ## Services
 
 ```mermaid
@@ -219,12 +230,16 @@ compiles ahead of time from its entry point and workspace packages (#3955):
 `/app/api`, `/app/worker`, `/app/page-fetcher` and `/app/mcp`. A cold start
 loads no JavaScript sources.
 
-`--build-arg RUNTIME=node` builds the earlier image instead: an esbuild bundle
-(`scripts/bundle-service.mjs`) started with `node`. Node stays in every image:
-the health checks run it, and the worker image's one-off jobs, such as the
-migration job, run their TypeScript sources with `tsx`. This Compose stack
-starts the same commands through its secrets wrapper
-(`deploy/local/init/with-secrets.sh`).
+Node is the fallback. `--build-arg RUNTIME=node`, or `DRAFT_LOOP_RUNTIME=node`
+for the Compose stacks, builds an image that runs an esbuild bundle
+(`scripts/bundle-service.mjs`) with `node`. That image puts a small launcher at
+the executable's path, so `/app/api` and the other commands work on either
+runtime.
+
+Node stays in every image: the health checks run it, and the worker image's
+one-off jobs, such as the migration job, run their TypeScript sources with
+`tsx`. The self-hosted stack starts the same commands through its secrets
+wrapper (`deploy/local/init/with-secrets.sh`).
 
 | Image          | Contents beyond its app                                                                                     |
 | -------------- | ----------------------------------------------------------------------------------------------------------- |

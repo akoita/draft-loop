@@ -47,6 +47,9 @@ EXPOSE 8080
 
 FROM base AS runtime-node
 COPY --from=dependencies /app /app
+# The same path as the Bun executable, so a command that names it works on both runtimes.
+RUN printf '#!/bin/sh\nexec node --enable-source-maps /app/apps/page-fetcher/dist/main.mjs "$@"\n' > /app/page-fetcher \
+  && chmod 755 /app/page-fetcher
 USER node
 WORKDIR /app/apps/page-fetcher
 CMD ["node", "--enable-source-maps", "dist/main.mjs"]
