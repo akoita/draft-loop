@@ -20,7 +20,8 @@ const allowedEmailDomains = [
   "users.noreply.github.com",
   "noreply.github.com",
 ];
-const allowedEmails = ["noreply@anthropic.com", "git@github.com"];
+// support@github.com is Dependabot's public sign-off address on its commits.
+const allowedEmails = ["noreply@anthropic.com", "git@github.com", "support@github.com"];
 
 function isAllowedEmail(value) {
   const email = value.toLowerCase();

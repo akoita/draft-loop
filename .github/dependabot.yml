@@ -8,6 +8,10 @@ updates:
     cooldown:
       default-days: 14
     open-pull-requests-limit: 5
+    # The phone app is its own pnpm project with its own lockfile, which this
+    # entry cannot update; the next entry owns it.
+    exclude-paths:
+      - "apps/mobile/**"
     groups:
       # The Vertex SDK pins a range of the core SDK, so a major of one needs
       # the other in the same change.
@@ -33,6 +37,20 @@ updates:
           - patch
       production-dependencies:
         dependency-type: production
+        update-types:
+          - minor
+          - patch
+  # The phone app, outside the workspace (pnpm-workspace.yaml). Expo's
+  # packages move together, so every minor and patch bump lands in one PR.
+  - package-ecosystem: npm
+    directory: /apps/mobile
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 3
+    groups:
+      mobile:
         update-types:
           - minor
           - patch
