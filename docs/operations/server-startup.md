@@ -71,11 +71,12 @@ holding 29 MB, 34 MB and 112 MB
 
 ## Roll back a Bun image
 
-The page fetcher image runs on Bun by default (#3960). To go back to Node:
+Every server image runs on Bun by default (#3955). To take one service back to
+Node:
 
-1. In Cloud Run, send all traffic to the service's previous revision. This
-   takes effect at once and needs no build.
-2. Build the image with `--build-arg RUNTIME=node` in the next release.
+1. In Cloud Run, send all of that service's traffic to its previous revision.
+   This takes effect at once and needs no build.
+2. Build its image with `--build-arg RUNTIME=node` in the next release.
 
-Expected result: the service starts `node --enable-source-maps dist/main.mjs`
-and answers `/healthz` as before.
+Expected result: the service starts its esbuild bundle with
+`node --enable-source-maps` and answers its health check as before.

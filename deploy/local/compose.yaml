@@ -115,9 +115,7 @@ services:
       - /bin/sh
       - /opt/draft-loop/with-secrets.sh
       - api
-      - node
-      - --enable-source-maps
-      - dist/server.mjs
+      - /app/api
     environment:
       <<: *service-environment
       DRAFT_LOOP_PAGE_FETCHER_URL: http://page-fetcher:8080
@@ -163,9 +161,7 @@ services:
       - /bin/sh
       - /opt/draft-loop/with-secrets.sh
       - worker
-      - node
-      - --enable-source-maps
-      - dist/main.mjs
+      - /app/worker
     environment:
       <<: *service-environment
       DRAFT_LOOP_WORKER_READY_FILE: /tmp/draft-loop-worker.ready

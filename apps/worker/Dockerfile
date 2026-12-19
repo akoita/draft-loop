@@ -1,7 +1,11 @@
 # The hosted worker image, built from the repository root: `docker build -f apps/worker/Dockerfile .`.
-# The worker runs a JavaScript bundle (`dist/main.mjs`) built here, so a cold start compiles no
-# TypeScript. One-off jobs (migrations, checks) still run their TypeScript sources with tsx.
+# The worker runs a native executable that Bun compiles ahead of time (#3970), with the embedding
+# runtime inside it; `--build-arg RUNTIME=node` runs the JavaScript bundle on Node instead, to roll
+# back. One-off jobs (migrations, checks) still run their TypeScript sources with tsx on Node.
 # Cloud project identifiers, credentials and bucket names come from the runtime, never from here.
+
+# Which runtime the image starts: `bun` (the compiled executable) or `node` (the bundle).
+ARG RUNTIME=bun
 
 # Model stage: the pinned default embedding model (about 350 MB), downloaded from only the manifest
 # so a code change does not download it again. The install step below verifies every file.
@@ -50,7 +54,15 @@ RUN /app/node_modules/.bin/tsx apps/worker/src/install-embedding-model.ts /tmp/e
 # The worker and its workspace packages, bundled once here instead of compiled at every start.
 RUN node scripts/bundle-service.mjs apps/worker src/main.ts
 
-FROM node:24.22.1-bookworm-slim
+# Compile stage: Bun builds the worker, its workspace packages and this architecture's embedding
+# runtime into one executable.
+FROM oven/bun:1.5.0-debian AS compiled
+COPY --from=dependencies /app /app
+WORKDIR /app/apps/worker
+RUN bun compile src/main.ts --outfile /out/worker
+
+# Both runtimes keep the installed sources: the migration job and the checks run them with tsx.
+FROM node:24.22.1-bookworm-slim AS base
 
 ENV NODE_ENV=production \
     DRAFT_LOOP_EMBEDDING_MODEL_ROOT=/app/models \
@@ -64,7 +76,16 @@ RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
-USER node
 WORKDIR /app/apps/worker
 # The same image runs the migration job: `/app/node_modules/.bin/tsx src/migrate.ts`.
+
+FROM base AS runtime-node
+USER node
 CMD ["node", "--enable-source-maps", "dist/main.mjs"]
+
+FROM base AS runtime-bun
+COPY --from=compiled /out/worker /app/worker
+USER node
+CMD ["/app/worker"]
+
+FROM runtime-${RUNTIME}
