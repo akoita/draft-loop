@@ -28,6 +28,20 @@ export const maximumRevisionFollowUps = 3;
 /** How many unanswered findings one follow-up request carries. */
 export const revisionFollowUpGroupSize = 4;
 
+/**
+ * Wording warnings an automatic round asks again about (#3977): each quotes the line it is about
+ * and is answered by rewriting that line, with no fact to add and nothing to move.
+ */
+export const wordingFollowUpCodes: ReadonlySet<string> = new Set([
+  "editorial-fragment",
+  "editorial-source-note",
+  "editorial-negative-aside",
+  "dense-bullet-series",
+  "repeated-fact",
+  "duplicate-content",
+  "unlabelled-skills-line",
+]);
+
 type PendingAdjudication = NonNullable<AuthorRequest["pendingAdjudication"]>;
 
 /** The accepted findings, in plan order, that none of these edits names. */
@@ -112,12 +126,18 @@ export function adjudicatedFollowUpPlan(
 
 /**
  * The follow-up plan of an automatic round: every blocking finding, then every warning about a
- * fact, by position. A warning that a claim says more than its evidence (scope, ownership, a
- * number) reaches the first patch among all the round's findings, where it is easily left
- * unanswered, and a wrong fact matters more on a CV than any other warning (#3766).
+ * fact, then every wording warning that names its line, by position. A warning that a claim says
+ * more than its evidence (scope, ownership, a number) reaches the first patch among all the
+ * round's findings, where it is easily left unanswered, and a wrong fact matters more on a CV than
+ * any other warning (#3766). A wording warning quotes the line to rewrite, so one small request
+ * answers it; left to the first patch alone, most of them were still there at approval (#3977).
  */
 export function automaticFollowUpPlan<
-  Finding extends { readonly severity: string; readonly category?: string | undefined },
+  Finding extends {
+    readonly severity: string;
+    readonly category?: string | undefined;
+    readonly code?: string | undefined;
+  },
 >(
   findings: readonly Finding[],
   askForPatch: (
@@ -129,6 +149,13 @@ export function automaticFollowUpPlan<
     ...findings.filter(({ severity }) => severity === "error"),
     ...findings.filter(
       ({ severity, category }) => severity !== "error" && category === "factuality",
+    ),
+    ...findings.filter(
+      ({ severity, category, code }) =>
+        severity !== "error" &&
+        category !== "factuality" &&
+        code !== undefined &&
+        wordingFollowUpCodes.has(code),
     ),
   ];
   return {
