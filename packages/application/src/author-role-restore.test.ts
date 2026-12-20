@@ -1,7 +1,11 @@
 import type { DraftArtifact } from "@draft-loop/schemas";
 import { describe, expect, it } from "vitest";
 
-import { restoreMissingRoles, roleRestoredFindings } from "./author-role-restore.js";
+import {
+  restoredRoleLine,
+  restoreMissingRoles,
+  roleRestoredFindings,
+} from "./author-role-restore.js";
 import { buildRoleFrame } from "./role-frame.js";
 
 // Fictional roles and drafts only.
@@ -106,6 +110,20 @@ describe("restoreMissingRoles (#3893)", () => {
     expect(result.artifact).toBe(full);
     const none = { id: "a", sections: [], claims: [] } as unknown as DraftArtifact;
     expect(restoreMissingRoles(none, frame).artifact).toBe(none);
+  });
+
+  it("leaves a narrated sentence out of the role line (#3981)", () => {
+    const line = (title: string | undefined, employer: string | undefined) =>
+      restoredRoleLine({ role: title, employer, dates: "2018 to 2022" } as never);
+    expect(line("he held the lead role without the formal title", "Sample Freight")).toBe(
+      "Sample Freight | 2018 to 2022",
+    );
+    expect(line("This is the period of the lead function.", "Sample Freight")).toBe(
+      "Sample Freight | 2018 to 2022",
+    );
+    expect(line("Engineer", "Sample Freight")).toBe("Engineer, Sample Freight | 2018 to 2022");
+    // With no employer the sentence is all that names the role, so it stays.
+    expect(line("she led the team", undefined)).toBe("she led the team | 2018 to 2022");
   });
 
   it("says which role lines were restored, as one warning", () => {

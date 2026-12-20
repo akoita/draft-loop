@@ -21,9 +21,21 @@ type Block = DraftArtifact["sections"][number]["blocks"][number];
 const blockId = (role: Role) =>
   `${restoredRoleBlockPrefix}${role.subjectId.replace(/[^A-Za-z0-9-]+/gu, "-")}`;
 
+/** A profile can hold a narrated sentence where the title goes ("he held the lead role…"). */
+const narrated = /(?<![\p{L}\p{N}])(?:he|she|they|il|elle)(?![\p{L}\p{N}])|[.!?]\s*$/iu;
+const maxTitleLength = 80;
+
+/** The role's title when it reads as one; a narrated sentence is no title for a CV line (#3981). */
+const titleOf = (role: Role): string | undefined =>
+  role.role !== undefined &&
+  role.employer !== undefined &&
+  (role.role.length > maxTitleLength || narrated.test(role.role))
+    ? undefined
+    : role.role;
+
 /** The role line as a CV writes it: title and employer, then the dates the profile states. */
 export const restoredRoleLine = (role: Role): string =>
-  `${[role.role, role.employer].filter((part) => part !== undefined).join(", ")} | ${role.dates}`;
+  `${[titleOf(role), role.employer].filter((part) => part !== undefined).join(", ")} | ${role.dates}`;
 
 /** Where the role line goes: before the next older role the draft holds, else after the roles. */
 function insertIndex(blocks: readonly Block[], older: readonly Role[]): number {
