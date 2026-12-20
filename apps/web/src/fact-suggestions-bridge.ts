@@ -7,6 +7,7 @@ export const hostedFactSuggestionCapabilities = [
   "fact-suggestions.accept",
   "fact-suggestions.reject",
   "project-names.suggest",
+  "project-names.answer",
 ] as const;
 
 type FactSuggestionCommandType = (typeof hostedFactSuggestionCapabilities)[number];
@@ -84,6 +85,14 @@ export function createFactSuggestionAnswers(client: ApiClient) {
           { path: { workspaceId, profileId, suggestionId } },
         );
         return { suggestionId };
+      }
+      case "project-names.answer": {
+        const { subjectId, name } = command.input;
+        const answer = await client.call(
+          "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/project-names/answers",
+          { path: { workspaceId, profileId }, body: { subjectId, name } },
+        );
+        return { suggestionId: answer.suggestionId };
       }
       case "project-names.suggest": {
         const answer = await client.call(

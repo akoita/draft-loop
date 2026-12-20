@@ -2,8 +2,10 @@ import { type ApplicationService, catalogModelPricing } from "@draft-loop/applic
 import { failedCallCostUsd, guardCallCost } from "@draft-loop/application/call-cost-guard";
 import {
   findProjectNames,
+  maximumProjectNameCharacters,
   projectNameModel,
   projectNamePromptVersion,
+  unnamedProjects,
 } from "@draft-loop/application/project-name-suggestions";
 import {
   type FactSuggestion,
@@ -35,6 +37,8 @@ import { apiError } from "./errors.js";
  */
 
 export const projectNamesPath = "/v1/workspaces/:workspaceId/profiles/:profileId/project-names";
+/** The person's own answer for one project: no model call (#3992). */
+export const projectNameAnswersPath = `${projectNamesPath}/answers`;
 
 /** The most one pass spends. A profile priced above it is refused before the call. */
 export const projectNamesMaxCostUsd = 0.25;
@@ -66,6 +70,20 @@ const responseSchema = z.strictObject({
   costUsd: z.number(),
 });
 
+const answerBody = z.strictObject({
+  subjectId: z.string().min(1).max(200).describe("The project's subject in the profile."),
+  name: z
+    .string()
+    .trim()
+    .min(1)
+    .max(maximumProjectNameCharacters)
+    .describe("What the person calls the project, in their own words."),
+});
+
+const answerResponse = z.strictObject({
+  suggestionId: z.string().describe("The pending suggestion that holds the answer."),
+});
+
 const newSuggestionId = () => `fsg_${globalThis.crypto.randomUUID().replaceAll("-", "")}`;
 
 export function registerProjectNameRoutes(
@@ -75,6 +93,80 @@ export function registerProjectNameRoutes(
   const app = parent.withTypeProvider<ZodTypeProvider>();
   const { service, workspaceRoot, store, material, consents } = options;
   const now = options.now ?? (() => new Date());
+
+  app.post(
+    projectNameAnswersPath,
+    {
+      schema: {
+        summary: "File the name a person gives a project their documents do not name",
+        description:
+          'Files a pending suggested update that adds a project fact with the field "name", quoting the person\'s own words, for a project that has no name fact in the newest profile version. No model call. The profile changes when the suggestion is accepted. 404 when the profile does not exist or the subject is not an unnamed project of it; 409 name_already_decided when the same name was accepted or rejected before; 422 when the name looks like a secret. Only people may call it.',
+        params,
+        body: answerBody,
+        response: { 200: answerResponse, ...errors },
+      },
+    },
+    async (request, reply) => {
+      const { workspaceId, profileId } = request.params;
+      const { subjectId, name } = request.body;
+      const record = await service.getCanonicalCandidateProfile({
+        root: workspaceRoot(workspaceId),
+        profileId,
+      });
+      if (
+        record === undefined ||
+        !unnamedProjects(record.profile.facts).some((project) => project.subjectId === subjectId)
+      ) {
+        return reply
+          .code(404)
+          .send(apiError("not_found", "No such unnamed project in this career profile."));
+      }
+      if (containsSecretLikeContent(name)) {
+        return reply
+          .code(422)
+          .send(apiError("secret_like_content", "That looks like a key or a password."));
+      }
+      const change: FactSuggestionChange = {
+        kind: "add",
+        category: "project",
+        subjectId,
+        field: "name",
+        value: name,
+      };
+      const dedupeKey = factSuggestionDedupeKey(change);
+      const holder = await store.holderOfKey(workspaceId, profileId, dedupeKey);
+      if (holder !== undefined) {
+        if (holder.status === "pending") return reply.send({ suggestionId: holder.id });
+        return reply
+          .code(409)
+          .send(
+            apiError(
+              "name_already_decided",
+              "This name was accepted or rejected before for this profile.",
+            ),
+          );
+      }
+      const suggestion: FactSuggestion = {
+        schemaVersion: factSuggestionSchemaVersion,
+        id: newSuggestionId(),
+        profileId,
+        baseVersionId: `version-${record.profile.version}`,
+        change,
+        quote: name,
+        speaker: "candidate",
+        origin: { kind: "project-naming" },
+        dedupeKey,
+        status: "pending",
+        createdAt: now().toISOString(),
+      };
+      await store.insert(workspaceId, suggestion);
+      request.log.info(
+        { workspaceId, profileId, suggestionId: suggestion.id },
+        "project name answered",
+      );
+      return reply.send({ suggestionId: suggestion.id });
+    },
+  );
 
   app.post(
     projectNamesPath,

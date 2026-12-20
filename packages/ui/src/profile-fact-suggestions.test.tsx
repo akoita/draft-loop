@@ -23,8 +23,11 @@ import {
   projectNamesOutcomeMessage,
 } from "./profile-fact-suggestions-model.js";
 import {
+  normalizeProjectNameAnswerResult,
   normalizeProjectNamesResult,
   unnamedProjectCount,
+  unnamedProjectsOf,
+  validateProjectNameAnswerInput,
   validateProjectNamesInput,
 } from "./project-names-contract.js";
 
@@ -68,6 +71,7 @@ function state(overrides: Partial<ProfileFactSuggestionsState> = {}): ProfileFac
     accept: () => undefined,
     reject: () => undefined,
     nameProjects: undefined,
+    nameProject: undefined,
     ...overrides,
   };
 }
@@ -212,17 +216,38 @@ describe("suggested career profile updates", () => {
     ).toBeUndefined();
   });
 
+  const three = ["a", "b", "c"].map((subjectId) => ({
+    subjectId,
+    description: `project ${subjectId} described`,
+  }));
+
+  it("asks what each unnamed project is called, on a host that can save the answer", () => {
+    const html = renderToStaticMarkup(
+      <ProfileFactSuggestions
+        state={state({ suggestions: [], nameProject: () => undefined })}
+        facts={[role]}
+        unnamedProjects={three}
+      />,
+    );
+    expect(html).toContain("Name them yourself");
+    expect(html).toContain("project b described");
+    expect(html.match(/What do you call this project\?/gu)).toHaveLength(3);
+    expect(html).toContain("Save name");
+    // No lookup on this host: the button is not offered.
+    expect(html).not.toContain("Name my projects");
+  });
+
   it("offers to name the projects that have no name, on a host that can", () => {
     const naming = state({ suggestions: [], nameProjects: () => undefined });
     const html = renderToStaticMarkup(
-      <ProfileFactSuggestions state={naming} facts={[role]} unnamedProjects={3} />,
+      <ProfileFactSuggestions state={naming} facts={[role]} unnamedProjects={three} />,
     );
     expect(html).toContain("3 projects in your profile have no name");
     expect(html).toContain("Name my projects");
     // Nothing to name, or a host without the pass: no row.
     expect(
       renderToStaticMarkup(
-        <ProfileFactSuggestions state={naming} facts={[role]} unnamedProjects={0} />,
+        <ProfileFactSuggestions state={naming} facts={[role]} unnamedProjects={[]} />,
       ),
     ).toBe("");
     expect(
@@ -230,7 +255,7 @@ describe("suggested career profile updates", () => {
         <ProfileFactSuggestions
           state={state({ suggestions: [] })}
           facts={[role]}
-          unnamedProjects={3}
+          unnamedProjects={three}
         />,
       ),
     ).toBe("");
@@ -239,7 +264,13 @@ describe("suggested career profile updates", () => {
   it("does not offer the pass again while a name waits for each unnamed project", () => {
     const waiting = suggestion({
       id: "fsg_name0001",
-      change: { kind: "add", category: "project", field: "name", value: "Harbour Desk" },
+      change: {
+        kind: "add",
+        category: "project",
+        subjectId: "s-harbour",
+        field: "name",
+        value: "Harbour Desk",
+      },
       target: undefined,
       origin: { kind: "project-naming" },
     });
@@ -247,7 +278,7 @@ describe("suggested career profile updates", () => {
       <ProfileFactSuggestions
         state={state({ suggestions: [waiting], nameProjects: () => undefined })}
         facts={[role]}
-        unnamedProjects={1}
+        unnamedProjects={[{ subjectId: "s-harbour", description: "a booking service" }]}
       />,
     );
     expect(html).not.toContain("Name my projects");
@@ -278,6 +309,32 @@ describe("suggested career profile updates", () => {
     expect(outcome(0, 1, 5)).toContain("already suggested");
     expect(outcome(0, 0, 5)).toContain("do not say what these projects are called");
     expect(outcome(0, 0, 0)).toBe("Every project in your profile has a name.");
+    expect(
+      unnamedProjectsOf([
+        project("a", "stack", "Postgres"),
+        project("a", "project description", "a booking service"),
+      ]),
+    ).toEqual([{ subjectId: "a", description: "a booking service" }]);
+    expect(
+      validateProjectNameAnswerInput({
+        workspaceId: "w",
+        profileId: "p",
+        subjectId: "s",
+        name: " TideKit ",
+      }),
+    ).toEqual({ workspaceId: "w", profileId: "p", subjectId: "s", name: "TideKit" });
+    expect(
+      validateProjectNameAnswerInput({
+        workspaceId: "w",
+        profileId: "p",
+        subjectId: "s",
+        name: "x".repeat(81),
+      }),
+    ).toBeUndefined();
+    expect(normalizeProjectNameAnswerResult({ suggestionId: "fsg_name00001" })).toEqual({
+      suggestionId: "fsg_name00001",
+    });
+    expect(normalizeProjectNameAnswerResult({ suggestionId: "x" })).toBeUndefined();
     expect(validateProjectNamesInput({ workspaceId: "w", profileId: "p" })).toEqual({
       workspaceId: "w",
       profileId: "p",

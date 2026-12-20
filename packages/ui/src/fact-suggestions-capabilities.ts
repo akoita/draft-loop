@@ -8,7 +8,7 @@ import type {
   FactSuggestionAcceptResult,
   FactSuggestionListResult,
 } from "./fact-suggestions-contract.js";
-import type { ProjectNamesResult } from "./project-names-contract.js";
+import type { ProjectNameAnswerResult, ProjectNamesResult } from "./project-names-contract.js";
 
 export interface FactSuggestionCapabilities {
   readonly listFactSuggestions: (
@@ -30,6 +30,13 @@ export interface FactSuggestionCapabilities {
     workspaceId: string,
     profileId: string,
   ) => Promise<ProjectNamesResult>;
+  /** Files the name the person types for one unnamed project; absent on a host without it. */
+  readonly answerProjectName?: (
+    workspaceId: string,
+    profileId: string,
+    subjectId: string,
+    name: string,
+  ) => Promise<ProjectNameAnswerResult>;
 }
 
 export const factSuggestionCommands = [
@@ -70,6 +77,22 @@ export function createFactSuggestionCapabilities(
               await port.execute({
                 type: "project-names.suggest",
                 input: { workspaceId, profileId },
+              }),
+            ),
+        }
+      : {}),
+    ...(port.hasCapability("project-names.answer")
+      ? {
+          answerProjectName: async (
+            workspaceId: string,
+            profileId: string,
+            subjectId: string,
+            name: string,
+          ) =>
+            unwrap(
+              await port.execute({
+                type: "project-names.answer",
+                input: { workspaceId, profileId, subjectId, name },
               }),
             ),
         }

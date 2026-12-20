@@ -55,6 +55,8 @@ async function api(
     readonly profile?: boolean;
     readonly facts?: readonly unknown[];
     readonly store?: ReturnType<typeof createMemoryFactSuggestionStore>;
+    /** A body for the answers route; absent calls the naming pass. */
+    readonly answer?: unknown;
   } = {},
 ) {
   const store = overrides.store ?? createMemoryFactSuggestionStore();
@@ -79,7 +81,11 @@ async function api(
     now: () => new Date("2026-12-20T09:00:00.000Z"),
     ...(overrides.consents === null ? {} : { consents: overrides.consents ?? allowed }),
   } as unknown as ProjectNameRoutesOptions);
-  const response = await app.inject({ method: "POST", url });
+  const response = await app.inject({
+    method: "POST",
+    url: overrides.answer === undefined ? url : `${url}/answers`,
+    ...(overrides.answer === undefined ? {} : { payload: overrides.answer as never }),
+  });
   return { status: response.statusCode, body: response.json(), execute, store };
 }
 
@@ -171,5 +177,42 @@ describe("project names route", () => {
     expect(status).toBe(409);
     expect(body.error.code).toBe("cost_cap_reached");
     expect(await store.list("owner", { profileId: "profile-1", limit: 10 })).toEqual([]);
+  });
+
+  it("files the name a person types for an unnamed project, with no model call", async () => {
+    const answer = { subjectId: "subject-tides", name: " TideKit " };
+    const { status, body, store, execute } = await api({ answer });
+
+    expect(status).toBe(200);
+    expect(execute).not.toHaveBeenCalled();
+    const [filed] = await store.list("owner", { profileId: "profile-1", limit: 10 });
+    expect(body).toEqual({ suggestionId: filed?.id });
+    expect(filed).toMatchObject({
+      change: {
+        kind: "add",
+        category: "project",
+        subjectId: "subject-tides",
+        field: "name",
+        value: "TideKit",
+      },
+      quote: "TideKit",
+      speaker: "candidate",
+      origin: { kind: "project-naming" },
+      status: "pending",
+    });
+    // The same answer again returns the suggestion that waits.
+    await app?.close();
+    const again = await api({ answer, store });
+    expect(again.body).toEqual({ suggestionId: filed?.id });
+  });
+
+  it("refuses an answer for a subject that is not an unnamed project, and a secret", async () => {
+    const unknown = await api({ answer: { subjectId: "subject-other", name: "TideKit" } });
+    expect([unknown.status, unknown.body.error.code]).toEqual([404, "not_found"]);
+    await app?.close();
+    const secret = await api({
+      answer: { subjectId: "subject-tides", name: "sk-ant-api03-abcdefghijklmnopqrstuvwxyz012345" },
+    });
+    expect([secret.status, secret.body.error.code]).toEqual([422, "secret_like_content"]);
   });
 });

@@ -246,9 +246,13 @@ import {
   profileFreshnessInputKeys,
 } from "./profile-freshness-contract.js";
 import {
+  normalizeProjectNameAnswerResult,
   normalizeProjectNamesResult,
+  type ProjectNameAnswerInput,
+  type ProjectNameAnswerResult,
   type ProjectNamesInput,
   type ProjectNamesResult,
+  validateProjectNameAnswerInput,
   validateProjectNamesInput,
 } from "./project-names-contract.js";
 import { normalizeProviderRoutes } from "./provider-routes.js";
@@ -2700,6 +2704,7 @@ export interface BridgeCommandInputMap {
   "fact-suggestions.accept": FactSuggestionAcceptInput;
   "fact-suggestions.reject": FactSuggestionRejectInput;
   "project-names.suggest": ProjectNamesInput;
+  "project-names.answer": ProjectNameAnswerInput;
   "ledger.get": LedgerInput;
   "ledger.build": LedgerInput;
   "ledger.correct": LedgerCorrectInput;
@@ -2812,6 +2817,7 @@ export interface BridgeCommandOutputMap {
   "fact-suggestions.accept": FactSuggestionAcceptResult;
   "fact-suggestions.reject": FactSuggestionRejectResult;
   "project-names.suggest": ProjectNamesResult;
+  "project-names.answer": ProjectNameAnswerResult;
   "ledger.get": LedgerResult;
   "ledger.build": LedgerResult;
   "ledger.correct": LedgerResult;
@@ -5022,6 +5028,11 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
         type: "project-names.suggest",
         input: validateProjectNamesInput(command.input) ?? invalidInput(),
       };
+    case "project-names.answer":
+      return {
+        type: "project-names.answer",
+        input: validateProjectNameAnswerInput(command.input) ?? invalidInput(),
+      };
     case "ledger.get":
       return { type: "ledger.get", input: validateLedgerInput(command.input) ?? invalidInput() };
     case "ledger.build":
@@ -7157,6 +7168,8 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
       return normalizeFactSuggestionRejectResult(value) ?? invalidInput();
     case "project-names.suggest":
       return normalizeProjectNamesResult(value) ?? invalidInput();
+    case "project-names.answer":
+      return normalizeProjectNameAnswerResult(value) ?? invalidInput();
     case "ledger.get":
     case "ledger.build":
     case "ledger.correct":
