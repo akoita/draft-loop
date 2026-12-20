@@ -95,7 +95,6 @@ import { registerKnowledgeRoutes } from "./knowledge-routes.js";
 import { registerKnowledgeSourceFileRoutes } from "./knowledge-source-file-routes.js";
 import { registerLedgerContradictionRoutes } from "./ledger-contradiction-routes.js";
 import { type AccomplishmentLedgers, ledgersOf, registerLedgerRoutes } from "./ledger-routes.js";
-
 import { type LegalPublisher, registerLegalPages } from "./legal-pages.js";
 import {
   createMemoryLiveVoiceUsage,
@@ -133,6 +132,7 @@ import {
   type ProfileDerivations,
   registerProfileRoutes,
 } from "./profile-routes.js";
+import { registerProjectNameRoutes } from "./project-name-routes.js";
 import { type PublicSiteOptions, registerPublicSite } from "./public-site.js";
 import { type RateLimits, registerRateLimit } from "./rate-limit.js";
 import { registerRecordAccess } from "./record-access.js";
@@ -1038,6 +1038,22 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
           ? {}
           : { researchBriefs: application.researchBriefs }),
       });
+      if (application.factSuggestions !== undefined) {
+        registerProjectNameRoutes(app, {
+          service: application.service,
+          workspaceRoot: application.workspaceRoot,
+          store: application.factSuggestions,
+          material: {
+            get route() {
+              return interview.route;
+            },
+            get allowProviderData() {
+              return interview.allowProviderData;
+            },
+          },
+          ...(application.consents === undefined ? {} : { consents: application.consents }),
+        });
+      }
       if (application.accomplishmentLedgers !== undefined) {
         registerReviewAdditionRoutes(app, {
           service: application.service,

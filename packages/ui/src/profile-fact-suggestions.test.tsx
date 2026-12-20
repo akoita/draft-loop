@@ -20,7 +20,13 @@ import {
   acceptOutcomeMessage,
   editedChange,
   factSuggestionCard,
+  projectNamesOutcomeMessage,
 } from "./profile-fact-suggestions-model.js";
+import {
+  normalizeProjectNamesResult,
+  unnamedProjectCount,
+  validateProjectNamesInput,
+} from "./project-names-contract.js";
 
 const provenance = {
   storeId: "store-1",
@@ -61,6 +67,7 @@ function state(overrides: Partial<ProfileFactSuggestionsState> = {}): ProfileFac
     busy: false,
     accept: () => undefined,
     reject: () => undefined,
+    nameProjects: undefined,
     ...overrides,
   };
 }
@@ -205,6 +212,85 @@ describe("suggested career profile updates", () => {
     ).toBeUndefined();
   });
 
+  it("offers to name the projects that have no name, on a host that can", () => {
+    const naming = state({ suggestions: [], nameProjects: () => undefined });
+    const html = renderToStaticMarkup(
+      <ProfileFactSuggestions state={naming} facts={[role]} unnamedProjects={3} />,
+    );
+    expect(html).toContain("3 projects in your profile have no name");
+    expect(html).toContain("Name my projects");
+    // Nothing to name, or a host without the pass: no row.
+    expect(
+      renderToStaticMarkup(
+        <ProfileFactSuggestions state={naming} facts={[role]} unnamedProjects={0} />,
+      ),
+    ).toBe("");
+    expect(
+      renderToStaticMarkup(
+        <ProfileFactSuggestions
+          state={state({ suggestions: [] })}
+          facts={[role]}
+          unnamedProjects={3}
+        />,
+      ),
+    ).toBe("");
+  });
+
+  it("does not offer the pass again while a name waits for each unnamed project", () => {
+    const waiting = suggestion({
+      id: "fsg_name0001",
+      change: { kind: "add", category: "project", field: "name", value: "Harbour Desk" },
+      target: undefined,
+      origin: { kind: "project-naming" },
+    });
+    const html = renderToStaticMarkup(
+      <ProfileFactSuggestions
+        state={state({ suggestions: [waiting], nameProjects: () => undefined })}
+        facts={[role]}
+        unnamedProjects={1}
+      />,
+    );
+    expect(html).not.toContain("Name my projects");
+    expect(html).toContain("Your own description of this project");
+  });
+
+  it("counts unnamed projects and words the pass's outcome", () => {
+    const project = (subjectId: string, field: string, value: string) => ({
+      category: "project",
+      subjectId,
+      field,
+      value,
+    });
+    expect(
+      unnamedProjectCount([
+        project("a", "description", "a booking service"),
+        project("a", "stack", "Postgres"),
+        project("b", "description", "a tide table reader"),
+        project("b", "name", "TideKit"),
+        { category: "achievement", subjectId: "c", field: "achievement", value: "shipped" },
+      ]),
+    ).toBe(1);
+    const outcome = (suggested: number, alreadySuggested: number, unnamedProjects: number) =>
+      projectNamesOutcomeMessage({ suggested, alreadySuggested, unnamedProjects });
+    expect(outcome(2, 0, 5)).toBe(
+      "Redakloop found 2 project names in your documents. Check them below.",
+    );
+    expect(outcome(0, 1, 5)).toContain("already suggested");
+    expect(outcome(0, 0, 5)).toContain("do not say what these projects are called");
+    expect(outcome(0, 0, 0)).toBe("Every project in your profile has a name.");
+    expect(validateProjectNamesInput({ workspaceId: "w", profileId: "p" })).toEqual({
+      workspaceId: "w",
+      profileId: "p",
+    });
+    expect(
+      validateProjectNamesInput({ workspaceId: "w", profileId: "p", extra: 1 }),
+    ).toBeUndefined();
+    expect(
+      normalizeProjectNamesResult({ unnamedProjects: 5, suggested: 2, alreadySuggested: 0 }),
+    ).toEqual({ unnamedProjects: 5, suggested: 2, alreadySuggested: 0 });
+    expect(normalizeProjectNamesResult({ suggested: 2 })).toBeUndefined();
+  });
+
   it("offers the capabilities only when the host serves all three commands", async () => {
     const executed: unknown[] = [];
     const port = (capabilities: readonly string[]): CapabilityPort =>
@@ -227,6 +313,18 @@ describe("suggested career profile updates", () => {
       port(["fact-suggestions.list", "fact-suggestions.accept", "fact-suggestions.reject"]),
       unwrap as never,
     );
+    expect(capabilities?.suggestProjectNames).toBeUndefined();
+    expect(
+      createFactSuggestionCapabilities(
+        port([
+          "fact-suggestions.list",
+          "fact-suggestions.accept",
+          "fact-suggestions.reject",
+          "project-names.suggest",
+        ]),
+        unwrap as never,
+      )?.suggestProjectNames,
+    ).toBeDefined();
     await capabilities?.rejectFactSuggestion("w", "p", "fsg_correct001");
     expect(executed).toEqual([
       {

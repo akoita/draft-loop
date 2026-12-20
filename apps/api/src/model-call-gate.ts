@@ -38,6 +38,7 @@ const meteredRoutes: ReadonlyArray<{
     method: "POST",
     url: "/v1/workspaces/:workspaceId/profiles/:profileId/ledger/contradictions",
   },
+  { method: "POST", url: "/v1/workspaces/:workspaceId/profiles/:profileId/project-names" },
 ];
 
 type MeteredRequest = Pick<FastifyRequest, "method" | "routeOptions" | "body">;

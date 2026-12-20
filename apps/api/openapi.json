@@ -8752,7 +8752,8 @@
                         "critic-question",
                         "unconfirmed-fact",
                         "agent",
-                        "career-interview"
+                        "career-interview",
+                        "project-naming"
                       ]
                     },
                     "applicationId": {
@@ -23829,7 +23830,8 @@
                         "critic-question",
                         "unconfirmed-fact",
                         "agent",
-                        "career-interview"
+                        "career-interview",
+                        "project-naming"
                       ]
                     },
                     "applicationId": {
@@ -44433,6 +44435,189 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApplicationMaterialDraft"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspaces/{workspaceId}/profiles/{profileId}/project-names": {
+      "post": {
+        "summary": "Suggest names for the projects a career profile does not name",
+        "description": "Makes one model call over the candidate's own quoted passages of each project that has no name fact in the newest profile version, at most 60 projects and 3,000 characters a project. A name is kept only when it occurs word for word in a passage of its project. Each one is filed as a pending suggested update that adds a project fact with the field \"name\"; the profile changes only when a person accepts it. A profile with every project named makes no call. Counted in the plan's model calls per day. 404 when the profile does not exist; 409 consent_required without the consent to send material to Anthropic; 409 cost_cap_reached when the call could pass US$0.25; 503 when no model is configured or model calls are paused. Only people may call it.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "profileId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "profileVersion": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The profile version that was read."
+                    },
+                    "unnamedProjects": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Projects with no name fact in that version."
+                    },
+                    "readProjects": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Unnamed projects the call read."
+                    },
+                    "suggested": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Names filed as new suggested updates."
+                    },
+                    "alreadySuggested": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Names found that were suggested before, pending or decided."
+                    },
+                    "model": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "provider": {
+                              "type": "string"
+                            },
+                            "model": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "provider",
+                            "model"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "promptVersion": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "costUsd": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "profileVersion",
+                    "unnamedProjects",
+                    "readProjects",
+                    "suggested",
+                    "alreadySuggested",
+                    "model",
+                    "promptVersion",
+                    "costUsd"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }

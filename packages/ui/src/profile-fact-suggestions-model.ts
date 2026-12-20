@@ -1,4 +1,4 @@
-import { t } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
 /**
  * What a Suggested updates card shows (#3069): the change's before and after, who said the quote
  * and where it came from. Pure functions, so the card's wording is tested without rendering.
@@ -13,6 +13,7 @@ import type { FactSuggestionView } from "./fact-suggestions-contract.js";
 import { formatDate } from "./locale-format.js";
 import { factUsageLevelLabels } from "./profile-fact-usage.js";
 import { humanizeProfileCategory, humanizeProfileFieldLabel } from "./profile-presentation.js";
+import type { ProjectNamesResult } from "./project-names-contract.js";
 
 export interface FactSuggestionCardView {
   readonly id: string;
@@ -62,6 +63,8 @@ function originLabel(origin: FactSuggestionView["origin"]): string {
       return t`An agent you connected`;
     case "career-interview":
       return t`Your career interview`;
+    case "project-naming":
+      return t`Your own description of this project`;
   }
 }
 
@@ -158,4 +161,21 @@ export function acceptOutcomeMessage(applied: number, stale: number): string {
       : t`Those facts changed first, so the suggestions no longer apply.`;
   }
   return t`Accepted ${applied}. ${stale} no longer applied because the fact changed first.`;
+}
+
+/** What the page says after "Name my projects", from the pass's counts. */
+export function projectNamesOutcomeMessage(result: ProjectNamesResult): string {
+  const { suggested, alreadySuggested, unnamedProjects } = result;
+  if (suggested > 0) {
+    return plural(suggested, {
+      one: "Redakloop found # project name in your documents. Check it below.",
+      other: "Redakloop found # project names in your documents. Check them below.",
+    });
+  }
+  if (alreadySuggested > 0) {
+    return t`The names your documents give were already suggested. No new name was found.`;
+  }
+  return unnamedProjects === 0
+    ? t`Every project in your profile has a name.`
+    : t`Your documents do not say what these projects are called. Nothing changed.`;
 }
