@@ -139,7 +139,8 @@ The same setting restores a dated role the draft leaves out of Experience
 (`packages/application/src/author-role-restore.ts`), before the entries are
 added. The role line states title, employer and dates from the reviewed
 profile, sits in career order, and cites the candidate's sources of those
-facts. A role whose facts carry no source keeps its blocking finding.
+facts. A title the profile holds as a narrated sentence is left out of the
+line. A role whose facts carry no source keeps its blocking finding.
 
 It also writes a required Education, Skills, Certifications or Languages
 section the draft lacks (`packages/application/src/author-section-restore.ts`),
