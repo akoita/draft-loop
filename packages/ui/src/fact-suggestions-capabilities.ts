@@ -8,6 +8,7 @@ import type {
   FactSuggestionAcceptResult,
   FactSuggestionListResult,
 } from "./fact-suggestions-contract.js";
+import type { ProjectNamesResult } from "./project-names-contract.js";
 
 export interface FactSuggestionCapabilities {
   readonly listFactSuggestions: (
@@ -24,6 +25,11 @@ export interface FactSuggestionCapabilities {
     profileId: string,
     suggestionId: string,
   ) => Promise<void>;
+  /** One pass that suggests a name for each unnamed project; absent on a host without it. */
+  readonly suggestProjectNames?: (
+    workspaceId: string,
+    profileId: string,
+  ) => Promise<ProjectNamesResult>;
 }
 
 export const factSuggestionCommands = [
@@ -57,5 +63,16 @@ export function createFactSuggestionCapabilities(
         }),
       );
     },
+    ...(port.hasCapability("project-names.suggest")
+      ? {
+          suggestProjectNames: async (workspaceId: string, profileId: string) =>
+            unwrap(
+              await port.execute({
+                type: "project-names.suggest",
+                input: { workspaceId, profileId },
+              }),
+            ),
+        }
+      : {}),
   };
 }

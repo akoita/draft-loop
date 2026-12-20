@@ -245,6 +245,12 @@ import {
   type ProfileFreshnessResult,
   profileFreshnessInputKeys,
 } from "./profile-freshness-contract.js";
+import {
+  normalizeProjectNamesResult,
+  type ProjectNamesInput,
+  type ProjectNamesResult,
+  validateProjectNamesInput,
+} from "./project-names-contract.js";
 import { normalizeProviderRoutes } from "./provider-routes.js";
 import { maximumRevisionDirectionLength } from "./revision-direction.js";
 import { normalizeRunApplicationPlan } from "./run-application-plan.js";
@@ -2693,6 +2699,7 @@ export interface BridgeCommandInputMap {
   "fact-suggestions.list": FactSuggestionListInput;
   "fact-suggestions.accept": FactSuggestionAcceptInput;
   "fact-suggestions.reject": FactSuggestionRejectInput;
+  "project-names.suggest": ProjectNamesInput;
   "ledger.get": LedgerInput;
   "ledger.build": LedgerInput;
   "ledger.correct": LedgerCorrectInput;
@@ -2804,6 +2811,7 @@ export interface BridgeCommandOutputMap {
   "fact-suggestions.list": FactSuggestionListResult;
   "fact-suggestions.accept": FactSuggestionAcceptResult;
   "fact-suggestions.reject": FactSuggestionRejectResult;
+  "project-names.suggest": ProjectNamesResult;
   "ledger.get": LedgerResult;
   "ledger.build": LedgerResult;
   "ledger.correct": LedgerResult;
@@ -5009,6 +5017,11 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
         type: "fact-suggestions.reject",
         input: validateFactSuggestionRejectInput(command.input) ?? invalidInput(),
       };
+    case "project-names.suggest":
+      return {
+        type: "project-names.suggest",
+        input: validateProjectNamesInput(command.input) ?? invalidInput(),
+      };
     case "ledger.get":
       return { type: "ledger.get", input: validateLedgerInput(command.input) ?? invalidInput() };
     case "ledger.build":
@@ -7142,6 +7155,8 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
       return normalizeFactSuggestionAcceptResult(value) ?? invalidInput();
     case "fact-suggestions.reject":
       return normalizeFactSuggestionRejectResult(value) ?? invalidInput();
+    case "project-names.suggest":
+      return normalizeProjectNamesResult(value) ?? invalidInput();
     case "ledger.get":
     case "ledger.build":
     case "ledger.correct":

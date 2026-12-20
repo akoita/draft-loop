@@ -1045,6 +1045,10 @@ msgstr ""
 msgid "{sources} ({characters} characters)"
 msgstr ""
 
+#: packages/ui/src/profile-fact-suggestions-model.ts
+msgid "{suggested, plural, one {Redakloop found # project name in your documents. Check it below.} other {Redakloop found # project names in your documents. Check them below.}}"
+msgstr ""
+
 #: packages/ui/src/run-requirement-evidence.tsx
 msgid "{supported} of {total, plural, one {# requirement} other {# requirements}} with evidence"
 msgstr ""
@@ -1059,6 +1063,10 @@ msgstr ""
 
 #: apps/web/src/evidence-advanced.tsx
 msgid "{total, plural, one {# private-section rule} other {# private-section rules}}"
+msgstr ""
+
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "{unnamedProjects, plural, one {# project in your profile has no name, so a CV cannot give it a heading. Redakloop can look for the name in your own documents and suggest it here.} other {# projects in your profile have no name, so a CV cannot give them a heading. Redakloop can look for the names in your own documents and suggest them here.}}"
 msgstr ""
 
 #: packages/ui/src/run-cost.ts
@@ -4172,6 +4180,10 @@ msgstr ""
 msgid "Every folded section starts open, so nothing is a click away."
 msgstr ""
 
+#: packages/ui/src/profile-fact-suggestions-model.ts
+msgid "Every project in your profile has a name."
+msgstr ""
+
 #. placeholder {0}: reading.sentences.length
 #: packages/ui/src/opportunity-job-reading-view.tsx
 msgid "Every sentence of the job text, by kind ({0})"
@@ -6349,6 +6361,10 @@ msgstr ""
 
 #: packages/ui/src/home.tsx
 msgid "Name it"
+msgstr ""
+
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "Name my projects"
 msgstr ""
 
 #: packages/ui/src/new-application-model.ts
@@ -11511,6 +11527,10 @@ msgstr ""
 msgid "The more cautious reading: nothing in your evidence settles it."
 msgstr ""
 
+#: packages/ui/src/profile-fact-suggestions-model.ts
+msgid "The names your documents give were already suggested. No new name was found."
+msgstr ""
+
 #: packages/ui/src/review-end-box.ts
 msgid "The newest version was never checked"
 msgstr ""
@@ -11619,6 +11639,10 @@ msgstr ""
 
 #: packages/ui/src/model-profile-picker-state.ts
 msgid "The profile pair could not be applied. Your draft is unchanged."
+msgstr ""
+
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "The project names could not be looked up. Nothing changed. Try again."
 msgstr ""
 
 #: packages/ui/src/app.tsx
@@ -13788,6 +13812,10 @@ msgstr ""
 
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Your documents could not be opened. Open their store under Advanced options below."
+msgstr ""
+
+#: packages/ui/src/profile-fact-suggestions-model.ts
+msgid "Your documents do not say what these projects are called. Nothing changed."
 msgstr ""
 
 #: packages/ui/src/review-end-box-view.tsx

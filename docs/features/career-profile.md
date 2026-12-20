@@ -69,6 +69,11 @@ who said it and where; Home's career card counts the ones waiting. Accept,
 edit the value and accept, or reject each one. The box waits while the page
 has unsaved edits, because accepting saves a new version.
 
+When projects in your profile have no name, the box says how many and offers
+**Name my projects**. Redakloop reads your own descriptions of those projects
+once and suggests each name it finds there, word for word. A project your
+documents do not name gets no suggestion.
+
 An agent you connect can suggest updates too, with the **Suggest profile
 updates** scope. It reads your reviewed profile without the facts you marked
 never-say, and its suggestions wait in the same box. Only you decide

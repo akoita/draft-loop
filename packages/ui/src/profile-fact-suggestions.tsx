@@ -1,4 +1,4 @@
-import { t } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
 /**
  * The Suggested updates box on the career profile (#3069): one card per pending suggestion, with
  * the fact before and after, the quote, who said it and where it came from. The person accepts,
@@ -15,6 +15,7 @@ import {
   editedChange,
   type FactSuggestionCardView,
   factSuggestionCard,
+  projectNamesOutcomeMessage,
 } from "./profile-fact-suggestions-model.js";
 
 export interface ProfileFactSuggestionsState {
@@ -26,6 +27,8 @@ export interface ProfileFactSuggestionsState {
   readonly busy: boolean;
   readonly accept: (items: readonly FactSuggestionAcceptItem[]) => void;
   readonly reject: (suggestionId: string) => void;
+  /** Starts the pass that suggests project names; undefined on a host without it. */
+  readonly nameProjects: (() => void) | undefined;
 }
 
 /**
@@ -119,7 +122,33 @@ export function useProfileFactSuggestions(
     [capabilities, workspaceId, profileId],
   );
 
-  return { suggestions, pending, problem, message, busy, accept, reject };
+  const suggestProjectNames = capabilities?.suggestProjectNames;
+  const nameProjects = useCallback(() => {
+    if (suggestProjectNames === undefined || profileId === null) return;
+    setBusy(true);
+    setProblem(undefined);
+    setMessage(undefined);
+    suggestProjectNames(workspaceId, profileId)
+      .then(
+        (result) => setMessage(projectNamesOutcomeMessage(result)),
+        () => setProblem(t`The project names could not be looked up. Nothing changed. Try again.`),
+      )
+      .finally(() => {
+        setBusy(false);
+        setEpoch((value) => value + 1);
+      });
+  }, [suggestProjectNames, workspaceId, profileId]);
+
+  return {
+    suggestions,
+    pending,
+    problem,
+    message,
+    busy,
+    accept,
+    reject,
+    nameProjects: suggestProjectNames === undefined ? undefined : nameProjects,
+  };
 }
 
 function SuggestionCard({
@@ -235,6 +264,8 @@ export interface ProfileFactSuggestionsProps {
   /** True while the page has unsaved edits or is busy: deciding would save a new version. */
   readonly disabled?: boolean;
   readonly locale?: string;
+  /** Projects of the version on screen that have no name; the naming row shows above zero. */
+  readonly unnamedProjects?: number;
 }
 
 export function ProfileFactSuggestions({
@@ -242,10 +273,21 @@ export function ProfileFactSuggestions({
   facts,
   disabled = false,
   locale,
+  unnamedProjects = 0,
 }: ProfileFactSuggestionsProps) {
   const id = useId();
   const suggestions = state.suggestions ?? [];
-  if (suggestions.length === 0 && state.problem === undefined && state.message === undefined) {
+  // A name already waiting below is decided there, not looked up again.
+  const namesWaiting = suggestions.filter(
+    ({ change }) => change.kind === "add" && change.category === "project",
+  ).length;
+  const offerNaming = state.nameProjects !== undefined && unnamedProjects > namesWaiting;
+  if (
+    suggestions.length === 0 &&
+    state.problem === undefined &&
+    state.message === undefined &&
+    !offerNaming
+  ) {
     return null;
   }
   return (
@@ -267,6 +309,25 @@ export function ProfileFactSuggestions({
       <p className="profile-suggestions-message" role="status" aria-live="polite">
         {state.message ?? ""}
       </p>
+      {offerNaming ? (
+        <div className="profile-suggestions-naming">
+          <p className="muted">
+            {plural(unnamedProjects, {
+              one: "# project in your profile has no name, so a CV cannot give it a heading. Redakloop can look for the name in your own documents and suggest it here.",
+              other:
+                "# projects in your profile have no name, so a CV cannot give them a heading. Redakloop can look for the names in your own documents and suggest them here.",
+            })}
+          </p>
+          <button
+            type="button"
+            className="button button-outline"
+            disabled={state.busy || disabled}
+            onClick={() => state.nameProjects?.()}
+          >
+            {t`Name my projects`}
+          </button>
+        </div>
+      ) : null}
       {disabled && suggestions.length > 0 ? (
         <p className="muted">{t`Save or discard your edits first; accepting saves a new version.`}</p>
       ) : null}

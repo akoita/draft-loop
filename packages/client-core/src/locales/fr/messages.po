@@ -1039,6 +1039,10 @@ msgstr "{shown}, et le modèle que vous avez choisi."
 msgid "{sources} ({characters} characters)"
 msgstr "{sources} ({characters} caractères)"
 
+#: packages/ui/src/profile-fact-suggestions-model.ts
+msgid "{suggested, plural, one {Redakloop found # project name in your documents. Check it below.} other {Redakloop found # project names in your documents. Check them below.}}"
+msgstr "{suggested, plural, one {Redakloop a trouvé # nom de projet dans vos documents. Vérifiez-le ci-dessous.} other {Redakloop a trouvé # noms de projet dans vos documents. Vérifiez-les ci-dessous.}}"
+
 #: packages/ui/src/run-requirement-evidence.tsx
 msgid "{supported} of {total, plural, one {# requirement} other {# requirements}} with evidence"
 msgstr "{supported} sur {total, plural, one {# exigence} other {# exigences}} avec des preuves"
@@ -1054,6 +1058,10 @@ msgstr "Niveau {tierLabel} · {profiles} · {roleStatus}"
 #: apps/web/src/evidence-advanced.tsx
 msgid "{total, plural, one {# private-section rule} other {# private-section rules}}"
 msgstr "{total, plural, one {# règle de section privée} other {# règles de sections privées}}"
+
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "{unnamedProjects, plural, one {# project in your profile has no name, so a CV cannot give it a heading. Redakloop can look for the name in your own documents and suggest it here.} other {# projects in your profile have no name, so a CV cannot give them a heading. Redakloop can look for the names in your own documents and suggest them here.}}"
+msgstr "{unnamedProjects, plural, one {# projet de votre profil n'a pas de nom : un CV ne peut donc pas lui donner de titre. Redakloop peut chercher ce nom dans vos propres documents et le proposer ici.} other {# projets de votre profil n'ont pas de nom : un CV ne peut donc pas leur donner de titre. Redakloop peut chercher ces noms dans vos propres documents et les proposer ici.}}"
 
 #: packages/ui/src/run-cost.ts
 msgid "{unpriced, plural, one {# model call has no recorded price, from a subscription session or a model without catalog rates.} other {# model calls have no recorded price, from a subscription session or a model without catalog rates.}}"
@@ -4166,6 +4174,10 @@ msgstr "Tous les faits ont été retirés de ce brouillon. Restaurez-en au moins
 msgid "Every folded section starts open, so nothing is a click away."
 msgstr "Chaque section repliée s’ouvre d’emblée : rien n’est caché derrière un clic."
 
+#: packages/ui/src/profile-fact-suggestions-model.ts
+msgid "Every project in your profile has a name."
+msgstr "Chaque projet de votre profil a un nom."
+
 #. placeholder {0}: reading.sentences.length
 #: packages/ui/src/opportunity-job-reading-view.tsx
 msgid "Every sentence of the job text, by kind ({0})"
@@ -6345,6 +6357,10 @@ msgstr "Indiquez au moins une technologie."
 #: packages/ui/src/home.tsx
 msgid "Name it"
 msgstr "Nommez-la"
+
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "Name my projects"
+msgstr "Nommer mes projets"
 
 #: packages/ui/src/new-application-model.ts
 msgid "Name the application, for example a company and role."
@@ -11506,6 +11522,10 @@ msgstr "Les modèles ont été enregistrés, mais la paire de profils enregistr�
 msgid "The more cautious reading: nothing in your evidence settles it."
 msgstr "La lecture la plus prudente : rien dans vos justificatifs ne tranche."
 
+#: packages/ui/src/profile-fact-suggestions-model.ts
+msgid "The names your documents give were already suggested. No new name was found."
+msgstr "Les noms que donnent vos documents ont déjà été proposés. Aucun nouveau nom n'a été trouvé."
+
 #: packages/ui/src/review-end-box.ts
 msgid "The newest version was never checked"
 msgstr "La dernière version n’a jamais été vérifiée"
@@ -11615,6 +11635,10 @@ msgstr "La paire de profils n’a pas pu être appliquée : {0}"
 #: packages/ui/src/model-profile-picker-state.ts
 msgid "The profile pair could not be applied. Your draft is unchanged."
 msgstr "La paire de profils n’a pas pu être appliquée. Votre brouillon est inchangé."
+
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "The project names could not be looked up. Nothing changed. Try again."
+msgstr "La recherche des noms de projet a échoué. Rien n'a changé. Réessayez."
 
 #: packages/ui/src/app.tsx
 msgid "The provider could not be reached."
@@ -13784,6 +13808,10 @@ msgstr "Vos documents sont enregistrés. Redakloop les lit et liste les faits tr
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Your documents could not be opened. Open their store under Advanced options below."
 msgstr "Vos documents n’ont pas pu être ouverts. Ouvrez leur stockage dans Options avancées ci-dessous."
+
+#: packages/ui/src/profile-fact-suggestions-model.ts
+msgid "Your documents do not say what these projects are called. Nothing changed."
+msgstr "Vos documents ne disent pas comment ces projets s'appellent. Rien n'a changé."
 
 #: packages/ui/src/review-end-box-view.tsx
 msgid "Your documents don't show it yet."
