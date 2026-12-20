@@ -66,7 +66,8 @@ no model call; a reviewed profile stays reviewed. Rejecting keeps the same
 change from being suggested again. The page's **Suggested updates** box
 shows one card per suggestion, with the fact now and as suggested, the quote,
 who said it and where; Home's career card counts the ones waiting. Accept,
-edit the value and accept, or reject each one. The box waits while the page
+edit the value and accept, or reject each one. With two or more waiting,
+**Accept all as suggested** accepts up to 50 at once. The box waits while the page
 has unsaved edits, because accepting saves a new version.
 
 When projects in your profile have no name, the box says how many and offers
