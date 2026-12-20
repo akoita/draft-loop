@@ -1058,7 +1058,7 @@ export interface ApiSchemas {
       readonly quote: string;
       readonly speaker: "candidate" | "coach" | "agent" | "system";
       readonly origin: {
-        readonly kind: "review-edit" | "critic-question" | "unconfirmed-fact" | "agent" | "career-interview";
+        readonly kind: "review-edit" | "critic-question" | "unconfirmed-fact" | "agent" | "career-interview" | "project-naming";
         readonly applicationId?: string;
         readonly runId?: string;
         readonly round?: number;
@@ -4108,6 +4108,25 @@ export interface ApiOperations {
       readonly applicationId: string;
     };
     readonly response: ApiSchemas["ApplicationMaterialDraft"];
+  };
+  "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/project-names": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly profileId: string;
+    };
+    readonly response: {
+      readonly profileVersion: number;
+      readonly unnamedProjects: number;
+      readonly readProjects: number;
+      readonly suggested: number;
+      readonly alreadySuggested: number;
+      readonly model: {
+        readonly provider: string;
+        readonly model: string;
+      } | null;
+      readonly promptVersion: string | null;
+      readonly costUsd: number;
+    };
   };
   "PUT /v1/workspaces/{workspaceId}/runs/{runId}/additions/{additionId}": {
     readonly path: {

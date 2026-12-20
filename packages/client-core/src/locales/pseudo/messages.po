@@ -13903,6 +13903,10 @@ msgstr ""
 msgid "Your other applications: {names}."
 msgstr ""
 
+#: packages/ui/src/profile-fact-suggestions-model.ts
+msgid "Your own description of this project"
+msgstr ""
+
 #: packages/ui/src/cover-letter-annotated-screen.tsx
 msgid "Your paragraph {mine}"
 msgstr ""

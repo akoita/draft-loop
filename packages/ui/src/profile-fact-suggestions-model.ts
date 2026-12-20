@@ -62,6 +62,8 @@ function originLabel(origin: FactSuggestionView["origin"]): string {
       return t`An agent you connected`;
     case "career-interview":
       return t`Your career interview`;
+    case "project-naming":
+      return t`Your own description of this project`;
   }
 }
 

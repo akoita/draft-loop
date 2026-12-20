@@ -50,6 +50,8 @@ export const factSuggestionOriginKinds = [
   "agent",
   /** A confirmed career interview topic. */
   "career-interview",
+  /** A project's name found in the candidate's own passages about it. */
+  "project-naming",
 ] as const;
 export type FactSuggestionOriginKind = (typeof factSuggestionOriginKinds)[number];
 

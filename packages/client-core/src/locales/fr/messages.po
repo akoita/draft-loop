@@ -13898,6 +13898,10 @@ msgstr "Vos autres candidatures : {names}, et {rest}."
 msgid "Your other applications: {names}."
 msgstr "Vos autres candidatures : {names}."
 
+#: packages/ui/src/profile-fact-suggestions-model.ts
+msgid "Your own description of this project"
+msgstr "Votre propre description de ce projet"
+
 #: packages/ui/src/cover-letter-annotated-screen.tsx
 msgid "Your paragraph {mine}"
 msgstr "Votre paragraphe {mine}"

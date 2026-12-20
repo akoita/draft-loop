@@ -161,6 +161,7 @@ sensitivity decides what may reach a model provider.
 | API    | `GET`/`PUT /v1/workspaces/{id}/fact-usage`                                 |
 | API    | `GET .../profiles/{profileId}/suggestions`, `POST .../suggestions/accept`  |
 | API    | `POST .../suggestions/{suggestionId}/reject`                               |
+| API    | `POST .../profiles/{profileId}/project-names` (hosted only)                |
 | API    | `GET .../agent-profile`, `GET`/`POST .../agent-profile/suggestions`        |
 | API    | `POST`/`GET .../profiles/{profileId}/ledger` (hosted only)                 |
 | API    | `POST .../profiles/{profileId}/ledger/corrections` (hosted only)           |
@@ -209,6 +210,16 @@ sensitivity decides what may reach a model provider.
   when the list is priced above it. **Kill switch:** the global model call
   switch, or a plan override of `modelCallsPerDay`. It needs the consent to
   send material to Anthropic, and only people may call it.
+- `POST .../project-names` suggests a name for each project the newest
+  profile version does not name. It makes one call, with thinking off, to
+  `claude-haiku-5-5` over the candidate's own quoted passages of those
+  projects, at most 60 projects and 3,000 characters a project. A name is
+  kept only when it occurs word for word in a passage of its project, and is
+  filed as a suggested update that adds a `name` fact; nothing changes until a
+  person accepts it. **Limit:** the plan's model calls per day. **Cost cap:**
+  US$0.25 a pass. **Kill switch:** the global model call switch, or a plan
+  override of `modelCallsPerDay`. It needs the consent to send material to
+  Anthropic, and only people may call it.
 - `POST .../ledger/corrections` saves the candidate's corrections as the next
   ledger version, with no model call: a field in their own words, an entry
   marked wrong, or a usage level. It names the version it corrects and

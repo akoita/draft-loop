@@ -13904,6 +13904,10 @@ msgstr "Your other applications: {names}, and {rest}."
 msgid "Your other applications: {names}."
 msgstr "Your other applications: {names}."
 
+#: packages/ui/src/profile-fact-suggestions-model.ts
+msgid "Your own description of this project"
+msgstr "Your own description of this project"
+
 #: packages/ui/src/cover-letter-annotated-screen.tsx
 msgid "Your paragraph {mine}"
 msgstr "Your paragraph {mine}"
