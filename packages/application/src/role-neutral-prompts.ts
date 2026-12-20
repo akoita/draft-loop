@@ -2,7 +2,7 @@
  * Role-neutral wording for the model instructions (#3090, rollup #3086). The rules stay the
  * same; only their examples change, so a nurse, a salesperson or an electrician reads as
  * naturally as an engineer. Used from `cli-author-v21`, `cli-critic-v12` and
- * `canonical-candidate-profile-extraction-v10`; older versions keep their exact text.
+ * `canonical-candidate-profile-extraction-v10` and later; older versions keep their exact text.
  */
 
 /** Replace one passage of a pinned prompt, failing loudly when the passage is gone. */

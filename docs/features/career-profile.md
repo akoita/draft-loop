@@ -23,7 +23,9 @@ On every server: self-hosted, hosted and the desktop client over it.
    A worker reads the selected evidence and saves a new
    draft version; you can cancel it while it runs. When it ends, the page
    says how many sources it reused and extracted, and what its model calls
-   used: calls, tokens and an estimated cost.
+   used: calls, tokens and an estimated cost. When a source says what a
+   project is called, the profile keeps that name as its own fact, word for
+   word, and a CV's Projects section uses it as the project's heading.
 3. Edit facts, then set each fact's or section's **usage**: on your CV, only
    in interview answers, or never. A fact with no level takes its section's,
    and otherwise may be used on a CV. Pay and reasons for leaving go in the
