@@ -214,6 +214,8 @@ export function fillMissingSelectionEntries(
   const homeless: SelectionFill[] = [];
   const hasProjects = artifact.sections.some(({ kind }) => kind === "projects");
   const skipped = new Map<string, SelectionFillSkipReason>();
+  // Bullets per series of the section the app writes: a named project, else the unnamed lines.
+  const written = new Map<string, number>();
   for (const fill of fills) {
     if (carried.has(fill.id) || existing.has(blockId(fill.id))) continue;
     if (fill.action.value.trim() === "") continue;
@@ -236,10 +238,20 @@ export function fillMissingSelectionEntries(
         .map((section) => roleLastBlock(section.blocks, fill))
         .find((block) => block !== undefined) ?? contentHost(artifact.sections, fill);
     if (last === undefined) {
-      if (fill.role === undefined && fill.employer === undefined && !hasProjects) {
-        homeless.push(fill);
-        added.push(fill);
-      } else skipped.set(fill.id, "no-place");
+      if (fill.role !== undefined || fill.employer !== undefined || hasProjects) {
+        skipped.set(fill.id, "no-place");
+        continue;
+      }
+      // A project with a heading line is its own series; lines with none share one (#3985).
+      const series = fill.project === undefined ? "" : (fill.subjectId ?? "");
+      const held = written.get(series) ?? 0;
+      if (fill.tier === "should-include" && held >= maximumBulletsPerSeries) {
+        skipped.set(fill.id, "series-full");
+        continue;
+      }
+      written.set(series, held + 1);
+      homeless.push(fill);
+      added.push(fill);
       continue;
     }
     const queued = after.get(last.id) ?? [];

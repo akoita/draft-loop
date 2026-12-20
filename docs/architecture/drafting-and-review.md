@@ -128,7 +128,8 @@ share at least two names with it, else at the end of Projects. A draft with no
 Projects section gets one after Experience, with the project's cited name as a
 heading line when the profile states it (#3946). A should-include line is not
 added to a series that already holds six bullets in a row, and a must-include
-line always is (#3983). One warning lists the added lines. An entry with nothing to
+line always is (#3983). In the Projects section the app writes, a project
+with a heading line is its own series and lines with none share one (#3985). One warning lists the added lines. An entry with nothing to
 cite, with a figure its cited excerpts do not show, or whose role the draft does not hold, keeps its finding, which says which of the three stopped it. When an entry's
 quote stops before a named figure, such as a tool's version, the fill also
 cites the candidate's passage that states that name and figure (#3975). An added

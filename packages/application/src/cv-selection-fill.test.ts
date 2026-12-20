@@ -241,6 +241,41 @@ describe("fillMissingSelectionEntries (#3891)", () => {
     ]);
   });
 
+  it("keeps the limit in the Projects section the app writes (#3985)", () => {
+    const project = {
+      text: "Sample Atlas",
+      evidence: [{ sourcePath: "career-profile/source/source-1", excerpt: "Sample Atlas" }],
+    };
+    const line = (id: string, subjectId: string, named: boolean, must = false) =>
+      ({
+        ...fill(id, `Shipped the ${id} part`, undefined),
+        subjectId,
+        tier: must ? "must-include" : "should-include",
+        ...(named ? { project } : {}),
+      }) as SelectionFill;
+    const { added, skipped } = fillMissingSelectionEntries(
+      { ...draft, language: "en" } as DraftArtifact,
+      [
+        ...["u1", "u2", "u3", "u4"].map((id) => line(id, "one", false)),
+        ...["u5", "u6", "u7"].map((id) => line(id, "two", false)),
+        line("must", "two", false, true),
+        line("named", "atlas", true),
+      ],
+    );
+    // Unnamed projects share one series; a named project starts its own.
+    expect(added.map(({ id }) => id)).toEqual([
+      "u1",
+      "u2",
+      "u3",
+      "u4",
+      "u5",
+      "u6",
+      "must",
+      "named",
+    ]);
+    expect([...(skipped ?? [])]).toEqual([["u7", "series-full"]]);
+  });
+
   it("leaves out a line whose figure its cited excerpts do not show (#3912)", () => {
     const figure = fill(
       "fig",
