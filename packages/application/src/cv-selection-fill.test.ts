@@ -226,6 +226,21 @@ describe("fillMissingSelectionEntries (#3891)", () => {
     ]);
   });
 
+  it("stops adding should-include lines to a series of six bullets (#3983)", () => {
+    const verbs = ["Led", "Wrote", "Ran", "Tuned", "Audited", "Mentored", "Migrated", "Chaired"];
+    const fills = verbs.map((verb, index) => ({
+      ...fill(`e${index}`, `${verb} the ${verb.toLowerCase()} programme`, "Example Ledger"),
+      tier: index === 7 ? "must-include" : "should-include",
+    })) as SelectionFill[];
+    const { added, skipped } = fillMissingSelectionEntries(draft, fills);
+    // The role holds one bullet: five should-include lines fit, and the must-include always does.
+    expect(added.map(({ id }) => id)).toEqual(["e0", "e1", "e2", "e3", "e4", "e7"]);
+    expect([...(skipped ?? [])]).toEqual([
+      ["e5", "series-full"],
+      ["e6", "series-full"],
+    ]);
+  });
+
   it("leaves out a line whose figure its cited excerpts do not show (#3912)", () => {
     const figure = fill(
       "fig",

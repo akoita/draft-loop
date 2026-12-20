@@ -5,6 +5,7 @@ import type { CvSelection } from "@draft-loop/schemas/cv-selection";
 import { extractMetricKeys } from "@draft-loop/validation";
 
 import { withNamedFigureEvidence } from "./cv-selection-fill-figures.js";
+import { bulletSeriesEndingAt, maximumBulletsPerSeries } from "./cv-selection-fill-limit.js";
 import { inCvVoice } from "./cv-selection-fill-voice.js";
 import { entriesCarriedByDraft } from "./cv-selection-presence.js";
 import {
@@ -41,6 +42,8 @@ export interface SelectionFill extends Pick<AccomplishmentLedgerEntry, "id" | "a
   /** The profile subject it belongs to, and the project's cited name when no role holds it. */
   readonly subjectId?: string | undefined;
   readonly project?: ProjectHeading | undefined;
+  /** Its tier in the selection; only a should-include line yields to the series limit. */
+  readonly tier?: "must-include" | "should-include" | undefined;
   readonly evidence: readonly ArtifactEvidenceReference[];
 }
 
@@ -74,6 +77,7 @@ export function selectionFills(
         role: role?.role,
         employer: role?.employer,
         subjectId: item.subjectId,
+        tier: item.tier === "must-include" ? "must-include" : "should-include",
         ...(project === undefined ? {} : { project }),
         // A named figure past the end of the entry's quote is cited from where it is stated.
         evidence: withNamedFigureEvidence(
@@ -167,8 +171,11 @@ function contentHost(sections: DraftArtifact["sections"], fill: SelectionFill): 
 const blockId = (entryId: string) =>
   `${selectionFillBlockPrefix}${entryId.replace(/[^A-Za-z0-9-]+/gu, "-")}`;
 
-/** Why a missing entry was not added (#3915): nothing to cite, a figure unshown, or no place. */
-export type SelectionFillSkipReason = "no-source" | "figure-not-shown" | "no-place";
+/**
+ * Why a missing entry was not added (#3915): nothing to cite, a figure unshown, no place, or a
+ * series of bullets already at its limit (#3983).
+ */
+export type SelectionFillSkipReason = "no-source" | "figure-not-shown" | "no-place" | "series-full";
 
 /** The sentence a presence finding adds for an entry the app could not add itself. */
 export const selectionFillSkipSentences: Readonly<Record<SelectionFillSkipReason, string>> = {
@@ -178,6 +185,7 @@ export const selectionFillSkipSentences: Readonly<Record<SelectionFillSkipReason
     "The app could not add it itself: it holds a figure that the passages it cites do not show.",
   "no-place":
     "The app could not add it itself: the draft holds no role or project to put it under.",
+  "series-full": "The app did not add it itself: its role already holds six bullets in a row.",
 };
 
 export interface SelectionFillResult {
@@ -234,7 +242,15 @@ export function fillMissingSelectionEntries(
       } else skipped.set(fill.id, "no-place");
       continue;
     }
-    after.set(last.id, [...(after.get(last.id) ?? []), fill]);
+    const queued = after.get(last.id) ?? [];
+    if (
+      fill.tier === "should-include" &&
+      bulletSeriesEndingAt(artifact.sections, last) + queued.length >= maximumBulletsPerSeries
+    ) {
+      skipped.set(fill.id, "series-full");
+      continue;
+    }
+    after.set(last.id, [...queued, fill]);
     added.push(fill);
   }
   if (added.length === 0) return { artifact, added, skipped };
