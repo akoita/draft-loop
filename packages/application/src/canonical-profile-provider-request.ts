@@ -13,7 +13,7 @@ import { isMistralExtractionProfile } from "./mistral-extraction-profile.js";
 import { roleNeutralProfileEntryRule } from "./role-neutral-prompts.js";
 
 export type CanonicalProfileAnthropicAuthMode = "api-key" | "user-session";
-export const promptVersion = "canonical-candidate-profile-extraction-v10" as const;
+export const promptVersion = "canonical-candidate-profile-extraction-v11" as const;
 
 export interface CanonicalProfileProviderRequestContract {
   readonly systemPrompt: string;
@@ -38,6 +38,7 @@ const canonicalCandidateProfileExtractionSystemPrompt = [
   ),
   "Make the evidence quote the exact contiguous source text of that entry, or the minimal contiguous span that contains everything the fact states.",
   "Use category achievement for a bullet or sentence that describes work done or an outcome, project only for a named project's own description entry, skill only for a skill or skill-group entry, and education, certification, or language for those entries; use the role, employer, and date categories for the employment metadata. Do not repeat employer, role title, or dates in each achievement fact, and do not emit separate employer, date, or skill facts derived from an achievement bullet.",
+  "The one exception to one fact per entry is a project's name. When the source states what a project is called, also emit one fact of category project with the field name, whose value is that name exactly as the source writes it, with that project's subjectKey and a quote that contains the name. Emit it once per project. A technology, an employer, a client, a role title or a description is not a project's name; when the source gives the project no name, omit the name fact, and never invent, translate or shorten one.",
   "When there are no bullets or lines, treat each prose sentence that states a distinct accomplishment, role, or credential as one entry.",
   "For each employment, represent employer name, role title, and supported dates as separate facts using the same subjectKey; use distinct subjectKeys for distinct employments and do not merge them.",
   "Use category employment-detail for an employment's stated pay or compensation and for its stated reason for leaving or ending, one fact per stated detail, with that employment's subjectKey and a field such as salary or reason for leaving; never infer one that the source does not state.",
