@@ -107,6 +107,18 @@ describe("suggested career profile updates", () => {
     ).toBe("");
   });
 
+  it("offers to accept every waiting suggestion at once, from two up", () => {
+    const one = renderToStaticMarkup(<ProfileFactSuggestions state={state()} facts={[role]} />);
+    expect(one).not.toContain("Accept all");
+    const two = renderToStaticMarkup(
+      <ProfileFactSuggestions
+        state={state({ suggestions: [suggestion(), suggestion({ id: "fsg_correct002" })] })}
+        facts={[role]}
+      />,
+    );
+    expect(two).toContain("Accept all 2 as suggested");
+  });
+
   it("blocks decisions while the page has unsaved edits", () => {
     const html = renderToStaticMarkup(
       <ProfileFactSuggestions state={state()} facts={[role]} disabled />,

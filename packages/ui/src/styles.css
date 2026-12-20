@@ -10891,6 +10891,13 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   justify-self: stretch;
 }
 
+.profile-suggestions-all {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 .project-name-questions ul {
   display: grid;
   gap: var(--space-3);

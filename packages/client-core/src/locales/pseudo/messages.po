@@ -1374,6 +1374,11 @@ msgstr ""
 msgid "Accept"
 msgstr ""
 
+#. placeholder {0}: suggestions.length
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "Accept all {0} as suggested"
+msgstr ""
+
 #: packages/ui/src/profile-ledger-questions.tsx
 msgid "Accept all {settled} suggestions"
 msgstr ""
@@ -1384,6 +1389,10 @@ msgstr ""
 
 #: packages/ui/src/work-journal-intake.tsx
 msgid "Accept notes from agents"
+msgstr ""
+
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "Accept the first {acceptAllLimit} as suggested"
 msgstr ""
 
 #: packages/ui/src/profile-ledger-questions.tsx
@@ -7603,6 +7612,10 @@ msgstr ""
 
 #: apps/web/src/application-material.tsx
 msgid "Optional · cover letter or interview guide"
+msgstr ""
+
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "Or decide them one by one below."
 msgstr ""
 
 #: packages/ui/src/application-steps.tsx

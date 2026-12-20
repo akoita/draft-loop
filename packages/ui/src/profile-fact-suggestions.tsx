@@ -20,6 +20,8 @@ import {
 import { maximumProjectNameLength, type UnnamedProjectView } from "./project-names-contract.js";
 
 const noProjects: readonly UnnamedProjectView[] = [];
+/** The most suggestions one accept takes, as the server bounds a batch. */
+const acceptAllLimit = 50;
 
 export interface ProfileFactSuggestionsState {
   /** Undefined until read, and always without the capability. */
@@ -443,6 +445,23 @@ export function ProfileFactSuggestions({
       {disabled && suggestions.length > 0 ? (
         <p className="muted">{t`Save or discard your edits first; accepting saves a new version.`}</p>
       ) : null}
+      {suggestions.length < 2 ? null : (
+        <div className="profile-suggestions-all">
+          <button
+            type="button"
+            className="button"
+            disabled={state.busy || disabled}
+            onClick={() =>
+              state.accept(suggestions.slice(0, acceptAllLimit).map(({ id }) => ({ id })))
+            }
+          >
+            {suggestions.length > acceptAllLimit
+              ? t`Accept the first ${acceptAllLimit} as suggested`
+              : t`Accept all ${suggestions.length} as suggested`}
+          </button>
+          <span className="muted">{t`Or decide them one by one below.`}</span>
+        </div>
+      )}
       {suggestions.length === 0 ? null : (
         <ul className="fact-suggestion-list">
           {suggestions.map((suggestion) => (
