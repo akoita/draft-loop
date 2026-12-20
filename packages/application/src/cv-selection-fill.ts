@@ -5,6 +5,7 @@ import type { CvSelection } from "@draft-loop/schemas/cv-selection";
 import { extractMetricKeys } from "@draft-loop/validation";
 
 import { withNamedFigureEvidence } from "./cv-selection-fill-figures.js";
+import { inCvVoice } from "./cv-selection-fill-voice.js";
 import { entriesCarriedByDraft } from "./cv-selection-presence.js";
 import {
   type ProjectHeading,
@@ -244,7 +245,8 @@ export function fillMissingSelectionEntries(
       block,
       ...(after.get(block.id) ?? []).map((fill) => {
         const id = blockId(fill.id);
-        const text = fill.action.value.trim();
+        // The profile's words, in the CV's voice: "his manager" reads as a copied note (#3979).
+        const text = inCvVoice(fill.action.value.trim(), artifact.language);
         claims.push({
           id: `claim-${id}`,
           text,
@@ -263,7 +265,7 @@ export function fillMissingSelectionEntries(
       { ...artifact, sections, claims: [...artifact.claims, ...claims] },
       homeless.map((fill) => ({
         blockId: blockId(fill.id),
-        text: fill.action.value.trim(),
+        text: inCvVoice(fill.action.value.trim(), artifact.language),
         subjectId: fill.subjectId,
         project: fill.project,
         evidence: fill.evidence,
