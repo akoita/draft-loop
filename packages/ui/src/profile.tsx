@@ -87,7 +87,7 @@ import {
   useEvidenceSourceCount,
   useProfileFreshness,
 } from "./profile-status-view.js";
-import { unnamedProjectCount } from "./project-names-contract.js";
+import { unnamedProjectsOf } from "./project-names-contract.js";
 import { redakloopDecides } from "./simple-path.js";
 import { useAutoRebuild } from "./simple-path-profile.js";
 
@@ -1554,7 +1554,7 @@ export function ProfileWorkspace({
         <ProfileFactSuggestions
           state={factSuggestions}
           facts={record.facts}
-          unnamedProjects={unnamedProjectCount(record.facts)}
+          unnamedProjects={unnamedProjectsOf(record.facts)}
           disabled={busy || draftFacts !== record.facts || draftIssues !== record.issues}
         />
       )}

@@ -292,6 +292,11 @@ msgstr "{0, plural, one {# autre constat bloquant ne figure pas ici. Il est dans
 msgid "{0, plural, one {# point needs your OK} other {# points need your OK}}"
 msgstr "{0, plural, one {# point attend votre accord} other {# points attendent votre accord}}"
 
+#. placeholder {0}: toName.length
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "{0, plural, one {# project in your profile has no name, so a CV cannot give it a heading.} other {# projects in your profile have no name, so a CV cannot give them a heading.}}"
+msgstr "{0, plural, one {# projet de votre profil n'a pas de nom : un CV ne peut donc pas lui donner de titre.} other {# projets de votre profil n'ont pas de nom : un CV ne peut donc pas leur donner de titre.}}"
+
 #. placeholder {0}: state.setup.selectedEvidenceChunkCount
 #. placeholder {1}: state.setup.selectedEvidenceSourceCount
 #: packages/ui/src/review.tsx
@@ -1058,10 +1063,6 @@ msgstr "Niveau {tierLabel} · {profiles} · {roleStatus}"
 #: apps/web/src/evidence-advanced.tsx
 msgid "{total, plural, one {# private-section rule} other {# private-section rules}}"
 msgstr "{total, plural, one {# règle de section privée} other {# règles de sections privées}}"
-
-#: packages/ui/src/profile-fact-suggestions.tsx
-msgid "{unnamedProjects, plural, one {# project in your profile has no name, so a CV cannot give it a heading. Redakloop can look for the name in your own documents and suggest it here.} other {# projects in your profile have no name, so a CV cannot give them a heading. Redakloop can look for the names in your own documents and suggest them here.}}"
-msgstr "{unnamedProjects, plural, one {# projet de votre profil n'a pas de nom : un CV ne peut donc pas lui donner de titre. Redakloop peut chercher ce nom dans vos propres documents et le proposer ici.} other {# projets de votre profil n'ont pas de nom : un CV ne peut donc pas leur donner de titre. Redakloop peut chercher ces noms dans vos propres documents et les proposer ici.}}"
 
 #: packages/ui/src/run-cost.ts
 msgid "{unpriced, plural, one {# model call has no recorded price, from a subscription session or a model without catalog rates.} other {# model calls have no recorded price, from a subscription session or a model without catalog rates.}}"
@@ -6382,6 +6383,10 @@ msgstr "Nommez le poste et donnez son annonce. La candidature s’ouvre alors su
 msgid "Name the workspace before creating it."
 msgstr "Nommez l’espace de travail avant de le créer."
 
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "Name them yourself"
+msgstr "Les nommer vous-même"
+
 #: packages/ui/src/application-name.tsx
 msgid "Name this application"
 msgstr "Nommez cette candidature"
@@ -8553,6 +8558,10 @@ msgstr "Redakloop / Politique de rédaction"
 msgid "Redakloop application data"
 msgstr "Données de candidature Redakloop"
 
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "Redakloop can look for the names in your own documents and suggest them here."
+msgstr "Redakloop peut chercher ces noms dans vos propres documents et les proposer ici."
+
 #: packages/client-core/src/api-client.ts
 msgid "Redakloop cannot be reached right now. If your internet connection works, this is a short update or maintenance: it comes back on its own within a few minutes, and your work is saved."
 msgstr "Redakloop est injoignable pour le moment. Si votre connexion internet fonctionne, il s’agit d’une courte mise à jour ou maintenance : le service revient de lui-même d’ici quelques minutes, et votre travail est enregistré."
@@ -9672,6 +9681,10 @@ msgstr "Enregistrer les modèles"
 msgid "Save my letter"
 msgstr "Enregistrer ma lettre"
 
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "Save name"
+msgstr "Enregistrer le nom"
+
 #: packages/ui/src/writing-policy-editor.tsx
 msgid "Save new version"
 msgstr "Nouvelle version"
@@ -9738,6 +9751,10 @@ msgstr "Profils enregistrés"
 #: packages/ui/src/review.tsx
 msgid "saved."
 msgstr "enregistré."
+
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "Saved. Your profile now holds this project's name."
+msgstr "Enregistré. Votre profil contient maintenant le nom de ce projet."
 
 #: packages/ui/src/profile-review-finish.ts
 msgid "Saves your choices and marks the profile reviewed."
@@ -11522,6 +11539,10 @@ msgstr "Les modèles ont été enregistrés, mais la paire de profils enregistr�
 msgid "The more cautious reading: nothing in your evidence settles it."
 msgstr "La lecture la plus prudente : rien dans vos justificatifs ne tranche."
 
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "The name was not saved. Nothing changed. Try again."
+msgstr "Le nom n'a pas été enregistré. Rien n'a changé. Réessayez."
+
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "The names your documents give were already suggested. No new name was found."
 msgstr "Les noms que donnent vos documents ont déjà été proposés. Aucun nouveau nom n'a été trouvé."
@@ -12639,6 +12660,10 @@ msgstr "Tapez {word} pour confirmer."
 msgid "Type the email address you sign in with to confirm."
 msgstr "Saisissez l’adresse e-mail avec laquelle vous vous connectez pour confirmer."
 
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "Type the name you use for a project. It is saved to your profile as your own statement."
+msgstr "Saisissez le nom que vous donnez à un projet. Il est enregistré dans votre profil comme votre propre déclaration."
+
 #: packages/ui/src/review.tsx
 msgid "Type to narrow · ↑↓ to move · Enter to run · Esc to close"
 msgstr "Tapez pour filtrer · ↑↓ pour se déplacer · Entrée pour exécuter · Échap pour fermer"
@@ -13149,6 +13174,10 @@ msgstr "Qu’est-ce qui vous a donné envie de postuler chez cet employeur ? Nom
 #: packages/ui/src/career-interview-model.ts
 msgid "what changed thanks to your work"
 msgstr "ce qui a changé grâce à votre travail"
+
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "What do you call this project?"
+msgstr "Comment appelez-vous ce projet ?"
 
 #: packages/ui/src/finding-decision-hint.tsx
 msgid "What each decision does"

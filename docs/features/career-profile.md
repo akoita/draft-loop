@@ -72,7 +72,9 @@ has unsaved edits, because accepting saves a new version.
 When projects in your profile have no name, the box says how many and offers
 **Name my projects**. Redakloop reads your own descriptions of those projects
 once and suggests each name it finds there, word for word. A project your
-documents do not name gets no suggestion.
+documents do not name gets no suggestion. For those, open **Name them
+yourself**, type what you call the project and choose **Save name**: the name
+is saved to your profile as your own statement, with no model call.
 
 An agent you connect can suggest updates too, with the **Suggest profile
 updates** scope. It reads your reviewed profile without the facts you marked
@@ -167,6 +169,7 @@ sensitivity decides what may reach a model provider.
 | API    | `GET .../profiles/{profileId}/suggestions`, `POST .../suggestions/accept`  |
 | API    | `POST .../suggestions/{suggestionId}/reject`                               |
 | API    | `POST .../profiles/{profileId}/project-names` (hosted only)                |
+| API    | `POST .../profiles/{profileId}/project-names/answers` (hosted only)        |
 | API    | `GET .../agent-profile`, `GET`/`POST .../agent-profile/suggestions`        |
 | API    | `POST`/`GET .../profiles/{profileId}/ledger` (hosted only)                 |
 | API    | `POST .../profiles/{profileId}/ledger/corrections` (hosted only)           |
@@ -225,6 +228,10 @@ sensitivity decides what may reach a model provider.
   US$0.25 a pass. **Kill switch:** the global model call switch, or a plan
   override of `modelCallsPerDay`. It needs the consent to send material to
   Anthropic, and only people may call it.
+- `POST .../project-names/answers` files the name a person types for one
+  unnamed project, at most 80 characters, as a pending suggested update in
+  their own words. It makes no model call; the screen accepts it at once
+  through `.../suggestions/accept`. Only people may call it.
 - `POST .../ledger/corrections` saves the candidate's corrections as the next
   ledger version, with no model call: a field in their own words, an entry
   marked wrong, or a usage level. It names the version it corrects and

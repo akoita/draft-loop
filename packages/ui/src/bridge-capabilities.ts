@@ -29,6 +29,7 @@ export const bridgeCapabilities = [
   "fact-suggestions.accept",
   "fact-suggestions.reject",
   "project-names.suggest",
+  "project-names.answer",
   "ledger.get",
   "ledger.build",
   "ledger.correct",

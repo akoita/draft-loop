@@ -280,6 +280,7 @@ export const humanOnlyRoutes: readonly string[] = [
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/ledger/contradictions",
   // The candidate's own pass to name their projects: it spends their model calls.
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/project-names",
+  "POST /v1/workspaces/:workspaceId/profiles/:profileId/project-names/answers",
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/ledger/corrections",
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/review",
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/suggestions/:suggestionId/reject",

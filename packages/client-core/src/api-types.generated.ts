@@ -4109,6 +4109,19 @@ export interface ApiOperations {
     };
     readonly response: ApiSchemas["ApplicationMaterialDraft"];
   };
+  "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/project-names/answers": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly profileId: string;
+    };
+    readonly body: {
+      readonly subjectId: string;
+      readonly name: string;
+    };
+    readonly response: {
+      readonly suggestionId: string;
+    };
+  };
   "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/project-names": {
     readonly path: {
       readonly workspaceId: string;

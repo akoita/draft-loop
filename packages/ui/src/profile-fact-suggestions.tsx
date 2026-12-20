@@ -17,6 +17,9 @@ import {
   factSuggestionCard,
   projectNamesOutcomeMessage,
 } from "./profile-fact-suggestions-model.js";
+import { maximumProjectNameLength, type UnnamedProjectView } from "./project-names-contract.js";
+
+const noProjects: readonly UnnamedProjectView[] = [];
 
 export interface ProfileFactSuggestionsState {
   /** Undefined until read, and always without the capability. */
@@ -29,6 +32,8 @@ export interface ProfileFactSuggestionsState {
   readonly reject: (suggestionId: string) => void;
   /** Starts the pass that suggests project names; undefined on a host without it. */
   readonly nameProjects: (() => void) | undefined;
+  /** Saves the name the person types for one project; undefined on a host without it. */
+  readonly nameProject: ((subjectId: string, name: string) => void) | undefined;
 }
 
 /**
@@ -139,6 +144,40 @@ export function useProfileFactSuggestions(
       });
   }, [suggestProjectNames, workspaceId, profileId]);
 
+  const answerProjectName = capabilities?.answerProjectName;
+  const acceptFactSuggestions = capabilities?.acceptFactSuggestions;
+  const nameProject = useCallback(
+    (subjectId: string, name: string) => {
+      if (
+        answerProjectName === undefined ||
+        acceptFactSuggestions === undefined ||
+        profileId === null
+      ) {
+        return;
+      }
+      setBusy(true);
+      setProblem(undefined);
+      setMessage(undefined);
+      // The answer is the person's own statement, so it is accepted as soon as it is filed.
+      answerProjectName(workspaceId, profileId, subjectId, name)
+        .then(({ suggestionId }) =>
+          acceptFactSuggestions(workspaceId, profileId, [{ id: suggestionId }]),
+        )
+        .then(
+          (result) => {
+            setMessage(t`Saved. Your profile now holds this project's name.`);
+            if (result.profile !== undefined) onProfileSaved();
+          },
+          () => setProblem(t`The name was not saved. Nothing changed. Try again.`),
+        )
+        .finally(() => {
+          setBusy(false);
+          setEpoch((value) => value + 1);
+        });
+    },
+    [answerProjectName, acceptFactSuggestions, workspaceId, profileId, onProfileSaved],
+  );
+
   return {
     suggestions,
     pending,
@@ -148,6 +187,7 @@ export function useProfileFactSuggestions(
     accept,
     reject,
     nameProjects: suggestProjectNames === undefined ? undefined : nameProjects,
+    nameProject: answerProjectName === undefined ? undefined : nameProject,
   };
 }
 
@@ -257,6 +297,51 @@ function SuggestionCard({
   );
 }
 
+/** One unnamed project with a field for its name. */
+function ProjectNameQuestion({
+  project,
+  disabled,
+  onSave,
+}: {
+  readonly project: UnnamedProjectView;
+  readonly disabled: boolean;
+  readonly onSave: (name: string) => void;
+}) {
+  const id = useId();
+  const [name, setName] = useState("");
+  return (
+    <li>
+      <form
+        className="project-name-question"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (name.trim() !== "") onSave(name.trim());
+        }}
+      >
+        <p className="project-name-description">{project.description}</p>
+        <label htmlFor={`${id}-name`}>{t`What do you call this project?`}</label>
+        <div className="project-name-entry">
+          <input
+            id={`${id}-name`}
+            type="text"
+            value={name}
+            maxLength={maximumProjectNameLength}
+            autoComplete="off"
+            onChange={(event) => setName(event.target.value)}
+          />
+          <button
+            className="button button-outline"
+            type="submit"
+            disabled={disabled || name.trim() === ""}
+          >
+            {t`Save name`}
+          </button>
+        </div>
+      </form>
+    </li>
+  );
+}
+
 export interface ProfileFactSuggestionsProps {
   readonly state: ProfileFactSuggestionsState;
   /** The facts of the version on screen, for each card's "Now" line. */
@@ -264,8 +349,8 @@ export interface ProfileFactSuggestionsProps {
   /** True while the page has unsaved edits or is busy: deciding would save a new version. */
   readonly disabled?: boolean;
   readonly locale?: string;
-  /** Projects of the version on screen that have no name; the naming row shows above zero. */
-  readonly unnamedProjects?: number;
+  /** Projects of the version on screen that have no name; the naming row shows when any. */
+  readonly unnamedProjects?: readonly UnnamedProjectView[];
 }
 
 export function ProfileFactSuggestions({
@@ -273,15 +358,22 @@ export function ProfileFactSuggestions({
   facts,
   disabled = false,
   locale,
-  unnamedProjects = 0,
+  unnamedProjects = noProjects,
 }: ProfileFactSuggestionsProps) {
   const id = useId();
   const suggestions = state.suggestions ?? [];
   // A name already waiting below is decided there, not looked up again.
-  const namesWaiting = suggestions.filter(
-    ({ change }) => change.kind === "add" && change.category === "project",
-  ).length;
-  const offerNaming = state.nameProjects !== undefined && unnamedProjects > namesWaiting;
+  const waiting = new Set(
+    suggestions.flatMap(({ change }) =>
+      change.kind === "add" && change.category === "project" && change.subjectId !== undefined
+        ? [change.subjectId]
+        : [],
+    ),
+  );
+  const toName = unnamedProjects.filter(({ subjectId }) => !waiting.has(subjectId));
+  const offerLookup = state.nameProjects !== undefined && toName.length > 0;
+  const nameProject = state.nameProject;
+  const offerNaming = toName.length > 0 && (offerLookup || nameProject !== undefined);
   if (
     suggestions.length === 0 &&
     state.problem === undefined &&
@@ -312,20 +404,40 @@ export function ProfileFactSuggestions({
       {offerNaming ? (
         <div className="profile-suggestions-naming">
           <p className="muted">
-            {plural(unnamedProjects, {
-              one: "# project in your profile has no name, so a CV cannot give it a heading. Redakloop can look for the name in your own documents and suggest it here.",
-              other:
-                "# projects in your profile have no name, so a CV cannot give them a heading. Redakloop can look for the names in your own documents and suggest them here.",
+            {plural(toName.length, {
+              one: "# project in your profile has no name, so a CV cannot give it a heading.",
+              other: "# projects in your profile have no name, so a CV cannot give them a heading.",
             })}
+            {offerLookup
+              ? ` ${t`Redakloop can look for the names in your own documents and suggest them here.`}`
+              : null}
           </p>
-          <button
-            type="button"
-            className="button button-outline"
-            disabled={state.busy || disabled}
-            onClick={() => state.nameProjects?.()}
-          >
-            {t`Name my projects`}
-          </button>
+          {offerLookup ? (
+            <button
+              type="button"
+              className="button button-outline"
+              disabled={state.busy || disabled}
+              onClick={() => state.nameProjects?.()}
+            >
+              {t`Name my projects`}
+            </button>
+          ) : null}
+          {nameProject === undefined ? null : (
+            <details className="project-name-questions">
+              <summary>{t`Name them yourself`}</summary>
+              <p className="muted">{t`Type the name you use for a project. It is saved to your profile as your own statement.`}</p>
+              <ul>
+                {toName.map((project) => (
+                  <ProjectNameQuestion
+                    key={project.subjectId}
+                    project={project}
+                    disabled={state.busy || disabled}
+                    onSave={(name) => nameProject(project.subjectId, name)}
+                  />
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
       ) : null}
       {disabled && suggestions.length > 0 ? (

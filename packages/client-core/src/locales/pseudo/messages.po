@@ -298,6 +298,11 @@ msgstr ""
 msgid "{0, plural, one {# point needs your OK} other {# points need your OK}}"
 msgstr ""
 
+#. placeholder {0}: toName.length
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "{0, plural, one {# project in your profile has no name, so a CV cannot give it a heading.} other {# projects in your profile have no name, so a CV cannot give them a heading.}}"
+msgstr ""
+
 #. placeholder {0}: state.setup.selectedEvidenceChunkCount
 #. placeholder {1}: state.setup.selectedEvidenceSourceCount
 #: packages/ui/src/review.tsx
@@ -1063,10 +1068,6 @@ msgstr ""
 
 #: apps/web/src/evidence-advanced.tsx
 msgid "{total, plural, one {# private-section rule} other {# private-section rules}}"
-msgstr ""
-
-#: packages/ui/src/profile-fact-suggestions.tsx
-msgid "{unnamedProjects, plural, one {# project in your profile has no name, so a CV cannot give it a heading. Redakloop can look for the name in your own documents and suggest it here.} other {# projects in your profile have no name, so a CV cannot give them a heading. Redakloop can look for the names in your own documents and suggest them here.}}"
 msgstr ""
 
 #: packages/ui/src/run-cost.ts
@@ -6387,6 +6388,10 @@ msgstr ""
 msgid "Name the workspace before creating it."
 msgstr ""
 
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "Name them yourself"
+msgstr ""
+
 #: packages/ui/src/application-name.tsx
 msgid "Name this application"
 msgstr ""
@@ -8558,6 +8563,10 @@ msgstr ""
 msgid "Redakloop application data"
 msgstr ""
 
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "Redakloop can look for the names in your own documents and suggest them here."
+msgstr ""
+
 #: packages/client-core/src/api-client.ts
 msgid "Redakloop cannot be reached right now. If your internet connection works, this is a short update or maintenance: it comes back on its own within a few minutes, and your work is saved."
 msgstr ""
@@ -9677,6 +9686,10 @@ msgstr ""
 msgid "Save my letter"
 msgstr ""
 
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "Save name"
+msgstr ""
+
 #: packages/ui/src/writing-policy-editor.tsx
 msgid "Save new version"
 msgstr ""
@@ -9742,6 +9755,10 @@ msgstr ""
 
 #: packages/ui/src/review.tsx
 msgid "saved."
+msgstr ""
+
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "Saved. Your profile now holds this project's name."
 msgstr ""
 
 #: packages/ui/src/profile-review-finish.ts
@@ -11527,6 +11544,10 @@ msgstr ""
 msgid "The more cautious reading: nothing in your evidence settles it."
 msgstr ""
 
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "The name was not saved. Nothing changed. Try again."
+msgstr ""
+
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "The names your documents give were already suggested. No new name was found."
 msgstr ""
@@ -12644,6 +12665,10 @@ msgstr ""
 msgid "Type the email address you sign in with to confirm."
 msgstr ""
 
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "Type the name you use for a project. It is saved to your profile as your own statement."
+msgstr ""
+
 #: packages/ui/src/review.tsx
 msgid "Type to narrow · ↑↓ to move · Enter to run · Esc to close"
 msgstr ""
@@ -13153,6 +13178,10 @@ msgstr ""
 
 #: packages/ui/src/career-interview-model.ts
 msgid "what changed thanks to your work"
+msgstr ""
+
+#: packages/ui/src/profile-fact-suggestions.tsx
+msgid "What do you call this project?"
 msgstr ""
 
 #: packages/ui/src/finding-decision-hint.tsx
