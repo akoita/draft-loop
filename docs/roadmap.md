@@ -1,8 +1,8 @@
 # Product vision and roadmap
 
 **Status:** Living document<br>
-**Last reviewed:** 2026-11-25<br>
-**Current stage:** CV quality parity
+**Last reviewed:** 2026-12-21<br>
+**Current stage:** First invites, with new scope frozen until CV quality parity
 
 This page says where Redakloop is going and what is being built now. It is for
 anyone deciding what to work on next. Finished stages, their evidence and the
@@ -20,6 +20,7 @@ lines of code or package capabilities.
 - [Vision](#vision)
 - [Product principles](#product-principles)
 - [Status model](#status-model)
+- [Current direction](#current-direction)
 - [Current state](#current-state)
 - [Reference workflow and parity target](#reference-workflow-and-parity-target)
 - [Candidate knowledge-base model](#candidate-knowledge-base-model)
@@ -198,6 +199,49 @@ Implementation is not validation. Synthetic fixtures and benchmarks do not by
 themselves prove a real-user outcome, and a release does not become Validated
 unless its exit criterion was demonstrated.
 
+## Current direction
+
+Decided on 2026-12-21 (Linear ABO-118). Next review by 2027-03-31 (ABO-144).
+
+- **Send the first invites now.** The invite path is ready: invite-only
+  sign-up, the waitlist from sign-in (#3931, #3932) and Google sign-in
+  (#3920). The owner's go on #2456 is the only remaining gate.
+- **Freeze new scope until CV quality parity (#1309).** Until the gate
+  passes, sprints admit only the work listed below.
+- **Keep hosting on Google Cloud.** The trial credit is replaced by a paid
+  account with a budget alert. The change is tracked in the private
+  infrastructure repository.
+
+```mermaid
+flowchart LR
+  invites["First invites<br/>(#2456)"] --> testers["Testers draft<br/>and send CVs"]
+  parity["CV quality parity<br/>(#1309, milestones 117-118)"] --> unfreeze{"Parity met?"}
+  unfreeze -->|yes| scope["New scope may be<br/>admitted again"]
+  testers --> read{"60 days after<br/>first invites"}
+  read -->|"3 or more testers<br/>sent a CV"| keep["Keep the<br/>hosted service"]
+  read -->|"fewer than 3"| freeze["Freeze the hosted service,<br/>keep self-hosting"]
+```
+
+**What a sprint may admit during the freeze:**
+
+| Admitted | Not admitted |
+| --- | --- |
+| CV quality: [milestone 117](https://github.com/akoita/draft-loop/milestone/117) and [milestone 118](https://github.com/akoita/draft-loop/milestone/118) | A new artifact type or feature area: job suggestions and job board, more [Prepare an application](#next--prepare-an-application) work, new phone app screens, coach and HR |
+| Fixes for what testers hit, and tester feedback | Model pair benchmark runs and other paid evaluations not tied to #1309 |
+| Running cost, security, privacy and incident fixes | |
+
+**Goals and threshold:**
+
+| Goal | Measure | Target | By |
+| --- | --- | --- | --- |
+| CV quality parity | References passing the [parity gate](#reference-workflow-and-parity-target) | 3 of 4 | 2027-01-31 |
+| Testers get value | First invited testers who export a CV and send it | 5 of the first 10 | 2027-03-31 |
+| Freeze threshold | Testers who send a CV, read 60 days after the first invites | Fewer than 3 freezes the hosted service | First invites + 60 days |
+
+Freezing the hosted service keeps the self-hosted version and the agent
+connector. Business goals and their reasoning are kept in the owner's private
+plan, not in this repository.
+
 ## Current state
 
 The [feature catalog](features/README.md) lists every capability with its
@@ -274,7 +318,7 @@ applications.
 
 ```mermaid
 flowchart LR
-  done["Done<br/>25 stages, v0.6 to the<br/>simple guided workflow"] --> now["Now<br/>CV quality parity"]
+  done["Done<br/>25 stages, v0.6 to the<br/>simple guided workflow"] --> now["Now<br/>First invites,<br/>CV quality parity"]
   now --> next["Next<br/>Client-server version<br/>(ADR 0011)"]
   next --> later["Later<br/>Production-ready beta,<br/>controlled expansion"]
 ```
@@ -282,7 +326,7 @@ flowchart LR
 | Horizon | Stage                                                                                                           | Outcome                                                                                                                                    | Remaining gate                                                                                                                                                                                                                                                                                       |
 | ------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Now     | CV quality parity ([milestone](https://github.com/akoita/draft-loop/milestone/31))                              | Make Redakloop's CVs as good as the manual Claude/Codex loop before production (#1309)                                                     | On 3 of 4 private references: requirement coverage at least the manual CV's, recall at least 85%, no leaks, a sendable DOCX, and 3 or fewer edits before sending (#1302–#1307, #1108, #1112, #1113), with a two-page layout as dense as a hand-made CV (#1327) and rendering templates (#1328–#1331) |
-| Now     | [Test version](#now--test-version) ([milestones 103–112](https://github.com/akoita/draft-loop/milestone/103))   | Open the hosted service as an invite-only test version, then carry it toward production                                                    | Milestones 103 and 104 closed; the owner's go to send the first invites (#2456); production run as if real users were here (milestone 110, closed); drafts for any job and testers heard (milestone 111, closed); cover letters people write themselves (milestone 112)                              |
+| Now     | [Test version](#now--test-version) ([milestones 103–118](https://github.com/akoita/draft-loop/milestones)) | Open the hosted service as an invite-only test version and learn from the first testers | The owner sends the first invites (#2456); milestones 117 and 118 carry CV quality during the [scope freeze](#current-direction) |
 | Next    | [Client-server version](#next--client-server-version) ([ADR 0011, accepted](adr/0011-client-server-version.md)) | A professional, hosted version with traceability, reusing the local-first packages, while the local-first version keeps evolving beside it | A hosted parity run matches the local result under the [hosted parity rules](evaluation/hosted-parity.md) (#1358); the owner decisions phase 2 needs are recorded (#1357); deferred local-first issues are reassessed for either version                                                             |
 | Next    | [Manual parity: review and export](#next--manual-parity-review-and-export)                                      | Review and export at parity with the manual loop                                                                                           | See the section below                                                                                                                                                                                                                                                                                |
 | Next    | [Prepare an application](#next--prepare-an-application)                                                         | Cover letters you keep, then interview preparation in Redakloop and in your agent                                                          | Milestone 91, then the agent read tools and answer practice                                                                                                                                                                                                                                          |
@@ -294,7 +338,9 @@ flowchart LR
 
 **Now: evidence so far.** Planned 2026-10-15 (#1309); the run comparison is done
 (#1276); the [v0.8.0-alpha.5 checkpoint](releases/stage-evidence-v0.8.0-alpha.5.md)
-was released 2026-10-31 with the exit not met.
+was released 2026-10-31 with the exit not met. The target date is now
+2027-01-31, and milestone 117 is the current route to it
+([rollup #3481](https://github.com/akoita/draft-loop/issues/3481)).
 
 ### Completed stages
 
@@ -331,24 +377,26 @@ Each stage's full scope, evidence and decision are in the
 
 ### Now — Test version
 
-The hosted service opens as an invite-only test version (#2456) after two
-milestones; three more carry it toward production while testers use it.
-Planned 2026-11-16. CV quality (#1309) gates claims about quality, not the
-test version.
+The hosted service opens as an invite-only test version (#2456). CV quality
+(#1309) gates claims about quality, not the test version. Server releases are
+at milestone 117 (`server-release.json`).
 
-Milestones 103, 104, 110 and 111 are closed. No invites are out yet.
-Milestone 112 (planned 2026-11-23) lets people write their own cover letter
-with a writing kit and a check of their text, fixes two draft defects the live
-eval found, and adds a prompt regression gate and lighter API responses.
+- **Ready for invites.** Milestones 103, 104, 110 and 111 are done. Milestone
+  112 is done apart from two stretch issues (#3261, #3268).
+- **Built beside it.** Milestones 109 and 113 to 116 added code projects as
+  evidence, the phone app foundation, reviews from an assistant, export of
+  findings and drafts, and journal entries without a PR.
+- **Now.** First invites, and CV quality in milestones 117 and 118. No invites
+  are out yet as of 2026-12-21.
+- **After the first invites.** Milestones 105 to 107 stay planned, limited by
+  the [scope freeze](#current-direction).
 
 ```mermaid
 flowchart LR
-  m103["103 Production ready<br/>for testers"] --> m104["104 Safe to open"]
-  m104 --> m110["110 Run it as if<br/>real users were here"]
-  m110 --> m111["111 Good drafts for any job,<br/>testers heard"]
-  m111 --> m112["112 Write your own<br/>cover letter"]
-  m112 --> gate{"Owner's go:<br/>first invites"}
+  ready["103, 104, 110, 111, 112<br/>Ready for testers"] --> gate{"Owner's go:<br/>first invites"}
   gate --> m105["105 Learn from<br/>the first testers"]
+  m117["117 Keep every strength<br/>the evidence supports"] --> m118["118 Every run ending<br/>has a way on"]
+  m118 --> parity{"CV quality parity<br/>(#1309)"}
   m105 --> m106["106 See and measure<br/>every run"]
   m106 --> m107["107 Ready to charge"]
 ```
@@ -361,6 +409,12 @@ flowchart LR
 | [111](https://github.com/akoita/draft-loop/milestone/111) Good drafts for any job, testers heard      | Before invites | Drafts for roles outside software (#3087–#3091), a clearer feedback dialog and replies to tester notes (#2876, #2878), a content-free usage funnel and member outcomes in the digest (#2834, #3245), end-to-end traces up to prod (#3238), Vertex location check and refusal fallback (#3121, #3120); below the cut line the eval suite and prompt regression gate (#1105, #1107, #2836)                                                                                                                                                                     |
 | [112](https://github.com/akoita/draft-loop/milestone/112) Write your own cover letter, steady service | Before invites | A writing kit, the person's own letter beside it, Check my letter and an annotated draft, in the app and through MCP (#3278–#3282); the candidate's name filled and a plain-words summary (#3296, #3160); a regression gate on prompt changes (#2836), compressed API responses (#3258) and a runtime switch for the refusal fallback (#3275); keep instructions written for AI tools in job ads out of drafts (rollup #3333, #3334–#3338); stretch: tester notes in the app (#3261), SDK spans (#3268)                                                      |
 | [109](https://github.com/akoita/draft-loop/milestone/109) Show your code projects as evidence         | Beside 104     | An agent summarises a code repository into a project card the candidate approves, and the CV cites it in a Projects section (#2894–#2897)                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| [113](https://github.com/akoita/draft-loop/milestone/113) Your applications on your phone            | Built beside   | A shared client package, the Expo app, sign-in and a read-only applications list on Android; one issue left (#3360)                                                                                                                                                                                                                                                                                                                                                                                         |
+| [114](https://github.com/akoita/draft-loop/milestone/114) Review and decide from your assistant       | Built beside   | A connected assistant reads a run's review, decides findings, edits the draft and asks for a revision (part of #1403)                                                                                                                                                                                                                                                                                                                                                                                        |
+| [115](https://github.com/akoita/draft-loop/milestone/115) Export findings and drafts for analysis     | Built beside   | Download a run's findings report and any draft version, in the app and from agents                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| [116](https://github.com/akoita/draft-loop/milestone/116) Journal the work that never became a PR     | Built beside   | Agents journal work fixed, diagnosed, set up or decided without a pull request, with proof, for review                                                                                                                                                                                                                                                                                                                                                                                                       |
+| [117](https://github.com/akoita/draft-loop/milestone/117) Keep every strength the evidence supports   | Now            | CV runs read the whole job, keep a record of what the evidence supports, choose what the CV must keep before writing, and prove the draft kept it ([rollup #3481](https://github.com/akoita/draft-loop/issues/3481)); #3478 left                                                                                                                                                                                                                                                                         |
+| [118](https://github.com/akoita/draft-loop/milestone/118) Every run ending has a way on               | Now            | Every resting state of a CV run offers one main action and priced choices, so no ending leaves the person without a way to an approvable CV (rollup #3681)                                                                                                                                                                                                                                                                                                                                                  |
 | [105](https://github.com/akoita/draft-loop/milestone/105) Learn from the first testers                | After launch   | A content-free usage funnel (#2834), the user guide (#2827), fixes from feedback                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [106](https://github.com/akoita/draft-loop/milestone/106) See and measure every run                   | After launch   | Local trace export and critic evaluation (#1104–#1106); span storage, the eval suite and the regression check moved to 110                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [107](https://github.com/akoita/draft-loop/milestone/107) Ready to charge                             | After launch   | Claude on Vertex AI in the EU (#1564), pricing page and credit packs live (#2681–#2683, #2763)                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -915,11 +969,6 @@ monthly while active development continues. A material change states what
 changed, why, and what moved out to make room. Every stage exit also produces a
 versioned release using [the release procedure](operations/releasing.md) only
 when its release criteria are satisfied. A stage ended with unmet criteria
-| 2026-11-23 | Closed milestone 111 and admitted [milestone 112](https://github.com/akoita/draft-loop/milestone/112): the cover letter writing kit, check and annotated draft (#3278–#3282), two draft fixes from the live eval (#3296, #3160), the prompt regression gate (#2836), API compression (#3258) and the refusal fallback switch (#3275). #3293, #3161, #3184 and #3191 went back to the backlog. | Rollup #3276 was approved and its warning is live; the eval suite (#1107) is done, which unblocks the gate. Operator notifications still wait on the operator API split (#3135). |
-| 2026-11-22 | Filed the rollup #3276 (#3277–#3283): cover letters become material the candidate rewrites. A warning ships first (#3277, milestone 111); a writing kit, a check of the candidate's own letter and an annotated draft follow, with the full draft kept behind an accepted risk. | A letter written entirely by a model can be spotted by recruiters and AI-detection tools and can count against the application, unlike a CV built from career facts. The value is in the material: requirements to answer, facts that prove them, dated employer facts. Unscheduled after #3277. |
-| 2026-11-21 | Closed milestone 110 and admitted [milestone 111](https://github.com/akoita/draft-loop/milestone/111): drafts for roles outside software (#3087–#3091), tester feedback replies and usage funnel (#2876, #2878, #2834, #3245), end-to-end traces (#3238), Vertex and refusal checks (#3121, #3120); the eval suite and regression gate (#1105, #1107, #2836) below the cut line. | The first testers will not all be engineers, and the engine is tuned only on software roles (#3086). #1107 depended on #1105, open in 106, so both moved together. Operator notifications wait on the separate operator app (#3142). |
-| 2026-11-06 | Admitted [milestone 85](https://github.com/akoita/draft-loop/milestone/85) (#2359–#2363): a live voice conversation in the career interview, with streaming speech in the EU and Claude as the interviewer. | The owner asked for a speech-to-speech option built on reference tools, and chose Google Cloud speech over native speech-to-speech models so every question still passes the method-guide check. A capped walk waits for the owner's go. |
-| 2026-11-06 | Admitted [milestone 84](https://github.com/akoita/draft-loop/milestone/84) (#2337–#2339): the career interview as a chat, quick replies, the summary as a card, and a notice when the server has no interviewer model. | The owner found the interview panel rustic and could not see that a conversation had started. No paid model run; voice mode follows. |
 records that negative decision explicitly and does not create a release.
 
 The entries below record material product and stage decisions. Git history and
@@ -927,9 +976,13 @@ issues retain implementation chronology.
 
 | Date       | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Product implication                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-21 | Refreshed the roadmap to the owner's direction decision (Linear ABO-118): send the first invites now, freeze new scope until CV quality parity (#1309), dated goals (parity by 2027-01-31, 5 of the first 10 testers sending a CV by 2027-03-31) and a freeze threshold for the hosted service. Recorded milestones 112 to 118. | The roadmap had stopped steering: it described milestone 112 while releases were at 117. New artifact types and feature areas wait for parity; CV quality, tester fixes, running cost, security and privacy continue. Nothing new was admitted. |
 | 2026-12-19 | Planned [faster server cold starts](#later--faster-server-cold-starts) under #3955 (#3956–#3958): bundle the page fetcher, MCP server and worker on Node, record a baseline, then a Bun 1.5 AOT spike on the fetcher, MCP server and API. | Every hosted service scales to zero, so cold starts reach users. The worker, tests, web build, desktop client and phone app stay on Node. Nothing moved out: the issues are unscheduled. |
 | 2026-11-25 | Planned [job suggestions and a job board](#later--job-suggestions-and-job-board) under #1361 (#3341–#3349), after the first production version. ADR 0011 phase 4 now allows employer-published job feeds and pages the user picks from a search.                                                                                                                                                                                                                                                                                                                      | Large job platforms have no open API for this use, so phase 1 starts from free employer feeds and adds no paid service before 10 real users. Employer-side ranking waits for legal review. Nothing moved out: the issues are unscheduled.                                                                                                                                                                                                                     |
 | 2026-11-25 | Added job ad trap protection to milestone 112 (rollup #3333, #3334–#3338): some job ads carry instructions meant for AI writing tools, often as hidden text, and a draft that follows one gives the candidate away.                                                                                                                                                                                                                                                                                                                                                   | The rule screener flagged 2 of 12 synthetic sentences of this kind and URL import kept hidden text. No new model call or paid service.                                                                                                                                                                                                                                                                                                                        |
+| 2026-11-23 | Closed milestone 111 and admitted [milestone 112](https://github.com/akoita/draft-loop/milestone/112): the cover letter writing kit, check and annotated draft (#3278–#3282), two draft fixes from the live eval (#3296, #3160), the prompt regression gate (#2836), API compression (#3258) and the refusal fallback switch (#3275). #3293, #3161, #3184 and #3191 went back to the backlog. | Rollup #3276 was approved and its warning is live; the eval suite (#1107) is done, which unblocks the gate. Operator notifications still wait on the operator API split (#3135). |
+| 2026-11-22 | Filed the rollup #3276 (#3277–#3283): cover letters become material the candidate rewrites. A warning ships first (#3277, milestone 111); a writing kit, a check of the candidate's own letter and an annotated draft follow, with the full draft kept behind an accepted risk. | A letter written entirely by a model can be spotted by recruiters and AI-detection tools and can count against the application, unlike a CV built from career facts. The value is in the material: requirements to answer, facts that prove them, dated employer facts. Unscheduled after #3277. |
+| 2026-11-21 | Closed milestone 110 and admitted [milestone 111](https://github.com/akoita/draft-loop/milestone/111): drafts for roles outside software (#3087–#3091), tester feedback replies and usage funnel (#2876, #2878, #2834, #3245), end-to-end traces (#3238), Vertex and refusal checks (#3121, #3120); the eval suite and regression gate (#1105, #1107, #2836) below the cut line. | The first testers will not all be engineers, and the engine is tuned only on software roles (#3086). #1107 depended on #1105, open in 106, so both moved together. Operator notifications wait on the separate operator app (#3142). |
 | 2026-11-19 | Admitted [milestone 110](https://github.com/akoita/draft-loop/milestone/110) (#3110–#3114 and 25 carried issues): run production as if it had real users, with production measures (tracing, audit, model-call guards, evals, drills) beside user-facing work. Milestone 104 closed with its open items moved to 110.                                                                                                                                                                                                                                                 | No invites are out yet; the measures a live agentic service needs come before the first wave rather than after.                                                                                                                                                                                                                                                                                                                                               |
 | 2026-11-19 | Filed rollup #3157 (#3158–#3164) under #2248: enforce proven CV writing rules and keep each candidate's rules in the existing structured homes.                                                                                                                                                                                                                                                                                                                                                                                                                       | Rules held only as prompt text get ignored, and a free-text memory file drifts. Checks and versioned settings can be enforced, recorded per run and protected per tier. Unscheduled; items #3159 and #3160 need a capped comparison run before release.                                                                                                                                                                                                       |
 | 2026-11-19 | Filed rollup #3086 (#3087–#3091): extend drafting quality beyond software roles, starting with fictional non-tech evaluation cases. Testers are told in the app which roles are tuned so far.                                                                                                                                                                                                                                                                                                                                                                         | An audit found the engine role-neutral but every quality evaluation on software engineering, so quality for other roles is unmeasured. Testers from other fields may join, so the app states the limit and that more professions are planned.                                                                                                                                                                                                                 |
