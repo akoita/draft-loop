@@ -54,6 +54,7 @@ const validationInputsSchema = z.strictObject({
   retrievedEvidence: z.array(evidenceChunkSchema).optional(),
   requiredSections: z.array(z.string()).optional(),
   currentArtifact: draftArtifactSchema.nullish(),
+  keepWithoutEmptiedSections: z.boolean().optional(),
   createdAt: z.string().optional(),
 });
 

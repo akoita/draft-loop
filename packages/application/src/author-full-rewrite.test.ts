@@ -60,6 +60,35 @@ describe("revision rewrite choice", () => {
     ).toBe(false);
   });
 
+  it("does not count a requirement only a gap of the plan holds (#4005)", () => {
+    const coverage = [
+      { requirementId: "r1", verdict: "covered" as const },
+      { requirementId: "r2", verdict: "covered" as const },
+      ...["r3", "r4", "r5"].map((requirementId) => ({
+        requirementId,
+        verdict: "uncovered" as const,
+      })),
+    ];
+    const theme = (gap: boolean, requirementIds: string[]) => ({
+      title: "Theme",
+      rationale: "Why.",
+      requirementIds,
+      evidenceChunkIds: gap ? [] : ["c1"],
+      gap,
+    });
+    const rewrites = (themes: ReturnType<typeof theme>[]) =>
+      revisionNeedsFullRewrite({
+        findings: [],
+        requirementCoverage: coverage,
+        applicationPlan: { themes },
+        currentArtifact: draft(12),
+      });
+    expect(rewrites([])).toBe(true);
+    expect(rewrites([theme(true, ["r4", "r5"])])).toBe(false);
+    // Another theme has evidence for them, so a rewrite can cover them.
+    expect(rewrites([theme(true, ["r4", "r5"]), theme(false, ["r4", "r5"])])).toBe(true);
+  });
+
   it("rewrites when left-out accomplishments rival the draft's blocks", () => {
     const omitted = Array.from({ length: 3 }, () => error("coverage-omitted-accomplishment"));
     expect(revisionNeedsFullRewrite({ findings: omitted, currentArtifact: draft(5) })).toBe(true);

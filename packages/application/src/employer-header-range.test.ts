@@ -3,7 +3,7 @@ import { type AuthorArtifactProposal, authorArtifactProposalSchema } from "@draf
 import { describe, expect, it } from "vitest";
 import { uncoveredBlockTokens } from "./claim-coverage.js";
 import { completeCvProposalIssues } from "./complete-cv.js";
-import { hasUnsupportedEmployerHeaderRange } from "./employer-header-range.js";
+import { citedPassages, hasUnsupportedEmployerHeaderRange } from "./employer-header-range.js";
 
 interface TestClaim {
   readonly text: string;
@@ -88,6 +88,48 @@ describe("employer-associated experience header date ranges", () => {
         "Lumen\nCareer overview | Jan 2020 to Jun 2024",
       ]),
     ).toBe(true);
+  });
+
+  it.each([
+    "Jan 2020 to Jun 2024",
+    "\n**Dates:** Jan 2020 to Jun 2024",
+    "Jan 2020 to Jun 2024, Paris",
+  ])("accepts the dates of a role written right below its employer: %s (#4006)", (below) => {
+    expect(
+      isUnsupportedHeaderRange("Lumen | Jan 2020 to Jun 2024", [`Engineer, Lumen\n${below}`]),
+    ).toBe(false);
+  });
+
+  it("does not lend an employer the dates below another employer, or a second range (#4006)", () => {
+    for (const source of [
+      "Lumen\nJuniper\nJan 2020 to Jun 2024",
+      "Lumen | Jan 2018 to Dec 2019\nJan 2020 to Jun 2024",
+    ]) {
+      expect(isUnsupportedHeaderRange("Lumen | Jan 2020 to Jun 2024", [source])).toBe(true);
+    }
+  });
+
+  it("joins cited passages only when they follow each other in one source (#4006)", () => {
+    const passage = (id: string, line: number, text: string, sourceId = "source-1") => ({
+      ...chunk(id, text),
+      sourceId,
+      lineStart: line,
+      lineEnd: line,
+    });
+    const block = {
+      claims: [
+        { text: "x", substantive: true, evidenceChunkIds: ["dates", "role", "far", "other"] },
+      ],
+    };
+    expect(
+      citedPassages(block, [
+        passage("role", 11, "Engineer, Lumen"),
+        passage("dates", 13, "Dates: 2020 to 2024"),
+        passage("uncited", 15, "Built it."),
+        passage("far", 17, "Engineer, Juniper"),
+        passage("other", 12, "2010 to 2012", "source-2"),
+      ]),
+    ).toEqual(["Engineer, Lumen\nDates: 2020 to 2024", "2010 to 2012", "Engineer, Juniper"]);
   });
 
   it("does not combine separate cited employer and range fragments", () => {

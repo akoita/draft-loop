@@ -74,6 +74,14 @@ function excerptMatches(entryExcerpt: string, cited: string): boolean {
   return entryExcerpt.includes(cited) || cited.includes(entryExcerpt);
 }
 
+/** Whether two excerpts are the same passage of the candidate's material, one within the other. */
+export const citesExcerpt = (left: string, right: string): boolean =>
+  excerptMatches(normalized(left), normalized(right));
+
+/** Whether a section can state an accomplishment: a header or a keyword list never does. */
+export const countsForPresence = (section: { readonly kind: string }): boolean =>
+  !ignoredSectionKinds.has(section.kind);
+
 /** How surely a draft states an entry (#3783); see `entryPresenceInDraft`. */
 export type EntryPresence = "verified" | "possible" | "unresolved" | "absent";
 
@@ -114,22 +122,20 @@ export function entryPresenceInDraft(
     excerptsByBlock.set(claim.blockId, list);
   }
   const roleWords = distinctiveRoleWords(entries);
-  const blocks = draft.sections
-    .filter((section) => !ignoredSectionKinds.has(section.kind))
-    .flatMap((section) => {
-      let header: ReadonlySet<string> | undefined;
-      return section.blocks.map((block) => {
-        const words = new Set(significantWords(block.text));
-        if (isRoleHeaderLine(block)) header = words;
-        return {
-          words,
-          header,
-          text: block.text,
-          numbers: numbersOf(block.text),
-          excerpts: excerptsByBlock.get(block.id) ?? [],
-        };
-      });
+  const blocks = draft.sections.filter(countsForPresence).flatMap((section) => {
+    let header: ReadonlySet<string> | undefined;
+    return section.blocks.map((block) => {
+      const words = new Set(significantWords(block.text));
+      if (isRoleHeaderLine(block)) header = words;
+      return {
+        words,
+        header,
+        text: block.text,
+        numbers: numbersOf(block.text),
+        excerpts: excerptsByBlock.get(block.id) ?? [],
+      };
     });
+  });
   const presence = new Map<string, EntryPresence>();
   for (const entry of entries) {
     const { action } = entry;

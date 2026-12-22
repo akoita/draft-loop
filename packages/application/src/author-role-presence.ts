@@ -5,6 +5,7 @@ import type { CanonicalCandidateProfileStoragePort } from "@draft-loop/storage";
 
 import { sectionFactsOf } from "./author-section-restore.js";
 import { buildRoleFrame, type RoleFrame } from "./role-frame.js";
+import { holdsWords, roleHeaderIndex, roleNameWords } from "./role-header-match.js";
 import { loadPinnedProfile } from "./run-profile-fact-retrieval.js";
 
 type OutputFinding = NonNullable<AgentExecution<unknown>["outputFindings"]>[number];
@@ -14,7 +15,8 @@ type OutputFinding = NonNullable<AgentExecution<unknown>["outputFindings"]>[numb
  * of the run's reviewed profile; after each draft, a dated role that no Experience block names
  * is a blocking finding, so the revision restores it, at least as a role line. "Compress" never
  * means "drop". A role is named when a block holds every word of its employer (legal suffixes
- * aside), or of its title when the profile gives no employer. Undated roles are skipped, and so
+ * aside), or of its title when the profile gives no employer; two jobs at one employer each need
+ * a line of their own, or one whose years span both. Undated roles are skipped, and so
  * is a role whose employer the candidate's own instructions name, since the words alone cannot
  * say whether they asked to drop it. A draft without an Experience section is left to the
  * required-section check. No model call.
@@ -22,55 +24,11 @@ type OutputFinding = NonNullable<AgentExecution<unknown>["outputFindings"]>[numb
 
 export const missingRoleCode = "experience-role-missing";
 
-const legalSuffixes = new Set([
-  "sa",
-  "sas",
-  "sasu",
-  "sarl",
-  "inc",
-  "ltd",
-  "llc",
-  "gmbh",
-  "corp",
-  "plc",
-  "ag",
-  "bv",
-  "co",
-]);
-
-function words(text: string): string[] {
-  return (
-    text
-      .normalize("NFKD")
-      .replace(/\p{M}/gu, "")
-      .toLowerCase()
-      .match(/[\p{L}\p{N}]+/gu) ?? []
-  );
-}
-
-/** The words that name a role: its employer's, else its title's; empty when it has neither. */
-function nameWords(role: RoleFrame["roles"][number]): string[] {
-  const named = role.employer ?? role.role;
-  if (named === undefined) return [];
-  const all = words(named);
-  const kept = all.filter((word) => !legalSuffixes.has(word));
-  return kept.length === 0 ? all : kept;
-}
-
-function names(block: ReadonlySet<string>, wanted: readonly string[]): boolean {
-  return wanted.length > 0 && wanted.every((word) => block.has(word));
-}
-
 interface DraftShape {
   readonly sections: readonly {
     readonly kind: string;
-    readonly blocks: readonly { readonly text: string }[];
+    readonly blocks: readonly { readonly text: string; readonly type?: string }[];
   }[];
-}
-
-/** Whether a block of the draft names the role: every word of its employer, else of its title. */
-export function blockNamesRole(text: string, role: RoleFrame["roles"][number]): boolean {
-  return names(new Set(words(text)), nameWords(role));
 }
 
 /** The dated roles of the frame that no Experience block names, in the frame's order. */
@@ -81,16 +39,25 @@ export function rolesMissingFromDraft(
 ): readonly RoleFrame["roles"][number][] {
   const experience = artifact.sections.filter((section) => section.kind === "experience");
   if (experience.length === 0) return [];
-  const blocks = experience.flatMap((section) =>
-    section.blocks.map((block) => new Set(words(block.text))),
-  );
-  const instructed = new Set(words(candidateInstructions));
+  const blocks = experience.flatMap((section) => section.blocks);
   return frame.roles.filter((role) => {
     if (role.range === undefined) return false;
-    const wanted = nameWords(role);
+    const wanted = roleNameWords(role);
     if (wanted.length === 0) return false;
-    if (role.employer !== undefined && names(instructed, wanted)) return false;
-    return !blocks.some((block) => names(block, wanted));
+    if (role.employer !== undefined && holdsWords(candidateInstructions, wanted)) {
+      return false;
+    }
+    if (roleHeaderIndex(blocks, role, frame.roles) !== undefined) return false;
+    // Another job at the same employer does not stand for this one (#4000).
+    const shared = frame.roles.some(
+      (other) =>
+        other !== role &&
+        other.range !== undefined &&
+        other.employer !== undefined &&
+        role.employer !== undefined &&
+        roleNameWords(other).join(" ") === wanted.join(" "),
+    );
+    return shared || !blocks.some((block) => holdsWords(block.text, wanted));
   });
 }
 

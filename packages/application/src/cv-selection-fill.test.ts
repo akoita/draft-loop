@@ -5,8 +5,10 @@ import { describe, expect, it } from "vitest";
 import {
   cvSelectionFillEnabled,
   fillMissingSelectionEntries,
+  fillWithinPageTarget,
   type SelectionFill,
   selectionFillFindings,
+  selectionFillPageFindings,
   selectionFills,
 } from "./cv-selection-fill.js";
 
@@ -144,7 +146,7 @@ describe("fillMissingSelectionEntries (#3891)", () => {
     expect(result.artifact).toBe(draft);
   });
 
-  it("places project work with no role by the names it shares, else in Projects (#3905)", () => {
+  it("places project work with no role by the names it shares, else first in Projects (#3905)", () => {
     const withProjects = {
       ...draft,
       sections: [
@@ -167,13 +169,14 @@ describe("fillMissingSelectionEntries (#3891)", () => {
       fill("plain", "Wrote the contributor handbook", undefined),
     ]);
     expect(added.map(({ id }) => id)).toEqual(["named", "plain"]);
+    // A line of no named project never stands under another project's name.
     expect(artifact.sections[2]?.blocks.map(({ id }) => id)).toEqual([
+      "selection-added-plain",
       "p1",
       "p1b1",
       "selection-added-named",
       "p2",
       "p2b1",
-      "selection-added-plain",
     ]);
   });
 
@@ -195,10 +198,10 @@ describe("fillMissingSelectionEntries (#3891)", () => {
     const projects = artifact.sections[2];
     expect(projects).toMatchObject({ id: "section-added-projects", title: "Projects", order: 2 });
     expect(projects?.blocks.map(({ id, type }) => `${type}:${id}`)).toEqual([
+      "bullet:selection-added-plain",
       "paragraph:selection-added-project-atlas",
       "bullet:selection-added-maps",
       "bullet:selection-added-tiles",
-      "bullet:selection-added-plain",
     ]);
     expect(
       artifact.claims.find(({ blockId }) => blockId === "selection-added-project-atlas"),
@@ -296,6 +299,33 @@ describe("fillMissingSelectionEntries (#3891)", () => {
     const fills = [fill("e2", "Migrated the reporting warehouse", "Example Ledger")];
     const once = fillMissingSelectionEntries(draft, fills);
     expect(fillMissingSelectionEntries(once.artifact, fills).added).toEqual([]);
+  });
+});
+
+describe("fillWithinPageTarget (#4004)", () => {
+  const verbs = ["Led", "Wrote", "Ran", "Tuned", "Audited"];
+  const fills = verbs.map((verb, index) => ({
+    ...fill(`e${index}`, `${verb} the ${verb.toLowerCase()} programme`, "Example Ledger"),
+    tier: index === 0 ? "must-include" : "should-include",
+  })) as SelectionFill[];
+  const add = (chosen: readonly SelectionFill[]) => fillMissingSelectionEntries(draft, chosen);
+  const blocks = (artifact: DraftArtifact) => artifact.sections[1]?.blocks.length ?? 0;
+
+  it.each([
+    [20, 5],
+    [9, 3],
+    [6, 1],
+  ])("adds what fits in %i lines, the selection's first lines first", (room, count) => {
+    const { added, skipped } = fillWithinPageTarget(
+      fills,
+      add,
+      (artifact) => blocks(artifact) <= room,
+    );
+    expect(added.map(({ id }) => id)).toEqual(["e0", "e1", "e2", "e3", "e4"].slice(0, count));
+    expect([...(skipped ?? [])].map(([, reason]) => reason)).toEqual(
+      Array.from({ length: 5 - count }, () => "page-target"),
+    );
+    expect(selectionFillPageFindings(fills, skipped)).toHaveLength(count === 5 ? 0 : 1);
   });
 });
 

@@ -1,7 +1,8 @@
 import type { DraftArtifact } from "@draft-loop/schemas";
 
-import { blockNamesRole, rolesMissingFromDraft } from "./author-role-presence.js";
+import { rolesMissingFromDraft } from "./author-role-presence.js";
 import type { RoleFrame } from "./role-frame.js";
+import { roleHeaderIndex } from "./role-header-match.js";
 
 /*
  * A dated role the writer left out of Experience is restored by code (#3893). The reviewed
@@ -38,12 +39,14 @@ export const restoredRoleLine = (role: Role): string =>
   `${[titleOf(role), role.employer].filter((part) => part !== undefined).join(", ")} | ${role.dates}`;
 
 /** Where the role line goes: before the next older role the draft holds, else after the roles. */
-function insertIndex(blocks: readonly Block[], older: readonly Role[]): number {
+function insertIndex(
+  blocks: readonly Block[],
+  older: readonly Role[],
+  roles: readonly Role[],
+): number {
   for (const role of older) {
-    const header = blocks.findIndex(
-      (block) => block.type !== "bullet" && blockNamesRole(block.text, role),
-    );
-    if (header >= 0) return header;
+    const header = roleHeaderIndex(blocks, role, roles);
+    if (header !== undefined) return header;
   }
   // Loose text after the last bullet (a stray skills line) stays last.
   let end = blocks.length;
@@ -77,7 +80,7 @@ export function restoreMissingRoles(
     const id = blockId(role);
     const text = restoredRoleLine(role);
     const older = frame.roles.slice(frame.roles.indexOf(role) + 1);
-    const at = insertIndex(blocks, older);
+    const at = insertIndex(blocks, older, frame.roles);
     blocks = [
       ...blocks.slice(0, at),
       { id, type: "paragraph", text, claimIds: [`claim-${id}`] },

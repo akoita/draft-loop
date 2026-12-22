@@ -1,4 +1,5 @@
 import type { RevisionRequirementCoverage } from "@draft-loop/orchestrator";
+import type { ApplicationPlan } from "@draft-loop/schemas/application-plan";
 import type { ValidationIssue } from "@draft-loop/validation";
 
 import { omittedRequiredSectionCode } from "./author-omitted-required-sections.js";
@@ -21,8 +22,12 @@ const wholeDraftCodes: ReadonlySet<string> = new Set([thinDraftCode, omittedRequ
 export function revisionNeedsFullRewrite(input: {
   readonly findings: readonly Pick<ValidationIssue, "code" | "severity">[];
   readonly requirementCoverage?:
-    | readonly Pick<RevisionRequirementCoverage, "verdict">[]
+    | readonly (Pick<RevisionRequirementCoverage, "verdict"> &
+        Partial<Pick<RevisionRequirementCoverage, "requirementId">>)[]
     | undefined;
+  /** The run's plan: a requirement only its gap themes hold is one no rewrite can cover (#4005). */
+  readonly applicationPlan?: Pick<ApplicationPlan, "themes"> | undefined;
+  /** The draft as reviewed, the app's own lines included. */
   readonly currentArtifact: {
     readonly sections: readonly { readonly blocks: readonly unknown[] }[];
   };
@@ -32,7 +37,19 @@ export function revisionNeedsFullRewrite(input: {
   ) {
     return true;
   }
-  const judged = input.requirementCoverage ?? [];
+  const themes = input.applicationPlan?.themes ?? [];
+  const provable = new Set(
+    themes.filter(({ gap }) => !gap).flatMap(({ requirementIds }) => requirementIds),
+  );
+  const gaps = new Set(
+    themes
+      .filter(({ gap }) => gap)
+      .flatMap(({ requirementIds }) => requirementIds)
+      .filter((id) => !provable.has(id)),
+  );
+  const judged = (input.requirementCoverage ?? []).filter(
+    ({ verdict, requirementId }) => verdict === "covered" || !gaps.has(requirementId ?? ""),
+  );
   if (judged.length >= fullRewriteMinimumJudged) {
     const uncovered = judged.filter(({ verdict }) => verdict === "uncovered").length;
     if (uncovered * 2 > judged.length) return true;

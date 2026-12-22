@@ -6,14 +6,18 @@ import { extractMetricKeys } from "@draft-loop/validation";
 
 import { withNamedFigureEvidence } from "./cv-selection-fill-figures.js";
 import { bulletSeriesEndingAt, maximumBulletsPerSeries } from "./cv-selection-fill-limit.js";
+import { knownRoles, projectPlace, rolePlace } from "./cv-selection-fill-place.js";
+import { entriesInOtherLanguage, sayTheSame } from "./cv-selection-fill-stated.js";
 import { inCvVoice } from "./cv-selection-fill-voice.js";
 import { entriesCarriedByDraft } from "./cv-selection-presence.js";
 import {
   type ProjectHeading,
   projectHeadingOf,
-  withAddedProjectsSection,
+  unnamedProjectLines,
+  withProjectLines,
 } from "./cv-selection-project-host.js";
 import { type LedgerEvidenceContext, ledgerEntryEvidence } from "./ledger-entry-evidence.js";
+import type { NamedRole } from "./role-header-match.js";
 
 /*
  * An accomplishment chosen for the job (must-include, then should-include, #3895) that the
@@ -27,6 +31,8 @@ import { type LedgerEvidenceContext, ledgerEntryEvidence } from "./ledger-entry-
 
 export const cvSelectionFillSetting = "DRAFT_LOOP_CV_SELECTION_FILL";
 export const selectionFillCode = "selection-entry-added";
+export const selectionFillFlaggedCode = "selection-entry-flagged";
+export const selectionFillPageCode = "selection-entry-over-page-target";
 export const selectionFillBlockPrefix = "selection-added-";
 
 export function cvSelectionFillEnabled(
@@ -90,92 +96,22 @@ export function selectionFills(
   });
 }
 
-const legalSuffixes = new Set(["sa", "sas", "sasu", "sarl", "inc", "ltd", "llc", "gmbh", "corp"]);
-
-function words(text: string): string[] {
-  return (
-    text
-      .normalize("NFKD")
-      .replace(/\p{M}/gu, "")
-      .toLowerCase()
-      .match(/[\p{L}\p{N}]+/gu) ?? []
-  );
-}
-
-/** The words that name a fill's role in the draft: its employer's, else its title's. */
-function nameWords(fill: SelectionFill): readonly string[] {
-  const all = words(fill.employer ?? fill.role ?? "");
-  const kept = all.filter((word) => !legalSuffixes.has(word));
-  return kept.length === 0 ? all : kept;
-}
-
-type Block = DraftArtifact["sections"][number]["blocks"][number];
-
-/** The last line of the role a fill belongs to: its header, then every line to the next role. */
-function roleLastBlock(blocks: readonly Block[], fill: SelectionFill): Block | undefined {
-  const wanted = nameWords(fill);
-  if (wanted.length === 0) return undefined;
-  const header = blocks.findIndex((block) => {
-    if (block.type === "bullet") return false;
-    const held = new Set(words(block.text));
-    return wanted.every((word) => held.has(word));
-  });
-  if (header < 0) return undefined;
-  let last = header;
-  let bullets = 0;
-  for (let index = header + 1; index < blocks.length; index += 1) {
-    const block = blocks[index] as Block;
-    // A paragraph right under the header introduces the role; one after a bullet opens the next.
-    if (block.type !== "bullet" && bullets > 0) break;
-    if (block.type === "bullet") bullets += 1;
-    last = index;
-  }
-  return blocks[last];
-}
-
-/** Product, tool and version names of a text: words with a capital or a digit, past the first. */
-function names(text: string): Set<string> {
-  const tokens = text.normalize("NFKD").match(/[\p{L}\p{N}][\p{L}\p{N}.+#-]*/gu) ?? [];
-  return new Set(
-    tokens
-      .slice(1)
-      .filter((token) => token.length >= 3 && /[\p{Lu}\p{N}]/u.test(token))
-      .map((token) => token.toLowerCase().replace(/[.-]+$/u, "")),
-  );
-}
-
-const hostKinds = new Set(["experience", "projects"]);
-
-/**
- * Where a line with no role header goes (#3899): after the group of lines that shares the most
- * names with it, at least two; failing that, at the end of the Projects section.
- */
-function contentHost(sections: DraftArtifact["sections"], fill: SelectionFill): Block | undefined {
-  const wanted = names(fill.action.value);
-  let best: { readonly block: Block; readonly shared: number } | undefined;
-  for (const section of sections) {
-    if (!hostKinds.has(section.kind)) continue;
-    section.blocks.forEach((block, index) => {
-      const held = names(block.text);
-      const shared = [...wanted].filter((name) => held.has(name)).length;
-      if (shared < 2 || (best !== undefined && shared <= best.shared)) return;
-      let last = index;
-      while (section.blocks[last + 1]?.type === "bullet") last += 1;
-      best = { block: section.blocks[last] as Block, shared };
-    });
-  }
-  if (best !== undefined) return best.block;
-  return sections.find((section) => section.kind === "projects")?.blocks.at(-1);
-}
-
 const blockId = (entryId: string) =>
   `${selectionFillBlockPrefix}${entryId.replace(/[^A-Za-z0-9-]+/gu, "-")}`;
 
 /**
- * Why a missing entry was not added (#3915): nothing to cite, a figure unshown, no place, or a
- * series of bullets already at its limit (#3983).
+ * Why a missing entry was not added (#3915): nothing to cite, a figure unshown, no place, a
+ * series of bullets already at its limit (#3983), words in another language than the draft, a
+ * finding on the line the app had added, or no room left within the page target (#4004).
  */
-export type SelectionFillSkipReason = "no-source" | "figure-not-shown" | "no-place" | "series-full";
+export type SelectionFillSkipReason =
+  | "no-source"
+  | "figure-not-shown"
+  | "no-place"
+  | "series-full"
+  | "other-language"
+  | "flagged"
+  | "page-target";
 
 /** The sentence a presence finding adds for an entry the app could not add itself. */
 export const selectionFillSkipSentences: Readonly<Record<SelectionFillSkipReason, string>> = {
@@ -186,6 +122,10 @@ export const selectionFillSkipSentences: Readonly<Record<SelectionFillSkipReason
   "no-place":
     "The app could not add it itself: the draft holds no role or project to put it under.",
   "series-full": "The app did not add it itself: its role already holds six bullets in a row.",
+  "other-language":
+    "The app could not add it itself: your career profile states it in another language than this draft.",
+  flagged: "The review flagged the line the app had added for it, so the app did not add it again.",
+  "page-target": "The app did not add it itself: the CV would run past its page target.",
 };
 
 export interface SelectionFillResult {
@@ -194,12 +134,21 @@ export interface SelectionFillResult {
   readonly added: readonly SelectionFill[];
   /** Why each missing entry that was not added was skipped, by entry id (#3915). */
   readonly skipped?: ReadonlyMap<string, SelectionFillSkipReason>;
+  /**
+   * Entries the draft states in words that cannot be matched to theirs (#4000): a translation, or
+   * another wording of an added line. They are not missing.
+   */
+  readonly stated?: ReadonlySet<string>;
 }
 
 /** The draft with every missing chosen entry that can be placed and cited added to it. */
 export function fillMissingSelectionEntries(
   artifact: DraftArtifact,
   fills: readonly SelectionFill[],
+  /** The profile's roles, whose names and dates tell where each job starts and ends. */
+  profileRoles: readonly NamedRole[] = [],
+  /** Lines of the app a review flagged, by block id: they are not added again (#4004). */
+  settled: ReadonlySet<string> = new Set(),
 ): SelectionFillResult {
   const carried = entriesCarriedByDraft(
     fills.map(({ id, action }) => ({ id, action })),
@@ -210,15 +159,29 @@ export function fillMissingSelectionEntries(
   );
   const after = new Map<string, SelectionFill[]>();
   const added: SelectionFill[] = [];
-  // Project work with no place in a draft that has no Projects section gets one (#3946).
+  // Project work with no line to go under gets a place of its own in Projects (#3946).
   const homeless: SelectionFill[] = [];
-  const hasProjects = artifact.sections.some(({ kind }) => kind === "projects");
+  const roles = knownRoles(fills, profileRoles);
+  const language = entriesInOtherLanguage(fills, artifact);
+  const stated = new Set(language.cited);
   const skipped = new Map<string, SelectionFillSkipReason>();
   // Bullets per series of the section the app writes: a named project, else the unnamed lines.
-  const written = new Map<string, number>();
+  const written = new Map([["", unnamedProjectLines(artifact)]]);
   for (const fill of fills) {
     if (carried.has(fill.id) || existing.has(blockId(fill.id))) continue;
-    if (fill.action.value.trim() === "") continue;
+    if (fill.action.value.trim() === "" || stated.has(fill.id)) continue;
+    if (settled.has(blockId(fill.id))) {
+      skipped.set(fill.id, "flagged");
+      continue;
+    }
+    if (added.some((other) => sayTheSame(other, fill))) {
+      stated.add(fill.id);
+      continue;
+    }
+    if (language.foreign.has(fill.id)) {
+      skipped.set(fill.id, "other-language");
+      continue;
+    }
     if (fill.evidence.length === 0) {
       skipped.set(fill.id, "no-source");
       continue;
@@ -232,13 +195,12 @@ export function fillMissingSelectionEntries(
       skipped.set(fill.id, "figure-not-shown");
       continue;
     }
-    const last =
-      artifact.sections
-        .filter((section) => section.kind === "experience")
-        .map((section) => roleLastBlock(section.blocks, fill))
-        .find((block) => block !== undefined) ?? contentHost(artifact.sections, fill);
+    const employed = fill.role !== undefined || fill.employer !== undefined;
+    const last = employed
+      ? rolePlace(artifact.sections, fill, roles)
+      : projectPlace(artifact.sections, fill);
     if (last === undefined) {
-      if (fill.role !== undefined || fill.employer !== undefined || hasProjects) {
+      if (employed) {
         skipped.set(fill.id, "no-place");
         continue;
       }
@@ -265,7 +227,7 @@ export function fillMissingSelectionEntries(
     after.set(last.id, [...queued, fill]);
     added.push(fill);
   }
-  if (added.length === 0) return { artifact, added, skipped };
+  if (added.length === 0) return { artifact, added, skipped, stated };
   const claims: DraftArtifact["claims"] = [];
   const sections = artifact.sections.map((section) => ({
     ...section,
@@ -289,7 +251,7 @@ export function fillMissingSelectionEntries(
     ]),
   }));
   return {
-    artifact: withAddedProjectsSection(
+    artifact: withProjectLines(
       { ...artifact, sections, claims: [...artifact.claims, ...claims] },
       homeless.map((fill) => ({
         blockId: blockId(fill.id),
@@ -301,7 +263,78 @@ export function fillMissingSelectionEntries(
     ),
     added,
     skipped,
+    stated,
   };
+}
+
+/**
+ * The fill with as many should-include lines as the page target leaves room for (#4004), in
+ * the selection's order. Must-include lines are always added. `measure` tells whether a filled
+ * draft, completed as the review will see it, stays within the target.
+ */
+export function fillWithinPageTarget(
+  fills: readonly SelectionFill[],
+  add: (fills: readonly SelectionFill[]) => SelectionFillResult,
+  fits: (artifact: DraftArtifact) => boolean,
+): SelectionFillResult {
+  const whole = add(fills);
+  const optional = whole.added.filter(({ tier }) => tier === "should-include");
+  if (optional.length === 0 || fits(whole.artifact)) return whole;
+  const without = (kept: number) => {
+    const dropped = new Set(optional.slice(kept).map(({ id }) => id));
+    const result = add(fills.filter(({ id }) => !dropped.has(id)));
+    const skipped = new Map(result.skipped);
+    for (const id of dropped) skipped.set(id, "page-target");
+    return { ...result, skipped };
+  };
+  let kept = 0;
+  let best = without(0);
+  if (!fits(best.artifact)) return best;
+  for (let high = optional.length - 1; kept < high; ) {
+    const middle = Math.ceil((kept + high) / 2);
+    const result = without(middle);
+    if (fits(result.artifact)) {
+      kept = middle;
+      best = result;
+    } else high = middle - 1;
+  }
+  return best;
+}
+
+/** One warning for the chosen lines left out so the CV keeps to its page target. */
+export function selectionFillPageFindings(
+  fills: readonly SelectionFill[],
+  skipped: ReadonlyMap<string, SelectionFillSkipReason> = new Map(),
+) {
+  const left = fills.filter(({ id }) => skipped.get(id) === "page-target");
+  if (left.length === 0) return [];
+  const one = left.length === 1;
+  return [
+    {
+      code: selectionFillPageCode,
+      category: "coverage" as const,
+      severity: "warning" as const,
+      message: `${left.length} accomplishment${one ? "" : "s"} selected for this job ${one ? "was" : "were"} left out so the CV keeps to its page target: ${left.map(({ action }) => `"${action.value.trim()}"`).join("; ")}. Add ${one ? "it" : "one"} in place of a weaker line if you prefer.`,
+    },
+  ];
+}
+
+/** One warning for the added lines a review flagged and the revision settled (#4004). */
+export function selectionFillFlaggedFindings(
+  fills: readonly SelectionFill[],
+  skipped: ReadonlyMap<string, SelectionFillSkipReason> = new Map(),
+) {
+  const flagged = fills.filter(({ id }) => skipped.get(id) === "flagged");
+  if (flagged.length === 0) return [];
+  const one = flagged.length === 1;
+  return [
+    {
+      code: selectionFillFlaggedCode,
+      category: "coverage" as const,
+      severity: "warning" as const,
+      message: `The review flagged ${flagged.length} line${one ? "" : "s"} the app had added, and this revision removed or reworded ${one ? "it" : "them"}: ${flagged.map(({ action }) => `"${action.value.trim()}"`).join("; ")}. Correct ${one ? "it" : "them"} in your career profile, or add ${one ? "it" : "them"} back in the draft if ${one ? "it is" : "they are"} right.`,
+    },
+  ];
 }
 
 /** One warning that tells the person which lines the app added, so they can reword or cut them. */

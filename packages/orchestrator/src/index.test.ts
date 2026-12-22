@@ -1761,6 +1761,7 @@ describe("durable orchestration", () => {
       round: 1,
       step: "author",
       status: "completed",
+      outputFindings: [{ code: "thin-draft", severity: "error", message: "The draft is thin." }],
     };
     await store.saveExecution(completed);
     await store.saveRun({ ...pausedSnapshot(), executionHistory: [] });
@@ -1770,6 +1771,8 @@ describe("durable orchestration", () => {
 
     expect(result.state).toBe("awaiting-approval");
     expect(result.executionHistory.map((item) => item.id)).toContain(completed.id);
+    // What the step found about its own draft survives the restart (#4005).
+    expect(result.findings).toContainEqual(expect.objectContaining({ code: "thin-draft" }));
     expect(author).not.toHaveBeenCalled();
     expect(critic).toHaveBeenCalledOnce();
     expect((await engine.events("run-1")).map((event) => event.type)).toContain("execution.reused");

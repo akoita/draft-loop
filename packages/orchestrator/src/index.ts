@@ -405,6 +405,8 @@ export interface ExecutionRecord<T = DraftArtifact | Critique> {
   readonly revisionMode?: AuthorRevisionMode;
   /** Sizes of a completed full author proposal (#3418); absent on patches and older runs. */
   readonly draftSizes?: AuthorDraftSizes;
+  /** The findings the step raised on its own output, so a resumed run keeps them (#4005). */
+  readonly outputFindings?: readonly ValidationIssue[];
   /**
    * Issue counts of a failed call's rejected response, with the rejected proposal's
    * `proposed_sections` and `proposed_blocks` (#3418); absent on other failures and older runs.
@@ -2141,7 +2143,7 @@ export function createOrchestrationEngine(
         };
       }
       const saved = await save(reusableSnapshot);
-      return completeStep(saved, context, existing);
+      return completeStep(saved, context, existing, existing.outputFindings);
     }
 
     const attempt =
@@ -2364,6 +2366,9 @@ export function createOrchestrationEngine(
         ...(findingClassification === undefined ? {} : { findingClassification }),
         ...(execution.revisionMode === undefined ? {} : { revisionMode: execution.revisionMode }),
         ...(execution.draftSizes === undefined ? {} : { draftSizes: execution.draftSizes }),
+        ...(execution.outputFindings === undefined
+          ? {}
+          : { outputFindings: execution.outputFindings }),
       };
       await options.store.saveExecution(record);
       completedExecutionSaved = true;

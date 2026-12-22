@@ -123,14 +123,30 @@ With `DRAFT_LOOP_CV_SELECTION_FILL=on` as well, the author step adds each
 chosen entry its draft leaves out, must-include entries first
 (`packages/application/src/cv-selection-fill.ts`). The line goes under the
 entry's role in the accomplishment's own words, and its claim cites the sources
-the entry rests on. Project work with no dated role goes after the lines that
-share at least two names with it, else at the end of Projects. A draft with no
-Projects section gets one after Experience, with the project's cited name as a
-heading line when the profile states it (#3946). A should-include line is not
-added to a series that already holds six bullets in a row, and a must-include
-line always is (#3983). In the Projects section the app writes, a project
-with a heading line is its own series and lines with none share one (#3985). One warning lists the added lines. An entry with nothing to
-cite, with a figure its cited excerpts do not show, or whose role the draft does not hold, keeps its finding, which says which of the three stopped it. When an entry's
+the entry rests on. A line's place says who the work was done for, so it is
+never guessed (#4000):
+
+- **Work for an employer** goes under that job's header, before the next one.
+  Two jobs at one employer are told apart by their years, then their title
+  (`packages/application/src/role-header-match.ts`).
+- **Work on a named project** goes under the line that names the project, else
+  under a heading of its own in Projects.
+- **Project work the profile does not name** goes after the Projects lines that
+  share at least two product names with it, else before the first project.
+
+A draft with no Projects section gets one after Experience (#3946). A
+should-include line is not added to a series that already holds six bullets in
+a row, and a must-include line always is (#3983). In Projects, a project with
+a heading line is its own series and lines with none share one (#3985).
+
+Two wordings of the same work are added once. When the draft is in another
+language than the profile, a chosen entry counts as stated when a line cites
+its passage, and no line is added in the profile's words (#4000).
+
+One warning lists the added lines. An entry the app could not add keeps its
+finding, which gives the reason: nothing to cite, a figure its excerpts do not
+show, no job or project to put it under, a full series, or another language.
+When an entry's
 quote stops before a named figure, such as a tool's version, the fill also
 cites the candidate's passage that states that name and figure (#3975). An added
 line in an English CV says "the manager" where the profile says "his manager"
@@ -142,7 +158,8 @@ The same setting restores a dated role the draft leaves out of Experience
 (`packages/application/src/author-role-restore.ts`), before the entries are
 added. The role line states title, employer and dates from the reviewed
 profile, sits in career order, and cites the candidate's sources of those
-facts. A title the profile holds as a narrated sentence is left out of the
+facts. An older job at an employer the draft names only for a newer one counts
+as left out (#4000). A title the profile holds as a narrated sentence is left out of the
 line. A role whose facts carry no source keeps its blocking finding.
 
 It also writes a required Education, Skills, Certifications or Languages
@@ -164,6 +181,22 @@ A revision starts from the writer's own lines
 cite the career profile, not a retrieved passage, so the writer could not cite
 them again: a targeted revision would be refused whole and a full one could
 empty a required section. The app adds them again after each revision (#3925).
+
+An app line with a review finding on it is the exception, so the finding can be
+fixed (`packages/application/src/author-flagged-app-lines.ts`, #4004):
+
+- **A retrieved passage states it:** the line is handed to the writer, citing
+  that passage, and becomes the writer's own. When the person asks for a change
+  in words, every such line is handed over.
+- **No passage states it and the finding blocks:** the line is left out.
+
+Either way the app does not add it again in that round. When the revision no
+longer states it, a `selection-entry-flagged` warning says so in place of the
+missing-entry finding.
+
+Should-include lines are added only while the completed draft keeps to its page
+target, measured as it is exported. A `selection-entry-over-page-target`
+warning lists the others. Must-include lines are always added (#4004).
 
 A run pins the profile version its start names. A start that names none, such
 as an agent's or a new review of an application already reviewed, pins the
@@ -775,7 +808,9 @@ supports it, does not fail the step. The draft is kept and carries one blocking
 revision cannot add a section, so that draft is revised as a full proposal.
 When a block repair empties a required Education, Skills, Certifications or
 Languages section, which the app can rebuild, the section is handled the same way
-(#3941). Emptying any other required section still fails the proposal.
+(#3941). So is any other required section but Experience on a first draft or a
+retry, where refusing would lose the whole draft for one section (#4005). A
+revision's first attempt still fails, because the draft it revises stands.
 
 A retry after a rejected proposal is compared with that proposal (#3416). When
 the rejected proposal had at least 6 blocks and the retry keeps fewer than half
@@ -816,8 +851,11 @@ Kept entries that say the same accomplishment count once, and a draft over its
 page target never gets `thin-draft` (#3835).
 
 The author step still fails with the original diagnostics when a failure is not
-confined to a block, such as a repair emptying a required section, or when no
-section would remain.
+confined to a block, such as a repair emptying Experience, or when no section
+would remain.
+
+The findings a step raises on its own draft are saved with the finished step, so
+a run that resumes after a restart keeps them (#4005).
 
 ### Dates and employers
 
@@ -825,9 +863,10 @@ section would remain.
   covered claims, must appear as one complete range in one cited chunk.
   Separate endpoints or ranges never combine into support.
 - **Employer-first headers** (pipe-delimited experience headers) also need the
-  employer and each stated range together on one cited source line. Separate
-  employer and career-wide date statements, even in one chunk, do not establish
-  the link.
+  employer and each stated range together on one cited source line. A line right
+  below the employer's that opens with the dates counts too, when the
+  employer's line states no range (#4006). Other separate employer and
+  career-wide date statements, even in one chunk, do not establish the link.
 
 Date formats and year-only equivalence are accepted. The check infers no
 aliases and does not verify employment, including when one line names several
@@ -1299,7 +1338,9 @@ A revision skips the patch and asks for a full proposal when the draft misses
 most of what it should hold (#3417). Any of these triggers it:
 
 - a blocking `thin-draft` or `required-section-evidence-omitted` finding;
-- more than half of at least 3 judged requirements are uncovered;
+- more than half of at least 3 judged requirements are uncovered, leaving out
+  an uncovered one that only the plan's gap themes hold: no rewrite can cover
+  it (#4005);
 - at least 3 `coverage-omitted-accomplishment` findings, and at least half as
   many as the draft has blocks.
 
@@ -1350,7 +1391,8 @@ most of what it should hold (#3417). Any of these triggers it:
     can follow the chain of drafts (#3953).
 - **Page fit.** From `cli-author-v27` the revised draft is measured as its
   default export lays it out: Modern for a two-page or unset target, Compact
-  for one page (#3772). The page count is the rendered PDF's.
+  for one page (#3772). The page count is the rendered PDF's, and it includes
+  the role lines, sections and must-include lines the app will add (#4004).
   - _Request:_ past the target, one more patch request only shortens. It
     carries `pageFit`: the pages, the target, the lines to remove (the measured
     overflow plus 2) and each block's lines.

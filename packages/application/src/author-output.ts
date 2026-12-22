@@ -127,6 +127,11 @@ export interface BuildAuthorArtifactOptions {
   readonly retrievedEvidence?: readonly ScoredEvidenceChunk[];
   readonly requiredSections?: readonly string[];
   readonly currentArtifact?: DraftArtifact | null;
+  /**
+   * Keep a draft whose repairs emptied a required section other than Experience, and name the
+   * section (#4005). Off, such a draft is refused.
+   */
+  readonly keepWithoutEmptiedSections?: boolean;
   /** Injectable for deterministic tests; live runs use the current timestamp. */
   readonly createdAt?: string;
 }
@@ -309,7 +314,12 @@ function buildArtifact(
           omittedRequiredSections: [],
         }
       : keepGroundedBlocks
-        ? groundAuthorProposal(completedProposal, retrievedEvidence, requiredSections)
+        ? groundAuthorProposal(
+            completedProposal,
+            retrievedEvidence,
+            requiredSections,
+            options.keepWithoutEmptiedSections,
+          )
         : undefined;
   if (grounded === undefined || "failed" in grounded) {
     // When keeping the grounded blocks also failed, the first diagnostic names the rule that

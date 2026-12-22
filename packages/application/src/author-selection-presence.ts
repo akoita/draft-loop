@@ -104,12 +104,16 @@ export function thinSelectionDraftFindings(
   kept: readonly MustIncludeEntry[],
   draft: Parameters<typeof entriesCarriedByDraft>[1],
   overPageTarget = false,
+  /** Entries the draft states in words that cannot be matched to theirs (#4000). */
+  stated: ReadonlySet<string> = new Set(),
 ): readonly OutputFinding[] {
   if (overPageTarget) return [];
   const groups = equivalentEntryGroups(kept);
   if (groups.length < thinDraftMinimumRejectedBlocks) return [];
   const carriedIds = entriesCarriedByDraft(kept, draft);
-  const carried = groups.filter((ids) => ids.some((id) => carriedIds.has(id))).length;
+  const carried = groups.filter((ids) =>
+    ids.some((id) => carriedIds.has(id) || stated.has(id)),
+  ).length;
   if (carried >= groups.length * thinDraftKeptShare) return [];
   return [
     {

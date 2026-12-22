@@ -5,6 +5,7 @@ import type { AuthorArtifactProposal } from "@draft-loop/schemas";
 import { omittedRequiredSections } from "./author-omitted-required-sections.js";
 import { isRestorableRequiredSection } from "./author-section-restore.js";
 import { type CompleteCvProposalIssue, completeCvProposalIssues } from "./complete-cv.js";
+import { requiredSectionFamily } from "./required-section-evidence.js";
 
 type ProposalSection = AuthorArtifactProposal["sections"][number];
 type ProposalBlock = ProposalSection["blocks"][number];
@@ -147,7 +148,8 @@ export interface GroundedFilterFailure {
  * fail the proposal: it is named in the result so the caller can report it. A
  * section the app can write from the profile (Education, Skills, Certifications,
  * Languages) that a repair empties is named the same way; any other required
- * section that only a repair would empty still fails. Returns a failure
+ * section that only a repair would empty still fails, unless
+ * `keepWithoutEmptied` says to keep the rest, and it is not Experience (#4005). Returns a failure
  * with its reason when an issue cannot be confined to a block or when no
  * section would remain, so the caller keeps failing closed and can say why.
  */
@@ -155,7 +157,11 @@ export function groundAuthorProposal(
   proposal: AuthorArtifactProposal,
   retrievedEvidence: readonly ScoredEvidenceChunk[],
   requiredSections: readonly string[] = [],
+  keepWithoutEmptied = false,
 ): GroundedAuthorProposal | GroundedFilterFailure {
+  const mayBeOmitted = (section: string) =>
+    isRestorableRequiredSection(section) ||
+    (keepWithoutEmptied && requiredSectionFamily(section) !== "experience");
   let current = proposal;
   let removedBlocks = 0;
   const shortened = new Set<ProposalBlock>();
@@ -165,7 +171,7 @@ export function groundAuthorProposal(
     const issues = completeCvProposalIssues(current, retrievedEvidence, checkedSections);
     // A repair that empties a section the app can rebuild names it instead of failing (#3941).
     const emptied = omittedRequiredSections(current, checkedSections, retrievedEvidence);
-    if (emptied.length > 0 && emptied.every(isRestorableRequiredSection)) {
+    if (emptied.length > 0 && emptied.every(mayBeOmitted)) {
       omitted.push(...emptied);
       checkedSections = checkedSections.filter((section) => !emptied.includes(section));
       continue;

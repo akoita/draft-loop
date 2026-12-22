@@ -118,12 +118,7 @@
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
-      "misplaced": [
-        "claims-api",
-        "ledger-api",
-        "on-call",
-        "settlement"
-      ],
+      "misplaced": [],
       "missed": [
         "tool-runtime",
         "mentoring",
@@ -210,12 +205,13 @@
     "summary-emptied": {
       "state": "awaiting-approval",
       "error": null,
-      "rounds": 1,
+      "rounds": 2,
       "failedAuthorCalls": [
-        "factual_invariant_violation",
         "factual_invariant_violation"
       ],
-      "revisions": [],
+      "revisions": [
+        "full"
+      ],
       "blocking": {},
       "warnings": {
         "dense-bullet-series": 3,
@@ -251,9 +247,9 @@
         "application_plan_review": 1,
         "author_artifact_proposal": 3,
         "canonical_candidate_profile_extraction": 1,
-        "draft_critique": 1,
+        "draft_critique": 2,
         "job_reading": 1,
-        "omission_check": 2,
+        "omission_check": 4,
         "opportunity_extraction": 1,
         "requirement_evidence_grade": 1
       }
@@ -321,6 +317,8 @@
         "dense-bullet-series": 3,
         "missing-cv-header": 1,
         "required-section-added": 1,
+        "selection-entry-added": 1,
+        "selection-entry-flagged": 1,
         "uncovered-requirement": 1
       },
       "accomplishments": "12/19",
@@ -330,7 +328,7 @@
       "misplaced": [],
       "missed": [
         "tool-runtime",
-        "eval-suite",
+        "judge-check",
         "mentoring",
         "queue",
         "test-culture",
@@ -346,7 +344,7 @@
         "Education",
         "Skills"
       ],
-      "words": 276,
+      "words": 278,
       "calls": {
         "accomplishment_ledger": 9,
         "application_plan": 1,
@@ -419,7 +417,7 @@
       "rounds": 2,
       "failedAuthorCalls": [],
       "revisions": [
-        "full"
+        "patch"
       ],
       "blocking": {
         "uncovered-requirement": 2
@@ -461,7 +459,8 @@
         "accomplishment_ledger": 9,
         "application_plan": 1,
         "application_plan_review": 1,
-        "author_artifact_proposal": 2,
+        "author_artifact_proposal": 1,
+        "author_revision_patch": 2,
         "canonical_candidate_profile_extraction": 1,
         "draft_critique": 2,
         "job_reading": 1,
@@ -478,30 +477,15 @@
       "revisions": [],
       "blocking": {},
       "warnings": {
-        "dense-bullet-series": 2,
-        "experience-role-added": 1,
+        "dense-bullet-series": 3,
         "missing-cv-header": 1,
-        "uncovered-requirement": 1,
-        "ungrounded-author-content-dropped": 1
+        "uncovered-requirement": 1
       },
       "accomplishments": "13/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
-      "misplaced": [
-        "access-filter",
-        "assistant",
-        "claims-api",
-        "eval-suite",
-        "expert-workshops",
-        "judge-check",
-        "ledger-api",
-        "monolith",
-        "on-call",
-        "retrieval",
-        "settlement",
-        "tracing"
-      ],
+      "misplaced": [],
       "missed": [
         "tool-runtime",
         "mentoring",
@@ -734,12 +718,13 @@
     "summary-emptied": {
       "state": "awaiting-approval",
       "error": null,
-      "rounds": 1,
+      "rounds": 2,
       "failedAuthorCalls": [
-        "factual_invariant_violation",
         "factual_invariant_violation"
       ],
-      "revisions": [],
+      "revisions": [
+        "full"
+      ],
       "blocking": {},
       "warnings": {
         "dense-bullet-series": 6,
@@ -768,9 +753,9 @@
         "application_plan_review": 1,
         "author_artifact_proposal": 3,
         "canonical_candidate_profile_extraction": 1,
-        "draft_critique": 1,
+        "draft_critique": 2,
         "job_reading": 1,
-        "omission_check": 1,
+        "omission_check": 2,
         "opportunity_extraction": 1
       }
     },
@@ -925,7 +910,7 @@
       "rounds": 2,
       "failedAuthorCalls": [],
       "revisions": [
-        "full"
+        "patch"
       ],
       "blocking": {
         "uncovered-requirement": 2
@@ -955,7 +940,8 @@
         "accomplishment_ledger": 9,
         "application_plan": 1,
         "application_plan_review": 1,
-        "author_artifact_proposal": 2,
+        "author_artifact_proposal": 1,
+        "author_revision_patch": 3,
         "canonical_candidate_profile_extraction": 1,
         "draft_critique": 2,
         "job_reading": 1,
@@ -966,41 +952,20 @@
     "dates-below-heading": {
       "state": "awaiting-approval",
       "error": null,
-      "rounds": 2,
+      "rounds": 1,
       "failedAuthorCalls": [],
-      "revisions": [
-        "patch"
-      ],
-      "blocking": {
-        "experience-role-missing": 5
-      },
+      "revisions": [],
+      "blocking": {},
       "warnings": {
-        "dense-bullet-series": 3,
+        "dense-bullet-series": 6,
         "missing-cv-header": 1,
         "uncovered-requirement": 1
       },
       "accomplishments": "19/19",
       "requirements": "6/6",
-      "roles": "0/5",
+      "roles": "5/5",
       "rolesOutOfOrder": 0,
-      "misplaced": [
-        "access-filter",
-        "assistant",
-        "claims-api",
-        "eval-suite",
-        "expert-workshops",
-        "judge-check",
-        "ledger-api",
-        "mentoring",
-        "monolith",
-        "on-call",
-        "queue",
-        "retrieval",
-        "settlement",
-        "test-culture",
-        "tool-runtime",
-        "tracing"
-      ],
+      "misplaced": [],
       "missed": [],
       "sections": [
         "Summary",
@@ -1011,17 +976,16 @@
         "Languages",
         "Skills"
       ],
-      "words": 311,
+      "words": 361,
       "calls": {
         "accomplishment_ledger": 9,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 1,
-        "author_revision_patch": 3,
         "canonical_candidate_profile_extraction": 1,
-        "draft_critique": 2,
+        "draft_critique": 1,
         "job_reading": 1,
-        "omission_check": 4,
+        "omission_check": 2,
         "opportunity_extraction": 1
       }
     }

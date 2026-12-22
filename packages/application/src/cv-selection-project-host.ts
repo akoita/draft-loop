@@ -78,8 +78,19 @@ const projectsTitle = (language: string) =>
 const headingId = (subjectId: string) =>
   `selection-added-project-${subjectId.replace(/[^A-Za-z0-9-]+/gu, "-")}`;
 
-/** The draft with a Projects section after Experience holding these lines, grouped by project. */
-export function withAddedProjectsSection(
+/** How many lines open the draft's Projects section before any project's name. */
+export function unnamedProjectLines(artifact: DraftArtifact): number {
+  const blocks = artifact.sections.find(({ kind }) => kind === "projects")?.blocks ?? [];
+  const heading = blocks.findIndex(({ type }) => type !== "bullet");
+  return heading < 0 ? blocks.length : heading;
+}
+
+/**
+ * The draft with these lines in Projects, grouped by project; the section is written after
+ * Experience when the draft has none. A line whose project the profile does not name goes before
+ * the first project's name, so it never reads as part of another project (#4000).
+ */
+export function withProjectLines(
   artifact: DraftArtifact,
   lines: readonly ProjectLine[],
 ): DraftArtifact {
@@ -89,13 +100,17 @@ export function withAddedProjectsSection(
     const key = line.subjectId ?? line.blockId;
     groups.set(key, [...(groups.get(key) ?? []), line]);
   }
-  const blocks: DraftArtifact["sections"][number]["blocks"] = [];
+  const host = artifact.sections.find(({ kind }) => kind === "projects");
+  const sectionId = host?.id ?? addedProjectsSectionId;
+  type Blocks = DraftArtifact["sections"][number]["blocks"];
+  const unnamed: Blocks = [];
+  const named: Blocks = [];
   const claims: DraftArtifact["claims"] = [];
   const claim = (id: string, text: string, evidence: readonly ArtifactEvidenceReference[]) =>
     claims.push({
       id: `claim-${id}`,
       text,
-      sectionId: addedProjectsSectionId,
+      sectionId,
       blockId: id,
       substantive: true,
       status: "unverified",
@@ -103,6 +118,7 @@ export function withAddedProjectsSection(
     });
   for (const group of groups.values()) {
     const first = group[0];
+    const blocks = first?.project === undefined ? unnamed : named;
     if (first?.project !== undefined && first.subjectId !== undefined) {
       const id = headingId(first.subjectId);
       claim(id, first.project.text, first.project.evidence);
@@ -118,6 +134,18 @@ export function withAddedProjectsSection(
       });
     }
   }
+  const allClaims = [...artifact.claims, ...claims];
+  if (host !== undefined) {
+    const at = unnamedProjectLines(artifact);
+    const blocks = [...host.blocks.slice(0, at), ...unnamed, ...host.blocks.slice(at), ...named];
+    return {
+      ...artifact,
+      sections: artifact.sections.map((section) =>
+        section === host ? { ...section, blocks } : section,
+      ),
+      claims: allClaims,
+    };
+  }
   const sections = [...artifact.sections];
   const lastExperience = sections.findLastIndex(({ kind }) => kind === "experience");
   const at = lastExperience < 0 ? sections.length : lastExperience + 1;
@@ -126,11 +154,11 @@ export function withAddedProjectsSection(
     title: projectsTitle(artifact.language),
     kind: "projects",
     order: 0,
-    blocks,
+    blocks: [...unnamed, ...named],
   });
   return {
     ...artifact,
     sections: sections.map((section, order) => ({ ...section, order })),
-    claims: [...artifact.claims, ...claims],
+    claims: allClaims,
   };
 }

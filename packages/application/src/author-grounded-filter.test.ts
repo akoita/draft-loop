@@ -243,6 +243,27 @@ describe("filterGroundedAuthorProposal", () => {
     ]);
   });
 
+  it("names an emptied Summary only when the caller keeps the rest, never Experience (#4005)", () => {
+    const [summary, experience] = proposal([grounded]).sections;
+    const emptiedSummary = authorArtifactProposalSchema.parse({
+      sections: [
+        { ...summary, blocks: [block({ ...inventedMetric, cite: "summary" })] },
+        experience,
+      ],
+    });
+    const stated = [...evidence, chunk("profile", "Professional summary: backend engineer.", 3)];
+    expect(groundAuthorProposal(emptiedSummary, stated, ["Summary"])).toMatchObject({
+      failed: true,
+    });
+    expect(groundAuthorProposal(emptiedSummary, stated, ["Summary"], true)).toMatchObject({
+      removedBlocks: 1,
+      omittedRequiredSections: ["Summary"],
+    });
+    expect(
+      groundAuthorProposal(proposal([inventedMetric]), evidence, ["Experience"], true),
+    ).toMatchObject({ failed: true });
+  });
+
   it("keeps failing closed when no section would remain", () => {
     const input = authorArtifactProposalSchema.parse({
       sections: [{ title: "Experience", kind: "experience", blocks: [block(inventedMetric)] }],

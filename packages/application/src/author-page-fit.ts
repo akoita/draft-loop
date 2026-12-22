@@ -244,6 +244,8 @@ export async function fitRevisionToPageTarget(input: {
   /** The draft the revision started from. */
   readonly before: Pick<DraftArtifact, "sections">;
   readonly pageTarget: LengthPageTarget | undefined;
+  /** The draft as the review will see it, with the lines the app adds (#4004). */
+  readonly complete?: (artifact: DraftArtifact) => DraftArtifact;
   readonly ask: (
     pageFit: AuthorPageFit,
     revisedArtifact: DraftArtifact,
@@ -254,13 +256,14 @@ export async function fitRevisionToPageTarget(input: {
   /** Cost of the revision's first patch request; null when the provider reports none. */
   readonly firstCostUsd: number | null;
 }): Promise<PageFittedRevision> {
-  const { before, pageTarget } = input;
+  const { before, pageTarget, complete = (artifact: DraftArtifact) => artifact } = input;
+  const measured = (artifact: DraftArtifact) => measurePageFit(complete(artifact), pageTarget);
   const profile = profileFromTemplate(getRenderingTemplate(defaultExportTemplateId(pageTarget)));
   let state: PageFittedRevision = {
     response: input.response,
     artifact: input.artifact,
     cuts: 0,
-    measure: measurePageFit(input.artifact, pageTarget),
+    measure: measured(input.artifact),
   };
   for (
     let call = 0;
@@ -301,14 +304,14 @@ export async function fitRevisionToPageTarget(input: {
       lines: new Map(pageFit.blocks.map(({ blockId, lines }) => [blockId, lines])),
       apply,
       fits: (artifact) => {
-        const { pages, targetPages } = measurePageFit(artifact, pageTarget);
+        const { pages, targetPages } = measured(artifact);
         return pages <= targetPages;
       },
     });
     const artifact = edits.length === 0 ? undefined : apply(edits);
     if (artifact === undefined) return unused;
     const patched = { artifact };
-    const measure = measurePageFit(patched.artifact, pageTarget);
+    const measure = measured(patched.artifact);
     if (measure.heightPt >= state.measure.heightPt) return unused;
     state = {
       response: withAddedUsage(response, state.response),
