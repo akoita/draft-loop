@@ -13,7 +13,7 @@ WORKDIR /src
 COPY deploy/keycloak/providers/idp-hint/ ./
 RUN mvn --batch-mode --no-transfer-progress package
 
-FROM docker.io/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222 AS build
+FROM docker.io/keycloak/keycloak:26.8.4@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504 AS build
 COPY --from=provider /src/target/keycloak-idp-hint.jar /opt/keycloak/providers/
 
 # Build options only. Run-time options (database URL, credentials, hostname, proxy headers) stay
@@ -23,7 +23,7 @@ ENV KC_DB=postgres \
     KC_CACHE=local
 RUN /opt/keycloak/bin/kc.sh build
 
-FROM docker.io/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222
+FROM docker.io/keycloak/keycloak:26.8.4@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504
 COPY --from=build /opt/keycloak/ /opt/keycloak/
 # Redakloop's email and sign-in theme (README.md); the realm picks it with emailTheme and
 # loginTheme, which the deployment sets.

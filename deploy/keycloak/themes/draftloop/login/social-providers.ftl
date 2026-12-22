@@ -1,4 +1,4 @@
-<#-- Keycloak 26.8.3's social-providers.ftl, with Claude's and Google's buttons in place of the generic one. -->
+<#-- Keycloak 26.8.4's social-providers.ftl, with Claude's and Google's buttons in place of the generic one. -->
 <#import "divider.ftl" as divider>
 <#macro show social>
   <#assign useGrid = (social.providers?size gt 3)>
