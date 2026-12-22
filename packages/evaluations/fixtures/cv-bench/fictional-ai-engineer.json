@@ -1,0 +1,307 @@
+{
+  "version": 1,
+  "id": "fictional-ai-engineer",
+  "language": "en",
+  "candidate": {
+    "name": "Mira Solberg",
+    "email": "mira.solberg@example.test",
+    "location": "Lyon, France"
+  },
+  "summary": "AI engineer with eleven years of backend work who builds LLM agents and the tests that keep them reliable",
+  "jobs": [
+    {
+      "id": "main",
+      "role": "Senior AI Engineer",
+      "employer": "Lanternfish Payroll",
+      "about": "Lanternfish Payroll builds payroll assistants for small companies.",
+      "requirements": [
+        {
+          "id": "agents",
+          "priority": "critical",
+          "text": "Hands-on experience building LLM agents that run in production",
+          "metBy": ["assistant", "tool-runtime", "agent-harness"]
+        },
+        {
+          "id": "evaluation",
+          "priority": "critical",
+          "text": "Evaluating LLM systems with representative datasets and expert review",
+          "metBy": ["eval-suite", "judge-check"]
+        },
+        {
+          "id": "backend",
+          "priority": "critical",
+          "text": "Seven years or more of backend engineering in Python or TypeScript",
+          "metBy": ["ledger-api", "settlement", "claims-api", "monolith"]
+        },
+        {
+          "id": "retrieval",
+          "priority": "high",
+          "text": "Retrieval over private documents with access control",
+          "metBy": ["retrieval", "access-filter"]
+        },
+        {
+          "id": "observability",
+          "priority": "high",
+          "text": "Tracing, cost tracking and incident response for model calls",
+          "metBy": ["tracing", "on-call"]
+        },
+        {
+          "id": "experts",
+          "priority": "medium",
+          "text": "Working with domain experts to turn ambiguous cases into tests",
+          "metBy": ["expert-workshops"]
+        },
+        {
+          "id": "payroll",
+          "priority": "medium",
+          "text": "Knowledge of French payroll rules",
+          "metBy": []
+        }
+      ]
+    },
+    {
+      "id": "stretch",
+      "role": "Head of Machine Learning Research",
+      "employer": "Quillmark Robotics",
+      "about": "Quillmark Robotics trains control models for warehouse robots.",
+      "requirements": [
+        {
+          "id": "phd",
+          "priority": "critical",
+          "text": "A doctorate in robotics or control theory",
+          "metBy": []
+        },
+        {
+          "id": "training",
+          "priority": "critical",
+          "text": "Training large control models on simulated robot data",
+          "metBy": []
+        },
+        {
+          "id": "publications",
+          "priority": "high",
+          "text": "Peer-reviewed publications in reinforcement learning",
+          "metBy": []
+        },
+        {
+          "id": "hardware",
+          "priority": "high",
+          "text": "Deploying models on embedded robot hardware",
+          "metBy": []
+        },
+        {
+          "id": "management",
+          "priority": "high",
+          "text": "Managing a research group of ten or more people",
+          "metBy": []
+        },
+        {
+          "id": "backend",
+          "priority": "medium",
+          "text": "Backend engineering in Python",
+          "metBy": ["settlement", "claims-api"]
+        },
+        {
+          "id": "evaluation",
+          "priority": "medium",
+          "text": "Evaluating models with labelled datasets",
+          "metBy": ["eval-suite"]
+        }
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "id": "harbor",
+      "title": "Lead AI Engineer",
+      "employer": "Harbor Settle",
+      "dates": "March 2023 - Present",
+      "start": "2023-03",
+      "end": "present",
+      "accomplishments": [
+        {
+          "id": "assistant",
+          "text": "Built a claims assistant with LLM agents that answers 1,200 broker questions a week in production",
+          "phrases": ["claims assistant"],
+          "strength": "measured-outcome"
+        },
+        {
+          "id": "tool-runtime",
+          "text": "Designed the agent tool runtime with approval steps for every write action",
+          "phrases": ["tool runtime"],
+          "strength": "stated-outcome"
+        },
+        {
+          "id": "eval-suite",
+          "text": "Created an evaluation suite of 340 labelled claims that blocks a release when answer quality drops",
+          "phrases": ["evaluation suite", "340"],
+          "strength": "measured-outcome"
+        },
+        {
+          "id": "judge-check",
+          "text": "Measured agreement between the model judge and two claims experts before trusting its scores",
+          "phrases": ["model judge"],
+          "strength": "stated-outcome"
+        },
+        {
+          "id": "tracing",
+          "text": "Added tracing and cost tracking to every model call, cutting monthly model spend by 38%",
+          "phrases": ["cost tracking", "38%"],
+          "strength": "measured-outcome"
+        },
+        {
+          "id": "expert-workshops",
+          "text": "Ran weekly workshops with claims experts to turn ambiguous cases into tests",
+          "phrases": ["weekly workshops"],
+          "strength": "stated-outcome"
+        },
+        {
+          "id": "retrieval",
+          "text": "Shipped hybrid retrieval over 90,000 policy documents with keyword and vector search",
+          "phrases": ["hybrid retrieval"],
+          "strength": "measured-outcome"
+        },
+        {
+          "id": "access-filter",
+          "text": "Enforced access control inside retrieval so a broker sees only their own clients",
+          "phrases": ["access control"],
+          "strength": "stated-outcome"
+        }
+      ]
+    },
+    {
+      "id": "northwind-senior",
+      "title": "Senior Backend Engineer",
+      "employer": "Northwind Freight",
+      "dates": "February 2021 - February 2023",
+      "start": "2021-02",
+      "end": "2023-02",
+      "accomplishments": [
+        {
+          "id": "ledger-api",
+          "text": "Rebuilt the payments ledger API in TypeScript and reduced latency by 40%",
+          "phrases": ["payments ledger", "40%"],
+          "strength": "measured-outcome"
+        },
+        {
+          "id": "on-call",
+          "text": "Led incident response for the payments platform and halved the time to recover",
+          "phrases": ["incident response"],
+          "strength": "stated-outcome"
+        },
+        {
+          "id": "mentoring",
+          "text": "Mentored four engineers through their first production launch",
+          "phrases": ["mentored"],
+          "strength": "stated-outcome"
+        }
+      ]
+    },
+    {
+      "id": "northwind",
+      "title": "Backend Engineer",
+      "employer": "Northwind Freight",
+      "dates": "January 2019 - January 2021",
+      "start": "2019-01",
+      "end": "2021-01",
+      "accomplishments": [
+        {
+          "id": "settlement",
+          "text": "Wrote the Python settlement service that reconciles 2 million entries a day",
+          "phrases": ["settlement service"],
+          "strength": "measured-outcome"
+        },
+        {
+          "id": "queue",
+          "text": "Moved nightly batch jobs to an event queue with safe retries",
+          "phrases": ["event queue"],
+          "strength": "stated-outcome"
+        }
+      ]
+    },
+    {
+      "id": "globex",
+      "title": "Backend Engineer",
+      "employer": "Globex Labs",
+      "dates": "June 2015 - December 2018",
+      "start": "2015-06",
+      "end": "2018-12",
+      "accomplishments": [
+        {
+          "id": "claims-api",
+          "text": "Developed the Python claims API used by 60 partner agencies",
+          "phrases": ["claims api"],
+          "strength": "measured-outcome"
+        },
+        {
+          "id": "test-culture",
+          "text": "Introduced contract tests between the web and API teams",
+          "phrases": ["contract tests"],
+          "strength": "activity-only"
+        }
+      ]
+    },
+    {
+      "id": "initech",
+      "title": "Software Developer",
+      "employer": "Initech",
+      "dates": "September 2012 - May 2015",
+      "start": "2012-09",
+      "end": "2015-05",
+      "accomplishments": [
+        {
+          "id": "monolith",
+          "text": "Split a billing monolith into three backend services",
+          "phrases": ["billing monolith"],
+          "strength": "stated-outcome"
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "paperkite",
+      "name": "Paperkite",
+      "description": "Paperkite is an open-source test harness for LLM agents",
+      "accomplishments": [
+        {
+          "id": "agent-harness",
+          "text": "Released an agent test harness that replays recorded tool calls offline",
+          "phrases": ["test harness", "replays"],
+          "strength": "stated-outcome"
+        },
+        {
+          "id": "harness-sandbox",
+          "text": "Isolated each agent run in a sandbox with no network access",
+          "phrases": ["sandbox"],
+          "strength": "stated-outcome"
+        }
+      ]
+    },
+    {
+      "id": "tidebook",
+      "name": "Tidebook",
+      "description": "Tidebook is a personal budgeting app for sailors",
+      "accomplishments": [
+        {
+          "id": "budget-app",
+          "text": "Built an offline budgeting app with encrypted local storage",
+          "phrases": ["budgeting app"],
+          "strength": "activity-only"
+        }
+      ]
+    }
+  ],
+  "education": ["MSc in Computer Science, Northline Polytechnic, 2012"],
+  "certifications": ["Kubernetes Application Developer, Cloud Guild, 2021"],
+  "languages": ["English - fluent", "French - native"],
+  "skills": [
+    "TypeScript",
+    "Python",
+    "PostgreSQL",
+    "LLM agents",
+    "Vector search",
+    "Kubernetes",
+    "OpenTelemetry"
+  ]
+}
