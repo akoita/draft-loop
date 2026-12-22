@@ -515,6 +515,70 @@ describe("provider author agent grounded blocks", () => {
     );
   });
 
+  it("does not add a flagged line again when no retrieved passage states it (#4004)", async () => {
+    const added = "Chaired platform migrations";
+    const base = previousArtifact();
+    const withLine = {
+      ...base,
+      sections: base.sections.map((section) => ({
+        ...section,
+        blocks: [
+          ...section.blocks,
+          { id: "selection-added-e1", type: "bullet", text: added, claimIds: ["claim-added"] },
+        ],
+      })),
+      claims: [
+        ...base.claims,
+        {
+          id: "claim-added",
+          text: added,
+          sectionId: "section-previous",
+          blockId: "selection-added-e1",
+          substantive: true,
+          status: "unverified",
+          evidence: [{ sourcePath: "career-profile/source/source", excerpt: "TypeScript tools" }],
+        },
+      ],
+    } as unknown as DraftArtifact;
+    const selectionFills = () =>
+      [
+        {
+          id: "e1",
+          action: { basis: "inferred", value: added, readsFrom: {} },
+          tier: "must-include",
+          evidence: [{ sourcePath: "career-profile/source/source", excerpt: "TypeScript tools" }],
+        },
+      ] as never;
+    const { author, requests } = agent([twoBlockProposal()], context, {
+      fillMissingSelection: true,
+      selectionFills,
+      selectionMustInclude: selectionFills,
+    });
+
+    const flagged = await author.execute({
+      ...request("run-1", { currentArtifact: withLine }),
+      findings: [
+        { code: "overstated", severity: "error", message: "Not shown.", claimId: "claim-added" },
+      ],
+    });
+    expect(JSON.stringify(flagged.output.sections)).not.toContain(added);
+    expect(flagged.outputFindings).toContainEqual(
+      expect.objectContaining({ code: "selection-entry-flagged", severity: "warning" }),
+    );
+    expect(flagged.outputFindings?.map(({ code }) => code)).not.toContain(
+      "selection-entry-missing",
+    );
+
+    const { author: again, requests: seen } = agent([twoBlockProposal()], context, {
+      fillMissingSelection: true,
+      selectionFills,
+    });
+    const kept = await again.execute(request("run-2", { currentArtifact: withLine }));
+    expect(JSON.stringify(kept.output.sections)).toContain(added);
+    expect(requests).toHaveLength(1);
+    expect(JSON.stringify(seen[0]?.input)).not.toContain(added);
+  });
+
   it("adds no warning when every block is grounded", async () => {
     const { author } = agent([proposal(acceptedText)]);
 

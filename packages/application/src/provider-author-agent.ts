@@ -16,6 +16,7 @@ import {
 import { proposalIssues } from "./author-diagnostic-counts.js";
 import { authorDraftSizes } from "./author-draft-sizes.js";
 import { createAuthorEvidenceAliases } from "./author-evidence-aliases.js";
+import { revisionBase } from "./author-flagged-app-lines.js";
 import { revisionNeedsFullRewrite } from "./author-full-rewrite.js";
 import { ungroundedAuthorContentFindings } from "./author-grounded-filter.js";
 import { createAuthorGroundingGuide } from "./author-grounding.js";
@@ -26,7 +27,6 @@ import {
   measurePageFit,
   pageTargetFindings,
 } from "./author-page-fit.js";
-import { withoutAppWrittenBlocks } from "./author-revision-base.js";
 import {
   adjudicatedFollowUpPlan,
   automaticFollowUpPlan,
@@ -67,8 +67,12 @@ import type { AuthorCvSelection, MustIncludeEntry } from "./cv-selection-author-
 import {
   cvSelectionFillEnabled,
   fillMissingSelectionEntries,
+  fillWithinPageTarget,
   type SelectionFill,
+  type SelectionFillSkipReason,
   selectionFillFindings,
+  selectionFillFlaggedFindings,
+  selectionFillPageFindings,
   selectionFillSkipSentences,
 } from "./cv-selection-fill.js";
 import { entriesCarriedByDraft } from "./cv-selection-presence.js";
@@ -152,76 +156,109 @@ export interface ProviderAuthorAgentDependencies {
 export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies): AuthorAgent {
   const { context } = deps;
   const fillSelection = deps.fillMissingSelection ?? cvSelectionFillEnabled();
+  /** The draft as the review will see it: the app's roles, lines and sections added, in order. */
+  const completed = (
+    draft: DraftArtifact,
+    frame: RoleFrame | undefined,
+    fills: readonly SelectionFill[],
+    settled: ReadonlySet<string>,
+    fits?: (artifact: DraftArtifact) => boolean,
+  ) => {
+    // Roles first (#3893), so a restored role can receive its accomplishments (#3891).
+    const roles =
+      frame === undefined
+        ? { artifact: draft, restored: [] }
+        : restoreMissingRoles(draft, frame, context.candidateInstructions);
+    // Sections last (#3914): a required section the draft still lacks is written from the profile.
+    const withSections = (artifact: DraftArtifact) =>
+      frame?.sectionFacts === undefined
+        ? { artifact, restored: [] }
+        : restoreMissingSections(
+            artifact,
+            frame.sectionFacts,
+            context.outputConstraints.requiredSections,
+            context.jobDescription,
+          );
+    const add = (chosen: readonly SelectionFill[]) =>
+      fillMissingSelectionEntries(roles.artifact, chosen, frame?.roles, settled);
+    const filled =
+      fits === undefined
+        ? add(fills)
+        : fillWithinPageTarget(fills, add, (artifact) => fits(withSections(artifact).artifact));
+    const sections = withSections(filled.artifact);
+    // Order last (#3918): restored and written roles alike, newest first.
+    const ordered = orderExperienceRoles(sections.artifact);
+    return { artifact: ordered.artifact, roles, filled, sections, ordered };
+  };
   /** The draft with missing must-include entries added (#3891), and the presence findings on it. */
   const roleFindings = async (
     draft: DraftArtifact,
     runId: string,
     previous: Parameters<typeof lostSelectionEntryFindings>[1],
-    overPageTarget = false,
+    settled: ReadonlySet<string>,
   ) => {
     const frame = await deps.roleFrame?.();
-    // Roles first (#3893), so a restored role can receive its accomplishments (#3891).
-    const roles =
-      fillSelection && frame !== undefined
-        ? restoreMissingRoles(draft, frame, context.candidateInstructions)
-        : { artifact: draft, restored: [] };
-    const filled = fillSelection
-      ? fillMissingSelectionEntries(
-          roles.artifact,
-          deps.selectionFills?.(runId) ?? [],
-          frame?.roles,
-        )
-      : { artifact: roles.artifact, added: [] };
-    const stated = filled.stated ?? new Set<string>();
-    // Sections last (#3914): a required section the draft still lacks is written from the profile.
-    const sections =
-      fillSelection && frame?.sectionFacts !== undefined
-        ? restoreMissingSections(
-            filled.artifact,
-            frame.sectionFacts,
-            context.outputConstraints.requiredSections,
-            context.jobDescription,
-          )
-        : { artifact: filled.artifact, restored: [] };
-    // Order last (#3918): restored and written roles alike, newest first.
-    const ordered = fillSelection
-      ? orderExperienceRoles(sections.artifact)
-      : { artifact: sections.artifact, reordered: false };
-    const artifact = ordered.artifact;
+    const pageTarget = context.writingPolicy?.preferences?.pageTarget;
+    const fills = deps.selectionFills?.(runId) ?? [];
+    const result = fillSelection
+      ? completed(draft, frame, fills, settled, (artifact) => {
+          const { pages, targetPages } = measurePageFit(artifact, pageTarget);
+          return pages <= targetPages;
+        })
+      : undefined;
+    const artifact = result?.artifact ?? draft;
+    const added = result?.filled.added ?? [];
+    const skipped = result?.filled.skipped ?? new Map<string, SelectionFillSkipReason>();
+    const restoredRoles = result?.roles.restored ?? [];
+    const restoredSections = result?.sections.restored ?? [];
+    const reordered = result?.ordered.reordered ?? false;
+    const stated = result?.filled.stated ?? new Set<string>();
+    // A line left out on a finding, or for room, is reported on its own, not as lost (#4004).
+    const explained = [...skipped].flatMap(([id, reason]) =>
+      reason === "flagged" || reason === "page-target" ? [id] : [],
+    );
+    // Measured with the app's lines in it, as the person will export it (#4004).
+    const pageMeasure = measurePageFit(artifact, pageTarget);
     const mustInclude = (deps.selectionMustInclude?.(runId) ?? []).filter(
-      ({ id }) => !stated.has(id),
+      // A line taken out on a finding is not asked for again in the same breath.
+      ({ id }) => !stated.has(id) && skipped.get(id) !== "flagged",
     );
     const kept = deps.selectionKept?.(runId) ?? [];
     const carried = entriesCarriedByDraft(mustInclude, artifact);
     const missing = new Set(mustInclude.filter(({ id }) => !carried.has(id)).map(({ id }) => id));
     return {
       artifact,
-      filled:
-        filled.added.length +
-        roles.restored.length +
-        sections.restored.length +
-        (ordered.reordered ? 1 : 0),
-      restoredSections: sections.restored,
+      pageMeasure,
+      filled: added.length + restoredRoles.length + restoredSections.length + (reordered ? 1 : 0),
+      restoredSections,
       findings: [
-        ...roleRestoredFindings(roles.restored),
-        ...sectionRestoredFindings(sections.restored),
-        ...rolesReorderedFindings(ordered.reordered),
-        ...selectionFillFindings(filled.added),
+        ...roleRestoredFindings(restoredRoles),
+        ...sectionRestoredFindings(restoredSections),
+        ...rolesReorderedFindings(reordered),
+        ...selectionFillFindings(added),
+        ...selectionFillPageFindings(fills, skipped),
+        ...selectionFillFlaggedFindings(fills, skipped),
         ...(frame === undefined
           ? []
           : missingRoleFindings(frame, artifact, context.candidateInstructions)),
         ...missingSelectionEntryFindings(
           mustInclude,
           artifact,
-          new Map(
-            [...(filled.skipped ?? [])].map(([id, reason]) => [
-              id,
-              selectionFillSkipSentences[reason],
-            ]),
-          ),
+          new Map([...skipped].map(([id, reason]) => [id, selectionFillSkipSentences[reason]])),
         ),
-        ...lostSelectionEntryFindings(kept, previous, artifact, new Set([...missing, ...stated])),
-        ...thinSelectionDraftFindings(kept, artifact, overPageTarget, stated),
+        ...lostSelectionEntryFindings(
+          kept,
+          previous,
+          artifact,
+          new Set([...missing, ...stated, ...explained]),
+        ),
+        // A line left out for room does not make the draft thin.
+        ...thinSelectionDraftFindings(
+          kept.filter(({ id }) => skipped.get(id) !== "page-target"),
+          artifact,
+          pageMeasure.linesOver > 0,
+          stated,
+        ),
       ],
     };
   };
@@ -249,9 +286,20 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
       if (achievementPlan.status === "no-evidence") {
         throw deps.userError("Drafting requires retrieved candidate evidence.");
       }
-      // The writer revises only its own lines; the app adds its own again afterwards (#3925).
-      const currentArtifact =
-        submittedArtifact === null ? null : withoutAppWrittenBlocks(submittedArtifact);
+      // The writer revises its own lines and the app's flagged ones (#4004); the app adds its
+      // other lines again afterwards (#3925).
+      const base =
+        submittedArtifact === null
+          ? undefined
+          : revisionBase({
+              artifact: submittedArtifact,
+              findings,
+              retrievedEvidence,
+              evidenceManifest: context.evidenceManifest,
+              directed: candidateDirection !== undefined,
+            });
+      const currentArtifact = base?.artifact ?? null;
+      const settled = base?.settled ?? new Set<string>();
       await deps.restoreCvSelection?.(runId);
       try {
         // Every requirement a sent chunk speaks to counts as matched, not only the one the plan
@@ -362,7 +410,12 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         currentArtifact !== null &&
         retryFeedback === undefined &&
         authorPromptSupportsTargetedRevision(promptVersion) &&
-        !revisionNeedsFullRewrite({ findings, requirementCoverage, currentArtifact })
+        !revisionNeedsFullRewrite({
+          findings,
+          requirementCoverage,
+          applicationPlan,
+          currentArtifact: submittedArtifact ?? currentArtifact,
+        })
       ) {
         const askForPatch = (
           adjudication: typeof pendingAdjudication,
@@ -419,12 +472,23 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
             remainingCostUsd,
           });
           // A revised draft measured past its page target is shortened by its own request (#3772).
+          const frame = fitsPageTarget && fillSelection ? await deps.roleFrame?.() : undefined;
+          const mustAdd = (deps.selectionFills?.(runId) ?? []).filter(
+            ({ tier }) => tier !== "should-include",
+          );
           const fitted = fitsPageTarget
             ? await fitRevisionToPageTarget({
                 response: followed.response,
                 artifact: followed.artifact,
                 before: currentArtifact,
                 pageTarget,
+                // The lines the app will add take room too (#4004).
+                ...(fillSelection
+                  ? {
+                      complete: (artifact: DraftArtifact) =>
+                        completed(artifact, frame, mustAdd, settled).artifact,
+                    }
+                  : {}),
                 ask: (pageFit, revisedArtifact) =>
                   askForPatch(undefined, revisedArtifact, [], pageFit),
                 patchInputs: { executionId, context, retrievedEvidence },
@@ -433,12 +497,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
               })
             : undefined;
           const revised = fitted ?? { ...followed, cuts: 0 };
-          const presence = await roleFindings(
-            revised.artifact,
-            runId,
-            submittedArtifact,
-            fitted !== undefined && fitted.measure.linesOver > 0,
-          );
+          const presence = await roleFindings(revised.artifact, runId, submittedArtifact, settled);
           const droppedEditFindings = [
             ...droppedRevisionEditFindings(followed.droppedEdits),
             ...ungroundedAuthorContentFindings({
@@ -451,7 +510,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
               ),
             ),
             ...presence.findings,
-            ...(fitted === undefined ? [] : pageTargetFindings(fitted.measure)),
+            ...(fitted === undefined ? [] : pageTargetFindings(presence.pageMeasure)),
           ];
           return {
             // One version per round, whatever number of patches made it (#3953).
@@ -501,6 +560,10 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
           currentArtifact,
           retrievedEvidence,
           requiredSections: context.outputConstraints.requiredSections,
+          // With no draft to fall back on, one emptied section is a finding, not a refusal (#4005).
+          ...(currentArtifact === null || retryFeedback !== undefined
+            ? { keepWithoutEmptiedSections: true }
+            : {}),
         },
         deps.authorProposalCaptureDirectory,
         (validationInputs, error) =>
@@ -518,13 +581,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         omittedRequiredSections: grounded.omittedRequiredSections,
         revisedRejectedProposal: revision !== undefined,
       });
-      const pageMeasure = measurePageFit(grounded.artifact, pageTarget);
-      const presence = await roleFindings(
-        grounded.artifact,
-        runId,
-        submittedArtifact,
-        pageMeasure.linesOver > 0,
-      );
+      const presence = await roleFindings(grounded.artifact, runId, submittedArtifact, settled);
       const outputFindings = withOneThinDraft([
         ...ungroundedAuthorContentFindings(grounded),
         ...omittedRequiredSectionFindings(
@@ -536,7 +593,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
           ? []
           : thinRetryFindings(revision.rejectedProposal, grounded.artifact)),
         ...presence.findings,
-        ...(fitsPageTarget ? pageTargetFindings(pageMeasure) : []),
+        ...(fitsPageTarget ? pageTargetFindings(presence.pageMeasure) : []),
       ]);
       return {
         ...responseExecution(response, presence.artifact),

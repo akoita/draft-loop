@@ -22,10 +22,14 @@ export function isAppWrittenBlock(blockId: string): boolean {
  * one loses them, or fails when a required section the app wrote is emptied (#3925). The app
  * adds them again after the revision, so the writer only ever revises its own lines.
  */
-export function withoutAppWrittenBlocks(artifact: DraftArtifact): DraftArtifact {
+export function withoutAppWrittenBlocks(
+  artifact: DraftArtifact,
+  /** App lines handed to the writer, by block id (#4004). */
+  handed: ReadonlySet<string> = new Set(),
+): DraftArtifact {
   const removed = new Set(
     artifact.sections.flatMap(({ blocks }) =>
-      blocks.filter(({ id }) => isAppWrittenBlock(id)).map(({ id }) => id),
+      blocks.filter(({ id }) => isAppWrittenBlock(id) && !handed.has(id)).map(({ id }) => id),
     ),
   );
   if (removed.size === 0) return artifact;

@@ -4,7 +4,7 @@ import type { AuthorArtifactProposal } from "@draft-loop/schemas";
 import { extractProtectedValues, supportsProtectedValueInChunks } from "./author-grounding.js";
 import { supportsInternationalPhoneClaim } from "./author-telephone-grounding.js";
 import { claimCoverageIssues } from "./claim-coverage.js";
-import { hasUnsupportedEmployerHeaderRange } from "./employer-header-range.js";
+import { citedPassages, hasUnsupportedEmployerHeaderRange } from "./employer-header-range.js";
 import { requiredSectionProposalIssues } from "./required-section-evidence.js";
 import { shortNamesRelated } from "./short-name-relation.js";
 import { unsupportedSingleWordNames } from "./single-word-name-grounding.js";
@@ -115,7 +115,7 @@ export function completeCvProposalIssues(
       const blockHasUnsupportedEmployerRange = hasUnsupportedEmployerHeaderRange(
         section,
         block,
-        citedBlockChunks,
+        citedPassages(block, retrievedEvidence),
       );
       if (
         issues.length === blockClaimIssuesStart &&

@@ -5,8 +5,10 @@ import { describe, expect, it } from "vitest";
 import {
   cvSelectionFillEnabled,
   fillMissingSelectionEntries,
+  fillWithinPageTarget,
   type SelectionFill,
   selectionFillFindings,
+  selectionFillPageFindings,
   selectionFills,
 } from "./cv-selection-fill.js";
 
@@ -297,6 +299,33 @@ describe("fillMissingSelectionEntries (#3891)", () => {
     const fills = [fill("e2", "Migrated the reporting warehouse", "Example Ledger")];
     const once = fillMissingSelectionEntries(draft, fills);
     expect(fillMissingSelectionEntries(once.artifact, fills).added).toEqual([]);
+  });
+});
+
+describe("fillWithinPageTarget (#4004)", () => {
+  const verbs = ["Led", "Wrote", "Ran", "Tuned", "Audited"];
+  const fills = verbs.map((verb, index) => ({
+    ...fill(`e${index}`, `${verb} the ${verb.toLowerCase()} programme`, "Example Ledger"),
+    tier: index === 0 ? "must-include" : "should-include",
+  })) as SelectionFill[];
+  const add = (chosen: readonly SelectionFill[]) => fillMissingSelectionEntries(draft, chosen);
+  const blocks = (artifact: DraftArtifact) => artifact.sections[1]?.blocks.length ?? 0;
+
+  it.each([
+    [20, 5],
+    [9, 3],
+    [6, 1],
+  ])("adds what fits in %i lines, the selection's first lines first", (room, count) => {
+    const { added, skipped } = fillWithinPageTarget(
+      fills,
+      add,
+      (artifact) => blocks(artifact) <= room,
+    );
+    expect(added.map(({ id }) => id)).toEqual(["e0", "e1", "e2", "e3", "e4"].slice(0, count));
+    expect([...(skipped ?? [])].map(([, reason]) => reason)).toEqual(
+      Array.from({ length: 5 - count }, () => "page-target"),
+    );
+    expect(selectionFillPageFindings(fills, skipped)).toHaveLength(count === 5 ? 0 : 1);
   });
 });
 

@@ -31,6 +31,8 @@ import type { NamedRole } from "./role-header-match.js";
 
 export const cvSelectionFillSetting = "DRAFT_LOOP_CV_SELECTION_FILL";
 export const selectionFillCode = "selection-entry-added";
+export const selectionFillFlaggedCode = "selection-entry-flagged";
+export const selectionFillPageCode = "selection-entry-over-page-target";
 export const selectionFillBlockPrefix = "selection-added-";
 
 export function cvSelectionFillEnabled(
@@ -99,14 +101,17 @@ const blockId = (entryId: string) =>
 
 /**
  * Why a missing entry was not added (#3915): nothing to cite, a figure unshown, no place, a
- * series of bullets already at its limit (#3983), or words in another language than the draft.
+ * series of bullets already at its limit (#3983), words in another language than the draft, a
+ * finding on the line the app had added, or no room left within the page target (#4004).
  */
 export type SelectionFillSkipReason =
   | "no-source"
   | "figure-not-shown"
   | "no-place"
   | "series-full"
-  | "other-language";
+  | "other-language"
+  | "flagged"
+  | "page-target";
 
 /** The sentence a presence finding adds for an entry the app could not add itself. */
 export const selectionFillSkipSentences: Readonly<Record<SelectionFillSkipReason, string>> = {
@@ -119,6 +124,8 @@ export const selectionFillSkipSentences: Readonly<Record<SelectionFillSkipReason
   "series-full": "The app did not add it itself: its role already holds six bullets in a row.",
   "other-language":
     "The app could not add it itself: your career profile states it in another language than this draft.",
+  flagged: "The review flagged the line the app had added for it, so the app did not add it again.",
+  "page-target": "The app did not add it itself: the CV would run past its page target.",
 };
 
 export interface SelectionFillResult {
@@ -140,6 +147,8 @@ export function fillMissingSelectionEntries(
   fills: readonly SelectionFill[],
   /** The profile's roles, whose names and dates tell where each job starts and ends. */
   profileRoles: readonly NamedRole[] = [],
+  /** Lines of the app a review flagged, by block id: they are not added again (#4004). */
+  settled: ReadonlySet<string> = new Set(),
 ): SelectionFillResult {
   const carried = entriesCarriedByDraft(
     fills.map(({ id, action }) => ({ id, action })),
@@ -161,6 +170,10 @@ export function fillMissingSelectionEntries(
   for (const fill of fills) {
     if (carried.has(fill.id) || existing.has(blockId(fill.id))) continue;
     if (fill.action.value.trim() === "" || stated.has(fill.id)) continue;
+    if (settled.has(blockId(fill.id))) {
+      skipped.set(fill.id, "flagged");
+      continue;
+    }
     if (added.some((other) => sayTheSame(other, fill))) {
       stated.add(fill.id);
       continue;
@@ -252,6 +265,76 @@ export function fillMissingSelectionEntries(
     skipped,
     stated,
   };
+}
+
+/**
+ * The fill with as many should-include lines as the page target leaves room for (#4004), in
+ * the selection's order. Must-include lines are always added. `measure` tells whether a filled
+ * draft, completed as the review will see it, stays within the target.
+ */
+export function fillWithinPageTarget(
+  fills: readonly SelectionFill[],
+  add: (fills: readonly SelectionFill[]) => SelectionFillResult,
+  fits: (artifact: DraftArtifact) => boolean,
+): SelectionFillResult {
+  const whole = add(fills);
+  const optional = whole.added.filter(({ tier }) => tier === "should-include");
+  if (optional.length === 0 || fits(whole.artifact)) return whole;
+  const without = (kept: number) => {
+    const dropped = new Set(optional.slice(kept).map(({ id }) => id));
+    const result = add(fills.filter(({ id }) => !dropped.has(id)));
+    const skipped = new Map(result.skipped);
+    for (const id of dropped) skipped.set(id, "page-target");
+    return { ...result, skipped };
+  };
+  let kept = 0;
+  let best = without(0);
+  if (!fits(best.artifact)) return best;
+  for (let high = optional.length - 1; kept < high; ) {
+    const middle = Math.ceil((kept + high) / 2);
+    const result = without(middle);
+    if (fits(result.artifact)) {
+      kept = middle;
+      best = result;
+    } else high = middle - 1;
+  }
+  return best;
+}
+
+/** One warning for the chosen lines left out so the CV keeps to its page target. */
+export function selectionFillPageFindings(
+  fills: readonly SelectionFill[],
+  skipped: ReadonlyMap<string, SelectionFillSkipReason> = new Map(),
+) {
+  const left = fills.filter(({ id }) => skipped.get(id) === "page-target");
+  if (left.length === 0) return [];
+  const one = left.length === 1;
+  return [
+    {
+      code: selectionFillPageCode,
+      category: "coverage" as const,
+      severity: "warning" as const,
+      message: `${left.length} accomplishment${one ? "" : "s"} selected for this job ${one ? "was" : "were"} left out so the CV keeps to its page target: ${left.map(({ action }) => `"${action.value.trim()}"`).join("; ")}. Add ${one ? "it" : "one"} in place of a weaker line if you prefer.`,
+    },
+  ];
+}
+
+/** One warning for the added lines a review flagged and the revision settled (#4004). */
+export function selectionFillFlaggedFindings(
+  fills: readonly SelectionFill[],
+  skipped: ReadonlyMap<string, SelectionFillSkipReason> = new Map(),
+) {
+  const flagged = fills.filter(({ id }) => skipped.get(id) === "flagged");
+  if (flagged.length === 0) return [];
+  const one = flagged.length === 1;
+  return [
+    {
+      code: selectionFillFlaggedCode,
+      category: "coverage" as const,
+      severity: "warning" as const,
+      message: `The review flagged ${flagged.length} line${one ? "" : "s"} the app had added, and this revision removed or reworded ${one ? "it" : "them"}: ${flagged.map(({ action }) => `"${action.value.trim()}"`).join("; ")}. Correct ${one ? "it" : "them"} in your career profile, or add ${one ? "it" : "them"} back in the draft if ${one ? "it is" : "they are"} right.`,
+    },
+  ];
 }
 
 /** One warning that tells the person which lines the app added, so they can reword or cut them. */
