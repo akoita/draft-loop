@@ -64,6 +64,7 @@
     "eval:brief-extraction": "tsx packages/application/src/brief-extraction-check-command.ts",
     "eval:plan-output": "tsx packages/application/src/plan-output-check-command.ts",
     "eval:case-pack": "tsx packages/evaluations/src/case-pack-score-command.ts",
+    "eval:bench": "tsx packages/application/src/cv-bench/command.ts",
     "eval:ledger": "tsx packages/application/src/accomplishment-ledger-check-command.ts",
     "eval:selection": "tsx packages/application/src/cv-selection-check-command.ts",
     "eval:live": "tsx packages/evaluations/src/eval-live-command.ts",

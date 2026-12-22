@@ -1,0 +1,113 @@
+import { type BenchCase, type BenchJob, benchSubjects } from "./case.js";
+import { record, records } from "./json-input.js";
+import type { BenchCall, BenchRecord } from "./model-calls.js";
+
+/*
+ * The scripted critic. It judges a requirement covered when a line of the draft states an
+ * accomplishment that meets it, and raises nothing else unless a scenario says so.
+ */
+
+export interface CriticBehaviour {
+  /** Report each accomplishment of the job's requirements that the draft leaves out. */
+  readonly reportsOmissions?: boolean;
+  /** Call the first line the app added itself unsupported, as a blocking finding. */
+  readonly rejectsAppLine?: boolean;
+  /** Requirements judged not covered whatever the draft says, by the case's ids. */
+  readonly deniesRequirements?: readonly string[];
+}
+
+const accomplishmentsOf = (value: BenchCase) =>
+  benchSubjects(value).flatMap((subject) =>
+    subject.accomplishments.map((item) => ({ ...item, subject })),
+  );
+
+/** Every block of the draft a call carries, in order. */
+export function draftBlocks(artifact: unknown): readonly BenchRecord[] {
+  return records(record(artifact).sections).flatMap(({ blocks }) => records(blocks));
+}
+
+/** The ids the app gives the lines and sections it writes itself. */
+const appLineId = /^(?:selection-added-|role-added-)/u;
+
+export function critique(
+  value: BenchCase,
+  job: BenchJob,
+  call: BenchCall,
+  behaviour: CriticBehaviour = {},
+) {
+  const blocks = draftBlocks(call.input.artifact);
+  const stated = accomplishmentsOf(value).flatMap(({ id, text }) =>
+    blocks
+      .filter((block) => String(block.text).includes(text))
+      .map((block) => ({ id, blockId: block.id })),
+  );
+  const coverageJudgements = records(call.input.coverageJudgementRequests).map((request) => {
+    const requirement = job.requirements.find(({ text }) => text === request.requirement);
+    const denied = behaviour.deniesRequirements?.includes(requirement?.id ?? "") === true;
+    const citedBlockIds = denied
+      ? []
+      : [
+          ...new Set(
+            stated
+              .filter(({ id }) => requirement?.metBy.includes(id))
+              .map(({ blockId }) => blockId),
+          ),
+        ].slice(0, 3);
+    const satisfied = citedBlockIds.length > 0;
+    return {
+      requirementId: request.requirementId,
+      verdict: satisfied ? "satisfied" : "not-satisfied",
+      citedBlockIds,
+      rationale: satisfied ? "The cited lines state it." : "No line of the draft states it.",
+    };
+  });
+  const appLine =
+    behaviour.rejectsAppLine === true
+      ? blocks.find(({ id }) => appLineId.test(String(id)))
+      : undefined;
+  const findings =
+    appLine === undefined
+      ? []
+      : [
+          {
+            id: "bench-app-line",
+            code: "unsupported-claim",
+            category: "evidence",
+            severity: "error",
+            message: "The cited evidence does not support this line.",
+            claimId: String((appLine.claimIds as readonly unknown[] | undefined)?.[0] ?? ""),
+            sectionId: "",
+            requirementId: "",
+          },
+        ];
+  return { findings, coverageJudgements };
+}
+
+const maximumOmissions = 8;
+
+export function checkOmissions(
+  value: BenchCase,
+  job: BenchJob,
+  call: BenchCall,
+  behaviour: CriticBehaviour = {},
+) {
+  if (behaviour.reportsOmissions !== true) return { omissions: [] };
+  const wanted = new Set(job.requirements.flatMap(({ metBy }) => metBy));
+  const theme = records(call.input.themes)[0]?.id;
+  const omissions = accomplishmentsOf(value)
+    .filter(({ id, text }) => wanted.has(id) && !String(call.input.cv).includes(text))
+    .flatMap(({ text, subject }) =>
+      records(call.input.chunks)
+        .filter((chunk) => String(chunk.text).includes(text))
+        .slice(0, 1)
+        .map(({ id: chunkId }) => ({
+          chunkId,
+          themeId: theme,
+          accomplishment: text,
+          role: subject.heading,
+          status: "left-out",
+          move: "State it under this role.",
+        })),
+    );
+  return { omissions: omissions.slice(0, maximumOmissions) };
+}

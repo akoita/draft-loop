@@ -10,6 +10,7 @@
     { "path": "../artifacts" },
     { "path": "../domain" },
     { "path": "../embeddings" },
+    { "path": "../evaluations" },
     { "path": "../ingestion" },
     { "path": "../orchestrator" },
     { "path": "../providers" },
