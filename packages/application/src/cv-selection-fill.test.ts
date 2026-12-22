@@ -144,7 +144,7 @@ describe("fillMissingSelectionEntries (#3891)", () => {
     expect(result.artifact).toBe(draft);
   });
 
-  it("places project work with no role by the names it shares, else in Projects (#3905)", () => {
+  it("places project work with no role by the names it shares, else first in Projects (#3905)", () => {
     const withProjects = {
       ...draft,
       sections: [
@@ -167,13 +167,14 @@ describe("fillMissingSelectionEntries (#3891)", () => {
       fill("plain", "Wrote the contributor handbook", undefined),
     ]);
     expect(added.map(({ id }) => id)).toEqual(["named", "plain"]);
+    // A line of no named project never stands under another project's name.
     expect(artifact.sections[2]?.blocks.map(({ id }) => id)).toEqual([
+      "selection-added-plain",
       "p1",
       "p1b1",
       "selection-added-named",
       "p2",
       "p2b1",
-      "selection-added-plain",
     ]);
   });
 
@@ -195,10 +196,10 @@ describe("fillMissingSelectionEntries (#3891)", () => {
     const projects = artifact.sections[2];
     expect(projects).toMatchObject({ id: "section-added-projects", title: "Projects", order: 2 });
     expect(projects?.blocks.map(({ id, type }) => `${type}:${id}`)).toEqual([
+      "bullet:selection-added-plain",
       "paragraph:selection-added-project-atlas",
       "bullet:selection-added-maps",
       "bullet:selection-added-tiles",
-      "bullet:selection-added-plain",
     ]);
     expect(
       artifact.claims.find(({ blockId }) => blockId === "selection-added-project-atlas"),

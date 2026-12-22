@@ -166,8 +166,13 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         ? restoreMissingRoles(draft, frame, context.candidateInstructions)
         : { artifact: draft, restored: [] };
     const filled = fillSelection
-      ? fillMissingSelectionEntries(roles.artifact, deps.selectionFills?.(runId) ?? [])
+      ? fillMissingSelectionEntries(
+          roles.artifact,
+          deps.selectionFills?.(runId) ?? [],
+          frame?.roles,
+        )
       : { artifact: roles.artifact, added: [] };
+    const stated = filled.stated ?? new Set<string>();
     // Sections last (#3914): a required section the draft still lacks is written from the profile.
     const sections =
       fillSelection && frame?.sectionFacts !== undefined
@@ -183,7 +188,9 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
       ? orderExperienceRoles(sections.artifact)
       : { artifact: sections.artifact, reordered: false };
     const artifact = ordered.artifact;
-    const mustInclude = deps.selectionMustInclude?.(runId) ?? [];
+    const mustInclude = (deps.selectionMustInclude?.(runId) ?? []).filter(
+      ({ id }) => !stated.has(id),
+    );
     const kept = deps.selectionKept?.(runId) ?? [];
     const carried = entriesCarriedByDraft(mustInclude, artifact);
     const missing = new Set(mustInclude.filter(({ id }) => !carried.has(id)).map(({ id }) => id));
@@ -213,8 +220,8 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
             ]),
           ),
         ),
-        ...lostSelectionEntryFindings(kept, previous, artifact, missing),
-        ...thinSelectionDraftFindings(kept, artifact, overPageTarget),
+        ...lostSelectionEntryFindings(kept, previous, artifact, new Set([...missing, ...stated])),
+        ...thinSelectionDraftFindings(kept, artifact, overPageTarget, stated),
       ],
     };
   };

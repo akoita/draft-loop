@@ -123,14 +123,30 @@ With `DRAFT_LOOP_CV_SELECTION_FILL=on` as well, the author step adds each
 chosen entry its draft leaves out, must-include entries first
 (`packages/application/src/cv-selection-fill.ts`). The line goes under the
 entry's role in the accomplishment's own words, and its claim cites the sources
-the entry rests on. Project work with no dated role goes after the lines that
-share at least two names with it, else at the end of Projects. A draft with no
-Projects section gets one after Experience, with the project's cited name as a
-heading line when the profile states it (#3946). A should-include line is not
-added to a series that already holds six bullets in a row, and a must-include
-line always is (#3983). In the Projects section the app writes, a project
-with a heading line is its own series and lines with none share one (#3985). One warning lists the added lines. An entry with nothing to
-cite, with a figure its cited excerpts do not show, or whose role the draft does not hold, keeps its finding, which says which of the three stopped it. When an entry's
+the entry rests on. A line's place says who the work was done for, so it is
+never guessed (#4000):
+
+- **Work for an employer** goes under that job's header, before the next one.
+  Two jobs at one employer are told apart by their years, then their title
+  (`packages/application/src/role-header-match.ts`).
+- **Work on a named project** goes under the line that names the project, else
+  under a heading of its own in Projects.
+- **Project work the profile does not name** goes after the Projects lines that
+  share at least two product names with it, else before the first project.
+
+A draft with no Projects section gets one after Experience (#3946). A
+should-include line is not added to a series that already holds six bullets in
+a row, and a must-include line always is (#3983). In Projects, a project with
+a heading line is its own series and lines with none share one (#3985).
+
+Two wordings of the same work are added once. When the draft is in another
+language than the profile, a chosen entry counts as stated when a line cites
+its passage, and no line is added in the profile's words (#4000).
+
+One warning lists the added lines. An entry the app could not add keeps its
+finding, which gives the reason: nothing to cite, a figure its excerpts do not
+show, no job or project to put it under, a full series, or another language.
+When an entry's
 quote stops before a named figure, such as a tool's version, the fill also
 cites the candidate's passage that states that name and figure (#3975). An added
 line in an English CV says "the manager" where the profile says "his manager"
@@ -142,7 +158,8 @@ The same setting restores a dated role the draft leaves out of Experience
 (`packages/application/src/author-role-restore.ts`), before the entries are
 added. The role line states title, employer and dates from the reviewed
 profile, sits in career order, and cites the candidate's sources of those
-facts. A title the profile holds as a narrated sentence is left out of the
+facts. An older job at an employer the draft names only for a newer one counts
+as left out (#4000). A title the profile holds as a narrated sentence is left out of the
 line. A role whose facts carry no source keeps its blocking finding.
 
 It also writes a required Education, Skills, Certifications or Languages
