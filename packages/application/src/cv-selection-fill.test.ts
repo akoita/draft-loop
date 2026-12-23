@@ -244,6 +244,34 @@ describe("fillMissingSelectionEntries (#3891)", () => {
     ]);
   });
 
+  it("puts a further fact of the same role on a line the app wrote when the series is full (#4017)", () => {
+    const verbs = ["Led", "Wrote", "Ran", "Tuned", "Audited", "Mentored", "Migrated"];
+    const fills = verbs.map((verb, index) => ({
+      ...fill(`e${index}`, `${verb} the ${verb.toLowerCase()} programme`, "Example Ledger"),
+      subjectId: "role-1",
+      tier: "should-include",
+    })) as SelectionFill[];
+    const { added, skipped, artifact } = fillMissingSelectionEntries(draft, fills);
+    expect(added.map(({ id }) => id)).toEqual(["e0", "e1", "e2", "e3", "e4", "e5", "e6"]);
+    expect([...(skipped ?? [])]).toEqual([]);
+    const shared = artifact.sections
+      .flatMap(({ blocks }) => blocks)
+      .find(({ id }) => id === "selection-added-e0");
+    expect(shared?.text).toBe(
+      "Led the led programme. Mentored the mentored programme. Migrated the migrated programme.",
+    );
+    expect(shared?.claimIds).toEqual([
+      "claim-selection-added-e0",
+      "claim-selection-added-e5",
+      "claim-selection-added-e6",
+    ]);
+    const claim = artifact.claims.find(({ id }) => id === "claim-selection-added-e5");
+    expect(claim).toMatchObject({
+      text: "Mentored the mentored programme",
+      blockId: "selection-added-e0",
+    });
+  });
+
   it("keeps the limit in the Projects section the app writes (#3985)", () => {
     const project = {
       text: "Sample Atlas",

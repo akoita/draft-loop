@@ -52,25 +52,26 @@
     "thin-draft": {
       "state": "awaiting-approval",
       "error": null,
-      "rounds": 2,
+      "rounds": 1,
       "keptVersion": null,
       "failedAuthorCalls": [],
-      "revisions": [
-        "patch"
-      ],
+      "revisions": [],
       "blocking": {},
       "warnings": {
+        "coverage-omitted-accomplishment": 2,
         "dense-bullet-series": 3,
         "missing-cv-header": 1,
         "required-section-added": 1,
+        "selection-entry-added": 1,
         "uncovered-requirement": 1
       },
-      "accomplishments": "14/19",
+      "accomplishments": "13/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
       "misplaced": [],
       "missed": [
+        "tool-runtime",
         "mentoring",
         "queue",
         "test-culture",
@@ -86,17 +87,16 @@
         "Education",
         "Skills"
       ],
-      "words": 306,
+      "words": 292,
       "calls": {
         "accomplishment_ledger": 9,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 1,
-        "author_revision_patch": 3,
         "canonical_candidate_profile_extraction": 1,
-        "draft_critique": 2,
+        "draft_critique": 1,
         "job_reading": 1,
-        "omission_check": 4,
+        "omission_check": 2,
         "opportunity_extraction": 1,
         "requirement_evidence_grade": 1
       }
@@ -369,26 +369,26 @@
     "critic-changes-mind": {
       "state": "awaiting-approval",
       "error": null,
-      "rounds": 2,
+      "rounds": 1,
       "keptVersion": null,
       "failedAuthorCalls": [],
-      "revisions": [
-        "patch"
-      ],
+      "revisions": [],
       "blocking": {},
       "warnings": {
-        "coverage-lost": 1,
+        "coverage-omitted-accomplishment": 2,
         "dense-bullet-series": 3,
         "missing-cv-header": 1,
         "required-section-added": 1,
+        "selection-entry-added": 1,
         "uncovered-requirement": 1
       },
-      "accomplishments": "14/19",
+      "accomplishments": "13/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
       "misplaced": [],
       "missed": [
+        "tool-runtime",
         "mentoring",
         "queue",
         "test-culture",
@@ -404,17 +404,16 @@
         "Education",
         "Skills"
       ],
-      "words": 306,
+      "words": 292,
       "calls": {
         "accomplishment_ledger": 9,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 1,
-        "author_revision_patch": 3,
         "canonical_candidate_profile_extraction": 1,
-        "draft_critique": 2,
+        "draft_critique": 1,
         "job_reading": 1,
-        "omission_check": 4,
+        "omission_check": 2,
         "opportunity_extraction": 1,
         "requirement_evidence_grade": 1
       }

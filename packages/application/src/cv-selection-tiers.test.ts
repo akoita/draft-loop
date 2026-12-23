@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   type ChooseCvSelectionRequest,
   chooseCvSelection,
+  cvSelectionCompanionReason,
   cvSelectionShortlistSize,
 } from "./cv-selection-tiers.js";
 import { buildRoleFrame } from "./role-frame.js";
@@ -226,10 +227,13 @@ describe("choosing what the CV must keep", () => {
     const keptIds = selection.items
       .filter(({ tier }) => tier !== "cut")
       .map((item) => item.entryId);
-    expect(keptIds).toHaveLength(cvSelectionShortlistSize);
-    expect(keptIds[0]).toBe("e33");
-    expect(selection.items.find(({ entryId }) => entryId === "e34")?.reason).toContain(
-      "two-page CV",
+    // Two entries without room stay beside a kept entry of their role (#4017); the rest are cut.
+    const companions = selection.items.filter(
+      ({ reason }) => reason === cvSelectionCompanionReason,
     );
+    expect(companions).toHaveLength(2);
+    expect(keptIds).toHaveLength(cvSelectionShortlistSize + 2);
+    expect(keptIds[0]).toBe("e33");
+    expect(selection.items.filter(({ reason }) => reason.includes("two-page CV"))).toHaveLength(3);
   });
 });

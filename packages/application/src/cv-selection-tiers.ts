@@ -215,15 +215,22 @@ function rank(
   return { ...base, tier: "cut", reason: "Answers no requirement of this job." };
 }
 
+/** Entries kept beside a stronger entry of their project or role, and how many in all (#4017). */
+const companionsPerSubject = 2;
+const maximumCompanions = 12;
+export const cvSelectionCompanionReason =
+  "Kept beside a stronger entry of the same project or role, to share its line.";
+
 const kept = (item: Ranked) => item.tier !== "cut";
 const byScore = (left: Ranked, right: Ranked) => right.score - left.score;
 
 /** Cuts kept entries ranked below the shortlist's size; a must-include entry is never cut. */
-function trimToShortlist(ranked: readonly Ranked[]): void {
+function trimToShortlist(ranked: readonly Ranked[]): ReadonlySet<Ranked> {
   const must = ranked.filter((item) => item.tier === "must-include").length;
   const room = Math.max(0, cvSelectionShortlistSize - must);
   const should = ranked.filter((item) => item.tier === "should-include").sort(byScore);
-  for (const item of should.slice(room)) {
+  const trimmed = new Set(should.slice(room));
+  for (const item of trimmed) {
     item.tier = "cut";
     item.reason = `Ranked below the ${cvSelectionShortlistSize} entries a two-page CV has room for.`;
   }
@@ -232,6 +239,34 @@ function trimToShortlist(ranked: readonly Ranked[]): void {
   for (const item of spare.slice(0, Math.max(0, room - should.length))) {
     item.tier = "should-include";
     item.reason = "Partly supports a critical or high requirement; kept because room was left.";
+  }
+  return trimmed;
+}
+
+/**
+ * Entries the shortlist had no room for come back beside a kept entry of the same project or
+ * role that answers one of the same requirements: several short facts of one project fit on one
+ * line, so they cost the page less than a line each (#4017).
+ */
+function keepCompanions(ranked: readonly Ranked[], trimmed: ReadonlySet<Ranked>): void {
+  const leads = ranked.filter(kept);
+  const perSubject = new Map<string, number>();
+  let total = 0;
+  for (const item of [...trimmed].sort(byScore)) {
+    if (total >= maximumCompanions) return;
+    const held = perSubject.get(item.entry.subjectId) ?? 0;
+    if (held >= companionsPerSubject) continue;
+    const answered = new Set(item.answers.map((a) => a.requirementId));
+    const lead = leads.some(
+      (other) =>
+        other.entry.subjectId === item.entry.subjectId &&
+        other.answers.some((a) => answered.has(a.requirementId)),
+    );
+    if (!lead) continue;
+    item.tier = "should-include";
+    item.reason = cvSelectionCompanionReason;
+    perSubject.set(item.entry.subjectId, held + 1);
+    total += 1;
   }
 }
 
@@ -292,7 +327,7 @@ export function chooseCvSelection(request: ChooseCvSelectionRequest): CvSelectio
       graded,
     ),
   );
-  trimToShortlist(ranked);
+  keepCompanions(ranked, trimToShortlist(ranked));
   fillEmptyRoles(ranked, listed);
   // Kept entries come first, strongest first, so "most relevant first" has an order to follow.
   const tierOrder = { "must-include": 0, "should-include": 1, cut: 2 } as const;
