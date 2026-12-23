@@ -78,7 +78,8 @@ describe("computeCvSelection", () => {
     const tiers = Object.fromEntries(
       result.selection.items.map(({ entryId, tier }) => [entryId, tier]),
     );
-    expect(tiers).toEqual({ lead: "must-include", kube: "cut" });
+    // The role shows two entries at least, so its second one stays (#4020).
+    expect(tiers).toEqual({ lead: "must-include", kube: "should-include" });
     expect(result.selection.roles.map(({ subjectId }) => subjectId)).toEqual(["s1"]);
     expect(result.billed).toEqual(billed);
   });

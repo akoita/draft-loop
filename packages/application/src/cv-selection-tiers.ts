@@ -12,6 +12,12 @@ import {
 } from "@draft-loop/schemas/cv-selection";
 
 import {
+  cutDuplicates,
+  demoteToolLists,
+  keepProjectOutcomes,
+  keepRoleFloor,
+} from "./cv-selection-distinct.js";
+import {
   type GradedRequirementEvidenceMap,
   gradingCompleteness,
 } from "./requirement-evidence-grade.js";
@@ -33,6 +39,9 @@ import type { RoleFrame } from "./role-frame.js";
  *
  * Kept entries are ranked by what they answer and trimmed to the size a two-page CV has room
  * for; a listed role left empty keeps its best matches. Kept entries are listed strongest first.
+ * One accomplishment in two wordings takes one place, a list of tools is never must-include, each
+ * dated job shows at least two entries and each major project its best number (#4020,
+ * cv-selection-distinct.ts).
  *
  * When grading failed, an entry among a requirement's first three retrieval candidates counts as
  * partly supporting it, and the reason says it was not graded.
@@ -110,7 +119,7 @@ interface Ranked {
   readonly entry: AccomplishmentLedgerEntry;
   readonly answers: readonly Answer[];
   readonly listedRole: boolean;
-  readonly score: number;
+  score: number;
   /** One specific partly match on a critical or high requirement: kept only when room is left. */
   readonly spare: boolean;
   tier: CvSelectionItem["tier"];
@@ -327,7 +336,13 @@ export function chooseCvSelection(request: ChooseCvSelectionRequest): CvSelectio
       graded,
     ),
   );
+  demoteToolLists(ranked);
+  cutDuplicates(ranked);
   keepCompanions(ranked, trimToShortlist(ranked));
+  // Entries that came back for the room left may repeat a kept one.
+  cutDuplicates(ranked);
+  keepRoleFloor(ranked, request.roleFrame.roles);
+  keepProjectOutcomes(ranked, listed);
   fillEmptyRoles(ranked, listed);
   // Kept entries come first, strongest first, so "most relevant first" has an order to follow.
   const tierOrder = { "must-include": 0, "should-include": 1, cut: 2 } as const;
