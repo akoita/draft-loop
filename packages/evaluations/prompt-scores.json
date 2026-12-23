@@ -258,8 +258,8 @@
         "promptTemplateVersion": "cli-critic-v13"
       },
       "recordedAt": "2026-12-12T03:15:00.000Z",
-      "until": "2026-12-24",
-      "reason": "v28 keeps v27's prompt for every drafting and revision request. Its plan calls also read the run's CV selection as a bounded plan view, only on a run that has a selection (#3792). It is measured first by one staging review against the last v27 review. The eval:live score replaces this waiver."
+      "until": "2027-01-07",
+      "reason": "v28 keeps v27's prompt for every drafting and revision request. Its plan calls also read the run's CV selection as a bounded plan view, only on a run that has a selection (#3792). It is measured first by one staging review against the last v27 review. The paid run was attempted on 2026-12-23 and reached no model, so the date moved from 2026-12-24. The eval:live score replaces this waiver."
     },
     {
       "status": "waived",
