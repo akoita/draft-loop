@@ -431,11 +431,17 @@ optimistic. A reviewed version is created only after the review blockers pass.
    strict extraction port. The adapter uses the workspace's author model over an
    API key, a user session or a local transport. Its system prompt treats the
    text as untrusted.
-4. **Check.** Every proposed fact needs an evidence quote that occurs in its
+4. **Ask again.** After each call, the application finds the sentences of its
+   text that no fact quotes, without a model
+   (`canonical-profile-extraction-uncovered.ts`). When they hold 120 characters
+   or more in all, one follow-up call asks for the facts of those sentences
+   alone, each sentence as an entry of its own (#4022). It only adds facts: a
+   failed follow-up keeps the first answer.
+5. **Check.** Every proposed fact needs an evidence quote that occurs in its
    cited source and contains the value. Matching ignores Markdown and
    typographic punctuation, never wording. The quote is checked locally and not
    saved.
-5. **Build.** The application maps citations to exact versions, generates
+6. **Build.** The application maps citations to exact versions, generates
    deterministic IDs, and keeps conflicting and duplicate facts. Local conflicts
    apply only to known single-valued fields such as title or start date. It adds
    visible category omissions and appends the draft.

@@ -20,7 +20,10 @@ export interface CanonicalCandidateProfileDerivationEstimate {
   readonly extractedSourceCount: number;
   /** Characters of the sources that would be sent, after sensitivity filtering. */
   readonly extractedCharacters: number;
-  /** Planned calls; the adaptive split after an output-limit failure can add a few. */
+  /**
+   * Planned calls. A call whose text holds passages without a fact is followed by one more
+   * (#4022), and the adaptive split after an output-limit failure can add a few.
+   */
   readonly calls: number;
   /** In US dollars; null when the extraction model has no catalog price. */
   readonly estimatedUsd: { readonly low: number; readonly high: number } | null;
@@ -71,10 +74,11 @@ export function estimateCanonicalProfileExtraction(
               characters * outputTokensPerCharacterLow,
             ),
           ),
+          // Every call may need its follow-up, which sends the same text once more (#4022).
           high: roundUsd(
             usd(
               pricing,
-              characters / inputCharactersPerTokenHigh + calls * promptTokensPerCall,
+              2 * (characters / inputCharactersPerTokenHigh + calls * promptTokensPerCall),
               characters * outputTokensPerCharacterHigh,
             ),
           ),

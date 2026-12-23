@@ -20,13 +20,13 @@ describe("career profile derivation estimate (#3182)", () => {
       reusedSourceCount: 2,
       budget: { maxOutputTokens: 32_000, pricing },
     });
-    // Low: (3,000 + 3,000) input and 10,200 output tokens; high: (4,000 + 3,000) and 19,200.
+    // Low: (3,000 + 3,000) input and 10,200 output tokens; high: twice (4,000 + 3,000) and 19,200.
     expect(estimate).toEqual({
       reusedSourceCount: 2,
       extractedSourceCount: 1,
       extractedCharacters: 12_000,
       calls: 1,
-      estimatedUsd: { low: 0.17, high: 0.31 },
+      estimatedUsd: { low: 0.17, high: 0.33 },
     });
   });
 
