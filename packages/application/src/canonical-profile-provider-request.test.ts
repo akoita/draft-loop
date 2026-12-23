@@ -137,7 +137,7 @@ describe("canonical candidate profile provider request contract", () => {
   it("uses the pinned budget only for exact development Mistral author and extraction profiles", () => {
     for (const profile of [createMistralAuthorProfile(), createMistralExtractionProfile()]) {
       expect(
-        canonicalProfileRequest({ ...model("mistral", "mistral-large-4"), profile }, "api-key")
+        canonicalProfileRequest({ ...model("mistral", "mistral-5-flash"), profile }, "api-key")
           .maxOutputTokens,
       ).toBe(32768);
     }
@@ -146,15 +146,18 @@ describe("canonical candidate profile provider request contract", () => {
     for (const profile of [
       { ...extractionProfile, id: "tampered-profile" },
       { ...extractionProfile, runtime: { ...extractionProfile.runtime, maxOutputTokens: 8192 } },
-      { ...extractionProfile, runtime: { ...extractionProfile.runtime, effort: "low" as const } },
+      {
+        ...extractionProfile,
+        runtime: { ...extractionProfile.runtime, effort: "medium" as const },
+      },
     ]) {
       expect(
-        canonicalProfileRequest({ ...model("mistral", "mistral-large-4"), profile }, "api-key")
+        canonicalProfileRequest({ ...model("mistral", "mistral-5-flash"), profile }, "api-key")
           .maxOutputTokens,
       ).toBe(8192);
     }
     expect(
-      canonicalProfileRequest(model("mistral", "mistral-large-4"), "api-key").maxOutputTokens,
+      canonicalProfileRequest(model("mistral", "mistral-5-flash"), "api-key").maxOutputTokens,
     ).toBe(8192);
     expect(
       canonicalProfileRequest(
@@ -164,7 +167,7 @@ describe("canonical candidate profile provider request contract", () => {
     ).toBe(8192);
     expect(
       canonicalProfileRequest(
-        { ...model("google", "mistral-large-4"), profile: extractionProfile },
+        { ...model("google", "mistral-5-flash"), profile: extractionProfile },
         "api-key",
       ).maxOutputTokens,
     ).toBe(8192);

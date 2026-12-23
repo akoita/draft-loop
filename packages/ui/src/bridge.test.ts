@@ -1001,7 +1001,7 @@ describe("desktop capability bridge", () => {
     });
     const pair = {
       authorCompany: "mistral",
-      authorModel: "mistral-large-4",
+      authorModel: "mistral-5-flash",
       criticCompany: "openai",
       criticModel: "gpt-6-luna",
     };

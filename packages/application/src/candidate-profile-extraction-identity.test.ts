@@ -19,16 +19,16 @@ describe("canonical profile extraction identity", () => {
   });
 
   it("adds the extraction profile id and version when the route has one", async () => {
-    const { mistralCompany, mistralLarge4ModelId } = await import(
+    const { mistralCompany, mistral5FlashModelId } = await import(
       "@draft-loop/providers/model-identities"
     );
     const identity = canonicalProfileExtractionIdentity(
-      canonicalProfileExtractionModel(mistralCompany, mistralLarge4ModelId),
+      canonicalProfileExtractionModel(mistralCompany, mistral5FlashModelId),
     );
 
     expect(identity).toMatchObject({
       company: mistralCompany,
-      modelId: mistralLarge4ModelId,
+      modelId: mistral5FlashModelId,
       promptTemplateVersion: promptVersion,
     });
     expect(identity.extractionProfile).toEqual({

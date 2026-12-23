@@ -230,10 +230,10 @@ describe("run model profile resolution", () => {
   });
 
   it("accepts only the exact development Mistral profile route", () => {
-    const mistral = defaultModelProfileRegistry.resolve("dev-mistral-author", 1, "author");
+    const mistral = defaultModelProfileRegistry.resolve("dev-mistral-author", 2, "author");
     expect(
       resolveRunModelProfiles(
-        { author: { id: mistral.id, version: 1 }, critic: { id: "test-critic", version: 1 } },
+        { author: { id: mistral.id, version: 2 }, critic: { id: "test-critic", version: 1 } },
         registryFor(mistral),
         apiKeyRoutes,
       ).author,
@@ -241,14 +241,14 @@ describe("run model profile resolution", () => {
 
     for (const invalid of [
       { ...mistral, modelId: "another-mistral-model" },
-      { ...mistral, runtime: { ...mistral.runtime, effort: "high" as const } },
+      { ...mistral, runtime: { ...mistral.runtime, effort: "low" as const } },
       { ...mistral, runtime: { ...mistral.runtime, thinking: { mode: "disabled" as const } } },
       { ...mistral, runtime: { ...mistral.runtime, maxOutputTokens: 16384 } },
       { ...mistral, tier: "standard" as const },
     ]) {
       expect(() =>
         resolveRunModelProfiles(
-          { author: { id: invalid.id, version: 1 }, critic: { id: "test-critic", version: 1 } },
+          { author: { id: invalid.id, version: 2 }, critic: { id: "test-critic", version: 1 } },
           registryFor(invalid),
           apiKeyRoutes,
         ),

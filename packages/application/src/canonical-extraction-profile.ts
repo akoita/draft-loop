@@ -21,6 +21,6 @@ export function canonicalExtractionProfileFor(
       ? createGoogleGemini4ExtractionProfile(modelId)
       : createGoogleGeminiExtractionProfile(version);
   }
-  if (isMistralModel(company, modelId)) return createMistralExtractionProfile();
+  if (isMistralModel(company, modelId)) return createMistralExtractionProfile(modelId);
   return undefined;
 }

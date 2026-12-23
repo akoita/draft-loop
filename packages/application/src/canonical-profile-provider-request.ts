@@ -81,6 +81,7 @@ export function canonicalProfileRequest(
   const mistralProfile =
     isMistralModel(model.company, model.modelId) &&
     model.profile !== undefined &&
+    model.profile.modelId === model.modelId &&
     (isMistralAuthorProfile(model.profile) || isMistralExtractionProfile(model.profile))
       ? model.profile
       : undefined;

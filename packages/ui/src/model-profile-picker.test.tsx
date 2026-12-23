@@ -92,7 +92,8 @@ describe("desktop model profile picker rendering", () => {
     expect(cards).toContain(">Standard</span>");
     expect(cards).toContain(">Development — GLM Flash</span>");
     expect(cards).toContain(">Development — Gemini Flash</span>");
-    expect(cards).toContain(">Development — Mistral Large 4 (preview)</span>");
+    expect(cards).toContain(">Development — Mistral 5 Flash (preview)</span>");
+    expect(cards).toContain(">Development — Mistral 5 Nano (preview)</span>");
     expect(cards).toContain(">Custom pair</span>");
     expect(cards).toContain("Claude Haiku 5.5 writes · GPT-6 Luna reviews");
     expect(cards).toContain("Claude Sonnet 5.5 writes · GPT-6.1 Terra reviews");
@@ -100,7 +101,8 @@ describe("desktop model profile picker rendering", () => {
     expect(cards).toContain("Claude Opus 5.5 writes · GPT-6.1 Sol reviews");
     expect(cards).toContain("GLM-5.3 Flash writes · GPT-6 Luna reviews");
     expect(cards).toContain("Gemini 3.8 Flash writes · GPT-6 Luna reviews");
-    expect(cards).toContain("Mistral Large 4 (preview) writes · GPT-6 Luna reviews");
+    expect(cards).toContain("Mistral 5 Nano (preview) writes · GPT-6 Luna reviews");
+    expect(cards).toContain("Mistral 5 Flash (preview) writes · GPT-6 Luna reviews");
     expect(cards).toContain("Anthropic + OpenAI");
     expect(cards).toContain("Z.ai via DeepInfra + OpenAI");
     expect(cards).toContain("Google + OpenAI");
@@ -109,7 +111,8 @@ describe("desktop model profile picker rendering", () => {
       "Writer $0.50 / $2.50 · Reviewer $0.10 / $0.50 per million tokens (input / output)",
     );
     expect(cards).toContain("Writer $0.75 / $3.75");
-    expect(cards).toContain("Writer $1.36 / $4.18");
+    expect(cards).toContain("Writer $0.21 / $0.60");
+    expect(cards).toContain("Writer $0.105 / $0.30");
     // Compact cards: an arrow and one short price line on screen, the full wording for assistive tech.
     expect(cards).toContain('<span aria-hidden="true">Claude Haiku 5.5 → GPT-6 Luna</span>');
     expect(cards).toContain(

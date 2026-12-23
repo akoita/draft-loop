@@ -109,7 +109,7 @@ describe("desktop trust-centered review", () => {
         status: "interrupted" as const,
         step: "author" as const,
         provider: "mistral",
-        model: "mistral-large-4",
+        model: "mistral-5-flash",
         attempt: 1,
         elapsedMs: 0,
         timeoutRemainingMs: null,

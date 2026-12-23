@@ -30,7 +30,7 @@ const geminiDevelopment: ModelProfileReferences = {
 };
 
 const mistralDevelopment: ModelProfileReferences = {
-  author: { id: "dev-mistral-author", version: 1 },
+  author: { id: "dev-mistral-author", version: 2 },
   critic: { id: "economy-openai-critic", version: 1 },
 };
 
@@ -226,16 +226,15 @@ describe("model profile public API scenario estimates", () => {
       ({ profile }) => profile.id === "dev-mistral-author",
     );
     expect(entry?.apiPricing).toMatchObject({
-      inputUsdPerMillion: 1.36,
-      outputUsdPerMillion: 4.18,
-      maxInputTokens: 200000,
+      inputUsdPerMillion: 0.21,
+      outputUsdPerMillion: 0.6,
+      maxInputTokens: 1000000,
     });
-    // Standard rates, not the temporary launch discount.
     expect(estimateModelProfileApiScenario(mistralAndOpenAi)).toEqual({
       status: "available",
-      authorUsd: 0.03556,
+      authorUsd: 0.0054,
       criticUsd: 0.0015,
-      totalUsd: 0.03706,
+      totalUsd: 0.0069,
     });
     expect(
       estimateModelProfileApiScenario({

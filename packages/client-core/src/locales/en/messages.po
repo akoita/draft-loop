@@ -6171,6 +6171,14 @@ msgstr "Mission"
 msgid "Mistral"
 msgstr "Mistral"
 
+#: packages/ui/src/model-profile-presentation.ts
+msgid "Mistral 5 Flash (preview)"
+msgstr "Mistral 5 Flash (preview)"
+
+#: packages/ui/src/model-profile-presentation.ts
+msgid "Mistral 5 Nano (preview)"
+msgstr "Mistral 5 Nano (preview)"
+
 #: packages/ui/src/app.tsx
 msgid "Mistral AI"
 msgstr "Mistral AI"

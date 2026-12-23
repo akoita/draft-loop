@@ -9,7 +9,7 @@ import {
 } from "./profile-window-live-check.js";
 import { runProfileWindowLiveCheckCommand } from "./profile-window-live-check-command.js";
 
-const model = { company: "mistral", modelId: "mistral-large-4", role: "author" as const };
+const model = { company: "mistral", modelId: "mistral-5-flash", role: "author" as const };
 const controls = {
   model: { ...model, promptTemplateVersion: "test" },
   systemPrompt: "test",
@@ -48,7 +48,7 @@ function fakeExecutor(
         provider: "mistral",
         company: "mistral",
         route: "mistral-api",
-        modelId: "mistral-large-4",
+        modelId: "mistral-5-flash",
         providerRequestId: null,
         structuredOutputSha256: "0".repeat(64),
         usage: { inputTokens: characters, outputTokens, totalTokens: characters + outputTokens },
@@ -109,7 +109,7 @@ describe("profile window live check", () => {
 
   it("runs each route through the injected executor and exits 0 when all pass", async () => {
     const output: string[] = [];
-    const code = await runProfileWindowLiveCheckCommand(["mistral/mistral-large-4"], {
+    const code = await runProfileWindowLiveCheckCommand(["mistral/mistral-5-flash"], {
       environment: {},
       createExecutor: async () => fakeExecutor(1.1),
       writeStdout: (value) => output.push(value),

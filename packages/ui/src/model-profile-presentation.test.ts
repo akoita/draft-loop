@@ -13,6 +13,8 @@ describe("model profile presentation", () => {
     expect(modelDisplayName("claude-sonnet-5-5")).toBe("Claude Sonnet 5.5");
     expect(modelDisplayName("gpt-6.1-sol")).toBe("GPT-6.1 Sol");
     expect(modelDisplayName("zai-org/GLM-5.3-Flash")).toBe("GLM-5.3 Flash");
+    expect(modelDisplayName("mistral-5-flash")).toBe("Mistral 5 Flash (preview)");
+    expect(modelDisplayName("mistral-5-nano")).toBe("Mistral 5 Nano (preview)");
     expect(modelDisplayName("mistral-large-4")).toBe("Mistral Large 4 (preview)");
     expect(providerDisplayName("mistral")).toBe("Mistral");
     expect(modelDisplayName("unknown-model")).toBe("unknown-model");
@@ -36,6 +38,7 @@ describe("model profile presentation", () => {
   it("formats per-million prices", () => {
     expect(formatUsdPerMillion(0.1)).toBe("$0.10");
     expect(formatUsdPerMillion(0.075)).toBe("$0.075");
+    expect(formatUsdPerMillion(0.105)).toBe("$0.105");
     expect(formatUsdPerMillion(0.5)).toBe("$0.50");
     expect(formatUsdPerMillion(3.75)).toBe("$3.75");
     expect(formatUsdPerMillion(20)).toBe("$20");
@@ -46,6 +49,7 @@ describe("model profile presentation", () => {
       "development-glm",
       "development-gemini",
       "development-mistral",
+      "development-mistral-nano",
     ]);
   });
 });

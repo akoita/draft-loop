@@ -1,7 +1,7 @@
 import { mapWithConcurrency, normalizeConcurrency } from "./map-with-concurrency.js";
 
 export const defaultCanonicalProfileExtractionConcurrency = 4;
-/** Mistral Large 4 tolerates more concurrent requests, so its planned parts run wider. */
+/** The Mistral API tolerates more concurrent requests, so its planned parts run wider. */
 export const mistralCanonicalProfileExtractionConcurrency = 8;
 
 /** Default number of planned parts run at once for the extraction model's company. */

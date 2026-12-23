@@ -42,7 +42,8 @@ export type ModelProfilePresetId =
   | "standard-google"
   | "development-glm"
   | "development-gemini"
-  | "development-mistral";
+  | "development-mistral"
+  | "development-mistral-nano";
 
 export interface ModelProfilePreset {
   readonly id: ModelProfilePresetId;
@@ -86,7 +87,9 @@ const googleGemini4Guide = "https://ai.google.dev/gemini-api/docs/latest-model";
 const googleGemini4HydrogenPost =
   "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/";
 
-const mistralLarge4Model = "https://docs.mistral.ai/models/mistral-large-4";
+const mistral5Announcement = "https://mistral.ai/news/mistral-5/";
+const mistral5FlashModel = "https://docs.mistral.ai/models/mistral-5-flash";
+const mistral5NanoModel = "https://docs.mistral.ai/models/mistral-5-nano";
 
 function openAIModelPage(modelId: string): string {
   return `https://developers.openai.com/api/docs/models/${modelId}`;
@@ -293,11 +296,26 @@ const catalogMetadata: Readonly<Record<string, CatalogMetadata>> = {
     apiPricing: { inputUsdPerMillion: 4, outputUsdPerMillion: 20, cacheReadUsdPerMillion: 0.2 },
     reviewedAt: "2026-11-12",
   },
-  // Standard list rates; the temporary launch discount on the same page is not modeled.
-  "dev-mistral-author@1": {
-    sources: [mistralLarge4Model],
-    apiPricing: { inputUsdPerMillion: 1.36, outputUsdPerMillion: 4.18 },
-    reviewedAt: "2026-10-08",
+  // Global-endpoint list rates; Mistral's EU regional endpoint costs more and is not used.
+  "dev-mistral-author@2": {
+    sources: [mistral5FlashModel, mistral5Announcement],
+    apiPricing: {
+      inputUsdPerMillion: 0.21,
+      outputUsdPerMillion: 0.6,
+      cacheReadUsdPerMillion: 0.025,
+    },
+    maxInputTokens: 1000000,
+    reviewedAt: "2026-12-23",
+  },
+  "dev-mistral-nano-author@1": {
+    sources: [mistral5NanoModel, mistral5Announcement],
+    apiPricing: {
+      inputUsdPerMillion: 0.105,
+      outputUsdPerMillion: 0.3,
+      cacheReadUsdPerMillion: 0.0125,
+    },
+    maxInputTokens: 1000000,
+    reviewedAt: "2026-12-23",
   },
 };
 
@@ -373,9 +391,16 @@ const presetDefinitions: readonly ModelProfilePreset[] = [
   },
   {
     id: "development-mistral",
-    label: "Development — Mistral Large 4 (preview) — unvalidated",
+    label: "Development — Mistral 5 Flash (preview) — unvalidated",
     tier: "economy",
-    author: { id: "dev-mistral-author", version: 1 },
+    author: { id: "dev-mistral-author", version: 2 },
+    critic: { id: "economy-openai-critic", version: 1 },
+  },
+  {
+    id: "development-mistral-nano",
+    label: "Development — Mistral 5 Nano (preview) — unvalidated",
+    tier: "economy",
+    author: { id: "dev-mistral-nano-author", version: 1 },
     critic: { id: "economy-openai-critic", version: 1 },
   },
 ];

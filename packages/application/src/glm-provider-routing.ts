@@ -16,8 +16,8 @@ export const supportedModelCompanies = [
 export type SupportedModelCompany = (typeof supportedModelCompanies)[number];
 
 /**
- * Output ceiling for opportunity extraction. Mistral Large 4 writes long structured
- * responses and overran 4,096 tokens on a short job posting in a live run.
+ * Output ceiling for opportunity extraction. Mistral models count reasoning
+ * against it, and one overran 4,096 tokens on a short job posting in a live run.
  */
 export function opportunityExtractionMaxOutputTokens(company: string): number {
   return company === "mistral" ? 16384 : 4096;

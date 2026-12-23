@@ -28,11 +28,14 @@ describe("model profile catalog", () => {
       "standard-google-author@1",
       "dev-deepinfra-glm-author@1",
       "dev-google-gemini-author@2",
-      "dev-mistral-author@1",
+      "dev-mistral-author@2",
+      "dev-mistral-nano-author@1",
       "standard-google-argon-author@1",
     ]);
     const inputCaps: Record<string, number> = {
       "balanced-google-author@1": 1000000,
+      "dev-mistral-author@2": 1000000,
+      "dev-mistral-nano-author@1": 1000000,
       "standard-anthropic-author@2": 1000000,
       "economy-anthropic-author@6": 1000000,
       "economy-anthropic-author@5": 1000000,
@@ -59,7 +62,8 @@ describe("model profile catalog", () => {
         "standard-google-argon-author@1": "2026-11-12",
         "dev-deepinfra-glm-author@1": "2026-10-02",
         "dev-google-gemini-author@2": "2026-10-04",
-        "dev-mistral-author@1": "2026-10-08",
+        "dev-mistral-author@2": "2026-12-23",
+        "dev-mistral-nano-author@1": "2026-12-23",
         "economy-anthropic-author@6": "2026-11-01",
         "economy-anthropic-author@5": "2026-11-01",
         "economy-openai-critic@1": "2026-10-23",
@@ -95,7 +99,8 @@ describe("model profile catalog", () => {
       "standard-google-author@1": [4, 20],
       "dev-deepinfra-glm-author@1": [0.15, 0.5],
       "dev-google-gemini-author@2": [0.75, 3.75],
-      "dev-mistral-author@1": [1.36, 4.18],
+      "dev-mistral-author@2": [0.21, 0.6],
+      "dev-mistral-nano-author@1": [0.105, 0.3],
       "standard-google-argon-author@1": [4, 20],
     });
     expect(
@@ -160,22 +165,24 @@ describe("model profile catalog", () => {
         runtime: { effort: "low", maxOutputTokens: 32768, thinking: { mode: "provider-default" } },
       },
     });
-    expect(byId.get("dev-mistral-author@1")?.sources).toEqual([
-      "https://docs.mistral.ai/models/mistral-large-4",
+    expect(byId.get("dev-mistral-author@2")?.sources).toEqual([
+      "https://docs.mistral.ai/models/mistral-5-flash",
+      "https://mistral.ai/news/mistral-5/",
     ]);
-    expect(byId.get("dev-mistral-author@1")).toMatchObject({
+    expect(byId.get("dev-mistral-author@2")).toMatchObject({
       profile: {
         provider: "mistral",
-        modelId: "mistral-large-4",
+        modelId: "mistral-5-flash",
         roles: ["author"],
         runtime: {
-          effort: "provider-default",
+          effort: "high",
           maxOutputTokens: 32768,
           thinking: { mode: "provider-default" },
         },
       },
-      apiPricing: { maxInputTokens: 200000 },
+      apiPricing: { maxInputTokens: 1000000 },
     });
+    expect(byId.get("dev-mistral-nano-author@1")?.profile.modelId).toBe("mistral-5-nano");
     expect(catalog.filter(({ profile }) => profile.id === "economy-openai-critic")).toHaveLength(1);
     expect(byId.get("dev-deepinfra-glm-author@1")).toMatchObject({
       profile: {
@@ -199,7 +206,7 @@ describe("model profile catalog", () => {
     catalog.pop();
 
     const next = listModelProfileCatalog();
-    expect(next).toHaveLength(14);
+    expect(next).toHaveLength(15);
     expect(next[0]).toMatchObject({
       profile: {
         id: "economy-anthropic-author",
@@ -289,9 +296,16 @@ describe("model profile catalog", () => {
       },
       {
         id: "development-mistral",
-        label: "Development — Mistral Large 4 (preview) — unvalidated",
+        label: "Development — Mistral 5 Flash (preview) — unvalidated",
         tier: "economy",
-        author: { id: "dev-mistral-author", version: 1 },
+        author: { id: "dev-mistral-author", version: 2 },
+        critic: { id: "economy-openai-critic", version: 1 },
+      },
+      {
+        id: "development-mistral-nano",
+        label: "Development — Mistral 5 Nano (preview) — unvalidated",
+        tier: "economy",
+        author: { id: "dev-mistral-nano-author", version: 1 },
         critic: { id: "economy-openai-critic", version: 1 },
       },
     ]);

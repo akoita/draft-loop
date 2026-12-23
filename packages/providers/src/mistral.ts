@@ -25,14 +25,28 @@ import {
   failResponse,
   isRecord,
 } from "./mistral-stream.js";
-import { mistralCompany, mistralLarge4ModelId, mistralProvider } from "./model-identities.js";
+import {
+  isMistralSupportedModelId,
+  mistral5FlashModelId,
+  mistral5NanoModelId,
+  mistralCompany,
+  mistralLarge4ModelId,
+  mistralProvider,
+} from "./model-identities.js";
 import { accountOpenAIUsage } from "./openai-usage.js";
 import {
   type CompiledOutputSchema,
   compileStructuredOutputSchema,
 } from "./structured-output-schema.js";
 
-export { mistralCompany, mistralLarge4ModelId, mistralProvider };
+export {
+  isMistralSupportedModelId,
+  mistral5FlashModelId,
+  mistral5NanoModelId,
+  mistralCompany,
+  mistralLarge4ModelId,
+  mistralProvider,
+};
 
 /** The only endpoint host the adapter talks to; no custom base URL is accepted. */
 export const mistralBaseUrl = "https://api.mistral.ai";
@@ -43,7 +57,8 @@ const defaultIdleTimeoutMs = 90_000;
 const defaultTotalTimeoutMs = 1_800_000;
 const maxSupportedTimeoutMs = 2_147_483_647;
 const defaultMaxOutputTokens = 4096;
-const maxOutputTokens = 65_536;
+/** The largest request the adapter sends; a profile also stays within its model's own limit. */
+const maxOutputTokens = 128_000;
 
 type MistralRequestOptions = Pick<RequestOptions, "signal" | "retries" | "timeoutMs">;
 
@@ -123,7 +138,7 @@ function resolveSelectionControls(
 ): {
   readonly modelId: string;
   readonly outputTokens: number;
-  readonly reasoningEffort?: "none";
+  readonly reasoningEffort?: "low" | "high";
 } {
   const configuredData = modelSelectionSchema.safeParse(configured);
   const requestedData = modelSelectionSchema.safeParse(requested);
@@ -132,7 +147,7 @@ function resolveSelectionControls(
     !requestedData.success ||
     configuredData.data.company !== mistralCompany ||
     requestedData.data.company !== mistralCompany ||
-    configuredData.data.modelId !== mistralLarge4ModelId ||
+    !isMistralSupportedModelId(configuredData.data.modelId) ||
     configuredData.data.modelId !== requestedData.data.modelId ||
     configuredData.data.role !== requestedData.data.role ||
     configuredData.data.promptTemplateVersion !== requestedData.data.promptTemplateVersion ||
@@ -146,20 +161,20 @@ function resolveSelectionControls(
 
   const profile = requestedData.data.profile;
   let outputTokens = requestedMaxTokens ?? defaultMaxOutputTokens;
-  let reasoningEffort: "none" | undefined;
+  let reasoningEffort: "low" | "high" | undefined;
   if (profile !== undefined) {
-    if (profile.provider !== mistralCompany || profile.modelId !== mistralLarge4ModelId) {
+    if (profile.provider !== mistralCompany || profile.modelId !== requestedData.data.modelId) {
       throw invalidRequest(
         "The selected profile does not match the Mistral model.",
         "profile_mismatch",
       );
     }
-    // Only provider-default (send nothing) and disabled thinking (`reasoningEffort: "none"`)
-    // are supported; the API accepts only `none` and `high`, and `low` returns 400.
+    // These models always reason: the API rejects `none`, so thinking cannot be disabled. `low`
+    // and `high` are the levels they all accept; provider-default sends nothing.
+    const effort = profile.runtime.effort;
     if (
-      profile.runtime.effort !== "provider-default" ||
-      (profile.runtime.thinking.mode !== "provider-default" &&
-        profile.runtime.thinking.mode !== "disabled")
+      (effort !== "provider-default" && effort !== "low" && effort !== "high") ||
+      profile.runtime.thinking.mode !== "provider-default"
     ) {
       throw invalidRequest(
         "This Mistral model does not support the selected thinking or effort control.",
@@ -175,15 +190,11 @@ function resolveSelectionControls(
         "profile_budget_mismatch",
       );
     }
-    // Mistral counts hidden reasoning against `maxTokens`. With reasoning on, the profile's
-    // budget is the answer's share and the request allows up to the model limit, so a long
-    // revision is not cut off by reasoning it never returns.
-    if (profile.runtime.thinking.mode === "disabled") {
-      outputTokens = profile.runtime.maxOutputTokens;
-      reasoningEffort = "none";
-    } else {
-      outputTokens = Math.min(profile.knownLimits.maxOutputTokens, maxOutputTokens);
-    }
+    if (effort !== "provider-default") reasoningEffort = effort;
+    // Mistral counts hidden reasoning against `maxTokens`. The profile's budget is the answer's
+    // share and the request allows up to the model limit, so a long revision is not cut off by
+    // reasoning it never returns.
+    outputTokens = Math.min(profile.knownLimits.maxOutputTokens, maxOutputTokens);
   }
 
   if (!Number.isSafeInteger(outputTokens) || outputTokens < 1 || outputTokens > maxOutputTokens) {
