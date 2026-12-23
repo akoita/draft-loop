@@ -5,7 +5,12 @@ import type { CvSelection } from "@draft-loop/schemas/cv-selection";
 import { extractMetricKeys } from "@draft-loop/validation";
 
 import { withNamedFigureEvidence } from "./cv-selection-fill-figures.js";
-import { bulletSeriesEndingAt, maximumBulletsPerSeries } from "./cv-selection-fill-limit.js";
+import {
+  bulletSeriesEndingAt,
+  maximumBulletsPerSeries,
+  sharedLine,
+  sharedLineText,
+} from "./cv-selection-fill-limit.js";
 import { knownRoles, projectPlace, rolePlace } from "./cv-selection-fill-place.js";
 import { entriesInOtherLanguage, sayTheSame } from "./cv-selection-fill-stated.js";
 import { inCvVoice } from "./cv-selection-fill-voice.js";
@@ -157,7 +162,8 @@ export function fillMissingSelectionEntries(
   const existing = new Set(
     artifact.sections.flatMap((section) => section.blocks.map((block) => block.id)),
   );
-  const after = new Map<string, SelectionFill[]>();
+  // Lines to add after a block; a line holds one entry, or several of one project or role.
+  const after = new Map<string, SelectionFill[][]>();
   const added: SelectionFill[] = [];
   // Project work with no line to go under gets a place of its own in Projects (#3946).
   const homeless: SelectionFill[] = [];
@@ -221,10 +227,17 @@ export function fillMissingSelectionEntries(
       fill.tier === "should-include" &&
       bulletSeriesEndingAt(artifact.sections, last) + queued.length >= maximumBulletsPerSeries
     ) {
-      skipped.set(fill.id, "series-full");
+      // A full series takes one more fact on a line the app wrote for the same subject (#4017).
+      const line = sharedLine(queued, fill);
+      if (line === undefined) {
+        skipped.set(fill.id, "series-full");
+        continue;
+      }
+      line.push(fill);
+      added.push(fill);
       continue;
     }
-    after.set(last.id, [...queued, fill]);
+    after.set(last.id, [...queued, [fill]]);
     added.push(fill);
   }
   if (added.length === 0) return { artifact, added, skipped, stated };
@@ -233,20 +246,28 @@ export function fillMissingSelectionEntries(
     ...section,
     blocks: section.blocks.flatMap((block) => [
       block,
-      ...(after.get(block.id) ?? []).map((fill) => {
-        const id = blockId(fill.id);
+      ...(after.get(block.id) ?? []).map((line) => {
+        const [lead] = line;
+        const id = blockId((lead as SelectionFill).id);
         // The profile's words, in the CV's voice: "his manager" reads as a copied note (#3979).
-        const text = inCvVoice(fill.action.value.trim(), artifact.language);
-        claims.push({
-          id: `claim-${id}`,
-          text,
-          sectionId: section.id,
-          blockId: id,
-          substantive: true,
-          status: "unverified",
-          evidence: [...fill.evidence],
-        });
-        return { id, type: "bullet" as const, text, claimIds: [`claim-${id}`] };
+        const texts = line.map((fill) => inCvVoice(fill.action.value.trim(), artifact.language));
+        for (const [at, fill] of line.entries()) {
+          claims.push({
+            id: `claim-${blockId(fill.id)}`,
+            text: texts[at] as string,
+            sectionId: section.id,
+            blockId: id,
+            substantive: true,
+            status: "unverified",
+            evidence: [...fill.evidence],
+          });
+        }
+        return {
+          id,
+          type: "bullet" as const,
+          text: sharedLineText(texts),
+          claimIds: line.map((fill) => `claim-${blockId(fill.id)}`),
+        };
       }),
     ]),
   }));

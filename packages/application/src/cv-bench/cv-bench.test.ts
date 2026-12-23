@@ -26,7 +26,7 @@ describe("the offline CV bench", () => {
   it(
     "runs the real steps in order and puts the settings back",
     async () => {
-      const scenario = benchScenarios.find(({ id }) => id === "thin-draft");
+      const scenario = benchScenarios.find(({ id }) => id === "app-line-rejected");
       if (scenario === undefined) throw new Error("The scenario is gone.");
       const before = { ...process.env };
       const { result } = await runBenchScenario(await readBenchCase(), scenario, "staging");

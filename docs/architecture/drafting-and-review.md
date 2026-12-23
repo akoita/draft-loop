@@ -121,6 +121,9 @@ has room for, listed strongest first:
   never keeps an entry. A requirement is broad when more than eight entries
   partly support it and they are over 60% of the entries graded against it.
 - **A listed role left empty** keeps its two best matches.
+- **A companion** is an entry the shortlist had no room for that stays beside
+  a kept entry of the same project or role answering one of the same
+  requirements. At most two stay per project or role, and twelve in all.
 
 With `DRAFT_LOOP_CV_SELECTION_FILL=on` as well, the author step adds each
 chosen entry its draft leaves out, must-include entries first
@@ -140,7 +143,10 @@ never guessed (#4000):
 A draft with no Projects section gets one after Experience (#3946). A
 should-include line is not added to a series that already holds six bullets in
 a row, and a must-include line always is (#3983). In Projects, a project with
-a heading line is its own series and lines with none share one (#3985).
+a heading line is its own series and lines with none share one (#3985). A full
+series under a role still takes a further fact of that role on a line the app
+wrote there: at most three entries and 45 words a line, each with its own
+evidence link (#4017).
 
 Two wordings of the same work are added once. When the draft is in another
 language than the profile, a chosen entry counts as stated when a line cites
