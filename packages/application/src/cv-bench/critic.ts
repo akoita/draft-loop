@@ -12,6 +12,8 @@ export interface CriticBehaviour {
   readonly reportsOmissions?: boolean;
   /** Call the first line the app added itself unsupported, as a blocking finding. */
   readonly rejectsAppLine?: boolean;
+  /** Call this many of the draft's first claimed lines unsupported, as blocking findings. */
+  readonly rejectsLines?: number;
   /** Requirements judged not covered whatever the draft says, by the case's ids. */
   readonly deniesRequirements?: readonly string[];
 }
@@ -61,25 +63,24 @@ export function critique(
       rationale: satisfied ? "The cited lines state it." : "No line of the draft states it.",
     };
   });
-  const appLine =
-    behaviour.rejectsAppLine === true
-      ? blocks.find(({ id }) => appLineId.test(String(id)))
-      : undefined;
-  const findings =
-    appLine === undefined
-      ? []
-      : [
-          {
-            id: "bench-app-line",
-            code: "unsupported-claim",
-            category: "evidence",
-            severity: "error",
-            message: "The cited evidence does not support this line.",
-            claimId: String((appLine.claimIds as readonly unknown[] | undefined)?.[0] ?? ""),
-            sectionId: "",
-            requirementId: "",
-          },
-        ];
+  const firstClaim = (block: BenchRecord) =>
+    String((block.claimIds as readonly unknown[] | undefined)?.[0] ?? "");
+  const rejected = [
+    ...(behaviour.rejectsAppLine === true
+      ? blocks.filter(({ id }) => appLineId.test(String(id))).slice(0, 1)
+      : []),
+    ...blocks.filter((block) => firstClaim(block) !== "").slice(0, behaviour.rejectsLines ?? 0),
+  ];
+  const findings = rejected.map((block, index) => ({
+    id: index === 0 ? "bench-app-line" : `bench-line-${index}`,
+    code: "unsupported-claim",
+    category: "evidence",
+    severity: "error",
+    message: "The cited evidence does not support this line.",
+    claimId: firstClaim(block),
+    sectionId: "",
+    requirementId: "",
+  }));
   return { findings, coverageJudgements };
 }
 

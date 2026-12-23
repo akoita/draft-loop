@@ -2721,11 +2721,11 @@ export const adjudicatedRevisionTraceSchema = z
         message: "revised artifact must link to the adjudication source artifact",
       });
     }
-    if (trace.revisedArtifact.version !== trace.adjudication.sourceArtifact.version + 1) {
+    if (trace.revisedArtifact.version <= trace.adjudication.sourceArtifact.version) {
       context.addIssue({
         code: "custom",
         path: ["revisedArtifact", "version"],
-        message: "revised artifact version must immediately follow the source version",
+        message: "revised artifact version must follow the source version",
       });
     }
     const decisionsById = new Map(

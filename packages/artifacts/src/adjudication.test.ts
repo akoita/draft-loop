@@ -303,14 +303,16 @@ describe("adjudicated artifact revisions", () => {
         createdAt: "2026-08-25T10:07:00.000Z",
       }),
     ).toThrow(/link to the source/i);
-    expect(() =>
+    // A number may be skipped: a review that kept an earlier version numbers past the one it set
+    // aside (#4007).
+    expect(
       traceAdjudicatedRevision({
         plan: plan(source),
         sourceArtifact: source,
         revisedArtifact: draftArtifactSchema.parse({ ...revised, version: 3 }),
         createdAt: "2026-08-25T10:07:00.000Z",
-      }),
-    ).toThrow(/immediately follow/i);
+      }).revisedArtifact.version,
+    ).toBe(3);
     expect(() =>
       traceAdjudicatedRevision({
         plan: plan(source),

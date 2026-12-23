@@ -70,7 +70,7 @@ import {
   type AuthorRetryCorrection,
   buildAuthorRetryCorrections,
 } from "./author-retry-feedback.js";
-import { autopilotConflicts, autopilotDecision } from "./autopilot.js";
+import { autopilotConflicts, autopilotDecision, hasAutopilotConflict } from "./autopilot.js";
 import { cacheTokens } from "./cache-tokens.js";
 import { callCostBudgetReason, remainingCostField } from "./call-cost-budget.js";
 import {
@@ -117,6 +117,17 @@ import { parsedRunSnapshot } from "./run-snapshot-parse-cache.js";
 export { omissionEvidenceId } from "./omission-finding-target.js";
 export { enableParsedRunSnapshotCache } from "./run-snapshot-parse-cache.js";
 
+import {
+  earlierBestVersion,
+  evaluationBefore,
+  keptVersionDetails,
+  numberedAfterPassedOver,
+  type PassedOverVersion,
+  roundBefore,
+  roundsUsed,
+  settledOnBestVersion,
+  withRoundBefore,
+} from "./kept-version.js";
 import { lostCoverageFindings, previousRoundDraft } from "./lost-coverage.js";
 import { withCarriedOmissionBlocking } from "./omission-carry.js";
 import { RunHeldByPersonError, runVersion, unseenPersonHold } from "./person-hold.js";
@@ -560,6 +571,12 @@ export interface RunSnapshot {
    * newer version cannot be checked. Absent on snapshots written before it was kept.
    */
   readonly checkedVersion?: CheckedVersion | null;
+  /** An earlier checked version with fewer blocking findings, while the review goes on (#4007). */
+  readonly bestVersion?: CheckedVersion | null;
+  /** The later checked version the review set aside when it ended on an earlier, better one. */
+  readonly passedOver?: PassedOverVersion | null;
+  /** The first round versions compare from: the candidate's last requested revision. */
+  readonly comparesFromRound?: number;
   /**
    * When the person chose to leave this ended run as it is (#3687), so every screen shows it set
    * aside; null or absent when they did not, or took it back.
@@ -1855,7 +1872,7 @@ export function createOrchestrationEngine(
       context,
       critiqueFindings: currentCritiqueFindings,
       ...(coverageAssessments === undefined ? {} : { coverageAssessments }),
-      round: snapshot.round,
+      round: roundsUsed(snapshot),
       budget: snapshot.budget,
       priorScoreHistory: snapshot.scoreHistory,
       ...(latestRevisionTrace === undefined ? {} : { latestRevisionTrace }),
@@ -1980,7 +1997,7 @@ export function createOrchestrationEngine(
     !snapshot.executionHistory.some(
       (execution) => execution.runId === snapshot.runId && execution.round === snapshot.round,
     ) &&
-    hasCompletedIndependentCritique({ ...snapshot, round: snapshot.round - 1 });
+    hasCompletedIndependentCritique({ ...snapshot, round: roundBefore(snapshot) });
 
   /**
    * Stops a run on its budget before a revision it could not get checked (#3683): the run goes to
@@ -1992,14 +2009,21 @@ export function createOrchestrationEngine(
     now: string,
   ): Promise<RunSnapshot> => {
     const checked = {
-      ...snapshot,
-      round: snapshot.round - 1,
+      ...settledOnBestVersion(
+        { ...snapshot, round: roundBefore(snapshot) },
+        newestCheckedVersion(snapshot),
+      ),
       currentStep: null,
       readinessDecision: null,
       approvedArtifact: null,
     };
     await emit(checked, "budget.exhausted", { reason, kept: "checked-version" });
-    return transitionToAwaitingApproval(checked, "revision-unaffordable", now);
+    return transitionToAwaitingApproval(
+      checked,
+      "revision-unaffordable",
+      now,
+      keptVersionDetails(checked),
+    );
   };
 
   /**
@@ -2254,9 +2278,9 @@ export function createOrchestrationEngine(
           : undefined;
 
       const requirementCoverage =
-        step === "revision" ? revisionRequirementCoverage(snapshot) : undefined;
+        step === "revision" ? revisionRequirementCoverage(withRoundBefore(snapshot)) : undefined;
       const candidateDirection = activeCandidateDirection(snapshot);
-      const execution =
+      const answer =
         step === "critic"
           ? withCarriedOmissionBlocking(
               await options.critic.execute({
@@ -2294,6 +2318,10 @@ export function createOrchestrationEngine(
               ...remainingCostField(snapshot),
               ...(signal === undefined ? {} : { signal }),
             });
+      const execution =
+        step === "critic"
+          ? answer
+          : { ...answer, output: numberedAfterPassedOver(answer.output, snapshot) };
       const adjudicatedRevisionTrace =
         pendingAdjudication === undefined
           ? undefined
@@ -2523,7 +2551,9 @@ export function createOrchestrationEngine(
       // The snapshot still holds the draft being revised; warn when a revision drops
       // every block the critic cited as covering a requirement.
       const previousCoverage =
-        execution.step === "revision" ? revisionRequirementCoverage(snapshot) : undefined;
+        execution.step === "revision"
+          ? revisionRequirementCoverage(withRoundBefore(snapshot))
+          : undefined;
       const droppedCoverage =
         previousCoverage === undefined || snapshot.artifact === null
           ? []
@@ -2568,10 +2598,10 @@ export function createOrchestrationEngine(
         : judgedCoveredRequirementIds(execution.coverageJudgement.assessments);
     // A requirement the previous critique found covered that this one does not is announced (#1861).
     const lostCoverage = lostCoverageFindings({
-      previous: previousRoundCoverageAssessments(snapshot),
+      previous: previousRoundCoverageAssessments(withRoundBefore(snapshot)),
       current: execution.coverageJudgement?.assessments,
       findings: snapshot.findings,
-      previousArtifact: previousRoundDraft(snapshot),
+      previousArtifact: previousRoundDraft(withRoundBefore(snapshot)),
       currentArtifact: (snapshot.artifact as DraftArtifact | null) ?? undefined,
     });
     const combined = withoutJudgedUncoveredFindings(
@@ -2595,7 +2625,7 @@ export function createOrchestrationEngine(
       artifact: snapshot.artifact as DraftArtifact,
       findings: combined,
       decisions: (await options.store.listFindingDecisions?.(snapshot.runId)) ?? [],
-      previousEvaluation: snapshot.latestEvaluation,
+      previousEvaluation: evaluationBefore(snapshot),
       classification: execution.findingClassification,
     });
     const settledEvaluation = consensus.evaluation;
@@ -2614,12 +2644,22 @@ export function createOrchestrationEngine(
       scoreHistory: [...snapshot.scoreHistory, evaluation.scoreVector],
       updatedAt: now,
     };
-    const updated = { ...critiqued, checkedVersion: checkedVersionOf(critiqued) };
+    const checkedVersion = checkedVersionOf(critiqued);
+    const updated = {
+      ...critiqued,
+      checkedVersion,
+      bestVersion: earlierBestVersion(snapshot, checkedVersion),
+    };
+    const ended = settledOnBestVersion(
+      { ...updated, passedOver: null, state: "awaiting-approval", currentStep: null },
+      checkedVersion,
+    );
     if (evaluation.ready)
       return transitionToAwaitingApproval(
-        { ...updated, state: "awaiting-approval" as const, currentStep: null },
+        ended,
         settledEvaluation.stopReason,
         now,
+        keptVersionDetails(ended),
       );
     const autopilot =
       options.autopilot === true && evaluation.shouldStop
@@ -2633,12 +2673,18 @@ export function createOrchestrationEngine(
         : "stop";
     if (evaluation.shouldStop && autopilot !== "continue")
       return transitionToAwaitingApproval(
-        { ...updated, state: "awaiting-approval" as const, currentStep: null },
-        autopilot === "pause-on-conflict" ? "autopilot-conflict" : settledEvaluation.stopReason,
+        ended,
+        autopilot === "pause-on-conflict" &&
+          hasAutopilotConflict(autopilotConflicts(ended.artifact, ended.findings))
+          ? "autopilot-conflict"
+          : settledEvaluation.stopReason,
         now,
-        consensus.persisting.length === 0
-          ? {}
-          : { persistingFindings: consensus.persisting.join("; ") },
+        {
+          ...(consensus.persisting.length === 0
+            ? {}
+            : { persistingFindings: consensus.persisting.join("; ") }),
+          ...keptVersionDetails(ended),
+        },
       );
     return saveAndEmit(
       {
@@ -3011,12 +3057,13 @@ export function createOrchestrationEngine(
       snapshot.artifact.createdAt,
       snapshot.adjudicationRuntime?.trace?.createdAt,
     );
-    const edited = applyCandidateEdits(
+    const edits = applyCandidateEdits(
       snapshot.artifact,
       approveOptions?.candidateEdits ?? [],
       now,
       approveOptions?.candidateAdditions ?? [],
     );
+    const edited = numberedAfterPassedOver(edits, snapshot);
     const approvedVersion = edited ?? snapshot.artifact;
     const readinessDecision = currentReadinessDecision(snapshot, approvedVersion, context, now);
     if (edited !== null && !readinessDecision.applicationReady && overrideRationale === undefined)
@@ -3121,7 +3168,8 @@ export function createOrchestrationEngine(
       throw new Error("A draft artifact is required before requesting an adjudicated revision.");
     }
     const now = clock();
-    if (snapshot.round >= snapshot.budget.maxRounds) {
+    const nextRound = roundsUsed(snapshot) + 1;
+    if (roundsUsed(snapshot) >= snapshot.budget.maxRounds) {
       throw new Error(
         `Maximum round limit reached (${snapshot.budget.maxRounds}). Increase the workspace limit before requesting another revision.`,
       );
@@ -3189,14 +3237,16 @@ export function createOrchestrationEngine(
       ...activated,
       state: "revising" as const,
       approval: "rejected" as const,
-      round: snapshot.round + 1,
+      round: nextRound,
+      comparesFromRound: nextRound,
+      bestVersion: null,
       currentStep: "revision" as const,
       readinessDecision: null,
       approvedArtifact: null,
       updatedAt: now,
       adjudicationRuntime: {
         ...runtime,
-        pendingRevisionRound: snapshot.round + 1,
+        pendingRevisionRound: nextRound,
       },
     };
     const saved = await saveAndEmit(updated, "user.adjudicated-revision-requested", {
@@ -3221,12 +3271,13 @@ export function createOrchestrationEngine(
         "A completed independent critic review is required before requesting revision.",
       );
     }
-    if (snapshot.round >= snapshot.budget.maxRounds) {
+    if (roundsUsed(snapshot) >= snapshot.budget.maxRounds) {
       throw new RunTransitionError(
         `Maximum round limit reached (${snapshot.budget.maxRounds}). Increase the workspace limit before requesting another revision.`,
       );
     }
     const now = clock();
+    const nextRound = roundsUsed(snapshot) + 1;
     // The engine refuses only a spent limit here; a revision the budget may not finish is caught
     // when it runs and keeps the checked version (#3683).
     const exhaustedReason = budgetReason(snapshot, now);
@@ -3238,7 +3289,9 @@ export function createOrchestrationEngine(
       ...activated,
       state: "revising" as const,
       approval: "rejected" as const,
-      round: snapshot.round + 1,
+      round: nextRound,
+      comparesFromRound: nextRound,
+      bestVersion: null,
       currentStep: "revision" as const,
       adjudicationRuntime: null,
       readinessDecision: null,
@@ -3247,7 +3300,7 @@ export function createOrchestrationEngine(
       ...(directionText === undefined
         ? {}
         : {
-            candidateDirection: { round: snapshot.round + 1, text: directionText, createdAt: now },
+            candidateDirection: { round: nextRound, text: directionText, createdAt: now },
           }),
     };
     await saveAndEmit(
@@ -3263,7 +3316,7 @@ export function createOrchestrationEngine(
 
   const recoverRoundBudget = async (runId: string): Promise<RunSnapshot> => {
     const snapshot = await loadForAction(runId);
-    const previousRound = snapshot.round - 1;
+    const previousRound = roundBefore(snapshot);
     const currentRoundExecutions = snapshot.executionHistory.filter(
       (execution) => execution.runId === snapshot.runId && execution.round === snapshot.round,
     );
@@ -3323,7 +3376,7 @@ export function createOrchestrationEngine(
       throw new RunTransitionError("This run has no checked version to go back to.");
     }
     const now = clock();
-    const returned = {
+    const newest = {
       ...settledForTransition(snapshot, now),
       round: checked.round,
       artifact: checked.artifact,
@@ -3331,6 +3384,9 @@ export function createOrchestrationEngine(
       latestEvaluation: checked.latestEvaluation ?? snapshot.latestEvaluation,
       scoreHistory: checked.scoreHistory,
       checkedVersion: checked,
+    };
+    const returned = {
+      ...settledOnBestVersion(newest, checked),
       setAsideAt: null,
       currentStep: null,
       approvedArtifact: null,
@@ -3338,11 +3394,16 @@ export function createOrchestrationEngine(
     };
     await emit(returned, "user.returned-to-checked-version", {
       fromVersion: snapshot.artifact?.version ?? 0,
-      toVersion: checked.artifact.version,
+      toVersion: returned.artifact?.version ?? checked.artifact.version,
       fromRound: snapshot.round,
-      toRound: checked.round,
+      toRound: returned.round,
     });
-    return transitionToAwaitingApproval(returned, "returned-to-checked-version", now);
+    return transitionToAwaitingApproval(
+      returned,
+      "returned-to-checked-version",
+      now,
+      keptVersionDetails(returned),
+    );
   };
 
   const setAside = async (runId: string, aside: boolean): Promise<RunSnapshot> => {
@@ -3398,6 +3459,14 @@ export { notBefore, notBeforeWithinClockStep } from "./causal-timestamp.js";
 export * from "./consensus-stop.js";
 export * from "./duration-accounting.js";
 export * from "./failed-provider-call.js";
+export {
+  type KeptVersion,
+  keptVersion,
+  type PassedOverVersion,
+  passedOverSnapshot,
+  roundBefore,
+  roundsUsed,
+} from "./kept-version.js";
 export * from "./person-hold.js";
 export type {
   ApprovedArtifactBinding,

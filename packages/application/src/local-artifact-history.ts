@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 
 import {
   createSnapshotReferenceCache,
+  passedOverSnapshot,
   type RunSnapshot,
   resolveSnapshotPayload,
 } from "@draft-loop/orchestrator";
@@ -86,6 +87,11 @@ export async function prepareArtifactHistory(
     artifacts.set(artifact.id, artifact);
     return artifact;
   };
+  // A run that went back to an earlier version keeps the rounds it had already used (#4007).
+  const lastRound = Math.max(
+    snapshot.round,
+    ...snapshot.executionHistory.map(({ round }) => round),
+  );
   const references = createSnapshotReferenceCache();
   for (const record of await storage.listRunSnapshots(snapshot.runId)) {
     const { id, sequence, checksum: storedChecksum, ...input } = record;
@@ -109,48 +115,56 @@ export async function prepareArtifactHistory(
     )
       invalid("snapshot-payload");
     if (historical.artifact !== null) remember(historical.artifact);
-    if (historical.round <= snapshot.round) rounds.set(historical.round, historical);
+    if (historical.round <= lastRound) rounds.set(historical.round, historical);
     if (historical.state === "revising") revisions.push(historical);
   }
+  const passedOver = passedOverSnapshot(snapshot);
+  if (passedOver !== null) rounds.set(passedOver.round, passedOver);
   rounds.set(snapshot.round, snapshot);
   for (const execution of snapshot.executionHistory) {
     if (!rounds.has(execution.round)) invalid("execution-round");
   }
-  const chain: DraftArtifact[] = [];
-  const visited = new Set<string>();
-  let artifact = snapshot.artifact === null ? null : remember(snapshot.artifact);
-  while (artifact !== null) {
-    if (visited.has(artifact.id)) invalid("artifact-cycle");
-    visited.add(artifact.id);
-    const stored = await storage.getArtifactVersion(artifact.id);
-    if (
-      stored !== undefined &&
-      (stored.workspaceId !== workspaceId ||
-        stored.version !== artifact.version ||
-        stored.parentVersionId !== artifact.parentVersionId ||
-        stored.createdAt !== artifact.createdAt ||
-        stored.checksum !== checksum(artifact) ||
-        !isDeepStrictEqual(stored.payload, artifact))
-    )
-      invalid("stored-artifact");
-    chain.push(artifact);
-    if (artifact.parentVersionId === null) break;
-    const parent = artifacts.get(artifact.parentVersionId);
-    if (parent === undefined || parent.version !== artifact.version - 1) invalid("parent-version");
-    artifact = parent;
-  }
-  for (const item of chain.reverse()) {
-    await storage.saveArtifactVersion({
-      id: item.id,
-      workspaceId,
-      version: item.version,
-      parentVersionId: item.parentVersionId,
-      createdAt: item.createdAt,
-      payload: JSON.parse(JSON.stringify(item)) as JsonValue,
-    });
-  }
+  await saveChain(snapshot.artifact);
+  if (passedOver !== null) await saveChain(passedOver.artifact);
   return {
     rounds: [...rounds.values()].sort((left, right) => left.round - right.round),
     revisions,
   };
+
+  /** Validates one version's whole chain, then saves it parent-first. */
+  async function saveChain(tip: DraftArtifact | null): Promise<void> {
+    const chain: DraftArtifact[] = [];
+    const visited = new Set<string>();
+    let artifact = tip === null ? null : remember(tip);
+    while (artifact !== null) {
+      if (visited.has(artifact.id)) invalid("artifact-cycle");
+      visited.add(artifact.id);
+      const stored = await storage.getArtifactVersion(artifact.id);
+      if (
+        stored !== undefined &&
+        (stored.workspaceId !== workspaceId ||
+          stored.version !== artifact.version ||
+          stored.parentVersionId !== artifact.parentVersionId ||
+          stored.createdAt !== artifact.createdAt ||
+          stored.checksum !== checksum(artifact) ||
+          !isDeepStrictEqual(stored.payload, artifact))
+      )
+        invalid("stored-artifact");
+      chain.push(artifact);
+      if (artifact.parentVersionId === null) break;
+      const parent = artifacts.get(artifact.parentVersionId);
+      if (parent === undefined || parent.version >= artifact.version) invalid("parent-version");
+      artifact = parent;
+    }
+    for (const item of chain.reverse()) {
+      await storage.saveArtifactVersion({
+        id: item.id,
+        workspaceId,
+        version: item.version,
+        parentVersionId: item.parentVersionId,
+        createdAt: item.createdAt,
+        payload: JSON.parse(JSON.stringify(item)) as JsonValue,
+      });
+    }
+  }
 }

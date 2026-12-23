@@ -1,4 +1,5 @@
 import { scoreCasePackDraft } from "@draft-loop/evaluations";
+import { keptVersion, roundsUsed } from "@draft-loop/orchestrator";
 import { renderMarkdown } from "@draft-loop/rendering";
 import type { DraftArtifact } from "@draft-loop/schemas";
 
@@ -15,6 +16,8 @@ export interface BenchOutcome {
   /** The failure the review stopped on, or null. */
   readonly error: string | null;
   readonly rounds: number;
+  /** The earlier version the review kept over its last one; null when it ended on the last. */
+  readonly keptVersion: number | null;
   /** Author calls that failed, by the first problem each one reports. */
   readonly failedAuthorCalls: readonly string[];
   /** How each finished revision was made. */
@@ -80,7 +83,8 @@ export function benchOutcome(
   return {
     state: run.state,
     error: run.lastError?.code ?? null,
-    rounds: run.round,
+    rounds: roundsUsed(run),
+    keptVersion: keptVersion(run)?.version ?? null,
     failedAuthorCalls: authorCalls
       .filter(({ status }) => status === "failed")
       .map(
