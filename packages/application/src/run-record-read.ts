@@ -108,6 +108,8 @@ export function recordRoundState(
   lastSavedRound: number | undefined,
 ): string {
   if (round.number === run.round) return run.state;
+  // A later round's version was checked, then set aside for the run's current one (#4007).
+  if (round.number > run.round && round.state === "awaiting-approval") return "passed-over";
   if (lastSavedRound !== undefined && round.number < lastSavedRound) return "revised";
   return round.state;
 }

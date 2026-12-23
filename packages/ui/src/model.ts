@@ -6,6 +6,7 @@ import type { ReviewCoverageView } from "./coverage-contract.js";
 import type { EarlierRunView } from "./earlier-run.js";
 import type { ExportTemplate } from "./export-template.js";
 import type { FindingRequirement } from "./finding-requirement.js";
+import type { KeptVersionView } from "./kept-version-contract.js";
 import type { ProviderRoutesView } from "./provider-routes.js";
 import type { RunApplicationPlanView } from "./run-application-plan.js";
 import type { RunAuthorInputView } from "./run-author-input.js";
@@ -368,6 +369,8 @@ export interface ReviewScreenState {
    * null without one, absent when the host does not say.
    */
   readonly checkedVersion?: number | null;
+  /** Set while the review rests on an earlier version it kept over a later, weaker one (#4007). */
+  readonly keptVersion?: KeptVersionView | null;
   /** Whether the person left this ended run as it is (#3687); absent when the host does not say. */
   readonly setAside?: boolean;
   /**

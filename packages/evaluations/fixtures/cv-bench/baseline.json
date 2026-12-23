@@ -4,6 +4,7 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 1,
+      "keptVersion": null,
       "failedAuthorCalls": [],
       "revisions": [],
       "blocking": {},
@@ -52,6 +53,7 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 2,
+      "keptVersion": null,
       "failedAuthorCalls": [],
       "revisions": [
         "patch"
@@ -103,6 +105,7 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 1,
+      "keptVersion": null,
       "failedAuthorCalls": [],
       "revisions": [],
       "blocking": {},
@@ -154,6 +157,7 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 1,
+      "keptVersion": null,
       "failedAuthorCalls": [],
       "revisions": [],
       "blocking": {},
@@ -206,6 +210,7 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 2,
+      "keptVersion": null,
       "failedAuthorCalls": [
         "factual_invariant_violation"
       ],
@@ -258,6 +263,7 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 1,
+      "keptVersion": null,
       "failedAuthorCalls": [],
       "revisions": [],
       "blocking": {},
@@ -308,6 +314,7 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 2,
+      "keptVersion": null,
       "failedAuthorCalls": [],
       "revisions": [
         "patch"
@@ -363,6 +370,7 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 2,
+      "keptVersion": null,
       "failedAuthorCalls": [],
       "revisions": [
         "patch"
@@ -415,6 +423,7 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 2,
+      "keptVersion": null,
       "failedAuthorCalls": [],
       "revisions": [
         "patch"
@@ -473,6 +482,7 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 1,
+      "keptVersion": null,
       "failedAuthorCalls": [],
       "revisions": [],
       "blocking": {},
@@ -516,6 +526,60 @@
         "opportunity_extraction": 1,
         "requirement_evidence_grade": 1
       }
+    },
+    "second-round-worse": {
+      "state": "awaiting-approval",
+      "error": null,
+      "rounds": 2,
+      "keptVersion": 1,
+      "failedAuthorCalls": [],
+      "revisions": [
+        "patch-fallback"
+      ],
+      "blocking": {
+        "unsupported-claim": 1
+      },
+      "warnings": {
+        "dense-bullet-series": 3,
+        "missing-cv-header": 1,
+        "uncovered-requirement": 1
+      },
+      "accomplishments": "13/19",
+      "requirements": "6/6",
+      "roles": "5/5",
+      "rolesOutOfOrder": 0,
+      "misplaced": [],
+      "missed": [
+        "tool-runtime",
+        "mentoring",
+        "queue",
+        "test-culture",
+        "harness-sandbox",
+        "budget-app"
+      ],
+      "sections": [
+        "Summary",
+        "Experience",
+        "Projects",
+        "Education",
+        "Certifications",
+        "Languages",
+        "Skills"
+      ],
+      "words": 294,
+      "calls": {
+        "accomplishment_ledger": 9,
+        "application_plan": 1,
+        "application_plan_review": 1,
+        "author_artifact_proposal": 2,
+        "author_revision_patch": 1,
+        "canonical_candidate_profile_extraction": 1,
+        "draft_critique": 2,
+        "job_reading": 1,
+        "omission_check": 4,
+        "opportunity_extraction": 1,
+        "requirement_evidence_grade": 1
+      }
     }
   },
   "production": {
@@ -523,6 +587,7 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 1,
+      "keptVersion": null,
       "failedAuthorCalls": [],
       "revisions": [],
       "blocking": {},
@@ -563,6 +628,7 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 2,
+      "keptVersion": null,
       "failedAuthorCalls": [],
       "revisions": [
         "full"
@@ -616,6 +682,7 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 2,
+      "keptVersion": null,
       "failedAuthorCalls": [],
       "revisions": [
         "patch"
@@ -671,6 +738,7 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 2,
+      "keptVersion": null,
       "failedAuthorCalls": [],
       "revisions": [
         "patch"
@@ -719,6 +787,7 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 2,
+      "keptVersion": null,
       "failedAuthorCalls": [
         "factual_invariant_violation"
       ],
@@ -763,6 +832,7 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 1,
+      "keptVersion": null,
       "failedAuthorCalls": [],
       "revisions": [],
       "blocking": {},
@@ -806,6 +876,7 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 2,
+      "keptVersion": null,
       "failedAuthorCalls": [],
       "revisions": [
         "full"
@@ -857,6 +928,7 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 2,
+      "keptVersion": null,
       "failedAuthorCalls": [],
       "revisions": [
         "full"
@@ -908,6 +980,7 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 2,
+      "keptVersion": null,
       "failedAuthorCalls": [],
       "revisions": [
         "patch"
@@ -953,6 +1026,7 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 1,
+      "keptVersion": null,
       "failedAuthorCalls": [],
       "revisions": [],
       "blocking": {},
@@ -984,6 +1058,52 @@
         "author_artifact_proposal": 1,
         "canonical_candidate_profile_extraction": 1,
         "draft_critique": 1,
+        "job_reading": 1,
+        "omission_check": 2,
+        "opportunity_extraction": 1
+      }
+    },
+    "second-round-worse": {
+      "state": "awaiting-approval",
+      "error": null,
+      "rounds": 2,
+      "keptVersion": 1,
+      "failedAuthorCalls": [],
+      "revisions": [
+        "patch-fallback"
+      ],
+      "blocking": {
+        "unsupported-claim": 1
+      },
+      "warnings": {
+        "dense-bullet-series": 6,
+        "missing-cv-header": 1,
+        "uncovered-requirement": 1
+      },
+      "accomplishments": "19/19",
+      "requirements": "6/6",
+      "roles": "5/5",
+      "rolesOutOfOrder": 0,
+      "misplaced": [],
+      "missed": [],
+      "sections": [
+        "Summary",
+        "Experience",
+        "Projects",
+        "Education",
+        "Certifications",
+        "Languages",
+        "Skills"
+      ],
+      "words": 361,
+      "calls": {
+        "accomplishment_ledger": 9,
+        "application_plan": 1,
+        "application_plan_review": 1,
+        "author_artifact_proposal": 2,
+        "author_revision_patch": 1,
+        "canonical_candidate_profile_extraction": 1,
+        "draft_critique": 2,
         "job_reading": 1,
         "omission_check": 2,
         "opportunity_extraction": 1

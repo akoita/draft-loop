@@ -45,6 +45,14 @@ describe("run record round state", () => {
     );
   });
 
+  it("names a later round whose version the review set aside", () => {
+    const kept = { round: 1, state: "approved" };
+    expect(recordRoundState({ number: 2, state: "awaiting-approval" }, kept, 2)).toBe(
+      "passed-over",
+    );
+    expect(recordRoundState({ number: 1, state: "drafting" }, kept, 2)).toBe("approved");
+  });
+
   it("reports a round that a later one followed as revised", () => {
     expect(recordRoundState({ number: 1, state: "drafting" }, run, 2)).toBe("revised");
   });

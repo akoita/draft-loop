@@ -16,11 +16,13 @@ import {
   candidateAddedBlockIds,
   candidateEditedBlockIds,
   hasCompletedIndependentCritique,
+  keptVersion,
   newestCheckedVersion,
   type RunSnapshot,
   retriesAutomatically,
   reviewFindingId,
   revisionRefusal,
+  roundsUsed,
 } from "@draft-loop/orchestrator";
 import { defaultUserSessionTimeoutMs } from "@draft-loop/providers";
 import type { ApplicationRunRowView } from "@draft-loop/ui/application-run-list";
@@ -320,6 +322,9 @@ function distinctEvidence<
 }
 
 function previousArtifact(snapshot: RunSnapshot, current: ReviewArtifact): ReviewArtifact | null {
+  // A review that kept an earlier version compares it with the one it passed over (#4007).
+  if (keptVersion(snapshot) !== null && snapshot.passedOver != null)
+    return comparedVersion(reviewArtifact(snapshot.passedOver.artifact, noDecisions));
   const candidates = snapshot.executionHistory
     .filter(
       (execution) =>
@@ -496,14 +501,16 @@ export function reviewState(
     runId: snapshot.runId,
     state: runState(snapshot),
     execution: reviewExecution(descriptor, snapshot, background, providerAuthModeConfiguration),
-    round: snapshot.round,
+    round: roundsUsed(snapshot),
     approval: snapshot.approval,
     approvalReadiness: withAutopilotPause(
       projectApprovalReadiness(snapshot.readinessDecision, artifact, snapshot.approvedArtifact),
       snapshot,
     ),
     reviewComplete: hasCompletedIndependentCritique(snapshot),
-    checkedVersion: newestCheckedVersion(snapshot)?.artifact.version ?? null,
+    checkedVersion:
+      (snapshot.bestVersion ?? newestCheckedVersion(snapshot))?.artifact.version ?? null,
+    keptVersion: keptVersion(snapshot),
     setAside: snapshot.setAsideAt != null,
     revisionBlocked:
       snapshot.state === "awaiting-approval"

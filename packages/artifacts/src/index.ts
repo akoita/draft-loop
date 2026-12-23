@@ -422,8 +422,8 @@ export function traceAdjudicatedRevision(
   if (parsedRevised.parentVersionId !== parsedSource.id) {
     throw new Error("The revised artifact must link to the source artifact as its parent.");
   }
-  if (parsedRevised.version !== parsedSource.version + 1) {
-    throw new Error("The revised artifact version must immediately follow the source version.");
+  if (parsedRevised.version <= parsedSource.version) {
+    throw new Error("The revised artifact version must follow the source version.");
   }
   if (Date.parse(parsedRevised.createdAt) < Date.parse(parsedSource.createdAt)) {
     throw new Error("The revised artifact createdAt must not precede the source artifact.");

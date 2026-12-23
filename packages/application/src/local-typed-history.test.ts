@@ -34,7 +34,7 @@ function execution<T>(output: T, provider: string): AgentExecution<T> {
   };
 }
 
-async function fixture() {
+async function fixture(roundTwoErrors = 0) {
   const root = await mkdtemp(join(tmpdir(), "artifact-history-"));
   await mkdir(join(root, "evidence"));
   await writeFile(join(root, "job.md"), "TypeScript engineer");
@@ -81,7 +81,13 @@ async function fixture() {
                       category: "quality" as const,
                     },
                   ]
-                : [],
+                : Array.from({ length: roundTwoErrors }, (_, index) => ({
+                    id: `worse-${index}`,
+                    code: `worse-${index}`,
+                    severity: "error" as const,
+                    message: "The revision lost a line.",
+                    category: "quality" as const,
+                  })),
           },
           "openai",
         ),
@@ -122,6 +128,28 @@ async function fixture() {
 }
 
 describe("automatic revision typed history", () => {
+  it("saves both rounds and both versions when the review keeps the first one", async () => {
+    const f = await fixture(9);
+    try {
+      expect(f.snapshot).toMatchObject({ round: 1, artifact: { id: "two-round-artifact-1" } });
+      await saveTypedHistory(f.storage, f.config, f.snapshot);
+      await saveTypedHistory(f.storage, f.config, f.snapshot);
+
+      const runId = f.snapshot.runId;
+      expect((await f.storage.listRounds(runId)).map(({ number }) => number)).toEqual([1, 2]);
+      expect(await f.storage.getArtifactVersion("two-round-artifact-2")).toBeDefined();
+      const findings = await f.storage.listFindings(runId);
+      const codes = (round: number) =>
+        findings.filter(({ roundId }) => roundId === `${runId}:round:${round}`).map((r) => r.code);
+      expect(codes(1)).toContain("revise");
+      expect(codes(1)).not.toContain("worse-0");
+      expect(codes(2)).toContain("worse-0");
+      expect(codes(2)).not.toContain("revise");
+    } finally {
+      await f.cleanup();
+    }
+  });
+
   it("projects both artifact versions and rounds from one call and replays idempotently", async () => {
     const f = await fixture();
     try {

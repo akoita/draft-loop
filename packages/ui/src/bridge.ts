@@ -1,4 +1,5 @@
 import { t } from "@lingui/core/macro";
+import { isKeptVersionInput } from "./kept-version-contract.js";
 import {
   type LedgerContradictionsResult,
   normalizeLedgerContradictionsResult,
@@ -1634,6 +1635,7 @@ const reviewScreenStateKeys = [
   "approvalReadiness",
   "reviewComplete",
   "checkedVersion",
+  "keptVersion",
   "setAside",
   "revisionBlocked",
   "totalCostUsd",
@@ -6236,6 +6238,7 @@ function normalizeReviewState(value: unknown): ReviewStateResult {
   ) {
     return invalidInput();
   }
+  if (!isKeptVersionInput(value.keptVersion)) return invalidInput();
   if (value.exportNote !== undefined && value.exportNote !== null) {
     stringValue(value.exportNote, 1_000);
   }

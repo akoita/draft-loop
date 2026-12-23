@@ -96,6 +96,11 @@ export const benchScenarios: readonly BenchScenario[] = [
           },
   },
   {
+    id: "second-round-worse",
+    about: "The critic rejects one line in round 1 and four in round 2.",
+    critic: (reading) => ({ rejectsLines: reading === 1 ? 1 : 4 }),
+  },
+  {
     id: "mostly-gaps",
     about: "The case's last job, which asks mostly for things the candidate has never done.",
     job: "last",

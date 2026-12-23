@@ -10,7 +10,7 @@ import {
   applicationStages,
   runEndedBeforeApproval,
 } from "@draft-loop/domain/application";
-import { type RunSnapshot, runFailureStages } from "@draft-loop/orchestrator";
+import { type RunSnapshot, roundsUsed, runFailureStages } from "@draft-loop/orchestrator";
 import { opportunityBriefSchema } from "@draft-loop/schemas";
 import type { OpportunityBriefVersionRecord } from "@draft-loop/storage";
 import { z } from "zod";
@@ -293,7 +293,7 @@ export function runView(snapshot: RunSnapshot): z.infer<typeof runViewSchema> {
     runId: snapshot.runId,
     workspaceId: snapshot.workspaceId,
     state: snapshot.state,
-    round: snapshot.round,
+    round: roundsUsed(snapshot),
     currentStep: snapshot.currentStep,
     approval: snapshot.approval,
     totalCostUsd: snapshot.totalCostUsd,

@@ -90,6 +90,7 @@ import {
   type JobRequirementsExtractionBinding,
   runJobRequirementsExtraction,
 } from "./job-requirements-extraction.js";
+import { KeptVersionNote } from "./kept-version.js";
 import {
   isConfirmedCoverageGap,
   knownGapReadinessOverride,
@@ -971,12 +972,13 @@ function claimSourceLabel(claim: ReviewScreenState["artifact"]["claims"][number]
 export function approvalEditNote(
   artifact: Pick<ReviewArtifact, "version" | "sections">,
   editedThisSession: ReadonlySet<string>,
+  passedOverVersion = 0,
 ): string | null {
   const edited = new Set(editedThisSession);
   for (const section of artifact.sections)
     for (const block of section.blocks) if (block.edited === true) edited.add(block.id);
   if (edited.size === 0) return null;
-  const version = artifact.version + 1;
+  const version = Math.max(artifact.version, passedOverVersion) + 1;
   return plural(edited.size, {
     one: t`Approving makes v${version} with your # edit; the critic has not reviewed it.`,
     other: t`Approving makes v${version} with your # edits; the critic has not reviewed them.`,
@@ -1183,7 +1185,11 @@ export function ReviewWorkspace({
   );
   const setAsideOverride = setAsideReadinessOverride(approvalReadiness, setAside);
   const settledOverride = knownGapOverride ?? setAsideOverride;
-  const editNote = approvalEditNote(state.artifact, editedBlockIds);
+  const editNote = approvalEditNote(
+    state.artifact,
+    editedBlockIds,
+    state.keptVersion?.passedOverVersion,
+  );
   const readinessSettled =
     approvalReadiness?.applicationReady !== false || settledOverride !== null || editNote !== null;
   const canApprove =
@@ -1383,7 +1389,9 @@ export function ReviewWorkspace({
   const [openedBlockId, setOpenedBlockId] = useState<string | null>(null);
   // The finding or draft line whose accomplishments are open under it (#3869); one at a time.
   const [accomplishmentsFor, setAccomplishmentsFor] = useState<string | null>(null);
-  const [draftView, setDraftView] = useState<"changes" | "full">("changes");
+  const [chosenDraftView, setDraftView] = useState<"changes" | "full" | null>(null);
+  // Change marks against a later version the review set aside would read backwards (#4007).
+  const draftView = chosenDraftView ?? (state.keptVersion == null ? "changes" : "full");
   const [compareOpen, setCompareOpen] = useState(false);
   // The command palette: every action in this workspace reachable by name, with the reason
   // written on any action that cannot run yet.
@@ -3683,6 +3691,7 @@ export function ReviewWorkspace({
               )}
             </div>
 
+            <KeptVersionNote kept={state.keptVersion} />
             <div
               className={`doc-grid${compareVisible ? " doc-grid-compare" : ""}`}
               ref={docGridRef}
@@ -3696,7 +3705,9 @@ export function ReviewWorkspace({
               {compareVisible && state.previousArtifact !== null ? (
                 <div className="diff-column">
                   <div className="pane-heading">
-                    <span>{t`Previous version`}</span>
+                    <span>
+                      {state.keptVersion == null ? t`Previous version` : t`Version set aside`}
+                    </span>
                     <span className="pane-heading-end">
                       <span>
                         {t`v`}

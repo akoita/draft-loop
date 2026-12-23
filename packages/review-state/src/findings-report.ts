@@ -153,7 +153,11 @@ export function buildFindingsReport(input: FindingsReportInput): FindingsReport 
     });
     if (round.findings.length > 0) previous = keys;
   }
-  const latest = [...rounds].reverse().find((round) => round.findings.length > 0)?.findings ?? [];
+  // A review that kept an earlier version is summed up by that version's round (#4007).
+  const latest =
+    [...rounds]
+      .reverse()
+      .find((round) => round.findings.length > 0 && round.state !== "passed-over")?.findings ?? [];
   const blocking = latest.filter(isBlocking).length;
   const cvSelection = cvSelectionRow(input.record);
   return {

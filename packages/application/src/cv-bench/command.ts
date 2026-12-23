@@ -71,7 +71,7 @@ function report(name: string, { outcome, result }: BenchRun) {
   const cost = result.run.totalCostUsd;
   print(`\n${name}: ${outcome.state}${outcome.error === null ? "" : ` (${outcome.error})`}`);
   print(
-    `  rounds ${outcome.rounds}, revisions ${outcome.revisions.join(", ") || "none"}, failed author calls ${outcome.failedAuthorCalls.length}`,
+    `  rounds ${outcome.rounds}${outcome.keptVersion === null ? "" : ` (kept version ${outcome.keptVersion})`}, revisions ${outcome.revisions.join(", ") || "none"}, failed author calls ${outcome.failedAuthorCalls.length}`,
   );
   print(`  blocking: ${counts(outcome.blocking)}`);
   print(
