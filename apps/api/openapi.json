@@ -951,7 +951,7 @@
                 "additionalProperties": false
               },
               "entries": {
-                "maxItems": 500,
+                "maxItems": 1000,
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -9515,7 +9515,7 @@
                 "additionalProperties": false
               },
               "entries": {
-                "maxItems": 500,
+                "maxItems": 1000,
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -14848,7 +14848,7 @@
                         }
                       },
                       "items": {
-                        "maxItems": 500,
+                        "maxItems": 1000,
                         "type": "array",
                         "items": {
                           "type": "object",
@@ -16616,7 +16616,7 @@
                 "additionalProperties": false
               },
               "entries": {
-                "maxItems": 500,
+                "maxItems": 1000,
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -24604,7 +24604,7 @@
                 "additionalProperties": false
               },
               "entries": {
-                "maxItems": 500,
+                "maxItems": 1000,
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -30014,7 +30014,7 @@
                         }
                       },
                       "items": {
-                        "maxItems": 500,
+                        "maxItems": 1000,
                         "type": "array",
                         "items": {
                           "type": "object",
