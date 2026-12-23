@@ -16,11 +16,12 @@ const authModes = { anthropic: "api-key", openai: "api-key" } as const;
 
 describe("Gemini 4 author profiles", () => {
   it.each([
-    ["balanced-google-author", "gemini-4-hydrogen", "high"],
-    ["standard-google-author", "gemini-4-carbon", "medium"],
-    ["standard-google-argon-author", "gemini-4-argon", "medium"],
-  ] as const)("registers %s for %s at its default level", (id, modelId, effort) => {
-    const profile = defaultModelProfileRegistry.resolve(id, 1, "author");
+    ["balanced-google-author", 1, "gemini-4-hydrogen", "high"],
+    ["balanced-google-author", 2, "gemini-helium", "high"],
+    ["standard-google-author", 1, "gemini-4-carbon", "medium"],
+    ["standard-google-argon-author", 1, "gemini-4-argon", "medium"],
+  ] as const)("registers %s@%i for %s at its default level", (id, version, modelId, effort) => {
+    const profile = defaultModelProfileRegistry.resolve(id, version, "author");
 
     expect(profile).toMatchObject({
       provider: "google",
@@ -35,23 +36,25 @@ describe("Gemini 4 author profiles", () => {
   });
 
   it("refuses a Gemini 4 profile that was altered", () => {
-    const [hydrogen] = createGoogleGemini4AuthorProfiles();
-    if (hydrogen === undefined) throw new Error("missing profile");
+    const helium = createGoogleGemini4AuthorProfiles().find(
+      ({ modelId }) => modelId === "gemini-helium",
+    );
+    if (helium === undefined) throw new Error("missing profile");
 
     for (const altered of [
-      { ...hydrogen, modelId: "gemini-4-carbon" },
-      { ...hydrogen, runtime: { ...hydrogen.runtime, effort: "low" as const } },
-      { ...hydrogen, runtime: { ...hydrogen.runtime, thinking: { mode: "disabled" as const } } },
-      { ...hydrogen, roles: ["critic" as const] },
+      { ...helium, modelId: "gemini-4-carbon" },
+      { ...helium, runtime: { ...helium.runtime, effort: "low" as const } },
+      { ...helium, runtime: { ...helium.runtime, thinking: { mode: "disabled" as const } } },
+      { ...helium, roles: ["critic" as const] },
     ]) {
       expect(isGoogleGemini4AuthorProfile(altered)).toBe(false);
       expect(() => validateProfileRoute(altered, authModes)).toThrow();
     }
   });
 
-  it("pairs Hydrogen with the Balanced reviewer and Carbon with the Standard reviewer", () => {
+  it("pairs Helium with the Balanced reviewer and Carbon with the Standard reviewer", () => {
     expect(getModelProfilePreset("balanced-google")).toMatchObject({
-      author: { id: "balanced-google-author", version: 1 },
+      author: { id: "balanced-google-author", version: 2 },
       critic: { id: "balanced-openai-critic", version: 1 },
     });
     expect(getModelProfilePreset("standard-google")).toMatchObject({
@@ -73,13 +76,26 @@ describe("Gemini 4 author profiles", () => {
     });
   });
 
-  it("prices a Hydrogen call from the catalog", () => {
-    const profile = defaultModelProfileRegistry.resolve("balanced-google-author", 1, "author");
+  it("no longer offers Hydrogen", () => {
+    expect(listModelProfileCatalog().map(({ profile }) => profile.modelId)).not.toContain(
+      "gemini-4-hydrogen",
+    );
+  });
+
+  it.each([
+    [1, "gemini-4-hydrogen"],
+    [2, "gemini-helium"],
+  ] as const)("prices a balanced author v%i call on %s", (version, modelId) => {
+    const profile = defaultModelProfileRegistry.resolve(
+      "balanced-google-author",
+      version,
+      "author",
+    );
 
     expect(
       catalogModelPricing({
         company: "google",
-        modelId: "gemini-4-hydrogen",
+        modelId,
         role: "author",
         promptTemplateVersion: "author-v1",
         profile,

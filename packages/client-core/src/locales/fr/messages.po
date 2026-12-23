@@ -4832,6 +4832,10 @@ msgstr "Gemini 4 Carbon"
 msgid "Gemini 4 Hydrogen"
 msgstr "Gemini 4 Hydrogen"
 
+#: packages/ui/src/model-profile-presentation.ts
+msgid "Gemini Helium"
+msgstr "Gemini Helium"
+
 #: packages/ui/src/profile-status.ts
 msgid "Generate a profile from your career evidence. You review it once before applications use it."
 msgstr "Générez un profil à partir de vos éléments de parcours. Vous le relisez une fois avant que les candidatures ne l’utilisent."
