@@ -42,6 +42,10 @@ import {
   splitCanonicalProfileExtractionWindow,
 } from "./canonical-profile-extraction-split.js";
 import {
+  uncoveredPassagesRequest,
+  withFollowUpFacts,
+} from "./canonical-profile-extraction-uncovered.js";
+import {
   canonicalProfileUnboundableSourceMessage,
   hasCanonicalProfileSourceAboveUnplannedBound,
 } from "./canonical-profile-unboundable-sources.js";
@@ -65,6 +69,8 @@ export interface CanonicalProfileExtractionControls {
   readonly concurrency?: number;
   /** Completed-part cache for retry reuse; defaults to one shared for the host's lifetime. */
   readonly partCache?: CanonicalProfileExtractionPartCache<CanonicalProfileExtractionPlannedPartEntry>;
+  /** Ask once more for the passages of each call's text that gave no fact (#4022). */
+  readonly followUpUncovered?: boolean;
 }
 
 function outputLimitFailure(
@@ -327,6 +333,40 @@ function groundPlannedBatch(
 }
 
 /**
+ * A call's grounded facts, completed with those of the passages it left unread (#4022). The
+ * follow-up only adds: when it fails, or an answer cannot be grounded, the first facts stand.
+ */
+async function withUncoveredFacts(
+  executor: CanonicalProfileExtractionExecutor,
+  request: CanonicalCandidateProfileExtractionRequest,
+  controls: CanonicalProfileExtractionControls,
+  plannedCall: CanonicalProfileExtractionPlannedCall,
+  batch: CanonicalCandidateProfileExtractionProposal,
+): Promise<CanonicalCandidateProfileExtractionProposal> {
+  if (controls.followUpUncovered !== true) return batch;
+  const text =
+    plannedCall.window?.text ??
+    request.sources.find((candidate) => candidate.id === plannedCall.sourceId)?.text ??
+    "";
+  const followUp = uncoveredPassagesRequest(
+    buildBoundedCallRequest(request, controls, plannedCall, undefined),
+    text,
+    batch,
+  );
+  if (followUp === undefined) return batch;
+  try {
+    const response = await executeWithCancellation(executor, followUp, request.signal);
+    const answer = parseBatch(response.output, controls.model.company);
+    const grounded =
+      request.filterGroundedProposal?.(answer) ?? groundPlannedBatch(request, answer);
+    return withFollowUpFacts(batch, grounded);
+  } catch {
+    throwIfAborted(request.signal);
+    return batch;
+  }
+}
+
+/**
  * Run one planned call, with at most one replacement for that same call after a grounding failure.
  * A second failure drops only the ungrounded facts when the request supplies a filter. A cached
  * entry is replayed through the same local grounding without calling the provider.
@@ -346,8 +386,11 @@ async function executePlannedCall(
     };
   }
   const batch = await fetchPlannedBatch(executor, request, controls, plannedCall);
+  const completed = (grounded: CanonicalCandidateProfileExtractionProposal) =>
+    withUncoveredFacts(executor, request, controls, plannedCall, grounded);
+  let grounded: CanonicalCandidateProfileExtractionProposal;
   try {
-    return { result: groundPlannedBatch(request, batch), entry: { batch } };
+    grounded = groundPlannedBatch(request, batch);
   } catch (error) {
     throwIfAborted(request.signal);
     if (!(error instanceof CandidateProfileGroundingError)) throw error;
@@ -361,11 +404,11 @@ async function executePlannedCall(
       plannedCall,
       groundingRecovery,
     );
-    return {
-      result: groundPlannedBatch(request, replacement, groundingRecovery),
-      entry: { batch: replacement, groundingRecovery },
-    };
+    const result = await completed(groundPlannedBatch(request, replacement, groundingRecovery));
+    return { result, entry: { batch: result, groundingRecovery } };
   }
+  const result = await completed(grounded);
+  return { result, entry: { batch: result } };
 }
 
 /**
@@ -575,5 +618,16 @@ export async function executeCanonicalProfileExtractionWithFallback(
   }
 
   throwIfAborted(request.signal);
-  return initialResponse.output;
+  if (controls.followUpUncovered !== true) return initialResponse.output;
+  let batch: CanonicalCandidateProfileExtractionProposal;
+  try {
+    batch = groundPlannedBatch(request, parseBatch(initialResponse.output, controls.model.company));
+  } catch {
+    // The caller reports or recovers an answer that does not hold; there is nothing to complete.
+    return initialResponse.output;
+  }
+  for (const source of request.sources) {
+    batch = await withUncoveredFacts(executor, request, controls, { sourceId: source.id }, batch);
+  }
+  return batch as unknown as JsonObject;
 }

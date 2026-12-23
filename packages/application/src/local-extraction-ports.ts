@@ -218,6 +218,7 @@ export function createProviderCanonicalCandidateProfileExtractionPort(
         model,
         systemPrompt: requestContract.systemPrompt,
         maxOutputTokens: requestContract.maxOutputTokens,
+        followUpUncovered: true,
         dataPolicy: providerDataPolicy(
           config.authorCompany,
           options.allowProviderData === true,

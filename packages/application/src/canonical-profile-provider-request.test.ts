@@ -177,7 +177,7 @@ describe("canonical candidate profile provider request contract", () => {
     const request = canonicalProfileRequest(model("anthropic", "claude-sonnet-5-5"), "api-key");
     const { systemPrompt } = request;
 
-    expect(promptVersion).toBe("canonical-candidate-profile-extraction-v11");
+    expect(promptVersion).toBe("canonical-candidate-profile-extraction-v12");
     expect(systemPrompt).toContain(
       "also emit one fact of category project with the field name, whose value is that name exactly as the source writes it",
     );

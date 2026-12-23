@@ -13,7 +13,7 @@ import { isMistralExtractionProfile } from "./mistral-extraction-profile.js";
 import { roleNeutralProfileEntryRule } from "./role-neutral-prompts.js";
 
 export type CanonicalProfileAnthropicAuthMode = "api-key" | "user-session";
-export const promptVersion = "canonical-candidate-profile-extraction-v11" as const;
+export const promptVersion = "canonical-candidate-profile-extraction-v12" as const;
 
 export interface CanonicalProfileProviderRequestContract {
   readonly systemPrompt: string;
