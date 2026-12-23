@@ -106,7 +106,8 @@ paid measure decides.
    A failed call adds nothing.
 4. A fixed rule places each entry in must-include, should-include or cut, with
    its reason, inside the profile's role frame
-   (`packages/application/src/cv-selection-tiers.ts`).
+   (`packages/application/src/cv-selection-tiers.ts` and
+   `cv-selection-distinct.ts`).
 
 The kept entries form a ranked shortlist of at most 30, the size a two-page CV
 has room for, listed strongest first:
@@ -124,6 +125,14 @@ has room for, listed strongest first:
 - **A companion** is an entry the shortlist had no room for that stays beside
   a kept entry of the same project or role answering one of the same
   requirements. At most two stay per project or role, and twelve in all.
+- **One accomplishment takes one place** (#4020). Entries whose actions share
+  60% of their significant words count as one, and the strongest stays.
+- **A list of tools** with no stated outcome is never must-include.
+- **Each dated job** shows at least two distinct entries, even when no
+  requirement asks for them. Subjects with the same years and employer are one
+  job.
+- **A major project**, one with at least six entries, shows its strongest
+  measured outcome.
 
 With `DRAFT_LOOP_CV_SELECTION_FILL=on` as well, the author step adds each
 chosen entry its draft leaves out, must-include entries first

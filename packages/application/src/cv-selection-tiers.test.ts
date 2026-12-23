@@ -200,9 +200,9 @@ describe("choosing what the CV must keep", () => {
     const keptIds = selection.items
       .filter(({ tier }) => tier !== "cut")
       .map((item) => item.entryId);
-    // The one real match, and the best match of the role that would otherwise be empty.
-    expect(keptIds).toEqual(["e3", "other-role"]);
-    expect(selection.items.find(({ entryId }) => entryId === "e0")?.reason).toContain(
+    // The one real match, then what each dated role shows at least (#4020).
+    expect(keptIds).toEqual(["e3", "e0", "other-role"]);
+    expect(selection.items.find(({ entryId }) => entryId === "e1")?.reason).toContain(
       "most entries",
     );
   });
