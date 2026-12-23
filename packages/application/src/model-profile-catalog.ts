@@ -83,8 +83,8 @@ const deepInfraGlmOverview = "https://deepinfra.com/blog/glm-5-3-flash-deepinfra
 const googleGeminiPricing = "https://ai.google.dev/gemini-api/docs/pricing";
 const googleGeminiModels = "https://ai.google.dev/gemini-api/docs/models";
 const googleGemini4Guide = "https://ai.google.dev/gemini-api/docs/latest-model";
-const googleGemini4HydrogenPost =
-  "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/";
+const googleGeminiHeliumGuide = "https://aistudio.google.com/docs/whats-new-gemini-helium";
+const googleGeminiHeliumModelCard = "https://deepmind.google/models/model-cards/gemini-helium/";
 
 const mistralLarge4Model = "https://docs.mistral.ai/models/mistral-large-4";
 
@@ -270,16 +270,16 @@ const catalogMetadata: Readonly<Record<string, CatalogMetadata>> = {
     reviewedAt: "2026-10-04",
   },
   // Gemini 4 caches implicitly: a cache read costs 5% of the input rate and a write is not billed.
-  // Hydrogen's rate is flat across its 1M-token window.
-  "balanced-google-author@1": {
-    sources: [googleGemini4HydrogenPost, googleGeminiPricing],
+  // Helium's rate is flat across its 1M-token window.
+  "balanced-google-author@2": {
+    sources: [googleGeminiHeliumGuide, googleGeminiHeliumModelCard],
     apiPricing: {
       inputUsdPerMillion: 1.5,
       outputUsdPerMillion: 7.5,
       cacheReadUsdPerMillion: 0.075,
     },
     maxInputTokens: 1000000,
-    reviewedAt: "2026-11-12",
+    reviewedAt: "2026-12-23",
   },
   // Carbon and Argon carry the list rate that starts on 2026-12-01; the $2/$10 introductory rate
   // before it is not modeled, so an estimate is an upper bound until then.
@@ -347,7 +347,7 @@ const presetDefinitions: readonly ModelProfilePreset[] = [
     id: "balanced-google",
     label: "Balanced, Google writer — unvalidated",
     tier: "standard",
-    author: { id: "balanced-google-author", version: 1 },
+    author: { id: "balanced-google-author", version: 2 },
     critic: { id: "balanced-openai-critic", version: 1 },
   },
   {

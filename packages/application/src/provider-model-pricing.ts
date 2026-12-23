@@ -1,5 +1,9 @@
 import type { ModelSelection } from "@draft-loop/domain";
 import type { ModelPricing } from "@draft-loop/providers";
+import {
+  googleGemini4HydrogenModelId,
+  googleGeminiCompany,
+} from "@draft-loop/providers/model-identities";
 import { listModelProfileCatalog, type ModelProfileCatalogEntry } from "./model-profile-catalog.js";
 
 function adapterPricing({ apiPricing }: ModelProfileCatalogEntry): ModelPricing {
@@ -21,6 +25,14 @@ function servesModel(entry: ModelProfileCatalogEntry, model: ModelSelection): bo
   return entry.profile.provider === model.company && entry.profile.modelId === model.modelId;
 }
 
+/** Rates reviewed on 2026-11-12 for a model that is no longer offered, so a resumed run is priced. */
+const retiredHydrogenPricing: ModelPricing = {
+  inputUsdPerMillionTokens: 1.5,
+  outputUsdPerMillionTokens: 7.5,
+  cachedInputUsdPerMillionTokens: 0.075,
+  maxInputTokens: 1000000,
+};
+
 /**
  * The catalog's API rates for the model a run calls, so each call records an estimated cost.
  * The selected profile decides when it is known; otherwise the model must have one agreed price
@@ -32,6 +44,9 @@ export function catalogModelPricing(
   model: ModelSelection,
   catalog: readonly ModelProfileCatalogEntry[] = listModelProfileCatalog(),
 ): ModelPricing | undefined {
+  if (model.company === googleGeminiCompany && model.modelId === googleGemini4HydrogenModelId) {
+    return retiredHydrogenPricing;
+  }
   const { profile } = model;
   const selected =
     profile === undefined

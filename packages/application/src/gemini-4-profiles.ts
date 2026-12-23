@@ -4,32 +4,41 @@ import {
   googleGemini4CarbonModelId,
   googleGemini4HydrogenModelId,
   googleGeminiCompany,
+  googleGeminiHeliumModelId,
 } from "@draft-loop/providers/model-identities";
 
-export const googleGemini4HydrogenAuthorProfileId = "balanced-google-author" as const;
+export const googleGeminiBalancedAuthorProfileId = "balanced-google-author" as const;
 export const googleGemini4CarbonAuthorProfileId = "standard-google-author" as const;
 export const googleGemini4ArgonAuthorProfileId = "standard-google-argon-author" as const;
 export const googleGemini4ExtractionProfileId = "google-gemini-4-extraction" as const;
 
 /**
- * Each profile keeps its model's own default thinking level: high for Hydrogen, medium for Carbon
- * and Argon. The output cap is the models' synchronous maximum because thinking and the answer
- * share it.
+ * Each profile keeps its model's own default thinking level: high for Hydrogen and Helium,
+ * medium for Carbon and Argon. The output cap is the models' synchronous maximum because thinking
+ * and the answer share it. The balanced author's v1 pins Hydrogen, which Helium replaced, so
+ * existing runs resume; v2 pins Helium and is the one offered.
  */
 const authorProfiles: readonly ModelProfile[] = [
-  gemini4AuthorProfile(googleGemini4HydrogenAuthorProfileId, googleGemini4HydrogenModelId, "high"),
-  gemini4AuthorProfile(googleGemini4CarbonAuthorProfileId, googleGemini4CarbonModelId, "medium"),
-  gemini4AuthorProfile(googleGemini4ArgonAuthorProfileId, googleGemini4ArgonModelId, "medium"),
+  gemini4AuthorProfile(
+    googleGeminiBalancedAuthorProfileId,
+    1,
+    googleGemini4HydrogenModelId,
+    "high",
+  ),
+  gemini4AuthorProfile(googleGeminiBalancedAuthorProfileId, 2, googleGeminiHeliumModelId, "high"),
+  gemini4AuthorProfile(googleGemini4CarbonAuthorProfileId, 1, googleGemini4CarbonModelId, "medium"),
+  gemini4AuthorProfile(googleGemini4ArgonAuthorProfileId, 1, googleGemini4ArgonModelId, "medium"),
 ];
 
 function gemini4AuthorProfile(
   id: string,
+  version: number,
   modelId: string,
   effort: "medium" | "high",
 ): ModelProfile {
   return {
     id,
-    version: 1,
+    version,
     provider: googleGeminiCompany,
     modelId,
     tier: "standard",
@@ -69,7 +78,7 @@ function sameProfile(profile: ModelProfile, expected: ModelProfile): boolean {
   );
 }
 
-/** The opt-in Gemini 4 author profiles: Hydrogen, Carbon and Argon. */
+/** The opt-in Gemini 4 author profiles: Helium, Carbon, Argon and the retired Hydrogen. */
 export function createGoogleGemini4AuthorProfiles(): ModelProfile[] {
   return authorProfiles.map(detached);
 }

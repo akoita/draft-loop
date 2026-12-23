@@ -250,6 +250,7 @@ describe("Google Gemini adapter", () => {
 
   it.each([
     ["gemini-4-hydrogen", "high", "HIGH"],
+    ["gemini-helium", "high", "HIGH"],
     ["gemini-4-carbon", "medium", "MEDIUM"],
     ["gemini-4-argon", "medium", "MEDIUM"],
   ] as const)("sends %s its %s thinking level", async (modelId, effort, level) => {
@@ -264,7 +265,7 @@ describe("Google Gemini adapter", () => {
   });
 
   it("refuses to disable thinking on a Gemini 4 model", async () => {
-    const modelId = "gemini-4-hydrogen";
+    const modelId = "gemini-helium";
     const model = selection({ modelId, profile: profile({ modelId, thinking: "disabled" }) });
     const fixture = harness(validStream(), { configuredModel: model });
 
@@ -305,6 +306,7 @@ describe("Google Gemini adapter", () => {
       "gemini-3.7-flash",
       "gemini-3.8-flash",
       "gemini-4-hydrogen",
+      "gemini-helium",
       "gemini-4-carbon",
       "gemini-4-argon",
     ]);

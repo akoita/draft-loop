@@ -12,13 +12,18 @@ export const googleGeminiCompany = "google" as const;
 export const googleGemini37FlashModelId = "gemini-3.7-flash" as const;
 export const googleGemini38FlashModelId = "gemini-3.8-flash" as const;
 export const googleGemini4HydrogenModelId = "gemini-4-hydrogen" as const;
+export const googleGeminiHeliumModelId = "gemini-helium" as const;
 export const googleGemini4CarbonModelId = "gemini-4-carbon" as const;
 export const googleGemini4ArgonModelId = "gemini-4-argon" as const;
 /** The development preset's default Gemini model. */
 export const googleGeminiModelId = googleGemini38FlashModelId;
-/** Gemini 4 models: thinking is always on, so a request picks a level and never disables it. */
+/**
+ * Gemini 4 models, Helium included: thinking is always on, so a request picks a level and never
+ * disables it. Hydrogen is no longer offered; it stays so existing runs can resume.
+ */
 export const googleGemini4ModelIds = [
   googleGemini4HydrogenModelId,
+  googleGeminiHeliumModelId,
   googleGemini4CarbonModelId,
   googleGemini4ArgonModelId,
 ] as const;
