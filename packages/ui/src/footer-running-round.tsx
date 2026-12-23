@@ -49,7 +49,7 @@ export interface FooterRunningRound {
   readonly onShowProgress: () => void;
 }
 
-/** "revision · mistral/mistral-large-4 · attempt 1 · elapsed 1 min 53 s · no run limit". */
+/** "revision · mistral/mistral-5-flash · attempt 1 · elapsed 1 min 53 s · no run limit". */
 export function executionLine(execution: ReviewExecutionView): string | null {
   if (execution.step === null) return null;
   return `${execution.step} · ${execution.provider}/${execution.model} · attempt ${execution.attempt} · elapsed ${formatElapsedDuration(execution.elapsedMs)}${executionLimitText(execution)}`;

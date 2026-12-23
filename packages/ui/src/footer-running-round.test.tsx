@@ -25,7 +25,7 @@ const revising: ReviewScreenState = {
     status: "running",
     step: "revision",
     provider: "mistral",
-    model: "mistral-large-4",
+    model: "mistral-5-flash",
     attempt: 1,
     elapsedMs: 113_400,
     timeoutRemainingMs: null,
@@ -62,7 +62,7 @@ describe("footerRunningRound", () => {
     expect(round).toMatchObject({
       activity: `The author is revising version ${revising.artifact.version} for round 2.`,
       execution:
-        "revision · mistral/mistral-large-4 · attempt 1 · elapsed 1 min 53 s · no run limit",
+        "revision · mistral/mistral-5-flash · attempt 1 · elapsed 1 min 53 s · no run limit",
       direction: "lead with tokenisation",
     });
     expect(round?.actions.map((action) => action.label)).toEqual(["Stop review"]);

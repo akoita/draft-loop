@@ -21,6 +21,8 @@ const modelNames = (): Readonly<Record<string, string>> => ({
   "gemini-helium": t`Gemini Helium`,
   "gemini-4-carbon": t`Gemini 4 Carbon`,
   "gemini-4-argon": t`Gemini 4 Argon`,
+  "mistral-5-flash": t`Mistral 5 Flash (preview)`,
+  "mistral-5-nano": t`Mistral 5 Nano (preview)`,
   "mistral-large-4": t`Mistral Large 4 (preview)`,
 });
 
@@ -47,11 +49,11 @@ export function presetDisplayName(label: string): string {
   return label.endsWith(unvalidatedSuffix) ? label.slice(0, -unvalidatedSuffix.length) : label;
 }
 
-/** Formats a USD-per-million-token rate with at least two decimals when fractional. */
+/** Formats a USD-per-million-token rate with two decimals when fractional, or three when needed. */
 export function formatUsdPerMillion(value: number): string {
   if (Number.isInteger(value)) return `$${value}`;
   const twoDecimals = value.toFixed(2);
-  if (value >= 0.1 || Number(twoDecimals) === value) return `$${twoDecimals}`;
+  if (Number(twoDecimals) === value) return `$${twoDecimals}`;
   return `$${value.toFixed(3).replace(/0+$/, "")}`;
 }
 

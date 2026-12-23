@@ -1,5 +1,10 @@
 import type { AgentRole } from "@draft-loop/domain";
 import type { ModelProfile } from "@draft-loop/domain/model-profile";
+import {
+  mistral5FlashModelId,
+  mistral5NanoModelId,
+  mistralLarge4ModelId,
+} from "@draft-loop/providers/model-identities";
 import { modelProfileSchema } from "@draft-loop/schemas/model-profile";
 import { createGoogleGemini4AuthorProfiles } from "./gemini-4-profiles.js";
 import { createGoogleGeminiAuthorProfile } from "./gemini-development-profile.js";
@@ -275,7 +280,7 @@ export const defaultModelProfileRegistry = createModelProfileRegistry([
   createDeepInfraGLMAuthorProfile(),
   createGoogleGeminiAuthorProfile(1),
   createGoogleGeminiAuthorProfile(2),
-  createMistralAuthorProfile(),
+  createMistralAuthorProfile(mistralLarge4ModelId),
   // Version 2 gives the draft room to finish: 4 of 7 Opus draft calls on a 2026-10-29 re-score
   // stopped at version 1's 32,768-token cap, thinking included (#1966).
   {
@@ -392,4 +397,6 @@ export const defaultModelProfileRegistry = createModelProfileRegistry([
     },
     knownLimits: { maxOutputTokens: 128000, contextWindowTokens: 1000000 },
   },
+  createMistralAuthorProfile(mistral5FlashModelId),
+  createMistralAuthorProfile(mistral5NanoModelId),
 ]);

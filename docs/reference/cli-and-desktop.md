@@ -98,18 +98,19 @@ availability statuses. Listing it calls no provider and sends no content.
 Every preset is an unvalidated opt-in pair: catalog quality is unvalidated,
 and account or provider availability is unchecked.
 
-| Preset                | Author                                         | Critic                                                        | Keys needed                |
-| --------------------- | ---------------------------------------------- | ------------------------------------------------------------- | -------------------------- |
-| `economy`             | Claude Haiku 5.5                               | GPT-6 Luna                                                    | Anthropic, OpenAI          |
-| `balanced`            | Claude Sonnet 5.5                              | GPT-6.1 Terra                                                 | Anthropic, OpenAI          |
-| `standard`            | Claude Opus 5.5                                | GPT-6.1 Sol                                                   | Anthropic, OpenAI          |
-| `balanced-anthropic`  | Claude Sonnet 5.5                              | Claude Opus 5.5 (`standard-anthropic-critic@1`), low effort   | Anthropic                  |
-| `standard-anthropic`  | Claude Opus 5.5                                | Claude Sonnet 5.5 (`balanced-anthropic-critic@1`), low effort | Anthropic                  |
-| `balanced-google`     | Gemini Helium                                  | GPT-6.1 Terra                                                 | Gemini (paid tier), OpenAI |
-| `standard-google`     | Gemini 4 Carbon                                | GPT-6.1 Sol                                                   | Gemini (paid tier), OpenAI |
-| `development-glm`     | Z.ai `zai-org/GLM-5.3-Flash` through DeepInfra | GPT-6 Luna                                                    | DeepInfra, OpenAI          |
-| `development-gemini`  | Gemini 3.8 Flash                               | GPT-6 Luna                                                    | Gemini (paid tier), OpenAI |
-| `development-mistral` | Mistral Large 4 (public preview)               | GPT-6 Luna                                                    | Mistral, OpenAI            |
+| Preset                     | Author                                         | Critic                                                        | Keys needed                |
+| -------------------------- | ---------------------------------------------- | ------------------------------------------------------------- | -------------------------- |
+| `economy`                  | Claude Haiku 5.5                               | GPT-6 Luna                                                    | Anthropic, OpenAI          |
+| `balanced`                 | Claude Sonnet 5.5                              | GPT-6.1 Terra                                                 | Anthropic, OpenAI          |
+| `standard`                 | Claude Opus 5.5                                | GPT-6.1 Sol                                                   | Anthropic, OpenAI          |
+| `balanced-anthropic`       | Claude Sonnet 5.5                              | Claude Opus 5.5 (`standard-anthropic-critic@1`), low effort   | Anthropic                  |
+| `standard-anthropic`       | Claude Opus 5.5                                | Claude Sonnet 5.5 (`balanced-anthropic-critic@1`), low effort | Anthropic                  |
+| `balanced-google`          | Gemini Helium                                  | GPT-6.1 Terra                                                 | Gemini (paid tier), OpenAI |
+| `standard-google`          | Gemini 4 Carbon                                | GPT-6.1 Sol                                                   | Gemini (paid tier), OpenAI |
+| `development-glm`          | Z.ai `zai-org/GLM-5.3-Flash` through DeepInfra | GPT-6 Luna                                                    | DeepInfra, OpenAI          |
+| `development-gemini`       | Gemini 3.8 Flash                               | GPT-6 Luna                                                    | Gemini (paid tier), OpenAI |
+| `development-mistral`      | Mistral 5 Flash (public preview)               | GPT-6 Luna                                                    | Mistral, OpenAI            |
+| `development-mistral-nano` | Mistral 5 Nano (public preview)                | GPT-6 Luna                                                    | Mistral, OpenAI            |
 
 - **Balanced** sits between economy and standard on cost.
   Its writer, and the `balanced-anthropic` writer, is `economy-anthropic-author@6`:
@@ -121,7 +122,7 @@ and account or provider availability is unchecked.
   ([#2704](https://github.com/akoita/draft-loop/issues/2704)).
   A different Claude model reviews each draft, so author and critic still
   differ.
-- **The active catalog** holds eleven exact profile versions. Older versions
+- **The active catalog** holds fifteen exact profile versions. Older versions
   stay resolvable so that saved runs resume, but they are not offered as
   choices.
 
@@ -185,19 +186,20 @@ profile keeps one fixed thinking level. Helium replaced Gemini 4 Hydrogen;
 
 ### Development authors
 
-The three development authors are opt-in, and their quality is unvalidated.
+The four development authors are opt-in, and their quality is unvalidated.
 
-| Author           | Select it with                                                                                              | Notes                                                                                                                                                                                                               |
-| ---------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Gemini 3.8 Flash | `--author-profile dev-google-gemini-author@2`, or `--author-company google --author-model gemini-3.8-flash` | The key must come from a paid-tier Gemini API project, because free-tier terms let Google use submitted content. Profile `@1` (Gemini 3.7 Flash) stays accepted so old runs resume.                                 |
-| Mistral Large 4  | `--author-profile dev-mistral-author@1`, or `--author-company mistral --author-model mistral-large-4`       | Sends material to `https://api.mistral.ai/v1/chat/completions` with its own `MISTRAL_API_KEY`. The model has no thinking or effort control, so the profile uses provider defaults at a 32,768-token output ceiling. |
-| GLM-5.3-Flash    | `--model-preset development-glm`                                                                            | Through DeepInfra with `DEEPINFRA_API_KEY`. The normal author profile uses `low` reasoning.                                                                                                                         |
+| Author           | Select it with                                                                                              | Notes                                                                                                                                                                                                                                                                                            |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Gemini 3.8 Flash | `--author-profile dev-google-gemini-author@2`, or `--author-company google --author-model gemini-3.8-flash` | The key must come from a paid-tier Gemini API project, because free-tier terms let Google use submitted content. Profile `@1` (Gemini 3.7 Flash) stays accepted so old runs resume.                                                                                                              |
+| Mistral 5 Flash  | `--author-profile dev-mistral-author@2`, or `--author-company mistral --author-model mistral-5-flash`       | Sends material to `https://api.mistral.ai/v1/chat/completions` with its own `MISTRAL_API_KEY`. The profile uses `high` reasoning, the model default, with a 32,768-token answer budget. Profile `@1` (Mistral Large 4) stays accepted so old runs resume; their new calls have no cost estimate. |
+| Mistral 5 Nano   | `--author-profile dev-mistral-nano-author@1`, or `--author-company mistral --author-model mistral-5-nano`   | The smaller, cheaper model, with the same key, endpoint and settings as Flash.                                                                                                                                                                                                                   |
+| GLM-5.3-Flash    | `--model-preset development-glm`                                                                            | Through DeepInfra with `DEEPINFRA_API_KEY`. The normal author profile uses `low` reasoning.                                                                                                                                                                                                      |
 
 Pair a development author named by profile with an exact critic profile, such as
 `economy-openai-critic@1`. Model discovery for Gemini and Mistral is manual,
 so enter the exact model id.
 
-**Mistral is slow.** In a live check it wrote about 2,000 to 4,000 output
+**Mistral is slow.** In a live check of the earlier Mistral Large 4 it wrote about 2,000 to 4,000 output
 tokens even for short structured tasks, and took 20 to 40 seconds per call.
 Responses stream, so a long answer fails only after 90 seconds without data or
 at a 30-minute cap per attempt. Before sending candidate material, review
@@ -298,7 +300,8 @@ User-session routes show public rates only.
 | ------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | GLM-5.3-Flash (DeepInfra) | $0.15 / $0.50                     | Reviewed 2026-10-02                                                                                         |
 | Gemini 3.8 Flash          | $0.75 / $3.75                     | Reviewed 2026-10-04                                                                                         |
-| Mistral Large 4           | $1.36 / $4.18                     | Reviewed 2026-10-08, without the launch discount; 1M-token context                                          |
+| Mistral 5 Flash           | $0.21 / $0.60                     | Reviewed 2026-12-23; global endpoint, $0.025 cached input, 1M-token context                                 |
+| Mistral 5 Nano            | $0.105 / $0.30                    | Reviewed 2026-12-23; global endpoint, $0.0125 cached input, 1M-token context                                |
 | Gemini Helium             | $1.50 / $7.50                     | Reviewed 2026-12-23; flat across the 1M-token context                                                       |
 | Gemini 4 Carbon and Argon | $4 / $20                          | Reviewed 2026-11-12; the list rate from 2026-12-01, so an upper bound during the $2 / $10 introductory rate |
 
@@ -329,7 +332,9 @@ Sources: [Anthropic model overview], [Claude models overview],
 [Claude Sonnet 5.5 overview], [GPT-6.1 Sol], [GPT-6.1 Terra], [GPT-6 Luna],
 the DeepInfra [GLM-5.3-Flash API page] and [model announcement],
 [Gemini API pricing], [Gemini models], the [Gemini 4 guide], the
-[Gemini Helium guide], the [Gemini Helium model card] and the [Mistral Large 4 model page].
+[Gemini Helium guide], the [Gemini Helium model card], the
+[Mistral 5 announcement], and the
+[Mistral 5 Flash] and [Mistral 5 Nano] model pages.
 
 [Anthropic model overview]: https://platform.claude.com/docs/en/models/overview
 [Claude models overview]: https://platform.claude.com/docs/en/about-claude/models/overview
@@ -345,7 +350,9 @@ the DeepInfra [GLM-5.3-Flash API page] and [model announcement],
 [Gemini 4 guide]: https://ai.google.dev/gemini-api/docs/latest-model
 [Gemini Helium guide]: https://aistudio.google.com/docs/whats-new-gemini-helium
 [Gemini Helium model card]: https://deepmind.google/models/model-cards/gemini-helium/
-[Mistral Large 4 model page]: https://docs.mistral.ai/models/mistral-large-4
+[Mistral 5 announcement]: https://mistral.ai/news/mistral-5/
+[Mistral 5 Flash]: https://docs.mistral.ai/models/mistral-5-flash
+[Mistral 5 Nano]: https://docs.mistral.ai/models/mistral-5-nano
 
 ## Provider credentials
 
@@ -1028,14 +1035,14 @@ extracts every source again.
 
 ### Output ceilings and reasoning
 
-| Route                                            | Output ceiling                                                                        | Extraction reasoning                                                                                  |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Claude Haiku 5.5, Sonnet 5.5, Opus 5.5 (API key) | 32,768 tokens                                                                         | Profile default                                                                                       |
-| GLM through DeepInfra                            | 32,768 tokens                                                                         | `reasoning_effort: "none"` ([DeepInfra reasoning control](https://docs.deepinfra.com/chat/reasoning)) |
-| Gemini 3.8 Flash                                 | 32,768 tokens                                                                         | `thinkingBudget: 0`                                                                                   |
-| Gemini 4                                         | 65,536 tokens, shared by thinking and the answer                                      | `thinkingLevel: "LOW"`, because Gemini 4 thinking cannot be disabled here                             |
-| Mistral Large 4                                  | 32,768-token answer budget, sent as the 65,536-token model limit when reasoning is on | `reasoningEffort: "none"`                                                                             |
-| User-session, local and other routes             | 8,192 tokens                                                                          | Route default                                                                                         |
+| Route                                            | Output ceiling                                                    | Extraction reasoning                                                                                  |
+| ------------------------------------------------ | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Claude Haiku 5.5, Sonnet 5.5, Opus 5.5 (API key) | 32,768 tokens                                                     | Profile default                                                                                       |
+| GLM through DeepInfra                            | 32,768 tokens                                                     | `reasoning_effort: "none"` ([DeepInfra reasoning control](https://docs.deepinfra.com/chat/reasoning)) |
+| Gemini 3.8 Flash                                 | 32,768 tokens                                                     | `thinkingBudget: 0`                                                                                   |
+| Gemini 4                                         | 65,536 tokens, shared by thinking and the answer                  | `thinkingLevel: "LOW"`, because Gemini 4 thinking cannot be disabled here                             |
+| Mistral 5 Flash and Nano                         | 32,768-token answer budget, sent as a 128,000-token request limit | `reasoningEffort: "low"`, because these models cannot disable reasoning                               |
+| User-session, local and other routes             | 8,192 tokens                                                      | Route default                                                                                         |
 
 Extraction uses a detached profile with these settings, and review runs keep the
 author's own settings. Mistral counts hidden reasoning against the request

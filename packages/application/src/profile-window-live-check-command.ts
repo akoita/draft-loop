@@ -25,7 +25,7 @@ prose, about 70,000 characters each) through the planned-window path, with each
 route's real extraction prompt and output budget. It prints, per provider call,
 the source size, duration, outcome and output tokens, and fails when any call
 hits the output limit at the planned window size. No candidate material is read
-or sent. Routes default to mistral/mistral-large-4.
+or sent. Routes default to mistral/mistral-5-flash.
 
 Credentials come from the environment (MISTRAL_API_KEY, ANTHROPIC_API_KEY,
 OPENAI_API_KEY, GEMINI_API_KEY, DEEPINFRA_API_KEY). Set
@@ -70,7 +70,7 @@ export async function runProfileWindowLiveCheckCommand(
     stderr("profile window live check: local-only; CI/CD execution is refused.\n");
     return 2;
   }
-  const routes = (args.length === 0 ? ["mistral/mistral-large-4"] : args).map(parseRoute);
+  const routes = (args.length === 0 ? ["mistral/mistral-5-flash"] : args).map(parseRoute);
   if (routes.some((route) => route === null)) {
     stderr("profile window live check: routes must be <company>/<modelId>. Use --help.\n");
     return 2;

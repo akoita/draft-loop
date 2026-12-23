@@ -6,7 +6,8 @@ import type { ContextSnapshot, ModelSelection } from "@draft-loop/domain";
 import {
   type JsonObject,
   type MistralClient,
-  mistralLarge4ModelId,
+  mistral5FlashModelId,
+  mistral5NanoModelId,
   ProviderAdapterError,
 } from "@draft-loop/providers";
 import { openSqliteStorage } from "@draft-loop/storage";
@@ -45,7 +46,7 @@ const schema = {
 function selection(): ModelSelection {
   return {
     company: "mistral",
-    modelId: mistralLarge4ModelId,
+    modelId: mistral5FlashModelId,
     role: "author",
     promptTemplateVersion: "mistral-runtime-test-v1",
     profile: createMistralAuthorProfile(),
@@ -58,7 +59,7 @@ function mistralClient(output: JsonObject) {
       id: "mistral-test-response",
       object: "chat.completion.chunk",
       created: 1,
-      model: mistralLarge4ModelId,
+      model: mistral5FlashModelId,
       usage: { promptTokens: 120, completionTokens: 30, totalTokens: 150 },
       choices: [
         {
@@ -127,9 +128,10 @@ describe("Mistral application route", () => {
     expect(factory).toHaveBeenCalledOnce();
     expect(factory).toHaveBeenCalledWith("synthetic-mistral-key");
     expect(stream.mock.calls[0]?.[0]).toMatchObject({
-      model: mistralLarge4ModelId,
-      // The author profile keeps reasoning on, which shares the model's 65,536-token limit.
-      maxTokens: 65536,
+      model: mistral5FlashModelId,
+      reasoningEffort: "high",
+      // Reasoning shares the output limit, so the request allows the adapter's maximum.
+      maxTokens: 128000,
     });
     expect(policy.allowedCompanies).toEqual(["mistral"]);
     expect(policy.requestedRetention).toBe("ephemeral-request");
@@ -222,12 +224,12 @@ describe("Mistral application route", () => {
 
   it("registers the profile and accepts it as a run author alongside the OpenAI critic", () => {
     const apiModes = { anthropic: "api-key", openai: "api-key" } as const;
-    const author = defaultModelProfileRegistry.resolve("dev-mistral-author", 1, "author");
+    const author = defaultModelProfileRegistry.resolve("dev-mistral-author", 2, "author");
     const critic = defaultModelProfileRegistry.resolve("economy-openai-critic", 1, "critic");
     expect(author).toEqual(createMistralAuthorProfile());
     expect(
       resolveRunModelProfiles(
-        { author: { id: author.id, version: 1 }, critic: { id: critic.id, version: 1 } },
+        { author: { id: author.id, version: 2 }, critic: { id: critic.id, version: 1 } },
         defaultModelProfileRegistry,
         apiModes,
       ),
@@ -235,13 +237,16 @@ describe("Mistral application route", () => {
   });
 
   it("selects the detached extraction profile only for the exact Mistral model", () => {
-    expect(canonicalExtractionProfileFor("mistral", mistralLarge4ModelId)).toEqual(
+    expect(canonicalExtractionProfileFor("mistral", mistral5FlashModelId)).toEqual(
       createMistralExtractionProfile(),
     );
     expect(createMistralExtractionProfile().id).toBe("dev-mistral-extraction");
-    expect(createMistralExtractionProfile().version).toBe(2);
+    expect(createMistralExtractionProfile().version).toBe(3);
+    expect(canonicalExtractionProfileFor("mistral", mistral5NanoModelId)?.modelId).toBe(
+      mistral5NanoModelId,
+    );
     expect(canonicalExtractionProfileFor("mistral", "another-mistral-model")).toBeUndefined();
-    expect(canonicalExtractionProfileFor("google", mistralLarge4ModelId)).toBeUndefined();
+    expect(canonicalExtractionProfileFor("google", mistral5FlashModelId)).toBeUndefined();
     expect(canonicalExtractionProfileFor("openai", "gpt-6-luna")).toBeUndefined();
   });
 
@@ -281,7 +286,7 @@ describe("Mistral application route", () => {
           jobDescription: "job.md",
           sources: "evidence",
           authorCompany: "mistral",
-          authorModel: mistralLarge4ModelId,
+          authorModel: mistral5FlashModelId,
           criticCompany: "openai",
           criticModel: "gpt-6-luna",
         },
@@ -301,9 +306,9 @@ describe("Mistral application route", () => {
       ).resolves.toEqual(proposal);
       expect(resolveCredential.mock.calls).toEqual([["mistral"]]);
       expect(stream.mock.calls[0]?.[0]).toMatchObject({
-        model: mistralLarge4ModelId,
-        maxTokens: 32768,
-        reasoningEffort: "none",
+        model: mistral5FlashModelId,
+        maxTokens: 128000,
+        reasoningEffort: "low",
       });
     } finally {
       await rm(root, { recursive: true, force: true });
@@ -336,7 +341,7 @@ describe("Mistral application route", () => {
           jobDescription: "job.md",
           sources: "evidence",
           authorCompany: "mistral",
-          authorModel: mistralLarge4ModelId,
+          authorModel: mistral5FlashModelId,
           criticCompany: "openai",
           criticModel: "gpt-6-luna",
         },
@@ -363,7 +368,7 @@ describe("Mistral application route", () => {
         ],
       });
       expect(stream.mock.calls[0]?.[0]).toMatchObject({
-        model: mistralLarge4ModelId,
+        model: mistral5FlashModelId,
         maxTokens: 16384,
       });
     } finally {
@@ -373,7 +378,7 @@ describe("Mistral application route", () => {
 
   it("persists exact profile controls for a Mistral author with the OpenAI critic and resumes without the registry", async () => {
     const root = await mkdtemp(join(tmpdir(), "mistral-profile-resume-"));
-    const author = defaultModelProfileRegistry.resolve("dev-mistral-author", 1, "author");
+    const author = defaultModelProfileRegistry.resolve("dev-mistral-author", 2, "author");
     const critic = defaultModelProfileRegistry.resolve("economy-openai-critic", 1, "critic");
     const driver = createLocalApplicationDriver();
 
@@ -408,14 +413,14 @@ describe("Mistral application route", () => {
       const persisted = await contextForRun(root, begun.contextSnapshotId);
       expect(persisted.modelConfiguration.author).toMatchObject({
         company: "mistral",
-        modelId: mistralLarge4ModelId,
+        modelId: mistral5FlashModelId,
         profile: author,
       });
       expect(persisted.modelConfiguration.critic.company).toBe("openai");
       expect(persisted.modelConfiguration.critic.profile).toEqual(critic);
       // Cross-company pair: Mistral and OpenAI are independent, with no shared-lineage override.
       expect(persisted.modelConfiguration.independentReview).toEqual({
-        authorLineage: "mistral:mistral-large-4",
+        authorLineage: "mistral:mistral-5-flash",
         criticLineage: expect.stringMatching(/^openai:/),
         lineagesDistinct: true,
         required: true,
@@ -434,7 +439,7 @@ describe("Mistral application route", () => {
       expect(throwingRegistry.resolve).not.toHaveBeenCalled();
       expect(
         resumed.executionHistory.map(({ provider, modelId }) => [provider, modelId]),
-      ).toContainEqual(["mistral", mistralLarge4ModelId]);
+      ).toContainEqual(["mistral", mistral5FlashModelId]);
     } finally {
       await rm(root, { recursive: true, force: true });
     }

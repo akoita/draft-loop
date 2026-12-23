@@ -30,7 +30,8 @@ describe("model profile reasoning levels", () => {
       "standard-google-argon-author@1": ["medium"],
       "dev-deepinfra-glm-author@1": ["low"],
       "dev-google-gemini-author@2": ["low"],
-      "dev-mistral-author@1": ["provider-default"],
+      "dev-mistral-author@2": ["high"],
+      "dev-mistral-nano-author@1": ["high"],
     });
   });
 

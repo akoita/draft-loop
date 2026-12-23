@@ -9,12 +9,18 @@ function selection(company: string, modelId: string): ModelSelection {
 }
 
 describe("catalog model pricing", () => {
-  it("prices the Mistral development author and the economy critic from the catalog", () => {
-    expect(catalogModelPricing(selection("mistral", "mistral-large-4"))).toEqual({
-      inputUsdPerMillionTokens: 1.36,
-      outputUsdPerMillionTokens: 4.18,
-      cachedInputUsdPerMillionTokens: 1.36,
-      maxInputTokens: 200000,
+  it("prices the Mistral development authors and the economy critic from the catalog", () => {
+    expect(catalogModelPricing(selection("mistral", "mistral-5-nano"))).toEqual({
+      inputUsdPerMillionTokens: 0.105,
+      outputUsdPerMillionTokens: 0.3,
+      cachedInputUsdPerMillionTokens: 0.0125,
+      maxInputTokens: 1000000,
+    });
+    expect(catalogModelPricing(selection("mistral", "mistral-5-flash"))).toEqual({
+      inputUsdPerMillionTokens: 0.21,
+      outputUsdPerMillionTokens: 0.6,
+      cachedInputUsdPerMillionTokens: 0.025,
+      maxInputTokens: 1000000,
     });
     expect(catalogModelPricing(selection("openai", "gpt-6-luna"))).toMatchObject({
       inputUsdPerMillionTokens: 0.1,

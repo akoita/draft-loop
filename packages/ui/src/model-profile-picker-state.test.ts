@@ -73,6 +73,7 @@ describe("desktop model profile picker state", () => {
       "development-glm",
       "development-gemini",
       "development-mistral",
+      "development-mistral-nano",
     ]);
     expect(economy).toEqual({
       author: { id: "economy-anthropic-author", version: 5 },

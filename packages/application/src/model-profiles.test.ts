@@ -80,7 +80,7 @@ describe("model profile registry", () => {
 
   it("keeps historical versions and appends the current exact profile versions", () => {
     const profiles = defaultModelProfileRegistry.list();
-    expect(profiles).toHaveLength(26);
+    expect(profiles).toHaveLength(28);
     expect(profiles.slice(2, 7)).toEqual([
       {
         id: "standard-anthropic-author",
@@ -258,6 +258,22 @@ describe("model profile registry", () => {
       },
       knownLimits: { maxOutputTokens: 65536, contextWindowTokens: 1000000 },
     });
+    expect(profiles.slice(-2)).toEqual([
+      {
+        ...profiles[14],
+        version: 2,
+        modelId: "mistral-5-flash",
+        runtime: { ...profiles[14]?.runtime, effort: "high" },
+        knownLimits: { maxOutputTokens: 256000, contextWindowTokens: 1000000 },
+      },
+      {
+        ...profiles[14],
+        id: "dev-mistral-nano-author",
+        modelId: "mistral-5-nano",
+        runtime: { ...profiles[14]?.runtime, effort: "high" },
+        knownLimits: { maxOutputTokens: 256000, contextWindowTokens: 1000000 },
+      },
+    ]);
     expect(profiles[22]).toMatchObject({
       id: "economy-anthropic-author",
       version: 3,

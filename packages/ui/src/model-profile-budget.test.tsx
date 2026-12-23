@@ -28,7 +28,7 @@ const geminiDevelopment: ModelProfileReferences = {
   critic: { id: "economy-openai-critic", version: 1 },
 };
 const mistralDevelopment: ModelProfileReferences = {
-  author: { id: "dev-mistral-author", version: 1 },
+  author: { id: "dev-mistral-author", version: 2 },
   critic: { id: "economy-openai-critic", version: 1 },
 };
 const apiKeyModes: RunProviderAuthModeConfiguration = {
@@ -112,10 +112,10 @@ describe("desktop model profile API budget scenario", () => {
 
   it("labels the development Mistral public rates and estimates the pair", () => {
     const html = renderBudget(mistralDevelopment, apiKeyModes);
-    expect(html).toContain("Author: Mistral Large 4 (preview)");
-    expect(html).toContain("mistral/mistral-large-4");
-    expect(html).toContain("$1.36/1M input · $4.18/1M output");
-    expect(html).toContain("2026-10-08 · Official Mistral model/pricing documentation");
+    expect(html).toContain("Author: Mistral 5 Flash (preview)");
+    expect(html).toContain("mistral/mistral-5-flash");
+    expect(html).toContain("$0.21/1M input · $0.6/1M output");
+    expect(html).toContain("2026-12-23 · Official Mistral model/pricing documentation");
     expect(html).toContain("Combined scenario estimate</dt><dd>$");
   });
 

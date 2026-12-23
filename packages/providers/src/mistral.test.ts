@@ -8,9 +8,10 @@ import {
   MistralAdapter,
   type MistralClient,
   type ModelRequest,
+  mistral5FlashModelId,
+  mistral5NanoModelId,
   mistralBaseUrl,
   mistralCompany,
-  mistralLarge4ModelId,
   mistralProvider,
   ProviderAdapterError,
 } from "./index.js";
@@ -36,7 +37,7 @@ function selection(
 ): ModelSelection {
   return {
     company: mistralCompany,
-    modelId: options.modelId ?? mistralLarge4ModelId,
+    modelId: options.modelId ?? mistral5FlashModelId,
     role: "author",
     promptTemplateVersion: "author-v1",
     ...(options.profile === undefined ? {} : { profile: options.profile }),
@@ -76,7 +77,7 @@ function chunk(
       id: "cmpl-1",
       object: "chat.completion.chunk",
       created: 1,
-      model: extra.model ?? "mistral-large-4-2610",
+      model: extra.model ?? "mistral-5-flash-2612",
       ...(extra.usage === undefined ? {} : { usage: extra.usage }),
       choices: [{ index: 0, delta, finishReason }],
     },
@@ -156,8 +157,8 @@ describe("Mistral adapter", () => {
     expect(response.output).toEqual({ answer: "ok" });
     expect(response.provider).toBe(mistralProvider);
     expect(response.company).toBe("mistral");
-    // The served version (mistral-large-4-2610) is checked, but the configured id is reported, as Gemini does.
-    expect(response.modelId).toBe(mistralLarge4ModelId);
+    // The served version (mistral-5-flash-2612) is checked, but the configured id is reported, as Gemini does.
+    expect(response.modelId).toBe(mistral5FlashModelId);
     expect(response.providerRequestId).toBe("cmpl-1");
     expect(response.usage).toMatchObject({ inputTokens: 120, outputTokens: 30, totalTokens: 150 });
     expect(response.cost).toEqual({ estimatedUsd: null });
@@ -207,7 +208,7 @@ describe("Mistral adapter", () => {
 
     const [sent, options] = stream.mock.calls[0] ?? [];
     expect(sent).toEqual({
-      model: "mistral-large-4",
+      model: "mistral-5-flash",
       messages: [
         { role: "system", content: "Return one strict JSON object." },
         { role: "user", content: JSON.stringify({ question: secretMarker }) },
@@ -227,10 +228,10 @@ describe("Mistral adapter", () => {
 
   it("takes the output budget from a matching profile, with reasoning headroom", async () => {
     const runtimeProfile: NonNullable<ModelSelection["profile"]> = {
-      id: "mistral-large-author",
+      id: "mistral-flash-author",
       version: 1,
       provider: mistralCompany,
-      modelId: mistralLarge4ModelId,
+      modelId: mistral5FlashModelId,
       tier: "standard",
       roles: ["author"],
       runtime: {
@@ -247,7 +248,7 @@ describe("Mistral adapter", () => {
     expect(stream.mock.calls[0]?.[0].maxTokens).toBe(65_536);
 
     const unsupported = selection({
-      profile: { ...runtimeProfile, runtime: { ...runtimeProfile.runtime, effort: "high" } },
+      profile: { ...runtimeProfile, runtime: { ...runtimeProfile.runtime, effort: "medium" } },
     });
     const strict = harness(async () => completion(), { configuredModel: unsupported });
     const error = await rejection(strict.adapter.execute(request({ model: unsupported })));
@@ -255,43 +256,59 @@ describe("Mistral adapter", () => {
     expect(strict.stream).not.toHaveBeenCalled();
   });
 
-  it("sends reasoningEffort none only for a disabled-thinking profile", async () => {
+  it("sends the profile's reasoning level and never asks to disable reasoning", async () => {
     const profileWith = (
       thinking: NonNullable<ModelSelection["profile"]>["runtime"]["thinking"],
-      effort: NonNullable<ModelSelection["profile"]>["runtime"]["effort"] = "provider-default",
+      effort: NonNullable<ModelSelection["profile"]>["runtime"]["effort"],
+      modelId: string = mistral5FlashModelId,
     ): NonNullable<ModelSelection["profile"]> => ({
       id: "mistral-profile",
       version: 1,
       provider: mistralCompany,
-      modelId: mistralLarge4ModelId,
+      modelId,
       tier: "economy",
       roles: ["author"],
       runtime: { effort, maxOutputTokens: 8192, thinking },
-      knownLimits: { maxOutputTokens: 65_536, contextWindowTokens: 1_000_000 },
+      knownLimits: { maxOutputTokens: 256_000, contextWindowTokens: 1_000_000 },
     });
 
-    const disabled = selection({ profile: profileWith({ mode: "disabled" }) });
-    const extraction = harness(async () => completion(), { configuredModel: disabled });
-    await extraction.adapter.execute(request({ model: disabled }));
-    expect(extraction.stream.mock.calls[0]?.[0]).toMatchObject({
-      reasoningEffort: "none",
-      maxTokens: 8192,
-    });
+    for (const modelId of [mistral5FlashModelId, mistral5NanoModelId]) {
+      for (const effort of ["low", "high"] as const) {
+        const model = selection({
+          modelId,
+          profile: profileWith({ mode: "provider-default" }, effort, modelId),
+        });
+        const { adapter, stream } = harness(
+          async () => streamOf([chunk({ content: '{"answer":"ok"}' }, "stop", { model: modelId })]),
+          { configuredModel: model },
+        );
+        await adapter.execute(request({ model }));
+        // The model's own limit is above the adapter's largest request.
+        expect(stream.mock.calls[0]?.[0]).toMatchObject({
+          model: modelId,
+          reasoningEffort: effort,
+          maxTokens: 128_000,
+        });
+      }
+    }
 
-    const providerDefault = selection({ profile: profileWith({ mode: "provider-default" }) });
+    const providerDefault = selection({
+      profile: profileWith({ mode: "provider-default" }, "provider-default"),
+    });
     const author = harness(async () => completion(), { configuredModel: providerDefault });
     await author.adapter.execute(request({ model: providerDefault }));
     expect(author.stream.mock.calls[0]?.[0]).not.toHaveProperty("reasoningEffort");
-    expect(author.stream.mock.calls[0]?.[0].maxTokens).toBe(65_536);
 
     const noProfile = harness(async () => completion());
     await noProfile.adapter.execute(request());
     expect(noProfile.stream.mock.calls[0]?.[0]).not.toHaveProperty("reasoningEffort");
 
     for (const unsupported of [
+      profileWith({ mode: "disabled" }, "provider-default"),
       profileWith({ mode: "disabled" }, "low"),
-      profileWith({ mode: "disabled" }, "high"),
-      profileWith({ mode: "budgeted", maxTokens: 1024 }),
+      profileWith({ mode: "provider-default" }, "medium"),
+      profileWith({ mode: "budgeted", maxTokens: 1024 }, "high"),
+      profileWith({ mode: "provider-default" }, "high", mistral5NanoModelId),
     ]) {
       const model = selection({ profile: unsupported });
       const strict = harness(async () => completion(), { configuredModel: model });
@@ -412,7 +429,7 @@ describe("Mistral adapter", () => {
         {
           data: {
             id: "c",
-            model: "mistral-large-4",
+            model: "mistral-5-flash",
             choices: [
               { index: 0, delta: {}, finishReason: null },
               { index: 1, delta: {}, finishReason: null },

@@ -68,7 +68,12 @@ describe("model profile CLI commands", () => {
     },
     {
       modelPreset: "development-mistral",
-      author: { id: "dev-mistral-author", version: 1 },
+      author: { id: "dev-mistral-author", version: 2 },
+      critic: { id: "economy-openai-critic", version: 1 },
+    },
+    {
+      modelPreset: "development-mistral-nano",
+      author: { id: "dev-mistral-nano-author", version: 1 },
       critic: { id: "economy-openai-critic", version: 1 },
     },
   ] as const)(
@@ -157,7 +162,7 @@ describe("model profile CLI commands", () => {
       "start",
       "workspace",
       "--author-profile",
-      "dev-mistral-author@1",
+      "dev-mistral-author@2",
       "--critic-profile",
       "economy-openai-critic@1",
       "--allow-provider-data",
@@ -167,7 +172,7 @@ describe("model profile CLI commands", () => {
       {
         root: expect.stringContaining("workspace"),
         modelProfiles: {
-          author: { id: "dev-mistral-author", version: 1 },
+          author: { id: "dev-mistral-author", version: 2 },
           critic: { id: "economy-openai-critic", version: 1 },
         },
         allowProviderData: true,
@@ -238,7 +243,7 @@ describe("model profile CLI commands", () => {
     );
     expect(startHelp).toContain("development-mistral");
     expect(startHelp).toContain("MISTRAL_API_KEY");
-    expect(startHelp).toContain("dev-mistral-author@1");
+    expect(startHelp).toContain("dev-mistral-author@2");
     expect(startHelp).toContain("pinned to this run");
     expect(startHelp).toContain("--author-effort <level>");
     expect(startHelp).toContain("--critic-effort <level>");

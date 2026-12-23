@@ -44,4 +44,16 @@ export function isGoogleGeminiSupportedModelId(modelId: string): boolean {
 
 export const mistralProvider = "mistral" as const;
 export const mistralCompany = "mistral" as const;
+export const mistral5FlashModelId = "mistral-5-flash" as const;
+export const mistral5NanoModelId = "mistral-5-nano" as const;
+/** Retired: accepted only so that saved runs resume. */
 export const mistralLarge4ModelId = "mistral-large-4" as const;
+export const mistralSupportedModelIds = [
+  mistral5FlashModelId,
+  mistral5NanoModelId,
+  mistralLarge4ModelId,
+] as const;
+
+export function isMistralSupportedModelId(modelId: string): boolean {
+  return (mistralSupportedModelIds as readonly string[]).includes(modelId);
+}

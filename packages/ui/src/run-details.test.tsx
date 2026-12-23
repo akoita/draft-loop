@@ -53,7 +53,7 @@ const applicationRuns: readonly ApplicationRunRowView[] = [
 /** The pair configured for new runs, which differs from every run's recorded models. */
 const configuredMistral: ReviewScreenState["providerExposure"] = {
   ...fixture.providerExposure,
-  author: { company: "Mistral", model: "mistral-large-4" },
+  author: { company: "Mistral", model: "mistral-5-flash" },
   critic: { company: "OpenAI", model: "gpt-6-luna" },
 };
 
@@ -198,8 +198,8 @@ describe("the run's recorded models, not the pair configured for new runs", () =
     expect(facts).toContain("<strong>claude-opus-5-5</strong>");
     expect(facts).toContain("<strong>gpt-6.1-sol</strong>");
     expect(facts).toContain("claimed lineage anthropic:claude-sonnet-4-5");
-    expect(facts).toContain("New runs use: mistral-large-4 → gpt-6-luna");
-    expect(facts).not.toContain("<strong>mistral-large-4</strong>");
+    expect(facts).toContain("New runs use: mistral-5-flash → gpt-6-luna");
+    expect(facts).not.toContain("<strong>mistral-5-flash</strong>");
     expect(runDetailsSummary(fullSource)).not.toContain("Mistral");
   });
 
@@ -208,7 +208,7 @@ describe("the run's recorded models, not the pair configured for new runs", () =
     const facts = trustFacts(earlier);
     expect(facts).toContain("<strong>claude-sonnet-4-5</strong>");
     expect(facts).toContain("<strong>gpt-5</strong>");
-    expect(facts).toContain("New runs use: mistral-large-4 → gpt-6-luna");
+    expect(facts).toContain("New runs use: mistral-5-flash → gpt-6-luna");
   });
 
   it("says the models were not recorded rather than borrowing the configured pair", () => {
@@ -218,8 +218,8 @@ describe("the run's recorded models, not the pair configured for new runs", () =
     );
     const facts = trustFacts(unrecorded);
     expect(facts.match(/<strong>models not recorded<\/strong>/gu)).toHaveLength(2);
-    expect(facts).not.toContain("<strong>mistral-large-4</strong>");
-    expect(facts).toContain("New runs use: mistral-large-4 → gpt-6-luna");
+    expect(facts).not.toContain("<strong>mistral-5-flash</strong>");
+    expect(facts).toContain("New runs use: mistral-5-flash → gpt-6-luna");
   });
 
   it("adds no new-runs line when the configured pair is the one the run recorded", () => {

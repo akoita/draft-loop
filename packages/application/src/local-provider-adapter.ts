@@ -16,6 +16,7 @@ import {
   googleGeminiCompany,
   isGoogleGemini4ModelId,
   isGoogleGeminiSupportedModelId,
+  isMistralSupportedModelId,
   type JsonObject,
   type LocalClient,
   LocalModelAdapter,
@@ -24,7 +25,6 @@ import {
   type ModelRequest,
   type ModelResponse,
   mistralCompany,
-  mistralLarge4ModelId,
   OpenAIAdapter,
   type OpenAIClient,
   OpenAICodexUserSessionAdapter,
@@ -97,7 +97,7 @@ function providerId(
   model: ModelSelection,
 ): "anthropic" | "openai" | "local" | "deepinfra" | "google" | "mistral" {
   if (model.company === mistralCompany) {
-    if (model.modelId === mistralLarge4ModelId) return "mistral";
+    if (isMistralSupportedModelId(model.modelId)) return "mistral";
     throw new ProviderAdapterError(
       "mistral",
       "invalid-request",
