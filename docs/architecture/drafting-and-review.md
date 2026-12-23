@@ -793,10 +793,15 @@ ungrounded content.
 One failing block does not discard the whole draft. When every failure is
 confined to individual blocks, the draft keeps the blocks that pass:
 
-- a block with a failing claim, or a failing date range in its text, is removed,
-  and a section left with no blocks is removed;
-- a block whose claims pass but whose other text fails is shortened to its own
-  claim text, with no new wording. A shortened block that would open
+- a failing claim is first checked against every passage its own line cites. It
+  stays, cited to those passages, when they support it under the same rules;
+- a claim that still fails is cut out of the line. A line with no claim left, or
+  with a failing date range in its text, is removed, and so is a section left
+  with no blocks;
+- a block whose claims pass but whose other text fails loses only the wording
+  the cited passages do not support;
+- a shortened line is cut from the writer's own text, so what stays keeps its
+  order and punctuation, with no new wording. A shortened block that would open
   mid-sentence, with a lower-case word or joining punctuation, is removed
   instead (#3473);
 - the kept draft is checked again with the same rules, and carries one
