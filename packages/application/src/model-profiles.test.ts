@@ -80,7 +80,7 @@ describe("model profile registry", () => {
 
   it("keeps historical versions and appends the current exact profile versions", () => {
     const profiles = defaultModelProfileRegistry.list();
-    expect(profiles).toHaveLength(27);
+    expect(profiles).toHaveLength(28);
     expect(profiles.slice(2, 7)).toEqual([
       {
         id: "standard-anthropic-author",
@@ -274,13 +274,13 @@ describe("model profile registry", () => {
         knownLimits: { maxOutputTokens: 256000, contextWindowTokens: 1000000 },
       },
     ]);
-    expect(profiles[21]).toMatchObject({
+    expect(profiles[22]).toMatchObject({
       id: "economy-anthropic-author",
       version: 3,
       modelId: "claude-sonnet-5-5",
       runtime: { effort: "medium", maxOutputTokens: 64000 },
     });
-    expect(profiles[22]).toEqual({
+    expect(profiles[23]).toEqual({
       ...profiles[8],
       version: 4,
       runtime: { ...profiles[8]?.runtime, maxOutputTokens: 64000 },

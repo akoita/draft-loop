@@ -105,7 +105,7 @@ and account or provider availability is unchecked.
 | `standard`                 | Claude Opus 5.5                                | GPT-6.1 Sol                                                   | Anthropic, OpenAI          |
 | `balanced-anthropic`       | Claude Sonnet 5.5                              | Claude Opus 5.5 (`standard-anthropic-critic@1`), low effort   | Anthropic                  |
 | `standard-anthropic`       | Claude Opus 5.5                                | Claude Sonnet 5.5 (`balanced-anthropic-critic@1`), low effort | Anthropic                  |
-| `balanced-google`          | Gemini 4 Hydrogen                              | GPT-6.1 Terra                                                 | Gemini (paid tier), OpenAI |
+| `balanced-google`          | Gemini Helium                                  | GPT-6.1 Terra                                                 | Gemini (paid tier), OpenAI |
 | `standard-google`          | Gemini 4 Carbon                                | GPT-6.1 Sol                                                   | Gemini (paid tier), OpenAI |
 | `development-glm`          | Z.ai `zai-org/GLM-5.3-Flash` through DeepInfra | GPT-6 Luna                                                    | DeepInfra, OpenAI          |
 | `development-gemini`       | Gemini 3.8 Flash                               | GPT-6 Luna                                                    | Gemini (paid tier), OpenAI |
@@ -169,19 +169,20 @@ and versions, with the time it was applied. Each role may also store an
 | A corrupt selection file                                                                                                   | `start` stops before any provider work. Fix it with `apply` or `clear`.                                          |
 | Resume                                                                                                                     | Never reads the applied pair. It reuses the profiles recorded in the run.                                        |
 
-### Gemini 4 authors
+### Gemini Helium and Gemini 4 authors
 
-Three Gemini 4 authors are opt-in, and their quality is unvalidated. All use
+Three authors are opt-in, and their quality is unvalidated. All use
 `GEMINI_API_KEY` from a paid-tier Gemini API project.
 
 | Author            | Select it with                                                                   | Thinking level              |
 | ----------------- | -------------------------------------------------------------------------------- | --------------------------- |
-| Gemini 4 Hydrogen | `--model-preset balanced-google`, or `--author-profile balanced-google-author@1` | `high`, the model default   |
+| Gemini Helium     | `--model-preset balanced-google`, or `--author-profile balanced-google-author@2` | `high`, the model default   |
 | Gemini 4 Carbon   | `--model-preset standard-google`, or `--author-profile standard-google-author@1` | `medium`, the model default |
 | Gemini 4 Argon    | `--author-profile standard-google-argon-author@1` with an exact critic profile   | `medium`, the model default |
 
-Argon has no preset: it costs the same as Carbon and scores below Hydrogen on
-Google's published benchmarks. Each profile keeps one fixed thinking level.
+Argon has no preset: it costs the same as Carbon and more than Helium. Each
+profile keeps one fixed thinking level. Helium replaced Gemini 4 Hydrogen;
+`balanced-google-author@1` (Hydrogen) stays accepted so old runs resume.
 
 ### Development authors
 
@@ -301,7 +302,7 @@ User-session routes show public rates only.
 | Gemini 3.8 Flash          | $0.75 / $3.75                     | Reviewed 2026-10-04                                                                                         |
 | Mistral 5 Flash           | $0.21 / $0.60                     | Reviewed 2026-12-23; global endpoint, $0.025 cached input, 1M-token context                                 |
 | Mistral 5 Nano            | $0.105 / $0.30                    | Reviewed 2026-12-23; global endpoint, $0.0125 cached input, 1M-token context                                |
-| Gemini 4 Hydrogen         | $1.50 / $7.50                     | Reviewed 2026-11-12; flat across the 1M-token context                                                       |
+| Gemini Helium             | $1.50 / $7.50                     | Reviewed 2026-12-23; flat across the 1M-token context                                                       |
 | Gemini 4 Carbon and Argon | $4 / $20                          | Reviewed 2026-11-12; the list rate from 2026-12-01, so an upper bound during the $2 / $10 introductory rate |
 
 Claude and OpenAI rates are in the catalog (`model-profiles`).
@@ -331,7 +332,8 @@ Sources: [Anthropic model overview], [Claude models overview],
 [Claude Sonnet 5.5 overview], [GPT-6.1 Sol], [GPT-6.1 Terra], [GPT-6 Luna],
 the DeepInfra [GLM-5.3-Flash API page] and [model announcement],
 [Gemini API pricing], [Gemini models], the [Gemini 4 guide], the
-[Gemini 4 Hydrogen announcement], the [Mistral 5 announcement], and the
+[Gemini Helium guide], the [Gemini Helium model card], the
+[Mistral 5 announcement], and the
 [Mistral 5 Flash] and [Mistral 5 Nano] model pages.
 
 [Anthropic model overview]: https://platform.claude.com/docs/en/models/overview
@@ -346,7 +348,8 @@ the DeepInfra [GLM-5.3-Flash API page] and [model announcement],
 [Gemini API pricing]: https://ai.google.dev/gemini-api/docs/pricing
 [Gemini models]: https://ai.google.dev/gemini-api/docs/models
 [Gemini 4 guide]: https://ai.google.dev/gemini-api/docs/latest-model
-[Gemini 4 Hydrogen announcement]: https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/
+[Gemini Helium guide]: https://aistudio.google.com/docs/whats-new-gemini-helium
+[Gemini Helium model card]: https://deepmind.google/models/model-cards/gemini-helium/
 [Mistral 5 announcement]: https://mistral.ai/news/mistral-5/
 [Mistral 5 Flash]: https://docs.mistral.ai/models/mistral-5-flash
 [Mistral 5 Nano]: https://docs.mistral.ai/models/mistral-5-nano

@@ -4838,6 +4838,10 @@ msgstr ""
 msgid "Gemini 4 Hydrogen"
 msgstr ""
 
+#: packages/ui/src/model-profile-presentation.ts
+msgid "Gemini Helium"
+msgstr ""
+
 #: packages/ui/src/profile-status.ts
 msgid "Generate a profile from your career evidence. You review it once before applications use it."
 msgstr ""

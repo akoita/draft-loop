@@ -25,7 +25,7 @@ describe("model profile reasoning levels", () => {
       "standard-openai-critic@2": all,
       "standard-anthropic-critic@1": all,
       "balanced-anthropic-critic@1": all,
-      "balanced-google-author@1": ["high"],
+      "balanced-google-author@2": ["high"],
       "standard-google-author@1": ["medium"],
       "standard-google-argon-author@1": ["medium"],
       "dev-deepinfra-glm-author@1": ["low"],

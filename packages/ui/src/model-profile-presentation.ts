@@ -18,6 +18,7 @@ const modelNames = (): Readonly<Record<string, string>> => ({
   "gemini-3.7-flash": t`Gemini 3.7 Flash`,
   "gemini-3.8-flash": t`Gemini 3.8 Flash`,
   "gemini-4-hydrogen": t`Gemini 4 Hydrogen`,
+  "gemini-helium": t`Gemini Helium`,
   "gemini-4-carbon": t`Gemini 4 Carbon`,
   "gemini-4-argon": t`Gemini 4 Argon`,
   "mistral-5-flash": t`Mistral 5 Flash (preview)`,
