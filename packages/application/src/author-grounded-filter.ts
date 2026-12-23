@@ -1,11 +1,12 @@
 import type { ScoredEvidenceChunk } from "@draft-loop/domain";
 import type { AgentExecution } from "@draft-loop/orchestrator";
 import type { AuthorArtifactProposal } from "@draft-loop/schemas";
-
+import { recitedWithinBlocks, shortenedInPlace } from "./author-grounded-shorten.js";
 import { omittedRequiredSections } from "./author-omitted-required-sections.js";
 import { isRestorableRequiredSection } from "./author-section-restore.js";
 import { type CompleteCvProposalIssue, completeCvProposalIssues } from "./complete-cv.js";
 import { requiredSectionFamily } from "./required-section-evidence.js";
+import { uncoveredTextIntroducesUnsupportedFact } from "./uncovered-text-grounding.js";
 
 type ProposalSection = AuthorArtifactProposal["sections"][number];
 type ProposalBlock = ProposalSection["blocks"][number];
@@ -30,7 +31,7 @@ export interface GroundedAuthorProposal {
  */
 type BlockRepair =
   | { readonly kind: "remove" }
-  | { readonly kind: "shorten"; readonly drop: ReadonlySet<number> };
+  | { readonly kind: "shorten"; readonly drop: ReadonlySet<number>; readonly uncovered: boolean };
 
 const removeBlock: BlockRepair = { kind: "remove" };
 
@@ -93,16 +94,28 @@ function blockRepairs(
     const keepsClaim = block.claims.some(
       (claim, claimIndex) => claim.substantive && !drop.has(claimIndex),
     );
-    repairs.set(key, removed.has(key) || !keepsClaim ? removeBlock : { kind: "shorten", drop });
+    repairs.set(
+      key,
+      removed.has(key) || !keepsClaim
+        ? removeBlock
+        : { kind: "shorten", drop, uncovered: shorten.has(key) },
+    );
   }
   return repairs;
 }
 
 /**
- * Rebuild block text from its substantive claims less the dropped ones; the result is checked
- * again with the same rules, so nothing it keeps escapes grounding.
+ * Cut the block down to its substantive claims less the dropped ones, in the writer's own text
+ * where the claims can be found there, else joined; the result is checked again with the same
+ * rules, so nothing it keeps escapes grounding.
  */
-function shortenedBlock(block: ProposalBlock, drop: ReadonlySet<number>): ProposalBlock {
+function shortenedBlock(
+  block: ProposalBlock,
+  drop: ReadonlySet<number>,
+  gapAllowed?: (local: ProposalBlock) => boolean,
+): ProposalBlock {
+  const inPlace = shortenedInPlace(block, drop, gapAllowed);
+  if (inPlace !== undefined) return inPlace;
   const claims = block.claims.filter(
     (claim, claimIndex) => claim.substantive && !drop.has(claimIndex),
   );
@@ -165,6 +178,7 @@ export function groundAuthorProposal(
   let current = proposal;
   let removedBlocks = 0;
   const shortened = new Set<ProposalBlock>();
+  const recitedClaims = new Set<string>();
   const omitted = [...omittedRequiredSections(proposal, requiredSections, retrievedEvidence)];
   let checkedSections = requiredSections.filter((section) => !omitted.includes(section));
   for (;;) {
@@ -184,6 +198,12 @@ export function groundAuthorProposal(
         omittedRequiredSections: omitted,
       };
     }
+    // A claim its line's own passages support keeps its place instead of being dropped.
+    const recited = recitedWithinBlocks(current, issues, retrievedEvidence, recitedClaims);
+    if (recited !== undefined) {
+      current = recited;
+      continue;
+    }
     const repairs = blockRepairs(current, issues, shortened);
     if ("unconfined" in repairs) return { failed: true, reason: repairs.unconfined };
     const sections: ProposalSection[] = [];
@@ -195,7 +215,14 @@ export function groundAuthorProposal(
           removedBlocks += 1;
           shortened.delete(block);
         } else if (repair?.kind === "shorten") {
-          const replacement = shortenedBlock(block, repair.drop);
+          const replacement = shortenedBlock(
+            block,
+            repair.drop,
+            repair.uncovered
+              ? (local) =>
+                  !uncoveredTextIntroducesUnsupportedFact(section, local, retrievedEvidence)
+              : undefined,
+          );
           shortened.delete(block);
           if (opensAsSentence(block.text) && !opensAsSentence(replacement.text)) {
             removedBlocks += 1;
