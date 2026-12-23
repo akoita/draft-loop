@@ -3,6 +3,7 @@ import {
   activeCandidateDirection,
   type OrchestrationEngine,
   type RunSnapshot,
+  roundBefore,
 } from "@draft-loop/orchestrator";
 import type {
   ArtifactHistoryStoragePort,
@@ -137,7 +138,7 @@ export async function saveLifecycleDecision(
     roundId: await newestSavedRoundId(
       storage,
       runId,
-      action === "revision" ? snapshot.round - 1 : snapshot.round,
+      action === "revision" ? roundBefore(snapshot) : snapshot.round,
     ),
     artifactId: snapshot.artifact?.id ?? null,
     type: action === "approve" ? "approve" : "reject-finding",

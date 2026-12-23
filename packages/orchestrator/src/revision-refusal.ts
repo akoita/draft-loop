@@ -1,5 +1,6 @@
 import { inspectDurationAccounting } from "./duration-accounting.js";
 import type { RunSnapshot } from "./index.js";
+import { roundsUsed } from "./kept-version.js";
 import { revisionBudgetReason, revisionTimeReason } from "./revision-budget.js";
 import { hasUnpricedMeteredCall, meteredCalls } from "./unpriced-cost.js";
 
@@ -7,6 +8,7 @@ type LimitSnapshot = Pick<
   RunSnapshot,
   | "runId"
   | "round"
+  | "passedOver"
   | "budget"
   | "totalCostUsd"
   | "executionHistory"
@@ -46,7 +48,7 @@ export type RevisionRefusal = "rounds" | "cost" | "time";
  * limit. The screens read it to offer the ways on that remain instead of a refused button.
  */
 export function revisionRefusal(snapshot: LimitSnapshot, now: string): RevisionRefusal | null {
-  if (snapshot.round >= snapshot.budget.maxRounds) return "rounds";
+  if (roundsUsed(snapshot) >= snapshot.budget.maxRounds) return "rounds";
   const reason = runBudgetReason(snapshot, now);
   if (reason !== undefined) return refusalFor(reason);
   if (revisionBudgetReason(snapshot) !== undefined) return "cost";

@@ -84,7 +84,10 @@ with you here.
    the choice holds on every device until **Show the choices again**. A revision starts only
    when the run's budget and time limit still cover a round like its earlier ones, so the
    critic can check what the author writes; otherwise the review waits for
-   approval on its last checked version. A revised CV is measured in the
+   approval on its best checked version. When a later round leaves more
+   blocking findings than an earlier one, the review ends on the earlier
+   version. A note says which version was kept and why, and **Compare with vN**
+   opens the one set aside. A revision you ask for is never undone this way. A revised CV is measured in the
    layout it exports with by default: past its page target it is shortened
    before the critic reads it, and a **page target** warning says so when it
    still runs over. Shortening never leaves a role without a line under it, keeps the only

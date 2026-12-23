@@ -65,7 +65,7 @@ const record: RunRecord = {
   writerCalls: [],
 };
 
-const report = buildFindingsReport({
+const reportInput: Parameters<typeof buildFindingsReport>[0] = {
   record,
   run: { state: "awaiting-approval", round: 2, updatedAt: "2026-12-04T00:00:00.000Z" },
   models: {
@@ -118,7 +118,8 @@ const report = buildFindingsReport({
     ],
   },
   generatedAt: "2026-12-04T01:00:00.000Z",
-});
+};
+const report = buildFindingsReport(reportInput);
 
 describe("findings report", () => {
   it("summarises the latest round and keeps every round's findings", () => {
@@ -139,6 +140,23 @@ describe("findings report", () => {
       "2:new",
     ]);
     expect(report.rounds[1]).toMatchObject({ number: 2, blocking: 1, gone: 1 });
+  });
+
+  it("summarises the round of the version the review kept (#4007)", () => {
+    const [first, second] = record.rounds;
+    if (first === undefined || second === undefined) throw new Error("fixture changed");
+    const kept = buildFindingsReport({
+      ...reportInput,
+      record: {
+        ...record,
+        rounds: [
+          { ...first, state: "awaiting-approval" },
+          { ...second, state: "passed-over" },
+        ],
+      },
+    });
+    expect(kept.summary).toMatchObject({ findings: 2, blocking: 2 });
+    expect(kept.findings).toHaveLength(4);
   });
 
   it("names supporting evidence by reference only", () => {

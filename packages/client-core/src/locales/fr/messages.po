@@ -11746,6 +11746,10 @@ msgstr "La relecture est en cours."
 msgid "The review is still running, so nothing here needs you yet. It pauses when it needs your decisions."
 msgstr "La relecture est toujours en cours, rien ne vous attend ici pour l’instant. Elle s’arrête quand elle a besoin de vos décisions."
 
+#: packages/ui/src/kept-version.tsx
+msgid "The review kept version {version}: it has fewer blocking findings ({blockingFindings}) than version {passedOverVersion}, written after it ({passedOverBlockingFindings}). To read the later one, choose Compare with v{passedOverVersion}."
+msgstr "La relecture a gardé la version {version} : elle a moins de constats bloquants ({blockingFindings}) que la version {passedOverVersion}, écrite après elle ({passedOverBlockingFindings}). Pour lire la plus récente, choisissez Comparer avec la v{passedOverVersion}."
+
 #: packages/ui/src/autopilot-toggle.tsx
 msgid "The review pauses for your decisions after a round with a blocking finding. A round with only warnings revises on its own until the draft is ready or the round limit is reached."
 msgstr "La revue attend vos décisions après un tour avec un constat bloquant. Un tour qui n’a que des avertissements est révisé automatiquement jusqu’à ce que le brouillon soit prêt ou que la limite de tours soit atteinte."
@@ -13035,6 +13039,10 @@ msgstr "Version {version} · publiée le {day}"
 #: packages/ui/src/profile-status-view.tsx
 msgid "Version history"
 msgstr "Historique des versions"
+
+#: packages/ui/src/review.tsx
+msgid "Version set aside"
+msgstr "Version mise de côté"
 
 #: apps/web/src/interview-guide-model.ts
 msgid "Video call"

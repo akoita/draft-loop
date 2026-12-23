@@ -271,6 +271,7 @@ export const englishHelpGuide: HelpGuide = {
       paragraphs: [
         "Each run pairs two models from two different companies: an author writes the CV, and a critic checks every claim against your career evidence. By default the author is Claude, from Anthropic, and the critic is from OpenAI, so one company's blind spots do not pass unchecked.",
         "The critic files findings. A blocking finding must be settled before you can approve; a warning is advice. With Autopilot on, the author keeps revising through blocking findings up to the round limit. With it off, the run pauses after a round with a blocking finding.",
+        "A review that ends keeps the version with the fewest blocking findings, or the later one on a tie. A note says when an earlier version was kept, and you can still read the other one with Compare.",
         "Each claim cites the evidence it comes from. Redakloop never invents an employer, a date, a metric or an achievement: a claim with no source is a finding.",
         "Under Advanced options you can choose the model pair, per job search or per application, and the run budget: rounds, cost and time. The screen warns if both models come from the same company.",
       ],

@@ -315,6 +315,7 @@ export const frenchHelpGuide: HelpGuide = {
       paragraphs: [
         "Chaque exécution associe deux modèles de deux entreprises différentes : un auteur écrit le CV, et un critique vérifie chaque affirmation au regard de vos éléments de parcours. Par défaut, l’auteur est Claude, d’Anthropic, et le critique vient d’OpenAI : les angles morts d’une entreprise ne passent pas sans contrôle.",
         "Le critique dépose des constats. Un constat bloquant doit être réglé avant l’approbation ; un avertissement est un conseil. Avec le pilote automatique, l’auteur continue de réviser malgré les constats bloquants, jusqu’à la limite de tours. Sans lui, l’exécution s’arrête après un tour qui a un constat bloquant.",
+        "Une relecture qui se termine garde la version qui a le moins de constats bloquants, ou la plus récente à égalité. Une note signale quand une version antérieure a été gardée, et vous pouvez toujours lire l’autre avec Comparer.",
         "Chaque affirmation cite l’élément dont elle vient. Redakloop n’invente jamais un employeur, une date, un chiffre ni une réussite : une affirmation sans source devient un constat.",
         "Sous Options avancées, vous pouvez choisir la paire de modèles, par recherche d’emploi ou par candidature, et le budget d’exécution : tours, coût et durée. L’écran vous prévient si les deux modèles viennent de la même entreprise.",
       ],

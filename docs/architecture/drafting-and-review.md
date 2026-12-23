@@ -1533,6 +1533,27 @@ The finding-based reason is stored on `latestEvaluation.stopReason`, and the
 others on the stopping decision's `stopReason`. The run details drawer words
 every reason in plain language (`packages/ui/src/stop-reason.ts`).
 
+### The version a review ends on
+
+A review that ends rests on the checked version with the fewest blocking
+findings, the later one on a tie (#4007). A later round can lose good lines, so
+the last version is not always the best. The rules are in
+`packages/orchestrator/src/kept-version.ts`:
+
+- **What compares:** only versions a critique finished on, and only since the
+  candidate's last revision request. A revision they asked for is never undone.
+- **What the run keeps:** `round`, the artifact and its findings go back to the
+  kept version. The later one stays on the snapshot as `passedOver`, with its
+  findings, and its round reads `passed-over` in the run record.
+- **Rounds stay used:** the round limit counts every round that ran. A revision
+  requested afterwards starts from the kept version in a new round, with a
+  version number above every earlier one.
+- **What the person sees:** a note names both versions and their blocking
+  findings, and the comparison opens the one set aside.
+
+When the newest version could not be checked, going back to a checked version
+follows the same rule.
+
 ### Autopilot
 
 With the off-by-default workspace autopilot, the loop keeps revising through

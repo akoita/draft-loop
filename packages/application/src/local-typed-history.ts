@@ -1,4 +1,4 @@
-import type { RunSnapshot } from "@draft-loop/orchestrator";
+import { passedOverSnapshot, type RunSnapshot, roundBefore } from "@draft-loop/orchestrator";
 import type { JsonObject } from "@draft-loop/providers";
 import type {
   ArtifactHistoryStoragePort,
@@ -138,10 +138,13 @@ export async function saveTypedHistory(
   // A round already saved when the run stopped for review keeps its findings as they were.
   const saved = new Set((await storage.listFindings(snapshot.runId)).map(({ roundId }) => roundId));
   for (const revision of revisions) {
-    const round = revision.round - 1;
+    const round = roundBefore(revision);
     if (round < 1 || saved.has(`${snapshot.runId}:round:${round}`)) continue;
     await saveRoundFindings(storage, config, revision, round);
   }
+  // A review that kept an earlier version still records what its last round found (#4007).
+  const passedOver = passedOverSnapshot(snapshot);
+  if (passedOver !== null) await saveRoundFindings(storage, config, passedOver, passedOver.round);
   // Until the round's own critique completes, the snapshot still carries the round before's
   // findings: saved then, a failed or pending revision left them under this round beside its own.
   if (roundCritiqued(snapshot)) await saveRoundFindings(storage, config, snapshot, snapshot.round);
