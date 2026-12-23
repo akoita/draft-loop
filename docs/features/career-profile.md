@@ -92,11 +92,12 @@ evidence's words; an inferred one is labelled. **List my accomplishments**
 queues a build, which makes one model call per role or project, and **Update the list**
 appears once a newer review makes it stale. A role whose first answer lists
 three accomplishments or more is asked again, up to three calls, because a role
-that holds several projects gets a short first answer. **Look for more
+that holds several projects gets a short first answer. A repeated question names the
+achievements of your profile that no listed accomplishment covers. **Look for more
 accomplishments** works on a list you already have: it first asks the projects
-and roles with nothing listed yet, then asks the long lists again while the
-list is under half full. What is listed stays, and what it finds is added, up
-to 500 accomplishments. Each accomplishment can be
+and roles with nothing listed yet, then those where a stated achievement is not
+listed, then the long lists again while the list is under half full. What is listed stays, and what it finds is added, up
+to 1,000 accomplishments. Each accomplishment can be
 corrected in your own words, marked wrong (it is then never used), or limited
 to interviews or never; each save keeps the earlier version. A list of eight or
 more has a search box that filters it by word, project or employer.

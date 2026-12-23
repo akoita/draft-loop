@@ -1,4 +1,5 @@
 import type { CanonicalCandidateProfileFact } from "@draft-loop/schemas";
+import type { AccomplishmentLedger } from "@draft-loop/schemas/accomplishment-ledger";
 import { accomplishmentLedgerProposalJsonSchema } from "@draft-loop/schemas/accomplishment-ledger-extraction";
 import { describe, expect, it } from "vitest";
 
@@ -166,6 +167,63 @@ describe("deriving an accomplishment ledger", () => {
       "Built D",
     ]);
     expect(new Set(ledger.entries.map((entry) => entry.subjectId)).size).toBe(1);
+  });
+
+  it("names the facts no listed entry carries, and earns a short list one more call (#4023)", async () => {
+    const stated = (id: string, category: string, value: string) => fact(id, category, value);
+    const carried = "Moved the monthly billing pipeline to event sourcing";
+    const lost =
+      "Compared nightly, hourly and streaming imports on forty invented invoices and kept the nightly import";
+    const profileFacts = [
+      ...facts,
+      stated("fact-carried", "achievement", `${carried}.`),
+      stated("fact-lost", "achievement", `${lost}.`),
+      stated(
+        "fact-skill",
+        "skill",
+        "Kafka, PostgreSQL, Terraform, Kubernetes, Helm, Grafana, Loki",
+      ),
+    ];
+    const named = (action: string) =>
+      proposedEntry({ action: field("action", "inferred", action, "", { factNumbers: [3] }) });
+    const command = {
+      operationId: "op-1",
+      ledgerId: "ledger-1",
+      version: 1,
+      createdAt: "2026-12-06T10:00:00.000Z",
+      profile: { id: "profile-1", version: 2, checksum: "b".repeat(64), facts: profileFacts },
+      sources: [{ reference, text }],
+    };
+    const run = async (answers: readonly string[][], extend?: AccomplishmentLedger) => {
+      const requests: AccomplishmentLedgerExtractionRequest[] = [];
+      const { ledger } = await deriveAccomplishmentLedger(
+        { ...command, ...(extend === undefined ? {} : { version: extend.version + 1, extend }) },
+        {
+          extract: async (request) => {
+            requests.push(request);
+            return { entries: (answers[requests.length - 1] ?? []).map(named), patterns: [] };
+          },
+        },
+      );
+      return { ledger, requests };
+    };
+
+    const recovered = await run([[carried], [lost]]);
+    expect(recovered.requests.map((request) => request.unlistedFactNumbers)).toEqual([
+      undefined,
+      [4],
+    ]);
+    expect(recovered.ledger.entries.map((entry) => entry.action.value)).toEqual([carried, lost]);
+
+    // The model finds nothing in it: the same fact is not asked again in this build.
+    const declined = await run([[carried], []]);
+    expect(declined.requests).toHaveLength(2);
+
+    // An extension asks a subject with a short list for the fact it never carried.
+    const extended = await run([[lost]], declined.ledger);
+    expect(extended.requests.map((request) => request.unlistedFactNumbers)).toEqual([[4]]);
+    expect(extended.ledger.entries).toHaveLength(2);
+    expect((await run([], extended.ledger)).requests).toHaveLength(0);
   });
 
   it("extends a ledger with what its long subjects missed, keeping its entries (#3710)", async () => {

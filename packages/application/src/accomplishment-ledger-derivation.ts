@@ -30,6 +30,7 @@ import {
 } from "@draft-loop/schemas/accomplishment-ledger-extraction";
 import { checkAccomplishmentLedger, ledgerNumbers } from "./accomplishment-ledger-check.js";
 import { proposalPositionsWithinRoom } from "./accomplishment-ledger-room.js";
+import { isUnlistedFact } from "./accomplishment-ledger-unlisted-facts.js";
 
 /** One pinned source the ledger may quote: its exact version and its full text. */
 /** A profile fact as stored or as the domain reads it: either may come in. */
@@ -61,6 +62,8 @@ export interface AccomplishmentLedgerExtractionRequest {
    * call then lists only what they missed (#3710).
    */
   readonly alreadyListed?: readonly string[];
+  /** On a follow-up call, the subject's facts whose statements no listed entry carries (#4023). */
+  readonly unlistedFactNumbers?: readonly number[];
   readonly signal?: AbortSignal;
 }
 
@@ -166,6 +169,12 @@ function entryFields(entry: AccomplishmentLedgerProposal["entries"][number]) {
     skills: entry.fields.filter((field) => field.name === "skill") as readonly ProposedField[],
   };
 }
+
+/** All of a stored entry's words, to tell which facts it carries. */
+const entryText = (entry: AccomplishmentLedgerEntry) =>
+  [entry.action, entry.scale, entry.outcome, entry.consequence, ...entry.skills]
+    .flatMap((field) => (field === null ? [] : [field.value]))
+    .join(" ");
 
 const clip = (text: string) => text.trim().slice(0, maximumAccomplishmentLedgerTextLength);
 
@@ -294,14 +303,25 @@ export async function deriveAccomplishmentLedger(
     (extended?.entries ?? [])
       .filter((entry) => entry.subjectId === subjectId)
       .map((entry) => entry.action.value);
-  // An extension asks the subjects that hold no entry, and, while the ledger is under half full,
-  // those whose list is long enough to have been cut short (#3726).
+  const textsBefore = (subjectId: string) =>
+    (extended?.entries ?? []).filter((entry) => entry.subjectId === subjectId).map(entryText);
+  const unlistedFacts = (subjectNumber: number, texts: readonly string[]) =>
+    request.facts
+      .filter((fact) => fact.subjectNumber === subjectNumber && isUnlistedFact(fact, texts))
+      .map(({ number }) => number);
+  // An extension asks the subjects that hold no entry, those with a fact no entry carries
+  // (#4023), and, while the ledger is under half full, those whose list is long enough to have
+  // been cut short (#3726).
   const roomForLongLists = (extended?.entries.length ?? 0) < maximumAccomplishmentLedgerEntries / 2;
   const callSubjects = new Set(
     accomplishmentLedgerCallSubjects(facts).filter((subjectId) => {
       if (extended === undefined) return true;
       const listed = listedBefore(subjectId).length;
-      return listed === 0 || (roomForLongLists && listed >= minimumEntriesForAnotherLedgerPass);
+      return (
+        listed === 0 ||
+        (roomForLongLists && listed >= minimumEntriesForAnotherLedgerPass) ||
+        unlistedFacts(subjectIds.indexOf(subjectId) + 1, textsBefore(subjectId)).length > 0
+      );
     }),
   );
   let emptySubjects = 0;
@@ -321,11 +341,16 @@ export async function deriveAccomplishmentLedger(
   for (const subject of request.subjects) {
     if (!callSubjects.has(subjectIds[subject.number - 1] as string)) continue;
     command.signal?.throwIfAborted();
-    const listed: string[] = listedBefore(subjectIds[subject.number - 1] as string);
+    const subjectId = subjectIds[subject.number - 1] as string;
+    const listed: string[] = listedBefore(subjectId);
+    const texts: string[] = [...textsBefore(subjectId)];
+    const asked = new Set<number>();
     // A subject with nothing listed gets a first call, in an extension too.
     const firstPass = listed.length === 0 ? 1 : 2;
     for (let pass = firstPass; pass <= maximumAccomplishmentLedgerPasses; pass += 1) {
       command.signal?.throwIfAborted();
+      const unlisted = pass === 1 ? [] : unlistedFacts(subject.number, texts);
+      for (const number of unlisted) asked.add(number);
       const answer = accomplishmentLedgerAnswerSchema.parse(
         await extractor.extract({
           ...request,
@@ -335,6 +360,7 @@ export async function deriveAccomplishmentLedger(
               : `${command.operationId}-${subject.number}-more-${pass - 1}`,
           subjectNumber: subject.number,
           ...(pass === 1 ? {} : { alreadyListed: [...listed] }),
+          ...(unlisted.length === 0 ? {} : { unlistedFactNumbers: unlisted }),
         }),
       );
       if (pass === 1 && answer.entries.length === 0) {
@@ -359,12 +385,18 @@ export async function deriveAccomplishmentLedger(
           })),
         });
         listed.push(entry.fields.find((field) => field.name === "action")?.value.trim() ?? "");
+        texts.push(entry.fields.map((field) => field.value).join(" "));
       }
       for (const pattern of answer.patterns) {
         patternsSoFar.push({ ...pattern, entryNumbers: shift(pattern.entryNumbers) });
       }
-      // A short answer means the subject is small or now exhausted: no further call.
-      if (answer.entries.length < minimumEntriesForAnotherLedgerPass) break;
+      // A short answer means the subject is small or now exhausted: no further call, unless a
+      // fact it was never asked about is still carried by no entry (#4023). An empty first answer
+      // gave its reason, and is left to an extension.
+      const unasked =
+        answer.entries.length > 0 &&
+        unlistedFacts(subject.number, texts).some((number) => !asked.has(number));
+      if (answer.entries.length < minimumEntriesForAnotherLedgerPass && !unasked) break;
     }
   }
   const proposal = { entries: entriesSoFar, patterns: patternsSoFar };

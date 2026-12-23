@@ -518,12 +518,15 @@ wrong or never-say. The Career profile screen saves them through
 call per subject, metered as `ledger-derivation`. A subject whose call lists
 three entries or more is asked again, up to three calls, each shown what is
 already listed: a role that holds several projects gets a short first answer
-from long sources (#3710). A project with no role or employer is labelled
+from long sources (#3710). A follow-up call also names the subject's achievement
+and project facts no listed entry carries (#4023,
+`accomplishment-ledger-unlisted-facts.ts`); such a fact earns a short list one more call. A project with no role or employer is labelled
 by its own description (achievements alone, by what their facts are about), and the prompt treats it as work the candidate carried
 out. An **extension** of an existing ledger keeps its entries and ids and is
 stored as a version that corrects it. It makes a first call for each subject
-that holds no entry, and the follow-up calls only while the ledger is under
-half full. A full ledger (500 entries) is returned without a call. A call that lists nothing names why from a fixed set (no work in the sources, not the
+that holds no entry, and follow-up calls for each subject with a fact no entry
+carries. Other subjects get follow-up calls only while the ledger is under half
+full. A full ledger (1,000 entries) is returned without a call. A call that lists nothing names why from a fixed set (no work in the sources, not the
 candidate's work, subject unclear, all already listed), and the worker's
 `ledger build finished` line counts empty subjects per reason, never which
 subject (#3734). Anthropic thinking is off: left

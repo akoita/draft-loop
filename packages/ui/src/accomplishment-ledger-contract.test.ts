@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { normalizeLedgerResult } from "./accomplishment-ledger-contract.js";
 
 // The service stores at most this many (`maximumAccomplishmentLedgerEntries` in the schemas).
-const maximumAccomplishmentLedgerEntries = 500;
+const maximumAccomplishmentLedgerEntries = 1_000;
 
 const entry = (number: number) => ({
   id: `accomplishment-${number}`,
