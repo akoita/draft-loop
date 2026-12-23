@@ -88,8 +88,13 @@ function answersOf(
 
 /** Entries a two-page CV has room for; lower-ranked kept entries are cut with that reason. */
 export const cvSelectionShortlistSize = 30;
-/** A requirement more entries than this partly support is broad: such a match says little. */
+/**
+ * A requirement is broad when more entries than this partly support it and they are most of the
+ * entries read against it: such a match says little. A requirement many entries were read
+ * against, of which a minority partly support it, stays specific (#4016).
+ */
 const broadPartlyLimit = 8;
+const broadPartlyShare = 0.6;
 const partlyWeight = 0.35;
 const roleFloor = 2;
 const priorityWeight: Readonly<Record<RequirementPriority, number>> = {
@@ -117,13 +122,17 @@ function rank(
   answers: readonly Answer[],
   priorityOf: ReadonlyMap<string, RequirementPriority>,
   partlyCount: ReadonlyMap<string, number>,
+  readCount: ReadonlyMap<string, number>,
   listedRole: boolean,
   graded: boolean,
 ): Ranked {
   const measured = entry.strength === "measured-outcome";
   const priority = (id: string) => priorityOf.get(id) ?? "low";
   const high = (id: string) => highPriorities.has(priority(id));
-  const broad = (id: string) => (partlyCount.get(id) ?? 0) > broadPartlyLimit;
+  const broad = (id: string) => {
+    const count = partlyCount.get(id) ?? 0;
+    return count > broadPartlyLimit && count > broadPartlyShare * (readCount.get(id) ?? count);
+  };
   const supports = answers.filter((a) => a.support === "supports");
   const partly = answers.filter((a) => a.support === "partly-supports");
   const specificPartly = partly.filter((a) => !broad(a.requirementId));
@@ -267,12 +276,18 @@ export function chooseCvSelection(request: ChooseCvSelectionRequest): CvSelectio
       partlyCount.set(requirementId, (partlyCount.get(requirementId) ?? 0) + 1);
     }
   }
+  const readCount = new Map<string, number>();
+  for (const { requirementId, candidates } of request.graded.entries) {
+    const read = candidates.filter(({ chunkId }) => usable.has(chunkId)).length;
+    readCount.set(requirementId, (readCount.get(requirementId) ?? 0) + read);
+  }
   const ranked = usableEntries.map((entry) =>
     rank(
       entry,
       answersOfEntry(entry),
       priorityOf,
       partlyCount,
+      readCount,
       listed.has(entry.subjectId),
       graded,
     ),

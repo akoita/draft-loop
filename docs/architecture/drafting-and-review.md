@@ -97,7 +97,9 @@ paid measure decides.
 
 1. Requirements are matched to the entries the CV may use, with the same
    hybrid retrieval and optional cross-encoder as the requirement-evidence map.
-2. The critic model grades every pair, in up to four calls of 96 pairs, billed
+   Each requirement offers the grader up to 20 entries, since a ledger holds
+   several hundred short entries and an entry nobody grades is cut.
+2. The critic model grades every pair, in up to six calls of 96 pairs, billed
    on the plan review. A job with many requirements needs more than one call.
 3. Entries no requirement matched are graded once more against the critical
    requirements (#3567), so an older role's strength is read before it is cut.
@@ -115,8 +117,9 @@ has room for, listed strongest first:
   more requirements, or show a measured outcome.
 - **One partly match alone** earns no place. It is kept only while the shortlist
   has room, and only on a critical or high requirement.
-- **A broad requirement**, one that more than eight entries partly support such
-  as years of experience, counts for little and never keeps an entry.
+- **A broad requirement**, such as years of experience, counts for little and
+  never keeps an entry. A requirement is broad when more than eight entries
+  partly support it and they are over 60% of the entries graded against it.
 - **A listed role left empty** keeps its two best matches.
 
 With `DRAFT_LOOP_CV_SELECTION_FILL=on` as well, the author step adds each
