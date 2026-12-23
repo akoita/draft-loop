@@ -154,6 +154,24 @@ describe("choosing what the CV must keep", () => {
     ]);
   });
 
+  it("keeps specific a requirement a minority of the entries read against it partly support (#4016)", () => {
+    const unsupported = (chunkId: string) => ({
+      ...partly(chunkId),
+      grade: "does-not-support" as const,
+    });
+    const ids = Array.from({ length: 20 }, (_, index) => `e${index}`);
+    const selection = choose(many(20), [
+      {
+        requirementId: "r-crit",
+        candidates: [...ids.slice(0, 10).map(partly), ...ids.slice(10).map(unsupported)],
+      },
+      { requirementId: "r-high", candidates: [partly("e0")] },
+    ]);
+    const e0 = selection.items.find(({ entryId }) => entryId === "e0");
+    expect(e0?.tier).toBe("should-include");
+    expect(e0?.reason).toBe("Partly supports 2 requirements.");
+  });
+
   it("does not keep entries for partly supporting a requirement most entries partly support", () => {
     const ledgerEntries = [...many(20), entry("other-role", "s2", "activity-only")];
     const twoRoles = buildRoleFrame([

@@ -3,7 +3,7 @@ import type { AccomplishmentLedgerEntry } from "@draft-loop/schemas/accomplishme
 import { cvSelectionSchema } from "@draft-loop/schemas/cv-selection";
 import { describe, expect, it } from "vitest";
 
-import { computeCvSelection } from "./cv-selection-compute.js";
+import { computeCvSelection, ledgerCandidatesPerRequirement } from "./cv-selection-compute.js";
 import type { GradeCall } from "./run-requirement-evidence-grade.js";
 
 // Fictional accomplishments, roles and requirements only.
@@ -81,6 +81,26 @@ describe("computeCvSelection", () => {
     expect(tiers).toEqual({ lead: "must-include", kube: "cut" });
     expect(result.selection.roles.map(({ subjectId }) => subjectId)).toEqual(["s1"]);
     expect(result.billed).toEqual(billed);
+  });
+
+  it("offers the grader 20 entries per requirement, not the evidence map's 8 (#4016)", async () => {
+    const pairs: number[] = [];
+    await computeCvSelection({
+      ...base,
+      requirements: [{ id: "r-kube", text: "Kubernetes operations", priority: "medium" }],
+      ledger: {
+        ...ledger,
+        entries: Array.from({ length: 25 }, (_, index) =>
+          entry(`kube-${index}`, `Ran Kubernetes operations for platform ${index}`),
+        ),
+      },
+      call: async (request) => {
+        pairs.push((request.input.pairs as unknown[]).length);
+        return answering([])(request);
+      },
+    });
+    expect(pairs[0]).toBe(ledgerCandidatesPerRequirement);
+    expect(ledgerCandidatesPerRequirement).toBe(20);
   });
 
   it("grades unmatched entries against critical requirements once more (#3567)", async () => {

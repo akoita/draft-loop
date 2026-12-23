@@ -21,8 +21,8 @@ import type { GradeCall } from "./run-requirement-evidence-grade.js";
 
 type Bill = Pick<ModelResponse<JsonObject>, "usage" | "cost">;
 
-/** Calls one selection may spend on grading its matches. */
-export const maximumSelectionGradeCalls = 4;
+/** Calls one selection may spend on grading its matches: room for 28 requirements (#4016). */
+export const maximumSelectionGradeCalls = 6;
 
 export interface GradedBatches {
   /** Undefined when no batch answered. */

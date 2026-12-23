@@ -19,6 +19,13 @@ import type { GradeCall } from "./run-requirement-evidence-grade.js";
  * an abort is rethrown. The selection names entry ids only; the ledger keeps the words.
  */
 
+/**
+ * Entries retrieval offers the grader for each requirement (#4016). The evidence map's own limit
+ * suits passages; a ledger holds several hundred short entries, and an entry the grader never
+ * reads is cut as answering nothing.
+ */
+export const ledgerCandidatesPerRequirement = 20;
+
 export interface ComputeCvSelectionRequest {
   readonly ledger: Pick<AccomplishmentLedger, "id" | "version" | "entries">;
   readonly requirements: readonly (SelectionRequirement & { readonly text: string })[];
@@ -45,6 +52,7 @@ export async function computeCvSelection(
   const match = await matchRequirementsToLedger({
     requirements,
     ledger: request.ledger,
+    limit: ledgerCandidatesPerRequirement,
     ...(request.embedder === undefined ? {} : { embedder: request.embedder }),
     ...(request.unavailableReason === undefined
       ? {}
