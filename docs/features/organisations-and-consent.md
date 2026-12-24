@@ -37,7 +37,7 @@ organisation; it erases everything with `draft-loop-server`
    On the web, **Add a candidate** asks for the name only: the screen makes the
    id from it and saves the name once the record is set up.
 3. Check who you are and which team you act for in the account menu at the
-   start of the top bar. The screen calls the organisation your team and a
+   foot of the menu, or under **More** on a phone. The screen calls the organisation your team and a
    candidate record a job search; see [What the screen shows](#what-the-screen-shows).
 4. Record the candidate's two consents under **Credits and consent**: to store
    their material, and to send it to model providers. Uploads need the first.
@@ -139,7 +139,7 @@ access from the screen.
 
 On a one-person plan the first sign-in shows no setup screen. The record is
 created with the defaults: CV language from the screen language, the plan's
-default model preset, two rounds and demo mode off. Settings on Home changes
+default model preset, two rounds and demo mode off. Settings changes
 them later. If that create fails, the setup screen shows with the reason. Plans
 with several candidates keep the setup screen for each new one.
 

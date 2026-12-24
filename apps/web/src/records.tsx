@@ -4,6 +4,7 @@ import {
   type ApiSchemas,
   describeError,
 } from "@draft-loop/client-core/api-client";
+import { usePhoneLayout } from "@draft-loop/ui/phone-layout";
 import { t } from "@lingui/core/macro";
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { AccountDeletion } from "./account-deletion.js";
@@ -11,7 +12,6 @@ import { AccountMenu } from "./account-menu.js";
 import { AccountPage } from "./account-page.js";
 import { describeStartError } from "./credits-model.js";
 import { useNewFeedbackCount } from "./operator-count.js";
-import { usePhoneLayout } from "./phone-layout.js";
 import { DeleteRecord, DownloadEverything, RecordActions } from "./record-actions.js";
 import { canExportAndDelete, withoutRecord } from "./record-actions-model.js";
 import {
@@ -38,7 +38,7 @@ import {
 } from "./records-model.js";
 import { ReleaseAccess } from "./screening-access.js";
 import { canReleaseScreening } from "./screening-model.js";
-import { SignOutButton } from "./shell-actions.js";
+import { ShellActionsContext, SignOutButton } from "./shell-actions.js";
 
 type Me = ApiSchemas["Me"];
 type OrganisationMember = ApiSchemas["OrganisationMember"];
@@ -60,6 +60,8 @@ export interface RecordsProps {
   readonly memory: RecordMemory;
   /** The service status, language and feedback, drawn after the account menu in the top bar. */
   readonly shellActions?: ReactNode;
+  /** What the open record's screens show in their menu beside the account, such as Help. */
+  readonly menuActions?: ReactNode;
   readonly onSignOut?: () => void;
   /** Leaves the signed-in screen with this notice once the person deleted their account (#3033). */
   readonly onAccountDeleted?: (notice: string) => void;
@@ -95,6 +97,7 @@ export function Records({
   client,
   memory,
   shellActions,
+  menuActions,
   onSignOut,
   onAccountDeleted,
   signInSecurity,
@@ -259,26 +262,28 @@ export function Records({
       />
     ) : null;
 
+  const accountMenu = (compact: boolean) =>
+    onSignOut === undefined ? null : (
+      <AccountMenu
+        me={state.me}
+        compact={compact}
+        {...(compact ? { shellActions } : {})}
+        onePerson={onePerson}
+        yourData={yourData}
+        onAccount={hasAccountPage ? () => setOnAccountPage(true) : undefined}
+        onSignOut={onSignOut}
+        signInSecurity={signInSecurity}
+        onOperator={onOperator}
+        onConfirmOperator={onConfirmOperator}
+        newNotes={newNotes}
+      />
+    );
+
   return (
     <>
-      {topBar(
-        onSignOut === undefined ? null : (
-          <AccountMenu
-            me={state.me}
-            compact={phone}
-            {...(phone ? { shellActions } : {})}
-            onePerson={onePerson}
-            yourData={yourData}
-            onAccount={hasAccountPage ? () => setOnAccountPage(true) : undefined}
-            onSignOut={onSignOut}
-            signInSecurity={signInSecurity}
-            onOperator={onOperator}
-            onConfirmOperator={onConfirmOperator}
-            newNotes={newNotes}
-          />
-        ),
-        phone && onSignOut !== undefined,
-      )}
+      {/* An open record's screens hold the account in their own menu, and its account page has its
+          own way back to them. */}
+      {chosen === undefined ? topBar(accountMenu(phone), phone && onSignOut !== undefined) : null}
       {accountPage}
       <div className="records-screens" hidden={accountPage !== null}>
         {onePerson ? (
@@ -331,7 +336,16 @@ export function Records({
         )}
         {chosen === undefined ? null : (
           <ReleaseAccess.Provider value={canReleaseScreening(state.me)}>
-            {children(chosen, onSaved, onePerson, recordTitle(chosen, state.names, onePerson))}
+            <ShellActionsContext.Provider
+              value={
+                <>
+                  {menuActions}
+                  {accountMenu(false)}
+                </>
+              }
+            >
+              {children(chosen, onSaved, onePerson, recordTitle(chosen, state.names, onePerson))}
+            </ShellActionsContext.Provider>
           </ReleaseAccess.Provider>
         )}
       </div>

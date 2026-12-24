@@ -4,8 +4,8 @@ status: partial
 
 # Help
 
-A member opens and searches a user guide from the **Help** button in the
-header of every screen. The guide walks the first journey (career evidence, a
+A member opens and searches a user guide from the **Help** entry in the
+menu of every screen. The guide walks the first journey (career evidence, a
 job, a draft, review and export, Prepare), then covers Display, agents, using it from ChatGPT or Claude, plans
 and credits, privacy, and what to do when something goes wrong. Its Advanced
 sections, at the end, cover connecting an agent and its permissions, how a
@@ -26,11 +26,11 @@ show a screenshot under their text, taken on a local demo workspace with
 fictional data; the in-app panel shows the text only. To refresh one, replace
 `apps/web/public/guide/images/<section>.<en|fr>.webp` and its size in
 `apps/web/src/guide-images.ts`. The about page,
-the landing page, the web header's Help menu and the Help panel link to it.
+the landing page, the web menu's Help entry and the Help panel link to it.
 
 ## How to use it
 
-Select **Help** in the header. A side sheet opens with one section per topic.
+Select **Help** at the foot of the menu, or under **More** on a phone. A side sheet opens with one section per topic.
 The section that fits the screen behind it is open: running a draft on a
 review without a draft, or the next step's topic on Home. Elsewhere the first
 section is open. Select a title to open or fold its section. Type in
@@ -118,7 +118,7 @@ pnpm test:support:live
 
 | Surface                                                                                   | What it does                                                                                                                                                                                           |
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Web header: **Help** menu                                                                 | **Quick help** opens the guide in a modal side sheet. The menu also opens the public **User guide** and **About Redakloop** pages in a new tab, **Send feedback** in sign-in mode, and the legal pages |
+| Web menu: **Help**                                                                 | **Quick help** opens the guide in a modal side sheet. The menu also opens the public **User guide** and **About Redakloop** pages in a new tab, **Send feedback** in sign-in mode, and the legal pages |
 | Public pages `/guide/`, `/guide/fr/`                                                      | The whole guide for visitors, with an EN and FR switch; written by the web build (`apps/web/src/guide-page.ts`)                                                                                        |
 | `GET /v1/help`, `GET /v1/workspaces/:workspaceId/help`                                    | The guide or a search of it, `language` `en` or `fr`, `q` up to 200 characters                                                                                                                         |
 | MCP `search_help` (scope `journal`)                                                       | Searches the guide for an agent                                                                                                                                                                        |

@@ -19,6 +19,7 @@ import {
   nextStep,
   nextStepSentence,
 } from "./next-step.js";
+import { NextStepCard } from "./next-step-card.js";
 import { ScreenHint } from "./screen-hint.js";
 
 export interface GettingStartedActions {
@@ -117,7 +118,7 @@ function stepAction(
  * The Getting started guide at the top of Home (#2791). Guided people see one numbered list from
  * their career story to a downloaded CV, each step ticked from the record's real state, with one
  * button on the current step. The review and download steps name the application they follow,
- * and one line names the others. People on the simple view get a one-line offer instead. Once a
+ * and one line names the others. Everyone else gets the next step as one card. Once a
  * CV was downloaded, Next for you lists the applications that wait in the guide's place.
  */
 export function GettingStarted({
@@ -147,36 +148,25 @@ export function GettingStarted({
       />
     );
   }
-  // Guided keeps a line on Home once the guide is hidden or done, so it never looks like Simple.
-  if (view.kind === "hidden") {
-    // Guided keeps the next step on Home, worked out like every other guidance surface.
-    return loading ? (
-      <ScreenHint screen="home" />
-    ) : (
-      <ScreenHint text={nextStepSentence(nextStep(inputs))} />
-    );
-  }
-  if (view.kind === "offer") {
+  if (view.kind === "hidden" || view.kind === "offer") {
+    if (loading) return <ScreenHint screen="home" />;
+    // Guided keeps the next step as a line once the guide is hidden or done.
+    if (preference.mode === "guided") {
+      return <ScreenHint text={nextStepSentence(nextStep(inputs))} />;
+    }
+    // The first-run question has Home's top to itself until it is answered.
+    if (preference.mode === null) return null;
     return (
-      <aside className="getting-started getting-started-offer" aria-label={t`Getting started`}>
-        <p>{t`New here? A short step-by-step guide can show you what to do first.`}</p>
-        <div className="getting-started-offer-actions">
-          <button
-            type="button"
-            className="button button-outline"
-            onClick={() => choose({ mode: "guided", guideHidden: false })}
-          >
-            {t`Show me the steps`}
-          </button>
-          <button
-            type="button"
-            className="link-action"
-            onClick={() => choose({ ...preference, guideHidden: true })}
-          >
-            {t`No thanks`}
-          </button>
-        </div>
-      </aside>
+      <NextStepCard
+        step={nextStep(inputs)}
+        onManageEvidence={actions.onManageEvidence}
+        onManageProfile={actions.onManageProfile}
+        onNewApplication={actions.onNewApplication}
+        onOpenApplication={actions.onOpenApplication}
+        onShowSteps={
+          view.kind === "offer" ? () => choose({ mode: "guided", guideHidden: false }) : undefined
+        }
+      />
     );
   }
   if (view.kind === "complete") {

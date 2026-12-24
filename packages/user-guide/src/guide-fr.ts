@@ -222,7 +222,7 @@ export const frenchHelpGuide: HelpGuide = {
       title: "Quand quelque chose ne marche pas",
       paragraphs: [
         "Si une étape échoue, lisez d’abord le message à l’écran : il indique si l’étape reprendra seule ou ce qu’il faut faire. Un envoi de fichier refusé signifie souvent que le consentement n’est pas encore enregistré.",
-        "Si ce guide ne répond pas à votre question, ouvrez Aide dans l’en-tête puis choisissez Envoyer un avis et décrivez ce qui s’est passé. Les personnes qui gèrent Redakloop lisent chaque note.",
+        "Si ce guide ne répond pas à votre question, ouvrez Aide en bas du menu, ou sous Plus sur téléphone, puis choisissez Envoyer un avis et décrivez ce qui s’est passé. Les personnes qui gèrent Redakloop lisent chaque note.",
         "Une note part avec des détails techniques : la page, la version, les derniers codes d’erreur et la famille de votre navigateur. Ouvrez Ce que nous joignons dans la fenêtre pour voir chaque valeur. Votre CV, vos offres d’emploi, le texte de la page et les captures d’écran ne sont jamais envoyés.",
       ],
       keywords: [

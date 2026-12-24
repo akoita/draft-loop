@@ -8,7 +8,7 @@ export const englishHelpGuide: HelpGuide = {
       id: "evidence",
       title: "Add your career evidence",
       paragraphs: [
-        "From Home, open Career evidence. Add a CV or other documents, paste text, or start a conversation and tell your story if you have no CV.",
+        "In the menu, open Career evidence. Add a CV or other documents, paste text, or start a conversation and tell your story if you have no CV.",
         "Redakloop reads what you add and lists the facts it found. Then open Career profile and confirm or fix each fact. Your CVs use only the facts you keep.",
       ],
       keywords: [
@@ -187,7 +187,7 @@ export const englishHelpGuide: HelpGuide = {
       title: "When something goes wrong",
       paragraphs: [
         "If a step fails, read the message on the screen first: it says whether the step will recover by itself or what to do. A refused upload often means consent is not recorded yet.",
-        "If this guide does not answer your question, open Help in the header and choose Send feedback and describe what happened. The people who run Redakloop read every note.",
+        "If this guide does not answer your question, open Help at the foot of the menu, or under More on a phone, then choose Send feedback and describe what happened. The people who run Redakloop read every note.",
         "A note goes with technical details: the page, the version, the last error codes and your browser family. Open What we include in the dialog to see each value. Your CV, job descriptions, page text and screenshots are never sent.",
       ],
       keywords: ["error", "bug", "failed", "stuck", "broken", "support", "contact", "feedback"],

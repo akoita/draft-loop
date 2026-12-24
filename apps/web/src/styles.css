@@ -50,13 +50,13 @@ body {
   color: var(--text-1);
 }
 
-h1:where(:not(.shared-screens *)),
-h2:where(:not(.shared-screens *)),
-h3:where(:not(.shared-screens *)) {
+h1:where(:not(.shared-screens *), .app-menu-host *),
+h2:where(:not(.shared-screens *), .app-menu-host *),
+h3:where(:not(.shared-screens *), .app-menu-host *) {
   line-height: 1.25;
 }
 
-button:where(:not(.shared-screens *)) {
+button:where(:not(.shared-screens *), .app-menu-host *) {
   font: inherit;
   border: 1px solid var(--teal);
   border-radius: var(--radius);
@@ -66,25 +66,25 @@ button:where(:not(.shared-screens *)) {
   cursor: pointer;
 }
 
-button.secondary:where(:not(.shared-screens *)) {
+button.secondary:where(:not(.shared-screens *), .app-menu-host *) {
   background: transparent;
   color: var(--teal);
 }
 
-button.danger:where(:not(.shared-screens *)) {
+button.danger:where(:not(.shared-screens *), .app-menu-host *) {
   background: var(--red-wash);
   border-color: var(--red);
   color: var(--red);
 }
 
-button:disabled:where(:not(.shared-screens *)) {
+button:disabled:where(:not(.shared-screens *), .app-menu-host *) {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-input:where(:not(.shared-screens *)),
-select:where(:not(.shared-screens *)),
-textarea:where(:not(.shared-screens *)) {
+input:where(:not(.shared-screens *), .app-menu-host *),
+select:where(:not(.shared-screens *), .app-menu-host *),
+textarea:where(:not(.shared-screens *), .app-menu-host *) {
   font: inherit;
   color: inherit;
   background: var(--surface);
@@ -94,11 +94,11 @@ textarea:where(:not(.shared-screens *)) {
   width: 100%;
 }
 
-textarea:where(:not(.shared-screens *)) {
+textarea:where(:not(.shared-screens *), .app-menu-host *) {
   min-height: 12rem;
 }
 
-label:where(:not(.shared-screens *)) {
+label:where(:not(.shared-screens *), .app-menu-host *) {
   display: block;
   font-weight: 600;
   margin: 0.75rem 0 0.25rem;
@@ -387,12 +387,6 @@ label:where(:not(.shared-screens *)) {
     max-height: calc(100dvh - 4rem);
     overflow-y: auto;
   }
-
-  /* Room for the round button at the end of the screens' first row. */
-  .shell:has(.account-menu-compact) .side-rail,
-  .shell:has(.account-menu-compact) .home-location {
-    padding-right: 3.25rem;
-  }
 }
 
 /* The credits pill's short form, such as "0 / 3", shown on phones only. */
@@ -483,7 +477,7 @@ label:where(:not(.shared-screens *)) {
 }
 
 /* A destructive action as one quiet line; its warning and confirm open in a dialog. */
-button.danger-link:where(:not(.shared-screens *)) {
+button.danger-link:where(:not(.shared-screens *), .app-menu-host *) {
   justify-self: start;
   background: transparent;
   border-color: transparent;
@@ -492,12 +486,12 @@ button.danger-link:where(:not(.shared-screens *)) {
   text-align: start;
 }
 
-button.danger-link:where(:not(.shared-screens *)):hover {
+button.danger-link:where(:not(.shared-screens *), .app-menu-host *):hover {
   text-decoration: underline;
 }
 
 /* A secondary choice as a quiet text link, so the screen's main button stands alone. */
-button.link:where(:not(.shared-screens *)) {
+button.link:where(:not(.shared-screens *), .app-menu-host *) {
   justify-self: start;
   background: transparent;
   border-color: transparent;
@@ -542,7 +536,11 @@ button.link:where(:not(.shared-screens *)) {
   font-size: 0.8125rem;
 }
 
-/* The header's Help menu: quick help, the guide, About, feedback and the legal pages. */
+.account-menu-legal a {
+  color: var(--text-2);
+}
+
+/* The Help menu: quick help, the guide, About, feedback and the legal pages. */
 .help-menu {
   position: relative;
 }
@@ -738,7 +736,7 @@ a.help-menu-item[target="_blank"]::after {
   border-bottom: 1px solid var(--red-line);
 }
 
-.panel:where(:not(.shared-screens *)) {
+.panel:where(:not(.shared-screens *), .app-menu-host *) {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -746,7 +744,7 @@ a.help-menu-item[target="_blank"]::after {
   margin-bottom: 1rem;
 }
 
-.panel h2:where(:not(.shared-screens *)) {
+.panel h2:where(:not(.shared-screens *), .app-menu-host *) {
   margin-top: 0;
   font-size: 1.1rem;
 }
@@ -760,25 +758,25 @@ a.help-menu-item[target="_blank"]::after {
 
 /* Scoped like the other element rules: a shared screen's fieldset keeps its own display, so
    its `hidden` attribute still hides it (#1927). */
-fieldset:where(:not(.shared-screens *)) {
+fieldset:where(:not(.shared-screens *), .app-menu-host *) {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   display: grid;
   gap: 0.5rem;
 }
 
-label.check:where(:not(.shared-screens *)) {
+label.check:where(:not(.shared-screens *), .app-menu-host *) {
   display: flex;
   gap: 0.5rem;
   align-items: center;
   font-weight: normal;
 }
 
-label.check input:where(:not(.shared-screens *)) {
+label.check input:where(:not(.shared-screens *), .app-menu-host *) {
   width: auto;
 }
 
-textarea.short:where(:not(.shared-screens *)) {
+textarea.short:where(:not(.shared-screens *), .app-menu-host *) {
   min-height: 5rem;
 }
 
@@ -1284,7 +1282,7 @@ form button[type="submit"]:where(:not(.button)) {
   padding-inline-start: var(--space-4);
 }
 
-button.small:where(:not(.shared-screens *)) {
+button.small:where(:not(.shared-screens *), .app-menu-host *) {
   font-size: 0.85rem;
   padding: 0.15rem 0.6rem;
 }
@@ -1861,16 +1859,6 @@ button.small:where(:not(.shared-screens *)) {
     width: auto;
   }
 
-  /* The Home header: the title and the toolbar stack instead of running off the edge. */
-  .shared-screens .home-header {
-    flex-wrap: wrap;
-  }
-
-  .shared-screens .home-header-actions {
-    flex: 1 1 100%;
-    justify-content: flex-start;
-  }
-
   .buy-credits-packs {
     right: auto;
     left: 0;
@@ -2294,4 +2282,141 @@ button.small:where(:not(.shared-screens *)) {
   background: var(--amber-wash);
   font-size: var(--text-xs);
   font-weight: 600;
+}
+
+/* The app's menu starts at the window's edge, so the shell gives up its side margins. */
+.shell:has(.app-with-menu):not(:has(.shell-screens[hidden], .records-screens[hidden])) {
+  max-width: none;
+  padding-inline: 0;
+}
+
+/* The shell's entries at the foot of the app's menu: credits, Help and the account, one per row.
+   Their menus open upward, over the page. */
+.app-menu-host > *,
+.app-menu-host .button {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.app-menu-host .credit-balance {
+  display: grid;
+}
+
+.app-menu-host .credit-chip {
+  min-width: 0;
+}
+
+.app-menu-host .button-toolbar {
+  justify-content: flex-start;
+  min-height: 40px;
+}
+
+.app-menu-host .help-button {
+  width: 100%;
+  border-color: transparent;
+  padding-inline: 0.75rem;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-2);
+}
+
+.app-menu-host .help-button:hover {
+  background: var(--surface-3);
+}
+
+.app-menu-host .help-button::after,
+.app-menu-host .account-menu > summary::after {
+  margin-left: auto;
+}
+
+.app-menu-host .account-menu > summary {
+  display: flex;
+  max-width: 100%;
+  border-color: transparent;
+  border-radius: var(--radius);
+  padding: 0.375rem;
+  background: transparent;
+}
+
+.app-menu-host .account-menu > summary:hover {
+  background: var(--surface-3);
+}
+
+.app-menu-host .account-avatar {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  font-size: 0.875rem;
+}
+
+.app-menu-host .account-name {
+  min-width: 0;
+  font-weight: 500;
+}
+
+.app-menu .app-menu-host :is(.account-menu-body, .help-menu-body, .buy-credits-packs) {
+  top: auto;
+  right: auto;
+  bottom: calc(100% + 0.375rem);
+  left: 0;
+}
+
+/* On the icon rail each entry keeps its shortest form. */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .app-menu .app-menu-host .account-name,
+  .app-menu .app-menu-host summary::after,
+  .app-menu .app-menu-host .credit-chip-full {
+    display: none;
+  }
+
+  .app-menu .app-menu-host .credit-chip-short {
+    display: inline;
+  }
+
+  .app-menu .app-menu-host .help-button {
+    justify-content: center;
+    gap: 0.25rem;
+    padding-inline: 0.25rem;
+    white-space: normal;
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1440px) {
+  .app-menu-tight .app-menu-host .account-name,
+  .app-menu-tight .app-menu-host summary::after,
+  .app-menu-tight .app-menu-host .credit-chip-full {
+    display: none;
+  }
+
+  .app-menu-tight .app-menu-host .credit-chip-short {
+    display: inline;
+  }
+
+  .app-menu-tight .app-menu-host .help-button {
+    justify-content: center;
+    gap: 0.25rem;
+    padding-inline: 0.25rem;
+    white-space: normal;
+  }
+}
+
+/* Under More on a phone, a menu unfolds in place. */
+.app-tab-more :is(.account-menu-body, .help-menu-body, .buy-credits-packs) {
+  position: static;
+  width: auto;
+  max-width: none;
+  margin-top: 0.375rem;
+  box-shadow: none;
+}
+
+/* More has the room for the balance in words. */
+.app-tab-more .credit-chip-full {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+
+.app-tab-more .credit-chip-short {
+  display: none;
 }

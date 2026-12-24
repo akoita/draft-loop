@@ -78,7 +78,12 @@ export function AccountMenu({
             <span className="sr-only">{t`Account menu: ${label}`}</span>
           </>
         ) : (
-          <span className="account-name">{label}</span>
+          <>
+            <span className="account-avatar" aria-hidden="true">
+              {accountInitial(me)}
+            </span>
+            <span className="account-name">{label}</span>
+          </>
         )}
         {onOperator !== undefined && canOperate(me) && newNotes !== undefined && newNotes > 0 ? (
           <span className="operator-count" aria-hidden="true">

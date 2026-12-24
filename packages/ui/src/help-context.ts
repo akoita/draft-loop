@@ -6,7 +6,7 @@ import type { NextStepStage } from "./next-step.js";
 /**
  * Which guide section fits what the person is doing now (#3227), so Quick help opens on it
  * instead of at the top. Screens claim a section while they are shown; the newest claim wins and
- * an unmounted screen gives its claim back. The header's Help menu sits outside the screens, so
+ * an unmounted screen gives its claim back. The menu's Help entry sits outside the screens, so
  * this is a small shared store rather than React context.
  */
 const claims: { readonly token: symbol; readonly section: HelpSectionId }[] = [];

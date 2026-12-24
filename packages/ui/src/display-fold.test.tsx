@@ -89,12 +89,11 @@ describe("Home once every Getting started step is done", () => {
     );
     expect(guided).toContain('<p class="screen-hint">');
     expect(guided).toContain("The CV is downloaded. Select New application for your next job.");
-    expect(
-      withMode("standard", <GettingStarted inputs={onboarded} actions={actions} />, true),
-    ).toBe("");
-    expect(withMode("everything", <GettingStarted inputs={onboarded} actions={actions} />)).toBe(
-      "",
-    );
+    for (const mode of ["standard", "everything"] as const) {
+      const html = withMode(mode, <GettingStarted inputs={onboarded} actions={actions} />, true);
+      expect(html).toContain("Ready for your next job");
+      expect(html).not.toContain("screen-hint");
+    }
   });
 });
 

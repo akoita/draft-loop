@@ -8,8 +8,10 @@ import {
   noticesToShow,
   withNotices,
 } from "./activity-notices-model.js";
+import { AppMenu } from "./app-menu.js";
 import { pageOutOfSight, sendBrowserNotices, useBrowserNotices } from "./browser-notices.js";
 import type { FindingsReportFormat } from "./findings-report-contract.js";
+import { ThemeSetting } from "./theme-setting.js";
 // English is active before the first render; a host may switch it with ScreensI18nProvider.
 import "./i18n.js";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -43,15 +45,17 @@ import { CareerEvidencePage, CareerProfilePage } from "./career-pages.js";
 import { CompactHistoryAction } from "./compact-history.js";
 import { countedNouns } from "./counted-nouns.js";
 import { DisplaySetting } from "./display-preference.js";
-import { HomeScreen, WorkspaceBackButton } from "./home.js";
+import { HomeScreen, type HomeSection, WorkspaceBackButton } from "./home.js";
 import {
   applicationRunToOpen,
+  applicationsView,
   applicationView,
   evidenceView,
   type HomeActivity,
   homeActionsBlockedReason,
   homeView,
   profileView,
+  settingsView,
   type WorkspaceView,
 } from "./home-model.js";
 import { HostApplicationPanel, HostWorkspaceSettings } from "./host-panels.js";
@@ -965,8 +969,8 @@ export function App({
   /** The page the first workspace opens on, such as Career evidence from a shared link. */
   readonly startView?: WorkspaceView;
   /**
-   * The host's own header actions, such as the web's sign-out, drawn where each screen's header
-   * puts its workspace actions, before Close workspace.
+   * The host's own entries, such as credits, Help and the account, drawn at the foot of the menu
+   * and under More on a phone.
    */
   readonly hostActions?: ReactNode;
 }) {
@@ -990,6 +994,13 @@ export function App({
   const navigationRef = useRef(navigation);
   navigationRef.current = navigation;
   const view = navigation.view;
+  // Home, Applications and Settings are one kept page: they read the same workspace data. Behind
+  // another page it stays on the one last shown, so returning finds it as it was left.
+  const homeSectionRef = useRef<HomeSection>("home");
+  if (view.kind === "home" || view.kind === "applications" || view.kind === "settings") {
+    homeSectionRef.current = view.kind;
+  }
+  const homeSection = homeSectionRef.current;
   const openPage = (to: WorkspaceView) => setNavigation((current) => navigateTo(current, to));
   const [loadedApplicationId, setLoadedApplicationId] = useState<string | null>(null);
   // Each application's own model pair, as last read; `null` while it uses the workspace's.
@@ -1680,6 +1691,8 @@ export function App({
     openPage(to);
   };
   const goHome = () => leaveFor(homeView);
+  const openApplicationsScreen = () => leaveFor(applicationsView);
+  const openSettingsScreen = () => leaveFor(settingsView);
   const openProfileScreen = () => {
     setLedgerNearText(null);
     leaveFor(profileView);
@@ -2367,7 +2380,7 @@ export function App({
     <WorkspaceTitle key={state.workspaceId} name={state.workspaceName ?? state.workspaceId} />
   );
 
-  const modelSettingsButton =
+  const modelSettingsButtonNamed = (label: string) =>
     activePort.configureModels === undefined ? undefined : (
       <button
         className="button button-toolbar"
@@ -2377,9 +2390,11 @@ export function App({
         onClick={openModelSettings}
       >
         <ModelsIcon />
-        {t`Settings`}
+        {label}
       </button>
     );
+
+  const modelSettingsButton = modelSettingsButtonNamed(t`Settings`);
 
   const writingPolicyNode =
     activePort.readWritingPolicy === undefined ||
@@ -2411,7 +2426,9 @@ export function App({
       />
     );
 
-  const workspaceNavigationNode = hostActions;
+  // The menu holds the host's actions; a host without Home has no menu, so its header keeps them.
+  const workspaceNavigationNode =
+    activePort.listApplications === undefined ? hostActions : undefined;
 
   const knowledgePanelFor = (embedded: boolean) => (
     <KnowledgeWorkspace
@@ -2748,7 +2765,7 @@ export function App({
                 disabled={modelSettingsDisabled}
                 onManageEvidence={openEvidenceScreen}
                 onManageProfile={openProfileScreen}
-                onOpenSettings={goHome}
+                onOpenSettings={openSettingsScreen}
               />
             ),
           }
@@ -2763,7 +2780,7 @@ export function App({
   const flowStepHandlers: Partial<Record<CareerFlowStep, () => void>> = {
     evidence: openEvidenceScreen,
     ...(profileCapabilities === null ? {} : { profile: openProfileScreen }),
-    applications: goHome,
+    applications: openApplicationsScreen,
   };
   const reviewRunning = state.execution.status === "running";
   const homeActivity: HomeActivity =
@@ -2777,12 +2794,12 @@ export function App({
   if (navigation.visited.includes("home")) {
     pages.push({
       key: "home",
-      active: view.kind === "home",
+      active: view.kind === homeSection,
       node: (
         <HomeScreen
           workspaceId={state.workspaceId}
+          section={homeSection}
           workspaceTitle={workspaceTitleNode}
-          workspaceNavigation={workspaceNavigationNode}
           profileCapabilities={activePort}
           evidenceCapabilities={activePort}
           evidenceRevision={knowledgeRevision}
@@ -2796,6 +2813,7 @@ export function App({
           runningApplicationId={reviewRunning ? loadedApplicationId : null}
           onApplicationCreated={openApplication}
           onOpenApplication={openApplication}
+          onOpenApplications={openApplicationsScreen}
           onApplicationRenamed={onApplicationRenamed}
           onManageProfile={openProfileScreen}
           onManageEvidence={openEvidenceScreen}
@@ -2812,10 +2830,11 @@ export function App({
                 profileWarning={modelProfileWarningText}
               />
               <div className="home-settings-actions">
-                {modelSettingsButton}
+                {modelSettingsButtonNamed(t`Change models`)}
                 {writingPolicyNode}
               </div>
               <DisplaySetting />
+              <ThemeSetting />
               <ScreenLanguageSetting />
               <HostWorkspaceSettings openEvidence={openEvidenceScreen} />
               {activePort.compactHistory === undefined ? null : (
@@ -2847,10 +2866,11 @@ export function App({
       node: (
         <CareerEvidencePage
           workspaceTitle={workspaceTitleNode}
-          workspaceNavigation={workspaceNavigationNode}
           errorMessage={importError}
           back={pageBack}
           onOpenStep={flowStepHandlers}
+          onOpenHome={goHome}
+          onOpenSettings={openSettingsScreen}
           revision={knowledgeRevision}
           onEvidenceChanged={() =>
             void onKnowledgeSelectionSaved(state.workspaceId, workspaceGeneration).catch(
@@ -2897,10 +2917,10 @@ export function App({
       node: (
         <CareerProfilePage
           workspaceTitle={workspaceTitleNode}
-          workspaceNavigation={workspaceNavigationNode}
           errorMessage={importError}
           back={pageBack}
           onOpenStep={flowStepHandlers}
+          onOpenHome={goHome}
           workflow={profilePanel}
         />
       ),
@@ -2967,17 +2987,34 @@ export function App({
         onOpen={openActivityNotice}
         onDismiss={dismissActivityNotice}
       />
-      {modelEditorScreen}
-      {[...pages]
-        .sort((left, right) => Number(right.active) - Number(left.active))
-        .map((page) => (
-          <KeptPage
-            key={`${state.workspaceId}:${workspaceGeneration}:${page.key}`}
-            active={page.active && modelEditorScreen === null}
-          >
-            {page.node}
-          </KeptPage>
-        ))}
+      <div className="app-with-menu">
+        {modelEditorScreen !== null ? null : (
+          <AppMenu
+            view={view}
+            onOpen={{
+              home: goHome,
+              evidence: openEvidenceScreen,
+              ...(profileCapabilities === null ? {} : { profile: openProfileScreen }),
+              applications: openApplicationsScreen,
+              settings: openSettingsScreen,
+            }}
+            hostActions={hostActions}
+          />
+        )}
+        <div className="app-pages">
+          {modelEditorScreen}
+          {[...pages]
+            .sort((left, right) => Number(right.active) - Number(left.active))
+            .map((page) => (
+              <KeptPage
+                key={`${state.workspaceId}:${workspaceGeneration}:${page.key}`}
+                active={page.active && modelEditorScreen === null}
+              >
+                {page.node}
+              </KeptPage>
+            ))}
+        </div>
+      </div>
     </>
   );
 }

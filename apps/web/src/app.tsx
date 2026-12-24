@@ -186,25 +186,26 @@ export function Shell({
     return browserEvery(SERVICE_DOWN_RECHECK_MS, () => readHealth.current());
   }, [health]);
 
+  // Send feedback sits in the Help menu, in sign-in mode only (#2828).
+  const help = <WebHelpMenu client={client} mode={mode} release={serverRelease} />;
   const common = (
     <>
       <ServiceStatus health={health} />
       <ScreenLanguageMenu />
-      {/* Send feedback sits in the Help menu, in sign-in mode only (#2828). */}
-      <WebHelpMenu client={client} mode={mode} release={serverRelease} />
+      {help}
     </>
   );
   // Sign-in mode signs out from the account menu, which also says who is signed in. The owner
   // token reaches the operator routes, so owner-token mode offers the operator page here.
   const actions = (
     <>
-      {common}
+      {help}
       <OperatorButton onOpen={openOperator} />
       <SignOutButton onSignOut={onSignOut} />
     </>
   );
-  // The page opens on the shared screens' own header, as on the desktop: the shell's actions sit
-  // in it. Sign-in mode lists the records above the screens, so its actions stay at the top.
+  // Over an open record the shell's actions sit at the foot of the app's menu, where Settings holds
+  // the language and the strip above says when the service is down. Before that they stay on top.
   return (
     <DisplayPreferenceProvider value={display}>
       <div className="shell">
@@ -219,6 +220,7 @@ export function Shell({
                 client={client}
                 memory={memory}
                 shellActions={common}
+                menuActions={help}
                 onSignOut={onSignOut}
                 {...(onAccountDeleted === undefined ? {} : { onAccountDeleted })}
                 {...(signInSecurity === undefined ? {} : { signInSecurity })}
@@ -297,6 +299,7 @@ export function RecordScreens({
       <RecordContext.Provider value={recordId}>
         <PageActions>
           <HeaderThemeToggle />
+          <ScreenLanguageMenu />
         </PageActions>
         <WorkspaceStep client={client} onWorkspace={onWorkspace} automatic={automaticSetup} />
       </RecordContext.Provider>

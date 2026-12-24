@@ -17,7 +17,7 @@ export interface HostPanels {
   /**
    * Shown below the Career evidence page's knowledge panel. `revision` changes whenever the page
    * changes the knowledge selection or adds files, so the panel can read its data again.
-   * `openHome` opens Home, where Settings are, when the screens offer it.
+   * `openSettings` opens Settings, when the screens offer it.
    */
   readonly evidenceAfter?: (context: EvidenceAfterContext) => ReactNode;
   /**
@@ -54,7 +54,7 @@ export interface HostPanels {
 /** What the host's panel below the Career evidence page's knowledge panel is given. */
 export interface EvidenceAfterContext {
   readonly revision: number;
-  readonly openHome?: (() => void) | undefined;
+  readonly openSettings?: (() => void) | undefined;
   /** Tells the screens the panel changed the knowledge selection or its files, to read again. */
   readonly onChanged?: (() => void) | undefined;
 }

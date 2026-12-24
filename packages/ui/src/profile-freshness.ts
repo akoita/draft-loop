@@ -60,18 +60,8 @@ export function profileFreshnessPresentation(
   profile: HomeProfileStatus,
   freshness: ProfileFreshnessResult | undefined,
 ): ProfileFreshnessPresentation | undefined {
-  switch (profile.kind) {
-    // The card's own button already says Generate or Review here, so no inline action.
-    case "none":
-      return { tone: "attention", text: t`Not generated yet` };
-    case "draft":
-      return { tone: "attention", text: t`Draft version ${profile.version} awaiting your review` };
-    case "reviewed":
-      break;
-    default:
-      return undefined;
-  }
-  if (freshness === undefined) return undefined;
+  // Before the first review, the profile's own state and button on Home say what to do.
+  if (profile.kind !== "reviewed" || freshness === undefined) return undefined;
   switch (freshness.state) {
     case "up-to-date":
       return { tone: "ready", text: t`Up to date with your career evidence` };

@@ -2,7 +2,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import type { ApplicationSummaryView } from "./application-contract.js";
 import type { CareerEvidenceStatus } from "./career-evidence.js";
-import { careerEvidenceCardSubtitle, careerProfileCardSubtitle } from "./career-flow.js";
 import { HomeView, type HomeViewProps, WorkspaceLocation } from "./home.js";
 import type { HomeProfileStatus } from "./home-model.js";
 import { activateScreenLocale } from "./i18n.js";
@@ -44,7 +43,6 @@ function render(overrides: Partial<HomeViewProps> = {}, canCreate = true): strin
   return renderToStaticMarkup(
     <HomeView
       workspaceTitle={<h1>Job search 2026</h1>}
-      workspaceNavigation={<button type="button">Close workspace</button>}
       profile={{ kind: "reviewed", version: 2 }}
       evidence={selectedEvidence}
       legacyEvidenceSourceCount={0}
@@ -52,6 +50,7 @@ function render(overrides: Partial<HomeViewProps> = {}, canCreate = true): strin
       now={now}
       {...(canCreate ? { onNewApplication: () => undefined } : {})}
       onOpenApplication={() => undefined}
+      onOpenApplications={() => undefined}
       onManageProfile={() => undefined}
       onManageEvidence={() => undefined}
       {...overrides}
@@ -67,9 +66,8 @@ describe("Home dashboard", () => {
       expect(html).toMatch(new RegExp(`<h2[^>]*>${heading}</h2>`, "u"));
     }
     for (const step of ["Career evidence", "Career profile"]) {
-      expect(html).toMatch(new RegExp(`<h3[^>]*>(<span[^>]*>\\d</span>)${step}</h3>`, "u"));
+      expect(html).toMatch(new RegExp(`<h3[^>]*>${step}</h3>`, "u"));
     }
-    expect(html).toContain("Close workspace");
     expect(html).toContain("New application");
   });
 
@@ -96,26 +94,6 @@ describe("Home dashboard", () => {
     expect(html).toContain("Add or manage documents");
   });
 
-  it("gives each card a one-line subtitle that matches its page intro", () => {
-    const html = render();
-    expect(html).toContain(`<p class="home-card-subtitle">${careerProfileCardSubtitle()}</p>`);
-    expect(html).toContain(`<p class="home-card-subtitle">${careerEvidenceCardSubtitle()}</p>`);
-    expect(html).toContain("What you give");
-    expect(html).toContain("What Redakloop builds, you check");
-  });
-
-  it("shows evidence and profile as two numbered steps joined by an arrow", () => {
-    const html = render();
-    expect(html).toContain('aria-labelledby="home-career-title"');
-    expect(html).not.toContain('aria-label="Career flow"');
-    const evidence = html.indexOf('id="home-evidence-title"');
-    const arrow = html.indexOf("career-panel-arrow");
-    const profile = html.indexOf('id="home-profile-title"');
-    expect(evidence).toBeGreaterThan(-1);
-    expect(arrow).toBeGreaterThan(evidence);
-    expect(profile).toBeGreaterThan(arrow);
-  });
-
   it("disables the Career profile step's action when the host has no profile workflow", () => {
     const html = render({ profile: { kind: "unsupported" } });
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Open profile<\/button>/u);
@@ -129,7 +107,7 @@ describe("Home dashboard", () => {
   });
 
   it("shows only the default application with a hint to start another", () => {
-    const html = render();
+    const html = render({ section: "applications" });
     expect(html).toContain("Staff Platform Engineer");
     expect(html).toContain("Original workspace job");
     expect(html).toContain("No runs yet");
@@ -138,13 +116,17 @@ describe("Home dashboard", () => {
 
   it("leaves out the original application while it has no job text and no runs", () => {
     const empty = application({ name: "Default application", jobMissing: true });
-    const html = render({ applications: { status: "ready", applications: [empty] } });
+    const html = render({
+      section: "applications",
+      applications: { status: "ready", applications: [empty] },
+    });
     expect(html).not.toContain("Original workspace job");
     expect(html).not.toContain('class="application-card"');
     expect(html).toContain("No applications yet.");
     expect(html).not.toContain("Applying for another role?");
 
     const withOwn = render({
+      section: "applications",
       applications: {
         status: "ready",
         applications: [empty, application({ id: "app-2", name: "Acme", isDefault: false })],
@@ -155,8 +137,9 @@ describe("Home dashboard", () => {
   });
 
   it("keeps the original application once it has a job or a run", () => {
-    const withJob = render();
+    const withJob = render({ section: "applications" });
     const withRun = render({
+      section: "applications",
       applications: {
         status: "ready",
         applications: [application({ jobMissing: true, runCount: 1, latestRunId: "run-1" })],
@@ -170,6 +153,7 @@ describe("Home dashboard", () => {
 
   it("lists several applications by latest activity with status, activity and run count", () => {
     const html = render({
+      section: "applications",
       applications: {
         status: "ready",
         applications: [
@@ -194,16 +178,16 @@ describe("Home dashboard", () => {
   });
 
   it("makes each application card a button named after the application", () => {
-    const html = render();
+    const html = render({ section: "applications" });
     expect(html).toMatch(
       /<h3><button class="application-card-open" type="button"[^>]*>Staff Platform Engineer<\/button><\/h3>/u,
     );
   });
 
   it("gives each application card a visible Open button (#1832)", () => {
-    const html = render();
+    const html = render({ section: "applications" });
     expect(html).toMatch(
-      /<button class="button button-primary" type="button" aria-label="Open Staff Platform Engineer">Open<\/button>/u,
+      /<button class="button button-outline" type="button" aria-label="Open Staff Platform Engineer">Open<\/button>/u,
     );
     expect((html.match(/>Open<\/button>/gu) ?? []).length).toBe(
       (html.match(/class="application-card"/gu) ?? []).length,
@@ -272,37 +256,39 @@ describe("Home dashboard", () => {
     expect(render(archive)).not.toMatch(/<button[^>]*disabled=""[^>]*aria-label="Archive [^"]*"/u);
   });
 
-  it("renders the workspace settings section only when it has content", () => {
-    expect(render()).not.toContain("Settings");
-    const html = render({ settings: <button type="button">Settings</button> });
-    expect(html).toMatch(/<h2[^>]*>Settings<\/h2>/u);
-    expect(html).toContain("Settings");
+  it("keeps the settings on their own page, away from Home", () => {
+    const settings = <button type="button">Edit policy</button>;
+    expect(render({ settings })).not.toContain("Edit policy");
+    const html = render({ settings, section: "settings" });
+    expect(html).toContain("<h1>Settings</h1>");
+    expect(html).toContain("Edit policy");
+    expect(html).not.toContain("Career evidence");
+    expect(html).not.toContain("New application");
   });
 
-  it("keeps a header button to Settings, which a long list pushes far down", () => {
-    expect(render()).not.toContain(
-      '<button class="button button-outline" type="button">Settings</button>',
+  it("lists the five latest applications and links to all of them", () => {
+    const applications = Array.from({ length: 6 }, (_, index) =>
+      application({
+        id: `application-${index}`,
+        name: `Job ${index}`,
+        updatedAt: `2026-10-0${index + 1}T10:00:00.000Z`,
+      }),
     );
-    const html = render({ settings: <button type="button">Settings</button> });
-    const header = html.slice(
-      html.indexOf('class="home-header-actions"'),
-      html.indexOf("</header>"),
-    );
-    expect(header).toContain(">Settings</button>");
-    expect(html).toContain(
-      '<section id="home-settings" class="panel home-settings" aria-labelledby="home-settings-title" tabindex="-1">',
-    );
-  });
+    const html = render({ applications: { status: "ready", applications } });
+    expect(html).toContain('aria-label="Open Job 5"');
+    expect(html).toContain('aria-label="Open Job 1"');
+    expect(html).not.toContain('aria-label="Open Job 0"');
+    expect(html).toContain(">Show all applications</button>");
+    expect(render()).not.toContain("Show all applications");
 
-  it("puts the theme control in the header, before the workspace actions", () => {
-    const html = render();
-    const header = html.slice(
-      html.indexOf('class="home-header-actions"'),
-      html.indexOf("</header>"),
-    );
-    expect(header).toContain('class="button button-toolbar header-theme-toggle"');
-    expect(header).toContain("Theme: ");
-    expect(header.indexOf("header-theme-toggle")).toBeLessThan(header.indexOf("Close workspace"));
+    const all = render({
+      applications: { status: "ready", applications },
+      section: "applications",
+    });
+    expect(all).toContain("<h1>Applications</h1>");
+    expect(all).toContain("Job 0");
+    expect(all).not.toContain("Career evidence");
+    expect(all).not.toContain("Show all applications");
   });
 
   it("shows an error banner as an alert", () => {

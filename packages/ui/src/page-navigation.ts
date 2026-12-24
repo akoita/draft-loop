@@ -59,6 +59,10 @@ export function pageLabel(view: WorkspaceView): string {
   switch (view.kind) {
     case "home":
       return t`Home`;
+    case "applications":
+      return t`Applications`;
+    case "settings":
+      return t`Settings`;
     case "evidence":
       return t`Career evidence`;
     case "profile":

@@ -1515,6 +1515,7 @@ msgid "Add a CV or other documents in Career evidence, or tell your story in a c
 msgstr "Add a CV or other documents in Career evidence, or tell your story in a conversation."
 
 #: packages/ui/src/getting-started.tsx
+#: packages/ui/src/next-step-card.tsx
 msgid "Add a CV or other documents, or tell your story in a conversation."
 msgstr "Add a CV or other documents, or tell your story in a conversation."
 
@@ -1605,6 +1606,7 @@ msgid "Add the job description from a file or a public URL, then extract and rev
 msgstr "Add the job description from a file or a public URL, then extract and review its requirements."
 
 #: packages/ui/src/getting-started.tsx
+#: packages/ui/src/next-step-card.tsx
 msgid "Add the job you want"
 msgstr "Add the job you want"
 
@@ -1927,9 +1929,11 @@ msgid "Application: {applicationName}"
 msgstr "Application: {applicationName}"
 
 #: apps/mobile/src/applications-screen.tsx
+#: packages/ui/src/app-menu.tsx
 #: packages/ui/src/career-flow.tsx
 #: packages/ui/src/career-page-tabs.tsx
 #: packages/ui/src/home.tsx
+#: packages/ui/src/page-navigation.ts
 msgid "Applications"
 msgstr "Applications"
 
@@ -2408,10 +2412,6 @@ msgstr "Browser notifications in the background"
 msgid "Build the profile from my career evidence with local fixtures. Nothing is sent to a provider."
 msgstr "Build the profile from my career evidence with local fixtures. Nothing is sent to a provider."
 
-#: packages/ui/src/career-panel.tsx
-msgid "builds"
-msgstr "builds"
-
 #: apps/web/src/credits.tsx
 msgid "Buy credits"
 msgstr "Buy credits"
@@ -2510,6 +2510,11 @@ msgstr "Cannot spend"
 msgid "Cards"
 msgstr "Cards"
 
+#: packages/ui/src/app-menu.tsx
+msgid "Career"
+msgstr "Career"
+
+#: packages/ui/src/app-menu.tsx
 #: packages/ui/src/career-evidence.ts
 #: packages/ui/src/career-flow.tsx
 #: packages/ui/src/career-page-tabs.tsx
@@ -2546,6 +2551,7 @@ msgstr "Career flow"
 msgid "Career interview"
 msgstr "Career interview"
 
+#: packages/ui/src/app-menu.tsx
 #: packages/ui/src/career-flow.tsx
 #: packages/ui/src/career-page-tabs.tsx
 #: packages/ui/src/career-pages.tsx
@@ -2584,6 +2590,10 @@ msgstr "Change in Settings"
 #: packages/ui/src/connected-agents.tsx
 msgid "Change limit"
 msgstr "Change limit"
+
+#: packages/ui/src/app.tsx
+msgid "Change models"
+msgstr "Change models"
 
 #: packages/ui/src/app.tsx
 msgid "Change models for new runs"
@@ -2659,6 +2669,7 @@ msgid "Check what the run will use. No provider call is made until you start."
 msgstr "Check what the run will use. No provider call is made until you start."
 
 #: packages/ui/src/getting-started.tsx
+#: packages/ui/src/next-step-card.tsx
 msgid "Check what we found"
 msgstr "Check what we found"
 
@@ -3891,7 +3902,6 @@ msgid "Draft v{0}, not approved. Run {runId}, copied at {madeAt}."
 msgstr "Draft v{0}, not approved. Run {runId}, copied at {madeAt}."
 
 #. placeholder {0}: freshness.version ?? profile.version
-#. placeholder {0}: profile.version
 #: packages/ui/src/profile-freshness.ts
 msgid "Draft version {0} awaiting your review"
 msgstr "Draft version {0} awaiting your review"
@@ -4177,6 +4187,10 @@ msgstr "Estimated public API cost"
 #: packages/ui/src/home.tsx
 msgid "Every application is archived. Start a new application, or restore one below."
 msgstr "Every application is archived. Start a new application, or restore one below."
+
+#: packages/ui/src/home.tsx
+msgid "Every application is archived. Start a new application, or restore one from the full list."
+msgstr "Every application is archived. Start a new application, or restore one from the full list."
 
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "Every claim matches an approved fact."
@@ -4948,6 +4962,7 @@ msgstr "GLM-5.3 Flash"
 
 #: packages/ui/src/career-signposts.tsx
 #: packages/ui/src/getting-started.tsx
+#: packages/ui/src/next-step-card.tsx
 msgid "Go to Career evidence"
 msgstr "Go to Career evidence"
 
@@ -5117,8 +5132,8 @@ msgstr "History ({0})"
 msgid "History:"
 msgstr "History:"
 
+#: packages/ui/src/app-menu.tsx
 #: packages/ui/src/app.tsx
-#: packages/ui/src/home.tsx
 #: packages/ui/src/page-navigation.ts
 msgid "Home"
 msgstr "Home"
@@ -5998,6 +6013,10 @@ msgstr "Looking to add or replace a CV?"
 msgid "Low"
 msgstr "Low"
 
+#: packages/ui/src/app-menu.tsx
+msgid "Main menu"
+msgstr "Main menu"
+
 #: apps/web/src/service-notice-model.ts
 msgid "Maintenance is taking longer than planned. Changes are still paused and come back on their own; reading and downloading stay available."
 msgstr "Maintenance is taking longer than planned. Changes are still paused and come back on their own; reading and downloading stay available."
@@ -6276,6 +6295,7 @@ msgstr "Monthly limit in US dollars"
 msgid "Monthly spend limit in US dollars"
 msgstr "Monthly spend limit in US dollars"
 
+#: packages/ui/src/app-menu.tsx
 #: packages/ui/src/model-profile-picker.tsx
 msgid "More"
 msgstr "More"
@@ -6486,6 +6506,7 @@ msgstr "New"
 #: packages/ui/src/getting-started.tsx
 #: packages/ui/src/home.tsx
 #: packages/ui/src/new-application-form.tsx
+#: packages/ui/src/next-step-card.tsx
 #: packages/ui/src/simple-path-application.ts
 msgid "New application"
 msgstr "New application"
@@ -6505,10 +6526,6 @@ msgstr "New folder"
 #: packages/ui/src/home-folders.tsx
 msgid "New folder name"
 msgstr "New folder name"
-
-#: packages/ui/src/getting-started.tsx
-msgid "New here? A short step-by-step guide can show you what to do first."
-msgstr "New here? A short step-by-step guide can show you what to do first."
 
 #: packages/ui/src/knowledge.tsx
 msgid "New knowledge base"
@@ -6554,6 +6571,10 @@ msgstr "Next for you"
 #: packages/ui/src/run-stage-track.tsx
 msgid "Next round"
 msgstr "Next round"
+
+#: packages/ui/src/next-step-card.tsx
+msgid "Next step"
+msgstr "Next step"
 
 #: packages/ui/src/model-profile-picker.tsx
 msgid "Next-run model profiles"
@@ -7032,10 +7053,6 @@ msgstr "No such run."
 msgid "No such workspace."
 msgstr "No such workspace."
 
-#: packages/ui/src/getting-started.tsx
-msgid "No thanks"
-msgstr "No thanks"
-
 #: apps/web/src/operator-trace.tsx
 msgid "No trace for that run in that organisation."
 msgstr "No trace for that run in that organisation."
@@ -7124,10 +7141,6 @@ msgstr "Not found in the CV wording: "
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Not found in the job description"
 msgstr "Not found in the job description"
-
-#: packages/ui/src/profile-freshness.ts
-msgid "Not generated yet"
-msgstr "Not generated yet"
 
 #: packages/ui/src/run-requirement-evidence.tsx
 msgid "not graded"
@@ -7503,6 +7516,7 @@ msgstr "Open career evidence to choose or repair it."
 
 #: packages/ui/src/career-signposts.tsx
 #: packages/ui/src/getting-started.tsx
+#: packages/ui/src/next-step-card.tsx
 msgid "Open Career profile"
 msgstr "Open Career profile"
 
@@ -7559,6 +7573,7 @@ msgid "Open source"
 msgstr "Open source"
 
 #: packages/ui/src/getting-started.tsx
+#: packages/ui/src/next-step-card.tsx
 msgid "Open the application"
 msgstr "Open the application"
 
@@ -7845,6 +7860,7 @@ msgid "Paste the job description first."
 msgstr "Paste the job description first."
 
 #: packages/ui/src/getting-started.tsx
+#: packages/ui/src/next-step-card.tsx
 msgid "Paste the job description or its link."
 msgstr "Paste the job description or its link."
 
@@ -8343,6 +8359,7 @@ msgid "Read the facts in Career profile, then confirm or fix them."
 msgstr "Read the facts in Career profile, then confirm or fix them."
 
 #: packages/ui/src/getting-started.tsx
+#: packages/ui/src/next-step-card.tsx
 msgid "Read the facts taken from your documents, then confirm or fix them."
 msgstr "Read the facts taken from your documents, then confirm or fix them."
 
@@ -8453,6 +8470,10 @@ msgstr "Ready"
 #: packages/ui/src/review.tsx
 msgid "Ready for review"
 msgstr "Ready for review"
+
+#: packages/ui/src/next-step-card.tsx
+msgid "Ready for your next job"
+msgstr "Ready for your next job"
 
 #: packages/ui/src/set-aside-override.ts
 msgid "Ready to approve: the final checks fail only on the left-out content you set aside"
@@ -8573,6 +8594,7 @@ msgstr "Recruiters and AI-detection tools often spot a letter written entirely b
 #: apps/web/src/landing.tsx
 #: apps/web/src/oidc-sign-in.tsx
 #: apps/web/src/sign-in.tsx
+#: packages/ui/src/app-menu.tsx
 #: packages/ui/src/app.tsx
 msgid "Redakloop"
 msgstr "Redakloop"
@@ -9336,6 +9358,7 @@ msgid "Review work"
 msgstr "Review work"
 
 #: packages/ui/src/getting-started.tsx
+#: packages/ui/src/next-step-card.tsx
 msgid "Review your CV"
 msgstr "Review your CV"
 
@@ -10113,8 +10136,10 @@ msgstr "Set up a passkey or an authenticator app for the step after your passwor
 msgid "Set up the workspace's author and critic models first."
 msgstr "Set up the workspace's author and critic models first."
 
+#: packages/ui/src/app-menu.tsx
 #: packages/ui/src/app.tsx
 #: packages/ui/src/home.tsx
+#: packages/ui/src/page-navigation.ts
 msgid "Settings"
 msgstr "Settings"
 
@@ -10151,6 +10176,10 @@ msgstr "show all"
 msgid "Show all {total} accomplishments"
 msgstr "Show all {total} accomplishments"
 
+#: packages/ui/src/home.tsx
+msgid "Show all applications"
+msgstr "Show all applications"
+
 #: packages/ui/src/next-for-you.tsx
 msgid "Show all in Applications"
 msgstr "Show all in Applications"
@@ -10176,7 +10205,7 @@ msgstr "Show everything"
 msgid "Show invites"
 msgstr "Show invites"
 
-#: packages/ui/src/getting-started.tsx
+#: packages/ui/src/next-step-card.tsx
 msgid "Show me the steps"
 msgstr "Show me the steps"
 
@@ -10865,6 +10894,7 @@ msgid "Tell the people who run Redakloop what works, what breaks or what you mis
 msgstr "Tell the people who run Redakloop what works, what breaks or what you miss. Your note goes with the technical details listed under What we include, never your CV, job descriptions, page text or screenshots."
 
 #: packages/ui/src/getting-started.tsx
+#: packages/ui/src/next-step-card.tsx
 msgid "Tell us about your career"
 msgstr "Tell us about your career"
 
@@ -11286,10 +11316,6 @@ msgstr "The evidence kind could not be saved."
 #: packages/ui/src/cover-letter-help.tsx
 msgid "The facts and notes to write from. You write the letter."
 msgstr "The facts and notes to write from. You write the letter."
-
-#: packages/ui/src/career-flow.tsx
-msgid "The facts Redakloop extracts from your documents, each with its exact quote. You review them once; every application reuses them."
-msgstr "The facts Redakloop extracts from your documents, each with its exact quote. You review them once; every application reuses them."
 
 #: packages/ui/src/run-details.tsx
 msgid "The fallback critic comes from the author's company, so this review is not cross-company."
@@ -12031,6 +12057,10 @@ msgstr "The writing policy could not be saved."
 #: packages/ui/src/writing-policy-editor.tsx
 msgid "The writing policy is too large; use at most 64 KiB."
 msgstr "The writing policy is too large; use at most 64 KiB."
+
+#: packages/ui/src/theme-setting.tsx
+msgid "Theme"
+msgstr "Theme"
 
 #. placeholder {0}: themePreferenceLabel(preference)
 #. placeholder {1}: themePreferenceLabel(next)
@@ -13255,10 +13285,6 @@ msgstr "What members tell you, the beta's waitlist, its invites and a run's trac
 msgid "What now"
 msgstr "What now"
 
-#: packages/ui/src/career-flow.tsx
-msgid "What Redakloop builds, you check"
-msgstr "What Redakloop builds, you check"
-
 #: packages/ui/src/agent-setup.tsx
 msgid "What the agent may do"
 msgstr "What the agent may do"
@@ -13310,10 +13336,6 @@ msgstr "What you allowed when it signed in"
 #: packages/ui/src/profile-ledger.tsx
 msgid "What you did"
 msgstr "What you did"
-
-#: packages/ui/src/career-flow.tsx
-msgid "What you give"
-msgstr "What you give"
 
 #: packages/ui/src/career-interview-model.ts
 msgid "What you know how to do, and the tools you use."
@@ -13684,10 +13706,6 @@ msgstr "You disputed this finding"
 msgid "You get one email each time a CV run reaches the approval step, with a link to Redakloop and nothing from your documents."
 msgstr "You get one email each time a CV run reaches the approval step, with a link to Redakloop and nothing from your documents."
 
-#: packages/ui/src/career-flow.tsx
-msgid "You give the documents, Redakloop builds the facts, and every application reuses them."
-msgstr "You give the documents, Redakloop builds the facts, and every application reuses them."
-
 #: packages/ui/src/getting-started.tsx
 msgid "You have done every step. For your next job, start again at Add the job you want."
 msgstr "You have done every step. For your next job, start again at Add the job you want."
@@ -13888,10 +13906,6 @@ msgstr "Your documents don't show it yet."
 #: apps/web/src/records.tsx
 msgid "Your documents, applications and everything stored with them were deleted."
 msgstr "Your documents, applications and everything stored with them were deleted."
-
-#: packages/ui/src/career-flow.tsx
-msgid "Your documents: CVs, career-fact files, exports and links. Redakloop searches them and builds your profile from them."
-msgstr "Your documents: CVs, career-fact files, exports and links. Redakloop searches them and builds your profile from them."
 
 #. placeholder {0}: origin.round
 #: packages/ui/src/profile-fact-suggestions-model.ts

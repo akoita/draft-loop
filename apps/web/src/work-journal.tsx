@@ -29,7 +29,7 @@ export interface WorkJournalSectionProps {
   /** The record's selected knowledge bases, the first preselected; undefined until read. */
   readonly bases: readonly ApiSchemas["KnowledgeBase"][] | undefined;
   /** Opens Home, where Settings hold Agents; the link is absent without it. */
-  readonly openHome?: (() => void) | undefined;
+  readonly openSettings?: (() => void) | undefined;
 }
 
 /** What to tell the candidate when a work journal call is refused. */
@@ -39,7 +39,7 @@ export function workJournalProblem(error: unknown): string {
     : describeError(error);
 }
 
-export function WorkJournalSection({ client, bases, openHome }: WorkJournalSectionProps) {
+export function WorkJournalSection({ client, bases, openSettings }: WorkJournalSectionProps) {
   const workspaceId = useRecordId();
   const [intake, setIntake] = useState<boolean | undefined>(undefined);
   const [notes, setNotes] = useState<readonly WorkJournalReviewNote[] | undefined>(undefined);
@@ -100,10 +100,10 @@ export function WorkJournalSection({ client, bases, openHome }: WorkJournalSecti
       agentNames={agentNames}
       knowledgeBases={(bases ?? []).map((base) => ({ id: base.id, name: base.displayName }))}
       onOpenSettings={
-        openHome === undefined
+        openSettings === undefined
           ? undefined
           : () => {
-              openHome();
+              openSettings();
               window.location.hash = codingAgentsFragment;
             }
       }
