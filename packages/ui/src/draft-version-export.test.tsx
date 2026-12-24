@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { DisplayPreferenceProvider } from "./display-preference.js";
 
 import { DraftVersionActions } from "./draft-version-actions.js";
 import { draftVersionExport, draftVersionFileName } from "./draft-version-export.js";
@@ -75,9 +76,17 @@ describe("draft version export", () => {
     expect(editing).toContain("Include my unsaved edits");
   });
 
-  it("sits in the draft column's header, not in its own row above the draft", () => {
+  it("sits in the draft's toolbar, or in its column's header with everything shown, not in its own row above the draft", () => {
     const html = renderToStaticMarkup(<ReviewWorkspace state={state} onAction={() => undefined} />);
-    expect(html).toMatch(/class="pane-heading-end">.*?class="draft-version-actions"/s);
+    expect(html).toMatch(/class="doc-toolbar-actions">.*?class="draft-version-actions"/s);
+    expect(html.match(/class="draft-version-actions"/gu)).toHaveLength(1);
+    const everything = renderToStaticMarkup(
+      <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+        <ReviewWorkspace state={state} onAction={() => undefined} />
+      </DisplayPreferenceProvider>,
+    );
+    expect(everything).toMatch(/class="pane-heading-end">.*?class="draft-version-actions"/s);
+    expect(everything.match(/class="draft-version-actions"/gu)).toHaveLength(1);
     expect(html).not.toMatch(/doc-toolbar-note">[^<]*Copy or download/);
   });
 

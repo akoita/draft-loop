@@ -8829,11 +8829,9 @@ button.career-tab .career-step-number {
   padding: 2px 10px;
   color: var(--text-3);
   background: var(--surface-3);
-  font-size: var(--text-micro);
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-size: var(--text-xs);
+  font-weight: 650;
   line-height: 1.6;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -13502,9 +13500,9 @@ body:has(.workspace-activity) .review-column > .claims-panel {
     padding-inline: 0;
   }
 
-  /* The review's docked footer starts after both rails. */
+  /* The review's docked footer starts after the menu. */
   .app-with-menu .gate-action-bar {
-    left: calc(72px + var(--rail-width));
+    left: 72px;
   }
 }
 
@@ -13528,11 +13526,6 @@ body:has(.workspace-activity) .review-column > .claims-panel {
     justify-content: center;
     padding-inline: 0;
   }
-}
-
-/* The menu carries the brand, so the review's own rail drops it. */
-.app-with-menu:has(> .app-menu) .side-rail > .rail-mark {
-  display: none;
 }
 
 .app-tab-bar {
@@ -13849,6 +13842,495 @@ body:has(.app-tab-bar) .activity-notices {
   .applications-table-compact tbody tr > :only-child {
     grid-row: auto;
     grid-column: 1 / -1;
+  }
+}
+
+/* =========================================================================
+   The CV review with the app menu: the application's name leads, the draft
+   follows it, and what is left to decide sits beside it. `.review-calm` is
+   every display choice but Show everything, which keeps each detail in view.
+   ========================================================================= */
+
+/* The menu carries the brand, the places and the theme, so the review needs no rail of its own. */
+.app-with-menu {
+  --rail-width: 0px;
+}
+
+.app-with-menu .side-rail {
+  display: none;
+}
+
+.app-with-menu .page-toolbar-lead .home-back {
+  min-height: 28px;
+  border-color: transparent;
+  padding: 0;
+  color: var(--teal-bright);
+  background: transparent;
+}
+
+.app-with-menu .page-toolbar-lead .home-back:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.review-calm .spine {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "identity identity"
+    "loop meta";
+  min-height: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.review-calm .spine-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.review-calm .spine-identity > :not(.spine-identity-meta) {
+  contain: none;
+  max-width: 100%;
+}
+
+.review-calm .spine-identity h1,
+.review-calm .spine-identity input[type="text"].workspace-title-input {
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  white-space: normal;
+}
+
+/* One line says whose turn it is and opens the rounds; Run details has the rest. */
+.review-calm .stage-track-wide,
+.review-calm .stage-bar,
+.review-calm .spine-versions,
+.review-calm .spine-identity-meta .meta-chip,
+.review-calm .cost-meter,
+.review-calm .run-details-button-summary {
+  display: none;
+}
+
+.review-calm .stage-track {
+  font-size: var(--text-sm);
+}
+
+.review-calm .stage-track-narrow {
+  display: block;
+}
+
+.review-calm .spine-cost {
+  min-width: 0;
+}
+
+.review-calm .spine-cost > .numeric {
+  color: var(--text-3);
+  font-weight: 500;
+}
+
+.review-calm .run-details-button {
+  border: 0;
+  padding: 0;
+  color: var(--teal-bright);
+  background: transparent;
+}
+
+.review-calm .run-details-button .run-details-button-label {
+  color: inherit;
+}
+
+.review-calm .run-details-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* What now is one strip over the draft: what it says at the left, its button at the right. */
+.review-calm .review-end-box {
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  margin-block: 0;
+  border: 1px solid var(--teal-line);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+}
+
+.review-calm .review-end-box .profile-finish-kicker,
+.review-calm .findings-queue-header .section-heading h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.review-calm .review-end-title {
+  font-size: var(--text-md);
+}
+
+.review-calm .review-end-box .profile-finish-detail {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+.review-calm .review-end-box .profile-finish-actions {
+  margin-top: var(--space-1);
+}
+
+@media (min-width: 760px) {
+  .review-calm .review-end-strip {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .review-calm .review-end-strip > * {
+    grid-column: 1 / -1;
+  }
+
+  .review-calm .review-end-strip > :is(.review-end-title, .profile-finish-detail) {
+    grid-column: 1;
+  }
+
+  .review-calm .review-end-strip > .profile-finish-actions {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    margin-top: 0;
+  }
+}
+
+.doc-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The draft's one toolbar: which version, how to read it, and what to do with it. */
+.review-calm .doc-toolbar {
+  gap: var(--space-2) var(--space-3);
+}
+
+.review-calm .doc-toolbar h2 {
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+.review-calm .doc-toolbar-views {
+  margin-left: 0;
+}
+
+.review-calm .doc-toolbar-actions {
+  margin-left: auto;
+}
+
+.review-calm .doc-toolbar-note {
+  flex-basis: 100%;
+  text-align: start;
+}
+
+.review-calm .diff-column-current:has(> .pane-heading[hidden]) {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.pane-heading[hidden],
+.validation-banner[hidden],
+.count-badge[hidden],
+.finding-filters[hidden] {
+  display: none;
+}
+
+/* Where the wording came from rests under the draft, closed, instead of over its last lines. */
+.review-calm .claims-panel {
+  position: static;
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  box-shadow: none;
+}
+
+.review-calm .claims-disclosure-title .eyebrow {
+  display: none;
+}
+
+.review-calm .claims-disclosure[open] .claim-list {
+  max-height: none;
+}
+
+.app-shell.review-calm > .main-column:has(> .review-column) {
+  padding-bottom: var(--space-6);
+}
+
+/* The panel: the finding, then its decisions. */
+.review-calm .finding-progress {
+  margin-top: 0;
+}
+
+.review-calm .findings-queue-header .section-heading {
+  align-items: flex-start;
+  margin-bottom: var(--space-2);
+}
+
+.review-calm .finding-row {
+  border-left: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.review-calm :is(.finding-summary-status, .finding-row .severity) {
+  font-size: var(--text-xs);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.review-calm :is(.finding-summary-status, .finding-row .severity)::first-letter {
+  text-transform: uppercase;
+}
+
+.review-calm .finding-row .severity {
+  justify-self: start;
+  border-radius: var(--radius-pill);
+  padding: 2px 10px;
+}
+
+.review-calm .finding-row .severity-error {
+  background: var(--red-wash);
+}
+
+.review-calm .finding-row .severity-warning {
+  background: var(--amber-wash);
+}
+
+.review-calm .finding-summary-message {
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+
+.review-calm .linked-claim {
+  border-left: 2px solid var(--border-strong);
+  padding-left: var(--space-3);
+}
+
+.review-calm .finding-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.review-calm .finding-actions .button {
+  min-height: 40px;
+  font-size: var(--text-sm);
+}
+
+.finding-accomplishments .button {
+  height: auto;
+  max-width: 100%;
+  margin-top: var(--space-2);
+  padding-block: var(--space-1);
+  white-space: normal;
+}
+
+.review-calm :is(.finding-hints, .findings-report-download) {
+  margin-top: var(--space-3);
+}
+
+.findings-report-download > summary {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-weight: 650;
+}
+
+/* The gate: one full-width button, with another version one step behind it. */
+.gate-action-bar :is(.approval-actions, .export-action) > .button-primary {
+  flex: 1 1 auto;
+  min-height: 44px;
+}
+
+details.revision-request > summary {
+  width: fit-content;
+  padding-block: var(--space-1);
+  color: var(--teal-bright);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.review-calm .gate-details {
+  margin-top: var(--space-2);
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* An approved CV: the download is the panel's first card. */
+.gate-action-bar:has(.export-templates) {
+  flex: none;
+  border-top: 0;
+  border-bottom: 1px solid var(--border);
+  padding-block: var(--space-5) var(--space-4);
+}
+
+.gate-download-title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-lg);
+}
+
+.gate-download-title + .gate-bar-head .gate-blocker {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.gate-action-bar .export-templates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.gate-action-bar .export-template-option {
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-2);
+  text-align: center;
+}
+
+.gate-action-bar .export-template-option:has(input:checked) {
+  border-color: var(--teal);
+  box-shadow: inset 0 0 0 1px var(--teal);
+}
+
+.gate-action-bar .export-template-option input,
+.export-format-option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.gate-action-bar .export-template-option:has(input:focus-visible),
+.export-format-option:has(input:focus-visible) {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.gate-action-bar .export-template-preview {
+  gap: 4px;
+  width: 58px;
+  height: 78px;
+  padding: 7px;
+}
+
+.gate-action-bar .export-template-text span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The chosen template says what it is for; the others only show themselves. */
+.export-template-about {
+  margin: var(--space-2) 0 0;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+
+.gate-action-bar .export-format {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 2px;
+  margin: var(--space-3) 0 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 2px;
+  background: var(--surface-2);
+}
+
+.export-format-option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.export-format-option:has(input:checked) {
+  color: var(--text-1);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(15 23 33 / 18%);
+}
+
+.taken-out h3 {
+  font-size: var(--text-sm);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.side-column > .taken-out {
+  margin: 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 1024px) {
+  /* Stacked, the download comes before the draft, in the page and not over it. */
+  .gate-action-bar.gate-action-bar-inline {
+    position: static;
+    max-height: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    box-shadow: none;
+  }
+
+  .gate-action-bar.gate-action-bar-inline .gate-bar-toggle {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  /* The version and what to do with it share a row; the readings and the links follow. */
+  .review-calm .doc-toolbar-actions {
+    display: contents;
+  }
+
+  .review-calm .doc-toolbar :is(.doc-toolbar-views, .doc-toolbar-job, .doc-toolbar-prepare) {
+    order: 1;
+  }
+
+  .review-calm .doc-toolbar > .section-heading {
+    flex: 1 1 calc(100% - 11rem);
+  }
+
+  .review-calm .doc-toolbar-note {
+    order: 2;
+  }
+
+  .review-calm .spine {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "identity"
+      "loop"
+      "meta";
+  }
+
+  .review-calm .spine-meta {
+    justify-content: space-between;
+  }
+
+  .review-calm .claims-disclosure-summary {
+    align-items: start;
+  }
+
+  .review-calm .claims-disclosure-title + .subtle {
+    display: none;
   }
 }
 

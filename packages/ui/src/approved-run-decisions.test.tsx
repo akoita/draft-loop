@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { DisplayPreferenceProvider } from "./display-preference.js";
 
 import { createFixtureReviewState, type ReviewFinding } from "./model.js";
 import { ReviewWorkspace } from "./review.js";
@@ -18,16 +19,18 @@ const findings = [...fixture.findings, pending];
 
 function render(state: (typeof fixture)["state"]): string {
   return renderToStaticMarkup(
-    <ReviewWorkspace
-      state={{
-        ...fixture,
-        state,
-        findings,
-        approval: state === "approved" ? "approved" : "pending",
-      }}
-      onAction={() => undefined}
-      onBulkFindingDecision={() => undefined}
-    />,
+    <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+      <ReviewWorkspace
+        state={{
+          ...fixture,
+          state,
+          findings,
+          approval: state === "approved" ? "approved" : "pending",
+        }}
+        onAction={() => undefined}
+        onBulkFindingDecision={() => undefined}
+      />
+    </DisplayPreferenceProvider>,
   );
 }
 

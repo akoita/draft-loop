@@ -184,9 +184,9 @@ export function reviewEndBoxText(box: ReviewEndBox, downloads: boolean): ReviewE
           other: "# points need your OK",
         }),
         detail: box.noRevision
-          ? t`The reviewer flagged them in your CV. This review can't revise any more, so keep each one as it is to approve, or start a new review to change them.`
-          : t`The reviewer flagged them in your CV. Keep or change each one, then approve.`,
-        action: t`Look at them`,
+          ? t`This review can't revise any more, so keep each point as it is to approve, or start a new review to change it.`
+          : t`Keep or change each point the reviewer flagged in your CV, then approve.`,
+        action: plural(box.count, { one: "Look at it", other: "Look at them" }),
         effect: null,
       };
     case "ready":

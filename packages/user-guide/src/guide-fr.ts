@@ -71,8 +71,8 @@ export const frenchHelpGuide: HelpGuide = {
       id: "review",
       title: "Relire et exporter",
       paragraphs: [
-        "Quand l’exécution est prête, lisez le brouillon et chaque constat. Acceptez ou rejetez chaque constat, puis choisissez Approuver le document.",
-        "Une fois le document approuvé, choisissez un modèle de mise en page puis Exporter pour enregistrer le fichier. Vous pourrez exporter de nouveau plus tard dans un autre modèle.",
+        "Quand l’exécution est prête, lisez le brouillon et chaque constat. Acceptez ou rejetez chaque constat, puis choisissez Approuver et télécharger le PDF. Pour des changements avant cela, ouvrez Demander une autre version et dites quoi changer.",
+        "Une fois le CV approuvé, Téléchargez votre CV est en haut : choisissez un modèle de mise en page et un format, puis téléchargez. Vous pourrez revenir plus tard pour un autre modèle.",
       ],
       keywords: [
         "constat",

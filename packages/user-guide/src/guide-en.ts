@@ -71,8 +71,8 @@ export const englishHelpGuide: HelpGuide = {
       id: "review",
       title: "Review and export",
       paragraphs: [
-        "When the run is ready, read the draft and each finding. Accept or reject each finding, then select Approve artifact.",
-        "Once it is approved, pick a template and select Export to save the file. You can export again later in another template.",
+        "When the run is ready, read the draft and each finding. Accept or reject each finding, then select Approve and download PDF. If you want changes first, open Ask for another version and say what to change.",
+        "Once it is approved, Download your CV sits at the top: pick a template and a format, then download. You can come back later for another template.",
       ],
       keywords: ["finding", "approve", "download", "PDF", "Word", "template", "save"],
       screenshot: {

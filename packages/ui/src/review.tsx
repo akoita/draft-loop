@@ -120,6 +120,7 @@ import {
 } from "./new-application-model.js";
 import { NewReviewOffer } from "./new-review-offer.js";
 import { OpportunityBriefReviewAction } from "./opportunity-brief-review.js";
+import { useStackedReview, useStackedReviewStartsAtTop } from "./phone-layout.js";
 import { ReviewProfileSuggestionsPrompt } from "./profile-fact-suggestions.js";
 import { plainLedgerText } from "./profile-ledger-model.js";
 import { findingAccomplishmentLine } from "./profile-ledger-near.js";
@@ -165,6 +166,7 @@ import {
   reviewInProgress,
   uncritiquedStatus,
 } from "./review-run-status.js";
+import { ReviewStatusChip, shownQueueFilters } from "./review-status.js";
 import {
   availableReviewWorkTab,
   coverageTabLabel,
@@ -1267,7 +1269,13 @@ export function ReviewWorkspace({
                         })
                       : t`No unresolved findings`;
   const [jobUrl, setJobUrl] = useState("");
-  const [exportFormat, setExportFormat] = useState<ExportFormat>("markdown");
+  const [chosenExportFormat, setExportFormat] = useState<ExportFormat | null>(null);
+  // The simple path downloads the PDF an application asks for; other hosts keep Markdown first.
+  const exportFormat =
+    chosenExportFormat ??
+    (exportsDownload && redakloopDecides(displayPreference.mode, "export-format")
+      ? "pdf"
+      : "markdown");
   const [exportTemplate, setExportTemplate] = useExportTemplate(
     exportTemplateApplicationKey(state),
   );
@@ -1341,7 +1349,10 @@ export function ReviewWorkspace({
         : state.findings,
     [endBox, state.findings],
   );
-  const focusBlocking = takesSimplePath(displayPreference.mode);
+  const calm = takesSimplePath(displayPreference.mode);
+  const focusBlocking = calm;
+  const stacked = useStackedReview();
+  useStackedReviewStartsAtTop(state.workspaceId);
   const takenOut = useTakenOut(
     onLoadTakenOut,
     state.runId,
@@ -1415,6 +1426,16 @@ export function ReviewWorkspace({
   const showChanges = hasPreviousArtifact && draftView === "changes";
   const draftPaneMode = `${showChanges ? "redline · " : ""}${draftEditable ? "editable" : "read-only"}`;
   const compareVisible = hasPreviousArtifact && compareOpen;
+  // One draft on screen needs no column heading of its own: its actions join the toolbar.
+  const headingInToolbar = calm && !compareVisible;
+  const draftVersionActions =
+    state.runId === "pending" ? null : (
+      <DraftVersionActions
+        artifact={state.artifact}
+        runId={state.runId}
+        {...(draftEditable && draftEdits.unsaved ? { unsavedText: draftEdits.text } : {})}
+      />
+    );
   const [compareSplit, setCompareSplit] = useCompareSplit();
   const draftWidth = useDraftWidth();
   const { collapsed: collapsedPanels, toggle: togglePanel } = useCollapsedReviewPanels();
@@ -1600,8 +1621,13 @@ export function ReviewWorkspace({
   const runEndBoxAction = (): void => {
     if (endBox === null) return;
     if (endBox.kind === "points") {
-      setFindingFilter("blocking");
+      // Go to the point itself: stacked, the queue is a long way under the draft.
+      const first = queueFindings.find(
+        (finding) => finding.severity === "error" && isUnresolvedFinding(finding),
+      );
       setSidePanelCollapsed(false);
+      if (first !== undefined) revealFindingInQueue(first.id);
+      setFindingFilter("blocking");
       return;
     }
     if (endBox.kind === "checks") {
@@ -1865,7 +1891,8 @@ export function ReviewWorkspace({
         : findingSummaryButtonRefs.current.get(request.findingId);
     if (element === undefined) return;
     queueFocusRequest.current = null;
-    element.scrollIntoView({ block: "nearest" });
+    // Stacked, the point's decisions are under it, so it goes to the top of the window.
+    element.scrollIntoView({ block: stacked ? "start" : "nearest" });
     element.focus();
   });
 
@@ -2433,7 +2460,7 @@ export function ReviewWorkspace({
             <span className="margin-note-severity">
               {finding.severity === "error" ? t`Blocking` : t`Warning`}
             </span>
-            <span className="margin-note-category">{finding.category}</span>
+            {calm ? null : <span className="margin-note-category">{finding.category}</span>}
           </span>
           <span className="margin-note-message">{findingTitle(finding)}</span>
         </button>
@@ -3273,11 +3300,231 @@ export function ReviewWorkspace({
     );
   }
 
+  const shownUnresolvedCount = filteredFindings.filter(isUnresolvedFinding).length;
+  const queueFilters = shownQueueFilters(
+    findingQueueFilters(),
+    (filter) => findingQueueFilterCount(queueCounts, filter.id),
+    findingFilter,
+    !calm,
+    queueFindings,
+  );
+  // An approved CV with nothing open says so in its chip and its download card.
+  const approvedAndClear =
+    state.approval === "approved" &&
+    !reviewWorking &&
+    state.findings.every((f) => !isUnresolvedFinding(f));
+  // Once approved, what is left is the download, so it leads the panel, or the page when stacked.
+  const gateFirst = state.approval === "approved" && !comparing;
+  // The gate's blocker line, actions and Details stay on screen however long the queue grows.
+  const gate = (
+    <ReviewFooter
+      inline={gateFirst && stacked}
+      blocker={
+        comparing
+          ? comparingRunsBlocker()
+          : draftEdits.unsaved && draftEditable
+            ? savingEditsBlocker()
+            : (endBoxBlocker ?? gateBlocker)
+      }
+      readOnly={!approvalOpen}
+      runningRound={
+        comparing
+          ? null
+          : footerRunningRound({
+              state,
+              sentDirection,
+              busy: pendingReviewAction !== null,
+              stopping: pendingReviewAction?.action === "stop",
+              transmissionReady,
+              onStop: () => onAction({ type: "stop" }),
+              onResume: () => onAction({ type: "resume" }),
+              onShowProgress: showRunPanel,
+            })
+      }
+      errorMessage={approvalExportErrorVisible ? (errorMessage ?? null) : null}
+      statusLine={`Artifact: ${state.approval === "approved" ? "approved" : "not approved"} · Export: ${state.exportPath !== null ? "exported" : state.state === "exported" ? "exported, file not found" : "not exported"} · Validation: ${validationLabel}`}
+      detail={
+        !hasArtifact ? (
+          <p className="warning-copy">{t`Approval and export are unavailable until the author produces a valid draft.`}</p>
+        ) : roundLimitRecovery ? (
+          <p className="warning-copy">
+            {t`Round`} {state.round} {t`was opened after the configured maximum of`} {maximumRounds}
+            {t`, before any new draft or critique was produced. Version`} {state.artifact.version}{" "}
+            {t`and its completed Round`} {state.round - 1} {t`critique are still intact.`}
+          </p>
+        ) : runInProgress ? (
+          <p className="setup-note">{t`Approval opens when the review pauses for you.`}</p>
+        ) : !state.reviewComplete ? (
+          <p className="warning-copy">
+            {runStatusLine?.label}. {runStatusLine?.detail}
+          </p>
+        ) : endBox !== null && endBoxBlocker !== null ? (
+          <p className="setup-note">{reviewEndBoxText(endBox, false).detail}</p>
+        ) : blockingFindings.length > 0 ? (
+          <p className="warning-copy">
+            {state.approval === "approved"
+              ? plural(blockingFindings.length, {
+                  one: "# blocking finding remains unresolved after approval.",
+                  other: "# blocking findings remain unresolved after approval.",
+                })
+              : acceptedBlockingFindings.length > 0
+                ? t`Request a revision for ${countedNouns.acceptedBlockingFinding(acceptedBlockingFindings.length)}, or reject or override the finding if it does not apply.`
+                : t`Resolve or override ${countedNouns.blockingFinding(blockingFindings.length)} before approval.`}
+          </p>
+        ) : knownGapOverride !== null && state.approval !== "approved" ? (
+          <p className="warning-copy">{t`The final CV checks fail only on the gaps you marked as known. Approving records your reasons as the override.`}</p>
+        ) : setAsideOverride !== null && state.approval !== "approved" ? (
+          <p className="warning-copy">{t`The final CV checks fail only on the left-out content you set aside. Approving records your decisions as the override.`}</p>
+        ) : approvalReadiness?.applicationReady === false &&
+          editNote !== null &&
+          state.approval !== "approved" ? (
+          <p className="warning-copy">
+            {t`Before your edits, the final CV checks failed:`}{" "}
+            {formatReadinessBlockers(approvalReadiness.blockers).join("; ")}
+            {t`. Approving checks the edited version again; a check that still fails then needs an override.`}
+          </p>
+        ) : approvalReadiness?.applicationReady === false && state.approval !== "approved" ? (
+          <div className="warning-copy">
+            <p>
+              {t`Final CV checks block approval:`}{" "}
+              {formatReadinessBlockers(approvalReadiness.blockers).join("; ")}.
+            </p>
+            <p>
+              {approvalReadinessNextStep({
+                decidedBlocking: decidedBlockingFindings(state.findings),
+                revisionAvailable: !noRevision,
+              })}
+            </p>
+            <p>{approvalReadinessGuidance}</p>
+          </div>
+        ) : warnings.length > 0 ? (
+          <p className="warning-copy">
+            {plural(warnings.length, {
+              one: "Approval is available with # unresolved non-blocking warning. It remains visible after approval.",
+              other:
+                "Approval is available with # unresolved non-blocking warnings. They remain visible after approval.",
+            })}
+          </p>
+        ) : state.state === "provider-error" ? (
+          <p className="warning-copy">{t`No unresolved blocking findings; provider recovery remains before approval.`}</p>
+        ) : (
+          <p className="safe-copy">{t`No unresolved blocking findings. The final decision remains yours.`}</p>
+        )
+      }
+      conditions={gateConditions}
+      editNote={editNote}
+      detailsOpen={gateDetailsOpen}
+      onDetailsOpenChange={setGateDetailsOpen}
+      recovery={
+        roundLimitRecovery
+          ? {
+              round: state.round - 1,
+              disabled: chosenRunOpen || pendingReviewAction !== null,
+              onRecover: () => onAction({ type: "recover-round-limit" }),
+            }
+          : null
+      }
+      approve={
+        endBox?.kind === "ready" && endBoxBlocker !== null
+          ? {
+              disabled: endBoxDisabled || pendingReviewAction !== null,
+              onApprove: runEndBoxAction,
+            }
+          : {
+              disabled: !canApprove || pendingReviewAction !== null,
+              onApprove: approveArtifact,
+            }
+      }
+      setAside={
+        setAside === null
+          ? null
+          : {
+              summary: setAside,
+              open: setAsideOpenRunId === state.runId,
+              onOpenChange: (open) => setSetAsideOpenRunId(open ? state.runId : null),
+              disabled: !canApprove || pendingReviewAction !== null,
+              onConfirm: approveNow,
+            }
+      }
+      override={
+        canOverrideReadiness
+          ? {
+              open: readinessOverrideOpen,
+              onOpenChange: setReadinessOverrideOpen,
+              reason: readinessOverrideReason,
+              onReasonChange: (reason) =>
+                setReadinessOverrideDraft({ key: readinessOverrideKey, reason }),
+              disabled: pendingReviewAction !== null,
+              pending: pendingReviewAction?.action === "approve",
+              onSubmit: (reason) =>
+                onAction({ type: "approve", readinessOverrideRationale: reason }),
+            }
+          : null
+      }
+      revision={{
+        disabled:
+          chosenRunOpen ||
+          state.state !== "awaiting-approval" ||
+          !state.reviewComplete ||
+          noRevision ||
+          !transmissionReady ||
+          pendingReviewAction !== null,
+        onRequest: requestRevision,
+        direction: revisionDirection,
+        directionsUnavailable,
+        unavailableReason: lastingRevisionBlock,
+        onDirectionChange: (text) => setRevisionDirectionDraft({ key: revisionDirectionKey, text }),
+      }}
+      exportAction={{
+        disabled: !canExport,
+        again: state.state === "exported",
+        pathLabel:
+          state.exportPath ??
+          (!state.reviewComplete
+            ? t`Unavailable until independent critique completes`
+            : state.state === "exported"
+              ? MISSING_EXPORT_LABEL()
+              : canExport
+                ? t`Available now`
+                : state.state === "approved"
+                  ? t`Unavailable while another action is pending`
+                  : t`Available after approval`),
+        pendingSeconds: exportPending ? pendingReviewAction.elapsedSeconds : null,
+        format: exportFormat,
+        onFormatChange: setExportFormat,
+        template: exportTemplate,
+        onTemplateChange: setExportTemplate,
+        note: state.exportNote ?? null,
+        downloads: exportsDownload,
+        onExport: () => onAction(exportReviewAction(exportFormat, exportTemplate)),
+        ...(loadExportPreview === undefined ? {} : { onPreview: () => setExportPreviewOpen(true) }),
+      }}
+    />
+  );
+  const exportPreview =
+    exportPreviewOpen && loadExportPreview !== undefined ? (
+      <ExportPreviewDialog
+        workspaceId={state.workspaceId}
+        runId={state.runId}
+        format={exportFormat}
+        template={exportTemplate}
+        onFormatChange={setExportFormat}
+        onTemplateChange={setExportTemplate}
+        load={loadExportPreview}
+        exportDisabled={!canExport}
+        onExport={() => {
+          setExportPreviewOpen(false);
+          onAction(exportReviewAction(exportFormat, exportTemplate));
+        }}
+        onClose={() => setExportPreviewOpen(false)}
+      />
+    ) : null;
+
   return (
     <div className="app-frame">
       <SideRail onOpenSources={openTraceability} onOpenFindings={openFindings} />
       <main
-        className={`app-shell app-shell-resizable${comparing ? " app-shell-comparing" : sidePanel.collapsed ? " app-shell-side-collapsed" : ""}`}
+        className={`app-shell app-shell-resizable${calm ? " review-calm" : ""}${comparing ? " app-shell-comparing" : sidePanel.collapsed ? " app-shell-side-collapsed" : ""}`}
         style={
           sidePanel.width === null
             ? undefined
@@ -3318,14 +3565,15 @@ export function ReviewWorkspace({
         />
         <div className="main-column">
           <PageToolbar navigation={pageNavigation}>
-            {modelSettingsAction}
+            {/* With Home, the menu holds Settings. */}
+            {onOpenHome === undefined ? modelSettingsAction : null}
             {workspaceNavigationAction}
           </PageToolbar>
           <header className="spine">
             <div className="spine-identity">
               {workspaceTitle ?? <h1 title={workspaceLabel}>{workspaceLabel}</h1>}
               <div className="spine-identity-meta">
-                <span className={`state-pill state-${state.state}`}>{stateLabel(state.state)}</span>
+                <ReviewStatusChip state={state.state} />
                 <span className="meta-chip">
                   {t`Round`} {state.round}
                 </span>
@@ -3468,6 +3716,7 @@ export function ReviewWorkspace({
             ? renderProviderTransmissionPreflight()
             : null}
 
+          {gateFirst && stacked ? gate : null}
           {endBox === null || comparing ? null : (
             <ReviewEndBoxView
               box={endBox}
@@ -3508,7 +3757,7 @@ export function ReviewWorkspace({
             />
           )}
           <section
-            hidden={comparing || endBox !== null}
+            hidden={comparing || endBox !== null || (calm && approvedAndClear)}
             className={`validation-banner validation-${reviewWorking ? "in-progress" : findingSummary.status}`}
             aria-label={t`validation status`}
             role="status"
@@ -3562,107 +3811,74 @@ export function ReviewWorkspace({
             {hasArtifact && !reviewWorking && endBox === null ? (
               <ScreenHint screen={state.approval === "approved" ? "approved" : "review"} />
             ) : null}
-            {!readOnly &&
-            !reviewWorking &&
-            endBox === null &&
-            (state.state === "approved" || state.state === "exported") ? (
-              <NewReviewOffer
-                author={state.providerTransmissionPreflight.author.model}
-                critic={state.providerTransmissionPreflight.critic.model}
-                disabled={
-                  !transmissionReady ||
-                  startDisabledReason !== null ||
-                  pendingReviewAction !== null ||
-                  !canStartNewReview(state)
-                }
-                pending={pendingReviewAction?.action === "start"}
-                blockedReason={startDisabledReason}
-                onStart={() => requestStart({ type: "start" })}
-              />
-            ) : null}
             <div className="doc-toolbar">
               <div className="section-heading">
-                <div>
-                  <p className="eyebrow">{t`Draft under review`}</p>
-                  <h2>
-                    {t`Version`} {state.artifact.version}
-                  </h2>
-                </div>
+                <h2>
+                  {t`Version`} {state.artifact.version}
+                </h2>
               </div>
-              {/* The job inputs leave the screen once a run starts; the Job tab keeps the job
-                  beside the draft, and this says where it is (#1832). */}
-              {onReadJob === undefined ? null : (
-                <button
-                  className="button button-outline doc-toolbar-job"
-                  type="button"
-                  title={t`The job this draft is written for, under the Job tab. A different job needs a new application.`}
-                  onClick={showJob}
-                >{t`Read the job`}</button>
+              {/* What the draft was written from: Run details says it too, so it waits there. */}
+              {calm ? null : (
+                <section className="retrieval-strip" aria-label={t`evidence retrieval status`}>
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                    <path
+                      d="M4 7h16M4 12h16M4 17h9"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <strong>
+                    {evidenceMode?.kind === "full-source" ? t`Full source` : t`Evidence retrieval`}
+                  </strong>
+                  <span role="status">
+                    {evidenceMode !== undefined
+                      ? evidenceMode.stripStatus
+                      : state.setup.retrievalStatus === "matched"
+                        ? t`${plural(state.setup.selectedEvidenceChunkCount, { one: "# relevant excerpt", other: "# relevant excerpts" })} selected from ${plural(state.setup.selectedEvidenceSourceCount, { one: "# career-evidence source", other: "# career-evidence sources" })}`
+                        : state.setup.retrievalStatus === "fallback"
+                          ? plural(state.setup.selectedEvidenceChunkCount, {
+                              one: "No lexical match; using # bounded fallback excerpt from career evidence",
+                              other:
+                                "No lexical match; using # bounded fallback excerpts from career evidence",
+                            })
+                          : state.setup.retrievalStatus === "not-indexed"
+                            ? notIndexedRetrievalText(state)
+                            : state.setup.retrievalStatus === "no-query"
+                              ? t`The job description has no searchable role terms`
+                              : t`Retrieval readiness is unavailable`}
+                  </span>
+                </section>
               )}
-              {/* The Prepare panel sits folded under the draft; this opens it and goes there (#2578). */}
-              {afterReview === undefined || !hasApplicationPanel ? null : (
-                <button
-                  className="button button-primary doc-toolbar-prepare"
-                  type="button"
-                  title={t`Open the Prepare panel under the draft to write a cover letter or interview questions for this application.`}
-                  onClick={requestApplicationPanel}
-                >{t`Cover letter or interview`}</button>
-              )}
-              <section className="retrieval-strip" aria-label={t`evidence retrieval status`}>
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-                  <path
-                    d="M4 7h16M4 12h16M4 17h9"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  />
-                </svg>
-                <strong>
-                  {evidenceMode?.kind === "full-source" ? t`Full source` : t`Evidence retrieval`}
-                </strong>
-                <span role="status">
-                  {evidenceMode !== undefined
-                    ? evidenceMode.stripStatus
-                    : state.setup.retrievalStatus === "matched"
-                      ? t`${plural(state.setup.selectedEvidenceChunkCount, { one: "# relevant excerpt", other: "# relevant excerpts" })} selected from ${plural(state.setup.selectedEvidenceSourceCount, { one: "# career-evidence source", other: "# career-evidence sources" })}`
-                      : state.setup.retrievalStatus === "fallback"
-                        ? plural(state.setup.selectedEvidenceChunkCount, {
-                            one: "No lexical match; using # bounded fallback excerpt from career evidence",
-                            other:
-                              "No lexical match; using # bounded fallback excerpts from career evidence",
-                          })
-                        : state.setup.retrievalStatus === "not-indexed"
-                          ? notIndexedRetrievalText(state)
-                          : state.setup.retrievalStatus === "no-query"
-                            ? t`The job description has no searchable role terms`
-                            : t`Retrieval readiness is unavailable`}
-                </span>
-              </section>
               <div className="doc-toolbar-views">
-                <fieldset className="view-toggle">
-                  <legend className="sr-only">{t`Draft view`}</legend>
-                  <button
-                    className="view-toggle-option"
-                    type="button"
-                    aria-pressed={showChanges}
-                    disabled={!hasPreviousArtifact}
-                    title={
-                      hasPreviousArtifact
-                        ? t`Mark every word that changed since the previous version`
-                        : t`There is no previous version to compare with.`
-                    }
-                    onClick={() => setDraftView("changes")}
-                  >{t`Changes only`}</button>
-                  <button
-                    className="view-toggle-option"
-                    type="button"
-                    aria-pressed={!showChanges}
-                    title={t`Read the draft as it stands, without change marks`}
-                    onClick={() => setDraftView("full")}
-                  >{t`Full draft`}</button>
-                </fieldset>
+                {calm && !hasPreviousArtifact ? null : (
+                  <fieldset className="view-toggle">
+                    <legend className="sr-only">{t`Draft view`}</legend>
+                    <button
+                      className="view-toggle-option"
+                      type="button"
+                      aria-pressed={!showChanges}
+                      title={t`Read the draft as it stands, without change marks`}
+                      onClick={() => setDraftView("full")}
+                    >{t`Full draft`}</button>
+                    <button
+                      className="view-toggle-option"
+                      type="button"
+                      aria-pressed={showChanges}
+                      disabled={!hasPreviousArtifact}
+                      title={
+                        hasPreviousArtifact
+                          ? t`Mark every word that changed since the previous version`
+                          : t`There is no previous version to compare with.`
+                      }
+                      onClick={() => setDraftView("changes")}
+                    >{t`Changes only`}</button>
+                  </fieldset>
+                )}
                 {state.previousArtifact === null ? (
-                  <span className="empty-state doc-toolbar-empty">{t`This is the first artifact version.`}</span>
+                  calm ? null : (
+                    <span className="empty-state doc-toolbar-empty">{t`This is the first artifact version.`}</span>
+                  )
                 ) : (
                   <button
                     className="button button-quiet doc-compare-toggle"
@@ -3674,6 +3890,28 @@ export function ReviewWorkspace({
                     {state.previousArtifact.version}
                   </button>
                 )}
+              </div>
+              <div className="doc-toolbar-actions">
+                {/* The job inputs leave the screen once a run starts; the Job tab keeps the job
+                  beside the draft, and this says where it is (#1832). */}
+                {onReadJob === undefined ? null : (
+                  <button
+                    className="button button-outline doc-toolbar-job"
+                    type="button"
+                    title={t`The job this draft is written for, under the Job tab. A different job needs a new application.`}
+                    onClick={showJob}
+                  >{t`Read the job`}</button>
+                )}
+                {/* The Prepare panel sits folded under the draft; this opens it and goes there (#2578). */}
+                {afterReview === undefined || !hasApplicationPanel ? null : (
+                  <button
+                    className="button button-outline doc-toolbar-prepare"
+                    type="button"
+                    title={t`Open the Prepare panel under the draft to write a cover letter or interview questions for this application.`}
+                    onClick={requestApplicationPanel}
+                  >{t`Cover letter or interview`}</button>
+                )}
+                {headingInToolbar ? draftVersionActions : null}
               </div>
               {/* While the draft is open for edits, the note waits for the first edit. */}
               {draftEditable && editNote === null && !draftEdits.unsaved ? null : (
@@ -3743,22 +3981,14 @@ export function ReviewWorkspace({
                 />
               ) : null}
               <div className="diff-column diff-column-current">
-                <div className="pane-heading">
+                <div className="pane-heading" hidden={headingInToolbar}>
                   <span>{t`Current draft`}</span>
                   <span className="pane-heading-end">
                     <span>
                       {t`v`}
                       {state.artifact.version} · {draftPaneMode}
                     </span>
-                    {state.runId === "pending" ? null : (
-                      <DraftVersionActions
-                        artifact={state.artifact}
-                        runId={state.runId}
-                        {...(draftEditable && draftEdits.unsaved
-                          ? { unsavedText: draftEdits.text }
-                          : {})}
-                      />
-                    )}
+                    {headingInToolbar ? null : draftVersionActions}
                   </span>
                 </div>
                 {/* The sheet: the document itself, on the desk, with the critique written in
@@ -3825,6 +4055,24 @@ export function ReviewWorkspace({
               </div>
             </div>
 
+            {!readOnly &&
+            !reviewWorking &&
+            endBox === null &&
+            (state.state === "approved" || state.state === "exported") ? (
+              <NewReviewOffer
+                author={state.providerTransmissionPreflight.author.model}
+                critic={state.providerTransmissionPreflight.critic.model}
+                disabled={
+                  !transmissionReady ||
+                  startDisabledReason !== null ||
+                  pendingReviewAction !== null ||
+                  !canStartNewReview(state)
+                }
+                pending={pendingReviewAction?.action === "start"}
+                blockedReason={startDisabledReason}
+                onStart={() => requestStart({ type: "start" })}
+              />
+            ) : null}
             {/* Traceability is an inspection, not a third copy of the draft: it stays one
                 disclosure away, closed until a reviewer asks where wording came from. */}
             <section className="claims-panel" aria-label={t`claim to source inspection`}>
@@ -3928,6 +4176,8 @@ export function ReviewWorkspace({
           />
         )}
         <aside className="side-column" id={sidePanelId}>
+          {gateFirst && !stacked ? gate : null}
+          {gateFirst ? <TakenOutList claims={takenOut} /> : null}
           {/* The panel scrolls above the footer, never under it: a growing footer shrinks this
               area instead of covering its tabs. */}
           <div className="side-scroll" hidden={comparing}>
@@ -4025,9 +4275,11 @@ export function ReviewWorkspace({
 
             <ReviewWorkTabs
               next={
-                endBox === null || endBoxBlocker === null
-                  ? nextStepLine(state, gateBlocker, approvalReadiness)
-                  : reviewEndBoxText(endBox, false).title
+                calm && (endBox !== null || approvedAndClear)
+                  ? null
+                  : endBox === null || endBoxBlocker === null
+                    ? nextStepLine(state, gateBlocker, approvalReadiness)
+                    : reviewEndBoxText(endBox, false).title
               }
               onNext={
                 !readOnly && nextStepOpensRunDetails(state, gateBlocker)
@@ -4064,7 +4316,7 @@ export function ReviewWorkspace({
                       <p className="setup-note">{t`The review is still running, so nothing here needs you yet. It pauses when it needs your decisions.`}</p>
                     ) : null}
                   </div>
-                  <span className="count-badge">
+                  <span className="count-badge" hidden={calm}>
                     {!hasArtifact || (!critiqued && state.findings.length === 0)
                       ? t`Not evaluated`
                       : queueCounts.needsAction === 0
@@ -4072,15 +4324,9 @@ export function ReviewWorkspace({
                         : t`${queueCounts.blocking} blocking · ${countedNouns.warning(queueCounts.warnings)}`}
                   </span>
                 </div>
-                {onDownloadFindingsReport !== undefined && state.runId !== "pending" ? (
-                  <FindingsReportDownload
-                    runId={state.runId}
-                    onDownload={onDownloadFindingsReport}
-                  />
-                ) : null}
-                <fieldset className="finding-filters">
+                <fieldset className="finding-filters" hidden={queueFilters.length === 0}>
                   <legend className="sr-only">{t`Finding filters`}</legend>
-                  {findingQueueFilters().map((filter) => {
+                  {queueFilters.map((filter) => {
                     const count = findingQueueFilterCount(queueCounts, filter.id);
                     const isSelected = findingFilter === filter.id;
                     return (
@@ -4130,11 +4376,10 @@ export function ReviewWorkspace({
                     <p className="finding-bulk-note">{MARK_KNOWN_GAPS_NOTE()}</p>
                   </div>
                 )}
-                {bulkDecisionAvailable ? (
+                {bulkDecisionAvailable && (!calm || shownUnresolvedCount > 1) ? (
                   <fieldset className="finding-bulk-actions">
                     <legend>
-                      {t`Apply to all`} {filteredFindings.filter(isUnresolvedFinding).length}{" "}
-                      {t`shown`}
+                      {t`Apply to all`} {shownUnresolvedCount} {t`shown`}
                     </legend>
                     {directFindingDecisions.map((decision) => {
                       const targetIds = bulkDecisionTargetsForDecision(
@@ -4172,7 +4417,7 @@ export function ReviewWorkspace({
                   tabIndex={-1}
                   ref={findingQueueRef}
                 >
-                  {filteredFindings.length === 0 ? (
+                  {filteredFindings.length === 0 && !(calm && queueFindings.length === 0) ? (
                     <p className="finding-empty-state" role="status">
                       {findingQueueEmptyMessage(findingFilter, queueCounts)}
                     </p>
@@ -4287,9 +4532,11 @@ export function ReviewWorkspace({
                                 {isExpanded ? "⌃" : "⌄"}
                               </span>
                             </span>
-                            <span className="finding-summary-meta">
-                              {finding.category} · {finding.code}
-                            </span>
+                            {calm ? null : (
+                              <span className="finding-summary-meta">
+                                {finding.category} · {finding.code}
+                              </span>
+                            )}
                           </span>
                         </button>
                         {acceptedWithoutRevision(finding, decisionContext) ? (
@@ -4489,6 +4736,12 @@ export function ReviewWorkspace({
                     );
                   })}
                 </section>
+                {onDownloadFindingsReport !== undefined && state.runId !== "pending" ? (
+                  <FindingsReportDownload
+                    runId={state.runId}
+                    onDownload={onDownloadFindingsReport}
+                  />
+                ) : null}
                 {/* The keys, written down but folded: one quiet line for most reviewers, the whole
                     list for those who triage from the keyboard. Touch screens have no keys to list. */}
                 <details className="finding-hints">
@@ -4563,214 +4816,10 @@ export function ReviewWorkspace({
             />
           )}
 
-          <TakenOutList claims={takenOut} />
+          {gateFirst ? null : <TakenOutList claims={takenOut} />}
 
-          {/* The gate lives in the footer: its blocker line, actions and Details stay on screen
-              however long the queue above them grows. */}
-          <ReviewFooter
-            blocker={
-              comparing
-                ? comparingRunsBlocker()
-                : draftEdits.unsaved && draftEditable
-                  ? savingEditsBlocker()
-                  : (endBoxBlocker ?? gateBlocker)
-            }
-            readOnly={!approvalOpen}
-            runningRound={
-              comparing
-                ? null
-                : footerRunningRound({
-                    state,
-                    sentDirection,
-                    busy: pendingReviewAction !== null,
-                    stopping: pendingReviewAction?.action === "stop",
-                    transmissionReady,
-                    onStop: () => onAction({ type: "stop" }),
-                    onResume: () => onAction({ type: "resume" }),
-                    onShowProgress: showRunPanel,
-                  })
-            }
-            errorMessage={approvalExportErrorVisible ? (errorMessage ?? null) : null}
-            statusLine={`Artifact: ${state.approval === "approved" ? "approved" : "not approved"} · Export: ${state.exportPath !== null ? "exported" : state.state === "exported" ? "exported, file not found" : "not exported"} · Validation: ${validationLabel}`}
-            detail={
-              !hasArtifact ? (
-                <p className="warning-copy">{t`Approval and export are unavailable until the author produces a valid draft.`}</p>
-              ) : roundLimitRecovery ? (
-                <p className="warning-copy">
-                  {t`Round`} {state.round} {t`was opened after the configured maximum of`}{" "}
-                  {maximumRounds}
-                  {t`, before any new draft or critique was produced. Version`}{" "}
-                  {state.artifact.version} {t`and its completed Round`} {state.round - 1}{" "}
-                  {t`critique are still intact.`}
-                </p>
-              ) : runInProgress ? (
-                <p className="setup-note">{t`Approval opens when the review pauses for you.`}</p>
-              ) : !state.reviewComplete ? (
-                <p className="warning-copy">
-                  {runStatusLine?.label}. {runStatusLine?.detail}
-                </p>
-              ) : endBox !== null && endBoxBlocker !== null ? (
-                <p className="setup-note">{reviewEndBoxText(endBox, false).detail}</p>
-              ) : blockingFindings.length > 0 ? (
-                <p className="warning-copy">
-                  {state.approval === "approved"
-                    ? plural(blockingFindings.length, {
-                        one: "# blocking finding remains unresolved after approval.",
-                        other: "# blocking findings remain unresolved after approval.",
-                      })
-                    : acceptedBlockingFindings.length > 0
-                      ? t`Request a revision for ${countedNouns.acceptedBlockingFinding(acceptedBlockingFindings.length)}, or reject or override the finding if it does not apply.`
-                      : t`Resolve or override ${countedNouns.blockingFinding(blockingFindings.length)} before approval.`}
-                </p>
-              ) : knownGapOverride !== null && state.approval !== "approved" ? (
-                <p className="warning-copy">{t`The final CV checks fail only on the gaps you marked as known. Approving records your reasons as the override.`}</p>
-              ) : setAsideOverride !== null && state.approval !== "approved" ? (
-                <p className="warning-copy">{t`The final CV checks fail only on the left-out content you set aside. Approving records your decisions as the override.`}</p>
-              ) : approvalReadiness?.applicationReady === false &&
-                editNote !== null &&
-                state.approval !== "approved" ? (
-                <p className="warning-copy">
-                  {t`Before your edits, the final CV checks failed:`}{" "}
-                  {formatReadinessBlockers(approvalReadiness.blockers).join("; ")}
-                  {t`. Approving checks the edited version again; a check that still fails then needs an override.`}
-                </p>
-              ) : approvalReadiness?.applicationReady === false && state.approval !== "approved" ? (
-                <div className="warning-copy">
-                  <p>
-                    {t`Final CV checks block approval:`}{" "}
-                    {formatReadinessBlockers(approvalReadiness.blockers).join("; ")}.
-                  </p>
-                  <p>
-                    {approvalReadinessNextStep({
-                      decidedBlocking: decidedBlockingFindings(state.findings),
-                      revisionAvailable: !noRevision,
-                    })}
-                  </p>
-                  <p>{approvalReadinessGuidance}</p>
-                </div>
-              ) : warnings.length > 0 ? (
-                <p className="warning-copy">
-                  {plural(warnings.length, {
-                    one: "Approval is available with # unresolved non-blocking warning. It remains visible after approval.",
-                    other:
-                      "Approval is available with # unresolved non-blocking warnings. They remain visible after approval.",
-                  })}
-                </p>
-              ) : state.state === "provider-error" ? (
-                <p className="warning-copy">{t`No unresolved blocking findings; provider recovery remains before approval.`}</p>
-              ) : (
-                <p className="safe-copy">{t`No unresolved blocking findings. The final decision remains yours.`}</p>
-              )
-            }
-            conditions={gateConditions}
-            editNote={editNote}
-            detailsOpen={gateDetailsOpen}
-            onDetailsOpenChange={setGateDetailsOpen}
-            recovery={
-              roundLimitRecovery
-                ? {
-                    round: state.round - 1,
-                    disabled: chosenRunOpen || pendingReviewAction !== null,
-                    onRecover: () => onAction({ type: "recover-round-limit" }),
-                  }
-                : null
-            }
-            approve={
-              endBox?.kind === "ready" && endBoxBlocker !== null
-                ? {
-                    disabled: endBoxDisabled || pendingReviewAction !== null,
-                    onApprove: runEndBoxAction,
-                  }
-                : {
-                    disabled: !canApprove || pendingReviewAction !== null,
-                    onApprove: approveArtifact,
-                  }
-            }
-            setAside={
-              setAside === null
-                ? null
-                : {
-                    summary: setAside,
-                    open: setAsideOpenRunId === state.runId,
-                    onOpenChange: (open) => setSetAsideOpenRunId(open ? state.runId : null),
-                    disabled: !canApprove || pendingReviewAction !== null,
-                    onConfirm: approveNow,
-                  }
-            }
-            override={
-              canOverrideReadiness
-                ? {
-                    open: readinessOverrideOpen,
-                    onOpenChange: setReadinessOverrideOpen,
-                    reason: readinessOverrideReason,
-                    onReasonChange: (reason) =>
-                      setReadinessOverrideDraft({ key: readinessOverrideKey, reason }),
-                    disabled: pendingReviewAction !== null,
-                    pending: pendingReviewAction?.action === "approve",
-                    onSubmit: (reason) =>
-                      onAction({ type: "approve", readinessOverrideRationale: reason }),
-                  }
-                : null
-            }
-            revision={{
-              disabled:
-                chosenRunOpen ||
-                state.state !== "awaiting-approval" ||
-                !state.reviewComplete ||
-                noRevision ||
-                !transmissionReady ||
-                pendingReviewAction !== null,
-              onRequest: requestRevision,
-              direction: revisionDirection,
-              directionsUnavailable,
-              unavailableReason: lastingRevisionBlock,
-              onDirectionChange: (text) =>
-                setRevisionDirectionDraft({ key: revisionDirectionKey, text }),
-            }}
-            exportAction={{
-              disabled: !canExport,
-              again: state.state === "exported",
-              pathLabel:
-                state.exportPath ??
-                (!state.reviewComplete
-                  ? t`Unavailable until independent critique completes`
-                  : state.state === "exported"
-                    ? MISSING_EXPORT_LABEL()
-                    : canExport
-                      ? t`Available now`
-                      : state.state === "approved"
-                        ? t`Unavailable while another action is pending`
-                        : t`Available after approval`),
-              pendingSeconds: exportPending ? pendingReviewAction.elapsedSeconds : null,
-              format: exportFormat,
-              onFormatChange: setExportFormat,
-              template: exportTemplate,
-              onTemplateChange: setExportTemplate,
-              note: state.exportNote ?? null,
-              downloads: exportsDownload,
-              onExport: () => onAction(exportReviewAction(exportFormat, exportTemplate)),
-              ...(loadExportPreview === undefined
-                ? {}
-                : { onPreview: () => setExportPreviewOpen(true) }),
-            }}
-          />
-          {exportPreviewOpen && loadExportPreview !== undefined ? (
-            <ExportPreviewDialog
-              workspaceId={state.workspaceId}
-              runId={state.runId}
-              format={exportFormat}
-              template={exportTemplate}
-              onFormatChange={setExportFormat}
-              onTemplateChange={setExportTemplate}
-              load={loadExportPreview}
-              exportDisabled={!canExport}
-              onExport={() => {
-                setExportPreviewOpen(false);
-                onAction(exportReviewAction(exportFormat, exportTemplate));
-              }}
-              onClose={() => setExportPreviewOpen(false)}
-            />
-          ) : null}
+          {gateFirst ? null : gate}
+          {exportPreview}
         </aside>
       </main>
     </div>

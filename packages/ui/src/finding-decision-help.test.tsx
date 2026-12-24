@@ -127,11 +127,13 @@ describe("bulk decisions and word-match coverage warnings", () => {
 
   it("renders the blocking skip line on the bulk bar at the round limit", () => {
     const html = renderToStaticMarkup(
-      <ReviewWorkspace
-        state={{ ...atLimit, findings }}
-        onAction={() => undefined}
-        onBulkFindingDecision={() => undefined}
-      />,
+      <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+        <ReviewWorkspace
+          state={{ ...atLimit, findings }}
+          onAction={() => undefined}
+          onBulkFindingDecision={() => undefined}
+        />
+      </DisplayPreferenceProvider>,
     );
     expect(html).toContain(`<p class="finding-bulk-note">${BULK_ACCEPT_SKIPS_BLOCKING_NOTE()}</p>`);
     // Every shown finding is either blocking or a word-match warning, so nothing is left to accept.

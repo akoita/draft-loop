@@ -71,7 +71,8 @@ with you here.
    On Simple and Guided display, one **What now** box replaces the
    validation banner once the review is done. It names the one next step:
    points to check, **Approve with a reason** for a failing final check, or
-   **Your CV is ready to send**. A requirement gap the critic confirmed never
+   **Your CV is ready to send**. **Look at it** opens the first blocking point
+   and moves to it. A requirement gap the critic confirmed never
    blocks there: the box lists it as one to prepare for, the findings queue
    leaves it out, and approving records it as a known gap in the run history.
    A review that ended before approval says why and offers one main action,
@@ -96,7 +97,8 @@ with you here.
    waiting on a version no critique finished can go back to its last checked
    version for free and be approved (route `return-to-checked`, agent tool
    `return_to_checked_version`). A run waiting for approval whose rounds, cost
-   or time limit allows no revision hides **Request revision** and says why;
+   or time limit allows no revision disables **Request revision**, under **Ask for
+   another version**, and says why;
    its points box offers keeping each point to approve, or a new review.
    Any run waiting for approval also offers **Start a new review** in
    **Run details**; the waiting run keeps its draft and findings and can
@@ -107,7 +109,9 @@ with you here.
    start confirmation of an application sets that application's own pair; the
    account's default pair, which every other application uses, stays as it is.
 4. Export the approved draft as Markdown, DOCX or PDF, from the `classic`,
-   `compact` or `modern` template (`modern` is the default). **Preview**
+   `compact` or `modern` template (`modern` is the default). On the hosted
+   service these controls are the **Download your CV** card. It leads the side
+   panel, and comes before the draft on a phone or a narrow window. **Preview**
    (Alt+P) shows the exact file first, page by page, with the page count
    against the template's target; nothing is saved until you export. A
    Word preview shows the same template's PDF pages, since a browser has no

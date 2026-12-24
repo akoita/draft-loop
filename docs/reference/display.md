@@ -15,6 +15,16 @@ opens each folded section: every **Advanced options**, the Prepare panel, and
 on the CV review the approval **Details**, **Traceability**, **See exactly
 what is sent**, and the run's steps and evidence for each requirement.
 
+The CV review is the exception. Simple and Guided keep the draft and what is
+left to decide, and leave these to Show everything:
+
+| Left out of the CV review | Where it is otherwise |
+| --- | --- |
+| Every round with its models, and the version numbers | The line under the application's name opens the rounds; **Run details** names the models. |
+| Which evidence was sent | **Run details** |
+| Empty findings filters, and the bulk decisions while one finding is open | They come back when there is something to filter or decide together. |
+| A finding's category and code | **Download report** on the Findings tab |
+
 ## What Redakloop decides for you
 
 On Simple and Guided, Redakloop takes the technical choices that have a safe
@@ -32,7 +42,7 @@ the detailed controls in place. Show everything takes none of them.
 | Findings | Opens the list on the blocking findings, the ones only you can settle. Warnings wait under the **Warnings** filter. |
 | Claims with no document | Takes them out while it revises. A **Taken out** list above the approve button names each one, so you can add a document and write the CV again. |
 | A stopped run | Resumes an interrupted step, or retries a failed one once its wait is over. Resuming spends no new credit and stays within the run's own budget. A new review, which spends a credit, still asks, and a run you paused stays paused. |
-| Download | **Approve and download PDF** approves the CV and downloads it in the Modern template. Other templates and formats stay next to it. |
+| Download | **Approve and download PDF** approves the CV and downloads it in the Modern template. Once approved, **Download your CV** leads the panel, with PDF chosen and the other templates and formats beside it. |
 
 Some choices always stay yours: your own documents, sending them to a model
 the first time, confirming your facts, spending credits, claims you dispute,

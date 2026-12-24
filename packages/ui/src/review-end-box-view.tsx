@@ -77,7 +77,7 @@ export function ReviewEndBoxView({
   const gapsHeading = reviewEndGapsHeading(box);
   return (
     <section
-      className={`profile-finish review-end-box review-end-${box.kind}`}
+      className={`profile-finish review-end-box review-end-${box.kind}${box.kind === "ended" ? "" : " review-end-strip"}`}
       aria-label={t`What now`}
       role="status"
       aria-live="polite"
