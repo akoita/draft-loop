@@ -226,6 +226,51 @@ describe("deriving an accomplishment ledger", () => {
     expect((await run([], extended.ledger)).requests).toHaveLength(0);
   });
 
+  it("leaves out what a follow-up call only rewords, and asks no more for it (#4026)", async () => {
+    const named = (action: string) =>
+      proposedEntry({ action: field("action", "inferred", action, "", { factNumbers: [1] }) });
+    const listed = [
+      "Built the nightly invoice import with retries",
+      "Moved the parcel labels to a shared template service",
+      "Trained four colleagues on the release checklist",
+    ];
+    const fresh = "Replaced the manual stock count with barcode scanners";
+    const answers = [
+      listed,
+      ["Built the nightly invoice import", "Moved parcel labels to a shared template", fresh],
+    ];
+    const requests: AccomplishmentLedgerExtractionRequest[] = [];
+    const { ledger, notes } = await deriveAccomplishmentLedger(
+      {
+        operationId: "op-1",
+        ledgerId: "ledger-1",
+        version: 1,
+        createdAt: "2026-12-06T10:00:00.000Z",
+        profile: { id: "profile-1", version: 2, checksum: "b".repeat(64), facts },
+        sources: [{ reference, text }],
+      },
+      {
+        extract: async (request) => {
+          requests.push(request);
+          return {
+            entries: (answers[requests.length - 1] ?? []).map(named),
+            // The pattern reads the second answer's third entry, whatever was left out before it.
+            patterns:
+              requests.length === 2
+                ? [{ kind: "through-line", text: "Imports and stock", entryNumbers: [1, 3] }]
+                : [],
+          };
+        },
+      },
+    );
+
+    expect(ledger.entries.map((entry) => entry.action.value)).toEqual([...listed, fresh]);
+    expect(notes.repeatedEntries).toBe(2);
+    expect(requests).toHaveLength(2);
+    // Its other entry was left out, so the pattern no longer reads two.
+    expect(ledger.patterns).toEqual([]);
+  });
+
   it("extends a ledger with what its long subjects missed, keeping its entries (#3710)", async () => {
     const named = (action: string) =>
       proposedEntry({ action: field("action", "inferred", action, "", { factNumbers: [1] }) });

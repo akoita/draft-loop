@@ -167,7 +167,7 @@ const perRole = pack.roles.map(
 );
 process.stdout.write(
   [
-    `entries ${ledger.entries.length} (proposed ${notes.proposedEntries}, dropped ${notes.droppedEntries})`,
+    `entries ${ledger.entries.length} (proposed ${notes.proposedEntries}, dropped ${notes.droppedEntries}, repeated ${notes.repeatedEntries})`,
     `per role ${perRole.join(" ")}`,
     `fields ${fields.length}, quoted ${quoted}, inferred ${fields.length - quoted}`,
     `quotes turned into inferences ${notes.quotesInferred}, fields dropped ${notes.fieldsDropped}`,

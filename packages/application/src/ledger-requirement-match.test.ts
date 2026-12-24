@@ -88,6 +88,19 @@ describe("matching requirements to the ledger", () => {
     expect(first("r-kube")).toBe("kube");
   });
 
+  it("reads one entry per accomplishment when the ledger repeats it (#4026)", async () => {
+    const fuller = entry(
+      "fuller",
+      "Ran Kubernetes clusters for a payments platform across 3 regions",
+    );
+    const { usableEntryIds } = await matchRequirementsToLedger({
+      requirements,
+      ledger: { entries: [...entries, fuller] },
+      embedder,
+    });
+    expect(usableEntryIds).toEqual(["lead", "fuller"]);
+  });
+
   it("falls back to keywords without a model and lets the cross-encoder reorder", async () => {
     const encoder: CrossEncoder = {
       identity: { ...identity, modelId: "fake-reranker" },

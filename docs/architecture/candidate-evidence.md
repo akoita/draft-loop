@@ -520,7 +520,10 @@ three entries or more is asked again, up to three calls, each shown what is
 already listed: a role that holds several projects gets a short first answer
 from long sources (#3710). A follow-up call also names the subject's achievement
 and project facts no listed entry carries (#4023,
-`accomplishment-ledger-unlisted-facts.ts`); such a fact earns a short list one more call. A project with no role or employer is labelled
+`accomplishment-ledger-unlisted-facts.ts`); such a fact earns a short list one more call. An entry of a
+follow-up call that only rewords one of the subject's entries is left out
+(`accomplishment-ledger-repeats.ts`), and a CV run reads one entry per
+accomplishment from a list that already holds repeats (#4026). A project with no role or employer is labelled
 by its own description (achievements alone, by what their facts are about), and the prompt treats it as work the candidate carried
 out. An **extension** of an existing ledger keeps its entries and ids and is
 stored as a version that corrects it. It makes a first call for each subject

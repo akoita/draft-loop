@@ -98,7 +98,11 @@ describe("run CV selection", () => {
     const base = fixtureAccomplishmentLedger(1, 5);
     const first = base.entries[0];
     if (first === undefined) throw new Error("The fixture ledger has no entry.");
-    const entries = Array.from({ length: 260 }, (_, index) => ({ ...first, id: `a${index + 1}` }));
+    const entries = Array.from({ length: 260 }, (_, index) => ({
+      ...first,
+      id: `a${index + 1}`,
+      action: { ...first.action, value: `${first.action.value}, delivery ${index + 1}` },
+    }));
     await deps.storage.accomplishmentLedgers?.insert("ws", { ...base, entries });
     await runCvSelectionHook(deps, true)?.select("run-1", supports);
     const payload = events[0]?.payload as { status: string; selection?: { items: unknown[] } };
