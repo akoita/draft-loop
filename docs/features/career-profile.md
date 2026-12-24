@@ -105,6 +105,12 @@ corrected in your own words, marked wrong (it is then never used), or limited
 to interviews or never; each save keeps the earlier version. A list of eight or
 more has a search box that filters it by word, project or employer.
 
+The list shows each accomplishment once. An entry that says the same as a
+fuller one of the same role or project is folded, as a review leaves it out;
+**Show repeated wordings** brings them back. An entry you corrected or marked
+always shows. If you mark the fuller entry wrong, its other wording counts on
+its own again and appears in the list: mark it too when it is also wrong.
+
 When one role lists the same work with two different parts for you, a
 **points to settle** box above the list shows the entries side by side with
 their role. It suggests one part for all of them: the one you already stated,
@@ -213,6 +219,8 @@ sensitivity decides what may reach a model provider.
   stands. Agents read it with `get_accomplishment_ledger`, without entries
   that touch a never-say fact. The web screen shows it under
   Accomplishments, grouped by role, with a button that queues a build.
+  `repeatedEntryIds` names the entries a run leaves out because another one
+  says the same.
 - `POST .../ledger/contradictions` checks the newest ledger for the same work
   listed with a different part, figure, date or extent. It makes one call, with thinking off, to
   `claude-haiku-5-5` over one compact line per entry and returns the groups

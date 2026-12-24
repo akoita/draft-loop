@@ -169,6 +169,7 @@ export interface ApiSchemas {
         readonly entryIds: readonly (string)[];
       })[];
     };
+    readonly repeatedEntryIds?: readonly (string)[];
     readonly stale: boolean;
     readonly reviewedVersion?: number;
     readonly build?: {

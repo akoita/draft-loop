@@ -337,6 +337,28 @@ describe("correcting the ledger on the career profile", () => {
     expect(html).toContain("Interview only");
   });
 
+  it("shows each accomplishment once and says how many wordings it folds (#4058)", () => {
+    const [first] = view.ledger?.entries ?? [];
+    if (view.ledger === undefined || first === undefined) throw new Error("no entries");
+    const reworded: LedgerEntryView = {
+      ...first,
+      id: "e3",
+      action: { value: "Rebuilt invoicing as events" },
+      repeated: true,
+    };
+    const folded = {
+      ...view,
+      ledger: { ...view.ledger, entries: [...view.ledger.entries, reworded] },
+    };
+    const html = render({ view: folded });
+    expect(html).not.toContain("Rebuilt invoicing as events");
+    expect(html).toContain("Show repeated wordings");
+    expect(html).toContain("1 entry says the same");
+    expect(render()).not.toContain("Show repeated wordings");
+    const result = { workspaceId: "w", profileId: "p", view: folded };
+    expect(normalizeLedgerResult(result)?.view?.ledger?.entries[2]?.repeated).toBe(true);
+  });
+
   it("validates a correction batch", () => {
     const input = {
       workspaceId: "w",

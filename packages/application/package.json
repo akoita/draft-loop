@@ -159,6 +159,10 @@
       "types": "./src/ledger-entry-evidence.ts",
       "import": "./src/ledger-entry-evidence.ts"
     },
+    "./ledger-repeated-entries": {
+      "types": "./src/ledger-repeated-entries.ts",
+      "import": "./src/ledger-repeated-entries.ts"
+    },
     "./call-cost-guard": {
       "types": "./src/call-cost-guard.ts",
       "import": "./src/call-cost-guard.ts"

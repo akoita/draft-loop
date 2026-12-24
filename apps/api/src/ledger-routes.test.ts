@@ -99,6 +99,35 @@ describe("accomplishment ledger routes", () => {
     expect(ledgers.queue).not.toHaveBeenCalled();
   });
 
+  it("names the entries another one repeats, in the read and after a correction (#4058)", async () => {
+    const { call, store } = await api([version(5, "reviewed")]);
+    const ledger = fixtureAccomplishmentLedger(2, 5);
+    const [first] = ledger.entries;
+    if (first === undefined) throw new Error("the fixture holds no entry");
+    const action = (value: string) => ({
+      basis: "inferred" as const,
+      value,
+      readsFrom: { entryIds: [], factIds: [...first.roleFactIds] },
+    });
+    const entry = (id: string, value: string) => ({ ...first, id, action: action(value) });
+    await store.insert(storeId, {
+      ...ledger,
+      entries: [
+        ...ledger.entries,
+        entry("full", "Moved the parcel labels to a printing queue with nightly replay"),
+        entry("short", "Moved the parcel labels to a printing queue"),
+      ],
+    });
+
+    expect((await call("GET")).body.repeatedEntryIds).toEqual(["short"]);
+    const corrected = await call("POST", `${path}/corrections`, {
+      baseVersion: 2,
+      corrections: [{ kind: "wrong", entryId: "full", wrong: true }],
+    });
+    expect(corrected.status).toBe(200);
+    expect(corrected.body.repeatedEntryIds).toBeUndefined();
+  });
+
   it("queues an extension of the version's ledger when asked (#3710)", async () => {
     const { call, store, ledgers } = await api([version(3, "reviewed")]);
     const existing = fixtureAccomplishmentLedger(1, 3);
