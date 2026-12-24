@@ -11,6 +11,7 @@ import {
   cvSelectionSchemaVersion,
 } from "@draft-loop/schemas/cv-selection";
 
+import { keepProjectDepth, withoutPositionsOnly } from "./cv-selection-depth.js";
 import {
   cutDuplicates,
   demoteToolLists,
@@ -41,7 +42,8 @@ import type { RoleFrame } from "./role-frame.js";
  * for; a listed role left empty keeps its best matches. Kept entries are listed strongest first.
  * One accomplishment in two wordings takes one place, a list of tools is never must-include, each
  * dated job shows at least two entries and each major project its best number (#4020,
- * cv-selection-distinct.ts).
+ * cv-selection-distinct.ts). The projects that fit the job best show their strongest entries, and
+ * an entry that only names a job held takes no place (#4056, cv-selection-depth.ts).
  *
  * When grading failed, an entry among a requirement's first three retrieval candidates counts as
  * partly supporting it, and the reason says it was not graded.
@@ -336,14 +338,17 @@ export function chooseCvSelection(request: ChooseCvSelectionRequest): CvSelectio
       graded,
     ),
   );
-  demoteToolLists(ranked);
-  cutDuplicates(ranked);
-  keepCompanions(ranked, trimToShortlist(ranked));
+  // An entry that only says a job was held never competes for a place (#4056).
+  const placed = withoutPositionsOnly(ranked, request.roleFrame.roles);
+  demoteToolLists(placed);
+  cutDuplicates(placed);
+  keepCompanions(placed, trimToShortlist(placed));
   // Entries that came back for the room left may repeat a kept one.
-  cutDuplicates(ranked);
-  keepRoleFloor(ranked, request.roleFrame.roles);
-  keepProjectOutcomes(ranked, listed);
-  fillEmptyRoles(ranked, listed);
+  cutDuplicates(placed);
+  keepRoleFloor(placed, request.roleFrame.roles);
+  keepProjectOutcomes(placed, listed);
+  keepProjectDepth(placed, listed);
+  fillEmptyRoles(placed, listed);
   // Kept entries come first, strongest first, so "most relevant first" has an order to follow.
   const tierOrder = { "must-include": 0, "should-include": 1, cut: 2 } as const;
   const ordered = [

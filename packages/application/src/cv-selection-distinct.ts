@@ -32,7 +32,7 @@ const partRank = { owned: 0, led: 0, contributed: 1 } as const;
 const tierRank = { "must-include": 0, "should-include": 1, cut: 2 } as const;
 
 /** The strongest first: tier, then score, then proof, then the candidate's part. */
-function strongerFirst(left: SelectionCandidate, right: SelectionCandidate): number {
+export function strongerFirst(left: SelectionCandidate, right: SelectionCandidate): number {
   return (
     tierRank[left.tier] - tierRank[right.tier] ||
     right.score - left.score ||
@@ -42,6 +42,9 @@ function strongerFirst(left: SelectionCandidate, right: SelectionCandidate): num
 }
 
 const minimumComparedWords = 3;
+/** Two long wordings are one accomplishment when they share this many words and this share. */
+const longWordingSharedWords = 8;
+const longWordingShare = 0.5;
 
 /** Whether two entries' action words overlap enough to be one accomplishment in two wordings. */
 export function sameAccomplishment(
@@ -52,7 +55,11 @@ export function sameAccomplishment(
   const others = new Set(significantWords(right.action.value));
   const smaller = Math.min(words.length, others.size);
   if (smaller < minimumComparedWords) return left.action.value === right.action.value;
-  return words.filter((word) => others.has(word)).length / smaller >= carriedWordShare;
+  const shared = words.filter((word) => others.has(word)).length;
+  return (
+    shared / smaller >= carriedWordShare ||
+    (shared >= longWordingSharedWords && shared / smaller >= longWordingShare)
+  );
 }
 
 const minimumListedTools = 4;
