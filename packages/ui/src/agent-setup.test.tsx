@@ -128,7 +128,7 @@ describe("AgentSetup", () => {
     expect(html).toContain("/plugin marketplace add akoita/draft-loop");
     expect(html).toContain("redakloop-mcp save-token");
     expect(html).not.toContain("&lt;agent-token&gt;");
-    expect(html).toMatch(/<button type="button">Copy<\/button>/u);
+    expect(html).toMatch(/<button type="button"[^>]*>Copy<\/button>/u);
     expect(html).toContain("No agent is connected yet");
     expect(html).toContain("/guide/#connect-agent");
   });

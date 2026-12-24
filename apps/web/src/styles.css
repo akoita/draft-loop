@@ -2206,7 +2206,7 @@ button.small:where(:not(.shared-screens *), .app-menu-host *) {
 /* The operator page (#2829): members' feedback as cards, the waitlist and the invites as compact
    rows, so a phone never scrolls sideways. */
 .operator-page {
-  max-width: 48rem;
+  max-width: 60rem;
   margin: 1rem auto;
 }
 
@@ -2237,11 +2237,11 @@ button.small:where(:not(.shared-screens *), .app-menu-host *) {
 
 .operator-item {
   display: grid;
-  gap: 0.25rem;
-  padding: 0.75rem;
+  gap: 0.5rem;
+  padding: 1rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-2);
+  border-radius: 10px;
+  background: var(--surface);
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -2429,13 +2429,137 @@ button.small:where(:not(.shared-screens *), .app-menu-host *) {
 /* Long lists (#3015): one part at a time, a search, compact rows, and Show more. */
 .operator-views {
   display: flex;
-  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  overflow-x: auto;
+  margin: 1.25rem 0;
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: thin;
+}
+
+.operator-page .operator-views > button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
   gap: 0.5rem;
-  margin: 0.75rem 0;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 0 0.125rem;
+  color: var(--text-2);
+  background: none;
+  font-weight: 600;
+}
+
+.operator-page .operator-views > button[aria-pressed="true"] {
+  border-bottom-color: var(--teal);
+  color: var(--teal);
+}
+
+.operator-page .operator-views > button:focus-visible {
+  outline-offset: -3px;
 }
 
 .operator-view-count {
-  font-weight: 400;
+  border-radius: 999px;
+  padding: 0.0625rem 0.5rem;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* One surface: the lists are the cards, not a card around cards. */
+.operator-page .operator-section {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+
+.operator-page .operator-section > h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.operator-page .operator-tabs > button {
+  min-height: 36px;
+  border-color: var(--border);
+  border-radius: 999px;
+  padding: 0 0.875rem;
+  color: var(--text-2);
+  background: var(--surface);
+  font-size: 0.875rem;
+}
+
+.operator-page .operator-tabs > button[aria-pressed="true"] {
+  border-color: var(--teal);
+  color: var(--teal);
+  background: color-mix(in srgb, var(--teal) 12%, var(--surface));
+  font-weight: 600;
+}
+
+.operator-page .operator-item-heading > h3 {
+  color: var(--text-1);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.operator-page .operator-item > p > button,
+.operator-page .operator-bulk > button,
+.operator-page .operator-actions > :is(button, a),
+.operator-page .operator-row > button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  border-color: var(--border);
+  padding: 0 0.875rem;
+  color: var(--text-1);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+@media (max-width: 760px) {
+  .operator-page .operator-tabs > button,
+  .operator-page .operator-bulk > button,
+  .operator-page .operator-actions > :is(button, a),
+  .operator-page .operator-row > button {
+    min-height: 44px;
+  }
+}
+
+/* Usage: numbers line up, and a wide table scrolls inside its own box. */
+.operator-funnel-scroll {
+  overflow-x: auto;
+}
+
+.operator-funnel-table {
+  width: 100%;
+  margin: 0.75rem 0 1.25rem;
+  border-collapse: collapse;
+  background: var(--surface);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.operator-funnel-table :is(th, td) {
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  text-align: right;
+  white-space: normal;
+}
+
+.operator-funnel-scroll th[scope="row"] {
+  white-space: nowrap;
+}
+
+.operator-funnel-table :is(th, td):first-child {
+  text-align: left;
+}
+
+.operator-funnel-table thead th {
+  color: var(--text-2);
+  font-weight: 600;
 }
 
 /* The run trace (#3111): two ids in, the run's steps as an indented list out. */
@@ -2488,10 +2612,16 @@ button.small:where(:not(.shared-screens *), .app-menu-host *) {
 }
 
 .operator-rows {
-  margin: 0.5rem 0 0;
+  margin: 0.75rem 0 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   padding: 0;
+  background: var(--surface);
   list-style: none;
-  border-top: 1px solid var(--border);
+}
+
+.operator-rows > .operator-row:last-child {
+  border-bottom: 0;
 }
 
 .operator-row {
@@ -2500,7 +2630,7 @@ button.small:where(:not(.shared-screens *), .app-menu-host *) {
   align-items: center;
   justify-content: space-between;
   gap: 0.25rem 0.75rem;
-  padding: 0.4rem 0;
+  padding: 0.625rem 1rem;
   border-bottom: 1px solid var(--border);
   overflow-wrap: anywhere;
 }

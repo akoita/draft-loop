@@ -1,7 +1,9 @@
+import { documentLanguages } from "@draft-loop/domain/document-language";
 import { t } from "@lingui/core/macro";
 import { type FormEvent, useState } from "react";
 import { AdvancedOption, AdvancedOptions } from "./advanced-options.js";
 import { countedNouns } from "./counted-nouns.js";
+import { documentLanguageChoiceName } from "./document-language-name.js";
 import { useScreenLocale } from "./i18n.js";
 import { modelDisplayName, providerDisplayName } from "./model-profile-presentation.js";
 import {
@@ -92,9 +94,9 @@ export function WorkspaceSetupScreen({
         <label className="workspace-setup-field">
           <span>{t`CV language`}</span>
           <select value={language} onChange={(event) => setLanguage(event.target.value)}>
-            {workspaceSetupLanguages.map(({ code, label }) => (
-              <option key={code} value={code}>
-                {label}
+            {documentLanguages.map((language) => (
+              <option key={language.code} value={language.code}>
+                {documentLanguageChoiceName(language)}
               </option>
             ))}
           </select>

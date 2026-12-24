@@ -986,6 +986,10 @@ msgstr "{name} ({role}), environ {cost} par brouillon"
 msgid "{name} ({role}), under US$0.01 a draft"
 msgstr "{name} ({role}), moins de 0,01 US$ par brouillon"
 
+#: packages/ui/src/document-language-name.ts
+msgid "{name} (preview)"
+msgstr "{name} (aperçu)"
+
 #. placeholder {0}: entry.lines
 #: packages/ui/src/run-requirement-evidence.tsx
 msgid "{name}, lines {0}"
@@ -1018,10 +1022,6 @@ msgstr "{needsAction, plural, one {{counted} · # à traiter} other {{counted} �
 #: packages/ui/src/run-comparison-facts.ts
 msgid "{notDirectlyComparable}: judged under different coverage instructions"
 msgstr "{notDirectlyComparable} : évalué selon des consignes de couverture différentes"
-
-#: packages/ui/src/career-interview-model.ts
-msgid "{one} Would you like to talk about it, or about something else?"
-msgstr "{one} Voulez-vous en parler, ou parler d’autre chose ?"
 
 #: packages/ui/src/opportunity-brief-review-model.ts
 msgid "{open, plural, one {Acknowledge or resolve the open issue first.} other {Acknowledge or resolve the # open issues first.}}"
@@ -2039,8 +2039,8 @@ msgid "Apply for future runs"
 msgstr "Appliquer aux prochaines exécutions"
 
 #: packages/ui/src/review.tsx
-msgid "Apply to all"
-msgstr "Appliquer à tout"
+msgid "Apply to all {shownUnresolvedCount} shown"
+msgstr "Appliquer aux {shownUnresolvedCount} constats affichés"
 
 #: packages/ui/src/home.tsx
 msgid "Applying for another role? Start a new application. It reuses your career profile and evidence, so you do not generate them again."
@@ -10586,10 +10586,6 @@ msgstr "{0} sur {total} correspondant à « {wanted} »"
 msgid "Showing {shown} of {total}"
 msgstr "{shown} affichés sur {total}"
 
-#: packages/ui/src/review.tsx
-msgid "shown"
-msgstr "affiché"
-
 #: packages/ui/src/run-cv-selection-view.tsx
 msgid "Shows a measured outcome in a listed role, though no requirement asks for it."
 msgstr "Montre un résultat chiffré dans un poste listé, même si aucune exigence ne le demande."
@@ -12642,7 +12638,7 @@ msgstr "C’est la première version du document."
 
 #: packages/ui/src/application-language.tsx
 msgid "This job posting looks {label}."
-msgstr "Cette annonce semble {label}."
+msgstr "Cette annonce semble être en {label}."
 
 #: apps/web/src/cover-letter-kit-bridge.ts
 msgid "This kit would pass the server's cost cap for one request."
@@ -13064,10 +13060,6 @@ msgstr "Deux pages, nom centré, titres soulignés et place pour des historiques
 #: packages/ui/src/export-template.ts
 msgid "Two pages, left-aligned name, teal headings and dates, justified text."
 msgstr "Deux pages, nom aligné à gauche, titres et dates en bleu-vert, texte justifié."
-
-#: packages/ui/src/career-interview-model.ts
-msgid "Two things may be worth telling. 1. {one} 2. {two} Would you like to talk about one of them, or about something else?"
-msgstr "Deux choses mériteraient d’être racontées. 1. {one} 2. {two} Voulez-vous parler de l’une d’elles, ou d’autre chose ?"
 
 #: apps/web/src/record-actions.tsx
 msgid "Type {word} to confirm"
@@ -13756,6 +13748,10 @@ msgstr "Quel fait l’appuie"
 msgid "Which files to read again"
 msgstr "Quels fichiers relire"
 
+#: packages/ui/src/career-interview-model.ts
+msgid "Which of these would you like to talk about? You can also choose something else."
+msgstr "De quoi voulez-vous parler ? Vous pouvez aussi choisir autre chose."
+
 #: apps/web/src/records.tsx
 msgid "Who can open this candidate's file"
 msgstr "Qui peut ouvrir le dossier de ce candidat"
@@ -13879,6 +13875,10 @@ msgstr "Sections de l’espace de travail"
 #: packages/ui/src/workspace-recovery.tsx
 msgid "Workspace unavailable"
 msgstr "Espace de travail indisponible"
+
+#: packages/ui/src/career-interview-model.ts
+msgid "Would you like to talk about this, or about something else?"
+msgstr "Voulez-vous parler de ceci, ou d'autre chose ?"
 
 #: packages/ui/src/career-interview-panel.tsx
 msgid "Write"
@@ -14037,7 +14037,7 @@ msgstr "Texte {0}"
 msgid "Writing your CV"
 msgstr "Rédaction de votre CV"
 
-#. placeholder {0}: documentLanguageLabel(chosenLanguage)
+#. placeholder {0}: documentLanguageName(chosenLanguage)
 #: packages/ui/src/new-application-form.tsx
 msgid "Written in {0}, like the job ad"
 msgstr "Rédigé en {0}, comme l’offre"

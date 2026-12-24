@@ -149,6 +149,7 @@ export function WaitlistSection({
                 ) : (
                   <button
                     type="button"
+                    className="secondary"
                     disabled={inviting !== undefined || confirming !== undefined}
                     aria-label={t`Invite ${entry.email}`}
                     onClick={() => onInvite(entry)}
@@ -500,12 +501,22 @@ function FeedbackItem({
       ) : (
         <footer className="actions operator-actions">
           {note.status === "closed" ? (
-            <button type="button" disabled={busy} onClick={() => triage({ status: "new" })}>
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              onClick={() => triage({ status: "new" })}
+            >
               {t`Reopen`}
             </button>
           ) : (
             <>
-              <button type="button" disabled={busy} onClick={() => triage({ status: "closed" })}>
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy}
+                onClick={() => triage({ status: "closed" })}
+              >
                 {note.status === "issue" ? t`Close, it is fixed` : t`Close`}
               </button>
               {note.status === "new" ? (
@@ -676,6 +687,7 @@ export function FeedbackSection({
               </button>
               <button
                 type="button"
+                className="secondary"
                 disabled={chosenNotes.length === 0}
                 onClick={() => {
                   onCloseMany?.(chosenNotes);
@@ -987,7 +999,7 @@ export function OperatorPage({
             >
               {viewLabel[part]}
               {count === undefined || part === "trace" || part === "usage" ? null : (
-                <span className="operator-view-count"> · {countLabel[part](count)}</span>
+                <span className="operator-view-count">{countLabel[part](count)}</span>
               )}
             </button>
           );

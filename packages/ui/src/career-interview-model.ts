@@ -205,11 +205,10 @@ export function careerInterviewOffer(topics: readonly CareerInterviewTopicView[]
     }
     return t`Your record is empty, so let's begin with the basics. Which would you like to start with?`;
   }
-  const one = careerInterviewTopicReason(first);
-  if (second === undefined)
-    return t`${one} Would you like to talk about it, or about something else?`;
-  const two = careerInterviewTopicReason(second);
-  return t`Two things may be worth telling. 1. ${one} 2. ${two} Would you like to talk about one of them, or about something else?`;
+  // Each topic's card says why it is offered, so the question does not repeat it.
+  return second === undefined
+    ? t`Would you like to talk about this, or about something else?`
+    : t`Which of these would you like to talk about? You can also choose something else.`;
 }
 
 /** The topic being talked through or waiting for confirmation, if any. */

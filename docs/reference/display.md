@@ -34,6 +34,9 @@ The application's pages follow the same rule before and during a run:
 | Links to your documents and the workspace settings | The menu |
 | The run's rounds, findings and costs by step while a model works | **Run details**. The page shows **Writing your CV**: the steps, who is at work and **Stop**. |
 
+The **Career interview** hides **Save to** while there is only one place to save
+what you say. Show everything keeps it.
+
 The **Prepare** panel folds the **Write the letter yourself** advice to one
 line and **Topics to cover** to its title. The advice shows whole as soon as
 you choose **Full draft**, the letter AI writes.
