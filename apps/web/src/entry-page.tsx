@@ -1,4 +1,4 @@
-import { BrandMark } from "@draft-loop/ui/review";
+import { BrandMark } from "@draft-loop/ui/brand-mark";
 import { t } from "@lingui/core/macro";
 import type { ReactNode } from "react";
 import { PreferencesBar } from "./shell-actions.js";

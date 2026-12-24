@@ -32,6 +32,7 @@ import {
 import { ApplicationNameNudge, ApplicationTitle } from "./application-name.js";
 import { needsApplicationName } from "./application-name-model.js";
 import { ApplicationSetupSummary } from "./application-setup-summary.js";
+import { BrandMark } from "./brand-mark.js";
 import {
   type ModelCompany,
   type ModelsPreviewIndependenceResult,
@@ -120,7 +121,7 @@ import { hasCanonicalCandidateProfileCapabilities, ProfileWorkspace } from "./pr
 import type { ProfileGenerationActivity } from "./profile-generation-progress.js";
 import { LedgerNearContext } from "./profile-ledger-near.js";
 import { serverHeldProviderSignIn } from "./provider-sign-in-readiness.js";
-import { BrandMark, ReviewWorkspace } from "./review.js";
+import { ReviewWorkspace } from "./review.js";
 import { useReviewAccomplishments } from "./review-accomplishments.js";
 import { createReviewActionDispatcher, type PendingReviewAction } from "./review-dispatch.js";
 import {

@@ -3,6 +3,10 @@
   "version": "0.9.0",
   "type": "module",
   "exports": {
+    "./brand-mark": {
+      "types": "./src/brand-mark.tsx",
+      "import": "./src/brand-mark.tsx"
+    },
     "./app": {
       "types": "./src/app.tsx",
       "import": "./src/app.tsx"
