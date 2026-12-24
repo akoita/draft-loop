@@ -66,4 +66,17 @@ describe("review screen at phone width", () => {
     const narrow = styles.indexOf("@media (max-width: 760px) {");
     expect(rule(".onboarding-footer .button-primary", narrow)).toContain("white-space: normal;");
   });
+
+  it("keeps the list of runs on screen and stacks the two compared drafts", () => {
+    const narrow = styles.indexOf("@media (max-width: 760px) {");
+    expect(rule(".run-switcher", narrow)).toContain("position: static;");
+    expect(rule(".run-switcher-menu", narrow)).toContain("left: 0;");
+    const base = styles.indexOf(".run-comparison-grid {");
+    expect(rule(".run-comparison-grid", base + 1)).toContain(
+      "grid-template-columns: minmax(0, 1fr);",
+    );
+    expect(rule(".run-comparison-heading.pane-heading > .run-comparison-facts")).toContain(
+      "flex: 1 1 auto;",
+    );
+  });
 });
