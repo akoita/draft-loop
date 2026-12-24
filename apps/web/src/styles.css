@@ -140,14 +140,82 @@ label:where(:not(.shared-screens *), .app-menu-host *) {
   border-radius: 0;
 }
 
+/* Before the app opens: the brand, then one card. */
 .sign-in {
-  max-width: 28rem;
-  margin: 10vh auto;
-  padding: 0 1rem;
+  max-width: 27rem;
+  margin: 8vh auto;
+  padding: 0 1rem 2rem;
 }
 
-.sign-in button {
-  margin-top: 1rem;
+.entry-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.entry-brand-mark {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--teal);
+}
+
+.entry-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: clamp(1.25rem, 5vw, 1.75rem);
+  background: var(--surface);
+}
+
+.entry-card :is(h1, h2) {
+  margin: 0 0 0.5rem;
+  font-size: 1.375rem;
+}
+
+.entry-card p {
+  margin: 0 0 0.75rem;
+  color: var(--text-2);
+  font-size: 0.9375rem;
+}
+
+.entry-card p.notice {
+  color: var(--amber);
+}
+
+.entry-card p.problem {
+  color: var(--red);
+}
+
+.entry-card p.entry-note {
+  font-size: 0.875rem;
+}
+
+.entry-card input:not([type="checkbox"]) {
+  min-height: 44px;
+}
+
+.entry-card button:not(.link) {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+
+.entry-card button.link {
+  margin-top: 0.5rem;
+}
+
+.entry-card section + section,
+.entry-card form ~ section {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
+}
+
+.entry-card :is(section + section, form ~ section) h2 {
+  font-size: 1.0625rem;
 }
 
 /* Sign-up's acceptance of the terms (#2462): the box beside its sentence, which holds links. */
@@ -167,37 +235,148 @@ label:where(:not(.shared-screens *), .app-menu-host *) {
   font-weight: normal;
 }
 
-/* The public beta's landing page (#2567): the sign-in column, a little wider, with sections. */
+/* The public beta's landing page (#2567): what Redakloop does beside the card that opens it. */
 .landing {
-  max-width: 36rem;
-  margin-top: 6vh;
+  max-width: 68rem;
+  margin-top: 3vh;
 }
 
-.landing section {
-  margin-top: 2rem;
+.landing-pitch h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.625rem, 1.1rem + 2.2vw, 2.5rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.landing-lead {
+  max-width: 34rem;
+  margin: 0 0 1.5rem;
+  color: var(--text-2);
+}
+
+.landing-example {
+  display: none;
 }
 
 .landing .landing-other-person {
-  margin-top: 2rem;
+  margin: 1.25rem 0 0;
+}
+
+.landing .landing-terms {
+  margin: 1.5rem 0 0;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+  font-size: 0.875rem;
 }
 
 .landing .waitlist {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.25rem;
 }
 
 .landing .consent {
   display: flex;
   gap: 0.5rem;
   align-items: flex-start;
-  font-size: 0.875rem;
+  margin-top: 0.75rem;
+  border: 0;
+  padding: 0;
+  background: none;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.landing .consent input {
+  flex: none;
+  width: auto;
+  margin-top: 0.25rem;
+}
+
+.landing footer a,
+.entry-card a {
+  color: var(--teal);
 }
 
 .landing footer {
-  margin-top: 2.5rem;
+  margin-top: 2rem;
   font-size: 0.8125rem;
   color: var(--text-2);
+}
+
+@media (min-width: 860px) {
+  .landing {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 25rem);
+    column-gap: 4rem;
+    align-items: start;
+  }
+
+  .landing > :is(.entry-brand, footer) {
+    grid-column: 1 / -1;
+  }
+
+  .landing-example {
+    display: block;
+    max-width: 30rem;
+    margin: 2rem 0 0;
+  }
+}
+
+.landing-example-paper {
+  border-radius: 10px;
+  padding: 1.5rem 1.5rem 2.5rem;
+  color: var(--paper-ink);
+  background: var(--paper);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 8%),
+    0 12px 32px -12px rgb(0 0 0 / 25%);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.landing-example-paper p {
+  margin: 0;
+}
+
+.landing-example-paper .landing-example-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.landing-example-role {
+  opacity: 0.75;
+  font-size: 0.875rem;
+}
+
+.landing-example-paper .landing-example-line {
+  margin-top: 1rem;
+  border-left: 3px solid #0f7d6e;
+  padding: 0.35rem 0.75rem;
+  background: rgb(15 125 110 / 10%);
+}
+
+.landing-example-source {
+  position: relative;
+  width: fit-content;
+  max-width: 82%;
+  margin: -1.25rem 0 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  font-size: 0.875rem;
+}
+
+.landing-example-source strong {
+  display: block;
+  color: var(--teal);
+  font-size: 0.8125rem;
+}
+
+.landing-example figcaption {
+  margin-top: 0.75rem;
+  color: var(--text-2);
+  font-size: 0.75rem;
 }
 
 /* The shared screens size their own columns, as in a desktop window; this caps very wide screens. */

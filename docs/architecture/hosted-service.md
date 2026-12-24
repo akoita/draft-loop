@@ -767,7 +767,8 @@ comes by email. Then `GET /v1/auth/config` answers `waitlist: true`, and a signe
 visitor sees the landing page (`landing.tsx`, #2567) instead of the bare
 sign-in. It says what Redakloop does, that it is a test that sends material
 outside the EU, and links `/legal/privacy` and `/legal/terms` (#2462). It loads
-no analytics or third-party script, so it needs no cookie banner.
+no analytics or third-party script, so it needs no cookie banner. `index.html`
+holds the same headline and text as plain HTML; a test keeps the two in step.
 
 | Route                                        | Who      | What it does                                                                                       |
 | -------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------- |

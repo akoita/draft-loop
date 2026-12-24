@@ -3,8 +3,8 @@ import { currentScreenLanguage } from "@draft-loop/ui/i18n";
 import { t } from "@lingui/core/macro";
 import { useEffect, useState } from "react";
 import { accessTokenEmail, redeemInvite, signUpRefusal } from "./beta-sign-up-model.js";
+import { EntryCard } from "./entry-page.js";
 import { legalLinks } from "./landing.js";
-import { PreferencesBar } from "./shell-actions.js";
 import { joinWaitlist, waitlistNotice } from "./waitlist-model.js";
 
 export interface BetaSignUpViewProps {
@@ -54,99 +54,95 @@ export function BetaSignUpView({
   waitlistNotice: waitlistMessage,
 }: BetaSignUpViewProps) {
   return (
-    <>
-      <PreferencesBar />
-      <main className="sign-in">
-        <h1>{t`Create your Redakloop account`}</h1>
-        <p>
-          {askCode
-            ? t`You are signed in, but this sign-in has no Redakloop account yet. Enter the invite code you received by email to create it.`
-            : t`Your invite is ready. Accept the terms to create your account.`}
+    <EntryCard title={t`Create your Redakloop account`}>
+      <p>
+        {askCode
+          ? t`You are signed in, but this sign-in has no Redakloop account yet. Enter the invite code you received by email to create it.`
+          : t`Your invite is ready. Accept the terms to create your account.`}
+      </p>
+      {notice === undefined ? null : (
+        <p className="notice" role="alert">
+          {notice}
         </p>
-        {notice === undefined ? null : (
-          <p className="notice" role="alert">
-            {notice}
-          </p>
-        )}
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            onSubmit();
-          }}
-        >
-          {askCode ? (
-            <>
-              <label htmlFor="invite-code">{t`Invite code`}</label>
-              <input
-                id="invite-code"
-                name="invite-code"
-                type="text"
-                autoComplete="one-time-code"
-                autoCapitalize="characters"
-                spellCheck={false}
-                maxLength={64}
-                value={code}
-                onChange={(event) => onCodeChange(event.target.value)}
-              />
-            </>
-          ) : null}
-          <p>{t`This is a free test version: it can stop at any time, and we will make an effort to let you download your data first. To write and review your drafts, Redakloop sends the parts of your material you select to Anthropic and OpenAI, which process them outside the European Union.`}</p>
-          <p>{t`Redakloop is tuned and tested on software and tech roles so far. It works for other jobs too, so check those drafts a little more closely. Support for more professions is on our roadmap.`}</p>
-          <div className="terms-acceptance">
+      )}
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSubmit();
+        }}
+      >
+        {askCode ? (
+          <>
+            <label htmlFor="invite-code">{t`Invite code`}</label>
             <input
-              id="accept-terms"
-              type="checkbox"
-              checked={accepted}
-              onChange={(event) => onAcceptedChange(event.target.checked)}
+              id="invite-code"
+              name="invite-code"
+              type="text"
+              autoComplete="one-time-code"
+              autoCapitalize="characters"
+              spellCheck={false}
+              maxLength={64}
+              value={code}
+              onChange={(event) => onCodeChange(event.target.value)}
             />
-            <label htmlFor="accept-terms">
-              {t`I accept the terms of use and the privacy policy.`}{" "}
-              <a href={legalLinks.terms} target="_blank" rel="noopener">
-                {t`Terms of use`}
-              </a>
-              {" · "}
-              <a href={legalLinks.privacy} target="_blank" rel="noopener">
-                {t`Privacy policy`}
-              </a>
-            </label>
-          </div>
-          <button type="submit" disabled={busy || (askCode && code.trim() === "") || !accepted}>
-            {busy ? t`Creating your account` : t`Create my account`}
-          </button>
-        </form>
-        {askCode || onAskCode === undefined ? null : (
-          <button type="button" className="link" onClick={onAskCode}>
-            {t`I have an invite code`}
-          </button>
-        )}
-        {email === undefined || onJoinWaitlist === undefined ? (
-          <p>{t`No invite? The beta is invite-only for now.`}</p>
-        ) : (
-          <section aria-labelledby="sign-up-waitlist">
-            <h2 id="sign-up-waitlist">{t`No invite yet?`}</h2>
-            <p>
-              {t`The beta is invite-only for now. Join the waitlist with ${email} and we will email you an invite when your place is ready.`}
-            </p>
-            {waitlistMessage === undefined ? null : (
-              <p className="notice" role="status">
-                {waitlistMessage}
-              </p>
-            )}
-            <button
-              type="button"
-              className="secondary"
-              disabled={joiningWaitlist}
-              onClick={onJoinWaitlist}
-            >
-              {joiningWaitlist ? t`Joining the waitlist` : t`Join the waitlist`}
-            </button>
-          </section>
-        )}
-        <button type="button" className="link" onClick={onSignOut}>
-          {t`Sign out`}
+          </>
+        ) : null}
+        <p className="entry-note">{t`This is a free test version: it can stop at any time, and we will make an effort to let you download your data first. To write and review your drafts, Redakloop sends the parts of your material you select to Anthropic and OpenAI, which process them outside the European Union.`}</p>
+        <p className="entry-note">{t`Redakloop is tuned and tested on software and tech roles so far. It works for other jobs too, so check those drafts a little more closely. Support for more professions is on our roadmap.`}</p>
+        <div className="terms-acceptance">
+          <input
+            id="accept-terms"
+            type="checkbox"
+            checked={accepted}
+            onChange={(event) => onAcceptedChange(event.target.checked)}
+          />
+          <label htmlFor="accept-terms">
+            {t`I accept the terms of use and the privacy policy.`}{" "}
+            <a href={legalLinks.terms} target="_blank" rel="noopener">
+              {t`Terms of use`}
+            </a>
+            {" · "}
+            <a href={legalLinks.privacy} target="_blank" rel="noopener">
+              {t`Privacy policy`}
+            </a>
+          </label>
+        </div>
+        <button type="submit" disabled={busy || (askCode && code.trim() === "") || !accepted}>
+          {busy ? t`Creating your account` : t`Create my account`}
         </button>
-      </main>
-    </>
+      </form>
+      {askCode || onAskCode === undefined ? null : (
+        <button type="button" className="link" onClick={onAskCode}>
+          {t`I have an invite code`}
+        </button>
+      )}
+      {email === undefined || onJoinWaitlist === undefined ? (
+        <p>{t`No invite? The beta is invite-only for now.`}</p>
+      ) : (
+        <section aria-labelledby="sign-up-waitlist">
+          <h2 id="sign-up-waitlist">{t`No invite yet?`}</h2>
+          <p>
+            {t`The beta is invite-only for now. Join the waitlist with ${email} and we will email you an invite when your place is ready.`}
+          </p>
+          {waitlistMessage === undefined ? null : (
+            <p className="notice" role="status">
+              {waitlistMessage}
+            </p>
+          )}
+          <button
+            type="button"
+            className="secondary"
+            disabled={joiningWaitlist}
+            onClick={onJoinWaitlist}
+          >
+            {joiningWaitlist ? t`Joining the waitlist` : t`Join the waitlist`}
+          </button>
+        </section>
+      )}
+      <button type="button" className="link" onClick={onSignOut}>
+        {t`Sign out`}
+      </button>
+    </EntryCard>
   );
 }
 

@@ -1,6 +1,7 @@
 import { currentScreenLanguage } from "@draft-loop/ui/i18n";
 import { t } from "@lingui/core/macro";
 import { type ReactNode, useEffect, useState } from "react";
+import { EntryBrand } from "./entry-page.js";
 import { PreferencesBar } from "./shell-actions.js";
 import {
   confirmWaitlist,
@@ -111,7 +112,11 @@ export function WaitlistFormView({
         {/* Change betaWaitlistConsentVersion in the API whenever this text changes. */}
         {t`Keep my email address to invite me to the Redakloop beta. It is deleted once I am invited, or after six months.`}
       </label>
-      <button type="submit" disabled={busy || !consent || email.trim() === ""}>
+      <button
+        type="submit"
+        className="secondary"
+        disabled={busy || !consent || email.trim() === ""}
+      >
         {busy ? t`Joining` : t`Join the waitlist`}
       </button>
     </form>
@@ -171,6 +176,24 @@ export function WaitlistConfirmation({
   );
 }
 
+/** One line of a CV beside the sentence that supports it, about an invented person. */
+function LandingExample() {
+  return (
+    <figure className="landing-example">
+      <div className="landing-example-paper">
+        <p className="landing-example-name">Camille Laurent</p>
+        <p className="landing-example-role">{t`Senior product designer`}</p>
+        <p className="landing-example-line">{t`Led the redesign of the billing workspace for European teams.`}</p>
+      </div>
+      <blockquote className="landing-example-source">
+        <strong>{t`From your document`}</strong>
+        {t`“I led the billing redesign with our teams in Lyon and Berlin.”`}
+      </blockquote>
+      <figcaption>{t`An example with an invented person.`}</figcaption>
+    </figure>
+  );
+}
+
 /**
  * What a visitor who is not signed in sees on the hosted beta (#2567): what Redakloop does, that
  * it is a test, the sign-in for invited people, the waitlist and the legal links. It loads no
@@ -196,34 +219,40 @@ export function Landing({
     <>
       <PreferencesBar />
       <main className="sign-in landing">
-        <h1>{t`Redakloop`}</h1>
-        <p>{t`Redakloop drafts a CV and a cover letter for each job from your own documents. One AI model writes, a model from another company checks each claim against your sources, and you approve what goes out.`}</p>
-        <p className="notice">
-          {t`This is a free public test, open by invitation. It may change or pause without notice. Drafting sends the material you select to AI providers, some of them outside the EU.`}
-        </p>
-        <section aria-labelledby="landing-sign-in">
-          <h2 id="landing-sign-in">{returning ? t`Welcome back` : t`Already invited?`}</h2>
-          {signIn}
-        </section>
-        {waitlistOpen ? null : (
-          <p className="landing-other-person">
-            {t`Not your account?`}{" "}
-            <button type="button" className="link" onClick={() => setWaitlistOpen(true)}>
-              {t`Join the waitlist`}
-            </button>
-          </p>
-        )}
-        <section aria-labelledby="landing-waitlist" hidden={!waitlistOpen}>
-          <h2 id="landing-waitlist">{t`Join the waitlist`}</h2>
-          {confirmToken === undefined ? null : (
-            <WaitlistConfirmation
-              token={confirmToken}
-              {...(fetchImpl === undefined ? {} : { fetchImpl })}
-            />
+        <EntryBrand />
+        <div className="landing-pitch">
+          <h1>{t`A CV for every job, built only from what you have really done.`}</h1>
+          <p className="landing-lead">{t`Redakloop drafts a CV and a cover letter for each job from your own documents. One AI model writes, a model from another company checks each claim against your sources, and you approve what goes out.`}</p>
+          <LandingExample />
+        </div>
+        <div className="entry-card">
+          <section aria-labelledby="landing-sign-in">
+            <h2 id="landing-sign-in">{returning ? t`Welcome back` : t`Already invited?`}</h2>
+            {signIn}
+          </section>
+          {waitlistOpen ? null : (
+            <p className="landing-other-person">
+              {t`Not your account?`}{" "}
+              <button type="button" className="link" onClick={() => setWaitlistOpen(true)}>
+                {t`Join the waitlist`}
+              </button>
+            </p>
           )}
-          <p>{t`Places open in small groups, so we can help each tester well. Access opens soon: join the waitlist and we will email you when your place is ready.`}</p>
-          <WaitlistForm {...(fetchImpl === undefined ? {} : { fetchImpl })} />
-        </section>
+          <section aria-labelledby="landing-waitlist" hidden={!waitlistOpen}>
+            <h2 id="landing-waitlist">{t`Join the waitlist`}</h2>
+            {confirmToken === undefined ? null : (
+              <WaitlistConfirmation
+                token={confirmToken}
+                {...(fetchImpl === undefined ? {} : { fetchImpl })}
+              />
+            )}
+            <p>{t`Places open in small groups, so we can help each tester well. Access opens soon: join the waitlist and we will email you when your place is ready.`}</p>
+            <WaitlistForm {...(fetchImpl === undefined ? {} : { fetchImpl })} />
+          </section>
+          <p className="landing-terms">
+            {t`This is a free public test, open by invitation. It may change or pause without notice. Drafting sends the material you select to AI providers, some of them outside the EU.`}
+          </p>
+        </div>
         <footer>
           <SitePageLinks />
           {" · "}

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -89,7 +90,11 @@ describe("the landing page", () => {
   it("says what Redakloop is, that it is a test, and links the legal pages", () => {
     const html = renderToStaticMarkup(<Landing signIn={<button type="button">Sign in</button>} />);
 
+    expect(html).toContain(
+      "<h1>A CV for every job, built only from what you have really done.</h1>",
+    );
     expect(html).toContain("drafts a CV and a cover letter");
+    expect(html).toContain("An example with an invented person.");
     expect(html).toContain("free public test");
     expect(html).toContain("outside the EU");
     expect(html).toContain(`href="${legalLinks.privacy}"`);
@@ -107,8 +112,8 @@ describe("the landing page", () => {
       <WaitlistFormView email="ada@example.test" consent busy={false} {...handlers} />,
     );
 
-    expect(empty).toMatch(/<button type="submit" disabled="">/u);
-    expect(ready).toMatch(/<button type="submit">/u);
+    expect(empty).toMatch(/<button type="submit" class="secondary" disabled="">/u);
+    expect(ready).toMatch(/<button type="submit" class="secondary">/u);
   });
 
   it("replaces the form with the thanks once listed", () => {
@@ -135,6 +140,15 @@ describe("the landing page", () => {
     expect(closed).not.toContain("Join the waitlist");
     expect(open).toContain("Join the waitlist");
     expect(open).toContain("Sign in");
+  });
+
+  it("keeps the page index.html paints first in step with the app's", () => {
+    const text = (html: string) => html.replace(/<[^>]*>/gu, " ").replace(/\s+/gu, " ");
+    const page = text(readFileSync(new URL("../index.html", import.meta.url), "utf8"));
+    const app = renderToStaticMarkup(<Landing signIn={null} />);
+    const pitch = /<h1>(.*?)<\/h1><p class="landing-lead">(.*?)<\/p>/u.exec(app);
+    expect(page).toContain(pitch?.[1]);
+    expect(page).toContain(pitch?.[2]);
   });
 
   it("greets a returning member with Sign in and folds the waitlist to a link", () => {

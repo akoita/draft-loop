@@ -174,6 +174,10 @@ msgstr "'s reasoning level is above its default, so it writes more output tokens
 msgid "\"{word}\" is a word the job ad asked AI tools to add. Keep it only if you mean it."
 msgstr "\"{word}\" is a word the job ad asked AI tools to add. Keep it only if you mean it."
 
+#: apps/web/src/landing.tsx
+msgid "“I led the billing redesign with our teams in Lyon and Berlin.”"
+msgstr "“I led the billing redesign with our teams in Lyon and Berlin.”"
+
 #: packages/ui/src/model-profile-picker.tsx
 msgid "(default)"
 msgstr "(default)"
@@ -1239,6 +1243,10 @@ msgstr "A credential is required."
 msgid "A critic from another company is checking this letter for sentences that read as machine-written. A revised version opens here if it finds any."
 msgstr "A critic from another company is checking this letter for sentences that read as machine-written. A revised version opens here if it finds any."
 
+#: apps/web/src/landing.tsx
+msgid "A CV for every job, built only from what you have really done."
+msgstr "A CV for every job, built only from what you have really done."
+
 #: packages/ui/src/activity-notices-model.ts
 msgid "A CV is ready for your review"
 msgstr "A CV is ready for your review"
@@ -1913,6 +1921,10 @@ msgstr "An agent you connected"
 #: packages/ui/src/help-ask.tsx
 msgid "An AI assistant answers from this guide and your account. It can make mistakes."
 msgstr "An AI assistant answers from this guide and your account. It can make mistakes."
+
+#: apps/web/src/landing.tsx
+msgid "An example with an invented person."
+msgstr "An example with an invented person."
 
 #: apps/web/src/feedback.tsx
 #: apps/web/src/operator-model.ts
@@ -4912,6 +4924,10 @@ msgstr "From your career profile, closest to this line"
 msgid "From your career profile, closest to what the draft leaves out"
 msgstr "From your career profile, closest to what the draft leaves out"
 
+#: apps/web/src/landing.tsx
+msgid "From your document"
+msgstr "From your document"
+
 #: packages/ui/src/cover-letter-help.tsx
 #: packages/ui/src/review.tsx
 msgid "Full draft"
@@ -5939,6 +5955,10 @@ msgstr "Leave the review and open the whole list in Career profile"
 #: packages/ui/src/profile-ledger-model.ts
 msgid "Led it"
 msgstr "Led it"
+
+#: apps/web/src/landing.tsx
+msgid "Led the redesign of the billing workspace for European teams."
+msgstr "Led the redesign of the billing workspace for European teams."
 
 #: apps/web/src/application-material.tsx
 #: apps/web/src/interview-guide.tsx
@@ -8853,9 +8873,7 @@ msgstr "Recording… speak your answer."
 msgid "Recruiters and AI-detection tools often spot a letter written entirely by AI, and it can count against you. Use what Redakloop gives you here as material, then write the letter in your own words. Heavy AI polishing of a letter you wrote can be spotted too."
 msgstr "Recruiters and AI-detection tools often spot a letter written entirely by AI, and it can count against you. Use what Redakloop gives you here as material, then write the letter in your own words. Heavy AI polishing of a letter you wrote can be spotted too."
 
-#: apps/web/src/landing.tsx
-#: apps/web/src/oidc-sign-in.tsx
-#: apps/web/src/sign-in.tsx
+#: apps/web/src/entry-page.tsx
 #: packages/ui/src/app-menu.tsx
 #: packages/ui/src/app.tsx
 msgid "Redakloop"
@@ -10338,6 +10356,10 @@ msgstr "Sending your answer soon…"
 msgid "Sending…"
 msgstr "Sending…"
 
+#: apps/web/src/landing.tsx
+msgid "Senior product designer"
+msgstr "Senior product designer"
+
 #: packages/ui/src/opportunity-job-reading.ts
 msgid "Seniority"
 msgstr "Seniority"
@@ -10380,6 +10402,10 @@ msgstr "Server version"
 #: apps/web/src/shell-actions.tsx
 msgid "Service is up"
 msgstr "Service is up"
+
+#: apps/web/src/sign-in.tsx
+msgid "Service unavailable"
+msgstr "Service unavailable"
 
 #: packages/ui/src/profile-ledger-questions.tsx
 msgid "Set a different part for each"
@@ -13579,6 +13605,7 @@ msgid "Week of"
 msgstr "Week of"
 
 #: apps/web/src/landing.tsx
+#: apps/web/src/oidc-sign-in.tsx
 msgid "Welcome back"
 msgstr "Welcome back"
 

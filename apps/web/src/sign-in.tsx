@@ -1,8 +1,8 @@
 import { t } from "@lingui/core/macro";
 import { type FormEvent, useState } from "react";
 
+import { EntryCard } from "./entry-page.js";
 import { ownerTokenProblem } from "./session.js";
-import { PreferencesBar } from "./shell-actions.js";
 
 export interface SignInProps {
   /** Why the last session ended, such as a token the API refused. */
@@ -24,49 +24,41 @@ export function SignIn({ notice, onSignIn }: SignInProps) {
   }
 
   return (
-    <>
-      <PreferencesBar />
-      <main className="sign-in">
-        <h1>{t`Redakloop`}</h1>
-        <p>{t`Sign in with the owner token of this deployment. It stays in this tab until you close it.`}</p>
-        {notice === undefined ? null : (
-          <p className="notice" role="status">
-            {notice}
+    <EntryCard title={t`Sign in`}>
+      <p>{t`Sign in with the owner token of this deployment. It stays in this tab until you close it.`}</p>
+      {notice === undefined ? null : (
+        <p className="notice" role="status">
+          {notice}
+        </p>
+      )}
+      <form onSubmit={submit}>
+        <label htmlFor="owner-token">{t`Owner token`}</label>
+        <input
+          id="owner-token"
+          type="password"
+          autoComplete="current-password"
+          value={token}
+          onChange={(event) => setToken(event.target.value)}
+        />
+        {problem === undefined ? null : (
+          <p className="problem" role="alert">
+            {problem}
           </p>
         )}
-        <form onSubmit={submit}>
-          <label htmlFor="owner-token">{t`Owner token`}</label>
-          <input
-            id="owner-token"
-            type="password"
-            autoComplete="current-password"
-            value={token}
-            onChange={(event) => setToken(event.target.value)}
-          />
-          {problem === undefined ? null : (
-            <p className="problem" role="alert">
-              {problem}
-            </p>
-          )}
-          <button type="submit">{t`Sign in`}</button>
-        </form>
-      </main>
-    </>
+        <button type="submit">{t`Sign in`}</button>
+      </form>
+    </EntryCard>
   );
 }
 
 /** Shown when the API cannot say how to sign in, so the screen cannot start. */
 export function ServiceUnreachable() {
   return (
-    <>
-      <PreferencesBar />
-      <main className="sign-in">
-        <h1>{t`Redakloop`}</h1>
-        <p
-          className="problem"
-          role="alert"
-        >{t`Redakloop cannot be reached right now. If your internet connection works, this is a short update or maintenance: reload the page in a few minutes.`}</p>
-      </main>
-    </>
+    <EntryCard title={t`Service unavailable`}>
+      <p
+        className="problem"
+        role="alert"
+      >{t`Redakloop cannot be reached right now. If your internet connection works, this is a short update or maintenance: reload the page in a few minutes.`}</p>
+    </EntryCard>
   );
 }
