@@ -73,6 +73,10 @@ edit the value and accept, or reject each one. With two or more waiting,
 **Accept all as suggested** accepts up to 50 at once. The box waits while the page
 has unsaved edits, because accepting saves a new version.
 
+Your list of accomplishments follows the profile to that version, so there is
+nothing to build again. The exception is a change that corrects or retires a
+fact about a role or project in the list: the list is then marked outdated.
+
 When projects in your profile have no name, the box says how many and offers
 **Name my projects**. Redakloop reads your own descriptions of those projects
 once and suggests each name it finds there, word for word. A project your

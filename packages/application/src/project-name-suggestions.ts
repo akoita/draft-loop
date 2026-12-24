@@ -151,8 +151,13 @@ function occurrence(
   if (end < text.length && letter.test(text[end] ?? "") && letter.test(text[end - 1] ?? "")) {
     return undefined;
   }
-  const start = Math.max(0, at - quoteLeadCharacters);
-  return { name: text.slice(at, end), quote: text.slice(start, start + quoteCharacters).trim() };
+  // The quote starts and ends at whole words, never inside one.
+  const from = Math.max(0, at - quoteLeadCharacters);
+  const space = from === 0 ? -1 : text.indexOf(" ", from - 1);
+  const start = from === 0 ? 0 : space < 0 || space > at ? at : space + 1;
+  const to = start + quoteCharacters;
+  const stop = to >= text.length ? text.length : Math.max(end, text.lastIndexOf(" ", to));
+  return { name: text.slice(at, end), quote: text.slice(start, stop).trim() };
 }
 
 /**

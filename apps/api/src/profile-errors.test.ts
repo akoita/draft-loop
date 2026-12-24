@@ -23,6 +23,15 @@ function semanticError(issues: unknown): Error {
 }
 
 describe("refusingProfileRules", () => {
+  it("says a rule twenty facts break once and in plain words (#4060)", async () => {
+    const message = "must reference an exact source version in candidateKnowledgeSelection.";
+    const cause = semanticError(Array.from({ length: 20 }, () => ({ message })));
+
+    await expect(refusingProfileRules(Promise.reject(cause))).rejects.toThrow(
+      /^The career profile breaks a rule: A fact cites a document that is not part of this profile's career evidence\.$/u,
+    );
+  });
+
   it("passes the work's result through", async () => {
     await expect(refusingProfileRules(Promise.resolve("profile-1"))).resolves.toBe("profile-1");
   });

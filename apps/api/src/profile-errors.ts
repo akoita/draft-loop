@@ -19,6 +19,14 @@ export class ProfileRuleError extends Error {
   override readonly name = "ProfileRuleError";
 }
 
+/** Rules the domain words with a field name, said for a person. */
+const plainRules: ReadonlyMap<string, string> = new Map([
+  [
+    "must reference an exact source version in candidateKnowledgeSelection.",
+    "A fact cites a document that is not part of this profile's career evidence.",
+  ],
+]);
+
 /**
  * Turns the domain's rule refusals of a profile edit or review into a 422. The domain words each
  * rule for a person, by field and never by value, so the rules are safe to answer with.
@@ -35,10 +43,15 @@ export async function refusingProfileRules<Result>(work: Promise<Result>): Promi
     ) {
       const rules = issues
         .map((issue) => (issue as { message?: unknown }).message)
-        .filter((message): message is string => typeof message === "string");
-      throw new ProfileRuleError(`The career profile breaks a rule: ${rules.join(" ")}`, {
-        cause: error,
-      });
+        .filter((message): message is string => typeof message === "string")
+        .map((message) => plainRules.get(message) ?? message);
+      // Twenty facts can break one rule; it is said once.
+      throw new ProfileRuleError(
+        `The career profile breaks a rule: ${[...new Set(rules)].join(" ")}`,
+        {
+          cause: error,
+        },
+      );
     }
     throw error;
   }

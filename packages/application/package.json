@@ -59,6 +59,10 @@
       "types": "./src/work-journal.ts",
       "import": "./src/work-journal.ts"
     },
+    "./accomplishment-ledger-carry": {
+      "types": "./src/accomplishment-ledger-carry.ts",
+      "import": "./src/accomplishment-ledger-carry.ts"
+    },
     "./fact-suggestion-decisions": {
       "types": "./src/fact-suggestion-decisions.ts",
       "import": "./src/fact-suggestion-decisions.ts"

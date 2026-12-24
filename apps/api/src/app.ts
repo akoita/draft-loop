@@ -746,6 +746,16 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
           ? {}
           : { intake: application.knowledgeIntake }),
         ...(application.factUsage === undefined ? {} : { factUsage: application.factUsage }),
+        ...(application.accomplishmentLedgers === undefined
+          ? {}
+          : {
+              // Read per request: a tenant's store exists only inside its request.
+              ledgers: {
+                forProfileVersion: (...address) =>
+                  ledgersOf(application).store.forProfileVersion(...address),
+                insert: (...record) => ledgersOf(application).store.insert(...record),
+              },
+            }),
         ...(screening === undefined ? {} : { screening }),
       });
       registerAgentProfileRoutes(app, {

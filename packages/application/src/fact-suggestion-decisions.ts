@@ -60,21 +60,26 @@ export interface CandidateStatementInput {
   readonly markdown: string;
 }
 
+/** The accepted changes as one new profile version. */
+export interface AcceptedProfileChanges {
+  readonly expectedVersion: number;
+  readonly patch: CanonicalCandidateProfilePatch;
+  /** The source the new and changed facts cite; absent when none cites one. */
+  readonly statement?: CandidateStatementReference;
+  /** Whether the version the changes were accepted on was reviewed, so the new one is too. */
+  readonly reviewed: boolean;
+}
+
 export interface FactSuggestionDecisionDependencies {
   readonly store: FactSuggestionStore;
-  /** The profile's latest version, edits and review, already bound to the workspace. */
+  /** The profile's latest version and saving a new one, already bound to the workspace. */
   readonly profile: {
     readonly latest: (
       profileId: string,
     ) => Promise<CanonicalCandidateProfileVersionRecord | undefined>;
-    readonly edit: (
+    readonly save: (
       profileId: string,
-      expectedVersion: number,
-      patch: CanonicalCandidateProfilePatch,
-    ) => Promise<CanonicalCandidateProfileVersionRecord>;
-    readonly review: (
-      profileId: string,
-      expectedVersion: number,
+      changes: AcceptedProfileChanges,
     ) => Promise<CanonicalCandidateProfileVersionRecord>;
   };
   /** Saves the statement as a Markdown knowledge source and returns its version. */
@@ -83,6 +88,11 @@ export interface FactSuggestionDecisionDependencies {
   ) => Promise<CandidateStatementReference>;
   /** Sets a fact's usage level by its content key. */
   readonly setFactUsage: (factKey: string, level: FactUsageLevel) => Promise<void>;
+  /** Brings what was built from the profile along to its new version. */
+  readonly carryForward?: (
+    before: CanonicalCandidateProfileVersionRecord,
+    after: CanonicalCandidateProfileVersionRecord,
+  ) => Promise<void>;
   /** A content-free record of the decision: ids, role and counts only. */
   readonly audit?: (event: FactSuggestionDecisionAudit) => Promise<void>;
   readonly now?: () => string;
@@ -170,6 +180,11 @@ export function renderCandidateStatement(
     displayName: `candidate-statement-${day}-${fnv1a64(ids.join("\u0000"))}.md`,
     markdown: `${lines.join("\n")}\n`,
   };
+}
+
+/** Whether a source is a statement this module rendered, by the name it gave it. */
+export function isCandidateStatementName(displayName: string): boolean {
+  return /^candidate-statement-\d{4}-\d{2}-\d{2}-[0-9a-f]+\.md$/u.test(displayName);
 }
 
 function randomFactId(): string {
@@ -327,10 +342,12 @@ export function createFactSuggestionDecisions(dependencies: FactSuggestionDecisi
             }
           : {}),
       } as unknown as CanonicalCandidateProfilePatch;
-      saved = await dependencies.profile.edit(profileId, latest.profile.version, patch);
-      if (latest.profile.status === "reviewed") {
-        saved = await dependencies.profile.review(profileId, saved.profile.version);
-      }
+      saved = await dependencies.profile.save(profileId, {
+        expectedVersion: latest.profile.version,
+        patch,
+        ...(statement === undefined ? {} : { statement }),
+        reviewed: latest.profile.status === "reviewed",
+      });
     }
 
     for (const { suggestion } of stale) {
@@ -344,6 +361,7 @@ export function createFactSuggestionDecisions(dependencies: FactSuggestionDecisi
         ...(edited ? { appliedChange: change } : {}),
       });
     }
+    if (saved !== undefined) await dependencies.carryForward?.(latest, saved);
     await dependencies.audit?.({
       action: "accepted",
       profileId,
