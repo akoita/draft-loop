@@ -176,12 +176,15 @@ export function WaitlistConfirmation({
   );
 }
 
+/** An invented name, the same in every language. */
+const exampleName = "Camille Laurent";
+
 /** One line of a CV beside the sentence that supports it, about an invented person. */
 function LandingExample() {
   return (
     <figure className="landing-example">
       <div className="landing-example-paper">
-        <p className="landing-example-name">Camille Laurent</p>
+        <p className="landing-example-name">{exampleName}</p>
         <p className="landing-example-role">{t`Senior product designer`}</p>
         <p className="landing-example-line">{t`Led the redesign of the billing workspace for European teams.`}</p>
       </div>
