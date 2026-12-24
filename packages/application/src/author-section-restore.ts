@@ -67,10 +67,15 @@ export function isRestorableRequiredSection(required: string): boolean {
   return families[requiredSectionFamily(required) ?? ""] !== undefined;
 }
 
-const sectionCategories = new Set(Object.values(families).map(({ category }) => category));
+const sectionCategories = new Set<Category>([
+  ...Object.values(families).map(({ category }) => category),
+  // The header's contact line (author-contact-restore.ts).
+  "contact",
+  "approved-link",
+]);
 
 /**
- * The profile facts a restored section may state: of a section category, allowed in a CV by the
+ * The profile facts a restored section or contact line may state: of a section category, allowed in a CV by the
  * run's usage levels, stated by the candidate's own material, with every figure shown there.
  */
 export function sectionFactsOf(

@@ -198,6 +198,15 @@ Last, it puts Experience in date order
 its lines so the most recent comes first, and one warning says so. Words never
 change, and a role whose end date cannot be compared keeps its place.
 
+In every environment, whatever that setting says, the author step adds the
+contact details a CV header lacks
+(`packages/application/src/author-contact-restore.ts`, #4054). When the header
+has no email or no phone and the reviewed profile states one, a line under it
+gives them, with a missing LinkedIn or GitHub profile. The line cites the
+candidate's material and follows the run's usage levels. A postal address is
+never added, and a detail the candidate's instructions mention is left to the
+writer. One warning says so without repeating the details.
+
 A revision starts from the writer's own lines
 (`packages/application/src/author-revision-base.ts`). The lines the app added
 cite the career profile, not a retrieved passage, so the writer could not cite
