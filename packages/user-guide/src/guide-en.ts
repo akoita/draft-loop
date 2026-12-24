@@ -30,7 +30,7 @@ export const englishHelpGuide: HelpGuide = {
       id: "job",
       title: "Add a job",
       paragraphs: [
-        "On Home, select New application. Give the job a name, paste its description or its link, then select Create application.",
+        "On Home, select New application. Paste the job's description, give its link or attach a file, then select Create application. Redakloop names the application and picks its language from the job; More options lets you choose them yourself.",
         "Redakloop lists the job's requirements. Read them and fix any that look wrong, since the draft is written against them.",
         "Some job ads include instructions meant for AI writing tools, such as a word to add, often in text you can't see. Redakloop leaves them out of what its models read and lists them on the Job tab. If one is a real request from the employer, add it yourself.",
         "Redakloop is tuned and tested on software and tech roles so far. It works for other jobs too, such as nursing, sales, teaching or a trade, so check those drafts a little more closely. Support for more professions is on our roadmap.",
@@ -57,8 +57,8 @@ export const englishHelpGuide: HelpGuide = {
       id: "draft",
       title: "Run a draft",
       paragraphs: [
-        "On the application, start a run. One model writes the CV and a second model checks each claim against your evidence.",
-        "A run takes a few minutes, and you can leave the page while it works. If a run stops, the screen says whether it will recover by itself and how long to wait.",
+        "On the application, select Write my CV. You see what it uses and costs before anything starts. One model writes the CV and a second model checks each claim against your evidence.",
+        "It takes a few minutes. The page shows the step it is at, and you can leave it while the work goes on. If a run stops, the screen says whether it will recover by itself and how long to wait.",
         "If a review stopped before you approved a CV, its What now box says what is left. When a version was checked, Bring back version N reopens it for approval for free. Otherwise, Start a new review says what it costs before it starts.",
         "Once a CV is approved, Start a new review also sits on the application, with the writer and reviewer models it will use. A review waiting for your approval offers Start a new review in Run details; it keeps its draft and you can still approve it.",
       ],

@@ -8,7 +8,9 @@ import {
   applicationJobStepNote,
   applicationStepIds,
   applicationStepStatusText,
+  plainStepTitles,
 } from "./application-steps-model.js";
+import { useShowEverything } from "./display-preference.js";
 import { CloseJobReplacement, OpenJobReplacement } from "./job-replacement.js";
 
 export interface ApplicationStepsViewProps {
@@ -24,9 +26,13 @@ export interface ApplicationStepsViewProps {
  * an application resumes at its first unfinished step. It runs once per open, not on every
  * render: finishing a step later never moves the focus.
  */
-export function useCurrentStepOnOpen(listRef: RefObject<HTMLOListElement | null>): void {
+export function useCurrentStepOnOpen(
+  listRef: RefObject<HTMLOListElement | null>,
+  enabled = true,
+): void {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only the opening moves the focus; a display switch later does not.
   useEffect(() => {
-    focusCurrentStep(listRef.current);
+    if (enabled) focusCurrentStep(listRef.current);
   }, [listRef]);
 }
 
@@ -51,9 +57,11 @@ export function ApplicationStepsView({
   applicationName,
 }: ApplicationStepsViewProps) {
   const listRef = useRef<HTMLOListElement | null>(null);
-  useCurrentStepOnOpen(listRef);
+  // The whole simple page fits a screen, so opening it scrolls nowhere.
+  const plain = !useShowEverything();
+  useCurrentStepOnOpen(listRef, !plain);
   return (
-    <ol className="application-steps" ref={listRef}>
+    <ol className={`application-steps${plain ? " application-steps-plain" : ""}`} ref={listRef}>
       {steps.map((step) => {
         const id = applicationStepIds[step.id];
         const titleId = `${id}-title`;
@@ -68,10 +76,25 @@ export function ApplicationStepsView({
           >
             <div className="application-step-head">
               <h3 id={titleId} {...(current ? { tabIndex: -1 } : {})}>
-                <span className="application-step-number">{step.number}</span> {step.title}
+                <span className="application-step-number">
+                  {plain && step.status.kind === "done" ? (
+                    <span aria-hidden="true">✓</span>
+                  ) : (
+                    step.number
+                  )}
+                </span>{" "}
+                {plain ? plainStepTitles()[step.id] : step.title}
               </h3>
-              <p className="application-step-status">{applicationStepStatusText(step.status)}</p>
-              {current && applicationName !== undefined ? (
+              <p
+                className={
+                  plain && step.status.kind !== "blocked" ? "sr-only" : "application-step-status"
+                }
+              >
+                {plain && step.status.kind === "blocked"
+                  ? t`Finish the steps above first.`
+                  : applicationStepStatusText(step.status)}
+              </p>
+              {current && !plain && applicationName !== undefined ? (
                 <p className="application-step-subject">{t`Application: ${applicationName}`}</p>
               ) : null}
             </div>
@@ -109,7 +132,7 @@ export function JobDescriptionInputs({
         </button>
       )}
       <label className="url-input-label">
-        <span>{t`Or provide a public URL`}</span>
+        <span>{onChooseFile === undefined ? t`Job page address` : t`Or provide a public URL`}</span>
         <input
           className="url-input"
           type="url"
@@ -156,6 +179,7 @@ export function ApplicationJobStep({
   children: [inputs, requirements],
   onReplace,
 }: ApplicationJobStepProps) {
+  const plain = !useShowEverything();
   const sourceSet = ready || source === "approved-page";
   const [replacing, setReplacing] = useState(false);
   const replacement = useRef<HTMLDetailsElement>(null);
@@ -174,14 +198,17 @@ export function ApplicationJobStep({
   }, []);
   return (
     <div id={id} className="application-step-job">
-      <p className="setup-note">{applicationJobStepNote(source, ready)}</p>
+      {/* On the simple path the requirements found say that the job is in. */}
+      {plain && ready ? null : (
+        <p className="setup-note">{applicationJobStepNote(source, ready)}</p>
+      )}
       {sourceSet && onReplace !== undefined ? (
         <>
           <OpenJobReplacement.Provider value={onReplace}>
             {requirements}
           </OpenJobReplacement.Provider>
           <button
-            className="button button-outline job-replace-button"
+            className={`button ${plain ? "button-quiet" : "button-outline"} job-replace-button`}
             type="button"
             onClick={onReplace}
           >

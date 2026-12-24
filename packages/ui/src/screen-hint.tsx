@@ -21,7 +21,7 @@ function hintText(screen: HintedScreen): string {
     case "profile":
       return t`Read each fact and confirm or fix it. Your CVs use only the facts you keep.`;
     case "new-application":
-      return t`Give the job a name, paste its description or link, then select Create application.`;
+      return t`Paste the job description or its link, then select Create application.`;
     case "review":
       return t`Read the draft and each finding. Accept or reject each one, then select Approve artifact.`;
     case "approved":

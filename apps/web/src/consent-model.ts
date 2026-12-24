@@ -65,13 +65,17 @@ export function isConsentProvider(company: string): company is ConsentProvider {
   return company in providerNames();
 }
 
+/** The companies of a run's two models, from the workspace or the application's own pair. */
+export interface RunModels {
+  readonly author: { readonly company: string; readonly model?: string };
+  readonly critic: { readonly company: string; readonly model?: string };
+}
+
 /**
  * The providers a run sends material to: the companies of the workspace's author and critic,
  * Anthropic and OpenAI by default.
  */
-export function workspaceProviders(
-  workspace: Pick<ApiSchemas["Workspace"], "author" | "critic"> | undefined,
-): ConsentProvider[] {
+export function workspaceProviders(workspace: RunModels | undefined): ConsentProvider[] {
   if (workspace === undefined) return ["anthropic", "openai"];
   const companies = [workspace.author.company, workspace.critic.company].filter(isConsentProvider);
   return [...new Set(companies)].sort();

@@ -25,6 +25,15 @@ left to decide, and leave these to Show everything:
 | Empty findings filters, and the bulk decisions while one finding is open | They come back when there is something to filter or decide together. |
 | A finding's category and code | **Download report** on the Findings tab |
 
+The application's pages follow the same rule before and during a run:
+
+| Left out on Simple and Guided | Where it is otherwise |
+| --- | --- |
+| The new application's name, folder and language | **More options** in the dialog, with a line that says what is set |
+| Language, writer and reviewer, and what is sent | One line each under the three steps, with **Change** or **View**. What is sent stays open until you agree to it. |
+| Links to your documents and the workspace settings | The menu |
+| The run's rounds, findings and costs by step while a model works | **Run details**. The page shows **Writing your CV**: the steps, who is at work and **Stop**. |
+
 ## What Redakloop decides for you
 
 On Simple and Guided, Redakloop takes the technical choices that have a safe

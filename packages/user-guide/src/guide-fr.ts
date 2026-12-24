@@ -30,7 +30,7 @@ export const frenchHelpGuide: HelpGuide = {
       id: "job",
       title: "Ajouter une offre",
       paragraphs: [
-        "Sur l’accueil, choisissez Nouvelle candidature. Donnez un nom à l’offre, collez sa description ou son lien, puis choisissez Créer la candidature.",
+        "Sur l’accueil, choisissez Nouvelle candidature. Collez la description de l’offre, donnez son lien ou joignez un fichier, puis choisissez Créer la candidature. Redakloop tire de l’offre le nom et la langue de la candidature ; Plus d’options vous permet de les choisir.",
         "Redakloop liste les exigences de l’offre. Relisez-les et corrigez celles qui semblent fausses, car le brouillon est écrit en fonction d’elles.",
         "Certaines offres contiennent des consignes destinées aux outils d’écriture par IA, comme un mot à ajouter, souvent dans un texte invisible. Redakloop les retire de ce que lisent ses modèles et les liste dans l’onglet Offre. Si l’une d’elles est une vraie demande de l’employeur, ajoutez-la vous-même.",
         "Pour l’instant, Redakloop est réglé et testé sur les métiers du logiciel et de la tech. Il fonctionne aussi pour d’autres métiers, dans les soins, la vente, l’enseignement ou l’artisanat : relisez ces brouillons un peu plus attentivement. La prise en charge de plus de métiers est prévue dans notre feuille de route.",
@@ -57,8 +57,8 @@ export const frenchHelpGuide: HelpGuide = {
       id: "draft",
       title: "Lancer un brouillon",
       paragraphs: [
-        "Dans la candidature, lancez une exécution. Un modèle rédige le CV et un second modèle vérifie chaque affirmation à partir de vos éléments de parcours.",
-        "Une exécution dure quelques minutes, et vous pouvez quitter la page pendant ce temps. Si elle s’arrête, l’écran indique si elle reprendra seule et combien de temps attendre.",
+        "Dans la candidature, choisissez Rédiger mon CV. Vous voyez ce qui est utilisé et le prix avant que rien ne démarre. Un modèle rédige le CV et un second modèle vérifie chaque affirmation à partir de vos éléments de parcours.",
+        "Cela prend quelques minutes. La page montre l’étape en cours, et vous pouvez la quitter pendant ce temps. Si l’exécution s’arrête, l’écran indique si elle reprendra seule et combien de temps attendre.",
         "Si une relecture s’est arrêtée avant que vous approuviez un CV, son encadré Et maintenant dit ce qu’il reste à faire. Si une version a été vérifiée, Reprendre la version N la rouvre pour approbation, gratuitement. Sinon, Démarrer une nouvelle relecture affiche son prix avant de commencer.",
         "Une fois un CV approuvé, Démarrer une nouvelle relecture figure aussi dans la candidature, avec les modèles de rédaction et de relecture qu’elle utilisera. Une relecture qui attend votre approbation propose Démarrer une nouvelle relecture dans Détails de l’exécution ; elle garde son brouillon et vous pouvez toujours l’approuver.",
       ],

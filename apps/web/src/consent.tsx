@@ -16,6 +16,7 @@ import {
   isGranted,
   maximumConsentNoteLength,
   providerList,
+  type RunModels,
   unconsentedProviders,
   withdrawRequest,
   workspaceProviders,
@@ -48,7 +49,7 @@ export interface ConsentState {
 export function useConsents(
   client: ApiClient,
   kind: ConsentKind,
-  workspace: ApiSchemas["Workspace"] | undefined,
+  workspace: RunModels | undefined,
 ): ConsentState {
   const workspaceId = useRecordId();
   const [consents, setConsents] = useState<Consents | undefined>(undefined);

@@ -18,6 +18,41 @@ interface ModelSide {
   readonly model: string;
 }
 
+/** A catalog entry with the reference an application's own pair names it by. */
+interface CatalogProfile extends CatalogModel {
+  readonly id: string;
+  readonly version: number;
+}
+
+interface ProfileRef {
+  readonly id: string;
+  readonly version: number;
+}
+
+export interface ModelPair {
+  readonly author: ModelSide;
+  readonly critic: ModelSide;
+}
+
+/**
+ * The two models a run of an application uses: its own pair when it has one, otherwise the
+ * account's default. A side the catalog no longer lists reads as the default; the run's own gate
+ * stays the final word.
+ */
+export function applicationRunPair(
+  defaults: ModelPair,
+  own: { readonly author: ProfileRef; readonly critic: ProfileRef } | null | undefined,
+  catalog: readonly CatalogProfile[],
+): ModelPair {
+  if (own === null || own === undefined) return defaults;
+  const side = (ref: ProfileRef, fallback: ModelSide): ModelSide =>
+    catalog.find(({ id, version }) => id === ref.id && version === ref.version) ?? fallback;
+  return {
+    author: side(own.author, defaults.author),
+    critic: side(own.critic, defaults.critic),
+  };
+}
+
 /** What the start dialog offers when the workspace's pair is outside the plan (#2864). */
 export interface PlanPresetChoice {
   /** The presets whose two models the service routes and the plan's tiers allow, best first. */
@@ -40,7 +75,7 @@ function tiersOf(side: ModelSide, catalog: readonly CatalogModel[]): readonly st
  * and the run's own gate stays the final word.
  */
 export function planPresetChoice(
-  pair: { readonly author: ModelSide; readonly critic: ModelSide },
+  pair: ModelPair,
   catalog: readonly CatalogModel[],
   planTiers: readonly string[] | undefined,
 ): PlanPresetChoice | undefined {

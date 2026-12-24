@@ -109,6 +109,14 @@ describe("New application form", () => {
     expect(ready).not.toContain('id="new-application-problem"');
   });
 
+  it("puts the job first on the simple path and folds what Redakloop fills in", () => {
+    const html = renderPlain(<NewApplicationFormView {...props} />);
+    const more = html.indexOf("More options");
+    expect(html.indexOf("Paste the job description")).toBeLessThan(more);
+    expect(html.indexOf("Company and role")).toBeGreaterThan(more);
+    expect(html).not.toMatch(/<details[^>]* open/u);
+  });
+
   it("asks only for the name and the job, not requirements, a profile or a start", () => {
     const html = renderToStaticMarkup(<NewApplicationFormView {...props} />);
     expect(html).not.toContain("Career profile");

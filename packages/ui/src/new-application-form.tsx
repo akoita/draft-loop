@@ -96,10 +96,87 @@ export function NewApplicationFormView({
       {label}
     </button>
   );
+  // The simple path needs only the job: the rest is chosen from it and folded, with what was
+  // chosen on the folded line (#4038).
+  const simple = !replacing && decidesName;
+  const nameAndFolder = (
+    <>
+      {replacing ? null : (
+        <label className="new-application-field">
+          <span>{decidesName ? t`Name (optional)` : t`Name`}</span>
+          <input
+            type="text"
+            value={draft.name}
+            maxLength={120}
+            disabled={busy}
+            placeholder={
+              decidesName && draft.name.trim() === "" && completed.name !== t`New application`
+                ? completed.name
+                : t`Company and role`
+            }
+            onChange={(event) => onDraftChange({ ...draft, name: event.target.value })}
+          />
+        </label>
+      )}
+      {replacing || folders.length === 0 || onFolderChange === undefined ? null : (
+        <label className="new-application-field">
+          <span>{t`Folder`}</span>
+          <select
+            value={folderId}
+            disabled={busy}
+            onChange={(event) => onFolderChange(event.target.value)}
+          >
+            <option value="">{t`No folder`}</option>
+            {folders.map((folder) => (
+              <option key={folder.id} value={folder.id}>
+                {folder.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+    </>
+  );
+  const language =
+    languageChoice && !replacing ? (
+      <div className="new-application-field">
+        <DocumentLanguageSelect
+          value={draft.language}
+          disabled={busy}
+          onChange={(language) => onDraftChange({ ...draft, language })}
+        />
+        {chosenLanguage !== undefined ? (
+          <ChosenForYou
+            choices={[t`Written in ${documentLanguageLabel(chosenLanguage)}, like the job ad`]}
+          />
+        ) : proposal === undefined ? null : (
+          <JobLanguageProposal
+            language={proposal}
+            disabled={busy}
+            onAccept={() => onDraftChange({ ...draft, language: proposal })}
+          />
+        )}
+      </div>
+    ) : null;
+  const folderName = folders.find((folder) => folder.id === folderId)?.name;
+  const languageCode = completed.language;
+  const moreNote = [
+    completed.name === t`New application` || completed.name.trim() === ""
+      ? t`Name from the job`
+      : completed.name.trim(),
+    folders.length === 0 ? null : (folderName ?? t`No folder`),
+    !languageChoice
+      ? null
+      : languageCode === ""
+        ? t`Your default language`
+        : documentLanguageLabel(languageCode),
+  ]
+    .filter((part) => part !== null)
+    .join(" · ");
   return (
     <div className="modal-backdrop">
       <div
-        className="modal-card new-application-dialog"
+        className={`modal-card new-application-dialog${simple ? " new-application-simple" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="new-application-title"
@@ -126,49 +203,25 @@ export function NewApplicationFormView({
             <>
               <h2 id="new-application-title">{t`New application`}</h2>
               <ScreenHint screen="new-application" />
-              <p
-                className="modal-copy"
-                id="new-application-copy"
-              >{t`Name the role and give its job posting. The application then opens on its three steps, starting with extracting and reviewing the requirements.`}</p>
-              <p className="subtle">{t`Redakloop is tuned and tested on software and tech roles so far. It works for other jobs too, so check those drafts a little more closely. Support for more professions is on our roadmap.`}</p>
+              {simple ? (
+                <p
+                  className="modal-copy"
+                  id="new-application-copy"
+                >{t`Give the job and Redakloop reads what it asks for. It is tuned for software and tech roles so far, so check drafts for other jobs more closely.`}</p>
+              ) : (
+                <>
+                  <p
+                    className="modal-copy"
+                    id="new-application-copy"
+                  >{t`Name the role and give its job posting. The application then opens on its three steps, starting with extracting and reviewing the requirements.`}</p>
+                  <p className="subtle">{t`Redakloop is tuned and tested on software and tech roles so far. It works for other jobs too, so check those drafts a little more closely. Support for more professions is on our roadmap.`}</p>
+                </>
+              )}
             </>
           )}
-          {replacing ? null : (
-            <label className="new-application-field">
-              <span>{decidesName ? t`Name (optional)` : t`Name`}</span>
-              <input
-                type="text"
-                value={draft.name}
-                maxLength={120}
-                disabled={busy}
-                placeholder={
-                  decidesName && draft.name.trim() === "" && completed.name !== t`New application`
-                    ? completed.name
-                    : t`Company and role`
-                }
-                onChange={(event) => onDraftChange({ ...draft, name: event.target.value })}
-              />
-            </label>
-          )}
-          {replacing || folders.length === 0 || onFolderChange === undefined ? null : (
-            <label className="new-application-field">
-              <span>{t`Folder`}</span>
-              <select
-                value={folderId}
-                disabled={busy}
-                onChange={(event) => onFolderChange(event.target.value)}
-              >
-                <option value="">{t`No folder`}</option>
-                {folders.map((folder) => (
-                  <option key={folder.id} value={folder.id}>
-                    {folder.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
+          {simple ? null : nameAndFolder}
           <fieldset className="model-editor-mode">
-            <legend>{t`Job posting`}</legend>
+            <legend className={simple ? "sr-only" : undefined}>{t`Job posting`}</legend>
             <div className="view-toggle">
               {kindButton("text", t`Paste text`)}
               {jobPagesAllowed ? kindButton("url", t`Job page address`) : null}
@@ -203,7 +256,7 @@ export function NewApplicationFormView({
               </label>
             ) : draft.jobKind === "text" ? (
               <label className="new-application-field">
-                <span>{t`Job description`}</span>
+                <span className={simple ? "sr-only" : undefined}>{t`Job description`}</span>
                 <textarea
                   value={draft.jobText}
                   rows={8}
@@ -238,28 +291,20 @@ export function NewApplicationFormView({
               </div>
             )}
           </div>
-          {languageChoice && !replacing ? (
-            <div className="new-application-field">
-              <DocumentLanguageSelect
-                value={draft.language}
-                disabled={busy}
-                onChange={(language) => onDraftChange({ ...draft, language })}
-              />
-              {chosenLanguage !== undefined ? (
-                <ChosenForYou
-                  choices={[
-                    t`Written in ${documentLanguageLabel(chosenLanguage)}, like the job ad`,
-                  ]}
-                />
-              ) : proposal === undefined ? null : (
-                <JobLanguageProposal
-                  language={proposal}
-                  disabled={busy}
-                  onAccept={() => onDraftChange({ ...draft, language: proposal })}
-                />
-              )}
-            </div>
-          ) : null}
+          {simple ? (
+            <details className="new-application-more">
+              <summary>
+                <span>{t`More options`}</span>
+                <span className="new-application-more-note">{moreNote}</span>
+              </summary>
+              <div className="new-application-more-body">
+                {nameAndFolder}
+                {language}
+              </div>
+            </details>
+          ) : (
+            language
+          )}
           {errorMessage === null ? null : (
             <p className="setup-blocker" role="alert">
               {errorMessage}

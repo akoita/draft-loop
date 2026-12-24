@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { planPresetChoice } from "./plan-preset-model.js";
+import { applicationRunPair, planPresetChoice } from "./plan-preset-model.js";
 
 const catalog = [
   { company: "anthropic", model: "claude-haiku-5-5", tier: "economy" },
@@ -13,6 +13,26 @@ const standardPair = {
   author: { company: "anthropic", model: "claude-sonnet-5-5" },
   critic: { company: "openai", model: "gpt-6.1-terra" },
 };
+
+describe("the models a run of an application uses", () => {
+  const profiles = catalog.map((model, index) => ({ ...model, id: `p${index}`, version: 2 }));
+  const ref = (index: number, version = 2) => ({ id: `p${index}`, version });
+
+  it("is the account's default until the application has a pair of its own", () => {
+    expect(applicationRunPair(standardPair, null, profiles)).toEqual(standardPair);
+  });
+
+  it("follows the application's own pair, so a preset within the plan lifts the refusal", () => {
+    const pair = applicationRunPair(standardPair, { author: ref(0), critic: ref(2) }, profiles);
+    expect([pair.author.model, pair.critic.model]).toEqual(["claude-haiku-5-5", "gpt-6-luna"]);
+    expect(planPresetChoice(pair, catalog, ["economy"])).toBeUndefined();
+  });
+
+  it("keeps the default for a side the catalog no longer lists", () => {
+    const pair = applicationRunPair(standardPair, { author: ref(0, 9), critic: ref(2) }, profiles);
+    expect(pair.author).toEqual(standardPair.author);
+  });
+});
 
 describe("the presets offered when the pair is outside the plan (#2864)", () => {
   it("offers nothing when the plan's tiers are unknown or include the pair", () => {

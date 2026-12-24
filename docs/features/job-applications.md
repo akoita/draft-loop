@@ -18,8 +18,9 @@ web servers.
 
 1. On Home, choose **New application** and give the job three ways: paste the
    post, attach a job file, or enter the job page's address.
-   On Simple and Guided display the name is optional: Redakloop takes it from
-   the job, and writes in the job ad's language when you keep the default.
+   On Simple and Guided display the job comes first. The name, folder and
+   language wait under **More options**: Redakloop takes the name from the job,
+   and writes in the job ad's language when you keep the default.
 2. A page address is fetched only after you approve it and choose
    **Extract**. Its text goes to the extraction model, which drafts an
    **opportunity brief**. The model is asked for every responsibility and
@@ -51,7 +52,10 @@ web servers.
    Before a start, **Advanced options** in the review step holds the two
    rarely needed choices: starting from the raw job description while the
    brief is still a draft, and a writing policy override for this job only.
-4. Home lists every application with search, a status filter, sort and a
+4. Select **Write my CV** (**Start review** on Show everything). When your plan
+   does not include the default models, the dialog offers the presets it does
+   include. The one you apply is kept for this application only.
+5. Home lists every application with search, a status filter, sort and a
    **List** view. A card says **No requirements yet** until the application
    has a brief or a run. Group applications in one-level **folders**; deleting a
    folder keeps its applications.
