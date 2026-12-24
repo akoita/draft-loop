@@ -48,13 +48,13 @@ export function webHostPanels(
     evidenceAdvanced: ({ revision, setNote }) => (
       <EvidenceAdvanced client={client} revision={revision} setNote={setNote} />
     ),
-    evidenceAfter: ({ revision, openHome, onChanged }) => (
+    evidenceAfter: ({ revision, openSettings, onChanged }) => (
       <EvidenceSections
         client={client}
         revision={revision}
         workJournal
         liveVoice
-        openHome={openHome}
+        openSettings={openSettings}
         onChanged={onChanged}
       />
     ),

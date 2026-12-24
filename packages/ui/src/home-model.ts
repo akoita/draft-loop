@@ -17,9 +17,11 @@ import { countedNouns } from "./counted-nouns.js";
 import type { HostProfileCapabilities } from "./native.js";
 import { projectCanonicalCandidateProfileOutcome } from "./profile-outcome.js";
 
-/** What the workspace window shows: Home, a career page, or one application. */
+/** What the workspace window shows: a page of the menu, or one application. */
 export type WorkspaceView =
   | { readonly kind: "home" }
+  | { readonly kind: "applications" }
+  | { readonly kind: "settings" }
   | { readonly kind: "evidence" }
   | { readonly kind: "profile" }
   | {
@@ -30,6 +32,8 @@ export type WorkspaceView =
     };
 
 export const homeView: WorkspaceView = Object.freeze({ kind: "home" });
+export const applicationsView: WorkspaceView = Object.freeze({ kind: "applications" });
+export const settingsView: WorkspaceView = Object.freeze({ kind: "settings" });
 export const evidenceView: WorkspaceView = Object.freeze({ kind: "evidence" });
 export const profileView: WorkspaceView = Object.freeze({ kind: "profile" });
 

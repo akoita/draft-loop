@@ -48,8 +48,8 @@ function render(
 ): string {
   return renderToStaticMarkup(
     <HomeView
+      section="applications"
       workspaceTitle={<h1>Job search 2026</h1>}
-      workspaceNavigation={<button type="button">Close workspace</button>}
       profile={{ kind: "reviewed", version: 2 }}
       evidence={{ kind: "none" }}
       legacyEvidenceSourceCount={0}
@@ -59,6 +59,7 @@ function render(
         ? { onArchiveApplication: () => undefined, onDeleteApplication: () => undefined }
         : {})}
       onOpenApplication={() => undefined}
+      onOpenApplications={() => undefined}
       onManageProfile={() => undefined}
       onManageEvidence={() => undefined}
       {...overrides}

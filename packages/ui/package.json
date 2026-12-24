@@ -11,6 +11,10 @@
       "types": "./src/display-preference.tsx",
       "import": "./src/display-preference.tsx"
     },
+    "./phone-layout": {
+      "types": "./src/phone-layout.ts",
+      "import": "./src/phone-layout.ts"
+    },
     "./host-panels": {
       "types": "./src/host-panels.tsx",
       "import": "./src/host-panels.tsx"

@@ -210,11 +210,14 @@ describe("the guide on Home", () => {
     expect(html).not.toContain("<ol");
   });
 
-  it("offers itself once on the simple view and stays out of Show everything", () => {
-    const offer = render("standard");
-    expect(offer).toContain(">Show me the steps</button>");
-    expect(offer).toContain(">No thanks</button>");
-    expect(render("everything")).toBe("");
+  it("shows the next step as one card outside the guide, with the steps one click away", () => {
+    const card = render("standard");
+    expect(card).toContain("next-step-card");
+    expect(card).toContain("Tell us about your career");
+    expect(card).toContain(">Show me the steps</button>");
+    const everything = render("everything");
+    expect(everything).toContain("next-step-card");
+    expect(everything).not.toContain("Show me the steps");
   });
 
   it("names the followed application and points a stopped review to a new one", () => {

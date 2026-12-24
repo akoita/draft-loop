@@ -58,7 +58,7 @@ describe("web screen", () => {
 
     const html = renderToStaticMarkup(<App tokens={tokens} createClient={() => unusedClient} />);
 
-    expect(html).toContain("Checking the service");
+    expect(html).toContain('class="help-menu"');
     expect(html).toContain("Sign out");
   });
 
@@ -70,12 +70,12 @@ describe("web screen", () => {
     expect(html).toContain('role="status">The API refused the owner token. Sign in again.</p>');
   });
 
-  it("puts the service status and sign-out in the page's actions, with no bar of its own", () => {
+  it("puts Help and sign-out in the page's actions, with no bar of its own", () => {
     const html = renderToStaticMarkup(<Shell client={unusedClient} onSignOut={() => {}} />);
 
     expect(html).not.toContain("<h1>Redakloop</h1>");
     expect(html).toMatch(
-      /<div class="page-actions">(?:<button[^>]*header-theme-toggle[\s\S]*?<\/button>)?<span class="service-status service-checking" role="status">/u,
+      /<div class="page-actions">(?:<button[^>]*header-theme-toggle[\s\S]*?<\/button>)?<details class="help-menu">/u,
     );
     expect(html).toContain("Sign out</button></div>");
   });
@@ -267,12 +267,12 @@ describe("screen language and theme before any record (#2772)", () => {
     }
   });
 
-  it("keeps the language in the shell's actions, so the record list and every header have it", () => {
+  it("offers the language before any record is open", () => {
     for (const mode of ["owner", "sign-in"] as const) {
       const html = withLanguageChoice(
         <Shell mode={mode} client={unusedClient} onSignOut={() => {}} />,
       );
-      expect(html).toMatch(/service-status[\s\S]*screen-language-menu[\s\S]*Sign out<\/button>/u);
+      expect(html).toMatch(/screen-language-menu[\s\S]*Sign out<\/button>/u);
     }
   });
 

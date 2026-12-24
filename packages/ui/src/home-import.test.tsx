@@ -9,8 +9,8 @@ const now = new Date("2026-10-08T12:00:00.000Z");
 function render(overrides: Partial<HomeViewProps> = {}, canImport = true): string {
   return renderToStaticMarkup(
     <HomeView
+      section="applications"
       workspaceTitle={<h1>Job search 2026</h1>}
-      workspaceNavigation={<button type="button">Close workspace</button>}
       profile={{ kind: "reviewed", version: 2 }}
       evidence={{ kind: "none" }}
       legacyEvidenceSourceCount={0}
@@ -19,6 +19,7 @@ function render(overrides: Partial<HomeViewProps> = {}, canImport = true): strin
       onNewApplication={() => undefined}
       {...(canImport ? { onImportApplication: () => undefined } : {})}
       onOpenApplication={() => undefined}
+      onOpenApplications={() => undefined}
       onManageProfile={() => undefined}
       onManageEvidence={() => undefined}
       {...overrides}

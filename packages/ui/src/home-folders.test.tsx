@@ -75,8 +75,8 @@ const actions: HomeFolderActions = {
 function render(overrides: Partial<HomeViewProps> = {}, withFolders = true): string {
   return renderToStaticMarkup(
     <HomeView
+      section="applications"
       workspaceTitle={<h1>Job search 2026</h1>}
-      workspaceNavigation={<button type="button">Close workspace</button>}
       profile={{ kind: "reviewed", version: 2 }}
       evidence={{ kind: "none" }}
       legacyEvidenceSourceCount={0}
@@ -84,6 +84,7 @@ function render(overrides: Partial<HomeViewProps> = {}, withFolders = true): str
       now={now}
       onArchiveApplication={() => undefined}
       onOpenApplication={() => undefined}
+      onOpenApplications={() => undefined}
       onManageProfile={() => undefined}
       onManageEvidence={() => undefined}
       {...(withFolders ? { folders: actions } : {})}

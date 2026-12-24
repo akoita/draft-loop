@@ -58,12 +58,7 @@ describe("profile freshness wording", () => {
     });
   });
 
-  it("asks for the review of a draft without asking the host", () => {
-    // The card's own Review profile button acts here, so the line has no inline action.
-    expect(profileFreshnessPresentation({ kind: "draft", version: 4 }, undefined)).toEqual({
-      tone: "attention",
-      text: "Draft version 4 awaiting your review",
-    });
+  it("asks for the review of a draft newer than the reviewed profile", () => {
     expect(
       profileFreshnessPresentation(
         reviewed,
@@ -72,15 +67,10 @@ describe("profile freshness wording", () => {
     ).toBe("Draft version 4 awaiting your review");
   });
 
-  it("says no profile exists yet, leaving generation to the card's button", () => {
-    expect(profileFreshnessPresentation({ kind: "none" }, undefined)).toEqual({
-      tone: "attention",
-      text: "Not generated yet",
-    });
-  });
-
   it("stays silent when it has nothing reliable to say", () => {
     for (const profile of [
+      { kind: "none" },
+      { kind: "draft", version: 4 },
       { kind: "loading" },
       { kind: "unsupported" },
       { kind: "unavailable" },
@@ -138,13 +128,13 @@ describe("profile freshness on Home", () => {
     return renderToStaticMarkup(
       <HomeView
         workspaceTitle={<h1>Job search 2026</h1>}
-        workspaceNavigation={null}
         profile={profile}
         evidence={{ kind: "none" }}
         legacyEvidenceSourceCount={0}
         applications={{ status: "ready", applications: [] }}
         now={new Date("2026-10-08T12:00:00.000Z")}
         onOpenApplication={() => undefined}
+        onOpenApplications={() => undefined}
         onManageProfile={() => undefined}
         onManageEvidence={() => undefined}
         {...(presentation === undefined
@@ -175,17 +165,12 @@ describe("profile freshness on Home", () => {
     expect(html).toContain("home-freshness-attention");
   });
 
-  it("shows the draft line without a duplicate inline action", () => {
-    const html = home({ kind: "draft", version: 2 }, undefined);
-    expect(html).toContain("Draft version 2 awaiting your review");
-    expect(html).not.toContain("home-freshness-action");
-  });
-
-  it("shows the not-generated line without a duplicate inline action", () => {
-    const html = home({ kind: "none" }, undefined);
-    expect(html).toContain("Not generated yet");
-    expect(html).not.toContain("home-freshness-action");
-  });
+  it.each<HomeProfileStatus>([{ kind: "draft", version: 2 }, { kind: "none" }])(
+    "adds no line before the first review, when the %j status already says it",
+    (profile) => {
+      expect(home(profile, undefined)).not.toContain("home-freshness");
+    },
+  );
 
   it("shows no freshness line while the profile is loading", () => {
     expect(home({ kind: "loading" }, undefined)).not.toContain("home-freshness");

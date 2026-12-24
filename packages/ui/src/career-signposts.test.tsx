@@ -13,7 +13,6 @@ import {
 const noop = () => undefined;
 const frame = {
   workspaceTitle: <h1>Job search 2026</h1>,
-  workspaceNavigation: null,
   errorMessage: null,
   back: { label: "Home", onBack: noop },
   onOpenStep: { evidence: noop, profile: noop, applications: noop },

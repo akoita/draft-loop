@@ -123,6 +123,7 @@ export function ApplicationsTable({
   actionsFor,
   status,
   deleteConfirmation,
+  compact = false,
 }: {
   readonly applications: readonly ApplicationSummaryView[];
   readonly label: string;
@@ -132,16 +133,18 @@ export function ApplicationsTable({
   /** The status chip, drawn by Home so both views show the same one. */
   readonly status: (application: ApplicationSummaryView) => ReactNode;
   readonly deleteConfirmation: (name: string) => string;
+  /** Home's short list: no run count and no column headings on screen. */
+  readonly compact?: boolean;
 }) {
   return (
-    <div className="applications-table-wrap">
+    <div className={`applications-table-wrap${compact ? " applications-table-compact" : ""}`}>
       <table className="applications-table" aria-label={label}>
         {/* Fixed column widths, so every folder's table lines up with the others. */}
         <colgroup>
           <col className="applications-col-name" />
           <col className="applications-col-status" />
           <col className="applications-col-activity" />
-          <col className="applications-col-runs" />
+          {compact ? null : <col className="applications-col-runs" />}
           <col className="applications-col-actions" />
         </colgroup>
         <thead>
@@ -149,7 +152,7 @@ export function ApplicationsTable({
             <th scope="col">{t`Name`}</th>
             <th scope="col">{t`Status`}</th>
             <th scope="col">{t`Last activity`}</th>
-            <th scope="col" className="numeric">{t`Runs`}</th>
+            {compact ? null : <th scope="col" className="numeric">{t`Runs`}</th>}
             <th scope="col">
               <span className="sr-only">{t`Actions`}</span>
             </th>
@@ -165,6 +168,7 @@ export function ApplicationsTable({
               actions={actionsFor(application)}
               status={status(application)}
               deleteConfirmation={deleteConfirmation}
+              compact={compact}
             />
           ))}
         </tbody>
@@ -180,6 +184,7 @@ function ApplicationRow({
   actions,
   status,
   deleteConfirmation,
+  compact,
 }: {
   readonly application: ApplicationSummaryView;
   readonly now: Date;
@@ -187,6 +192,7 @@ function ApplicationRow({
   readonly actions: ApplicationRowActions;
   readonly status: ReactNode;
   readonly deleteConfirmation: (name: string) => string;
+  readonly compact: boolean;
 }) {
   const archived = application.archivedAt !== null;
   const busy = actions.busy === true;
@@ -209,7 +215,7 @@ function ApplicationRow({
       <td title={application.updatedAt}>
         {applicationActivityText(application.updatedAt, now).replace(/^Last activity /u, "")}
       </td>
-      <td className="numeric">{application.runCount}</td>
+      {compact ? null : <td className="numeric">{application.runCount}</td>}
       <td>
         <div className="applications-row-actions">
           {actions.confirmingDelete === true ? (
@@ -232,7 +238,7 @@ function ApplicationRow({
           ) : (
             <>
               <button
-                className="button button-primary"
+                className="button button-outline"
                 type="button"
                 aria-label={t`Open ${application.name}`}
                 onClick={() => onOpen(application)}

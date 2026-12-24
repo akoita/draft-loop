@@ -1,8 +1,8 @@
 # How Redakloop shows itself
 
 This page is for a candidate or coach who wants Redakloop simpler or fuller.
-One **Display** choice in **Settings** on Home sets how much each
-screen shows at once.
+One **Display** choice in **Settings** sets how much each screen
+shows at once.
 
 | Display         | What you see                                                                                   |
 | --------------- | ---------------------------------------------------------------------------------------------- |
@@ -99,12 +99,26 @@ Guided also puts one line at the top of Career evidence, Career profile, New
 application and the CV review. It says what to do on that screen. Once a CV
 is approved, the review's line says to pick a template and export it.
 
-On the simple view, Home offers the guide once in one line: **Show me the
-steps** turns Guided on, **No thanks** hides the offer.
+Outside Guided, Home shows the next step alone, as one card with one button.
+On the simple view, **Show me the steps** on that card turns Guided on.
+
+## Find your way around
+
+One menu opens every page. It is a column at the left of the window, a column
+of icons on a small window or beside an open application, and a bar at the
+bottom of a phone.
+
+| Menu entry | What it holds | On a phone |
+| --- | --- | --- |
+| Home | Your next step, your career's state and your five latest applications | **Home** tab |
+| Career evidence, Career profile | Your documents and the facts taken from them | **Career** tab |
+| Applications | Every application, with folders, filters, import and the archive | **Applications** tab |
+| Settings | Models, writing policy, display, theme, language, agents and notifications | Under **More** |
+| Credits, Help and your account | At the foot of the menu | Under **More** |
 
 ## Change it
 
-1. Open **Settings** on Home.
+1. Open **Settings** in the menu, or under **More** on a phone.
 2. Next to **Display**, pick **Guide me step by step**, **Simple** or **Show
    everything**. The current choice is highlighted, and a line under it says
    what it does.
@@ -112,7 +126,8 @@ steps** turns Guided on, **No thanks** hides the offer.
 The screens change at once, including sections already open on the screen.
 
 Settings itself follows the choice. **Display**, **Screen language** and the
-model pair always show. **Agents**, **Notifications** and **Advanced options**
+**Theme** and the model
+pair always show. **Agents**, **Notifications** and **Advanced options**
 are folded lines that say what is on, and open with Show everything.
 
 ## Where the choice is kept

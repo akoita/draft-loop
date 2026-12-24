@@ -5,10 +5,8 @@ import { CareerEvidenceCard } from "./career-evidence-card.js";
 import {
   type CareerFlowStep,
   CareerFlowStrip,
-  careerEvidenceCardSubtitle,
   careerEvidenceIntro,
   careerEvidenceLockedDuringGeneration,
-  careerProfileCardSubtitle,
   careerProfileIntro,
 } from "./career-flow.js";
 import { CareerEvidencePage, CareerProfilePage } from "./career-pages.js";
@@ -49,7 +47,6 @@ const workflow = (
 
 const frame = {
   workspaceTitle: <h1>Job search 2026</h1>,
-  workspaceNavigation: null,
   errorMessage: null,
   back: { label: "Home", onBack: noop },
   onOpenStep: { evidence: noop, profile: noop, applications: noop },
@@ -74,7 +71,7 @@ describe("Career page header", () => {
   it.each([
     ["evidence", evidencePage],
     ["profile", profilePage],
-  ])("keeps the theme control beside the workspace actions on the %s page", (_page, page) => {
+  ])("keeps the theme control on the %s page", (_page, page) => {
     const html = page();
     const header = html.slice(
       html.indexOf('class="home-header-actions"'),
@@ -254,10 +251,8 @@ describe("career flow", () => {
     expect(onOpen.profile).not.toHaveBeenCalled();
   });
 
-  it("keeps the Home card subtitles consistent with the intros", () => {
-    expect(careerEvidenceCardSubtitle()).toContain("CVs, career-fact files, exports and links");
+  it("says what each page holds", () => {
     expect(careerEvidenceIntro()).toContain("CVs, career-fact files, exports and links");
-    expect(careerProfileCardSubtitle()).toContain("facts Redakloop extracts from your documents");
     expect(careerProfileIntro()).toContain("facts Redakloop extracts from your documents");
   });
 });
@@ -312,7 +307,6 @@ describe("career navigation", () => {
     const found = handlers(
       <HomeView
         workspaceTitle={null}
-        workspaceNavigation={null}
         profile={{ kind: "reviewed", version: 1 }}
         evidence={{
           kind: "selected",
@@ -326,6 +320,7 @@ describe("career navigation", () => {
         applications={{ status: "loading" }}
         now={new Date()}
         onOpenApplication={noop}
+        onOpenApplications={() => undefined}
         onManageProfile={onManageProfile}
         onManageEvidence={onManageEvidence}
       />,

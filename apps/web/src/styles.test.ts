@@ -23,14 +23,14 @@ describe("the web stylesheet beside the shared screens", () => {
   it("leaves a shared screen's fieldsets to the shared styles, so hidden ones stay hidden", () => {
     // The footer hides its approval actions while a round runs; a bare `fieldset { display }`
     // here showed them under Stop review on the web (#1927).
-    expect(styles).toContain("fieldset:where(:not(.shared-screens *)) {");
+    expect(styles).toContain("fieldset:where(:not(.shared-screens *), .app-menu-host *) {");
     expect(styles).not.toMatch(/^fieldset \{/mu);
   });
 
   it("keeps the header's language menu level with the buttons above the shared screens", () => {
     // Above the shared screens (sign-in mode, the sign-in screen) the web's form-label and
     // select rules reach the menu: a label margin pushed it below Sign out on staging 0.26.4.
-    expect(styles).toContain("label:where(:not(.shared-screens *)) {");
+    expect(styles).toContain("label:where(:not(.shared-screens *), .app-menu-host *) {");
     expect(rule(sharedStyles, ".screen-language-menu")).toContain("margin: 0;");
     const select = rule(sharedStyles, ".screen-language-menu select");
     expect(select).toContain("width: auto;");

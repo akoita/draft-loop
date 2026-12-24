@@ -14,11 +14,12 @@ interface CareerPageFrameProps {
   readonly current: string;
   readonly intro: string;
   readonly workspaceTitle: ReactNode;
-  readonly workspaceNavigation: ReactNode;
   readonly errorMessage: string | null;
   readonly back: WorkspaceBack;
   /** The pages the tabs and the Applications link open. */
   readonly onOpenStep: Partial<Readonly<Record<CareerFlowStep, () => void>>>;
+  /** Opens Home, where the Getting started list is. */
+  readonly onOpenHome?: (() => void) | undefined;
   readonly children: ReactNode;
 }
 
@@ -27,10 +28,10 @@ function CareerPageFrame({
   current,
   intro,
   workspaceTitle,
-  workspaceNavigation,
   errorMessage,
   back,
   onOpenStep,
+  onOpenHome,
   children,
 }: CareerPageFrameProps) {
   return (
@@ -44,7 +45,6 @@ function CareerPageFrame({
             </div>
             <div className="home-header-actions">
               <HeaderThemeToggle />
-              {workspaceNavigation}
             </div>
           </header>
           {errorMessage === null ? null : (
@@ -54,7 +54,7 @@ function CareerPageFrame({
           )}
           <div className="home-profile-screen">
             <CareerPageTabs current={page} onOpen={onOpenStep} />
-            <ScreenHint screen={page} onOpenGuide={onOpenStep.applications} />
+            <ScreenHint screen={page} onOpenGuide={onOpenHome} />
             <p className="career-page-intro">{intro}</p>
             {children}
           </div>
@@ -66,17 +66,20 @@ function CareerPageFrame({
 
 export interface CareerPageProps {
   readonly workspaceTitle: ReactNode;
-  readonly workspaceNavigation: ReactNode;
   readonly errorMessage: string | null;
   readonly back: WorkspaceBack;
   /**
-   * The pages the tabs open: Applications opens Home, and the Career profile tab is absent when
+   * The pages the tabs open: the Career profile tab is absent when
    * the host has no profile workflow.
    */
   readonly onOpenStep: Partial<Readonly<Record<CareerFlowStep, () => void>>>;
+  /** Opens Home, where the Getting started list is. */
+  readonly onOpenHome?: (() => void) | undefined;
 }
 
 export interface CareerEvidencePageProps extends CareerPageProps {
+  /** Opens Settings, for a host panel that points to a setting. */
+  readonly onOpenSettings?: (() => void) | undefined;
   /**
    * The Career evidence card: status, every way to add evidence, and the Knowledge base section
    * that chooses the base and the store.
@@ -99,6 +102,7 @@ export function CareerEvidencePage({
   lockedReason = null,
   revision = 0,
   onEvidenceChanged,
+  onOpenSettings,
   ...frame
 }: CareerEvidencePageProps) {
   return (
@@ -121,7 +125,7 @@ export function CareerEvidencePage({
       {knowledge}
       <HostEvidenceAfter
         revision={revision}
-        openHome={frame.onOpenStep.applications}
+        openSettings={onOpenSettings}
         onChanged={onEvidenceChanged}
       />
     </CareerPageFrame>

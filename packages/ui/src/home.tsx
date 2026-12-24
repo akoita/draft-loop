@@ -32,12 +32,6 @@ import {
   type CareerEvidenceStatus,
   loadCareerEvidenceStatus,
 } from "./career-evidence.js";
-import {
-  careerEvidenceCardSubtitle,
-  careerEvidenceRole,
-  careerProfileCardSubtitle,
-  careerProfileRole,
-} from "./career-flow.js";
 import { CareerPanel } from "./career-panel.js";
 import { FirstRunQuestion } from "./first-run-question.js";
 import { GettingStarted } from "./getting-started.js";
@@ -113,7 +107,6 @@ import {
   type ProfileGenerationActivity,
   ProfileGenerationSummary,
 } from "./profile-generation-progress.js";
-import { HeaderThemeToggle } from "./theme.js";
 import { PencilIcon } from "./workspace-title.js";
 
 /**
@@ -403,7 +396,7 @@ export function ApplicationCard({
         <div className="application-card-actions">
           {/* The name opens the application too, but reads as a title; this says it out loud. */}
           <button
-            className="button button-primary"
+            className="button button-outline"
             type="button"
             aria-label={t`Open ${application.name}`}
             onClick={() => onOpen(application)}
@@ -442,6 +435,9 @@ export function ApplicationCard({
   );
 }
 
+/** How many applications Home lists before it points to the Applications page. */
+const recentApplicationLimit = 5;
+
 function ApplicationsList({
   state,
   now,
@@ -457,6 +453,7 @@ function ApplicationsList({
   initialView,
   folders,
   initialFolderPreferences,
+  onShowAll,
 }: {
   readonly state: HomeApplicationsState;
   readonly now: Date;
@@ -476,6 +473,8 @@ function ApplicationsList({
   readonly initialView?: ApplicationListView;
   readonly folders?: HomeFolderActions | undefined;
   readonly initialFolderPreferences?: FolderPreferences | undefined;
+  /** Present on Home, which lists the latest few; opens the page that lists them all. */
+  readonly onShowAll?: (() => void) | undefined;
 }) {
   const [showArchived, setShowArchived] = useState(initialShowArchived);
   const [folderPreferences, setFolderPreferences] = useState(
@@ -581,6 +580,39 @@ function ApplicationsList({
         {applicationCardStatus(application).label}
       </Chip>
     );
+  if (onShowAll !== undefined) {
+    const more =
+      active.length > recentApplicationLimit ||
+      archived.length > 0 ||
+      (folders !== undefined && folders.folders.length > 0);
+    return (
+      <>
+        {active.length === 0 ? (
+          <p className="empty-state home-empty-applications">
+            {archived.length === 0
+              ? t`No applications yet. Start a new application for the job you are applying for. It uses your career profile and evidence.`
+              : t`Every application is archived. Start a new application, or restore one from the full list.`}
+          </p>
+        ) : (
+          <ApplicationsTable
+            applications={active.slice(0, recentApplicationLimit)}
+            label={t`Applications`}
+            now={now}
+            onOpen={onOpen}
+            actionsFor={actionsFor}
+            status={statusChip}
+            deleteConfirmation={applicationDeleteConfirmation}
+            compact
+          />
+        )}
+        {more ? (
+          <button type="button" className="link-action home-show-all" onClick={onShowAll}>
+            {t`Show all applications`}
+          </button>
+        ) : null}
+      </>
+    );
+  }
   const group = (list: readonly ApplicationSummaryView[], label: string) =>
     shownView === "list" ? (
       <ApplicationsTable
@@ -709,9 +741,13 @@ function ApplicationsList({
   );
 }
 
+/** Home, and the Applications and Settings pages that read the same workspace data. */
+export type HomeSection = "home" | "applications" | "settings";
+
 export interface HomeViewProps {
+  /** The page shown: Home, or one of the two pages that share its data. */
+  readonly section?: HomeSection;
   readonly workspaceTitle: ReactNode;
-  readonly workspaceNavigation: ReactNode;
   readonly profile: HomeProfileStatus;
   readonly evidence: CareerEvidenceStatus;
   /** Evidence files stored with the workspace itself, used when no knowledge base is selected. */
@@ -768,14 +804,16 @@ export interface HomeViewProps {
   /** Grouping and folded sections to start with instead of this device's; for tests. */
   readonly initialFolderPreferences?: FolderPreferences;
   readonly onOpenApplication: (application: ApplicationSummaryView) => void;
+  /** Opens the Applications page, which lists every application. */
+  readonly onOpenApplications: () => void;
   readonly onManageProfile: () => void;
   readonly onManageEvidence: () => void;
 }
 
 /** The landing page of an open workspace: what it holds once, and the applications inside it. */
 export function HomeView({
+  section = "home",
   workspaceTitle,
-  workspaceNavigation,
   profile,
   evidence,
   legacyEvidenceSourceCount,
@@ -804,6 +842,7 @@ export function HomeView({
   folders,
   initialFolderPreferences,
   onOpenApplication,
+  onOpenApplications,
   onManageProfile,
   onManageEvidence,
 }: HomeViewProps) {
@@ -812,216 +851,235 @@ export function HomeView({
       ? profileStatusPresentation(profile)
       : profileGenerationPresentation();
   const evidenceView = evidencePresentation(evidence, legacyEvidenceSourceCount);
+  const onHome = section === "home";
   return (
     <div className="app-frame">
       <main className="app-shell app-shell-single">
-        <div className="main-column">
-          <header className="home-header">
-            <div className="home-header-identity">
-              <WorkspaceLocation current={t`Home`} />
-              {workspaceTitle}
-            </div>
-            <div className="home-header-actions">
-              {settings === undefined ? null : (
-                <button
-                  className="button button-outline"
-                  type="button"
-                  onClick={openHomeSettings}
-                >{t`Settings`}</button>
-              )}
-              <HeaderThemeToggle />
-              {workspaceNavigation}
-            </div>
-          </header>
-
+        <SectionColumn
+          section={section}
+          title={
+            onHome ? (
+              workspaceTitle
+            ) : (
+              <h1>{section === "applications" ? t`Applications` : t`Settings`}</h1>
+            )
+          }
+        >
           {errorMessage === null ? null : (
             <div className="error-banner" role="alert">
               <p>{errorMessage}</p>
             </div>
           )}
 
-          <FirstRunQuestion />
-          <GettingStarted
-            inputs={{ evidence, legacyEvidenceSourceCount, profile, applications }}
-            actions={{
-              onManageEvidence,
-              onManageProfile,
-              onNewApplication,
-              onOpenApplication,
-              onShowNeedsYou: requestNeedsYou,
-            }}
-          />
+          {onHome ? (
+            <>
+              <FirstRunQuestion />
+              <GettingStarted
+                inputs={{ evidence, legacyEvidenceSourceCount, profile, applications }}
+                actions={{
+                  onManageEvidence,
+                  onManageProfile,
+                  onNewApplication,
+                  onOpenApplication,
+                  onShowNeedsYou: () => {
+                    requestNeedsYou();
+                    onOpenApplications();
+                  },
+                }}
+              />
 
-          {/* Evidence first, then the profile built from it: one pipeline, not two choices. */}
-          <CareerPanel
-            evidence={{
-              id: "home-evidence-title",
-              title: t`Career evidence`,
-              role: careerEvidenceRole(),
-              subtitle: careerEvidenceCardSubtitle(),
-              presentation: evidenceView,
-              headline: evidenceView.headline,
-              action: (
-                <>
-                  <button
-                    className="button button-outline"
-                    type="button"
-                    onClick={onManageEvidence}
-                  >
-                    {evidenceView.action}
-                  </button>
-                  {evidenceView.empty ? (
-                    <HomeConversationStart onOpenEvidence={onManageEvidence} />
-                  ) : null}
-                </>
-              ),
-              children: (
-                <>
-                  {evidenceView.detail === "" ? null : (
-                    <p className="home-card-copy">{evidenceView.detail}</p>
-                  )}
-                  <HostHomeEvidence openEvidence={onManageEvidence} />
-                </>
-              ),
-            }}
-            profile={{
-              id: "home-profile-title",
-              title: t`Career profile`,
-              role: careerProfileRole(),
-              subtitle: careerProfileCardSubtitle(),
-              presentation: profilePresentation,
-              action: (
-                <button
-                  className="button button-outline"
-                  type="button"
-                  disabled={profile.kind === "unsupported"}
-                  onClick={onManageProfile}
-                >
-                  {profilePresentation.action}
-                </button>
-              ),
-              children: (
-                <>
-                  <p className="home-card-copy">{profilePresentation.description}</p>
-                  {profileSuggestions}
-                  {profileGeneration === null ? (
-                    profileFreshness
-                  ) : (
-                    <div role="status">
-                      <ProfileGenerationSummary activity={profileGeneration} />
-                    </div>
-                  )}
-                </>
-              ),
-            }}
-          />
+              {/* Evidence first, then the profile built from it: one pipeline, not two choices. */}
+              <CareerPanel
+                evidence={{
+                  id: "home-evidence-title",
+                  title: t`Career evidence`,
+                  presentation: evidenceView,
+                  summary: evidenceView.headline,
+                  action: (
+                    <button className="link-action" type="button" onClick={onManageEvidence}>
+                      {evidenceView.action}
+                    </button>
+                  ),
+                  children: (
+                    <>
+                      {evidenceView.detail === "" || evidenceView.tone === "ready" ? null : (
+                        <p className="career-panel-summary">{evidenceView.detail}</p>
+                      )}
+                      {evidenceView.empty ? (
+                        <HomeConversationStart onOpenEvidence={onManageEvidence} />
+                      ) : null}
+                      <HostHomeEvidence openEvidence={onManageEvidence} />
+                    </>
+                  ),
+                }}
+                profile={{
+                  id: "home-profile-title",
+                  title: t`Career profile`,
+                  presentation: profilePresentation,
+                  summary: profilePresentation.description,
+                  action: (
+                    <button
+                      className="link-action"
+                      type="button"
+                      disabled={profile.kind === "unsupported"}
+                      onClick={onManageProfile}
+                    >
+                      {profilePresentation.action}
+                    </button>
+                  ),
+                  children: (
+                    <>
+                      {profileSuggestions}
+                      {profileGeneration === null ? (
+                        profileFreshness
+                      ) : (
+                        <div role="status">
+                          <ProfileGenerationSummary activity={profileGeneration} />
+                        </div>
+                      )}
+                    </>
+                  ),
+                }}
+              />
+            </>
+          ) : null}
 
-          <section className="panel home-applications" aria-labelledby="home-applications-title">
-            <div className="home-section-head">
-              <h2 id="home-applications-title">{t`Applications`}</h2>
-              <div className="home-section-actions">
-                {onImportApplication === undefined ? null : (
-                  <button
-                    className="button button-outline"
-                    type="button"
-                    disabled={disabled || importing}
-                    aria-describedby="home-import-explanation"
-                    onClick={onImportApplication}
-                  >
-                    {importing ? t`Importing…` : t`Import from another workspace`}
-                  </button>
-                )}
-                {onNewApplication === undefined ? null : (
-                  <button
-                    className="button button-primary"
-                    type="button"
-                    disabled={disabled}
-                    onClick={onNewApplication}
-                  >{t`New application`}</button>
-                )}
-              </div>
-            </div>
-            {onImportApplication === undefined ? null : (
-              <p className="home-card-copy" id="home-import-explanation">
-                {applicationImportExplanation()}
-              </p>
-            )}
-            {!disabled || disabledReason === null ? null : (
-              <p className="home-card-copy home-actions-blocked" role="status">
-                {disabledReason}
-              </p>
-            )}
-            {[importNotice, applicationNotice].map((notice, index) =>
-              notice === null ? null : notice.kind === "error" ? (
-                <div className="error-banner" role="alert" key={index === 0 ? "import" : "action"}>
-                  <p>{notice.message}</p>
-                </div>
-              ) : (
-                <p
-                  className="home-card-copy home-import-success"
-                  role="status"
-                  key={index === 0 ? "import" : "action"}
-                >
-                  {notice.message}
-                </p>
-              ),
-            )}
-            <ApplicationsList
-              state={applications}
-              now={now}
-              onOpen={onOpenApplication}
-              onArchive={onArchiveApplication}
-              onRename={onRenameApplication}
-              onDelete={onDeleteApplication}
-              busyApplicationId={busyApplicationId}
-              runningApplicationId={runningApplicationId}
-              disabled={disabled}
-              initialShowArchived={initialShowArchived}
-              {...(initialApplicationQuery === undefined
-                ? {}
-                : { initialQuery: initialApplicationQuery })}
-              {...(initialApplicationView === undefined
-                ? {}
-                : { initialView: initialApplicationView })}
-              folders={folders}
-              initialFolderPreferences={initialFolderPreferences}
-            />
-          </section>
-
-          {settings === undefined ? null : (
-            <section
-              id={homeSettingsId}
-              className="panel home-settings"
-              aria-labelledby="home-settings-title"
-              tabIndex={-1}
-            >
+          {section === "settings" ? null : (
+            <section className="panel home-applications" aria-labelledby="home-applications-title">
               <div className="home-section-head">
-                <h2 id="home-settings-title">{t`Settings`}</h2>
+                <h2
+                  id="home-applications-title"
+                  className={onHome ? undefined : "sr-only"}
+                >{t`Applications`}</h2>
+                <div className="home-section-actions">
+                  {onHome || onImportApplication === undefined ? null : (
+                    <button
+                      className="button button-outline"
+                      type="button"
+                      disabled={disabled || importing}
+                      aria-describedby="home-import-explanation"
+                      onClick={onImportApplication}
+                    >
+                      {importing ? t`Importing…` : t`Import from another workspace`}
+                    </button>
+                  )}
+                  {onNewApplication === undefined ? null : (
+                    <button
+                      className={onHome ? "button button-outline" : "button button-primary"}
+                      type="button"
+                      disabled={disabled}
+                      onClick={onNewApplication}
+                    >{t`New application`}</button>
+                  )}
+                </div>
               </div>
+              {onHome || onImportApplication === undefined ? null : (
+                <p className="home-card-copy" id="home-import-explanation">
+                  {applicationImportExplanation()}
+                </p>
+              )}
+              {!disabled || disabledReason === null ? null : (
+                <p className="home-card-copy home-actions-blocked" role="status">
+                  {disabledReason}
+                </p>
+              )}
+              {[importNotice, applicationNotice].map((notice, index) =>
+                notice === null ? null : notice.kind === "error" ? (
+                  <div
+                    className="error-banner"
+                    role="alert"
+                    key={index === 0 ? "import" : "action"}
+                  >
+                    <p>{notice.message}</p>
+                  </div>
+                ) : (
+                  <p
+                    className="home-card-copy home-import-success"
+                    role="status"
+                    key={index === 0 ? "import" : "action"}
+                  >
+                    {notice.message}
+                  </p>
+                ),
+              )}
+              <ApplicationsList
+                state={applications}
+                now={now}
+                onOpen={onOpenApplication}
+                onArchive={onArchiveApplication}
+                onRename={onRenameApplication}
+                onDelete={onDeleteApplication}
+                busyApplicationId={busyApplicationId}
+                runningApplicationId={runningApplicationId}
+                disabled={disabled}
+                initialShowArchived={initialShowArchived}
+                {...(initialApplicationQuery === undefined
+                  ? {}
+                  : { initialQuery: initialApplicationQuery })}
+                {...(initialApplicationView === undefined
+                  ? {}
+                  : { initialView: initialApplicationView })}
+                folders={folders}
+                initialFolderPreferences={initialFolderPreferences}
+                onShowAll={onHome ? onOpenApplications : undefined}
+              />
+            </section>
+          )}
+
+          {section !== "settings" || settings === undefined ? null : (
+            <section className="panel home-settings" aria-label={t`Settings`}>
               {settings}
             </section>
           )}
-        </div>
+        </SectionColumn>
       </main>
     </div>
   );
 }
 
-const homeSettingsId = "home-settings";
-
-/** A long application list pushes Settings far down, so the header keeps a way there. */
-function openHomeSettings(): void {
-  const section = document.getElementById(homeSettingsId);
-  section?.scrollIntoView({ behavior: "smooth", block: "start" });
-  section?.focus({ preventScroll: true });
+/**
+ * The scrolling column of the three pages under its title. Opening another of the three pages starts it at its top and moves focus to its title, so
+ * assistive technology says where the person is. The first page shown leaves focus alone.
+ */
+function SectionColumn({
+  section,
+  title,
+  children,
+}: {
+  readonly section: HomeSection;
+  readonly title: ReactNode;
+  readonly children: ReactNode;
+}) {
+  const column = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLDivElement>(null);
+  const shown = useRef(section);
+  useEffect(() => {
+    if (shown.current === section) return;
+    shown.current = section;
+    // Hidden behind another page: that page keeps its own scroll and focus.
+    if (column.current === null || column.current.offsetParent === null) return;
+    column.current.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
+    heading.current?.focus({ preventScroll: true });
+  }, [section]);
+  return (
+    <div ref={column} className={`main-column home-page home-page-${section}`}>
+      <header className="home-header">
+        <div ref={heading} tabIndex={-1} className="home-page-title">
+          {title}
+        </div>
+      </header>
+      {children}
+    </div>
+  );
 }
 
 // -- Container ------------------------------------------------------------------------------
 
 export interface HomeScreenProps {
   readonly workspaceId: string;
+  readonly section?: HomeSection;
   readonly workspaceTitle: ReactNode;
-  readonly workspaceNavigation: ReactNode;
   readonly profileCapabilities: HostProfileCapabilities;
   readonly evidenceCapabilities: CareerEvidenceCapabilities;
   /** Bumped when the knowledge selection or contents change, so the summary reads again. */
@@ -1040,6 +1098,7 @@ export interface HomeScreenProps {
   /** Opens an application the New application form created; the form needs the host's create. */
   readonly onApplicationCreated?: (application: ApplicationSummaryView) => void;
   readonly onOpenApplication: (application: ApplicationSummaryView) => void;
+  readonly onOpenApplications: () => void;
   /** Told after a card renamed an application, so the window's pages use the new name. */
   readonly onApplicationRenamed?: (application: ApplicationSummaryView) => void;
   readonly onManageProfile: () => void;
@@ -1048,8 +1107,8 @@ export interface HomeScreenProps {
 
 export function HomeScreen({
   workspaceId,
+  section = "home",
   workspaceTitle,
-  workspaceNavigation,
   profileCapabilities,
   evidenceCapabilities,
   evidenceRevision,
@@ -1064,6 +1123,7 @@ export function HomeScreen({
   settings,
   onApplicationCreated,
   onOpenApplication,
+  onOpenApplications,
   onApplicationRenamed,
   onManageProfile,
   onManageEvidence,
@@ -1333,8 +1393,8 @@ export function HomeScreen({
   const canCreate = createApplication !== undefined && onApplicationCreated !== undefined;
   const homeView = (
     <HomeView
+      section={section}
       workspaceTitle={workspaceTitle}
-      workspaceNavigation={workspaceNavigation}
       profile={profile}
       evidence={evidence}
       legacyEvidenceSourceCount={legacyEvidenceSourceCount}
@@ -1371,6 +1431,7 @@ export function HomeScreen({
       applicationNotice={applicationNotice}
       {...(folderActions === undefined ? {} : { folders: folderActions })}
       onOpenApplication={onOpenApplication}
+      onOpenApplications={onOpenApplications}
       onManageProfile={onManageProfile}
       onManageEvidence={onManageEvidence}
     />

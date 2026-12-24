@@ -12,13 +12,13 @@ function home(legacyEvidenceSourceCount: number): string {
   return renderToStaticMarkup(
     <HomeView
       workspaceTitle={<h1>Demo workspace</h1>}
-      workspaceNavigation={null}
       profile={{ kind: "none" }}
       evidence={noBase}
       legacyEvidenceSourceCount={legacyEvidenceSourceCount}
       applications={{ status: "ready", applications: [] }}
       now={new Date("2026-10-08T12:00:00.000Z")}
       onOpenApplication={() => undefined}
+      onOpenApplications={() => undefined}
       onManageProfile={() => undefined}
       onManageEvidence={() => undefined}
     />,

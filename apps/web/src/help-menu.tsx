@@ -33,7 +33,7 @@ export function releaseLine({ version, releasedOn }: ServerRelease): string {
 }
 
 /**
- * The header's Help menu, grouped as apps usually do: quick help in the app, the full user guide
+ * The app menu's Help entry, grouped as apps usually do: quick help in the app, the full user guide
  * and the About page in a new tab, Send feedback, the legal pages, and the version last.
  */
 export function HelpMenuView({ onQuickHelp, onFeedback, release }: HelpMenuViewProps) {

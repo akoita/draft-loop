@@ -46,7 +46,7 @@ You need a running [self-hosted server](../operations/self-hosted.md) and
 | A copied configuration | Claude Code, Codex, any | The tools only                                      |
 | `redakloop-mcp init`   | Claude Code, Codex      | The tools, `/log-work` and the hook, in one project |
 
-The Agents section of Settings on Home shows the first two and
+The Agents section of Settings shows the first two and
 holds the **Accept notes from agents** button; the Work journal panel links
 to it. Once notes are accepted, a second row, **Notes about work without a
 pull request**, is on by default; **Only shipped work** turns it off.

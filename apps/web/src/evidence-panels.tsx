@@ -290,7 +290,7 @@ export function EvidenceSections({
   revision,
   workJournal,
   liveVoice,
-  openHome,
+  openSettings,
   onChanged,
 }: EvidenceSectionsProps) {
   const { groups, problem } = useSelectedBases(client, revision);
@@ -309,7 +309,7 @@ export function EvidenceSections({
         liveVoice={liveVoice === true}
       />
       {workJournal === true ? (
-        <WorkJournalSection client={client} bases={bases} openHome={openHome} />
+        <WorkJournalSection client={client} bases={bases} openSettings={openSettings} />
       ) : null}
     </>
   );
@@ -326,7 +326,7 @@ export interface EvidenceSectionsProps {
    */
   readonly liveVoice?: boolean;
   /** Opens Home, for the Work journal's link to Agents. */
-  readonly openHome?: (() => void) | undefined;
+  readonly openSettings?: (() => void) | undefined;
   /** Tells the shared page a panel added evidence, so it reads the record again. */
   readonly onChanged?: (() => void) | undefined;
 }
