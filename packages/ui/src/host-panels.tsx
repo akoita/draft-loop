@@ -48,10 +48,12 @@ export interface HostPanels {
   /** Shown under an application's header, such as drafting its cover letter (#2217). */
   readonly application?: (context: ApplicationPanelContext) => ReactNode;
   /**
-   * Shown under Home's Settings actions, such as suggested preferences (#2265).
+   * A group of Settings, such as suggested preferences (#2265).
    * `openEvidence` opens the Career evidence page.
    */
   readonly workspaceSettings?: (context: HomeEvidenceContext) => ReactNode;
+  /** The person's account and data, as the last group of Settings (#4040). */
+  readonly accountSettings?: () => ReactNode;
   /**
    * Reads the file an export would save without saving it, for the review's Preview (#2498).
    * Without it the review offers no preview.
@@ -155,9 +157,14 @@ export function useHasApplicationPanel(): boolean {
   return useContext(HostPanelsContext).application !== undefined;
 }
 
-/** The host's panel under Home's Settings actions; nothing without one. */
+/** The host's panel in Settings; nothing without one. */
 export function HostWorkspaceSettings(context: HomeEvidenceContext) {
   return useContext(HostPanelsContext).workspaceSettings?.(context) ?? null;
+}
+
+/** The host's groups of Settings, so the page lists only those the host has. */
+export function useHostSettings(): Pick<HostPanels, "workspaceSettings" | "accountSettings"> {
+  return useContext(HostPanelsContext);
 }
 
 /** The host's export preview reader, or undefined when the host offers no preview (#2498). */

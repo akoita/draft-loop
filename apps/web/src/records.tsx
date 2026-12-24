@@ -10,6 +10,7 @@ import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useStat
 import { AccountDeletion } from "./account-deletion.js";
 import { AccountMenu } from "./account-menu.js";
 import { AccountPage } from "./account-page.js";
+import { AccountSettings, AccountSettingsContext } from "./account-settings.js";
 import { describeStartError } from "./credits-model.js";
 import { useNewFeedbackCount } from "./operator-count.js";
 import { DeleteRecord, DownloadEverything, RecordActions } from "./record-actions.js";
@@ -262,6 +263,15 @@ export function Records({
       />
     ) : null;
 
+  const openAccountPage = hasAccountPage ? () => setOnAccountPage(true) : undefined;
+  const accountSettings = (
+    <AccountSettings
+      email={state.me.kind === "member" ? state.me.email : undefined}
+      signInSecurity={signInSecurity}
+      onAccount={openAccountPage}
+    />
+  );
+
   const accountMenu = (compact: boolean) =>
     onSignOut === undefined ? null : (
       <AccountMenu
@@ -270,7 +280,7 @@ export function Records({
         {...(compact ? { shellActions } : {})}
         onePerson={onePerson}
         yourData={yourData}
-        onAccount={hasAccountPage ? () => setOnAccountPage(true) : undefined}
+        onAccount={openAccountPage}
         onSignOut={onSignOut}
         signInSecurity={signInSecurity}
         onOperator={onOperator}
@@ -344,7 +354,9 @@ export function Records({
                 </>
               }
             >
-              {children(chosen, onSaved, onePerson, recordTitle(chosen, state.names, onePerson))}
+              <AccountSettingsContext.Provider value={accountSettings}>
+                {children(chosen, onSaved, onePerson, recordTitle(chosen, state.names, onePerson))}
+              </AccountSettingsContext.Provider>
             </ShellActionsContext.Provider>
           </ReleaseAccess.Provider>
         )}

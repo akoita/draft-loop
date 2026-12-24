@@ -1,5 +1,6 @@
 import type { ApiClient, ApiSchemas } from "@draft-loop/client-core/api-client";
 import type { HostPanels } from "@draft-loop/ui/host-panels";
+import { AccountSettingsSlot } from "./account-settings.js";
 import { ApplicationMaterialSection } from "./application-material.js";
 import { CodingAgentsSection } from "./coding-agents.js";
 import { droppedFile } from "./dropped-file.js";
@@ -29,6 +30,7 @@ export function webHostPanels(
           evidenceBefore: ({ onDone }) => (
             <StoragePermissionPanel client={client} workspace={workspace} onDone={onDone} />
           ),
+          accountSettings: () => <AccountSettingsSlot />,
           startDialog: (context) => <StartPanel client={client} {...context} />,
         }
       : {}),

@@ -182,6 +182,10 @@ msgstr ""
 msgid "(edited)"
 msgstr ""
 
+#: apps/web/src/account-settings.tsx
+msgid "(opens in a new tab)"
+msgstr ""
+
 #: packages/ui/src/review.tsx
 msgid "(reviewer), for at most"
 msgstr ""
@@ -514,8 +518,11 @@ msgstr ""
 msgid "{0} writes, {1} checks"
 msgstr ""
 
+#. placeholder {0}: modelDisplayName(defaultPairSides.author.model)
 #. placeholder {0}: modelDisplayName(workspace.author.model)
+#. placeholder {1}: modelDisplayName(defaultPairSides.critic.model)
 #. placeholder {1}: modelDisplayName(workspace.critic.model)
+#: packages/ui/src/app.tsx
 #: packages/ui/src/application-model-pair.tsx
 msgid "{0} writes, {1} reviews"
 msgstr ""
@@ -1503,6 +1510,7 @@ msgid "Accomplishments selected"
 msgstr ""
 
 #: apps/web/src/account-page.tsx
+#: packages/ui/src/app.tsx
 msgid "Account"
 msgstr ""
 
@@ -1752,6 +1760,10 @@ msgstr ""
 
 #: packages/ui/src/agent-setup.tsx
 msgid "Agents"
+msgstr ""
+
+#: packages/ui/src/app.tsx
+msgid "Agents and notifications"
 msgstr ""
 
 #: packages/ui/src/work-journal-intake.tsx
@@ -3828,6 +3840,10 @@ msgstr ""
 msgid "Display"
 msgstr ""
 
+#: packages/ui/src/app.tsx
+msgid "Display and language"
+msgstr ""
+
 #: packages/ui/src/review.tsx
 msgid "Document — the draft"
 msgstr ""
@@ -3889,6 +3905,10 @@ msgstr ""
 
 #: apps/web/src/record-actions.tsx
 msgid "Download everything"
+msgstr ""
+
+#: apps/web/src/account-settings.tsx
+msgid "Download everything you stored here, or delete it."
 msgstr ""
 
 #: packages/ui/src/getting-started.tsx
@@ -7686,6 +7706,7 @@ msgstr ""
 msgid "open"
 msgstr ""
 
+#: apps/web/src/account-settings.tsx
 #: packages/ui/src/activity-notices.tsx
 #: packages/ui/src/home-applications-view.tsx
 #: packages/ui/src/home.tsx
@@ -10393,6 +10414,7 @@ msgid "Set up"
 msgstr ""
 
 #: apps/web/src/account-menu.tsx
+#: apps/web/src/account-settings.tsx
 msgid "Set up a passkey or an authenticator app for the step after your password"
 msgstr ""
 
@@ -10405,6 +10427,10 @@ msgstr ""
 #: packages/ui/src/home.tsx
 #: packages/ui/src/page-navigation.ts
 msgid "Settings"
+msgstr ""
+
+#: packages/ui/src/settings-page.tsx
+msgid "Settings groups"
 msgstr ""
 
 #: packages/ui/src/agent-setup.tsx
@@ -10604,6 +10630,7 @@ msgid "Sign-in is under Settings."
 msgstr ""
 
 #: apps/web/src/account-menu.tsx
+#: apps/web/src/account-settings.tsx
 msgid "Sign-in security"
 msgstr ""
 
@@ -10614,6 +10641,10 @@ msgstr ""
 #: apps/web/src/operator-funnel.tsx
 #: apps/web/src/records-model.ts
 msgid "Signed in"
+msgstr ""
+
+#: apps/web/src/account-settings.tsx
+msgid "Signed in as"
 msgstr ""
 
 #: apps/web/src/account-page.tsx
@@ -12143,6 +12174,10 @@ msgstr ""
 
 #: apps/web/src/interview-guide-model.ts
 msgid "The role in plain words"
+msgstr ""
+
+#: packages/ui/src/app.tsx
+msgid "The rules your CVs follow."
 msgstr ""
 
 #: packages/ui/src/app.tsx
@@ -13917,6 +13952,7 @@ msgstr ""
 msgid "Writer {0} · Reviewer {1} per million tokens (input / output)"
 msgstr ""
 
+#: packages/ui/src/app.tsx
 #: packages/ui/src/application-model-pair.tsx
 msgid "Writer and reviewer"
 msgstr ""
@@ -13934,6 +13970,10 @@ msgstr ""
 msgid "writing"
 msgstr ""
 
+#: packages/ui/src/app.tsx
+msgid "Writing"
+msgstr ""
+
 #: apps/web/src/application-material.tsx
 msgid "Writing check"
 msgstr ""
@@ -13942,6 +13982,7 @@ msgstr ""
 msgid "Writing kit"
 msgstr ""
 
+#: packages/ui/src/app.tsx
 #: packages/ui/src/review.tsx
 #: packages/ui/src/run-comparison-facts.ts
 #: packages/ui/src/run-details.tsx
@@ -14207,6 +14248,7 @@ msgid "Your CVs and other documents. Redakloop builds your profile from them and
 msgstr ""
 
 #: apps/web/src/account-page.tsx
+#: apps/web/src/account-settings.tsx
 msgid "Your data"
 msgstr ""
 

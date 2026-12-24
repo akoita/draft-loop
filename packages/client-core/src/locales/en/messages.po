@@ -182,6 +182,10 @@ msgstr "(default)"
 msgid "(edited)"
 msgstr "(edited)"
 
+#: apps/web/src/account-settings.tsx
+msgid "(opens in a new tab)"
+msgstr "(opens in a new tab)"
+
 #: packages/ui/src/review.tsx
 msgid "(reviewer), for at most"
 msgstr "(reviewer), for at most"
@@ -514,8 +518,11 @@ msgstr "{0} responsibilities"
 msgid "{0} writes, {1} checks"
 msgstr "{0} writes, {1} checks"
 
+#. placeholder {0}: modelDisplayName(defaultPairSides.author.model)
 #. placeholder {0}: modelDisplayName(workspace.author.model)
+#. placeholder {1}: modelDisplayName(defaultPairSides.critic.model)
 #. placeholder {1}: modelDisplayName(workspace.critic.model)
+#: packages/ui/src/app.tsx
 #: packages/ui/src/application-model-pair.tsx
 msgid "{0} writes, {1} reviews"
 msgstr "{0} writes, {1} reviews"
@@ -1503,6 +1510,7 @@ msgid "Accomplishments selected"
 msgstr "Accomplishments selected"
 
 #: apps/web/src/account-page.tsx
+#: packages/ui/src/app.tsx
 msgid "Account"
 msgstr "Account"
 
@@ -1753,6 +1761,10 @@ msgstr "Agent"
 #: packages/ui/src/agent-setup.tsx
 msgid "Agents"
 msgstr "Agents"
+
+#: packages/ui/src/app.tsx
+msgid "Agents and notifications"
+msgstr "Agents and notifications"
 
 #: packages/ui/src/work-journal-intake.tsx
 msgid "Agents can add notes to your Work journal. Nothing becomes career evidence until you approve it."
@@ -3828,6 +3840,10 @@ msgstr "Dismiss"
 msgid "Display"
 msgstr "Display"
 
+#: packages/ui/src/app.tsx
+msgid "Display and language"
+msgstr "Display and language"
+
 #: packages/ui/src/review.tsx
 msgid "Document — the draft"
 msgstr "Document — the draft"
@@ -3890,6 +3906,10 @@ msgstr "Download as plain text (.txt)"
 #: apps/web/src/record-actions.tsx
 msgid "Download everything"
 msgstr "Download everything"
+
+#: apps/web/src/account-settings.tsx
+msgid "Download everything you stored here, or delete it."
+msgstr "Download everything you stored here, or delete it."
 
 #: packages/ui/src/getting-started.tsx
 msgid "Download it"
@@ -7687,6 +7707,7 @@ msgstr "Only the job description is sent. Your career evidence is not sent. Noth
 msgid "open"
 msgstr "open"
 
+#: apps/web/src/account-settings.tsx
 #: packages/ui/src/activity-notices.tsx
 #: packages/ui/src/home-applications-view.tsx
 #: packages/ui/src/home.tsx
@@ -10394,6 +10415,7 @@ msgid "Set up"
 msgstr "Set up"
 
 #: apps/web/src/account-menu.tsx
+#: apps/web/src/account-settings.tsx
 msgid "Set up a passkey or an authenticator app for the step after your password"
 msgstr "Set up a passkey or an authenticator app for the step after your password"
 
@@ -10407,6 +10429,10 @@ msgstr "Set up the workspace's author and critic models first."
 #: packages/ui/src/page-navigation.ts
 msgid "Settings"
 msgstr "Settings"
+
+#: packages/ui/src/settings-page.tsx
+msgid "Settings groups"
+msgstr "Settings groups"
 
 #: packages/ui/src/agent-setup.tsx
 msgid "Setup guide"
@@ -10605,6 +10631,7 @@ msgid "Sign-in is under Settings."
 msgstr "Sign-in is under Settings."
 
 #: apps/web/src/account-menu.tsx
+#: apps/web/src/account-settings.tsx
 msgid "Sign-in security"
 msgstr "Sign-in security"
 
@@ -10616,6 +10643,10 @@ msgstr "Sign-ups"
 #: apps/web/src/records-model.ts
 msgid "Signed in"
 msgstr "Signed in"
+
+#: apps/web/src/account-settings.tsx
+msgid "Signed in as"
+msgstr "Signed in as"
 
 #: apps/web/src/account-page.tsx
 msgid "Signed in as {email}"
@@ -12145,6 +12176,10 @@ msgstr "the role"
 #: apps/web/src/interview-guide-model.ts
 msgid "The role in plain words"
 msgstr "The role in plain words"
+
+#: packages/ui/src/app.tsx
+msgid "The rules your CVs follow."
+msgstr "The rules your CVs follow."
 
 #: packages/ui/src/app.tsx
 #: packages/ui/src/run-draft-choice.tsx
@@ -13918,6 +13953,7 @@ msgstr "Writer"
 msgid "Writer {0} · Reviewer {1} per million tokens (input / output)"
 msgstr "Writer {0} · Reviewer {1} per million tokens (input / output)"
 
+#: packages/ui/src/app.tsx
 #: packages/ui/src/application-model-pair.tsx
 msgid "Writer and reviewer"
 msgstr "Writer and reviewer"
@@ -13935,6 +13971,10 @@ msgstr "writes ·"
 msgid "writing"
 msgstr "writing"
 
+#: packages/ui/src/app.tsx
+msgid "Writing"
+msgstr "Writing"
+
 #: apps/web/src/application-material.tsx
 msgid "Writing check"
 msgstr "Writing check"
@@ -13943,6 +13983,7 @@ msgstr "Writing check"
 msgid "Writing kit"
 msgstr "Writing kit"
 
+#: packages/ui/src/app.tsx
 #: packages/ui/src/review.tsx
 #: packages/ui/src/run-comparison-facts.ts
 #: packages/ui/src/run-details.tsx
@@ -14208,6 +14249,7 @@ msgid "Your CVs and other documents. Redakloop builds your profile from them and
 msgstr "Your CVs and other documents. Redakloop builds your profile from them and quotes them in every CV."
 
 #: apps/web/src/account-page.tsx
+#: apps/web/src/account-settings.tsx
 msgid "Your data"
 msgstr "Your data"
 

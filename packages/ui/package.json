@@ -116,6 +116,10 @@
       "types": "./src/settings-summaries.tsx",
       "import": "./src/settings-summaries.tsx"
     },
+    "./settings-page": {
+      "types": "./src/settings-page.tsx",
+      "import": "./src/settings-page.tsx"
+    },
     "./settings-fold": {
       "types": "./src/settings-fold.tsx",
       "import": "./src/settings-fold.tsx"

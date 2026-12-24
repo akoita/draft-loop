@@ -176,6 +176,10 @@ msgstr "(par défaut)"
 msgid "(edited)"
 msgstr "(modifié)"
 
+#: apps/web/src/account-settings.tsx
+msgid "(opens in a new tab)"
+msgstr "(s’ouvre dans un nouvel onglet)"
+
 #: packages/ui/src/review.tsx
 msgid "(reviewer), for at most"
 msgstr "(relecteur), pour au plus"
@@ -508,8 +512,11 @@ msgstr "{0} responsabilités"
 msgid "{0} writes, {1} checks"
 msgstr "{0} rédige, {1} vérifie"
 
+#. placeholder {0}: modelDisplayName(defaultPairSides.author.model)
 #. placeholder {0}: modelDisplayName(workspace.author.model)
+#. placeholder {1}: modelDisplayName(defaultPairSides.critic.model)
 #. placeholder {1}: modelDisplayName(workspace.critic.model)
+#: packages/ui/src/app.tsx
 #: packages/ui/src/application-model-pair.tsx
 msgid "{0} writes, {1} reviews"
 msgstr "{0} rédige, {1} relit"
@@ -1497,6 +1504,7 @@ msgid "Accomplishments selected"
 msgstr "Réalisations retenues"
 
 #: apps/web/src/account-page.tsx
+#: packages/ui/src/app.tsx
 msgid "Account"
 msgstr "Compte"
 
@@ -1747,6 +1755,10 @@ msgstr "Agent"
 #: packages/ui/src/agent-setup.tsx
 msgid "Agents"
 msgstr "Agents"
+
+#: packages/ui/src/app.tsx
+msgid "Agents and notifications"
+msgstr "Agents et notifications"
 
 #: packages/ui/src/work-journal-intake.tsx
 msgid "Agents can add notes to your Work journal. Nothing becomes career evidence until you approve it."
@@ -3822,6 +3834,10 @@ msgstr "Ignorer"
 msgid "Display"
 msgstr "Affichage"
 
+#: packages/ui/src/app.tsx
+msgid "Display and language"
+msgstr "Affichage et langue"
+
 #: packages/ui/src/review.tsx
 msgid "Document — the draft"
 msgstr "Document — l’ébauche"
@@ -3884,6 +3900,10 @@ msgstr "Télécharger en texte brut (.txt)"
 #: apps/web/src/record-actions.tsx
 msgid "Download everything"
 msgstr "Tout télécharger"
+
+#: apps/web/src/account-settings.tsx
+msgid "Download everything you stored here, or delete it."
+msgstr "Téléchargez tout ce que vous avez déposé ici, ou supprimez-le."
 
 #: packages/ui/src/getting-started.tsx
 msgid "Download it"
@@ -7681,6 +7701,7 @@ msgstr "Seule l’offre d’emploi est envoyée. Vos éléments de parcours ne l
 msgid "open"
 msgstr "ouvert"
 
+#: apps/web/src/account-settings.tsx
 #: packages/ui/src/activity-notices.tsx
 #: packages/ui/src/home-applications-view.tsx
 #: packages/ui/src/home.tsx
@@ -10388,6 +10409,7 @@ msgid "Set up"
 msgstr "Mis en place"
 
 #: apps/web/src/account-menu.tsx
+#: apps/web/src/account-settings.tsx
 msgid "Set up a passkey or an authenticator app for the step after your password"
 msgstr "Configurez une clé d’accès ou une application d’authentification pour l’étape après votre mot de passe"
 
@@ -10401,6 +10423,10 @@ msgstr "Configurez d’abord les modèles rédacteur et relecteur de l’espace 
 #: packages/ui/src/page-navigation.ts
 msgid "Settings"
 msgstr "Réglages"
+
+#: packages/ui/src/settings-page.tsx
+msgid "Settings groups"
+msgstr "Rubriques des réglages"
 
 #: packages/ui/src/agent-setup.tsx
 msgid "Setup guide"
@@ -10599,6 +10625,7 @@ msgid "Sign-in is under Settings."
 msgstr "La connexion se trouve dans Réglages."
 
 #: apps/web/src/account-menu.tsx
+#: apps/web/src/account-settings.tsx
 msgid "Sign-in security"
 msgstr "Sécurité de connexion"
 
@@ -10610,6 +10637,10 @@ msgstr "Inscriptions"
 #: apps/web/src/records-model.ts
 msgid "Signed in"
 msgstr "Connecté"
+
+#: apps/web/src/account-settings.tsx
+msgid "Signed in as"
+msgstr "Connecté avec"
 
 #: apps/web/src/account-page.tsx
 msgid "Signed in as {email}"
@@ -12139,6 +12170,10 @@ msgstr "le poste"
 #: apps/web/src/interview-guide-model.ts
 msgid "The role in plain words"
 msgstr "Le poste en termes simples"
+
+#: packages/ui/src/app.tsx
+msgid "The rules your CVs follow."
+msgstr "Les règles que suivent vos CV."
 
 #: packages/ui/src/app.tsx
 #: packages/ui/src/run-draft-choice.tsx
@@ -13912,6 +13947,7 @@ msgstr "Rédacteur"
 msgid "Writer {0} · Reviewer {1} per million tokens (input / output)"
 msgstr "Rédacteur {0} · Relecteur {1} par million de jetons (entrée / sortie)"
 
+#: packages/ui/src/app.tsx
 #: packages/ui/src/application-model-pair.tsx
 msgid "Writer and reviewer"
 msgstr "Rédacteur et relecteur"
@@ -13929,6 +13965,10 @@ msgstr "rédige ·"
 msgid "writing"
 msgstr "rédaction"
 
+#: packages/ui/src/app.tsx
+msgid "Writing"
+msgstr "Rédaction"
+
 #: apps/web/src/application-material.tsx
 msgid "Writing check"
 msgstr "Vérification de l'écriture"
@@ -13937,6 +13977,7 @@ msgstr "Vérification de l'écriture"
 msgid "Writing kit"
 msgstr "Kit d'écriture"
 
+#: packages/ui/src/app.tsx
 #: packages/ui/src/review.tsx
 #: packages/ui/src/run-comparison-facts.ts
 #: packages/ui/src/run-details.tsx
@@ -14202,6 +14243,7 @@ msgid "Your CVs and other documents. Redakloop builds your profile from them and
 msgstr "Vos CV et autres documents. Redakloop en tire votre profil et les cite dans chaque CV."
 
 #: apps/web/src/account-page.tsx
+#: apps/web/src/account-settings.tsx
 msgid "Your data"
 msgstr "Vos données"
 

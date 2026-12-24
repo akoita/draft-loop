@@ -147,40 +147,36 @@ export function displaySettingChoices(): readonly {
 }
 
 /**
- * The Display setting in Settings (#2789): visible, never folded. The three ways of working sit in
- * one row (#3633), the current one pressed and its effect said below, and a click switches at
- * once. Never a bare checkbox. Renders nothing when the host keeps no preference.
+ * The Display setting in Settings (#2789): visible, never folded. The three ways of working sit as
+ * cards (#4040), each with its effect and the current one pressed, and a click switches at once. Never a bare checkbox. Renders nothing when the host keeps no preference.
  */
 export function DisplaySetting() {
   const { preference, choose } = useDisplayPreference();
   if (choose === undefined) return null;
   const current: DisplayMode = preference.mode ?? "standard";
   const choices = displaySettingChoices();
-  const effect = choices.find((choice) => choice.mode === current)?.effect ?? "";
   return (
     <section className="display-setting settings-row" aria-labelledby="display-setting-heading">
       <h3 id="display-setting-heading">{t`Display`}</h3>
-      <div className="display-setting-segments">
+      <div className="display-setting-cards">
         {choices.map((choice) => {
           const selected = current === choice.mode;
           return (
             <button
               key={choice.mode}
               type="button"
-              className="display-setting-segment"
+              className="display-choice-option"
               aria-pressed={selected}
               onClick={() => {
                 if (!selected) choose({ ...preference, mode: choice.mode });
               }}
             >
-              {choice.label}
+              <strong>{choice.label}</strong>
+              <span>{choice.effect}</span>
             </button>
           );
         })}
       </div>
-      <p className="subtle display-setting-where" aria-live="polite">
-        {effect}
-      </p>
     </section>
   );
 }
