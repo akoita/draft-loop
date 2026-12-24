@@ -13,6 +13,7 @@ import {
   authorPromptSupportsTargetedRevision,
   createAuthorAdjudicationPrompt,
 } from "./author-adjudication.js";
+import { contactRestoredFindings, restoreMissingContact } from "./author-contact-restore.js";
 import { proposalIssues } from "./author-diagnostic-counts.js";
 import { authorDraftSizes } from "./author-draft-sizes.js";
 import { createAuthorEvidenceAliases } from "./author-evidence-aliases.js";
@@ -192,12 +193,19 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
   };
   /** The draft with missing must-include entries added (#3891), and the presence findings on it. */
   const roleFindings = async (
-    draft: DraftArtifact,
+    written: DraftArtifact,
     runId: string,
     previous: Parameters<typeof lostSelectionEntryFindings>[1],
     settled: ReadonlySet<string>,
   ) => {
     const frame = await deps.roleFrame?.();
+    // First, so the page measure counts the line. A CV nobody can answer is a defect everywhere,
+    // so this does not wait for the selection fill's setting.
+    const { artifact: draft, restored: restoredContact } = restoreMissingContact(
+      written,
+      frame?.sectionFacts ?? [],
+      context.candidateInstructions,
+    );
     const pageTarget = context.writingPolicy?.preferences?.pageTarget;
     const fills = deps.selectionFills?.(runId) ?? [];
     const result = fillSelection
@@ -229,9 +237,15 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
     return {
       artifact,
       pageMeasure,
-      filled: added.length + restoredRoles.length + restoredSections.length + (reordered ? 1 : 0),
+      filled:
+        added.length +
+        restoredRoles.length +
+        restoredSections.length +
+        (reordered ? 1 : 0) +
+        (restoredContact ? 1 : 0),
       restoredSections,
       findings: [
+        ...contactRestoredFindings(restoredContact),
         ...roleRestoredFindings(restoredRoles),
         ...sectionRestoredFindings(restoredSections),
         ...rolesReorderedFindings(reordered),

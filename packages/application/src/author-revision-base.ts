@@ -1,4 +1,5 @@
 import type { DraftArtifact } from "@draft-loop/schemas";
+import { restoredContactBlockPrefix } from "./author-contact-restore.js";
 import { restoredRoleBlockPrefix } from "./author-role-restore.js";
 import { restoredSectionPrefix } from "./author-section-restore.js";
 import { selectionFillBlockPrefix } from "./cv-selection-fill.js";
@@ -7,6 +8,7 @@ const appWrittenPrefixes = [
   restoredRoleBlockPrefix,
   selectionFillBlockPrefix,
   restoredSectionPrefix,
+  restoredContactBlockPrefix,
 ] as const;
 
 /** Whether the app wrote this block from the profile after the writer's draft (#3891, #3893, #3914). */
