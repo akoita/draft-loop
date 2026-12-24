@@ -16,7 +16,7 @@
 
 .guide-grid {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 240px minmax(0, 1fr);
   gap: 48px;
   align-items: start;
 }
@@ -56,11 +56,13 @@
 
 .guide-sections {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   max-width: 760px;
 }
 
 .guide-section {
+  overflow-wrap: anywhere;
   padding: 32px 40px;
 }
 
@@ -101,7 +103,7 @@
 
 @media (max-width: 960px) {
   .guide-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
 

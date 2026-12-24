@@ -110,7 +110,7 @@ describe("public requests", () => {
   });
 
   it("keeps public images for an hour and pages never", () => {
-    expect(cacheControl("/srv/web/about/circuit.webp")).toBe("public, max-age=3600");
+    expect(cacheControl("/srv/web/about/og-image.png")).toBe("public, max-age=3600");
     expect(cacheControl("/srv/web/about/index.html")).toBe("no-cache");
   });
 });
