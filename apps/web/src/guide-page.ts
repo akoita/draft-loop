@@ -28,7 +28,6 @@ const chrome = {
     title: "Redakloop user guide: how to draft a CV for a job",
     description:
       "How to use Redakloop: add your career evidence, add a job, run a draft, review and export your CV, prepare for the job, and keep your data private.",
-    tag: "[ User guide ]",
     heading: "How to use Redakloop",
     contents: "Contents",
     language: "Language",
@@ -52,7 +51,6 @@ const chrome = {
     title: "Guide d’utilisation de Redakloop : rédiger un CV pour une offre",
     description:
       "Comment utiliser Redakloop : ajouter vos éléments de parcours, ajouter une offre, lancer une rédaction, relire et exporter votre CV, préparer l’entretien et protéger vos données.",
-    tag: "[ Guide d’utilisation ]",
     heading: "Comment utiliser Redakloop",
     contents: "Sommaire",
     language: "Langue",
@@ -184,7 +182,6 @@ ${switcher.join("\n")}
 <main id="top">
 <section class="hero guide-hero">
 <div class="wrap">
-<p class="tag">${e(words.tag)}</p>
 <h1>${e(words.heading)}</h1>
 <p class="lead">${e(guide.intro)}</p>
 </div>

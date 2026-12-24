@@ -23,7 +23,7 @@ export const englishHelpGuide: HelpGuide = {
         "profile",
       ],
       screenshot: {
-        alt: "Home, Your career: one document in Career evidence and a reviewed Career profile built from it.",
+        alt: "Career evidence: the Add documents card, with a place to drop a CV and the next step, Continue to Career profile.",
       },
     },
     {
@@ -50,7 +50,7 @@ export const englishHelpGuide: HelpGuide = {
         "AI instructions",
       ],
       screenshot: {
-        alt: "The New application dialog with a role name and a pasted job description.",
+        alt: "The New application dialog with a pasted job description, More options and Create application.",
       },
     },
     {
@@ -64,7 +64,7 @@ export const englishHelpGuide: HelpGuide = {
       ],
       keywords: ["run", "start", "generate", "write", "model", "author", "critic"],
       screenshot: {
-        alt: "An application's run header: draft, critique and revise are done, and approval is next.",
+        alt: "Writing your CV: the job and profile are read, the draft is being written, then each line is checked before your turn.",
       },
     },
     {
@@ -76,7 +76,7 @@ export const englishHelpGuide: HelpGuide = {
       ],
       keywords: ["finding", "approve", "download", "PDF", "Word", "template", "save"],
       screenshot: {
-        alt: "The Findings panel: two blocking findings to accept, reject, defer or override, then Approve artifact.",
+        alt: "The Findings panel: two blocking findings to accept, reject, defer or override, then Approve and download PDF.",
       },
     },
     {
@@ -100,7 +100,7 @@ export const englishHelpGuide: HelpGuide = {
         "preparation",
       ],
       screenshot: {
-        alt: "The Prepare panel of an application, with Cover letter and Interview preparation guide.",
+        alt: "The Prepare panel on Cover letter: a writing kit with facts to use, beside the place where you write your letter.",
       },
     },
     {
@@ -112,7 +112,9 @@ export const englishHelpGuide: HelpGuide = {
         "After your first downloaded CV, Home shows Next for you: the applications that wait for a review, a new review or a download. Show all in Applications filters the list to them.",
       ],
       keywords: ["settings", "guided", "simple", "advanced", "options", "language", "theme"],
-      screenshot: { alt: "Settings, Display: Guide me step by step, Simple and Show everything." },
+      screenshot: {
+        alt: "Settings, Display and language: Guide me step by step, Simple and Show everything, then the theme and the screen language.",
+      },
     },
     {
       id: "agents",

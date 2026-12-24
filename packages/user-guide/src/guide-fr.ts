@@ -23,7 +23,7 @@ export const frenchHelpGuide: HelpGuide = {
         "profil",
       ],
       screenshot: {
-        alt: "Accueil, Votre parcours : un document dans Éléments de parcours et le Profil professionnel relu qui en est tiré.",
+        alt: "Éléments de parcours : la carte Ajouter des documents, où déposer un CV, et l’étape suivante, Continuer vers le Profil professionnel.",
       },
     },
     {
@@ -50,7 +50,7 @@ export const frenchHelpGuide: HelpGuide = {
         "consignes pour l’IA",
       ],
       screenshot: {
-        alt: "La fenêtre Nouvelle candidature avec le nom du poste et l’annonce collée.",
+        alt: "La fenêtre Nouvelle candidature avec l’annonce collée, Plus d’options et Créer la candidature.",
       },
     },
     {
@@ -64,7 +64,7 @@ export const frenchHelpGuide: HelpGuide = {
       ],
       keywords: ["exécution", "lancer", "générer", "rédiger", "modèle", "auteur", "critique"],
       screenshot: {
-        alt: "L’en-tête d’une rédaction : brouillon, critique et révision sont faits, l’approbation suit.",
+        alt: "Rédaction de votre CV : l’offre et le profil sont lus, le brouillon s’écrit, puis chaque ligne est vérifiée avant votre tour.",
       },
     },
     {
@@ -84,7 +84,7 @@ export const frenchHelpGuide: HelpGuide = {
         "enregistrer",
       ],
       screenshot: {
-        alt: "Le panneau Constats : deux constats bloquants à accepter, rejeter, reporter ou passer outre, puis Approuver le document.",
+        alt: "Le panneau Constats : deux constats bloquants à accepter, rejeter, reporter ou déroger, puis Approuver et télécharger le PDF.",
       },
     },
     {
@@ -108,7 +108,7 @@ export const frenchHelpGuide: HelpGuide = {
         "préparation",
       ],
       screenshot: {
-        alt: "Le panneau Préparer d’une candidature, avec Lettre de motivation et Guide de préparation d’entretien.",
+        alt: "Le panneau Préparer sur Lettre de motivation : un kit d’écriture avec les faits à utiliser, à côté de l’endroit où écrire votre lettre.",
       },
     },
     {
@@ -129,7 +129,9 @@ export const frenchHelpGuide: HelpGuide = {
         "langue",
         "thème",
       ],
-      screenshot: { alt: "Réglages, Affichage : Guidez-moi pas à pas, Simple et Tout afficher." },
+      screenshot: {
+        alt: "Réglages, Affichage et langue : Guidez-moi pas à pas, Simple et Tout afficher, puis le thème et la langue de l’interface.",
+      },
     },
     {
       id: "agents",
