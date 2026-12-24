@@ -1,11 +1,25 @@
 import { t } from "@lingui/core/macro";
 
-/** The notice at the top of the Cover letter tab, before any button (#3277). */
-export function CoverLetterRiskNotice() {
+/**
+ * The notice at the top of the Cover letter tab, before any button (#3277). Folded, its line still
+ * gives the advice and the reason; the rest opens under it.
+ */
+export function CoverLetterRiskNotice({ folded = false }: { readonly folded?: boolean }) {
+  const why = (
+    <p>{t`Recruiters and AI-detection tools often spot a letter written entirely by AI, and it can count against you. Use what Redakloop gives you here as material, then write the letter in your own words. Heavy AI polishing of a letter you wrote can be spotted too.`}</p>
+  );
+  if (folded) {
+    return (
+      <details className="cover-letter-risk-line">
+        <summary>{t`Write the letter yourself: recruiters often spot one written by AI.`}</summary>
+        {why}
+      </details>
+    );
+  }
   return (
     <div className="cover-letter-risk" role="note">
       <p className="cover-letter-risk-title">{t`Write the letter yourself.`}</p>
-      <p>{t`Recruiters and AI-detection tools often spot a letter written entirely by AI, and it can count against you. Use what Redakloop gives you here as material, then write the letter in your own words. Heavy AI polishing of a letter you wrote can be spotted too.`}</p>
+      {why}
     </div>
   );
 }

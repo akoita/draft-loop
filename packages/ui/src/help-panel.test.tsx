@@ -92,5 +92,7 @@ describe("the Help button and its guide (#2830)", () => {
       '<a href="/guide/fr/" target="_blank" rel="noopener">',
     );
     expect(render(<HelpDialog onClose={() => {}} />)).not.toContain("help-full-guide");
+    const html = render(<HelpDialog onClose={() => {}} fullGuide={fullGuide} />);
+    expect(html.indexOf("help-full-guide")).toBeGreaterThan(html.lastIndexOf("help-section"));
   });
 });

@@ -1453,7 +1453,30 @@ button.small:where(:not(.shared-screens *), .app-menu-host *) {
 
 .research-brief h3 {
   margin: 0;
+  color: var(--text-1);
   font-size: var(--text-sm);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* Before any research, the heading and its line stand beside the one button. */
+@media (min-width: 640px) {
+  .research-brief:not(:has(.research-brief-approval, .research-brief-details)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-4);
+  }
+
+  .research-brief:not(:has(.research-brief-approval, .research-brief-details))
+    > :not(.application-material-actions) {
+    grid-column: 1;
+  }
+
+  .research-brief:not(:has(.research-brief-approval, .research-brief-details))
+    > .application-material-actions:first-of-type {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
 }
 
 .research-brief-details > summary {
@@ -1673,6 +1696,53 @@ button.small:where(:not(.shared-screens *), .app-menu-host *) {
   display: grid;
   gap: var(--space-1);
   color: var(--text-2);
+}
+
+/* A longer language puts the two tabs on two rows, where a full pill looks broken. */
+@media (max-width: 640px) {
+  .application-material .view-toggle {
+    border-radius: 1.4rem;
+  }
+
+  .application-material .view-toggle-option {
+    flex: 1 1 auto;
+  }
+}
+
+.interview-guide-form input:not([type="checkbox"], [type="radio"]),
+.interview-guide-form select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  color: var(--text-1);
+  background: var(--surface-inset);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.interview-guide-depth > legend {
+  margin-bottom: var(--space-2);
+}
+
+@media (min-width: 640px) {
+  .interview-guide-depth {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.interview-guide-form .interview-guide-depth > .interview-guide-choice {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  cursor: pointer;
+}
+
+.interview-guide-form .interview-guide-depth > .interview-guide-choice:has(input:checked) {
+  border-color: var(--teal);
+  background: var(--teal-wash);
 }
 
 .interview-guide-depth,
@@ -2360,6 +2430,20 @@ button.small:where(:not(.shared-screens *), .app-menu-host *) {
 
 .cover-letter-risk-title {
   font-weight: 600;
+}
+
+.cover-letter-risk-line {
+  max-width: 76ch;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+.cover-letter-risk-line > summary {
+  cursor: pointer;
+}
+
+.cover-letter-risk-line > p {
+  margin: var(--space-2) 0 0;
 }
 
 .cover-letter-model-label {

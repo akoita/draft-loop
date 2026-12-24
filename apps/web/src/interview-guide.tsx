@@ -1,4 +1,5 @@
 import type { ApiClient } from "@draft-loop/client-core/api-client";
+import { useShowEverything } from "@draft-loop/ui/display-preference";
 import { t } from "@lingui/core/macro";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -51,6 +52,42 @@ export function InterviewGuideForm(props: InterviewGuideFormProps) {
     Number.isFinite(minutes) ? minutes : undefined,
   );
   const depths = interviewGuideDepthLabels();
+  const showEverything = useShowEverything();
+  const topics = (
+    <fieldset className="interview-guide-topics">
+      <legend
+        className={showEverything ? undefined : "sr-only"}
+      >{t`Topics to cover (optional)`}</legend>
+      {interviewTopics.map((topic) => (
+        <label key={topic} className="interview-guide-choice">
+          <input
+            type="checkbox"
+            checked={form.topics.includes(topic)}
+            onChange={(event) =>
+              set({
+                topics: event.currentTarget.checked
+                  ? [...form.topics, topic]
+                  : form.topics.filter((picked) => picked !== topic),
+              })
+            }
+          />
+          {interviewTopicLabels()[topic]}
+        </label>
+      ))}
+      <label>
+        {t`Other topics, one per line`}
+        <textarea
+          className="input"
+          rows={2}
+          value={form.otherTopics}
+          onChange={(event) => set({ otherTopics: event.currentTarget.value })}
+        />
+      </label>
+      {form.topics.includes("salary") ? (
+        <p className="application-material-note">{t`A pay range is given only from a dated source research finds; otherwise the guide says what to check.`}</p>
+      ) : null}
+    </fieldset>
+  );
   return (
     <fieldset className="interview-guide-form" disabled={busy}>
       <legend>{t`Your interview`}</legend>
@@ -141,37 +178,17 @@ export function InterviewGuideForm(props: InterviewGuideFormProps) {
           </label>
         ))}
       </fieldset>
-      <fieldset className="interview-guide-topics">
-        <legend>{t`Topics to cover (optional)`}</legend>
-        {interviewTopics.map((topic) => (
-          <label key={topic} className="interview-guide-choice">
-            <input
-              type="checkbox"
-              checked={form.topics.includes(topic)}
-              onChange={(event) =>
-                set({
-                  topics: event.currentTarget.checked
-                    ? [...form.topics, topic]
-                    : form.topics.filter((picked) => picked !== topic),
-                })
-              }
-            />
-            {interviewTopicLabels()[topic]}
-          </label>
-        ))}
-        <label>
-          {t`Other topics, one per line`}
-          <textarea
-            className="input"
-            rows={2}
-            value={form.otherTopics}
-            onChange={(event) => set({ otherTopics: event.currentTarget.value })}
-          />
-        </label>
-        {form.topics.includes("salary") ? (
-          <p className="application-material-note">{t`A pay range is given only from a dated source research finds; otherwise the guide says what to check.`}</p>
-        ) : null}
-      </fieldset>
+      {showEverything ? (
+        topics
+      ) : (
+        <details className="application-material-guidance">
+          <summary>
+            {t`Topics to cover (optional)`}
+            {form.topics.length > 0 ? ` · ${form.topics.length}` : null}
+          </summary>
+          {topics}
+        </details>
+      )}
       <details className="application-material-guidance">
         <summary>{t`Notes and what never to say (optional)`}</summary>
         <label>

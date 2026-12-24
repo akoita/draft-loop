@@ -12349,21 +12349,54 @@ body:has(.workspace-activity) .review-column > .claims-panel {
 }
 
 .help-full-guide {
-  margin: 0 0 var(--space-4);
+  margin: var(--space-4) 0 0;
 }
 
-.help-section {
-  border-top: 1px solid var(--border);
-  padding: var(--space-3) 0;
-}
-
-.help-section summary {
-  cursor: pointer;
+.help-full-guide a {
+  color: var(--teal);
   font-weight: 600;
 }
 
+.help-sections:not(:empty) {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.help-section + .help-section {
+  border-top: 1px solid var(--border);
+}
+
+.help-section summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.help-section summary::-webkit-details-marker {
+  display: none;
+}
+
+.help-section summary::after {
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 1.6px solid var(--text-3);
+  border-bottom: 1.6px solid var(--text-3);
+  rotate: -45deg;
+  content: "";
+}
+
+.help-section[open] > summary::after {
+  rotate: 45deg;
+}
+
 .help-section p {
-  margin: var(--space-2) 0 0;
+  margin: 0 var(--space-4) var(--space-3);
   color: var(--text-2);
   line-height: 1.5;
 }
@@ -12626,18 +12659,29 @@ body:has(.workspace-activity) .review-column > .claims-panel {
 }
 
 .cover-letter-kit h3 {
-  font-size: var(--text-sm);
+  color: var(--text-1);
+  font-size: var(--text-md);
   font-weight: 650;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.cover-letter-kit-empty > p {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+.cover-letter-kit-material,
+.cover-letter-kit-editor {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
 }
 
 .cover-letter-kit-material {
   display: grid;
   gap: var(--space-2);
-  min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
-  background: var(--surface-2);
   font-size: var(--text-sm);
 }
 
@@ -12650,12 +12694,12 @@ body:has(.workspace-activity) .review-column > .claims-panel {
 }
 
 .cover-letter-kit-material h4 {
-  margin-top: var(--space-2);
-  color: var(--text-4);
-  font-size: var(--text-micro);
+  margin-top: var(--space-3);
+  color: var(--text-1);
+  font-size: var(--text-sm);
   font-weight: 650;
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .cover-letter-kit-list {

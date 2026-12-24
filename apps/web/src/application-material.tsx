@@ -146,6 +146,7 @@ const kinds = (): readonly ApplicationMaterialPanelKind[] => ["cover-letter", "i
 
 export function ApplicationMaterialView(props: ApplicationMaterialViewProps) {
   const { kind, draft, problem, busy, versions, guidance } = props;
+  const showEverything = useShowEverything();
   const [askingRisk, setAskingRisk] = useState(false);
   const mustAcceptRisk = kind === "cover-letter" && props.letterRiskAccepted === false;
   const asksHelp = kind === "cover-letter" && props.kitScreen !== undefined;
@@ -204,8 +205,13 @@ export function ApplicationMaterialView(props: ApplicationMaterialViewProps) {
             </button>
           ))}
         </fieldset>
-        <p className="application-material-lead">{t`A cover letter or an interview preparation guide for this application, when you need them. Your CV does not depend on them.`}</p>
-        {kind === "cover-letter" ? <CoverLetterRiskNotice /> : null}
+        {showEverything ? (
+          <p className="application-material-lead">{t`A cover letter or an interview preparation guide for this application, when you need them. Your CV does not depend on them.`}</p>
+        ) : null}
+        {kind === "cover-letter" ? (
+          // The whole warning stays open for the letter it is about, the one AI writes (#3277).
+          <CoverLetterRiskNotice folded={!showEverything && asksHelp && help !== "full"} />
+        ) : null}
         {asksHelp ? (
           <CoverLetterHelpChoice
             value={help}

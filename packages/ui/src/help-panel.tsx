@@ -68,13 +68,6 @@ export function HelpDialog({ onClose, support, fullGuide }: HelpDialogProps) {
         </button>
       </div>
       <p className="help-intro">{guide.intro}</p>
-      {fullGuide === undefined ? null : (
-        <p className="help-full-guide">
-          <a href={fullGuide[locale === "fr" ? "fr" : "en"]} target="_blank" rel="noopener">
-            {t`Open the full guide in a new tab`}
-          </a>
-        </p>
-      )}
       {support === undefined ? null : (
         <HelpAsk
           support={support}
@@ -102,20 +95,29 @@ export function HelpDialog({ onClose, support, fullGuide }: HelpDialogProps) {
             : plural(sections.length, { one: "# matching section", other: "# matching sections" })
           : null}
       </p>
-      {sections.map((section, index) => (
-        // A new key when search starts or ends resets each disclosure to the default for that view.
-        <details
-          key={`${searching ? "found" : "all"}-${section.id}-${shown?.id === section.id ? shown.at : ""}`}
-          id={`${id}-section-${section.id}`}
-          className="help-section"
-          open={searching || (index === 0 && !opening) || shown?.id === section.id}
-        >
-          <summary>{section.title}</summary>
-          {section.paragraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </details>
-      ))}
+      <div className="help-sections">
+        {sections.map((section, index) => (
+          // A new key when search starts or ends resets each disclosure to the default for that view.
+          <details
+            key={`${searching ? "found" : "all"}-${section.id}-${shown?.id === section.id ? shown.at : ""}`}
+            id={`${id}-section-${section.id}`}
+            className="help-section"
+            open={searching || (index === 0 && !opening) || shown?.id === section.id}
+          >
+            <summary>{section.title}</summary>
+            {section.paragraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </details>
+        ))}
+      </div>
+      {fullGuide === undefined ? null : (
+        <p className="help-full-guide">
+          <a href={fullGuide[locale === "fr" ? "fr" : "en"]} target="_blank" rel="noopener">
+            {t`Open the full guide in a new tab`}
+          </a>
+        </p>
+      )}
     </dialog>
   );
 }
