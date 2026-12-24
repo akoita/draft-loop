@@ -27,6 +27,7 @@ import {
 } from "./approval-readiness-next-step.js";
 import { approvalSetAside } from "./approval-set-aside-model.js";
 import { AutopilotToggle } from "./autopilot-toggle.js";
+import { BrandMark } from "./brand-mark.js";
 import { CompareSplitHandle, useCompareSplit } from "./compare-split.js";
 import { countedNouns } from "./counted-nouns.js";
 import { relevanceScope } from "./coverage-kinds.js";
@@ -597,26 +598,6 @@ function findingDomId(prefix: string, findingId: string): string {
 
 function stateLabel(value: ReviewScreenState["state"]): string {
   return value.replaceAll("-", " ");
-}
-
-/** Redakloop mark: the author–critic loop, drawn as a returning spiral. */
-export function BrandMark({ className = "rail-mark" }: { readonly className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-      <path
-        d="M21 12a9 9 0 1 1-3.6-7.2"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <path
-        d="M7.6 12a4.4 4.4 0 1 0 4.4-4.4"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
 }
 
 function LinkIcon() {

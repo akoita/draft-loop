@@ -151,6 +151,19 @@ describe("the landing page", () => {
     expect(page).toContain(pitch?.[2]);
   });
 
+  it("draws one logo in the app, in the page painted first and in the icon file", () => {
+    const shapes = (markup: string) =>
+      [...markup.matchAll(/ (?:d|x|y|width|height|rx)="([^"]+)"/gu)].map((match) => match[1]);
+    const drawing = (markup: string) =>
+      shapes(/<svg[^>]*viewBox="0 0 32 32"[^>]*>(.*?)<\/svg>/su.exec(markup)?.[1] ?? "");
+    const file = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+    const app = drawing(renderToStaticMarkup(<Landing signIn={null} />));
+
+    expect(app.length).toBeGreaterThan(0);
+    expect(drawing(file("../index.html"))).toEqual(app);
+    expect(drawing(file("../public/showcase/mark.svg"))).toEqual(app);
+  });
+
   it("greets a returning member with Sign in and folds the waitlist to a link", () => {
     const html = renderToStaticMarkup(<OidcSignIn waitlist returning onSignIn={() => {}} />);
 

@@ -2,9 +2,9 @@ import { t } from "@lingui/core/macro";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { type AppMenuPage, type AppMenuTab, menuPageFor, menuTabFor } from "./app-menu-model.js";
+import { BrandMark } from "./brand-mark.js";
 import type { WorkspaceView } from "./home-model.js";
 import { usePhoneLayout } from "./phone-layout.js";
-import { BrandMark } from "./review.js";
 
 /** What each entry opens; an entry without a handler is left out. */
 export type AppMenuActions = Readonly<Partial<Record<AppMenuPage, () => void>>>;
