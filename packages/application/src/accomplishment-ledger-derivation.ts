@@ -29,6 +29,7 @@ import {
   accomplishmentLedgerAnswerSchema,
 } from "@draft-loop/schemas/accomplishment-ledger-extraction";
 import { checkAccomplishmentLedger, ledgerNumbers } from "./accomplishment-ledger-check.js";
+import { repeatsListedEntry } from "./accomplishment-ledger-repeats.js";
 import { proposalPositionsWithinRoom } from "./accomplishment-ledger-room.js";
 import { isUnlistedFact } from "./accomplishment-ledger-unlisted-facts.js";
 
@@ -124,6 +125,8 @@ export interface AccomplishmentLedgerDerivationNotes {
     readonly reason: AccomplishmentLedgerNoEntriesReason | "unstated";
   }>[];
   readonly droppedEntries: number;
+  /** Follow-up entries left out because an entry of the subject already says it. */
+  readonly repeatedEntries: number;
   /** Quoted fields whose quote or number did not hold and became inferences. */
   readonly quotesInferred: number;
   /** Optional fields dropped because their quote or number did not hold. */
@@ -325,6 +328,7 @@ export async function deriveAccomplishmentLedger(
     }),
   );
   let emptySubjects = 0;
+  let repeatedEntries = 0;
   const emptySubjectReasons: {
     subjectNumber: number;
     reason: AccomplishmentLedgerNoEntriesReason | "unstated";
@@ -370,12 +374,26 @@ export async function deriveAccomplishmentLedger(
           reason: answer.noEntriesReason ?? "unstated",
         });
       }
-      const offset = entriesSoFar.length;
+      // A follow-up call often rewords what it was told is listed: a repeat is no entry (#4026).
+      const added: typeof answer.entries = [];
+      const positions = new Map<number, number>();
+      answer.entries.forEach((entry, index) => {
+        const action = entry.fields.find((field) => field.name === "action")?.value ?? "";
+        const text = entry.fields
+          .filter((field) => field.name !== "part")
+          .map((field) => field.value)
+          .join(" ");
+        if (pass > 1 && repeatsListedEntry({ action, text }, texts)) {
+          repeatedEntries += 1;
+          return;
+        }
+        added.push(entry);
+        positions.set(index + 1, entriesSoFar.length + added.length);
+        texts.push(text);
+      });
       const shift = (numbers: readonly number[]) =>
-        numbers
-          .filter((number) => number >= 1 && number <= answer.entries.length)
-          .map((number) => number + offset);
-      for (const entry of answer.entries) {
+        numbers.flatMap((number) => positions.get(number) ?? []);
+      for (const entry of added) {
         entriesSoFar.push({
           ...entry,
           subjectNumber: subject.number,
@@ -385,7 +403,6 @@ export async function deriveAccomplishmentLedger(
           })),
         });
         listed.push(entry.fields.find((field) => field.name === "action")?.value.trim() ?? "");
-        texts.push(entry.fields.map((field) => field.value).join(" "));
       }
       for (const pattern of answer.patterns) {
         patternsSoFar.push({ ...pattern, entryNumbers: shift(pattern.entryNumbers) });
@@ -394,9 +411,9 @@ export async function deriveAccomplishmentLedger(
       // fact it was never asked about is still carried by no entry (#4023). An empty first answer
       // gave its reason, and is left to an extension.
       const unasked =
-        answer.entries.length > 0 &&
+        added.length > 0 &&
         unlistedFacts(subject.number, texts).some((number) => !asked.has(number));
-      if (answer.entries.length < minimumEntriesForAnotherLedgerPass && !unasked) break;
+      if (added.length < minimumEntriesForAnotherLedgerPass && !unasked) break;
     }
   }
   const proposal = { entries: entriesSoFar, patterns: patternsSoFar };
@@ -592,6 +609,7 @@ export async function deriveAccomplishmentLedger(
       emptySubjects,
       emptySubjectReasons,
       droppedEntries,
+      repeatedEntries,
       quotesInferred,
       fieldsDropped,
       droppedPatterns: proposal.patterns.length - keptPatterns.length,

@@ -6,6 +6,7 @@ import type {
 } from "@draft-loop/schemas/accomplishment-ledger";
 
 import { accomplishmentLedgerEntryUsable } from "./accomplishment-ledger-corrections.js";
+import { withoutRepeatedEntries } from "./accomplishment-ledger-repeats.js";
 import {
   buildRequirementEvidenceMap,
   type RequirementEvidenceMap,
@@ -36,7 +37,7 @@ export interface MatchLedgerRequest {
 export interface LedgerRequirementMatch {
   /** Candidates per requirement; each `chunkId` is a ledger entry id. */
   readonly map: RequirementEvidenceMap;
-  /** Entries the CV may use, in ledger order. */
+  /** Entries the CV may use, in ledger order, without those another one repeats. */
   readonly usableEntryIds: readonly string[];
   /** The usable entries as retrieval read them, for the grader's input. */
   readonly eligible: readonly ScoredEvidenceChunk[];
@@ -72,7 +73,11 @@ function entryChunk(entry: AccomplishmentLedgerEntry, ordinal: number): ScoredEv
 export async function matchRequirementsToLedger(
   request: MatchLedgerRequest,
 ): Promise<LedgerRequirementMatch> {
-  const usable = request.ledger.entries.filter(ledgerEntryUsableOnCv);
+  // One entry per accomplishment: repeats would take a requirement's candidate places (#4026).
+  const usable = withoutRepeatedEntries(
+    request.ledger.entries.filter(ledgerEntryUsableOnCv),
+    ledgerEntryText,
+  );
   const eligible = usable.map(entryChunk);
   const map = await buildRequirementEvidenceMap({
     requirements: request.requirements,
