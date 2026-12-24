@@ -29,6 +29,8 @@ export interface ConsentStepProps {
   readonly workspace: ApiSchemas["Workspace"] | undefined;
   /** Once granted, read as one short line with a way to withdraw, for pages that only remind. */
   readonly compact?: boolean;
+  /** Says whether the consent is recorded, once it is read and on each change. */
+  readonly onGranted?: ((granted: boolean) => void) | undefined;
 }
 
 export interface ConsentState {
@@ -101,8 +103,12 @@ export function useConsents(
 }
 
 /** Reads the candidate record's consents and records a grant or a withdrawal of one kind. */
-export function ConsentStep({ client, kind, workspace, compact }: ConsentStepProps) {
+export function ConsentStep({ client, kind, workspace, compact, onGranted }: ConsentStepProps) {
   const state = useConsents(client, kind, workspace);
+  const granted = state.consents === undefined ? undefined : isGranted(state.consents, kind);
+  useEffect(() => {
+    if (granted !== undefined) onGranted?.(granted);
+  }, [granted, onGranted]);
   return <ConsentView kind={kind} state={state} {...(compact === undefined ? {} : { compact })} />;
 }
 

@@ -9,12 +9,15 @@ import type { ProfileFinish } from "./profile-review-finish.js";
 export function ProfileFinishBox({
   finish,
   busy,
+  issueCount = 0,
   onFinish,
   onSaveForLater,
   onShowPoints,
 }: {
   readonly finish: ProfileFinish;
   readonly busy: boolean;
+  /** How many issues the draft has, answered or not, for the progress line. */
+  readonly issueCount?: number;
   readonly onFinish: () => void;
   /** Saves edits without finishing; offered only while the draft has unsaved changes. */
   readonly onSaveForLater?: (() => void) | undefined;
@@ -26,6 +29,16 @@ export function ProfileFinishBox({
     <section className="profile-finish" aria-label={t`What now`}>
       <p className="profile-finish-kicker">{t`What now`}</p>
       <p className="profile-finish-detail">{finish.detail}</p>
+      {finish.kind === "unavailable" || issueCount === 0 ? null : (
+        <div className="profile-finish-progress">
+          <progress
+            max={issueCount}
+            value={issueCount - finish.openCount}
+            aria-label={t`Issues checked`}
+          />
+          <span>{t`${issueCount - finish.openCount} of ${issueCount} checked`}</span>
+        </div>
+      )}
       {finish.kind === "unavailable" ? null : (
         <>
           <div className="profile-finish-actions">

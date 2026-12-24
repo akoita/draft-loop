@@ -623,7 +623,7 @@ cost per run recorded (#1357). Phase 0 (#1347) merged the same day.
   ([milestone 78](https://github.com/akoita/draft-loop/milestone/78), #2297–#2299,
   admitted 2026-11-06) makes the two career concepts read as one pipeline.
   Home shows a "Your career" panel with two numbered steps, both career pages
-  share numbered tabs, and each page points to the other's job. Shared screens,
+  share a switch, and each page points to the other's job with Show everything. Shared screens,
   so the web and the desktop both change. No data change and no paid model run.
 - **Interview-safe facts and pull request import**
   ([milestone 75](https://github.com/akoita/draft-loop/milestone/75), #2258–#2263,

@@ -168,7 +168,7 @@ describe("Career evidence setup card", () => {
   it("offers Paste text next to Add documents only when the host takes text into a base", () => {
     const withText = { onAddText: async () => true };
     expect(render(selected, withText)).toMatch(
-      />Add documents<\/button><button[^>]*aria-expanded="false"[^>]*>Paste text</,
+      />Add documents<\/button><div class="evidence-drop-more"><button[^>]*aria-expanded="false"[^>]*>Paste text</,
     );
     // The box opens on the person's click, so nothing to type in until then.
     expect(render(selected, withText)).not.toContain("Save to career evidence");
@@ -178,6 +178,18 @@ describe("Career evidence setup card", () => {
     expect(render(selected, { ...withText, pending: true })).toMatch(
       /<button[^>]*disabled=""[^>]*>Paste text</,
     );
+  });
+
+  it("invites a drop only when the host takes dropped files", () => {
+    expect(render(selected)).not.toContain("Drop a CV");
+    expect(render(selected, { onDropFiles: () => undefined })).toContain(
+      "Drop a CV, portfolio or notes here",
+    );
+  });
+
+  it("offers a conversation beside the documents when the host has the interview", () => {
+    expect(render(selected)).not.toContain("Tell it in a conversation");
+    expect(render(selected, { conversationOffered: true })).toContain("Tell it in a conversation");
   });
 
   it("hides the URL box when the host fetches no URL, keeping Add documents", () => {
@@ -278,7 +290,7 @@ describe("Career evidence setup card", () => {
         onAddLegacyUrl={() => undefined}
       />,
     );
-    expect(html).toContain("<strong>Your documents</strong>");
+    expect(html).toContain("<h2>Add documents</h2>");
     expect(html).toContain("Add source files");
   });
 

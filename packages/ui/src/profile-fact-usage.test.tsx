@@ -6,6 +6,7 @@ import type {
   CanonicalCandidateProfileRecordResult,
   CapabilityPort,
 } from "./bridge.js";
+import { DisplayPreferenceProvider } from "./display-preference.js";
 import { createFactUsageCapabilities } from "./fact-usage-capabilities.js";
 import { normalizeFactUsageResult, validateFactUsageSetInput } from "./fact-usage-contract.js";
 import { ProfileDetails } from "./profile.js";
@@ -51,19 +52,21 @@ function record(): CanonicalCandidateProfileRecordResult {
 
 function details(usage?: ProfileFactUsageControls) {
   return renderToStaticMarkup(
-    <ProfileDetails
-      record={record()}
-      draftFacts={[role, skill]}
-      draftIssues={[]}
-      editable
-      busy={false}
-      usage={usage}
-      onFactValueChange={() => undefined}
-      onRemoveFact={() => undefined}
-      onIssueStatusChange={() => undefined}
-      onSave={() => undefined}
-      onFinish={() => undefined}
-    />,
+    <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+      <ProfileDetails
+        record={record()}
+        draftFacts={[role, skill]}
+        draftIssues={[]}
+        editable
+        busy={false}
+        usage={usage}
+        onFactValueChange={() => undefined}
+        onRemoveFact={() => undefined}
+        onIssueStatusChange={() => undefined}
+        onSave={() => undefined}
+        onFinish={() => undefined}
+      />
+    </DisplayPreferenceProvider>,
   );
 }
 

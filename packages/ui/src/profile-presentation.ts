@@ -9,7 +9,7 @@ const issueCodeLabels = (): Readonly<Record<string, string>> => ({
   "conflict-metric": t`Conflicting metrics`,
   "conflict-value": t`Conflicting values`,
   duplicate: t`Possible duplicate`,
-  omission: t`Omission`,
+  omission: t`Not in your documents`,
 });
 
 const acronymPattern = /^[A-Z]{2,}$/u;
@@ -40,6 +40,39 @@ export function humanizeProfileFieldLabel(field: string): string {
 /** "approved-link" -> "Approved link". */
 export function humanizeProfileCategory(category: string): string {
   return humanizeKey(category);
+}
+
+const categoryHeadings = (): Readonly<Record<string, string>> => ({
+  identity: t`About you`,
+  contact: t`Contact details`,
+  role: t`Roles`,
+  employer: t`Employers`,
+  date: t`Dates`,
+  "employment-detail": t`Pay and reasons for leaving`,
+  achievement: t`Achievements`,
+  project: t`Projects`,
+  skill: t`Skills`,
+  certification: t`Certifications`,
+  education: t`Education`,
+  language: t`Languages`,
+  "approved-link": t`Links`,
+});
+
+/**
+ * The category an omission is about, read from the message the server writes ("No role fact was
+ * extracted; …"); `null` for any other issue.
+ */
+export function omittedCategory(issue: {
+  readonly code: string;
+  readonly message: string;
+}): string | null {
+  if (issue.code !== "omission") return null;
+  return /^No ([a-z-]+) fact was extracted/u.exec(issue.message)?.[1] ?? null;
+}
+
+/** The heading of one category's facts, in the reader's language. */
+export function profileCategoryHeading(category: string): string {
+  return categoryHeadings()[category] ?? humanizeKey(category);
 }
 
 export function profileIssueCodeLabel(code: string): string {

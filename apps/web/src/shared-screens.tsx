@@ -6,6 +6,7 @@ import { startViewForFragment } from "@draft-loop/ui/shared-link";
 import { t } from "@lingui/core/macro";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import { describeStartError } from "./credits-model.js";
+import { droppedFile } from "./dropped-file.js";
 import { createHttpBridge } from "./http-bridge.js";
 import { QuarantineRefusalPanel } from "./screening.js";
 import { quarantineRefusal } from "./screening-model.js";
@@ -46,7 +47,10 @@ export function SharedScreens({
             client,
             workspaceId,
             workspaceName: () => name.current,
-            onRefusal: (error, command) => setShown({ error, command }),
+            pickFile: droppedFile.pickFile,
+            onRefusal: (error, command) => {
+              if (!shownByItsScreen(error, command)) setShown({ error, command });
+            },
             // A retry of the refused command that now succeeds, such as an upload once the
             // storage consent is recorded, resolves the refusal, so its notice goes away.
             onSucceeded: (command) =>
@@ -71,6 +75,14 @@ export function SharedScreens({
       </div>
     </>
   );
+}
+
+/**
+ * A review refused because the profile no longer matches the documents: the Career profile page
+ * already says what to do beside its button, so the shell adds no second notice.
+ */
+export function shownByItsScreen(error: ApiRequestError, command: string): boolean {
+  return command === "profile.review" && error.status === 409;
 }
 
 /** The refusal on show and the command it refused. */

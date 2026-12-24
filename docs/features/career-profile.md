@@ -32,11 +32,14 @@ On every server: self-hosted, hosted and the desktop client over it.
    **Employment detail** section, which starts as interview-only: interview
    guides may use them, CVs never do unless you change the level.
 4. Finish the review. A **What now** box at the top says where the review
-   stands and offers one action, **Finish review**. It saves your edits and
+   stands, how many issues are checked, and offers one action, **Finish
+   review**. It saves your edits and
    issue decisions and marks the draft reviewed. It calls no model; listing
    accomplishments stays a separate choice. In Guided and Standard display, each
    issue has two answers, **It's right as it is** or **I fixed it**, and open
-   issues are kept as they are (acknowledged) when you finish. With Show
+   issues are kept as they are (acknowledged) when you finish. The facts are one
+   list with a search and the tabs **All facts**, **To check** and **Never say**;
+   **Edit** on a fact opens its wording, its usage and its sources. With Show
    everything, issues keep their statuses and sources, and each open issue
    needs an answer first. **Save for later**
    saves edits without finishing. The page says when the profile is behind

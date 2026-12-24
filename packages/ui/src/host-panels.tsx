@@ -12,8 +12,16 @@ export interface HostPanels {
    * empty career record from a conversation (#2734).
    */
   readonly careerConversation?: boolean;
-  /** Shown above the Career evidence card, such as a consent the host must record first. */
-  readonly evidenceBefore?: ReactNode;
+  /**
+   * Shown above the Career evidence card, such as a consent the host must record first. Once it
+   * calls `onDone(true)` the page shows it below the documents instead, as a reminder.
+   */
+  readonly evidenceBefore?: (context: EvidenceBeforeContext) => ReactNode;
+  /**
+   * Hands the host a file dropped on the Career evidence card, or `null` to forget it: the next
+   * file import takes it instead of opening the file picker. Without it the card takes no drop.
+   */
+  readonly offerDroppedFile?: (file: File | null) => void;
   /**
    * Shown below the Career evidence page's knowledge panel. `revision` changes whenever the page
    * changes the knowledge selection or adds files, so the panel can read its data again.
@@ -49,6 +57,12 @@ export interface HostPanels {
    * Without it the review offers no preview.
    */
   readonly exportPreview?: LoadExportPreview;
+}
+
+/** What the host's panel above the Career evidence card is given. */
+export interface EvidenceBeforeContext {
+  /** Says whether the host still needs the person here. */
+  readonly onDone: (done: boolean) => void;
 }
 
 /** What the host's panel below the Career evidence page's knowledge panel is given. */
@@ -92,8 +106,13 @@ export interface StartDialogContext {
 export const HostPanelsContext = createContext<HostPanels>({});
 
 /** The host's panel above the Career evidence card; nothing without one. */
-export function HostEvidenceBefore() {
-  return useContext(HostPanelsContext).evidenceBefore ?? null;
+export function HostEvidenceBefore(context: EvidenceBeforeContext) {
+  return useContext(HostPanelsContext).evidenceBefore?.(context) ?? null;
+}
+
+/** How the host takes a dropped file, or undefined where it takes none. */
+export function useOfferDroppedFile(): HostPanels["offerDroppedFile"] {
+  return useContext(HostPanelsContext).offerDroppedFile;
 }
 
 /** The host's panel below the Career evidence page's knowledge panel; nothing without one. */

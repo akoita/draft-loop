@@ -16,11 +16,12 @@ source-only CLI takes files into a local workspace instead
 
 ## How to use it
 
-1. Open **Career evidence** and choose **Add documents**. Redakloop takes PDF,
+1. Open **Career evidence** and choose **Add documents**, or drop files on the
+   box. Several files go in at once, and a refused one says why. Redakloop takes PDF,
    DOCX, Markdown and text files, and pull request lists as JSON or CSV.
 2. Or choose **Paste text**, give an optional title and save. The text is
    stored as one more source, named `<title>.txt`.
-3. **Your files** lists each source with the date it was added, its
+3. **Your documents** lists each source with the date it was added, its
    injection screening and a **Download** button. Each knowledge base shows
    its file count, and a long list scrolls inside its own box.
 4. **Advanced options**, folded at the bottom of the card, holds what most
@@ -77,7 +78,7 @@ CV must match the card's count exactly, or validation flags it.
 
 | Kind   | Surface                                                                    |
 | ------ | -------------------------------------------------------------------------- |
-| Screen | Career evidence card and **Your files** panel                              |
+| Screen | Career evidence card and **Your documents** panel                           |
 | API    | `GET`/`POST /v1/knowledge-bases/{id}/sources`                              |
 | API    | `GET /v1/knowledge-bases/{id}/sources/{sourceId}/file` (download)          |
 | API    | `PUT /v1/workspaces/{id}/knowledge-selection` (bases a run uses)           |

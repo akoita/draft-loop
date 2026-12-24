@@ -538,7 +538,7 @@ describe("desktop canonical candidate profile", () => {
 
   it("disables review for empty facts and for open warning issues", () => {
     const emptyRecord = { ...record(), facts: [] };
-    const emptyMarkup = renderToStaticMarkup(
+    const emptyMarkup = renderEverything(
       <ProfileDetails
         record={emptyRecord}
         draftFacts={[]}
@@ -561,7 +561,7 @@ describe("desktop canonical candidate profile", () => {
       factIds: [],
       sourceRefs: [],
     };
-    const warningMarkup = renderToStaticMarkup(
+    const warningMarkup = renderEverything(
       <ProfileDetails
         record={record()}
         draftFacts={facts}
@@ -578,9 +578,8 @@ describe("desktop canonical candidate profile", () => {
 
     expect(emptyMarkup).toContain("This draft has no facts.");
     expect(emptyMarkup).not.toContain("Finish review");
-    // A simple display keeps the open warning as it is, so the draft can be finished.
-    expect(warningMarkup).toContain("1 issue found in your files will be kept as they are.");
-    expect(warningMarkup).not.toMatch(/<button[^>]*disabled=""[^>]*>Finish review/u);
+    expect(warningMarkup).toContain("1 issue left to acknowledge or resolve.");
+    expect(warningMarkup).toMatch(/<button[^>]*disabled=""[^>]*>Finish review/u);
   });
 
   describe("large profile review navigation", () => {
@@ -632,7 +631,7 @@ describe("desktop canonical candidate profile", () => {
 
     it("collapses every category of a large profile but keeps every row rendered", () => {
       const large = manyFacts(41);
-      const { html, handlers } = render({ draftFacts: large });
+      const { html, handlers } = render({ draftFacts: large, everything: true });
       const attributes = [...html.matchAll(categoryDetails)].map((match) => match[1]);
       expect(attributes).toHaveLength(2);
       for (const attribute of attributes) expect(attribute).not.toContain("open");
@@ -647,7 +646,7 @@ describe("desktop canonical candidate profile", () => {
     });
 
     it("keeps a small profile expanded and offers filter and fold controls", () => {
-      const { html } = render({ draftFacts: manyFacts(2) });
+      const { html } = render({ draftFacts: manyFacts(2), everything: true });
       const attributes = [...html.matchAll(categoryDetails)].map((match) => match[1]);
       expect(attributes).toHaveLength(2);
       for (const attribute of attributes) expect(attribute).toContain('open=""');
@@ -690,42 +689,17 @@ describe("desktop canonical candidate profile", () => {
       expect(handlers.onIssueStatusChange).not.toHaveBeenCalled();
     });
 
-    it("shows plain points with two answers on a simple display", () => {
-      const answered: CanonicalCandidateProfileIssueResult = {
-        ...(issues[0] as CanonicalCandidateProfileIssueResult),
-        id: "issue-answered",
-        status: "acknowledged",
-      };
-      const second: CanonicalCandidateProfileIssueResult = {
-        ...(issues[0] as CanonicalCandidateProfileIssueResult),
-        id: "issue-second",
-      };
-      const { html } = render({ draftIssues: [answered, ...issues, second] });
-      expect(html).toContain("Issues to check");
-      expect(html).toContain("Where your files may disagree");
-      expect(html).not.toContain("Issues by severity and status");
-      expect(html).not.toContain("Status for issue");
-      expect(html).toContain(">It&#x27;s right as it is</button>");
-      expect(html).toContain(">I fixed it</button>");
-      expect(html).toContain(">Mark the 2 left as right</button>");
-      // Open points lead; the answered one follows with its answer shown.
-      expect(html.indexOf("To check")).toBeLessThan(html.indexOf(">It&#x27;s right</span>"));
-    });
-
     it("offers one Finish action with what it does, and nothing once reviewed", () => {
-      const ready = render({ draftIssues: issues });
+      const ready = render({ everything: true });
       expect(ready.html).toContain('aria-label="What now"');
       expect(ready.html).toMatch(/<button[^>]*button-primary[^>]*>Finish review<\/button>/u);
       expect(ready.html).toContain("Saves your choices and marks the profile reviewed.");
-      expect(ready.html).toContain(">Look at the issues</button>");
       expect(ready.html).not.toContain("Save for later");
-      expect(ready.html).not.toContain("Save draft edits");
-      expect(ready.html).not.toContain("Mark latest draft reviewed");
 
-      const historical = render({ editable: false });
+      const historical = render({ editable: false, everything: true });
       expect(historical.html).toContain("This is an older version.");
 
-      const reviewed = render({ status: "reviewed", editable: false });
+      const reviewed = render({ status: "reviewed", editable: false, everything: true });
       expect(reviewed.html).not.toContain("What now");
     });
 

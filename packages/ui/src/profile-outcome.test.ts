@@ -239,6 +239,18 @@ describe("canonical candidate profile outcome", () => {
   });
 });
 
+describe("a profile whose documents changed", () => {
+  it("says to rebuild it instead of naming a binding", () => {
+    expect(
+      safeCanonicalCandidateProfileFeedback(
+        new Error(
+          "The selected candidate profile is not bound to the current candidate knowledge selection.",
+        ),
+      ),
+    ).toMatch(/choose Rebuild, then finish the review/u);
+  });
+});
+
 describe("cancelled profile generation", () => {
   it("recognizes only the fixed cancellation message and keeps it readable", () => {
     const cancelled = new Error(canonicalCandidateProfileGenerationCancelledMessage());

@@ -1,6 +1,7 @@
 import { plural, t } from "@lingui/core/macro";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type DragEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { AdvancedOptions } from "./advanced-options.js";
+import { requestCareerConversation } from "./career-conversation-model.js";
 import { CareerStartChoice, useCareerConversationOffered } from "./career-conversation-start.js";
 import {
   addCareerEvidence,
@@ -21,10 +22,11 @@ import {
   noSelectionMode,
   supportsAutomaticKnowledgeBase,
 } from "./career-evidence-setup.js";
+import { carriesFiles } from "./career-signposts.js";
 import { ChosenForYou } from "./chosen-for-you.js";
 import { countedNouns } from "./counted-nouns.js";
 import { useDisplayPreference, useShowEverything } from "./display-preference.js";
-import { useHostEvidenceAdvanced } from "./host-panels.js";
+import { useHostEvidenceAdvanced, useOfferDroppedFile } from "./host-panels.js";
 import { safeKnowledgeBaseDisplayName } from "./knowledge.js";
 import { isKnowledgeOperationCancelled } from "./knowledge-cancel.js";
 import type { WorkspaceReadiness } from "./model.js";
@@ -145,6 +147,8 @@ export interface CareerEvidenceCardViewProps {
   readonly advancedExtra?: ReactNode;
   /** What is not at its default among them, for the folded line. */
   readonly advancedExtraNote?: string | null;
+  /** Adds files dropped on the card; absent when the host takes no drop or no file can be added. */
+  readonly onDropFiles?: ((files: readonly File[]) => void) | undefined;
 }
 
 /** The card's next step once a document is ready. */
@@ -185,7 +189,9 @@ export function CareerEvidenceCardView({
   onAdvancedToggle,
   advancedExtra = null,
   advancedExtraNote = null,
+  onDropFiles,
 }: CareerEvidenceCardViewProps) {
+  const [dragging, setDragging] = useState(false);
   const legacyCount = setup.evidenceSourceCount;
   const mode: NoSelectionMode | null = status.kind === "none" ? noSelectionMode(automatic) : null;
   // Runs read the workspace evidence files while no base is selected, so they count as ready.
@@ -235,22 +241,56 @@ export function CareerEvidenceCardView({
       : null;
   const notes = [baseNote, advancedExtraNote].filter((note) => note !== null);
   const advancedNote = notes.length === 0 ? null : notes.join(" · ");
+  const readiness = status.kind === "selected" ? careerEvidenceReadinessText(status) : null;
+  const takesDrop = onDropFiles !== undefined && !addDisabled;
   return (
-    <article className={`setup-card${ready ? " setup-card-ready" : ""}`}>
+    <article
+      className={`setup-card evidence-card${ready ? " setup-card-ready" : ""}${dragging ? " evidence-card-dragging" : ""}`}
+      {...(onDropFiles === undefined
+        ? {}
+        : {
+            onDragOver: (event: DragEvent) => {
+              if (!carriesFiles(event)) return;
+              // Refused files are stopped here too, so the browser never opens one over the page.
+              event.preventDefault();
+              event.dataTransfer.dropEffect = takesDrop ? "copy" : "none";
+              if (takesDrop) setDragging(true);
+            },
+            onDragLeave: (event: DragEvent) => {
+              if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+              setDragging(false);
+            },
+            onDrop: (event: DragEvent) => {
+              if (!carriesFiles(event)) return;
+              event.preventDefault();
+              setDragging(false);
+              if (takesDrop) onDropFiles([...event.dataTransfer.files]);
+            },
+          })}
+    >
       <div className="setup-card-head">
+        <h2>
+          {firstDocument
+            ? t`Add your career documents`
+            : showAdd
+              ? t`Add documents`
+              : t`Your documents`}
+        </h2>
         <span className={`setup-state${ready ? " setup-state-ready" : ""}`}>
           {ready ? t`Ready` : firstDocument ? t`Start here` : t`Required`}
         </span>
       </div>
-      <strong>{firstDocument ? t`Add your career documents` : t`Your documents`}</strong>
       {status.kind === "loading" ? (
         <span role="status">{t`Checking your documents…`}</span>
       ) : status.kind === "selected" ? (
         <>
           <span>{careerEvidenceSourcesText(status)}</span>
-          <span className="setup-retrieval-status setup-card-line" role="status">
-            {careerEvidenceReadinessText(status)}
-          </span>
+          {/* "Ready" is already said beside the title; only a problem needs its own line. */}
+          {readiness === null || (ready && readiness === t`Ready`) ? null : (
+            <span className="setup-retrieval-status setup-card-line" role="status">
+              {readiness}
+            </span>
+          )}
         </>
       ) : status.kind === "unavailable" ? (
         <span role="status">{t`Your documents could not be opened. Open their store under Advanced options below.`}</span>
@@ -331,19 +371,36 @@ export function CareerEvidenceCardView({
       )}
       {showAdd ? (
         <>
-          {startChoice ? null : (
-            <button
-              className="button button-quiet"
-              type="button"
-              disabled={addDisabled || !canAddFile}
-              onClick={onAddFile}
-            >
-              {fileLabel}
-            </button>
-          )}
-          {inKnowledgeBase && onAddText !== undefined ? (
-            <PastedEvidenceForm onSave={onAddText} disabled={addDisabled} />
-          ) : null}
+          <div className="evidence-drop">
+            {startChoice ? null : (
+              <>
+                {onDropFiles === undefined ? null : (
+                  <p className="evidence-drop-hint">{t`Drop a CV, portfolio or notes here`}</p>
+                )}
+                <button
+                  className={`button ${ready ? "button-outline" : "button-primary"}`}
+                  type="button"
+                  disabled={addDisabled || !canAddFile}
+                  onClick={onAddFile}
+                >
+                  {fileLabel}
+                </button>
+              </>
+            )}
+            <div className="evidence-drop-more">
+              {conversationOffered && !startChoice ? (
+                <button
+                  className="button button-quiet"
+                  type="button"
+                  disabled={blocked}
+                  onClick={requestCareerConversation}
+                >{t`Tell it in a conversation`}</button>
+              ) : null}
+              {inKnowledgeBase && onAddText !== undefined ? (
+                <PastedEvidenceForm onSave={onAddText} disabled={addDisabled} />
+              ) : null}
+            </div>
+          </div>
           {urlsOffered ? (
             <>
               <label className="url-input-label">
@@ -396,6 +453,17 @@ https://your-portfolio.example/…`}
   );
 }
 
+/** What the card shows after files or URLs were added one by one: the last answer and any failure. */
+function addedTogether(
+  added: number,
+  total: number,
+  last: string | null,
+  summary: string,
+): string | null {
+  if (added === 0) return null;
+  return total === 1 ? last : `${summary} ${last ?? ""}`.trim();
+}
+
 export interface CareerEvidenceCardProps {
   readonly setup: CareerEvidenceCardViewProps["setup"];
   readonly knowledge?: CareerEvidenceBinding | undefined;
@@ -440,6 +508,7 @@ export function CareerEvidenceCard({
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const offerDroppedFile = useOfferDroppedFile();
   const capabilitiesRef = useRef(capabilities);
   capabilitiesRef.current = capabilities;
   const loadGeneration = useRef(0);
@@ -612,6 +681,43 @@ export function CareerEvidenceCard({
     );
   };
 
+  /** Adds the dropped files one after another; one that fails does not stop the others. */
+  const addDroppedFiles = (files: readonly File[]) => {
+    if (knowledge === undefined || offerDroppedFile === undefined || files.length === 0) return;
+    if (status.kind !== "none" && status.kind !== "selected") return;
+    void runOperation(async (isCurrent) => {
+      const reasons: string[] = [];
+      let added = 0;
+      let last: string | null = null;
+      for (const file of files) {
+        if (!isCurrent()) return null;
+        offerDroppedFile(file);
+        try {
+          const text = await addOne(knowledge, { kind: "file" }, isCurrent);
+          if (text === null) return null;
+          added += 1;
+          last = text;
+        } catch (reason: unknown) {
+          const text = failureText(reason);
+          reasons.push(text.startsWith(file.name) ? text : `${file.name}: ${text}`);
+        } finally {
+          // A failure before the import must not leave the file for a later click.
+          offerDroppedFile(null);
+        }
+      }
+      if (!isCurrent()) return null;
+      if (reasons.length > 0) setError(t`Not added: ${reasons.join(" ")}`);
+      const text = addedTogether(
+        added,
+        files.length,
+        last,
+        t`Added ${added} of ${files.length} files.`,
+      );
+      if (text === null) setMessage(null);
+      return text;
+    });
+  };
+
   const mode: NoSelectionMode | null = status.kind === "none" ? noSelectionMode(automatic) : null;
   const inKnowledgeBase =
     status.kind === "selected" || status.kind === "loading" || mode === "first-add";
@@ -667,6 +773,7 @@ export function CareerEvidenceCard({
           }
         : {})}
       knowledgeBase={knowledgeBase}
+      onDropFiles={offerDroppedFile !== undefined && inKnowledgeBase ? addDroppedFiles : undefined}
       {...(onOpenProfile === undefined ? {} : { onOpenProfile })}
       {...(evidenceKinds.state === null
         ? {}

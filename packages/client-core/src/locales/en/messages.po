@@ -468,6 +468,12 @@ msgstr "{0} ms"
 msgid "{0} of {1}"
 msgstr "{0} of {1}"
 
+#. placeholder {0}: projection.matchCount
+#. placeholder {1}: projection.totalCount
+#: packages/ui/src/profile-plain-details.tsx
+msgid "{0} of {1} facts"
+msgstr "{0} of {1} facts"
+
 #. placeholder {0}: seats.redeemed
 #. placeholder {1}: seats.cap
 #. placeholder {2}: seats.open
@@ -475,6 +481,11 @@ msgstr "{0} of {1}"
 #: apps/web/src/operator.tsx
 msgid "{0} of {1} seats used, {2} invites not used yet, {3} left."
 msgstr "{0} of {1} seats used, {2} invites not used yet, {3} left."
+
+#. placeholder {0}: issueCount - finish.openCount
+#: packages/ui/src/profile-finish-box.tsx
+msgid "{0} of {issueCount} checked"
+msgstr "{0} of {issueCount} checked"
 
 #. placeholder {0}: requirements.covered
 #. placeholder {1}: responsibilities.covered
@@ -1385,6 +1396,10 @@ msgstr "About the company"
 msgid "About the employer"
 msgstr "About the employer"
 
+#: packages/ui/src/profile-presentation.ts
+msgid "About you"
+msgstr "About you"
+
 #: packages/ui/src/run-details.tsx
 msgid "absent"
 msgstr "absent"
@@ -1484,6 +1499,10 @@ msgstr "Account menu: {label}"
 #: apps/web/src/account-page.tsx
 msgid "Account settings"
 msgstr "Account settings"
+
+#: packages/ui/src/profile-presentation.ts
+msgid "Achievements"
+msgstr "Achievements"
 
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Acknowledge"
@@ -1606,10 +1625,6 @@ msgstr "Add job description"
 msgid "Add jobs"
 msgstr "Add jobs"
 
-#: apps/web/src/evidence-panels.tsx
-msgid "Add more evidence at any time. None of the sections below is needed before Career profile."
-msgstr "Add more evidence at any time. None of the sections below is needed before Career profile."
-
 #: packages/ui/src/home-model.ts
 msgid "Add or manage documents"
 msgstr "Add or manage documents"
@@ -1666,6 +1681,11 @@ msgstr "Add your career documents"
 #: packages/ui/src/screen-hint.tsx
 msgid "Add your CV or other documents here. When they are in, go to Career profile."
 msgstr "Add your CV or other documents here. When they are in, go to Career profile."
+
+#. placeholder {0}: files.length
+#: packages/ui/src/career-evidence-card.tsx
+msgid "Added {added} of {0} files."
+msgstr "Added {added} of {0} files."
 
 #: apps/web/src/evidence-file-model.ts
 msgid "Added {when}"
@@ -1764,6 +1784,10 @@ msgstr "all"
 #: packages/client-core/src/home-list-model.ts
 msgid "All"
 msgstr "All"
+
+#: packages/ui/src/profile-plain-details.tsx
+msgid "All facts"
+msgstr "All facts"
 
 #: packages/ui/src/profile-rebuild-card.tsx
 msgid "All files again"
@@ -1956,7 +1980,6 @@ msgstr "Application: {applicationName}"
 #: apps/mobile/src/applications-screen.tsx
 #: packages/ui/src/app-menu.tsx
 #: packages/ui/src/career-flow.tsx
-#: packages/ui/src/career-page-tabs.tsx
 #: packages/ui/src/home.tsx
 #: packages/ui/src/page-navigation.ts
 msgid "Applications"
@@ -2546,7 +2569,6 @@ msgstr "Career"
 #: packages/ui/src/app-menu.tsx
 #: packages/ui/src/career-evidence.ts
 #: packages/ui/src/career-flow.tsx
-#: packages/ui/src/career-page-tabs.tsx
 #: packages/ui/src/career-pages.tsx
 #: packages/ui/src/home.tsx
 #: packages/ui/src/knowledge.tsx
@@ -2582,7 +2604,6 @@ msgstr "Career interview"
 
 #: packages/ui/src/app-menu.tsx
 #: packages/ui/src/career-flow.tsx
-#: packages/ui/src/career-page-tabs.tsx
 #: packages/ui/src/career-pages.tsx
 #: packages/ui/src/career-signposts.tsx
 #: packages/ui/src/home.tsx
@@ -2606,6 +2627,10 @@ msgstr "Case study"
 #: packages/ui/src/run-details.tsx
 msgid "central themes"
 msgstr "central themes"
+
+#: packages/ui/src/profile-presentation.ts
+msgid "Certifications"
+msgstr "Certifications"
 
 #: packages/ui/src/chosen-for-you.tsx
 #: packages/ui/src/knowledge.tsx
@@ -2701,6 +2726,10 @@ msgstr "Check what the run will use. No provider call is made until you start."
 #: packages/ui/src/next-step-card.tsx
 msgid "Check what we found"
 msgstr "Check what we found"
+
+#: packages/ui/src/profile-plain-details.tsx
+msgid "Checked"
+msgstr "Checked"
 
 #: packages/ui/src/start-checklist.tsx
 msgid "Checked when the review starts"
@@ -2865,7 +2894,7 @@ msgstr "Chosen for you:"
 msgid "Chosen from your accomplishment list before drafting, for this job's requirements."
 msgstr "Chosen from your accomplishment list before drafting, for this job's requirements."
 
-#: packages/ui/src/profile.tsx
+#: packages/ui/src/profile-fact-text.tsx
 msgid "CKB"
 msgstr "CKB"
 
@@ -2940,6 +2969,7 @@ msgstr "close"
 #: packages/ui/src/export-preview.tsx
 #: packages/ui/src/help-panel.tsx
 #: packages/ui/src/opportunity-brief-review.tsx
+#: packages/ui/src/profile-plain-details.tsx
 #: packages/ui/src/review-accomplishments.tsx
 #: packages/ui/src/run-details.tsx
 #: packages/ui/src/writing-policy-editor.tsx
@@ -3155,6 +3185,10 @@ msgstr "Consent to send material to model providers"
 #: apps/web/src/consent.tsx
 msgid "Consent to store the candidate's material"
 msgstr "Consent to store the candidate's material"
+
+#: packages/ui/src/profile-presentation.ts
+msgid "Contact details"
+msgstr "Contact details"
 
 #: apps/web/src/private-sections.tsx
 msgid "contains"
@@ -3517,6 +3551,10 @@ msgstr "Data sent to providers acknowledged"
 msgid "Date created"
 msgstr "Date created"
 
+#: packages/ui/src/profile-presentation.ts
+msgid "Dates"
+msgstr "Dates"
+
 #: packages/ui/src/agent-setup-model.ts
 msgid "Decide findings"
 msgstr "Decide findings"
@@ -3687,6 +3725,7 @@ msgstr "Designed"
 
 #: packages/ui/src/model-editor-summary.tsx
 #: packages/ui/src/model-profile-picker.tsx
+#: packages/ui/src/profile-plain-details.tsx
 #: packages/ui/src/profile.tsx
 #: packages/ui/src/review-footer.tsx
 msgid "Details"
@@ -4009,6 +4048,10 @@ msgstr "Drawing the preview…"
 msgid "Drop"
 msgstr "Drop"
 
+#: packages/ui/src/career-evidence-card.tsx
+msgid "Drop a CV, portfolio or notes here"
+msgstr "Drop a CV, portfolio or notes here"
+
 #: packages/ui/src/career-signposts.tsx
 msgid "Drop documents in Career evidence, not here."
 msgstr "Drop documents in Career evidence, not here."
@@ -4072,6 +4115,7 @@ msgstr "Economy"
 
 #: apps/web/src/application-material.tsx
 #: packages/ui/src/opportunity-brief-review.tsx
+#: packages/ui/src/profile-plain-details.tsx
 #: packages/ui/src/work-journal-panel.tsx
 #: packages/ui/src/writing-policy-editor.tsx
 msgid "Edit"
@@ -4119,6 +4163,10 @@ msgstr "Editing reviewed version {0}. Saving creates a new draft; this reviewed 
 msgid "Editing version {savedVersion}. Saving creates a new version and applies it to future runs; earlier versions stay in the history."
 msgstr "Editing version {savedVersion}. Saving creates a new version and applies it to future runs; earlier versions stay in the history."
 
+#: packages/ui/src/profile-presentation.ts
+msgid "Education"
+msgstr "Education"
+
 #: packages/ui/src/career-interview-model.ts
 msgid "Education and training"
 msgstr "Education and training"
@@ -4163,6 +4211,10 @@ msgstr "Employer"
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Employer (entered by you)"
 msgstr "Employer (entered by you)"
+
+#: packages/ui/src/profile-presentation.ts
+msgid "Employers"
+msgstr "Employers"
 
 #: packages/ui/src/home-model.ts
 msgid "Empty"
@@ -4286,6 +4338,7 @@ msgstr "Everything stored for {deleted} was deleted."
 msgid "Everything stored for your account was deleted. Your sign-in could not be removed yet; we will remove it shortly."
 msgstr "Everything stored for your account was deleted. Your sign-in could not be removed yet; we will remove it shortly."
 
+#: packages/ui/src/career-page-tabs.tsx
 #: packages/ui/src/run-details.tsx
 #: packages/ui/src/start-confirmation.tsx
 msgid "Evidence"
@@ -4481,10 +4534,6 @@ msgid "facts"
 msgstr "facts"
 
 #: packages/ui/src/profile.tsx
-msgid "Facts and issues of this version"
-msgstr "Facts and issues of this version"
-
-#: packages/ui/src/profile.tsx
 msgid "Facts by category"
 msgstr "Facts by category"
 
@@ -4672,6 +4721,7 @@ msgid "Finishing your profile…"
 msgstr "Finishing your profile…"
 
 #: packages/ui/src/profile-finish-box.tsx
+#: packages/ui/src/profile-plain-details.tsx
 msgid "Finishing…"
 msgstr "Finishing…"
 
@@ -4763,6 +4813,11 @@ msgstr "Format"
 #: packages/ui/src/model-profile-budget.tsx
 msgid "Formula: calls × (input tokens × input rate + output tokens × output rate) ÷ 1,000,000; author and critic are added together. The output allocation includes billable reasoning tokens where applicable, but does not change runtime controls."
 msgstr "Formula: calls × (input tokens × input rate + output tokens × output rate) ÷ 1,000,000; author and critic are added together. The output allocation includes billable reasoning tokens where applicable, but does not change runtime controls."
+
+#. placeholder {0}: sourceCountLabel(sources)
+#: packages/ui/src/profile-plain-details.tsx
+msgid "Found in {0}"
+msgstr "Found in {0}"
 
 #: packages/ui/src/review-end-box.ts
 msgid "Free"
@@ -5506,9 +5561,9 @@ msgstr "is under"
 msgid "Issues by severity and status"
 msgstr "Issues by severity and status"
 
-#: packages/ui/src/profile.tsx
-msgid "Issues to check"
-msgstr "Issues to check"
+#: packages/ui/src/profile-finish-box.tsx
+msgid "Issues checked"
+msgstr "Issues checked"
 
 #: packages/client-core/src/home-folder-model.ts
 msgid "It is empty."
@@ -5717,7 +5772,7 @@ msgstr "Keyboard shortcuts"
 msgid "keywords"
 msgstr "keywords"
 
-#: packages/ui/src/profile.tsx
+#: packages/ui/src/profile-fact-text.tsx
 msgid "Kind"
 msgstr "Kind"
 
@@ -5763,6 +5818,10 @@ msgstr "Known gap: the approved evidence does not support this requirement"
 #: apps/web/src/interview-guide-model.ts
 msgid "Language"
 msgstr "Language"
+
+#: packages/ui/src/profile-presentation.ts
+msgid "Languages"
+msgstr "Languages"
 
 #: packages/ui/src/profile-generation-progress.tsx
 msgid "Large knowledge bases are processed in parts, so this can take several minutes. Keep Redakloop open."
@@ -5924,6 +5983,10 @@ msgstr "Linked to an issue"
 #: packages/ui/src/source-evidence-kind-contract.ts
 msgid "LinkedIn export"
 msgstr "LinkedIn export"
+
+#: packages/ui/src/profile-presentation.ts
+msgid "Links"
+msgstr "Links"
 
 #: packages/ui/src/work-journal-panel.tsx
 msgid "Links and technologies are combined and the period widened."
@@ -6387,6 +6450,10 @@ msgstr "More options"
 msgid "More reasoning usually costs more and can improve the draft or the review."
 msgstr "More reasoning usually costs more and can improve the draft or the review."
 
+#: apps/web/src/evidence-panels.tsx
+msgid "More ways to add evidence"
+msgstr "More ways to add evidence"
+
 #: packages/ui/src/draft-version-actions.tsx
 msgid "More ways to copy v{version}"
 msgstr "More ways to copy v{version}"
@@ -6547,6 +6614,7 @@ msgstr "Never included"
 
 #: apps/web/src/interview-guide-model.ts
 #: packages/ui/src/profile-fact-usage.tsx
+#: packages/ui/src/profile-plain-details.tsx
 msgid "Never say"
 msgstr "Never say"
 
@@ -6886,6 +6954,11 @@ msgstr "No fact in your career record supports these sentences, so they are not 
 msgid "No fact in your record or finding in the research supports these sentences, or they came close to something you never say, so they are not in the guide."
 msgstr "No fact in your record or finding in the research supports these sentences, or they came close to something you never say, so they are not in the guide."
 
+#: packages/ui/src/profile-plain-details.tsx
+msgid "No fact matches your search."
+msgstr "No fact matches your search."
+
+#: packages/ui/src/profile-plain-details.tsx
 #: packages/ui/src/profile.tsx
 msgid "No facts are recorded in this version."
 msgstr "No facts are recorded in this version."
@@ -7195,6 +7268,11 @@ msgstr "Not accurate? See the accomplishments behind this"
 msgid "Not accurate? See the accomplishments behind this line"
 msgstr "Not accurate? See the accomplishments behind this line"
 
+#. placeholder {0}: reasons.join(" ")
+#: packages/ui/src/career-evidence-card.tsx
+msgid "Not added: {0}"
+msgstr "Not added: {0}"
+
 #: packages/ui/src/model-preset-cards.tsx
 msgid "Not available with your current sign-in"
 msgstr "Not available with your current sign-in"
@@ -7226,6 +7304,10 @@ msgstr "Not found in the job description"
 #: packages/ui/src/run-requirement-evidence.tsx
 msgid "not graded"
 msgstr "not graded"
+
+#: packages/ui/src/profile-presentation.ts
+msgid "Not in your documents"
+msgstr "Not in your documents"
 
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "Not in your profile now"
@@ -7462,10 +7544,6 @@ msgstr "ok"
 #: apps/web/src/operator.tsx
 msgid "Oldest first: the order people asked in."
 msgstr "Oldest first: the order people asked in."
-
-#: packages/ui/src/profile-presentation.ts
-msgid "Omission"
-msgstr "Omission"
 
 #: packages/ui/src/approval-email-setting.tsx
 #: packages/ui/src/browser-notices-setting.tsx
@@ -7718,7 +7796,6 @@ msgstr "Operator sections"
 msgid "Operator, {newNotes} new feedback notes"
 msgstr "Operator, {newNotes} new feedback notes"
 
-#: apps/web/src/evidence-panels.tsx
 #: packages/ui/src/review.tsx
 msgid "Optional"
 msgstr "Optional"
@@ -7726,6 +7803,10 @@ msgstr "Optional"
 #: apps/web/src/application-material.tsx
 msgid "Optional · cover letter or interview guide"
 msgstr "Optional · cover letter or interview guide"
+
+#: apps/web/src/evidence-panels.tsx
+msgid "Optional. You can use these at any time."
+msgstr "Optional. You can use these at any time."
 
 #: packages/ui/src/profile-fact-suggestions.tsx
 msgid "Or decide them one by one below."
@@ -8013,6 +8094,10 @@ msgstr "Paused: the same blocking finding persisted for two rounds — decide it
 msgid "pay"
 msgstr "pay"
 
+#: packages/ui/src/profile-presentation.ts
+msgid "Pay and reasons for leaving"
+msgstr "Pay and reasons for leaving"
+
 #: apps/web/src/credits-model.ts
 msgid "Payment received. New credits show in your balance within a minute."
 msgstr "Payment received. New credits show in your balance within a minute."
@@ -8215,6 +8300,7 @@ msgid "profile"
 msgstr "profile"
 
 #: packages/ui/src/application-steps-model.ts
+#: packages/ui/src/career-page-tabs.tsx
 msgid "Profile"
 msgstr "Profile"
 
@@ -8257,6 +8343,10 @@ msgstr "Project notes, profile summary…"
 #: packages/ui/src/work-journal-panel.tsx
 msgid "Project visibility"
 msgstr "Project visibility"
+
+#: packages/ui/src/profile-presentation.ts
+msgid "Projects"
+msgstr "Projects"
 
 #. placeholder {0}: fact.id
 #: packages/ui/src/profile.tsx
@@ -8902,6 +8992,10 @@ msgstr "Remove from folder"
 #: apps/web/src/private-sections.tsx
 msgid "Remove rule: {0}"
 msgstr "Remove rule: {0}"
+
+#: packages/ui/src/profile-plain-details.tsx
+msgid "Remove this fact"
+msgstr "Remove this fact"
 
 #: packages/ui/src/review.tsx
 msgid "Remove this line you added"
@@ -9564,6 +9658,10 @@ msgstr "Role"
 msgid "Role {0}"
 msgstr "Role {0}"
 
+#: packages/ui/src/profile-presentation.ts
+msgid "Roles"
+msgstr "Roles"
+
 #: packages/ui/src/run-switcher.tsx
 msgid "round"
 msgstr "round"
@@ -9804,6 +9902,7 @@ msgid "Save corrections"
 msgstr "Save corrections"
 
 #: packages/ui/src/profile-finish-box.tsx
+#: packages/ui/src/profile-plain-details.tsx
 msgid "Save for later"
 msgstr "Save for later"
 
@@ -10019,6 +10118,10 @@ msgstr "Search the whole list for a word of it instead."
 #: packages/ui/src/review-accomplishments.tsx
 msgid "Search your accomplishments"
 msgstr "Search your accomplishments"
+
+#: packages/ui/src/profile-plain-details.tsx
+msgid "Search your facts"
+msgstr "Search your facts"
 
 #: packages/ui/src/profile-fact-usage.tsx
 msgid "Section usage"
@@ -10248,6 +10351,7 @@ msgstr "Short"
 msgid "Should include ({count})"
 msgstr "Should include ({count})"
 
+#: packages/ui/src/profile-plain-details.tsx
 #: packages/ui/src/run-stage-track.tsx
 msgid "Show"
 msgstr "Show"
@@ -10460,6 +10564,10 @@ msgstr "Signing in…"
 msgid "Simple"
 msgstr "Simple"
 
+#: packages/ui/src/profile-presentation.ts
+msgid "Skills"
+msgstr "Skills"
+
 #: packages/ui/src/career-interview-model.ts
 msgid "Skills and tools"
 msgstr "Skills and tools"
@@ -10514,7 +10622,7 @@ msgstr "Sort"
 #: apps/web/src/feedback.tsx
 #: apps/web/src/operator.tsx
 #: packages/ui/src/opportunity-brief-review.tsx
-#: packages/ui/src/profile.tsx
+#: packages/ui/src/profile-fact-text.tsx
 msgid "Source"
 msgstr "Source"
 
@@ -10804,7 +10912,7 @@ msgstr "Stopped: you stopped the run"
 msgid "Stopping…"
 msgstr "Stopping…"
 
-#: packages/ui/src/profile.tsx
+#: packages/ui/src/profile-fact-text.tsx
 msgid "Store"
 msgstr "Store"
 
@@ -10976,6 +11084,7 @@ msgid "Tell it as a short story: what you faced, what you did, what changed. Kee
 msgstr "Tell it as a short story: what you faced, what you did, what changed. Keep the facts, use your words."
 
 #: packages/ui/src/career-conversation-start.tsx
+#: packages/ui/src/career-evidence-card.tsx
 msgid "Tell it in a conversation"
 msgstr "Tell it in a conversation"
 
@@ -11406,6 +11515,10 @@ msgstr "The evidence kind could not be saved."
 #: packages/ui/src/cover-letter-help.tsx
 msgid "The facts and notes to write from. You write the letter."
 msgstr "The facts and notes to write from. You write the letter."
+
+#: packages/ui/src/career-flow.tsx
+msgid "The facts Redakloop found in your documents. Check them once, and every application reuses them."
+msgstr "The facts Redakloop found in your documents. Check them once, and every application reuses them."
 
 #: packages/ui/src/run-details.tsx
 msgid "The fallback critic comes from the author's company, so this review is not cross-company."
@@ -12633,6 +12746,7 @@ msgstr "This version has no facts. Check your career evidence, then try again."
 msgid "This version of Redakloop cannot manage a career profile."
 msgstr "This version of Redakloop cannot manage a career profile."
 
+#: packages/ui/src/profile-plain-details.tsx
 #: packages/ui/src/profile.tsx
 msgid "This version records a failed generation; its cause is shown above."
 msgstr "This version records a failed generation; its cause is shown above."
@@ -12677,6 +12791,7 @@ msgstr "Title"
 msgid "Title (optional)"
 msgstr "Title (optional)"
 
+#: packages/ui/src/profile-plain-details.tsx
 #: packages/ui/src/profile-points.tsx
 msgid "To check"
 msgstr "To check"
@@ -12845,6 +12960,10 @@ msgstr "Type your email address,"
 msgid "Unavailable"
 msgstr "Unavailable"
 
+#: packages/ui/src/profile-fact-text.tsx
+msgid "unavailable fact"
+msgstr "unavailable fact"
+
 #: packages/ui/src/review.tsx
 msgid "Unavailable until independent critique completes"
 msgstr "Unavailable until independent critique completes"
@@ -12883,6 +13002,7 @@ msgstr "unnamed source"
 
 #: packages/ui/src/cover-letter-annotated-screen.tsx
 #: packages/ui/src/cover-letter-kit-screen.tsx
+#: packages/ui/src/profile-plain-details.tsx
 msgid "Unsaved changes"
 msgstr "Unsaved changes"
 
@@ -13148,8 +13268,8 @@ msgstr "version"
 
 #: apps/web/src/application-material.tsx
 #: apps/web/src/feedback.tsx
+#: packages/ui/src/profile-fact-text.tsx
 #: packages/ui/src/profile-status-view.tsx
-#: packages/ui/src/profile.tsx
 #: packages/ui/src/review.tsx
 msgid "Version"
 msgstr "Version"
@@ -13471,13 +13591,13 @@ msgstr "Where new organisations stop"
 msgid "Where the agreement is kept"
 msgstr "Where the agreement is kept"
 
+#: packages/ui/src/profile-plain-details.tsx
+msgid "Where this fact may be used"
+msgstr "Where this fact may be used"
+
 #: packages/ui/src/knowledge.tsx
 msgid "Where your evidence is kept. Most people need only one; choosing a different base replaces the one this workspace uses."
 msgstr "Where your evidence is kept. Most people need only one; choosing a different base replaces the one this workspace uses."
-
-#: packages/ui/src/profile.tsx
-msgid "Where your files may disagree"
-msgstr "Where your files may disagree"
 
 #: packages/ui/src/cover-letter-annotated-screen.tsx
 msgid "Which fact backs it"
@@ -13542,6 +13662,10 @@ msgstr "Withdrawn"
 #: apps/web/src/consent-model.ts
 msgid "Withdrawn on {when}."
 msgstr "Withdrawn on {when}."
+
+#: packages/ui/src/profile-plain-details.tsx
+msgid "Wording"
+msgstr "Wording"
 
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "Wording that reads as machine-made"
@@ -13908,10 +14032,6 @@ msgstr "Your career evidence changed since this profile was reviewed."
 msgid "Your career evidence is indexed and searched as the review runs"
 msgstr "Your career evidence is indexed and searched as the review runs"
 
-#: packages/ui/src/career-flow.tsx
-msgid "Your career evidence is the documents you provide: CVs, career-fact files, exports and links. Redakloop searches them during reviews and builds your career profile from them."
-msgstr "Your career evidence is the documents you provide: CVs, career-fact files, exports and links. Redakloop searches them during reviews and builds your career profile from them."
-
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "Your career interview"
 msgstr "Your career interview"
@@ -13940,10 +14060,6 @@ msgstr "Your career profile is being generated from this evidence. You can look 
 msgid "Your career profile is being generated. You can keep using Redakloop meanwhile; open the profile to follow the progress or cancel."
 msgstr "Your career profile is being generated. You can keep using Redakloop meanwhile; open the profile to follow the progress or cancel."
 
-#: packages/ui/src/career-flow.tsx
-msgid "Your career profile is the facts Redakloop extracts from your documents: roles, dates, achievements and skills, each with an exact quote. You review it once, and every application reuses the reviewed version."
-msgstr "Your career profile is the facts Redakloop extracts from your documents: roles, dates, achievements and skills, each with an exact quote. You review it once, and every application reuses the reviewed version."
-
 #: apps/web/src/application-material-model.ts
 msgid "Your career record holds no dates, so this letter gives none. Add your CV in Career evidence, or rebuild your profile if the CV is already there, then draft again."
 msgstr "Your career record holds no dates, so this letter gives none. Add your CV in Career evidence, or rebuild your profile if the CV is already there, then draft again."
@@ -13955,6 +14071,10 @@ msgstr "Your career record holds no employer and no dates, so this letter names 
 #: apps/web/src/application-material-model.ts
 msgid "Your career record holds no employer, so this letter names none. Add your CV in Career evidence, or rebuild your profile if the CV is already there, then draft again."
 msgstr "Your career record holds no employer, so this letter names none. Add your CV in Career evidence, or rebuild your profile if the CV is already there, then draft again."
+
+#: packages/ui/src/profile-plain-details.tsx
+msgid "Your changes are not saved yet."
+msgstr "Your changes are not saved yet."
 
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "Your coach said"
@@ -13972,6 +14092,10 @@ msgstr "Your correction was not saved. Try again."
 msgid "Your CV is ready to send"
 msgstr "Your CV is ready to send"
 
+#: packages/ui/src/career-flow.tsx
+msgid "Your CVs and other documents. Redakloop builds your profile from them and quotes them in every CV."
+msgstr "Your CVs and other documents. Redakloop builds your profile from them and quotes them in every CV."
+
 #: apps/web/src/account-page.tsx
 msgid "Your data"
 msgstr "Your data"
@@ -13985,6 +14109,7 @@ msgstr "Your default language"
 msgid "Your directions for this round"
 msgstr "Your directions for this round"
 
+#: apps/web/src/evidence-panels.tsx
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Your documents"
 msgstr "Your documents"
@@ -13992,6 +14117,10 @@ msgstr "Your documents"
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Your documents are saved. Redakloop reads them and lists the facts it finds for you to check. You can add more documents at any time."
 msgstr "Your documents are saved. Redakloop reads them and lists the facts it finds for you to check. You can add more documents at any time."
+
+#: packages/ui/src/profile-outcome.ts
+msgid "Your documents changed after this profile was built. Open More options below and choose Rebuild, then finish the review."
+msgstr "Your documents changed after this profile was built. Open More options below and choose Rebuild, then finish the review."
 
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Your documents could not be opened. Open their store under Advanced options below."
@@ -14004,6 +14133,10 @@ msgstr "Your documents do not say what these projects are called. Nothing change
 #: packages/ui/src/review-end-box-view.tsx
 msgid "Your documents don't show it yet."
 msgstr "Your documents don't show it yet."
+
+#: packages/ui/src/profile-plain-details.tsx
+msgid "Your documents give nothing under “{heading}”. That is fine if you have nothing to add."
+msgstr "Your documents give nothing under “{heading}”. That is fine if you have nothing to add."
 
 #: apps/web/src/records.tsx
 msgid "Your documents, applications and everything stored with them were deleted."
@@ -14038,6 +14171,7 @@ msgstr "Your evidence names no accomplishments yet."
 msgid "Your evidence says so in its own words."
 msgstr "Your evidence says so in its own words."
 
+#: packages/ui/src/profile-plain-details.tsx
 #: packages/ui/src/profile.tsx
 msgid "Your facts"
 msgstr "Your facts"
@@ -14045,10 +14179,6 @@ msgstr "Your facts"
 #: packages/ui/src/career-signposts.tsx
 msgid "Your file was not added: documents are added in Career evidence."
 msgstr "Your file was not added: documents are added in Career evidence."
-
-#: apps/web/src/evidence-panels.tsx
-msgid "Your files"
-msgstr "Your files"
 
 #: packages/ui/src/run-stage-track.tsx
 msgid "Your gate"

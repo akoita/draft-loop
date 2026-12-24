@@ -69,7 +69,7 @@ another tool does not give itself away.
 
 | Kind   | Surface                                                          |
 | ------ | ---------------------------------------------------------------- |
-| Screen | Private sections in the Career evidence card, screening status in **Your files**       |
+| Screen | Private sections in the Career evidence card, screening status in **Your documents**   |
 | API    | `GET`/`POST`/`DELETE /v1/knowledge-bases/{id}/sensitivity-rules` |
 | API    | `GET /v1/workspaces/{id}/screening`                              |
 | API    | `POST /v1/workspaces/{id}/screening/{resultId}/release`          |

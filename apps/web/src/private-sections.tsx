@@ -82,7 +82,7 @@ export function BaseRules(props: BaseRulesProps) {
               {ruleSentence(rule)}{" "}
               <button
                 type="button"
-                className="secondary"
+                className="button button-outline"
                 disabled={busy}
                 aria-label={t`Remove rule: ${ruleSentence(rule)}`}
                 onClick={() => props.onRemove(rule.id)}
@@ -93,7 +93,7 @@ export function BaseRules(props: BaseRulesProps) {
                   {" "}
                   <button
                     type="button"
-                    className="secondary"
+                    className="button button-outline"
                     disabled={busy}
                     aria-label={t`Allow pull requests from ${pullRequestRepositoryOfRule(rule) ?? ""}`}
                     onClick={() => props.onAllowRepository?.(rule)}
@@ -113,7 +113,7 @@ export function BaseRules(props: BaseRulesProps) {
           <option value="never-share">{t`Never send`}</option>
           <option value="sensitive">{t`Send only if allowed`}</option>
         </select>{" "}
-        {t`sections whose heading`}{" "}
+        <span>{t`sections whose heading`}</span>{" "}
         <select
           aria-label={t`How the heading matches`}
           value={form.kind}
@@ -133,7 +133,9 @@ export function BaseRules(props: BaseRulesProps) {
           value={form.heading}
           onChange={(event) => set({ heading: event.target.value })}
         />{" "}
-        <button type="submit" disabled={busy}>{t`Add rule`}</button>
+        <button className="button button-outline" type="submit" disabled={busy}>
+          {t`Add rule`}
+        </button>
       </form>
     </div>
   );

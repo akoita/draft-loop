@@ -137,7 +137,7 @@ export function CareerInterviewPanel({
         <>
           <button
             type="button"
-            className="button button-primary"
+            className="button button-outline"
             disabled={busy}
             onClick={() => void run({ kind: "start" }, onStart)}
           >{t`Start a conversation`}</button>

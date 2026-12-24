@@ -1,5 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { type DragEvent, type ReactNode, useState } from "react";
+import { useShowEverything } from "./display-preference.js";
 
 /** What each career page says about the other's job, so a person in the wrong place finds the right one. */
 export const profileSignpostText = () =>
@@ -68,14 +69,15 @@ export function nextProfileDropState(
   }
 }
 
-function carriesFiles(event: DragEvent): boolean {
+export function carriesFiles(event: DragEvent): boolean {
   return Array.from(event.dataTransfer?.types ?? []).includes("Files");
 }
 
 /**
  * On the Career profile page: documents are added in Career evidence. It wraps the page content,
  * so a file dragged onto the profile is refused here instead of opening in the browser, and the
- * signpost says where documents go.
+ * signpost says where documents go. Show everything always shows the signpost; the other displays
+ * show it only for a dragged file, since the switch beside the title leads there.
  */
 export function ProfileSignpostArea({
   onOpenEvidence,
@@ -85,6 +87,7 @@ export function ProfileSignpostArea({
   readonly children: ReactNode;
 }) {
   const [drop, setDrop] = useState<ProfileDropState>("none");
+  const everything = useShowEverything();
   if (onOpenEvidence === undefined) return <>{children}</>;
   const onDragOver = (event: DragEvent) => {
     if (!carriesFiles(event)) return;
@@ -111,21 +114,23 @@ export function ProfileSignpostArea({
       onDragLeave={onDragLeave}
       onDrop={onDrop}
     >
-      <Signpost
-        tone={attention ? "attention" : "neutral"}
-        action={profileSignpostText().action}
-        onAction={onOpenEvidence}
-      >
-        {drop === "dragging" ? (
-          <strong>{profileSignpostText().dragging}</strong>
-        ) : drop === "dropped" ? (
-          <strong role="status">{profileSignpostText().dropped}</strong>
-        ) : (
-          <>
-            <strong>{profileSignpostText().lead}</strong> {profileSignpostText().body}
-          </>
-        )}
-      </Signpost>
+      {!attention && !everything ? null : (
+        <Signpost
+          tone={attention ? "attention" : "neutral"}
+          action={profileSignpostText().action}
+          onAction={onOpenEvidence}
+        >
+          {drop === "dragging" ? (
+            <strong>{profileSignpostText().dragging}</strong>
+          ) : drop === "dropped" ? (
+            <strong role="status">{profileSignpostText().dropped}</strong>
+          ) : (
+            <>
+              <strong>{profileSignpostText().lead}</strong> {profileSignpostText().body}
+            </>
+          )}
+        </Signpost>
+      )}
       {children}
     </section>
   );
