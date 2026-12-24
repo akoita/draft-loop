@@ -8,8 +8,8 @@ export const englishHelpGuide: HelpGuide = {
       id: "evidence",
       title: "Add your career evidence",
       paragraphs: [
-        "In the menu, open Career evidence. Add a CV or other documents, paste text, or start a conversation and tell your story if you have no CV.",
-        "Redakloop reads what you add and lists the facts it found. Then open Career profile and confirm or fix each fact. Your CVs use only the facts you keep.",
+        "In the menu, open Career evidence. Drop a CV or other documents on the page, paste text, or start a conversation and tell your story if you have no CV.",
+        "Redakloop reads what you add and lists the facts it found. Then open Career profile, answer what is under To check, edit any fact that is wrong and choose Finish review. Your CVs use only the facts you keep.",
       ],
       keywords: [
         "CV",
@@ -297,7 +297,7 @@ export const englishHelpGuide: HelpGuide = {
       paragraphs: [
         "On Career evidence, under Advanced options, Private sections mark parts of a document by heading. Always allow may be sent to the models. Send only if allowed stays out unless your job search allows sensitive material. Never send never reaches a model.",
         "A change applies from the next run. Pull requests you import start as sensitive, and a work journal note from a private project keeps its links away from models.",
-        "Redakloop also screens every job text, document and work journal note for hidden instructions to a model. A flagged item is held back, and a run that needs it stops, until an owner releases it with a reason. Your files list shows each item's screening status.",
+        "Redakloop also screens every job text, document and work journal note for hidden instructions to a model. A flagged item is held back, and a run that needs it stops, until an owner releases it with a reason. Your documents list shows each item's screening status.",
       ],
       keywords: [
         "private",

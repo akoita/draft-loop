@@ -13,7 +13,7 @@ describe("the web's host panels", () => {
   it("adds the storage permission and the start dialog's panel in sign-in mode", () => {
     const panels = webHostPanels(unusedClient, "sign-in", undefined);
 
-    expect(renderToStaticMarkup(panels.evidenceBefore)).toContain(
+    expect(renderToStaticMarkup(panels.evidenceBefore?.({ onDone: () => undefined }))).toContain(
       "Reading the candidate&#x27;s consents",
     );
     expect(panels.startDialog).toBeDefined();

@@ -2,6 +2,7 @@ import type { ApiClient, ApiSchemas } from "@draft-loop/client-core/api-client";
 import type { HostPanels } from "@draft-loop/ui/host-panels";
 import { ApplicationMaterialSection } from "./application-material.js";
 import { CodingAgentsSection } from "./coding-agents.js";
+import { droppedFile } from "./dropped-file.js";
 import { EvidenceAdvanced } from "./evidence-advanced.js";
 import { EvidenceSections, StoragePermissionPanel } from "./evidence-panels.js";
 import { HomeWorkJournal } from "./home-work-journal.js";
@@ -25,10 +26,13 @@ export function webHostPanels(
   return {
     ...(mode === "sign-in"
       ? {
-          evidenceBefore: <StoragePermissionPanel client={client} workspace={workspace} />,
+          evidenceBefore: ({ onDone }) => (
+            <StoragePermissionPanel client={client} workspace={workspace} onDone={onDone} />
+          ),
           startDialog: (context) => <StartPanel client={client} {...context} />,
         }
       : {}),
+    offerDroppedFile: droppedFile.offer,
     workspaceSettings: ({ openEvidence }) => (
       <>
         <PreferenceSuggestionsSection client={client} />

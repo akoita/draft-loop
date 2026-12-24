@@ -14,10 +14,10 @@ const flowSteps = (): readonly { readonly step: CareerFlowStep; readonly label: 
 ];
 
 export const careerEvidenceIntro = (): string =>
-  t`Your career evidence is the documents you provide: CVs, career-fact files, exports and links. Redakloop searches them during reviews and builds your career profile from them.`;
+  t`Your CVs and other documents. Redakloop builds your profile from them and quotes them in every CV.`;
 
 export const careerProfileIntro = (): string =>
-  t`Your career profile is the facts Redakloop extracts from your documents: roles, dates, achievements and skills, each with an exact quote. You review it once, and every application reuses the reviewed version.`;
+  t`The facts Redakloop found in your documents. Check them once, and every application reuses them.`;
 
 /** Shown on the Career evidence page while a profile generation reads the evidence. */
 export const careerEvidenceLockedDuringGeneration = (): string =>

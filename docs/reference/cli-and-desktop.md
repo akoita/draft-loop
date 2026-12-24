@@ -953,11 +953,11 @@ flowchart LR
 | Where                | What it shows                                                                                     |
 | -------------------- | ------------------------------------------------------------------------------------------------- |
 | Home                 | A "Your career" panel: step 1 **Add or manage documents**, an arrow, step 2 **Review facts**      |
-| Both career pages    | Numbered tabs, "1 Career evidence" and "2 Career profile", then an Applications link              |
-| Career profile page  | "Looking to add or replace a CV?" with **Go to Career evidence**; a dropped file is refused there |
-| Career evidence page | "Looking for your facts?" with **Open Career profile**                                            |
+| Both career pages    | A switch between **Evidence** and **Profile** at the top                                          |
+| Career profile page  | While a file is dragged over it, a line leads to Career evidence; a file dropped here is refused |
+| With Show everything | Each page also has a line that points to the other one's job                                       |
 
-A host without a profile workflow shows no Career profile tab or signpost.
+A host without a profile workflow shows no Career profile page or switch.
 
 ### Import your pull requests
 

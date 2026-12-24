@@ -37,7 +37,7 @@ describe("profile presentation helpers", () => {
     expect(profileIssueCodeLabel("conflict-metric")).toBe("Conflicting metrics");
     expect(profileIssueCodeLabel("conflict-value")).toBe("Conflicting values");
     expect(profileIssueCodeLabel("duplicate")).toBe("Possible duplicate");
-    expect(profileIssueCodeLabel("omission")).toBe("Omission");
+    expect(profileIssueCodeLabel("omission")).toBe("Not in your documents");
     expect(profileIssueCodeLabel("new-code")).toBe("New code");
   });
 

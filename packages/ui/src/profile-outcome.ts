@@ -51,6 +51,13 @@ export function isCanonicalCandidateProfileGenerationCancelled(reason: unknown):
   );
 }
 
+/**
+ * What the application answers when a profile was built from other documents than the ones selected
+ * now. Untranslated: it is matched here to say what to do about it.
+ */
+const staleProfileSelectionRefusal =
+  "The selected candidate profile is not bound to the current candidate knowledge selection.";
+
 /** Keep provider and saved issue text path-free and bounded before showing it in the renderer. */
 export function safeCanonicalCandidateProfileFeedback(reason: unknown): string {
   const rawMessage =
@@ -61,6 +68,9 @@ export function safeCanonicalCandidateProfileFeedback(reason: unknown): string {
         : "";
   const message =
     rawMessage === historicalMalformedStreamFailure() ? safeMalformedStreamFailure() : rawMessage;
+  if (message === staleProfileSelectionRefusal) {
+    return t`Your documents changed after this profile was built. Open More options below and choose Rebuild, then finish the review.`;
+  }
   if (
     message === "" ||
     message.length > 240 ||

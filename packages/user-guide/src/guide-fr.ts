@@ -8,8 +8,8 @@ export const frenchHelpGuide: HelpGuide = {
       id: "evidence",
       title: "Ajouter vos éléments de parcours",
       paragraphs: [
-        "Depuis l’accueil, ouvrez Éléments de parcours. Ajoutez un CV ou d’autres documents, collez du texte, ou lancez une conversation pour raconter votre parcours si vous n’avez pas de CV.",
-        "Redakloop lit ce que vous ajoutez et liste les faits trouvés. Ouvrez ensuite Profil professionnel et confirmez ou corrigez chaque fait. Vos CV n’utilisent que les faits que vous gardez.",
+        "Dans le menu, ouvrez Éléments de parcours. Déposez un CV ou d’autres documents sur la page, collez du texte, ou lancez une conversation pour raconter votre parcours si vous n’avez pas de CV.",
+        "Redakloop lit ce que vous ajoutez et liste les faits trouvés. Ouvrez ensuite Profil professionnel, répondez à ce qui est sous À vérifier, corrigez les faits inexacts et choisissez Terminer la relecture. Vos CV n’utilisent que les faits que vous gardez.",
       ],
       keywords: [
         "CV",
@@ -341,7 +341,7 @@ export const frenchHelpGuide: HelpGuide = {
       paragraphs: [
         "Dans Éléments de parcours, sous Options avancées, les sections privées marquent des parties d’un document par leur titre. Toujours autoriser peut être envoyé aux modèles. Envoyer seulement si autorisé reste à l’écart, sauf si votre recherche d’emploi autorise le contenu sensible. Ne jamais envoyer n’atteint jamais un modèle.",
         "Un changement s’applique dès l’exécution suivante. Les pull requests importées démarrent en sensible, et une note de journal d’un projet privé garde ses liens à l’écart des modèles.",
-        "Redakloop filtre aussi chaque texte d’offre, document et note de journal pour y détecter des instructions cachées destinées à un modèle. Un élément signalé est retenu, et une exécution qui en a besoin s’arrête, jusqu’à ce qu’un propriétaire le libère avec un motif. La liste de vos fichiers montre l’état du filtrage de chaque élément.",
+        "Redakloop filtre aussi chaque texte d’offre, document et note de journal pour y détecter des instructions cachées destinées à un modèle. Un élément signalé est retenu, et une exécution qui en a besoin s’arrête, jusqu’à ce qu’un propriétaire le libère avec un motif. La liste Vos documents montre l’état du filtrage de chaque élément.",
       ],
       keywords: [
         "privé",

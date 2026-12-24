@@ -2863,9 +2863,7 @@ export function App({
       active: view.kind === "evidence",
       node: (
         <CareerEvidencePage
-          workspaceTitle={workspaceTitleNode}
           errorMessage={importError}
-          back={pageBack}
           onOpenStep={flowStepHandlers}
           onOpenHome={goHome}
           onOpenSettings={openSettingsScreen}
@@ -2914,9 +2912,7 @@ export function App({
       active: view.kind === "profile",
       node: (
         <CareerProfilePage
-          workspaceTitle={workspaceTitleNode}
           errorMessage={importError}
-          back={pageBack}
           onOpenStep={flowStepHandlers}
           onOpenHome={goHome}
           workflow={profilePanel}

@@ -1,7 +1,7 @@
 import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { RefusalNotice } from "./shared-screens.js";
+import { RefusalNotice, shownByItsScreen } from "./shared-screens.js";
 
 const unusedClient: ApiClient = {
   call: async () => {
@@ -41,5 +41,20 @@ describe("the notice for a refused request", () => {
 
     expect(html).not.toContain("quarantine-refusal");
     expect(html).toContain("Dismiss");
+  });
+});
+
+describe("a refusal its own screen already explains", () => {
+  const conflict = new ApiRequestError(409, "conflict", "The profile no longer matches.");
+
+  it("adds no second notice for a refused profile review", () => {
+    expect(shownByItsScreen(conflict, "profile.review")).toBe(true);
+  });
+
+  it("keeps the notice for other commands and other failures of the same command", () => {
+    expect(shownByItsScreen(conflict, "run.start")).toBe(false);
+    expect(
+      shownByItsScreen(new ApiRequestError(503, "unavailable", "Try later."), "profile.review"),
+    ).toBe(false);
   });
 });

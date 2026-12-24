@@ -1,5 +1,6 @@
 import type { CanonicalCandidateProfileIssueStatus } from "@draft-loop/domain";
 import { t } from "@lingui/core/macro";
+import { useState } from "react";
 /**
  * The issues of a Career profile draft as plain issues to check (#3594), for the Guided and
  * Standard displays. Each point is a sentence with two answers instead of a status list; Show
@@ -47,10 +48,15 @@ export function ProfilePointList({
   ) => void;
 }) {
   const open = issues.filter((issue) => issue.status === "open");
+  // The order is set once, so an answered issue stays where the person answered it.
+  const [order] = useState(() => orderProfilePoints(issues).map((issue) => issue.id));
+  const ordered = [...issues].sort(
+    (left, right) => order.indexOf(left.id) - order.indexOf(right.id),
+  );
   return (
     <>
       <ul className="profile-issue-list">
-        {orderProfilePoints(issues).map((issue) => {
+        {ordered.map((issue) => {
           const facts = describeFacts(issue);
           return (
             <li className="profile-issue profile-point" key={issue.id}>

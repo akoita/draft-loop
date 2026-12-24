@@ -875,8 +875,28 @@ form button[type="submit"]:where(:not(.button)) {
   margin: 0;
 }
 
-.rules select {
-  margin-right: 0.5rem;
+/* One sentence to fill in: what to do, with sections whose heading, matches, this text. */
+.rule-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.rule-form select {
+  width: auto;
+}
+
+.rule-form input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.evidence-card .rules p {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
 }
 
 .muted {
@@ -1553,15 +1573,84 @@ button.small:where(:not(.shared-screens *), .app-menu-host *) {
   }
 }
 
-/* Marks the Career evidence page's extra sections as optional, so the next step stays Career profile. */
+/* Heads the Career evidence page's extra sections; none of them is needed for the next step. */
 .evidence-optional {
-  border-top: 1px dashed currentColor;
-  opacity: 0.85;
-  padding-top: 0.75rem;
+  margin-top: var(--space-3);
+}
+
+.evidence-optional h2 {
+  margin: 0;
+  font-size: var(--text-lg);
 }
 
 .evidence-optional p {
-  margin: 0.25rem 0 0;
+  margin: var(--space-1) 0 0;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+/* The Career evidence page's panels: one size of text, and the files as a plain list. */
+.career-page .host-panel > h2 {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+.career-page .host-panel > p {
+  margin: var(--space-1) 0 0;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+.career-page .host-panel > .button {
+  margin-top: var(--space-3);
+}
+
+.career-page .evidence-documents > h2 {
+  font-size: var(--text-lg);
+}
+
+.career-page .evidence-files {
+  margin: var(--space-3) 0 0;
+}
+
+.career-page .evidence-files li {
+  align-items: center;
+  padding: var(--space-3) 0;
+}
+
+.career-page .evidence-file-name {
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.career-page .evidence-file-meta {
+  font-size: var(--text-xs);
+}
+
+.career-page .evidence-file-checks {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+@media (max-width: 40rem) {
+  .career-page .evidence-file-checks {
+    grid-row: auto;
+    grid-column: 1;
+  }
+}
+
+/* Recorded, the storage permission is a reminder at the end of the page, not a card. */
+.storage-permission:has(.consent-compact) {
+  border: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.storage-permission .consent-compact-row .button {
+  border-color: transparent;
+  color: var(--teal);
+  background: none;
 }
 
 /* The interview preparation guide (#2621): its details form and its folded sections. */

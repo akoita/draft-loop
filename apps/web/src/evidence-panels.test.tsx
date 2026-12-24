@@ -163,7 +163,7 @@ describe("file checks on the Career evidence page", () => {
   it("lists each file with its screening chip", () => {
     const html = fileChecks(false);
 
-    expect(html).toContain("Your files");
+    expect(html).toContain("Your documents");
     expect(html).toContain("sample-career-facts.md");
     expect(html).toContain("Screened: clear");
     expect(html).toContain("sample-notes.md");

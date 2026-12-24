@@ -37,6 +37,11 @@ import {
 } from "./profile-derivation-usage.js";
 import { ProfileFactSuggestions, useProfileFactSuggestions } from "./profile-fact-suggestions.js";
 import {
+  describeReferencedFact,
+  ProvenanceList,
+  safeCanonicalCandidateProfileText,
+} from "./profile-fact-text.js";
+import {
   FactUsageSelect,
   factUsageExplanation,
   type ProfileFactUsageControls,
@@ -61,13 +66,12 @@ import {
   projectCanonicalCandidateProfileOutcome,
   safeCanonicalCandidateProfileFeedback,
 } from "./profile-outcome.js";
-import { ProfilePointList } from "./profile-points.js";
+import { PlainProfileDetails, type ProfileDetailsProps } from "./profile-plain-details.js";
 import {
   humanizeProfileCategory,
   humanizeProfileFieldLabel,
   profileIssueCodeLabel,
   sourceCountLabel,
-  truncateProfileText,
 } from "./profile-presentation.js";
 import { ProfileRebuildCard } from "./profile-rebuild-card.js";
 import { finishProfileReview, projectProfileFinish } from "./profile-review-finish.js";
@@ -91,10 +95,10 @@ import { unnamedProjectsOf } from "./project-names-contract.js";
 import { redakloopDecides } from "./simple-path.js";
 import { useAutoRebuild } from "./simple-path-profile.js";
 
+export { safeCanonicalCandidateProfileText } from "./profile-fact-text.js";
 export { ProfileGenerationAction } from "./profile-status-view.js";
 
 const profileIdPattern = /^[A-Za-z0-9][A-Za-z0-9._-]*$/u;
-const absoluteUrlPattern = /\b(?:https?|ftp):\/\/[^\s<>"']+/giu;
 const generationProgressPollMs = 1000;
 const maximumProfileIdLength = maximumCanonicalCandidateProfileIdLength;
 
@@ -161,11 +165,6 @@ export function candidateProfileApprovalAfterIdChange(
   nextProfileId: string,
 ): boolean {
   return previousProfileId === nextProfileId && approved;
-}
-
-/** Keep URL-looking content out of renderer text except approved-link fact values. */
-export function safeCanonicalCandidateProfileText(value: string, allowUrl = false): string {
-  return allowUrl ? value : value.replace(absoluteUrlPattern, "[link omitted]");
 }
 
 export function groupCanonicalCandidateProfileFacts(
@@ -300,43 +299,6 @@ function latestVersionOf(
   return history.at(-1)?.version ?? record?.version ?? null;
 }
 
-function ProvenanceList({
-  label,
-  references,
-}: {
-  readonly label: string;
-  readonly references: CanonicalCandidateProfileFactResult["provenance"];
-}) {
-  return (
-    <fieldset className="profile-provenance" aria-label={label}>
-      {references.map((reference) => (
-        <dl className="profile-provenance-entry" key={JSON.stringify(reference)}>
-          <div>
-            <dt>{t`Store`}</dt>
-            <dd>{safeCanonicalCandidateProfileText(reference.storeId)}</dd>
-          </div>
-          <div>
-            <dt>{t`CKB`}</dt>
-            <dd>{safeCanonicalCandidateProfileText(reference.knowledgeBaseId)}</dd>
-          </div>
-          <div>
-            <dt>{t`Source`}</dt>
-            <dd>{safeCanonicalCandidateProfileText(reference.sourceId)}</dd>
-          </div>
-          <div>
-            <dt>{t`Version`}</dt>
-            <dd>{safeCanonicalCandidateProfileText(reference.versionId)}</dd>
-          </div>
-          <div>
-            <dt>{t`Kind`}</dt>
-            <dd>{reference.kind}</dd>
-          </div>
-        </dl>
-      ))}
-    </fieldset>
-  );
-}
-
 function ProfileFact({
   fact,
   editable,
@@ -408,13 +370,6 @@ function ProfileFact({
   );
 }
 
-function describeReferencedFact(fact: CanonicalCandidateProfileFactResult | undefined): string {
-  if (fact === undefined) return "unavailable fact";
-  const label = safeCanonicalCandidateProfileText(humanizeProfileFieldLabel(fact.field));
-  const value = safeCanonicalCandidateProfileText(fact.value);
-  return `${truncateProfileText(label)}: ${truncateProfileText(value)}`;
-}
-
 function ProfileIssue({
   issue,
   factsById,
@@ -478,7 +433,19 @@ function focusProfileSection(id: string): void {
   target?.focus();
 }
 
-export function ProfileDetails({
+/**
+ * The loaded version's facts and issues. The simple displays read as a plain list with one Edit
+ * per fact; Show everything keeps every field, status and source open.
+ */
+export function ProfileDetails(props: ProfileDetailsProps) {
+  return useShowEverything() ? (
+    <FullProfileDetails {...props} />
+  ) : (
+    <PlainProfileDetails {...props} />
+  );
+}
+
+function FullProfileDetails({
   record,
   draftFacts,
   draftIssues,
@@ -492,40 +459,19 @@ export function ProfileDetails({
   onSave,
   onFinish,
   listsAccomplishments = false,
-}: {
-  readonly record: CanonicalCandidateProfileRecordResult;
-  readonly draftFacts: readonly CanonicalCandidateProfileFactResult[];
-  readonly draftIssues: readonly CanonicalCandidateProfileIssueResult[];
-  readonly editable: boolean;
-  readonly busy: boolean;
-  /** The version records a failed generation whose cause is shown in the outcome callout. */
-  readonly failureRecorded?: boolean;
-  /** Usage level controls (#2259); absent on a host without them. */
-  readonly usage?: ProfileFactUsageControls | undefined;
-  readonly onFactValueChange: (factId: string, value: string) => void;
-  readonly onRemoveFact: (factId: string) => void;
-  readonly onIssueStatusChange: (
-    issueId: string,
-    status: CanonicalCandidateProfileIssueStatus,
-  ) => void;
-  readonly onSave: () => void;
-  readonly onFinish: () => void;
-  /** The host lists accomplishments, so finishing starts that list too. */
-  readonly listsAccomplishments?: boolean;
-}) {
+}: ProfileDetailsProps) {
   const factGroups = useMemo(() => groupCanonicalCandidateProfileFacts(draftFacts), [draftFacts]);
   const issueGroups = useMemo(
     () => groupCanonicalCandidateProfileIssues(draftIssues),
     [draftIssues],
   );
   const factsById = useMemo(() => new Map(draftFacts.map((fact) => [fact.id, fact])), [draftFacts]);
-  const keepOpenPoints = !useShowEverything();
   const finish = projectProfileFinish({
     record,
     draftFacts,
     draftIssues,
     editable,
-    keepOpenPoints,
+    keepOpenPoints: false,
     listsAccomplishments,
   });
   const [filter, setFilter] = useState("");
@@ -650,31 +596,15 @@ export function ProfileDetails({
           <section className="profile-subsection" aria-labelledby="profile-issues-title">
             <div className="section-heading compact">
               <div>
-                <p className="eyebrow">
-                  {keepOpenPoints ? t`Issues to check` : t`Review blockers`}
-                </p>
+                <p className="eyebrow">{t`Review blockers`}</p>
                 <h3 id="profile-issues-title" tabIndex={-1}>
-                  {keepOpenPoints
-                    ? t`Where your files may disagree`
-                    : t`Issues by severity and status`}
+                  {t`Issues by severity and status`}
                 </h3>
               </div>
               <span className="meta-chip">{draftIssues.length}</span>
             </div>
             {draftIssues.length === 0 ? (
               <p className="profile-empty">{t`No issues are recorded in this version.`}</p>
-            ) : keepOpenPoints ? (
-              <ProfilePointList
-                issues={draftIssues}
-                describeMessage={(issue) => safeCanonicalCandidateProfileText(issue.message)}
-                describeFacts={(issue) =>
-                  issue.factIds
-                    .map((factId) => describeReferencedFact(factsById.get(factId)))
-                    .join("; ")
-                }
-                editable={editable}
-                onIssueStatusChange={onIssueStatusChange}
-              />
             ) : (
               <div className="profile-groups">
                 {[...issueGroups.entries()].map(([severity, byStatus]) => (
@@ -802,6 +732,8 @@ export function ProfileWorkspace({
   providerCompany,
   fixtureMode = false,
 }: ProfileWorkspaceProps) {
+  // Raised by the box at the top; the plain list answers by showing its issues.
+  const [showIssuesRequest, setShowIssuesRequest] = useState(0);
   const [profileId, setProfileId] = useState("");
   const [loadedProfileId, setLoadedProfileId] = useState<string | null>(null);
   const [history, setHistory] = useState<readonly CanonicalCandidateProfileRecordResult[]>([]);
@@ -891,11 +823,12 @@ export function ProfileWorkspace({
     (currentOutcome.retry ||
       currentOutcome.failureReasons.length > 0 ||
       statusMessage !== currentOutcome.message);
-  // The failure or empty callout already says this; do not repeat it in the status region.
+  // The failure or empty callout, or the plain view's "Ready" line, already says this; do not
+  // repeat it in the status region.
   const statusText =
-    outcomeFeedbackShown &&
-    isProfileOutcomeCallout(currentOutcome) &&
-    statusMessage === currentOutcome.message
+    statusMessage === currentOutcome.message &&
+    ((outcomeFeedbackShown && isProfileOutcomeCallout(currentOutcome)) ||
+      (!showEverything && currentOutcome.kind === "reviewed"))
       ? ""
       : statusMessage;
   const selectedThisRecord =
@@ -1466,8 +1399,13 @@ export function ProfileWorkspace({
       onRebuild={() => derive(true)}
     />
   );
-  const openReview = (): void =>
+  const openReview = (): void => {
+    if (!showEverything) {
+      setShowIssuesRequest((current) => current + 1);
+      return;
+    }
     focusProfileSection(status.issueCount > 0 ? "profile-issues-title" : "profile-facts-title");
+  };
   const topFinish =
     record === null || status.primaryAction !== "review"
       ? null
@@ -1481,12 +1419,16 @@ export function ProfileWorkspace({
         });
 
   return (
-    <section className="panel profile-panel" aria-labelledby="canonical-profile-title">
+    <section
+      className={`panel profile-panel${showEverything ? "" : " profile-plain"}`}
+      aria-labelledby="canonical-profile-title"
+    >
       <ProfileStatusSummary
         titleId="canonical-profile-title"
         status={status}
         loading={loading}
-        selected={selectedThisRecord}
+        // The plain view's "Ready" line says the version is in use, so the badge would repeat it.
+        selected={selectedThisRecord && (showEverything || status.kind !== "ready")}
       >
         {loading ? null : sendsFromTop ? (
           status.primaryAction === "update" ? (
@@ -1498,6 +1440,7 @@ export function ProfileWorkspace({
           <ProfileFinishBox
             finish={topFinish}
             busy={busy}
+            issueCount={draftIssues.length}
             onFinish={finish}
             onShowPoints={openReview}
           />
@@ -1558,42 +1501,7 @@ export function ProfileWorkspace({
           disabled={busy || draftFacts !== record.facts || draftIssues !== record.issues}
         />
       )}
-      {record === null ? null : record.status === "reviewed" && !showEverything ? (
-        <DisplayFold className="profile-reviewed-facts">
-          <summary>
-            {t`Facts and issues of this version`}
-            <span className="profile-group-count"> · {factCountLabel(record.facts.length)}</span>
-          </summary>
-          <ProfileDetails
-            key={`${record.profileId}@${record.version}`}
-            record={record}
-            draftFacts={draftFacts}
-            draftIssues={draftIssues}
-            editable={editable}
-            busy={busy}
-            failureRecorded={currentOutcome.kind === "extraction-failure"}
-            usage={factUsage.controls ?? undefined}
-            onFactValueChange={(factId, value) =>
-              setDraftFacts((facts) =>
-                facts.map((fact) => (fact.id === factId ? { ...fact, value } : fact)),
-              )
-            }
-            onRemoveFact={(factId) =>
-              setDraftFacts((facts) => facts.filter((fact) => fact.id !== factId))
-            }
-            onIssueStatusChange={(issueId, nextStatus) =>
-              setDraftIssues((issues) =>
-                issues.map((issue) =>
-                  issue.id === issueId ? { ...issue, status: nextStatus } : issue,
-                ),
-              )
-            }
-            onSave={save}
-            onFinish={finish}
-            listsAccomplishments={listsAccomplishments}
-          />
-        </DisplayFold>
-      ) : (
+      {record === null ? null : (
         <ProfileDetails
           key={`${record.profileId}@${record.version}`}
           record={record}
@@ -1621,6 +1529,7 @@ export function ProfileWorkspace({
           onSave={save}
           onFinish={finish}
           listsAccomplishments={listsAccomplishments}
+          showIssuesRequest={showIssuesRequest}
         />
       )}
       {record === null || capabilities.ledger === undefined ? null : (

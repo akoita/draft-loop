@@ -27,16 +27,25 @@ export interface StoragePermissionPanelProps {
   readonly client: ApiClient;
   /** The record's workspace, which names the model providers; the default pair until read. */
   readonly workspace: ApiSchemas["Workspace"] | undefined;
+  /** Says whether the permission is recorded, once it is read and on each change. */
+  readonly onDone?: ((done: boolean) => void) | undefined;
 }
 
 /**
  * The permission to store the candidate's material, asked above the Career evidence page's card in
- * sign-in mode, where the server refuses uploads without it. Once recorded it reads as one line.
+ * sign-in mode, where the server refuses uploads without it. Once recorded it reads as one line,
+ * which the page shows below the documents.
  */
-export function StoragePermissionPanel({ client, workspace }: StoragePermissionPanelProps) {
+export function StoragePermissionPanel({ client, workspace, onDone }: StoragePermissionPanelProps) {
   return (
-    <section className="panel host-panel">
-      <ConsentStep client={client} kind="material-storage" workspace={workspace} compact />
+    <section className="panel host-panel storage-permission">
+      <ConsentStep
+        client={client}
+        kind="material-storage"
+        workspace={workspace}
+        compact
+        onGranted={onDone}
+      />
     </section>
   );
 }
@@ -70,8 +79,8 @@ export function FileChecksPanel({
 }: FileChecksPanelProps) {
   const files = groups?.flatMap((group) => group.sources) ?? [];
   return (
-    <section className="panel host-panel" aria-labelledby="file-checks-heading">
-      <h2 id="file-checks-heading">{t`Your files`}</h2>
+    <section className="panel host-panel evidence-documents" aria-labelledby="file-checks-heading">
+      <h2 id="file-checks-heading">{t`Your documents`}</h2>
       <p className="muted">{t`Each file is checked for hidden instructions before runs use it. Quarantined files wait until an owner or admin releases them.`}</p>
       {problem === undefined ? null : (
         <p className="problem" role="alert">
@@ -89,7 +98,11 @@ export function FileChecksPanel({
         groups.map(({ base, sources }) =>
           sources.length === 0 ? null : (
             <div key={base.id}>
-              <h3 id={`file-group-${base.id}`}>
+              {/* One base needs no name of its own: the heading above says whose files these are. */}
+              <h3
+                id={`file-group-${base.id}`}
+                className={groups.length === 1 ? "sr-only" : undefined}
+              >
                 {knowledgeBaseDisplayName(base.displayName)}
                 <span className="evidence-file-count">
                   {" · "}
@@ -258,7 +271,7 @@ function DownloadFileButton({
     <>
       <button
         type="button"
-        className="secondary"
+        className="button button-outline"
         disabled={busy}
         onClick={() => {
           setBusy(true);
@@ -299,8 +312,8 @@ export function EvidenceSections({
     <>
       <EvidenceFileChecks client={client} revision={revision} groups={groups} problem={problem} />
       <div className="evidence-optional">
-        <p className="eyebrow">{t`Optional`}</p>
-        <p>{t`Add more evidence at any time. None of the sections below is needed before Career profile.`}</p>
+        <h2>{t`More ways to add evidence`}</h2>
+        <p>{t`Optional. You can use these at any time.`}</p>
       </div>
       <CareerInterviewSection
         client={client}
