@@ -126,13 +126,18 @@ has room for, listed strongest first:
   a kept entry of the same project or role answering one of the same
   requirements. At most two stay per project or role, and twelve in all.
 - **One accomplishment takes one place** (#4020). Entries whose actions share
-  60% of their significant words count as one, and the strongest stays.
+  60% of their significant words count as one, and the strongest stays. For two
+  long wordings, eight shared words and half of the shorter one are enough.
 - **A list of tools** with no stated outcome is never must-include.
 - **Each dated job** shows at least two distinct entries, even when no
   requirement asks for them. Subjects with the same years and employer are one
   job.
 - **A major project**, one with at least six entries, shows its strongest
   measured outcome, even when no requirement asks for it.
+- **The two projects that fit the job best** show one in five of their entries,
+  up to ten, strongest first (#4056). Such a project is a major one that holds a
+  must-include entry (`packages/application/src/cv-selection-depth.ts`).
+- **An entry that only names a job held** takes no place.
 
 When the step fails, the run goes on without a selection. Its record names the
 step that failed and the error's class, never its message (#4032), and the
