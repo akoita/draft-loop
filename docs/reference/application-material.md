@@ -505,7 +505,8 @@ Each application page on the web shows an optional **Prepare** panel after the C
 tools often spot a letter written entirely by a model, and it can count
 against the application. The Cover letter tab therefore opens with **Write the
 letter yourself**, which says so and adds that heavy AI polishing of a letter
-the candidate wrote can be spotted too. The first **Draft cover letter** on an
+the candidate wrote can be spotted too. On Simple and Guided it is one line
+that opens, except when **Full draft** is chosen, where it always shows whole. The first **Draft cover letter** on an
 application asks the candidate to accept that risk; the browser remembers the
 choice for that application. A saved letter that is still the model's text,
 drafted or revised by the critic with no item rewritten, carries **AI draft:
@@ -643,7 +644,8 @@ flowchart LR
 The guide tab asks for the interview: its kind, length, time, format and who
 the candidate meets, by role. **How deep** offers **Essential** and
 **Extensive** with their cost, and marks the one the interview suggests.
-**Topics to cover** offers quick picks and free text; **Notes and what never
+**Topics to cover** offers quick picks and free text, folded on Simple and
+Guided with the number picked in its title; **Notes and what never
 to say** holds notes and the never-say list. A checked research box lets the
 guide research first.
 

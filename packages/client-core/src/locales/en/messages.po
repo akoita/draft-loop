@@ -13902,6 +13902,10 @@ msgid "Write the interview, company, role and market again"
 msgstr "Write the interview, company, role and market again"
 
 #: apps/web/src/cover-letter-risk.tsx
+msgid "Write the letter yourself: recruiters often spot one written by AI."
+msgstr "Write the letter yourself: recruiters often spot one written by AI."
+
+#: apps/web/src/cover-letter-risk.tsx
 msgid "Write the letter yourself."
 msgstr "Write the letter yourself."
 

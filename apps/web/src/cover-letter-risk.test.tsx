@@ -1,3 +1,4 @@
+import { DisplayPreferenceProvider } from "@draft-loop/ui/display-preference";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
@@ -57,6 +58,27 @@ describe("the cover letter risk warning", () => {
       <ApplicationMaterialView {...props} kind="interview-guide" />,
     );
     expect(guide).not.toContain("Write the letter yourself.");
+  });
+
+  it("folds to one line beside the writing kit, and never beside a full draft", () => {
+    const kit = <div>kit</div>;
+    const folded = renderToStaticMarkup(<ApplicationMaterialView {...props} kitScreen={kit} />);
+    expect(folded).toContain(
+      "<summary>Write the letter yourself: recruiters often spot one written by AI.</summary>",
+    );
+    expect(folded).toContain("AI-detection tools often spot a letter written entirely by AI");
+    const full = renderToStaticMarkup(
+      <ApplicationMaterialView {...props} kitScreen={kit} help="full" />,
+    );
+    expect(full).toContain('<div class="cover-letter-risk" role="note">');
+    const everything = renderToStaticMarkup(
+      <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+        <ApplicationMaterialView {...props} kitScreen={kit} />
+      </DisplayPreferenceProvider>,
+    );
+    expect(everything).toContain('<div class="cover-letter-risk" role="note">');
+    expect(everything).toContain("Your CV does not depend on them.");
+    expect(folded).not.toContain("Your CV does not depend on them.");
   });
 
   it("labels a saved letter that is still the model's text", () => {

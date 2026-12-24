@@ -143,6 +143,8 @@ describe("the interview guide in the panel", () => {
     expect(html).toContain("A pay range is given only from a dated source");
     expect(html).toContain("never-say list are never sent");
     expect(html).toContain("Never say, one per line");
+    // On the simple path the topics fold, and the title counts the picks.
+    expect(html).toContain("<summary>Topics to cover (optional) · 1</summary>");
   });
 
   it("reads as folded sections with contents, traps, sources and what was left out", () => {

@@ -36,7 +36,8 @@ review without a draft, or the next step's topic on Home. Elsewhere the first
 section is open. Select a title to open or fold its section. Type in
 **Search the guide** to list only the matching sections, open and best
 first; accents and case do not matter. Close it with **Close**, Escape, or a
-click outside where the browser supports it.
+click outside where the browser supports it. **Open the full guide in a new
+tab** sits under the last section.
 
 The guide follows the screen language: English or French.
 
