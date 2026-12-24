@@ -4448,9 +4448,7 @@ export function ReviewWorkspace({
                 )}
                 {bulkDecisionAvailable && (!calm || shownUnresolvedCount > 1) ? (
                   <fieldset className="finding-bulk-actions">
-                    <legend>
-                      {t`Apply to all`} {shownUnresolvedCount} {t`shown`}
-                    </legend>
+                    <legend>{t`Apply to all ${shownUnresolvedCount} shown`}</legend>
                     {directFindingDecisions.map((decision) => {
                       const targetIds = bulkDecisionTargetsForDecision(
                         state.findings,

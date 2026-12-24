@@ -992,6 +992,10 @@ msgstr "{name} ({role}), about {cost} a draft"
 msgid "{name} ({role}), under US$0.01 a draft"
 msgstr "{name} ({role}), under US$0.01 a draft"
 
+#: packages/ui/src/document-language-name.ts
+msgid "{name} (preview)"
+msgstr "{name} (preview)"
+
 #. placeholder {0}: entry.lines
 #: packages/ui/src/run-requirement-evidence.tsx
 msgid "{name}, lines {0}"
@@ -1024,10 +1028,6 @@ msgstr "{needsAction, plural, one {{counted} · # needs action} other {{counted}
 #: packages/ui/src/run-comparison-facts.ts
 msgid "{notDirectlyComparable}: judged under different coverage instructions"
 msgstr "{notDirectlyComparable}: judged under different coverage instructions"
-
-#: packages/ui/src/career-interview-model.ts
-msgid "{one} Would you like to talk about it, or about something else?"
-msgstr "{one} Would you like to talk about it, or about something else?"
 
 #: packages/ui/src/opportunity-brief-review-model.ts
 msgid "{open, plural, one {Acknowledge or resolve the open issue first.} other {Acknowledge or resolve the # open issues first.}}"
@@ -2045,8 +2045,8 @@ msgid "Apply for future runs"
 msgstr "Apply for future runs"
 
 #: packages/ui/src/review.tsx
-msgid "Apply to all"
-msgstr "Apply to all"
+msgid "Apply to all {shownUnresolvedCount} shown"
+msgstr "Apply to all {shownUnresolvedCount} shown"
 
 #: packages/ui/src/home.tsx
 msgid "Applying for another role? Start a new application. It reuses your career profile and evidence, so you do not generate them again."
@@ -10592,10 +10592,6 @@ msgstr "Showing {0} of {total} matching “{wanted}”"
 msgid "Showing {shown} of {total}"
 msgstr "Showing {shown} of {total}"
 
-#: packages/ui/src/review.tsx
-msgid "shown"
-msgstr "shown"
-
 #: packages/ui/src/run-cv-selection-view.tsx
 msgid "Shows a measured outcome in a listed role, though no requirement asks for it."
 msgstr "Shows a measured outcome in a listed role, though no requirement asks for it."
@@ -13071,10 +13067,6 @@ msgstr "Two pages, centred name, ruled headings and room for full role histories
 msgid "Two pages, left-aligned name, teal headings and dates, justified text."
 msgstr "Two pages, left-aligned name, teal headings and dates, justified text."
 
-#: packages/ui/src/career-interview-model.ts
-msgid "Two things may be worth telling. 1. {one} 2. {two} Would you like to talk about one of them, or about something else?"
-msgstr "Two things may be worth telling. 1. {one} 2. {two} Would you like to talk about one of them, or about something else?"
-
 #: apps/web/src/record-actions.tsx
 msgid "Type {word} to confirm"
 msgstr "Type {word} to confirm"
@@ -13762,6 +13754,10 @@ msgstr "Which fact backs it"
 msgid "Which files to read again"
 msgstr "Which files to read again"
 
+#: packages/ui/src/career-interview-model.ts
+msgid "Which of these would you like to talk about? You can also choose something else."
+msgstr "Which of these would you like to talk about? You can also choose something else."
+
 #: apps/web/src/records.tsx
 msgid "Who can open this candidate's file"
 msgstr "Who can open this candidate's file"
@@ -13885,6 +13881,10 @@ msgstr "Workspace sections"
 #: packages/ui/src/workspace-recovery.tsx
 msgid "Workspace unavailable"
 msgstr "Workspace unavailable"
+
+#: packages/ui/src/career-interview-model.ts
+msgid "Would you like to talk about this, or about something else?"
+msgstr "Would you like to talk about this, or about something else?"
 
 #: packages/ui/src/career-interview-panel.tsx
 msgid "Write"
@@ -14043,7 +14043,7 @@ msgstr "Writing sample {0}"
 msgid "Writing your CV"
 msgstr "Writing your CV"
 
-#. placeholder {0}: documentLanguageLabel(chosenLanguage)
+#. placeholder {0}: documentLanguageName(chosenLanguage)
 #: packages/ui/src/new-application-form.tsx
 msgid "Written in {0}, like the job ad"
 msgstr "Written in {0}, like the job ad"

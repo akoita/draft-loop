@@ -992,6 +992,10 @@ msgstr ""
 msgid "{name} ({role}), under US$0.01 a draft"
 msgstr ""
 
+#: packages/ui/src/document-language-name.ts
+msgid "{name} (preview)"
+msgstr ""
+
 #. placeholder {0}: entry.lines
 #: packages/ui/src/run-requirement-evidence.tsx
 msgid "{name}, lines {0}"
@@ -1023,10 +1027,6 @@ msgstr ""
 
 #: packages/ui/src/run-comparison-facts.ts
 msgid "{notDirectlyComparable}: judged under different coverage instructions"
-msgstr ""
-
-#: packages/ui/src/career-interview-model.ts
-msgid "{one} Would you like to talk about it, or about something else?"
 msgstr ""
 
 #: packages/ui/src/opportunity-brief-review-model.ts
@@ -2045,7 +2045,7 @@ msgid "Apply for future runs"
 msgstr ""
 
 #: packages/ui/src/review.tsx
-msgid "Apply to all"
+msgid "Apply to all {shownUnresolvedCount} shown"
 msgstr ""
 
 #: packages/ui/src/home.tsx
@@ -10591,10 +10591,6 @@ msgstr ""
 msgid "Showing {shown} of {total}"
 msgstr ""
 
-#: packages/ui/src/review.tsx
-msgid "shown"
-msgstr ""
-
 #: packages/ui/src/run-cv-selection-view.tsx
 msgid "Shows a measured outcome in a listed role, though no requirement asks for it."
 msgstr ""
@@ -13070,10 +13066,6 @@ msgstr ""
 msgid "Two pages, left-aligned name, teal headings and dates, justified text."
 msgstr ""
 
-#: packages/ui/src/career-interview-model.ts
-msgid "Two things may be worth telling. 1. {one} 2. {two} Would you like to talk about one of them, or about something else?"
-msgstr ""
-
 #: apps/web/src/record-actions.tsx
 msgid "Type {word} to confirm"
 msgstr ""
@@ -13761,6 +13753,10 @@ msgstr ""
 msgid "Which files to read again"
 msgstr ""
 
+#: packages/ui/src/career-interview-model.ts
+msgid "Which of these would you like to talk about? You can also choose something else."
+msgstr ""
+
 #: apps/web/src/records.tsx
 msgid "Who can open this candidate's file"
 msgstr ""
@@ -13883,6 +13879,10 @@ msgstr ""
 
 #: packages/ui/src/workspace-recovery.tsx
 msgid "Workspace unavailable"
+msgstr ""
+
+#: packages/ui/src/career-interview-model.ts
+msgid "Would you like to talk about this, or about something else?"
 msgstr ""
 
 #: packages/ui/src/career-interview-panel.tsx
@@ -14042,7 +14042,7 @@ msgstr ""
 msgid "Writing your CV"
 msgstr ""
 
-#. placeholder {0}: documentLanguageLabel(chosenLanguage)
+#. placeholder {0}: documentLanguageName(chosenLanguage)
 #: packages/ui/src/new-application-form.tsx
 msgid "Written in {0}, like the job ad"
 msgstr ""

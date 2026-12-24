@@ -11016,14 +11016,24 @@ body:has(.workspace-activity) .review-column > .claims-panel {
 .interview-topics > li {
   position: relative;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: var(--space-2) var(--space-3) var(--space-2) calc(var(--space-3) + 2rem);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-4) var(--space-3) calc(var(--space-4) + 2.25rem);
+}
+
+.interview-proposal {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.interview-proposal .interview-turn {
+  color: var(--text-1);
+  font-size: var(--text-lg);
 }
 
 .interview-topic-number {
   position: absolute;
-  left: var(--space-3);
-  top: var(--space-2);
+  left: var(--space-4);
+  top: var(--space-3);
   display: inline-grid;
   place-items: center;
   width: 1.5rem;
@@ -11103,7 +11113,33 @@ body:has(.workspace-activity) .review-column > .claims-panel {
 }
 
 .interview-chip {
+  border: 1px solid var(--border);
   border-radius: var(--radius-pill);
+  color: var(--text-2);
+  background: none;
+  font-weight: 500;
+}
+
+.interview-footer {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-3);
+}
+
+/* The model's name ends the row; the two ways out come first. */
+@media (min-width: 761px) {
+  .interview-footer > p {
+    margin-inline-start: auto;
+  }
+}
+
+.interview-conflicts {
+  margin: 0;
+  border: 1px solid var(--amber-line);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  background: var(--amber-wash);
+  font-size: var(--text-sm);
+  list-style: none;
 }
 
 .interview-summary-card {
@@ -11111,8 +11147,13 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--teal-line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--surface);
+}
+
+.interview-summary-card > label {
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 .interview-summary-card textarea {
@@ -11120,7 +11161,7 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   resize: vertical;
 }
 
-/* The written interview leads with the latest question (#2402): a serif topic header with the
+/* The written interview leads with the latest question (#2402): a topic header with the
    write / speak switch, interviewer turns as plain text with a ring mark, the question being
    answered one step larger, and one answer bar with the microphone inside it. */
 .interview-conversation {
@@ -11158,7 +11199,6 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   min-width: 0;
   margin: 0;
   color: var(--text-1);
-  font-family: var(--font-serif);
   font-size: var(--text-lg);
   font-weight: 600;
   letter-spacing: normal;
@@ -15466,6 +15506,54 @@ body:has(.app-tab-bar) .unsaved-bar {
 
 .settings-line-text .settings-line-notice {
   color: var(--amber);
+}
+
+/* Connecting an agent: the steps, the permissions as rows and the four hosts as tabs. */
+.agent-setup a {
+  color: var(--teal);
+}
+
+.agent-setup .agent-setup-scopes > label:not(.agent-setup-cap) {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  font-size: var(--text-sm);
+}
+
+.agent-setup .agent-setup-scopes input[type="checkbox"] {
+  flex: none;
+  margin: 0.2rem 0 0;
+}
+
+.agent-setup .agent-setup-hosts {
+  gap: 0 var(--space-4);
+  margin-block: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.agent-setup .agent-setup-hosts > button {
+  min-height: 40px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 0 var(--space-1);
+  color: var(--text-2);
+  background: none;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.agent-setup .agent-setup-hosts > button[aria-selected="true"] {
+  border-bottom-color: var(--teal);
+  color: var(--teal);
+}
+
+.agent-setup .agent-setup-config {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
 }
 
 /* Phones: every control a finger taps gets at least 44px of hit area (#2948). Buttons, selects

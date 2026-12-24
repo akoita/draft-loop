@@ -234,6 +234,7 @@ export function AgentSetup({
             </fieldset>
             <button
               type="button"
+              className="button button-primary"
               disabled={busy || scopes.length === 0 || (startsRuns && monthlyCap === undefined)}
               onClick={() => void create()}
             >
@@ -283,6 +284,7 @@ export function AgentSetup({
           </pre>
           <button
             type="button"
+            className="button button-outline"
             disabled={issued === undefined && holdsToken}
             onClick={() => void copy("configuration", configuration)}
           >
@@ -291,7 +293,11 @@ export function AgentSetup({
           {holdsToken || issued === undefined ? null : (
             <p className="agent-setup-token">
               {t`Token:`} <code>{issued.token}</code>{" "}
-              <button type="button" onClick={() => void copy("token", issued.token)}>
+              <button
+                type="button"
+                className="button button-outline"
+                onClick={() => void copy("token", issued.token)}
+              >
                 {copied === "token" ? t`Copied` : t`Copy token`}
               </button>
             </p>

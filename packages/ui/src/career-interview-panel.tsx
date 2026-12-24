@@ -23,6 +23,7 @@ import {
   careerInterviewTurnText,
   careerInterviewUnavailableNotice,
 } from "./career-interview-model.js";
+import { useShowEverything } from "./display-preference.js";
 import { knowledgeBaseChoice } from "./knowledge-base-choice.js";
 import { SpeechButton } from "./speech-button.js";
 import { appendTranscript, type SpeechInput } from "./speech-to-text.js";
@@ -379,7 +380,7 @@ function Proposal({
             <div className="interview-actions">
               <button
                 type="button"
-                className="button button-primary"
+                className={`button ${index === 0 ? "button-primary" : "button-outline"}`}
                 disabled={busy}
                 onClick={() => void onAction({ action: "accept", topic_key: topic.key })}
               >{t`Talk about this`}</button>
@@ -408,6 +409,7 @@ function Proposal({
         <div className="interview-subject-row">
           <input
             id={`${id}-subject`}
+            type="text"
             value={subject}
             maxLength={300}
             onChange={(event) => setSubject(event.target.value)}
@@ -704,6 +706,8 @@ function SummaryReview({
   readonly onAction: (action: CareerInterviewAction) => Promise<boolean>;
 }) {
   const id = useId();
+  // With one place to keep it there is nothing to choose, so the simple path leaves it out.
+  const showEverything = useShowEverything();
   const [summary, setSummary] = useState(topic.summary ?? "");
   const [chosenBase, setBase] = useState("");
   const base = knowledgeBaseChoice(knowledgeBases, chosenBase);
@@ -752,7 +756,7 @@ function SummaryReview({
           onChange={(event) => setSummary(event.target.value)}
         />
         {conflicts.length === 0 ? null : (
-          <ul aria-label={t`Differences from your record`}>
+          <ul className="interview-conflicts" aria-label={t`Differences from your record`}>
             {conflicts.map((conflict) => (
               <li key={`${conflict.summaryValue}-${conflict.factValue}`}>
                 {t`The summary says`} {conflict.summaryValue}
@@ -764,7 +768,7 @@ function SummaryReview({
         )}
         {first ? (
           <p className="hint">{t`This becomes your first career evidence. You can add documents later.`}</p>
-        ) : (
+        ) : knowledgeBases.length === 1 && !showEverything ? null : (
           <>
             <label htmlFor={`${id}-base`}>{t`Save to`}</label>
             <select

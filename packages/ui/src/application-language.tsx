@@ -1,7 +1,5 @@
 import {
   detectTextLanguage,
-  documentLanguageChoiceLabel,
-  documentLanguageLabel,
   documentLanguages,
   isDocumentLanguage,
 } from "@draft-loop/domain/document-language";
@@ -9,6 +7,7 @@ import { t } from "@lingui/core/macro";
 import { useId, useState } from "react";
 
 import { useShowEverything } from "./display-preference.js";
+import { documentLanguageChoiceName, documentLanguageName } from "./document-language-name.js";
 import { SetupOption } from "./setup-option.js";
 
 /** The select value that keeps the workspace's language. */
@@ -48,7 +47,7 @@ export function DocumentLanguageSelect({ value, disabled, onChange }: DocumentLa
         <option value={workspaceLanguageValue}>{t`Your default language`}</option>
         {documentLanguages.map((language) => (
           <option key={language.code} value={language.code}>
-            {documentLanguageChoiceLabel(language)}
+            {documentLanguageChoiceName(language)}
           </option>
         ))}
       </select>
@@ -64,7 +63,7 @@ export interface JobLanguageProposalProps {
 
 /** Offers the job posting's own language, which the person can take or ignore. */
 export function JobLanguageProposal({ language, disabled, onAccept }: JobLanguageProposalProps) {
-  const label = documentLanguageLabel(language);
+  const label = documentLanguageName(language);
   return (
     <p className="job-language-proposal" role="status">
       {t`This job posting looks ${label}.`}{" "}
@@ -128,7 +127,7 @@ export function ApplicationLanguageControl({
   return (
     <SetupOption
       label={t`Language`}
-      value={language === null ? t`Your default language` : documentLanguageLabel(language)}
+      value={language === null ? t`Your default language` : documentLanguageName(language)}
     >
       {control}
     </SetupOption>

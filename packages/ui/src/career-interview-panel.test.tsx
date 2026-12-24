@@ -18,6 +18,7 @@ import {
   careerInterviewSendsOnKey,
   careerInterviewTopicStatusLabel,
 } from "./career-interview-panel.js";
+import { DisplayPreferenceProvider } from "./display-preference.js";
 
 // Invented topics and answers only.
 const proposedSession: CareerInterviewSessionView = {
@@ -65,8 +66,8 @@ const summarisedSession: CareerInterviewSessionView = {
   ],
 };
 
-function render(overrides: Partial<CareerInterviewPanelProps>): string {
-  const props: CareerInterviewPanelProps = {
+function panelProps(overrides: Partial<CareerInterviewPanelProps>): CareerInterviewPanelProps {
+  return {
     session: undefined,
     proposal: "Your record says nothing between 2016 and 2017. Would you like to talk about it?",
     knowledgeBases: [{ id: "kb-1", name: "Career notes" }],
@@ -75,7 +76,10 @@ function render(overrides: Partial<CareerInterviewPanelProps>): string {
     loadConflicts: async () => [],
     ...overrides,
   };
-  return renderToStaticMarkup(<CareerInterviewPanel {...props} />);
+}
+
+function render(overrides: Partial<CareerInterviewPanelProps>): string {
+  return renderToStaticMarkup(<CareerInterviewPanel {...panelProps(overrides)} />);
 }
 
 describe("CareerInterviewPanel", () => {
@@ -117,7 +121,7 @@ describe("CareerInterviewPanel", () => {
 
   it("offers a proposed topic, a no, and the candidate's own subject", () => {
     const html = render({ session: proposedSession });
-    expect(html).toContain("Would you like to talk about it, or about something else?");
+    expect(html).toContain("Would you like to talk about this, or about something else?");
     expect(html).toContain("Talk about this");
     expect(html).toContain("Not now");
     expect(html).toContain("Or something else you would like to talk about");
@@ -219,10 +223,10 @@ describe("CareerInterviewPanel", () => {
     const topic = proposedSession.topics[0];
     if (topic === undefined) throw new Error("fixture");
     expect(careerInterviewOffer([topic])).toBe(
-      "Your record says nothing between 2016 and 2017. Would you like to talk about it, or about something else?",
+      "Would you like to talk about this, or about something else?",
     );
     expect(careerInterviewOffer([topic, { ...topic, key: "untold-period:2020-2020" }])).toBe(
-      "Two things may be worth telling. 1. Your record says nothing between 2016 and 2017. 2. Your record says nothing about 2020. Would you like to talk about one of them, or about something else?",
+      "Which of these would you like to talk about? You can also choose something else.",
     );
   });
 
@@ -302,12 +306,25 @@ describe("CareerInterviewPanel", () => {
   });
 
   it("shows the summary to edit, where it goes and who may read it", () => {
-    const html = render({ session: summarisedSession });
+    const html = renderToStaticMarkup(
+      <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+        <CareerInterviewPanel {...panelProps({ session: summarisedSession })} />
+      </DisplayPreferenceProvider>,
+    );
     expect(html).toContain("I retrained in 2016.");
     expect(html).toContain("Career notes");
     expect(html).toContain("Sensitive: only with your consent");
     expect(html).toContain("Never share with a model");
     expect(html).toContain("Confirm as evidence");
+    const simple = render({ session: summarisedSession });
+    // One place to keep it: nothing to choose, and the reader choice stays.
+    expect(simple).not.toContain("Save to");
+    expect(simple).toContain("Who may read it");
+    const several = [
+      { id: "kb-1", name: "Career notes" },
+      { id: "kb-2", name: "Old papers" },
+    ];
+    expect(render({ session: summarisedSession, knowledgeBases: several })).toContain("Save to");
   });
 
   it("shows a problem the host reports", () => {

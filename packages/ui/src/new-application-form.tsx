@@ -1,4 +1,3 @@
-import { documentLanguageLabel } from "@draft-loop/domain/document-language";
 import { t } from "@lingui/core/macro";
 import { type RefObject, useRef, useState } from "react";
 import type { ApplicationSummaryView } from "./application-contract.js";
@@ -10,6 +9,7 @@ import {
 } from "./application-language.js";
 import { ChosenForYou } from "./chosen-for-you.js";
 import { useDisplayPreference } from "./display-preference.js";
+import { documentLanguageName } from "./document-language-name.js";
 import {
   emptyNewApplicationDraft,
   type NewApplicationDraft,
@@ -147,7 +147,7 @@ export function NewApplicationFormView({
         />
         {chosenLanguage !== undefined ? (
           <ChosenForYou
-            choices={[t`Written in ${documentLanguageLabel(chosenLanguage)}, like the job ad`]}
+            choices={[t`Written in ${documentLanguageName(chosenLanguage)}, like the job ad`]}
           />
         ) : proposal === undefined ? null : (
           <JobLanguageProposal
@@ -169,7 +169,7 @@ export function NewApplicationFormView({
       ? null
       : languageCode === ""
         ? t`Your default language`
-        : documentLanguageLabel(languageCode),
+        : documentLanguageName(languageCode),
   ]
     .filter((part) => part !== null)
     .join(" · ");
