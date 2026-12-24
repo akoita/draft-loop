@@ -137,7 +137,7 @@ The landing page (`/`), `/about/`, `/guide/` (each with a `fr/` version),
   When the identity provider's host changes, `DRAFT_LOOP_OIDC_PREVIOUS_ISSUERS`
   lists the earlier issuers, comma separated. Sign-in then finds a member under
   an earlier issuer when the current one has none, without claiming invites.
-- **Sample pages.** `/showcase/` holds fictional data and is always `noindex`.
+- **Sample pages.** `/showcase/` shows pictures of the app with fictional data and is always `noindex`.
 - **Compression.** The web build writes a Brotli and a gzip copy beside each
   text asset over 1 KB (`apps/web/scripts/precompress.mjs`); the API sends the
   one the browser accepts. JSON over 1 KB goes out with Brotli (quality 4) or
