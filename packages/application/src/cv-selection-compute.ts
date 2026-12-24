@@ -4,6 +4,7 @@ import type { AccomplishmentLedger } from "@draft-loop/schemas/accomplishment-le
 import type { CvSelection } from "@draft-loop/schemas/cv-selection";
 
 import { selectionBreadthPass } from "./cv-selection-breadth.js";
+import { CvSelectionStepError } from "./cv-selection-failure.js";
 import { gradeSelectionMatches } from "./cv-selection-grade-batches.js";
 import { chooseCvSelection, type SelectionRequirement } from "./cv-selection-tiers.js";
 import { matchRequirementsToLedger } from "./ledger-requirement-match.js";
@@ -86,13 +87,18 @@ export async function computeCvSelection(
   });
   graded = breadth.graded;
   if (breadth.billed !== undefined) billed = addBilledUsage(billed, breadth.billed);
-  const selection = chooseCvSelection({
-    ledger: request.ledger,
-    usableEntryIds: match.usableEntryIds,
-    requirements: request.requirements.map(({ id, priority }) => ({ id, priority })),
-    graded,
-    roleFrame: buildRoleFrame(request.facts),
-    createdAt: request.createdAt,
-  });
+  let selection: CvSelection;
+  try {
+    selection = chooseCvSelection({
+      ledger: request.ledger,
+      usableEntryIds: match.usableEntryIds,
+      requirements: request.requirements.map(({ id, priority }) => ({ id, priority })),
+      graded,
+      roleFrame: buildRoleFrame(request.facts),
+      createdAt: request.createdAt,
+    });
+  } catch (error) {
+    throw new CvSelectionStepError("choosing", error, billed);
+  }
   return billed === undefined ? { selection } : { selection, billed };
 }

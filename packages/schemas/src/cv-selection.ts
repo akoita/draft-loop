@@ -22,6 +22,8 @@ export const cvSelectionSupports = ["supports", "partly-supports"] as const;
  * here made the whole selection step fail on a ledger past it, and the run went on without one.
  */
 export const maximumCvSelectionEntries = maximumAccomplishmentLedgerEntries;
+/** A project with at least this many entries is a major one: its best number has a place (#4020). */
+export const majorProjectEntries = 6;
 const maximumRoles = 60;
 const maximumRequirements = 200;
 const maximumReasonLength = 300;
@@ -67,17 +69,26 @@ export const cvSelectionSchema = z
       }
       roles.add(role.subjectId);
     });
+    const entriesOf = new Map<string, number>();
+    for (const { subjectId } of selection.items) {
+      entriesOf.set(subjectId, (entriesOf.get(subjectId) ?? 0) + 1);
+    }
+    const isMajorProject = (subjectId: string) =>
+      (entriesOf.get(subjectId) ?? 0) >= majorProjectEntries;
     const entries = new Set<string>();
     selection.items.forEach((item, index) => {
       if (entries.has(item.entryId)) {
         context.addIssue({ code: "custom", path: ["items", index], message: "duplicate entry" });
       }
       entries.add(item.entryId);
-      if (item.tier !== "cut" && item.answers.length === 0 && !roles.has(item.subjectId)) {
+      const hasPlace =
+        item.answers.length > 0 || roles.has(item.subjectId) || isMajorProject(item.subjectId);
+      if (item.tier !== "cut" && !hasPlace) {
         context.addIssue({
           code: "custom",
           path: ["items", index],
-          message: "a kept entry answers a requirement or belongs to a listed role",
+          message:
+            "a kept entry answers a requirement or belongs to a listed role or a major project",
         });
       }
     });

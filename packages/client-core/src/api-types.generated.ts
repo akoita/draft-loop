@@ -2057,6 +2057,10 @@ export interface ApiSchemas {
     } | {
       readonly status: "none";
       readonly reason: "no-profile" | "no-requirements" | "no-ledger" | "stale-ledger" | "storage-unavailable" | "failed";
+      readonly failure?: {
+        readonly step: "reading" | "grading" | "choosing";
+        readonly error: string;
+      };
     };
     readonly inputFingerprint?: {
       readonly context: Record<string, never>;

@@ -1,4 +1,5 @@
 import type { AccomplishmentLedgerEntry } from "@draft-loop/schemas/accomplishment-ledger";
+import { majorProjectEntries } from "@draft-loop/schemas/cv-selection";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -9,7 +10,6 @@ import {
   keepProjectOutcomes,
   keepRoleFloor,
   listsToolsOnly,
-  majorProjectEntries,
   projectFloorReason,
   roleFloorReason,
   type SelectionCandidate,
