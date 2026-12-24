@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createCapabilityPort, type NativeBridge } from "./bridge.js";
+import { DisplayPreferenceProvider } from "./display-preference.js";
 import { createFixtureReviewState, type ReviewScreenState } from "./model.js";
 import { ReviewWorkspace } from "./review.js";
 import { normalizeRunEvidenceMode, type RunEvidenceModeView } from "./run-evidence-mode.js";
@@ -29,7 +30,11 @@ function stateWith(evidenceMode?: RunEvidenceModeView | null): ReviewScreenState
 }
 
 function render(state: ReviewScreenState): string {
-  return renderToStaticMarkup(<ReviewWorkspace state={state} onAction={() => undefined} />);
+  return renderToStaticMarkup(
+    <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+      <ReviewWorkspace state={state} onAction={() => undefined} />
+    </DisplayPreferenceProvider>,
+  );
 }
 
 function strip(html: string): string {

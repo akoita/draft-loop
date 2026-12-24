@@ -2681,12 +2681,10 @@ export function App({
                     />
                   ),
                 }),
-            // Back leads the page row, beside the career flow, as on the career pages; the run
-            // header keeps only the application and its run.
+            // Back leads the page; the menu beside it holds the other places, Settings included.
             pageNavigation: (
               <div className="page-toolbar-lead">
                 <WorkspaceBackButton back={pageBack} />
-                <CareerFlowStrip current="applications" onOpen={flowStepHandlers} />
               </div>
             ),
           })}

@@ -34,6 +34,7 @@ import {
 import type { ApprovalSetAside } from "./approval-set-aside-model.js";
 import { countedNouns } from "./counted-nouns.js";
 import { relevanceScope } from "./coverage-kinds.js";
+import { DisplayFold } from "./display-fold.js";
 import { useDisplayPreference } from "./display-preference.js";
 import { formatElapsedDuration } from "./elapsed-duration.js";
 import {
@@ -69,7 +70,7 @@ import {
   revisionDirectionsUnavailableNote,
 } from "./revision-direction.js";
 import type { SendVerdict } from "./send-verdict.js";
-import { redakloopDecides } from "./simple-path.js";
+import { redakloopDecides, takesSimplePath } from "./simple-path.js";
 import { CONSENSUS_READY_REASON, plainStopReason } from "./stop-reason.js";
 import { submitOnEnter } from "./submit-on-enter.js";
 
@@ -311,10 +312,11 @@ export const approvalDetailsId = "approval-details";
 
 /**
  * Whether the docked footer starts folded to its one-line status. An exported run needs nothing
- * more from the reviewer, so on a phone the draft above keeps the screen; every other stage opens.
+ * more from the reviewer and open findings are decided above it, so on a phone the draft keeps the
+ * screen; every other stage opens.
  */
 export function footerStartsCollapsed(kind: FooterBlockerKind): boolean {
-  return kind === "exported";
+  return kind === "exported" || kind === "findings";
 }
 
 /**
@@ -340,6 +342,8 @@ function useFooterCollapsed(
 }
 
 export interface ReviewFooterProps {
+  /** True when the footer leads a stacked page in place, as an approved CV's download does. */
+  readonly inline?: boolean;
   readonly blocker: FooterBlocker;
   readonly readOnly: boolean;
   /** The running, paused or interrupted round shown in place of the buttons, or null. */
@@ -500,6 +504,7 @@ function usePublishedHeight(ref: RefObject<HTMLElement | null>): void {
  * and fixed to the window's bottom edge in the stacked layout.
  */
 export function ReviewFooter({
+  inline = false,
   blocker,
   readOnly,
   runningRound = null,
@@ -519,10 +524,9 @@ export function ReviewFooter({
 }: ReviewFooterProps): JSX.Element {
   const exportPending = exportAction.pendingSeconds !== null;
   // On the simple path Approve also downloads the Modern PDF (#3603).
-  const downloadsOnApprove = redakloopDecides(
-    useDisplayPreference().preference.mode,
-    "export-format",
-  );
+  const { mode } = useDisplayPreference().preference;
+  const downloadsOnApprove = redakloopDecides(mode, "export-format");
+  const formatLabel = exportFormatLabels[exportAction.format];
   // One stage at a time: deciding shows Approve and Request revision with export as one line;
   // once approved, export takes the footer and the decision controls go away.
   const exportStage = blocker.kind === "approved" || blocker.kind === "exported";
@@ -543,11 +547,14 @@ export function ReviewFooter({
     );
   return (
     <section
-      className="gate-action-bar"
+      className={`gate-action-bar${inline ? " gate-action-bar-inline" : ""}`}
       aria-label={t`approval and export`}
       ref={barRef}
-      data-collapsed={collapsed ? "" : undefined}
+      data-collapsed={collapsed && !inline ? "" : undefined}
     >
+      {exportStage && exportAction.downloads === true ? (
+        <h2 className="gate-download-title">{t`Download your CV`}</h2>
+      ) : null}
       {/* Docked on a narrow screen, the toggle folds the footer to this one line so the draft
           above keeps the screen; the two-column desk hides the toggle and ignores the fold. */}
       <div className="gate-bar-head">
@@ -644,7 +651,8 @@ export function ReviewFooter({
               {setAside === null || !setAside.open || approve.disabled ? null : (
                 <ApprovalSetAsideConfirm confirmation={setAside} />
               )}
-              <div className="revision-request">
+              <DisplayFold className="revision-request">
+                <summary>{t`Ask for another version`}</summary>
                 {revision.unavailableReason == null ? (
                   <label className="revision-direction">
                     <span>{t`Directions for the author (optional)`}</span>
@@ -683,7 +691,7 @@ export function ReviewFooter({
                     <kbd>Alt+R</kbd>
                   </button>
                 </div>
-              </div>
+              </DisplayFold>
             </>
           )}
           {exportStage ? (
@@ -707,25 +715,25 @@ export function ReviewFooter({
                   </label>
                 ))}
               </fieldset>
+              <p className="export-template-about">
+                {exportTemplateDescriptions()[exportAction.template]}
+              </p>
+              <fieldset className="export-format" disabled={exportAction.disabled}>
+                <legend className="sr-only">{t`Export format`}</legend>
+                {exportFormats.map((format) => (
+                  <label className="export-format-option" key={format}>
+                    <input
+                      type="radio"
+                      name="export-format"
+                      value={format}
+                      checked={exportAction.format === format}
+                      onChange={() => exportAction.onFormatChange(format)}
+                    />
+                    {exportFormatLabels[format]}
+                  </label>
+                ))}
+              </fieldset>
               <div className="export-action">
-                <label className="export-format">
-                  <span className="sr-only">{t`Export format`}</span>
-                  <select
-                    value={exportAction.format}
-                    disabled={exportAction.disabled}
-                    aria-label={t`Export format`}
-                    onChange={(event) => {
-                      const chosen = exportFormats.find((format) => format === event.target.value);
-                      if (chosen !== undefined) exportAction.onFormatChange(chosen);
-                    }}
-                  >
-                    {exportFormats.map((format) => (
-                      <option key={format} value={format}>
-                        {exportFormatLabels[format]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
                 {exportAction.onPreview === undefined ? null : (
                   <button
                     className="button button-outline"
@@ -755,7 +763,11 @@ export function ReviewFooter({
                     t`Exporting ${exportFormatLabels[exportAction.format]}…`
                   ) : (
                     <>
-                      {exportAction.again ? t`Export again…` : t`Export…`}
+                      {exportAction.downloads === true
+                        ? t`Download ${formatLabel}`
+                        : exportAction.again
+                          ? t`Export again…`
+                          : t`Export…`}
                       <kbd>Alt+E</kbd>
                     </>
                   )}
@@ -781,7 +793,7 @@ export function ReviewFooter({
                 </p>
               )}
             </>
-          ) : (
+          ) : takesSimplePath(mode) ? null : (
             <p className="export-later">
               <strong>{exportAction.downloads === true ? t`Export` : t`Export locally`}</strong>
               <span>{exportAction.pathLabel}</span>

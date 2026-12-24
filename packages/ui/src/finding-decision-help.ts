@@ -34,20 +34,20 @@ export function findingDecisionEffects(
   if (finding.severity === "error") {
     return {
       accepted: revisionAvailable
-        ? "the next revision fixes it; approval stays locked until then"
-        : "no revision left, so approval stays locked",
-      rejected: "the finding is wrong; unblocks approval",
-      overridden: "keep the draft as is, with a reason; unblocks approval",
-      deferred: "decide later; still blocks approval",
+        ? t`the next revision fixes it; approval stays locked until then`
+        : t`no revision left, so approval stays locked`,
+      rejected: t`the finding is wrong; unblocks approval`,
+      overridden: t`keep the draft as is, with a reason; unblocks approval`,
+      deferred: t`decide later; still blocks approval`,
     };
   }
   return {
     accepted: revisionAvailable
-      ? "the next revision fixes it; warnings never block approval"
-      : "no revision left to fix it; warnings never block approval",
-    rejected: "the finding is wrong; the next revision leaves it alone",
-    overridden: "keep the draft as is, with a reason; the next revision leaves it alone",
-    deferred: "decide later; warnings never block approval",
+      ? t`the next revision fixes it; warnings never block approval`
+      : t`no revision left to fix it; warnings never block approval`,
+    rejected: t`the finding is wrong; the next revision leaves it alone`,
+    overridden: t`keep the draft as is, with a reason; the next revision leaves it alone`,
+    deferred: t`decide later; warnings never block approval`,
   };
 }
 

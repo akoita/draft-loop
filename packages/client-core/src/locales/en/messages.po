@@ -354,6 +354,11 @@ msgstr "{0, plural, one {From the job's top requirement.} other {From the job's 
 msgid "{0, plural, one {From your writing kit's # requirement.} other {From your writing kit's # requirements.}}"
 msgstr "{0, plural, one {From your writing kit's # requirement.} other {From your writing kit's # requirements.}}"
 
+#. placeholder {0}: box.count
+#: packages/ui/src/review-end-box.ts
+msgid "{0, plural, one {Look at it} other {Look at them}}"
+msgstr "{0, plural, one {Look at it} other {Look at them}}"
+
 #. placeholder {0}: state.setup.selectedEvidenceChunkCount
 #: packages/ui/src/review.tsx
 msgid "{0, plural, one {No lexical match; using # bounded fallback excerpt from career evidence} other {No lexical match; using # bounded fallback excerpts from career evidence}}"
@@ -796,6 +801,10 @@ msgid "{count} work journal notes wait for your review."
 msgstr "{count} work journal notes wait for your review."
 
 #: packages/ui/src/finding-progress.ts
+msgid "{counted} · {needsAction} open"
+msgstr "{counted} · {needsAction} open"
+
+#: packages/ui/src/finding-progress.ts
 msgid "{counted} · all findings resolved"
 msgstr "{counted} · all findings resolved"
 
@@ -806,6 +815,14 @@ msgstr "{counts} A draft cannot start a run until you review it."
 #: packages/ui/src/start-requirements-model.ts
 msgid "{counts} Runs start from these requirements."
 msgstr "{counts} Runs start from these requirements."
+
+#: packages/ui/src/review-work-tabs.tsx
+msgid "{covered} of {total} covered"
+msgstr "{covered} of {total} covered"
+
+#: packages/ui/src/review-work-tabs.tsx
+msgid "{covered} of {total} covered · {notCovered} not covered"
+msgstr "{covered} of {total} covered · {notCovered} not covered"
 
 #: packages/ui/src/review-run-status.ts
 msgid "{doing} {until} Approval and export open after that."
@@ -972,6 +989,10 @@ msgstr "{name}. Your turn: review the findings, then approve."
 msgid "{needs}{has}. Ask the owner for more credits, or wait for the next period."
 msgstr "{needs}{has}. Ask the owner for more credits, or wait for the next period."
 
+#: packages/ui/src/finding-progress.ts
+msgid "{needsAction, plural, one {{counted} · # needs action} other {{counted} · # need action}}"
+msgstr "{needsAction, plural, one {{counted} · # needs action} other {{counted} · # need action}}"
+
 #: packages/ui/src/run-comparison-facts.ts
 msgid "{notDirectlyComparable}: judged under different coverage instructions"
 msgstr "{notDirectlyComparable}: judged under different coverage instructions"
@@ -1017,6 +1038,10 @@ msgstr "{requirement} (in part)"
 #: packages/ui/src/start-requirements-model.ts
 msgid "{requirements} · {0}"
 msgstr "{requirements} · {0}"
+
+#: packages/ui/src/finding-progress.ts
+msgid "{resolved} of {total} resolved"
+msgstr "{resolved} of {total} resolved"
 
 #: packages/ui/src/profile.tsx
 msgid "{reused, plural, one {Reused # unchanged source; extracted {extracted}.} other {Reused # unchanged sources; extracted {extracted}.}}"
@@ -2133,6 +2158,10 @@ msgstr "Ask an owner or admin to release this file before downloading it."
 #: packages/ui/src/help-ask.tsx
 msgid "Ask another question"
 msgstr "Ask another question"
+
+#: packages/ui/src/review-footer.tsx
+msgid "Ask for another version"
+msgstr "Ask for another version"
 
 #: packages/ui/src/career-interview-model.ts
 msgid "Asked in a job post: {title}"
@@ -3260,6 +3289,10 @@ msgstr "Cover letter or interview"
 msgid "Cover letter writing kit"
 msgstr "Cover letter writing kit"
 
+#: packages/ui/src/review-work-tabs.tsx
+msgid "Coverage · {covered}/{total}"
+msgstr "Coverage · {covered}/{total}"
+
 #: packages/ui/src/start-requirements-model.ts
 msgid "Coverage scoring is less reliable without reviewed requirements."
 msgstr "Coverage scoring is less reliable without reviewed requirements."
@@ -3271,6 +3304,10 @@ msgstr "Coverage verdicts inform you; they never block approval."
 #: packages/ui/src/run-comparison-facts.ts
 msgid "Coverage-judgement instructions"
 msgstr "Coverage-judgement instructions"
+
+#: packages/ui/src/review-work-tabs.tsx
+msgid "Coverage, {covered} of {total} covered"
+msgstr "Coverage, {covered} of {total} covered"
 
 #: packages/ui/src/agent-setup.tsx
 msgid "Create agent token"
@@ -3491,6 +3528,14 @@ msgstr "Decide findings and edit the draft for you when you ask, with a reason; 
 #: packages/ui/src/first-run-question.tsx
 msgid "Decide later"
 msgstr "Decide later"
+
+#: packages/ui/src/finding-decision-help.ts
+msgid "decide later; still blocks approval"
+msgstr "decide later; still blocks approval"
+
+#: packages/ui/src/finding-decision-help.ts
+msgid "decide later; warnings never block approval"
+msgstr "decide later; warnings never block approval"
 
 #: packages/ui/src/work-journal-model.ts
 msgid "Decided"
@@ -3780,6 +3825,10 @@ msgstr "Down"
 msgid "Download"
 msgstr "Download"
 
+#: packages/ui/src/review-footer.tsx
+msgid "Download {formatLabel}"
+msgstr "Download {formatLabel}"
+
 #: packages/ui/src/draft-version-actions.tsx
 msgid "Download as plain text (.txt)"
 msgstr "Download as plain text (.txt)"
@@ -3819,6 +3868,10 @@ msgstr "Download v{version} as Markdown"
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Download Word"
 msgstr "Download Word"
+
+#: packages/ui/src/review-footer.tsx
+msgid "Download your CV"
+msgstr "Download your CV"
 
 #: packages/ui/src/next-step.ts
 msgid "downloaded"
@@ -3886,10 +3939,6 @@ msgstr "Draft new interview questions"
 #: packages/ui/src/profile-outcome.ts
 msgid "Draft profile version {0} is saved and requires human review."
 msgstr "Draft profile version {0} is saved and requires human review."
-
-#: packages/ui/src/review.tsx
-msgid "Draft under review"
-msgstr "Draft under review"
 
 #. placeholder {0}: record.version
 #: packages/ui/src/opportunity-brief-review.tsx
@@ -4574,6 +4623,10 @@ msgstr "Findings"
 msgid "Findings — the queue"
 msgstr "Findings — the queue"
 
+#: packages/ui/src/review-work-tabs.tsx
+msgid "Findings · {needsAction}"
+msgstr "Findings · {needsAction}"
+
 #: packages/ui/src/review.tsx
 msgid "Findings in the draft margin"
 msgstr "Findings in the draft margin"
@@ -4581,6 +4634,10 @@ msgstr "Findings in the draft margin"
 #: packages/ui/src/review.tsx
 msgid "Findings queue"
 msgstr "Findings queue"
+
+#: packages/ui/src/review-work-tabs.tsx
+msgid "Findings, {needsAction} need action"
+msgstr "Findings, {needsAction} need action"
 
 #: packages/ui/src/profile-review-finish.ts
 msgid "Finish and list my accomplishments"
@@ -5604,6 +5661,10 @@ msgstr "Keep it"
 msgid "Keep my email address to invite me to the Redakloop beta. It is deleted once I am invited, or after six months."
 msgstr "Keep my email address to invite me to the Redakloop beta. It is deleted once I am invited, or after six months."
 
+#: packages/ui/src/review-end-box.ts
+msgid "Keep or change each point the reviewer flagged in your CV, then approve."
+msgstr "Keep or change each point the reviewer flagged in your CV, then approve."
+
 #: apps/web/src/private-sections.tsx
 msgid "Keep parts of your documents, such as Salary or Health, away from the models. Mark Markdown sections by their heading. Never-send sections never reach a model; only-if-allowed sections stay out unless the workspace allows sensitive material."
 msgstr "Keep parts of your documents, such as Salary or Health, away from the models. Mark Markdown sections by their heading. Never-send sections never reach a model; only-if-allowed sections stay out unless the workspace allows sensitive material."
@@ -5615,6 +5676,14 @@ msgstr "Keep talking to go on, or press Done speaking."
 #: packages/ui/src/application-steps.tsx
 msgid "Keep the current job description"
 msgstr "Keep the current job description"
+
+#: packages/ui/src/finding-decision-help.ts
+msgid "keep the draft as is, with a reason; the next revision leaves it alone"
+msgstr "keep the draft as is, with a reason; the next revision leaves it alone"
+
+#: packages/ui/src/finding-decision-help.ts
+msgid "keep the draft as is, with a reason; unblocks approval"
+msgstr "keep the draft as is, with a reason; unblocks approval"
 
 #: apps/web/src/sensitivity-model.ts
 msgid "Keep the heading text to 200 characters or fewer."
@@ -5972,10 +6041,6 @@ msgstr "Long or pasted job pages can be split into reviewable requirements with 
 msgid "Look at the issues"
 msgstr "Look at the issues"
 
-#: packages/ui/src/review-end-box.ts
-msgid "Look at them"
-msgstr "Look at them"
-
 #: packages/ui/src/profile-ledger.tsx
 msgid "Look for more accomplishments"
 msgstr "Look for more accomplishments"
@@ -6244,6 +6309,10 @@ msgstr "model id"
 msgid "Model pair for this application"
 msgstr "Model pair for this application"
 
+#: packages/ui/src/review-status.tsx
+msgid "Model problem"
+msgstr "Model problem"
+
 #: packages/ui/src/model-profile-picker.tsx
 msgid "Model profiles for new runs"
 msgstr "Model profiles for new runs"
@@ -6459,6 +6528,10 @@ msgstr "Needs review: {0}"
 #: packages/client-core/src/home-list-model.ts
 msgid "Needs you"
 msgstr "Needs you"
+
+#: packages/ui/src/review-status.tsx
+msgid "Needs your OK"
+msgstr "Needs your OK"
 
 #: packages/ui/src/run-comparison-facts.ts
 msgid "Neither run used a career profile version"
@@ -6997,6 +7070,14 @@ msgid "No revision left"
 msgstr "No revision left"
 
 #: packages/ui/src/finding-decision-help.ts
+msgid "no revision left to fix it; warnings never block approval"
+msgstr "no revision left to fix it; warnings never block approval"
+
+#: packages/ui/src/finding-decision-help.ts
+msgid "no revision left, so approval stays locked"
+msgstr "no revision left, so approval stays locked"
+
+#: packages/ui/src/finding-decision-help.ts
 msgid "No revision left: Accept all skips blocking findings; use Reject or Override for them."
 msgstr "No revision left: Accept all skips blocking findings; use Reject or Override for them."
 
@@ -7303,6 +7384,10 @@ msgstr "Nothing left to settle from this check."
 #: packages/ui/src/review-end-box.ts
 msgid "Nothing more runs or is spent. Its last checked version can still be approved: bring it back, start a new review, or leave it as it is."
 msgstr "Nothing more runs or is spent. Its last checked version can still be approved: bring it back, start a new review, or leave it as it is."
+
+#: packages/ui/src/finding-progress.ts
+msgid "Nothing to decide."
+msgstr "Nothing to decide."
 
 #: packages/ui/src/start-requirements-model.ts
 msgid "Nothing was found to review. Extract again, or paste the job text into the application instead."
@@ -7907,6 +7992,10 @@ msgstr "Pause for now"
 #: packages/ui/src/career-interview-live.tsx
 msgid "Pause when you are done, or press Done speaking."
 msgstr "Pause when you are done, or press Done speaking."
+
+#: packages/ui/src/review-status.tsx
+msgid "Paused"
+msgstr "Paused"
 
 #: packages/ui/src/stop-reason.ts
 msgid "Paused: autopilot found a conflict only you can settle — a disputed claim or a factuality finding"
@@ -10683,6 +10772,7 @@ msgid "Stop these notifications"
 msgstr "Stop these notifications"
 
 #: packages/ui/src/next-step.ts
+#: packages/ui/src/review-status.tsx
 msgid "Stopped"
 msgstr "Stopped"
 
@@ -11349,6 +11439,14 @@ msgstr "The final CV checks fail only on the left-out content you set aside. App
 msgid "The finding decisions could not be completed."
 msgstr "The finding decisions could not be completed."
 
+#: packages/ui/src/finding-decision-help.ts
+msgid "the finding is wrong; the next revision leaves it alone"
+msgstr "the finding is wrong; the next revision leaves it alone"
+
+#: packages/ui/src/finding-decision-help.ts
+msgid "the finding is wrong; unblocks approval"
+msgstr "the finding is wrong; unblocks approval"
+
 #: packages/ui/src/findings-report-download.tsx
 msgid "The findings, decisions and coverage as they stand now, without the draft's text. The zip adds every draft version, marked as not approved."
 msgstr "The findings, decisions and coverage as they stand now, without the draft's text. The zip adds every draft version, marked as not approved."
@@ -11608,6 +11706,14 @@ msgstr "The names your documents give were already suggested. No new name was fo
 msgid "The newest version was never checked"
 msgstr "The newest version was never checked"
 
+#: packages/ui/src/finding-decision-help.ts
+msgid "the next revision fixes it; approval stays locked until then"
+msgstr "the next revision fixes it; approval stays locked until then"
+
+#: packages/ui/src/finding-decision-help.ts
+msgid "the next revision fixes it; warnings never block approval"
+msgstr "the next revision fixes it; warnings never block approval"
+
 #: packages/ui/src/work-journal-intake.tsx
 msgid "The note already waiting stays for review."
 msgstr "The note already waiting stays for review."
@@ -11834,14 +11940,6 @@ msgstr "The reviewed profile catalog payload is invalid."
 #: packages/ui/src/review.tsx
 msgid "The reviewed version failed the final CV checks. Approving makes a new version with your edits and checks it again; a check that still fails then needs a recorded reason."
 msgstr "The reviewed version failed the final CV checks. Approving makes a new version with your edits and checks it again; a check that still fails then needs a recorded reason."
-
-#: packages/ui/src/review-end-box.ts
-msgid "The reviewer flagged them in your CV. Keep or change each one, then approve."
-msgstr "The reviewer flagged them in your CV. Keep or change each one, then approve."
-
-#: packages/ui/src/review-end-box.ts
-msgid "The reviewer flagged them in your CV. This review can't revise any more, so keep each one as it is to approve, or start a new review to change them."
-msgstr "The reviewer flagged them in your CV. This review can't revise any more, so keep each one as it is to approve, or start a new review to change them."
 
 #: apps/web/src/interview-guide-model.ts
 msgid "the role"
@@ -12358,6 +12456,10 @@ msgstr "This recovery is not available on the hosted service yet. Stop the run a
 #: apps/mobile/src/sign-in-flow.ts
 msgid "This Redakloop server does not offer sign-in from the phone app. Use the web app instead."
 msgstr "This Redakloop server does not offer sign-in from the phone app. Use the web app instead."
+
+#: packages/ui/src/review-end-box.ts
+msgid "This review can't revise any more, so keep each point as it is to approve, or start a new review to change it."
+msgstr "This review can't revise any more, so keep each point as it is to approve, or start a new review to change it."
 
 #: packages/ui/src/review-footer.tsx
 msgid "This review has ended. Start a new review from Run details to revise again."

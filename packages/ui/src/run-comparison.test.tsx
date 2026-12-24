@@ -243,7 +243,9 @@ describe("the review while comparing", () => {
 
   it("hides the side panel and the open run's banners, keeping the footer", () => {
     const html = render(loaded);
-    expect(html).toMatch(/<main class="app-shell app-shell-resizable app-shell-comparing"/u);
+    expect(html).toMatch(
+      /<main class="app-shell app-shell-resizable review-calm app-shell-comparing"/u,
+    );
     expect(html).toContain('<div class="side-scroll" hidden="">');
     expect(html).toMatch(/<section hidden=""[^>]*class="validation-banner/u);
     expect(html).toContain('aria-label="approval and export"');
@@ -265,7 +267,7 @@ describe("the review while comparing", () => {
     expect(html).not.toContain('aria-label="Run comparison"');
     expect(html).not.toContain(comparingRunsNotice());
     expect(html).not.toMatch(/<section hidden=""[^>]*class="review-column"/u);
-    expect(html).toMatch(/<main class="app-shell app-shell-resizable"/u);
+    expect(html).toMatch(/<main class="app-shell app-shell-resizable review-calm"/u);
     expect(html).toContain('<div class="side-scroll">');
     expect(html).toMatch(/<section class="validation-banner/u);
   });

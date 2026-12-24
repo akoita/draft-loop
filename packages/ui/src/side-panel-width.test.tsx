@@ -151,7 +151,7 @@ describe("side panel width", () => {
     const html = renderToStaticMarkup(
       <ReviewWorkspace state={createFixtureReviewState()} onAction={() => undefined} />,
     );
-    expect(html).toContain('class="app-shell app-shell-resizable"');
+    expect(html).toContain('class="app-shell app-shell-resizable review-calm"');
     expect(html).not.toContain("--side-panel-width");
     expect(html).toContain('aria-label="Resize side panel"');
     expect(html).toContain(`aria-valuenow="${defaultSidePanelWidth}"`);
@@ -210,7 +210,9 @@ describe("folding the side panel away (#1939)", () => {
     const html = renderToStaticMarkup(
       <ReviewWorkspace state={createFixtureReviewState()} onAction={() => undefined} />,
     );
-    expect(html).toContain('class="app-shell app-shell-resizable app-shell-side-collapsed"');
+    expect(html).toContain(
+      'class="app-shell app-shell-resizable review-calm app-shell-side-collapsed"',
+    );
     expect(html).toContain('aria-label="Show side panel"');
   });
 

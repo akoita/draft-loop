@@ -136,8 +136,8 @@ export function coverageCollapsedSummary(coverage: ReviewCoverageView): string {
   const tallies = coverageKindTallies(coverage);
   if (tallies !== null) return coverageKindsSummary(tallies);
   return notCovered === 0
-    ? `${covered} of ${total} covered`
-    : `${covered} of ${total} covered · ${notCovered} not covered`;
+    ? t`${covered} of ${total} covered`
+    : t`${covered} of ${total} covered · ${notCovered} not covered`;
 }
 
 /** A tab's short visible text, and the full wording screen readers hear instead. */
@@ -151,8 +151,8 @@ export interface ReviewWorkTabLabel {
 export function findingsTabLabel(needsAction: number): ReviewWorkTabLabel {
   return {
     id: "findings",
-    label: `Findings · ${needsAction}`,
-    ariaLabel: `Findings, ${needsAction} need action`,
+    label: t`Findings · ${needsAction}`,
+    ariaLabel: t`Findings, ${needsAction} need action`,
   };
 }
 
@@ -173,8 +173,8 @@ export function coverageTabLabel(coverage: ReviewCoverageView): ReviewWorkTabLab
   const { covered, total } = coverageTally(coverage);
   return {
     id: "coverage",
-    label: `Coverage · ${covered}/${total}`,
-    ariaLabel: `Coverage, ${covered} of ${total} covered`,
+    label: t`Coverage · ${covered}/${total}`,
+    ariaLabel: t`Coverage, ${covered} of ${total} covered`,
   };
 }
 
@@ -318,7 +318,8 @@ export function ReviewWorkTabs({
   selected,
   onSelect,
 }: {
-  readonly next: string;
+  /** Null when the page already says it, as the What now box does. */
+  readonly next: string | null;
   /** Go to the place the next step happens; null keeps the line plain text. */
   readonly onNext?: (() => void) | null;
   readonly tabs: readonly ReviewWorkTabLabel[];
@@ -345,15 +346,17 @@ export function ReviewWorkTabs({
 
   return (
     <div className="review-work">
-      <p className="next-step-line">
-        {onNext === null ? (
-          next
-        ) : (
-          <button className="next-step-action" type="button" onClick={onNext}>
-            {next}
-          </button>
-        )}
-      </p>
+      {next === null ? null : (
+        <p className="next-step-line">
+          {onNext === null ? (
+            next
+          ) : (
+            <button className="next-step-action" type="button" onClick={onNext}>
+              {next}
+            </button>
+          )}
+        </p>
+      )}
       {tabs.length < 2 ? null : (
         <div className="review-work-tablist" role="tablist" aria-label={t`Review work`}>
           {tabs.map((tab, index) => {

@@ -321,19 +321,21 @@ describe("desktop trust-centered review", () => {
       />,
     );
     const activeFallbackHtml = renderToStaticMarkup(
-      <ReviewWorkspace
-        state={{
-          ...createFixtureReviewState(),
-          setup: {
-            ...createFixtureReviewState().setup,
-            retrievalStatus: "fallback",
-            indexedEvidenceChunkCount: 3,
-            selectedEvidenceChunkCount: 2,
-            selectedEvidenceSourceCount: 1,
-          },
-        }}
-        onAction={() => undefined}
-      />,
+      <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+        <ReviewWorkspace
+          state={{
+            ...createFixtureReviewState(),
+            setup: {
+              ...createFixtureReviewState().setup,
+              retrievalStatus: "fallback",
+              indexedEvidenceChunkCount: 3,
+              selectedEvidenceChunkCount: 2,
+              selectedEvidenceSourceCount: 1,
+            },
+          }}
+          onAction={() => undefined}
+        />
+      </DisplayPreferenceProvider>,
     );
 
     expect(collectingHtml).not.toContain("Evidence will be indexed when the review starts");
@@ -389,7 +391,11 @@ describe("desktop trust-centered review", () => {
 
   it("makes paused progress, provider exposure, and unresolved findings visible", () => {
     const state = createFixtureReviewState();
-    const html = renderToStaticMarkup(<ReviewWorkspace state={state} onAction={() => undefined} />);
+    const html = renderToStaticMarkup(
+      <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+        <ReviewWorkspace state={state} onAction={() => undefined} />
+      </DisplayPreferenceProvider>,
+    );
 
     expect(html).toContain("paused");
     expect(html).toContain("Local only");
@@ -757,13 +763,15 @@ describe("desktop trust-centered review", () => {
 
   it("reports and disables a bulk decision while it is being saved", () => {
     const html = renderToStaticMarkup(
-      <ReviewWorkspace
-        state={createFixtureReviewState()}
-        onAction={() => undefined}
-        onBulkFindingDecision={() => undefined}
-        pendingBulkFindingCount={2}
-        pendingReviewAction={{ action: "finding-decision", elapsedSeconds: 3 }}
-      />,
+      <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+        <ReviewWorkspace
+          state={createFixtureReviewState()}
+          onAction={() => undefined}
+          onBulkFindingDecision={() => undefined}
+          pendingBulkFindingCount={2}
+          pendingReviewAction={{ action: "finding-decision", elapsedSeconds: 3 }}
+        />
+      </DisplayPreferenceProvider>,
     );
 
     expect(html).toContain("Saving 2 finding decisions… Elapsed 3 s.");
@@ -970,7 +978,9 @@ describe("desktop trust-centered review", () => {
     const readable = { ...exported, exportPath: "exports/run-demo-1.md" };
     expect(canExportReview(readable, null)).toBe(true);
     const readableHtml = renderToStaticMarkup(
-      <ReviewWorkspace state={readable} onAction={() => undefined} />,
+      <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+        <ReviewWorkspace state={readable} onAction={() => undefined} />
+      </DisplayPreferenceProvider>,
     );
     expect(readableHtml).toMatch(exportAgainButton);
     // The status line names the file, so the export section doesn't repeat it.
@@ -981,7 +991,9 @@ describe("desktop trust-centered review", () => {
     const missing = { ...exported, exportPath: null };
     expect(canExportReview(missing, null)).toBe(true);
     const missingHtml = renderToStaticMarkup(
-      <ReviewWorkspace state={missing} onAction={() => undefined} />,
+      <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+        <ReviewWorkspace state={missing} onAction={() => undefined} />
+      </DisplayPreferenceProvider>,
     );
     expect(missingHtml).toMatch(exportAgainButton);
     expect(missingHtml).toContain(

@@ -341,9 +341,9 @@ describe("ReviewFooter", () => {
     expect(approved).toContain('class="gate-blocker gate-blocker-safe"');
     expect(approved).toContain(">Approved · ready to export</p>");
     expect(approved).toMatch(/title="Export as Markdown \(Alt\+E\)">Export…<kbd>/u);
-    expect(approved).toContain('aria-label="Export format"');
-    expect(approved).toContain('<option value="docx">DOCX</option>');
-    expect(approved).toContain('<option value="pdf">PDF</option>');
+    expect(approved).toContain('<legend class="sr-only">Export format</legend>');
+    expect(approved).toContain('name="export-format" value="docx"/>DOCX');
+    expect(approved).toContain('name="export-format" value="pdf"/>PDF');
 
     const exported = render({
       blocker: { kind: "exported", text: "Exported to /tmp/cv.md", tone: "safe" },
@@ -383,7 +383,7 @@ describe("ReviewFooter", () => {
     expect(approved).not.toContain("data-collapsed");
     expect(approved).toContain('aria-expanded="true"');
     expect(approved).toContain('aria-label="Hide approval and export controls"');
-    expect(footerStartsCollapsed("findings")).toBe(false);
+    expect(footerStartsCollapsed("findings")).toBe(true);
   });
 
   it("names the chosen format and shows an estimated-length note after an export", () => {
@@ -402,7 +402,7 @@ describe("ReviewFooter", () => {
         onExport: noop,
       },
     });
-    expect(html).toContain('<option value="docx" selected="">DOCX</option>');
+    expect(html).toContain('name="export-format" checked="" value="docx"/>DOCX');
     expect(html).toContain("<legend>Template</legend>");
     expect(html).toContain('name="export-template" checked="" value="classic"');
     expect(html).toContain("<strong>Compact</strong>");
@@ -416,7 +416,8 @@ describe("ReviewFooter", () => {
       recovery: { round: 2, disabled: false, onRecover: noop },
     });
     expect(html).toContain(">Return to reviewed Round 2</button>");
-    expect(html).toContain('<p class="export-later">');
+    expect(html).toContain("<summary>Ask for another version</summary>");
+    expect(html).not.toContain('class="export-later"');
   });
 
   it("reports a pending export once approved", () => {
@@ -461,7 +462,8 @@ describe("ReviewFooter", () => {
 
     expect(pending).toContain("The file downloads when it is ready.");
     expect(pending).not.toContain("Save As");
-    expect(later).toContain("<strong>Export</strong>");
+    expect(pending).toContain("Download your CV</h2>");
+    expect(later).not.toContain("Download your CV");
     expect(later).not.toContain("Export locally");
   });
 
@@ -480,7 +482,9 @@ describe("the review footer in the workspace", () => {
     );
     expect(html).not.toContain("approval-panel");
     expect(html).not.toContain("Human approval gate");
-    expect(html).toContain('<section class="gate-action-bar" aria-label="approval and export">');
+    expect(html).toContain(
+      '<section class="gate-action-bar" aria-label="approval and export" data-collapsed="">',
+    );
     expect(html).toContain(
       ">1 blocking finding needs a decision · No revision left: use Reject or Override</p>",
     );
