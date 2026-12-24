@@ -16,6 +16,8 @@ export interface StartChecklistViewProps {
   readonly readOnly?: boolean;
   readonly isActionDisabled?: (id: StartActionId) => boolean;
   readonly onAction: (id: StartActionId) => void;
+  /** Lists only what still needs the person, and shows nothing once the review can start. */
+  readonly unmetOnly?: boolean;
 }
 
 function statusText(condition: StartCondition): string {
@@ -31,10 +33,19 @@ export function StartChecklistView({
   readOnly = false,
   isActionDisabled,
   onAction,
+  unmetOnly = false,
 }: StartChecklistViewProps) {
   const titleId = `${id}-title`;
   const first = firstUnmetStartCondition(conditions);
   const blocked = first !== null;
+  const listed = unmetOnly ? conditions.filter(shownUnmet) : conditions;
+  if (unmetOnly && listed.length === 0 && !errorMessage) {
+    return (
+      <p className="sr-only" id={id} role="status">
+        {t`Ready to start the review.`}
+      </p>
+    );
+  }
   return (
     <section
       className={`start-checklist${blocked ? " start-checklist-blocked" : ""}`}
@@ -52,8 +63,8 @@ export function StartChecklistView({
           <p>{errorMessage}</p>
         </div>
       ) : null}
-      <ul aria-labelledby={titleId}>
-        {conditions.map((condition) => {
+      <ul aria-labelledby={titleId} hidden={listed.length === 0}>
+        {listed.map((condition) => {
           // A not-done row that leaves the start to the host still reads as not done.
           const tone = condition.done ? "done" : shownUnmet(condition) ? "todo" : "at-start";
           const action = readOnly ? null : condition.action;

@@ -3,6 +3,7 @@ import { t } from "@lingui/core/macro";
 import { useState } from "react";
 import type { ApplicationModelProfilesView } from "./application-contract.js";
 import type { ModelProfileSupportResult } from "./bridge.js";
+import { useShowEverything } from "./display-preference.js";
 import type { ProviderTransmissionIdentity, ReviewScreenState } from "./model.js";
 import { ModelPresetCards } from "./model-preset-cards.js";
 import {
@@ -13,6 +14,7 @@ import {
   withModelProfileLevels,
 } from "./model-profile-picker-state.js";
 import { modelDisplayName, presetDisplayName } from "./model-profile-presentation.js";
+import { SetupOption } from "./setup-option.js";
 
 /** The choice that keeps the workspace's pair for the application. */
 export const workspacePairValue = "workspace";
@@ -110,13 +112,9 @@ export function ApplicationModelPairChoice({
 }: ApplicationModelPairChoiceProps) {
   const checked = applicationPairValue(pair);
   const locked = saving || disabled;
-  return (
-    <details className="flow-model-pair" open={pair !== null}>
-      <summary>
-        {pair === null
-          ? t`Use a different model pair for this application`
-          : t`This application uses its own model pair`}
-      </summary>
+  const showEverything = useShowEverything();
+  const choice = (
+    <>
       <p className="subtle">{t`Other applications keep your default pair. A run records the pair it used, so changing it later does not change past reviews.`}</p>
       <ModelPresetCards
         groupName="application-model-pair"
@@ -140,7 +138,7 @@ export function ApplicationModelPairChoice({
               {modelDisplayName(workspace.author.model)} {t`writes ·`}{" "}
               {modelDisplayName(workspace.critic.model)} {t`reviews`}
             </span>
-            <span className="model-preset-card-meta">{t`The pair set on Home. Default.`}</span>
+            <span className="model-preset-card-meta">{t`The pair chosen in Settings. Default.`}</span>
           </label>
         }
         onSelect={(value) => {
@@ -154,6 +152,30 @@ export function ApplicationModelPairChoice({
           {errorMessage}
         </p>
       )}
+    </>
+  );
+  if (!showEverything) {
+    return (
+      <SetupOption
+        label={t`Writer and reviewer`}
+        value={
+          pair === null
+            ? t`${modelDisplayName(workspace.author.model)} writes, ${modelDisplayName(workspace.critic.model)} reviews`
+            : applicationPairLabel(pair)
+        }
+      >
+        {choice}
+      </SetupOption>
+    );
+  }
+  return (
+    <details className="flow-model-pair" open={pair !== null}>
+      <summary>
+        {pair === null
+          ? t`Use a different model pair for this application`
+          : t`This application uses its own model pair`}
+      </summary>
+      {choice}
     </details>
   );
 }

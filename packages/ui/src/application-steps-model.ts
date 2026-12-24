@@ -40,6 +40,13 @@ const titles = (): Readonly<Record<ApplicationStepId, string>> => ({
   review: t`Review`,
 });
 
+/** The steps' names on the simple path, each as the person would say it. */
+export const plainStepTitles = (): Readonly<Record<ApplicationStepId, string>> => ({
+  job: t`The job`,
+  profile: t`Your profile`,
+  review: t`Write my CV`,
+});
+
 function unmetDetail(condition: StartCondition): string {
   return condition.detail ?? condition.label;
 }

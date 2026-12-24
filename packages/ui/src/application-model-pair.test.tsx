@@ -1,4 +1,5 @@
-import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactNode } from "react";
+import { renderToStaticMarkup as renderPlain } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import {
   ApplicationModelPairChoice,
@@ -11,7 +12,17 @@ import {
   workspacePairValue,
   workspaceScopedState,
 } from "./application-model-pair.js";
+import { DisplayPreferenceProvider } from "./display-preference.js";
 import { createFixtureReviewState } from "./model.js";
+
+/** The screen as Show everything shows it; the simple path's own tests render it plainly. */
+function renderToStaticMarkup(node: ReactNode): string {
+  return renderPlain(
+    <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+      {node}
+    </DisplayPreferenceProvider>,
+  );
+}
 
 const standard = {
   author: { id: "standard-anthropic-author", version: 2 },

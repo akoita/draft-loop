@@ -514,6 +514,12 @@ msgstr "{0} responsibilities"
 msgid "{0} writes, {1} checks"
 msgstr "{0} writes, {1} checks"
 
+#. placeholder {0}: modelDisplayName(workspace.author.model)
+#. placeholder {1}: modelDisplayName(workspace.critic.model)
+#: packages/ui/src/application-model-pair.tsx
+msgid "{0} writes, {1} reviews"
+msgstr "{0} writes, {1} reviews"
+
 #. placeholder {0}: countedNouns.requirement(latest.requirementCount)
 #. placeholder {1}: latest.criticalCount
 #: packages/ui/src/start-requirements-model.ts
@@ -1058,6 +1064,10 @@ msgstr "{resolved} of {total} resolved"
 msgid "{reused, plural, one {Reused # unchanged source; extracted {extracted}.} other {Reused # unchanged sources; extracted {extracted}.}}"
 msgstr "{reused, plural, one {Reused # unchanged source; extracted {extracted}.} other {Reused # unchanged sources; extracted {extracted}.}}"
 
+#: packages/ui/src/writing-progress-model.ts
+msgid "{reviewer} is checking"
+msgstr "{reviewer} is checking"
+
 #: packages/ui/src/review.tsx
 msgid "{role} call in the {step} step"
 msgstr "{role} call in the {step} step"
@@ -1165,6 +1175,10 @@ msgstr "{who} stopped while revising · round {round}"
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "{words, plural, one {# word} other {# words}}"
 msgstr "{words, plural, one {# word} other {# words}}"
+
+#: packages/ui/src/writing-progress-model.ts
+msgid "{writer} is writing"
+msgstr "{writer} is writing"
 
 #: packages/ui/src/model-profile-budget.tsx
 msgid "/1M input · $"
@@ -2634,6 +2648,7 @@ msgstr "Certifications"
 
 #: packages/ui/src/chosen-for-you.tsx
 #: packages/ui/src/knowledge.tsx
+#: packages/ui/src/setup-option.tsx
 msgid "Change"
 msgstr "Change"
 
@@ -2684,6 +2699,10 @@ msgstr "characters. Say why the text is safe; do not paste the text itself."
 #: packages/ui/src/start-confirmation.tsx
 msgid "ChatGPT session"
 msgstr "ChatGPT session"
+
+#: packages/ui/src/writing-progress-model.ts
+msgid "Check every line against your documents"
+msgstr "Check every line against your documents"
 
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "Check my letter"
@@ -3017,11 +3036,6 @@ msgstr "Code project"
 #: packages/ui/src/profile.tsx
 msgid "Collapse all"
 msgstr "Collapse all"
-
-#: packages/client-core/src/application-list-model.ts
-#: packages/ui/src/review.tsx
-msgid "Collecting inputs"
-msgstr "Collecting inputs"
 
 #: packages/ui/src/model-profile-budget.tsx
 msgid "Combined scenario estimate"
@@ -3841,6 +3855,7 @@ msgstr "done"
 
 #: packages/ui/src/application-steps-model.ts
 #: packages/ui/src/start-checklist.tsx
+#: packages/ui/src/writing-progress.tsx
 msgid "Done"
 msgstr "Done"
 
@@ -4700,6 +4715,10 @@ msgstr "Finish review"
 msgid "Finish the review so applications can use this profile."
 msgstr "Finish the review so applications can use this profile."
 
+#: packages/ui/src/application-steps.tsx
+msgid "Finish the steps above first."
+msgstr "Finish the steps above first."
+
 #: packages/ui/src/review.tsx
 msgid "Finish the three steps in order."
 msgstr "Finish the three steps in order."
@@ -5018,6 +5037,10 @@ msgstr "Generic in yours: {0}"
 msgid "Generic phrases"
 msgstr "Generic phrases"
 
+#: packages/ui/src/review.tsx
+msgid "Get ready to write"
+msgstr "Get ready to write"
+
 #: packages/ui/src/getting-started.tsx
 msgid "Getting started"
 msgstr "Getting started"
@@ -5056,9 +5079,9 @@ msgstr "Give the candidate a name."
 msgid "Give the folder a name."
 msgstr "Give the folder a name."
 
-#: packages/ui/src/screen-hint.tsx
-msgid "Give the job a name, paste its description or link, then select Create application."
-msgstr "Give the job a name, paste its description or link, then select Create application."
+#: packages/ui/src/new-application-form.tsx
+msgid "Give the job and Redakloop reads what it asks for. It is tuned for software and tech roles so far, so check drafts for other jobs more closely."
+msgstr "Give the job and Redakloop reads what it asks for. It is tuned for software and tech roles so far, so check drafts for other jobs more closely."
 
 #: packages/ui/src/work-journal-model.ts
 msgid "Give the note a title."
@@ -5411,11 +5434,16 @@ msgstr "Importing an opportunity override does not change the global policy."
 msgid "Importing…"
 msgstr "Importing…"
 
+#: packages/ui/src/writing-progress-model.ts
+msgid "Improve the draft"
+msgstr "Improve the draft"
+
 #: packages/ui/src/writer-recall-note.ts
 msgid "In a recorded evaluation on {date}, a CV written by {author} (critic {critic}, {rounds}) stated {recalled} of {total} reference accomplishments ({recallPercent}%). The bar is {barPercent}%."
 msgstr "In a recorded evaluation on {date}, a CV written by {author} (critic {critic}, {rounds}) stated {recalled} of {total} reference accomplishments ({recallPercent}%). The bar is {barPercent}%."
 
 #: packages/ui/src/home-model.ts
+#: packages/ui/src/writing-progress.tsx
 msgid "In progress"
 msgstr "In progress"
 
@@ -5641,6 +5669,7 @@ msgstr "Job description file"
 msgid "Job page"
 msgstr "Job page"
 
+#: packages/ui/src/application-steps.tsx
 #: packages/ui/src/new-application-form.tsx
 msgid "Job page address"
 msgstr "Job page address"
@@ -5816,6 +5845,7 @@ msgid "Known gap: the approved evidence does not support this requirement"
 msgstr "Known gap: the approved evidence does not support this requirement"
 
 #: apps/web/src/interview-guide-model.ts
+#: packages/ui/src/application-language.tsx
 msgid "Language"
 msgstr "Language"
 
@@ -6412,8 +6442,8 @@ msgid "models not recorded"
 msgstr "models not recorded"
 
 #: packages/ui/src/application-setup-summary.tsx
-msgid "Models, writing policy and sign-in are set on Home"
-msgstr "Models, writing policy and sign-in are set on Home"
+msgid "Models, writing policy and sign-in are in Settings"
+msgstr "Models, writing policy and sign-in are in Settings"
 
 #: packages/ui/src/export-template.ts
 msgid "Modern"
@@ -6442,6 +6472,7 @@ msgstr "More actions for {0}"
 msgid "more in the queue"
 msgstr "more in the queue"
 
+#: packages/ui/src/new-application-form.tsx
 #: packages/ui/src/profile.tsx
 msgid "More options"
 msgstr "More options"
@@ -6537,6 +6568,10 @@ msgstr "Name an author model and a critic model, and this will say whether the p
 #: packages/ui/src/work-journal-model.ts
 msgid "Name at least one technology."
 msgstr "Name at least one technology."
+
+#: packages/ui/src/new-application-form.tsx
+msgid "Name from the job"
+msgstr "Name from the job"
 
 #: packages/ui/src/home.tsx
 msgid "Name it"
@@ -7384,6 +7419,12 @@ msgstr "Not screened; an owner or admin released it."
 msgid "Not set"
 msgstr "Not set"
 
+#: packages/client-core/src/application-list-model.ts
+#: packages/ui/src/review.tsx
+#: packages/ui/src/writing-progress.tsx
+msgid "Not started"
+msgstr "Not started"
+
 #: apps/web/src/operator.tsx
 msgid "Not used yet"
 msgstr "Not used yet"
@@ -7455,6 +7496,10 @@ msgstr "Nothing is saved until you export."
 msgid "Nothing is sent to a provider from this workspace."
 msgstr "Nothing is sent to a provider from this workspace."
 
+#: packages/ui/src/review.tsx
+msgid "nothing leaves this workspace"
+msgstr "nothing leaves this workspace"
+
 #: packages/ui/src/start-checklist-model.ts
 msgid "Nothing leaves this workspace."
 msgstr "Nothing leaves this workspace."
@@ -7470,6 +7515,10 @@ msgstr "Nothing more runs or is spent. Its last checked version can still be app
 #: packages/ui/src/finding-progress.ts
 msgid "Nothing to decide."
 msgstr "Nothing to decide."
+
+#: packages/ui/src/writing-progress.tsx
+msgid "Nothing to do yet. You can close this page, Redakloop keeps going."
+msgstr "Nothing to do yet. You can close this page, Redakloop keeps going."
 
 #: packages/ui/src/start-requirements-model.ts
 msgid "Nothing was found to review. Extract again, or paste the job text into the application instead."
@@ -7677,6 +7726,7 @@ msgstr "Open an application to review or download its CV, or select New applicat
 msgid "Open career evidence to choose or repair it."
 msgstr "Open career evidence to choose or repair it."
 
+#: packages/ui/src/application-setup-summary.tsx
 #: packages/ui/src/career-signposts.tsx
 #: packages/ui/src/getting-started.tsx
 #: packages/ui/src/next-step-card.tsx
@@ -7690,10 +7740,6 @@ msgstr "Open Career profile to review the suggested updates."
 #: packages/ui/src/review.tsx
 msgid "Open claim traceability"
 msgstr "Open claim traceability"
-
-#: packages/ui/src/application-setup-summary.tsx
-msgid "Open Home"
-msgstr "Open Home"
 
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Open issues ("
@@ -7730,6 +7776,10 @@ msgstr "Open review"
 #: packages/ui/src/run-comparison.tsx
 msgid "open run"
 msgstr "open run"
+
+#: packages/ui/src/application-setup-summary.tsx
+msgid "Open Settings"
+msgstr "Open Settings"
 
 #: packages/ui/src/career-interview-model.ts
 msgid "Open source"
@@ -7807,6 +7857,10 @@ msgstr "Optional · cover letter or interview guide"
 #: apps/web/src/evidence-panels.tsx
 msgid "Optional. You can use these at any time."
 msgstr "Optional. You can use these at any time."
+
+#: packages/ui/src/review.tsx
+msgid "Options for this CV"
+msgstr "Options for this CV"
 
 #: packages/ui/src/profile-fact-suggestions.tsx
 msgid "Or decide them one by one below."
@@ -8024,6 +8078,10 @@ msgstr "Paste the job description"
 #: apps/web/src/http-bridge.ts
 msgid "Paste the job description first."
 msgstr "Paste the job description first."
+
+#: packages/ui/src/screen-hint.tsx
+msgid "Paste the job description or its link, then select Create application."
+msgstr "Paste the job description or its link, then select Create application."
 
 #: packages/ui/src/getting-started.tsx
 #: packages/ui/src/next-step-card.tsx
@@ -8380,8 +8438,8 @@ msgid "Provider recovery remains before approval"
 msgstr "Provider recovery remains before approval"
 
 #: packages/ui/src/review.tsx
-msgid "Provider sign-in lives in Home, under Settings"
-msgstr "Provider sign-in lives in Home, under Settings"
+msgid "Provider sign-in is under Settings"
+msgstr "Provider sign-in is under Settings"
 
 #: packages/ui/src/start-checklist-model.ts
 msgid "Provider sign-in ready"
@@ -8549,6 +8607,10 @@ msgstr "Read the full draft"
 #: packages/ui/src/review.tsx
 msgid "Read the job"
 msgstr "Read the job"
+
+#: packages/ui/src/writing-progress-model.ts
+msgid "Read the job and your profile"
+msgstr "Read the job and your profile"
 
 #: apps/web/src/operator-trace.tsx
 msgid "Read trace"
@@ -8817,6 +8879,11 @@ msgstr "Redakloop drafts a CV and a cover letter for each job from your own docu
 #: apps/web/src/operator-feedback-reply.tsx
 msgid "Redakloop emails this reply to the member who sent the note, in their language when known. Their address stays on the server."
 msgstr "Redakloop emails this reply to the member who sent the note, in their language when known. Their address stays on the server."
+
+#. placeholder {0}: countedNouns.requirement(latest.requirementCount)
+#: packages/ui/src/start-requirements.tsx
+msgid "Redakloop found {0} in it."
+msgstr "Redakloop found {0} in it."
 
 #: packages/client-core/src/refusal-text.ts
 msgid "Redakloop is briefly unavailable for maintenance or an update. It comes back on its own within a few minutes; your work is saved."
@@ -9573,6 +9640,12 @@ msgstr "Reviewed career profile"
 #: packages/ui/src/start-checklist-model.ts
 msgid "Reviewed career profile selected"
 msgstr "Reviewed career profile selected"
+
+#. placeholder {0}: chosen.reviewedAt.slice(0, 10)
+#. placeholder {1}: chosen.version
+#: packages/ui/src/application-setup-summary.tsx
+msgid "Reviewed on {0}, version {1}."
+msgstr "Reviewed on {0}, version {1}."
 
 #. placeholder {0}: record.version
 #: packages/ui/src/profile-outcome.ts
@@ -10493,13 +10566,13 @@ msgstr "Side projects"
 msgid "Sign in"
 msgstr "Sign in"
 
-#: packages/ui/src/start-checklist-model.ts
-msgid "Sign in on Home, under Settings."
-msgstr "Sign in on Home, under Settings."
-
 #: apps/web/src/oidc-sign-in.tsx
 msgid "Sign in to pick up where you left off."
 msgstr "Sign in to pick up where you left off."
+
+#: packages/ui/src/start-checklist-model.ts
+msgid "Sign in under Settings."
+msgstr "Sign in under Settings."
 
 #: apps/web/src/oidc-sign-in.tsx
 msgid "Sign in with the email address your invitation was sent to."
@@ -10528,8 +10601,8 @@ msgid "Sign-in is briefly unavailable, usually for maintenance or an update. Try
 msgstr "Sign-in is briefly unavailable, usually for maintenance or an update. Try again in a few minutes."
 
 #: packages/ui/src/start-checklist-model.ts
-msgid "Sign-in is on Home, under Settings."
-msgstr "Sign-in is on Home, under Settings."
+msgid "Sign-in is under Settings."
+msgstr "Sign-in is under Settings."
 
 #: apps/web/src/account-menu.tsx
 msgid "Sign-in security"
@@ -10767,6 +10840,7 @@ msgid "Starting review… Elapsed"
 msgstr "Starting review… Elapsed"
 
 #: packages/ui/src/new-review-offer.tsx
+#: packages/ui/src/start-checklist-model.ts
 msgid "Starting…"
 msgstr "Starting…"
 
@@ -10823,6 +10897,7 @@ msgid "Stock phrase \"{0}\": say it in your own words."
 msgstr "Stock phrase \"{0}\": say it in your own words."
 
 #: packages/ui/src/review.tsx
+#: packages/ui/src/writing-progress.tsx
 msgid "Stop"
 msgstr "Stop"
 
@@ -10909,6 +10984,7 @@ msgid "Stopped: you stopped the run"
 msgstr "Stopped: you stopped the run"
 
 #: packages/ui/src/review.tsx
+#: packages/ui/src/writing-progress.tsx
 msgid "Stopping…"
 msgstr "Stopping…"
 
@@ -11656,6 +11732,10 @@ msgstr "The interviewer is writing…"
 msgid "The interviewer's answer could not be used. Your answer is still here: send it again."
 msgstr "The interviewer's answer could not be used. Your answer is still here: send it again."
 
+#: packages/ui/src/application-steps-model.ts
+msgid "The job"
+msgstr "The job"
+
 #: packages/ui/src/review-end-box-view.tsx
 msgid "The job asks:"
 msgstr "The job asks:"
@@ -11716,6 +11796,10 @@ msgstr "The job post was quarantined by injection screening. Release or replace 
 #: packages/ui/src/review.tsx
 msgid "The job this draft is written for, under the Job tab. A different job needs a new application."
 msgstr "The job this draft is written for, under the Job tab. A different job needs a new application."
+
+#: packages/ui/src/review.tsx
+msgid "the job, your profile and short quotes from your documents"
+msgstr "the job, your profile and short quotes from your documents"
 
 #: apps/web/src/cover-letter-kit-bridge.ts
 msgid "The job's brief lists no requirement yet, so there is nothing for a kit to answer. Extract the requirements first."
@@ -11888,8 +11972,8 @@ msgid "The owner token is at least {ownerTokenMinimumLength} characters long."
 msgstr "The owner token is at least {ownerTokenMinimumLength} characters long."
 
 #: packages/ui/src/application-model-pair.tsx
-msgid "The pair set on Home. Default."
-msgstr "The pair set on Home. Default."
+msgid "The pair chosen in Settings. Default."
+msgstr "The pair chosen in Settings. Default."
 
 #: apps/web/src/credits-model.ts
 msgid "The payment was cancelled. Nothing was charged."
@@ -12454,8 +12538,8 @@ msgid "This host does not offer model discovery."
 msgstr "This host does not offer model discovery."
 
 #: packages/ui/src/review.tsx
-msgid "This host has no Home to open provider sign-in from."
-msgstr "This host has no Home to open provider sign-in from."
+msgid "This host has no Settings to open provider sign-in from."
+msgstr "This host has no Settings to open provider sign-in from."
 
 #. placeholder {0}: seats.cap
 #. placeholder {1}: seats.redeemed
@@ -13123,6 +13207,10 @@ msgstr "Use a different model pair for this application"
 msgid "Use a local server address on this machine, such as http://127.0.0.1:11434/v1."
 msgstr "Use a local server address on this machine, such as http://127.0.0.1:11434/v1."
 
+#: packages/ui/src/application-setup-summary.tsx
+msgid "Use another version"
+msgstr "Use another version"
+
 #: packages/ui/src/source-evidence-kinds.tsx
 msgid "use detected"
 msgstr "use detected"
@@ -13315,6 +13403,7 @@ msgid "Video call"
 msgstr "Video call"
 
 #: packages/ui/src/home-applications-view.tsx
+#: packages/ui/src/setup-option.tsx
 msgid "View"
 msgstr "View"
 
@@ -13493,6 +13582,10 @@ msgstr "What happened? What did you expect?"
 #: packages/ui/src/run-details.tsx
 msgid "What is cut"
 msgstr "What is cut"
+
+#: packages/ui/src/review.tsx
+msgid "What is sent"
+msgstr "What is sent"
 
 #: packages/ui/src/run-details.tsx
 msgid "What leads"
@@ -13755,6 +13848,8 @@ msgstr "Write in {label}"
 msgid "Write its documents in"
 msgstr "Write its documents in"
 
+#: packages/ui/src/application-steps-model.ts
+#: packages/ui/src/start-checklist-model.ts
 #: packages/ui/src/start-confirmation.tsx
 msgid "Write my CV"
 msgstr "Write my CV"
@@ -13762,6 +13857,10 @@ msgstr "Write my CV"
 #: packages/ui/src/start-confirmation.tsx
 msgid "Write my CV?"
 msgstr "Write my CV?"
+
+#: packages/ui/src/writing-progress-model.ts
+msgid "Write the draft"
+msgstr "Write the draft"
 
 #: apps/web/src/interview-guide-model.ts
 msgid "Write the interview, company, role and market again"
@@ -13819,6 +13918,10 @@ msgstr "Writer"
 msgid "Writer {0} · Reviewer {1} per million tokens (input / output)"
 msgstr "Writer {0} · Reviewer {1} per million tokens (input / output)"
 
+#: packages/ui/src/application-model-pair.tsx
+msgid "Writer and reviewer"
+msgstr "Writer and reviewer"
+
 #: packages/ui/src/model-profile-picker.tsx
 msgid "Writer reasoning"
 msgstr "Writer reasoning"
@@ -13863,6 +13966,10 @@ msgstr "Writing policy versions"
 #: apps/web/src/application-material.tsx
 msgid "Writing sample {0}"
 msgstr "Writing sample {0}"
+
+#: packages/ui/src/writing-progress.tsx
+msgid "Writing your CV"
+msgstr "Writing your CV"
 
 #. placeholder {0}: documentLanguageLabel(chosenLanguage)
 #: packages/ui/src/new-application-form.tsx
@@ -13964,6 +14071,10 @@ msgstr "You said"
 #: packages/ui/src/profile-ledger-questions.tsx
 msgid "You said so on one of them."
 msgstr "You said so on one of them."
+
+#: packages/ui/src/review.tsx
+msgid "You see what it uses before anything starts."
+msgstr "You see what it uses before anything starts."
 
 #: packages/ui/src/review-end-box.ts
 msgid "You stopped this review"
@@ -14101,6 +14212,7 @@ msgid "Your data"
 msgstr "Your data"
 
 #: packages/ui/src/application-language.tsx
+#: packages/ui/src/new-application-form.tsx
 msgid "Your default language"
 msgstr "Your default language"
 
@@ -14290,6 +14402,10 @@ msgstr "Your plan's limit on runs at the same time is reached. Wait for a run to
 msgid "Your plan's runs for today are used. Try again later."
 msgstr "Your plan's runs for today are used. Try again later."
 
+#: packages/ui/src/application-steps-model.ts
+msgid "Your profile"
+msgstr "Your profile"
+
 #: packages/ui/src/profile-ledger.tsx
 msgid "Your profile was reviewed again after this list was made."
 msgstr "Your profile was reviewed again after this list was made."
@@ -14354,6 +14470,10 @@ msgstr "Your sign-in has expired. Sign in again."
 #: apps/web/src/records-model.ts
 msgid "Your team has no candidate yet. Add the first one."
 msgstr "Your team has no candidate yet. Add the first one."
+
+#: packages/ui/src/writing-progress-model.ts
+msgid "Your turn"
+msgstr "Your turn"
 
 #: packages/ui/src/run-stage-track.tsx
 msgid "Your turn: review the findings, then approve"

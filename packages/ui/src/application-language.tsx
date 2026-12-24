@@ -8,6 +8,9 @@ import {
 import { t } from "@lingui/core/macro";
 import { useId, useState } from "react";
 
+import { useShowEverything } from "./display-preference.js";
+import { SetupOption } from "./setup-option.js";
+
 /** The select value that keeps the workspace's language. */
 export const workspaceLanguageValue = "";
 
@@ -103,7 +106,8 @@ export function ApplicationLanguageControl({
     }
     setSaving(false);
   };
-  return (
+  const showEverything = useShowEverything();
+  const control = (
     <div className="application-language">
       <DocumentLanguageSelect
         value={language ?? workspaceLanguageValue}
@@ -119,5 +123,14 @@ export function ApplicationLanguageControl({
         </p>
       )}
     </div>
+  );
+  if (showEverything) return control;
+  return (
+    <SetupOption
+      label={t`Language`}
+      value={language === null ? t`Your default language` : documentLanguageLabel(language)}
+    >
+      {control}
+    </SetupOption>
   );
 }

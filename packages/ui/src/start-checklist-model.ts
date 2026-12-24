@@ -249,7 +249,7 @@ function providerSignInCondition(input: StartChecklistInput): StartCondition {
       label,
       done: false,
       advisory: true,
-      detail: summary === null ? t`Sign in on Home, under Settings.` : `${summary}.`,
+      detail: summary === null ? t`Sign in under Settings.` : `${summary}.`,
       action,
     };
   }
@@ -259,7 +259,7 @@ function providerSignInCondition(input: StartChecklistInput): StartCondition {
     label,
     done: false,
     checkedAtStart: true,
-    detail: t`Sign-in is on Home, under Settings.`,
+    detail: t`Sign-in is under Settings.`,
     action,
   };
 }
@@ -366,8 +366,13 @@ function blockedHint(condition: StartCondition): string {
 }
 
 /** The Start button's text: it names the first unmet condition while the start is blocked. */
-export function startButtonLabel(conditions: readonly StartCondition[], pending: boolean): string {
-  if (pending) return t`Starting review…`;
+export function startButtonLabel(
+  conditions: readonly StartCondition[],
+  pending: boolean,
+  plain = false,
+): string {
+  if (pending) return plain ? t`Starting…` : t`Starting review…`;
+  if (plain) return t`Write my CV`;
   const first = firstUnmetStartCondition(conditions);
   return first === null ? t`Start author–critic review` : t`Start review · ${blockedHint(first)}`;
 }

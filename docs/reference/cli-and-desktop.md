@@ -537,7 +537,7 @@ With more than six applications, Home shows a toolbar above the list:
 | Control      | What it does                                                                               |
 | ------------ | ------------------------------------------------------------------------------------------ |
 | Search       | Keeps applications whose name holds every word typed, ignoring case and accents            |
-| Status chips | All, Needs you, Collecting inputs, Drafting, In review, Approved or Exported, with counts  |
+| Status chips | All, Needs you, Not started, Drafting, In review, Approved or Exported, with counts  |
 | Sort         | Last activity (the default), Name (A to Z), Date created or Status                         |
 | View         | Cards, or List with one row per application and a "⋯" menu for Archive, Restore and Delete |
 

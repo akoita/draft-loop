@@ -7,6 +7,7 @@ import {
   type CareerEvidenceStatus,
   loadCareerEvidenceStatus,
 } from "./career-evidence.js";
+import { useShowEverything } from "./display-preference.js";
 import { Chip } from "./home.js";
 import { evidencePresentation, type HomeTone } from "./home-model.js";
 import { safeKnowledgeBaseDisplayName } from "./knowledge.js";
@@ -99,6 +100,62 @@ export function ApplicationProfileChoice({
 }: ApplicationProfileChoiceProps) {
   const state = profileState(reviewed, selectedProfile);
   const choices = reviewed.status === "ready" ? reviewed.choices : [];
+  const plain = !useShowEverything();
+  const versionChoice =
+    choices.length > 1 ? (
+      <label className="application-summary-select">
+        <span>{t`Reviewed version`}</span>
+        <select
+          value={selectedProfile === null ? "" : reviewedProfileKey(selectedProfile)}
+          disabled={disabled}
+          onChange={(event) => {
+            const choice = choices.find(
+              (candidate) => reviewedProfileKey(candidate) === event.target.value,
+            );
+            if (choice !== undefined) {
+              onSelectProfile({ profileId: choice.profileId, version: choice.version });
+            }
+          }}
+        >
+          {selectedProfile === null ? <option value="">{t`Choose a profile`}</option> : null}
+          {choices.map((choice) => (
+            <option key={reviewedProfileKey(choice)} value={reviewedProfileKey(choice)}>
+              {reviewedProfileLabel(choice)}
+            </option>
+          ))}
+        </select>
+      </label>
+    ) : null;
+  if (plain) {
+    const chosen = choices.find(
+      (choice) =>
+        selectedProfile !== null &&
+        reviewedProfileKey(choice) === reviewedProfileKey(selectedProfile),
+    );
+    return (
+      <section className="application-profile" aria-label={t`Reviewed career profile`}>
+        <p className="application-profile-text">
+          {chosen === undefined
+            ? state.text
+            : t`Reviewed on ${chosen.reviewedAt.slice(0, 10)}, version ${chosen.version}.`}
+        </p>
+        <button
+          className={`button ${state.tone === "attention" ? "button-primary" : "button-quiet"}`}
+          type="button"
+          disabled={disabled || reviewed.status === "unsupported"}
+          onClick={onManageProfile}
+        >
+          {state.tone === "attention" ? t`Open Career profile` : t`Update in Career profile`}
+        </button>
+        {versionChoice === null ? null : (
+          <details className="setup-details">
+            <summary>{t`Use another version`}</summary>
+            {versionChoice}
+          </details>
+        )}
+      </section>
+    );
+  }
   return (
     <section className="application-profile" aria-labelledby="application-profile-title">
       <div className="application-profile-head">
@@ -106,30 +163,7 @@ export function ApplicationProfileChoice({
         <Chip tone={state.tone}>{state.chip}</Chip>
       </div>
       <p className="application-profile-text">{state.text}</p>
-      {choices.length > 1 ? (
-        <label className="application-summary-select">
-          <span>{t`Reviewed version`}</span>
-          <select
-            value={selectedProfile === null ? "" : reviewedProfileKey(selectedProfile)}
-            disabled={disabled}
-            onChange={(event) => {
-              const choice = choices.find(
-                (candidate) => reviewedProfileKey(candidate) === event.target.value,
-              );
-              if (choice !== undefined) {
-                onSelectProfile({ profileId: choice.profileId, version: choice.version });
-              }
-            }}
-          >
-            {selectedProfile === null ? <option value="">{t`Choose a profile`}</option> : null}
-            {choices.map((choice) => (
-              <option key={reviewedProfileKey(choice)} value={reviewedProfileKey(choice)}>
-                {reviewedProfileLabel(choice)}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : null}
+      {versionChoice}
       <div>
         <button
           className="button button-outline"
@@ -163,6 +197,14 @@ export function WorkspaceSettingsLinks({
   onOpenSettings,
 }: WorkspaceSettingsLinksProps) {
   const evidenceView = evidencePresentation(evidence, legacyEvidenceSourceCount);
+  const showEverything = useShowEverything();
+  // On the simple path the menu leads to these pages, and the pair has its own line; only what
+  // needs the person stays.
+  if (!showEverything) {
+    return writingPolicyStatus === "unavailable" ? (
+      <p className="application-workspace-attention">{t`Writing policy needs attention: it cannot be read.`}</p>
+    ) : null;
+  }
   return (
     <ul className="application-workspace-links">
       <li>
@@ -178,14 +220,14 @@ export function WorkspaceSettingsLinks({
         >{t`Manage`}</button>
       </li>
       <li>
-        <span>{t`Models, writing policy and sign-in are set on Home`}</span>
+        <span>{t`Models, writing policy and sign-in are in Settings`}</span>
         <span aria-hidden="true"> · </span>
         <button
           className="link-action"
           type="button"
           disabled={disabled}
           onClick={onOpenSettings}
-        >{t`Open Home`}</button>
+        >{t`Open Settings`}</button>
       </li>
       {applicationPair === null ? null : (
         <li className="application-workspace-note">

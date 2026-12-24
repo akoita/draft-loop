@@ -44,7 +44,7 @@ import {
 import { CareerEvidencePage, CareerProfilePage } from "./career-pages.js";
 import { CompactHistoryAction } from "./compact-history.js";
 import { countedNouns } from "./counted-nouns.js";
-import { DisplaySetting } from "./display-preference.js";
+import { DisplaySetting, useShowEverything } from "./display-preference.js";
 import { HomeScreen, type HomeSection, WorkspaceBackButton } from "./home.js";
 import {
   applicationRunToOpen,
@@ -1781,6 +1781,7 @@ export function App({
   };
   // With browser notifications on (#3561), a hidden tab reads too and tells the system.
   const [browserNotices] = useBrowserNotices();
+  const showEverything = useShowEverything();
   useWorkspaceActivity(
     activePort.activityFeed?.read,
     activeWorkspaceId,
@@ -2648,8 +2649,10 @@ export function App({
               ? {}
               : {
                   modelPairChoice: (disabled: boolean) => (
+                    // The two controls are neighbours, so each key says which one it is: a shared key
+                    // made React repeat them.
                     <ApplicationModelPairControl
-                      key={application.applicationId}
+                      key={`models-${application.applicationId}`}
                       pair={loadedApplicationPair}
                       workspace={workspacePairSides(
                         state,
@@ -2672,7 +2675,7 @@ export function App({
               : {
                   documentLanguageChoice: (disabled: boolean) => (
                     <ApplicationLanguageControl
-                      key={application.applicationId}
+                      key={`language-${application.applicationId}`}
                       language={applicationSummaries[application.applicationId]?.language ?? null}
                       disabled={disabled || busy}
                       onSave={(language) =>
@@ -2734,7 +2737,7 @@ export function App({
       {...(loadRunRequirementEvidence === undefined
         ? {}
         : { onLoadRunRequirementEvidence: loadRunRequirementEvidence })}
-      {...(homeAvailable ? { onOpenHome: goHome } : {})}
+      {...(homeAvailable ? { onOpenHome: goHome, onOpenSettings: openSettingsScreen } : {})}
       {...(profileCapabilities === null
         ? {}
         : {
@@ -2968,9 +2971,13 @@ export function App({
       );
   }
 
+  // On the simple path the open application already leads with these steps.
+  const activityOnPage =
+    !showEverything && activity?.kind === "review-run" && openActivity === undefined;
+
   return (
     <>
-      {activity === null || modelEditorScreen !== null ? null : (
+      {activity === null || modelEditorScreen !== null || activityOnPage ? null : (
         <WorkspaceActivityBar
           activity={activity}
           {...(openActivity === undefined ? {} : { onOpen: openActivity })}

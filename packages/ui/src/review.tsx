@@ -207,6 +207,7 @@ import { RunSwitcher } from "./run-switcher.js";
 import { ScreenHint } from "./screen-hint.js";
 import { sendVerdict } from "./send-verdict.js";
 import { SET_ASIDE_SETTLED_BLOCKER, setAsideReadinessOverride } from "./set-aside-override.js";
+import { SetupOption } from "./setup-option.js";
 import { SidePanelHandle, SidePanelToggle, useSidePanelWidth } from "./side-panel-width.js";
 import { redakloopDecides, takesSimplePath } from "./simple-path.js";
 import { useDownloadAfterApproval } from "./simple-path-export.js";
@@ -249,6 +250,8 @@ import {
 import { enterIsComposing, submitOnEnter } from "./submit-on-enter.js";
 import { ThemeToggle } from "./theme.js";
 import { usageLimitText } from "./usage-limit.js";
+import { WritingProgress } from "./writing-progress.js";
+import { writingSteps } from "./writing-progress-model.js";
 
 interface ReviewWorkspaceProps {
   readonly state: ReviewScreenState;
@@ -322,6 +325,8 @@ interface ReviewWorkspaceProps {
   readonly writingPolicyAction?: ReactNode;
   /** Opens Home, where workspace-level setup (provider authentication) lives. */
   readonly onOpenHome?: () => void;
+  /** Opens the Settings page, where provider sign-in is. */
+  readonly onOpenSettings?: () => void;
   /** Opens the Career profile page, where suggested updates wait (#3168). */
   readonly onOpenProfile?: () => void;
   /** Opens the accomplishments of the career profile closest to a line of the review (#3859). */
@@ -1022,6 +1027,7 @@ export function ReviewWorkspace({
   profilePanel,
   writingPolicyAction,
   onOpenHome,
+  onOpenSettings = onOpenHome,
   onOpenProfile,
   onOpenAccomplishments,
   accomplishments,
@@ -1350,6 +1356,9 @@ export function ReviewWorkspace({
     [endBox, state.findings],
   );
   const calm = takesSimplePath(displayPreference.mode);
+  // While a model works on the simple path, its steps take the place of the status banner, and of
+  // the empty page and panel until there is a draft (#4038).
+  const writing = calm && !readOnly ? writingSteps(state) : null;
   const focusBlocking = calm;
   const stacked = useStackedReview();
   useStackedReviewStartsAtTop(state.workspaceId);
@@ -2363,10 +2372,12 @@ export function ReviewWorkspace({
     {
       id: "keys",
       label: t`Open provider authentication`,
-      note: t`Provider sign-in lives in Home, under Settings`,
+      note: t`Provider sign-in is under Settings`,
       disabledReason:
-        onOpenHome === undefined ? t`This host has no Home to open provider sign-in from.` : null,
-      run: () => onOpenHome?.(),
+        onOpenSettings === undefined
+          ? t`This host has no Settings to open provider sign-in from.`
+          : null,
+      run: () => onOpenSettings?.(),
     },
     {
       id: "go-draft",
@@ -2831,6 +2842,21 @@ export function ReviewWorkspace({
         </div>
       </>
     );
+    if (compact && calm && (!preflight.required || preflight.acknowledged)) {
+      return (
+        <SetupOption
+          viewOnly
+          label={t`What is sent`}
+          value={
+            preflight.required
+              ? t`the job, your profile and short quotes from your documents`
+              : t`nothing leaves this workspace`
+          }
+        >
+          {details}
+        </SetupOption>
+      );
+    }
     return (
       <section
         className={`provider-preflight${preflight.required && !preflight.acknowledged ? " provider-preflight-required" : ""}`}
@@ -2927,7 +2953,7 @@ export function ReviewWorkspace({
       candidateProfile: startCandidateProfile,
       transmission: state.providerTransmissionPreflight,
       startDisabledReason,
-      canOpenProviderSignIn: onOpenHome !== undefined,
+      canOpenProviderSignIn: onOpenSettings !== undefined,
       ...(providerSignInReadiness === undefined ? {} : { providerSignIn: providerSignInReadiness }),
       jobSource,
       draftBrief,
@@ -2941,6 +2967,9 @@ export function ReviewWorkspace({
         ?.scrollIntoView?.({ block: "center", behavior: "smooth" });
     };
     const compact = setupSummary !== undefined;
+    // The simple path shows the three steps with one button, and every option as a closed line
+    // under them (#4038).
+    const plainSetup = compact && calm;
     // A job page the service could not read is replaced by the person's paste, kept as the
     // page's copy; extraction then reads that copy instead of the page.
     const jobPastedCopy =
@@ -3031,11 +3060,12 @@ export function ReviewWorkspace({
     const runStartAction = (id: StartActionId) => {
       if (id === "extract-requirements") extractRequirements();
       else if (id === "use-reviewed-requirements") setRawJobChoice(null);
-      else if (id === "open-provider-sign-in") onOpenHome?.();
+      else if (id === "open-provider-sign-in") onOpenSettings?.();
       else revealStartTarget(startActionTargets[id] ?? []);
     };
     const rawJobDescriptionOption =
-      rawJobKey === null || reviewedRequirements !== null
+      rawJobKey === null ||
+      (reviewedRequirements !== null && !(plainSetup && !startFromJobDescription))
         ? null
         : {
             chosen: startFromJobDescription,
@@ -3043,7 +3073,9 @@ export function ReviewWorkspace({
             onChange: (chosen: boolean) => setRawJobChoice(chosen ? rawJobKey : null),
           };
     const requirementsSource =
-      rawJobKey === null || reviewedRequirements === null ? null : (
+      rawJobKey === null ||
+      reviewedRequirements === null ||
+      (plainSetup && !startFromJobDescription) ? null : (
         <StartRequirementsSourceView
           selection={reviewedRequirements}
           useJobDescription={startFromJobDescription}
@@ -3055,13 +3087,19 @@ export function ReviewWorkspace({
     const startControls = (
       <>
         <div className="onboarding-footer">
-          <span>{state.setup.fixtureMode ? t`Demo workspace` : t`Real workspace`}</span>
-          <span>
-            {state.setup.requiredSections.length > 0
-              ? t`Required sections: ${state.setup.requiredSections.join(", ")}`
-              : t`No required sections`}
-          </span>
-          {renderAutopilotToggle()}
+          {plainSetup ? (
+            <span className="onboarding-footer-copy">{t`You see what it uses before anything starts.`}</span>
+          ) : (
+            <>
+              <span>{state.setup.fixtureMode ? t`Demo workspace` : t`Real workspace`}</span>
+              <span>
+                {state.setup.requiredSections.length > 0
+                  ? t`Required sections: ${state.setup.requiredSections.join(", ")}`
+                  : t`No required sections`}
+              </span>
+              {renderAutopilotToggle()}
+            </>
+          )}
           <button
             className="button button-primary"
             type="button"
@@ -3076,7 +3114,7 @@ export function ReviewWorkspace({
               )
             }
           >
-            {startButtonLabel(startConditions, startPending)}
+            {startButtonLabel(startConditions, startPending, plainSetup)}
           </button>
         </div>
         <StartChecklistView
@@ -3084,6 +3122,7 @@ export function ReviewWorkspace({
           conditions={startConditions}
           errorMessage={errorMessage ?? null}
           readOnly={readOnly}
+          unmetOnly={plainSetup}
           isActionDisabled={(id) =>
             id === "extract-requirements" && requirementsBinding?.disabled === true
           }
@@ -3100,32 +3139,70 @@ export function ReviewWorkspace({
     );
     const pendingOverride = state.setup.pendingWritingPolicyOverride;
     const jobReady = state.setup.jobDescriptionReady;
+    const optionsLocked = readOnly || pendingStart !== null || pendingReviewAction !== null;
+    const languageOption = documentLanguageChoice?.(optionsLocked);
+    const setupOptions = (
+      <>
+        {plainSetup ? languageOption : null}
+        {modelPairChoice?.(optionsLocked)}
+        {plainSetup ? null : languageOption}
+        {renderProviderTransmissionPreflight(true)}
+        {requirementsSource}
+        <StartAdvancedOptions
+          rawJobDescription={rawJobDescriptionOption}
+          policyOverride={{
+            reviewed: state.setup.reviewedOpportunity != null,
+            pending:
+              pendingOverride == null
+                ? null
+                : {
+                    version: pendingOverride.version,
+                    checksumLabel: policyChecksumLabel(pendingOverride.checksum),
+                  },
+            disabled: onSelectFiles === undefined,
+            onImport: () => onSelectFiles?.("writing-policy-override"),
+          }}
+        />
+      </>
+    );
     return (
       <div className="app-frame">
         <SideRail onOpenSources={null} />
-        <main className="app-shell app-shell-single">
+        <main
+          className={`app-shell app-shell-single${plainSetup ? " review-calm setup-plain" : ""}`}
+        >
           <div className="main-column">
             <PageToolbar navigation={pageNavigation}>
-              {modelSettingsAction}
+              {/* With Home, the menu holds Settings. */}
+              {plainSetup && onOpenHome !== undefined ? null : modelSettingsAction}
               {workspaceNavigationAction}
             </PageToolbar>
             <header className="spine">
               <div className="spine-identity">
                 {workspaceTitle ?? <h1 title={workspaceLabel}>{workspaceLabel}</h1>}
                 <div className="spine-identity-meta">
-                  <span className="state-pill state-collecting">{t`Collecting inputs`}</span>
+                  <span className="state-pill state-collecting">{t`Not started`}</span>
                 </div>
               </div>
               <div className="spine-loop" />
               <div className="spine-meta" />
             </header>
             {headerNotice}
-            <section className="panel onboarding-panel" aria-labelledby="onboarding-title">
+            <section
+              className={`panel onboarding-panel${plainSetup ? " onboarding-plain" : ""}`}
+              aria-labelledby="onboarding-title"
+            >
               {compact ? (
                 <>
-                  <p className="eyebrow">{t`Before the review`}</p>
-                  <h2 id="onboarding-title">{t`Start the review`}</h2>
-                  <p className="onboarding-copy">{t`Finish the three steps in order.`}</p>
+                  {plainSetup ? (
+                    <h2 id="onboarding-title" className="sr-only">{t`Get ready to write`}</h2>
+                  ) : (
+                    <>
+                      <p className="eyebrow">{t`Before the review`}</p>
+                      <h2 id="onboarding-title">{t`Start the review`}</h2>
+                      <p className="onboarding-copy">{t`Finish the three steps in order.`}</p>
+                    </>
+                  )}
                   <ApplicationStepsView
                     steps={applicationStepStates(startConditions)}
                     {...(applicationName === undefined ? {} : { applicationName })}
@@ -3154,36 +3231,21 @@ export function ReviewWorkspace({
                         </>
                       ),
                       profile: setupSummary,
-                      review: (
+                      review: plainSetup ? (
+                        startControls
+                      ) : (
                         <>
-                          {modelPairChoice?.(
-                            readOnly || pendingStart !== null || pendingReviewAction !== null,
-                          )}
-                          {documentLanguageChoice?.(
-                            readOnly || pendingStart !== null || pendingReviewAction !== null,
-                          )}
-                          {renderProviderTransmissionPreflight(true)}
-                          {requirementsSource}
-                          <StartAdvancedOptions
-                            rawJobDescription={rawJobDescriptionOption}
-                            policyOverride={{
-                              reviewed: state.setup.reviewedOpportunity != null,
-                              pending:
-                                pendingOverride == null
-                                  ? null
-                                  : {
-                                      version: pendingOverride.version,
-                                      checksumLabel: policyChecksumLabel(pendingOverride.checksum),
-                                    },
-                              disabled: onSelectFiles === undefined,
-                              onImport: () => onSelectFiles?.("writing-policy-override"),
-                            }}
-                          />
+                          {setupOptions}
                           {startControls}
                         </>
                       ),
                     }}
                   />
+                  {plainSetup ? (
+                    <section className="setup-options" aria-label={t`Options for this CV`}>
+                      {setupOptions}
+                    </section>
+                  ) : null}
                 </>
               ) : (
                 <>
@@ -3524,7 +3586,7 @@ export function ReviewWorkspace({
     <div className="app-frame">
       <SideRail onOpenSources={openTraceability} onOpenFindings={openFindings} />
       <main
-        className={`app-shell app-shell-resizable${calm ? " review-calm" : ""}${comparing ? " app-shell-comparing" : sidePanel.collapsed ? " app-shell-side-collapsed" : ""}`}
+        className={`app-shell app-shell-resizable${calm ? " review-calm" : ""}${writing === null ? "" : hasArtifact ? " review-writing" : " review-writing review-writing-first"}${comparing ? " app-shell-comparing" : sidePanel.collapsed ? " app-shell-side-collapsed" : ""}`}
         style={
           sidePanel.width === null
             ? undefined
@@ -3756,8 +3818,16 @@ export function ReviewWorkspace({
               }
             />
           )}
+          {writing === null ? null : (
+            <WritingProgress
+              steps={writing}
+              elapsedMs={state.execution.elapsedMs}
+              onStop={() => onAction({ type: "stop" })}
+              stopping={pendingReviewAction?.action === "stop"}
+            />
+          )}
           <section
-            hidden={comparing || endBox !== null || (calm && approvedAndClear)}
+            hidden={comparing || writing !== null || endBox !== null || (calm && approvedAndClear)}
             className={`validation-banner validation-${reviewWorking ? "in-progress" : findingSummary.status}`}
             aria-label={t`validation status`}
             role="status"

@@ -1,4 +1,5 @@
-import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactNode } from "react";
+import { renderToStaticMarkup as renderPlain } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { ApplicationStepsView, focusCurrentStep } from "./application-steps.js";
 import {
@@ -8,6 +9,7 @@ import {
   applicationStepStatusText,
   jobStepOffersExtraction,
 } from "./application-steps-model.js";
+import { DisplayPreferenceProvider } from "./display-preference.js";
 import { createFixtureReviewState } from "./model.js";
 import { ReviewWorkspace } from "./review.js";
 import {
@@ -18,6 +20,15 @@ import {
   type StartChecklistInput,
   startChecklist,
 } from "./start-checklist-model.js";
+
+/** The screen as Show everything shows it; the simple path's own tests render it plainly. */
+function renderToStaticMarkup(node: ReactNode): string {
+  return renderPlain(
+    <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+      {node}
+    </DisplayPreferenceProvider>,
+  );
+}
 
 const allDone: StartChecklistInput = {
   setup: {
@@ -361,6 +372,24 @@ describe("ReviewWorkspace as three steps", () => {
     const review = html.slice(html.indexOf('<li id="application-step-review"'));
     expect(review.match(/button-primary/gu)?.length).toBe(1);
     expect(review).toMatch(/class="button button-outline"[^>]*>Acknowledge provider transmission/u);
+  });
+
+  it("lists the steps in plain words on the simple path, with one filled button", () => {
+    const html = renderPlain(
+      <ReviewWorkspace
+        state={collecting()}
+        onAction={() => undefined}
+        startCandidateProfile={{ version: 2 }}
+        startDisabledReason={null}
+        onOpenHome={() => undefined}
+        setupSummary={<div id="summary">SETUP SUMMARY</div>}
+      />,
+    );
+    expect(stepHtml(html, "job")).toContain("The job");
+    expect(stepHtml(html, "profile")).toContain("Your profile");
+    const review = stepHtml(html, "review");
+    expect(review).toContain("Write my CV");
+    expect(html).not.toContain("Start the review");
   });
 
   it("shows each step's state from the start conditions", () => {

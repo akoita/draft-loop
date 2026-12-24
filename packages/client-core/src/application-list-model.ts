@@ -14,7 +14,7 @@ export type HomeApplicationsState =
   | { readonly status: "ready"; readonly applications: readonly ApplicationSummaryView[] };
 
 const applicationStatusLabels = (): Readonly<Record<ApplicationStatus, string>> => ({
-  collecting: t`Collecting inputs`,
+  collecting: t`Not started`,
   drafting: t`Drafting`,
   "in-review": t`In review`,
   approved: t`Approved`,

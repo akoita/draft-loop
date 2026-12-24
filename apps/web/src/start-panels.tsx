@@ -6,7 +6,12 @@ import { ConsentView, useConsents } from "./consent.js";
 import { transmissionBlockedReason } from "./consent-model.js";
 import { CreditBalance, RunEstimateLine } from "./credits.js";
 import { PlanPresetChoiceView } from "./plan-preset-choice.js";
-import { type PlanPresetChoice, planPresetChoice } from "./plan-preset-model.js";
+import {
+  applicationRunPair,
+  type ModelPair,
+  type PlanPresetChoice,
+  planPresetChoice,
+} from "./plan-preset-model.js";
 import { useRecordId } from "./record-context.js";
 
 export interface StartPanelProps extends StartDialogContext {
@@ -16,8 +21,9 @@ export interface StartPanelProps extends StartDialogContext {
 /**
  * The web's part of the Start confirmation (sign-in mode): the run's credit estimate and the
  * candidate's consent to send material to the providers. Start waits for the consent, with the
- * reason beside it. The workspace is read when the dialog opens, since the model pair, and so
- * the providers, can change on the shared screens.
+ * reason beside it. The run's models are read when the dialog opens and after a preset is applied,
+ * since the pair, and so the providers, can change on the shared screens. An application's own pair
+ * comes before the account's default, as it does when the run starts.
  */
 export function StartPanel({
   client,
@@ -26,7 +32,8 @@ export function StartPanel({
   applyModelPreset,
 }: StartPanelProps) {
   const workspaceId = useRecordId();
-  const [workspace, setWorkspace] = useState<ApiSchemas["Workspace"] | undefined>(undefined);
+  const [pair, setPair] = useState<ModelPair | undefined>(undefined);
+  const [catalog, setCatalog] = useState<ApiSchemas["ModelCatalog"]["models"]>([]);
   const [reads, setReads] = useState(0);
   const [planChoice, setPlanChoice] = useState<PlanPresetChoice | undefined>(undefined);
   const [applying, setApplying] = useState(false);
@@ -35,37 +42,52 @@ export function StartPanel({
   // biome-ignore lint/correctness/useExhaustiveDependencies: reads re-reads after a preset change
   useEffect(() => {
     let current = true;
-    client.call("GET /v1/workspaces/{workspaceId}", { path: { workspaceId } }).then(
-      (read) => current && setWorkspace(read),
-      // The default pair names the providers until the workspace is read.
+    Promise.all([
+      client.call("GET /v1/workspaces/{workspaceId}", { path: { workspaceId } }),
+      client.call("GET /v1/model-catalog", {}).catch(() => undefined),
+      applicationId === null
+        ? null
+        : client
+            .call("GET /v1/workspaces/{workspaceId}/applications/{applicationId}", {
+              path: { workspaceId, applicationId },
+            })
+            .catch(() => null),
+    ]).then(
+      ([workspace, modelCatalog, application]) => {
+        if (!current) return;
+        const models = modelCatalog?.models ?? [];
+        setCatalog(models);
+        setPair(applicationRunPair(workspace, application?.modelProfiles, models));
+      },
+      // Anthropic and OpenAI name the providers until the pair is read.
       () => undefined,
     );
     return () => {
       current = false;
     };
-  }, [client, workspaceId, reads]);
+  }, [client, workspaceId, applicationId, reads]);
 
   // A pair outside the plan's model tiers gets the presets the plan allows, inline (#2864).
   // Owner-token mode has no plan, so its credits read fails and nothing is offered.
   useEffect(() => {
-    if (workspace === undefined) return;
+    if (pair === undefined) return;
     let current = true;
-    const planTiers = client.call("GET /v1/organisation/credits", {}).then(
-      (credits): readonly string[] | undefined => credits.entitlements.modelTiers,
-      () => undefined,
-    );
-    Promise.all([client.call("GET /v1/model-catalog", {}), planTiers]).then(
-      ([catalog, tiers]) => {
-        if (current) setPlanChoice(planPresetChoice(workspace, catalog.models, tiers));
+    client.call("GET /v1/organisation/credits", {}).then(
+      (credits) => {
+        if (current) {
+          setPlanChoice(planPresetChoice(pair, catalog, credits.entitlements.modelTiers));
+        }
       },
-      () => undefined,
+      () => {
+        if (current) setPlanChoice(undefined);
+      },
     );
     return () => {
       current = false;
     };
-  }, [client, workspace]);
+  }, [client, pair, catalog]);
 
-  const consent = useConsents(client, "provider-transmission", workspace);
+  const consent = useConsents(client, "provider-transmission", pair);
   const consentReason = transmissionBlockedReason(consent.consents, consent.providers);
   const [runsReason, setRunsReason] = useState<string | undefined>(undefined);
   const reason =
@@ -100,9 +122,7 @@ export function StartPanel({
         client={client}
         workspaceId={workspaceId}
         applicationId={applicationId ?? undefined}
-        modelsKey={
-          workspace === undefined ? "" : `${workspace.author.model}|${workspace.critic.model}`
-        }
+        modelsKey={pair === undefined ? "" : `${pair.author.model}|${pair.critic.model}`}
         refresh={0}
         onBlocked={setRunsReason}
       />
