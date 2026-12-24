@@ -74,6 +74,22 @@ describe("the accomplishment ledger over HTTP", () => {
     expect(result.value.view?.ledger?.profileVersion).toBe(3);
   });
 
+  it("marks the entries the service says another one repeats (#4058)", async () => {
+    const [first] = stored.entries;
+    const { port } = portOver({
+      "GET /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger": () => ({
+        ledger: { ...stored, entries: [first, { ...first, id: "e2" }] },
+        repeatedEntryIds: ["e2"],
+        stale: false,
+      }),
+    });
+    const result = await port.execute({ type: "ledger.get", input: { workspaceId, profileId } });
+    expect(result.ok && result.value.view?.ledger?.entries.map((e) => e.repeated)).toEqual([
+      undefined,
+      true,
+    ]);
+  });
+
   it("answers an empty view when the profile has neither ledger nor build", async () => {
     const { port } = portOver({
       "GET /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger": () => {

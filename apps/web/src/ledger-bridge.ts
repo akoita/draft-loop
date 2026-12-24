@@ -41,7 +41,7 @@ function optional(field: ApiEntry["scale"]) {
   return field === null || field === undefined ? undefined : screenField(field);
 }
 
-function screenEntry(entry: ApiEntry) {
+function screenEntry(entry: ApiEntry, repeated: ReadonlySet<string>) {
   const scale = optional(entry.scale);
   const outcome = optional(entry.outcome);
   const consequence = optional(entry.consequence);
@@ -56,6 +56,7 @@ function screenEntry(entry: ApiEntry) {
     ...(consequence === undefined ? {} : { consequence }),
     skills: entry.skills.map(screenField),
     strength: entry.strength,
+    ...(repeated.has(entry.id) ? { repeated: true as const } : {}),
     ...(entry.review === undefined
       ? {}
       : {
@@ -70,6 +71,7 @@ function screenEntry(entry: ApiEntry) {
 /** Only what the screen shows crosses: sources and inference bases stay behind. */
 export function screenLedgerView(view: ApiView) {
   const ledger = view.ledger;
+  const repeated = new Set(view.repeatedEntryIds ?? []);
   return {
     ...(ledger === undefined
       ? {}
@@ -78,7 +80,7 @@ export function screenLedgerView(view: ApiView) {
             version: ledger.version,
             profileVersion: ledger.profile.version,
             createdAt: ledger.createdAt,
-            entries: ledger.entries.map(screenEntry),
+            entries: ledger.entries.map((entry) => screenEntry(entry, repeated)),
             patterns: ledger.patterns.map((pattern) => ({
               id: pattern.id,
               kind: pattern.kind,

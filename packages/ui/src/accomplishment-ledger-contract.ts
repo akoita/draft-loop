@@ -65,6 +65,8 @@ export interface LedgerEntryView {
   readonly skills: readonly LedgerFieldView[];
   readonly strength: LedgerStrength;
   readonly review?: LedgerReviewView | undefined;
+  /** True when a fuller entry of the same role or project says the same (#4058). */
+  readonly repeated?: true | undefined;
 }
 
 export interface LedgerPatternView {
@@ -243,6 +245,7 @@ function normalizeEntry(value: unknown): LedgerEntryView | undefined {
     "skills",
     "strength",
     "review",
+    "repeated",
   ];
   if (raw === undefined || !onlyKeys(raw, keys)) return undefined;
   const id = identifier(raw.id);
@@ -268,6 +271,7 @@ function normalizeEntry(value: unknown): LedgerEntryView | undefined {
     consequence === null ||
     strength === undefined ||
     review === null ||
+    (raw.repeated !== undefined && raw.repeated !== true) ||
     skills.some((skill) => skill === undefined)
   ) {
     return undefined;
@@ -284,6 +288,7 @@ function normalizeEntry(value: unknown): LedgerEntryView | undefined {
     skills: skills as LedgerFieldView[],
     strength,
     ...(review === undefined ? {} : { review }),
+    ...(raw.repeated === true ? { repeated: true as const } : {}),
   };
 }
 

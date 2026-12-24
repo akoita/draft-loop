@@ -3,8 +3,10 @@ import {
   AccomplishmentLedgerCorrectionError,
   applyAccomplishmentLedgerCorrections,
 } from "@draft-loop/application/accomplishment-ledger-corrections";
+import { repeatedLedgerEntryIds } from "@draft-loop/application/ledger-repeated-entries";
 import type { LedgerBuildState } from "@draft-loop/run-queue";
 import {
+  type AccomplishmentLedger,
   accomplishmentLedgerCorrectionsSchema,
   accomplishmentLedgerSchema,
 } from "@draft-loop/schemas/accomplishment-ledger";
@@ -77,6 +79,12 @@ const ledgerViewSchema = z
     ledger: accomplishmentLedgerSchema
       .optional()
       .describe("The newest stored ledger of the profile; absent until one is built."),
+    repeatedEntryIds: z
+      .array(z.string())
+      .optional()
+      .describe(
+        "Entries that say the same as a fuller entry of the same role or project, which a run leaves out; absent when there is none. An entry the candidate corrected or marked is never one of them.",
+      ),
     stale: z
       .boolean()
       .describe("True when the profile has a newer reviewed version than the ledger's."),
@@ -90,6 +98,13 @@ const ledgerViewSchema = z
   })
   .describe("A career profile's accomplishment ledger and where its build stands.")
   .meta({ id: "AccomplishmentLedgerView" });
+
+/** The ledger as the view carries it, with the entries another one repeats (#4058). */
+function shownLedger(ledger: AccomplishmentLedger | undefined) {
+  if (ledger === undefined) return {};
+  const repeatedEntryIds = [...repeatedLedgerEntryIds(ledger)];
+  return { ledger, ...(repeatedEntryIds.length === 0 ? {} : { repeatedEntryIds }) };
+}
 
 const buildBody = z
   .strictObject({
@@ -161,12 +176,12 @@ export function registerLedgerRoutes(parent: FastifyInstance, options: LedgerRou
       if (existing !== undefined && !extend) {
         return reply
           .code(200)
-          .send({ ledger: existing, stale: false, reviewedVersion: profileVersion });
+          .send({ ...shownLedger(existing), stale: false, reviewedVersion: profileVersion });
       }
       if (existing !== undefined) {
         await ledgers.queue({ workspaceId, profileId, profileVersion, extend: true });
         return reply.code(202).send({
-          ledger: existing,
+          ...shownLedger(existing),
           stale: false,
           reviewedVersion: profileVersion,
           build: { status: "pending" as const },
@@ -175,7 +190,7 @@ export function registerLedgerRoutes(parent: FastifyInstance, options: LedgerRou
       await ledgers.queue({ workspaceId, profileId, profileVersion });
       const previous = await ledgers.store.newestForProfile(id, profileId);
       return reply.code(202).send({
-        ...(previous === undefined ? {} : { ledger: previous }),
+        ...shownLedger(previous),
         stale: previous !== undefined,
         reviewedVersion: profileVersion,
         build: { status: "pending" as const },
@@ -208,7 +223,7 @@ export function registerLedgerRoutes(parent: FastifyInstance, options: LedgerRou
         return reply.code(404).send(apiError("not_found", "No ledger of this profile."));
       }
       return {
-        ...(ledger === undefined ? {} : { ledger }),
+        ...shownLedger(ledger),
         stale:
           ledger !== undefined &&
           reviewedVersion !== undefined &&
@@ -272,7 +287,7 @@ export function registerLedgerRoutes(parent: FastifyInstance, options: LedgerRou
       }
       const reviewedVersion = record?.profile.version;
       return {
-        ledger: next,
+        ...shownLedger(next),
         stale: reviewedVersion !== undefined && accomplishmentLedgerIsStale(next, reviewedVersion),
         ...(reviewedVersion === undefined ? {} : { reviewedVersion }),
       };

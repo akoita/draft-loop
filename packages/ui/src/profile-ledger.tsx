@@ -36,6 +36,7 @@ import {
 } from "./profile-ledger-model.js";
 import { LedgerNearContext, ledgerEntriesNear } from "./profile-ledger-near.js";
 import { LedgerPartQuestions } from "./profile-ledger-questions.js";
+import { distinctLedgerEntries, LedgerRepeats } from "./profile-ledger-repeats.js";
 import { ledgerSearchMinimumEntries, searchLedgerGroups } from "./profile-ledger-search.js";
 
 /**
@@ -360,7 +361,7 @@ export function ProfileLedgerView({
       ) : null}
       {ledger === undefined || onCorrect === undefined ? null : (
         <LedgerPartQuestions
-          entries={ledger.entries}
+          entries={distinctLedgerEntries(ledger.entries)}
           facts={facts}
           busy={busy}
           onCorrect={onCorrect}
@@ -433,6 +434,7 @@ function LedgerRoles({
 }) {
   const searchId = useId();
   const [query, setQuery] = useState("");
+  const [withRepeats, setWithRepeats] = useState(false);
   const near = useContext(LedgerNearContext);
   const nearRef = useRef<HTMLDivElement>(null);
   const nearText = near?.text;
@@ -442,17 +444,19 @@ function LedgerRoles({
   if (entries.length === 0) {
     return <p className="muted">{t`Your evidence names no accomplishments yet.`}</p>;
   }
+  const distinct = distinctLedgerEntries(entries);
+  const listed = withRepeats ? entries : distinct;
   const nearIds = near === null ? null : new Set(ledgerEntriesNear(entries, near.text));
-  const searchable = nearIds === null && entries.length >= ledgerSearchMinimumEntries;
+  const searchable = nearIds === null && listed.length >= ledgerSearchMinimumEntries;
   const groups = searchLedgerGroups(
     ledgerRoleGroups(
-      nearIds === null ? entries : entries.filter(({ id }) => nearIds.has(id)),
+      nearIds === null ? listed : entries.filter(({ id }) => nearIds.has(id)),
       facts,
     ),
     searchable ? query : "",
   );
   const shown = groups.reduce((total, group) => total + group.entries.length, 0);
-  const total = entries.length;
+  const total = listed.length;
   return (
     <div className="profile-ledger-roles">
       {near === null || nearIds === null ? null : (
@@ -489,6 +493,13 @@ function LedgerRoles({
             {query.trim() === "" ? "" : t`${shown} of ${total} shown`}
           </span>
         </div>
+      ) : null}
+      {nearIds === null ? (
+        <LedgerRepeats
+          count={entries.length - distinct.length}
+          shown={withRepeats}
+          onToggle={() => setWithRepeats((current) => !current)}
+        />
       ) : null}
       {groups.length === 0 && nearIds === null ? (
         <p className="muted">{t`No accomplishment matches. Try fewer or other words.`}</p>

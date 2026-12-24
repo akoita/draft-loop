@@ -661,6 +661,10 @@ msgstr ""
 msgid "{count, plural, one {# document} other {# documents}}"
 msgstr ""
 
+#: packages/ui/src/profile-ledger-repeats.tsx
+msgid "{count, plural, one {# entry says the same as another one here in other words. A review reads that accomplishment once.} other {# entries say the same as others here in other words. A review reads each accomplishment once.}}"
+msgstr ""
+
 #: packages/client-core/src/counted-nouns.ts
 msgid "{count, plural, one {# excerpt} other {# excerpts}}"
 msgstr ""
@@ -10536,6 +10540,10 @@ msgstr ""
 
 #: packages/ui/src/review-panels.tsx
 msgid "Show only recent events"
+msgstr ""
+
+#: packages/ui/src/profile-ledger-repeats.tsx
+msgid "Show repeated wordings"
 msgstr ""
 
 #: packages/ui/src/footer-running-round.tsx

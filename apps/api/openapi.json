@@ -10523,6 +10523,13 @@
             ],
             "additionalProperties": false
           },
+          "repeatedEntryIds": {
+            "description": "Entries that say the same as a fuller entry of the same role or project, which a run leaves out; absent when there is none. An entry the candidate corrected or marked is never one of them.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "stale": {
             "type": "boolean",
             "description": "True when the profile has a newer reviewed version than the ledger's."
@@ -25633,6 +25640,13 @@
               "patterns"
             ],
             "additionalProperties": false
+          },
+          "repeatedEntryIds": {
+            "description": "Entries that say the same as a fuller entry of the same role or project, which a run leaves out; absent when there is none. An entry the candidate corrected or marked is never one of them.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "stale": {
             "type": "boolean",
