@@ -10,11 +10,12 @@ import { createMemoryFactSuggestionStore } from "@draft-loop/storage/fact-sugges
 import { fixtureFactSuggestion } from "@draft-loop/storage/fact-suggestions-conformance";
 import { describe, expect, it } from "vitest";
 
-import type { CanonicalCandidateProfilePatch } from "./candidate-profile-persistence.js";
 import {
+  type AcceptedProfileChanges,
   type CandidateStatementReference,
   createFactSuggestionDecisions,
   type FactSuggestionDecisionAudit,
+  isCandidateStatementName,
   renderCandidateStatement,
 } from "./fact-suggestion-decisions.js";
 
@@ -60,8 +61,8 @@ function harness(options: { status?: "draft" | "reviewed"; issues?: unknown[] } 
       issues: options.issues ?? [],
     },
   } as unknown as CanonicalCandidateProfileVersionRecord;
-  const edits: CanonicalCandidateProfilePatch[] = [];
-  const reviews: number[] = [];
+  const saves: AcceptedProfileChanges[] = [];
+  const carried: [number, number][] = [];
   const statements: string[] = [];
   const usage: [string, string][] = [];
   const audits: FactSuggestionDecisionAudit[] = [];
@@ -69,21 +70,22 @@ function harness(options: { status?: "draft" | "reviewed"; issues?: unknown[] } 
     store,
     profile: {
       latest: async () => latest,
-      edit: async (_profileId, expectedVersion, patch) => {
-        expect(expectedVersion).toBe(latest.profile.version);
-        edits.push(patch);
+      save: async (_profileId, changes) => {
+        expect(changes.expectedVersion).toBe(latest.profile.version);
+        saves.push(changes);
         latest = {
-          profile: { ...latest.profile, ...patch, version: expectedVersion + 1, status: "draft" },
+          profile: {
+            ...latest.profile,
+            ...changes.patch,
+            version: changes.expectedVersion + (changes.reviewed ? 2 : 1),
+            status: changes.reviewed ? "reviewed" : "draft",
+          },
         } as unknown as CanonicalCandidateProfileVersionRecord;
         return latest;
       },
-      review: async (_profileId, expectedVersion) => {
-        reviews.push(expectedVersion);
-        latest = {
-          profile: { ...latest.profile, status: "reviewed", version: expectedVersion + 1 },
-        } as unknown as CanonicalCandidateProfileVersionRecord;
-        return latest;
-      },
+    },
+    carryForward: async (before, after) => {
+      carried.push([before.profile.version, after.profile.version]);
     },
     publishStatement: async ({ markdown }) => {
       statements.push(markdown);
@@ -113,8 +115,8 @@ function harness(options: { status?: "draft" | "reviewed"; issues?: unknown[] } 
   return {
     store,
     decisions,
-    edits,
-    reviews,
+    saves,
+    carried,
     statements,
     usage,
     audits,
@@ -140,7 +142,8 @@ describe("accepting fact suggestions", () => {
       value: "Led a team of 8",
       provenance: [{ ...statement, kind: "candidate-provided", quote: "I said unused." }],
     });
-    expect(h.reviews).toEqual([4]);
+    expect(h.saves).toMatchObject([{ expectedVersion: 3, reviewed: true, statement }]);
+    expect(h.carried).toEqual([[3, 5]]);
     expect(h.latest().profile).toMatchObject({ version: 5, status: "reviewed" });
     expect(await h.store.get("owner", "fsg_correct001")).toMatchObject({
       status: "accepted",
@@ -169,7 +172,7 @@ describe("accepting fact suggestions", () => {
       items: [{ suggestionId: "fsg_confirm001" }],
       decider: member,
     });
-    expect(h.reviews).toEqual([]);
+    expect(h.saves).toMatchObject([{ reviewed: false }]);
     expect(h.latest().profile).toMatchObject({ version: 4, status: "draft" });
     expect(h.latest().profile.facts[0]?.provenance).toHaveLength(2);
   });
@@ -233,7 +236,7 @@ describe("accepting fact suggestions", () => {
       applied: ["fsg_batch00001", "fsg_batch00002", "fsg_batch00003"],
       stale: ["fsg_batch00004"],
     });
-    expect(h.edits).toHaveLength(1);
+    expect(h.saves).toHaveLength(1);
     expect(h.latest().profile.facts.map((fact) => fact.id)).toEqual(["fact-1", "fact-new"]);
     expect(h.latest().profile.issues[0]?.factIds).toEqual([]);
     expect(h.usage).toEqual([[factUsageKey(teamSize), "interview-only"]]);
@@ -252,7 +255,7 @@ describe("accepting fact suggestions", () => {
       decider: member,
     });
     expect(result.profile).toBeUndefined();
-    expect(h.edits).toEqual([]);
+    expect(h.saves).toEqual([]);
     expect(h.statements).toEqual([]);
   });
 
@@ -294,7 +297,7 @@ describe("rejecting a fact suggestion", () => {
       status: "rejected",
       decision: { role: "coach", memberId: "coach-1" },
     });
-    expect(h.edits).toEqual([]);
+    expect(h.saves).toEqual([]);
     expect(h.audits[0]).toMatchObject({ action: "rejected", deciderRole: "coach" });
   });
 });
@@ -309,6 +312,8 @@ describe("candidate statement source", () => {
     expect(first.markdown).toContain("# Candidate statement 2026-11-19");
     expect(first.markdown).toContain("## Candidate, fsg_render0001");
     expect(first.markdown).toContain("> Led a team # of 8");
+    expect(isCandidateStatementName(first.displayName)).toBe(true);
+    expect(isCandidateStatementName("candidate-statement.md")).toBe(false);
     expect(first.displayName).toMatch(/^candidate-statement-2026-11-19-[0-9a-f]{16}\.md$/u);
     expect(renderCandidateStatement([suggestion], at)).toEqual(first);
   });

@@ -79,6 +79,16 @@ describe("projectNamesOf", () => {
     ]);
   });
 
+  it("quotes a long passage from a whole word to a whole word (#4060)", () => {
+    const passages = [`${"seaworthy ".repeat(20)}Tide Tables ${"planning ".repeat(60)}`];
+    const [found] = projectNamesOf(
+      { names: [{ id: "p1", name: "Tide Tables" }] },
+      new Map([["p1", { subjectId: "s-tide", passages }]]),
+    );
+    expect(found?.quote).toMatch(/^(seaworthy )+Tide Tables( planning)+$/u);
+    expect(found?.quote.length).toBeLessThanOrEqual(300);
+  });
+
   it("drops a name no passage of that project states", () => {
     expect(projectNamesOf({ names: [{ id: "p1", name: "Port Planner" }] }, ids)).toEqual([]);
   });

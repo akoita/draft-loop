@@ -1,9 +1,12 @@
 import type { ApplicationService, HostedKnowledgeIntake } from "@draft-loop/application";
+import { carriedAccomplishmentLedger } from "@draft-loop/application/accomplishment-ledger-carry";
 import {
+  type AcceptedProfileChanges,
   type CandidateStatementReference,
   createFactSuggestionDecisions,
   type FactSuggestionDecider,
   FactSuggestionDecisionError,
+  isCandidateStatementName,
 } from "@draft-loop/application/fact-suggestion-decisions";
 import type { FactUsageService } from "@draft-loop/application/fact-usage";
 
@@ -17,6 +20,7 @@ import {
   factSuggestionSchema,
 } from "@draft-loop/schemas/fact-suggestion";
 import type { CanonicalCandidateProfileVersionRecord } from "@draft-loop/storage";
+import type { AccomplishmentLedgerStore } from "@draft-loop/storage/accomplishment-ledgers";
 import {
   type FactSuggestionStore,
   FactSuggestionStoreError,
@@ -39,8 +43,10 @@ export interface FactSuggestionRoutesOptions {
   readonly workspaceRoot: (workspaceId: string) => string;
   readonly store: FactSuggestionStore;
   /** Where the candidate-statement source is saved; accepting a change that cites it needs it. */
-  readonly intake?: Pick<HostedKnowledgeIntake, "addFileSource" | "ensureStore">;
+  readonly intake?: Pick<HostedKnowledgeIntake, "addFileSource" | "ensureStore" | "listSources">;
   readonly factUsage?: FactUsageService;
+  /** The accomplishment lists, which follow the profile to the version an acceptance saves. */
+  readonly ledgers?: Pick<AccomplishmentLedgerStore, "forProfileVersion" | "insert">;
   readonly screening?: Pick<ContentScreeningHooks, "screenUpload">;
 }
 
@@ -149,7 +155,41 @@ export function registerFactSuggestionRoutes(
   options: FactSuggestionRoutesOptions,
 ): void {
   const app = parent.withTypeProvider<ZodTypeProvider>();
-  const { service, workspaceRoot, store, intake, factUsage, screening } = options;
+  const { service, workspaceRoot, store, intake, factUsage, ledgers, screening } = options;
+
+  /** Every statement the career evidence holds, one a failed acceptance left behind included. */
+  const statementsBeside = async (statement: CandidateStatementReference) => {
+    const sources = (await intake?.listSources(statement.knowledgeBaseId)) ?? [];
+    return [
+      statement,
+      ...sources
+        .filter(
+          ({ source }) =>
+            source.id !== statement.sourceId && isCandidateStatementName(source.displayName),
+        )
+        .map(({ source, latestVersion }) => ({
+          storeId: statement.storeId,
+          knowledgeBaseId: statement.knowledgeBaseId,
+          sourceId: source.id,
+          versionId: latestVersion.id,
+        })),
+    ];
+  };
+
+  const saveChanges = async (root: string, profileId: string, changes: AcceptedProfileChanges) => {
+    if (service.saveAcceptedProfileChanges === undefined) {
+      throw new StatementUnavailableError("Suggested changes are not available on this server.");
+    }
+    const { statement, ...rest } = changes;
+    return refusingProfileRules(
+      service.saveAcceptedProfileChanges({
+        root,
+        profileId,
+        ...rest,
+        statements: statement === undefined ? [] : await statementsBeside(statement),
+      }),
+    );
+  };
 
   const decisionsFor = (workspaceId: string, request: FastifyRequest) => {
     const root = workspaceRoot(workspaceId);
@@ -157,14 +197,23 @@ export function registerFactSuggestionRoutes(
       store,
       profile: {
         latest: (profileId) => service.getCanonicalCandidateProfile({ root, profileId }),
-        edit: (profileId, expectedVersion, patch) =>
-          refusingProfileRules(
-            service.editCanonicalCandidateProfile({ root, profileId, expectedVersion, patch }),
-          ),
-        review: (profileId, expectedVersion) =>
-          refusingProfileRules(
-            service.reviewCanonicalCandidateProfile({ root, profileId, expectedVersion }),
-          ),
+        save: (profileId, changes) => saveChanges(root, profileId, changes),
+      },
+      carryForward: async (before, after) => {
+        if (ledgers === undefined || after.profile.status !== "reviewed") return;
+        // The change is saved: a list that cannot follow is outdated, never a failed acceptance.
+        try {
+          const storeId = (await service.readWorkspace(root)).id;
+          const { id, version } = before.profile;
+          const ledger = await ledgers.forProfileVersion(storeId, id, version);
+          const carried =
+            ledger === undefined
+              ? undefined
+              : carriedAccomplishmentLedger(ledger, before, after, new Date().toISOString());
+          if (carried !== undefined) await ledgers.insert(storeId, carried);
+        } catch {
+          request.log.warn({ workspaceId }, "accomplishment list not carried forward");
+        }
       },
       publishStatement: async ({ displayName, markdown }) => {
         const profileId = (request.params as { profileId: string }).profileId;

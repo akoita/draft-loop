@@ -1,5 +1,7 @@
 import type { ApplicationService, HostedKnowledgeIntake } from "@draft-loop/application";
 import type { CanonicalCandidateProfileVersionRecord } from "@draft-loop/storage";
+import { createMemoryAccomplishmentLedgerStore } from "@draft-loop/storage/accomplishment-ledgers";
+import { fixtureAccomplishmentLedger } from "@draft-loop/storage/accomplishment-ledgers-conformance";
 import {
   createMemoryFactSuggestionStore,
   type FactSuggestionStore,
@@ -24,7 +26,7 @@ const reference = {
 };
 function profileRecord(version: number, value: string, status = "reviewed") {
   return {
-    checksum: `checksum-${version}`,
+    checksum: String(version).repeat(64),
     profile: {
       id: "profile-1",
       version,
@@ -45,26 +47,37 @@ function profileRecord(version: number, value: string, status = "reviewed") {
 
 let app: FastifyInstance;
 
-async function build(store: FactSuggestionStore) {
+async function build(
+  store: FactSuggestionStore,
+  ledgers = createMemoryAccomplishmentLedgerStore(),
+) {
   let latest = profileRecord(3, "Led a team of 5");
   const added: string[] = [];
+  const cited: string[][] = [];
   const service = {
     getCanonicalCandidateProfile: async () => latest,
-    editCanonicalCandidateProfile: async (command: {
+    readWorkspace: async () => ({ id: "owner" }),
+    saveAcceptedProfileChanges: async (command: {
       expectedVersion: number;
-      patch: { facts: unknown[] };
+      patch: { facts: { value: string }[] };
+      statements: { sourceId: string }[];
     }) => {
-      const fact = command.patch.facts[0] as { value: string };
-      latest = profileRecord(command.expectedVersion + 1, fact.value, "draft");
-      return latest;
-    },
-    reviewCanonicalCandidateProfile: async (command: { expectedVersion: number }) => {
-      latest = profileRecord(command.expectedVersion + 1, latest.profile.facts[0]?.value ?? "");
+      cited.push(command.statements.map(({ sourceId }) => sourceId));
+      const [fact] = command.patch.facts;
+      latest = profileRecord(command.expectedVersion + 2, fact?.value ?? "");
       return latest;
     },
   } as unknown as ApplicationService;
   const intake = {
     ensureStore: async () => ({ id: "store-1" }),
+    listSources: async () =>
+      ["statement", "left-behind", "cv"].map((id) => ({
+        source: {
+          id,
+          displayName: id === "cv" ? "cv.md" : "candidate-statement-2026-11-18-0123456789abcdef.md",
+        },
+        latestVersion: { id: `${id}-v1` },
+      })),
     addFileSource: async (input: { knowledgeBaseId: string; displayName: string }) => {
       added.push(`${input.knowledgeBaseId}/${input.displayName}`);
       return {
@@ -84,9 +97,14 @@ async function build(store: FactSuggestionStore) {
       monthUsage: async () => [],
       knowledgeIntake: intake,
       factSuggestions: store,
+      accomplishmentLedgers: {
+        store: ledgers,
+        queue: async () => true,
+        state: async () => undefined,
+      },
     },
   });
-  return { added, latest: () => latest };
+  return { added, cited, latest: () => latest };
 }
 
 afterEach(async () => {
@@ -116,6 +134,8 @@ describe("fact suggestion routes", () => {
       profile: { version: 5, status: "reviewed" },
     });
     expect(harness.added).toEqual([expect.stringMatching(/^kb-1\/candidate-statement-/u)]);
+    // The statement of an attempt that failed earlier comes along, the CV is evidence already.
+    expect(harness.cited).toEqual([["statement", "left-behind"]]);
     expect(harness.latest().profile.facts[0]?.value).toBe("Led a team of 8");
     expect(await store.get("owner", "fsg_route00001")).toMatchObject({
       status: "accepted",
@@ -130,6 +150,30 @@ describe("fact suggestion routes", () => {
     });
     expect(again.statusCode).toBe(404);
     expect(again.json()).toMatchObject({ error: { code: "suggestion_not_found" } });
+  });
+
+  it("brings the accomplishment list along to the version it saves (#4060)", async () => {
+    const store = createMemoryFactSuggestionStore();
+    await store.insert("owner", fixtureFactSuggestion("fsg_route00003", "Led a team of 8"));
+    const ledgers = createMemoryAccomplishmentLedgerStore();
+    const ledger = fixtureAccomplishmentLedger(1, 3);
+    const profile = { id: "profile-1", version: 3, checksum: "3".repeat(64) };
+    await ledgers.insert("owner", { ...ledger, profile });
+    await build(store, ledgers);
+
+    const accepted = await app.inject({
+      method: "POST",
+      url: `${base}/accept`,
+      headers: { authorization },
+      payload: { items: [{ id: "fsg_route00003" }] },
+    });
+
+    expect(accepted.statusCode).toBe(200);
+    expect(await ledgers.forProfileVersion("owner", "profile-1", 5)).toMatchObject({
+      version: 2,
+      profile: { version: 5, checksum: "5".repeat(64) },
+      entries: ledger.entries,
+    });
   });
 
   it("rejects a suggestion and refuses an edit of another kind or a bad body", async () => {

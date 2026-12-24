@@ -1,3 +1,4 @@
+import type { CandidateKnowledgeSelectionSnapshot } from "@draft-loop/domain";
 import { notBeforeWithinClockStep } from "@draft-loop/orchestrator";
 import type {
   CanonicalCandidateProfile,
@@ -40,6 +41,11 @@ export interface EditLatestCanonicalCandidateProfileCommand {
   readonly expectedVersion: number;
   readonly updatedAt: string;
   readonly patch: CanonicalCandidateProfilePatch;
+  /**
+   * The evidence selection with the sources the patch newly cites, when it cites any. Set by the
+   * application after it saved those sources, never from a person's edit.
+   */
+  readonly selection?: CandidateKnowledgeSelectionSnapshot;
 }
 
 /** A reviewed-version command for the latest canonical candidate profile. */
@@ -327,6 +333,9 @@ export function createCanonicalCandidateProfilePersistenceService(
     const edited = buildCanonicalCandidateProfile({
       ...latest.profile,
       ...command.patch,
+      ...(command.selection === undefined
+        ? {}
+        : { candidateKnowledgeSelection: command.selection }),
       version: nextVersion(latest.profile.version),
       parentVersion: latest.profile.version,
       status: "draft",

@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -71,7 +70,12 @@ async function hostedWorkspace() {
     sourcePath,
     "# Experience\n\n## Platform Engineer, Example Ledger (2020-2024)\n\n- Built TypeScript services with deterministic testing.\n",
   );
-  const ids = ["hosted-store", "hosted-ckb", "hosted-source", "hosted-version"];
+  const ids = ["hosted-store", "hosted-ckb", "hosted-source", "hosted-version"].concat([
+    "said",
+    "said-version",
+    "left-behind",
+    "left-behind-version",
+  ]);
   const knowledge = createCandidateKnowledgeStoreService({
     generateId: () => ids.shift() ?? "unexpected-id",
     now: () => "2026-10-25T10:00:00.000Z",
@@ -106,12 +110,25 @@ async function hostedWorkspace() {
     },
     silent,
   );
-  return service;
+  /** Saves one more career source in the store, as an accepted suggestion or an upload does. */
+  const addSource = async (name: string, text: string) => {
+    const path = join(directory, name);
+    await writeFile(path, text);
+    const [sourceId, versionId] = ids;
+    await knowledge.importKnowledgeSourceFile({
+      storeRoot,
+      knowledgeBaseId: "hosted-ckb",
+      sourcePath: path,
+    });
+    if (sourceId === undefined || versionId === undefined) throw new Error("no ids left");
+    return { storeId: "hosted-store", knowledgeBaseId: "hosted-ckb", sourceId, versionId };
+  };
+  return { service, addSource };
 }
 
 describe("hosted career profile derivation", () => {
   it("derives a fixture workspace's profile from its hosted store and saves a version", async () => {
-    const service = await hostedWorkspace();
+    const { service } = await hostedWorkspace();
 
     const derived = await service.deriveCanonicalCandidateProfile({
       root: workspace,
@@ -126,7 +143,7 @@ describe("hosted career profile derivation", () => {
   });
 
   it("saves nothing when the derivation was cancelled before it began", async () => {
-    const service = await hostedWorkspace();
+    const { service } = await hostedWorkspace();
     const controller = new AbortController();
     controller.abort();
 
@@ -144,7 +161,7 @@ describe("hosted career profile derivation", () => {
   });
 
   it("refuses without the person's approval, as the desktop does", async () => {
-    const service = await hostedWorkspace();
+    const { service } = await hostedWorkspace();
 
     await expect(
       service.deriveCanonicalCandidateProfile({
@@ -153,5 +170,99 @@ describe("hosted career profile derivation", () => {
         allowProviderData: false,
       }),
     ).rejects.toThrow(canonicalCandidateProfileDerivationApprovalErrorMessage);
+  });
+});
+
+describe("saving accepted profile changes", () => {
+  const profileId = "career";
+
+  /** A reviewed fixture profile, and the patch that adds one project name citing a source. */
+  async function reviewedProfile() {
+    const { service, addSource } = await hostedWorkspace();
+    const derived = await service.deriveCanonicalCandidateProfile({
+      root: workspace,
+      profileId,
+      allowProviderData: true,
+    });
+    const issues = derived.profile.issues.map((issue) => ({
+      ...issue,
+      status: "acknowledged" as const,
+    }));
+    await service.editCanonicalCandidateProfile({
+      root: workspace,
+      profileId,
+      expectedVersion: 1,
+      patch: { issues },
+    });
+    const reviewed = await service.reviewCanonicalCandidateProfile({
+      root: workspace,
+      profileId,
+      expectedVersion: 2,
+    });
+    const save = (cited: Awaited<ReturnType<typeof addSource>>, statements = [cited]) => {
+      const name = {
+        id: "fact-suggested-1",
+        category: "project",
+        subjectId: "project-ledger",
+        field: "name",
+        value: "Example Ledger",
+        provenance: [{ ...cited, kind: "candidate-provided", quote: "It is Example Ledger." }],
+      } as unknown as (typeof reviewed.profile.facts)[number];
+      return service.saveAcceptedProfileChanges?.({
+        root: workspace,
+        profileId,
+        expectedVersion: reviewed.profile.version,
+        patch: { facts: [...reviewed.profile.facts, name] },
+        statements,
+        reviewed: true,
+      });
+    };
+    return { service, addSource, save, version: reviewed.profile.version };
+  }
+  const said = "# Candidate statement\n\n> It is Example Ledger.\n";
+
+  it("takes the statement into the evidence and stays reviewed and up to date (#4060)", async () => {
+    const { service, addSource, save, version } = await reviewedProfile();
+    const statement = await addSource("said.md", said);
+
+    const saved = await save(statement);
+
+    expect(saved?.profile).toMatchObject({ status: "reviewed", version: version + 2 });
+    expect(saved?.profile.facts.map(({ value }) => value)).toContain("Example Ledger");
+    expect(
+      await service.getCandidateProfileFreshness?.({ root: workspace, profileId }),
+    ).toMatchObject({ state: "up-to-date" });
+  });
+
+  it("takes in a statement a failed attempt left behind", async () => {
+    const { service, addSource, save } = await reviewedProfile();
+    const leftBehind = await addSource("left-behind.md", `${said}\nAn earlier attempt.\n`);
+    const statement = await addSource("said.md", said);
+
+    await save(statement, [statement, leftBehind]);
+
+    expect(
+      await service.getCandidateProfileFreshness?.({ root: workspace, profileId }),
+    ).toMatchObject({ state: "up-to-date" });
+  });
+
+  it("saves the change and keeps showing a new document that waits to be read", async () => {
+    const { service, addSource, save } = await reviewedProfile();
+    await addSource("new-cv.md", "# Experience\n\n- Ran a harbour office.\n");
+    const statement = await addSource("said.md", said);
+
+    expect((await save(statement))?.profile.status).toBe("reviewed");
+    expect(
+      await service.getCandidateProfileFreshness?.({ root: workspace, profileId }),
+    ).toMatchObject({ state: "update-available", newSourceCount: 1 });
+  });
+
+  it("still refuses a fact that cites a source outside the evidence", async () => {
+    const { addSource, save } = await reviewedProfile();
+    const statement = await addSource("said.md", said);
+
+    await expect(save({ ...statement, sourceId: "elsewhere" })).rejects.toMatchObject({
+      name: "SemanticValidationError",
+    });
   });
 });

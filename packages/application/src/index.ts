@@ -19,6 +19,7 @@ import type {
   CanonicalCandidateProfileVersionRecord,
   OpportunityBriefVersionRecord,
 } from "@draft-loop/storage";
+import type { SaveAcceptedProfileChangesCommand } from "./accepted-profile-changes.js";
 import type {
   AccomplishmentLedgerBuildResult,
   BuildAccomplishmentLedgerCommand,
@@ -696,6 +697,13 @@ export interface ApplicationDriver {
    */
   readonly readRunReview?: (command: RunReviewCommand) => Promise<RunReview | undefined>;
   /**
+   * Saves changes a person accepted one by one as a new profile version whose evidence takes in
+   * the statements the changed facts cite. The hosted driver offers it.
+   */
+  readonly saveAcceptedProfileChanges?: (
+    command: SaveAcceptedProfileChangesCommand,
+  ) => Promise<CanonicalCandidateProfileVersionRecord>;
+  /**
    * Writes one application bundle from a desktop workspace into this workspace (ADR 0011, D12).
    * The hosted driver offers it.
    */
@@ -1020,6 +1028,11 @@ export function createApplicationService(driver: ApplicationDriver): Application
       driver.readRunReview === undefined
         ? undefined
         : driver.readRunReview({ ...command, root: requireRoot(command.root) }),
+    saveAcceptedProfileChanges: async (command) => {
+      if (driver.saveAcceptedProfileChanges === undefined)
+        throw new CliUserError("This application driver does not accept suggested changes.");
+      return driver.saveAcceptedProfileChanges({ ...command, root: requireRoot(command.root) });
+    },
     importApplicationBundle: async (command) => {
       if (driver.importApplicationBundle === undefined)
         throw new CliUserError("This application driver does not import application bundles.");
