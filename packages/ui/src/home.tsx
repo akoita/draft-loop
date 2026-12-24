@@ -1027,7 +1027,7 @@ export function HomeView({
           )}
 
           {section !== "settings" || settings === undefined ? null : (
-            <section className="panel home-settings" aria-label={t`Settings`}>
+            <section className="home-settings" aria-label={t`Settings`}>
               {settings}
             </section>
           )}

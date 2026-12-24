@@ -127,8 +127,8 @@ their applications. A one-person plan never shows the word.
 | Several candidates, one seat | Email                                        | **Candidates · 2 of 3** picker and **Add a candidate**     |
 | Several seats                | Email and team name                          | Picker, plus **Who can open this candidate's file**        |
 
-On a one-person plan the menu never holds a delete. **Account settings** opens
-the account page: **Your data** with the download, then a red **Danger zone**
+On a one-person plan the menu never holds a delete. **Account settings**, or
+**Your data** in the Account group of Settings, opens the account page: **Your data** with the download, then a red **Danger zone**
 with **Delete all documents and applications** and **Delete my account**. Each
 delete opens a dialog whose final button stays disabled until the person types
 `DELETE` (or its translation) or their sign-in email.

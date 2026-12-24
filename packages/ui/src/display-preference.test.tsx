@@ -48,19 +48,19 @@ describe("Show everything", () => {
 });
 
 describe("the Display setting in Settings", () => {
-  it("shows all three ways of working in one row, the current one pressed, with no checkbox", () => {
+  it("shows all three ways of working as cards, the current one pressed, with no checkbox", () => {
     const html = withMode("everything", <DisplaySetting />);
     expect(html).toContain('<h3 id="display-setting-heading">Display</h3>');
     expect(html).toContain(
       '<section class="display-setting settings-row" aria-labelledby="display-setting-heading">',
     );
-    expect(html).toContain('aria-pressed="false">Guide me step by step</button>');
-    expect(html).toContain('aria-pressed="false">Simple</button>');
-    expect(html).toContain('aria-pressed="true">Show everything</button>');
+    expect(html).toContain('aria-pressed="false"><strong>Guide me step by step</strong>');
+    expect(html).toContain('aria-pressed="false"><strong>Simple</strong>');
+    expect(html).toContain('aria-pressed="true"><strong>Show everything</strong>');
     expect(html).not.toContain('type="checkbox"');
   });
 
-  it("says what the current way of working does", () => {
+  it("says what each way of working does", () => {
     expect(withMode("guided", <DisplaySetting />)).toContain(
       "We show one thing to do at a time and explain each screen.",
     );
@@ -74,7 +74,7 @@ describe("the Display setting in Settings", () => {
 
   it("marks Simple as current for a person who never chose", () => {
     const html = withMode(null, <DisplaySetting />);
-    expect(html).toContain('aria-pressed="true">Simple</button>');
+    expect(html).toContain('aria-pressed="true"><strong>Simple</strong>');
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
   });
 

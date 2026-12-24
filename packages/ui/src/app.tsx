@@ -11,6 +11,8 @@ import {
 import { AppMenu } from "./app-menu.js";
 import { pageOutOfSight, sendBrowserNotices, useBrowserNotices } from "./browser-notices.js";
 import type { FindingsReportFormat } from "./findings-report-contract.js";
+import { modelDisplayName } from "./model-profile-presentation.js";
+import { SettingsPage, SettingsRow } from "./settings-page.js";
 import { ThemeSetting } from "./theme-setting.js";
 // English is active before the first render; a host may switch it with ScreensI18nProvider.
 import "./i18n.js";
@@ -58,7 +60,7 @@ import {
   settingsView,
   type WorkspaceView,
 } from "./home-model.js";
-import { HostApplicationPanel, HostWorkspaceSettings } from "./host-panels.js";
+import { HostApplicationPanel, HostWorkspaceSettings, useHostSettings } from "./host-panels.js";
 import type { JobRequirementsExtractionBinding } from "./job-requirements-extraction.js";
 import { KeptPage } from "./kept-page.js";
 import { KnowledgeWorkspace } from "./knowledge.js";
@@ -1782,6 +1784,7 @@ export function App({
   // With browser notifications on (#3561), a hidden tab reads too and tells the system.
   const [browserNotices] = useBrowserNotices();
   const showEverything = useShowEverything();
+  const hostSettings = useHostSettings();
   useWorkspaceActivity(
     activePort.activityFeed?.read,
     activeWorkspaceId,
@@ -2787,6 +2790,12 @@ export function App({
   const homeActivity: HomeActivity =
     profileGenerationForActiveWorkspace !== null ? "profile-generation" : "other";
 
+  const defaultPairSides = workspacePairSides(
+    state,
+    loadedApplicationPair,
+    selectedModelProfiles?.refs ?? null,
+  );
+
   if (!homeAvailable) return modelEditorScreen ?? reviewWorkspace(null);
 
   // Every page opened since the workspace opened stays mounted, hidden while another is shown, so
@@ -2819,42 +2828,86 @@ export function App({
           onManageProfile={openProfileScreen}
           onManageEvidence={openEvidenceScreen}
           settings={
-            <>
-              <WorkspaceModelSummary
-                title={t`Configured model pair`}
-                {...workspacePairSides(
-                  state,
-                  loadedApplicationPair,
-                  selectedModelProfiles?.refs ?? null,
-                )}
-                appliedProfiles={selectedModelProfiles?.refs ?? null}
-                profileWarning={modelProfileWarningText}
-              />
-              <div className="home-settings-actions">
-                {modelSettingsButtonNamed(t`Change models`)}
-                {writingPolicyNode}
-              </div>
-              <DisplaySetting />
-              <ThemeSetting />
-              <ScreenLanguageSetting />
-              <HostWorkspaceSettings openEvidence={openEvidenceScreen} />
-              {activePort.compactHistory === undefined ? null : (
-                <AdvancedOptions>
-                  <AdvancedOption
-                    title={t`Compact run history`}
-                    effect={t`Rewrites this workspace's saved run history so it takes less space. It asks first and keeps a backup.`}
-                  >
-                    <CompactHistoryAction
-                      key={state.workspaceId}
-                      workspaceId={state.workspaceId}
-                      compactHistory={activePort.compactHistory}
-                      disabled={modelSettingsDisabled || reviewRunning}
-                      disabledReason={modelSettingsDisabledReason}
-                    />
-                  </AdvancedOption>
-                </AdvancedOptions>
-              )}
-            </>
+            <SettingsPage
+              groups={[
+                {
+                  id: "display",
+                  title: t`Display and language`,
+                  content: (
+                    <>
+                      <DisplaySetting />
+                      <ThemeSetting />
+                      <ScreenLanguageSetting />
+                    </>
+                  ),
+                },
+                {
+                  id: "writing",
+                  title: t`Writing`,
+                  content: (
+                    <>
+                      {showEverything ? (
+                        <WorkspaceModelSummary
+                          title={t`Configured model pair`}
+                          {...defaultPairSides}
+                          appliedProfiles={selectedModelProfiles?.refs ?? null}
+                          profileWarning={modelProfileWarningText}
+                        />
+                      ) : null}
+                      <SettingsRow
+                        title={t`Writer and reviewer`}
+                        detail={t`${modelDisplayName(defaultPairSides.author.model)} writes, ${modelDisplayName(defaultPairSides.critic.model)} reviews`}
+                        notice={showEverything ? null : modelProfileWarningText}
+                      >
+                        {modelSettingsButtonNamed(t`Change models`)}
+                      </SettingsRow>
+                      {writingPolicyNode === undefined ? null : (
+                        <SettingsRow
+                          title={t`Writing policy`}
+                          detail={t`The rules your CVs follow.`}
+                        >
+                          {writingPolicyNode}
+                        </SettingsRow>
+                      )}
+                      {activePort.compactHistory === undefined ? null : (
+                        <AdvancedOptions>
+                          <AdvancedOption
+                            title={t`Compact run history`}
+                            effect={t`Rewrites this workspace's saved run history so it takes less space. It asks first and keeps a backup.`}
+                          >
+                            <CompactHistoryAction
+                              key={state.workspaceId}
+                              workspaceId={state.workspaceId}
+                              compactHistory={activePort.compactHistory}
+                              disabled={modelSettingsDisabled || reviewRunning}
+                              disabledReason={modelSettingsDisabledReason}
+                            />
+                          </AdvancedOption>
+                        </AdvancedOptions>
+                      )}
+                    </>
+                  ),
+                },
+                ...(hostSettings.workspaceSettings === undefined
+                  ? []
+                  : [
+                      {
+                        id: "agents",
+                        title: t`Agents and notifications`,
+                        content: <HostWorkspaceSettings openEvidence={openEvidenceScreen} />,
+                      },
+                    ]),
+                ...(hostSettings.accountSettings === undefined
+                  ? []
+                  : [
+                      {
+                        id: "account",
+                        title: t`Account`,
+                        content: hostSettings.accountSettings(),
+                      },
+                    ]),
+              ]}
+            />
           }
         />
       ),

@@ -132,22 +132,21 @@ bottom of a phone.
 | Home | Your next step, your career's state and your five latest applications | **Home** tab |
 | Career evidence, Career profile | Your documents and the facts taken from them | **Career** tab |
 | Applications | Every application, with folders, filters, import and the archive | **Applications** tab |
-| Settings | Models, writing policy, display, theme, language, agents and notifications | Under **More** |
+| Settings | One card per group: Display and language, Writing, Agents and notifications, Account | Under **More** |
 | Credits, Help and your account | At the foot of the menu | Under **More** |
 
 ## Change it
 
 1. Open **Settings** in the menu, or under **More** on a phone.
-2. Next to **Display**, pick **Guide me step by step**, **Simple** or **Show
-   everything**. The current choice is highlighted, and a line under it says
-   what it does.
+2. Under **Display**, pick **Guide me step by step**, **Simple** or **Show
+   everything**. Each card says what it does, and the current one is
+   highlighted.
 
 The screens change at once, including sections already open on the screen.
 
-Settings itself follows the choice. **Display**, **Screen language** and the
-**Theme** and the model
-pair always show. **Agents**, **Notifications** and **Advanced options**
-are folded lines that say what is on, and open with Show everything.
+Settings itself follows the choice. **Agents**, **Notifications** and
+**Advanced options** are folded lines that say what is on, and open with Show
+everything. The other settings always show.
 
 ## Where the choice is kept
 
