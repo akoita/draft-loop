@@ -2111,7 +2111,8 @@ input[type="text"].workspace-title-input {
   min-width: 0;
 }
 
-.run-comparison-heading > .run-comparison-facts {
+/* Named with `.pane-heading` so the facts still wrap where they are the heading's last item. */
+.run-comparison-heading.pane-heading > .run-comparison-facts {
   flex: 1 1 auto;
   justify-content: flex-end;
   color: var(--text-3);
@@ -2192,7 +2193,17 @@ input[type="text"].workspace-title-input {
   margin: 0;
 }
 
+/* On a phone the two drafts stack, and their recorded facts wrap instead of widening the page. */
 @media (max-width: 640px) {
+  .run-comparison-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .run-comparison-heading.pane-heading > .run-comparison-facts {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+
   .run-comparison-table thead {
     display: none;
   }
@@ -5422,6 +5433,22 @@ input[type="text"].workspace-title-input {
 }
 
 @media (max-width: 760px) {
+  /* The run switcher can sit at the left edge here, so its menu spans the header row instead of
+     hanging from the switcher's right edge, where it would open off screen. */
+  .spine-meta {
+    position: relative;
+  }
+
+  .run-switcher {
+    position: static;
+  }
+
+  .run-switcher-menu {
+    left: 0;
+    width: auto;
+    max-width: 28rem;
+  }
+
   .start-check {
     grid-template-columns: auto minmax(0, 1fr);
   }
