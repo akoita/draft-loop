@@ -59,7 +59,7 @@ export async function readRunCvSelection(
     const recorded =
       event === undefined ? undefined : runCvSelectionRecordSchema.safeParse(event.payload).data;
     if (recorded === undefined) return undefined;
-    if (recorded.status === "none") return recorded;
+    if (recorded.status === "none") return { status: "none", reason: recorded.reason };
     const { selection } = recorded;
     const store = (storage as { readonly accomplishmentLedgers?: AccomplishmentLedgerStore })
       .accomplishmentLedgers;

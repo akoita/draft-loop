@@ -75,10 +75,24 @@ export const cvSelectionAbsences = [
   "failed",
 ] as const;
 
+/** The part of the selection step that failed (#4032). */
+export const cvSelectionFailureSteps = ["reading", "grading", "choosing"] as const;
+
+/** What failed, content-free: the step and the error's class name, never its message. */
+export const cvSelectionFailureSchema = z.strictObject({
+  step: z.enum(cvSelectionFailureSteps),
+  error: z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,79}$/u),
+});
+export type CvSelectionFailure = z.infer<typeof cvSelectionFailureSchema>;
+
 /** The run's CV selection from its ledger, or why it has none (#3543, #3544). */
 export const runCvSelectionRecordSchema = z.discriminatedUnion("status", [
   z.strictObject({ status: z.literal("selected"), selection: cvSelectionSchema }),
-  z.strictObject({ status: z.literal("none"), reason: z.enum(cvSelectionAbsences) }),
+  z.strictObject({
+    status: z.literal("none"),
+    reason: z.enum(cvSelectionAbsences),
+    failure: cvSelectionFailureSchema.optional(),
+  }),
 ]);
 
 const modelSettingsSchema = z.strictObject({

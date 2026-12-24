@@ -132,7 +132,11 @@ has room for, listed strongest first:
   requirement asks for them. Subjects with the same years and employer are one
   job.
 - **A major project**, one with at least six entries, shows its strongest
-  measured outcome.
+  measured outcome, even when no requirement asks for it.
+
+When the step fails, the run goes on without a selection. Its record names the
+step that failed and the error's class, never its message (#4032), and the
+grading already paid for still counts in the run's cost.
 
 With `DRAFT_LOOP_CV_SELECTION_FILL=on` as well, the author step adds each
 chosen entry its draft leaves out, must-include entries first

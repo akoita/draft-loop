@@ -142,6 +142,17 @@ describe("choosing what the CV must keep", () => {
       graded: { ...graded, entries: mapEntries },
     });
 
+  it("keeps the number of a major project that no requirement asks for (#4032)", () => {
+    const unasked = [...many(5, "p1"), entry("number", "p1", "measured-outcome")];
+    const selection = choose(unasked, []);
+    expect(selection.items[0]).toMatchObject({
+      entryId: "number",
+      tier: "should-include",
+      answers: [],
+    });
+    expect(selection.items.filter(({ tier }) => tier !== "cut")).toHaveLength(1);
+  });
+
   it("keeps an entry that partly supports two requirements, strongest first", () => {
     const selection = choose(many(3), [
       { requirementId: "r-crit", candidates: [partly("e1"), partly("e2")] },

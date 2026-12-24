@@ -16,6 +16,7 @@ import type {
   MustIncludeEntry,
 } from "./cv-selection-author-input.js";
 import { computeCvSelection } from "./cv-selection-compute.js";
+import { CvSelectionStepError, cvSelectionFailure } from "./cv-selection-failure.js";
 import type { SelectionFill } from "./cv-selection-fill.js";
 import type { RequirementEvidenceMapUnavailableReason } from "./requirement-evidence-map.js";
 import {
@@ -124,7 +125,10 @@ async function selectForRun(
   readonly inputs?: CvSelectionInputs;
 }> {
   const none = (reason: CvSelectionAbsence) => ({ record: { status: "none" as const, reason } });
-  const retried = <T>(read: () => Promise<T>) => retryTransient(read, { ...deps.retry, signal });
+  const retried = <T>(read: () => Promise<T>) =>
+    retryTransient(read, { ...deps.retry, signal }).catch((error: unknown) => {
+      throw isAbort(error, signal) ? error : new CvSelectionStepError("reading", error);
+    });
   const reference = deps.context.candidateProfileReference;
   if (reference === undefined) return none("no-profile");
   const requirements = deps.context.requirements ?? [];
@@ -232,7 +236,11 @@ export function runCvSelectionHook(
       outcome = await selectForRun(deps, call, signal);
     } catch (error) {
       if (isAbort(error, signal)) throw error;
-      outcome = { record: { status: "none", reason: "failed" } };
+      const { failure, bill } = cvSelectionFailure("grading", error);
+      outcome = {
+        record: { status: "none", reason: "failed", failure },
+        ...(bill === undefined ? {} : { bill }),
+      };
     }
     try {
       const event = {

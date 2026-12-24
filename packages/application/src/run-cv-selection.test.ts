@@ -1,5 +1,6 @@
 import type { ContextSnapshot } from "@draft-loop/domain";
 import type { JsonObject, ModelResponse } from "@draft-loop/providers";
+import { runCvSelectionRecordSchema } from "@draft-loop/schemas/run-record";
 import { createMemoryAccomplishmentLedgerStore } from "@draft-loop/storage/accomplishment-ledgers";
 import { fixtureAccomplishmentLedger } from "@draft-loop/storage/accomplishment-ledgers-conformance";
 import { describe, expect, it } from "vitest";
@@ -131,7 +132,24 @@ describe("run CV selection", () => {
       true,
     );
     expect(await hook?.select("run-1", supports)).toBeUndefined();
-    expect(events[0]?.payload).toEqual({ status: "none", reason: "failed" });
+    expect(events[0]?.payload).toEqual({
+      status: "none",
+      reason: "failed",
+      failure: { step: "reading", error: "Error" },
+    });
+  });
+
+  it("keeps the bill of the grading when the choice after it fails (#4032)", async () => {
+    const { deps, events } = await setup(5);
+    // A creation time the record refuses makes the choice fail once the grading is paid for.
+    const hook = runCvSelectionHook({ ...deps, now: () => "not a time" }, true);
+    expect(await hook?.select("run-1", supports)).toEqual(billed);
+    expect(events[0]?.payload).toEqual({
+      status: "none",
+      reason: "failed",
+      failure: { step: "choosing", error: "ZodError" },
+    });
+    expect(runCvSelectionRecordSchema.safeParse(events[0]?.payload).success).toBe(true);
   });
 
   it("tries a refused read again and still selects (#3810)", async () => {

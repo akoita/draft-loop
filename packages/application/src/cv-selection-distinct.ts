@@ -1,5 +1,6 @@
 import type { AccomplishmentLedgerEntry } from "@draft-loop/schemas/accomplishment-ledger";
 import type { CvSelectionItem } from "@draft-loop/schemas/cv-selection";
+import { majorProjectEntries } from "@draft-loop/schemas/cv-selection";
 
 import { carriedWordShare, significantWords } from "./cv-selection-presence.js";
 import type { RoleFrameEntry } from "./role-frame.js";
@@ -140,9 +141,6 @@ export function keepRoleFloor(
     }
   }
 }
-
-/** Entries a project needs in the ledger before it counts as major work. */
-export const majorProjectEntries = 6;
 
 /**
  * A major project outside the listed roles shows its strongest measured outcome, even when the
