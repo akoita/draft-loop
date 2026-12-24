@@ -168,6 +168,10 @@ msgstr " a un niveau de raisonnement supérieur à sa valeur par défaut : il é
 msgid "\"{word}\" is a word the job ad asked AI tools to add. Keep it only if you mean it."
 msgstr "« {word} » est un mot que l'offre demande aux outils d'IA d'ajouter. Gardez-le seulement si vous le voulez vraiment."
 
+#: apps/web/src/landing.tsx
+msgid "“I led the billing redesign with our teams in Lyon and Berlin.”"
+msgstr "« J'ai dirigé la refonte de la facturation avec nos équipes de Lyon et de Berlin. »"
+
 #: packages/ui/src/model-profile-picker.tsx
 msgid "(default)"
 msgstr "(par défaut)"
@@ -1233,6 +1237,10 @@ msgstr "Un identifiant est requis."
 msgid "A critic from another company is checking this letter for sentences that read as machine-written. A revised version opens here if it finds any."
 msgstr "Un critique d'une autre entreprise relit cette lettre pour repérer les phrases qui semblent écrites par une machine. S'il en trouve, une version révisée s'ouvrira ici."
 
+#: apps/web/src/landing.tsx
+msgid "A CV for every job, built only from what you have really done."
+msgstr "Un CV pour chaque offre, construit uniquement à partir de ce que vous avez vraiment fait."
+
 #: packages/ui/src/activity-notices-model.ts
 msgid "A CV is ready for your review"
 msgstr "Un CV attend votre relecture"
@@ -1907,6 +1915,10 @@ msgstr "Un agent que vous avez connecté"
 #: packages/ui/src/help-ask.tsx
 msgid "An AI assistant answers from this guide and your account. It can make mistakes."
 msgstr "Un assistant IA répond à partir de ce guide et de votre compte. Il peut se tromper."
+
+#: apps/web/src/landing.tsx
+msgid "An example with an invented person."
+msgstr "Un exemple avec une personne inventée."
 
 #: apps/web/src/feedback.tsx
 #: apps/web/src/operator-model.ts
@@ -4906,6 +4918,10 @@ msgstr "Depuis votre profil de carrière, au plus près de cette ligne"
 msgid "From your career profile, closest to what the draft leaves out"
 msgstr "Dans votre profil de carrière, au plus près de ce que le brouillon omet"
 
+#: apps/web/src/landing.tsx
+msgid "From your document"
+msgstr "Dans votre document"
+
 #: packages/ui/src/cover-letter-help.tsx
 #: packages/ui/src/review.tsx
 msgid "Full draft"
@@ -5933,6 +5949,10 @@ msgstr "Quitter la relecture et ouvrir toute la liste dans le profil de carrièr
 #: packages/ui/src/profile-ledger-model.ts
 msgid "Led it"
 msgstr "L'a dirigé"
+
+#: apps/web/src/landing.tsx
+msgid "Led the redesign of the billing workspace for European teams."
+msgstr "A dirigé la refonte de l'espace de facturation pour les équipes européennes."
 
 #: apps/web/src/application-material.tsx
 #: apps/web/src/interview-guide.tsx
@@ -8847,9 +8867,7 @@ msgstr "Enregistrement… dites votre réponse."
 msgid "Recruiters and AI-detection tools often spot a letter written entirely by AI, and it can count against you. Use what Redakloop gives you here as material, then write the letter in your own words. Heavy AI polishing of a letter you wrote can be spotted too."
 msgstr "Les recruteurs et les outils de détection de l’IA repèrent souvent une lettre entièrement écrite par une IA, et cela peut vous desservir. Servez-vous de ce que Redakloop vous donne ici comme matière, puis écrivez la lettre avec vos propres mots. Une lettre que vous avez écrite puis fortement retouchée par une IA peut aussi être repérée."
 
-#: apps/web/src/landing.tsx
-#: apps/web/src/oidc-sign-in.tsx
-#: apps/web/src/sign-in.tsx
+#: apps/web/src/entry-page.tsx
 #: packages/ui/src/app-menu.tsx
 #: packages/ui/src/app.tsx
 msgid "Redakloop"
@@ -10332,6 +10350,10 @@ msgstr "Votre réponse part dans un instant…"
 msgid "Sending…"
 msgstr "Envoi…"
 
+#: apps/web/src/landing.tsx
+msgid "Senior product designer"
+msgstr "Designer produit senior"
+
 #: packages/ui/src/opportunity-job-reading.ts
 msgid "Seniority"
 msgstr "Niveau"
@@ -10374,6 +10396,10 @@ msgstr "Version du serveur"
 #: apps/web/src/shell-actions.tsx
 msgid "Service is up"
 msgstr "Service disponible"
+
+#: apps/web/src/sign-in.tsx
+msgid "Service unavailable"
+msgstr "Service indisponible"
 
 #: packages/ui/src/profile-ledger-questions.tsx
 msgid "Set a different part for each"
@@ -13573,6 +13599,7 @@ msgid "Week of"
 msgstr "Semaine du"
 
 #: apps/web/src/landing.tsx
+#: apps/web/src/oidc-sign-in.tsx
 msgid "Welcome back"
 msgstr "Content de vous revoir"
 

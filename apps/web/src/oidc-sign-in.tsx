@@ -11,9 +11,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AccountScreenLanguage } from "./account-screen-language.js";
 import { Shell } from "./app.js";
 import { BetaSignUp } from "./beta-sign-up.js";
+import { EntryCard } from "./entry-page.js";
 import { Landing } from "./landing.js";
 import { forgetMember, isReturningMember, rememberMember } from "./returning-member.js";
-import { PreferencesBar } from "./shell-actions.js";
 
 export interface OidcSignInProps {
   /** Why the last session ended or the last attempt failed. */
@@ -102,13 +102,9 @@ export function OidcSignIn(
       />
     );
   return (
-    <>
-      <PreferencesBar />
-      <main className="sign-in">
-        <h1>{t`Redakloop`}</h1>
-        <SignInBlock {...signIn} />
-      </main>
-    </>
+    <EntryCard title={signIn.returning === true ? t`Welcome back` : t`Sign in`}>
+      <SignInBlock {...signIn} />
+    </EntryCard>
   );
 }
 
