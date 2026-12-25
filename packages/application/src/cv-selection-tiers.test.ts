@@ -211,8 +211,10 @@ describe("choosing what the CV must keep", () => {
     const keptIds = selection.items
       .filter(({ tier }) => tier !== "cut")
       .map((item) => item.entryId);
-    // The one real match, then what each dated role shows at least (#4020).
-    expect(keptIds).toEqual(["e3", "e0", "other-role"]);
+    // The one real match, then the places each dated job has (#4080).
+    expect(keptIds).toHaveLength(5);
+    expect(keptIds[0]).toBe("e3");
+    expect(keptIds).toContain("other-role");
     expect(selection.items.find(({ entryId }) => entryId === "e1")?.reason).toContain(
       "most entries",
     );

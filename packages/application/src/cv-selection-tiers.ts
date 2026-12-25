@@ -18,6 +18,7 @@ import {
   keepProjectOutcomes,
   keepRoleFloor,
 } from "./cv-selection-distinct.js";
+import { shareByWorth } from "./cv-selection-worth.js";
 import {
   type GradedRequirementEvidenceMap,
   gradingCompleteness,
@@ -43,7 +44,9 @@ import type { RoleFrame } from "./role-frame.js";
  * One accomplishment in two wordings takes one place, a list of tools is never must-include, each
  * dated job shows at least two entries and each major project its best number (#4020,
  * cv-selection-distinct.ts). The projects that fit the job best show their strongest entries, and
- * an entry that only names a job held takes no place (#4056, cv-selection-depth.ts).
+ * an entry that only names a job held takes no place (#4056, cv-selection-depth.ts). Within a job
+ * or a main project, a partly match keeps its place only when no other entry says more
+ * (#4080, cv-selection-worth.ts).
  *
  * When grading failed, an entry among a requirement's first three retrieval candidates counts as
  * partly supporting it, and the reason says it was not graded.
@@ -348,6 +351,7 @@ export function chooseCvSelection(request: ChooseCvSelectionRequest): CvSelectio
   keepRoleFloor(placed, request.roleFrame.roles);
   keepProjectOutcomes(placed, listed);
   keepProjectDepth(placed, listed);
+  shareByWorth(placed, request.roleFrame.roles, listed);
   fillEmptyRoles(placed, listed);
   // Kept entries come first, strongest first, so "most relevant first" has an order to follow.
   const tierOrder = { "must-include": 0, "should-include": 1, cut: 2 } as const;

@@ -129,7 +129,7 @@ has room for, listed strongest first:
   60% of their significant words count as one, and the strongest stays. For two
   long wordings, eight shared words and half of the shorter one are enough.
 - **A list of tools** with no stated outcome is never must-include.
-- **Each dated job** shows at least two distinct entries, even when no
+- **Each dated job** shows up to four distinct entries, even when no
   requirement asks for them. Subjects with the same years and employer are one
   job.
 - **A major project**, one with at least six entries, shows its strongest
@@ -137,6 +137,12 @@ has room for, listed strongest first:
 - **The two projects that fit the job best** show one in five of their entries,
   up to ten, strongest first (#4056). Such a project is a major one that holds a
   must-include entry (`packages/application/src/cv-selection-depth.ts`).
+- **Partly matches compete on worth** (#4080). In a dated job and in the four main
+  projects, an entry that supports a requirement keeps its place. The other
+  places go to the entries that say the most: led or owned work, with an
+  outcome, in detail (`packages/application/src/cv-selection-worth.ts`). A main
+  project is a major one with a supporting entry, and shows one in five of its
+  entries, up to ten.
 - **An entry that only names a job held** takes no place.
 
 When the step fails, the run goes on without a selection. Its record names the
