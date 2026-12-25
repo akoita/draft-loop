@@ -967,20 +967,21 @@ export class AnthropicAdapter<
     const startTime = Date.now();
     request.onProgress?.({ stage: "started", elapsedMs: 0 });
 
-    const sharedOutput = anthropicSharedOutput(request);
-    const parameters: MessageCreateParamsNonStreaming = {
+    let sharedOutput = anthropicSharedOutput(request);
+    const outputFormat = (schema: JsonSchema) => ({
+      format: normalizeAnthropicOutputSchema(schema),
+      ...(profileControls?.provider === "anthropic" && profileControls.effort !== undefined
+        ? { effort: profileControls.effort }
+        : {}),
+    });
+    let parameters: MessageCreateParamsNonStreaming = {
       model: request.model.modelId,
       max_tokens: maxOutputTokens,
       ...anthropicPromptLayout(request, serializeJson),
       ...(profileControls?.provider === "anthropic" && profileControls.thinking !== undefined
         ? { thinking: profileControls.thinking }
         : {}),
-      output_config: {
-        format: normalizeAnthropicOutputSchema(sharedOutput?.schema ?? request.outputSchema),
-        ...(profileControls?.provider === "anthropic" && profileControls.effort !== undefined
-          ? { effort: profileControls.effort }
-          : {}),
-      },
+      output_config: outputFormat(sharedOutput?.schema ?? request.outputSchema),
     };
 
     // Retried attempts were billed too; their usage joins the response or the final failure.
@@ -1042,13 +1043,24 @@ export class AnthropicAdapter<
         const output =
           sharedOutput === undefined ? parsed : (sharedOutput.read(parsed) as Output | undefined);
         if (output === undefined) {
+          const returned = sharedOutput?.otherMember(parsed);
+          // The next try may only answer this call: the shared format would allow the same mistake.
+          sharedOutput = anthropicSharedOutput(request, "requested");
+          if (sharedOutput !== undefined) {
+            parameters = { ...parameters, output_config: outputFormat(sharedOutput.schema) };
+          }
           throw new ProviderAdapterError(
             this.provider,
             "invalid-response",
             "The provider did not return the requested output.",
             {
               retryable: true,
-              diagnostics: [{ code: "missing_output", path: request.outputName }],
+              diagnostics: [
+                { code: "missing_output", path: request.outputName },
+                ...(returned === undefined
+                  ? []
+                  : [{ code: "other_output_returned", path: returned }]),
+              ],
             },
           );
         }

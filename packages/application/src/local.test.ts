@@ -34,8 +34,8 @@ import {
   opportunityBriefVersionStaleErrorMessage,
 } from "./opportunity-persistence.js";
 import {
+  authorEvidenceReferenceTableInstructions,
   compactEvidenceReferenceTableInstructions,
-  evidenceReferenceTableInstructions,
 } from "./provider-artifact-input.js";
 import { writeWorkspaceEvidenceMode } from "./workspace-evidence-mode.js";
 
@@ -810,7 +810,7 @@ describe("local application driver", () => {
       expect(criticInputs).toHaveLength(1);
       expect(criticInputs[0]).not.toHaveProperty("retryFeedback");
       for (const systemPrompt of authorSystemPrompts) {
-        expect(systemPrompt).toContain(evidenceReferenceTableInstructions);
+        expect(systemPrompt).toContain(authorEvidenceReferenceTableInstructions);
       }
       // From critic v6 on, the critic reads the compact table that cites retrieved chunks (#1986).
       for (const systemPrompt of criticSystemPrompts) {

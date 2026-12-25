@@ -19,7 +19,7 @@ import { withoutPrecedence } from "./author-single-limit-prompts.js";
 import { createCriticAdjudicationPrompt } from "./critic-adjudication.js";
 import { namedHeaderStatementInstructions } from "./header-and-summary-prompts.js";
 import { createLocalApplicationDriver } from "./local.js";
-import { evidenceReferenceTableInstructions } from "./provider-artifact-input.js";
+import { authorEvidenceReferenceTableInstructions } from "./provider-artifact-input.js";
 
 // Lets a test record a run exactly as an older build did, then resume it with
 // the current build.
@@ -216,10 +216,10 @@ it.each([
       // the same decoding instructions independently of the stored prompt version.
       const pending = {} as Parameters<typeof createAuthorAdjudicationPrompt>[1];
       expect(systemPrompts[0]).toBe(
-        `${createAuthorAdjudicationPrompt(recorded, undefined).systemPrompt}\n\n${evidenceReferenceTableInstructions}`,
+        `${createAuthorAdjudicationPrompt(recorded, undefined).systemPrompt}\n\n${authorEvidenceReferenceTableInstructions}`,
       );
       expect(systemPrompts[resumedCalls - 1]).toBe(
-        `${createAuthorAdjudicationPrompt(recorded, pending).systemPrompt}\n\n${evidenceReferenceTableInstructions}`,
+        `${createAuthorAdjudicationPrompt(recorded, pending).systemPrompt}\n\n${authorEvidenceReferenceTableInstructions}`,
       );
       expect(systemPrompts[resumedCalls - 1]).toContain("This is an adjudicated revision.");
       expect(criticSystemPrompts[1]).toBe(
@@ -245,7 +245,7 @@ it.each([
       expect(current.modelConfiguration.critic.promptTemplateVersion).toBe("cli-critic-v13");
       expect(systemPrompts).toHaveLength(resumedCalls + 1);
       expect(systemPrompts[resumedCalls]).toBe(
-        `${createAuthorAdjudicationPrompt("cli-author-v28", undefined).systemPrompt}\n\n${evidenceReferenceTableInstructions}`,
+        `${createAuthorAdjudicationPrompt("cli-author-v28", undefined).systemPrompt}\n\n${authorEvidenceReferenceTableInstructions}`,
       );
       expect(systemPrompts[resumedCalls]).toContain(
         "Bullet markers should be several lines apart; never stack short bullets.",

@@ -53,21 +53,32 @@ function sharedOutputInstructions(
  * output from it. Claude's prompt cache keys on the output format, so calls that asked for
  * their own formats would each write the prefix again instead of reading it. The format allows
  * exactly one member, named by output name; the call's instructions say which one to return.
+ *
+ * A call answered with another call's member asks again with `"requested"`: a format holding only
+ * its own member. That writes the prefix to the cache again, but the wrong member cannot come back;
+ * the shared format asked again returned it four times out of four on a staging run (#4068).
  */
 export function anthropicSharedOutput(
   request: Pick<ModelRequest, "input" | "promptCache" | "outputName">,
+  only: "shared" | "requested" = "shared",
 ):
-  | { readonly schema: JsonSchema; readonly read: (output: JsonValue) => JsonValue | undefined }
+  | {
+      readonly schema: JsonSchema;
+      readonly read: (output: JsonValue) => JsonValue | undefined;
+      /** The member another call of the run asks for that this output holds instead, if any. */
+      readonly otherMember: (output: JsonValue) => string | undefined;
+    }
   | undefined {
   const names = sharedOutputNames(request);
   const schemas = request.promptCache?.outputSchemas;
   if (names === undefined || schemas === undefined) return undefined;
+  const allowed = only === "requested" ? [request.outputName] : names;
   return {
     schema: {
       type: "object",
       properties: {
         output: {
-          anyOf: names.map((name) => ({
+          anyOf: allowed.map((name) => ({
             type: "object",
             properties: { [name]: schemas[name] as JsonSchema },
             required: [name],
@@ -82,6 +93,11 @@ export function anthropicSharedOutput(
       if (!isJsonObject(output) || !isJsonObject(output.output as JsonValue)) return undefined;
       const member = (output.output as { readonly [key: string]: JsonValue })[request.outputName];
       return member;
+    },
+    otherMember: (output) => {
+      if (!isJsonObject(output) || !isJsonObject(output.output as JsonValue)) return undefined;
+      const members = Object.keys(output.output as { readonly [key: string]: JsonValue });
+      return names.find((name) => name !== request.outputName && members.includes(name));
     },
   };
 }

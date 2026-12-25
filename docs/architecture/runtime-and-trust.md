@@ -216,15 +216,18 @@ transmission policy still applies.
 | A retrieved chunk                                                   | Its id, a run-local source alias (`S1`, `S2`, …), its line numbers and its text. The checksum, workspace id, rank and ordinal stay local.                                    |
 
 **Evidence tables.** Provider-facing artifacts use
-`evidenceEncoding: reference-table-v1`. Each claim's ordered
+`evidenceEncoding: reference-table-v2`. Each claim's ordered
 `evidenceReferenceIds` resolves to one entry in the artifact's
 `evidenceReferences` table.
 
 - **Deduplicated.** Identical references appear once, while distinct
-  checksums, locators and excerpts stay distinct, and every full excerpt is
-  kept.
+  checksums, locators and excerpts stay distinct.
+- **Compact.** An excerpt that the request's retrieved evidence already holds is
+  replaced by its chunk id, so the source is never sent twice. Any other excerpt
+  is kept in full.
 - **Where it applies.** The critic's artifact and the author's prior draft both
-  use this encoding, after path projection.
+  use this encoding, after path projection. A resumed run on a critic prompt older
+  than v6 keeps `reference-table-v1`, which repeats every excerpt.
 - **Separate ids.** Table IDs are separate from the retrieved-evidence chunk IDs
   in author proposals. Stored artifacts keep their original references, and the
   model instructions explain how to resolve the table.
@@ -293,7 +296,8 @@ API and on Vertex AI, marks one.
 - **One output format.** Claude's cache also keys on the output format, so every
   author call asks for one object with a member per output (plan, draft and
   revision patch). Each call names its member, and the adapter returns only
-  that.
+  that. When another call's member comes back, the next try allows only the
+  requested one: it writes the prefix again, but the same mistake can't repeat.
 
 ### OpenAI
 
