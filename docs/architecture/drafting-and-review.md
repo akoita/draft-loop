@@ -193,7 +193,8 @@ When an entry's
 quote stops before a named figure, such as a tool's version, the fill also
 cites the candidate's passage that states that name and figure (#3975). An added
 line in an English CV says "the manager" where the profile says "his manager"
-(#3979), and leaves out a later clause that opens with "he" or "she" (#4099). A
+(#3979), "earned him the contract" to "earned the contract" (#4108), and leaves
+out a later clause that opens with "he" or "she" (#4099). A
 resumed step reads the profile's facts again, so its lines stay cited. No
 model call. It is off by default until a measured review decides.
 

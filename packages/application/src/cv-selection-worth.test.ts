@@ -104,6 +104,16 @@ describe("sharing a job's places by worth", () => {
     expect(items[1]?.reason).toBe(entryWorthReason);
   });
 
+  it("does not give a place back to an entry that repeats one now shown (#4108)", () => {
+    const action = "Added batch supervision screens, a web service trigger and a report mail";
+    const items = [
+      item(0, { ...partly, part: "contributed", action }),
+      item(1, { strength: "measured-outcome", action: `${action} for operators` }),
+    ];
+    shareByWorth(items, roles, listed);
+    expect(kept(items)).toEqual(["e1"]);
+  });
+
   it("never takes the place of an entry that supports a requirement", () => {
     const items = [
       ...[0, 1, 2, 3, 4].map((at) => item(at, { ...supports, part: "contributed" })),

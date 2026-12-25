@@ -15,6 +15,9 @@ const possessive = /(?<![\p{L}\p{N}])([Hh]is|[Hh]er)\s+([\p{L}][\p{L}'-]*)/gu;
 const isEnglish = (language: string | undefined) =>
   language?.trim().toLowerCase().split("-")[0] === "en";
 
+/** "earned him the contract": the person who earned it is the candidate the line is about (#4108). */
+const earnedForCandidate = /\b(earned|won)\s+(?:him|her)\s+(?=(?:the|an?)\s)/giu;
+
 /** The line with the candidate's third-person possessives replaced by "the"; English only. */
 export function withoutCandidatePossessives(text: string, language: string | undefined): string {
   if (!isEnglish(language)) return text;
@@ -38,5 +41,6 @@ function withoutNarratedClauses(text: string): string {
 /** A line of the profile's words as a CV says it; English only. */
 export function inCvVoice(text: string, language: string | undefined): string {
   if (!isEnglish(language)) return text;
-  return withoutCandidatePossessives(withoutNarratedClauses(text), language);
+  const line = withoutNarratedClauses(text).replace(earnedForCandidate, "$1 ");
+  return withoutCandidatePossessives(line, language);
 }
