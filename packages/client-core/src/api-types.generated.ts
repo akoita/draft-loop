@@ -2054,6 +2054,7 @@ export interface ApiSchemas {
           readonly reason: string;
         })[];
         readonly unansweredRequirementIds: readonly (string)[];
+        readonly uncheckedEntryIds?: readonly (string)[];
       };
     } | {
       readonly status: "none";

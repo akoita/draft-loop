@@ -9,7 +9,11 @@ import type { AccomplishmentLedger } from "@draft-loop/schemas/accomplishment-le
 
 import { promptTemplateVersion } from "./author-adjudication.js";
 import { computeCvSelection } from "./cv-selection-compute.js";
-import { maximumSelectionGradeCalls } from "./cv-selection-grade-batches.js";
+import {
+  entriesPerCheckCall,
+  entryCheckSystemPrompt,
+  maximumEntryRecheckCalls,
+} from "./cv-selection-entry-check.js";
 import { defaultEmbeddingModelTier } from "./embedding-model-install.js";
 import { environmentCredentialResolver, providerDataPolicy } from "./glm-provider-routing.js";
 import { createProviderAdapter } from "./local-provider-adapter.js";
@@ -18,9 +22,9 @@ import { criticOutputBudget } from "./run-model-profiles.js";
 import { openRunEmbedder, runEmbeddingModelRoot } from "./run-semantic-retrieval.js";
 
 /*
- * `pnpm eval:selection`: selects from a frozen ledger for a job's weighted requirements with one
- * live grading call, and writes the selection as JSON and the kept entries as Markdown the
- * case-pack scorer reads, to a private folder. It prints counts only. Manual and paid; it never
+ * `pnpm eval:selection`: selects from a frozen ledger for a job's weighted requirements with live
+ * calls that read the whole list, and writes the selection as JSON and the kept entries as Markdown
+ * the case-pack scorer reads, to a private folder. It prints counts only. Manual and paid; it never
  * runs in hosted CI.
  *
  *   pnpm eval:selection --pack pack.json --ledger ledger.json --requirements req.json \
@@ -119,12 +123,17 @@ const selection = context.modelConfiguration.critic;
 const pricing = catalogModelPricing(selection);
 if (pricing === undefined) throw new Error(`No catalog price for ${company}:${modelId}.`);
 const outputCap = criticOutputBudget(selection);
-// A generous bound per call: at most 96 pairs of 1,200 characters at three characters a token,
-// and a full output. The selection grades in bounded batches, then makes its breadth pass.
+// A generous bound per call: a full group of entries of 1,200 characters with every requirement, at
+// three characters a token, and a full output. The list is read in groups, then asked once more.
+const requirementCharacters = requirements.reduce((sum, { text }) => sum + text.length + 40, 0);
 const callBoundUsd =
-  ((96 * 1_200) / 3 + 4_000) * (pricing.inputUsdPerMillionTokens / 1_000_000) +
+  ((entriesPerCheckCall * 1_200 + entryCheckSystemPrompt.length + requirementCharacters) / 3 +
+    1_000) *
+    (pricing.inputUsdPerMillionTokens / 1_000_000) +
   outputCap * (pricing.outputUsdPerMillionTokens / 1_000_000);
-const boundUsd = (maximumSelectionGradeCalls + 1) * callBoundUsd;
+const boundUsd =
+  (Math.ceil(ledger.entries.length / entriesPerCheckCall) + maximumEntryRecheckCalls) *
+  callBoundUsd;
 if (boundUsd > capUsd) {
   throw new Error(
     `The grading calls could cost US$${boundUsd.toFixed(2)}, above the US$${capUsd} cap.`,

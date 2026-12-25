@@ -3,8 +3,8 @@ import type { AccomplishmentLedgerEntry } from "@draft-loop/schemas/accomplishme
 import { cvSelectionSchema } from "@draft-loop/schemas/cv-selection";
 import { describe, expect, it } from "vitest";
 
-import { computeCvSelection, ledgerCandidatesPerRequirement } from "./cv-selection-compute.js";
-import { entryWorthReason } from "./cv-selection-worth.js";
+import { computeCvSelection } from "./cv-selection-compute.js";
+import { uncheckedReason } from "./cv-selection-tiers.js";
 import type { GradeCall } from "./run-requirement-evidence-grade.js";
 
 // Fictional accomplishments, roles and requirements only.
@@ -53,27 +53,38 @@ const billed = {
   cost: { estimatedUsd: 0.001 },
 };
 
-function answering(grades: JsonObject[]): GradeCall {
-  return async () => ({ output: { grades }, ...billed }) as unknown as ModelResponse<JsonObject>;
+type Answer = readonly [supports: readonly string[], partlySupports?: readonly string[]];
+type Asked = readonly { readonly id: string; readonly text: string }[];
+
+/** Answers each accomplishment by the first words of its text; one with no answer gets no row. */
+function answering(answers: Readonly<Record<string, Answer>>): GradeCall {
+  return async ({ input }) => {
+    const asked = input.accomplishments as unknown as Asked;
+    const rows = asked.flatMap(({ id, text }) => {
+      const answer = Object.entries(answers).find(([start]) => text.startsWith(start))?.[1];
+      return answer === undefined
+        ? []
+        : [{ id, supports: answer[0], partlySupports: answer[1] ?? [] }];
+    });
+    return { output: { rows }, ...billed } as unknown as ModelResponse<JsonObject>;
+  };
 }
 
 const base = { ledger, requirements, facts, createdAt: "2026-12-06T10:00:00.000Z" };
 
 describe("computeCvSelection", () => {
-  it("grades the matches once and chooses tiers in the role frame", async () => {
+  it("checks the whole list in one call and chooses tiers in the role frame", async () => {
     const calls: unknown[] = [];
-    const grade = answering([
-      { requirementId: "r-lead", chunkId: "lead", grade: "supports", reason: "Led a team." },
-      { requirementId: "r-kube", chunkId: "kube", grade: "partly-supports", reason: "Ran it." },
-    ]);
+    const check = answering({ Led: [["r1"]], Ran: [[], ["r2"]] });
     const result = await computeCvSelection({
       ...base,
       call: async (request) => {
         calls.push(request.outputName);
-        return grade(request);
+        return check(request);
       },
     });
-    expect(calls).toEqual(["requirement_evidence_grade"]);
+    expect(calls).toEqual(["accomplishment_job_check"]);
+    expect(result.selection.uncheckedEntryIds).toEqual([]);
     expect(cvSelectionSchema.safeParse(result.selection).success).toBe(true);
     expect(result.selection.ledger).toEqual({ id: "ledger-1", version: 2 });
     const tiers = Object.fromEntries(
@@ -85,82 +96,47 @@ describe("computeCvSelection", () => {
     expect(result.billed).toEqual(billed);
   });
 
-  it("offers the grader 20 entries per requirement, not the evidence map's 8 (#4016)", async () => {
-    const pairs: number[] = [];
-    await computeCvSelection({
-      ...base,
-      requirements: [{ id: "r-kube", text: "Kubernetes operations", priority: "medium" }],
-      ledger: {
-        ...ledger,
-        entries: Array.from({ length: 25 }, (_, index) =>
-          entry(`kube-${index}`, `Ran Kubernetes operations for platform ${index}`),
-        ),
-      },
-      call: async (request) => {
-        pairs.push((request.input.pairs as unknown[]).length);
-        return answering([])(request);
-      },
-    });
-    expect(pairs[0]).toBe(ledgerCandidatesPerRequirement);
-    expect(ledgerCandidatesPerRequirement).toBe(20);
-  });
-
-  it("grades unmatched entries against critical requirements once more (#3567)", async () => {
-    const inputs: JsonObject[] = [];
+  it("reads an entry that shares no word with the job (#4102)", async () => {
+    const legacy = entry("legacy", "Rebuilt a settlement engine");
     const result = await computeCvSelection({
       ...base,
-      ledger: {
-        ...ledger,
-        entries: [...ledger.entries, entry("legacy", "Rebuilt a settlement engine")],
-      },
-      call: async (request) => {
-        inputs.push(request.input);
-        const breadth = inputs.length === 2;
-        return {
-          output: {
-            grades: breadth
-              ? [
-                  {
-                    requirementId: "r-lead",
-                    chunkId: "legacy",
-                    grade: "supports",
-                    reason: "Led it.",
-                  },
-                ]
-              : [{ requirementId: "r-lead", chunkId: "lead", grade: "supports", reason: "Led." }],
-          },
-          ...billed,
-        } as unknown as ModelResponse<JsonObject>;
-      },
+      ledger: { ...ledger, entries: [...ledger.entries, legacy] },
+      call: answering({ Led: [[]], Ran: [[]], Rebuilt: [["r1"]] }),
     });
-    expect(inputs).toHaveLength(2);
-    expect(inputs[1]).toMatchObject({
-      requirements: [{ id: "r-lead" }],
-      pairs: [{ requirementId: "r-lead", chunkId: "legacy" }],
+    const item = result.selection.items.find(({ entryId }) => entryId === "legacy");
+    expect(item?.tier).toBe("must-include");
+  });
+
+  it("records an entry no call answered for, and never as a negative verdict (#4102)", async () => {
+    const elsewhere = { ...entry("legacy", "Rebuilt a settlement engine"), subjectId: "p1" };
+    const result = await computeCvSelection({
+      ...base,
+      ledger: { ...ledger, entries: [...ledger.entries, elsewhere] },
+      call: answering({ Led: [["r1"]], Ran: [[]] }),
     });
-    const legacy = result.selection.items.find(({ entryId }) => entryId === "legacy");
-    expect(legacy?.tier).toBe("must-include");
+    expect(result.selection.uncheckedEntryIds).toEqual(["legacy"]);
+    const item = result.selection.items.find(({ entryId }) => entryId === "legacy");
+    expect(item).toMatchObject({ tier: "cut", answers: [], reason: uncheckedReason });
+    // The entry is asked once more, and both calls are billed.
     expect(result.billed?.usage.inputTokens).toBe(200);
   });
 
-  it("adds nothing from a failed breadth call", async () => {
-    let call = 0;
-    const result = await computeCvSelection({
+  it("never sends an entry the candidate keeps for interviews", async () => {
+    const texts: string[] = [];
+    const hidden: AccomplishmentLedgerEntry = {
+      ...entry("hidden", "Settled a dispute with a supplier"),
+      review: { usage: "interview-only" } as AccomplishmentLedgerEntry["review"],
+    };
+    await computeCvSelection({
       ...base,
-      ledger: {
-        ...ledger,
-        entries: [...ledger.entries, entry("legacy", "Rebuilt a settlement engine")],
-      },
+      ledger: { ...ledger, entries: [...ledger.entries, hidden] },
       call: async (request) => {
-        call += 1;
-        if (call === 2) throw new Error("provider down");
-        return answering([])(request);
+        texts.push(...(request.input.accomplishments as unknown as Asked).map(({ text }) => text));
+        return answering({ Led: [[]], Ran: [[]] })(request);
       },
     });
-    const legacy = result.selection.items.find(({ entryId }) => entryId === "legacy");
-    // Its job has a free place, so it stays, but nothing says it answers a requirement.
-    expect(legacy?.answers).toEqual([]);
-    expect(legacy?.reason).toBe(entryWorthReason);
+    expect(texts).toHaveLength(2);
+    expect(texts.join(" ")).not.toContain("Settled");
   });
 
   it("still selects, ungraded, when the grading call fails", async () => {

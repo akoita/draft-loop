@@ -14,6 +14,7 @@ import {
   withoutAppWrittenBlocks,
 } from "./author-revision-base.js";
 import { restoredSectionPrefix } from "./author-section-restore.js";
+import { splitSharedAppLines } from "./author-shared-app-line.js";
 
 /*
  * A finding on a line the app added must be fixable (#4004). The app takes its own lines out of
@@ -122,13 +123,14 @@ function groupOf(section: Section, index: number): readonly Block[] {
 }
 
 /** The draft a revision starts from, with the app's flagged lines handed to the writer. */
-export function revisionBase(input: RevisionBaseInput): RevisionBase {
-  const { artifact } = input;
+export function revisionBase(request: RevisionBaseInput): RevisionBase {
+  const { artifact, spared } = splitSharedAppLines(request.artifact, request.findings);
+  const input = { ...request, artifact };
   const claimBlocks = new Map(artifact.claims.map(({ id, blockId }) => [id, blockId]));
   const flagged = new Set<string>();
   const blocking = new Set<string>();
   for (const { claimId, blockId, severity } of input.findings) {
-    const id = blockId ?? claimBlocks.get(claimId ?? "");
+    const id = claimBlocks.get(claimId ?? "") ?? blockId;
     if (id === undefined || !isAppWrittenBlock(id)) continue;
     flagged.add(id);
     if (severity === "error") blocking.add(id);
@@ -148,6 +150,12 @@ export function revisionBase(input: RevisionBaseInput): RevisionBase {
         settled.add(block.id);
       } else if (blocking.has(block.id)) settled.add(block.id);
     });
+  }
+  // The rest of a shared line goes to the writer with the flagged part, whose place it had (#4102).
+  for (const block of artifact.sections.flatMap(({ blocks }) => blocks)) {
+    if (!spared.has(block.id) || handed.has(block.id)) continue;
+    const claims = handedClaims(block, input);
+    if (claims !== undefined) handed.set(block.id, claims);
   }
   // A job line over the writer's own lines stays; citing passages, a targeted edit can keep it.
   const heading = headersOverWriterLines(artifact);

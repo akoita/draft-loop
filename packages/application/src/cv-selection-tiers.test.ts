@@ -171,8 +171,8 @@ describe("choosing what the CV must keep", () => {
       ...partly(chunkId),
       grade: "does-not-support" as const,
     });
-    const ids = Array.from({ length: 20 }, (_, index) => `e${index}`);
-    const selection = choose(many(20), [
+    const ids = Array.from({ length: 60 }, (_, index) => `e${index}`);
+    const selection = choose(many(60), [
       {
         requirementId: "r-crit",
         candidates: [...ids.slice(0, 10).map(partly), ...ids.slice(10).map(unsupported)],
@@ -184,7 +184,7 @@ describe("choosing what the CV must keep", () => {
     expect(e0?.reason).toBe("Partly supports 2 requirements.");
   });
 
-  it("does not keep entries for partly supporting a requirement most entries partly support", () => {
+  it("does not keep entries for partly supporting a requirement many entries partly support", () => {
     const ledgerEntries = [...many(20), entry("other-role", "s2", "activity-only")];
     const twoRoles = buildRoleFrame([
       { id: "r1", subjectId: "s1", category: "role", value: "Lead engineer" },
@@ -216,7 +216,7 @@ describe("choosing what the CV must keep", () => {
     expect(keptIds[0]).toBe("e3");
     expect(keptIds).toContain("other-role");
     expect(selection.items.find(({ entryId }) => entryId === "e1")?.reason).toContain(
-      "most entries",
+      "many entries",
     );
   });
 

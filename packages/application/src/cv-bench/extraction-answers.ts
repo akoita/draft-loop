@@ -148,19 +148,24 @@ function ledger(value: BenchCase, call: BenchCall) {
   };
 }
 
-/** Grades a passage by the case's own statement of which accomplishments meet a requirement. */
+/** Which requirements an accomplishment meets, by the case's own statement. */
+function supportsIn(value: BenchCase, job: BenchJob) {
+  const accomplishments = benchSubjects(value).flatMap((subject) => subject.accomplishments);
+  return (requirementText = "", passage = "") => {
+    const requirement = job.requirements.find(({ text }) => requirementText.includes(text));
+    return accomplishments.some(
+      ({ id, text }) => requirement?.metBy.includes(id) === true && passage.includes(text),
+    );
+  };
+}
+
+/** Grades a passage for each requirement it is paired with. */
 function grades(value: BenchCase, job: BenchJob, call: BenchCall) {
   const textOf = (entries: unknown) =>
     new Map(records(entries).map(({ id, text }) => [id, String(text)]));
   const requirements = textOf(call.input.requirements);
   const chunks = textOf(call.input.chunks);
-  const accomplishments = benchSubjects(value).flatMap((subject) => subject.accomplishments);
-  const supports = (requirementText = "", chunk = "") => {
-    const requirement = job.requirements.find(({ text }) => requirementText.includes(text));
-    return accomplishments.some(
-      ({ id, text }) => requirement?.metBy.includes(id) === true && chunk.includes(text),
-    );
-  };
+  const supports = supportsIn(value, job);
   return {
     grades: records(call.input.pairs).map(({ requirementId, chunkId }) => {
       const held = supports(requirements.get(requirementId), chunks.get(chunkId));
@@ -171,6 +176,20 @@ function grades(value: BenchCase, job: BenchJob, call: BenchCall) {
         reason: held ? "The passage shows it." : "The passage does not show it.",
       };
     }),
+  };
+}
+
+/** Reads every accomplishment against every requirement of the job. */
+function jobCheck(value: BenchCase, job: BenchJob, call: BenchCall) {
+  const supports = supportsIn(value, job);
+  return {
+    rows: records(call.input.accomplishments).map(({ id, text }) => ({
+      id,
+      supports: records(call.input.requirements)
+        .filter((requirement) => supports(String(requirement.text), String(text)))
+        .map((requirement) => requirement.id),
+      partlySupports: [],
+    })),
   };
 }
 
@@ -185,6 +204,8 @@ export function extractionAnswer(value: BenchCase, job: BenchJob, call: BenchCal
       return profile(value, call);
     case "accomplishment_ledger":
       return ledger(value, call);
+    case "accomplishment_job_check":
+      return jobCheck(value, job, call);
     case "requirement_evidence_grade":
       return grades(value, job, call);
     default:

@@ -60,6 +60,12 @@ export const cvSelectionSchema = z
     items: z.array(cvSelectionItemSchema).max(maximumCvSelectionEntries),
     /** Requirements no kept entry answers. */
     unansweredRequirementIds: z.array(idSchema).max(maximumRequirements),
+    /**
+     * Usable entries the job check gave no answer for (#4102). Every other entry was read against
+     * every requirement, so one with no answers was judged to meet none. Absent on selections made
+     * before the whole list was checked, when an entry with no answers may never have been read.
+     */
+    uncheckedEntryIds: z.array(idSchema).max(maximumCvSelectionEntries).optional(),
   })
   .superRefine((selection, context) => {
     const roles = new Set<string>();
@@ -117,6 +123,9 @@ export function cvSelectionUnknownIds(
   }
   for (const id of selection.unansweredRequirementIds) {
     if (!context.requirementIds.has(id)) unknown.add(id);
+  }
+  for (const id of selection.uncheckedEntryIds ?? []) {
+    if (!context.entryIds.has(id)) unknown.add(id);
   }
   return [...unknown];
 }

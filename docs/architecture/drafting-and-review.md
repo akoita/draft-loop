@@ -95,15 +95,19 @@ accomplishment ledger of the run's pinned profile version
 (`packages/application/src/run-cv-selection.ts`). It is off by default until a
 paid measure decides.
 
-1. Requirements are matched to the entries the CV may use, with the same
-   hybrid retrieval and optional cross-encoder as the requirement-evidence map.
-   Each requirement offers the grader up to 20 entries, since a ledger holds
-   several hundred short entries and an entry nobody grades is cut.
-2. The critic model grades every pair, in up to six calls of 96 pairs, billed
-   on the plan review. A job with many requirements needs more than one call.
-3. Entries no requirement matched are graded once more against the critical
-   requirements (#3567), so an older role's strength is read before it is cut.
-   A failed call adds nothing.
+1. The critic model reads every entry the CV may use against every requirement
+   of the job (#4102). Each call holds 72 entries and all the requirements, and
+   answers one row per entry with the requirements it meets, fully or in part. The
+   calls are billed on the plan review
+   (`packages/application/src/cv-selection-entry-check.ts`).
+2. Entries with no single answer are asked once more, in one call. An entry still
+   unread is recorded in `uncheckedEntryIds`, and its reason says it was not
+   checked. An entry with no answers that is not listed there was read and judged
+   to meet nothing.
+3. Retrieval stands in for unread entries only: one among the first three
+   matches of a requirement counts as a partly match. It uses the hybrid
+   retrieval of the requirement-evidence map. When every call fails, the whole
+   selection rests on it.
 4. A fixed rule places each entry in must-include, should-include or cut, with
    its reason, inside the profile's role frame
    (`packages/application/src/cv-selection-tiers.ts` and
@@ -113,14 +117,17 @@ The kept entries form a ranked shortlist of at most 30, the size a two-page CV
 has room for, listed strongest first:
 
 - **Must-include** entries support a critical or high requirement, or support
-  any requirement with a measured outcome. They are never trimmed.
+  any requirement with a measured outcome. They are never trimmed, so at most 14
+  hold this tier: the strongest entry for each critical or high requirement,
+  then the strongest of the rest. The others become should-include
+  (`packages/application/src/cv-selection-must-include.ts`).
 - **Should-include** entries support a lower requirement, partly support two or
   more requirements, or show a measured outcome.
 - **One partly match alone** earns no place. It is kept only while the shortlist
   has room, and only on a critical or high requirement.
 - **A broad requirement**, such as years of experience, counts for little and
   never keeps an entry. A requirement is broad when more than eight entries
-  partly support it and they are over 60% of the entries graded against it.
+  partly support it and they are over a quarter of the entries read.
 - **A listed role left empty** keeps its two best matches.
 - **A companion** is an entry the shortlist had no room for that stays beside
   a kept entry of the same project or role answering one of the same
@@ -247,7 +254,11 @@ fixed (`packages/application/src/author-flagged-app-lines.ts`, #4004):
   in words, every such line is handed over.
 - **No passage states it and the finding blocks:** the line is left out.
 
-Either way the app does not add it again in that round. When the revision no
+A line that holds two accomplishments is split first when the finding names only
+one, and the writer gets both, so taking one out cannot lose the other
+(`packages/application/src/author-shared-app-line.ts`, #4102).
+
+Either way the app does not add the flagged line again in that round. When the revision no
 longer states it, a `selection-entry-flagged` warning says so in place of the
 missing-entry finding.
 
