@@ -6,6 +6,10 @@ import { fixtureAccomplishmentLedger } from "@draft-loop/storage/accomplishment-
 import { describe, expect, it } from "vitest";
 
 import {
+  buildCanonicalCandidateProfile,
+  canonicalCandidateProfileChecksum,
+} from "./candidate-profile.js";
+import {
   cvSelectionEnabled,
   cvSelectionEventType,
   type RunCvSelectionHookDependencies,
@@ -118,6 +122,92 @@ describe("run CV selection", () => {
     const stale = await setup(4);
     await runCvSelectionHook(stale.deps, true)?.select("run-1", supports);
     expect(stale.events[0]?.payload).toEqual({ status: "none", reason: "stale-ledger" });
+  });
+
+  it("selects from an earlier version's list when only the profile was read again (#4062)", async () => {
+    const { deps, events } = await setup();
+    const quote = "Moved billing to event sourcing as an engineer";
+    const source = {
+      storeId: "store-1",
+      knowledgeBaseId: "kb-1",
+      sourceId: "cv",
+      versionId: "cv-v1",
+      kind: "candidate-provided",
+    };
+    const lifecycleRevision = {
+      knowledgeBaseState: "active",
+      knowledgeBaseArchivedAt: null,
+      versionId: "cv-v1",
+      version: 1,
+      createdAt: "2026-12-01T00:00:00.000Z",
+      managed: true,
+      originBoundAt: "2026-12-01T00:00:00.000Z",
+      observation: null,
+      retirement: null,
+      provenanceFetchedAt: null,
+      directory: null,
+    };
+    const version = (number: number, factId: string, subjectId: string) => {
+      const profile = buildCanonicalCandidateProfile({
+        schemaVersion: 1,
+        id: "profile-1",
+        version: number,
+        parentVersion: number - 1,
+        status: "reviewed",
+        createdAt: "2026-12-01T00:00:00.000Z",
+        updatedAt: "2026-12-02T00:00:00.000Z",
+        reviewedAt: "2026-12-02T00:00:00.000Z",
+        candidateKnowledgeSelection: {
+          capturedAt: "2026-12-01T00:00:00.000Z",
+          entries: [
+            {
+              storeId: "store-1",
+              knowledgeBaseId: "kb-1",
+              sources: [{ sourceId: "cv", versionId: "cv-v1", lifecycleRevision }],
+            },
+          ],
+        },
+        facts: [
+          {
+            id: factId,
+            subjectId,
+            category: "role",
+            field: "role",
+            value: "Engineer",
+            provenance: [{ ...source, quote }],
+          },
+        ],
+        issues: [],
+      });
+      return { workspaceId: "ws", checksum: canonicalCandidateProfileChecksum(profile), profile };
+    };
+    const versions = [version(4, "fact-role", "employment-1"), version(5, "fact-again", "job-9")];
+    const [earlier, pinned] = versions;
+    const ledger = fixtureAccomplishmentLedger(1, 4);
+    const accomplishmentLedgers = createMemoryAccomplishmentLedgerStore();
+    await accomplishmentLedgers.insert("ws", {
+      ...ledger,
+      profile: { ...ledger.profile, checksum: earlier?.checksum ?? "" },
+    });
+    const pinnedContext = {
+      ...context,
+      candidateProfileReference: { ...reference, checksum: pinned?.checksum ?? "" },
+    } as unknown as typeof context;
+    const storage = {
+      ...deps.storage,
+      accomplishmentLedgers,
+      getCanonicalCandidateProfile: async (_workspace: string, _id: string, number: number) =>
+        versions.find(({ profile }) => profile.version === number),
+    } as unknown as RunCvSelectionHookDependencies["storage"];
+    await runCvSelectionHook({ ...deps, storage, context: pinnedContext }, true)?.select(
+      "run-1",
+      supports,
+    );
+
+    expect(events[0]?.payload).toMatchObject({
+      status: "selected",
+      selection: { ledger: { id: "ledger-1", version: 2 }, items: [{ entryId: "a1" }] },
+    });
   });
 
   it("records a failure without failing the run", async () => {

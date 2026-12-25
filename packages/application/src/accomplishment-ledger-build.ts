@@ -16,6 +16,7 @@ import {
   type AccomplishmentLedgerSource,
   deriveAccomplishmentLedger,
 } from "./accomplishment-ledger-derivation.js";
+import { followedAccomplishmentLedger } from "./accomplishment-ledger-follow.js";
 import { ledgerHasRoom } from "./accomplishment-ledger-room.js";
 import { CliUserError } from "./cli-user-error.js";
 
@@ -92,18 +93,22 @@ export async function buildAccomplishmentLedger(
   const record = newestReviewedProfile(await ports.versions(), ports.profileId);
   if (record === undefined) throw new CliUserError(accomplishmentLedgerProfileNotReviewedMessage);
   const { profile } = record;
-  const existing = await ports.store.forProfileVersion(
-    ports.workspaceId,
-    profile.id,
-    profile.version,
-  );
-  if (existing !== undefined && ports.extend !== true) return { ledger: existing, built: false };
+  const own = await ports.store.forProfileVersion(ports.workspaceId, profile.id, profile.version);
+  if (own !== undefined && ports.extend !== true) return { ledger: own, built: false };
+  // An earlier version's list comes along first (#4062): the calls then only ask for what it
+  // misses, and a build that stops early leaves that list in place.
+  const versionNumbered = async (_id: string, version: number) =>
+    (await ports.versions()).find(
+      (candidate) => candidate.profile.id === profile.id && candidate.profile.version === version,
+    );
+  const existing =
+    own ?? (await followedAccomplishmentLedger({ ...ports, version: versionNumbered }, record));
   // A full ledger has no room for what the calls would find, so none is made (#3724).
   if (
     existing !== undefined &&
     !ledgerHasRoom(existing.entries.length, maximumAccomplishmentLedgerEntries)
   ) {
-    return { ledger: existing, built: false };
+    return { ledger: existing, built: own === undefined };
   }
 
   const cited = new Set(
@@ -134,7 +139,7 @@ export async function buildAccomplishmentLedger(
   );
   // An extension that found nothing new is not a version worth keeping.
   if (existing !== undefined && ledger.entries.length === existing.entries.length) {
-    return { ledger: existing, built: false, notes };
+    return { ledger: existing, built: own === undefined, notes };
   }
   try {
     await ports.store.insert(ports.workspaceId, ledger);

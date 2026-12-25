@@ -96,8 +96,15 @@ the same years (employer, client, title) share one group, and a project is
 named by its short name. Your part shows only when it says more than an
 inferred "Contributed". A quoted value shows your
 evidence's words; an inferred one is labelled. **List my accomplishments**
-queues a build, which makes one model call per role or project, and **Update the list**
-appears once a newer review makes it stale. A role whose first answer lists
+queues a build, which makes one model call per role or project.
+
+Reading your documents again keeps this list. Once you review the new profile,
+each accomplishment moves to its role or project there, with your corrections
+and no model call. One whose project or document is gone is left out. When
+fewer than half would find their place, the list is marked outdated and
+**Update the list** builds it again.
+
+A role whose first answer lists
 three accomplishments or more is asked again, up to three calls, because a role
 that holds several projects gets a short first answer. A repeated question names the
 achievements of your profile that no listed accomplishment covers. **Look for more

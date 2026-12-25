@@ -63,6 +63,10 @@
       "types": "./src/accomplishment-ledger-carry.ts",
       "import": "./src/accomplishment-ledger-carry.ts"
     },
+    "./accomplishment-ledger-follow": {
+      "types": "./src/accomplishment-ledger-follow.ts",
+      "import": "./src/accomplishment-ledger-follow.ts"
+    },
     "./fact-suggestion-decisions": {
       "types": "./src/fact-suggestion-decisions.ts",
       "import": "./src/fact-suggestion-decisions.ts"

@@ -34,7 +34,7 @@ const version = (number: number, status: "draft" | "reviewed") => ({
   },
 });
 
-async function api(versions: readonly ReturnType<typeof version>[]) {
+async function api(versions: ReturnType<typeof version>[]) {
   const store = createMemoryAccomplishmentLedgerStore();
   const ledgers = {
     store,
@@ -43,6 +43,14 @@ async function api(versions: readonly ReturnType<typeof version>[]) {
   };
   const service = {
     listCanonicalCandidateProfileVersions: async () => versions,
+    reviewCanonicalCandidateProfile: async () => {
+      const latest = versions[versions.length - 1];
+      if (latest === undefined) throw new Error("no version to review");
+      const reviewed = version(latest.profile.version + 1, "reviewed");
+      reviewed.profile.facts = latest.profile.facts;
+      versions.push(reviewed);
+      return reviewed;
+    },
     readWorkspace: async () => ({ id: storeId }),
   } as unknown as ApplicationService;
   app = await buildApi({
@@ -172,6 +180,31 @@ describe("accomplishment ledger routes", () => {
       profileId: "profile-1",
       profileVersion: 6,
     });
+  });
+
+  it("brings the list to a profile version the person reviews, with no build (#4062)", async () => {
+    const versions = [version(5, "reviewed"), version(6, "draft")];
+    const { call, ledgers, store } = await api(versions);
+    const fact = {
+      id: "fact-role",
+      category: "role",
+      subjectId: "employment-1",
+      field: "role",
+      value: "Engineer",
+      provenance: [],
+    };
+    for (const { profile } of versions) (profile.facts as unknown[]).push(fact);
+    await store.insert(storeId, fixtureAccomplishmentLedger(1, 5));
+    const review = "/v1/workspaces/owner/profiles/profile-1/review";
+    await call("POST", review, { expectedVersion: 6 });
+
+    const after = await call("GET");
+    expect(after.body).toMatchObject({
+      stale: false,
+      reviewedVersion: 7,
+      ledger: { version: 2, parentVersion: 1, profile: { version: 7 } },
+    });
+    expect(ledgers.queue).not.toHaveBeenCalled();
   });
 
   it("answers 404 with neither a ledger nor a build", async () => {
