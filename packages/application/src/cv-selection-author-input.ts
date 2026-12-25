@@ -100,11 +100,15 @@ export function authorCvSelection(
     (item): item is typeof item & { readonly tier: AuthorCvSelectionEntry["tier"] } =>
       item.tier !== "cut" && byId.has(item.entryId),
   );
-  const roles = selection.roles
-    .map((role) => ({
-      role: roleLabel(role),
+  // Several documents can state one job (#4064): its entries are listed under it once.
+  const jobKey = (role: CvSelection["roles"][number]) =>
+    `${roleLabel(role)}|${role.dates ?? role.subjectId}`;
+  const subjectsOf = Map.groupBy(selection.roles, jobKey);
+  const roles = [...subjectsOf.values()]
+    .map((stated) => ({
+      role: roleLabel(stated[0] as CvSelection["roles"][number]),
       entries: kept
-        .filter((item) => item.subjectId === role.subjectId)
+        .filter((item) => stated.some(({ subjectId }) => subjectId === item.subjectId))
         .sort((left, right) =>
           left.tier === right.tier ? 0 : left.tier === "must-include" ? -1 : 1,
         )

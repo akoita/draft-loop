@@ -40,16 +40,18 @@ export function rolesMissingFromDraft(
   const experience = artifact.sections.filter((section) => section.kind === "experience");
   if (experience.length === 0) return [];
   const blocks = experience.flatMap((section) => section.blocks);
-  return frame.roles.filter((role) => {
+  // A job that several documents state needs one line (#4064).
+  const jobs = frame.roles.filter((role) => role.restates === undefined);
+  return jobs.filter((role) => {
     if (role.range === undefined) return false;
     const wanted = roleNameWords(role);
     if (wanted.length === 0) return false;
     if (role.employer !== undefined && holdsWords(candidateInstructions, wanted)) {
       return false;
     }
-    if (roleHeaderIndex(blocks, role, frame.roles) !== undefined) return false;
+    if (roleHeaderIndex(blocks, role, jobs) !== undefined) return false;
     // Another job at the same employer does not stand for this one (#4000).
-    const shared = frame.roles.some(
+    const shared = jobs.some(
       (other) =>
         other !== role &&
         other.range !== undefined &&
