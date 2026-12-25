@@ -1613,7 +1613,8 @@ the last version is not always the best. The rules are in
   requested afterwards starts from the kept version in a new round, with a
   version number above every earlier one.
 - **What the person sees:** a note names both versions and their blocking
-  findings, and the comparison opens the one set aside.
+  findings, and the comparison opens the one set aside. The draft shows no
+  change marks, because they would run from the later version back (#4075).
 
 When the newest version could not be checked, going back to a checked version
 follows the same rule.

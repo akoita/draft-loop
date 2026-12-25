@@ -12,3 +12,18 @@ export function KeptVersionNote({ kept }: { readonly kept: KeptVersionView | nul
     </p>
   );
 }
+
+/**
+ * Why the draft cannot show change marks, or null when it can. There is nothing to mark on a first
+ * version. On a kept version the only other draft is a later one, so the marks would strike out
+ * what came after and present the older words as new (#4075).
+ */
+export function changeMarksUnavailable(
+  hasPreviousArtifact: boolean,
+  kept: KeptVersionView | null | undefined,
+): string | null {
+  if (!hasPreviousArtifact) return t`There is no previous version to compare with.`;
+  if (kept == null) return null;
+  const { passedOverVersion } = kept;
+  return t`Version ${passedOverVersion} was written after this one, so change marks would read backwards. Choose Compare with v${passedOverVersion} to read both.`;
+}

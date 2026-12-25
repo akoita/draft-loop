@@ -12440,6 +12440,7 @@ msgstr ""
 msgid "There is no consent to withdraw."
 msgstr ""
 
+#: packages/ui/src/kept-version.tsx
 #: packages/ui/src/review.tsx
 msgid "There is no previous version to compare with."
 msgstr ""
@@ -13440,6 +13441,10 @@ msgstr ""
 #. placeholder {0}: input.candidateProfile.version
 #: packages/ui/src/start-checklist-model.ts
 msgid "Version {0}."
+msgstr ""
+
+#: packages/ui/src/kept-version.tsx
+msgid "Version {passedOverVersion} was written after this one, so change marks would read backwards. Choose Compare with v{passedOverVersion} to read both."
 msgstr ""
 
 #: apps/web/src/help-menu.tsx

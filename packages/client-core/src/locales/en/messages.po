@@ -12441,6 +12441,7 @@ msgstr "There are not enough credits left for this run. You have {0}."
 msgid "There is no consent to withdraw."
 msgstr "There is no consent to withdraw."
 
+#: packages/ui/src/kept-version.tsx
 #: packages/ui/src/review.tsx
 msgid "There is no previous version to compare with."
 msgstr "There is no previous version to compare with."
@@ -13442,6 +13443,10 @@ msgstr "Version {0} is saved but not reviewed. Review it before an application u
 #: packages/ui/src/start-checklist-model.ts
 msgid "Version {0}."
 msgstr "Version {0}."
+
+#: packages/ui/src/kept-version.tsx
+msgid "Version {passedOverVersion} was written after this one, so change marks would read backwards. Choose Compare with v{passedOverVersion} to read both."
+msgstr "Version {passedOverVersion} was written after this one, so change marks would read backwards. Choose Compare with v{passedOverVersion} to read both."
 
 #: apps/web/src/help-menu.tsx
 msgid "Version {version}"
