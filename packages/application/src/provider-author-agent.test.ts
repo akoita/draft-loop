@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { authorRevisionInstructions } from "./author-adjudication.js";
 import { resetAuthorRevisionMemoryForTests } from "./author-revision-memory.js";
 import { createLocalApplicationDriver } from "./local.js";
-import { evidenceReferenceTableInstructions } from "./provider-artifact-input.js";
+import { authorEvidenceReferenceTableInstructions } from "./provider-artifact-input.js";
 import { createProviderAuthorAgent } from "./provider-author-agent.js";
 import { buildRoleFrame } from "./role-frame.js";
 
@@ -322,7 +322,7 @@ describe("provider author agent revision", () => {
     expect(retry?.promptCache?.callInstructions).toContain(authorRevisionInstructions);
     for (const sent of requests) {
       const layout = sent.promptCache;
-      const tail = `\n\n${evidenceReferenceTableInstructions}`;
+      const tail = `\n\n${authorEvidenceReferenceTableInstructions}`;
       expect(layout?.systemPrompt.endsWith(tail)).toBe(true);
       expect(
         `${layout?.systemPrompt.slice(0, -tail.length)}${layout?.callInstructions}${tail}`,
@@ -335,23 +335,23 @@ describe("provider author agent revision", () => {
     await author.execute(request("run-reference-table", { currentArtifact: previousArtifact() }));
 
     const requestSent = requests[0];
-    expect(requestSent?.systemPrompt).toContain(evidenceReferenceTableInstructions);
+    expect(requestSent?.systemPrompt).toContain(authorEvidenceReferenceTableInstructions);
     const currentArtifact = requestSent?.input.currentArtifact as {
       readonly evidenceEncoding?: string;
-      readonly evidenceReferences?: Record<string, { readonly sourcePath: string }>;
+      readonly evidenceReferences?: Record<string, unknown>;
       readonly claims?: readonly {
         readonly evidence?: unknown;
         readonly evidenceReferenceIds?: readonly string[];
       }[];
     } | null;
-    expect(currentArtifact).toMatchObject({ evidenceEncoding: "reference-table-v1" });
+    expect(currentArtifact).toMatchObject({ evidenceEncoding: "reference-table-v2" });
     const claim = currentArtifact?.claims?.[0];
     expect(claim).not.toHaveProperty("evidence");
     expect(claim?.evidenceReferenceIds).toEqual(["ref-1"]);
-    expect(currentArtifact?.evidenceReferences?.["ref-1"]).toMatchObject({
-      sourcePath: "evidence-source-1",
+    // The chunk is in the request already: the entry names it by the id an edit cites (#4068).
+    expect(currentArtifact?.evidenceReferences?.["ref-1"]).toEqual({
       locator: "line:1",
-      excerpt: "Built TypeScript tools in 2021.",
+      retrievedEvidenceChunkId: "E1",
     });
   });
 

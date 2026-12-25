@@ -220,6 +220,78 @@ describe("Anthropic prompt layout", () => {
     expect(JSON.stringify(draft?.messages)).toContain('Return only the \\"draft\\" member');
   });
 
+  it("allows only the requested output after an answer with another call's output", async () => {
+    const replies = [
+      '{"output":{"plan":{"lead":"Payments"}}}',
+      '{"output":{"draft":{"text":"Built tools."}}}',
+    ];
+    const seen: Params[] = [];
+    const client: AnthropicClient = {
+      messages: {
+        create: (params: Params) => {
+          seen.push(params);
+          const response = {
+            id: "msg-1",
+            content: [{ type: "text", text: replies.shift() }],
+            model: model.modelId,
+            stop_reason: "end_turn",
+            usage: { input_tokens: 10, output_tokens: 2 },
+          };
+          return Object.assign(Promise.resolve(response), {
+            withResponse: async () => ({ data: response, request_id: "request-1" }),
+          }) as ReturnType<AnthropicClient["messages"]["create"]>;
+        },
+      },
+    };
+    const adapter = new AnthropicAdapter(client, {
+      configuredModel: model,
+      retry: { maxRetries: 3, sleep: async () => undefined },
+    });
+    const objectWith = (name: string): ModelRequest["outputSchema"] => ({
+      type: "object",
+      properties: { [name]: { type: "string" } },
+      required: [name],
+      additionalProperties: false,
+    });
+    const outputSchemas = { plan: objectWith("lead"), draft: objectWith("text") };
+
+    const answer = await adapter.execute({
+      ...cached,
+      promptCache: { ...promptCache, outputSchemas },
+      contextSnapshotId: "snapshot-1",
+      model,
+      outputSchema: outputSchemas.draft,
+      outputName: "draft",
+      dataPolicy: {
+        allowTransmission: true,
+        allowedCompanies: ["anthropic"],
+        sensitiveData: false,
+        sensitiveDataAcknowledged: false,
+      },
+    });
+
+    expect(answer.output).toEqual({ text: "Built tools." });
+    // Both tries are billed.
+    expect(answer.usage).toMatchObject({ inputTokens: 20, outputTokens: 4 });
+    expect(seen).toHaveLength(2);
+    const [first, second] = seen.map((params) => JSON.stringify(params.output_config?.format));
+    expect(first).toContain('"plan"');
+    expect(second).toContain('"draft"');
+    expect(second).not.toContain('"plan"');
+    expect(seen[1]?.messages).toEqual(seen[0]?.messages);
+  });
+
+  it("names another call's output that came back, and nothing for an unknown one", () => {
+    const shared = anthropicSharedOutput({
+      ...cached,
+      promptCache: { ...promptCache, outputSchemas: { answer_schema: {}, plan: {} } },
+    });
+    expect(shared?.otherMember({ output: { plan: {} } })).toBe("plan");
+    expect(shared?.otherMember({ output: { answer_schema: {} } })).toBeUndefined();
+    expect(shared?.otherMember({ output: { secret: {} } })).toBeUndefined();
+    expect(shared?.otherMember("plan")).toBeUndefined();
+  });
+
   it("keeps the call's own output format when its output is not among the shared ones", () => {
     const request = { ...cached, promptCache: { ...promptCache, outputSchemas: { plan: {} } } };
     expect(anthropicSharedOutput(request)).toBeUndefined();

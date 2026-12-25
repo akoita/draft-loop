@@ -81,8 +81,8 @@ import { entriesCarriedByDraft } from "./cv-selection-presence.js";
 import { withDocumentLanguage } from "./document-language-instruction.js";
 import { modelFacingRunEvidence } from "./model-facing-evidence.js";
 import {
-  evidenceReferenceTableInstructions,
-  modelFacingArtifactWithEvidenceTable,
+  authorEvidenceReferenceTableInstructions,
+  modelFacingArtifactWithCompactEvidenceTable,
 } from "./provider-artifact-input.js";
 import { buildAuthorArtifactWithCapture } from "./rejected-author-capture.js";
 import {
@@ -374,11 +374,11 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         const request: ModelRequest<JsonObject> = {
           contextSnapshotId: context.id,
           model: context.modelConfiguration.author,
-          systemPrompt: `${systemPrompt}\n\n${evidenceReferenceTableInstructions}`,
+          systemPrompt: `${systemPrompt}\n\n${authorEvidenceReferenceTableInstructions}`,
           // A provider with an explicit prompt cache sends the call's own instructions after
           // the run-stable input, so every author call of the run shares one cached prefix.
           promptCache: {
-            systemPrompt: `${runInstructions}\n\n${evidenceReferenceTableInstructions}`,
+            systemPrompt: `${runInstructions}\n\n${authorEvidenceReferenceTableInstructions}`,
             callInstructions,
             stableInputMembers: runStableInputMembers,
             outputSchemas: authorRunOutputSchemas(context, evidenceAliases.aliases),
@@ -400,7 +400,11 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
                 currentArtifact:
                   revisedArtifact === null
                     ? null
-                    : modelFacingArtifactWithEvidenceTable(revisedArtifact, context),
+                    : modelFacingArtifactWithCompactEvidenceTable(
+                        revisedArtifact,
+                        context,
+                        retrievedEvidence,
+                      ),
                 findings: revisedFindings,
                 ...turnInput,
               }),

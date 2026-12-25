@@ -12,7 +12,7 @@ import {
 import { createAuthorAdjudicationPrompt } from "./author-adjudication.js";
 import { createAuthorGroundingGuide } from "./author-grounding.js";
 import { modelFacingRunEvidence } from "./model-facing-evidence.js";
-import { evidenceReferenceTableInstructions } from "./provider-artifact-input.js";
+import { authorEvidenceReferenceTableInstructions } from "./provider-artifact-input.js";
 import {
   createRequirementAchievementPlan,
   type PreferredRequirementEvidence,
@@ -54,7 +54,7 @@ export function authorRunPrefix(
     createRequirementAchievementPlan(context.requirements, retrievedEvidence, preferred),
   );
   return {
-    systemPrompt: `${systemPrompt}\n\n${evidenceReferenceTableInstructions}`,
+    systemPrompt: `${systemPrompt}\n\n${authorEvidenceReferenceTableInstructions}`,
     input: {
       context: promptContext,
       retrievedEvidence: evidence.retrievedEvidence,
