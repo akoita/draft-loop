@@ -142,6 +142,21 @@ describe("a shortened line", () => {
     expect(result.shortenedBlocks).toBe(1);
   });
 
+  it("prints a claim that sits inside another one once (#4099)", () => {
+    const block = line("Coordinated infrastructure and business teams, cut costs by 40 percent.", [
+      ["Coordinated infrastructure and business teams", "work"],
+      ["business", "work"],
+      ["cut costs by 40 percent", "work"],
+      ["business teams", "work"],
+    ]);
+
+    expect(shortenedInPlace(block, new Set([2]))?.text).toBe(
+      "Coordinated infrastructure and business teams",
+    );
+    // Dropping the wider claim keeps only the words the kept ones hold.
+    expect(shortenedInPlace(block, new Set([0, 2]))?.text).toBe("business teams");
+  });
+
   it("leaves the joined form to the caller when a claim is not in the text", () => {
     const block = line("Built the billing service.", [["Shipped billing", "work"]]);
 
