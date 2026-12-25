@@ -65,7 +65,7 @@ describe("activity notices (#3560)", () => {
     );
     expect(ready).toMatchObject({ tone: "ready", title: "A CV is ready for your review" });
     expect(ready?.detail).toBe(
-      "PayFit · Senior AI Engineer. Your turn: review the findings, then approve.",
+      "PayFit · Senior AI Engineer. Your turn: open it to see what to do next.",
     );
     expect(failed).toMatchObject({ tone: "problem", title: "A CV run stopped on an error" });
     expect(failed?.detail).toBe("It will not recover on its own. Open it to see why.");

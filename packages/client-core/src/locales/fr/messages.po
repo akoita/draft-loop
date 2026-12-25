@@ -1012,8 +1012,8 @@ msgid "{name}. It will not recover on its own. Open it to see why."
 msgstr "{name}. Elle ne reprendra pas d’elle-même. Ouvrez-la pour savoir pourquoi."
 
 #: packages/ui/src/activity-notices-model.ts
-msgid "{name}. Your turn: review the findings, then approve."
-msgstr "{name}. À vous : examinez les constats, puis approuvez."
+msgid "{name}. Your turn: open it to see what to do next."
+msgstr "{name}. À vous : ouvrez-le pour voir la suite."
 
 #: apps/web/src/credits-model.ts
 msgid "{needs}{has}. Ask the owner for more credits, or wait for the next period."
@@ -14550,13 +14550,13 @@ msgstr "Votre équipe n’a pas encore de candidat. Ajoutez le premier."
 msgid "Your turn"
 msgstr "À vous"
 
+#: packages/ui/src/activity-notices-model.ts
+msgid "Your turn: open it to see what to do next."
+msgstr "À vous : ouvrez-le pour voir la suite."
+
 #: packages/ui/src/run-stage-track.tsx
 msgid "Your turn: review the findings, then approve"
 msgstr "À vous : examinez les constats, puis approuvez"
-
-#: packages/ui/src/activity-notices-model.ts
-msgid "Your turn: review the findings, then approve."
-msgstr "À vous : examinez les constats, puis approuvez."
 
 #. placeholder {0}: voice.listener
 #: packages/ui/src/career-interview-live.tsx
