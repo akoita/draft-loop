@@ -16,6 +16,6 @@
   },
   "dependencies": {
     "@draft-loop/storage": "workspace:*",
-    "@google-cloud/storage": "8.3.0"
+    "@google-cloud/storage": "8.4.0"
   }
 }

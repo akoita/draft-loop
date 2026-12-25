@@ -15,9 +15,9 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@opentelemetry/api": "1.9.1",
+    "@opentelemetry/api": "1.10.0",
     "pg": "8.23.1",
-    "pg-boss": "12.38.0",
+    "pg-boss": "12.41.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
