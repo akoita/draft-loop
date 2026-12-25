@@ -181,6 +181,12 @@ line in an English CV says "the manager" where the profile says "his manager"
 step reads the profile's facts again, so its lines stay cited. No
 model call. It is off by default until a measured review decides.
 
+The same setting keeps Experience in one section
+(`packages/application/src/author-experience-sections.ts`, #4066). A section
+that is one job, with a title its dated role line already holds, joins the
+Experience section before it, so the job prints once and the steps below see
+every role.
+
 The same setting restores a dated role the draft leaves out of Experience
 (`packages/application/src/author-role-restore.ts`), before the entries are
 added. The role line states title, employer and dates from the reviewed

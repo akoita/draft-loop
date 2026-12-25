@@ -17,6 +17,7 @@ import { contactRestoredFindings, restoreMissingContact } from "./author-contact
 import { proposalIssues } from "./author-diagnostic-counts.js";
 import { authorDraftSizes } from "./author-draft-sizes.js";
 import { createAuthorEvidenceAliases } from "./author-evidence-aliases.js";
+import { withOneExperienceSection } from "./author-experience-sections.js";
 import { revisionBase } from "./author-flagged-app-lines.js";
 import { revisionNeedsFullRewrite } from "./author-full-rewrite.js";
 import { ungroundedAuthorContentFindings } from "./author-grounded-filter.js";
@@ -159,12 +160,13 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
   const fillSelection = deps.fillMissingSelection ?? cvSelectionFillEnabled();
   /** The draft as the review will see it: the app's roles, lines and sections added, in order. */
   const completed = (
-    draft: DraftArtifact,
+    written: DraftArtifact,
     frame: RoleFrame | undefined,
     fills: readonly SelectionFill[],
     settled: ReadonlySet<string>,
     fits?: (artifact: DraftArtifact) => boolean,
   ) => {
+    const draft = withOneExperienceSection(written);
     // Roles first (#3893), so a restored role can receive its accomplishments (#3891).
     const roles =
       frame === undefined
