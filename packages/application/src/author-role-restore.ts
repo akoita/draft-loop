@@ -49,6 +49,31 @@ function insertIndex(
   return end === 0 ? blocks.length : end;
 }
 
+/** The role line as a block of the draft, with a claim citing the candidate's sources. */
+export function restoredRoleBlock(
+  role: Role,
+  sectionId: string,
+): { readonly block: Block; readonly claim: DraftArtifact["claims"][number] } {
+  const id = blockId(role);
+  const text = restoredRoleLine(role);
+  return {
+    block: { id, type: "paragraph", text, claimIds: [`claim-${id}`] },
+    claim: {
+      id: `claim-${id}`,
+      text,
+      sectionId,
+      blockId: id,
+      substantive: true,
+      status: "unverified",
+      evidence: (role.sources ?? []).slice(0, 6).map(({ sourceId, versionId, excerpt }) => ({
+        sourcePath: `career-profile/source/${sourceId}`,
+        locator: `version:${versionId}`,
+        excerpt,
+      })),
+    },
+  };
+}
+
 export interface RoleRestoreResult {
   readonly artifact: DraftArtifact;
   readonly restored: readonly Role[];
@@ -72,28 +97,11 @@ export function restoreMissingRoles(
   const claims: DraftArtifact["claims"] = [];
   // Oldest first, so each role finds the older ones, restored or not, already in place.
   for (const role of [...missing].reverse()) {
-    const id = blockId(role);
-    const text = restoredRoleLine(role);
+    const line = restoredRoleBlock(role, section.id);
     const older = frame.roles.slice(frame.roles.indexOf(role) + 1);
     const at = insertIndex(blocks, older, frame.roles);
-    blocks = [
-      ...blocks.slice(0, at),
-      { id, type: "paragraph", text, claimIds: [`claim-${id}`] },
-      ...blocks.slice(at),
-    ];
-    claims.push({
-      id: `claim-${id}`,
-      text,
-      sectionId: section.id,
-      blockId: id,
-      substantive: true,
-      status: "unverified",
-      evidence: (role.sources ?? []).slice(0, 6).map(({ sourceId, versionId, excerpt }) => ({
-        sourcePath: `career-profile/source/${sourceId}`,
-        locator: `version:${versionId}`,
-        excerpt,
-      })),
-    });
+    blocks = [...blocks.slice(0, at), line.block, ...blocks.slice(at)];
+    claims.push(line.claim);
   }
   return {
     artifact: {

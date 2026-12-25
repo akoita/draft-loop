@@ -92,6 +92,21 @@ const roleYears = ({ range }: NamedRole): Years | undefined =>
 const sameYears = (left: Years | undefined, right: Years | undefined): boolean =>
   left !== undefined && right !== undefined && left.start === right.start && left.end === right.end;
 
+/** Whether a line opens a job: short, not a bullet or a sentence, and it states a year. */
+export const isDatedHeader = (block: Block): boolean =>
+  isHeaderShaped(block) && yearsOf(block.text) !== undefined;
+
+/** The one job a header names, or undefined when it names none or cannot tell two apart. */
+export function roleOfHeader<Role extends NamedRole>(
+  text: string,
+  roles: readonly Role[],
+): Role | undefined {
+  const named = roles.filter(
+    (role) => roleHeaderIndex([{ text, type: "paragraph" }], role, roles) === 0,
+  );
+  return named.length === 1 ? named[0] : undefined;
+}
+
 /** The other known roles at the same employer. */
 function siblingsOf(role: NamedRole, roles: readonly NamedRole[]): readonly NamedRole[] {
   if (role.employer === undefined) return [];

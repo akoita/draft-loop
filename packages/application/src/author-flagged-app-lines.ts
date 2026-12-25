@@ -8,7 +8,11 @@ import type {
 import type { ValidationIssue } from "@draft-loop/validation";
 
 import { groundAuthorProposal } from "./author-grounded-filter.js";
-import { isAppWrittenBlock, withoutAppWrittenBlocks } from "./author-revision-base.js";
+import {
+  headersOverWriterLines,
+  isAppWrittenBlock,
+  withoutAppWrittenBlocks,
+} from "./author-revision-base.js";
 import { restoredSectionPrefix } from "./author-section-restore.js";
 
 /*
@@ -145,7 +149,14 @@ export function revisionBase(input: RevisionBaseInput): RevisionBase {
       } else if (blocking.has(block.id)) settled.add(block.id);
     });
   }
-  if (settled.size === 0) return { artifact: withoutAppWrittenBlocks(artifact), settled };
+  // A job line over the writer's own lines stays; citing passages, a targeted edit can keep it.
+  const heading = headersOverWriterLines(artifact);
+  for (const block of artifact.sections.flatMap(({ blocks }) => blocks)) {
+    if (!heading.has(block.id) || handed.has(block.id)) continue;
+    const claims = handedClaims(block, input);
+    if (claims !== undefined) handed.set(block.id, claims);
+  }
+  if (handed.size === 0) return { artifact: withoutAppWrittenBlocks(artifact), settled };
   const base = withoutAppWrittenBlocks(artifact, new Set(handed.keys()));
   return {
     artifact: {

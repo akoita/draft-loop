@@ -22,6 +22,7 @@ import { revisionBase } from "./author-flagged-app-lines.js";
 import { revisionNeedsFullRewrite } from "./author-full-rewrite.js";
 import { ungroundedAuthorContentFindings } from "./author-grounded-filter.js";
 import { createAuthorGroundingGuide } from "./author-grounding.js";
+import { roleHeaderFindings, settleLostRoleHeaders } from "./author-lost-role-headers.js";
 import { omittedRequiredSectionFindings } from "./author-omitted-required-sections.js";
 import {
   type AuthorPageFit,
@@ -572,6 +573,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         ),
         patchResponse,
       );
+      const frame = await deps.roleFrame?.();
       const grounded = await buildAuthorArtifactWithCapture(
         response,
         {
@@ -580,6 +582,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
           currentArtifact,
           retrievedEvidence,
           requiredSections: context.outputConstraints.requiredSections,
+          roles: frame?.roles,
           // With no draft to fall back on, one emptied section is a finding, not a refusal (#4005).
           ...(currentArtifact === null || retryFeedback !== undefined
             ? { keepWithoutEmptiedSections: true }
@@ -601,9 +604,11 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         omittedRequiredSections: grounded.omittedRequiredSections,
         revisedRejectedProposal: revision !== undefined,
       });
-      const presence = await roleFindings(grounded.artifact, runId, submittedArtifact, settled);
+      const headed = settleLostRoleHeaders(grounded.artifact, grounded.lostHeaders, frame);
+      const presence = await roleFindings(headed.artifact, runId, submittedArtifact, settled);
       const outputFindings = withOneThinDraft([
         ...ungroundedAuthorContentFindings(grounded),
+        ...roleHeaderFindings(grounded.replacedHeaders + headed.replaced, headed.leftOut),
         ...omittedRequiredSectionFindings(
           grounded.omittedRequiredSections.filter(
             (section) => !presence.restoredSections.includes(section),

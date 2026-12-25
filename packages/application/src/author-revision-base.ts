@@ -3,6 +3,7 @@ import { restoredContactBlockPrefix } from "./author-contact-restore.js";
 import { restoredRoleBlockPrefix } from "./author-role-restore.js";
 import { restoredSectionPrefix } from "./author-section-restore.js";
 import { selectionFillBlockPrefix } from "./cv-selection-fill.js";
+import { isDatedHeader } from "./role-header-match.js";
 
 const appWrittenPrefixes = [
   restoredRoleBlockPrefix,
@@ -14,6 +15,26 @@ const appWrittenPrefixes = [
 /** Whether the app wrote this block from the profile after the writer's draft (#3891, #3893, #3914). */
 export function isAppWrittenBlock(blockId: string): boolean {
   return appWrittenPrefixes.some((prefix) => blockId.startsWith(prefix));
+}
+
+/**
+ * The app's job lines that stand over the writer's own lines (#4083). Taking one out would put
+ * those lines under the job before it, so it stays in what the writer revises.
+ */
+export function headersOverWriterLines(artifact: DraftArtifact): ReadonlySet<string> {
+  return new Set(
+    artifact.sections.flatMap(({ blocks }) =>
+      blocks.flatMap(({ id }, index) => {
+        if (!id.startsWith(restoredRoleBlockPrefix)) return [];
+        const rest = blocks.slice(index + 1);
+        const end = rest.findIndex((block) => isDatedHeader(block));
+        const lines = end < 0 ? rest : rest.slice(0, end);
+        return lines.some((line) => line.type === "bullet" && !isAppWrittenBlock(line.id))
+          ? [id]
+          : [];
+      }),
+    ),
+  );
 }
 
 /**
@@ -29,9 +50,12 @@ export function withoutAppWrittenBlocks(
   /** App lines handed to the writer, by block id (#4004). */
   handed: ReadonlySet<string> = new Set(),
 ): DraftArtifact {
+  const heading = headersOverWriterLines(artifact);
   const removed = new Set(
     artifact.sections.flatMap(({ blocks }) =>
-      blocks.filter(({ id }) => isAppWrittenBlock(id) && !handed.has(id)).map(({ id }) => id),
+      blocks
+        .filter(({ id }) => isAppWrittenBlock(id) && !handed.has(id) && !heading.has(id))
+        .map(({ id }) => id),
     ),
   );
   if (removed.size === 0) return artifact;

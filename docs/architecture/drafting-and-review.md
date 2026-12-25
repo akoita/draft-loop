@@ -855,6 +855,20 @@ confined to individual blocks, the draft keeps the blocks that pass:
 - the kept draft is checked again with the same rules, and carries one
   content-free `ungrounded-author-content-dropped` warning with the counts.
 
+A job header that fails these checks is never just removed, because its lines
+would then stand under the job above
+(`packages/application/src/author-lost-role-headers.ts`, #4083). The first of
+these that applies is used:
+
+1. The header is written from the reviewed profile, citing retrieved passages,
+   when that line passes the same checks.
+2. The profile's role line, citing the candidate's own sources, goes above the
+   lines. A revision's base keeps it there.
+3. The lines are left out, and a blocking `experience-role-lines-left-out`
+   finding asks for a revision.
+
+An `experience-role-line-replaced` warning counts the headers written this way.
+
 A required section the author's own proposal leaves out, although the evidence
 supports it, does not fail the step. The draft is kept and carries one blocking
 `required-section-evidence-omitted` finding for each such section. A targeted
