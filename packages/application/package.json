@@ -263,7 +263,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.5.0",
+    "@anthropic-ai/sdk": "1.20.0",
     "@draft-loop/artifacts": "workspace:*",
     "@draft-loop/domain": "workspace:*",
     "@draft-loop/embeddings": "workspace:*",
@@ -276,7 +276,7 @@
     "@draft-loop/security": "workspace:*",
     "@draft-loop/storage": "workspace:*",
     "@draft-loop/validation": "workspace:*",
-    "openai": "7.45.1",
+    "openai": "7.72.0",
     "zod": "4.6.7"
   }
 }
