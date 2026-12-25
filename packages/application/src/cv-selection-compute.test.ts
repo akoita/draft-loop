@@ -4,6 +4,7 @@ import { cvSelectionSchema } from "@draft-loop/schemas/cv-selection";
 import { describe, expect, it } from "vitest";
 
 import { computeCvSelection, ledgerCandidatesPerRequirement } from "./cv-selection-compute.js";
+import { entryWorthReason } from "./cv-selection-worth.js";
 import type { GradeCall } from "./run-requirement-evidence-grade.js";
 
 // Fictional accomplishments, roles and requirements only.
@@ -157,7 +158,9 @@ describe("computeCvSelection", () => {
       },
     });
     const legacy = result.selection.items.find(({ entryId }) => entryId === "legacy");
-    expect(legacy?.tier).toBe("cut");
+    // Its job has a free place, so it stays, but nothing says it answers a requirement.
+    expect(legacy?.answers).toEqual([]);
+    expect(legacy?.reason).toBe(entryWorthReason);
   });
 
   it("still selects, ungraded, when the grading call fails", async () => {

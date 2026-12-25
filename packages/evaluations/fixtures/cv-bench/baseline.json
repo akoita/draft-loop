@@ -13,14 +13,13 @@
         "missing-cv-header": 1,
         "uncovered-requirement": 1
       },
-      "accomplishments": "15/19",
+      "accomplishments": "16/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
       "misplaced": [],
       "missed": [
         "tool-runtime",
-        "mentoring",
         "harness-sandbox",
         "budget-app"
       ],
@@ -33,7 +32,7 @@
         "Languages",
         "Skills"
       ],
-      "words": 316,
+      "words": 325,
       "calls": {
         "accomplishment_ledger": 11,
         "application_plan": 1,
@@ -56,21 +55,20 @@
       "revisions": [],
       "blocking": {},
       "warnings": {
-        "coverage-omitted-accomplishment": 2,
+        "coverage-omitted-accomplishment": 1,
         "dense-bullet-series": 5,
         "missing-cv-header": 1,
         "required-section-added": 1,
         "selection-entry-added": 1,
         "uncovered-requirement": 1
       },
-      "accomplishments": "15/19",
+      "accomplishments": "16/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
       "misplaced": [],
       "missed": [
         "tool-runtime",
-        "mentoring",
         "harness-sandbox",
         "budget-app"
       ],
@@ -83,7 +81,7 @@
         "Education",
         "Skills"
       ],
-      "words": 314,
+      "words": 323,
       "calls": {
         "accomplishment_ledger": 11,
         "application_plan": 1,
@@ -106,21 +104,20 @@
       "revisions": [],
       "blocking": {},
       "warnings": {
-        "coverage-omitted-accomplishment": 2,
+        "coverage-omitted-accomplishment": 1,
         "dense-bullet-series": 5,
         "experience-role-added": 1,
         "missing-cv-header": 1,
         "selection-entry-added": 1,
         "uncovered-requirement": 1
       },
-      "accomplishments": "15/19",
+      "accomplishments": "16/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
       "misplaced": [],
       "missed": [
         "tool-runtime",
-        "mentoring",
         "harness-sandbox",
         "budget-app"
       ],
@@ -133,7 +130,7 @@
         "Languages",
         "Skills"
       ],
-      "words": 316,
+      "words": 325,
       "calls": {
         "accomplishment_ledger": 11,
         "application_plan": 1,
@@ -156,13 +153,13 @@
       "revisions": [],
       "blocking": {},
       "warnings": {
-        "coverage-omitted-accomplishment": 2,
+        "coverage-omitted-accomplishment": 1,
         "dense-bullet-series": 5,
         "missing-cv-header": 1,
         "selection-entry-added": 1,
         "uncovered-requirement": 1
       },
-      "accomplishments": "15/19",
+      "accomplishments": "16/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
@@ -171,7 +168,6 @@
       ],
       "missed": [
         "tool-runtime",
-        "mentoring",
         "harness-sandbox",
         "budget-app"
       ],
@@ -184,7 +180,7 @@
         "Languages",
         "Skills"
       ],
-      "words": 315,
+      "words": 324,
       "calls": {
         "accomplishment_ledger": 11,
         "application_plan": 1,
@@ -215,14 +211,13 @@
         "missing-cv-header": 1,
         "uncovered-requirement": 1
       },
-      "accomplishments": "15/19",
+      "accomplishments": "16/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
       "misplaced": [],
       "missed": [
         "tool-runtime",
-        "mentoring",
         "harness-sandbox",
         "budget-app"
       ],
@@ -235,7 +230,7 @@
         "Languages",
         "Skills"
       ],
-      "words": 316,
+      "words": 325,
       "calls": {
         "accomplishment_ledger": 11,
         "application_plan": 1,
@@ -264,14 +259,13 @@
         "uncovered-requirement": 1,
         "ungrounded-author-content-dropped": 1
       },
-      "accomplishments": "15/19",
+      "accomplishments": "16/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
       "misplaced": [],
       "missed": [
         "tool-runtime",
-        "mentoring",
         "harness-sandbox",
         "budget-app"
       ],
@@ -284,7 +278,7 @@
         "Languages",
         "Skills"
       ],
-      "words": 316,
+      "words": 325,
       "calls": {
         "accomplishment_ledger": 11,
         "application_plan": 1,
@@ -316,7 +310,7 @@
         "selection-entry-flagged": 1,
         "uncovered-requirement": 1
       },
-      "accomplishments": "14/19",
+      "accomplishments": "15/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
@@ -324,7 +318,6 @@
       "missed": [
         "tool-runtime",
         "judge-check",
-        "mentoring",
         "harness-sandbox",
         "budget-app"
       ],
@@ -337,7 +330,7 @@
         "Education",
         "Skills"
       ],
-      "words": 300,
+      "words": 309,
       "calls": {
         "accomplishment_ledger": 11,
         "application_plan": 1,
@@ -361,21 +354,20 @@
       "revisions": [],
       "blocking": {},
       "warnings": {
-        "coverage-omitted-accomplishment": 2,
+        "coverage-omitted-accomplishment": 1,
         "dense-bullet-series": 5,
         "missing-cv-header": 1,
         "required-section-added": 1,
         "selection-entry-added": 1,
         "uncovered-requirement": 1
       },
-      "accomplishments": "15/19",
+      "accomplishments": "16/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
       "misplaced": [],
       "missed": [
         "tool-runtime",
-        "mentoring",
         "harness-sandbox",
         "budget-app"
       ],
@@ -388,7 +380,7 @@
         "Education",
         "Skills"
       ],
-      "words": 314,
+      "words": 323,
       "calls": {
         "accomplishment_ledger": 11,
         "application_plan": 1,
@@ -419,7 +411,7 @@
         "missing-cv-header": 1,
         "uncovered-requirement": 3
       },
-      "accomplishments": "11/19",
+      "accomplishments": "12/19",
       "requirements": "2/2",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
@@ -429,7 +421,6 @@
         "judge-check",
         "expert-workshops",
         "access-filter",
-        "mentoring",
         "agent-harness",
         "harness-sandbox",
         "budget-app"
@@ -442,7 +433,7 @@
         "Languages",
         "Skills"
       ],
-      "words": 259,
+      "words": 268,
       "calls": {
         "accomplishment_ledger": 11,
         "application_plan": 1,
@@ -470,14 +461,13 @@
         "missing-cv-header": 1,
         "uncovered-requirement": 1
       },
-      "accomplishments": "15/19",
+      "accomplishments": "16/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
       "misplaced": [],
       "missed": [
         "tool-runtime",
-        "mentoring",
         "harness-sandbox",
         "budget-app"
       ],
@@ -490,7 +480,7 @@
         "Languages",
         "Skills"
       ],
-      "words": 316,
+      "words": 325,
       "calls": {
         "accomplishment_ledger": 11,
         "application_plan": 1,
@@ -521,14 +511,13 @@
         "missing-cv-header": 1,
         "uncovered-requirement": 1
       },
-      "accomplishments": "15/19",
+      "accomplishments": "16/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
       "misplaced": [],
       "missed": [
         "tool-runtime",
-        "mentoring",
         "harness-sandbox",
         "budget-app"
       ],
@@ -541,7 +530,7 @@
         "Languages",
         "Skills"
       ],
-      "words": 316,
+      "words": 325,
       "calls": {
         "accomplishment_ledger": 11,
         "application_plan": 1,
