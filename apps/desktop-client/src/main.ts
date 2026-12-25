@@ -19,7 +19,7 @@ import type { NavigationScope } from "./navigation.js";
 import { partitionFor } from "./partition.js";
 import { pickerChannels } from "./picker-contract.js";
 import { createPickerService } from "./picker-service.js";
-import { newerDesktopRelease, releasesApiUrl, releasesUrl } from "./release-notice.js";
+import { desktopTagsApiUrl, newerDesktopRelease, releasesUrl } from "./release-notice.js";
 import { createRememberedSignIns, type RememberedSignIns } from "./remembered-sign-in.js";
 import { type CheckFetch, checkServer, type ServerCheck } from "./server-check.js";
 import { createServerListStore } from "./servers.js";
@@ -241,7 +241,7 @@ function dismissedRelease(): string | undefined {
 async function checkForNewVersion(asked: boolean): Promise<void> {
   let tag: string | undefined;
   try {
-    const response = await fetch(releasesApiUrl, {
+    const response = await fetch(desktopTagsApiUrl, {
       headers: { accept: "application/vnd.github+json", "user-agent": "Redakloop-desktop" },
       signal: AbortSignal.timeout(10_000),
     });

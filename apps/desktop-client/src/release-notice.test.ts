@@ -22,20 +22,23 @@ describe("versions", () => {
 });
 
 describe("newerDesktopRelease", () => {
-  const releases = [
-    { tag_name: "server-v0.14.0" },
-    { tag_name: "v0.9.0-alpha.2", draft: true },
-    { tag_name: "v0.9.0-alpha.1" },
-    { tag_name: "v0.8.0-alpha.5" },
+  const refs = [
+    { ref: "refs/tags/server-v0.14.0" },
+    { ref: "refs/heads/v2.0.0" },
+    { ref: "refs/tags/v0.10.0" },
+    { ref: "refs/tags/v0.8.0-alpha.5" },
+    { ref: "refs/tags/v0.9.0" },
+    { ref: "refs/tags/vnext" },
   ];
 
-  it("names the newest published desktop tag, never a server or draft one", () => {
-    expect(newerDesktopRelease(releases, "0.8.0-alpha.5")).toBe("v0.9.0-alpha.1");
+  it("names the newest desktop tag, never a server tag or a branch", () => {
+    expect(newerDesktopRelease(refs, "0.8.0-alpha.5")).toBe("v0.10.0");
+    expect(newerDesktopRelease(refs, "0.9.0")).toBe("v0.10.0");
   });
 
   it("names nothing when the client is current or the answer is odd", () => {
-    expect(newerDesktopRelease(releases, "0.9.0-alpha.1")).toBeUndefined();
+    expect(newerDesktopRelease(refs, "0.10.0")).toBeUndefined();
     expect(newerDesktopRelease({ message: "rate limited" }, "0.8.0")).toBeUndefined();
-    expect(newerDesktopRelease(releases, "not a version")).toBeUndefined();
+    expect(newerDesktopRelease(refs, "not a version")).toBeUndefined();
   });
 });
