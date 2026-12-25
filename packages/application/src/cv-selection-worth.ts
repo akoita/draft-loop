@@ -65,19 +65,20 @@ function share(
   // Entries kept elsewhere, and this group's own fixed ones, are never said twice.
   const stated = ranked.filter((item) => kept(item) && !weak.has(item));
   const chosen: SelectionCandidate[] = [];
+  const saidAlready = (item: SelectionCandidate) =>
+    [...stated, ...chosen].some((other) => sameAccomplishment(other.entry, item.entry));
   const open = group
     .filter((item) => !fixed.includes(item) && !listsToolsOnly(item.entry))
     .sort((left, right) => entryWorth(right) - entryWorth(left));
   for (const item of open) {
     if (chosen.length >= places) break;
-    if ([...stated, ...chosen].some((other) => sameAccomplishment(other.entry, item.entry)))
-      continue;
-    chosen.push(item);
+    if (!saidAlready(item)) chosen.push(item);
   }
-  // A place no distinct entry fills stays with the entry that held it.
+  // A place no distinct entry fills stays with the entry that held it, unless that entry only
+  // repeats one now shown (#4108).
   for (const item of weak) {
     if (chosen.length >= places) break;
-    if (!chosen.includes(item)) chosen.push(item);
+    if (!chosen.includes(item) && !saidAlready(item)) chosen.push(item);
   }
   for (const item of weak) {
     if (chosen.includes(item)) continue;

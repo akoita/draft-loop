@@ -27,6 +27,14 @@ describe("an added line in the CV's voice", () => {
     }
   });
 
+  it("drops the candidate from what an accomplishment earned (#4108)", () => {
+    expect(
+      inCvVoice("Built the tool; it reached production and earned him the contract", "en"),
+    ).toBe("Built the tool; it reached production and earned the contract");
+    const other = "Trained a colleague and gave him the lead";
+    expect(inCvVoice(other, "en")).toBe(other);
+  });
+
   it("leaves object pronouns, other words and other languages alone", () => {
     expect(inCvVoice("Trained a colleague and handed her to the support team", "en")).toBe(
       "Trained a colleague and handed her to the support team",
