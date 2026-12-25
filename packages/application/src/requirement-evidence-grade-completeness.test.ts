@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { gradeSelectionMatches } from "./cv-selection-grade-batches.js";
 import { chooseCvSelection } from "./cv-selection-tiers.js";
 import {
   applyRequirementEvidenceGrades,
@@ -11,7 +10,6 @@ import {
   requirementEvidenceGradingCoverage,
 } from "./requirement-evidence-grade.js";
 import type { RequirementEvidenceMap } from "./requirement-evidence-map.js";
-import type { GradeCall } from "./run-requirement-evidence-grade.js";
 
 // Fictional requirements and evidence ids only (#3779).
 const map: RequirementEvidenceMap = {
@@ -107,59 +105,6 @@ describe("grading completeness (#3779)", () => {
     );
     expect(parsed).toEqual([]);
     expect(applyRequirementEvidenceGrades(map, parsed).grading.status).toBe("failed");
-  });
-
-  it("keeps the first batch's grades when the second fails, and leaves the rest ungraded", async () => {
-    let calls = 0;
-    const call: GradeCall = async (request) => {
-      calls += 1;
-      if (calls === 2) throw new Error("fictional provider failure");
-      const pairs = (request.input as { pairs: { requirementId: string; chunkId: string }[] })
-        .pairs;
-      return {
-        output: {
-          grades: pairs.map(({ requirementId, chunkId }) => ({
-            requirementId,
-            chunkId,
-            grade: "does-not-support",
-            reason: "Fictional.",
-          })),
-        },
-        usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
-        cost: { estimatedUsd: 0.01 },
-      } as never;
-    };
-    const many: RequirementEvidenceMap = {
-      ...map,
-      entries: [
-        {
-          requirementId: "r-sched",
-          candidates: Array.from({ length: 96 }, (_, index) => ({
-            chunkId: `e-${index}`,
-            origin: "semantic" as const,
-          })),
-        },
-        { requirementId: "r-ops", candidates: [{ chunkId: "e-ops", origin: "semantic" as const }] },
-      ],
-    };
-    const eligible = [...Array.from({ length: 96 }, (_, index) => `e-${index}`), "e-ops"].map(
-      (id, ordinal) => ({ id, text: `Fictional evidence ${ordinal}` }),
-    ) as never;
-    const batches = await gradeSelectionMatches({
-      map: many,
-      requirements: [
-        { id: "r-sched", text: "Scheduling" },
-        { id: "r-ops", text: "Operations" },
-      ],
-      eligible,
-      call,
-    });
-    expect(calls).toBe(2);
-    const graded = applyRequirementEvidenceGrades(many, batches.answers);
-    expect(gradingCompleteness(graded)).toBe("partial");
-    // The failed batch's pair stays ungraded instead of reading as a negative verdict.
-    expect(graded.entries[1]?.candidates[0]?.grade).toBeUndefined();
-    expect(graded.entries[0]?.candidates[0]?.grade).toBe("does-not-support");
   });
 
   it("lets an ungraded pair of a partly graded map fall back without overriding a verdict", () => {

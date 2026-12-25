@@ -71,6 +71,44 @@ const ids = (draft: DraftArtifact) =>
   draft.sections.flatMap(({ blocks }) => blocks.map(({ id }) => id));
 
 describe("revisionBase", () => {
+  it("keeps the other accomplishment of a shared line when a finding names only one (#4102)", () => {
+    const rota = "Built the driver rota.";
+    const shared = {
+      ...artifact,
+      sections: artifact.sections.map((section) => ({
+        ...section,
+        blocks: [
+          line("own", "bullet", "Wrote the handbook."),
+          {
+            ...line("selection-added-routes", "bullet", `${planned} ${rota}`),
+            claimIds: ["claim-selection-added-routes", "claim-selection-added-rota"],
+          },
+        ],
+      })),
+      claims: [
+        ...artifact.claims.filter(({ blockId }) =>
+          ["own", "selection-added-routes"].includes(blockId),
+        ),
+        { ...claim("selection-added-rota", rota, rota), blockId: "selection-added-routes" },
+      ],
+    } as unknown as DraftArtifact;
+    const named = base([{ claimId: "claim-selection-added-routes", severity: "error" }], {
+      artifact: shared,
+    });
+    expect(ids(named.artifact)).toEqual(["own", "selection-added-routes", "selection-added-rota"]);
+    expect([...named.settled]).toEqual(["selection-added-routes"]);
+    expect(named.artifact.claims.map(({ blockId }) => blockId)).toEqual([
+      "own",
+      "selection-added-routes",
+      "selection-added-rota",
+    ]);
+    // A finding on the whole line leaves it whole.
+    const whole = base([{ blockId: "selection-added-routes", severity: "error" }], {
+      artifact: shared,
+    });
+    expect(ids(whole.artifact)).toEqual(["own", "selection-added-routes"]);
+  });
+
   it("hands a flagged app line to the writer with its header, citing the retrieved passage", () => {
     const result = base([{ claimId: "claim-selection-added-routes", severity: "warning" }]);
     expect(ids(result.artifact)).toEqual(["own", "role-added-freight", "selection-added-routes"]);

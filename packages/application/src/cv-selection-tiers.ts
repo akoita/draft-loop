@@ -18,6 +18,7 @@ import {
   keepProjectOutcomes,
   keepRoleFloor,
 } from "./cv-selection-distinct.js";
+import { limitMustInclude } from "./cv-selection-must-include.js";
 import { shareByWorth } from "./cv-selection-worth.js";
 import {
   type GradedRequirementEvidenceMap,
@@ -36,7 +37,7 @@ import type { RoleFrame } from "./role-frame.js";
  *   measured outcome in a listed role.
  * - cut: everything else, with the reason. One partly match alone does not earn a place: it is
  *   kept only when the shortlist has room left, and only on a critical or high requirement. A
- *   partly match on a requirement most entries partly support (years of experience) counts for
+ *   partly match on a requirement many entries partly support (years of experience) counts for
  *   little and never keeps an entry.
  *
  * Kept entries are ranked by what they answer and trimmed to the size a two-page CV has room
@@ -60,6 +61,8 @@ export interface SelectionRequirement {
 export interface ChooseCvSelectionRequest {
   readonly ledger: Pick<AccomplishmentLedger, "id" | "version" | "entries">;
   readonly usableEntryIds: readonly string[];
+  /** Usable entries no checking call answered for; recorded, so a lost fact can be traced (#4102). */
+  readonly uncheckedEntryIds?: readonly string[];
   readonly requirements: readonly SelectionRequirement[];
   readonly graded: Pick<GradedRequirementEvidenceMap, "grading" | "entries">;
   readonly roleFrame: RoleFrame;
@@ -100,15 +103,19 @@ function answersOf(
   return answers;
 }
 
+/** Why an entry no checking call answered for is left out: it was never judged (#4102). */
+export const uncheckedReason = "Not checked against this job: no answer came back for it.";
+
 /** Entries a two-page CV has room for; lower-ranked kept entries are cut with that reason. */
 export const cvSelectionShortlistSize = 30;
 /**
- * A requirement is broad when more entries than this partly support it and they are most of the
- * entries read against it: such a match says little. A requirement many entries were read
- * against, of which a minority partly support it, stays specific (#4016).
+ * A requirement is broad when more entries than this partly support it and they are over a quarter
+ * of the entries read against it: such a match says little. A requirement many entries were read
+ * against, of which a minority partly support it, stays specific (#4016). The whole list is read
+ * against each requirement (#4102), so a quarter of it is already a requirement that says little.
  */
 const broadPartlyLimit = 8;
-const broadPartlyShare = 0.6;
+const broadPartlyShare = 0.25;
 const partlyWeight = 0.35;
 const roleFloor = 2;
 const priorityWeight: Readonly<Record<RequirementPriority, number>> = {
@@ -223,7 +230,7 @@ function rank(
     return {
       ...base,
       tier: "cut",
-      reason: `Only partly supports a requirement that most entries partly support.${note}`,
+      reason: `Only partly supports a requirement that many entries partly support.${note}`,
     };
   }
   return { ...base, tier: "cut", reason: "Answers no requirement of this job." };
@@ -345,6 +352,7 @@ export function chooseCvSelection(request: ChooseCvSelectionRequest): CvSelectio
   const placed = withoutPositionsOnly(ranked, request.roleFrame.roles);
   demoteToolLists(placed);
   cutDuplicates(placed);
+  limitMustInclude(placed, priorityOf);
   keepCompanions(placed, trimToShortlist(placed));
   // Entries that came back for the room left may repeat a kept one.
   cutDuplicates(placed);
@@ -359,12 +367,14 @@ export function chooseCvSelection(request: ChooseCvSelectionRequest): CvSelectio
     ...ranked.filter(kept).sort((l, r) => tierOrder[l.tier] - tierOrder[r.tier] || byScore(l, r)),
     ...ranked.filter((item) => !kept(item)),
   ];
+  const unchecked = new Set(request.uncheckedEntryIds);
   const items: CvSelectionItem[] = ordered.map(({ entry, answers, tier, reason }) => ({
     entryId: entry.id,
     subjectId: entry.subjectId,
     tier,
     answers: [...answers],
-    reason,
+    reason:
+      tier === "cut" && answers.length === 0 && unchecked.has(entry.id) ? uncheckedReason : reason,
   }));
   const answered = new Set(
     items
@@ -380,5 +390,8 @@ export function chooseCvSelection(request: ChooseCvSelectionRequest): CvSelectio
     unansweredRequirementIds: request.requirements
       .map(({ id }) => id)
       .filter((id) => !answered.has(id)),
+    ...(request.uncheckedEntryIds === undefined
+      ? {}
+      : { uncheckedEntryIds: [...request.uncheckedEntryIds] }),
   });
 }

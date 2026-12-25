@@ -19,7 +19,8 @@ import { rerankRequirementEvidenceMap } from "./requirement-evidence-rerank.js";
  * as the requirement-evidence map (meaning first, keyword additions, the local cross-encoder to
  * reorder when it is open), with each usable entry standing in for a chunk. An entry is usable on
  * a CV unless the candidate marked it wrong, never-say or interview-only. Candidates name entry
- * ids. No model call: grading the pairs is the next step (#3539).
+ * ids. No model call. The selection checks every entry with a model (#4102) and uses this match
+ * only for an entry no call answered for.
  */
 
 export interface MatchLedgerRequest {
@@ -70,15 +71,19 @@ function entryChunk(entry: AccomplishmentLedgerEntry, ordinal: number): ScoredEv
   };
 }
 
+/** The entries the CV may use, one per accomplishment (#4026), as retrieval and the check read them. */
+export function usableLedgerChunks(
+  ledger: Pick<AccomplishmentLedger, "entries">,
+): readonly ScoredEvidenceChunk[] {
+  return withoutRepeatedEntries(ledger.entries.filter(ledgerEntryUsableOnCv), ledgerEntryText).map(
+    entryChunk,
+  );
+}
+
 export async function matchRequirementsToLedger(
   request: MatchLedgerRequest,
 ): Promise<LedgerRequirementMatch> {
-  // One entry per accomplishment: repeats would take a requirement's candidate places (#4026).
-  const usable = withoutRepeatedEntries(
-    request.ledger.entries.filter(ledgerEntryUsableOnCv),
-    ledgerEntryText,
-  );
-  const eligible = usable.map(entryChunk);
+  const eligible = usableLedgerChunks(request.ledger);
   const map = await buildRequirementEvidenceMap({
     requirements: request.requirements,
     eligible,
@@ -99,5 +104,5 @@ export async function matchRequirementsToLedger(
           eligible,
           encoder: request.encoder,
         });
-  return { map: ordered, usableEntryIds: usable.map((entry) => entry.id), eligible };
+  return { map: ordered, usableEntryIds: eligible.map(({ id }) => id), eligible };
 }

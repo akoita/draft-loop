@@ -37,7 +37,7 @@ describe("the offline CV bench", () => {
         "accomplishment_ledger",
         "opportunity_extraction",
         "job_reading",
-        "requirement_evidence_grade",
+        "accomplishment_job_check",
         "application_plan",
         "application_plan_review",
         "author_artifact_proposal",

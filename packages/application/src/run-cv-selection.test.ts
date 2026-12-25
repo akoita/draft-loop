@@ -33,9 +33,7 @@ const billed = {
 };
 const supports: GradeCall = async () =>
   ({
-    output: {
-      grades: [{ requirementId: "r-billing", chunkId: "a1", grade: "supports", reason: "Did it." }],
-    },
+    output: { rows: [{ id: "a1", supports: ["r1"], partlySupports: [] }] },
     ...billed,
   }) as unknown as ModelResponse<JsonObject>;
 

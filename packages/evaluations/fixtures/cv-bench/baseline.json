@@ -13,13 +13,12 @@
         "missing-cv-header": 1,
         "uncovered-requirement": 1
       },
-      "accomplishments": "16/19",
+      "accomplishments": "17/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
       "misplaced": [],
       "missed": [
-        "tool-runtime",
         "harness-sandbox",
         "budget-app"
       ],
@@ -32,8 +31,9 @@
         "Languages",
         "Skills"
       ],
-      "words": 325,
+      "words": 338,
       "calls": {
+        "accomplishment_job_check": 1,
         "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
@@ -41,9 +41,8 @@
         "canonical_candidate_profile_extraction": 1,
         "draft_critique": 1,
         "job_reading": 1,
-        "omission_check": 2,
-        "opportunity_extraction": 1,
-        "requirement_evidence_grade": 1
+        "omission_check": 1,
+        "opportunity_extraction": 1
       }
     },
     "thin-draft": {
@@ -55,20 +54,18 @@
       "revisions": [],
       "blocking": {},
       "warnings": {
-        "coverage-omitted-accomplishment": 1,
         "dense-bullet-series": 5,
         "missing-cv-header": 1,
         "required-section-added": 1,
         "selection-entry-added": 1,
         "uncovered-requirement": 1
       },
-      "accomplishments": "16/19",
+      "accomplishments": "17/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
       "misplaced": [],
       "missed": [
-        "tool-runtime",
         "harness-sandbox",
         "budget-app"
       ],
@@ -81,8 +78,9 @@
         "Education",
         "Skills"
       ],
-      "words": 323,
+      "words": 336,
       "calls": {
+        "accomplishment_job_check": 1,
         "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
@@ -90,9 +88,8 @@
         "canonical_candidate_profile_extraction": 1,
         "draft_critique": 1,
         "job_reading": 1,
-        "omission_check": 2,
-        "opportunity_extraction": 1,
-        "requirement_evidence_grade": 1
+        "omission_check": 1,
+        "opportunity_extraction": 1
       }
     },
     "roles-left-out": {
@@ -104,20 +101,18 @@
       "revisions": [],
       "blocking": {},
       "warnings": {
-        "coverage-omitted-accomplishment": 1,
         "dense-bullet-series": 5,
         "experience-role-added": 1,
         "missing-cv-header": 1,
         "selection-entry-added": 1,
         "uncovered-requirement": 1
       },
-      "accomplishments": "16/19",
+      "accomplishments": "17/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
       "misplaced": [],
       "missed": [
-        "tool-runtime",
         "harness-sandbox",
         "budget-app"
       ],
@@ -130,8 +125,9 @@
         "Languages",
         "Skills"
       ],
-      "words": 325,
+      "words": 338,
       "calls": {
+        "accomplishment_job_check": 1,
         "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
@@ -139,9 +135,8 @@
         "canonical_candidate_profile_extraction": 1,
         "draft_critique": 1,
         "job_reading": 1,
-        "omission_check": 2,
-        "opportunity_extraction": 1,
-        "requirement_evidence_grade": 1
+        "omission_check": 1,
+        "opportunity_extraction": 1
       }
     },
     "projects-left-out": {
@@ -153,13 +148,12 @@
       "revisions": [],
       "blocking": {},
       "warnings": {
-        "coverage-omitted-accomplishment": 1,
         "dense-bullet-series": 5,
         "missing-cv-header": 1,
         "selection-entry-added": 1,
         "uncovered-requirement": 1
       },
-      "accomplishments": "16/19",
+      "accomplishments": "17/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
@@ -167,7 +161,6 @@
         "agent-harness"
       ],
       "missed": [
-        "tool-runtime",
         "harness-sandbox",
         "budget-app"
       ],
@@ -180,8 +173,9 @@
         "Languages",
         "Skills"
       ],
-      "words": 324,
+      "words": 337,
       "calls": {
+        "accomplishment_job_check": 1,
         "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
@@ -189,9 +183,8 @@
         "canonical_candidate_profile_extraction": 1,
         "draft_critique": 1,
         "job_reading": 1,
-        "omission_check": 2,
-        "opportunity_extraction": 1,
-        "requirement_evidence_grade": 1
+        "omission_check": 1,
+        "opportunity_extraction": 1
       }
     },
     "summary-emptied": {
@@ -211,13 +204,12 @@
         "missing-cv-header": 1,
         "uncovered-requirement": 1
       },
-      "accomplishments": "16/19",
+      "accomplishments": "17/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
       "misplaced": [],
       "missed": [
-        "tool-runtime",
         "harness-sandbox",
         "budget-app"
       ],
@@ -230,8 +222,9 @@
         "Languages",
         "Skills"
       ],
-      "words": 325,
+      "words": 338,
       "calls": {
+        "accomplishment_job_check": 1,
         "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
@@ -239,9 +232,8 @@
         "canonical_candidate_profile_extraction": 1,
         "draft_critique": 2,
         "job_reading": 1,
-        "omission_check": 4,
-        "opportunity_extraction": 1,
-        "requirement_evidence_grade": 1
+        "omission_check": 2,
+        "opportunity_extraction": 1
       }
     },
     "overstated-figure": {
@@ -259,13 +251,12 @@
         "uncovered-requirement": 1,
         "ungrounded-author-content-dropped": 1
       },
-      "accomplishments": "16/19",
+      "accomplishments": "17/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
       "misplaced": [],
       "missed": [
-        "tool-runtime",
         "harness-sandbox",
         "budget-app"
       ],
@@ -278,8 +269,9 @@
         "Languages",
         "Skills"
       ],
-      "words": 325,
+      "words": 338,
       "calls": {
+        "accomplishment_job_check": 1,
         "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
@@ -287,9 +279,8 @@
         "canonical_candidate_profile_extraction": 1,
         "draft_critique": 1,
         "job_reading": 1,
-        "omission_check": 2,
-        "opportunity_extraction": 1,
-        "requirement_evidence_grade": 1
+        "omission_check": 1,
+        "opportunity_extraction": 1
       }
     },
     "app-line-rejected": {
@@ -306,18 +297,16 @@
         "dense-bullet-series": 5,
         "missing-cv-header": 1,
         "required-section-added": 1,
-        "selection-entry-added": 1,
         "selection-entry-flagged": 1,
         "uncovered-requirement": 1
       },
-      "accomplishments": "15/19",
+      "accomplishments": "16/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
       "misplaced": [],
       "missed": [
-        "tool-runtime",
-        "judge-check",
+        "eval-suite",
         "harness-sandbox",
         "budget-app"
       ],
@@ -330,8 +319,9 @@
         "Education",
         "Skills"
       ],
-      "words": 309,
+      "words": 320,
       "calls": {
+        "accomplishment_job_check": 1,
         "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
@@ -340,9 +330,8 @@
         "canonical_candidate_profile_extraction": 1,
         "draft_critique": 2,
         "job_reading": 1,
-        "omission_check": 4,
-        "opportunity_extraction": 1,
-        "requirement_evidence_grade": 1
+        "omission_check": 3,
+        "opportunity_extraction": 1
       }
     },
     "critic-changes-mind": {
@@ -354,20 +343,18 @@
       "revisions": [],
       "blocking": {},
       "warnings": {
-        "coverage-omitted-accomplishment": 1,
         "dense-bullet-series": 5,
         "missing-cv-header": 1,
         "required-section-added": 1,
         "selection-entry-added": 1,
         "uncovered-requirement": 1
       },
-      "accomplishments": "16/19",
+      "accomplishments": "17/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
       "misplaced": [],
       "missed": [
-        "tool-runtime",
         "harness-sandbox",
         "budget-app"
       ],
@@ -380,8 +367,9 @@
         "Education",
         "Skills"
       ],
-      "words": 323,
+      "words": 336,
       "calls": {
+        "accomplishment_job_check": 1,
         "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
@@ -389,9 +377,8 @@
         "canonical_candidate_profile_extraction": 1,
         "draft_critique": 1,
         "job_reading": 1,
-        "omission_check": 2,
-        "opportunity_extraction": 1,
-        "requirement_evidence_grade": 1
+        "omission_check": 1,
+        "opportunity_extraction": 1
       }
     },
     "mostly-gaps": {
@@ -435,6 +422,7 @@
       ],
       "words": 268,
       "calls": {
+        "accomplishment_job_check": 1,
         "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
@@ -444,8 +432,7 @@
         "draft_critique": 2,
         "job_reading": 1,
         "omission_check": 4,
-        "opportunity_extraction": 1,
-        "requirement_evidence_grade": 2
+        "opportunity_extraction": 1
       }
     },
     "dates-below-heading": {
@@ -461,13 +448,12 @@
         "missing-cv-header": 1,
         "uncovered-requirement": 1
       },
-      "accomplishments": "16/19",
+      "accomplishments": "17/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
       "misplaced": [],
       "missed": [
-        "tool-runtime",
         "harness-sandbox",
         "budget-app"
       ],
@@ -480,8 +466,9 @@
         "Languages",
         "Skills"
       ],
-      "words": 325,
+      "words": 338,
       "calls": {
+        "accomplishment_job_check": 1,
         "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
@@ -490,8 +477,7 @@
         "draft_critique": 1,
         "job_reading": 1,
         "omission_check": 2,
-        "opportunity_extraction": 1,
-        "requirement_evidence_grade": 1
+        "opportunity_extraction": 1
       }
     },
     "second-round-worse": {
@@ -511,13 +497,12 @@
         "missing-cv-header": 1,
         "uncovered-requirement": 1
       },
-      "accomplishments": "16/19",
+      "accomplishments": "17/19",
       "requirements": "6/6",
       "roles": "5/5",
       "rolesOutOfOrder": 0,
       "misplaced": [],
       "missed": [
-        "tool-runtime",
         "harness-sandbox",
         "budget-app"
       ],
@@ -530,8 +515,9 @@
         "Languages",
         "Skills"
       ],
-      "words": 325,
+      "words": 338,
       "calls": {
+        "accomplishment_job_check": 1,
         "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
@@ -540,9 +526,8 @@
         "canonical_candidate_profile_extraction": 1,
         "draft_critique": 2,
         "job_reading": 1,
-        "omission_check": 4,
-        "opportunity_extraction": 1,
-        "requirement_evidence_grade": 1
+        "omission_check": 2,
+        "opportunity_extraction": 1
       }
     }
   },
