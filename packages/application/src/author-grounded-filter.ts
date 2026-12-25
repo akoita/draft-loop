@@ -2,6 +2,7 @@ import type { ScoredEvidenceChunk } from "@draft-loop/domain";
 import type { AgentExecution } from "@draft-loop/orchestrator";
 import type { AuthorArtifactProposal } from "@draft-loop/schemas";
 import { recitedWithinBlocks, shortenedInPlace } from "./author-grounded-shorten.js";
+import { LostRoleHeaders, type ReplaceHeader } from "./author-lost-role-headers.js";
 import { omittedRequiredSections } from "./author-omitted-required-sections.js";
 import { isRestorableRequiredSection } from "./author-section-restore.js";
 import { type CompleteCvProposalIssue, completeCvProposalIssues } from "./complete-cv.js";
@@ -23,6 +24,10 @@ export interface GroundedAuthorProposal {
    * The draft is kept without them and the caller reports each one (#3415).
    */
   readonly omittedRequiredSections: readonly string[];
+  /** Job headers that failed grounding and were written from the profile instead (#4083). */
+  readonly replacedHeaders: number;
+  /** Lines left standing without their job's header, by "section:block", with its wording. */
+  readonly lostHeaders: ReadonlyMap<string, string>;
 }
 
 /**
@@ -171,6 +176,7 @@ export function groundAuthorProposal(
   retrievedEvidence: readonly ScoredEvidenceChunk[],
   requiredSections: readonly string[] = [],
   keepWithoutEmptied = false,
+  replaceHeader?: ReplaceHeader,
 ): GroundedAuthorProposal | GroundedFilterFailure {
   const mayBeOmitted = (section: string) =>
     isRestorableRequiredSection(section) ||
@@ -179,6 +185,7 @@ export function groundAuthorProposal(
   let removedBlocks = 0;
   const shortened = new Set<ProposalBlock>();
   const recitedClaims = new Set<string>();
+  const headers = new LostRoleHeaders(replaceHeader);
   const omitted = [...omittedRequiredSections(proposal, requiredSections, retrievedEvidence)];
   let checkedSections = requiredSections.filter((section) => !omitted.includes(section));
   for (;;) {
@@ -196,11 +203,14 @@ export function groundAuthorProposal(
         removedBlocks,
         shortenedBlocks: shortened.size,
         omittedRequiredSections: omitted,
+        replacedHeaders: headers.replaced,
+        lostHeaders: headers.lostIn(current),
       };
     }
     // A claim its line's own passages support keeps its place instead of being dropped.
     const recited = recitedWithinBlocks(current, issues, retrievedEvidence, recitedClaims);
     if (recited !== undefined) {
+      headers.carry(current, recited);
       current = recited;
       continue;
     }
@@ -209,10 +219,20 @@ export function groundAuthorProposal(
     const sections: ProposalSection[] = [];
     for (const [sectionIndex, section] of current.sections.entries()) {
       const blocks: ProposalBlock[] = [];
+      headers.open(section);
+      const remove = (block: ProposalBlock) => {
+        const line = headers.remove(block);
+        if (line === undefined) removedBlocks += 1;
+        else blocks.push(line);
+      };
+      const keep = (block: ProposalBlock, original: ProposalBlock) => {
+        headers.keep(block, original);
+        blocks.push(block);
+      };
       for (const [blockIndex, block] of section.blocks.entries()) {
         const repair = repairs.get(blockKey(sectionIndex, blockIndex));
         if (repair?.kind === "remove") {
-          removedBlocks += 1;
+          remove(block);
           shortened.delete(block);
         } else if (repair?.kind === "shorten") {
           const replacement = shortenedBlock(
@@ -225,13 +245,16 @@ export function groundAuthorProposal(
           );
           shortened.delete(block);
           if (opensAsSentence(block.text) && !opensAsSentence(replacement.text)) {
-            removedBlocks += 1;
+            remove(block);
           } else {
-            shortened.add(replacement);
-            blocks.push(replacement);
+            const line = headers.shorten(block, replacement);
+            if (line === undefined) {
+              shortened.add(replacement);
+              keep(replacement, block);
+            } else blocks.push(line);
           }
         } else {
-          blocks.push(block);
+          keep(block, block);
         }
       }
       if (blocks.length > 0) sections.push({ ...section, blocks });

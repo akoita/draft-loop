@@ -74,6 +74,8 @@ describe("a proposal that leaves out a required section", () => {
       removedBlocks: 0,
       shortenedBlocks: 0,
       omittedRequiredSections: ["Education"],
+      replacedHeaders: 0,
+      lostHeaders: new Map(),
     });
   });
 

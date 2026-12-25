@@ -17,12 +17,25 @@ const draft = {
     {
       id: "experience",
       blocks: [
-        { id: "own-1", claimIds: ["claim-own-1"] },
-        { id: "role-added-acme", claimIds: ["claim-role-added-acme"] },
-        { id: "selection-added-entry-1", claimIds: ["claim-selection-added-entry-1"] },
+        { id: "own-1", type: "bullet", text: "Text", claimIds: ["claim-own-1"] },
+        {
+          id: "role-added-acme",
+          type: "paragraph",
+          text: "Text",
+          claimIds: ["claim-role-added-acme"],
+        },
+        {
+          id: "selection-added-entry-1",
+          type: "bullet",
+          text: "Text",
+          claimIds: ["claim-selection-added-entry-1"],
+        },
       ],
     },
-    { id: "section-added-skills", blocks: [{ id: "section-added-skills-1", claimIds: [] }] },
+    {
+      id: "section-added-skills",
+      blocks: [{ id: "section-added-skills-1", type: "bullet", text: "Text", claimIds: [] }],
+    },
   ],
   claims: [
     claim("own-1", "experience"),

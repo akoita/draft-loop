@@ -34,7 +34,9 @@ import {
 import { proposalSizeCounts } from "./author-draft-sizes.js";
 import { completeAuthorEvidenceCitations } from "./author-evidence-completion.js";
 import { groundAuthorProposal } from "./author-grounded-filter.js";
+import { type LostRoleHeader, profileHeaderReplacement } from "./author-lost-role-headers.js";
 import { completeCvProposalIssues } from "./complete-cv.js";
+import type { RoleFrame } from "./role-frame.js";
 
 function proposalFailureStage(error: unknown): ProviderFailureStage {
   if (typeof error !== "object" || error === null || !("issues" in error)) {
@@ -132,6 +134,8 @@ export interface BuildAuthorArtifactOptions {
    * section (#4005). Off, such a draft is refused.
    */
   readonly keepWithoutEmptiedSections?: boolean;
+  /** The profile's jobs: a job header that fails grounding is written from them (#4083). */
+  readonly roles?: RoleFrame["roles"] | undefined;
   /** Injectable for deterministic tests; live runs use the current timestamp. */
   readonly createdAt?: string;
 }
@@ -259,6 +263,10 @@ export interface GroundedAuthorArtifact {
   readonly shortenedBlocks: number;
   /** Required sections the author left out of the kept draft; see `GroundedAuthorProposal`. */
   readonly omittedRequiredSections: readonly string[];
+  /** Job headers written from the profile because the author's failed grounding (#4083). */
+  readonly replacedHeaders: number;
+  /** Lines whose job header failed grounding and has no replacement among the passages. */
+  readonly lostHeaders: readonly LostRoleHeader[];
 }
 
 /**
@@ -312,6 +320,8 @@ function buildArtifact(
           removedBlocks: 0,
           shortenedBlocks: 0,
           omittedRequiredSections: [],
+          replacedHeaders: 0,
+          lostHeaders: new Map<string, string>(),
         }
       : keepGroundedBlocks
         ? groundAuthorProposal(
@@ -319,6 +329,7 @@ function buildArtifact(
             retrievedEvidence,
             requiredSections,
             options.keepWithoutEmptiedSections,
+            profileHeaderReplacement(options.roles ?? [], retrievedEvidence),
           )
         : undefined;
   if (grounded === undefined || "failed" in grounded) {
@@ -382,6 +393,10 @@ function buildArtifact(
     };
   });
 
+  const lostHeaders = [...grounded.lostHeaders].map(([key, text]): LostRoleHeader => {
+    const [sectionIndex, blockIndex] = key.split(":").map(Number);
+    return { text, blockId: blockId(executionHash, sectionIndex ?? 0, blockIndex ?? 0) };
+  });
   const claims: Array<NewArtifactInput["claims"][number]> = [];
   let flattenedClaimIndex = 0;
   for (const [sectionIndex, section] of proposal.sections.entries()) {
@@ -425,7 +440,14 @@ function buildArtifact(
       options.currentArtifact === null || options.currentArtifact === undefined
         ? createArtifact(input)
         : createArtifactVersion(options.currentArtifact, input);
-    return { artifact, removedBlocks, shortenedBlocks, omittedRequiredSections };
+    return {
+      artifact,
+      removedBlocks,
+      shortenedBlocks,
+      omittedRequiredSections,
+      replacedHeaders: grounded.replacedHeaders,
+      lostHeaders,
+    };
   } catch {
     throw new z.ZodError([
       {

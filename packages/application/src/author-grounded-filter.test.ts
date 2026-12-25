@@ -96,6 +96,8 @@ describe("filterGroundedAuthorProposal", () => {
       removedBlocks: 0,
       shortenedBlocks: 0,
       omittedRequiredSections: [],
+      replacedHeaders: 0,
+      lostHeaders: new Map(),
     });
   });
 
