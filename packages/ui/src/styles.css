@@ -13649,6 +13649,10 @@ body:has(.app-tab-bar) .app-pages {
   padding-bottom: var(--tab-bar-room);
 }
 
+body:has(.app-tab-bar) .app-frame {
+  min-height: calc(100dvh - var(--tab-bar-room));
+}
+
 body:has(.app-tab-bar) :is(.gate-action-bar, .claims-panel) {
   bottom: var(--tab-bar-room);
 }

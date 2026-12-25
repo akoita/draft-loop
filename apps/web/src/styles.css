@@ -1494,6 +1494,11 @@ button.small:where(:not(.shared-screens *), .app-menu-host *) {
   gap: var(--space-3);
 }
 
+/* Last on the page: a review with little to show leaves its spare room above the panel. */
+.main-column > .application-material {
+  margin-top: auto;
+}
+
 .main-column:has(> .onboarding-panel) > .application-material {
   max-width: 1000px;
   margin: 0 auto;
