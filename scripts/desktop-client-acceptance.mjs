@@ -187,9 +187,10 @@ async function main() {
     let app = await launch(executablePath, userData);
     const picker = await lastWindowWith(app, "#add");
     await picker.waitForSelector("#servers li");
+    const offered = await picker.locator("#servers .server > span").allTextContents();
     checks.pickerAtFirstLaunch =
       picker.url().startsWith("file:") &&
-      (await picker.textContent("#servers")).includes("https://redakloop.com");
+      offered.join(" ") === "https://redakloop.com http://127.0.0.1:8080";
 
     await picker.fill("#address", "http://192.0.2.10:8080");
     await picker.click("#add button[type=submit]");
