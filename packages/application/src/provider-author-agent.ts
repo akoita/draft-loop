@@ -22,6 +22,7 @@ import { revisionBase } from "./author-flagged-app-lines.js";
 import { revisionNeedsFullRewrite } from "./author-full-rewrite.js";
 import { ungroundedAuthorContentFindings } from "./author-grounded-filter.js";
 import { createAuthorGroundingGuide } from "./author-grounding.js";
+import { withPolishedLines } from "./author-line-polish.js";
 import { roleHeaderFindings, settleLostRoleHeaders } from "./author-lost-role-headers.js";
 import { omittedRequiredSectionFindings } from "./author-omitted-required-sections.js";
 import {
@@ -205,7 +206,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
     // First, so the page measure counts the line. A CV nobody can answer is a defect everywhere,
     // so this does not wait for the selection fill's setting.
     const { artifact: draft, restored: restoredContact } = restoreMissingContact(
-      withoutRepeatedHeadings(written),
+      withPolishedLines(withoutRepeatedHeadings(written)),
       frame?.sectionFacts ?? [],
       context.candidateInstructions,
     );

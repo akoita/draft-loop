@@ -183,8 +183,8 @@ When an entry's
 quote stops before a named figure, such as a tool's version, the fill also
 cites the candidate's passage that states that name and figure (#3975). An added
 line in an English CV says "the manager" where the profile says "his manager"
-(#3979). A resumed
-step reads the profile's facts again, so its lines stay cited. No
+(#3979), and leaves out a later clause that opens with "he" or "she" (#4099). A
+resumed step reads the profile's facts again, so its lines stay cited. No
 model call. It is off by default until a measured review decides.
 
 The same setting keeps Experience in one section
@@ -196,6 +196,11 @@ every role.
 In every setting, a section with the same kind and title as the one just before
 it joins that section, so a CV never prints "Experience" above each job
 (#4091).
+
+The writer's lines also lose a heading repeated as their label ("Education: MSc"
+under Education) and, in an English CV, a possessive that narrates the
+candidate: "his internship" becomes "the internship"
+(`packages/application/src/author-line-polish.ts`, #4099).
 
 The same setting restores a dated role the draft leaves out of Experience
 (`packages/application/src/author-role-restore.ts`), before the entries are

@@ -34,6 +34,8 @@ function claimSpans(text: string, claims: readonly ProposalClaim[]): readonly Sp
     if (wanted === "") return undefined;
     let from = 0;
     let found: Span | undefined;
+    // A claim inside another one has no words of its own: it takes the first place it reads at.
+    let shared: Span | undefined;
     for (;;) {
       const start = lowered.indexOf(wanted, from);
       if (start === -1) break;
@@ -42,8 +44,10 @@ function claimSpans(text: string, claims: readonly ProposalClaim[]): readonly Sp
         found = span;
         break;
       }
+      shared ??= span;
       from = start + 1;
     }
+    found ??= shared;
     if (found === undefined) return undefined;
     taken.push(found);
   }
@@ -87,14 +91,21 @@ export function shortenedInPlace(
   const placed = substantive
     .map(({ index }, at) => ({ dropped: drop.has(index), span: spans[at] as Span }))
     .sort((left, right) => left.span.start - right.span.start);
-  const kept = placed.filter(({ dropped }) => !dropped).map(({ span }) => span);
+  const kept: Span[] = [];
+  for (const { dropped, span } of placed) {
+    if (dropped) continue;
+    const before = kept.at(-1);
+    if (before !== undefined && span.start < before.end) {
+      kept[kept.length - 1] = { start: before.start, end: Math.max(before.end, span.end) };
+    } else kept.push(span);
+  }
   const first = kept[0];
   const last = kept[kept.length - 1];
   if (first === undefined || last === undefined) return undefined;
   const claims = block.claims.filter((claim, index) => claim.substantive && !drop.has(index));
   const keepsGap = (start: number, end: number, localStart: number, localEnd: number) => {
     if (!holdsWord(block.text.slice(start, end))) return true;
-    if (placed.some(({ dropped, span }) => dropped && span.start >= start && span.end <= end))
+    if (placed.some(({ dropped, span }) => dropped && span.start < end && span.end > start))
       return false;
     if (gapAllowed === undefined) return true;
     return gapAllowed({ ...block, text: block.text.slice(localStart, localEnd).trim(), claims });

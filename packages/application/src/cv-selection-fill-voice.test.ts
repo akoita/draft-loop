@@ -12,6 +12,21 @@ describe("an added line in the CV's voice", () => {
     );
   });
 
+  it("leaves out a later clause that narrates the candidate (#4099)", () => {
+    expect(
+      inCvVoice(
+        "Became the main contact of the analysts; he read the code, and they decided",
+        "en",
+      ),
+    ).toBe("Became the main contact of the analysts");
+    expect(inCvVoice("Led the audit of the ledger. She wrote the report. Cut costs.", "en")).toBe(
+      "Led the audit of the ledger. Cut costs.",
+    );
+    for (const kept of ["He led it alone", "Led it; he agreed"]) {
+      expect(inCvVoice(kept, "en")).toBe(kept);
+    }
+  });
+
   it("leaves object pronouns, other words and other languages alone", () => {
     expect(inCvVoice("Trained a colleague and handed her to the support team", "en")).toBe(
       "Trained a colleague and handed her to the support team",
