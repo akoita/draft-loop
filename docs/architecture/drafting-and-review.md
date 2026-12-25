@@ -128,6 +128,9 @@ has room for, listed strongest first:
 - **A broad requirement**, such as years of experience, counts for little and
   never keeps an entry. A requirement is broad when more than eight entries
   partly support it and they are over a quarter of the entries read.
+- **A shared answer** counts less. When more than eight entries give the same
+  answer to a requirement, each one's share of the ranking score shrinks, so the
+  few entries that meet a specific need outrank those that meet common ones (#4105).
 - **A listed role left empty** keeps its two best matches.
 - **A companion** is an entry the shortlist had no room for that stays beside
   a kept entry of the same project or role answering one of the same

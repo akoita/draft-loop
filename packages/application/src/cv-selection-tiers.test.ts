@@ -249,4 +249,24 @@ describe("choosing what the CV must keep", () => {
     expect(keptIds[0]).toBe("e33");
     expect(selection.items.filter(({ reason }) => reason.includes("two-page CV"))).toHaveLength(3);
   });
+
+  it("keeps the entry that meets a specific need when most entries meet the common ones (#4105)", () => {
+    const common = many(cvSelectionShortlistSize + 10);
+    const supported = common.map(({ id }) => ({ ...partly(id), grade: "supports" as const }));
+    const selection = choose(
+      [...common, entry("specific", "s1", "activity-only")],
+      [
+        { requirementId: "r-crit", candidates: supported },
+        { requirementId: "r-high", candidates: supported },
+        {
+          requirementId: "r-none",
+          candidates: [{ ...partly("specific"), grade: "supports" as const }],
+        },
+      ],
+    );
+    expect(selection.items.find(({ entryId }) => entryId === "specific")?.tier).toBe(
+      "should-include",
+    );
+    expect(selection.unansweredRequirementIds).toEqual(["r-low"]);
+  });
 });

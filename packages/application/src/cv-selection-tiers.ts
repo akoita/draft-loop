@@ -116,6 +116,12 @@ export const cvSelectionShortlistSize = 30;
  */
 const broadPartlyLimit = 8;
 const broadPartlyShare = 0.25;
+/**
+ * An answer counts in full until this many entries give the same one to the requirement, then less
+ * and less. Without it, a need nearly every entry meets, such as years of experience, outranks the
+ * few entries that meet a specific one (#4105).
+ */
+const commonAnswerLimit = 8;
 const partlyWeight = 0.35;
 const roleFloor = 2;
 const priorityWeight: Readonly<Record<RequirementPriority, number>> = {
@@ -126,6 +132,9 @@ const priorityWeight: Readonly<Record<RequirementPriority, number>> = {
 };
 
 type Answer = { requirementId: string; support: Support };
+
+/** How many entries give each answer to each requirement. */
+type AnswerCounts = Readonly<Record<Support, ReadonlyMap<string, number>>>;
 
 interface Ranked {
   readonly entry: AccomplishmentLedgerEntry;
@@ -142,7 +151,7 @@ function rank(
   entry: AccomplishmentLedgerEntry,
   answers: readonly Answer[],
   priorityOf: ReadonlyMap<string, RequirementPriority>,
-  partlyCount: ReadonlyMap<string, number>,
+  answerCounts: AnswerCounts,
   readCount: ReadonlyMap<string, number>,
   listedRole: boolean,
   graded: boolean,
@@ -151,19 +160,19 @@ function rank(
   const priority = (id: string) => priorityOf.get(id) ?? "low";
   const high = (id: string) => highPriorities.has(priority(id));
   const broad = (id: string) => {
-    const count = partlyCount.get(id) ?? 0;
+    const count = answerCounts["partly-supports"].get(id) ?? 0;
     return count > broadPartlyLimit && count > broadPartlyShare * (readCount.get(id) ?? count);
   };
   const supports = answers.filter((a) => a.support === "supports");
   const partly = answers.filter((a) => a.support === "partly-supports");
   const specificPartly = partly.filter((a) => !broad(a.requirementId));
+  const worth = ({ requirementId, support }: Answer) => {
+    const count = answerCounts[support].get(requirementId) ?? 1;
+    return priorityWeight[priority(requirementId)] * Math.min(1, commonAnswerLimit / count);
+  };
   const score =
-    supports.reduce((sum, a) => sum + priorityWeight[priority(a.requirementId)], 0) +
-    partly.reduce((sum, a) => {
-      const count = partlyCount.get(a.requirementId) ?? 1;
-      const rarity = Math.min(1, broadPartlyLimit / count);
-      return sum + priorityWeight[priority(a.requirementId)] * partlyWeight * rarity;
-    }, 0) +
+    supports.reduce((sum, a) => sum + worth(a), 0) +
+    partly.reduce((sum, a) => sum + worth(a) * partlyWeight, 0) +
     (measured && listedRole ? 1 : 0);
   const note = graded ? "" : " (matched by retrieval; grading was unavailable)";
   const base = {
@@ -325,11 +334,14 @@ export function chooseCvSelection(request: ChooseCvSelectionRequest): CvSelectio
     (answersByEntry.get(entry.id) ?? []).filter(({ requirementId }) =>
       priorityOf.has(requirementId),
     );
-  const partlyCount = new Map<string, number>();
+  const answerCounts = {
+    supports: new Map<string, number>(),
+    "partly-supports": new Map<string, number>(),
+  };
   for (const entry of usableEntries) {
     for (const { requirementId, support } of answersOfEntry(entry)) {
-      if (support !== "partly-supports") continue;
-      partlyCount.set(requirementId, (partlyCount.get(requirementId) ?? 0) + 1);
+      const counts = answerCounts[support];
+      counts.set(requirementId, (counts.get(requirementId) ?? 0) + 1);
     }
   }
   const readCount = new Map<string, number>();
@@ -342,7 +354,7 @@ export function chooseCvSelection(request: ChooseCvSelectionRequest): CvSelectio
       entry,
       answersOfEntry(entry),
       priorityOf,
-      partlyCount,
+      answerCounts,
       readCount,
       listed.has(entry.subjectId),
       graded,
