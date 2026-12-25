@@ -132,6 +132,12 @@ function configureSession(partition: string, origin: string): Electron.Session {
   return serverSession;
 }
 
+/** Linux takes the taskbar icon from the window; Windows and macOS take it from the package. */
+const linuxIcon = () =>
+  app.isPackaged
+    ? join(process.resourcesPath, "icon.png")
+    : join(app.getAppPath(), "assets/icon.png");
+
 /** A window at the remembered size, replacing the current one. */
 function createWindow(webPreferences: Electron.WebPreferences): BrowserWindow {
   const windowState = createWindowStateStore(app.getPath("userData"));
@@ -146,6 +152,7 @@ function createWindow(webPreferences: Electron.WebPreferences): BrowserWindow {
     minHeight: minimumWindowHeight,
     backgroundColor: windowGround,
     title: "Redakloop",
+    ...(process.platform === "linux" ? { icon: linuxIcon() } : {}),
     webPreferences: {
       ...webPreferences,
       contextIsolation: true,
