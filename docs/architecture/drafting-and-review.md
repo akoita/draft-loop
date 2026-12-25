@@ -1232,6 +1232,10 @@ reduces to a bare mention (`critic-omission-check.ts`, instructions
   per round, each with a short quote, the chunk id, the role, the theme and one
   move. They are merged once per chunk and accomplishment and replace any the
   critique reports.
+- **What is dropped:** an accomplishment one CV line already states (#4074): the
+  line holds at least 80% of the quote's significant words and every number in
+  it. A line that denies it, one under another role and a skills list do not
+  count, and a quote of fewer than five such words is always kept.
 - **Their order:** on `cli-critic-v13`, the most job-relevant first (#3768):
   an accomplishment from a chunk a theme cites, then the theme's best
   requirement priority, then each slice's first answer before any slice's

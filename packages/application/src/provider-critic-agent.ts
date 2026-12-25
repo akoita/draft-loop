@@ -41,6 +41,7 @@ import {
   parseOmissionCheck,
 } from "./critic-omission-check.js";
 import { criticRanksOmissions, rankOmissionChecks } from "./critic-omission-ranking.js";
+import { omissionsTheCvLacks } from "./critic-omission-stated.js";
 import {
   criticCallInstructions,
   criticRunOutputSchemas,
@@ -298,7 +299,7 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
               usage: checkResponse.usage,
               cost: checkResponse.cost,
             });
-            return parseOmissionCheck(checkResponse.output, slice);
+            return omissionsTheCvLacks(parseOmissionCheck(checkResponse.output, slice), artifact);
           },
         );
       } catch (error) {
