@@ -163,7 +163,8 @@ With `DRAFT_LOOP_CV_SELECTION_FILL=on` as well, the author step adds each
 chosen entry its draft leaves out, must-include entries first
 (`packages/application/src/cv-selection-fill.ts`). The line goes under the
 entry's role in the accomplishment's own words, and its claim cites the sources
-the entry rests on. A line's place says who the work was done for, so it is
+the entry rests on. It also gives the entry's measured result when the cited
+passages show its figures and the line stays within 45 words (#4110). A line's place says who the work was done for, so it is
 never guessed (#4000):
 
 - **Work for an employer** goes under that job's header, before the next one.

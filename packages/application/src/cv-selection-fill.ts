@@ -12,6 +12,7 @@ import {
   sharedLineText,
 } from "./cv-selection-fill-limit.js";
 import { knownRoles, projectPlace, rolePlace } from "./cv-selection-fill-place.js";
+import { measuredResult } from "./cv-selection-fill-result.js";
 import { entriesInOtherLanguage, sayTheSame } from "./cv-selection-fill-stated.js";
 import { inCvVoice } from "./cv-selection-fill-voice.js";
 import { entriesCarriedByDraft } from "./cv-selection-presence.js";
@@ -56,6 +57,8 @@ export interface SelectionFill extends Pick<AccomplishmentLedgerEntry, "id" | "a
   /** Its tier in the selection; only a should-include line yields to the series limit. */
   readonly tier?: "must-include" | "should-include" | undefined;
   readonly evidence: readonly ArtifactEvidenceReference[];
+  /** The measured result its line gives after the action, when the evidence shows it (#4110). */
+  readonly result?: string | undefined;
 }
 
 /** The selection's chosen entries, must-include first (#3895), with their role and evidence. */
@@ -81,6 +84,13 @@ export function selectionFills(
     if (entry === undefined) return [];
     const role = roles.get(item.subjectId);
     const project = role === undefined ? projectHeadingOf(item.subjectId, facts) : undefined;
+    // A named figure past the end of the entry's quote is cited from where it is stated.
+    const evidence = withNamedFigureEvidence(
+      entry.action,
+      ledgerEntryEvidence(entry, { entries, facts: sourced }),
+      sourced,
+    );
+    const result = measuredResult(entry, evidence);
     return [
       {
         id: entry.id,
@@ -90,12 +100,8 @@ export function selectionFills(
         subjectId: item.subjectId,
         tier: item.tier === "must-include" ? "must-include" : "should-include",
         ...(project === undefined ? {} : { project }),
-        // A named figure past the end of the entry's quote is cited from where it is stated.
-        evidence: withNamedFigureEvidence(
-          entry.action,
-          ledgerEntryEvidence(entry, { entries, facts: sourced }),
-          sourced,
-        ),
+        evidence,
+        ...(result === undefined ? {} : { result }),
       },
     ];
   });
@@ -103,6 +109,13 @@ export function selectionFills(
 
 const blockId = (entryId: string) =>
   `${selectionFillBlockPrefix}${entryId.replace(/[^A-Za-z0-9-]+/gu, "-")}`;
+
+/** An added line's text: the action, then its measured result, in the CV's voice (#3979). */
+function lineText(fill: SelectionFill, language: string | undefined): string {
+  const action = inCvVoice(fill.action.value.trim(), language);
+  if (fill.result === undefined) return action;
+  return sharedLineText([action, inCvVoice(fill.result, language)]);
+}
 
 /**
  * Why a missing entry was not added (#3915): nothing to cite, a figure unshown, no place, a
@@ -249,8 +262,10 @@ export function fillMissingSelectionEntries(
       ...(after.get(block.id) ?? []).map((line) => {
         const [lead] = line;
         const id = blockId((lead as SelectionFill).id);
-        // The profile's words, in the CV's voice: "his manager" reads as a copied note (#3979).
-        const texts = line.map((fill) => inCvVoice(fill.action.value.trim(), artifact.language));
+        // Entries that share a line keep to their actions, so the line stays short.
+        const texts = line.map((fill) =>
+          lineText(line.length === 1 ? fill : { ...fill, result: undefined }, artifact.language),
+        );
         for (const [at, fill] of line.entries()) {
           claims.push({
             id: `claim-${blockId(fill.id)}`,
@@ -276,7 +291,7 @@ export function fillMissingSelectionEntries(
       { ...artifact, sections, claims: [...artifact.claims, ...claims] },
       homeless.map((fill) => ({
         blockId: blockId(fill.id),
-        text: inCvVoice(fill.action.value.trim(), artifact.language),
+        text: lineText(fill, artifact.language),
         subjectId: fill.subjectId,
         project: fill.project,
         evidence: fill.evidence,
