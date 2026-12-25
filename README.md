@@ -27,7 +27,7 @@ candidate decides what to approve and export.
 | Way to run                                       | Status           | What it is                                                                                                                                                                                       |
 | ------------------------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [Self-hosted server](#quick-install-with-docker) | Recommended      | The web screen, API, worker and database on your own machine with Docker. Your files stay on your disk.                                                                                          |
-| [Desktop app](#desktop-app)                      | Alpha (v0.9.0)   | Redakloop's desktop version beside the web screen, for your self-hosted server and the hosted service once it opens. Workspaces from the retired v0.8 alpha move to the server with one command. |
+| [Desktop app](#desktop-app)                      | Alpha (v0.10.0)  | Redakloop's desktop version beside the web screen, for your self-hosted server and the invite-only hosted service. Workspaces from the retired v0.8 alpha move to the server with one command. |
 | [CLI](#developer-quick-start)                    | Source only      | Every workflow step from a terminal, over the same packages.                                                                                                                                     |
 | Hosted service                                   | Invite-only beta | The same server in the EU with sign-in and consent ([architecture](docs/architecture/hosted-service.md)). It opens by invitation, with a waitlist.                                               |
 
@@ -130,7 +130,7 @@ other agents.
 
 The desktop app is a first-class Redakloop client beside the web screen: an
 Electron app over a Redakloop server's own web screen, pointed at your
-self-hosted server or at the hosted service once it opens. It ships from v0.9.0
+self-hosted server or at the invite-only hosted service. It ships from v0.9.0
 ([ADR 0011, D9](docs/adr/0011-client-server-version.md#d9-clients)) and needs a
 server at 0.14.0 or later to remember your sign-in.
 

@@ -200,6 +200,8 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ needs.validate.outputs.commit }}
+          # The release notes list the desktop client's commits since the previous desktop tag.
+          fetch-depth: 0
 
       - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -261,7 +263,14 @@ jobs:
       - name: Prepare release notes
         run: |
           node --input-type=module <<'NODE'
+          import { execFileSync } from "node:child_process";
           import fs from "node:fs";
+          const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
+          const commit = process.env.RELEASE_COMMIT;
+          // Desktop tags are v*, server tags server-v*. Generated notes would list every server
+          // change too, and pass GitHub's 125,000-character limit.
+          const previousTag = git("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", commit);
+          const changes = git("log", "--format=- %s", `${previousTag}..${commit}`, "--", "apps/desktop-client");
           const repository = process.env.GITHUB_REPOSITORY;
           const notes = [
             `Roadmap stage: ${process.env.RELEASE_STAGE}`,
@@ -271,12 +280,18 @@ jobs:
             `Validation: https://github.com/${repository}/actions/runs/${process.env.GITHUB_RUN_ID}`,
             `Stage issue: https://github.com/${repository}/issues/${process.env.RELEASE_STAGE_ISSUE}`,
             "SBOM: CycloneDX JSON is attached to the release.",
-            "Desktop client: from v0.9.0 the desktop app is a client of a Redakloop server (ADR 0011, D9): an Electron window over the server's own web screen, for your self-hosted server and, once production opens, the hosted service. It holds no engine, storage or provider keys, so its screens update with the server. The v0.8 desktop with its own local engine is not in this release; move its workspaces to a self-hosted server with `draft-loop server import`.",
+            "Desktop client: an Electron window over a Redakloop server's own web screen, for your self-hosted server and the invite-only hosted service. It holds no engine, storage or provider keys, so its screens update with the server. Workspaces of the retired v0.8 desktop move to a self-hosted server with `draft-loop server import`.",
             ...(process.env.ATTEST_PROVENANCE === "true"
               ? ["Provenance: GitHub artifact attestations were requested for packaged artifacts."]
               : ["Provenance: not requested for this run."]),
             "",
-            "Known limitations: the packages are not signed and do not update themselves; the client offers the releases page when a newer version is published. There is no offline drafting: the client needs its server. Sign-in mode is proven only once the hosted identity provider runs; owner-token mode is what this release covers. Representative consented CV quality remains unvalidated, and the #1309 stage exit is not met.",
+            "Known limitations: the packages are not signed and do not update themselves; the client offers the releases page when a newer version is published. There is no offline drafting: the client needs its server. The window gives pages no microphone, so voice answers need the web screen, and it stays on the server and its sign-in page, so Continue with Google needs a browser. Representative consented CV quality remains unvalidated, and the #1309 stage exit is not met.",
+            "",
+            `## Changes to the desktop client since ${previousTag}`,
+            "",
+            changes || "No change to the client itself.",
+            "",
+            `Full changelog, server included: https://github.com/${repository}/compare/${previousTag}...v${process.env.RELEASE_VERSION}`,
           ].join("\n");
           fs.writeFileSync("release-output/release-notes.md", `${notes}\n`, "utf8");
           NODE
@@ -306,17 +321,9 @@ jobs:
             "${assets[@]}"
             --target "${RELEASE_COMMIT}"
             --title "${RELEASE_NAME} v${RELEASE_VERSION}"
-            --generate-notes
             --notes-file release-output/release-notes.md
           )
           if [[ "$RELEASE_CHANNEL" != "stable" ]]; then
             release_args+=(--prerelease)
-          fi
-          # Generated notes start at the previous desktop release, never at a server-v* tag:
-          # GitHub's default pick can reach back far enough to pass the 125,000-character limit.
-          previous_tag="$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
-            --jq '[.[] | select(.draft | not) | select(.tag_name | test("^v[0-9]"))][0].tag_name // empty')"
-          if [[ -n "$previous_tag" ]]; then
-            release_args+=(--notes-start-tag "$previous_tag")
           fi
           gh release create "${release_args[@]}"

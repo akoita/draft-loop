@@ -1,12 +1,16 @@
 /**
  * The client's new-version notice (ADR 0011, D9). The client is unsigned, so it never downloads
- * or installs anything: it asks GitHub Releases for the newest desktop tag (`v*`, never the
- * server's `server-v*`) and, when that is newer than itself, offers the releases page once per
- * version. The request carries no account, token or candidate material.
+ * or installs anything: it asks GitHub for the newest desktop tag (`v*`, never the server's
+ * `server-v*`) and, when that is newer than itself, offers the releases page once per version.
+ * It reads the `v*` tags, not the releases list, where frequent server releases soon push the
+ * desktop's off the first page. The request carries no account, token or candidate material.
  */
 
 export const releasesUrl = "https://github.com/akoita/draft-loop/releases";
-export const releasesApiUrl = "https://api.github.com/repos/akoita/draft-loop/releases?per_page=20";
+export const desktopTagsApiUrl =
+  "https://api.github.com/repos/akoita/draft-loop/git/matching-refs/tags/v";
+
+const tagRefPrefix = "refs/tags/";
 
 interface Version {
   readonly core: readonly [number, number, number];
@@ -51,15 +55,16 @@ export function compareVersions(left: Version, right: Version): number {
   return 0;
 }
 
-/** The newest published desktop release newer than `current`, from the GitHub releases list. */
-export function newerDesktopRelease(releases: unknown, current: string): string | undefined {
+/** The newest desktop release tag newer than `current`, from GitHub's list of `v*` tag refs. */
+export function newerDesktopRelease(refs: unknown, current: string): string | undefined {
   const installed = parseVersion(current);
-  if (installed === undefined || !Array.isArray(releases)) return undefined;
+  if (installed === undefined || !Array.isArray(refs)) return undefined;
   let newest: { tag: string; version: Version } | undefined;
-  for (const release of releases) {
-    if (typeof release !== "object" || release === null) continue;
-    const { tag_name: tag, draft } = release as { tag_name?: unknown; draft?: unknown };
-    if (typeof tag !== "string" || draft === true || !tag.startsWith("v")) continue;
+  for (const entry of refs) {
+    if (typeof entry !== "object" || entry === null) continue;
+    const { ref } = entry as { ref?: unknown };
+    if (typeof ref !== "string" || !ref.startsWith(`${tagRefPrefix}v`)) continue;
+    const tag = ref.slice(tagRefPrefix.length);
     const version = parseVersion(tag);
     if (version === undefined || compareVersions(version, installed) <= 0) continue;
     if (newest === undefined || compareVersions(version, newest.version) > 0)
