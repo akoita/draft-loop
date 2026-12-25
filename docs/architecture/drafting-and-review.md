@@ -240,7 +240,7 @@ workspace's newest reviewed version (#3814, `apps/api/src/run-start-profile.ts`)
 
 A `run.cv-selection` event keeps the selection, or says why there is none:
 no pinned profile, no requirements, no ledger, a ledger of an older profile
-version, or a failure. The step never fails the run. A database read or write
+version that could not follow to the pinned one, or a failure. The step never fails the run. A database read or write
 of the step that fails is tried again three times, without a second grading
 call (#3810). The writer receives the kept entries from `cli-author-v23`
 (#3570). A run resumed after a restart reads its recorded selection back

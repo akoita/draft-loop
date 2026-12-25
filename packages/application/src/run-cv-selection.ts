@@ -8,8 +8,9 @@ import type {
   CanonicalCandidateProfileStoragePort,
 } from "@draft-loop/storage";
 import type { AccomplishmentLedgerStore } from "@draft-loop/storage/accomplishment-ledgers";
+import { followedAccomplishmentLedger } from "./accomplishment-ledger-follow.js";
 import type { PlanSelectionSource } from "./application-plan-selection-input.js";
-
+import { createCanonicalCandidateProfilePersistenceService } from "./candidate-profile-persistence.js";
 import type {
   AuthorCvSelection,
   LedgerOmissionEntry,
@@ -115,6 +116,32 @@ const pinnedFacts = (deps: RunCvSelectionHookDependencies) =>
     return (await loadPinnedProfile(deps.storage, deps.workspaceId, reference)).facts;
   });
 
+/** The list of an earlier profile version, brought to the pinned one without a model call. */
+async function followedForRun(
+  deps: RunCvSelectionHookDependencies,
+  store: AccomplishmentLedgerStore,
+  reference: NonNullable<ContextSnapshot["candidateProfileReference"]>,
+) {
+  if (deps.storage.getCanonicalCandidateProfile === undefined) return undefined;
+  // Only the read is used, as for the pinned profile.
+  const storage: Partial<CanonicalCandidateProfileStoragePort> = deps.storage;
+  const version = (id: string, number: number) =>
+    createCanonicalCandidateProfilePersistenceService(
+      storage as CanonicalCandidateProfileStoragePort,
+    ).getCanonicalCandidateProfile(deps.workspaceId, id, number);
+  const pinned = await version(reference.profileId, reference.version);
+  if (pinned === undefined || pinned.checksum !== reference.checksum) return undefined;
+  return followedAccomplishmentLedger(
+    {
+      workspaceId: deps.workspaceId,
+      store,
+      version,
+      now: deps.now ?? (() => new Date().toISOString()),
+    },
+    pinned,
+  );
+}
+
 async function selectForRun(
   deps: RunCvSelectionHookDependencies,
   call: GradeCall,
@@ -135,9 +162,14 @@ async function selectForRun(
   if (requirements.length === 0) return none("no-requirements");
   const store = deps.storage.accomplishmentLedgers;
   if (store === undefined) return none("storage-unavailable");
-  const ledger = await retried(() =>
-    store.forProfileVersion(deps.workspaceId, reference.profileId, reference.version),
-  );
+  const ledger = await retried(async () => {
+    const own = await store.forProfileVersion(
+      deps.workspaceId,
+      reference.profileId,
+      reference.version,
+    );
+    return own ?? (await followedForRun(deps, store, reference));
+  });
   if (ledger === undefined) {
     const newest = await retried(() =>
       store.newestForProfile(deps.workspaceId, reference.profileId),

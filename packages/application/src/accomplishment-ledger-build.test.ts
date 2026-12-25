@@ -134,6 +134,21 @@ describe("building an accomplishment ledger", () => {
     expect(requests).toHaveLength(1);
   });
 
+  it("keeps an earlier version's list and asks only for what it misses (#4062)", async () => {
+    const first = record(2, "reviewed");
+    const versions = [first];
+    const { store, requests, build } = setup(versions);
+    const { ledger } = await build();
+    versions.push(record(3, "reviewed"));
+    const result = await build();
+
+    expect(result).toMatchObject({ built: true, ledger: { entries: ledger.entries } });
+    expect(result.ledger).toMatchObject({ parentVersion: ledger.version, profile: { version: 3 } });
+    expect(await store.forProfileVersion("owner", "profile-1", 3)).toEqual(result.ledger);
+    // The only role is listed already, so the second build made no model call.
+    expect(requests).toHaveLength(1);
+  });
+
   it("extends a version's ledger on request and stores it as a correcting version (#3710)", async () => {
     const store = createMemoryAccomplishmentLedgerStore();
     const entry = proposal.entries[0] as (typeof proposal.entries)[number];

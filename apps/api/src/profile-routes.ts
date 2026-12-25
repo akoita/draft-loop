@@ -50,6 +50,11 @@ export interface ProfileRoutesOptions {
   /** The driver's reference for a workspace id; the API never accepts a reference from a client. */
   readonly workspaceRoot: (workspaceId: string) => string;
   readonly derivations: ProfileDerivations;
+  /** Told each version the person reviewed, so what was built from the last one can follow. */
+  readonly onReviewed?: (
+    workspaceId: string,
+    reviewed: CanonicalCandidateProfileVersionRecord,
+  ) => Promise<void>;
 }
 
 const identifierSchema = z
@@ -320,17 +325,24 @@ export function registerProfileRoutes(
         response: { 200: profileViewSchema, 409: apiErrorSchema, ...errorResponses },
       },
     },
-    async (request) =>
-      profileView(
-        request.params.workspaceId,
-        await refusingProfileRules(
-          service.reviewCanonicalCandidateProfile({
-            root: workspaceRoot(request.params.workspaceId),
-            profileId: request.params.profileId,
-            expectedVersion: request.body.expectedVersion,
-          }),
-        ),
-      ),
+    async (request) => {
+      const { workspaceId, profileId } = request.params;
+      const reviewed = await refusingProfileRules(
+        service.reviewCanonicalCandidateProfile({
+          root: workspaceRoot(workspaceId),
+          profileId,
+          expectedVersion: request.body.expectedVersion,
+        }),
+      );
+      // The review is saved: what cannot follow it is outdated, never a failed review.
+      await options.onReviewed?.(workspaceId, reviewed).catch(() => {
+        request.log.warn(
+          { workspaceId },
+          "accomplishment list not brought to the reviewed profile",
+        );
+      });
+      return profileView(workspaceId, reviewed);
+    },
   );
 
   app.get(

@@ -506,6 +506,16 @@ when its profile has a newer version (`accomplishmentLedgerIsStale`); nothing
 is rewritten. Erasing a record or an organisation removes its ledgers, and the
 record archive includes them.
 
+**Following the profile** (`accomplishment-ledger-follow.ts`) brings the newest
+ledger to a newer reviewed version with no model call: when the person reviews
+it, when a run pins it, and before a build. A version that shares fact ids was
+edited, and the ledger is carried unless a fact an entry rests on changed. A
+version that shares none was read again, and `accomplishment-ledger-move.ts`
+matches each role or project by the source passages both readings quote. An
+entry without a subject, source or basis there is left out, and a ledger that
+would lose more than half its entries stays stale. A build after a move only
+asks for what the moved ledger misses.
+
 **Corrections** (`accomplishment-ledger-corrections.ts`) save the next version
 of the same profile version, naming its `parentVersion`. A corrected field
 holds the candidate's own words with basis `stated`; an entry can be marked
