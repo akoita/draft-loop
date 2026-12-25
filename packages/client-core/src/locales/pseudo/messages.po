@@ -1018,7 +1018,7 @@ msgid "{name}. It will not recover on its own. Open it to see why."
 msgstr ""
 
 #: packages/ui/src/activity-notices-model.ts
-msgid "{name}. Your turn: review the findings, then approve."
+msgid "{name}. Your turn: open it to see what to do next."
 msgstr ""
 
 #: apps/web/src/credits-model.ts
@@ -14555,12 +14555,12 @@ msgstr ""
 msgid "Your turn"
 msgstr ""
 
-#: packages/ui/src/run-stage-track.tsx
-msgid "Your turn: review the findings, then approve"
+#: packages/ui/src/activity-notices-model.ts
+msgid "Your turn: open it to see what to do next."
 msgstr ""
 
-#: packages/ui/src/activity-notices-model.ts
-msgid "Your turn: review the findings, then approve."
+#: packages/ui/src/run-stage-track.tsx
+msgid "Your turn: review the findings, then approve"
 msgstr ""
 
 #. placeholder {0}: voice.listener

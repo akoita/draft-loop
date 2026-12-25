@@ -109,10 +109,12 @@ function title(
 
 function detail(kind: WorkspaceActivityKind, name: string | null): string | null {
   switch (kind) {
+    // The event does not say whether the draft can be approved: a run its budget stopped may end on
+    // a version no critique checked (#4070). The review itself says what is possible.
     case "run_awaiting_approval":
       return name === null
-        ? t`Your turn: review the findings, then approve.`
-        : t`${name}. Your turn: review the findings, then approve.`;
+        ? t`Your turn: open it to see what to do next.`
+        : t`${name}. Your turn: open it to see what to do next.`;
     case "run_failed":
       return name === null
         ? t`It will not recover on its own. Open it to see why.`
