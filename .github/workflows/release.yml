@@ -285,7 +285,7 @@ jobs:
               ? ["Provenance: GitHub artifact attestations were requested for packaged artifacts."]
               : ["Provenance: not requested for this run."]),
             "",
-            "Known limitations: the packages are not signed and do not update themselves; the client offers the releases page when a newer version is published. There is no offline drafting: the client needs its server. The window gives pages no microphone, so voice answers need the web screen, and it stays on the server and its sign-in page, so Continue with Google needs a browser. Representative consented CV quality remains unvalidated, and the #1309 stage exit is not met.",
+            "Known limitations: the packages are not signed and do not update themselves; the client offers the releases page when a newer version is published. There is no offline drafting: the client needs its server. The window gives pages no microphone, so voice answers and the operator screens need the web screen in a browser. Signing in opens your browser; a server without the desktop sign-in client still signs in inside the window, where passkeys and Google do not work. Representative consented CV quality remains unvalidated, and the #1309 stage exit is not met.",
             "",
             `## Changes to the desktop client since ${previousTag}`,
             "",

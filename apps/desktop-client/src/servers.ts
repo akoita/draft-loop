@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { parseServerAddress, thisComputerOrigin } from "./server-address.js";
+import { hostedOrigin, parseServerAddress, thisComputerOrigin } from "./server-address.js";
 
 /** A server the client has opened before. Only its address and a name are kept. */
 export interface SavedServer {
@@ -17,10 +17,12 @@ export interface ServerList {
 
 export const serverListFilename = "servers.json";
 
-/** The list before anything was saved: this computer's self-hosted server. */
+/** The list before anything was saved. Nothing is selected, so the first launch asks. */
 export const initialServerList: ServerList = {
-  servers: [{ origin: thisComputerOrigin, name: "This computer" }],
-  selected: thisComputerOrigin,
+  servers: [
+    { origin: hostedOrigin, name: "Redakloop" },
+    { origin: thisComputerOrigin, name: "This computer" },
+  ],
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {

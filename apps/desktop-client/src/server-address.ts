@@ -7,6 +7,9 @@
 /** The self-hosted server's default address (`deploy/local/compose.yaml`). */
 export const thisComputerOrigin = "http://127.0.0.1:8080";
 
+/** The hosted service. */
+export const hostedOrigin = "https://redakloop.com";
+
 const loopbackHosts: ReadonlySet<string> = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
 export type ServerAddress =

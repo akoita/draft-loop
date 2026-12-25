@@ -37,6 +37,12 @@ export interface OidcSettings {
   /** The web screen's public client id, which the screen signs in with. */
   readonly webClientId: string;
   /**
+   * The desktop app's public client id, from `DRAFT_LOOP_OIDC_DESKTOP_CLIENT_ID`: the same screen,
+   * signed in through the system browser. Its tokens act as the member and may create an account,
+   * but never act as the operator. Unset, the desktop app signs in inside its window.
+   */
+  readonly desktopClientId?: string;
+  /**
    * Other clients whose tokens act as the member with full access, like the web screen's, from
    * `DRAFT_LOOP_OIDC_MEMBER_CLIENT_IDS`: a deployment's own smoke, never an assistant. They cannot
    * create an account. Any client not named here, or as the web client, is an agent grant.

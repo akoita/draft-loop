@@ -1,10 +1,11 @@
 import { type ApiSchemas, createApiClient } from "@draft-loop/client-core/api-client";
 import { signInSecurityUrl } from "@draft-loop/client-core/oidc-model";
-import { createOidcSession } from "@draft-loop/client-core/oidc-session";
+import { createOidcSession, tokensKey } from "@draft-loop/client-core/oidc-session";
 import { currentScreenLanguage, type ScreenLocale, ScreensI18nProvider } from "@draft-loop/ui/i18n";
 import { type ReactNode, StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app.js";
+import { desktopBrowserSignIn } from "./desktop-browser-sign-in.js";
 import { desktopSignIn, withDesktopSignIn } from "./desktop-sign-in.js";
 import { installErrorReporting, sendErrorReport } from "./error-reporting.js";
 import {
@@ -100,14 +101,22 @@ function screenFor(config: ApiSchemas["AuthConfig"]) {
         createClient={createClient}
       />
     );
+  const tabStorage = () => globalThis.sessionStorage;
+  // The desktop app signs in through the system browser where the deployment has a client for it.
+  const desktop = config.desktopClientId === undefined ? undefined : desktopBrowserSignIn();
+  const desktopStorage = desktop?.storage(tabStorage, tokensKey);
   const session = createOidcSession({
     issuer: config.issuer,
-    clientId: config.clientId,
-    redirectUri: screenAddress,
+    ...(desktop === undefined || config.desktopClientId === undefined
+      ? { clientId: config.clientId, redirectUri: screenAddress, lastingStorage: localStorage }
+      : {
+          clientId: config.desktopClientId,
+          redirectUri: desktop.redirectUri,
+          revokeOnSignOut: true,
+        }),
     fetch: globalThis.fetch.bind(globalThis),
     crypto: globalThis.crypto,
-    storage: () => globalThis.sessionStorage,
-    lastingStorage: localStorage,
+    storage: () => desktopStorage ?? tabStorage(),
     now: () => Date.now(),
     uiLocale: currentScreenLanguage,
   });
@@ -120,6 +129,7 @@ function screenFor(config: ApiSchemas["AuthConfig"]) {
       waitlist={config.waitlist === true}
       welcome={welcome}
       {...(inviteCode === undefined ? {} : { inviteCode })}
+      {...(desktop === undefined ? {} : { signInInBrowser: (url: string) => desktop.signIn(url) })}
       onInviteUsed={() => forgetInviteCode(globalThis.sessionStorage)}
       {...(waitlistConfirmToken === undefined ? {} : { waitlistConfirmToken })}
     />

@@ -27,7 +27,7 @@ candidate decides what to approve and export.
 | Way to run                                       | Status           | What it is                                                                                                                                                                                       |
 | ------------------------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [Self-hosted server](#quick-install-with-docker) | Recommended      | The web screen, API, worker and database on your own machine with Docker. Your files stay on your disk.                                                                                          |
-| [Desktop app](#desktop-app)                      | Alpha (v0.10.0)  | Redakloop's desktop version beside the web screen, for your self-hosted server and the invite-only hosted service. Workspaces from the retired v0.8 alpha move to the server with one command. |
+| [Desktop app](#desktop-app)                      | Alpha (v0.11.0)  | Redakloop's desktop version beside the web screen, for your self-hosted server and the invite-only hosted service. Workspaces from the retired v0.8 alpha move to the server with one command. |
 | [CLI](#developer-quick-start)                    | Source only      | Every workflow step from a terminal, over the same packages.                                                                                                                                     |
 | Hosted service                                   | Invite-only beta | The same server in the EU with sign-in and consent ([architecture](docs/architecture/hosted-service.md)). It opens by invitation, with a waitlist.                                               |
 
@@ -160,10 +160,10 @@ PowerShell. Extract the ZIP and launch the executable from the extracted
 folder. The packages are not signed and do not update themselves; the client
 says when a newer version is on the releases page.
 
-On first launch the client opens this computer's self-hosted server
-(`http://127.0.0.1:8080`) when it answers, or a picker where you add another
-server by its `https` address. It never starts the server itself: run
-`draft-loop-server up` first. It needs its server to work; there is no offline
+On first launch the client asks which server to open: redakloop.com, this
+computer's self-hosted server (`http://127.0.0.1:8080`), or another one by its
+`https` address. On redakloop.com, sign-in opens in your browser. The client
+never starts a server itself: for your own, run `draft-loop-server up` first. It needs its server to work; there is no offline
 drafting. See [the desktop client](docs/reference/cli-and-desktop.md#desktop-client)
 for what it stores on your computer.
 

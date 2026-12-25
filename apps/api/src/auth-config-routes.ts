@@ -15,6 +15,10 @@ const authConfigSchema = z
         mode: z.literal("oidc"),
         issuer: z.string().describe("The identity provider's issuer."),
         clientId: z.string().describe("The web screen's public client id at that provider."),
+        desktopClientId: z
+          .string()
+          .optional()
+          .describe("The desktop app's public client id, when it signs in through the browser."),
         waitlist: z
           .boolean()
           .optional()
@@ -34,6 +38,7 @@ export function authConfig(auth: ApiAuthOptions, waitlist = false): AuthConfig {
         mode: "oidc",
         issuer: auth.issuer,
         clientId: auth.webClientId,
+        ...(auth.desktopClientId === undefined ? {} : { desktopClientId: auth.desktopClientId }),
         ...(waitlist ? { waitlist: true } : {}),
       };
 }

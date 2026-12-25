@@ -4741,6 +4741,10 @@ msgstr "Terminer et lister mes réalisations"
 msgid "Finish review"
 msgstr "Terminer la relecture"
 
+#: apps/web/src/oidc-sign-in.tsx
+msgid "Finish signing in in your browser. This window then opens by itself."
+msgstr "Terminez la connexion dans votre navigateur. Cette fenêtre s'ouvrira ensuite toute seule."
+
 #: packages/ui/src/profile-status.ts
 msgid "Finish the review so applications can use this profile."
 msgstr "Terminez la relecture pour que vos candidatures utilisent ce profil."
@@ -7828,6 +7832,10 @@ msgstr "Open source"
 #: packages/ui/src/next-step-card.tsx
 msgid "Open the application"
 msgstr "Ouvrir la candidature"
+
+#: apps/web/src/oidc-sign-in.tsx
+msgid "Open the browser again"
+msgstr "Rouvrir le navigateur"
 
 #: packages/ui/src/review.tsx
 msgid "Open the command palette"

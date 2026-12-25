@@ -40,6 +40,8 @@ export interface ShellText {
   readonly later: string;
   readonly saveExport: string;
   readonly save: string;
+  readonly signedInTitle: string;
+  readonly signedInDetail: string;
   readonly pageDidNotLoad: (description: string) => string;
   readonly pickerTitle: string;
   readonly pickerHeading: string;
@@ -76,11 +78,13 @@ const english: ShellText = {
   later: "Later",
   saveExport: "Save export",
   save: "Save",
+  signedInTitle: "Back to Redakloop",
+  signedInDetail: "The Redakloop app is finishing your sign-in. You can close this tab.",
   pageDidNotLoad: (description) => `The page did not load (${description}).`,
   pickerTitle: "Redakloop: choose a server",
   pickerHeading: "Choose your Redakloop server",
   pickerLead:
-    "The desktop app opens a Redakloop server: the self-hosted server on this computer, or another server you reach over https.",
+    "Open redakloop.com, the server on this computer if you host your own, or another server you reach over https.",
   yourServers: "Your servers",
   noServers: "No server yet. Add one below.",
   anotherServer: "Another server",
@@ -114,11 +118,13 @@ const french: ShellText = {
   later: "Plus tard",
   saveExport: "Enregistrer l’export",
   save: "Enregistrer",
+  signedInTitle: "Retour à Redakloop",
+  signedInDetail: "L’application Redakloop termine votre connexion. Vous pouvez fermer cet onglet.",
   pageDidNotLoad: (description) => `La page ne s’est pas chargée (${description}).`,
   pickerTitle: "Redakloop : choisir un serveur",
   pickerHeading: "Choisissez votre serveur Redakloop",
   pickerLead:
-    "L’application de bureau ouvre un serveur Redakloop : le serveur auto-hébergé sur cet ordinateur, ou un autre serveur joint en https.",
+    "Ouvrez redakloop.com, le serveur de cet ordinateur si vous hébergez le vôtre, ou un autre serveur joint en https.",
   yourServers: "Vos serveurs",
   noServers: "Aucun serveur pour l’instant. Ajoutez-en un ci-dessous.",
   anotherServer: "Un autre serveur",

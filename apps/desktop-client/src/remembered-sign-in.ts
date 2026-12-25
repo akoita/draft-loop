@@ -21,15 +21,18 @@ export interface RememberedSignIns {
 }
 
 export const rememberedSignInFilename = "sign-in.json";
+/** Sign-in mode's sessions: the tokens of a sign-in made through the system browser. */
+export const rememberedSessionFilename = "sign-in-sessions.json";
 
-/** The longest token the client keeps; the API's own tokens are far shorter. */
-const maximumTokenLength = 4_096;
+/** The longest sign-in the client keeps: a session holds two signed tokens. */
+const maximumTokenLength = 32_768;
 
 export function createRememberedSignIns(
   userDataDirectory: string,
   cipher: TokenCipher,
+  filename: string = rememberedSignInFilename,
 ): RememberedSignIns {
-  const file = join(userDataDirectory, rememberedSignInFilename);
+  const file = join(userDataDirectory, filename);
   const load = (): Record<string, string> => {
     try {
       const value: unknown = JSON.parse(readFileSync(file, "utf8"));

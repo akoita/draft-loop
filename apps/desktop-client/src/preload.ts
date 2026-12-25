@@ -1,7 +1,11 @@
 import { contextBridge, ipcRenderer } from "electron";
 
 import { screenLanguageChannels } from "./shell-language-contract.js";
-import { signInChannels } from "./sign-in-contract.js";
+import {
+  type BrowserSignInView,
+  browserSignInChannels,
+  signInChannels,
+} from "./sign-in-contract.js";
 
 /**
  * What a server page learns from the client: that it runs in the desktop app, and a sign-in it
@@ -9,6 +13,7 @@ import { signInChannels } from "./sign-in-contract.js";
  * the main process answers only the window's own server (ADR 0011, D9).
  */
 const rememberedToken: unknown = ipcRenderer.sendSync(signInChannels.read);
+const browserSignIn = ipcRenderer.sendSync(browserSignInChannels.read) as BrowserSignInView | null;
 const screenLanguage: unknown = ipcRenderer.sendSync(screenLanguageChannels.read);
 
 contextBridge.exposeInMainWorld(
@@ -22,6 +27,18 @@ contextBridge.exposeInMainWorld(
       },
       forget: () => ipcRenderer.send(signInChannels.forget),
     }),
+    // Sign-in mode only: the identity provider's page opens in the system browser.
+    ...(browserSignIn === null
+      ? {}
+      : {
+          browserSignIn: Object.freeze({
+            redirectUri: browserSignIn.redirectUri,
+            savedSession: browserSignIn.savedSession,
+            signIn: (url: unknown) => ipcRenderer.invoke(browserSignInChannels.signIn, url),
+            save: (session: unknown) => ipcRenderer.send(browserSignInChannels.save, session),
+            clear: () => ipcRenderer.send(browserSignInChannels.clear),
+          }),
+        }),
     // The screen language chosen on any server, so every server's screens and the shell agree.
     screenLanguage: Object.freeze({
       current: typeof screenLanguage === "string" ? screenLanguage : null,

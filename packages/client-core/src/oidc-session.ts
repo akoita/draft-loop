@@ -113,7 +113,8 @@ export interface OidcSession {
   takeNotice(): string | undefined;
 }
 
-const tokensKey = "draft-loop.sign-in";
+/** The storage entry that holds the tokens. */
+export const tokensKey = "draft-loop.sign-in";
 const attemptKey = "draft-loop.sign-in-attempt";
 const noticeKey = "draft-loop.sign-in-notice";
 const signedInBeforeKey = "draft-loop.signed-in-before";

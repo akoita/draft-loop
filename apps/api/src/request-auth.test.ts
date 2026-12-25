@@ -48,6 +48,7 @@ async function signInApi(
   resolveSignIn: ResolveSignIn,
   keys: JWTVerifyGetKey = createLocalJWKSet({ keys: [publicJwk] }),
   memberClientIds?: readonly string[],
+  desktopClientId?: string,
 ): Promise<FastifyInstance> {
   app = await buildApi({
     ownerToken,
@@ -57,6 +58,7 @@ async function signInApi(
       audience,
       webClientId: "draft-loop-web",
       ...(memberClientIds === undefined ? {} : { memberClientIds }),
+      ...(desktopClientId === undefined ? {} : { desktopClientId }),
       allowHttp: false,
       resolveSignIn,
       keys,
@@ -146,6 +148,44 @@ describe("sign-in mode", () => {
     expect(response.json()).toEqual({ caller: { kind: "member", ...member }, agent: null });
     expect(signUp.statusCode).toBe(403);
     expect(reached).toBe(false);
+  });
+
+  it("lets the desktop app act as the member and create an account, but not operate", async () => {
+    const desktop = "draft-loop-desktop";
+    const api = await signInApi(
+      async (identity) => (identity.email === "ada@example.test" ? member : undefined),
+      createLocalJWKSet({ keys: [publicJwk] }),
+      undefined,
+      desktop,
+    );
+    let reached = false;
+    api.post("/v1/sign-up", async (request) => {
+      reached = request.signUpIdentity !== undefined;
+      return {};
+    });
+    const bearer = async (claims: Record<string, unknown>) => ({
+      authorization: `Bearer ${await token({ azp: desktop, ...claims })}`,
+    });
+
+    const response = await api.inject({
+      method: "GET",
+      url: "/v1/workspaces/ws-1/applications",
+      headers: await bearer({}),
+    });
+    await api.inject({
+      method: "POST",
+      url: "/v1/sign-up",
+      headers: await bearer({ email: "new@example.test" }),
+    });
+    const operator = await api.inject({
+      method: "GET",
+      url: "/v1/operator/waitlist",
+      headers: await bearer({ realm_access: { roles: [operatorRole] }, amr: ["pwd", "otp"] }),
+    });
+
+    expect(response.json()).toEqual({ caller: { kind: "member", ...member }, agent: null });
+    expect(reached).toBe(true);
+    expect(operator.statusCode).toBe(401);
   });
 
   it("forbids a valid token without an active membership", async () => {

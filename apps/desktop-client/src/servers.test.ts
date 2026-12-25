@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { thisComputerOrigin } from "./server-address.js";
+import { hostedOrigin, thisComputerOrigin } from "./server-address.js";
 import {
   createServerListStore,
   initialServerList,
@@ -15,8 +15,12 @@ import {
 } from "./servers.js";
 
 describe("server list", () => {
-  it("starts with this computer selected", () => {
-    expect(initialServerList.selected).toBe(thisComputerOrigin);
+  it("offers the hosted service and this computer first, with nothing selected", () => {
+    expect(initialServerList.selected).toBeUndefined();
+    expect(initialServerList.servers.map((server) => server.origin)).toEqual([
+      hostedOrigin,
+      thisComputerOrigin,
+    ]);
     expect(parseServerList(undefined)).toEqual(initialServerList);
     expect(parseServerList({ servers: "x" })).toEqual(initialServerList);
   });
@@ -44,7 +48,7 @@ describe("server list", () => {
   it("adds, selects and removes servers", () => {
     const added = withServer(initialServerList, { origin: "https://a.example", name: "A" });
     expect(added.selected).toBe("https://a.example");
-    expect(added.servers).toHaveLength(2);
+    expect(added.servers).toHaveLength(3);
     const removed = withoutServer(added, "https://a.example");
     expect(removed).toEqual({ servers: initialServerList.servers, selected: undefined });
     expect(withoutServer(added, thisComputerOrigin).selected).toBe("https://a.example");

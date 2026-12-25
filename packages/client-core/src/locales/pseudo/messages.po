@@ -4747,6 +4747,10 @@ msgstr ""
 msgid "Finish review"
 msgstr ""
 
+#: apps/web/src/oidc-sign-in.tsx
+msgid "Finish signing in in your browser. This window then opens by itself."
+msgstr ""
+
 #: packages/ui/src/profile-status.ts
 msgid "Finish the review so applications can use this profile."
 msgstr ""
@@ -7832,6 +7836,10 @@ msgstr ""
 #: packages/ui/src/getting-started.tsx
 #: packages/ui/src/next-step-card.tsx
 msgid "Open the application"
+msgstr ""
+
+#: apps/web/src/oidc-sign-in.tsx
+msgid "Open the browser again"
 msgstr ""
 
 #: packages/ui/src/review.tsx

@@ -11,6 +11,12 @@ const config: ForgeConfig = {
     asar: true,
     name: "DraftLoop",
     executableName: "draftloop",
+    // icon.ico in the Windows executable and icon.icns in the macOS app; the packager picks one.
+    icon: "assets/icon",
+    // Linux has no icon in the executable: the window sets it from the packaged file.
+    extraResource: ["assets/icon.png"],
+    // The name Windows shows in the taskbar menu and Task Manager.
+    win32metadata: { ProductName: "Redakloop", FileDescription: "Redakloop" },
   },
   makers: [new MakerZIP({})],
   plugins: [

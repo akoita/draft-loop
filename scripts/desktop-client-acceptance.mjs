@@ -1,12 +1,13 @@
 // Packaged acceptance for the desktop client (ADR 0011, D9; issue #2093). It launches the
 // packaged client with a fresh profile against a scripted fake Redakloop API on this computer
 // and checks the picker, the server window's isolation and navigation rules, that a remembered
-// sign-in goes only to the server that proves it holds it (#2148), and a relaunch.
+// sign-in goes only to the server that proves it holds it (#2148), sign-in through the system
+// browser, and a relaunch.
 // No provider, no real server and no candidate material are involved.
 //
 // Usage: node scripts/desktop-client-acceptance.mjs [packaged executable] [evidence.json]
 // Without an executable it uses the one `pnpm --filter @draft-loop/desktop-client package` wrote.
-/* global console, document, location, setTimeout, URL -- Node and the pages under test. */
+/* global console, document, fetch, location, setTimeout, URL -- Node and the pages under test. */
 import { createHmac } from "node:crypto";
 import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -44,7 +45,12 @@ export function acceptanceProof(token, challenge) {
  * hold the token. `seen` collects every request line, header and body, to show the token never
  * reached it.
  */
-export function startFakeServer({ holdsToken = true, port = 0, seen = [] } = {}) {
+export function startFakeServer({
+  holdsToken = true,
+  port = 0,
+  seen = [],
+  authConfig = { mode: "owner" },
+} = {}) {
   const server = createServer(async (request, response) => {
     let body = "";
     for await (const chunk of request) body += chunk;
@@ -61,7 +67,7 @@ export function startFakeServer({ holdsToken = true, port = 0, seen = [] } = {})
       response.end('{"status":"ok"}');
     } else if (request.url === "/v1/auth/config") {
       response.setHeader("content-type", "application/json");
-      response.end('{"mode":"owner"}');
+      response.end(JSON.stringify(authConfig));
     } else {
       response.setHeader("content-type", "text/html; charset=utf-8");
       response.end(fakePage);
@@ -88,15 +94,32 @@ async function offeredAfterReload(window) {
 }
 
 /**
- * Seeds a first-launch profile that lists "This computer" with nothing selected. A fresh
- * profile would select 127.0.0.1:8080 and open whatever server answers there, such as the
- * person's own self-hosted stack, instead of the picker (#2112). The list itself is the
- * one a first launch shows.
+ * Signs in the way a server page does: opens a provider address through the client, then answers
+ * on the loopback address as the system browser would. Returns what the page received.
  */
-export async function seedFirstLaunchProfile(userData) {
-  await mkdir(userData, { recursive: true });
-  const list = { servers: [{ origin: "http://127.0.0.1:8080", name: "This computer" }] };
-  await writeFile(join(userData, "servers.json"), `${JSON.stringify(list, null, 2)}\n`, "utf8");
+export async function signInThroughBrowser(app, window, issuer) {
+  const state = "acceptance-state-0123456789";
+  const redirectUri = await window.evaluate(
+    () => window.draftLoopDesktop.browserSignIn?.redirectUri,
+  );
+  if (redirectUri === undefined) return undefined;
+  const url = new URL("/auth", issuer);
+  for (const [name, value] of Object.entries({
+    response_type: "code",
+    code_challenge_method: "S256",
+    redirect_uri: redirectUri,
+    state,
+  }))
+    url.searchParams.set(name, value);
+  await window.evaluate((target) => {
+    globalThis.answer = window.draftLoopDesktop.browserSignIn.signIn(target);
+  }, url.href);
+  const opened = await app.evaluate(() => globalThis.acceptanceOpened);
+  if (!opened.includes(url.href)) return undefined;
+  const forged = await fetch(`${redirectUri}?state=forged&code=forged`);
+  const page = await fetch(`${redirectUri}?state=${state}&code=acceptance-code`);
+  if (forged.status !== 404 || !page.ok) return undefined;
+  return window.evaluate(() => globalThis.answer);
 }
 
 /** Keeps the client off the release check, so no dialog opens during the run. */
@@ -161,10 +184,13 @@ async function main() {
   const profile = await mkdtemp(join(tmpdir(), "draftloop-client-acceptance-"));
   const userData = join(profile, "user-data");
   try {
-    await seedFirstLaunchProfile(userData);
     let app = await launch(executablePath, userData);
     const picker = await lastWindowWith(app, "#add");
-    checks.pickerAtFirstLaunch = picker.url().startsWith("file:");
+    await picker.waitForSelector("#servers li");
+    const offered = await picker.locator("#servers .server > span").allTextContents();
+    checks.pickerAtFirstLaunch =
+      picker.url().startsWith("file:") &&
+      offered.join(" ") === "https://redakloop.com http://127.0.0.1:8080";
 
     await picker.fill("#address", "http://192.0.2.10:8080");
     await picker.click("#add button[type=submit]");
@@ -221,6 +247,19 @@ async function main() {
     app = await launch(executablePath, userData);
     window = await lastWindowWith(app, "#ready");
     checks.relaunchOpensLastServer = new URL(window.url()).origin === origin;
+    checks.noBrowserSignInWithOwnerToken = await window.evaluate(
+      () => window.draftLoopDesktop.browserSignIn === undefined,
+    );
+    await app.close();
+
+    // The same address in sign-in mode: the provider's page opens in the system browser.
+    await stopFakeServer(server);
+    server = await startFakeServer({ port, authConfig: { mode: "oidc", issuer: origin } });
+    app = await launch(executablePath, userData);
+    window = await lastWindowWith(app, "#ready");
+    checks.signsInThroughBrowser =
+      (await signInThroughBrowser(app, window, origin)) ===
+      "?state=acceptance-state-0123456789&code=acceptance-code";
     await app.close();
   } finally {
     await stopFakeServer(server);

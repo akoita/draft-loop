@@ -224,6 +224,28 @@ describe("web screen in sign-in mode", () => {
     expect(html).not.toContain("waitlist");
   });
 
+  it("waits for the browser in the desktop app, with a way to open it again", () => {
+    const html = renderToStaticMarkup(<OidcSignIn inBrowser waitlist onSignIn={() => {}} />);
+
+    expect(html).toContain("Finish signing in in your browser.");
+    expect(html).toContain('<button type="button">Open the browser again</button>');
+  });
+
+  it("goes straight to sign-in in the desktop app, without the landing page", () => {
+    const html = renderToStaticMarkup(
+      <OidcApp
+        session={stubSession()}
+        createClient={() => unusedClient}
+        navigation={navigation()}
+        waitlist
+        signInInBrowser={async () => ""}
+      />,
+    );
+
+    expect(html).toContain("Sign in with the email address your invitation was sent to.");
+    expect(html).not.toContain("waitlist");
+  });
+
   it("renders the sign-in screen on its own", () => {
     const html = renderToStaticMarkup(<OidcSignIn notice="Signed out." onSignIn={() => {}} />);
 
