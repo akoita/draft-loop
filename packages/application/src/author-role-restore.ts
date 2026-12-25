@@ -2,6 +2,7 @@ import type { DraftArtifact } from "@draft-loop/schemas";
 
 import { rolesMissingFromDraft } from "./author-role-presence.js";
 import type { RoleFrame } from "./role-frame.js";
+import { readsAsTitle } from "./role-frame-jobs.js";
 import { roleHeaderIndex } from "./role-header-match.js";
 
 /*
@@ -22,15 +23,9 @@ type Block = DraftArtifact["sections"][number]["blocks"][number];
 const blockId = (role: Role) =>
   `${restoredRoleBlockPrefix}${role.subjectId.replace(/[^A-Za-z0-9-]+/gu, "-")}`;
 
-/** A profile can hold a narrated sentence where the title goes ("he held the lead role…"). */
-const narrated = /(?<![\p{L}\p{N}])(?:he|she|they|il|elle)(?![\p{L}\p{N}])|[.!?]\s*$/iu;
-const maxTitleLength = 80;
-
 /** The role's title when it reads as one; a narrated sentence is no title for a CV line (#3981). */
 const titleOf = (role: Role): string | undefined =>
-  role.role !== undefined &&
-  role.employer !== undefined &&
-  (role.role.length > maxTitleLength || narrated.test(role.role))
+  role.role !== undefined && role.employer !== undefined && !readsAsTitle(role.role)
     ? undefined
     : role.role;
 

@@ -868,6 +868,13 @@ roles are skipped, and so is an employer the candidate's instructions name,
 since the words cannot say whether they asked to drop it. A run without a
 pinned profile, or whose profile cannot be read, checks nothing.
 
+Several documents can state one job, each in its own words. The role frame
+(`packages/application/src/role-frame-jobs.ts`, #4064) gives a less complete
+statement the title, employer and dates of the only fuller one it agrees with,
+so the CV shows that job once and work filed under either statement stands
+there. Two titles, other dates, or a statement that fits several jobs stay
+apart.
+
 Every must-include entry of the run's CV selection appears in the draft (#3572).
 After each draft, an entry the draft does not carry is a blocking
 `selection-entry-missing` finding naming the accomplishment, so the automatic
