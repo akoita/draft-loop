@@ -17,7 +17,7 @@ import { contactRestoredFindings, restoreMissingContact } from "./author-contact
 import { proposalIssues } from "./author-diagnostic-counts.js";
 import { authorDraftSizes } from "./author-draft-sizes.js";
 import { createAuthorEvidenceAliases } from "./author-evidence-aliases.js";
-import { withOneExperienceSection } from "./author-experience-sections.js";
+import { withOneExperienceSection, withoutRepeatedHeadings } from "./author-experience-sections.js";
 import { revisionBase } from "./author-flagged-app-lines.js";
 import { revisionNeedsFullRewrite } from "./author-full-rewrite.js";
 import { ungroundedAuthorContentFindings } from "./author-grounded-filter.js";
@@ -167,7 +167,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
     settled: ReadonlySet<string>,
     fits?: (artifact: DraftArtifact) => boolean,
   ) => {
-    const draft = withOneExperienceSection(written);
+    const draft = withOneExperienceSection(withoutRepeatedHeadings(written));
     // Roles first (#3893), so a restored role can receive its accomplishments (#3891).
     const roles =
       frame === undefined
@@ -205,7 +205,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
     // First, so the page measure counts the line. A CV nobody can answer is a defect everywhere,
     // so this does not wait for the selection fill's setting.
     const { artifact: draft, restored: restoredContact } = restoreMissingContact(
-      written,
+      withoutRepeatedHeadings(written),
       frame?.sectionFacts ?? [],
       context.candidateInstructions,
     );

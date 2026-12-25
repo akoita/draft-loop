@@ -1,7 +1,7 @@
 import type { DraftArtifact } from "@draft-loop/schemas";
 import { describe, expect, it } from "vitest";
 
-import { withOneExperienceSection } from "./author-experience-sections.js";
+import { withOneExperienceSection, withoutRepeatedHeadings } from "./author-experience-sections.js";
 
 // Fictional employers and dates only.
 const section = (id: string, kind: string, title: string, texts: readonly string[]) => ({
@@ -58,5 +58,31 @@ describe("one Experience section", () => {
       section("s3", "experience", "Initech, Analyst", ["Worked at Initech as an analyst"]),
     ]);
     expect(withOneExperienceSection(draft)).toBe(draft);
+  });
+
+  it("joins a section that repeats the heading just before it (#4091)", () => {
+    const draft = withoutRepeatedHeadings(
+      draftOf([
+        section("s1", "experience", "Experience", ["Northwind | Engineer | 2020 to 2022"]),
+        section("s2", "experience", "experience ", [
+          "Globex | Engineer | 2016 to 2020",
+          "Built it.",
+        ]),
+        section("s3", "projects", "Projects", ["Built a fictional game."]),
+        section("s4", "projects", "Projects", ["Built a fictional map."]),
+        section("s5", "projects", "Open source", ["Built a fictional tool."]),
+      ]),
+    );
+    expect(titles(draft)).toEqual(["Experience", "Projects", "Open source"]);
+    expect(draft.sections.map(({ blocks }) => blocks.length)).toEqual([3, 2, 1]);
+    expect(draft.claims.map(({ sectionId }) => sectionId)).toEqual([
+      "s1",
+      "s1",
+      "s1",
+      "s3",
+      "s3",
+      "s5",
+    ]);
+    expect(withoutRepeatedHeadings(draft)).toBe(draft);
   });
 });
