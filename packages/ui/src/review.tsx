@@ -91,7 +91,7 @@ import {
   type JobRequirementsExtractionBinding,
   runJobRequirementsExtraction,
 } from "./job-requirements-extraction.js";
-import { KeptVersionNote } from "./kept-version.js";
+import { changeMarksUnavailable, KeptVersionNote } from "./kept-version.js";
 import {
   isConfirmedCoverageGap,
   knownGapReadinessOverride,
@@ -1391,8 +1391,7 @@ export function ReviewWorkspace({
   // The finding or draft line whose accomplishments are open under it (#3869); one at a time.
   const [accomplishmentsFor, setAccomplishmentsFor] = useState<string | null>(null);
   const [chosenDraftView, setDraftView] = useState<"changes" | "full" | null>(null);
-  // Change marks against a later version the review set aside would read backwards (#4007).
-  const draftView = chosenDraftView ?? (state.keptVersion == null ? "changes" : "full");
+  const draftView = chosenDraftView ?? "changes";
   const [compareOpen, setCompareOpen] = useState(false);
   // The command palette: every action in this workspace reachable by name, with the reason
   // written on any action that cannot run yet.
@@ -1412,8 +1411,8 @@ export function ReviewWorkspace({
   const reviewColumnRef = useRef<HTMLElement | null>(null);
   const findingQueueRef = useRef<HTMLElement | null>(null);
   const hasPreviousArtifact = state.previousArtifact !== null;
-  // Nothing to compare against on a first version, so the redline is unavailable, not empty.
-  const showChanges = hasPreviousArtifact && draftView === "changes";
+  const changesReason = changeMarksUnavailable(hasPreviousArtifact, state.keptVersion);
+  const showChanges = changesReason === null && draftView === "changes";
   const draftPaneMode = `${showChanges ? "redline · " : ""}${draftEditable ? "editable" : "read-only"}`;
   const compareVisible = hasPreviousArtifact && compareOpen;
   // One draft on screen needs no column heading of its own: its actions join the toolbar.
@@ -2328,7 +2327,7 @@ export function ReviewWorkspace({
       note: showChanges
         ? t`Drop the change marks and read the draft as it stands`
         : t`Mark every word that changed since the previous version`,
-      disabledReason: comparisonReason,
+      disabledReason: changesReason,
       run: () => setDraftView(showChanges ? "full" : "changes"),
     },
     {
@@ -3916,11 +3915,9 @@ export function ReviewWorkspace({
                       className="view-toggle-option"
                       type="button"
                       aria-pressed={showChanges}
-                      disabled={!hasPreviousArtifact}
+                      disabled={changesReason !== null}
                       title={
-                        hasPreviousArtifact
-                          ? t`Mark every word that changed since the previous version`
-                          : t`There is no previous version to compare with.`
+                        changesReason ?? t`Mark every word that changed since the previous version`
                       }
                       onClick={() => setDraftView("changes")}
                     >{t`Changes only`}</button>

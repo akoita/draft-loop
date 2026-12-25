@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { KeptVersionNote } from "./kept-version.js";
+import { changeMarksUnavailable, KeptVersionNote } from "./kept-version.js";
 import { isKeptVersionInput } from "./kept-version-contract.js";
 import { approvalEditNote } from "./review.js";
 
@@ -23,6 +23,12 @@ describe("the note on a kept version (#4007)", () => {
   it("says nothing when the review ended on its last version", () => {
     expect(renderToStaticMarkup(<KeptVersionNote kept={null} />)).toBe("");
     expect(renderToStaticMarkup(<KeptVersionNote kept={undefined} />)).toBe("");
+  });
+
+  it("offers change marks only against an earlier version (#4075)", () => {
+    expect(changeMarksUnavailable(true, null)).toBeNull();
+    expect(changeMarksUnavailable(false, null)).toContain("no previous version");
+    expect(changeMarksUnavailable(true, kept)).toContain("Choose Compare with v2");
   });
 
   it("accepts only the view's own fields from a host", () => {
