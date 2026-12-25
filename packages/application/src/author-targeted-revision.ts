@@ -1,11 +1,7 @@
 import type { ContextSnapshot, ScoredEvidenceChunk } from "@draft-loop/domain";
 import type { AgentExecution, AppliedRevisionEdit } from "@draft-loop/orchestrator";
 import { addBilledUsage, type JsonObject, type ModelResponse } from "@draft-loop/providers";
-import {
-  type AuthorRevisionEdit,
-  authorRevisionPatchSchema,
-  type DraftArtifact,
-} from "@draft-loop/schemas";
+import type { AuthorRevisionEdit, DraftArtifact } from "@draft-loop/schemas";
 
 import { buildGroundedAuthorArtifact } from "./author-output.js";
 import { toleratedPatchSectionOmissions, untouchedBlocksKept } from "./author-patch-grounding.js";
@@ -13,6 +9,7 @@ import {
   type AuthorRevisionPatchRejection,
   applyAuthorRevisionPatch,
 } from "./author-revision-patch.js";
+import { readAuthorRevisionPatch } from "./author-revision-patch-reading.js";
 
 /** A patched revision that applied and passed the full grounding and validation. */
 export interface PatchedRevision {
@@ -38,6 +35,7 @@ export interface PatchedRevisionInputs {
 /** Why a patch, or one of its edits, could not be used; content-free, so it is safe to trace. */
 export type PatchedRevisionRejection =
   | AuthorRevisionPatchRejection
+  | "empty-patch"
   | "ungrounded-edit"
   | "invalid-artifact";
 
@@ -107,7 +105,7 @@ export type PatchedRevisionOutcome =
 
 /**
  * Apply a targeted revision patch. A rejected outcome means the caller should request the
- * full-proposal revision instead: a malformed patch, or no edit that applies and passes validation.
+ * full-proposal revision instead: no readable edit, or no edit that applies and passes validation.
  * Its reason is the check that failed the whole patch, recorded on the run's trace (#2855).
  *
  * One bad edit no longer discards the others (#2846). On the 2026-11-16 run of private reference G
@@ -119,15 +117,17 @@ export function buildPatchedRevision(
   response: ModelResponse<JsonObject>,
   inputs: PatchedRevisionInputs,
 ): PatchedRevisionOutcome {
-  const parsed = authorRevisionPatchSchema.safeParse(response.output);
-  if (!parsed.success) return { ok: false, reason: "malformed-patch" };
-  const edits = parsed.data.edits;
+  const read = readAuthorRevisionPatch(response.output, inputs.currentArtifact);
+  if (!read.ok) return read;
+  const { edits, unreadableEdits } = read;
   const whole = patchWith(edits, inputs);
-  if (whole.ok) return { ...whole, droppedEdits: 0 };
+  if (whole.ok) return { ...whole, droppedEdits: unreadableEdits };
   const kept = edits.filter((edit) => patchWith([edit], inputs).ok);
   if (kept.length === 0 || kept.length === edits.length) return whole;
   const salvaged = patchWith(kept, inputs);
-  return salvaged.ok ? { ...salvaged, droppedEdits: edits.length - kept.length } : whole;
+  return salvaged.ok
+    ? { ...salvaged, droppedEdits: unreadableEdits + edits.length - kept.length }
+    : whole;
 }
 
 type OutputFinding = NonNullable<AgentExecution<unknown>["outputFindings"]>[number];

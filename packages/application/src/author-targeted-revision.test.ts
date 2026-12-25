@@ -491,6 +491,33 @@ describe("provider author agent targeted revisions", () => {
     expect(revised.parentVersionId).toBe(previous.id);
   });
 
+  it("keeps the readable edits of a patch and reports the one left out (#4072)", async () => {
+    const previous = currentArtifact();
+    const id = ids(previous);
+    const { author, requests } = agent([
+      {
+        edits: [
+          {
+            ...noEdit,
+            op: "insert",
+            blockId: id.deployBlock,
+            block: aliasedBlock("bullet", toolsText, alias.tools),
+          },
+          { ...noEdit, op: "replace", blockId: id.deployBlock },
+        ],
+      },
+    ]);
+
+    const execution = await author.execute(request(previous));
+
+    expect(requests).toHaveLength(1);
+    expect(execution.revisionMode).toBe("patch");
+    expect(
+      execution.output.sections.map((section) => section.blocks.map(({ text }) => text)),
+    ).toEqual([[summaryText], [migrationText, deployText, toolsText]]);
+    expect(execution.outputFindings?.map(({ code }) => code)).toContain("revision-edits-dropped");
+  });
+
   it("falls back to the full revision, as one attempt, when the patch is malformed", async () => {
     const previous = currentArtifact();
     const { author, requests } = agent([{ edits: "not edits" } as JsonObject, fullProposal()]);

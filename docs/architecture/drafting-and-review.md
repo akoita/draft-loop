@@ -1419,6 +1419,12 @@ most of what it should hold (#3417). Any of these triggers it:
   are ignored and recorded as empty instead of rejecting the edit (#2855).
   From `cli-author-v19`, the author treats every finding of an automatic
   round as accepted, quality warnings included (#2908).
+- **Reading an edit.** The request's schema cannot say which members go with
+  which operation, so an edit is read by its operation (#4072): a member that
+  means nothing for it is cleared, and an insert without a section takes the
+  one of the block it follows. An edit that still says nothing usable is left
+  out and counted as dropped. A patch with no usable edit asks for a full
+  proposal; the trace says `empty-patch` or `malformed-patch`.
 - **Dropped edits.** When the whole patch fails, each edit is tried on its own
   (#2846). An edit fails when it names an unknown block, section or finding id,
   leaves a section empty, or grounding would remove its block. The

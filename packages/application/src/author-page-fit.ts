@@ -12,11 +12,7 @@ import {
   profileFromTemplate,
   renderArtifact,
 } from "@draft-loop/rendering";
-import {
-  type AuthorRevisionEdit,
-  authorRevisionPatchSchema,
-  type DraftArtifact,
-} from "@draft-loop/schemas";
+import type { AuthorRevisionEdit, DraftArtifact } from "@draft-loop/schemas";
 
 import { pageFitEditsToUse, soleProofBlockIds } from "./author-page-fit-proof.js";
 import {
@@ -27,6 +23,7 @@ import {
   soleRoleBlockIds,
 } from "./author-page-fit-roles.js";
 import { revisionFollowUpCostReserve } from "./author-revision-follow-up.js";
+import { readAuthorRevisionPatch } from "./author-revision-patch-reading.js";
 import {
   buildPatchedRevision,
   type PatchedRevisionInputs,
@@ -180,19 +177,17 @@ export function usablePageFitEdits(
   pageFit: Pick<AuthorPageFit, "blocks">,
   roles: readonly RoleEntry[] = [],
 ): readonly AuthorRevisionEdit[] {
-  const parsed = authorRevisionPatchSchema.safeParse(output);
-  if (!parsed.success) return [];
+  const read = readAuthorRevisionPatch(output, artifact);
+  if (!read.ok) return [];
   const kept = new Set(pageFit.blocks.filter(({ keep }) => keep).map(({ blockId }) => blockId));
   const textById = new Map(
     artifact.sections.flatMap(({ blocks }) => blocks.map(({ id, text }) => [id, text] as const)),
   );
   const spared = roleBlocksToSpare(
     roles,
-    new Set(
-      parsed.data.edits.flatMap(({ op, blockId }) => (op === "delete" && blockId ? [blockId] : [])),
-    ),
+    new Set(read.edits.flatMap(({ op, blockId }) => (op === "delete" && blockId ? [blockId] : []))),
   );
-  return parsed.data.edits
+  return read.edits
     .filter((edit) => {
       if (edit.op === "insert" || edit.blockId === null || kept.has(edit.blockId)) return false;
       if (edit.op === "delete") return !spared.has(edit.blockId);
