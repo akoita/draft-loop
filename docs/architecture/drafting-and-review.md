@@ -193,6 +193,10 @@ that is one job, with a title its dated role line already holds, joins the
 Experience section before it, so the job prints once and the steps below see
 every role.
 
+In every setting, a section with the same kind and title as the one just before
+it joins that section, so a CV never prints "Experience" above each job
+(#4091).
+
 The same setting restores a dated role the draft leaves out of Experience
 (`packages/application/src/author-role-restore.ts`), before the entries are
 added. The role line states title, employer and dates from the reviewed

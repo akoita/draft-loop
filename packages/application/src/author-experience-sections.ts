@@ -25,13 +25,16 @@ function isOneJob({ kind, title, blocks }: Section): boolean {
   );
 }
 
-/** The draft with each section that is one job moved into the Experience section before it. */
-export function withOneExperienceSection(artifact: DraftArtifact): DraftArtifact {
+/** The draft with each section that `joins` the one before it moved into that section. */
+function withJoinedSections(
+  artifact: DraftArtifact,
+  joins: (before: Section, section: Section) => boolean,
+): DraftArtifact {
   const sections: Section[] = [];
   const movedTo = new Map<string, string>();
   for (const section of artifact.sections) {
     const before = sections.at(-1);
-    if (before?.kind === "experience" && isOneJob(section)) {
+    if (before !== undefined && joins(before, section)) {
       sections[sections.length - 1] = {
         ...before,
         blocks: [...before.blocks, ...section.blocks],
@@ -49,3 +52,21 @@ export function withOneExperienceSection(artifact: DraftArtifact): DraftArtifact
     }),
   };
 }
+
+/** The draft with each section that is one job moved into the Experience section before it. */
+export const withOneExperienceSection = (artifact: DraftArtifact): DraftArtifact =>
+  withJoinedSections(
+    artifact,
+    (before, section) => before.kind === "experience" && isOneJob(section),
+  );
+
+const spaced = (title: string) =>
+  title.normalize("NFKC").replace(/\s+/gu, " ").trim().toLowerCase();
+
+/** The draft without a heading that repeats the one just before it, such as one per job (#4091). */
+export const withoutRepeatedHeadings = (artifact: DraftArtifact): DraftArtifact =>
+  withJoinedSections(
+    artifact,
+    (before, section) =>
+      before.kind === section.kind && spaced(before.title) === spaced(section.title),
+  );
