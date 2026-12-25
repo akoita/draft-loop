@@ -14,13 +14,19 @@ import {
   shell,
 } from "electron";
 
+import { type BrowserSignIn, startBrowserSignIn } from "./browser-sign-in.js";
 import { askWhereToSave } from "./downloads.js";
 import type { NavigationScope } from "./navigation.js";
 import { partitionFor } from "./partition.js";
 import { pickerChannels } from "./picker-contract.js";
 import { createPickerService } from "./picker-service.js";
 import { desktopTagsApiUrl, newerDesktopRelease, releasesUrl } from "./release-notice.js";
-import { createRememberedSignIns, type RememberedSignIns } from "./remembered-sign-in.js";
+import {
+  createRememberedSignIns,
+  type RememberedSignIns,
+  rememberedSessionFilename,
+  type TokenCipher,
+} from "./remembered-sign-in.js";
 import { type CheckFetch, checkServer, type ServerCheck } from "./server-check.js";
 import { createServerListStore } from "./servers.js";
 import { createScreenLanguageStore, screenLanguageChannels } from "./shell-language.js";
@@ -30,7 +36,11 @@ import {
   type ShellLanguage,
   shellText,
 } from "./shell-text.js";
-import { signInChannels } from "./sign-in-contract.js";
+import {
+  type BrowserSignInView,
+  browserSignInChannels,
+  signInChannels,
+} from "./sign-in-contract.js";
 import { createTokenOffers, type TokenOffers } from "./token-offer.js";
 import { type ProofFetch, serverHoldsToken } from "./token-proof.js";
 import { denyPermissions, guardContents } from "./window-security.js";
@@ -52,7 +62,11 @@ let currentWindow: BrowserWindow | undefined;
 const configuredSessions = new Set<string>();
 /** Each server window's origin, by its web contents, so sign-in calls answer only that server. */
 const serverOrigins = new Map<number, string>();
+/** Each sign-in mode window's identity provider, by its web contents. */
+const issuerOrigins = new Map<number, string>();
+let browserSignIn: BrowserSignIn | undefined;
 let signIns: RememberedSignIns | undefined;
+let sessions: RememberedSignIns | undefined;
 let tokenOffers: TokenOffers | undefined;
 
 /** The token each server window may read: set only after its server's proof, before each page. */
@@ -64,16 +78,28 @@ function offers(): TokenOffers {
   return tokenOffers;
 }
 
+const keychain: TokenCipher = {
+  // Linux without a keyring falls back to a fixed key, which protects nothing: remember nothing there.
+  isAvailable: () =>
+    safeStorage.isEncryptionAvailable() &&
+    (process.platform !== "linux" || safeStorage.getSelectedStorageBackend() !== "basic_text"),
+  encrypt: (text) => safeStorage.encryptString(text),
+  decrypt: (data) => safeStorage.decryptString(data),
+};
+
 function rememberedSignIns(): RememberedSignIns {
-  signIns ??= createRememberedSignIns(app.getPath("userData"), {
-    // Linux without a keyring falls back to a fixed key, which protects nothing: remember nothing there.
-    isAvailable: () =>
-      safeStorage.isEncryptionAvailable() &&
-      (process.platform !== "linux" || safeStorage.getSelectedStorageBackend() !== "basic_text"),
-    encrypt: (text) => safeStorage.encryptString(text),
-    decrypt: (data) => safeStorage.decryptString(data),
-  });
+  signIns ??= createRememberedSignIns(app.getPath("userData"), keychain);
   return signIns;
+}
+
+/** Sign-in mode's sessions, kept so the app stays signed in between launches. */
+function rememberedSessions(): RememberedSignIns {
+  sessions ??= createRememberedSignIns(
+    app.getPath("userData"),
+    keychain,
+    rememberedSessionFilename,
+  );
+  return sessions;
 }
 
 function openExternal(url: string): void {
@@ -181,8 +207,10 @@ function openServer(origin: string, check: ServerCheck & { reachable: true }): v
   guardContents(window.webContents, () => scope, openExternal);
   const contentsId = window.webContents.id;
   serverOrigins.set(contentsId, origin);
+  if (check.signIn === "oidc") issuerOrigins.set(contentsId, check.issuerOrigin);
   window.on("closed", () => {
     serverOrigins.delete(contentsId);
+    issuerOrigins.delete(contentsId);
     offers().closed(contentsId);
   });
   window.webContents.on("did-fail-load", (_event, errorCode, description, url, isMainFrame) => {
@@ -211,6 +239,7 @@ const picker = createPickerService({
     await serverSession.clearStorageData();
     await serverSession.clearCache();
     rememberedSignIns().forget(origin);
+    rememberedSessions().forget(origin);
   },
 });
 
@@ -338,7 +367,9 @@ function buildMenu(): void {
 }
 
 /** The origin of the server whose own top-level page sent a call, or nothing. */
-function senderServer(event: Electron.IpcMainEvent): string | undefined {
+function senderServer(
+  event: Electron.IpcMainEvent | Electron.IpcMainInvokeEvent,
+): string | undefined {
   const origin = serverOrigins.get(event.sender.id);
   const frame = event.senderFrame;
   if (origin === undefined || frame === null || frame.parent !== null) return undefined;
@@ -366,6 +397,57 @@ function registerSignInChannels(): void {
     if (origin === undefined) return;
     rememberedSignIns().forget(origin);
     offers().forgotten(event.sender.id);
+  });
+}
+
+/**
+ * A session is kept only for a server reached over https, whose certificate proves who it is; on
+ * this computer another process could take the address.
+ */
+const keepsSession = (origin: string) => origin.startsWith("https://");
+
+/** The page the system browser shows once sign-in came back to the app. */
+function signInReturnPage(): string {
+  const { signedInTitle, signedInDetail } = text();
+  return `<!doctype html><html lang="${currentLanguage()}"><meta charset="utf-8"><title>${signedInTitle}</title><style>body{font:16px/1.5 system-ui,sans-serif;margin:20vh auto;max-width:28rem;padding:0 1rem;color-scheme:light dark}</style><h1>${signedInTitle}</h1><p>${signedInDetail}</p></html>`;
+}
+
+function registerBrowserSignInChannels(): void {
+  ipcMain.on(browserSignInChannels.read, (event) => {
+    const origin = senderServer(event);
+    const view: BrowserSignInView | null =
+      origin === undefined || browserSignIn === undefined || !issuerOrigins.has(event.sender.id)
+        ? null
+        : {
+            redirectUri: browserSignIn.redirectUri,
+            savedSession: keepsSession(origin) ? rememberedSessions().read(origin) : null,
+          };
+    event.returnValue = view;
+  });
+  ipcMain.handle(browserSignInChannels.signIn, async (event, url: unknown) => {
+    const issuerOrigin = issuerOrigins.get(event.sender.id);
+    if (
+      senderServer(event) === undefined ||
+      issuerOrigin === undefined ||
+      browserSignIn === undefined ||
+      typeof url !== "string"
+    )
+      throw new Error("Refused: not this window's server.");
+    const search = await browserSignIn.signIn(url, issuerOrigin);
+    const window = BrowserWindow.fromWebContents(event.sender);
+    if (window?.isMinimized() === true) window.restore();
+    app.focus({ steal: true });
+    window?.focus();
+    return search;
+  });
+  ipcMain.on(browserSignInChannels.save, (event, value: unknown) => {
+    const origin = senderServer(event);
+    if (origin === undefined || typeof value !== "string" || !keepsSession(origin)) return;
+    rememberedSessions().remember(origin, value);
+  });
+  ipcMain.on(browserSignInChannels.clear, (event) => {
+    const origin = senderServer(event);
+    if (origin !== undefined) rememberedSessions().forget(origin);
   });
 }
 
@@ -397,10 +479,15 @@ if (!app.requestSingleInstanceLock()) {
     // No webview tags: a server page can never embed another privileged surface.
     contents.on("will-attach-webview", (event) => event.preventDefault());
   });
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
+    // Without a loopback address, sign-in stays inside the window as before.
+    browserSignIn = await startBrowserSignIn({ openExternal, returnPage: signInReturnPage }).catch(
+      () => undefined,
+    );
     buildMenu();
     registerPickerChannels();
     registerSignInChannels();
+    registerBrowserSignInChannels();
     registerScreenLanguageChannels();
     void openAtLaunch();
     if (app.isPackaged && process.env.DRAFT_LOOP_DESKTOP_RELEASE_CHECK !== "off")
@@ -409,6 +496,7 @@ if (!app.requestSingleInstanceLock()) {
       if (BrowserWindow.getAllWindows().length === 0) void openAtLaunch();
     });
   });
+  app.on("will-quit", () => browserSignIn?.close());
   app.on("window-all-closed", () => {
     if (process.platform !== "darwin") app.quit();
   });

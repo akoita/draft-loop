@@ -97,7 +97,9 @@ Each arrow is a boundary. The ones this page reviews are:
   Retention warnings go through the mail provider with a key from Secret
   Manager.
 - **Desktop client to server.** The client is a sandboxed window over one
-  server's own web screen, with the owner token in the system keychain.
+  server's own web screen, with the owner token or the member's session in the
+  system keychain. Sign-in runs in the system browser and returns on a loopback
+  address.
 - **Agent to API.** `redakloop-mcp` runs inside the candidate's agent, such
   as Claude Code or Codex, or as a remote MCP server over HTTP. It calls only
   the routes `agent-route-scopes.ts` admits for its scopes.
@@ -166,6 +168,7 @@ keeps its number. "Evidence" names the test that proves the control.
 | S-033 | Medium / high | A job page copy makes the server fetch another address | A copy reads only the page approved when the application was created, once, through the page fetcher (S-008), or keeps text the person pasted. Agents cannot ask for a copy | `apps/api/src/application-job-copy-routes.test.ts`, `apps/api/src/job-page-brief-routes.test.ts`, `apps/api/src/agent-route-scopes.test.ts` | As S-008 |
 | S-034 | Low / medium | The quality digest or insight ledger mixes organisations' data | The daily sweep reads each organisation's run spans and cover letter counts as that organisation, under row-level security. Spans hold names, codes and identifiers only. The digest and the ledger keep counts, codes, model ids and at most three run ids per pattern. One worker start claims each day | `apps/worker/src/quality-digest-sweep.test.ts`, `packages/storage-postgres/src/quality-digests.test.ts`, `packages/storage-postgres/src/cover-letter-digest.test.ts`, `packages/application/src/quality-digest.test.ts`, `packages/application/src/quality-insights.test.ts` | The digest and ledger tables are deployment-wide by design, so any runtime connection reads them |
 | S-035 | Medium / medium | The beta retention sweep erases an organisation still in use | Only Beta-plan organisations unused for 90 days are erased, and only after their owners were mailed at least 14 days before. Without a mail sender nothing is erased. Any member request clears the warning, and an active run postpones erasure. Erasure takes the same path as `DELETE /v1/organisation`. Mail logs name the template and outcome, never the address | `apps/worker/src/beta-retention.test.ts`, `apps/worker/src/mail.test.ts` | A warning that is never read still counts as given. The sweep's erasure writes an `erasure`-style log line, not an `audit` line |
+| S-036 | Low / high            | Another process on the computer takes the desktop client's browser sign-in or its kept session | The loopback listener binds 127.0.0.1 on a random port and answers one path, only while an attempt is open and only for its state. The code is useless without the PKCE verifier, which stays in the page. The main process opens only a PKCE sign-in at the window's own provider that returns to this listener. The session is kept only for an `https` server, encrypted by the system keychain, and revoked at the provider on sign-out. The API refuses operator calls from the desktop client | `apps/desktop-client/src/browser-sign-in.test.ts`, `apps/web/src/desktop-browser-sign-in.test.ts`, `apps/api/src/request-auth.test.ts`, the packaged acceptance | Malware running as the same user can read what the keychain gives that user |
 
 ## Operator and admin actions
 

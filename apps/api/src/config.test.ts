@@ -138,6 +138,15 @@ describe("readApiConfig's sign-in settings", () => {
     ).toThrow(ApiConfigError);
   });
 
+  it("reads the desktop app's client only when a deployment names one", () => {
+    expect(readApiConfig(oidc).auth).not.toHaveProperty("desktopClientId");
+    const desktop = (id: string) =>
+      readApiConfig({ ...oidc, DRAFT_LOOP_OIDC_DESKTOP_CLIENT_ID: id }).auth;
+    expect(desktop("")).not.toHaveProperty("desktopClientId");
+    expect(desktop("draft-loop-desktop")).toMatchObject({ desktopClientId: "draft-loop-desktop" });
+    expect(() => desktop("desktop client")).toThrow(ApiConfigError);
+  });
+
   it("still requires the owner token, the operator's credential", () => {
     expect(() => readApiConfig({ ...oidc, DRAFT_LOOP_API_OWNER_TOKEN: "" })).toThrow(
       ApiConfigError,

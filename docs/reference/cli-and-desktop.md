@@ -47,11 +47,46 @@ pnpm --filter @draft-loop/desktop-client start
 
 | Topic                       | Behaviour                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Servers                     | It opens the last server when `GET /v1/health` and `/v1/auth/config` answer. Otherwise it shows a picker that says why. The picker adds a server by address (`https` only, except for this computer), and opens or removes one. The **Server** menu switches servers. The client never starts a server.                                                                                                                                                    |
-| What stays on this computer | The server list, the window size, and each server's browser storage in its own partition. Removing a server clears that partition. In owner-token mode the token is remembered per server, encrypted by the system keychain, and forgotten on sign-out. It is handed only to a server that proves it holds the same token, checked again before every page load and reload; otherwise you sign in again. On Linux without a keyring nothing is remembered. |
+| Servers                     | The first launch shows a picker with redakloop.com and this computer. After that it opens the last server when `GET /v1/health` and `/v1/auth/config` answer; otherwise the picker says why. The picker adds a server by address (`https` only, except for this computer), and opens or removes one. The **Server** menu switches servers. The client never starts a server.                                                                                                                                                    |
+| What stays on this computer | The server list, the window size, and each server's browser storage in its own partition. Removing a server clears that partition. In owner-token mode the token is remembered per server, encrypted by the system keychain, and forgotten on sign-out. It is handed only to a server that proves it holds the same token, checked again before every page load and reload; otherwise you sign in again. In sign-in mode the session is kept the same way for an `https` server, so the client stays signed in between launches until the provider ends the session or you sign out. On Linux without a keyring nothing is remembered. |
+| Sign-in                     | In sign-in mode **Sign in** opens the system browser, where your saved passwords, passkeys, Google and Claude work, and the browser hands the sign-in back ([how](#desktop-sign-in)). A server that names no desktop client signs in inside the window, where passkeys and Google do not work. |
 | Isolation                   | The window stays on its server and, in sign-in mode, on its identity provider. Other web links open in the system browser, and every other scheme is refused. The page gets no device permissions and no Node.                                                                                                                                                                                                                                             |
 | Exports                     | Saved through the system Save dialog.                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | New versions                | At launch the packaged client asks GitHub for a newer `v*` tag. It offers the releases page once per version and never downloads anything. `DRAFT_LOOP_DESKTOP_RELEASE_CHECK=off` turns the check off, and **Help > Check for a new version** runs it on demand.                                                                                                                                                                               |
+
+### Desktop sign-in
+
+The client opens the identity provider in the system browser and receives the
+answer on a loopback address of this computer (RFC 8252). The page keeps the
+PKCE verifier, so the answer is worth nothing to another process.
+
+```mermaid
+sequenceDiagram
+    participant P as Web screen in the window
+    participant D as Desktop client
+    participant B as System browser
+    participant K as Identity provider
+    P->>D: Open this sign-in address
+    D->>B: Open it
+    B->>K: Sign in with password, passkey, Google or Claude
+    K-->>B: Return to http://127.0.0.1:port/sign-in
+    B->>D: One-time code and state
+    D-->>P: The answer, when the state matches
+    P->>K: Exchange the code with the PKCE verifier
+    K-->>P: Tokens
+    P->>D: Keep the session in the system keychain
+```
+
+- **Nothing happened in the browser:** press **Open the browser again**. An
+  attempt ends after 15 minutes.
+- **Another account:** sign out in the client, then sign in; the provider asks
+  who you are again.
+- **Operator screens:** open them in a browser. The API refuses operator calls
+  from the desktop client.
+- **Your own server:** give the provider a public client with the redirect
+  `http://127.0.0.1/sign-in` on any port and the server's address as web origin,
+  then name it in
+  [`DRAFT_LOOP_OIDC_DESKTOP_CLIENT_ID`](../operations/local-server-stack.md).
 
 ## Command groups at a glance
 

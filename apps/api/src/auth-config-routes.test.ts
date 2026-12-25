@@ -50,6 +50,15 @@ describe("sign-in configuration", () => {
     });
   });
 
+  it("names the desktop app's client where the deployment has one", async () => {
+    const desktopClientId = "draft-loop-desktop";
+
+    expect((await answer({ ...oidc, desktopClientId })).json()).toMatchObject({
+      clientId: "draft-loop-web",
+      desktopClientId,
+    });
+  });
+
   it("tells the screen to show the waitlist while the beta is open (#2567)", async () => {
     expect((await answer(oidc, true)).json()).toMatchObject({ mode: "oidc", waitlist: true });
   });

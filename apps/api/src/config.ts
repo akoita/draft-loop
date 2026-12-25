@@ -170,6 +170,7 @@ function readAuthConfig(env: NodeJS.ProcessEnv): ApiAuthConfig {
       "DRAFT_LOOP_OIDC_MEMBER_CLIENT_IDS must be client ids separated by commas.",
     );
   }
+  const desktopClient = (env.DRAFT_LOOP_OIDC_DESKTOP_CLIENT_ID ?? "") !== "";
   const jwksUrl = env.DRAFT_LOOP_OIDC_JWKS_URL ?? "";
   if (jwksUrl !== "" && !isProviderUrl(jwksUrl, allowHttp)) {
     throw new ApiConfigError(`DRAFT_LOOP_OIDC_JWKS_URL must be ${scheme}.`);
@@ -179,6 +180,9 @@ function readAuthConfig(env: NodeJS.ProcessEnv): ApiAuthConfig {
     issuer,
     audience: clientIdentifier(env, "DRAFT_LOOP_OIDC_AUDIENCE"),
     webClientId: clientIdentifier(env, "DRAFT_LOOP_OIDC_WEB_CLIENT_ID"),
+    ...(desktopClient
+      ? { desktopClientId: clientIdentifier(env, "DRAFT_LOOP_OIDC_DESKTOP_CLIENT_ID") }
+      : {}),
     ...(memberClientIds.length === 0 ? {} : { memberClientIds }),
     ...(jwksUrl === "" ? {} : { jwksUrl }),
     allowHttp,

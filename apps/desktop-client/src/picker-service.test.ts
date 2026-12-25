@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { createPickerService } from "./picker-service.js";
-import { thisComputerOrigin } from "./server-address.js";
+import { hostedOrigin, thisComputerOrigin } from "./server-address.js";
 import type { ServerCheck } from "./server-check.js";
 import { initialServerList, type ServerList, type ServerListStore } from "./servers.js";
 
@@ -73,7 +73,10 @@ describe("picker service", () => {
     const { picker, store, clearServerData } = service({ reachable: true, signIn: "owner" });
     picker.setUnreachable(thisComputerOrigin, "down");
     const view = await picker.remove(thisComputerOrigin);
-    expect(view).toEqual({ servers: [], unreachable: undefined });
+    expect(view).toEqual({
+      servers: [{ origin: hostedOrigin, name: "Redakloop" }],
+      unreachable: undefined,
+    });
     expect(store.list.selected).toBeUndefined();
     expect(clearServerData).toHaveBeenCalledWith(thisComputerOrigin);
   });

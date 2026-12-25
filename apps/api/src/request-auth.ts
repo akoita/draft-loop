@@ -161,7 +161,10 @@ function signInAuthenticator(
   resolve: ResolveSignIn,
   webClientId: string,
   memberClientIds: readonly string[],
+  desktopClientId?: string,
 ): Authenticator {
+  const fullAccessClientIds =
+    desktopClientId === undefined ? memberClientIds : [...memberClientIds, desktopClientId];
   return async (authorization) => {
     const token = bearerToken(authorization);
     if (token === undefined) return { outcome: "unauthenticated" };
@@ -169,9 +172,10 @@ function signInAuthenticator(
     if (verification.status === "refused") {
       return { outcome: "unauthenticated", reason: verification.reason };
     }
-    const grant = agentGrantOf(verification, webClientId, memberClientIds);
+    const grant = agentGrantOf(verification, webClientId, fullAccessClientIds);
     const member = await resolve(verification.identity);
-    // Only the web screen's own sign-in may go on to create an account (#2646).
+    // Only the screen's own sign-in, in a browser or the desktop app, may go on to create an
+    // account (#2646).
     if (member === undefined) {
       const memberClient =
         verification.clientId !== undefined && memberClientIds.includes(verification.clientId);
@@ -281,6 +285,7 @@ function authenticatorFor(
     auth.resolveSignIn,
     auth.webClientId,
     auth.memberClientIds ?? [],
+    auth.desktopClientId,
   );
 }
 

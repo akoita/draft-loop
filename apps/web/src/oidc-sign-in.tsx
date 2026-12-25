@@ -7,7 +7,7 @@ import {
   signInNotices,
 } from "@draft-loop/client-core/oidc-session";
 import { t } from "@lingui/core/macro";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AccountScreenLanguage } from "./account-screen-language.js";
 import { Shell } from "./app.js";
 import { BetaSignUp } from "./beta-sign-up.js";
@@ -25,6 +25,8 @@ export interface OidcSignInProps {
   readonly onPrepare?: () => void;
   /** This browser opened an account before: the text greets a returning member. */
   readonly returning?: boolean;
+  /** The desktop app waits for the sign-in in the system browser; the button opens it again. */
+  readonly inBrowser?: boolean;
 }
 
 /** How long Signing in shows before the screen says the provider may be waking up. */
@@ -51,8 +53,18 @@ function SignInBlock({
   onSignIn,
   onPrepare,
   returning = false,
+  inBrowser = false,
 }: OidcSignInProps) {
   const slow = useSlow(busy);
+  if (inBrowser)
+    return (
+      <>
+        <p role="status">{t`Finish signing in in your browser. This window then opens by itself.`}</p>
+        <button type="button" onClick={onSignIn}>
+          {t`Open the browser again`}
+        </button>
+      </>
+    );
   return (
     <>
       <p>
@@ -93,7 +105,7 @@ export function OidcSignIn(
 ) {
   const { waitlist = false, waitlistConfirmToken, ...signIn } = props;
   // While the beta is open, a visitor who is not signed in sees the landing page (#2567).
-  if (waitlist && signIn.busy !== true)
+  if (waitlist && signIn.busy !== true && signIn.inBrowser !== true)
     return (
       <Landing
         signIn={<SignInBlock {...signIn} />}
@@ -135,6 +147,11 @@ export interface OidcAppProps {
   readonly onInviteUsed?: () => void;
   /** The token of a waitlist confirmation link the visitor opened. */
   readonly waitlistConfirmToken?: string;
+  /**
+   * The desktop app: opens the provider's page in the system browser and resolves with its answer,
+   * instead of leaving the screen for it.
+   */
+  readonly signInInBrowser?: (url: string) => Promise<string>;
 }
 
 /** `resuming`: a new tab asks the provider, without its page, whether the person is still signed in. */
@@ -151,6 +168,7 @@ export function OidcApp({
   inviteCode,
   onInviteUsed,
   waitlistConfirmToken,
+  signInInBrowser,
 }: OidcAppProps) {
   const [phase, setPhase] = useState<Phase>(() =>
     readAuthorizationResponse(navigation.search) !== undefined
@@ -169,9 +187,43 @@ export function OidcApp({
         : t`Your invite is ready. Sign in with the email address the invite was sent to; the code is filled in for you.`),
   );
   const [leaving, setLeaving] = useState(false);
+  const [inBrowser, setInBrowser] = useState(false);
+  const attempt = useRef(0);
+  // The system browser may still be signed in after a sign-out here: ask for the sign-in again, so
+  // the person can choose another account.
+  const signedOutHere = useRef(false);
   // A verified sign-in with no account sees beta sign-up; a new account remounts the app.
   const [needsAccount, setNeedsAccount] = useState(false);
   const [accountVersion, setAccountVersion] = useState(0);
+
+  const signIn = useCallback(async () => {
+    attempt.current += 1;
+    const current = attempt.current;
+    setLeaving(true);
+    try {
+      const url = await session.begin(signedOutHere.current ? { again: true } : {});
+      if (signInInBrowser === undefined) {
+        navigation.assign(url);
+        return;
+      }
+      if (attempt.current !== current) return;
+      setNotice(undefined);
+      setInBrowser(true);
+      const search = await signInInBrowser(url);
+      const signedIn = await session.complete(search);
+      if (attempt.current !== current) return;
+      signedOutHere.current = false;
+      setPhase(signedIn ? "signed-in" : "signed-out");
+    } catch (error) {
+      // A newer attempt replaced this one and owns the screen.
+      if (attempt.current !== current) return;
+      const notices = signInNotices();
+      const fallback = signInInBrowser === undefined ? notices.unreachable : notices.failed;
+      setNotice(error instanceof SignInEndedError ? error.notice : fallback);
+    }
+    setInBrowser(false);
+    setLeaving(false);
+  }, [session, navigation, signInInBrowser]);
 
   // The provider may sleep when idle: start waking it as soon as the sign-in screen shows. The
   // public landing page waits for the person to point at Sign in, so visitors do not wake it.
@@ -185,15 +237,8 @@ export function OidcApp({
   useEffect(() => {
     if (!welcoming || phase !== "signed-out") return;
     setWelcoming(false);
-    setLeaving(true);
-    session.begin().then(
-      (url) => navigation.assign(url),
-      (error: unknown) => {
-        setLeaving(false);
-        setNotice(error instanceof SignInEndedError ? error.notice : signInNotices().unreachable);
-      },
-    );
-  }, [welcoming, phase, session, navigation]);
+    void signIn();
+  }, [welcoming, phase, signIn]);
 
   // Someone already signed in at the provider opens the app in a new tab without the landing page
   // or a second press of Sign in; with no session there, the provider sends them straight back.
@@ -247,7 +292,8 @@ export function OidcApp({
       }
       setLeaving(true);
       void session.signOut(message).then((url) => {
-        if (url !== undefined) {
+        signedOutHere.current = signInInBrowser !== undefined;
+        if (url !== undefined && signInInBrowser === undefined) {
           navigation.assign(url);
           return;
         }
@@ -266,30 +312,20 @@ export function OidcApp({
         () => rememberMember(),
       ),
     };
-  }, [phase, session, createClient, navigation]);
+  }, [phase, session, createClient, navigation, signInInBrowser]);
 
   if (client === undefined || leaving)
     return (
       <OidcSignIn
-        // An invited visitor skips the landing page and goes straight to sign-in.
-        waitlist={waitlist && inviteCode === undefined && !welcome}
+        // An invited visitor and the desktop app skip the landing page and go straight to sign-in.
+        waitlist={waitlist && inviteCode === undefined && !welcome && signInInBrowser === undefined}
+        inBrowser={inBrowser}
         {...(waitlistConfirmToken === undefined ? {} : { waitlistConfirmToken })}
         {...(notice === undefined ? {} : { notice })}
         busy={phase === "completing" || phase === "resuming" || leaving}
         returning={isReturningMember()}
         onPrepare={() => session.prepare()}
-        onSignIn={() => {
-          setLeaving(true);
-          session.begin().then(
-            (url) => navigation.assign(url),
-            (error: unknown) => {
-              setLeaving(false);
-              setNotice(
-                error instanceof SignInEndedError ? error.notice : signInNotices().unreachable,
-              );
-            },
-          );
-        }}
+        onSignIn={() => void signIn()}
       />
     );
 
@@ -315,10 +351,14 @@ export function OidcApp({
         client={client.api}
         onSignOut={() => client.end(undefined, true)}
         {...(signInSecurity === undefined ? {} : { signInSecurity })}
-        // An operator's second step counts for a limited time; this asks for it again.
-        onConfirmOperator={() =>
-          session.begin({ again: true }).then((url) => navigation.assign(url))
-        }
+        // An operator's second step counts for a limited time; this asks for it again. The API
+        // takes no operator call from the desktop app, which offers none.
+        {...(signInInBrowser === undefined
+          ? {
+              onConfirmOperator: () =>
+                session.begin({ again: true }).then((url) => navigation.assign(url)),
+            }
+          : {})}
         // The provider deleted the account and its sessions: leave without its sign-out page.
         onAccountDeleted={(notice) => {
           forgetMember();
