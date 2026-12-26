@@ -89,6 +89,7 @@ import {
   type FindingDecisionEntry,
   findingDecisionsFromPayloads,
 } from "./consensus-stop.js";
+import { stoppedWithoutDraft } from "./draftless-stop.js";
 import { droppedCoverageFindings } from "./dropped-coverage.js";
 import {
   activateDurationAccounting,
@@ -1982,6 +1983,10 @@ export function createOrchestrationEngine(
       updatedAt: now,
       currentStep: null,
     };
+    // Without a draft there is nothing to approve, so the run rests here (#4121).
+    if (stoppedWithoutDraft(exhausted)) {
+      return saveAndEmit(exhausted, "budget.exhausted", { reason });
+    }
     // One save (#3639): a job that died between saving budget-exhausted and moving on left the run
     // there for good, where nothing can approve it. The event still records the budget stop.
     await emit(exhausted, "budget.exhausted", { reason });
@@ -2028,10 +2033,13 @@ export function createOrchestrationEngine(
 
   /**
    * Finishes the move to approval for a run an earlier engine left in budget-exhausted (#3639).
-   * The budget stop already happened, so nothing runs and nothing is spent.
+   * The budget stop already happened, so nothing runs and nothing is spent. A run that stopped
+   * before its first draft has nothing to approve and stays as it is (#4121).
    */
-  const finishBudgetStop = (snapshot: RunSnapshot): Promise<RunSnapshot> =>
-    transitionToAwaitingApproval(snapshot, "budget-exhausted-recovered", clock());
+  const finishBudgetStop = async (snapshot: RunSnapshot): Promise<RunSnapshot> =>
+    stoppedWithoutDraft(snapshot)
+      ? snapshot
+      : transitionToAwaitingApproval(snapshot, "budget-exhausted-recovered", clock());
 
   const executeStep = async (
     initialSnapshot: RunSnapshot,
@@ -3457,6 +3465,7 @@ export * from "./career-interview-conversation.js";
 export * from "./career-interview-method.js";
 export { notBefore, notBeforeWithinClockStep } from "./causal-timestamp.js";
 export * from "./consensus-stop.js";
+export { shownRunState, stoppedWithoutDraft } from "./draftless-stop.js";
 export * from "./duration-accounting.js";
 export * from "./failed-provider-call.js";
 export {

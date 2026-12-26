@@ -1023,6 +1023,27 @@ describe("desktop trust-centered review", () => {
     }
   });
 
+  it("shows no version or approval on a run stopped before its first draft (#4121)", () => {
+    const fixture = createFixtureReviewState();
+    const state = {
+      ...fixture,
+      state: "budget-exhausted" as const,
+      findings: [],
+      reviewComplete: false,
+      previousArtifact: null,
+      artifact: { ...fixture.artifact, version: 0, sections: [], claims: [] },
+    };
+    const html = renderToStaticMarkup(<ReviewWorkspace state={state} onAction={() => undefined} />);
+
+    expect(html).toContain("No draft: this review reached its limit");
+    expect(html).toContain("No draft, so there is nothing to approve");
+    expect(html).not.toMatch(/<h2>Version/u);
+    expect(html).not.toContain("Needs your OK");
+    expect(html).toMatch(
+      /<button class="button button-outline" type="button"[^>]*>Start a new review</u,
+    );
+  });
+
   it("asks the person to resume when a paused review has not critiqued the draft", () => {
     const state = { ...createFixtureReviewState(), reviewComplete: false };
 

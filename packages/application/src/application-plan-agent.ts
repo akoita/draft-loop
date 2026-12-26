@@ -52,6 +52,7 @@ import {
   criticRunPrefix,
   criticStableInputMembers,
 } from "./critic-run-prefix.js";
+import { assertFirstDraftAffordable } from "./first-draft-budget.js";
 import type { PreferredRequirementEvidence } from "./requirement-achievement-plan.js";
 import { responseExecution, withBilledCall } from "./response-execution.js";
 import { type RecordCallEvidence, reportCallEvidence } from "./run-call-evidence.js";
@@ -125,23 +126,21 @@ function invalidPlan(
 export function createProviderApplicationPlanner(
   deps: ProviderApplicationPlannerDependencies,
 ): ApplicationPlanner {
-  const call = async (
+  /** One plan call's request, built without sending it. */
+  const buildCall = (
     role: "author" | "critic",
     request: ApplicationPlanRequest,
     systemPrompt: string,
     extraInput: Record<string, unknown>,
     outputSchema: (aliases: readonly string[]) => JsonObject,
     outputName: string,
+    mapEvidence: PreferredRequirementEvidence | undefined,
   ) => {
     const retrievedEvidence = request.retrievedEvidence ?? [];
     if (retrievedEvidence.length === 0) {
       throw deps.userError("Planning requires retrieved candidate evidence.");
     }
     const identity = role === "author" ? deps.author : deps.critic;
-    const adapter = guardCallCost(
-      await deps.createAdapter(identity.company, identity.modelId, role),
-      request.remainingCostUsd,
-    );
     const model = request.context.modelConfiguration[role];
     const callInput = { runId: request.runId, executionId: request.executionId, ...extraInput };
     // The author's plan calls lead with the drafting calls' run prefix and the critic's review
@@ -159,18 +158,13 @@ export function createProviderApplicationPlanner(
     };
     const prefix =
       role === "author"
-        ? authorRunPrefix(
-            request.context,
-            deps.promptContext,
-            retrievedEvidence,
-            await deps.preferredEvidence?.(),
-          )
+        ? authorRunPrefix(request.context, deps.promptContext, retrievedEvidence, mapEvidence)
         : criticRunPrefix(
             request.context,
             deps.promptContext,
             retrievedEvidence,
             true,
-            await deps.criticMapEvidence?.(),
+            mapEvidence,
           );
     const aliasNames = aliases?.aliases ?? [];
     const modelRequest: ModelRequest<JsonObject> = {
@@ -196,6 +190,34 @@ export function createProviderApplicationPlanner(
       dataPolicy: deps.dataPolicy(identity.company),
       ...(request.signal === undefined ? {} : { signal: request.signal }),
     };
+    return { modelRequest, aliases, retrievedEvidence };
+  };
+
+  const call = async (
+    role: "author" | "critic",
+    request: ApplicationPlanRequest,
+    systemPrompt: string,
+    extraInput: Record<string, unknown>,
+    outputSchema: (aliases: readonly string[]) => JsonObject,
+    outputName: string,
+  ) => {
+    if ((request.retrievedEvidence ?? []).length === 0) {
+      throw deps.userError("Planning requires retrieved candidate evidence.");
+    }
+    const identity = role === "author" ? deps.author : deps.critic;
+    const adapter = guardCallCost(
+      await deps.createAdapter(identity.company, identity.modelId, role),
+      request.remainingCostUsd,
+    );
+    const { modelRequest, aliases, retrievedEvidence } = buildCall(
+      role,
+      request,
+      systemPrompt,
+      extraInput,
+      outputSchema,
+      outputName,
+      await (role === "author" ? deps.preferredEvidence?.() : deps.criticMapEvidence?.()),
+    );
     await reportCallEvidence(deps.recordCallEvidence, {
       runId: request.runId,
       call: "plan",
@@ -342,6 +364,34 @@ export function createProviderApplicationPlanner(
       : { instructions: planSelectionInstructions, input: { selectionPlan: view } };
   };
 
+  /**
+   * Stops the run before anything is paid when its limit cannot reach a first draft (#4121). The
+   * evidence map is left out of the estimate, since asking for it can start a paid grading call.
+   */
+  const checkFirstDraftFits = (request: ApplicationPlanRequest): void => {
+    const { remainingCostUsd } = request;
+    if (remainingCostUsd === undefined) return;
+    const planCall = buildCall(
+      "author",
+      request,
+      applicationPlanSystemPrompt,
+      {},
+      planSchema(request),
+      "application_plan",
+      undefined,
+    );
+    const reviewCall = buildCall(
+      "critic",
+      request,
+      applicationPlanReviewSystemPrompt,
+      {},
+      () => applicationPlanReviewJsonSchema as JsonObject,
+      "application_plan_review",
+      undefined,
+    );
+    assertFirstDraftAffordable(planCall.modelRequest, reviewCall.modelRequest, remainingCostUsd);
+  };
+
   const reviewPlan = async (
     request: ApplicationPlanRequest & { readonly plan: ApplicationPlan },
   ): Promise<AgentExecution<ApplicationPlanReview>> => {
@@ -380,6 +430,7 @@ export function createProviderApplicationPlanner(
   return {
     applies: runPlansApplication,
     plan: async (request) => {
+      checkFirstDraftFits(request);
       await select(request);
       try {
         const selected = selectionPlan(request);

@@ -7007,6 +7007,14 @@ msgstr "Pas encore d’ébauche : l’approbation s’ouvre dès que le rédacte
 msgid "No draft yet: the review is paused"
 msgstr "Pas encore de brouillon : la relecture est en pause"
 
+#: packages/ui/src/review-footer.tsx
+msgid "No draft, so there is nothing to approve"
+msgstr "Pas de brouillon, donc rien à valider"
+
+#: packages/ui/src/review-no-draft.ts
+msgid "No draft: this review reached its limit"
+msgstr "Pas de brouillon : cette relecture a atteint sa limite"
+
 #: packages/ui/src/review-no-draft.ts
 msgid "No draft: this review stopped"
 msgstr "Pas de brouillon : cette relecture s’est arrêtée"
@@ -12758,6 +12766,10 @@ msgstr "Cette relecture est terminée. Lancez une nouvelle relecture depuis Dét
 #: apps/web/src/review-actions.ts
 msgid "This review moved on since the page was read, for example to the next Autopilot round, so this change was not saved. The page now shows where the review stands."
 msgstr "Cette relecture a avancé depuis l'affichage de la page, par exemple vers le tour suivant du pilote automatique : ce changement n'a donc pas été enregistré. La page montre maintenant où en est la relecture."
+
+#: packages/ui/src/review-no-draft.ts
+msgid "This review reached its cost or time limit before it wrote a draft, so it can't continue. Start a new review from Run details. If it stops here again, choose less expensive models when you start it."
+msgstr "Cette relecture a atteint sa limite de coût ou de durée avant d'écrire un brouillon, elle ne peut donc pas continuer. Lancez une nouvelle relecture depuis Détails de l'exécution. Si elle s'arrête encore ici, choisissez des modèles moins chers au lancement."
 
 #: packages/ui/src/review-end-box.ts
 msgid "This review stays as it is and spends nothing more. Its draft stays in Run details, where you can start a new review any time."

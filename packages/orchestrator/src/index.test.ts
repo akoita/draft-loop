@@ -1645,16 +1645,19 @@ describe("durable orchestration", () => {
     ).toHaveLength(1);
   });
 
-  it("stops at a cost budget and leaves the best available result awaiting approval", async () => {
+  it("ends a run whose cost budget leaves no room for a first draft (#4121)", async () => {
     const { engine, author, critic } = engineFixture();
 
     const result = await engine.start(request({ budget: { maxRounds: 3, maxCostUsd: 0 } }));
 
-    expect(result.state).toBe("awaiting-approval");
+    expect(result.state).toBe("budget-exhausted");
     expect(result.latestEvaluation).toBeNull();
     expect(author).not.toHaveBeenCalled();
     expect(critic).not.toHaveBeenCalled();
     expect((await engine.events("run-1")).map((event) => event.type)).toContain("budget.exhausted");
+    // Nothing is left to finish: neither a resume nor a release asks for an approval.
+    expect((await engine.releasePause("run-1")).state).toBe("budget-exhausted");
+    expect((await engine.resume("run-1")).state).toBe("budget-exhausted");
   });
 
   it("never saves a run in budget-exhausted on its way to approval (#3639)", async () => {
@@ -1665,17 +1668,27 @@ describe("durable orchestration", () => {
       saved.push(snapshot.state);
       return saveRun(snapshot);
     };
-    const { engine } = engineFixture({ store });
+    const { engine } = engineFixture({
+      store,
+      critic: async () => {
+        throw new CallCostBudgetError(2.5, 1);
+      },
+    });
 
-    await engine.start(request({ budget: { maxRounds: 3, maxCostUsd: 0 } }));
+    await engine.start(request({ budget: { maxRounds: 3, maxCostUsd: 3 } }));
 
     expect(saved).not.toContain("budget-exhausted");
     expect(saved.at(-1)).toBe("awaiting-approval");
   });
 
   it("finishes a budget stop an earlier engine left half done on resume (#3639)", async () => {
-    const { engine, store, author } = engineFixture();
-    const stopped = await engine.start(request({ budget: { maxRounds: 3, maxCostUsd: 0 } }));
+    const { engine, store, author } = engineFixture({
+      critic: async () => {
+        throw new CallCostBudgetError(2.5, 1);
+      },
+    });
+    const stopped = await engine.start(request({ budget: { maxRounds: 3, maxCostUsd: 3 } }));
+    author.mockClear();
     const halfDone = {
       ...stopped,
       state: "budget-exhausted" as const,

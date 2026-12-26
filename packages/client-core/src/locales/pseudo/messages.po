@@ -7012,6 +7012,14 @@ msgstr ""
 msgid "No draft yet: the review is paused"
 msgstr ""
 
+#: packages/ui/src/review-footer.tsx
+msgid "No draft, so there is nothing to approve"
+msgstr ""
+
+#: packages/ui/src/review-no-draft.ts
+msgid "No draft: this review reached its limit"
+msgstr ""
+
 #: packages/ui/src/review-no-draft.ts
 msgid "No draft: this review stopped"
 msgstr ""
@@ -12762,6 +12770,10 @@ msgstr ""
 
 #: apps/web/src/review-actions.ts
 msgid "This review moved on since the page was read, for example to the next Autopilot round, so this change was not saved. The page now shows where the review stands."
+msgstr ""
+
+#: packages/ui/src/review-no-draft.ts
+msgid "This review reached its cost or time limit before it wrote a draft, so it can't continue. Start a new review from Run details. If it stops here again, choose less expensive models when you start it."
 msgstr ""
 
 #: packages/ui/src/review-end-box.ts

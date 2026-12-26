@@ -23,6 +23,7 @@ function snapshot(
     state,
     lastError,
     budget,
+    artifact: {},
   } as RunSnapshot;
 }
 
@@ -298,6 +299,13 @@ describe("run job handler", () => {
 
     expect(outcome).toBe("advanced");
     expect(service.resume).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves a run that reached its limit before a first draft as it is (#4121)", async () => {
+    const { service, outcome } = await handle({ ...snapshot("budget-exhausted"), artifact: null });
+
+    expect(outcome).toBe("settled");
+    expect(service.resume).not.toHaveBeenCalled();
   });
 
   it("leaves a run the person paused for them to resume", async () => {

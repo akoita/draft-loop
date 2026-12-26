@@ -271,7 +271,7 @@ describe("application plan step", () => {
     const { calls, start } = harness({ maxCostUsd: 0.015 });
     const snapshot = await start();
     expect(calls).toEqual(["plan", "review"]);
-    expect(snapshot.state).toBe("awaiting-approval");
+    expect(snapshot.state).toBe("budget-exhausted");
     expect(snapshot.artifact).toBeNull();
     expect(snapshot.totalCostUsd).toBeCloseTo(0.02);
   });

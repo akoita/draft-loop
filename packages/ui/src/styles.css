@@ -2052,7 +2052,9 @@ input[type="text"].workspace-title-input {
 }
 
 /* The review column steps aside while two runs are compared, and comes back unchanged. */
-.review-column[hidden] {
+.review-column[hidden],
+.review-column > .doc-grid[hidden],
+.review-column > .claims-panel[hidden] {
   display: none;
 }
 
