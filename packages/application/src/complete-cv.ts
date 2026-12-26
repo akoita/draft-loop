@@ -5,6 +5,7 @@ import { extractProtectedValues, supportsProtectedValueInChunks } from "./author
 import { supportsInternationalPhoneClaim } from "./author-telephone-grounding.js";
 import { claimCoverageIssues } from "./claim-coverage.js";
 import { citedPassages, hasUnsupportedEmployerHeaderRange } from "./employer-header-range.js";
+import { rememberedForEvidence } from "./evidence-memo.js";
 import { requiredSectionProposalIssues } from "./required-section-evidence.js";
 import { shortNamesRelated } from "./short-name-relation.js";
 import { unsupportedSingleWordNames } from "./single-word-name-grounding.js";
@@ -44,6 +45,51 @@ function meaningfulTokens(value: string): readonly string[] {
   );
 }
 
+type ProposalSection = AuthorArtifactProposal["sections"][number];
+type ProposalBlock = ProposalSection["blocks"][number];
+
+/** How one claim stands against the passages it cites. */
+function claimStanding(
+  text: string,
+  evidenceChunks: readonly string[],
+): { readonly related: boolean; readonly changesFactualInvariant: boolean } {
+  const evidence = normalized(evidenceChunks.join("\n"));
+  const tokens = meaningfulTokens(text);
+  const phoneSupport = supportsInternationalPhoneClaim(text, evidenceChunks);
+  return {
+    related:
+      phoneSupport ??
+      (tokens.length > 0
+        ? tokens.some((token) => evidence.includes(token))
+        : shortNamesRelated(text, evidenceChunks)),
+    changesFactualInvariant:
+      extractProtectedValues(text).some(
+        (value) => !supportsProtectedValueInChunks(evidenceChunks, value),
+      ) ||
+      hasUnsupportedDateRange(text, evidenceChunks) ||
+      unsupportedSingleWordNames(text, evidenceChunks).length > 0,
+  };
+}
+
+/** Whether a block's own text states a date range the passages it cites do not. */
+function blockRangeStanding(
+  section: Pick<ProposalSection, "kind">,
+  block: ProposalBlock,
+  retrievedEvidence: readonly ScoredEvidenceChunk[],
+): { readonly unsupportedRange: boolean; readonly unsupportedEmployerRange: boolean } {
+  return {
+    unsupportedRange: hasUnsupportedDateRange(
+      block.text,
+      blockCitedChunks(block, retrievedEvidence),
+    ),
+    unsupportedEmployerRange: hasUnsupportedEmployerHeaderRange(
+      section,
+      block,
+      citedPassages(block, retrievedEvidence),
+    ),
+  };
+}
+
 /**
  * Fail closed when a live CV proposal cites no evidence, unrelated evidence,
  * or evidence that changes exact factual invariants such as dates, metrics,
@@ -77,15 +123,16 @@ export function completeCvProposalIssues(
           });
           continue;
         }
-        const evidenceChunks = claim.evidenceChunkIds.map((id) => evidenceById.get(id) ?? "");
-        const evidence = normalized(evidenceChunks.join("\n"));
-        const tokens = meaningfulTokens(claim.text);
-        const phoneSupport = supportsInternationalPhoneClaim(claim.text, evidenceChunks);
-        const related =
-          phoneSupport ??
-          (tokens.length > 0
-            ? tokens.some((token) => evidence.includes(token))
-            : shortNamesRelated(claim.text, evidenceChunks));
+        const { related, changesFactualInvariant } = rememberedForEvidence(
+          retrievedEvidence,
+          "claim-standing",
+          [claim.text, claim.evidenceChunkIds],
+          () =>
+            claimStanding(
+              claim.text,
+              claim.evidenceChunkIds.map((id) => evidenceById.get(id) ?? ""),
+            ),
+        );
         if (!related) {
           issues.push({
             code: "unsupported_claim",
@@ -93,12 +140,6 @@ export function completeCvProposalIssues(
             message: "cited evidence does not support the CV claim",
           });
         }
-        const changesFactualInvariant =
-          extractProtectedValues(claim.text).some(
-            (value) => !supportsProtectedValueInChunks(evidenceChunks, value),
-          ) ||
-          hasUnsupportedDateRange(claim.text, evidenceChunks) ||
-          unsupportedSingleWordNames(claim.text, evidenceChunks).length > 0;
         if (changesFactualInvariant) {
           issues.push({
             code: "factual_invariant_violation",
@@ -110,12 +151,14 @@ export function completeCvProposalIssues(
       const blockPathHasUncoveredText = coverageIssues.some(
         ({ path }) => path[1] === sectionIndex && path[3] === blockIndex,
       );
-      const citedBlockChunks = blockCitedChunks(block, retrievedEvidence);
-      const blockHasUnsupportedRange = hasUnsupportedDateRange(block.text, citedBlockChunks);
-      const blockHasUnsupportedEmployerRange = hasUnsupportedEmployerHeaderRange(
-        section,
-        block,
-        citedPassages(block, retrievedEvidence),
+      const {
+        unsupportedRange: blockHasUnsupportedRange,
+        unsupportedEmployerRange: blockHasUnsupportedEmployerRange,
+      } = rememberedForEvidence(
+        retrievedEvidence,
+        "block-ranges",
+        [section.kind, block.type, block.text, block.claims],
+        () => blockRangeStanding(section, block, retrievedEvidence),
       );
       if (
         issues.length === blockClaimIssuesStart &&
@@ -141,11 +184,17 @@ export function completeCvProposalIssues(
       return (
         section === undefined ||
         block === undefined ||
-        uncoveredTextIntroducesUnsupportedFact(
-          section,
-          block,
+        rememberedForEvidence(
           retrievedEvidence,
-          presentRequiredSectionTitles,
+          "uncovered-text",
+          [section.title, section.kind, block, presentRequiredSectionTitles],
+          () =>
+            uncoveredTextIntroducesUnsupportedFact(
+              section,
+              block,
+              retrievedEvidence,
+              presentRequiredSectionTitles,
+            ),
         )
       );
     })
