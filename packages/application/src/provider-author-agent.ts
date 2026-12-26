@@ -168,7 +168,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
     settled: ReadonlySet<string>,
     fits?: (artifact: DraftArtifact) => boolean,
   ) => {
-    const draft = withOneExperienceSection(withoutRepeatedHeadings(written));
+    const draft = withOneExperienceSection(withoutRepeatedHeadings(written), frame?.roles);
     // Roles first (#3893), so a restored role can receive its accomplishments (#3891).
     const roles =
       frame === undefined
