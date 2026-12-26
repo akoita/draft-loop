@@ -16,7 +16,12 @@ const coreAreasTitles: Readonly<Record<string, string>> = {
   ja: "主な強み",
 };
 
-const withoutOpenEnd = (text: string): string => text.replace(/[\s,;、，；]+$/u, "");
+/** Read back from the end: a pattern anchored there is slow on a long run of spaces. */
+function withoutOpenEnd(text: string): string {
+  let end = text.length;
+  while (end > 0 && /[\s,;、，；]/u.test(text.charAt(end - 1))) end -= 1;
+  return text.slice(0, end);
+}
 
 function sectionTitle(title: string, kind: string, language: string): string {
   if (kind !== "alignment" || title.trim().toLowerCase() !== "core areas") return title;
