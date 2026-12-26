@@ -385,6 +385,11 @@ msgstr "{0, plural, one {Suggéré à partir de # exécution} other {Suggéré �
 msgid "{0, plural, one {The review is done. # requirement of the job has no evidence in your documents: something to prepare for, not a reason to skip this job.} other {The review is done. # requirements of the job have no evidence in your documents: things to prepare for, not reasons to skip this job.}}"
 msgstr "{0, plural, one {La relecture est terminée. # exigence de l’offre n’a aucune preuve dans vos documents : un point à préparer, pas une raison de renoncer à ce poste.} other {La relecture est terminée. # exigences de l’offre n’ont aucune preuve dans vos documents : des points à préparer, pas des raisons de renoncer à ce poste.}}"
 
+#. placeholder {0}: estimate.credits
+#: apps/web/src/credits-model.ts
+msgid "{0, plural, one {This review costs # credit. The price won't go up, and you get the credit back if no draft comes out. Usually done within 35 minutes.} other {This review costs # credits. The price won't go up, and you get the credits back if no draft comes out. Usually done within 35 minutes.}}"
+msgstr "{0, plural, one {Cette relecture coûte # crédit. Le prix n’augmentera pas, et le crédit vous est rendu si aucun brouillon n’est produit. Généralement terminée en moins de 35 minutes.} other {Cette relecture coûte # crédits. Le prix n’augmentera pas, et les crédits vous sont rendus si aucun brouillon n’est produit. Généralement terminée en moins de 35 minutes.}}"
+
 #. placeholder {0}: input.decidedBlocking
 #: packages/ui/src/approval-readiness-next-step.ts
 msgid "{0, plural, one {Your decision on # blocking finding is recorded, but the draft has not changed, so these checks still fail.} other {Your decisions on # blocking findings are recorded, but the draft has not changed, so these checks still fail.}}"
@@ -12808,6 +12813,12 @@ msgstr "Cette relecture a utilisé son budget"
 msgid "This review was interrupted when the previous app session ended. Resume it to continue from the durable step, or stop it without losing history."
 msgstr "Cette relecture a été interrompue à la fin de la session précédente de l’application. Reprenez-la pour continuer depuis la dernière étape enregistrée, ou arrêtez-la sans perdre l’historique."
 
+#. placeholder {0}: dollars(lowUsd)
+#. placeholder {1}: dollars(highUsd)
+#: apps/web/src/credits-model.ts
+msgid "This review will probably cost {0} to {1} at your model providers. This is an estimate, not a price."
+msgstr "Cette relecture coûtera probablement de {0} à {1} chez vos fournisseurs de modèles. C’est une estimation, pas un prix."
+
 #: packages/ui/src/profile-status.ts
 msgid "This reviewed profile is used for new applications."
 msgstr "Ce profil relu est utilisé pour les nouvelles candidatures."
@@ -12844,11 +12855,6 @@ msgstr "Cette exécution demande {0}"
 #: apps/web/src/credits-model.ts
 msgid "This run needs more credits"
 msgstr "Cette exécution demande plus de crédits"
-
-#. placeholder {0}: creditCount(estimate.credits)
-#: apps/web/src/credits-model.ts
-msgid "This run uses {0}."
-msgstr "Cette exécution utilise {0}."
 
 #: packages/ui/src/writer-recall-note.ts
 msgid "This run uses a different critic and number of rounds, so its result may differ."
@@ -13866,6 +13872,10 @@ msgstr "Pourquoi cette priorité"
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Will acknowledge on save"
 msgstr "Prise en compte à l’enregistrement"
+
+#: apps/web/src/credits-model.ts
+msgid "With this much evidence, this review will probably write one draft and check it, with no room for a revision. Choose less expensive models or select less evidence to leave room for one."
+msgstr "Avec autant de documents, cette relecture va probablement rédiger un brouillon et le vérifier, sans place pour une révision. Choisissez des modèles moins chers ou sélectionnez moins de documents pour en laisser une."
 
 #: packages/ui/src/run-switcher.tsx
 msgid "with…"

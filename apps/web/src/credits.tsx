@@ -226,9 +226,11 @@ export function RunEstimatePanel({ state }: { readonly state: EstimateState }) {
       return <p className="muted">{state.message}</p>;
     case "ready": {
       const notes = estimateNotes(state.estimate);
+      const line = estimateLine(state.estimate);
+      if (line === null && notes.length === 0) return null;
       return (
         <div className="estimate">
-          <p className="muted">{estimateLine(state.estimate)}</p>
+          {line === null ? null : <p className="muted">{line}</p>}
           {notes.map((note) => (
             <p key={note} className="notice">
               {note}

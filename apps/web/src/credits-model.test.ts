@@ -97,10 +97,32 @@ describe("credit balance", () => {
 });
 
 describe("run estimate", () => {
-  it("states the credits the run uses", () => {
-    expect(estimateLine(syntheticEstimate)).toBe("This run uses 2 credits.");
-    expect(estimateLine({ ...syntheticEstimate, credits: 1 })).toBe("This run uses 1 credit.");
+  it("promises a fixed price and the refund", () => {
+    expect(estimateLine(syntheticEstimate)).toContain(
+      "This review costs 2 credits. The price won't",
+    );
+    expect(estimateLine({ ...syntheticEstimate, credits: 1 })).toBe(
+      "This review costs 1 credit. The price won't go up, and you get the credit back if no draft comes out. Usually done within 35 minutes.",
+    );
     expect(estimateNotes(syntheticEstimate)).toEqual([]);
+  });
+
+  it("gives a dollar range, never credits, where nothing is metered (#4144)", () => {
+    const { plan: _plan, balance: _balance, ...owner } = syntheticEstimate;
+    const forecast = { revisionLikely: true, lowUsd: 0.9, highUsd: 2.456 };
+    expect(estimateLine({ ...owner, forecast })).toBe(
+      "This review will probably cost US$0.90 to US$2.46 at your model providers. This is an estimate, not a price.",
+    );
+    expect(estimateLine(owner)).toBeNull();
+  });
+
+  it("warns when the limit probably leaves no room for a revision", () => {
+    const forecast = { revisionLikely: false };
+    expect(estimateNotes({ ...syntheticEstimate, forecast })).toEqual([
+      expect.stringContaining("no room for a revision"),
+    ]);
+    // One round was asked for, so nothing is missing.
+    expect(estimateNotes({ ...syntheticEstimate, maxRounds: 1, forecast })).toEqual([]);
   });
 
   it("notes the recorded evaluation of a writer below the recall bar (#3388)", () => {

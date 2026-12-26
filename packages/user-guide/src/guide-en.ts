@@ -154,7 +154,8 @@ export const englishHelpGuide: HelpGuide = {
       title: "Plans and credits",
       paragraphs: [
         "Your plan sets what you can use. Credits and consent shows your plan, its limits and your credit balance.",
-        "Before a run starts, Redakloop shows the credits it will reserve; a started run counts at once. A run that leaves no draft is refunded. Where the service sells them, Buy credits lists the credit packs.",
+        "Before a review starts, Redakloop shows its price in credits. That price never goes up, and you get the credits back if no draft comes out. If the review has a lot of evidence to read, a note may say it probably has no room for a revision.",
+        "When a checked draft has no revision left, Ask for another version can offer one more round, with its price on the button. Where the service sells them, Buy credits lists the credit packs.",
       ],
       keywords: ["price", "cost", "pay", "buy", "billing", "plan", "limit", "free", "refund"],
     },

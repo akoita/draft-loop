@@ -29,6 +29,8 @@ export type RunPricing =
       readonly authorModelId: string;
       readonly criticModelId: string;
       readonly estimate: RunCreditEstimate;
+      /** The pair that applies to the run; absent when the workspace's models do. */
+      readonly modelProfiles?: ModelProfileReferences;
     }
   | { readonly status: "tier_unknown"; readonly role: "author" | "critic" };
 
@@ -67,6 +69,7 @@ export async function priceRun(
     criticTier: tiers.criticTier,
     authorModelId: modelId("author"),
     criticModelId: modelId("critic"),
+    ...(modelProfiles === undefined ? {} : { modelProfiles }),
     estimate: estimateRunCredits({
       authorTier: tiers.authorTier,
       criticTier: tiers.criticTier,

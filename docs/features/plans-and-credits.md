@@ -12,7 +12,8 @@ page is for an operator assigning plans and a developer adding a limit.
 ## Where it runs
 
 The hosted service in sign-in mode only. A self-hosted server signs in with the
-owner token, has no organisation and answers `404` on these routes.
+owner token, has no organisation and answers `404` on these routes. Its Start
+dialog shows a probable cost range in US dollars instead of credits.
 
 ## How to use it
 
@@ -20,8 +21,11 @@ owner token, has no organisation and answers `404` on these routes.
 - A **member** reads the plan, its limits and the credit balance under
   **Credits and consent**. The screen warns once most of the period's
   allowance is used.
-- Before a run starts, the Start dialog shows the credits it will reserve, priced
-  for the exact models the start names. A started run counts at once.
+- Before a run starts, the Start dialog shows its fixed price, for the exact
+  models the start names. The price never goes up. A started run counts at once.
+- The dialog also warns when the run's cost limit probably pays for one draft and
+  its check, with no revision. It compares the limit with a forecast made from the
+  evidence the run would send. The warning blocks nothing.
 - One credit covers a run of up to two rounds. A premium model, or a high
   reasoning level chosen beyond what the model's own profiles use, doubles it. A
   preset's own level is included, so a Balanced run costs one credit.

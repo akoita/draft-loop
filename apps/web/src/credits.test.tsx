@@ -75,7 +75,7 @@ describe("run estimate", () => {
     const html = renderToStaticMarkup(
       <RunEstimatePanel state={{ kind: "ready", estimate: syntheticEstimate }} />,
     );
-    expect(html).toContain("This run uses 2 credits.");
+    expect(html).toContain("This review costs 2 credits.");
     expect(html).not.toContain("notice");
   });
 
@@ -112,7 +112,7 @@ describe("run estimate", () => {
         }}
       />,
     );
-    expect(html).toContain("This run uses 2 credits.");
+    expect(html).toContain("This review costs 2 credits.");
     expect(html).toContain("Your plan does not include premium models for the critic.");
   });
 
