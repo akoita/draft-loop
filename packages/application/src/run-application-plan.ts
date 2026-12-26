@@ -1,10 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type {
-  ApplicationPlanner,
-  AuthorAgent,
-  CriticAgent,
-  RunTracer,
-} from "@draft-loop/orchestrator";
+import type { ApplicationPlanner, AuthorAgent, CriticAgent } from "@draft-loop/orchestrator";
 import {
   type ApplicationPlan,
   type ApplicationPlanReview,
@@ -25,6 +20,7 @@ import type { RoleFrame } from "./role-frame.js";
 import type { RecordAuthorInput } from "./run-author-input.js";
 import type { RecordCallEvidence } from "./run-call-evidence.js";
 import type { RunCvSelectionHook } from "./run-cv-selection.js";
+import type { RunPhaseTracer } from "./run-phase-spans.js";
 import type { RequirementEvidenceGradeHook } from "./run-requirement-evidence-grade.js";
 
 export const applicationPlanEventType = "run.application-plan";
@@ -54,7 +50,7 @@ export interface RunRecorders {
   /** Absent turns the plan step off for the run. */
   readonly recordApplicationPlan?: (runId: string, state: ApplicationPlanState) => Promise<void>;
   /** Receives the run's content-free spans; absent records none. */
-  readonly tracer?: RunTracer;
+  readonly tracer?: RunPhaseTracer;
   /** Grades the run's requirement-evidence map on the critic step (#2996); absent grades none. */
   readonly evidenceGrade?: RequirementEvidenceGradeHook;
   /** The map's candidates per requirement for the writer's plan (#2983); absent uses words. */
@@ -75,7 +71,7 @@ export function runRecorders(
   workspaceId: string,
   recordAuthorInput: RecordAuthorInput,
   applicationPlan: boolean | undefined,
-  tracer?: RunTracer,
+  tracer?: RunPhaseTracer,
 ): RunRecorders {
   return {
     recordAuthorInput,
