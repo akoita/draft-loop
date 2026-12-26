@@ -5860,6 +5860,10 @@ msgstr "Problèmes par gravité et état"
 msgid "Issues checked"
 msgstr "Problèmes vérifiés"
 
+#: apps/web/src/repository-facts.tsx
+msgid "It checks them for new work once a day and reads what is new at most once a week."
+msgstr "Il vérifie une fois par jour s’il y a du nouveau et lit ce qui est nouveau une fois par semaine au plus."
+
 #: packages/ui/src/finding-decision-state.tsx
 msgid "It does not block approval."
 msgstr "Il ne bloque pas l’approbation."
@@ -7038,6 +7042,19 @@ msgstr "Les nouvelles exécutions utilisent :"
 #: packages/ui/src/knowledge.tsx
 msgid "New store folder name"
 msgstr "Nom du dossier du nouveau stockage"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "New work found. It will be read at the next daily check"
+msgstr "Du nouveau a été trouvé. Il sera lu à la prochaine vérification quotidienne"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "New work found. It will be read next month"
+msgstr "Du nouveau a été trouvé. Il sera lu le mois prochain"
+
+#. placeholder {0}: day(new Date(due).toISOString())
+#: apps/web/src/repository-facts-model.ts
+msgid "New work found. It will be read on {0}, or now if you ask"
+msgstr "Du nouveau a été trouvé. Il sera lu le {0}, ou maintenant si vous le demandez"
 
 #: packages/ui/src/run-stage-track.tsx
 msgid "next"

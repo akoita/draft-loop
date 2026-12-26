@@ -170,6 +170,35 @@ describe("reading a public GitHub repository (#4200)", () => {
     ]);
   });
 
+  it("reads only what came after an earlier read, comparing file hashes, never contents", async () => {
+    const old = "b".repeat(40);
+    const { api } = site();
+    const tree = (files: Record<string, string>) => ({
+      tree: Object.entries(files).map(([path, sha]) => ({ type: "blob", path, sha })),
+    });
+    const now = { "README.md": "1", "docs/status.md": "3", "package.json": "1", "src/a.ts": "9" };
+    const later = site({
+      [`${api}/git/trees/${commit}?recursive=1`]: tree(now),
+      [`${api}/git/trees/${old}?recursive=1`]: tree({ ...now, "docs/status.md": "2" }),
+    });
+    const since = { commit: old, at: "2026-04-06T00:00:00.000Z" };
+    const { documents } = await later.reader.read("ada-example/tidemark", { since });
+    expect(documents.map(({ label }) => label)).toEqual([
+      "pull request #7",
+      "pull request #9",
+      "docs/status.md",
+    ]);
+    expect(later.calls.some((url) => url.includes("compare") || url.includes("src/"))).toBe(false);
+
+    // The earlier commit is gone: only the entry pages are read again.
+    const rewritten = site({ [`${api}/git/trees/${commit}?recursive=1`]: tree(now) });
+    const again = await rewritten.reader.read("ada-example/tidemark", { since });
+    expect(again.documents.filter(({ kind }) => kind !== "pull-request")).toMatchObject([
+      { label: "README.md" },
+      { label: "docs/status.md" },
+    ]);
+  });
+
   it("stays within its size limit", async () => {
     const paths = Array.from({ length: 40 }, (_, index) => `docs/features/page-${index}.md`);
     const raw = `https://raw.githubusercontent.com/ada-example/tidemark/${commit}`;

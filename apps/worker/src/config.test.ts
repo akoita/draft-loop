@@ -210,8 +210,18 @@ describe("repository reads (#4201)", () => {
     expect(
       readWorkerConfig({ ...on, DRAFT_LOOP_PAGE_FETCHER_URL: "https://fetcher.example.test" }),
     ).toMatchObject({ pageFetcherUrl: "https://fetcher.example.test" });
+    expect(readWorkerConfig(on).repositoryWatch).toBeUndefined();
+    const watched = { ...on, DRAFT_LOOP_REPOSITORY_WATCH: "on" };
+    expect(readWorkerConfig(watched).repositoryWatch).toEqual({});
+    expect(
+      readWorkerConfig({ ...watched, DRAFT_LOOP_REPOSITORY_FACTS: "off" }).repositoryWatch,
+    ).toBeUndefined();
+    expect(readWorkerConfig({ ...watched, DRAFT_LOOP_TENANT_ID: "owner" })).toMatchObject({
+      repositoryWatch: { ownerTenantId: "owner" },
+    });
     for (const wrong of [
       { DRAFT_LOOP_REPOSITORY_FACTS: "yes" },
+      { DRAFT_LOOP_REPOSITORY_WATCH: "yes" },
       { DRAFT_LOOP_PAGE_FETCHER_URL: "https://user@fetcher.example.test/path" },
     ]) {
       expect(() => readWorkerConfig({ ...on, ...wrong })).toThrow(WorkerConfigError);

@@ -69,6 +69,8 @@ describe("career repository routes (#4200)", () => {
       ],
       maximumEnabled: 10,
       searchedAt: null,
+      monthLimitReached: false,
+      watched: false,
     });
     const put = (payload: object) => app.inject({ method: "PUT", url, headers, payload });
     const post = (path: string, name: string) =>

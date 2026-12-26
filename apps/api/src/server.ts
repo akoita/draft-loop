@@ -99,6 +99,7 @@ const hosted = await openHostedTenants(
   },
   screening,
   config.repositoryFacts ? createGithubReader(publicPageFetcher) : undefined,
+  config.repositoryWatch,
 );
 // Sign-in resolves each member's organisation, the tenant their requests act in, from the directory.
 const directory =

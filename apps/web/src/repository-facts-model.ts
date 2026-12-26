@@ -96,6 +96,29 @@ function outcomeText(outcome: Outcome, added: number): string {
   }
 }
 
+const updateDays = 7;
+
+/** What happens with commits a daily check saw and no read has taken in; nothing without any. */
+export function newWorkText(
+  { enabled, requestedAt, newWorkAt, lastRead }: CareerRepository,
+  {
+    enabled: readingOn,
+    monthLimitReached,
+    watched,
+  }: Pick<CareerRepositories, "enabled" | "monthLimitReached" | "watched">,
+  day: (at: string) => string,
+  now: Date = new Date(),
+): string | undefined {
+  if (!enabled || !readingOn || !watched || requestedAt !== undefined || newWorkAt === undefined) {
+    return undefined;
+  }
+  if (monthLimitReached) return t`New work found. It will be read next month`;
+  const due = Date.parse(lastRead?.at ?? newWorkAt) + updateDays * 24 * 60 * 60 * 1_000;
+  return due > now.getTime()
+    ? t`New work found. It will be read on ${day(new Date(due).toISOString())}, or now if you ask`
+    : t`New work found. It will be read at the next daily check`;
+}
+
 /** One line on where a repository stands. */
 export function repositoryStatusText(
   { enabled, requestedAt, lastRead, facts }: CareerRepository,

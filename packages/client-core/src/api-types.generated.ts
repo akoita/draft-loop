@@ -885,10 +885,13 @@ export interface ApiSchemas {
           readonly profile: string;
         })[];
       };
+      readonly newWorkAt?: string;
       readonly facts: readonly (string)[];
     })[];
     readonly maximumEnabled: number;
     readonly searchedAt: string | null;
+    readonly monthLimitReached: boolean;
+    readonly watched: boolean;
   };
   "CatalogModel": {
     readonly id: string;

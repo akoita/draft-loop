@@ -42,7 +42,8 @@ import {
  * Reading one repository into the career profile, and taking its facts out again (#4201). A read
  * makes at most one model call, and none for a repository without a new commit. What it finds is
  * saved as one source and one new profile version that only adds facts: nothing the profile says
- * is changed. The monthly spend is saved right after the call, before anything else can fail.
+ * is changed, except the commit count an earlier read of the same repository added, which the new
+ * one replaces. A later read takes only what came after the one before. The monthly spend is saved right after the call, before anything else can fail.
  */
 
 type ProfileRecord = CanonicalCandidateProfileVersionRecord;
@@ -116,7 +117,27 @@ function citedKnowledgeBase(record: ProfileRecord): string | undefined {
   return [...counts].sort((left, right) => right[1] - left[1])[0]?.[0];
 }
 
-const spentIn = ({ spend }: CareerRepositoriesSettings, month: string) =>
+const countLabel = "commit counts from GitHub";
+const commitCount = /^Made [\d,]+(?: of [\d,]+)? commits\b/u;
+
+/** The commit count an earlier read added, while the profile still holds it. */
+const heldCount = (record: ProfileRecord, keys: readonly string[] = []) =>
+  record.profile.facts.find(
+    (fact) =>
+      fact.category === "project" &&
+      commitCount.test(fact.value) &&
+      keys.includes(factUsageKey(fact)),
+  );
+
+/** The name an earlier read gave this repository's project, while the profile holds it. */
+const knownName = (record: ProfileRecord, keys: readonly string[] = []): string | undefined =>
+  record.profile.facts.find(
+    (fact) =>
+      fact.category === "project" && fact.field === "name" && keys.includes(factUsageKey(fact)),
+  )?.value;
+
+/** What a workspace's reads cost in a month. */
+export const spentIn = ({ spend }: CareerRepositoriesSettings, month: string) =>
   spend?.month === month ? spend.usd : 0;
 
 class SourceHeldBackError extends Error {
@@ -130,7 +151,8 @@ export async function readRepositoryIntoProfile(
 ): Promise<RepositoryReadResult> {
   const { settings, reader, profile } = dependencies;
   const now = dependencies.now ?? (() => new Date());
-  const month = now().toISOString().slice(0, 7);
+  const startedAt = now().toISOString();
+  const month = startedAt.slice(0, 7);
   const start = await readCareerRepositories(settings, root);
   const entry = start.repositories.find((candidate) => same(candidate.name, name));
   if (entry === undefined || !start.enabled || !entry.enabled) {
@@ -155,17 +177,27 @@ export async function readRepositoryIntoProfile(
     outcome: CareerRepositoryReadOutcome,
     detail: Omit<CareerRepositoryRead, "at" | "outcome"> = {},
     added: readonly PlannedRepositoryFact[] = [],
+    replaced?: string,
   ) => {
     const lastRead: CareerRepositoryRead = { at: now().toISOString(), outcome, ...detail };
     const complete = outcome === "added" || outcome === "nothing-new";
-    await record(({ requestedAt: _, ...held }) => ({
+    await record(({ requestedAt: _, newWorkAt, ...held }) => ({
       ...held,
       lastRead,
-      ...(complete && detail.commit !== undefined ? { readCommit: detail.commit } : {}),
+      // New work stays announced until a read has taken it in.
+      ...(newWorkAt === undefined || complete || outcome === "unchanged" ? {} : { newWorkAt }),
+      ...(complete && detail.commit !== undefined
+        ? { readCommit: detail.commit, readAt: startedAt }
+        : {}),
       ...(added.length === 0
         ? {}
         : {
-            factKeys: [...new Set([...(held.factKeys ?? []), ...added.map((fact) => fact.key)])],
+            factKeys: [
+              ...new Set([
+                ...(held.factKeys ?? []).filter((key) => key !== replaced),
+                ...added.map((fact) => fact.key),
+              ]),
+            ],
           }),
     }));
   };
@@ -196,7 +228,14 @@ export async function readRepositoryIntoProfile(
     if (remaining <= 0) return await ended("month-limit");
     const login =
       start.logins.find((own) => same(own, entry.name.split("/")[0] ?? "")) ?? start.logins[0];
-    const material = await reader.read(entry.name, login === undefined ? {} : { login });
+    const since =
+      entry.readCommit === undefined || entry.readAt === undefined
+        ? undefined
+        : { commit: entry.readCommit, at: entry.readAt };
+    const material = await reader.read(entry.name, {
+      ...(login === undefined ? {} : { login }),
+      ...(since === undefined ? {} : { since }),
+    });
     if (material.repository.fork && entry.origin !== "person") return await ended("fork");
     if (!entry.yours && material.contribution === undefined) return await ended("no-contribution");
 
@@ -236,15 +275,27 @@ export async function readRepositoryIntoProfile(
       ...countedRepositoryFacts(material.contribution, material.repository.url),
       // In someone else's project, only the person's own part belongs in their profile.
     ].filter((fact) => entry.yours || fact.about === "person");
-    const planFor = (latest: ProfileRecord): RepositoryFactPlan =>
-      planRepositoryFacts({
+    const first = entry.readCommit === undefined;
+    const planFor = (latest: ProfileRecord): RepositoryFactPlan => {
+      const count = heldCount(latest, entry.factKeys);
+      const planned = planRepositoryFacts({
         repository: material.repository.name,
-        projectName: found.projectName,
-        facts,
-        profile: latest.profile.facts,
+        // A later read may not see the page that names the project.
+        projectName: knownName(latest, entry.factKeys) ?? found.projectName,
+        // A count the person removed or reworded stays as they left it.
+        facts: facts.filter(
+          ({ source }) => first || count !== undefined || source.label !== countLabel,
+        ),
+        profile: latest.profile.facts.filter((fact) => fact !== count),
         removed,
         checkedOn,
       });
+      // A count that only grew is no news by itself: the profile stays at its version.
+      const news = planned.facts.some(
+        ({ fact }) => fact !== undefined && (first || fact.source.label !== countLabel),
+      );
+      return news ? planned : { ...planned, facts: [] };
+    };
     const detail = (plan: RepositoryFactPlan) => ({
       commit: material.repository.commit,
       documents: material.documents.filter(({ kind }) => kind !== "pull-request").length,
@@ -271,15 +322,20 @@ export async function readRepositoryIntoProfile(
       }),
     );
     if (statement === undefined) throw new SourceHeldBackError("The read's source was held back.");
+    let replaced: string | undefined;
     const save = async (latest: ProfileRecord): Promise<RepositoryFactPlan> => {
       const fresh = latest === before ? plan : planFor(latest);
       if (fresh.facts.length === 0) return fresh;
+      const grown = fresh.facts.some(({ fact }) => fact?.source.label === countLabel)
+        ? heldCount(latest, entry.factKeys)
+        : undefined;
+      replaced = grown === undefined ? undefined : factUsageKey(grown);
       const saved = await profile.save({
         profileId: latest.profile.id,
         expectedVersion: latest.profile.version,
         patch: {
           facts: [
-            ...latest.profile.facts,
+            ...latest.profile.facts.filter((fact) => fact !== grown),
             ...fresh.facts.map((fact) => profileFact(fact, fresh.subjectId, statement)),
           ],
         },
@@ -299,7 +355,7 @@ export async function readRepositoryIntoProfile(
       return save(latest);
     });
     const outcome = saved.facts.length === 0 ? "nothing-new" : "added";
-    await finish(outcome, detail(saved), saved.facts);
+    await finish(outcome, detail(saved), saved.facts, replaced);
     return { outcome, added: saved.facts.length, costUsd, refused: found.refused };
   } catch (error) {
     if (error instanceof GithubReadError) {

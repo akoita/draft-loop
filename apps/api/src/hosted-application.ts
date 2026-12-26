@@ -83,6 +83,8 @@ export interface HostedApplicationParts {
   readonly screening?: ContentScreeningSetup;
   /** Lists public repositories on GitHub (#4200); repository facts are not served without it. */
   readonly repositoryReader?: Pick<GithubReader, "listRepositories">;
+  /** Whether the worker checks those repositories daily for new work (#4213). */
+  readonly repositoryWatch?: boolean;
   /** Queues the repository reads a workspace asked for (#4201). */
   readonly queueRepositoryReads?: (workspaceId: string) => Promise<void>;
 }
@@ -154,6 +156,7 @@ export function composeHostedApplication(
                 careerRepositoryEvidence({ service, intake: knowledgeIntake }, root),
               reader: parts.repositoryReader,
             }),
+            watched: parts.repositoryWatch === true,
             queueReads: parts.queueRepositoryReads ?? (async () => undefined),
             removeFacts: (root, name) =>
               removeRepositoryFacts(
@@ -237,6 +240,7 @@ export async function openHostedTenants(
   },
   screening: ContentScreeningSetup = rulesScreeningSetup(),
   repositoryReader?: HostedApplicationParts["repositoryReader"],
+  repositoryWatch?: boolean,
 ): Promise<HostedTenants> {
   const tenancy = await openPostgresTenancy({
     connectionString: config.databaseUrl,
@@ -279,6 +283,7 @@ export async function openHostedTenants(
             tenantId,
             budgetCeiling,
             ...(repositoryReader === undefined ? {} : { repositoryReader }),
+            ...(repositoryWatch === undefined ? {} : { repositoryWatch }),
             queueRepositoryReads: async (workspaceId) => {
               // Queued, then the worker woken as for a run; a wake failure only delays it.
               const queued = await queue.enqueueRepositoryReads({ tenantId, workspaceId });

@@ -228,8 +228,10 @@ person's choices only.
 - **Repository reads.** Career facts from the public repositories a person
   turned on (#4201, off unless `DRAFT_LOOP_REPOSITORY_FACTS=on`). The job
   carries the tenant and workspace only; which repositories wait is in the
-  workspace's settings. A read makes at most one model call, capped at
-  US$0.25, and none for a repository without a new commit. Its outcome is
+  workspace's settings. A read makes a few model calls, together capped
+  at US$0.25, and none for a repository without a new commit. With
+  `DRAFT_LOOP_REPOSITORY_WATCH=on`, a worker start also checks each workspace
+  once a day for new commits and queues the reads that are due (#4213). Its outcome is
   saved with the repository, so a failure is shown and never paid for twice
   ([how it works](../features/repository-facts.md)).
 - **Derivation routes.** `/v1/workspaces/:id/profiles/:profileId/derivation`
