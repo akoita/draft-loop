@@ -106,6 +106,45 @@ describe("a claim cited to the wrong passage", () => {
   });
 });
 
+describe("a cut claim that ended its sentence (#4168)", () => {
+  const first = "Built the billing service in TypeScript";
+  const next = "Added a Playwright suite run in CI";
+
+  it.each([
+    ["a full stop", `${first}, saved Globex 40 percent. ${next}.`, `${first}. ${next}.`],
+    ["a question mark", `${first}, saved Globex 40 percent? ${next}.`, `${first}? ${next}.`],
+    ["a semicolon", `${first}, saved Globex 40 percent; ${next}.`, `${first}, ${next}.`],
+    ["a comma", `${first}, saved Globex 40 percent, ${next}.`, `${first}, ${next}.`],
+  ])("joins what it leaves after %s", (_, text, expected) => {
+    const { blocks } = experienceOf(
+      proposal([
+        line(text, [
+          [first, "work"],
+          ["saved Globex 40 percent", "work"],
+          [next, "work"],
+        ]),
+      ]),
+    );
+
+    expect(blocks.map((block) => block.text)).toEqual([expected]);
+  });
+
+  it("keeps the sentence end after two cuts in a row", () => {
+    const { blocks } = experienceOf(
+      proposal([
+        line(`${first}, saved Globex 40 percent, hired Initech. ${next}.`, [
+          [first, "work"],
+          ["saved Globex 40 percent", "work"],
+          ["hired Initech", "work"],
+          [next, "work"],
+        ]),
+      ]),
+    );
+
+    expect(blocks.map((block) => block.text)).toEqual([`${first}. ${next}.`]);
+  });
+});
+
 describe("a shortened line", () => {
   it("keeps the writer's order and punctuation whatever the order of its claims", () => {
     const { blocks } = experienceOf(
