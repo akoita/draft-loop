@@ -2,6 +2,7 @@ import type { ScoredEvidenceChunk } from "@draft-loop/domain";
 import type { AuthorArtifactProposal } from "@draft-loop/schemas";
 
 import { extractProtectedValues, supportsProtectedValue } from "./author-grounding.js";
+import { rememberedForEvidence } from "./evidence-memo.js";
 import {
   supportsSingleWordName,
   unsupportedSingleWordNames,
@@ -10,7 +11,7 @@ import {
 function completedEvidenceChunkIds(
   claim: AuthorArtifactProposal["sections"][number]["blocks"][number]["claims"][number],
   retrievedEvidence: readonly ScoredEvidenceChunk[],
-): string[] | null {
+): readonly string[] | null {
   if (!claim.substantive) return null;
 
   const protectedValues = extractProtectedValues(claim.text);
@@ -61,10 +62,15 @@ export function completeAuthorEvidenceCitations(
     const blocks = section.blocks.map((block) => {
       let blockChanged = false;
       const claims = block.claims.map((claim) => {
-        const evidenceChunkIds = completedEvidenceChunkIds(claim, retrievedEvidence);
+        const evidenceChunkIds = rememberedForEvidence(
+          retrievedEvidence,
+          "completed-citations",
+          [claim.substantive, claim.text, claim.evidenceChunkIds],
+          () => completedEvidenceChunkIds(claim, retrievedEvidence),
+        );
         if (evidenceChunkIds === null) return claim;
         blockChanged = true;
-        return { ...claim, evidenceChunkIds };
+        return { ...claim, evidenceChunkIds: [...evidenceChunkIds] };
       });
       if (!blockChanged) return block;
       sectionChanged = true;

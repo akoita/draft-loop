@@ -5,6 +5,7 @@ import {
   parseLeadingMarkdownHeading,
 } from "./candidate-knowledge-heading.js";
 import { isProductionSkillsRecord } from "./candidate-production-skills-evidence.js";
+import { rememberedForEvidence } from "./evidence-memo.js";
 
 const sectionTokenPattern = /[\p{L}\p{N}]+/gu;
 const unavailableSectionTextPattern =
@@ -441,7 +442,9 @@ export function hasRequiredSectionEvidence(
   section: string,
   retrievedEvidence: readonly ScoredEvidenceChunk[],
 ): boolean {
-  return retrievedEvidence.some((chunk) => matchesRequiredSectionEvidence(section, chunk.text));
+  return rememberedForEvidence(retrievedEvidence, "required-section", [section], () =>
+    retrievedEvidence.some((chunk) => matchesRequiredSectionEvidence(section, chunk.text)),
+  );
 }
 
 function matchesRequiredSection(

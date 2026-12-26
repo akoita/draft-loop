@@ -65,7 +65,7 @@ function sectionKeys(artifact: DraftArtifact): readonly string[] {
  * excerpt exactly as `buildAuthorArtifact` writes them. Undefined when a reference matches no
  * chunk of this request, because that claim could then not be grounded again.
  */
-function evidenceChunkIdsOf(
+function readEvidenceChunkIds(
   artifact: DraftArtifact,
   retrievedEvidence: readonly ScoredEvidenceChunk[],
   manifest: ApplyAuthorRevisionPatchInput["evidenceManifest"],
@@ -100,6 +100,32 @@ function evidenceChunkIdsOf(
     }
     idsByClaim.set(claim.id, ids);
   }
+  return idsByClaim;
+}
+
+interface ReadEvidence {
+  readonly retrievedEvidence: readonly ScoredEvidenceChunk[];
+  readonly manifest: ApplyAuthorRevisionPatchInput["evidenceManifest"];
+  readonly idsByClaim: ReadonlyMap<string, readonly string[]> | undefined;
+}
+
+const readByArtifact = new WeakMap<DraftArtifact, ReadEvidence>();
+
+/**
+ * `readEvidenceChunkIds`, read once while one draft is patched again and again: a patch with an
+ * edit that cannot be used tries every edit on its own (#4143).
+ */
+function evidenceChunkIdsOf(
+  artifact: DraftArtifact,
+  retrievedEvidence: readonly ScoredEvidenceChunk[],
+  manifest: ApplyAuthorRevisionPatchInput["evidenceManifest"],
+): ReadonlyMap<string, readonly string[]> | undefined {
+  const read = readByArtifact.get(artifact);
+  if (read?.retrievedEvidence === retrievedEvidence && read.manifest === manifest) {
+    return read.idsByClaim;
+  }
+  const idsByClaim = readEvidenceChunkIds(artifact, retrievedEvidence, manifest);
+  readByArtifact.set(artifact, { retrievedEvidence, manifest, idsByClaim });
   return idsByClaim;
 }
 

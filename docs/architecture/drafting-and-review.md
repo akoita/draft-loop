@@ -1495,6 +1495,10 @@ most of what it should hold (#3417). Any of these triggers it:
   leaves a section empty, or grounding would remove its block. The
   edits that pass are applied together, and the content-free
   `revision-edits-dropped` warning counts the rest.
+- **Repeated checks.** Trying edits and fitting pages checks almost the same draft
+  many times. The answer for an unchanged line is kept in memory for as long as
+  the revision's evidence is (`evidence-memo.ts`), so only changed lines are
+  checked again.
 - **Follow-up patches.** One request answers few findings whatever it is
   asked (#3714). After the first patch applies, the findings still open are
   asked again, 4 per request, against the draft the earlier patches made. At

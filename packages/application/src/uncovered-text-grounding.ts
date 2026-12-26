@@ -4,6 +4,7 @@ import type { AuthorArtifactProposal } from "@draft-loop/schemas";
 import { extractProtectedValues, supportsProtectedValueInChunks } from "./author-grounding.js";
 import { withoutConfiguredNavigationSuffix } from "./author-navigation-grounding.js";
 import { tokens, uncoveredBlockTokens } from "./claim-coverage.js";
+import { rememberedForEvidence } from "./evidence-memo.js";
 import { unsupportedSingleWordNames } from "./single-word-name-grounding.js";
 
 type ProposalSection = AuthorArtifactProposal["sections"][number];
@@ -132,10 +133,13 @@ export function unsupportedDateRanges(
   text: string,
   evidenceChunks: readonly string[],
 ): readonly string[] {
+  const statedRanges = dateRangeMatches(text);
+  // Most lines state no range, and reading every passage for ranges is slow (#4143).
+  if (statedRanges.length === 0) return [];
   const evidenceRanges = evidenceChunks.map((chunk) =>
     dateRangeMatches(chunk).map((match) => match.range),
   );
-  return dateRangeMatches(text)
+  return statedRanges
     .filter(
       ({ range: stated }) =>
         !evidenceRanges.some((ranges) =>
@@ -159,7 +163,12 @@ export function ungroundedUncoveredWords(
   block: ProposalBlock,
   retrievedEvidence: readonly ScoredEvidenceChunk[],
 ): readonly string[] {
-  const evidenceTokens = new Set(retrievedEvidence.flatMap((chunk) => tokens(chunk.text)));
+  const evidenceTokens = rememberedForEvidence(
+    retrievedEvidence,
+    "evidence-words",
+    [],
+    (): ReadonlySet<string> => new Set(retrievedEvidence.flatMap((chunk) => tokens(chunk.text))),
+  );
   return [
     ...new Set(
       uncoveredBlockTokens(section, block).filter(
