@@ -2,6 +2,7 @@ import process from "node:process";
 import { readRunBudgetCeiling } from "@draft-loop/application";
 import { createPinnedUrlFetcher } from "@draft-loop/ingestion";
 import { createGithubReader } from "@draft-loop/ingestion/github-repository";
+import { hostedJobPageFetcher } from "@draft-loop/ingestion/hosted-page-fetcher";
 import { enableParsedRunSnapshotCache } from "@draft-loop/orchestrator";
 import {
   createPostgresTenantDirectory,
@@ -26,7 +27,6 @@ import { readLiveMinutesPerDay } from "./live-voice-allowance.js";
 import { readLocalModels } from "./local-models-config.js";
 import { cloudLoggingOptions, errorFields } from "./logging.js";
 import { readModelCallSwitch } from "./model-call-switch.js";
-import { hostedJobPageFetcher } from "./page-fetcher-client.js";
 import { paymentsFrom, readPaymentsConfig } from "./payments-config.js";
 import { readPreviousIssuers, withPreviousIssuers } from "./previous-issuers.js";
 import { readPublicSite } from "./public-site.js";

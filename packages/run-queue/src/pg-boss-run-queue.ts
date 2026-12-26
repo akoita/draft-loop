@@ -1,6 +1,5 @@
 import pg from "pg";
 import { type ConstructorOptions, PgBoss, type Queue } from "pg-boss";
-
 import {
   type BriefExtractionJob,
   type BriefExtractionState,
@@ -26,6 +25,12 @@ import {
   profileDerivationQueueName,
   profileDerivationQueueSettings,
 } from "./profile-derivation-queue.js";
+import {
+  type RepositoryReadQueue,
+  repositoryReadQueue,
+  repositoryReadQueueName,
+  repositoryReadQueueSettings,
+} from "./repository-read-queue.js";
 import {
   type ResearchQueue,
   researchQueue,
@@ -55,7 +60,8 @@ export interface RunQueue
   extends ProfileDerivationQueue,
     MaterialReviewQueue,
     ResearchQueue,
-    LedgerBuildQueue {
+    LedgerBuildQueue,
+    RepositoryReadQueue {
   /**
    * Queues the run unless a job for it is already waiting. Safe to repeat: a retried request
    * queues nothing new while the first job waits, and a worker skips a run that is already done.
@@ -154,6 +160,7 @@ export async function migrateRunQueue(options: RunQueueOptions): Promise<void> {
       [materialReviewQueueName, materialReviewQueueSettings],
       [researchQueueName, researchQueueSettings],
       [ledgerBuildQueueName, ledgerBuildQueueSettings],
+      [repositoryReadQueueName, repositoryReadQueueSettings],
     ] as const) {
       if ((await boss.getQueue(name)) === null) {
         await boss.createQueue(name, settings);
@@ -231,6 +238,7 @@ export async function openRunQueue(options: RunQueueOptions): Promise<RunQueue> 
     ...materialReviewQueue(boss),
     ...researchQueue(boss),
     ...ledgerBuildQueue(boss),
+    ...repositoryReadQueue(boss),
     close: () => boss.stop({ graceful: false, close: true }),
   };
 }

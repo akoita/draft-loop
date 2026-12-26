@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@draft-loop/application": "workspace:*",
+    "@draft-loop/ingestion": "workspace:*",
     "@draft-loop/mail": "workspace:*",
     "@draft-loop/model-gateway": "workspace:*",
     "@draft-loop/orchestrator": "workspace:*",
@@ -42,7 +43,6 @@
   "devDependencies": {
     "@anthropic-ai/sdk": "1.20.0",
     "@draft-loop/api": "workspace:*",
-    "@draft-loop/ingestion": "workspace:*",
     "@draft-loop/ui": "workspace:*",
     "@draft-loop/web": "workspace:*",
     "@types/pg": "8.23.1",

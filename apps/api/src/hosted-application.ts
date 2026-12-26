@@ -9,7 +9,13 @@ import {
 import { createCareerRepositories } from "@draft-loop/application/career-repositories";
 import { careerRepositoryEvidence } from "@draft-loop/application/career-repository-evidence";
 import { createFactUsageService } from "@draft-loop/application/fact-usage";
+import {
+  hostedKnowledgeLocation,
+  hostedKnowledgeStoreId,
+} from "@draft-loop/application/hosted-knowledge-location";
 import { createPreferenceSuggestions } from "@draft-loop/application/preference-suggestions";
+import { repositoryProfilePorts } from "@draft-loop/application/repository-fact-ports";
+import { removeRepositoryFacts } from "@draft-loop/application/repository-fact-reading";
 import { createWorkJournalService } from "@draft-loop/application/work-journal";
 import { createWritingSamplesService } from "@draft-loop/application/writing-samples";
 import type { GithubReader } from "@draft-loop/ingestion/github-repository";
@@ -46,8 +52,7 @@ import type { ResearchRuns } from "./research-runs.js";
 import type { TenantApplication, TenantApplications } from "./tenant-context.js";
 import { enqueueThenWake, noWake, type WakeWorker } from "./worker-wake.js";
 
-/** The tenant's one candidate knowledge store: knowledge bases belong to the tenant. */
-export const hostedKnowledgeStoreId = "knowledge";
+export { hostedKnowledgeLocation, hostedKnowledgeStoreId };
 
 export interface HostedTenants {
   readonly tenants: TenantApplications;
@@ -78,6 +83,8 @@ export interface HostedApplicationParts {
   readonly screening?: ContentScreeningSetup;
   /** Lists public repositories on GitHub (#4200); repository facts are not served without it. */
   readonly repositoryReader?: Pick<GithubReader, "listRepositories">;
+  /** Queues the repository reads a workspace asked for (#4201). */
+  readonly queueRepositoryReads?: (workspaceId: string) => Promise<void>;
 }
 
 /**
@@ -140,12 +147,28 @@ export function composeHostedApplication(
     ...(parts.repositoryReader === undefined
       ? {}
       : {
-          careerRepositories: createCareerRepositories({
-            settings,
-            evidence: (root) =>
-              careerRepositoryEvidence({ service, intake: knowledgeIntake }, root),
-            reader: parts.repositoryReader,
-          }),
+          careerRepositories: {
+            ...createCareerRepositories({
+              settings,
+              evidence: (root) =>
+                careerRepositoryEvidence({ service, intake: knowledgeIntake }, root),
+              reader: parts.repositoryReader,
+            }),
+            queueReads: parts.queueRepositoryReads ?? (async () => undefined),
+            removeFacts: (root, name) =>
+              removeRepositoryFacts(
+                {
+                  settings,
+                  profile: repositoryProfilePorts({
+                    service,
+                    root,
+                    ledgers: storage.accomplishmentLedgers,
+                  }),
+                },
+                root,
+                name,
+              ),
+          },
         }),
     factSuggestions: storage.factSuggestions,
     writingSamples: createWritingSamplesService(settings),
@@ -163,11 +186,6 @@ export function composeHostedApplication(
       reference: hostedKnowledgeStoreReference(tenantId, hostedKnowledgeStoreId),
     },
   };
-}
-
-/** Where a tenant's knowledge source version's bytes go in the shared bucket. */
-export function hostedKnowledgeLocation(tenantId: string, versionId: string): string {
-  return `tenants/${tenantId}/knowledge/${hostedKnowledgeStoreId}/${versionId}`;
 }
 
 /** The operator's reach into any organisation: its plan, its credit ledger and its keys. */
@@ -261,6 +279,11 @@ export async function openHostedTenants(
             tenantId,
             budgetCeiling,
             ...(repositoryReader === undefined ? {} : { repositoryReader }),
+            queueRepositoryReads: async (workspaceId) => {
+              // Queued, then the worker woken as for a run; a wake failure only delays it.
+              const queued = await queue.enqueueRepositoryReads({ tenantId, workspaceId });
+              if (queued) await worker.wake().catch(worker.onWakeError);
+            },
             enqueueRun: enqueueThenWake(
               (workspaceId, runId) => {
                 const requestId = currentRequestId();

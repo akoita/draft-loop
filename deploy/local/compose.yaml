@@ -169,6 +169,9 @@ services:
     environment:
       <<: *service-environment
       DRAFT_LOOP_WORKER_READY_FILE: /tmp/draft-loop-worker.ready
+      # Reads the public repositories people turned on, through the page fetcher.
+      DRAFT_LOOP_PAGE_FETCHER_URL: http://page-fetcher:8080
+      DRAFT_LOOP_REPOSITORY_FACTS: ${DRAFT_LOOP_REPOSITORY_FACTS:-off}
       # Your own stack, your own keys: the worker may send approved material to the providers.
       DRAFT_LOOP_ALLOW_PROVIDER_DATA: "true"
       # Owner-mode runs carry no consent record, as on the development stack.

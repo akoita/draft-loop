@@ -13,8 +13,8 @@ describe("the evidence a repository search reads (#4200)", () => {
         id: "p",
         version,
         facts: [
-          { category: "contact", value, provenance: [{ quote: "quoted" }] },
-          { category: "project", value: "Tidemark", provenance: [{}] },
+          { category: "contact", field: "github", value, provenance: [{ quote: "quoted" }] },
+          { category: "project", field: "name", value: "Tidemark", provenance: [{}] },
         ],
       },
     });
@@ -45,10 +45,11 @@ describe("the evidence a repository search reads (#4200)", () => {
       },
       "/workspace",
     );
-    expect(found).toEqual({
+    expect(found).toMatchObject({
       contacts: ["github.com/new"],
       texts: ["quoted", "Tidemark", "my notes"],
     });
+    expect([...(found.facts?.values() ?? [])]).toEqual(["Tidemark"]);
     expect(read).toEqual(["3", "1"]);
   });
 });

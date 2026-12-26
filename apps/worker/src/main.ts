@@ -3,9 +3,13 @@ import { writeFile } from "node:fs/promises";
 import process from "node:process";
 import { createFactUsageService } from "@draft-loop/application/fact-usage";
 import { materialReviewPorts } from "@draft-loop/application/material-review-ports";
+import { repositoryFactsModel } from "@draft-loop/application/repository-fact-extraction";
 import { researchFindingsPorts, researchScreen } from "@draft-loop/application/research-ports";
 import { createRunSpanRecorder } from "@draft-loop/application/run-span-recorder";
 import { createWritingSamplesService } from "@draft-loop/application/writing-samples";
+import { createPinnedUrlFetcher } from "@draft-loop/ingestion";
+import { createGithubReader } from "@draft-loop/ingestion/github-repository";
+import { hostedJobPageFetcher } from "@draft-loop/ingestion/hosted-page-fetcher";
 import {
   hostedWorkspaceReference,
   openPostgresTenancy,
@@ -35,6 +39,7 @@ import {
 import { readMailConfig } from "./mail.js";
 import { modelCallLog } from "./model-call-log.js";
 import { runQualityDigest } from "./quality-digest-sweep.js";
+import { hostedRepositoryReads } from "./repository-read-handler.js";
 import { researchSearchFor } from "./research-search-wiring.js";
 import { runReviewShareExpiry } from "./review-share-expiry.js";
 import { routeFields, routeProviderOptions } from "./route-config.js";
@@ -299,6 +304,45 @@ const worker = await startWorker({
     onOutcome: (job, outcome, detail) =>
       console.info(logLine("INFO", "ledger build finished", { ...job, outcome, ...detail })),
   },
+  // The public repositories a person lets Redakloop read for career facts (#4201).
+  ...(config.repositoryFacts === undefined
+    ? {}
+    : {
+        repositories: {
+          dependenciesFor: hostedRepositoryReads({
+            tenancy,
+            blobsFor: blobs.storageFor,
+            serviceFor,
+            workspaceRoot,
+            reader: createGithubReader(
+              config.pageFetcherUrl === undefined
+                ? createPinnedUrlFetcher()
+                : hostedJobPageFetcher({ endpoint: config.pageFetcherUrl }),
+            ),
+            allowProviderData: config.allowProviderData,
+            requireScreening: config.requireScreening,
+            local,
+            modelCallsPaused: modelCallsPaused(process.env),
+            ...(companyConsentFor === undefined
+              ? {}
+              : {
+                  consentFor: (job: WorkspaceJob) =>
+                    companyConsentFor(job, repositoryFactsModel().company),
+                }),
+            onCall: (job, call) =>
+              console.info(logLine("INFO", "repository facts model call", { ...job, ...call })),
+            onError: (job, error) =>
+              console.error(
+                logLine("ERROR", "repository read failed", { ...job, err: errorFields(error) }),
+              ),
+          }),
+          workspaceRoot,
+          recordErased,
+          // Ids, counts, cost and the outcome's word only: never which repository.
+          onRead: (job, result) =>
+            console.info(logLine("INFO", "repository read finished", { ...job, ...result })),
+        },
+      }),
   // A saved cover letter gets one critic pass here once the API queues it (#2525).
   reviews: {
     serviceFor: (job) => serviceFor(job.tenantId),

@@ -34,6 +34,11 @@ import {
   writeProfileDerivationProgress,
 } from "./profile-derivation-queue.js";
 import {
+  type RepositoryReadJob,
+  repositoryReadJobSchema,
+  repositoryReadQueueName,
+} from "./repository-read-queue.js";
+import {
   type ResearchJob,
   type ResearchJobResult,
   researchJobSchema,
@@ -100,6 +105,9 @@ export type ResearchJobHandler = (job: ResearchJob) => Promise<ResearchJobResult
  */
 export type LedgerBuildJobHandler = (job: LedgerBuildJob) => Promise<LedgerBuildJobOutcome>;
 
+/** Makes the reads a workspace asked for; each read records how it ended in the workspace. */
+export type RepositoryReadJobHandler = (job: RepositoryReadJob) => Promise<void>;
+
 /** The queues besides runs a worker takes, each when given its handler. */
 export interface RunWorkerHandlers {
   readonly briefExtraction?: BriefExtractionJobHandler;
@@ -107,6 +115,7 @@ export interface RunWorkerHandlers {
   readonly materialReview?: MaterialReviewJobHandler;
   readonly research?: ResearchJobHandler;
   readonly ledgerBuild?: LedgerBuildJobHandler;
+  readonly repositoryRead?: RepositoryReadJobHandler;
 }
 
 export interface StopRunWorkerOptions {
@@ -167,7 +176,21 @@ export async function startRunWorker(
         }
       },
     );
-    const { briefExtraction, profileDerivation, materialReview, research, ledgerBuild } = handlers;
+    const {
+      briefExtraction,
+      profileDerivation,
+      materialReview,
+      research,
+      ledgerBuild,
+      repositoryRead,
+    } = handlers;
+    if (repositoryRead !== undefined) {
+      await boss.work<RepositoryReadJob>(repositoryReadQueueName, claim, async ([claimed]) => {
+        if (claimed !== undefined) {
+          await repositoryRead(repositoryReadJobSchema.parse(claimed.data));
+        }
+      });
+    }
     if (ledgerBuild !== undefined) {
       await boss.work<LedgerBuildJob>(ledgerBuildQueueName, claim, async ([claimed]) => {
         if (claimed === undefined) return undefined;

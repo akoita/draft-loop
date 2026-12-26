@@ -1,11 +1,15 @@
 import {
   CareerRepositoriesError,
   type CareerRepositoriesService,
+  type CareerRepositoriesView,
 } from "@draft-loop/application/career-repositories";
 import { GithubReadError } from "@draft-loop/ingestion/github-repository";
 import {
   type CareerRepositoriesSettings,
   careerRepositoriesChangeSchema,
+  careerRepositoryMonthlyCapUsd,
+  careerRepositoryNameSchema,
+  careerRepositoryReadCapUsd,
   careerRepositorySchema,
   maximumEnabledCareerRepositories,
 } from "@draft-loop/schemas/career-repositories";
@@ -17,24 +21,40 @@ import { apiError, apiErrorSchema } from "./errors.js";
 
 /**
  * The code repositories a person lets Redakloop read for career facts (#4200). No route here
- * calls a model or reads a repository's contents; a search only lists an account's public
- * repositories.
+ * calls a model or reads a repository's contents: a search only lists an account's public
+ * repositories, and a read is queued for the worker.
  */
 export const careerRepositoriesPath = "/v1/workspaces/:workspaceId/career-repositories";
 export const careerRepositoriesSearchPath = `${careerRepositoriesPath}/search`;
+export const careerRepositoryReadsPath = `${careerRepositoriesPath}/reads`;
+export const careerRepositoryRemovalPath = `${careerRepositoriesPath}/facts-removal`;
+
+/** The list a person manages, with the worker's reads and the undo of what they added (#4201). */
+export interface CareerRepositories extends CareerRepositoriesService {
+  /** Queues the reads asked for in the workspace, for the worker. */
+  readonly queueReads: (workspaceId: string) => Promise<void>;
+  /** Takes a repository's facts out of the profile; resolves to how many left. */
+  readonly removeFacts: (root: string, name: string) => Promise<number>;
+}
 
 export interface CareerRepositoryRoutesOptions {
-  readonly repositories: CareerRepositoriesService;
+  readonly repositories: CareerRepositories;
   readonly workspaceRoot: (workspaceId: string) => string;
 }
 
 const params = z.strictObject({ workspaceId: z.string().min(1) });
+const nameBody = z.strictObject({ name: careerRepositoryNameSchema });
+
+/** What a repository's reads added, in place of the keys that find it again. */
+const repositoryView = careerRepositorySchema
+  .omit({ factKeys: true, readCommit: true })
+  .extend({ facts: z.array(z.string()).describe("The facts its reads added to the profile.") });
 
 const viewSchema = z
   .object({
     enabled: z.boolean().describe("The main switch. Nothing is read while it is off."),
     logins: z.array(z.string()).describe("The person's GitHub accounts, as their evidence says."),
-    repositories: z.array(careerRepositorySchema),
+    repositories: z.array(repositoryView),
     maximumEnabled: z.number().int().describe("How many repositories can be on at once."),
     searchedAt: z
       .string()
@@ -43,10 +63,13 @@ const viewSchema = z
   })
   .meta({ id: "CareerRepositories" });
 
-const view = (settings: CareerRepositoriesSettings) => ({
+const view = ({ settings, facts }: CareerRepositoriesView) => ({
   enabled: settings.enabled,
   logins: settings.logins,
-  repositories: settings.repositories,
+  repositories: settings.repositories.map(({ factKeys: _, readCommit: __, ...entry }) => ({
+    ...entry,
+    facts: [...(facts.get(entry.name) ?? [])],
+  })),
   maximumEnabled: maximumEnabledCareerRepositories,
   searchedAt: settings.searchedAt ?? null,
 });
@@ -59,8 +82,12 @@ export class CareerRepositoriesOffError extends Error {
 const off = async (): Promise<never> => {
   throw new CareerRepositoriesOffError("Reading repositories is not available on this server.");
 };
-export const noCareerRepositories: CareerRepositoriesService = {
+export const noCareerRepositories: CareerRepositories = {
   view: off,
+  describe: off,
+  requestRead: off,
+  queueReads: off,
+  removeFacts: off,
   search: off,
   change: off,
 };
@@ -79,7 +106,11 @@ function refuse(reply: FastifyReply, error: unknown) {
     return reply.code(404).send(apiError("repository_facts_off", error.message));
   }
   if (error instanceof CareerRepositoriesError) {
-    const status = { repository_not_found: 404, too_many_repositories: 409 } as const;
+    const status = {
+      repository_not_found: 404,
+      too_many_repositories: 409,
+      reading_off: 409,
+    } as const;
     const code = error.code === "invalid_repository_address" ? (422 as const) : status[error.code];
     return reply.code(code).send(apiError(error.code, error.message));
   }
@@ -102,6 +133,61 @@ export function registerCareerRepositoryRoutes(
   const app = parent.withTypeProvider<ZodTypeProvider>();
   const { repositories, workspaceRoot } = options;
 
+  /** Wakes the worker when a repository waits to be read. */
+  const queueAsked = async (workspaceId: string, settings: CareerRepositoriesSettings) => {
+    if (settings.repositories.some(({ requestedAt }) => requestedAt !== undefined)) {
+      await repositories.queueReads(workspaceId);
+    }
+  };
+
+  app.post(
+    careerRepositoryReadsPath,
+    {
+      schema: {
+        summary: "Read a code repository for career facts now",
+        description: `Queues one read of a repository that is on. The worker reads its documentation, package files, releases and merged pull requests, never source code, and makes at most one model call, capped at US$${careerRepositoryReadCapUsd} a read and US$${careerRepositoryMonthlyCapUsd} a workspace each month. A repository without a new commit costs nothing. The facts enter the newest career profile by themselves; lastRead says how the read ended. 409 reading_off while the main switch or the repository is off. Only people may call it.`,
+        params,
+        body: nameBody,
+        response: { 200: viewSchema, ...errors },
+      },
+    },
+    async (request, reply) => {
+      const { workspaceId } = request.params;
+      const root = workspaceRoot(workspaceId);
+      try {
+        await queueAsked(workspaceId, await repositories.requestRead(root, request.body.name));
+        return view(await repositories.describe(root));
+      } catch (error) {
+        return refuse(reply, error);
+      }
+    },
+  );
+
+  app.post(
+    careerRepositoryRemovalPath,
+    {
+      schema: {
+        summary: "Remove the facts a code repository added",
+        description:
+          "Takes every fact this repository's reads added out of the career profile, as one new profile version, and remembers them so no later read adds them again. The repository's switch stays as it is. Only people may call it.",
+        params,
+        body: nameBody,
+        response: { 200: viewSchema, ...errors },
+      },
+    },
+    async (request, reply) => {
+      const { workspaceId } = request.params;
+      const root = workspaceRoot(workspaceId);
+      try {
+        const removed = await repositories.removeFacts(root, request.body.name);
+        request.log.info({ workspaceId, removed }, "repository facts removed");
+        return view(await repositories.describe(root));
+      } catch (error) {
+        return refuse(reply, error);
+      }
+    },
+  );
+
   app.get(
     careerRepositoriesPath,
     {
@@ -115,7 +201,7 @@ export function registerCareerRepositoryRoutes(
     },
     async (request, reply) => {
       try {
-        return view(await repositories.view(workspaceRoot(request.params.workspaceId)));
+        return view(await repositories.describe(workspaceRoot(request.params.workspaceId)));
       } catch (error) {
         return refuse(reply, error);
       }
@@ -135,9 +221,10 @@ export function registerCareerRepositoryRoutes(
     },
     async (request, reply) => {
       try {
-        return view(
-          await repositories.change(workspaceRoot(request.params.workspaceId), request.body),
-        );
+        const { workspaceId } = request.params;
+        const root = workspaceRoot(workspaceId);
+        await queueAsked(workspaceId, await repositories.change(root, request.body));
+        return view(await repositories.describe(root));
       } catch (error) {
         return refuse(reply, error);
       }
@@ -167,7 +254,8 @@ export function registerCareerRepositoryRoutes(
           },
           "career repositories searched",
         );
-        return view(found);
+        await queueAsked(workspaceId, found);
+        return view(await repositories.describe(workspaceRoot(workspaceId)));
       } catch (error) {
         return refuse(reply, error);
       }

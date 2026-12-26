@@ -14,7 +14,7 @@ export interface ModelCallPath {
   readonly id: string;
   /** The routes that start it, by method and route pattern. */
   readonly routes: ReadonlyArray<{
-    readonly method: "GET" | "POST";
+    readonly method: "GET" | "POST" | "PUT";
     readonly url: string;
     /** When only some bodies call a model, which ones do. */
     readonly counts?: (body: unknown) => boolean;
@@ -119,6 +119,25 @@ export const modelCallPaths: ReadonlyArray<ModelCallPath> = [
     costCap: `One call per pass, bounded by ${outputTokens}; each pass also stops at US$0.25.`,
     killSwitch: "A plan override of modelCallsPerDay for one organisation.",
     reaches: ["apps/api/src/project-name-routes.ts"],
+  },
+  {
+    id: "repository-facts",
+    // Turning a repository on, or finding a new one, asks for its first read by itself.
+    routes: [
+      { method: "PUT", url: `${workspace}/career-repositories` },
+      { method: "POST", url: `${workspace}/career-repositories/search` },
+      { method: "POST", url: `${workspace}/career-repositories/reads` },
+    ],
+    whilePaused: "skipped",
+    limit:
+      "At most ten repositories on, and one call per repository and new commit (career-repositories.ts).",
+    costCap:
+      "US$0.25 a read and US$1 a workspace each month, checked before the call (repository-fact-reading.ts).",
+    killSwitch: "DRAFT_LOOP_REPOSITORY_FACTS=off, or the person's own switch.",
+    reaches: [
+      "apps/api/src/career-repository-routes.ts",
+      "apps/worker/src/repository-read-handler.ts",
+    ],
   },
   {
     id: "career-interview",
