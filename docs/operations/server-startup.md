@@ -74,6 +74,29 @@ The Bun 1.5 AOT spike measured the same services at 16 ms, 35 ms and 223 ms,
 holding 29 MB, 34 MB and 112 MB
 ([#3958](https://github.com/akoita/draft-loop/issues/3958)).
 
+### Production after the Bun switch
+
+Production moved to Bun on 2026-12-19 (server-v0.26.179). Cloud Run's system
+logs give each instance's start: from "Starting new instance" to its startup
+probe passing, image pull included. Keycloak did not change and serves as the
+control.
+
+| Service | Node (2026-12-12 to 12-19), median / p95 | Bun (2026-12-19 to 12-26), median / p95 | Starts (Node / Bun) |
+| --- | --- | --- | --- |
+| API | 10.6 s / 14.7 s | 4.6 s / 4.7 s | 72 / 12 |
+| MCP server | 4.1 s / 6.1 s | 2.0 s / 2.1 s | 144 / 80 |
+| Page fetcher | 3.7 s / 5.0 s | 2.5 s / 4.4 s | 20 / 6 |
+| Keycloak (control) | 17.7 s / 18.2 s | 17.7 s / 17.9 s | 94 / 7 |
+
+Warm API request latency per route did not regress. Two examples:
+`GET /v1/workspaces/:id/activity` 174 → 169 ms median, and
+`GET /v1/workspaces` 93 → 17 ms. The worker runs as a job with no probe, and
+memory is not in the logs; read both from Cloud Monitoring.
+
+To repeat the reading, run the iac "Read logs" workflow on prod with
+`logName:"varlog%2Fsystem" AND (textPayload:"Starting new instance" OR textPayload:"STARTUP")`
+and pair each start with the next probe line.
+
 ## Roll back a Bun image
 
 Every server image runs on Bun by default (#3955). To take one service back to
