@@ -279,7 +279,7 @@ describe("starting a run in sign-in mode", () => {
     // Standard on both sides: base 1, three rounds span two blocks.
     expect(reserved).toMatchObject({
       credits: 2,
-      estimateVersion: 2,
+      estimateVersion: 3,
       caps: { maxConcurrent: null, maxPerDay: null },
     });
     expect(reserved.runId).toMatch(/^run-\d+-[0-9a-f]{8}$/u);
@@ -307,7 +307,7 @@ describe("starting a run in sign-in mode", () => {
     expect(reserve.mock.calls[0]?.[0].credits).toBe(4);
   });
 
-  it("prices a high reasoning level like a premium model and records rule v2", async () => {
+  it("prices a high reasoning level like a premium model and records rule v3", async () => {
     const server = await api();
     const standardPair = {
       author: { id: "standard-anthropic-author", version: 1, effort: "high" },
@@ -316,7 +316,20 @@ describe("starting a run in sign-in mode", () => {
 
     expect((await startRun(server, { body: { modelProfiles: standardPair } })).status).toBe(201);
 
-    expect(reserve.mock.calls[0]?.[0]).toMatchObject({ credits: 4, estimateVersion: 2 });
+    expect(reserve.mock.calls[0]?.[0]).toMatchObject({ credits: 4, estimateVersion: 3 });
+  });
+
+  it("reserves the base price for the Balanced preset's own high reasoning (#4136)", async () => {
+    scenario.entitlements = resolveEntitlements("internal");
+    const server = await api();
+    const balanced = {
+      author: { id: "economy-anthropic-author", version: 6 },
+      critic: { id: "balanced-openai-critic", version: 1 },
+    };
+
+    expect((await startRun(server, { body: { modelProfiles: balanced } })).status).toBe(201);
+
+    expect(reserve.mock.calls[0]?.[0]).toMatchObject({ credits: 2, estimateVersion: 3 });
   });
 
   it("prices an application's own pair, whatever the request names", async () => {

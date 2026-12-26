@@ -43,16 +43,42 @@ export async function readCredits(client: ApiClient): Promise<CreditsState> {
   }
 }
 
+interface EstimateProfile {
+  readonly id: string;
+  readonly version?: number | undefined;
+  readonly effort?: string | undefined;
+}
+
+/** The pair the start will name; without both sides the server prices the saved models. */
+export interface EstimatePair {
+  readonly author?: EstimateProfile | undefined;
+  readonly critic?: EstimateProfile | undefined;
+}
+
+/** A profile as the estimate route reads it: `id@version`, then `:level` when one is chosen. */
+export function profileQuery(profile: EstimateProfile | undefined): string | undefined {
+  if (profile?.version === undefined) return undefined;
+  const { id, version, effort } = profile;
+  return `${id}@${version}${effort === undefined ? "" : `:${effort}`}`;
+}
+
 /** Reads the estimate of the run the next start would make. */
 export async function readEstimate(
   client: ApiClient,
   workspaceId: string,
   applicationId: string | undefined,
+  pair?: EstimatePair,
 ): Promise<EstimateState> {
+  const author = profileQuery(pair?.author);
+  const critic = profileQuery(pair?.critic);
+  const query = {
+    ...(applicationId === undefined ? {} : { applicationId }),
+    ...(author === undefined || critic === undefined ? {} : { author, critic }),
+  };
   try {
     const estimate = await client.call("GET /v1/workspaces/{workspaceId}/runs/estimate", {
       path: { workspaceId },
-      ...(applicationId === undefined ? {} : { query: { applicationId } }),
+      ...(Object.keys(query).length === 0 ? {} : { query }),
     });
     return { kind: "ready", estimate };
   } catch (error) {

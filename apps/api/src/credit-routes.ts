@@ -1,4 +1,5 @@
-import type { ApplicationService } from "@draft-loop/application";
+import type { ApplicationService, ModelProfileReferences } from "@draft-loop/application";
+import { choosableModelProfileEfforts } from "@draft-loop/application/model-profile-catalog";
 import type { RunCreditEstimateInput } from "@draft-loop/application/run-credit-estimate";
 import { type WriterRecallNote, writerRecallNote } from "@draft-loop/domain/writer-recall-record";
 import { creditPackIds, planCatalog, resolveEntitlements } from "@draft-loop/schemas/entitlements";
@@ -87,13 +88,45 @@ const memberCreditsSchema = z
   })
   .meta({ id: "MemberCredits" });
 
+/** A model profile as `id@version`, or `id@version:level` for a chosen reasoning level. */
+const profileQuery = z
+  .string()
+  .regex(
+    new RegExp(
+      `^[A-Za-z0-9][A-Za-z0-9._-]{0,127}@[1-9][0-9]{0,5}(:(${choosableModelProfileEfforts.join("|")}))?$`,
+      "u",
+    ),
+    "must be id@version or id@version:level",
+  )
+  .optional();
+
+/** Reads a reference the pattern above has accepted. */
+function profileReference(text: string): ModelProfileReferences["author"] {
+  const [id = "", rest = ""] = text.split("@");
+  const [version, level] = rest.split(":");
+  const effort = choosableModelProfileEfforts.find((choice) => choice === level);
+  return { id, version: Number(version), ...(effort === undefined ? {} : { effort }) };
+}
+
 const estimateQuery = z.strictObject({
   applicationId: z
     .string()
     .regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u, "must be a safe identifier")
     .optional()
     .describe("Price a run on this application, whose own model pair applies."),
+  author: profileQuery.describe("The author profile the start will name, with `critic`."),
+  critic: profileQuery.describe("The critic profile the start will name, with `author`."),
 });
+
+/** The pair a start would name; both sides or neither, since a start names both. */
+function namedPair({
+  author,
+  critic,
+}: z.infer<typeof estimateQuery>): ModelProfileReferences | undefined {
+  return author === undefined || critic === undefined
+    ? undefined
+    : { author: profileReference(author), critic: profileReference(critic) };
+}
 
 const estimateParams = z.strictObject({
   workspaceId: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u, "must be a safe identifier"),
@@ -308,7 +341,7 @@ export function registerRunEstimateRoute(
       schema: {
         summary: "Estimate the credits a run on the workspace's settings would reserve",
         description:
-          "Prices the workspace as it is now, the way starting a run does: the application's own model pair when `applicationId` names one with a pair, otherwise the workspace's configured models, at its round limit. Refuses nothing. In sign-in mode a member also gets `plan` (whether the plan allows the tiers, with the code and the role and tier the run start would refuse with), `runsToday` (the day's started runs against the plan's daily limit, and when it resets) and `balance` (whether `remaining` covers the estimate). A model whose tier cannot be determined cannot be priced and answers 422 `model_tier_unknown`.",
+          "Prices the workspace as it is now, the way starting a run does: the application's own model pair when `applicationId` names one with a pair, then the pair `author` and `critic` name, otherwise the workspace's configured models, at its round limit. Refuses nothing. In sign-in mode a member also gets `plan` (whether the plan allows the tiers, with the code and the role and tier the run start would refuse with), `runsToday` (the day's started runs against the plan's daily limit, and when it resets) and `balance` (whether `remaining` covers the estimate). A model whose tier cannot be determined cannot be priced and answers 422 `model_tier_unknown`.",
         params: estimateParams,
         querystring: estimateQuery,
         response: { 200: runEstimateSchema, 404: apiErrorSchema, 422: apiErrorSchema },
@@ -321,6 +354,7 @@ export function registerRunEstimateRoute(
         root,
         workspace,
         applicationId: request.query.applicationId,
+        modelProfiles: namedPair(request.query),
       });
       if (pricing.status === "tier_unknown") {
         throw new EntitlementRefusedError({ code: "model_tier_unknown", role: pricing.role });

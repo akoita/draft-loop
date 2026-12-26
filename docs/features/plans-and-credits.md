@@ -20,8 +20,11 @@ owner token, has no organisation and answers `404` on these routes.
 - A **member** reads the plan, its limits and the credit balance under
   **Credits and consent**. The screen warns once most of the period's
   allowance is used.
-- Before a run starts, Redakloop estimates the credits it would reserve; a
-  started run counts at once.
+- Before a run starts, the Start dialog shows the credits it will reserve, priced
+  for the exact models the start names. A started run counts at once.
+- One credit covers a run of up to two rounds. A premium model, or a high
+  reasoning level chosen beyond what the model's own profiles use, doubles it. A
+  preset's own level is included, so a Balanced run costs one credit.
 - Once the day's runs are used, the Start dialog says so, gives the local time
   the limit resets (UTC midnight) and keeps Start disabled.
 

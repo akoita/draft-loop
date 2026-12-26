@@ -12,11 +12,11 @@ import {
 const tiers: readonly ModelProfileTier[] = ["economy", "standard", "premium"];
 
 describe("estimateRunCredits", () => {
-  it("is version 2", () => {
-    expect(runCreditEstimateVersion).toBe(2);
+  it("is version 3", () => {
+    expect(runCreditEstimateVersion).toBe(3);
     expect(
       estimateRunCredits({ authorTier: "economy", criticTier: "economy", maxRounds: 1 }).version,
-    ).toBe(2);
+    ).toBe(3);
   });
 
   it.each([
@@ -167,15 +167,13 @@ describe("resolveRunCreditTiers", () => {
       status: "known",
       authorTier: "premium",
       criticTier: "premium",
-      authorEffort: "high",
-      criticEffort: "medium",
     });
     if (result.status === "known") {
       expect(estimateRunCredits({ ...result, maxRounds: 3 }).credits).toBe(4);
     }
   });
 
-  it("reads each named profile's level: the chosen one, else its own", () => {
+  it("reads only a level chosen beyond the model's own defaults", () => {
     const result = resolveRunCreditTiers({
       modelProfiles: {
         author: { id: "economy-anthropic-author", version: 1, effort: "xhigh" },
@@ -187,10 +185,39 @@ describe("resolveRunCreditTiers", () => {
       authorTier: "economy",
       criticTier: "economy",
       authorEffort: "xhigh",
-      criticEffort: "low",
     });
     if (result.status === "known") {
       expect(estimateRunCredits({ ...result, maxRounds: 2 }).credits).toBe(2);
+    }
+  });
+
+  it("prices every preset at its tier, whatever level its writer runs at (#4136)", () => {
+    for (const presetId of ["economy", "balanced", "standard", "balanced-anthropic"] as const) {
+      const { author, critic } = getModelProfilePreset(presetId);
+      const tiers = resolveRunCreditTiers({ modelProfiles: { author, critic } });
+      expect(tiers.status).toBe("known");
+      if (tiers.status === "known") {
+        expect(estimateRunCredits({ ...tiers, maxRounds: 2 }).credits).toBe(1);
+      }
+    }
+  });
+
+  it("prices two versions of a writer that run alike the same (#4136)", () => {
+    const critic = { id: "balanced-openai-critic", version: 1 };
+    for (const [version, effort, credits] of [
+      [6, undefined, 1],
+      [6, "high", 1],
+      [3, "high", 1],
+      [6, "xhigh", 2],
+    ] as const) {
+      const author = {
+        id: "economy-anthropic-author",
+        version,
+        ...(effort === undefined ? {} : { effort }),
+      };
+      const tiers = resolveRunCreditTiers({ modelProfiles: { author, critic } });
+      if (tiers.status !== "known") throw new Error("the pair has a tier");
+      expect(estimateRunCredits({ ...tiers, maxRounds: 2 }).credits).toBe(credits);
     }
   });
 

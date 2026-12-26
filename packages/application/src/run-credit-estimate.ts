@@ -1,14 +1,19 @@
 import type { AgentRole } from "@draft-loop/domain";
-import type { ModelProfileEffort, ModelProfileTier } from "@draft-loop/domain/model-profile";
+import type {
+  ModelProfile,
+  ModelProfileEffort,
+  ModelProfileTier,
+} from "@draft-loop/domain/model-profile";
 import type { ModelProfileReferences } from "./model-profile-selection.js";
 import { defaultModelProfileRegistry, type ModelProfileRegistry } from "./model-profiles.js";
 
 /**
- * Credit estimate rule v2 (ADR 0011 D13): v1 priced by tier alone; v2 also doubles the base for a
- * high reasoning level. A reservation records this number so it stays attributable to the rule
+ * Credit estimate rule v3 (ADR 0011 D13): v1 priced by tier alone; v2 also doubled the base for a
+ * high reasoning level; v3 no longer doubles it for a level a model's own profile runs at by
+ * default, so a preset costs its tier's price (#4136). A reservation records this number so it stays attributable to the rule
  * that priced it when the rule changes.
  */
-export const runCreditEstimateVersion = 2;
+export const runCreditEstimateVersion = 3;
 
 /** The reasoning levels that cost as much as a premium model. */
 const highReasoningEfforts: readonly ModelProfileEffort[] = ["high", "xhigh", "max"];
@@ -19,7 +24,10 @@ const roundsPerBlock = 2;
 export interface RunCreditEstimateInput {
   readonly authorTier: ModelProfileTier;
   readonly criticTier: ModelProfileTier;
-  /** The level each role runs at, when known; a missing level counts as not high. */
+  /**
+   * The level chosen for each role above what its model's profiles run at by default; a missing
+   * level is included in the base price.
+   */
   readonly authorEffort?: ModelProfileEffort | undefined;
   readonly criticEffort?: ModelProfileEffort | undefined;
   /** The run's round limit: a positive integer. */
@@ -30,7 +38,7 @@ export interface RunCreditEstimateInput {
 export interface RunCreditEstimateBasis {
   /**
    * 1 credit for an economy or standard pair, 2 when the author or critic is premium or runs at
-   * a high, extra high or max reasoning level.
+   * a high, extra high or max reasoning level its profiles do not run at by default.
    */
   readonly base: number;
   readonly premium: boolean;
@@ -56,9 +64,9 @@ export class RunCreditEstimateError extends Error {
 
 /**
  * Prices a run before it starts, assuming it uses every allowed round: base 1 credit for up to
- * two rounds, doubled when the author or critic is premium or runs at a high reasoning level, plus
- * the base again for each further block of two rounds. Throws `RunCreditEstimateError` for a round limit that is not a positive
- * safe integer.
+ * two rounds, doubled when the author or critic is premium or runs at a chosen high reasoning
+ * level, plus the base again for each further block of two rounds. Throws
+ * `RunCreditEstimateError` for a round limit that is not a positive safe integer.
  */
 export function estimateRunCredits(input: RunCreditEstimateInput): RunCreditEstimate {
   const { authorTier, criticTier, maxRounds } = input;
@@ -89,7 +97,7 @@ export type RunCreditTiers =
       readonly status: "known";
       readonly authorTier: ModelProfileTier;
       readonly criticTier: ModelProfileTier;
-      /** A named profile's level: the chosen one, else its own; unknown without a named pair. */
+      /** The level a named pair chooses beyond its model's defaults; absent when it is included. */
       readonly authorEffort?: ModelProfileEffort;
       readonly criticEffort?: ModelProfileEffort;
     }
@@ -118,6 +126,30 @@ type RoleTier =
   | { readonly tier: ModelProfileTier; readonly effort?: ModelProfileEffort }
   | { readonly reason: RunCreditTierUnknownReason };
 
+/**
+ * The chosen level when the price does not include it. The levels the registered profiles of the
+ * same model and role run at by default are included, whichever version the pair names, so two
+ * pairs that run alike cost the same.
+ */
+function chosenEffort(
+  role: AgentRole,
+  profile: ModelProfile,
+  effort: ModelProfileEffort | undefined,
+  registry: ModelProfileRegistry,
+): ModelProfileEffort | undefined {
+  if (effort === undefined) return undefined;
+  const included = registry
+    .list()
+    .some(
+      (other) =>
+        other.roles.includes(role) &&
+        other.provider === profile.provider &&
+        other.modelId === profile.modelId &&
+        other.runtime.effort === effort,
+    );
+  return included ? undefined : effort;
+}
+
 function resolveRoleTier(
   role: AgentRole,
   input: RunCreditTierInput,
@@ -127,7 +159,8 @@ function resolveRoleTier(
   if (reference !== undefined) {
     try {
       const profile = registry.resolve(reference.id, reference.version, role);
-      return { tier: profile.tier, effort: reference.effort ?? profile.runtime.effort };
+      const effort = chosenEffort(role, profile, reference.effort, registry);
+      return { tier: profile.tier, ...(effort === undefined ? {} : { effort }) };
     } catch {
       return { reason: "unknown-profile" };
     }
