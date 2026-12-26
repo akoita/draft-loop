@@ -18,6 +18,7 @@ import { proposalIssues } from "./author-diagnostic-counts.js";
 import { authorDraftSizes } from "./author-draft-sizes.js";
 import { createAuthorEvidenceAliases } from "./author-evidence-aliases.js";
 import { withOneExperienceSection, withoutRepeatedHeadings } from "./author-experience-sections.js";
+import { withFinishedRoleLines } from "./author-finished-text.js";
 import { revisionBase } from "./author-flagged-app-lines.js";
 import { revisionNeedsFullRewrite } from "./author-full-rewrite.js";
 import { ungroundedAuthorContentFindings } from "./author-grounded-filter.js";
@@ -47,7 +48,11 @@ import { authorRevisionProposal, buildAuthorRevisionReport } from "./author-revi
 import { asRoundRevision } from "./author-revision-version.js";
 import { orderExperienceRoles, rolesReorderedFindings } from "./author-role-order.js";
 import { missingRoleFindings } from "./author-role-presence.js";
-import { restoreMissingRoles, roleRestoredFindings } from "./author-role-restore.js";
+import {
+  restoredRoleBlockPrefix,
+  restoreMissingRoles,
+  roleRestoredFindings,
+} from "./author-role-restore.js";
 import {
   authorPromptCacheLifetime,
   authorRunOutputSchemas,
@@ -174,6 +179,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
       frame === undefined
         ? { artifact: draft, restored: [] }
         : restoreMissingRoles(draft, frame, context.candidateInstructions);
+    const headed = withFinishedRoleLines(roles.artifact, restoredRoleBlockPrefix);
     // Sections last (#3914): a required section the draft still lacks is written from the profile.
     const withSections = (artifact: DraftArtifact) =>
       frame?.sectionFacts === undefined
@@ -185,7 +191,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
             context.jobDescription,
           );
     const add = (chosen: readonly SelectionFill[]) =>
-      fillMissingSelectionEntries(roles.artifact, chosen, frame?.roles, settled);
+      fillMissingSelectionEntries(headed, chosen, frame?.roles, settled);
     const filled =
       fits === undefined
         ? add(fills)
