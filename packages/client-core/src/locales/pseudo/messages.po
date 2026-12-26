@@ -3858,6 +3858,7 @@ msgstr ""
 msgid "Discovery answered {0}."
 msgstr ""
 
+#: apps/web/src/review-link-notice.tsx
 #: apps/web/src/shared-screens.tsx
 #: packages/ui/src/activity-notices.tsx
 #: packages/ui/src/preference-suggestions-panel.tsx
@@ -5428,6 +5429,10 @@ msgstr ""
 
 #: packages/ui/src/simple-path-taken-out.tsx
 msgid "If one is true, add a document that shows it in Career evidence, then write the CV again."
+msgstr ""
+
+#: apps/web/src/review-link-notice.tsx
+msgid "If the email was sent to another address, sign in with that account and your link is tried again."
 msgstr ""
 
 #: apps/web/src/interview-guide-model.ts
@@ -11188,6 +11193,10 @@ msgstr ""
 msgid "Swap sides: show {0} on the left"
 msgstr ""
 
+#: apps/web/src/review-link-notice.tsx
+msgid "Switch account"
+msgstr ""
+
 #: apps/web/src/plan-preset-choice.tsx
 msgid "Switch to a preset for a CV you will send"
 msgstr ""
@@ -12174,8 +12183,8 @@ msgstr ""
 msgid "The review has not written a draft yet. Resume or retry it from Run details."
 msgstr ""
 
-#: packages/ui/src/app.tsx
-msgid "The review in your link was not found. Look for it in Applications."
+#: apps/web/src/review-link-notice.tsx
+msgid "The review in your link can't be opened from this account."
 msgstr ""
 
 #: packages/ui/src/review-end-box.ts
@@ -14122,6 +14131,10 @@ msgstr ""
 
 #: packages/ui/src/application-steps-model.ts
 msgid "You allowed Redakloop to read this job page when you created this application."
+msgstr ""
+
+#: apps/web/src/review-link-notice.tsx
+msgid "You are signed in as {email}. If the email was sent to another address, sign in with that account and your link is tried again."
 msgstr ""
 
 #: apps/web/src/beta-sign-up.tsx

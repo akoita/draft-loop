@@ -976,7 +976,7 @@ export function App({
   readonly startView?: WorkspaceView;
   /**
    * Finds the review a link asked for, such as the approval email's, asked once when the first
-   * workspace opens. Undefined when this person has no such review.
+   * workspace opens. Undefined when this person has no such review: the host then says so.
    */
   readonly findStartReview?: () => Promise<
     { readonly applicationId: string; readonly runId: string } | undefined
@@ -1859,9 +1859,7 @@ export function App({
     if (startReviewAsked.current) return;
     startReviewAsked.current = true;
     void findStartReview().then((review) => {
-      if (review === undefined) {
-        setImportError(t`The review in your link was not found. Look for it in Applications.`);
-      } else openStartReview.current(review);
+      if (review !== undefined) openStartReview.current(review);
     });
   }, [findStartReview, activeWorkspaceId]);
 

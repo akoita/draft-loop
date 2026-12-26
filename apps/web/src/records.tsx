@@ -38,6 +38,7 @@ import {
   withRecord,
 } from "./records-model.js";
 import { locateReview, reviewLinkMemory } from "./review-link.js";
+import { SwitchAccountContext } from "./review-link-notice.js";
 import { ReleaseAccess } from "./screening-access.js";
 import { canReleaseScreening } from "./screening-model.js";
 import { ShellActionsContext, SignOutButton } from "./shell-actions.js";
@@ -279,6 +280,14 @@ export function Records({
     />
   );
 
+  const switchAccount =
+    onSignOut === undefined
+      ? null
+      : {
+          email: state.me.kind === "member" ? state.me.email : undefined,
+          signOut: onSignOut,
+        };
+
   const accountMenu = (compact: boolean) =>
     onSignOut === undefined ? null : (
       <AccountMenu
@@ -362,7 +371,14 @@ export function Records({
               }
             >
               <AccountSettingsContext.Provider value={accountSettings}>
-                {children(chosen, onSaved, onePerson, recordTitle(chosen, state.names, onePerson))}
+                <SwitchAccountContext.Provider value={switchAccount}>
+                  {children(
+                    chosen,
+                    onSaved,
+                    onePerson,
+                    recordTitle(chosen, state.names, onePerson),
+                  )}
+                </SwitchAccountContext.Provider>
               </AccountSettingsContext.Provider>
             </ShellActionsContext.Provider>
           </ReleaseAccess.Provider>

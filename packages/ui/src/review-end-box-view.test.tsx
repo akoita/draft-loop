@@ -69,6 +69,23 @@ describe("the end of the review on the simple path (#3637)", () => {
     expect(html).not.toContain("2 blocking findings need a decision");
   });
 
+  it("ends each requirement with one full stop", () => {
+    const [first, second, ...others] = gapsOnly.findings;
+    const html = render(
+      {
+        ...gapsOnly,
+        findings: [
+          { ...must(first), message: "You explain your choices clearly." },
+          { ...must(second), message: "Fluent English" },
+          ...others,
+        ],
+      },
+      "guided",
+    );
+    expect(html).toContain("</strong> You explain your choices clearly. <strong>");
+    expect(html).toContain("</strong> Fluent English. <strong>");
+  });
+
   it("offers no finding decisions on a run that stopped before approval", () => {
     const html = render({ ...gapsOnly, state: "stopped" }, "guided");
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Reject<\/button>/u);

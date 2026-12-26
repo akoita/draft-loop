@@ -13,6 +13,9 @@ import {
   reviewEndGapsHeading,
 } from "./review-end-box.js";
 
+/** A job ad's own words with a full stop, unless they already end a sentence. */
+const asSentence = (words: string): string => (/[.!?…:;]$/u.test(words) ? words : `${words}.`);
+
 /** Starting a new review from the ended box, as Run details offers it. */
 export interface ReviewEndNewReview {
   readonly disabled: boolean;
@@ -178,7 +181,7 @@ export function ReviewEndBoxView({
           <ul>
             {box.gaps.map((gap) => (
               <li key={gap.id}>
-                <strong>{t`The job asks:`}</strong> {gap.requirement}.{" "}
+                <strong>{t`The job asks:`}</strong> {asSentence(gap.requirement)}{" "}
                 <strong>{t`Your documents don't show it yet.`}</strong>
               </li>
             ))}
