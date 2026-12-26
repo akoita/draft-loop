@@ -15,9 +15,10 @@ const yearNumber = String.raw`(?:19|20)\d{2}`;
 const datePoint = String.raw`(?:${monthWord}\s+)?${yearNumber}`;
 const ongoingWord = String.raw`(?:present|current|now|today|ongoing|présent|actuel|aujourd['’]hui|heute|aktuell)`;
 const rangeJoiner = String.raw`(?:to|until|till|à|bis|-|–|—)`;
-// A range, optionally followed by a place after a comma ("Jan 2020 to Mar 2021, Paris").
+// A range, optionally followed by a place after a comma ("Jan 2020 to Mar 2021, Paris"). The place
+// is short: a sentence written after it is not part of a heading.
 const dateRangePattern = new RegExp(
-  String.raw`^${datePoint}\s*${rangeJoiner}\s*(?:${datePoint}|${ongoingWord})(?:\s*,\s*[^|]+)?$`,
+  String.raw`^${datePoint}\s*${rangeJoiner}\s*(?:${datePoint}|${ongoingWord})(?:\s*,\s*[^|]{1,40})?$`,
   "iu",
 );
 
@@ -51,7 +52,14 @@ interface SectionBlock {
   readonly text: string;
 }
 
-/** A paragraph with a " | " segment that opens a role: followed by bullets or a context line. */
+/** A project header under a dated heading: a " | " line without dates of its own. */
+const isUndatedPipeLine = (block: SectionBlock): boolean =>
+  block.type !== "bullet" && hasPipeSegment(block.text) && splitRoleHeader(block.text) === null;
+
+/**
+ * A paragraph with a " | " segment that opens a role: followed by bullets or a context line, or,
+ * when it ends with its dates, by the header of the first project done in that role.
+ */
 function isPipeRoleHeader(blocks: readonly SectionBlock[], index: number): boolean {
   const block = blocks[index];
   const next = blocks[index + 1];
@@ -60,15 +68,32 @@ function isPipeRoleHeader(blocks: readonly SectionBlock[], index: number): boole
     block.type !== "bullet" &&
     hasPipeSegment(block.text) &&
     next !== undefined &&
-    (next.type === "bullet" || !hasPipeSegment(next.text))
+    (next.type === "bullet" ||
+      !hasPipeSegment(next.text) ||
+      (splitRoleHeader(block.text) !== null && isUndatedPipeLine(next)))
   );
+}
+
+/** Whether a paragraph reads as a sentence, so it is text about a role and not a role's title. */
+const endsAsSentence = (text: string): boolean => /[.!?…]["'”’»)]*$/u.test(text.trim());
+
+/**
+ * Whether block `index` is a plain paragraph of the context under a " | " role header: the one
+ * right after the header, or a further sentence in the same run of paragraphs.
+ */
+function isPipeContextLine(blocks: readonly SectionBlock[], index: number): boolean {
+  const block = blocks[index];
+  if (block === undefined || block.type === "bullet" || hasPipeSegment(block.text)) return false;
+  if (isPipeRoleHeader(blocks, index - 1)) return true;
+  return endsAsSentence(block.text) && isPipeContextLine(blocks, index - 1);
 }
 
 /**
  * Whether block `index` of a section is a role header. In experience and projects, a paragraph
- * with a " | " segment is one when bullets or a plain paragraph follow it; a plain paragraph
- * directly after such a header is its context line and stays regular; and a paragraph directly
- * followed by bullets is still a role header when it is not itself a context line.
+ * with a " | " segment is one when bullets or a plain paragraph follow it, or when it is dated
+ * and a project header follows it; the plain paragraphs after such a header are its context and
+ * stay regular; and a paragraph directly followed by bullets is still a role header when it is
+ * not itself context.
  */
 export function isRoleHeaderBlock(
   sectionKind: string,
@@ -83,12 +108,11 @@ export function isRoleHeaderBlock(
   ) {
     return false;
   }
-  const isContextLine = !hasPipeSegment(block.text) && isPipeRoleHeader(blocks, index - 1);
-  if (isContextLine) return false;
+  if (isPipeContextLine(blocks, index)) return false;
   return isPipeRoleHeader(blocks, index) || blocks[index + 1]?.type === "bullet";
 }
 
-/** Whether block `index` is the context line directly under a role header ("Paris | scope"). */
+/** Whether block `index` is a context line under a role header ("Paris | scope"). */
 export function isRoleContextLine(
   sectionKind: string,
   blocks: readonly SectionBlock[],
@@ -100,8 +124,8 @@ export function isRoleContextLine(
     block !== undefined &&
     block.type !== "bullet" &&
     index > 0 &&
-    isRoleHeaderBlock(sectionKind, blocks, index - 1) &&
-    !isRoleHeaderBlock(sectionKind, blocks, index)
+    !isRoleHeaderBlock(sectionKind, blocks, index) &&
+    (isRoleHeaderBlock(sectionKind, blocks, index - 1) || isPipeContextLine(blocks, index))
   );
 }
 

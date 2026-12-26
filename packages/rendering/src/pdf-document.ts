@@ -446,8 +446,8 @@ function pageCommands(
       return;
     }
     const lines = blockLines(block, profile);
-    // The line under a role header, as the print CSS slants it; the PDF embeds no italic face.
-    const context = look.italicContext && blocks[index - 1]?.kind === "role";
+    // The lines under a role header, as the print CSS slants them; the PDF embeds no italic face.
+    const context = look.italicContext && block.context === true;
     lines.forEach((line, lineIndex) => {
       if (y - bodyLine < bottom && !atPageTop()) startPage();
       const isLast = lineIndex === lines.length - 1;

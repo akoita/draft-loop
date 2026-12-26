@@ -138,8 +138,7 @@ function blockParagraph(
   look: DocxLook,
   previous: LayoutBlock | undefined,
 ): string {
-  // The paragraph right under a role header is its context line (as `isRoleContextLine` decides).
-  const context = look.italicContext && block.kind === "paragraph" && previous?.kind === "role";
+  const context = look.italicContext && block.context === true;
   const labelled = labelledLayout(block, profile);
   if (labelled !== null) {
     const numbering = `<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${bulletNumberingId}"/></w:numPr>${proseAlign(block)}`;
