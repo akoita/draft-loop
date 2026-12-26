@@ -448,6 +448,9 @@ email each time a run of their organisation reaches approval: the round and a
 link, never the run's material. It is off by default and needs the
 deployment's mail sender.
 
+The link (`/#review=<runId>`) opens that run's review, after signing in when
+needed. A member who cannot open the run lands on Home with a message.
+
 Each email carries a one-click unsubscribe link and the `List-Unsubscribe`
 headers mail clients show (RFC 8058). The link names the member and a random
 secret kept on their settings row, and works without a sign-in:

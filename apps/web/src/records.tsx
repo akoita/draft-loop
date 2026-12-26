@@ -37,6 +37,7 @@ import {
   unassignMemberRequest,
   withRecord,
 } from "./records-model.js";
+import { locateReview, reviewLinkMemory } from "./review-link.js";
 import { ReleaseAccess } from "./screening-access.js";
 import { canReleaseScreening } from "./screening-model.js";
 import { ShellActionsContext, SignOutButton } from "./shell-actions.js";
@@ -119,9 +120,15 @@ export function Records({
   useEffect(() => {
     let current = true;
     Promise.all([client.call("GET /v1/me", {}), client.call("GET /v1/workspaces", {})]).then(
-      ([me, list]) => {
-        if (!current) return;
+      async ([me, list]) => {
         const ids = recordIds(list);
+        // A linked review opens in the job search that holds it, not the one last used.
+        const linkedRun = reviewLinkMemory.read();
+        if (linkedRun !== undefined && ids.length > 1) {
+          const review = await locateReview(client, ids, linkedRun);
+          if (review !== undefined) memory.remember(review.workspaceId);
+        }
+        if (!current) return;
         const names = recordNames(list);
         const found = currentRecordId(ids, memory.read());
         if (found === undefined && isOnePersonPlan(me, ids)) {

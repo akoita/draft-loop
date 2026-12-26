@@ -39,7 +39,7 @@ export function approvalEmailNotifier(wiring: ApprovalEmailWiring) {
     },
   );
   return async (
-    job: { readonly tenantId: string },
+    job: { readonly tenantId: string; readonly runId: string },
     run: RunSnapshot | undefined,
     before: RunSnapshot | undefined,
   ): Promise<void> => {
