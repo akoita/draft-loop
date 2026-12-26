@@ -9,6 +9,7 @@ import { rememberedForEvidence } from "./evidence-memo.js";
 import { requiredSectionProposalIssues } from "./required-section-evidence.js";
 import { shortNamesRelated } from "./short-name-relation.js";
 import { unsupportedSingleWordNames } from "./single-word-name-grounding.js";
+import { supportsTechnicalNameForm } from "./technical-name-grounding.js";
 import {
   blockCitedChunks,
   hasUnsupportedDateRange,
@@ -56,16 +57,18 @@ function claimStanding(
   const evidence = normalized(evidenceChunks.join("\n"));
   const tokens = meaningfulTokens(text);
   const phoneSupport = supportsInternationalPhoneClaim(text, evidenceChunks);
+  const protectedValues = extractProtectedValues(text);
   return {
     related:
       phoneSupport ??
       (tokens.length > 0
-        ? tokens.some((token) => evidence.includes(token))
+        ? tokens.some((token) => evidence.includes(token)) ||
+          protectedValues.some((value) =>
+            evidenceChunks.some((chunk) => supportsTechnicalNameForm(chunk, value)),
+          )
         : shortNamesRelated(text, evidenceChunks)),
     changesFactualInvariant:
-      extractProtectedValues(text).some(
-        (value) => !supportsProtectedValueInChunks(evidenceChunks, value),
-      ) ||
+      protectedValues.some((value) => !supportsProtectedValueInChunks(evidenceChunks, value)) ||
       hasUnsupportedDateRange(text, evidenceChunks) ||
       unsupportedSingleWordNames(text, evidenceChunks).length > 0,
   };
