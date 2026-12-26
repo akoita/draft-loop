@@ -6,6 +6,7 @@ import {
   type RunBudgetCeiling,
   type UsageLine,
 } from "@draft-loop/application";
+import type { CareerRepositoriesService } from "@draft-loop/application/career-repositories";
 import type { FactUsageService } from "@draft-loop/application/fact-usage";
 import type { PreferenceSuggestions } from "@draft-loop/application/preference-suggestions";
 import type { WorkJournalService } from "@draft-loop/application/work-journal";
@@ -63,6 +64,7 @@ import {
   type CareerInterviewParts,
   registerCareerInterviewRoutes,
 } from "./career-interview-routes.js";
+import { registerCareerRepositoryRoutes } from "./career-repository-routes.js";
 import { clientErrorsPath, registerClientErrorRoutes } from "./client-error-routes.js";
 import { registerConsentEnforcement } from "./consent-enforcement.js";
 import { registerConsentRoutes } from "./consent-routes.js";
@@ -254,6 +256,8 @@ export interface ApiOptions {
     readonly preferenceSuggestions?: PreferenceSuggestions;
     /** Where each career fact may be used (#2259); without it those routes are not served. */
     readonly factUsage?: FactUsageService;
+    /** The code repositories Redakloop may read (#4200); without them those routes are not served. */
+    readonly careerRepositories?: CareerRepositoriesService;
     /** The candidate's writing samples (#2513); without them those routes are not served. */
     readonly writingSamples?: WritingSamplesService;
     /** Suggested career profile updates (#3069); without them those routes are not served. */
@@ -741,6 +745,12 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
     if (application.factUsage !== undefined) {
       registerFactUsageRoutes(app, {
         factUsage: application.factUsage,
+        workspaceRoot: application.workspaceRoot,
+      });
+    }
+    if (application.careerRepositories !== undefined) {
+      registerCareerRepositoryRoutes(app, {
+        repositories: application.careerRepositories,
         workspaceRoot: application.workspaceRoot,
       });
     }

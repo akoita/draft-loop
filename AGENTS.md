@@ -165,8 +165,9 @@ The full guide is the agent-toolkit `document-software` skill
   resuming each run from its last saved step. It holds no domain logic, and
   the desktop and the CLI never depend on it.
 - `apps/page-fetcher` is the hosted service's only runtime that reaches
-  public web servers: it makes one hop of an approved job page's fetch for the
-  API and holds no database, secret or candidate material. It depends only on
+  public web servers: it makes one hop of the fetch of an approved job page, or
+  of a public repository the person chose, for the API and the worker. It holds
+  no database, secret or candidate material. It depends only on
   `packages/ingestion`, and the desktop and the CLI never depend on it.
 - `apps/web` is the hosted service's browser screen over the HTTP API, typed
   from the API's OpenAPI document. It holds no domain logic and never imports

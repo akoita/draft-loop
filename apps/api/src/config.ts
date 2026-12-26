@@ -27,6 +27,8 @@ export interface ApiConfig {
   readonly speechModelRoot?: string;
   /** The separate page fetcher job pages are fetched through; the API fetches them itself when unset. */
   readonly pageFetcherUrl?: string;
+  /** Whether people can let Redakloop read their public code repositories (#4199); off by default. */
+  readonly repositoryFacts?: true;
   /** Requests and refused credentials per source address and minute (#2145). */
   readonly rateLimits: RateLimits;
 }
@@ -71,7 +73,12 @@ export function readApiConfig(env: NodeJS.ProcessEnv): ApiConfig {
       "DRAFT_LOOP_PAGE_FETCHER_URL must be an http or https origin, with no path, query or credentials.",
     );
   }
+  const repositoryFacts = env.DRAFT_LOOP_REPOSITORY_FACTS ?? "";
+  if (!["", "on", "off"].includes(repositoryFacts)) {
+    throw new ApiConfigError("DRAFT_LOOP_REPOSITORY_FACTS must be on or off.");
+  }
   return {
+    ...(repositoryFacts === "on" ? { repositoryFacts: true as const } : {}),
     host: env.DRAFT_LOOP_API_HOST ?? "0.0.0.0",
     port,
     ownerToken,

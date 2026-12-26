@@ -860,6 +860,21 @@ export interface ApiSchemas {
   "CareerProfileVersions": {
     readonly versions: readonly (ApiSchemas["CareerProfile"])[];
   };
+  "CareerRepositories": {
+    readonly enabled: boolean;
+    readonly logins: readonly (string)[];
+    readonly repositories: readonly ({
+      readonly name: string;
+      readonly origin: "evidence" | "account" | "person";
+      readonly yours: boolean;
+      readonly enabled: boolean;
+      readonly fork?: boolean;
+      readonly description?: string;
+      readonly pushedAt?: string;
+    })[];
+    readonly maximumEnabled: number;
+    readonly searchedAt: string | null;
+  };
   "CatalogModel": {
     readonly id: string;
     readonly version: number;
@@ -2851,6 +2866,35 @@ export interface ApiOperations {
     readonly response: {
       readonly usage: ApiSchemas["FactUsage"];
     };
+  };
+  "GET /v1/workspaces/{workspaceId}/career-repositories": {
+    readonly path: {
+      readonly workspaceId: string;
+    };
+    readonly response: ApiSchemas["CareerRepositories"];
+  };
+  "PUT /v1/workspaces/{workspaceId}/career-repositories": {
+    readonly path: {
+      readonly workspaceId: string;
+    };
+    readonly body: {
+      readonly kind: "switch";
+      readonly enabled: boolean;
+    } | {
+      readonly kind: "repository";
+      readonly name: string;
+      readonly enabled: boolean;
+    } | {
+      readonly kind: "add";
+      readonly address: string;
+    };
+    readonly response: ApiSchemas["CareerRepositories"];
+  };
+  "POST /v1/workspaces/{workspaceId}/career-repositories/search": {
+    readonly path: {
+      readonly workspaceId: string;
+    };
+    readonly response: ApiSchemas["CareerRepositories"];
   };
   "GET /v1/workspaces/{workspaceId}/profiles/{profileId}/suggestions": {
     readonly path: {

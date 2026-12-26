@@ -4,6 +4,14 @@ import { ApiConfigError, readApiConfig, readHostedStorageConfig } from "./config
 const ownerToken = "owner-token-for-tests-0123456789abcdef";
 
 describe("readApiConfig", () => {
+  it("serves repository facts only when they are switched on (#4199)", () => {
+    const read = (value: string) =>
+      readApiConfig({ DRAFT_LOOP_API_OWNER_TOKEN: ownerToken, DRAFT_LOOP_REPOSITORY_FACTS: value });
+    expect(read("on").repositoryFacts).toBe(true);
+    expect(read("off").repositoryFacts).toBeUndefined();
+    expect(() => read("yes")).toThrow("DRAFT_LOOP_REPOSITORY_FACTS");
+  });
+
   it("reads Cloud Run's port and the owner token", () => {
     expect(readApiConfig({ PORT: "9000", DRAFT_LOOP_API_OWNER_TOKEN: ownerToken })).toEqual({
       host: "0.0.0.0",

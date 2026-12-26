@@ -1,5 +1,7 @@
 import process from "node:process";
 import { readRunBudgetCeiling } from "@draft-loop/application";
+import { createPinnedUrlFetcher } from "@draft-loop/ingestion";
+import { createGithubReader } from "@draft-loop/ingestion/github-repository";
 import { enableParsedRunSnapshotCache } from "@draft-loop/orchestrator";
 import {
   createPostgresTenantDirectory,
@@ -74,6 +76,12 @@ const screening = {
 // On Cloud Run, the database URL names the connector's socket and the API signs in as its service
 // identity; elsewhere this does nothing.
 const cloudSql = await startConfiguredCloudSqlProxy(process.env, "iam");
+// Public pages go through the separate page fetcher where one is deployed (#1837): the API itself
+// has no route to the internet there.
+const publicPageFetcher =
+  config.pageFetcherUrl === undefined
+    ? createPinnedUrlFetcher()
+    : hostedJobPageFetcher({ endpoint: config.pageFetcherUrl });
 const hosted = await openHostedTenants(
   storageConfig,
   readRunBudgetCeiling(process.env),
@@ -90,6 +98,7 @@ const hosted = await openHostedTenants(
       ),
   },
   screening,
+  config.repositoryFacts ? createGithubReader(publicPageFetcher) : undefined,
 );
 // Sign-in resolves each member's organisation, the tenant their requests act in, from the directory.
 const directory =
@@ -167,11 +176,7 @@ const app = await buildApi({
   ...(serverReleasedOn === undefined ? {} : { serverReleasedOn }),
   tenants: {
     ...hosted.tenants,
-    // Job pages go through the separate page fetcher where one is deployed (#1837): the API itself
-    // has no route to the internet there.
-    ...(config.pageFetcherUrl === undefined
-      ? {}
-      : { jobPageFetcher: hostedJobPageFetcher({ endpoint: config.pageFetcherUrl }) }),
+    ...(config.pageFetcherUrl === undefined ? {} : { jobPageFetcher: publicPageFetcher }),
   },
   ...(directory === undefined
     ? {}

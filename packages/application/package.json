@@ -258,6 +258,14 @@
     "./model-call-meter": {
       "types": "./src/model-call-meter.ts",
       "import": "./src/model-call-meter.ts"
+    },
+    "./career-repositories": {
+      "types": "./src/career-repositories.ts",
+      "import": "./src/career-repositories.ts"
+    },
+    "./career-repository-evidence": {
+      "types": "./src/career-repository-evidence.ts",
+      "import": "./src/career-repository-evidence.ts"
     }
   },
   "files": [

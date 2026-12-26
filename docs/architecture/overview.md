@@ -114,8 +114,9 @@ flowchart LR
 - **The worker** claims queued runs and resumes each from its last saved step,
   so a crash or a usage limit does not lose work.
 - **The page fetcher** is the only runtime that reaches public web servers. It
-  makes one hop of an approved job page and holds no database, secret or
-  candidate material.
+  makes one hop of an approved job page, or of a
+  [public repository the person chose](../features/repository-facts.md), and
+  holds no database, secret or candidate material.
 - **Model routes** are the only way out to a model provider, and every call
   records its company, model and route.
 - **The support assistant** answers from the user guide and the caller's own
