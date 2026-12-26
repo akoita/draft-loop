@@ -9,6 +9,11 @@ export interface RunBudgetCeiling {
   readonly maxRounds: number;
   readonly maxCostUsd: number;
   readonly maxDurationMs: number;
+  /**
+   * The ceiling this deployment had before (#4121). A workspace whose limit equals it holds a copy
+   * the server filled in, not a choice, so it follows the current ceiling instead.
+   */
+  readonly former?: { readonly maxCostUsd?: number; readonly maxDurationMs?: number };
 }
 
 export class RunBudgetCeilingConfigError extends Error {
@@ -31,13 +36,30 @@ function positive(env: NodeJS.ProcessEnv, name: string, integer: boolean): numbe
   return value;
 }
 
-/** Reads the deployment's ceiling; every value is required, so no hosted run is unbounded. */
+/**
+ * Reads the deployment's ceiling; every value is required, so no hosted run is unbounded. The
+ * former limits are optional.
+ */
 export function readRunBudgetCeiling(env: NodeJS.ProcessEnv): RunBudgetCeiling {
+  const formerCost = formerLimit(env, "DRAFT_LOOP_RUN_FORMER_MAX_COST_USD", false);
+  const formerDuration = formerLimit(env, "DRAFT_LOOP_RUN_FORMER_MAX_DURATION_MS", true);
   return {
     maxRounds: positive(env, "DRAFT_LOOP_RUN_MAX_ROUNDS", true),
     maxCostUsd: positive(env, "DRAFT_LOOP_RUN_MAX_COST_USD", false),
     maxDurationMs: positive(env, "DRAFT_LOOP_RUN_MAX_DURATION_MS", true),
+    ...(formerCost === undefined && formerDuration === undefined
+      ? {}
+      : {
+          former: {
+            ...(formerCost === undefined ? {} : { maxCostUsd: formerCost }),
+            ...(formerDuration === undefined ? {} : { maxDurationMs: formerDuration }),
+          },
+        }),
   };
+}
+
+function formerLimit(env: NodeJS.ProcessEnv, name: string, integer: boolean): number | undefined {
+  return (env[name] ?? "").trim() === "" ? undefined : positive(env, name, integer);
 }
 
 export interface RunBudgetCeilingViolation {
@@ -77,8 +99,9 @@ export function runBudgetCeilingMessage(violation: RunBudgetCeilingViolation): s
 
 /**
  * Workspace settings whose configuration gets the ceiling's cost and duration limits where it has
- * none, so a hosted run is never unbounded. Only reads change; a later save keeps the filled
- * limits, which the workspace then shows. Other documents and malformed text pass through.
+ * none, so a hosted run is never unbounded. A later save keeps the filled limits, so a stored limit
+ * equal to the deployment's former ceiling reads as the current one. Only reads change. Other
+ * documents and malformed text pass through.
  */
 export function withRunBudgetDefaults(
   port: WorkspaceSettingsPort,
@@ -97,12 +120,21 @@ export function withRunBudgetDefaults(
       }
       if (typeof config !== "object" || config === null || Array.isArray(config)) return text;
       const record = config as Record<string, unknown>;
-      if (record.maxCostUsd !== undefined && record.maxDurationMs !== undefined) return text;
+      const { former } = ceiling;
+      const maxCostUsd =
+        record.maxCostUsd === undefined || record.maxCostUsd === former?.maxCostUsd
+          ? ceiling.maxCostUsd
+          : record.maxCostUsd;
+      const maxDurationMs =
+        record.maxDurationMs === undefined || record.maxDurationMs === former?.maxDurationMs
+          ? ceiling.maxDurationMs
+          : record.maxDurationMs;
+      if (record.maxCostUsd === maxCostUsd && record.maxDurationMs === maxDurationMs) return text;
       return `${JSON.stringify(
         {
           ...record,
-          maxCostUsd: record.maxCostUsd ?? ceiling.maxCostUsd,
-          maxDurationMs: record.maxDurationMs ?? ceiling.maxDurationMs,
+          maxCostUsd,
+          maxDurationMs,
         },
         null,
         2,

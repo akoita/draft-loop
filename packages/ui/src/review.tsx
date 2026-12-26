@@ -1428,7 +1428,7 @@ export function ReviewWorkspace({
   // One draft on screen needs no column heading of its own: its actions join the toolbar.
   const headingInToolbar = calm && !compareVisible;
   const draftVersionActions =
-    state.runId === "pending" ? null : (
+    state.runId === "pending" || !hasArtifact ? null : (
       <DraftVersionActions
         artifact={state.artifact}
         runId={state.runId}
@@ -3846,6 +3846,20 @@ export function ReviewWorkspace({
                               ? t`Approval remains your decision; unresolved warnings will stay visible in the review history.`
                               : t`All findings have a recorded decision.`}
             </span>
+            {hasArtifact ||
+            reviewWorking ||
+            readOnly ||
+            noDraftGuidance(state.state).kind !== "ended" ? null : (
+              <button
+                className="button button-outline"
+                type="button"
+                disabled={
+                  !transmissionReady || startDisabledReason !== null || pendingReviewAction !== null
+                }
+                title={startDisabledReason ?? undefined}
+                onClick={() => requestStart({ type: "start" })}
+              >{t`Start a new review`}</button>
+            )}
           </section>
 
           {runComparison.active === null ? null : (
@@ -3872,11 +3886,13 @@ export function ReviewWorkspace({
               <ScreenHint screen={state.approval === "approved" ? "approved" : "review"} />
             ) : null}
             <div className="doc-toolbar">
-              <div className="section-heading">
-                <h2>
-                  {t`Version`} {state.artifact.version}
-                </h2>
-              </div>
+              {hasArtifact ? (
+                <div className="section-heading">
+                  <h2>
+                    {t`Version`} {state.artifact.version}
+                  </h2>
+                </div>
+              ) : null}
               {/* What the draft was written from: Run details says it too, so it waits there. */}
               {calm ? null : (
                 <section className="retrieval-strip" aria-label={t`evidence retrieval status`}>
@@ -3990,6 +4006,7 @@ export function ReviewWorkspace({
             <KeptVersionNote kept={state.keptVersion} />
             <div
               className={`doc-grid${compareVisible ? " doc-grid-compare" : ""}`}
+              hidden={!hasArtifact}
               ref={docGridRef}
               style={
                 {
@@ -4133,7 +4150,11 @@ export function ReviewWorkspace({
             ) : null}
             {/* Traceability is an inspection, not a third copy of the draft: it stays one
                 disclosure away, closed until a reviewer asks where wording came from. */}
-            <section className="claims-panel" aria-label={t`claim to source inspection`}>
+            <section
+              className="claims-panel"
+              aria-label={t`claim to source inspection`}
+              hidden={!hasArtifact}
+            >
               <DisplayFold className="claims-disclosure" ref={traceabilityRef}>
                 <summary className="claims-disclosure-summary" ref={traceabilitySummaryRef}>
                   <span className="claims-disclosure-title">

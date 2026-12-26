@@ -470,6 +470,10 @@ required.
 
 - **Defaults.** A workspace without a cost or duration limit gets the ceiling's
   (`withRunBudgetDefaults`).
+- **Changed ceiling.** A workspace can hold a saved copy of the ceiling. After a
+  change, name the old values in `DRAFT_LOOP_RUN_FORMER_MAX_COST_USD` and
+  `DRAFT_LOOP_RUN_FORMER_MAX_DURATION_MS`: a limit equal to one follows the new
+  ceiling.
 - **Above the ceiling.** A run whose workspace asks for more answers 422
   `budget_above_ceiling`, naming the limit to change.
 - **Re-checked.** The worker checks each run's saved budget before it executes,
@@ -487,6 +491,12 @@ required.
    (`packages/application/src/call-cost-guard.ts`).
 4. **After the call** the limit is checked again. This catches an expired
    cache, which costs more than the estimate.
+
+- **Before the plan**, a run whose limit cannot reach a first draft stops with
+  nothing spent (`packages/application/src/first-draft-budget.ts`).
+- **Without a draft**, a stopped run stays `budget-exhausted`: there is nothing
+  to approve, no approval email goes out and its credits are returned. With a
+  draft it moves to `awaiting-approval`.
 
 - **Unpriced calls.** When a call on a metered route returns no cost, a run with
   a cost limit stops as budget-exhausted. Subscription sessions, local models

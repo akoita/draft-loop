@@ -23,6 +23,7 @@ import {
   reviewFindingId,
   revisionRefusal,
   roundsUsed,
+  shownRunState,
 } from "@draft-loop/orchestrator";
 import { defaultUserSessionTimeoutMs } from "@draft-loop/providers";
 import type { ApplicationRunRowView } from "@draft-loop/ui/application-run-list";
@@ -100,10 +101,8 @@ export function runState(snapshot: RunSnapshot): ReviewScreenState["state"] {
   ) {
     return "provider-error";
   }
-  if (snapshot.state === "provider-error") return "provider-error";
-  if (snapshot.state === "stopped") return "stopped";
-  if (snapshot.state === "collecting" || snapshot.state === "ingesting") return "drafting";
-  return snapshot.state;
+  const state = shownRunState(snapshot);
+  return state === "collecting" || state === "ingesting" ? "drafting" : state;
 }
 
 export const executingRunStates = new Set(["drafting", "reviewing", "revising"]);
@@ -519,7 +518,8 @@ export function reviewState(
     totalCostUsd: snapshot.totalCostUsd,
     unpricedCallCount: snapshot.executionHistory.filter(({ estimatedUsd }) => estimatedUsd === null)
       .length,
-    budgetUsd: descriptor.maxCostUsd ?? null,
+    // The run's own limit: the workspace's may have changed since it started.
+    budgetUsd: snapshot.budget.maxCostUsd ?? null,
     providerExposure: {
       author: descriptor.author,
       critic: descriptor.critic,

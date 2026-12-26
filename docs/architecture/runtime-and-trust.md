@@ -141,7 +141,7 @@ outputs, evidence links and user decisions.
 | `exported`          | An approved artifact was rendered                                  | none                                                                                                                            |
 | `paused`            | The user suspended the run                                         | `collecting`, `drafting`, `reviewing`, `revising`, `awaiting-approval`, `stopped`                                               |
 | `stopped`           | The user ended the run                                             | none                                                                                                                            |
-| `budget-exhausted`  | A round, cost or time budget ended the loop                        | `awaiting-approval`, `revising`, `stopped`                                                                                      |
+| `budget-exhausted`  | A round, cost or time budget ended the loop                        | `awaiting-approval`, `revising`, `stopped`; none without a draft                                                                |
 
 The loop enters `awaiting-approval` in four cases:
 

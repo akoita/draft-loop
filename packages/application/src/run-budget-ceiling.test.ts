@@ -89,6 +89,30 @@ describe("withRunBudgetDefaults", () => {
     });
   });
 
+  it("moves a copy of the former ceiling to the current one and keeps a chosen limit (#4121)", async () => {
+    const raised = readRunBudgetCeiling({
+      ...env,
+      DRAFT_LOOP_RUN_FORMER_MAX_COST_USD: "1",
+      DRAFT_LOOP_RUN_FORMER_MAX_DURATION_MS: "900000",
+    });
+    const read = async (config: object) =>
+      JSON.parse(
+        (await withRunBudgetDefaults(
+          settings({ "workspace.json": JSON.stringify(config) }),
+          raised,
+        ).read("w", "workspace.json")) ?? "",
+      );
+
+    expect(await read({ maxCostUsd: 1, maxDurationMs: 900_000 })).toEqual({
+      maxCostUsd: 3,
+      maxDurationMs: 1_800_000,
+    });
+    expect(await read({ maxCostUsd: 2, maxDurationMs: 60_000 })).toEqual({
+      maxCostUsd: 2,
+      maxDurationMs: 60_000,
+    });
+  });
+
   it("leaves complete configurations, other documents and malformed text unchanged", async () => {
     const complete = JSON.stringify({ maxRounds: 3, maxCostUsd: 9, maxDurationMs: 1 });
     const port = withRunBudgetDefaults(
