@@ -1,0 +1,116 @@
+import { hasRequiredArtifactSection } from "@draft-loop/artifacts";
+import type { ContextSnapshot } from "@draft-loop/domain";
+import type { DraftArtifact } from "@draft-loop/schemas";
+import { validateDraftArtifact } from "@draft-loop/validation";
+
+import { restoreMissingContact } from "../author-contact-restore.js";
+import { measurePageFit } from "../author-page-fit.js";
+import { missingRoleFindings } from "../author-role-presence.js";
+import type { RoleFrame } from "../role-frame.js";
+
+/*
+ * What is wrong with the CV as a whole after a turn (#4188): pages, a missing job, missing contact
+ * details, too many bullets in a row and the draft checks every review runs. Each becomes a note to
+ * the writer. Code changes nothing: what the writer leaves open is found again by the review.
+ */
+
+/** Most bullets in a row: the brief asks for two to four per job. */
+const maximumBulletsInARow = 4;
+
+/** Facts are settled line by line, and coverage by word matching is no advice to a writer. */
+const settledElsewhere = new Set([
+  "unsupported-claim",
+  "unsupported-quantification",
+  "inconsistent-date",
+  "uncovered-requirement",
+  "explicit-gap",
+  // Named below, since the check's own message does not say which section.
+  "missing-required-section",
+  // The brief asks for a pilot or an unfinished project to say so; this check asks to hide it.
+  "editorial-negative-aside",
+]);
+
+export interface DraftNotesInput {
+  readonly artifact: DraftArtifact;
+  readonly context: Pick<
+    ContextSnapshot,
+    "requirements" | "outputConstraints" | "writingPolicy" | "candidateInstructions"
+  >;
+  readonly frame?: RoleFrame | undefined;
+  /** The writer's id of the line or section a block or section of the artifact came from. */
+  readonly nameOf: (artifactId: string) => string | undefined;
+}
+
+/** The contact details the profile states and the CV's header does not show. */
+export function missingContactNote(
+  artifact: DraftArtifact,
+  frame: RoleFrame | undefined,
+  candidateInstructions?: string,
+): string | undefined {
+  const found = restoreMissingContact(artifact, frame?.sectionFacts ?? [], candidateInstructions);
+  const details = found.artifact.claims.at(-1)?.text;
+  return found.restored && details !== undefined
+    ? `The header lacks contact details the candidate gave: ${details}.`
+    : undefined;
+}
+
+export function draftNotes({ artifact, context, frame, nameOf }: DraftNotesInput): string[] {
+  const at = (id: string | undefined) => {
+    const name = id === undefined ? undefined : nameOf(id);
+    return name === undefined ? "" : `${name}: `;
+  };
+  const runs = artifact.sections.flatMap(({ blocks }) =>
+    blocks.flatMap((block, index) => {
+      if (block.type !== "bullet" || blocks[index - 1]?.type === "bullet") return [];
+      const end = blocks.findIndex(({ type }, later) => later > index && type !== "bullet");
+      const count = (end === -1 ? blocks.length : end) - index;
+      return count > maximumBulletsInARow
+        ? [
+            `${at(block.id)}${count} bullets in a row; keep the ${maximumBulletsInARow} strongest or merge.`,
+          ]
+        : [];
+    }),
+  );
+
+  const { requirements, outputConstraints, writingPolicy } = context;
+  const checks = validateDraftArtifact(artifact, {
+    requirements,
+    outputConstraints: {
+      ...outputConstraints,
+      requiredSections: [...outputConstraints.requiredSections],
+    },
+    ...(writingPolicy === undefined ? {} : { writingPolicy }),
+  })
+    .issues.filter(
+      ({ code }) =>
+        !settledElsewhere.has(code) && !(runs.length > 0 && code === "dense-bullet-series"),
+    )
+    .map(({ message, blockId, sectionId }) => `${at(blockId ?? sectionId)}${message}`);
+
+  const { pages, targetPages, linesOver } = measurePageFit(
+    artifact,
+    writingPolicy?.preferences?.pageTarget,
+  );
+  const length =
+    linesOver > 0
+      ? [
+          `The CV prints on ${pages} pages and the target is ${targetPages}: take out about ${linesOver} printed lines, the least useful to this job first.`,
+        ]
+      : [];
+
+  const roles =
+    frame === undefined
+      ? []
+      : missingRoleFindings(frame, artifact, context.candidateInstructions).map(
+          ({ message }) => message.split(": request a revision")[0] ?? message,
+        );
+
+  const contact = missingContactNote(artifact, frame, context.candidateInstructions);
+  const details = contact === undefined ? [] : [contact];
+
+  const missing = outputConstraints.requiredSections
+    .filter((section) => !hasRequiredArtifactSection(artifact, section))
+    .map((section) => `The CV has no ${section} section, and one is required.`);
+
+  return [...new Set([...length, ...missing, ...details, ...roles, ...runs, ...checks])];
+}

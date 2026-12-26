@@ -74,9 +74,8 @@ describe("the CV under way", () => {
 });
 
 describe("the writer's answer", () => {
-  it("names only the passages of the request and requires every field", () => {
-    const schema = JSON.stringify(writerEditsJsonSchema(["E1", "E2"]));
-    expect(schema).toContain('"enum":["E1","E2"]');
+  it("requires every field", () => {
+    const schema = JSON.stringify(writerEditsJsonSchema());
     expect(schema).toContain('"required":["id","section","after","type","text","sources"]');
     expect(schema).not.toContain("$schema");
     expect(() => readWriterEdits({ sections: [], lines: [] })).toThrow();

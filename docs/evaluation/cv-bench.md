@@ -39,12 +39,18 @@ flowchart LR
   script -.-> critic
 ```
 
-Each scenario runs under two settings:
+Each scenario runs under three settings:
 
-| Settings     | Accomplishment selection | Lines added by the app |
-| ------------ | ------------------------ | ---------------------- |
-| `staging`    | On                       | On                     |
-| `production` | Off                      | Off                    |
+| Settings       | Accomplishment selection | Lines added by the app |
+| -------------- | ------------------------ | ---------------------- |
+| `staging`      | On                       | On                     |
+| `production`   | Off                      | Off                    |
+| `writing-loop` | Off                      | Off                    |
+
+`writing-loop` is `production` with the [writing loop](../architecture/writing-loop.md)
+on. Its scripted writer never corrects a line or answers a note, so a fault the
+scenario stages stays in the outcome: the bench shows that code reports it and
+adds nothing.
 
 ## Work on a pipeline change
 

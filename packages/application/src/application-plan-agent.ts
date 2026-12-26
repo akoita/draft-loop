@@ -59,6 +59,12 @@ import { type RecordCallEvidence, reportCallEvidence } from "./run-call-evidence
 import { forecastRunCost, type RunCostForecast } from "./run-cost-forecast.js";
 import type { CvSelectionBill, RunCvSelectionHook } from "./run-cv-selection.js";
 import { criticOutputBudget } from "./run-model-profiles.js";
+import { writingLoopEnabled } from "./writing-loop/setting.js";
+import {
+  writerRunOutputSchemas,
+  writerRunPrefix,
+  writerStableInputMembers,
+} from "./writing-loop/writer-brief.js";
 
 /**
  * The output cap of a plan call made without a model profile. The plan itself is short, about
@@ -129,6 +135,18 @@ function invalidPlan(
 export function createProviderApplicationPlanner(
   deps: ProviderApplicationPlannerDependencies,
 ): ApplicationPlanner {
+  // The author's plan calls lead with the prefix of whichever step writes the CV (#4188).
+  const writer = writingLoopEnabled()
+    ? {
+        prefix: writerRunPrefix,
+        stableInputMembers: writerStableInputMembers,
+        outputSchemas: writerRunOutputSchemas,
+      }
+    : {
+        prefix: authorRunPrefix,
+        stableInputMembers: runStableInputMembers,
+        outputSchemas: authorRunOutputSchemas,
+      };
   /** One plan call's request, built without sending it. */
   const buildCall = (
     role: "author" | "critic",
@@ -161,7 +179,7 @@ export function createProviderApplicationPlanner(
     };
     const prefix =
       role === "author"
-        ? authorRunPrefix(request.context, deps.promptContext, retrievedEvidence, mapEvidence)
+        ? writer.prefix(request.context, deps.promptContext, retrievedEvidence, mapEvidence)
         : criticRunPrefix(
             request.context,
             deps.promptContext,
@@ -177,10 +195,11 @@ export function createProviderApplicationPlanner(
       promptCache: {
         systemPrompt: prefix.systemPrompt,
         callInstructions: systemPrompt,
-        stableInputMembers: role === "author" ? runStableInputMembers : criticStableInputMembers,
+        stableInputMembers:
+          role === "author" ? writer.stableInputMembers : criticStableInputMembers,
         outputSchemas:
           role === "author"
-            ? authorRunOutputSchemas(request.context, aliasNames)
+            ? writer.outputSchemas(request.context, aliasNames)
             : criticRunOutputSchemas(
                 request.context.modelConfiguration.critic.promptTemplateVersion,
               ),

@@ -3,8 +3,6 @@
  * Code settles only what it can settle in any language: figures, dates and addresses. A name or
  * a counted word it cannot place is passed on as a question, because a word that is missing from
  * English evidence may simply be French.
- *
- * No run uses this yet (#4186); the writing loop (#4188) will.
  */
 
 export interface EvidencePassage {
@@ -13,7 +11,15 @@ export interface EvidencePassage {
 }
 
 export interface LineReason {
-  readonly kind: "number" | "date" | "address" | "name" | "counted-word" | "no-source" | "meaning";
+  readonly kind:
+    | "number"
+    | "date"
+    | "address"
+    | "name"
+    | "counted-word"
+    | "no-source"
+    | "place"
+    | "meaning";
   /** The words of the line the reason is about. */
   readonly value: string;
   readonly message: string;
@@ -140,6 +146,9 @@ export function createLineCheck(
         value: text,
         message: "The line names no passage that exists: cite the passages it was written from.",
       });
+    }
+    for (const id of sources.filter((source) => !byId.has(source))) {
+      refused.push({ kind: "no-source", value: id, message: `"${id}" is not a passage.` });
     }
     const settle = (
       kind: LineReason["kind"],

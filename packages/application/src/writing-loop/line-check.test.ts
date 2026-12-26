@@ -37,7 +37,7 @@ describe("line check", () => {
   });
 
   it("refuses a line that cites no passage", () => {
-    expect(check({ text: "Led the migration.", sources: ["p9"] }).refused).toMatchObject([
+    expect(check({ text: "Led the migration.", sources: [] }).refused).toMatchObject([
       { kind: "no-source" },
     ]);
   });

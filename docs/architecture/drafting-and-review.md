@@ -50,6 +50,11 @@ flowchart TD
   approve --> export["Render and<br/>export checks"]
 ```
 
+With `DRAFT_LOOP_WRITING_LOOP=on`, the [writing loop](writing-loop.md) replaces
+the draft, its grounding checks and the targeted revision: the writer corrects
+its own lines, and code never edits them. It is off by default, and this page
+describes the default.
+
 The rubric covers factuality, evidence support, requirement coverage and
 quality. Findings are structured, severity-rated, and linked to claims,
 sections or source locators where possible.

@@ -1,9 +1,10 @@
 import { type BenchCase, type BenchJob, benchSubjects } from "./case.js";
 import { type CriticBehaviour, checkOmissions, critique } from "./critic.js";
+import { records } from "./json-input.js";
 import type { BenchAnswer } from "./model-calls.js";
 import { acceptPlan, planApplication } from "./planner.js";
 import { reviseDraft } from "./reviser.js";
-import { type WriterBehaviour, writeDraft } from "./writer.js";
+import { type WriterBehaviour, writeDraft, writeEdits } from "./writer.js";
 
 /*
  * The scenarios: one named way a review has gone wrong with real models, or could. Each scripts
@@ -128,6 +129,12 @@ export function scenarioAnswers(
         return acceptPlan;
       case "author_artifact_proposal":
         return writeDraft(value, call, scenario.writer?.(call.attempt, value));
+      case "cv_edits":
+        return writeEdits(value, call, scenario.writer?.(call.attempt, value));
+      case "line_reading":
+        return {
+          lines: records(call.input.lines).map(({ id }) => ({ id, problems: [] })),
+        };
       case "author_revision_patch":
         return reviseDraft(value, call);
       case "omission_check":

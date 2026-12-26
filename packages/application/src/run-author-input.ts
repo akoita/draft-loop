@@ -14,6 +14,11 @@ import {
   type ProviderAuthorAgentDependencies,
 } from "./provider-author-agent.js";
 import { criticRecorderDependencies, type RunRecorders } from "./run-application-plan.js";
+import { writingLoopEnabled } from "./writing-loop/setting.js";
+import {
+  createWritingLoopAuthorAgent,
+  type WritingLoopAuthorDependencies,
+} from "./writing-loop/writing-loop-agent.js";
 
 /**
  * What one author step was given, recorded in run history as a `run.author-input` audit event so a
@@ -234,16 +239,21 @@ export function agentRecorderDependencies(recorders: RunRecorders | undefined) {
   };
 }
 
-/** The local driver's provider author: its identity, CLI user errors, and input recording. */
+/**
+ * The local driver's provider author: its identity, CLI user errors, and input recording. With
+ * `DRAFT_LOOP_WRITING_LOOP=on` the writing loop writes the CV instead of the drafting step (#4188).
+ */
 export function createRecordedAuthorAgent(
   context: ProviderAuthorAgentDependencies["context"],
   identity: { readonly company: string; readonly modelId: string },
   deps: Omit<
     ProviderAuthorAgentDependencies,
-    "context" | "authorCompany" | "authorModel" | "userError"
-  >,
+    "context" | "authorCompany" | "authorModel" | "userError" | "createAdapter"
+  > &
+    Pick<WritingLoopAuthorDependencies, "createAdapter">,
+  writesInLoop = writingLoopEnabled(),
 ) {
-  return createProviderAuthorAgent({
+  return (writesInLoop ? createWritingLoopAuthorAgent : createProviderAuthorAgent)({
     ...deps,
     context,
     authorCompany: identity.company,
