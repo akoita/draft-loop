@@ -3448,6 +3448,7 @@ dialog.review-share .review-share-close {
 
 .repository-facts p {
   margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
 }
 
 .repository-main {
@@ -3455,7 +3456,6 @@ dialog.review-share .review-share-close {
 }
 
 .repository-main strong,
-.repository-main p,
 .repository-more,
 .repository-row {
   font-size: var(--text-sm);

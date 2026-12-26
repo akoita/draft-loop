@@ -29,6 +29,8 @@ export interface ApiConfig {
   readonly pageFetcherUrl?: string;
   /** Whether people can let Redakloop read their public code repositories (#4199); off by default. */
   readonly repositoryFacts?: true;
+  /** Whether the worker checks those repositories daily for new work (#4213), which the page says. */
+  readonly repositoryWatch?: true;
   /** Requests and refused credentials per source address and minute (#2145). */
   readonly rateLimits: RateLimits;
 }
@@ -77,8 +79,15 @@ export function readApiConfig(env: NodeJS.ProcessEnv): ApiConfig {
   if (!["", "on", "off"].includes(repositoryFacts)) {
     throw new ApiConfigError("DRAFT_LOOP_REPOSITORY_FACTS must be on or off.");
   }
+  const repositoryWatch = env.DRAFT_LOOP_REPOSITORY_WATCH ?? "";
+  if (!["", "on", "off"].includes(repositoryWatch)) {
+    throw new ApiConfigError("DRAFT_LOOP_REPOSITORY_WATCH must be on or off.");
+  }
   return {
     ...(repositoryFacts === "on" ? { repositoryFacts: true as const } : {}),
+    ...(repositoryFacts === "on" && repositoryWatch === "on"
+      ? { repositoryWatch: true as const }
+      : {}),
     host: env.DRAFT_LOOP_API_HOST ?? "0.0.0.0",
     port,
     ownerToken,

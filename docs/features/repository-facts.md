@@ -10,8 +10,9 @@ is for an operator switching the feature on and for a developer changing it.
 
 **Status.** Finding, reading, undo and the screen are built. The feature is
 off unless the API and the worker both set
-`DRAFT_LOOP_REPOSITORY_FACTS=on`. The quality of the facts has not been
-measured with a real model yet.
+`DRAFT_LOOP_REPOSITORY_FACTS=on`. Noticing new work by itself also needs
+`DRAFT_LOOP_REPOSITORY_WATCH=on` on both. A first reading with a real model
+found most, not all, of the facts looked for.
 
 ## How it works
 
@@ -20,9 +21,11 @@ flowchart TD
   evidence["Career profile and<br/>text sources"] --> list["The person's list<br/>with switches"]
   account["Public repositories<br/>of their account"] --> list
   list -->|main switch and<br/>repository on| job["Queued read"]
+  list --> daily["Daily check:<br/>a new commit?"]
+  daily -->|yes, and the last read<br/>is a week old| job
   job --> reader["Repository reader"]
   reader -->|through the page fetcher| github["GitHub"]
-  reader --> call["One capped model call"]
+  reader --> call["A few model calls<br/>under one cap"]
   call --> check{"Exact words in<br/>the document?"}
   check -->|no| refused["Left out"]
   check -->|yes| profile["New profile version<br/>with one source"]
@@ -45,8 +48,25 @@ flowchart TD
   lines or approved links is the person's. Without one, a profile address
   counts only when the evidence names a single account.
 - **When a read happens.** Once, when a repository is first on while the main
-  switch is on. After that, only when the person asks. Nothing is read on a
-  schedule yet.
+  switch is on, and whenever the person asks. With the daily check on, also by
+  itself, as described next.
+
+### How new work is noticed
+
+- **Once a day**, the worker compares each repository's newest commit with the
+  one its facts come from. This asks GitHub two questions and no model.
+- **New work is read** when the last read is at least 7 days old. Until then
+  the page says that new work was found and when it will be read.
+- **Only what is new is read:** documentation whose content changed, and
+  releases and pull requests published since, at most 60,000 characters. File
+  hashes tell what changed, so no source code is requested.
+- **A read that ended before it cost anything**, such as during a pause, is
+  asked for again the next day. A failed one waits a week.
+- **Who is checked.** Workspaces of organisations somebody used in the last 30
+  days. A worker that drains and stops checks at each start; one that stays up
+  looks every hour. Each workspace is still checked once a UTC day.
+- **GitHub's limit** stops the check for everyone; the next start goes on with
+  the workspaces that are left.
 
 ### What a read takes
 
@@ -82,7 +102,8 @@ flowchart TD
 ### How facts enter the profile
 
 A read saves one Markdown source with one passage per fact, and one new
-profile version that only adds. The facts join the profile's own project when
+profile version. It only adds facts, except that a later read which finds
+something new also replaces the commit count of the one before. The facts join the profile's own project when
 its name or address matches. A reviewed profile stays reviewed.
 
 Removing a repository's facts takes them all out in one new version. A fact
@@ -92,8 +113,9 @@ the person removed, here or in the profile, never comes back from a read.
 
 | Limit                       | Value                                     |
 | --------------------------- | ----------------------------------------- |
-| Model calls                 | One per read, none without a new commit   |
-| One read                    | US$0.25, refused before the call          |
+| Model calls                 | A few per read, none without a new commit |
+| One read                    | US$0.25 for all its calls together        |
+| Reads by itself             | One a week per repository                 |
 | One workspace in a month    | US$1                                      |
 | All model calls on a pause  | The read ends as `paused`, with no call   |
 
@@ -103,7 +125,7 @@ OpenAI, or the read ends as `consent-required`.
 ## How to test it
 
 ```sh
-pnpm vitest run packages/ingestion/src/github packages/application/src/career-repo packages/application/src/repository-fact apps/api/src/career-repo apps/worker/src/repository-read apps/web/src/repository-facts
+pnpm vitest run packages/ingestion/src/github packages/application/src/career-repo packages/application/src/repository- apps/api/src/career-repo apps/worker/src/repository- apps/web/src/repository-facts
 ```
 
 The tests use fictional repositories, call no model and reach no network.
@@ -132,7 +154,7 @@ choice.
   exist.
 - GitHub allows 60 unauthenticated requests an hour from one address, and a
   read takes about 8. Past that a search answers 503 `github_busy` and a read
-  ends as `github-busy`.
+  ends as `github-busy`. The daily check takes 2 for each repository.
 - An address found only in a PDF or Word file counts once the career profile
   holds it, since the API never parses those files.
 - A read needs a career profile that cites at least one source.

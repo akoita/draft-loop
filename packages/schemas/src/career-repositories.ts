@@ -22,6 +22,9 @@ export const careerRepositoryNameSchema = z
 export const careerRepositoryReadCapUsd = 0.25;
 export const careerRepositoryMonthlyCapUsd = 1;
 
+/** How long after a repository was read its new work is read by itself. */
+export const careerRepositoryUpdateDays = 7;
+
 /** How a read ended. Only `added`, `nothing-new` and `unchanged` read the repository's newest state. */
 export const careerRepositoryReadOutcomes = [
   /** Facts entered the profile. */
@@ -89,6 +92,12 @@ export const careerRepositorySchema = z.strictObject({
   lastRead: careerRepositoryReadSchema.optional(),
   /** The commit whose facts the profile holds, kept when a later read fails. */
   readCommit: z.string().max(64).optional(),
+  /** When that commit was read; a later read asks only for what came after. */
+  readAt: z.string().optional(),
+  newWorkAt: z
+    .string()
+    .optional()
+    .describe("When a daily check first saw commits that were not read yet."),
   /** The facts its reads added, by usage key, for undo. */
   factKeys: z.array(factUsageKeySchema).max(1_000).optional(),
 });
@@ -102,6 +111,8 @@ export const careerRepositoriesSettingsSchema = z.strictObject({
   logins: z.array(z.string().max(39)).max(10),
   repositories: z.array(careerRepositorySchema).max(maximumCareerRepositories),
   searchedAt: z.string().optional(),
+  /** When the repositories were last checked for new work. */
+  checkedAt: z.string().optional(),
   /** Facts the person removed, by usage key: a read never adds them again. */
   removed: z.array(factUsageKeySchema).max(4_000).optional(),
   /** What this month's reads cost, in US dollars. */

@@ -40,6 +40,7 @@ import { readMailConfig } from "./mail.js";
 import { modelCallLog } from "./model-call-log.js";
 import { runQualityDigest } from "./quality-digest-sweep.js";
 import { hostedRepositoryReads } from "./repository-read-handler.js";
+import { startRepositoryWatch } from "./repository-watch-sweep.js";
 import { researchSearchFor } from "./research-search-wiring.js";
 import { runReviewShareExpiry } from "./review-share-expiry.js";
 import { routeFields, routeProviderOptions } from "./route-config.js";
@@ -154,6 +155,13 @@ const approvalEmail =
         databaseSchema: config.databaseSchema,
         mail,
       });
+
+// Public repositories are read through the page fetcher when the deployment names one.
+const repositoryReader = createGithubReader(
+  config.pageFetcherUrl === undefined
+    ? createPinnedUrlFetcher()
+    : hostedJobPageFetcher({ endpoint: config.pageFetcherUrl }),
+);
 
 const worker = await startWorker({
   queue: {
@@ -314,11 +322,7 @@ const worker = await startWorker({
             blobsFor: blobs.storageFor,
             serviceFor,
             workspaceRoot,
-            reader: createGithubReader(
-              config.pageFetcherUrl === undefined
-                ? createPinnedUrlFetcher()
-                : hostedJobPageFetcher({ endpoint: config.pageFetcherUrl }),
-            ),
+            reader: repositoryReader,
             allowProviderData: config.allowProviderData,
             requireScreening: config.requireScreening,
             local,
@@ -415,6 +419,23 @@ void runSupportTicketRetention({
   databaseUrl: config.databaseUrl,
   databaseSchema: config.databaseSchema,
 });
+
+// New work in the repositories people turned on is noticed once a day (#4213).
+if (config.repositoryWatch !== undefined) {
+  startRepositoryWatch(
+    {
+      ...config.repositoryWatch,
+      databaseUrl: config.databaseUrl,
+      databaseSchema: config.databaseSchema,
+      queue: { connectionString: config.databaseUrl, schema: config.queueSchema },
+      settingsFor: (job) => tenancy.forTenant(job.tenantId).workspaceSettings,
+      workspaceRoot,
+      recordErased,
+      reader: repositoryReader,
+    },
+    { staysUp: config.mode.kind === "serve" },
+  );
+}
 
 // Yesterday's content-free quality digest (#2916), built by the day's first worker start.
 void runQualityDigest({

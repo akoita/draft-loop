@@ -159,6 +159,10 @@ export {
   recordNameMaxLength,
 } from "./record-names.js";
 export {
+  createPostgresRepositoryWatch,
+  type RepositoryWatchDirectory,
+} from "./repository-watch.js";
+export {
   createReviewShareStore,
   type OpenedSharedReview,
   type ReviewShareRef,

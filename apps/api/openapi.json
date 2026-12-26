@@ -6768,6 +6768,10 @@
                   ],
                   "additionalProperties": false
                 },
+                "newWorkAt": {
+                  "description": "When a daily check first saw commits that were not read yet.",
+                  "type": "string"
+                },
                 "facts": {
                   "type": "array",
                   "items": {
@@ -6798,6 +6802,14 @@
               "string",
               "null"
             ]
+          },
+          "monthLimitReached": {
+            "type": "boolean",
+            "description": "Whether this month's reads reached their limit, so none is made until the next."
+          },
+          "watched": {
+            "type": "boolean",
+            "description": "Whether new work is noticed by itself: a daily check, and a read once the last one is 7 days old."
           }
         },
         "required": [
@@ -6805,7 +6817,9 @@
           "logins",
           "repositories",
           "maximumEnabled",
-          "searchedAt"
+          "searchedAt",
+          "monthLimitReached",
+          "watched"
         ]
       },
       "CareerProfileInput": {
@@ -23092,6 +23106,10 @@
                   ],
                   "additionalProperties": false
                 },
+                "newWorkAt": {
+                  "description": "When a daily check first saw commits that were not read yet.",
+                  "type": "string"
+                },
                 "facts": {
                   "type": "array",
                   "items": {
@@ -23122,6 +23140,14 @@
               "string",
               "null"
             ]
+          },
+          "monthLimitReached": {
+            "type": "boolean",
+            "description": "Whether this month's reads reached their limit, so none is made until the next."
+          },
+          "watched": {
+            "type": "boolean",
+            "description": "Whether new work is noticed by itself: a daily check, and a read once the last one is 7 days old."
           }
         },
         "required": [
@@ -23129,7 +23155,9 @@
           "logins",
           "repositories",
           "maximumEnabled",
-          "searchedAt"
+          "searchedAt",
+          "monthLimitReached",
+          "watched"
         ],
         "additionalProperties": false
       },
@@ -34135,7 +34163,7 @@
     "/v1/workspaces/{workspaceId}/career-repositories/reads": {
       "post": {
         "summary": "Read a code repository for career facts now",
-        "description": "Queues one read of a repository that is on. The worker reads its documentation, package files, releases and merged pull requests, never source code, and makes at most one model call, capped at US$0.25 a read and US$1 a workspace each month. A repository without a new commit costs nothing. The facts enter the newest career profile by themselves; lastRead says how the read ended. 409 reading_off while the main switch or the repository is off. Only people may call it.",
+        "description": "Queues one read of a repository that is on. The worker reads its documentation, package files, releases and merged pull requests, never source code, and makes a few model calls, together capped at US$0.25 a read and US$1 a workspace each month. A repository without a new commit costs nothing, and a later read takes only what is new. The facts enter the newest career profile by themselves; lastRead says how the read ended. 409 reading_off while the main switch or the repository is off. Only people may call it.",
         "requestBody": {
           "required": true,
           "content": {

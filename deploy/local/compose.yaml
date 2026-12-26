@@ -121,6 +121,7 @@ services:
       DRAFT_LOOP_PAGE_FETCHER_URL: http://page-fetcher:8080
       # `on` lets people choose public GitHub repositories to read for career facts.
       DRAFT_LOOP_REPOSITORY_FACTS: ${DRAFT_LOOP_REPOSITORY_FACTS:-off}
+      DRAFT_LOOP_REPOSITORY_WATCH: ${DRAFT_LOOP_REPOSITORY_WATCH:-off}
       # `rules` needs no provider; `rules+model` also asks Claude, with keys/anthropic_api_key.
       DRAFT_LOOP_SCREENING: ${DRAFT_LOOP_SCREENING:-rules}
       DRAFT_LOOP_ALLOW_PROVIDER_DATA: "true"
@@ -172,6 +173,7 @@ services:
       # Reads the public repositories people turned on, through the page fetcher.
       DRAFT_LOOP_PAGE_FETCHER_URL: http://page-fetcher:8080
       DRAFT_LOOP_REPOSITORY_FACTS: ${DRAFT_LOOP_REPOSITORY_FACTS:-off}
+      DRAFT_LOOP_REPOSITORY_WATCH: ${DRAFT_LOOP_REPOSITORY_WATCH:-off}
       # Your own stack, your own keys: the worker may send approved material to the providers.
       DRAFT_LOOP_ALLOW_PROVIDER_DATA: "true"
       # Owner-mode runs carry no consent record, as on the development stack.

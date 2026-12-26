@@ -16,6 +16,7 @@ import {
   type CareerRepositories,
   type CareerRepository,
   factsChanged,
+  newWorkText,
   readDetailText,
   readsWaiting,
   repositoryFactsOff,
@@ -80,6 +81,7 @@ function RepositoryRow({
   const { name, facts, lastRead } = entry;
   const waiting = view.enabled && entry.enabled && entry.requestedAt !== undefined;
   const detail = readDetailText(entry);
+  const newWork = newWorkText(entry, view, (at) => formatDate(at) ?? at);
   const disagreements = lastRead?.disagreements ?? [];
   const count = countedNouns.fact(facts.length);
   return (
@@ -96,6 +98,7 @@ function RepositoryRow({
           <p id={`${id}-status`} className="muted">
             {repositoryStatusText(entry, view.enabled, (at) => formatDate(at) ?? at)}
           </p>
+          {newWork === undefined ? null : <p>{newWork}</p>}
         </div>
         <Switch
           labelledBy={`${id}-name`}
@@ -206,6 +209,9 @@ export function RepositoryFactsPanel(props: RepositoryFactsPanelProps) {
           <strong id={`${id}-main`}>{t`Read my public GitHub repositories`}</strong>
           <p id={`${id}-effect`}>
             {t`Redakloop reads the repositories turned on below and adds the career facts it finds to your profile, each with its source. You can take them out again.`}
+            {view.watched
+              ? ` ${t`It checks them for new work once a day and reads what is new at most once a week.`}`
+              : null}
           </p>
         </div>
         <Switch

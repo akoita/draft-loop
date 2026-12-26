@@ -70,6 +70,7 @@ function world(
   };
   const calls = {
     extract: [] as { known: readonly string[]; cap: number }[],
+    read: [] as object[],
     published: [] as string[],
     errors: [] as unknown[],
   };
@@ -80,12 +81,15 @@ function world(
         if (state.failure instanceof GithubReadError) throw state.failure;
         return { commit: state.commit };
       },
-      read: async () => ({
-        repository: { name, url, commit: state.commit, fork: false },
-        contribution: state.contribution,
-        documents: [{ kind: "document" }, { kind: "pull-request" }],
-        leftOut: 2,
-      }),
+      read: async (_name: string, options: object) => {
+        calls.read.push(options);
+        return {
+          repository: { name, url, commit: state.commit, fork: false },
+          contribution: state.contribution,
+          documents: [{ kind: "document" }, { kind: "pull-request" }],
+          leftOut: 2,
+        };
+      },
     },
     profile: {
       latest: async () => (options.profile === false ? undefined : { profile }),
@@ -176,6 +180,47 @@ describe("reading a repository into the career profile (#4201)", () => {
       "Tidemark",
       "Serves offline tide tables to 40 harbours (alpha)",
     ]);
+  });
+
+  it("reads only what is new later, and replaces its own commit count along with news", async () => {
+    const at = world();
+    const counted = (commits: number) => ({ commits, totalCommits: 90 });
+    at.state.contribution = counted(4);
+    await at.read();
+    expect(at.values()).toContain("Made 4 of 90 commits");
+    at.state.commit = "c2";
+    at.state.contribution = counted(6);
+    expect(await at.read()).toMatchObject({ outcome: "nothing-new" });
+    expect(at.calls.read[1]).toMatchObject({ since: { commit: "c1", at: now.toISOString() } });
+    expect(at.values()).toContain("Made 4 of 90 commits");
+
+    at.state.commit = "c3";
+    at.state.contribution = counted(9);
+    // A page read later need not name the project; the facts still join it.
+    at.state.answer = {
+      ...at.state.answer,
+      projectName: "tidemark-repo",
+      facts: [fact("Caches forecasts in Postgres")],
+    };
+    expect(await at.read()).toMatchObject({ outcome: "added", added: 2 });
+    expect(at.values()).toEqual([
+      "Sailor since 2009",
+      "Tidemark",
+      "Serves offline tide tables to 40 harbours (alpha)",
+      "Caches forecasts in Postgres",
+      "Made 9 of 90 commits",
+    ]);
+    const saved = await at.saved();
+    expect(saved.repositories[0]?.factKeys).toHaveLength(4);
+
+    // A count the person took out stays out, and is not mistaken for an old one.
+    at.edit(at.profile().facts.filter((held) => !/^Made/u.test((held as { value: string }).value)));
+    at.state.commit = "c4";
+    at.state.contribution = counted(12);
+    at.state.answer = { ...at.state.answer, facts: [fact("Warns sailors about storms")] };
+    await at.read();
+    expect(at.values().filter((value) => value.startsWith("Made"))).toEqual([]);
+    expect(at.values()).toContain("Warns sailors about storms");
   });
 
   it("never brings back a fact the person removed, whoever removed it", async () => {

@@ -11,6 +11,7 @@ import {
   careerRepositoryNameSchema,
   careerRepositoryReadCapUsd,
   careerRepositorySchema,
+  careerRepositoryUpdateDays,
   maximumEnabledCareerRepositories,
 } from "@draft-loop/schemas/career-repositories";
 import type { FastifyInstance, FastifyReply } from "fastify";
@@ -35,6 +36,8 @@ export interface CareerRepositories extends CareerRepositoriesService {
   readonly queueReads: (workspaceId: string) => Promise<void>;
   /** Takes a repository's facts out of the profile; resolves to how many left. */
   readonly removeFacts: (root: string, name: string) => Promise<number>;
+  /** Whether the worker checks the repositories daily for new work (#4213). */
+  readonly watched?: boolean;
 }
 
 export interface CareerRepositoryRoutesOptions {
@@ -47,7 +50,7 @@ const nameBody = z.strictObject({ name: careerRepositoryNameSchema });
 
 /** What a repository's reads added, in place of the keys that find it again. */
 const repositoryView = careerRepositorySchema
-  .omit({ factKeys: true, readCommit: true })
+  .omit({ factKeys: true, readCommit: true, readAt: true })
   .extend({ facts: z.array(z.string()).describe("The facts its reads added to the profile.") });
 
 const viewSchema = z
@@ -60,18 +63,32 @@ const viewSchema = z
       .string()
       .nullable()
       .describe("When GitHub was last asked for the account's list."),
+    monthLimitReached: z
+      .boolean()
+      .describe("Whether this month's reads reached their limit, so none is made until the next."),
+    watched: z
+      .boolean()
+      .describe(
+        `Whether new work is noticed by itself: a daily check, and a read once the last one is ${careerRepositoryUpdateDays} days old.`,
+      ),
   })
   .meta({ id: "CareerRepositories" });
 
-const view = ({ settings, facts }: CareerRepositoriesView) => ({
+const listView = ({ settings, facts }: CareerRepositoriesView, watched: boolean) => ({
   enabled: settings.enabled,
   logins: settings.logins,
-  repositories: settings.repositories.map(({ factKeys: _, readCommit: __, ...entry }) => ({
-    ...entry,
-    facts: [...(facts.get(entry.name) ?? [])],
-  })),
+  repositories: settings.repositories.map(
+    ({ factKeys: _, readCommit: __, readAt: ___, ...entry }) => ({
+      ...entry,
+      facts: [...(facts.get(entry.name) ?? [])],
+    }),
+  ),
   maximumEnabled: maximumEnabledCareerRepositories,
   searchedAt: settings.searchedAt ?? null,
+  monthLimitReached:
+    settings.spend?.month === new Date().toISOString().slice(0, 7) &&
+    settings.spend.usd >= careerRepositoryMonthlyCapUsd,
+  watched,
 });
 
 /** Stands in on a server without the feature: its routes answer that they are not available. */
@@ -132,6 +149,7 @@ export function registerCareerRepositoryRoutes(
 ): void {
   const app = parent.withTypeProvider<ZodTypeProvider>();
   const { repositories, workspaceRoot } = options;
+  const view = (list: CareerRepositoriesView) => listView(list, repositories.watched === true);
 
   /** Wakes the worker when a repository waits to be read. */
   const queueAsked = async (workspaceId: string, settings: CareerRepositoriesSettings) => {
@@ -145,7 +163,7 @@ export function registerCareerRepositoryRoutes(
     {
       schema: {
         summary: "Read a code repository for career facts now",
-        description: `Queues one read of a repository that is on. The worker reads its documentation, package files, releases and merged pull requests, never source code, and makes at most one model call, capped at US$${careerRepositoryReadCapUsd} a read and US$${careerRepositoryMonthlyCapUsd} a workspace each month. A repository without a new commit costs nothing. The facts enter the newest career profile by themselves; lastRead says how the read ended. 409 reading_off while the main switch or the repository is off. Only people may call it.`,
+        description: `Queues one read of a repository that is on. The worker reads its documentation, package files, releases and merged pull requests, never source code, and makes a few model calls, together capped at US$${careerRepositoryReadCapUsd} a read and US$${careerRepositoryMonthlyCapUsd} a workspace each month. A repository without a new commit costs nothing, and a later read takes only what is new. The facts enter the newest career profile by themselves; lastRead says how the read ended. 409 reading_off while the main switch or the repository is off. Only people may call it.`,
         params,
         body: nameBody,
         response: { 200: viewSchema, ...errors },

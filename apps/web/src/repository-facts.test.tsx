@@ -6,6 +6,7 @@ import {
   type CareerRepositories,
   type CareerRepository,
   factsChanged,
+  newWorkText,
   readDetailText,
   readsWaiting,
   repositoryFactsOff,
@@ -28,6 +29,8 @@ const list = (...repositories: CareerRepository[]): CareerRepositories => ({
   repositories,
   maximumEnabled: 10,
   searchedAt: null,
+  monthLimitReached: false,
+  watched: false,
 });
 const render = (view: CareerRepositories, problem?: string) =>
   renderToStaticMarkup(
@@ -66,6 +69,22 @@ describe("the repositories on the Career evidence page (#4202)", () => {
     expect(html).toContain("Read now");
     expect(html).toContain("Remove its facts");
     expect(html.match(/role="switch"[^>]*aria-checked="true"/gu)).toHaveLength(2);
+  });
+
+  it("says that new work is noticed, and when it will be read", () => {
+    const watched = { ...list(added), watched: true };
+    expect(render(list(added))).not.toContain("once a day");
+    expect(render(watched)).toContain("new work once a day");
+    const seen = { ...added, newWorkAt: "2026-05-04T08:00:00Z" };
+    const say = (entry: CareerRepository, at: string, view = watched) =>
+      newWorkText(entry, view, (value) => value.slice(0, 10), new Date(at));
+    expect(say(seen, "2026-05-04T09:00:00Z")).toContain("read on 2026-05-09");
+    expect(say(seen, "2026-05-20T09:00:00Z")).toContain("next daily check");
+    const spent = { ...watched, monthLimitReached: true };
+    expect(say(seen, "2026-05-20T09:00:00Z", spent)).toContain("next month");
+    expect(say(added, "2026-05-04T09:00:00Z")).toBeUndefined();
+    expect(say({ ...seen, requestedAt: "now" }, "2026-05-04T09:00:00Z")).toBeUndefined();
+    expect(say(seen, "2026-05-04T09:00:00Z", list(added))).toBeUndefined();
   });
 
   it("offers no read while reading is off or one runs, and still the undo", () => {

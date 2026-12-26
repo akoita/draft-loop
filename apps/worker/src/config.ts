@@ -52,6 +52,8 @@ export interface WorkerConfig {
   readonly pageFetcherUrl?: string;
   /** Whether queued repository reads are taken (#4201); off by default. */
   readonly repositoryFacts?: true;
+  /** Whether those repositories are checked daily for new work (#4213); off by default. */
+  readonly repositoryWatch?: { readonly ownerTenantId?: string };
   /** The deployment's endpoint for `local` models; without it a local model's call is refused. */
   readonly localModelEndpoint?: string;
   /** The critic a run switches to after a provider error it cannot wait out (#3131). */
@@ -151,8 +153,8 @@ function optional(env: NodeJS.ProcessEnv, name: string): string | undefined {
 /**
  * Reads the worker's settings. Connection strings come from the deployment's secrets and bucket
  * names from its infrastructure, never from this repository. The worker serves every tenant, each
- * job naming its own, so it reads no tenant: `DRAFT_LOOP_TENANT_ID`, which the API still takes, is
- * ignored here.
+ * job naming its own. `DRAFT_LOOP_TENANT_ID` only tells the daily repository check
+ * which tenant an owner deployment has, since such a deployment records no activity.
  */
 export function readWorkerConfig(env: NodeJS.ProcessEnv): WorkerConfig {
   const allow = flag(env, "DRAFT_LOOP_ALLOW_PROVIDER_DATA");
@@ -185,19 +187,28 @@ export function readWorkerConfig(env: NodeJS.ProcessEnv): WorkerConfig {
 /** `DRAFT_LOOP_REPOSITORY_FACTS` and the page fetcher repositories are read through (#4201). */
 function repositoryFactSettings(
   env: NodeJS.ProcessEnv,
-): Pick<WorkerConfig, "repositoryFacts" | "pageFetcherUrl"> {
+): Pick<WorkerConfig, "repositoryFacts" | "repositoryWatch" | "pageFetcherUrl"> {
   const value = env.DRAFT_LOOP_REPOSITORY_FACTS ?? "";
   if (!["", "on", "off"].includes(value)) {
     throw new WorkerConfigError("DRAFT_LOOP_REPOSITORY_FACTS must be on or off.");
   }
+  const watch = env.DRAFT_LOOP_REPOSITORY_WATCH ?? "";
+  if (!["", "on", "off"].includes(watch)) {
+    throw new WorkerConfigError("DRAFT_LOOP_REPOSITORY_WATCH must be on or off.");
+  }
   if (value !== "on") return {};
+  const ownerTenantId = env.DRAFT_LOOP_TENANT_ID ?? "";
   const pageFetcherUrl = env.DRAFT_LOOP_PAGE_FETCHER_URL ?? "";
   if (pageFetcherUrl !== "" && !/^https?:\/\/[^/?#@\s]+\/?$/u.test(pageFetcherUrl)) {
     throw new WorkerConfigError(
       "DRAFT_LOOP_PAGE_FETCHER_URL must be an http or https origin, with no path, query or credentials.",
     );
   }
-  return { repositoryFacts: true, ...(pageFetcherUrl === "" ? {} : { pageFetcherUrl }) };
+  return {
+    repositoryFacts: true,
+    ...(watch === "on" ? { repositoryWatch: ownerTenantId === "" ? {} : { ownerTenantId } } : {}),
+    ...(pageFetcherUrl === "" ? {} : { pageFetcherUrl }),
+  };
 }
 
 /**

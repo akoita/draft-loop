@@ -5866,6 +5866,10 @@ msgstr "Issues by severity and status"
 msgid "Issues checked"
 msgstr "Issues checked"
 
+#: apps/web/src/repository-facts.tsx
+msgid "It checks them for new work once a day and reads what is new at most once a week."
+msgstr "It checks them for new work once a day and reads what is new at most once a week."
+
 #: packages/ui/src/finding-decision-state.tsx
 msgid "It does not block approval."
 msgstr "It does not block approval."
@@ -7044,6 +7048,19 @@ msgstr "New runs use:"
 #: packages/ui/src/knowledge.tsx
 msgid "New store folder name"
 msgstr "New store folder name"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "New work found. It will be read at the next daily check"
+msgstr "New work found. It will be read at the next daily check"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "New work found. It will be read next month"
+msgstr "New work found. It will be read next month"
+
+#. placeholder {0}: day(new Date(due).toISOString())
+#: apps/web/src/repository-facts-model.ts
+msgid "New work found. It will be read on {0}, or now if you ask"
+msgstr "New work found. It will be read on {0}, or now if you ask"
 
 #: packages/ui/src/run-stage-track.tsx
 msgid "next"

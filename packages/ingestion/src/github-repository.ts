@@ -24,6 +24,8 @@ const maximumReleases = 3;
 const maximumPackageCharacters = 3_000;
 /** The share of the text kept for pull requests, so long documentation cannot crowd them out. */
 const pullRequestCharacters = 35_000;
+/** The most text a read of only what is new collects: one or two model calls. */
+export const maximumUpdateCharacters = 60_000;
 const maximumPullRequestBody = 900;
 const maximumReleaseBody = 1_500;
 const requestTimeoutMs = 15_000;
@@ -77,6 +79,12 @@ export interface RepositoryContribution {
   readonly agentCoAuthored?: { readonly commits: number; readonly of: number };
 }
 
+/** An earlier read: only what came after it is read again. */
+export interface EarlierRepositoryRead {
+  readonly commit: string;
+  readonly at: string;
+}
+
 export interface RepositoryMaterial {
   readonly repository: GithubRepositorySummary & {
     readonly url: string;
@@ -97,7 +105,7 @@ export interface GithubReader {
   readonly head: (name: string) => Promise<{ readonly commit: string; readonly pushedAt: string }>;
   readonly read: (
     name: string,
-    options?: { readonly login?: string },
+    options?: { readonly login?: string; readonly since?: EarlierRepositoryRead },
   ) => Promise<RepositoryMaterial>;
 }
 
@@ -398,12 +406,26 @@ export function createGithubReader(fetcher: UrlFetcher): GithubReader {
       const { name } = repository;
       const url = `https://github.com/${name}`;
       const commit = await commitOf(name, text(raw.default_branch));
-      const tree = record(await optional(`/repos/${name}/git/trees/${commit}?recursive=1`));
-      const paths = list(tree.tree)
-        .filter(({ type }) => type === "blob")
-        .map(({ path }) => text(path));
+      const { since } = options;
+      const total = since === undefined ? maximumRepositoryCharacters : maximumUpdateCharacters;
+      /** The files of a commit with the hash of each one's content. */
+      const filesAt = async (at: string) =>
+        new Map(
+          list(record(await optional(`/repos/${name}/git/trees/${at}?recursive=1`)).tree)
+            .filter(({ type }) => type === "blob")
+            .map(({ path, sha }) => [text(path), text(sha)]),
+        );
+      const listed = await filesAt(commit);
+      const earlier = since === undefined ? undefined : await filesAt(since.commit);
+      const isNew = (path: string): boolean => {
+        if (earlier === undefined) return true;
+        // Without the earlier files, only the entry pages are read again.
+        if (earlier.size === 0) return isRepositoryDocument(path) && documentRank(path) <= 1;
+        return earlier.get(path) !== listed.get(path);
+      };
       // A tree too large to list still has a README at its root.
-      const files = paths.length === 0 ? ["README.md"] : paths;
+      const files = listed.size === 0 ? ["README.md"] : [...listed.keys()].filter(isNew);
+      const isRecent = (at: unknown) => since === undefined || text(at) >= since.at;
       const file = async (path: string): Promise<string | undefined> => {
         const encoded = path.split("/").map(encodeURIComponent).join("/");
         try {
@@ -439,14 +461,14 @@ export function createGithubReader(fetcher: UrlFetcher): GithubReader {
         if (content === undefined) continue;
         add(
           { kind: "package", label: path, url: shownAt(path), text: packageText(path, content) },
-          maximumRepositoryCharacters,
+          total,
         );
       }
 
       for (const release of list(
         await optional(`/repos/${name}/releases?per_page=${maximumReleases}`),
       )) {
-        if (release.draft === true) continue;
+        if (release.draft === true || !isRecent(release.published_at)) continue;
         const tag = text(release.tag_name);
         const date = text(release.published_at).slice(0, 10);
         add(
@@ -460,7 +482,7 @@ export function createGithubReader(fetcher: UrlFetcher): GithubReader {
             ),
             ...(date === "" ? {} : { date }),
           },
-          maximumRepositoryCharacters,
+          total,
         );
       }
 
@@ -468,7 +490,12 @@ export function createGithubReader(fetcher: UrlFetcher): GithubReader {
       const pulls = list(
         await optional(`/repos/${name}/pulls?state=closed&sort=updated&direction=desc&per_page=80`),
       )
-        .filter((pull) => text(pull.merged_at) !== "" && !routineTitle.test(text(pull.title)))
+        .filter(
+          (pull) =>
+            text(pull.merged_at) !== "" &&
+            isRecent(pull.merged_at) &&
+            !routineTitle.test(text(pull.title)),
+        )
         // New features first, then the newest: a busy month of fixes must not hide them.
         .sort(
           (left, right) =>
@@ -500,16 +527,16 @@ export function createGithubReader(fetcher: UrlFetcher): GithubReader {
       let fetched = 0;
       /** Reads one page; undefined once no more fits. */
       const page = async (path: string, limit: number): Promise<string | undefined> => {
-        if (fetched >= maximumDocuments || used >= maximumRepositoryCharacters - 1_000) {
+        if (fetched >= maximumDocuments || used >= total - 1_000) {
           return undefined;
         }
         const content = await file(path);
         if (content === undefined) return "";
         fetched += 1;
-        const room = Math.min(limit, maximumRepositoryCharacters - used);
+        const room = Math.min(limit, total - used);
         add(
           { kind: "document", label: path, url: shownAt(path), text: content.slice(0, room) },
-          maximumRepositoryCharacters,
+          total,
         );
         return content;
       };

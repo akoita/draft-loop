@@ -275,6 +275,10 @@
       "types": "./src/repository-fact-extraction.ts",
       "import": "./src/repository-fact-extraction.ts"
     },
+    "./repository-watch": {
+      "types": "./src/repository-watch.ts",
+      "import": "./src/repository-watch.ts"
+    },
     "./repository-fact-reading": {
       "types": "./src/repository-fact-reading.ts",
       "import": "./src/repository-fact-reading.ts"

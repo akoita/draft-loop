@@ -10,6 +10,16 @@ describe("readApiConfig", () => {
     expect(read("on").repositoryFacts).toBe(true);
     expect(read("off").repositoryFacts).toBeUndefined();
     expect(() => read("yes")).toThrow("DRAFT_LOOP_REPOSITORY_FACTS");
+    const watch = (facts: string, value: string) =>
+      readApiConfig({
+        DRAFT_LOOP_API_OWNER_TOKEN: ownerToken,
+        DRAFT_LOOP_REPOSITORY_FACTS: facts,
+        DRAFT_LOOP_REPOSITORY_WATCH: value,
+      }).repositoryWatch;
+    expect(watch("on", "on")).toBe(true);
+    expect(watch("on", "")).toBeUndefined();
+    expect(watch("off", "on")).toBeUndefined();
+    expect(() => watch("on", "yes")).toThrow("DRAFT_LOOP_REPOSITORY_WATCH");
   });
 
   it("reads Cloud Run's port and the owner token", () => {
