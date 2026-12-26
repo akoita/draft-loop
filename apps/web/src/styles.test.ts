@@ -62,6 +62,9 @@ describe("the web stylesheet beside the shared screens", () => {
 
   it("rests the Prepare panel at the foot of a short application page (#4078)", () => {
     expect(rule(styles, ".main-column > .application-material")).toContain("margin-top: auto;");
+    expect(rule(styles, ".main-column:has(> .onboarding-panel) > .application-material")).toContain(
+      "margin: auto auto 0;",
+    );
     // On a phone the frame leaves room for the tab bar, or the bar would cover the panel.
     expect(rule(sharedStyles, "body:has(.app-tab-bar) .app-frame")).toContain(
       "min-height: calc(100dvh - var(--tab-bar-room));",

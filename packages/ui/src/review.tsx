@@ -212,6 +212,7 @@ import { SetupOption } from "./setup-option.js";
 import { SidePanelHandle, SidePanelToggle, useSidePanelWidth } from "./side-panel-width.js";
 import { redakloopDecides, takesSimplePath } from "./simple-path.js";
 import { useDownloadAfterApproval } from "./simple-path-export.js";
+import { type ApplicationNaming, useNameFromReadJob } from "./simple-path-name.js";
 import { useAutoAcceptBrief } from "./simple-path-requirements.js";
 import { useResumeWhenFree } from "./simple-path-resume.js";
 import { type LoadTakenOut, TakenOutList, useTakenOut } from "./simple-path-taken-out.js";
@@ -316,6 +317,8 @@ interface ReviewWorkspaceProps {
   readonly applyModelPreset?: (presetId: string) => Promise<boolean>;
   /** What evidence a new run would send, asked for when the start confirmation opens. */
   readonly previewStartEvidence?: () => Promise<RunEvidenceModeView | null>;
+  /** The open application's name, so a job page's site name can give way to the job's title. */
+  readonly applicationNaming?: ApplicationNaming | undefined;
   /** Replaces the plain workspace heading, e.g. with one that can be renamed. */
   readonly workspaceTitle?: ReactNode;
   /** Optional workspace navigation shown in the workspace header. */
@@ -1004,6 +1007,7 @@ export function ReviewWorkspace({
   applyModelPreset,
   previewStartEvidence,
   workspaceNavigationAction,
+  applicationNaming,
   workspaceTitle,
   profilePanel,
   writingPolicyAction,
@@ -1077,6 +1081,12 @@ export function ReviewWorkspace({
     briefOperations,
     redakloopDecides(displayPreference.mode, "requirements-accept") && !readOnly,
     () => requirementsBinding?.onBriefChanged?.(),
+  );
+  useNameFromReadJob(
+    latestBrief,
+    briefOperations,
+    applicationNaming,
+    redakloopDecides(displayPreference.mode, "application-name") && !readOnly,
   );
   // On the simple path Approve also downloads the CV as a Modern PDF (#3603).
   useDownloadAfterApproval(
