@@ -201,3 +201,20 @@ describe("worker pool sizes", () => {
     );
   });
 });
+
+describe("repository reads (#4201)", () => {
+  it("are off by default and go through the page fetcher when one is named", () => {
+    expect(readWorkerConfig(env).repositoryFacts).toBeUndefined();
+    const on = { ...env, DRAFT_LOOP_REPOSITORY_FACTS: "on" };
+    expect(readWorkerConfig(on).repositoryFacts).toBe(true);
+    expect(
+      readWorkerConfig({ ...on, DRAFT_LOOP_PAGE_FETCHER_URL: "https://fetcher.example.test" }),
+    ).toMatchObject({ pageFetcherUrl: "https://fetcher.example.test" });
+    for (const wrong of [
+      { DRAFT_LOOP_REPOSITORY_FACTS: "yes" },
+      { DRAFT_LOOP_PAGE_FETCHER_URL: "https://user@fetcher.example.test/path" },
+    ]) {
+      expect(() => readWorkerConfig({ ...on, ...wrong })).toThrow(WorkerConfigError);
+    }
+  });
+});

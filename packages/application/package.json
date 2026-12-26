@@ -266,6 +266,22 @@
     "./career-repository-evidence": {
       "types": "./src/career-repository-evidence.ts",
       "import": "./src/career-repository-evidence.ts"
+    },
+    "./hosted-knowledge-location": {
+      "types": "./src/hosted-knowledge-location.ts",
+      "import": "./src/hosted-knowledge-location.ts"
+    },
+    "./repository-fact-extraction": {
+      "types": "./src/repository-fact-extraction.ts",
+      "import": "./src/repository-fact-extraction.ts"
+    },
+    "./repository-fact-reading": {
+      "types": "./src/repository-fact-reading.ts",
+      "import": "./src/repository-fact-reading.ts"
+    },
+    "./repository-fact-ports": {
+      "types": "./src/repository-fact-ports.ts",
+      "import": "./src/repository-fact-ports.ts"
     }
   },
   "files": [

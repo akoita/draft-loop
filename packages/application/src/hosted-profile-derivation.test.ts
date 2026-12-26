@@ -14,9 +14,17 @@ import {
 import { afterEach, describe, expect, it } from "vitest";
 
 import { canonicalCandidateProfileDerivationApprovalErrorMessage } from "./candidate-profile-derivation.js";
+import { writeCareerRepositories } from "./career-repositories.js";
 import { createHostedApplicationDriver } from "./hosted-driver.js";
 import { createApplicationService } from "./index.js";
 import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { repositoryProfilePorts } from "./repository-fact-ports.js";
+import {
+  currentCareerProfile,
+  type RepositoryReadDependencies,
+  readRepositoryIntoProfile,
+  removeRepositoryFacts,
+} from "./repository-fact-reading.js";
 import type { WorkspaceSettingName, WorkspaceSettingsPort } from "./workspace-settings.js";
 
 const silent = { write: () => undefined };
@@ -264,5 +272,71 @@ describe("saving accepted profile changes", () => {
     await expect(save({ ...statement, sourceId: "elsewhere" })).rejects.toMatchObject({
       name: "SemanticValidationError",
     });
+  });
+
+  it("takes a repository read's facts in and out again, and stays reviewed (#4201)", async () => {
+    const { service, addSource } = await reviewedProfile();
+    const settings = memorySettings();
+    const name = "ada-example/tidemark";
+    const url = `https://github.com/${name}`;
+    await writeCareerRepositories(settings, workspace, {
+      schemaVersion: 1,
+      enabled: true,
+      logins: ["ada-example"],
+      repositories: [{ name, origin: "evidence", yours: true, enabled: true }],
+    });
+    const said = "Serves offline tide tables";
+    const dependencies: RepositoryReadDependencies = {
+      settings,
+      profile: repositoryProfilePorts({ service, root: workspace }),
+      reader: {
+        head: async () => ({ commit: "c1" }),
+        read: async () => ({ repository: { name, url, commit: "c1" }, documents: [], leftOut: 0 }),
+      } as never,
+      publish: async (_base, { markdown }) => addSource("repository.md", markdown),
+      extract: async () => ({
+        projectName: "Tidemark",
+        refused: {},
+        costUsd: 0,
+        facts: [
+          {
+            about: "project",
+            kind: "feature",
+            statement: said,
+            status: "alpha",
+            quote: said,
+            source: { label: "README.md", url },
+          },
+        ],
+      }),
+      failedCostUsd: () => 0,
+      onError: (error) => {
+        throw error;
+      },
+    };
+    const newest = async () => {
+      const versions = await service.listCanonicalCandidateProfileVersions({ root: workspace });
+      const record = currentCareerProfile(versions);
+      if (record === undefined) throw new Error("no profile");
+      return record.profile;
+    };
+    const before = await newest();
+    expect(await readRepositoryIntoProfile(dependencies, workspace, name)).toMatchObject({
+      outcome: "added",
+      added: 2,
+    });
+    const after = await newest();
+    expect(after).toMatchObject({ version: before.version + 2, status: "reviewed" });
+    expect(after.facts.map(({ value }) => value).sort()).toEqual(
+      [
+        ...before.facts.map(({ value }) => value),
+        "Tidemark",
+        "Serves offline tide tables (alpha)",
+      ].sort(),
+    );
+    expect(await removeRepositoryFacts(dependencies, workspace, name)).toBe(2);
+    const undone = await newest();
+    expect(undone.status).toBe("reviewed");
+    expect(undone.facts).toEqual(before.facts);
   });
 });

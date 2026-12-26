@@ -22,6 +22,10 @@ import {
   createProfileDerivationHandler,
   type ProfileDerivationHandlerOptions,
 } from "./profile-derivation-handler.js";
+import {
+  createRepositoryReadHandler,
+  type RepositoryReadHandlerOptions,
+} from "./repository-read-handler.js";
 import { withRequestId } from "./request-trace.js";
 import { createResearchHandler, type ResearchHandlerOptions } from "./research-handler.js";
 import { createRunJobHandler, type RunJobHandlerOptions } from "./run-job-handler.js";
@@ -39,6 +43,8 @@ export interface WorkerOptions {
   readonly research?: ResearchHandlerOptions;
   /** Accomplishment ledgers to build (#3520); unset, the worker takes none. */
   readonly ledgers?: LedgerBuildHandlerOptions;
+  /** Public repositories to read for career facts (#4201); unset, the worker takes none. */
+  readonly repositories?: RepositoryReadHandlerOptions;
 }
 
 export interface Worker extends RunWorker {
@@ -65,6 +71,10 @@ export async function startWorker(
     options.research === undefined ? undefined : createResearchHandler(options.research);
   const buildLedger =
     options.ledgers === undefined ? undefined : createLedgerBuildHandler(options.ledgers);
+  const readRepositories =
+    options.repositories === undefined
+      ? undefined
+      : createRepositoryReadHandler(options.repositories);
   let running = 0;
   let lastActiveAt = now();
   const tracked = async <Result>(work: () => Promise<Result>): Promise<Result> => {
@@ -94,6 +104,9 @@ export async function startWorker(
       ...(buildLedger === undefined
         ? {}
         : { ledgerBuild: (job) => tracked(() => withJobIds(job, () => buildLedger(job))) }),
+      ...(readRepositories === undefined
+        ? {}
+        : { repositoryRead: (job) => tracked(() => readRepositories(job)) }),
     },
   );
   return {

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { factUsageKeySchema } from "./fact-usage.js";
+
 /**
  * The code repositories a person lets Redakloop read for career facts (#4200), kept as the
  * `career-repositories.json` workspace setting. It holds repository names and switches, never
@@ -16,6 +18,60 @@ export const careerRepositoryNameSchema = z
   .max(140)
   .regex(/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/u, "must be owner/name");
 
+/** The most one read may spend on its model call, and a person's reads in a month, in US dollars. */
+export const careerRepositoryReadCapUsd = 0.25;
+export const careerRepositoryMonthlyCapUsd = 1;
+
+/** How a read ended. Only `added`, `nothing-new` and `unchanged` read the repository's newest state. */
+export const careerRepositoryReadOutcomes = [
+  /** Facts entered the profile. */
+  "added",
+  /** Read, and the profile already said everything it supports. */
+  "nothing-new",
+  /** No commit since the last read, so nothing was read again. */
+  "unchanged",
+  /** There is no career profile to add facts to yet. */
+  "no-profile",
+  /** Someone else's repository with no commit by the person. */
+  "no-contribution",
+  "fork",
+  /** GitHub has no public repository by that name. */
+  "not-found",
+  "github-busy",
+  "github-unavailable",
+  /** The person's monthly cap is reached. */
+  "month-limit",
+  /** The call could pass the cap for one read. */
+  "too-large",
+  "consent-required",
+  /** The operator paused model calls, or the server has no model for this step. */
+  "paused",
+  "failed",
+] as const;
+export type CareerRepositoryReadOutcome = (typeof careerRepositoryReadOutcomes)[number];
+
+export const careerRepositoryReadSchema = z.strictObject({
+  at: z.string(),
+  outcome: z.enum(careerRepositoryReadOutcomes),
+  /** The commit that was read, which a later read compares with. */
+  commit: z.string().max(64).optional(),
+  documents: z.number().int().nonnegative().optional().describe("Files and releases read."),
+  pullRequests: z.number().int().nonnegative().optional().describe("Merged pull requests read."),
+  leftOut: z
+    .number()
+    .int()
+    .nonnegative()
+    .optional()
+    .describe("Passages left out as a possible secret or an instruction to a model."),
+  added: z.number().int().nonnegative().optional().describe("Facts this read added."),
+  disagreements: z
+    .array(z.strictObject({ found: z.string().max(2_000), profile: z.string().max(2_000) }))
+    .max(10)
+    .optional()
+    .describe("What the repository says differently from the profile; nothing was replaced."),
+});
+export type CareerRepositoryRead = z.infer<typeof careerRepositoryReadSchema>;
+
 /** Where the repository was found: named in the evidence, in the person's account, or typed. */
 export const careerRepositoryOriginSchema = z.enum(["evidence", "account", "person"]);
 
@@ -29,6 +85,12 @@ export const careerRepositorySchema = z.strictObject({
   fork: z.boolean().optional().describe("Whether it is a fork; absent until GitHub was asked."),
   description: z.string().max(400).optional(),
   pushedAt: z.string().max(40).optional().describe("When it last received a commit."),
+  requestedAt: z.string().optional().describe("When a read was asked for that has not ended yet."),
+  lastRead: careerRepositoryReadSchema.optional(),
+  /** The commit whose facts the profile holds, kept when a later read fails. */
+  readCommit: z.string().max(64).optional(),
+  /** The facts its reads added, by usage key, for undo. */
+  factKeys: z.array(factUsageKeySchema).max(1_000).optional(),
 });
 export type CareerRepository = z.infer<typeof careerRepositorySchema>;
 
@@ -40,6 +102,12 @@ export const careerRepositoriesSettingsSchema = z.strictObject({
   logins: z.array(z.string().max(39)).max(10),
   repositories: z.array(careerRepositorySchema).max(maximumCareerRepositories),
   searchedAt: z.string().optional(),
+  /** Facts the person removed, by usage key: a read never adds them again. */
+  removed: z.array(factUsageKeySchema).max(4_000).optional(),
+  /** What this month's reads cost, in US dollars. */
+  spend: z
+    .strictObject({ month: z.string().regex(/^\d{4}-\d{2}$/u), usd: z.number().nonnegative() })
+    .optional(),
 });
 export type CareerRepositoriesSettings = z.infer<typeof careerRepositoriesSettingsSchema>;
 

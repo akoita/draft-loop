@@ -1,5 +1,5 @@
-import type { UrlFetcher } from "@draft-loop/ingestion";
-import { createRemoteUrlFetcher } from "@draft-loop/ingestion/remote-url-fetcher";
+import type { UrlFetcher } from "./pinned-url-fetcher.js";
+import { createRemoteUrlFetcher } from "./remote-url-fetcher.js";
 
 const metadataIdentityUrl =
   "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity";
@@ -15,8 +15,8 @@ export interface HostedJobPageFetcherOptions {
 }
 
 /**
- * The job page fetcher the hosted API uses when a separate page fetcher is deployed (#1837). The
- * API has no route to the internet; the fetcher makes each hop and intake still checks it. Over
+ * The page fetcher the hosted API and worker use when a separate one is deployed (#1837). They have
+ * no route to public web servers; the fetcher makes each hop and the caller still checks it. Over
  * https, each call carries a Google identity token for the fetcher's address, from the metadata
  * server, which Cloud Run's IAM check verifies, so no key exists. The local stack's http address
  * takes none.

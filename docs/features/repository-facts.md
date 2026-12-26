@@ -4,74 +4,132 @@ status: partial
 
 # Career facts from your repositories
 
-Redakloop finds the public GitHub repositories your career evidence names, so
-it can read them for career facts instead of asking you. This page is for an
-operator switching the feature on and for a developer changing it.
+Redakloop reads the public GitHub repositories a person turns on and adds the
+career facts it finds to their profile, instead of asking for them. This page
+is for an operator switching the feature on and for a developer changing it.
 
-**Status.** Finding repositories and choosing which may be read works over the
-API. Turning what was read into profile facts (#4201) and the screen (#4202)
-are not built yet. The feature is off unless the server sets
-`DRAFT_LOOP_REPOSITORY_FACTS=on`.
+**Status.** Finding, reading and undo work over the API. The screen (#4202) is
+not built yet. The feature is off unless the API and the worker both set
+`DRAFT_LOOP_REPOSITORY_FACTS=on`. The quality of the facts has not been
+measured with a real model yet.
 
 ## How it works
 
 ```mermaid
-flowchart LR
-  evidence["Career profile and<br/>text sources"] --> addresses["GitHub addresses<br/>they name"]
-  addresses --> list["The person's list<br/>with switches"]
+flowchart TD
+  evidence["Career profile and<br/>text sources"] --> list["The person's list<br/>with switches"]
   account["Public repositories<br/>of their account"] --> list
-  list -->|main switch and<br/>repository on| reader["Repository reader"]
-  reader -->|one hop at a time| fetcher["Page fetcher"]
-  fetcher --> github["GitHub"]
+  list -->|main switch and<br/>repository on| job["Queued read"]
+  job --> reader["Repository reader"]
+  reader -->|through the page fetcher| github["GitHub"]
+  reader --> call["One capped model call"]
+  call --> check{"Exact words in<br/>the document?"}
+  check -->|no| refused["Left out"]
+  check -->|yes| profile["New profile version<br/>with one source"]
+  profile -->|undo| removed["Removed for good"]
 ```
 
-| Repository                                                     | Starts |
-| -------------------------------------------------------------- | ------ |
-| Named in the evidence, owned by the person's account           | on     |
-| Named in the evidence, owned by someone else                   | off    |
-| In the person's account, not named in the evidence             | off    |
-| A fork                                                         | off    |
-| Added by the person with its address                           | on     |
+### Which repositories are read
+
+| Repository                                           | Starts |
+| ---------------------------------------------------- | ------ |
+| Named in the evidence, owned by the person's account | on     |
+| Named in the evidence, owned by someone else         | off    |
+| In the person's account, not named in the evidence   | off    |
+| A fork                                               | off    |
+| Added by the person with its address                 | on     |
 
 - **The main switch starts off.** Nothing is read until the person turns it
   on. At most 10 repositories can be on.
 - **Whose account.** A GitHub profile address among the profile's contact
   lines or approved links is the person's. Without one, a profile address
   counts only when the evidence names a single account.
-- **What a read takes.** The README, documentation, package files, the newest
-  releases, merged pull requests, and the person's counted commits and dates.
-  It never requests source code, sends no credential and stops at 160,000
+- **When a read happens.** Once, when a repository is first on while the main
+  switch is on. After that, only when the person asks. Nothing is read on a
+  schedule yet.
+
+### What a read takes
+
+- The README, documentation, package files, the newest releases, merged pull
+  requests, and the person's counted commits and dates.
+- It never requests source code, sends no credential and stops at 160,000
   characters.
-- **What a read leaves out.** Any passage that looks like a secret or an
-  instruction to a model.
+- It leaves out any passage that looks like a secret or an instruction to a
+  model, and counts it.
+
+### Which facts are kept
+
+- **Exact words.** Each fact names a document and quotes it. Code refuses a
+  fact whose quote, figures or names are not there.
+- **The project and the person.** What the project does and what the person
+  did are separate facts. Only a pull request the person opened supports the
+  second. Commit counts come from GitHub, with no model, and say how many
+  commits name a coding agent.
+- **Status.** Alpha, beta, staging and prototype stay in the fact. Planned
+  work is refused.
+- **Someone else's project.** Only the person's own part is kept.
+- **A contradiction.** A fact that gives another figure than the profile is
+  shown with the read and never added.
+
+### How facts enter the profile
+
+A read saves one Markdown source with one passage per fact, and one new
+profile version that only adds. The facts join the profile's own project when
+its name or address matches. A reviewed profile stays reviewed.
+
+Removing a repository's facts takes them all out in one new version. A fact
+the person removed, here or in the profile, never comes back from a read.
+
+## Limits on cost
+
+| Limit                       | Value                                     |
+| --------------------------- | ----------------------------------------- |
+| Model calls                 | One per read, none without a new commit   |
+| One read                    | US$0.25, refused before the call          |
+| One workspace in a month    | US$1                                      |
+| All model calls on a pause  | The read ends as `paused`, with no call   |
+
+The model is GPT-6.1 Terra. In sign-in mode the person's consent must name
+OpenAI, or the read ends as `consent-required`.
 
 ## How to test it
 
 ```sh
-pnpm vitest run packages/ingestion/src/github packages/application/src/career-repo apps/api/src/career-repo
+pnpm vitest run packages/ingestion/src/github packages/application/src/career-repo packages/application/src/repository-fact apps/api/src/career-repo apps/worker/src/repository-read
 ```
 
-The tests use fictional repositories and reach no network.
+The tests use fictional repositories, call no model and reach no network.
 
 ## Surfaces
 
-| Kind | Surface                                                                       |
-| ---- | ----------------------------------------------------------------------------- |
-| API  | `GET /v1/workspaces/{id}/career-repositories` (the list and switches)         |
-| API  | `PUT /v1/workspaces/{id}/career-repositories` (switch one, or add an address) |
-| API  | `POST /v1/workspaces/{id}/career-repositories/search` (ask GitHub)            |
+All paths start with `/v1/workspaces/{id}/career-repositories`.
 
-Agent tokens cannot call these routes: which repositories may be read is the
-person's choice.
+| Kind | Surface                | What it does                                              |
+| ---- | ---------------------- | --------------------------------------------------------- |
+| API  | `GET`                  | The list, the switches, each last read and its facts      |
+| API  | `PUT`                  | Turns the feature or one repository on or off, or adds one |
+| API  | `POST /search`         | Lists the account's public repositories on GitHub         |
+| API  | `POST /reads`          | Reads one repository now                                  |
+| API  | `POST /facts-removal`  | Takes one repository's facts out of the profile           |
+
+Agent tokens cannot call these routes: what may be read is the person's
+choice.
 
 ## Limits
 
 - Only public GitHub repositories. A private one answers as if it did not
   exist.
 - GitHub allows 60 unauthenticated requests an hour from one address, and a
-  read takes about 8. Past that a search answers 503 `github_busy`.
+  read takes about 8. Past that a search answers 503 `github_busy` and a read
+  ends as `github-busy`.
 - An address found only in a PDF or Word file counts once the career profile
   holds it, since the API never parses those files.
+- A read needs a career profile that cites at least one source.
+- The source of a read stays in the career evidence after its facts are
+  removed. Building the whole profile again reads it, so delete the source too
+  when its facts must not return.
+- An accomplishment list that already exists does not gain the new facts until
+  it is extended or built again.
 
 ## Related
 

@@ -86,6 +86,33 @@ describe.runIf(connectionString !== undefined)("Postgres run worker", () => {
     }
   });
 
+  it("queues one waiting repository read per workspace and hands it to its handler (#4201)", async () => {
+    const job = { tenantId: "tenant-a", workspaceId: "workspace-1" };
+    expect(await queue.enqueueRepositoryReads(job)).toBe(true);
+    expect(await queue.enqueueRepositoryReads(job)).toBe(false);
+    expect(await queue.enqueueRepositoryReads({ ...job, workspaceId: "workspace-2" })).toBe(true);
+    const handled: string[] = [];
+    let again = false;
+    const worker = await startRunWorker(
+      { connectionString: runtimeUrl(url), schema },
+      async () => {},
+      {
+        repositoryRead: async ({ workspaceId }) => {
+          handled.push(workspaceId);
+          // A read asked for while one runs is taken after it.
+          if (!again) again = await queue.enqueueRepositoryReads({ ...job, workspaceId });
+        },
+      },
+    );
+    try {
+      await expect.poll(() => handled.length, { timeout: 20_000 }).toBe(3);
+      expect(again).toBe(true);
+      expect(new Set(handled)).toEqual(new Set(["workspace-1", "workspace-2"]));
+    } finally {
+      await worker.stop({ graceMs: 0 });
+    }
+  }, 30_000);
+
   it("leaves a run whose worker still sends heartbeats alone", async () => {
     const job = { tenantId: "tenant-a", workspaceId: "workspace-1", runId: "run-live-worker" };
     await queue.enqueue(job);

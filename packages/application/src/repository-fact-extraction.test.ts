@@ -1,0 +1,156 @@
+import type { RepositoryDocument } from "@draft-loop/ingestion/github-repository";
+import { describe, expect, it } from "vitest";
+import {
+  checkedRepositoryFacts,
+  countedRepositoryFacts,
+  extractRepositoryFacts,
+  repositoryFactsModel,
+} from "./repository-fact-extraction.js";
+
+const readme: RepositoryDocument = {
+  kind: "document",
+  label: "README.md",
+  url: "https://github.com/ada-example/tidemark/blob/main/README.md",
+  text: "# Tidemark\n\nTidemark serves **offline tide tables** to 40 harbours through a Postgres cache. Status: alpha, deployed to staging only.",
+};
+const pull = (byPerson: boolean): RepositoryDocument => ({
+  kind: "pull-request",
+  label: "pull request #7",
+  url: "https://github.com/ada-example/tidemark/pull/7",
+  text: "Add nightly evaluation of the tide forecasts against 12 stations",
+  byPerson,
+  date: "2026-04-07",
+});
+const documents = new Map([
+  ["d1", readme],
+  ["d2", pull(true)],
+  ["d3", pull(false)],
+]);
+const fact = (extra: object = {}) => ({
+  about: "project",
+  kind: "feature",
+  statement: "Serves offline tide tables to 40 harbours.",
+  status: "alpha",
+  source: "d1",
+  quote: "Tidemark serves offline tide tables to 40 harbours through a Postgres cache",
+  ...extra,
+});
+const check = (...facts: unknown[]) =>
+  checkedRepositoryFacts({ projectName: "Tidemark", facts }, documents, "tidemark");
+
+describe("the facts kept from a repository (#4201)", () => {
+  it("keeps a fact with its exact words, its source and the status stated beside it", () => {
+    expect(check(fact())).toEqual({
+      projectName: "Tidemark",
+      refused: {},
+      facts: [
+        {
+          about: "project",
+          kind: "feature",
+          statement: "Serves offline tide tables to 40 harbours.",
+          status: "alpha",
+          quote: "Tidemark serves offline tide tables to 40 harbours through a Postgres cache",
+          source: { label: "README.md", url: readme.url },
+        },
+      ],
+    });
+  });
+
+  it.each([
+    [
+      "words that are not there",
+      { quote: "Tidemark serves live tide tables to harbours" },
+      "quote-not-found",
+    ],
+    ["an unknown document", { source: "d9" }, "quote-not-found"],
+    [
+      "another figure",
+      { statement: "Serves offline tide tables to 400 harbours." },
+      "not-in-quote",
+    ],
+    [
+      "a name the quote lacks",
+      { statement: "Serves offline tide tables with Redis." },
+      "not-in-quote",
+    ],
+    ["another claim", { statement: "Improves safety for sailors everywhere." }, "not-in-quote"],
+    ["something planned", { status: "planned" }, "planned"],
+    ["the person's part from a README", { about: "person" }, "not-the-persons"],
+    ["no statement", { statement: 3 }, "malformed"],
+  ])("refuses %s", (_case, extra, reason) => {
+    expect(check(fact(extra))).toMatchObject({ facts: [], refused: { [reason]: 1 } });
+  });
+
+  it("drops a status the document does not state and a repeated fact", () => {
+    const found = check(fact({ status: "beta" }), fact());
+    expect(found.facts.map(({ status }) => status)).toEqual(["unstated"]);
+    expect(found.refused).toEqual({ repeated: 1 });
+  });
+
+  it("takes the person's part only from a pull request they opened", () => {
+    const own = {
+      about: "person",
+      kind: "quality",
+      statement: "Added a nightly evaluation of the tide forecasts against 12 stations.",
+      status: "unstated",
+      quote: pull(true).text,
+    };
+    const found = check(fact({ ...own, source: "d2" }), fact({ ...own, source: "d3" }));
+    expect(found.facts).toMatchObject([{ kind: "contribution", source: { date: "2026-04-07" } }]);
+    expect(found.refused).toEqual({ "not-the-persons": 1 });
+  });
+
+  it("falls back to the repository's name when the documents never write the answered one", () => {
+    const found = checkedRepositoryFacts({ projectName: "Tide Titan", facts: [] }, documents, "tm");
+    expect(found.projectName).toBe("tm");
+    expect(checkedRepositoryFacts(null, documents, "tm").facts).toEqual([]);
+  });
+
+  it("counts commits and says when a coding agent co-wrote them", () => {
+    const url = "https://github.com/ada-example/tidemark";
+    const [counted] = countedRepositoryFacts(
+      {
+        commits: 1200,
+        totalCommits: 1250,
+        firstCommit: "2026-01-02",
+        lastCommit: "2026-05-01",
+        agentCoAuthored: { commits: 90, of: 100 },
+      } as never,
+      url,
+    );
+    expect(counted?.statement).toBe(
+      "Made 1,200 of 1,250 commits between 2026-01-02 and 2026-05-01; 90 of the newest 100 name an AI coding agent as co-author",
+    );
+    expect(countedRepositoryFacts(undefined, url)).toEqual([]);
+  });
+
+  it("sends the documents as data in one call, and makes none without a document", async () => {
+    const requests: { input: unknown; maxOutputTokens?: number }[] = [];
+    const run = (texts: readonly RepositoryDocument[]) =>
+      extractRepositoryFacts(
+        {
+          executor: {
+            execute: async (request: never) => {
+              requests.push(request);
+              return { output: { projectName: "Tidemark", facts: [fact()] } };
+            },
+          } as never,
+          model: repositoryFactsModel(),
+          dataPolicy: {} as never,
+          contextId: "c",
+        },
+        {
+          repository: { name: "ada-example/tidemark", description: "", topics: [] },
+          documents: texts,
+          leftOut: 0,
+        } as never,
+        ["Known already"],
+      );
+    expect((await run([])).facts).toEqual([]);
+    expect(requests).toHaveLength(0);
+    expect((await run([readme])).facts).toHaveLength(1);
+    expect(requests).toMatchObject([
+      { input: { known: ["Known already"], documents: [{ id: "d1" }] }, maxOutputTokens: 12_000 },
+    ]);
+  });
+});

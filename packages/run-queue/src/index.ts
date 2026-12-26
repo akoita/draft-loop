@@ -44,6 +44,7 @@ export {
   type MaterialReviewJobHandler,
   type ProfileDerivationJobControl,
   type ProfileDerivationJobHandler,
+  type RepositoryReadJobHandler,
   type ResearchJobHandler,
   type RunJobControl,
   type RunJobHandler,
@@ -69,6 +70,13 @@ export {
   profileDerivationQueueName,
   profileDerivationQueueSettings,
 } from "./profile-derivation-queue.js";
+export {
+  type RepositoryReadJob,
+  type RepositoryReadQueue,
+  repositoryReadJobSchema,
+  repositoryReadQueueName,
+  repositoryReadQueueSettings,
+} from "./repository-read-queue.js";
 export {
   type ResearchJob,
   type ResearchJobOutcome,

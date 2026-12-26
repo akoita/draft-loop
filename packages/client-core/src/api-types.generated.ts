@@ -871,6 +871,21 @@ export interface ApiSchemas {
       readonly fork?: boolean;
       readonly description?: string;
       readonly pushedAt?: string;
+      readonly requestedAt?: string;
+      readonly lastRead?: {
+        readonly at: string;
+        readonly outcome: "added" | "nothing-new" | "unchanged" | "no-profile" | "no-contribution" | "fork" | "not-found" | "github-busy" | "github-unavailable" | "month-limit" | "too-large" | "consent-required" | "paused" | "failed";
+        readonly commit?: string;
+        readonly documents?: number;
+        readonly pullRequests?: number;
+        readonly leftOut?: number;
+        readonly added?: number;
+        readonly disagreements?: readonly ({
+          readonly found: string;
+          readonly profile: string;
+        })[];
+      };
+      readonly facts: readonly (string)[];
     })[];
     readonly maximumEnabled: number;
     readonly searchedAt: string | null;
@@ -2866,6 +2881,24 @@ export interface ApiOperations {
     readonly response: {
       readonly usage: ApiSchemas["FactUsage"];
     };
+  };
+  "POST /v1/workspaces/{workspaceId}/career-repositories/reads": {
+    readonly path: {
+      readonly workspaceId: string;
+    };
+    readonly body: {
+      readonly name: string;
+    };
+    readonly response: ApiSchemas["CareerRepositories"];
+  };
+  "POST /v1/workspaces/{workspaceId}/career-repositories/facts-removal": {
+    readonly path: {
+      readonly workspaceId: string;
+    };
+    readonly body: {
+      readonly name: string;
+    };
+    readonly response: ApiSchemas["CareerRepositories"];
   };
   "GET /v1/workspaces/{workspaceId}/career-repositories": {
     readonly path: {

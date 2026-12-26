@@ -34,6 +34,10 @@
     "./github-repository": {
       "types": "./src/github-repository.ts",
       "import": "./src/github-repository.ts"
+    },
+    "./hosted-page-fetcher": {
+      "types": "./src/hosted-page-fetcher.ts",
+      "import": "./src/hosted-page-fetcher.ts"
     }
   },
   "files": [

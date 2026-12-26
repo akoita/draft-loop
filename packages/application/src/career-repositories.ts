@@ -33,10 +33,13 @@ export interface CareerRepositoryEvidence {
   readonly contacts: readonly string[];
   /** Everything else: other facts, their quotes and the text sources. */
   readonly texts: readonly string[];
+  /** The profile's facts by usage key, which say what a repository's reads added. */
+  readonly facts?: ReadonlyMap<string, string>;
 }
 
 export type CareerRepositoriesErrorCode =
   | "repository_not_found"
+  | "reading_off"
   | "invalid_repository_address"
   | "too_many_repositories";
 
@@ -135,7 +138,36 @@ export function mergeCareerRepositories(
   return { ...current, logins: [...logins], repositories: [...kept.values()] };
 }
 
+/** The list with a read asked for on every repository that is on and was never read. */
+function withFirstReads(
+  settings: CareerRepositoriesSettings,
+  requestedAt: string,
+): CareerRepositoriesSettings {
+  if (!settings.enabled) return settings;
+  return {
+    ...settings,
+    repositories: settings.repositories.map((entry) =>
+      entry.enabled && entry.lastRead === undefined && entry.requestedAt === undefined
+        ? { ...entry, requestedAt }
+        : entry,
+    ),
+  };
+}
+
+/** A repository that is off waits for no read. */
+const unasked = ({ requestedAt: _, ...entry }: CareerRepository): CareerRepository => entry;
+
+/** A list as a screen shows it: each repository with the facts of its reads the profile holds. */
+export interface CareerRepositoriesView {
+  readonly settings: CareerRepositoriesSettings;
+  readonly facts: ReadonlyMap<string, readonly string[]>;
+}
+
 export interface CareerRepositoriesService {
+  /** The saved list with the facts each repository added. */
+  readonly describe: (root: string) => Promise<CareerRepositoriesView>;
+  /** Asks for a read of one repository that is on; the worker makes it. */
+  readonly requestRead: (root: string, name: string) => Promise<CareerRepositoriesSettings>;
   /** The saved switches with the repositories the evidence names now; asks GitHub nothing. */
   readonly view: (root: string) => Promise<CareerRepositoriesSettings>;
   /** Lists the person's public repositories on GitHub and saves what was found. */
@@ -162,6 +194,38 @@ export function createCareerRepositories(
     mergeCareerRepositories(await readCareerRepositories(settings, root), await evidence(root));
   return {
     view,
+    describe: async (root) => {
+      const found = await evidence(root);
+      const listed = mergeCareerRepositories(await readCareerRepositories(settings, root), found);
+      return {
+        settings: listed,
+        facts: new Map(
+          listed.repositories.map(({ name, factKeys }) => [
+            name,
+            (factKeys ?? []).flatMap((factKey) => found.facts?.get(factKey) ?? []),
+          ]),
+        ),
+      };
+    },
+    requestRead: async (root, name) => {
+      const current = await view(root);
+      const held = current.repositories.find((entry) => key(entry.name) === key(name));
+      if (held === undefined) {
+        throw new CareerRepositoriesError(
+          "repository_not_found",
+          "No such repository in the list.",
+        );
+      }
+      if (!current.enabled || !held.enabled) {
+        throw new CareerRepositoriesError("reading_off", "Turn reading on for it first.");
+      }
+      return writeCareerRepositories(settings, root, {
+        ...current,
+        repositories: current.repositories.map((entry) =>
+          entry === held ? { ...held, requestedAt: now().toISOString() } : entry,
+        ),
+      });
+    },
     search: async (root) => {
       const found = await evidence(root);
       const accounts: GithubRepositorySummary[] = [];
@@ -175,15 +239,23 @@ export function createCareerRepositories(
       }
       // Read after the slow part, so a switch the person moved meanwhile is kept.
       const current = await readCareerRepositories(settings, root);
+      const at = now().toISOString();
       return writeCareerRepositories(settings, root, {
-        ...mergeCareerRepositories(current, found, accounts),
-        searchedAt: now().toISOString(),
+        ...withFirstReads(mergeCareerRepositories(current, found, accounts), at),
+        searchedAt: at,
       });
     },
     change: async (root, change) => {
       const current = await view(root);
       if (change.kind === "switch") {
-        return writeCareerRepositories(settings, root, { ...current, enabled: change.enabled });
+        const switched = { ...current, enabled: change.enabled };
+        return writeCareerRepositories(
+          settings,
+          root,
+          change.enabled
+            ? withFirstReads(switched, now().toISOString())
+            : { ...switched, repositories: switched.repositories.map(unasked) },
+        );
       }
       const name = change.kind === "add" ? githubRepositoryOf(change.address) : change.name;
       if (name === undefined) {
@@ -222,8 +294,14 @@ export function createCareerRepositories(
               },
               ...others,
             ]
-          : current.repositories.map((entry) => (entry === held ? { ...held, enabled } : entry));
-      return writeCareerRepositories(settings, root, { ...current, repositories });
+          : current.repositories.map((entry) =>
+              entry === held ? { ...(enabled ? held : unasked(held)), enabled } : entry,
+            );
+      return writeCareerRepositories(
+        settings,
+        root,
+        withFirstReads({ ...current, repositories }, now().toISOString()),
+      );
     },
   };
 }

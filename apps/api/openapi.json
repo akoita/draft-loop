@@ -6680,13 +6680,108 @@
                   "description": "When it last received a commit.",
                   "type": "string",
                   "maxLength": 40
+                },
+                "requestedAt": {
+                  "description": "When a read was asked for that has not ended yet.",
+                  "type": "string"
+                },
+                "lastRead": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "string"
+                    },
+                    "outcome": {
+                      "type": "string",
+                      "enum": [
+                        "added",
+                        "nothing-new",
+                        "unchanged",
+                        "no-profile",
+                        "no-contribution",
+                        "fork",
+                        "not-found",
+                        "github-busy",
+                        "github-unavailable",
+                        "month-limit",
+                        "too-large",
+                        "consent-required",
+                        "paused",
+                        "failed"
+                      ]
+                    },
+                    "commit": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "documents": {
+                      "description": "Files and releases read.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "pullRequests": {
+                      "description": "Merged pull requests read.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "leftOut": {
+                      "description": "Passages left out as a possible secret or an instruction to a model.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "added": {
+                      "description": "Facts this read added.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "disagreements": {
+                      "description": "What the repository says differently from the profile; nothing was replaced.",
+                      "maxItems": 10,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "found": {
+                            "type": "string",
+                            "maxLength": 2000
+                          },
+                          "profile": {
+                            "type": "string",
+                            "maxLength": 2000
+                          }
+                        },
+                        "required": [
+                          "found",
+                          "profile"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "outcome"
+                  ],
+                  "additionalProperties": false
+                },
+                "facts": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The facts its reads added to the profile."
                 }
               },
               "required": [
                 "name",
                 "origin",
                 "yours",
-                "enabled"
+                "enabled",
+                "facts"
               ],
               "additionalProperties": false
             }
@@ -22909,13 +23004,108 @@
                   "description": "When it last received a commit.",
                   "type": "string",
                   "maxLength": 40
+                },
+                "requestedAt": {
+                  "description": "When a read was asked for that has not ended yet.",
+                  "type": "string"
+                },
+                "lastRead": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "string"
+                    },
+                    "outcome": {
+                      "type": "string",
+                      "enum": [
+                        "added",
+                        "nothing-new",
+                        "unchanged",
+                        "no-profile",
+                        "no-contribution",
+                        "fork",
+                        "not-found",
+                        "github-busy",
+                        "github-unavailable",
+                        "month-limit",
+                        "too-large",
+                        "consent-required",
+                        "paused",
+                        "failed"
+                      ]
+                    },
+                    "commit": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "documents": {
+                      "description": "Files and releases read.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "pullRequests": {
+                      "description": "Merged pull requests read.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "leftOut": {
+                      "description": "Passages left out as a possible secret or an instruction to a model.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "added": {
+                      "description": "Facts this read added.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "disagreements": {
+                      "description": "What the repository says differently from the profile; nothing was replaced.",
+                      "maxItems": 10,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "found": {
+                            "type": "string",
+                            "maxLength": 2000
+                          },
+                          "profile": {
+                            "type": "string",
+                            "maxLength": 2000
+                          }
+                        },
+                        "required": [
+                          "found",
+                          "profile"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "outcome"
+                  ],
+                  "additionalProperties": false
+                },
+                "facts": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The facts its reads added to the profile."
                 }
               },
               "required": [
                 "name",
                 "origin",
                 "yours",
-                "enabled"
+                "enabled",
+                "facts"
               ],
               "additionalProperties": false
             }
@@ -33930,6 +34120,226 @@
             }
           },
           "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspaces/{workspaceId}/career-repositories/reads": {
+      "post": {
+        "summary": "Read a code repository for career facts now",
+        "description": "Queues one read of a repository that is on. The worker reads its documentation, package files, releases and merged pull requests, never source code, and makes at most one model call, capped at US$0.25 a read and US$1 a workspace each month. A repository without a new commit costs nothing. The facts enter the newest career profile by themselves; lastRead says how the read ended. 409 reading_off while the main switch or the repository is off. Only people may call it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 140,
+                    "pattern": "^[A-Za-z0-9-]{1,39}\\/[A-Za-z0-9._-]{1,100}$"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerRepositories"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspaces/{workspaceId}/career-repositories/facts-removal": {
+      "post": {
+        "summary": "Remove the facts a code repository added",
+        "description": "Takes every fact this repository's reads added out of the career profile, as one new profile version, and remembers them so no later read adds them again. The repository's switch stays as it is. Only people may call it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 140,
+                    "pattern": "^[A-Za-z0-9-]{1,39}\\/[A-Za-z0-9._-]{1,100}$"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerRepositories"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
             "description": "Default Response",
             "content": {
               "application/json": {
