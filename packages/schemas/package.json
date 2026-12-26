@@ -35,6 +35,10 @@
       "types": "./src/application-folder.ts",
       "import": "./src/application-folder.ts"
     },
+    "./review-share": {
+      "types": "./src/review-share.ts",
+      "import": "./src/review-share.ts"
+    },
     "./fact-usage": {
       "types": "./src/fact-usage.ts",
       "import": "./src/fact-usage.ts"

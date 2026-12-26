@@ -35,6 +35,7 @@ import { readMailConfig } from "./mail.js";
 import { modelCallLog } from "./model-call-log.js";
 import { runQualityDigest } from "./quality-digest-sweep.js";
 import { researchSearchFor } from "./research-search-wiring.js";
+import { runReviewShareExpiry } from "./review-share-expiry.js";
 import { routeFields, routeProviderOptions } from "./route-config.js";
 import { tenantRunCredits } from "./run-credit-settlement.js";
 import { runSupportTicketRetention } from "./support-ticket-retention.js";
@@ -351,6 +352,11 @@ const worker = await startWorker({
 if (config.readyFile !== undefined) await writeFile(config.readyFile, `${process.pid}\n`);
 // Waitlist entries nobody invited go after six months (#2568); this needs no mail sender.
 void runWaitlistRetention({
+  databaseUrl: config.databaseUrl,
+  databaseSchema: config.databaseSchema,
+});
+// Shared reviews past their date: the link is dead already, this drops the copy.
+void runReviewShareExpiry({
   databaseUrl: config.databaseUrl,
   databaseSchema: config.databaseSchema,
 });

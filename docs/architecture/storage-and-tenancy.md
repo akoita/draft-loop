@@ -194,10 +194,15 @@ Postgres isolates tenants in shared tables (ADR 0011, D3):
 | `KnowledgeBaseOwners` (`knowledgeBaseOwners`)       | The one record that owns each base, set once. If the API cannot record an owner for a new base, `removeUnowned` deletes it so none is left unreachable |
 
 A member is invited by email and becomes active on the first sign-in with that
-verified email, which binds issuer and subject. Resolving a sign-in is the one
-cross-tenant read: it goes through `resolve_member_sign_in`, a
-`SECURITY DEFINER` function owned by the migrating role, which the runtime role
-may only execute.
+verified email, which binds issuer and subject.
+
+Two reads cross tenants. Each goes through a `SECURITY DEFINER` function owned
+by the migrating role, which the runtime role may only execute:
+
+- `resolve_member_sign_in` finds the organisation a sign-in belongs to.
+- `read_shared_review` answers the copy of a
+  [shared review](hosted-service.md#sharing-a-review-read-only) to a reader it
+  was shared with.
 
 ## Blobs on Cloud Storage
 

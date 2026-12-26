@@ -28,6 +28,7 @@ import { createLiveVoiceUsage, type LiveVoiceUsage } from "./live-voice-usage.js
 import { createPostgresMemberSettings } from "./member-settings.js";
 import { createOrganisationActivity, type OrganisationActivity } from "./organisation-activity.js";
 import type { PostgresSchemaOptions } from "./postgres-storage.js";
+import { deleteExpiredReviewShares } from "./review-shares.js";
 import { createSqlClient, type SqlClient, type SqlExecutor, type SqlRow } from "./sql-client.js";
 import { createSupportUsage, type SupportUsage } from "./support-usage.js";
 import { tenantDirectoryMigration } from "./tenant-directory-migration.js";
@@ -51,6 +52,8 @@ export interface PostgresTenantDirectory extends TenantDirectory {
   readonly liveVoiceUsage: LiveVoiceUsage;
   /** Check my letter's daily count for the quality digest (#3282): a date and a number. */
   readonly coverLetterChecks: CoverLetterCheckCounts;
+  /** Deletes every organisation's shared reviews past their date; resolves how many went. */
+  readonly deleteExpiredReviewShares: () => Promise<number>;
   readonly close: () => Promise<void>;
 }
 
@@ -325,6 +328,7 @@ export async function createPostgresTenantDirectory(
     feedback: createPostgresFeedback(client),
     organisationActivity: createOrganisationActivity(client),
     usageFunnel: createUsageFunnelReads(client),
+    deleteExpiredReviewShares: () => deleteExpiredReviewShares(client),
     supportUsage: createSupportUsage(client),
     liveVoiceUsage: createLiveVoiceUsage(client),
     coverLetterChecks: createCoverLetterCheckCounts(client),

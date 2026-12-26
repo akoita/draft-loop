@@ -688,6 +688,44 @@ state only: their engine has no agents, so the API still reaches no provider.
   browser engine.
 - **Downloads** go through the owner token, with no signed storage URLs.
 
+### Sharing a review read-only
+
+A person shares a run's review with other accounts through
+`review-share-routes.ts`. Readers get a **frozen, filtered copy**, never the
+review itself, so later versions, edits and decisions stay private until the
+person shares again.
+
+```mermaid
+flowchart LR
+  owner["Owner<br/>PUT .../runs/RUN/share"] --> build["buildSharedReview<br/>(packages/review-state)"]
+  build --> table[("review_shares<br/>owner's tenant")]
+  reader["Reader<br/>POST /v1/shared-reviews/open"] --> fn["read_shared_review<br/>SECURITY DEFINER"]
+  table --> fn
+  fn --> copy["the copy and its dates"]
+```
+
+- **What the copy holds.** The draft's text, the findings and the
+  application's name. Contact details, evidence quotes and decisions are left
+  out unless the person switches them on. It never holds a source file's name,
+  a cost or an internal id (`@draft-loop/schemas/review-share`).
+- **Contact details.** Without them the header keeps only the name, and
+  emails, phone numbers and web addresses are masked everywhere else. A street
+  or a city outside the header is not recognised, so the person previews the
+  exact copy first.
+- **Who opens it.** The named accounts, by verified sign-in email, or any
+  signed-in account that has the link. The link's secret travels in request
+  bodies, never in an address a log would keep.
+- **Isolation.** A reader stays in their own tenant.
+  `read_shared_review` checks the link, its expiry and the reader, and answers
+  the copy alone. An unknown, stopped or expired link and a reader it was not
+  shared with get the same 404.
+- **End.** Stopping deletes the copy at once. A share lasts 7, 30 or 90 days;
+  the worker deletes expired copies at each start (`review-share-expiry.ts`).
+  Closing a record or an organisation for erasure deletes its shares first.
+
+Agent tokens cannot share or open a review. Owner-token mode has no other
+accounts, so the routes answer 404 there.
+
 ## Organisations, plans and deletion
 
 People manage their organisation through the API once it has a tenant directory

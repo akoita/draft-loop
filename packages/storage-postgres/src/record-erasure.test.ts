@@ -76,8 +76,9 @@ describe.runIf(connectionString !== undefined)("Postgres candidate record erasur
 
         const removed = Object.values(seeded).reduce((sum, rows) => sum + rows.length, 0);
         const kept = Object.values(before).reduce((sum, rows) => sum + rows.length, 0);
+        // The closing mark goes with the rows; closing already removed the one shared review.
         await expect(erasure.erase("record-gone")).resolves.toEqual({
-          rowsRemoved: removed - kept + 1,
+          rowsRemoved: removed - kept + 1 - 1,
           objectKeys,
         });
         await expect(erasure.close("record-gone")).resolves.toEqual({ state: "missing" });

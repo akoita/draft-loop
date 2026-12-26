@@ -83,6 +83,8 @@ export interface RunReviewFinding {
   readonly message: string;
   /** The candidate's latest decision; `pending` until they make one. */
   readonly decision: FindingDecision;
+  /** The reason the candidate typed for that decision, when they gave one. */
+  readonly rationale?: string;
   readonly claimId?: string;
   readonly sectionId?: string;
   readonly requirement?: { readonly id: string; readonly text?: string };
@@ -213,7 +215,7 @@ export async function readRunReview(command: RunReviewCommand): Promise<RunRevie
     const requirementTexts = new Map(
       context === undefined ? [] : runRequirementTexts(context).map(({ id, text }) => [id, text]),
     );
-    const { decisions, edits, additions } = recordedChoices(
+    const { decisions, rationales, edits, additions } = recordedChoices(
       await storage.listDecisions(snapshot.runId),
       snapshot.artifact?.id,
     );
@@ -223,6 +225,7 @@ export async function readRunReview(command: RunReviewCommand): Promise<RunRevie
         finding.requirementId === undefined
           ? undefined
           : requirementTexts.get(finding.requirementId);
+      const rationale = rationales.get(id);
       return {
         id,
         code: finding.code,
@@ -230,6 +233,7 @@ export async function readRunReview(command: RunReviewCommand): Promise<RunRevie
         severity: finding.severity,
         message: finding.message,
         decision: decisions.get(id) ?? "pending",
+        ...(rationale === undefined ? {} : { rationale }),
         ...(finding.claimId === undefined ? {} : { claimId: finding.claimId }),
         ...(finding.sectionId === undefined ? {} : { sectionId: finding.sectionId }),
         ...(finding.requirementId === undefined

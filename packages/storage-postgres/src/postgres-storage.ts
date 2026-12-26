@@ -32,6 +32,8 @@ import { createCandidateRecordErasure } from "./record-erasure.js";
 import { recordErasureGrants } from "./record-erasure-migration.js";
 import { createRecordNames } from "./record-names.js";
 import { createResearchBriefStore } from "./research-briefs.js";
+import { createReviewShareStore } from "./review-shares.js";
+import { reviewShareGrants } from "./review-shares-migration.js";
 import { createRunHistory } from "./run-history.js";
 import { createRunListFields } from "./run-list-fields.js";
 import { createRunSpanStore } from "./run-spans.js";
@@ -104,6 +106,7 @@ export async function grantPostgresStorageAccess(
       for (const grant of creditLedgerGrants(schema, role)) await executor.query(grant);
       for (const grant of recordErasureGrants(schema, role)) await executor.query(grant);
       await executor.query(organisationErasureGrant(schema, role));
+      for (const grant of reviewShareGrants(schema, role)) await executor.query(grant);
     });
   } finally {
     await client.close();
@@ -170,6 +173,7 @@ function tenantStorage(client: SqlSession) {
     savedApplicationMaterial: createSavedApplicationMaterialStore(client),
     researchBriefs: createResearchBriefStore(client),
     passageVectors: createPassageVectorStore(client),
+    reviewShares: createReviewShareStore(client),
     runSpans: createRunSpanStore(client),
     workspaceActivity: createWorkspaceActivityStore(client),
     appendAuditEvent: (input: AuditEventInput): Promise<AuditEvent> =>

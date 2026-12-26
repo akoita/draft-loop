@@ -158,6 +158,13 @@ export {
   type RecordNames,
   recordNameMaxLength,
 } from "./record-names.js";
+export {
+  createReviewShareStore,
+  type OpenedSharedReview,
+  type ReviewShareRef,
+  type ReviewShareStore,
+  type StoredReviewShare,
+} from "./review-shares.js";
 export { enableRunStateCache } from "./run-state.js";
 export { ensureRuntimeRole, parseRuntimeRoleMembers } from "./runtime-role.js";
 export {

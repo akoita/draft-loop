@@ -46,6 +46,7 @@ import { qualityInsightsMigration } from "./quality-insights-migration.js";
 import { recordErasureMigration } from "./record-erasure-migration.js";
 import { recordNamesMigration } from "./record-names-migration.js";
 import { researchBriefsMigration } from "./research-briefs-migration.js";
+import { reviewSharesMigration } from "./review-shares-migration.js";
 import { runSpansMigration } from "./run-spans-migration.js";
 import { savedApplicationMaterialMigration } from "./saved-application-material-migration.js";
 import { sourceEvidenceKindsMigration } from "./source-evidence-kinds-migration.js";
@@ -890,6 +891,7 @@ export const postgresMigrations: readonly PostgresMigration[] = [
   workspaceActivityPersonMigration,
   betaInviteAccessNoteMigration,
   passageVectorsMigration,
+  reviewSharesMigration,
 ];
 
 /** Serializes concurrent migrators on one database; any constant shared by all of them works. */

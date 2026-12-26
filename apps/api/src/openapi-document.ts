@@ -19,6 +19,7 @@ import type {
   BetaWaitlist,
   CreditPurchases,
   RecordNames,
+  ReviewShareStore,
 } from "@draft-loop/storage-postgres";
 import { buildApi } from "./app.js";
 import type { TenantEntitlements } from "./entitlement-gate.js";
@@ -48,6 +49,7 @@ export async function generateOpenApiDocument(): Promise<string> {
       runSpansFor: () => ({}) as RunSpanStore,
       workspaceActivityFor: () => ({}) as WorkspaceActivityStore,
       creditPurchasesFor: () => ({}) as CreditPurchases,
+      reviewSharesFor: () => ({}) as ReviewShareStore,
       recordNamesFor: () => ({}) as RecordNames,
       entitlementsFor: () => ({}) as TenantEntitlements,
       applicationFor: () => ({

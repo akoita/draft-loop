@@ -1433,6 +1433,11 @@ export interface ApiSchemas {
     readonly lines: readonly (ApiSchemas["UsageLine"])[];
     readonly month: string;
   };
+  "OpenedSharedReview": {
+    readonly review: ApiSchemas["SharedReview"];
+    readonly copiedAt: string;
+    readonly expiresAt: string;
+  };
   "OperatorRunTrace": {
     readonly organisation_id: string;
     readonly run_id: string;
@@ -1837,6 +1842,23 @@ export interface ApiSchemas {
       readonly id: string;
       readonly text?: string;
     };
+  };
+  "ReviewShare": {
+    readonly token: string;
+    readonly audience: "selected" | "all";
+    readonly emails: readonly (string)[];
+    readonly options: {
+      readonly contactDetails: boolean;
+      readonly evidenceQuotes: boolean;
+      readonly decisions: boolean;
+    };
+    readonly version: number;
+    readonly copiedAt: string;
+    readonly expiresAt: string;
+  };
+  "ReviewShareState": {
+    readonly share: ApiSchemas["ReviewShare"] | null;
+    readonly currentVersion: number | null;
   };
   "ReviewState": {
     readonly workspaceId: string;
@@ -2245,6 +2267,37 @@ export interface ApiSchemas {
   };
   "ServiceNoticeResponse": {
     readonly notice: ApiSchemas["ServiceNotice"] | null;
+  };
+  "SharedReview": {
+    readonly candidateName: string | null;
+    readonly job: string | null;
+    readonly version: number;
+    readonly shows: {
+      readonly contactDetails: boolean;
+      readonly evidenceQuotes: boolean;
+      readonly decisions: boolean;
+    };
+    readonly sections: readonly ({
+      readonly id: string;
+      readonly title: string;
+      readonly kind: string;
+      readonly blocks: readonly ({
+        readonly id: string;
+        readonly type: string;
+        readonly text: string;
+        readonly quotes?: readonly (string)[];
+      })[];
+    })[];
+    readonly findings: readonly ({
+      readonly id: string;
+      readonly code: string;
+      readonly severity: string;
+      readonly message: string;
+      readonly sectionId?: string;
+      readonly requirement?: string;
+      readonly decision?: string;
+      readonly reason?: string;
+    })[];
   };
   "SignedUp": {
     readonly organisationId: string;
@@ -3611,6 +3664,70 @@ export interface ApiOperations {
       readonly runId?: string;
     };
     readonly response: ApiSchemas["ReviewState"];
+  };
+  "GET /v1/workspaces/{workspaceId}/runs/{runId}/share": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly runId: string;
+    };
+    readonly response: ApiSchemas["ReviewShareState"];
+  };
+  "PUT /v1/workspaces/{workspaceId}/runs/{runId}/share": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly runId: string;
+    };
+    readonly body: {
+      readonly version: number;
+      readonly audience: "selected" | "all";
+      readonly emails: readonly (string)[];
+      readonly options: {
+        readonly contactDetails: boolean;
+        readonly evidenceQuotes: boolean;
+        readonly decisions: boolean;
+      };
+      readonly days: 7 | 30 | 90;
+    };
+    readonly response: ApiSchemas["ReviewShare"];
+  };
+  "PATCH /v1/workspaces/{workspaceId}/runs/{runId}/share": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly runId: string;
+    };
+    readonly body: {
+      readonly audience?: "selected" | "all";
+      readonly emails?: readonly (string)[];
+      readonly days?: 7 | 30 | 90;
+    };
+    readonly response: ApiSchemas["ReviewShare"];
+  };
+  "DELETE /v1/workspaces/{workspaceId}/runs/{runId}/share": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly runId: string;
+    };
+    readonly response: void;
+  };
+  "POST /v1/workspaces/{workspaceId}/runs/{runId}/share/preview": {
+    readonly path: {
+      readonly workspaceId: string;
+      readonly runId: string;
+    };
+    readonly body: {
+      readonly options: {
+        readonly contactDetails: boolean;
+        readonly evidenceQuotes: boolean;
+        readonly decisions: boolean;
+      };
+    };
+    readonly response: ApiSchemas["SharedReview"];
+  };
+  "POST /v1/shared-reviews/open": {
+    readonly body: {
+      readonly token: string;
+    };
+    readonly response: ApiSchemas["OpenedSharedReview"];
   };
   "POST /v1/workspaces/{workspaceId}/runs/{runId}/exports": {
     readonly path: {
