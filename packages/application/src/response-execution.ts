@@ -64,7 +64,8 @@ export function withBilledCall<T>(
   };
 }
 
-function billedUsageOf(value: unknown): BilledUsage | undefined {
+/** What a failed call says it was billed, when it says so completely. */
+export function billedUsageOf(value: unknown): BilledUsage | undefined {
   const billed = (value as { readonly billed?: unknown } | null)?.billed as
     | Partial<BilledUsage>
     | undefined;
