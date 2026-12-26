@@ -15,9 +15,9 @@ export function ApprovalSetAsideSummary({
     <div className="set-aside-summary">
       <p className="set-aside-heading">
         {plural(count, {
-          one: "This draft is not ready, and # blocking finding about left-out content was set aside:",
+          one: "You set aside # finding about content missing from the version the reviewer checked:",
           other:
-            "This draft is not ready, and # blocking findings about left-out content were set aside:",
+            "You set aside # findings about content missing from the version the reviewer checked:",
         })}
       </p>
       <ul className="set-aside-list">
@@ -46,7 +46,11 @@ export function ApprovalSetAsideSummary({
           })}
         </p>
       )}
-      <p className="set-aside-consequence">{t`Rejecting a finding is your call, and a finding can be wrong. If you approve, the draft is recorded as approved without this content and can be exported as it is.`}</p>
+      <p className="set-aside-consequence">
+        {summary.draftEdited
+          ? t`You changed the CV after that check, so it may already include this. If you approve, your edits are checked again and your decisions are recorded with your version.`
+          : t`The CV has not changed since that check. If you approve, it is recorded as approved as it is, with your decisions, and can be exported.`}
+      </p>
     </div>
   );
 }
@@ -78,6 +82,7 @@ export function ApprovalSetAsideConfirm({
       tabIndex={-1}
       aria-label={t`Check what approving sets aside`}
     >
+      <p className="set-aside-clear">{t`Nothing blocks approval.`}</p>
       <ApprovalSetAsideSummary summary={confirmation.summary} />
       <div className="override-editor-actions">
         <button
@@ -90,7 +95,9 @@ export function ApprovalSetAsideConfirm({
           type="button"
           disabled={confirmation.disabled}
           onClick={confirmation.onConfirm}
-        >{t`Approve without this content`}</button>
+        >
+          {confirmation.summary.draftEdited ? t`Approve with my edits` : t`Approve as it is`}
+        </button>
       </div>
     </section>
   );

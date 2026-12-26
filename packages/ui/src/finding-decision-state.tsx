@@ -17,6 +17,9 @@ export const recordedDecisionLabels = (): Readonly<Record<ExplainedFindingDecisi
   overridden: t({ context: "finding decision", message: "Overridden" }),
 });
 
+/** The override reason offered once the person has changed the draft themselves. */
+export const SELF_CORRECTED_REASON = () => t`I corrected this in the CV myself`;
+
 /** The status under a finding that waits for a revision, or came back from one; else null. */
 export function waitingFindingStatus(finding: DecidedFinding): string | null {
   if (finding.severity === "error" && finding.decision === "accepted")
