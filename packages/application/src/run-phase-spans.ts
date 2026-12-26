@@ -10,7 +10,7 @@ import type { ModelRequest, ModelResponse } from "@draft-loop/providers";
  */
 
 /** The local work a run times on its own. */
-export type RunPhase = "coverage-candidates";
+export type RunPhase = "coverage-candidates" | "requirement-evidence-map";
 
 interface CallAdapter<Input extends ModelRequest["input"], Output extends ModelResponse["output"]> {
   readonly execute: (request: ModelRequest<Input>) => Promise<ModelResponse<Output>>;

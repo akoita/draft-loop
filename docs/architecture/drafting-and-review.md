@@ -369,12 +369,16 @@ add no provider call and infer no dates.
 ### Requirement-evidence map
 
 When a run has requirements and full-source chunks, it maps each requirement
-to at most eight chunks before the writer starts. The local embedding model
-ranks by meaning first, then keyword matches fill the remaining places.
-Without a calibrated model, or when the model fails, the map is keyword-only
+to at most eight chunks. The local embedding model ranks by meaning first, then
+keyword matches fill the remaining places. Without a calibrated model, or when the model fails, the map is keyword-only
 and says why.
 
-The map is shown in the preflight and recorded as a content-free
+The map is built beside the run (`run-evidence-map-recording.ts`), so the
+writer does not wait for it. A run that writes, picks or grades from the map
+waits for it at that point. A run that fails, pauses or stops ends the build,
+and its next start builds the map again.
+
+The map is printed when it is ready and recorded as a content-free
 `run.requirement-evidence-map` audit event: ids, source lines, origins and
 scores, never text. By default it does not change what the writer or the critic receives.
 `GET /v1/workspaces/:workspaceId/runs/:runId/requirement-evidence` reads it

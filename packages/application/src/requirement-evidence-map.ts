@@ -26,7 +26,11 @@ import { rankRequirementEvidence } from "./requirement-picked-evidence.js";
 /** Candidates kept per requirement; the evaluation measured recall at eight. */
 export const requirementEvidenceMapLimit = 8;
 
-const embeddingBatchSize = 32;
+/**
+ * One batch of the local model. The model answers calls in turn, and the map is built beside a
+ * run (#4129), so short calls let the run's own use of the model go between two of them.
+ */
+const embeddingBatchSize = 8;
 
 export type RequirementEvidenceOrigin = "semantic" | "keyword" | "both";
 

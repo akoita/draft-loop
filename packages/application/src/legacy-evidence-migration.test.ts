@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { announceRunEvidenceMode } from "./full-source-evidence.js";
+import { announceRunEvidence } from "./full-source-evidence.js";
 import {
   declineLegacyEvidenceMigration,
   legacyEvidenceMigrationInvalidMessage,
@@ -52,7 +52,7 @@ describe("run preflight for the legacy evidence path", () => {
   it("says legacy workspace evidence is in use when no knowledge base is selected", async () => {
     const lines: string[] = [];
     const appendAuditEvent = vi.fn();
-    await announceRunEvidenceMode({ appendAuditEvent }, undefined, "workspace", "run-1", (line) =>
+    await announceRunEvidence({ appendAuditEvent }, undefined, "workspace", "run-1", (line) =>
       lines.push(line),
     );
     expect(lines).toEqual([legacyEvidencePreflightLine]);
