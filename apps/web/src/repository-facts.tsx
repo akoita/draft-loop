@@ -245,7 +245,7 @@ export function RepositoryFactsPanel(props: RepositoryFactsPanelProps) {
             type="text"
             inputMode="url"
             autoComplete="off"
-            placeholder="github.com/owner/name"
+            placeholder={t`github.com/owner/name`}
             value={address}
             onChange={(event) => setAddress(event.target.value)}
           />

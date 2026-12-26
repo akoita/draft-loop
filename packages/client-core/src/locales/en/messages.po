@@ -5303,6 +5303,10 @@ msgstr "GitHub takes no more requests from Redakloop for now. Try again in an ho
 msgid "GitHub was busy. Read it again in an hour"
 msgstr "GitHub was busy. Read it again in an hour"
 
+#: apps/web/src/repository-facts.tsx
+msgid "github.com/owner/name"
+msgstr "github.com/owner/name"
+
 #: apps/web/src/records.tsx
 msgid "Give access"
 msgstr "Give access"

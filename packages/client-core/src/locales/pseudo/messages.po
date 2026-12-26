@@ -5303,6 +5303,10 @@ msgstr ""
 msgid "GitHub was busy. Read it again in an hour"
 msgstr ""
 
+#: apps/web/src/repository-facts.tsx
+msgid "github.com/owner/name"
+msgstr ""
+
 #: apps/web/src/records.tsx
 msgid "Give access"
 msgstr ""

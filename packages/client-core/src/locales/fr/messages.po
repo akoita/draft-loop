@@ -5297,6 +5297,10 @@ msgstr "GitHub n’accepte plus de requêtes de Redakloop pour le moment. Réess
 msgid "GitHub was busy. Read it again in an hour"
 msgstr "GitHub était occupé. Relancez la lecture dans une heure"
 
+#: apps/web/src/repository-facts.tsx
+msgid "github.com/owner/name"
+msgstr "github.com/proprietaire/nom"
+
 #: apps/web/src/records.tsx
 msgid "Give access"
 msgstr "Donner l’accès"
