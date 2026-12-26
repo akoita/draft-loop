@@ -1,9 +1,14 @@
 import type { ApplicationService, ModelProfileReferences } from "@draft-loop/application";
 import { choosableModelProfileEfforts } from "@draft-loop/application/model-profile-catalog";
 import type { RunCreditEstimateInput } from "@draft-loop/application/run-credit-estimate";
+import {
+  forecastRunStart,
+  type RunStartForecast,
+  type RunStartForecastRequest,
+} from "@draft-loop/application/run-start-forecast";
 import { type WriterRecallNote, writerRecallNote } from "@draft-loop/domain/writer-recall-record";
 import { creditPackIds, planCatalog, resolveEntitlements } from "@draft-loop/schemas/entitlements";
-import type { FastifyInstance } from "fastify";
+import type { FastifyBaseLogger, FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 
@@ -196,6 +201,26 @@ const runEstimateSchema = z
       .describe(
         "Present when the writer scored below the recall bar in a recorded evaluation (#3388). A recorded result, not a prediction; it refuses nothing.",
       ),
+    forecast: z
+      .object({
+        revisionLikely: z
+          .boolean()
+          .describe(
+            "False when the run's cost limit probably pays for one draft and its check, with no revision.",
+          ),
+        lowUsd: z
+          .number()
+          .optional()
+          .describe("Owner-token mode: a first draft at its usual cost."),
+        highUsd: z
+          .number()
+          .optional()
+          .describe("Owner-token mode: every round at the high estimate, at most the run's limit."),
+      })
+      .optional()
+      .describe(
+        "What the run will probably need, from the evidence it would send in full; absent when that is not known. It changes no price and refuses nothing.",
+      ),
     balance: z
       .object({
         unlimited: z.boolean(),
@@ -313,7 +338,10 @@ export function registerMemberCreditsRoute(
 }
 
 export interface RunEstimateRoutesOptions {
-  readonly service: Pick<ApplicationService, "readWorkspace" | "getApplication">;
+  readonly service: Pick<
+    ApplicationService,
+    "readWorkspace" | "getApplication" | "previewEvidenceMode"
+  >;
   readonly workspaceRoot: (workspaceId: string) => string;
   /** Sign-in mode only: adds the plan and balance fields for a member. */
   readonly entitlementsFor?: TenantEntitlementsFor;
@@ -341,7 +369,7 @@ export function registerRunEstimateRoute(
       schema: {
         summary: "Estimate the credits a run on the workspace's settings would reserve",
         description:
-          "Prices the workspace as it is now, the way starting a run does: the application's own model pair when `applicationId` names one with a pair, then the pair `author` and `critic` name, otherwise the workspace's configured models, at its round limit. Refuses nothing. In sign-in mode a member also gets `plan` (whether the plan allows the tiers, with the code and the role and tier the run start would refuse with), `runsToday` (the day's started runs against the plan's daily limit, and when it resets) and `balance` (whether `remaining` covers the estimate). A model whose tier cannot be determined cannot be priced and answers 422 `model_tier_unknown`.",
+          "Prices the workspace as it is now, the way starting a run does: the application's own model pair when `applicationId` names one with a pair, then the pair `author` and `critic` name, otherwise the workspace's configured models, at its round limit. Refuses nothing. In sign-in mode a member also gets `plan` (whether the plan allows the tiers, with the code and the role and tier the run start would refuse with), `runsToday` (the day's started runs against the plan's daily limit, and when it resets) and `balance` (whether `remaining` covers the estimate). `forecast` says whether the run's cost limit probably leaves room for a revision; in owner-token mode it also gives a likely cost range in US dollars. A model whose tier cannot be determined cannot be priced and answers 422 `model_tier_unknown`.",
         params: estimateParams,
         querystring: estimateQuery,
         response: { 200: runEstimateSchema, 404: apiErrorSchema, 422: apiErrorSchema },
@@ -365,7 +393,16 @@ export function registerRunEstimateRoute(
         criticModelId: pricing.criticModelId,
         rounds: workspace.maxRounds,
       });
+      const forecast = await startForecast(
+        service,
+        { root, workspace, modelProfiles: pricing.modelProfiles },
+        request.log,
+      );
+      const metered = request.caller?.kind === "member" && entitlementsFor !== undefined;
       const view = {
+        ...(forecast === undefined
+          ? {}
+          : { forecast: metered ? { revisionLikely: forecast.revisionLikely } : forecast }),
         ...(recall === undefined ? {} : { writerRecall: writerRecallView(recall) }),
         credits: estimate.credits,
         estimateVersion: estimate.version,
@@ -415,6 +452,30 @@ export function registerRunEstimateRoute(
       };
     },
   );
+}
+
+/** How long the price waits for the forecast, which reads the evidence the run would send. */
+const forecastWaitMs = 4_000;
+
+/** The run's forecast, or undefined when it is unknown, failed or slow: the price comes anyway. */
+async function startForecast(
+  service: RunEstimateRoutesOptions["service"],
+  request: RunStartForecastRequest,
+  log: FastifyBaseLogger,
+): Promise<RunStartForecast | undefined> {
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => resolve(undefined), forecastWaitMs);
+  });
+  const forecast = forecastRunStart(service, request).catch((error: unknown) => {
+    log.warn({ err: { type: (error as Error).name } }, "run forecast could not be worked out");
+    return undefined;
+  });
+  try {
+    return await Promise.race([forecast, late]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** The recorded evaluation as the estimate carries it: figures only, no reference identity. */

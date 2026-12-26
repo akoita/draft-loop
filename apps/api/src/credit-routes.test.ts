@@ -88,6 +88,7 @@ let app: FastifyInstance | undefined;
 const assignmentRead = vi.fn();
 const entitlementsRead = vi.fn();
 const balanceRead = vi.fn();
+const previewEvidence = vi.fn();
 let reservationsSince: ((since: string | Date) => Promise<number>) | undefined;
 
 beforeAll(async () => {
@@ -124,6 +125,7 @@ beforeEach(() => {
         }),
   );
   balanceRead.mockReset();
+  previewEvidence.mockReset();
   balanceRead.mockImplementation(async () => scenario.balance);
   reservationsSince = undefined;
 });
@@ -141,6 +143,7 @@ function fakeApplication(): TenantApplication {
         return scenario.workspace;
       },
       getApplication: async () => scenario.application,
+      previewEvidenceMode: previewEvidence,
     } as unknown as ApplicationService,
     workspaceRoot: (workspaceId) => workspaceId,
     enqueueRun: async () => undefined,
@@ -418,6 +421,38 @@ describe("GET /v1/workspaces/:workspaceId/runs/estimate", () => {
         balance: { unlimited: false, remaining: 10, sufficient: true },
       },
     });
+  });
+
+  it("warns a member of a single round, and gives the owner token the dollars (#4144)", async () => {
+    scenario.workspace = {
+      ...workspace,
+      author: { company: "anthropic", model: "claude-sonnet-5-5" },
+      critic: { company: "openai", model: "gpt-6.1-terra" },
+    } as WorkspaceDescriptor;
+    previewEvidence.mockResolvedValue({
+      requestedMode: "full-source",
+      effectiveMode: "full-source",
+      chunkCount: 900,
+      evidenceCharacters: 900_000,
+    });
+    const path = "/v1/workspaces/r1/runs/estimate";
+    const member = await get(await api(), path);
+    expect((member.body as { forecast?: unknown }).forecast).toEqual({ revisionLikely: false });
+    await app?.close();
+
+    const owner = await get(await api("owner"), path, "owner");
+    expect((owner.body as { forecast?: unknown }).forecast).toEqual({
+      revisionLikely: false,
+      lowUsd: expect.any(Number),
+      highUsd: expect.any(Number),
+    });
+  });
+
+  it("prices the run when its evidence cannot be read", async () => {
+    previewEvidence.mockRejectedValue(new Error("store"));
+    const { status, body } = await get(await api(), "/v1/workspaces/r1/runs/estimate");
+    expect([status, body]).toMatchObject([200, { credits: 2 }]);
+    expect(body).not.toHaveProperty("forecast");
   });
 
   it("carries the recorded evaluation of a writer below the recall bar (#3388)", async () => {

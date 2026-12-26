@@ -109,15 +109,17 @@ describe("evidence-mode preview", () => {
       requestedMode: "full-source",
       effectiveMode: "full-source",
       chunkCount: 26,
+      evidenceCharacters: expect.any(Number),
       sourceCount: 1,
     });
     // The preview starts nothing.
     expect((await service.readWorkspace(root)).latestRunId).toBeUndefined();
 
     const begun = await service.begin({ root, allowProviderData: false }, silent);
-    await expect(service.readRunEvidenceMode?.({ root, runId: begun.runId })).resolves.toEqual(
-      preview,
-    );
+    await expect(service.readRunEvidenceMode?.({ root, runId: begun.runId })).resolves.toEqual({
+      ...preview,
+      evidenceCharacters: undefined,
+    });
   });
 
   it("matches the recorded fallback when the pair's budget is too small", async () => {
@@ -128,6 +130,7 @@ describe("evidence-mode preview", () => {
       requestedMode: "full-source",
       effectiveMode: "retrieval",
       chunkCount: 26,
+      evidenceCharacters: expect.any(Number),
       sourceCount: 1,
       fallbackReason: "budget-exceeded",
     });
@@ -137,9 +140,10 @@ describe("evidence-mode preview", () => {
     });
 
     const begun = await service.begin({ root, allowProviderData: false, modelProfiles }, silent);
-    await expect(service.readRunEvidenceMode?.({ root, runId: begun.runId })).resolves.toEqual(
-      preview,
-    );
+    await expect(service.readRunEvidenceMode?.({ root, runId: begun.runId })).resolves.toEqual({
+      ...preview,
+      evidenceCharacters: undefined,
+    });
   });
 
   it("reports retrieval when the workspace chose it, as a run records nothing", async () => {

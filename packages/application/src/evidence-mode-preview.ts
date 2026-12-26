@@ -34,6 +34,8 @@ export interface EvidenceModePreview {
   readonly effectiveMode: "retrieval" | "full-source";
   /** Eligible chunks of the pinned sources; zero when retrieval is requested. */
   readonly chunkCount: number;
+  /** The size of that evidence as a prompt carries it; absent when retrieval is requested. */
+  readonly evidenceCharacters?: number;
   /** Distinct sources among those chunks; absent when retrieval is requested. */
   readonly sourceCount?: number;
   readonly fallbackReason?: FullSourceFallbackReason;
@@ -95,12 +97,15 @@ export async function previewEvidenceMode(
     maxEvidenceTokens,
   );
   if (runtime === undefined) return undefined;
-  const { requestedMode, effectiveMode, chunkCount, sourceCount, fallbackReason } =
-    await runtime.evidenceModeDecision();
+  const decision = await runtime.evidenceModeDecision();
+  const { requestedMode, effectiveMode, chunkCount, sourceCount, fallbackReason } = decision;
   return {
     requestedMode,
     effectiveMode,
     chunkCount,
+    ...(requestedMode === "retrieval"
+      ? {}
+      : { evidenceCharacters: decision.serializedCharacterCount }),
     ...(sourceCount === undefined ? {} : { sourceCount }),
     ...(fallbackReason === undefined ? {} : { fallbackReason }),
   };

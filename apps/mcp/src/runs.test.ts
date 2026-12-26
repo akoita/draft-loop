@@ -125,6 +125,7 @@ describe("run tools", () => {
       },
       within_cap: false,
       writer_recall_note: null,
+      revision_likely: null,
     });
     expect(requests).toHaveLength(1);
     const { tools } = await client.listTools();

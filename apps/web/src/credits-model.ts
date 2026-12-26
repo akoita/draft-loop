@@ -142,9 +142,26 @@ function remainingOfAllowance(remaining: number, allowance: number): string {
     : t`${remaining} of ${creditCount(allowance)} left`;
 }
 
-/** The estimate beside the start button, such as `This run uses 2 credits`. */
-export function estimateLine(estimate: RunEstimate): string {
-  return t`This run uses ${creditCount(estimate.credits)}.`;
+/**
+ * What the start costs. A member pays a fixed price, so the line promises it. On a server the
+ * person runs with their own model keys, credits mean nothing: the line gives the probable cost
+ * in dollars, or nothing when it is not known.
+ */
+export function estimateLine(estimate: RunEstimate): string | null {
+  if (estimate.plan !== undefined) {
+    return plural(estimate.credits, {
+      one: "This review costs # credit. The price won't go up, and you get the credit back if no draft comes out. Usually done within 35 minutes.",
+      other:
+        "This review costs # credits. The price won't go up, and you get the credits back if no draft comes out. Usually done within 35 minutes.",
+    });
+  }
+  const { lowUsd, highUsd } = estimate.forecast ?? {};
+  if (lowUsd === undefined || highUsd === undefined) return null;
+  return t`This review will probably cost ${dollars(lowUsd)} to ${dollars(highUsd)} at your model providers. This is an estimate, not a price.`;
+}
+
+function dollars(value: number): string {
+  return `US$${value.toFixed(2)}`;
 }
 
 /** Where and how a reset time is shown; the person's own locale and time zone by default. */
@@ -195,6 +212,12 @@ export function estimateNotes(estimate: RunEstimate, clock: ClockOptions = {}): 
       balance.remaining === null
         ? t`There are not enough credits left for this run.`
         : t`There are not enough credits left for this run. You have ${creditCount(balance.remaining)}.`,
+    );
+  }
+  // A warning, never a refusal: a first draft is still a complete CV.
+  if (estimate.forecast?.revisionLikely === false && estimate.maxRounds > 1) {
+    notes.push(
+      t`With this much evidence, this review will probably write one draft and check it, with no room for a revision. Choose less expensive models or select less evidence to leave room for one.`,
     );
   }
   // A recorded result about the chosen writer; it refuses nothing (#3388).

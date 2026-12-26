@@ -391,6 +391,11 @@ msgstr "{0, plural, one {Suggested from # run} other {Suggested from # runs}}"
 msgid "{0, plural, one {The review is done. # requirement of the job has no evidence in your documents: something to prepare for, not a reason to skip this job.} other {The review is done. # requirements of the job have no evidence in your documents: things to prepare for, not reasons to skip this job.}}"
 msgstr "{0, plural, one {The review is done. # requirement of the job has no evidence in your documents: something to prepare for, not a reason to skip this job.} other {The review is done. # requirements of the job have no evidence in your documents: things to prepare for, not reasons to skip this job.}}"
 
+#. placeholder {0}: estimate.credits
+#: apps/web/src/credits-model.ts
+msgid "{0, plural, one {This review costs # credit. The price won't go up, and you get the credit back if no draft comes out. Usually done within 35 minutes.} other {This review costs # credits. The price won't go up, and you get the credits back if no draft comes out. Usually done within 35 minutes.}}"
+msgstr "{0, plural, one {This review costs # credit. The price won't go up, and you get the credit back if no draft comes out. Usually done within 35 minutes.} other {This review costs # credits. The price won't go up, and you get the credits back if no draft comes out. Usually done within 35 minutes.}}"
+
 #. placeholder {0}: input.decidedBlocking
 #: packages/ui/src/approval-readiness-next-step.ts
 msgid "{0, plural, one {Your decision on # blocking finding is recorded, but the draft has not changed, so these checks still fail.} other {Your decisions on # blocking findings are recorded, but the draft has not changed, so these checks still fail.}}"
@@ -12814,6 +12819,12 @@ msgstr "This review used its budget"
 msgid "This review was interrupted when the previous app session ended. Resume it to continue from the durable step, or stop it without losing history."
 msgstr "This review was interrupted when the previous app session ended. Resume it to continue from the durable step, or stop it without losing history."
 
+#. placeholder {0}: dollars(lowUsd)
+#. placeholder {1}: dollars(highUsd)
+#: apps/web/src/credits-model.ts
+msgid "This review will probably cost {0} to {1} at your model providers. This is an estimate, not a price."
+msgstr "This review will probably cost {0} to {1} at your model providers. This is an estimate, not a price."
+
 #: packages/ui/src/profile-status.ts
 msgid "This reviewed profile is used for new applications."
 msgstr "This reviewed profile is used for new applications."
@@ -12850,11 +12861,6 @@ msgstr "This run needs {0}"
 #: apps/web/src/credits-model.ts
 msgid "This run needs more credits"
 msgstr "This run needs more credits"
-
-#. placeholder {0}: creditCount(estimate.credits)
-#: apps/web/src/credits-model.ts
-msgid "This run uses {0}."
-msgstr "This run uses {0}."
 
 #: packages/ui/src/writer-recall-note.ts
 msgid "This run uses a different critic and number of rounds, so its result may differ."
@@ -13872,6 +13878,10 @@ msgstr "Why this priority"
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Will acknowledge on save"
 msgstr "Will acknowledge on save"
+
+#: apps/web/src/credits-model.ts
+msgid "With this much evidence, this review will probably write one draft and check it, with no room for a revision. Choose less expensive models or select less evidence to leave room for one."
+msgstr "With this much evidence, this review will probably write one draft and check it, with no room for a revision. Choose less expensive models or select less evidence to leave room for one."
 
 #: packages/ui/src/run-switcher.tsx
 msgid "with…"

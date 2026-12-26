@@ -1,7 +1,9 @@
 import type { JsonObject, ModelRequest } from "@draft-loop/providers";
 import { describe, expect, it } from "vitest";
 
+import type { EvidenceModePreview } from "./evidence-mode-preview.js";
 import { digestForecast } from "./forecast-digest.js";
+import type { WorkspaceDescriptor } from "./index.js";
 import { digestLatency } from "./latency-trend.js";
 import {
   forecastForRounds,
@@ -10,6 +12,7 @@ import {
   runCostForecastAttributes,
   runCostForecastOf,
 } from "./run-cost-forecast.js";
+import { forecastRunStart } from "./run-start-forecast.js";
 
 // Invented prompt sizes only (#4138).
 function request(modelId: string, characters: number): ModelRequest<JsonObject> {
@@ -49,6 +52,33 @@ describe("the cost forecast of a run (#4138)", () => {
     expect(forecastRunCost(high, review)?.firstDraftUsd).toBeGreaterThan(
       forecastRunCost(plain, review)?.firstDraftUsd ?? Number.POSITIVE_INFINITY,
     );
+  });
+
+  it("says before the start whether the limit leaves room for a revision (#4144)", async () => {
+    const workspace = (maxCostUsd: number | undefined) =>
+      ({
+        author: { company: "anthropic", model: "claude-sonnet-5-5" },
+        critic: { company: "openai", model: "gpt-6.1-terra" },
+        maxRounds: 2,
+        ...(maxCostUsd === undefined ? {} : { maxCostUsd }),
+      }) as WorkspaceDescriptor;
+    const service = (preview: object | undefined) => ({
+      previewEvidenceMode: async () => preview as EvidenceModePreview | undefined,
+    });
+    const full = (evidenceCharacters: number) =>
+      service({ effectiveMode: "full-source", evidenceCharacters });
+    const start = (from: ReturnType<typeof service>, maxCostUsd?: number) =>
+      forecastRunStart(from, { root: "r1", workspace: workspace(maxCostUsd) });
+
+    const small = await start(full(40_000), 4);
+    expect(small).toMatchObject({ revisionLikely: true });
+    const large = await start(full(900_000), 4);
+    expect(large).toMatchObject({ revisionLikely: false, highUsd: 4 });
+    expect(large?.lowUsd).toBeGreaterThan(small?.lowUsd ?? Number.POSITIVE_INFINITY);
+    expect(await start(full(900_000))).toMatchObject({ revisionLikely: true });
+    // Picked excerpts have no known size before the run, and a workspace may select nothing.
+    expect(await start(service({ effectiveMode: "retrieval" }), 4)).toBeUndefined();
+    expect(await start(service(undefined), 4)).toBeUndefined();
   });
 
   it("adds a round's cost for each round after the first", () => {

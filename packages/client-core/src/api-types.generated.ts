@@ -1950,6 +1950,11 @@ export interface ApiSchemas {
       readonly differs: readonly ("critic" | "rounds")[];
       readonly alternativeAuthorModelIds: readonly (string)[];
     };
+    readonly forecast?: {
+      readonly revisionLikely: boolean;
+      readonly lowUsd?: number;
+      readonly highUsd?: number;
+    };
     readonly balance?: {
       readonly unlimited: boolean;
       readonly remaining: number | null;

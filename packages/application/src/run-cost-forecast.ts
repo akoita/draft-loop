@@ -1,6 +1,6 @@
 import type { RunSpanAttributes } from "@draft-loop/domain/run-span";
 import type { JsonObject, ModelRequest } from "@draft-loop/providers";
-import { catalogModelPricing } from "./provider-model-pricing.js";
+import { catalogModelPricing, type PricedModel } from "./provider-model-pricing.js";
 
 /*
  * What a run will probably cost (#4138), worked out from its real first requests before anything is
@@ -39,6 +39,9 @@ const highEffortOutput = 1.6;
 /** A forecast's high estimate, as a multiple of its likely cost. */
 const highEstimateFactor = 1.5;
 
+/** What a prompt holds besides its evidence, about: instructions, requirements and the brief. */
+const usualPromptCharactersBesideEvidence = 50_000;
+
 type AuthorEffort = NonNullable<ModelRequest["model"]["profile"]>["runtime"]["effort"];
 
 const outputFactor = (effort: AuthorEffort | undefined): number =>
@@ -57,16 +60,44 @@ export function forecastRunCost(
   planRequest: ModelRequest<JsonObject>,
   reviewRequest: ModelRequest<JsonObject>,
 ): RunCostForecast | undefined {
-  const author = catalogModelPricing(planRequest.model);
-  const critic = catalogModelPricing(reviewRequest.model);
+  return forecastFor({
+    author: planRequest.model,
+    critic: reviewRequest.model,
+    authorPrompt: promptTokens(planRequest),
+    criticPrompt: promptTokens(reviewRequest),
+  });
+}
+
+/**
+ * The usual cost of a run before it starts, from the size of the evidence it would send in full.
+ * Rougher than `forecastRunCost`: the rest of each prompt is taken at its usual size.
+ */
+export function forecastRunCostBeforeStart(input: {
+  readonly author: PricedModel;
+  readonly critic: PricedModel;
+  readonly evidenceCharacters: number;
+}): RunCostForecast | undefined {
+  const prompt =
+    (input.evidenceCharacters + usualPromptCharactersBesideEvidence) / charactersPerToken;
+  return forecastFor({ ...input, authorPrompt: prompt, criticPrompt: prompt });
+}
+
+function forecastFor(input: {
+  readonly author: PricedModel;
+  readonly critic: PricedModel;
+  /** The tokens of the prompt every call of the role shares. */
+  readonly authorPrompt: number;
+  readonly criticPrompt: number;
+}): RunCostForecast | undefined {
+  const author = catalogModelPricing(input.author);
+  const critic = catalogModelPricing(input.critic);
   if (author === undefined || critic === undefined) return undefined;
 
-  const authorPrompt = promptTokens(planRequest);
-  const criticPrompt = promptTokens(reviewRequest);
+  const { authorPrompt, criticPrompt } = input;
   const authorWrite = author.cacheWriteInputUsdPerMillionTokens ?? author.inputUsdPerMillionTokens;
   const criticWrite = critic.cacheWriteInputUsdPerMillionTokens ?? critic.inputUsdPerMillionTokens;
   const criticRead = critic.cachedInputUsdPerMillionTokens ?? critic.inputUsdPerMillionTokens;
-  const effort = outputFactor(planRequest.model.profile?.runtime.effort);
+  const effort = outputFactor(input.author.profile?.runtime.effort);
 
   const roundUsd = (output: typeof firstDraftOutput): number =>
     (authorPromptWritesPerRound * authorPrompt * authorWrite +
@@ -92,6 +123,17 @@ export function forecastForRounds(
 ): { readonly likelyUsd: number; readonly highUsd: number } {
   const likely = forecast.firstDraftUsd + Math.max(0, rounds - 1) * forecast.laterRoundUsd;
   return { likelyUsd: usd(likely), highUsd: usd(likely * highEstimateFactor) };
+}
+
+/**
+ * Whether a run's cost limit probably leaves room for a revision. The engine starts one only when
+ * what is left covers a round like the costliest so far (`revision-budget.ts`), which is the first.
+ */
+export function revisionProbablyFits(
+  forecast: RunCostForecast,
+  maxCostUsd: number | undefined,
+): boolean {
+  return maxCostUsd === undefined || forecast.firstDraftUsd * 2 <= maxCostUsd;
 }
 
 /** The phase name of the span that carries a run's forecast. */
