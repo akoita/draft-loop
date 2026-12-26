@@ -5,8 +5,6 @@ const MAX_BULLETS_IN_A_ROW = 6;
 const MIN_SHORT_SECTION_BLOCKS = 4;
 /** A bullet of at most this many words fits on one line. */
 const ONE_LINE_WORDS = 15;
-/** Adjacent bullets are acceptable only when both are fuller than this many words. */
-const MIN_ADJACENT_BULLET_WORDS = 30;
 
 export type BulletSeriesReason = "long-run" | "short-section" | "short-adjacent";
 
@@ -32,7 +30,7 @@ function words(text: string): number {
  * Finds bullet blocks that crowd a section: bullet markers should sit several lines apart. One
  * finding is emitted per run of consecutive bullets, anchored to its first block, for the first
  * matching rule: more than six bullets in a row, a section of four or more blocks that are all
- * one-line bullets, or two adjacent bullets where either is under about thirty words.
+ * one-line bullets, or two one-line bullets on adjacent lines.
  */
 export function findBulletSeries(blocks: readonly BulletSeriesBlock[]): BulletSeriesFinding[] {
   const findings: BulletSeriesFinding[] = [];
@@ -68,8 +66,8 @@ export function findBulletSeries(blocks: readonly BulletSeriesBlock[]): BulletSe
         run.some(
           (block, position) =>
             position > 0 &&
-            (words(block.text) < MIN_ADJACENT_BULLET_WORDS ||
-              words(run[position - 1]?.text ?? "") < MIN_ADJACENT_BULLET_WORDS),
+            words(block.text) <= ONE_LINE_WORDS &&
+            words(run[position - 1]?.text ?? "") <= ONE_LINE_WORDS,
         )
       ) {
         findings.push({

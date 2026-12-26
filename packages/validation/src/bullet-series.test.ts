@@ -58,18 +58,33 @@ describe("findBulletSeries", () => {
     ]);
   });
 
-  it("flags two adjacent bullets when either is under about thirty words, once per run", () => {
+  it("flags two one-line bullets on adjacent lines, once per run", () => {
     const specs: Spec[] = [
       ["paragraph", "Context paragraph."],
       ["bullet", full("Built one")],
       ["bullet", short("two")],
-      ["bullet", full("Built three")],
+      ["bullet", short("three")],
       ["paragraph", "Another paragraph."],
       ["bullet", full("Built four")],
     ];
     expect(findBulletSeries(blocks(specs))).toEqual([
       expect.objectContaining({ reason: "short-adjacent", blockId: "block-2" }),
     ]);
+  });
+
+  it("accepts bullets of about twenty words, and one short bullet beside a full one", () => {
+    const middling = (index: number) =>
+      `Built billing step ${index} with retries, audit logs and a rollback path the finance team ` +
+      "can run without help from engineering.";
+    expect(findBulletSeries(blocks(bullets(4, middling)))).toEqual([]);
+    expect(
+      findBulletSeries(
+        blocks([
+          ["bullet", full("Built one")],
+          ["bullet", short("two")],
+        ]),
+      ),
+    ).toEqual([]);
   });
 
   it("does not flag four full bullets, a lone short bullet or bullets split by paragraphs", () => {

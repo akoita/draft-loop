@@ -14,6 +14,7 @@ import { findCandidateNarration } from "./candidate-narration.js";
 import { findCvShapeIssues } from "./cv-shape.js";
 import { findCvWritingIssues } from "./cv-writing-checks.js";
 import { checkDocumentLanguage, wrongLanguageMessage } from "./document-language.js";
+import { withPlainNumbers } from "./plain-numbers.js";
 import { findRepeatedFacts } from "./repeated-fact.js";
 import { findRepeatedPhrase } from "./repeated-phrase.js";
 import { isRequirementCoveredByBlock } from "./requirement-coverage.js";
@@ -360,7 +361,7 @@ export function extractMetricKeys(value: string): readonly string[] {
   const pattern =
     /(?<![\p{L}\p{N}])(?:(?:[$€£¥]\s*)|(?:usd\s+|eur\s+|gbp\s+|jpy\s+))?\d[\d,]*(?:\.\d+)?(?:\s*(?:[kmbx]|%|percent|percentage))?(?![\p{L}\p{N}])/giu;
 
-  for (const match of value.matchAll(pattern)) {
+  for (const match of withPlainNumbers(value).matchAll(pattern)) {
     const text = match[0];
     if (text === undefined) {
       continue;
