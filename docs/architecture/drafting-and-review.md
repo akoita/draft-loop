@@ -891,6 +891,10 @@ confined to individual blocks, the draft keeps the blocks that pass:
   order and punctuation, with no new wording. A shortened block that would open
   mid-sentence, with a lower-case word or joining punctuation, is removed
   instead (#3473);
+- a line left ending on a comma or semicolon loses that mark, and the "Core
+  areas" title takes the document's language, and a French CV writes its months
+  and date ranges in French
+  (`packages/application/src/author-finished-text.ts`);
 - the kept draft is checked again with the same rules, and carries one
   content-free `ungrounded-author-content-dropped` warning with the counts.
 
@@ -939,6 +943,10 @@ statement the title, employer and dates of the only fuller one it agrees with,
 so the CV shows that job once and work filed under either statement stands
 there. Two titles, other dates, or a statement that fits several jobs stay
 apart.
+
+A profile can file a sentence beside a name, such as "Northwind was an online
+bookshop" as an employer. The frame takes the first value that reads as a name,
+and a value with a conjugated verb is never a job title.
 
 Every must-include entry of the run's CV selection appears in the draft (#3572).
 After each draft, an entry the draft does not carry is a blocking
