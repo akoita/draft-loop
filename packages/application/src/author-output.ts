@@ -24,7 +24,6 @@ import {
 } from "@draft-loop/schemas";
 
 import { z } from "zod";
-
 import { completeAuthorClaimCoverage } from "./author-claim-coverage-completion.js";
 import {
   proposalDiagnosticCounts,
@@ -33,6 +32,7 @@ import {
 } from "./author-diagnostic-counts.js";
 import { proposalSizeCounts } from "./author-draft-sizes.js";
 import { completeAuthorEvidenceCitations } from "./author-evidence-completion.js";
+import { withFinishedText } from "./author-finished-text.js";
 import { groundAuthorProposal } from "./author-grounded-filter.js";
 import { type LostRoleHeader, profileHeaderReplacement } from "./author-lost-role-headers.js";
 import { completeCvProposalIssues } from "./complete-cv.js";
@@ -362,7 +362,8 @@ function buildArtifact(
       })),
     ]);
   }
-  const { proposal, removedBlocks, shortenedBlocks, omittedRequiredSections } = grounded;
+  const { removedBlocks, shortenedBlocks, omittedRequiredSections } = grounded;
+  const proposal = withFinishedText(grounded.proposal, options.context.language);
   const evidenceByClaim = normalizeEvidence(proposal, options.context, retrievedEvidence);
   const executionHash = executionDigest(options.executionId);
   const claimCount = proposal.sections.reduce(
