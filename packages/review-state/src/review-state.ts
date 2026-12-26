@@ -55,6 +55,7 @@ import { executionCallLimitMs } from "./execution-call-limit.js";
 import { groupRepeatedWarnings } from "./finding-groups.js";
 import { readableFindingMessage } from "./finding-message.js";
 import { refusalFallbackViews } from "./refusal-fallback-view.js";
+import { returnedFindingIds } from "./returned-findings.js";
 import { reviewCoverage } from "./review-coverage.js";
 import { usageLimitView } from "./usage-limit-view.js";
 
@@ -388,6 +389,7 @@ export function reviewFinding(
     ...(finding.claimId === undefined ? {} : { claimId: finding.claimId }),
     ...(finding.sectionId === undefined ? {} : { sectionId: finding.sectionId }),
     ...(requirement === undefined ? {} : { requirement }),
+    ...(returnedFindingIds(snapshot.latestEvaluation).has(id) ? { returned: true } : {}),
   };
 }
 

@@ -31,6 +31,8 @@ export type ReviewEndBox =
       readonly gaps: readonly ReviewEndGap[];
       /** True when the run can take no more revisions, so a change waits for a new review (#3699). */
       readonly noRevision: boolean;
+      /** True when every point is accepted, so only a revision is left to ask for. */
+      readonly waitsForRevision: boolean;
     }
   | {
       readonly kind: "ready";
@@ -135,11 +137,16 @@ export function reviewEndBox(inputs: ReviewEndBoxInputs): ReviewEndBox | null {
     requirement: requirement?.text?.trim() || message,
   }));
   if (points.length > 0) {
+    // An accepted point waits for the revision, not for the person, while one is left.
+    const undecided = points.filter(
+      ({ decision }) => inputs.revisionClosed === true || decision !== "accepted",
+    ).length;
     return {
       kind: "points",
-      count: points.length,
+      count: undecided === 0 ? points.length : undecided,
       gaps,
       noRevision: inputs.revisionClosed === true,
+      waitsForRevision: undecided === 0,
     };
   }
   const wordMatchOnly = onlyWordMatchFails(inputs.readiness);
@@ -178,6 +185,17 @@ export function reviewEndBoxListsGaps(box: ReviewEndBox | null): boolean {
 export function reviewEndBoxText(box: ReviewEndBox, downloads: boolean): ReviewEndBoxText {
   switch (box.kind) {
     case "points":
+      if (box.waitsForRevision) {
+        return {
+          title: plural(box.count, {
+            one: "# accepted point waits for a revision",
+            other: "# accepted points wait for a revision",
+          }),
+          detail: t`Your decisions are saved, and nothing changes in your CV until you request a revision. You can approve once it has fixed what you accepted.`,
+          action: t`Request revision`,
+          effect: null,
+        };
+      }
       return {
         title: plural(box.count, {
           one: "# point needs your OK",

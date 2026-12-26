@@ -70,6 +70,13 @@ import {
   findingAcceptGuardId,
   findingDecisionHintId,
 } from "./finding-decision-hint.js";
+import {
+  FindingDecisionButton,
+  FindingDecisionState,
+  otherUndecidedBlocking,
+  recordedDecisionLabels,
+  waitingFindingStatus,
+} from "./finding-decision-state.js";
 import { findingProgressLine } from "./finding-progress.js";
 import { findingTitle } from "./finding-title.js";
 import { type DownloadFindingsReport, FindingsReportDownload } from "./findings-report-download.js";
@@ -1614,24 +1621,18 @@ export function ReviewWorkspace({
     if (pendingConfirmedGapIds(state.findings).length === 0 && canApprove) approveArtifact();
   }, [pendingReviewAction, state.findings, canApprove, approveArtifact]);
   const endBoxPendingGaps = endBox?.kind === "ready" ? endBox.pendingGapIds : [];
-  const endBoxDisabled =
-    endBox === null
-      ? true
-      : endBox.kind === "ready"
-        ? draftEdits.unsaved ||
-          (endBoxPendingGaps.length > 0
-            ? !findingDecisionsOpen || onMarkKnownGaps === undefined
-            : !canApprove)
-        : endBox.kind === "checks"
-          ? !canOverrideReadiness
-          : false;
   const runEndBoxAction = (): void => {
     if (endBox === null) return;
+    if (endBox.kind === "points" && endBox.waitsForRevision) {
+      if (revisionReason === null) requestRevision();
+      return;
+    }
     if (endBox.kind === "points") {
       // Go to the point itself: stacked, the queue is a long way under the draft.
-      const first = queueFindings.find(
+      const blocking = queueFindings.filter(
         (finding) => finding.severity === "error" && isUnresolvedFinding(finding),
       );
+      const first = blocking.find(({ decision }) => decision !== "accepted") ?? blocking[0];
       setSidePanelCollapsed(false);
       if (first !== undefined) revealFindingInQueue(first.id);
       setFindingFilter("blocking");
@@ -1949,10 +1950,12 @@ export function ReviewWorkspace({
   // actionable finding" bookkeeping, whichever control the reviewer reached for.
   const decideFinding = useCallback(
     (findingId: string, decision: Exclude<FindingDecision, "pending" | "overridden">): void => {
+      // A decision already recorded is not sent again (its button says so).
+      if (state.findings.find(({ id }) => id === findingId)?.decision === decision) return;
       findingDecisionRequest.current = { findingId, decision };
       onAction({ type: "finding-decision", findingId, decision });
     },
-    [onAction],
+    [onAction, state.findings],
   );
 
   const beginOverride = useCallback((finding: ReviewFinding): void => {
@@ -2255,6 +2258,19 @@ export function ReviewWorkspace({
               : !transmissionReady
                 ? t`Provider transmission has not been acknowledged.`
                 : runChangeReason;
+  const endBoxDisabled =
+    endBox === null
+      ? true
+      : endBox.kind === "ready"
+        ? draftEdits.unsaved ||
+          (endBoxPendingGaps.length > 0
+            ? !findingDecisionsOpen || onMarkKnownGaps === undefined
+            : !canApprove)
+        : endBox.kind === "checks"
+          ? !canOverrideReadiness
+          : endBox.kind === "points" && endBox.waitsForRevision
+            ? revisionReason !== null
+            : false;
   // A revision that cannot happen in this run at all folds the directions field away, so a
   // greyed-out field never looks usable; a briefly blocked one keeps the field and its text.
   const lastingRevisionBlock = revisionUnavailableReason(state, maximumRounds);
@@ -2478,10 +2494,13 @@ export function ReviewWorkspace({
         </button>
         <span className="margin-note-actions">
           {directFindingDecisions.map((decision) => (
-            <button
-              className="margin-note-action"
-              type="button"
+            <FindingDecisionButton
               key={decision}
+              decision={decision}
+              label={decisionLabels()[decision]}
+              recorded={finding.decision === decision}
+              className="margin-note-action"
+              recordedClassName="margin-note-action margin-note-action-recorded"
               disabled={
                 findingDecisionsLocked ||
                 (decision === "accepted" && acceptUnavailable(finding, decisionContext))
@@ -2491,10 +2510,8 @@ export function ReviewWorkspace({
                 : {})}
               onFocus={highlight}
               onBlur={clearHighlight}
-              onClick={() => decideFinding(finding.id, decision)}
-            >
-              {decisionLabels()[decision]}
-            </button>
+              onChoose={() => decideFinding(finding.id, decision)}
+            />
           ))}
           <button
             className="margin-note-action"
@@ -4616,9 +4633,10 @@ export function ReviewWorkspace({
                             >
                               {acceptedWithoutRevision(finding, decisionContext)
                                 ? t`Accepted · no revision left`
-                                : finding.severity === "error" && finding.decision === "accepted"
-                                  ? t`Accepted · revision required`
-                                  : decisionLabels()[finding.decision]}
+                                : (waitingFindingStatus(finding) ??
+                                  (finding.decision === "pending"
+                                    ? decisionLabels().pending
+                                    : recordedDecisionLabels()[finding.decision]))}
                               <span className="finding-summary-chevron" aria-hidden="true">
                                 {isExpanded ? "⌃" : "⌄"}
                               </span>
@@ -4651,20 +4669,25 @@ export function ReviewWorkspace({
                                 {t`Linked claim:`} {claim.text}
                               </p>
                             )}
+                            <FindingDecisionState
+                              finding={finding}
+                              context={decisionContext}
+                              undecidedBlocking={otherUndecidedBlocking(queueFindings, finding.id)}
+                              onRequestRevision={revisionReason === null ? requestRevision : null}
+                            />
                             <fieldset className="finding-actions">
                               <legend className="sr-only">
                                 {t`Decision for`} {finding.code}
                               </legend>
                               {directFindingDecisions.map((decision) => (
-                                <button
-                                  className={
-                                    finding.decision === decision
-                                      ? "button button-selected"
-                                      : "button button-quiet"
-                                  }
-                                  type="button"
+                                <FindingDecisionButton
                                   key={decision}
-                                  aria-describedby={
+                                  decision={decision}
+                                  label={decisionLabels()[decision]}
+                                  recorded={finding.decision === decision}
+                                  className="button button-quiet"
+                                  recordedClassName="button button-selected"
+                                  describedBy={
                                     decision === "accepted" &&
                                     acceptUnavailable(finding, decisionContext)
                                       ? `${findingAcceptGuardId(detailsId)} ${findingDecisionHintId(detailsId, decision)}`
@@ -4675,22 +4698,19 @@ export function ReviewWorkspace({
                                     (decision === "accepted" &&
                                       acceptUnavailable(finding, decisionContext))
                                   }
-                                  onClick={() => decideFinding(finding.id, decision)}
-                                >
-                                  {decisionLabels()[decision]}
-                                </button>
+                                  onChoose={() => decideFinding(finding.id, decision)}
+                                />
                               ))}
-                              <button
-                                className={
-                                  isEditingOverride || finding.decision === "overridden"
-                                    ? "button button-selected"
-                                    : "button button-quiet"
-                                }
-                                type="button"
-                                aria-describedby={findingDecisionHintId(detailsId, "overridden")}
+                              <FindingDecisionButton
+                                decision="overridden"
+                                label={decisionLabels().overridden}
+                                recorded={finding.decision === "overridden"}
+                                className={`button ${isEditingOverride ? "button-selected" : "button-quiet"}`}
+                                recordedClassName="button button-selected"
+                                describedBy={findingDecisionHintId(detailsId, "overridden")}
                                 disabled={findingDecisionsLocked}
-                                onClick={() => beginOverride(finding)}
-                              >{t`Override`}</button>
+                                onChoose={() => beginOverride(finding)}
+                              />
                             </fieldset>
                             <FindingDecisionHint
                               finding={finding}

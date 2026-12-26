@@ -2951,10 +2951,16 @@ input[type="text"].workspace-title-input {
   font-weight: 600;
 }
 
-.margin-note-action:not(:disabled):hover {
+.margin-note-action:not(:disabled, [aria-disabled="true"]):hover {
   border-color: var(--border-strong);
   color: var(--text-1);
   background: var(--surface-3);
+}
+
+.margin-note-action-recorded {
+  border-color: var(--teal-line);
+  color: var(--teal-bright);
+  background: var(--teal-wash);
 }
 
 .margin-more {
@@ -4452,6 +4458,43 @@ input[type="text"].workspace-title-input {
   min-height: 30px;
   padding: 0 var(--space-2);
   font-size: var(--text-xs);
+}
+
+/* Where a decided or returned finding stands, above its decision controls. */
+.finding-decision-state {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  border-left: 2px solid var(--teal-line);
+  padding-left: var(--space-3);
+  color: var(--text-2);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+.finding-decision-state p {
+  margin: 0;
+}
+
+.finding-decision-state strong {
+  color: var(--text-1);
+}
+
+.review-calm .finding-decision-state {
+  font-size: var(--text-sm);
+}
+
+/* The recorded decision is a state, not an action. */
+.finding-actions .button[aria-disabled="true"],
+.margin-note-action[aria-disabled="true"] {
+  cursor: default;
+}
+
+.finding-actions .button-selected[aria-disabled="true"]:not(:disabled):hover {
+  border-color: var(--teal-line);
+  color: var(--teal-bright);
+  background: var(--teal-wash);
 }
 
 /* What each decision does: quiet reference copy under the decision controls. */

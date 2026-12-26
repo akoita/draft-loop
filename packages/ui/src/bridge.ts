@@ -1751,6 +1751,7 @@ const reviewFindingResultKeys = resultKeys<ReviewFinding>()([
   "claimId",
   "sectionId",
   "requirement",
+  "returned",
 ]);
 
 function normalizeReviewFindings(value: unknown): readonly unknown[] {

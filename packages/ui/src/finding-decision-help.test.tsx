@@ -221,7 +221,7 @@ describe("finding cards explain their decisions", () => {
       <ReviewWorkspace state={accepted} onAction={() => undefined} />,
     );
     expect(html).toContain("Accepted · no revision left");
-    expect(html).not.toContain("Accepted · revision required");
+    expect(html).not.toContain("Accepted · waiting for a revision");
     expect(html).toContain(ACCEPTED_WITHOUT_REVISION_NUDGE());
   });
 });

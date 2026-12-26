@@ -32,7 +32,11 @@ with you here.
    by round: the author drafts (round 1) or revises (later rounds), the
    critic critiques, and you approve. On a narrow screen it folds to one
    line; tap it for the rounds.
-2. Decide each finding, or edit a block directly. When a finding shows
+2. Decide each finding, or edit a block directly. The recorded decision shows
+   as **✓ Accepted**, with what happens next. An accepted blocking finding stays
+   and blocks approval until a revision fixes it; once nothing else blocks,
+   **Request revision** is beside it. A finding the last revision left unfixed
+   says so and asks for a new decision. When a finding shows
    that your career profile itself is wrong, select **Not accurate? See the
    accomplishments behind this**: the closest accomplishments of your
    [career profile](career-profile.md) open under the finding, ready to

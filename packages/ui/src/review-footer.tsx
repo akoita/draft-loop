@@ -216,7 +216,7 @@ export function footerBlocker(
             one: "# accepted blocking finding needs a revision",
             other: "# accepted blocking findings need a revision",
           })
-        : plural(blocking.length, {
+        : plural(revisionLeft ? blocking.length - accepted : blocking.length, {
             one: "# blocking finding needs a decision",
             other: "# blocking findings need a decision",
           });
