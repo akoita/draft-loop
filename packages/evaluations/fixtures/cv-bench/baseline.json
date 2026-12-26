@@ -1058,5 +1058,535 @@
         "opportunity_extraction": 1
       }
     }
+  },
+  "writing-loop": {
+    "complete": {
+      "state": "awaiting-approval",
+      "error": null,
+      "rounds": 1,
+      "keptVersion": null,
+      "failedAuthorCalls": [],
+      "revisions": [],
+      "blocking": {},
+      "warnings": {
+        "dense-bullet-series": 6,
+        "missing-cv-header": 1,
+        "uncovered-requirement": 1
+      },
+      "accomplishments": "19/19",
+      "requirements": "6/6",
+      "roles": "5/5",
+      "rolesOutOfOrder": 0,
+      "misplaced": [],
+      "missed": [],
+      "sections": [
+        "Summary",
+        "Experience",
+        "Projects",
+        "Education",
+        "Certifications",
+        "Languages",
+        "Skills"
+      ],
+      "words": 361,
+      "calls": {
+        "accomplishment_ledger": 11,
+        "application_plan": 1,
+        "application_plan_review": 1,
+        "canonical_candidate_profile_extraction": 1,
+        "cv_edits": 2,
+        "draft_critique": 1,
+        "job_reading": 1,
+        "line_reading": 1,
+        "omission_check": 1,
+        "opportunity_extraction": 1
+      }
+    },
+    "thin-draft": {
+      "state": "awaiting-approval",
+      "error": null,
+      "rounds": 2,
+      "keptVersion": null,
+      "failedAuthorCalls": [],
+      "revisions": [
+        "full"
+      ],
+      "blocking": {
+        "coverage-omitted-accomplishment": 3,
+        "missing-required-section": 2,
+        "uncovered-requirement": 1
+      },
+      "warnings": {
+        "coverage-omitted-accomplishment": 3,
+        "dense-bullet-series": 5,
+        "missing-cv-header": 1,
+        "uncovered-requirement": 3
+      },
+      "accomplishments": "13/19",
+      "requirements": "3/6",
+      "roles": "5/5",
+      "rolesOutOfOrder": 0,
+      "misplaced": [],
+      "missed": [
+        "eval-suite",
+        "judge-check",
+        "tracing",
+        "expert-workshops",
+        "retrieval",
+        "access-filter"
+      ],
+      "sections": [
+        "Summary",
+        "Experience",
+        "Projects",
+        "Certifications",
+        "Languages"
+      ],
+      "words": 251,
+      "calls": {
+        "accomplishment_ledger": 11,
+        "application_plan": 1,
+        "application_plan_review": 1,
+        "canonical_candidate_profile_extraction": 1,
+        "cv_edits": 3,
+        "draft_critique": 2,
+        "job_reading": 1,
+        "line_reading": 1,
+        "omission_check": 2,
+        "opportunity_extraction": 1
+      }
+    },
+    "roles-left-out": {
+      "state": "awaiting-approval",
+      "error": null,
+      "rounds": 2,
+      "keptVersion": null,
+      "failedAuthorCalls": [],
+      "revisions": [
+        "full"
+      ],
+      "blocking": {
+        "coverage-omitted-accomplishment": 3,
+        "experience-role-missing": 3
+      },
+      "warnings": {
+        "coverage-omitted-accomplishment": 1,
+        "dense-bullet-series": 3,
+        "missing-cv-header": 1,
+        "uncovered-requirement": 1
+      },
+      "accomplishments": "12/19",
+      "requirements": "6/6",
+      "roles": "2/5",
+      "rolesOutOfOrder": 0,
+      "misplaced": [],
+      "missed": [
+        "ledger-api",
+        "on-call",
+        "mentoring",
+        "settlement",
+        "queue",
+        "claims-api",
+        "test-culture"
+      ],
+      "sections": [
+        "Summary",
+        "Experience",
+        "Projects",
+        "Education",
+        "Certifications",
+        "Languages",
+        "Skills"
+      ],
+      "words": 248,
+      "calls": {
+        "accomplishment_ledger": 11,
+        "application_plan": 1,
+        "application_plan_review": 1,
+        "canonical_candidate_profile_extraction": 1,
+        "cv_edits": 3,
+        "draft_critique": 2,
+        "job_reading": 1,
+        "line_reading": 1,
+        "omission_check": 2,
+        "opportunity_extraction": 1
+      }
+    },
+    "projects-left-out": {
+      "state": "awaiting-approval",
+      "error": null,
+      "rounds": 2,
+      "keptVersion": null,
+      "failedAuthorCalls": [],
+      "revisions": [
+        "full"
+      ],
+      "blocking": {
+        "coverage-omitted-accomplishment": 1
+      },
+      "warnings": {
+        "dense-bullet-series": 5,
+        "missing-cv-header": 1,
+        "uncovered-requirement": 1
+      },
+      "accomplishments": "16/19",
+      "requirements": "6/6",
+      "roles": "5/5",
+      "rolesOutOfOrder": 0,
+      "misplaced": [],
+      "missed": [
+        "agent-harness",
+        "harness-sandbox",
+        "budget-app"
+      ],
+      "sections": [
+        "Summary",
+        "Experience",
+        "Education",
+        "Certifications",
+        "Languages",
+        "Skills"
+      ],
+      "words": 323,
+      "calls": {
+        "accomplishment_ledger": 11,
+        "application_plan": 1,
+        "application_plan_review": 1,
+        "canonical_candidate_profile_extraction": 1,
+        "cv_edits": 3,
+        "draft_critique": 2,
+        "job_reading": 1,
+        "line_reading": 1,
+        "omission_check": 2,
+        "opportunity_extraction": 1
+      }
+    },
+    "summary-emptied": {
+      "state": "awaiting-approval",
+      "error": null,
+      "rounds": 2,
+      "keptVersion": null,
+      "failedAuthorCalls": [],
+      "revisions": [
+        "full"
+      ],
+      "blocking": {
+        "missing-required-section": 1
+      },
+      "warnings": {
+        "dense-bullet-series": 6,
+        "missing-cv-header": 1,
+        "uncovered-requirement": 1
+      },
+      "accomplishments": "19/19",
+      "requirements": "6/6",
+      "roles": "5/5",
+      "rolesOutOfOrder": 0,
+      "misplaced": [],
+      "missed": [],
+      "sections": [
+        "Experience",
+        "Projects",
+        "Education",
+        "Certifications",
+        "Languages",
+        "Skills"
+      ],
+      "words": 340,
+      "calls": {
+        "accomplishment_ledger": 11,
+        "application_plan": 1,
+        "application_plan_review": 1,
+        "canonical_candidate_profile_extraction": 1,
+        "cv_edits": 4,
+        "draft_critique": 2,
+        "job_reading": 1,
+        "line_reading": 1,
+        "omission_check": 2,
+        "opportunity_extraction": 1
+      }
+    },
+    "overstated-figure": {
+      "state": "awaiting-approval",
+      "error": null,
+      "rounds": 1,
+      "keptVersion": null,
+      "failedAuthorCalls": [],
+      "revisions": [],
+      "blocking": {},
+      "warnings": {
+        "dense-bullet-series": 6,
+        "missing-cv-header": 1,
+        "uncovered-requirement": 1
+      },
+      "accomplishments": "18/19",
+      "requirements": "6/6",
+      "roles": "5/5",
+      "rolesOutOfOrder": 0,
+      "misplaced": [],
+      "missed": [
+        "assistant"
+      ],
+      "sections": [
+        "Summary",
+        "Experience",
+        "Projects",
+        "Education",
+        "Certifications",
+        "Languages",
+        "Skills"
+      ],
+      "words": 344,
+      "calls": {
+        "accomplishment_ledger": 11,
+        "application_plan": 1,
+        "application_plan_review": 1,
+        "canonical_candidate_profile_extraction": 1,
+        "cv_edits": 3,
+        "draft_critique": 1,
+        "job_reading": 1,
+        "line_reading": 1,
+        "omission_check": 1,
+        "opportunity_extraction": 1
+      }
+    },
+    "app-line-rejected": {
+      "state": "awaiting-approval",
+      "error": null,
+      "rounds": 2,
+      "keptVersion": null,
+      "failedAuthorCalls": [],
+      "revisions": [
+        "full"
+      ],
+      "blocking": {
+        "missing-required-section": 2,
+        "uncovered-requirement": 1
+      },
+      "warnings": {
+        "dense-bullet-series": 5,
+        "missing-cv-header": 1,
+        "uncovered-requirement": 3
+      },
+      "accomplishments": "13/19",
+      "requirements": "3/6",
+      "roles": "5/5",
+      "rolesOutOfOrder": 0,
+      "misplaced": [],
+      "missed": [
+        "eval-suite",
+        "judge-check",
+        "tracing",
+        "expert-workshops",
+        "retrieval",
+        "access-filter"
+      ],
+      "sections": [
+        "Summary",
+        "Experience",
+        "Projects",
+        "Certifications",
+        "Languages"
+      ],
+      "words": 251,
+      "calls": {
+        "accomplishment_ledger": 11,
+        "application_plan": 1,
+        "application_plan_review": 1,
+        "canonical_candidate_profile_extraction": 1,
+        "cv_edits": 3,
+        "draft_critique": 2,
+        "job_reading": 1,
+        "line_reading": 1,
+        "omission_check": 2,
+        "opportunity_extraction": 1
+      }
+    },
+    "critic-changes-mind": {
+      "state": "awaiting-approval",
+      "error": null,
+      "rounds": 2,
+      "keptVersion": null,
+      "failedAuthorCalls": [],
+      "revisions": [
+        "full"
+      ],
+      "blocking": {
+        "missing-required-section": 2,
+        "uncovered-requirement": 1
+      },
+      "warnings": {
+        "dense-bullet-series": 5,
+        "missing-cv-header": 1,
+        "uncovered-requirement": 3
+      },
+      "accomplishments": "13/19",
+      "requirements": "3/6",
+      "roles": "5/5",
+      "rolesOutOfOrder": 0,
+      "misplaced": [],
+      "missed": [
+        "eval-suite",
+        "judge-check",
+        "tracing",
+        "expert-workshops",
+        "retrieval",
+        "access-filter"
+      ],
+      "sections": [
+        "Summary",
+        "Experience",
+        "Projects",
+        "Certifications",
+        "Languages"
+      ],
+      "words": 251,
+      "calls": {
+        "accomplishment_ledger": 11,
+        "application_plan": 1,
+        "application_plan_review": 1,
+        "canonical_candidate_profile_extraction": 1,
+        "cv_edits": 3,
+        "draft_critique": 2,
+        "job_reading": 1,
+        "line_reading": 1,
+        "omission_check": 2,
+        "opportunity_extraction": 1
+      }
+    },
+    "second-round-worse": {
+      "state": "awaiting-approval",
+      "error": null,
+      "rounds": 2,
+      "keptVersion": 1,
+      "failedAuthorCalls": [],
+      "revisions": [
+        "full"
+      ],
+      "blocking": {
+        "unsupported-claim": 1
+      },
+      "warnings": {
+        "dense-bullet-series": 6,
+        "missing-cv-header": 1,
+        "uncovered-requirement": 1
+      },
+      "accomplishments": "19/19",
+      "requirements": "6/6",
+      "roles": "5/5",
+      "rolesOutOfOrder": 0,
+      "misplaced": [],
+      "missed": [],
+      "sections": [
+        "Summary",
+        "Experience",
+        "Projects",
+        "Education",
+        "Certifications",
+        "Languages",
+        "Skills"
+      ],
+      "words": 361,
+      "calls": {
+        "accomplishment_ledger": 11,
+        "application_plan": 1,
+        "application_plan_review": 1,
+        "canonical_candidate_profile_extraction": 1,
+        "cv_edits": 3,
+        "draft_critique": 2,
+        "job_reading": 1,
+        "line_reading": 1,
+        "omission_check": 2,
+        "opportunity_extraction": 1
+      }
+    },
+    "mostly-gaps": {
+      "state": "awaiting-approval",
+      "error": null,
+      "rounds": 2,
+      "keptVersion": null,
+      "failedAuthorCalls": [],
+      "revisions": [
+        "full"
+      ],
+      "blocking": {
+        "uncovered-requirement": 2
+      },
+      "warnings": {
+        "dense-bullet-series": 6,
+        "missing-cv-header": 1,
+        "uncovered-requirement": 3
+      },
+      "accomplishments": "19/19",
+      "requirements": "2/2",
+      "roles": "5/5",
+      "rolesOutOfOrder": 0,
+      "misplaced": [],
+      "missed": [],
+      "sections": [
+        "Summary",
+        "Experience",
+        "Projects",
+        "Education",
+        "Certifications",
+        "Languages",
+        "Skills"
+      ],
+      "words": 361,
+      "calls": {
+        "accomplishment_ledger": 11,
+        "application_plan": 1,
+        "application_plan_review": 1,
+        "canonical_candidate_profile_extraction": 1,
+        "cv_edits": 3,
+        "draft_critique": 2,
+        "job_reading": 1,
+        "line_reading": 1,
+        "omission_check": 2,
+        "opportunity_extraction": 1
+      }
+    },
+    "dates-below-heading": {
+      "state": "awaiting-approval",
+      "error": null,
+      "rounds": 1,
+      "keptVersion": null,
+      "failedAuthorCalls": [],
+      "revisions": [],
+      "blocking": {},
+      "warnings": {
+        "dense-bullet-series": 6,
+        "missing-cv-header": 1,
+        "uncovered-requirement": 1
+      },
+      "accomplishments": "19/19",
+      "requirements": "6/6",
+      "roles": "5/5",
+      "rolesOutOfOrder": 0,
+      "misplaced": [],
+      "missed": [],
+      "sections": [
+        "Summary",
+        "Experience",
+        "Projects",
+        "Education",
+        "Certifications",
+        "Languages",
+        "Skills"
+      ],
+      "words": 361,
+      "calls": {
+        "accomplishment_ledger": 11,
+        "application_plan": 1,
+        "application_plan_review": 1,
+        "canonical_candidate_profile_extraction": 1,
+        "cv_edits": 2,
+        "draft_critique": 1,
+        "job_reading": 1,
+        "line_reading": 1,
+        "omission_check": 2,
+        "opportunity_extraction": 1
+      }
+    }
   }
 }

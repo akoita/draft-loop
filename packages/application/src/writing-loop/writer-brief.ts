@@ -1,10 +1,16 @@
 import type { ContextSnapshot, ScoredEvidenceChunk } from "@draft-loop/domain";
+import type { JsonObject } from "@draft-loop/providers";
+import {
+  applicationPlanJsonSchema,
+  applicationPlanJsonSchemaForReferences,
+} from "@draft-loop/schemas/application-plan";
 
 import { modelFacingRunEvidence } from "../model-facing-evidence.js";
 import {
   createRequirementAchievementPlan,
   type PreferredRequirementEvidence,
 } from "../requirement-achievement-plan.js";
+import { writerEditsJsonSchema } from "./line-format.js";
 
 /*
  * The writer's brief (#4187). It says what a good CV is and how to answer, and leaves every rule
@@ -63,5 +69,24 @@ export function writerRunPrefix(
       retrievedEvidence: evidence.retrievedEvidence,
       achievementPlan: evidence.achievementPlan,
     },
+  };
+}
+
+export const writerOutputName = "cv_edits";
+
+/**
+ * Every output a writer-model call of the run asks for. The plan step sends the same set and the
+ * same prefix, so the cache its first call writes is read by every turn of the loop.
+ */
+export function writerRunOutputSchemas(
+  context: Pick<ContextSnapshot, "requirements">,
+  evidenceAliases: readonly string[],
+): Readonly<Record<string, JsonObject>> {
+  return {
+    application_plan: applicationPlanJsonSchemaForReferences(applicationPlanJsonSchema, {
+      evidenceChunkIds: evidenceAliases,
+      requirementIds: context.requirements.map(({ id }) => id),
+    }) as JsonObject,
+    [writerOutputName]: writerEditsJsonSchema(),
   };
 }

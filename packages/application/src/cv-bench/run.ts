@@ -6,8 +6,10 @@ import { type BenchScenario, scenarioAnswers } from "./scenarios.js";
 /** The deployments' settings of the steps the bench covers. */
 export const benchSettings = {
   /** The accomplishment selection and the app's own additions are on. */
-  staging: { selection: true, fill: true },
-  production: { selection: false, fill: false },
+  staging: { selection: true, fill: true, writingLoop: false },
+  production: { selection: false, fill: false, writingLoop: false },
+  /** Production with the writing loop on; no deployment runs it yet. */
+  "writing-loop": { selection: false, fill: false, writingLoop: true },
 } as const satisfies Readonly<Record<string, BenchSettings>>;
 export type BenchSettingsName = keyof typeof benchSettings;
 

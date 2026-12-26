@@ -15,8 +15,6 @@ import type { LineReason } from "./line-check.js";
  *
  * A CV under way is a list of slots in reading order. A slot keeps its place while its line is
  * refused, so a line that comes back corrected lands where it was meant to be.
- *
- * No run uses this yet; the writing loop (#4188) will.
  */
 
 export const lineTypes = ["paragraph", "bullet"] as const;
@@ -90,19 +88,14 @@ const writerEditsSchema = z.strictObject({
   remove: z.array(z.string()),
 });
 
-/** The output schema of a writer turn; every field is required, as strict providers ask. */
-export function writerEditsJsonSchema(evidenceIds: readonly string[]): JsonObject {
+/**
+ * The output schema of a writer turn; every field is required, as strict providers ask. Passage
+ * ids are left free: the line check answers for an unknown one, and a list of hundreds of allowed
+ * ids would be sent with every turn.
+ */
+export function writerEditsJsonSchema(): JsonObject {
   const { $schema: _meta, ...schema } = z.toJSONSchema(writerEditsSchema, { target: "draft-7" });
-  const json = JSON.parse(JSON.stringify(schema)) as {
-    properties: { lines: { items: { properties: { sources: { items: JsonObject } } } } };
-  };
-  if (evidenceIds.length > 0) {
-    json.properties.lines.items.properties.sources.items = {
-      type: "string",
-      enum: [...new Set(evidenceIds)],
-    };
-  }
-  return json as unknown as JsonObject;
+  return schema as JsonObject;
 }
 
 /** Reads a writer turn; throws a `ZodError` when it does not have the shape asked for. */
@@ -184,10 +177,7 @@ export function proposalOfDraft(draft: CvDraft): AuthorArtifactProposal {
       blocks: linesOf(draft, id).map(({ type, text, sources }) => ({
         type,
         text,
-        claims:
-          sources.length === 0
-            ? []
-            : [{ text, substantive: true, evidenceChunkIds: [...new Set(sources)] }],
+        claims: [{ text, substantive: true, evidenceChunkIds: [...new Set(sources)] }],
       })),
     })),
   };

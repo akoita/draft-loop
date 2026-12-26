@@ -34,6 +34,9 @@ Each substantive claim must retain source references, and the run records
 provider/model identities, findings, revisions, and user decisions without
 storing hidden chain-of-thought.
 
+[ADR 0013](0013-writing-loop.md) adds an optional way for the author to write
+its draft, in which the deterministic checks never edit a line.
+
 ## Controls and stopping conditions
 
 - Blocking findings prevent approval until resolved or explicitly overridden

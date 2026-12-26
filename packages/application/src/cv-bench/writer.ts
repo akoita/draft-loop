@@ -128,3 +128,30 @@ export function writeDraft(
     ),
   };
 }
+
+/**
+ * The same draft as the writing loop's writer sends it (#4188): one edit per block, then nothing.
+ * It leaves out a line it was refused, as a writer with no better evidence would.
+ */
+export function writeEdits(value: BenchCase, call: BenchCall, behaviour: WriterBehaviour = {}) {
+  if (call.input.turn !== 1 || records(call.input.lines).length > 0) {
+    return { sections: [], lines: [], remove: records(call.input.refused).map(({ id }) => id) };
+  }
+  const { sections } = writeDraft(value, call, behaviour);
+  return {
+    sections: sections.map(({ title, kind }) => ({ id: title, title, kind })),
+    lines: sections.flatMap(({ title, blocks }) =>
+      blocks.map((block, index) => ({
+        id: `${title}-${index + 1}`,
+        section: title,
+        after: "",
+        type: block.type,
+        text: block.text,
+        sources: [
+          ...new Set(records(block.claims).flatMap(({ evidenceChunkIds }) => evidenceChunkIds)),
+        ],
+      })),
+    ),
+    remove: [],
+  };
+}
