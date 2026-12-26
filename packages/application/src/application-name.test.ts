@@ -4,7 +4,7 @@ import { suggestedApplicationName } from "./application-name.js";
 describe("suggested application names", () => {
   it("joins the role and employer, or uses whichever one the brief has", () => {
     expect(suggestedApplicationName(" Platform Engineer ", "Example Systems")).toBe(
-      "Platform Engineer at Example Systems",
+      "Example Systems - Platform Engineer",
     );
     expect(suggestedApplicationName("Platform Engineer", undefined)).toBe("Platform Engineer");
     expect(suggestedApplicationName(" ", "Example Systems")).toBe("Example Systems");

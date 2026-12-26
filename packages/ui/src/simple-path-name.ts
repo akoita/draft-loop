@@ -1,11 +1,10 @@
-import { t } from "@lingui/core/macro";
+import { applicationNameFromJob } from "@draft-loop/domain/application-job-name";
 import { useEffect, useRef } from "react";
 
+import type { ApplicationJobResult } from "./application-job-contract.js";
 import type { OpportunityLatestBrief, OpportunityRecordResult } from "./bridge.js";
 import type { BriefOperations } from "./opportunity-brief-review-model.js";
-
-/** The longest name an application keeps. */
-const nameLimit = 120;
+import { nameFromJobText } from "./simple-path-application.js";
 
 /**
  * True for the name Redakloop gives an application made from a job page before it has read the
@@ -15,15 +14,16 @@ export function isSiteName(name: string): boolean {
   return /^(?:Job at|Offre sur) [^\s.]+(?:\.[^\s.]+)+$/u.test(name.trim());
 }
 
-/** "Platform engineer at Acme" from a read job ad, or whichever of the two it names. */
+/** "Acme - Platform engineer" from a read job ad, or whichever of the two it names. */
 export function nameFromBrief(
   record: Pick<OpportunityRecordResult, "role" | "employer">,
+  location?: string,
 ): string | undefined {
-  const role = record.role?.value.replace(/\s+/gu, " ").trim() ?? "";
-  const employer = record.employer?.value.replace(/\s+/gu, " ").trim() ?? "";
-  const name = role !== "" && employer !== "" ? t`${role} at ${employer}` : role || employer;
-  if (name === "") return undefined;
-  return name.length <= nameLimit ? name : `${name.slice(0, nameLimit - 1).trimEnd()}…`;
+  return applicationNameFromJob({
+    role: record.role?.value,
+    employer: record.employer?.value,
+    location,
+  });
 }
 
 /** The open application's name and how to change it. */
@@ -32,8 +32,17 @@ export interface ApplicationNaming {
   readonly onRename: (name: string) => Promise<void>;
 }
 
+/** Reads the job the open application keeps: whether its ad was pasted, and where the job is. */
+export type ReadJob = () => Promise<Pick<ApplicationJobResult, "origin" | "text">>;
+
+/** True when Redakloop gave this name itself: the page's site, or a pasted ad's first line. */
+function givenByRedakloop(name: string, job: Awaited<ReturnType<ReadJob>> | undefined): boolean {
+  if (isSiteName(name)) return true;
+  return job?.origin === "pasted-text" && nameFromJobText(job.text ?? "") === name.trim();
+}
+
 /**
- * Gives the application the job's title and employer from one read brief. `current` answers the
+ * Gives the application the job's employer and title from one read brief. `current` answers the
  * name at that moment: the person may have typed one while the ad loaded, and theirs stays. A
  * failure keeps the name as it is.
  */
@@ -41,40 +50,47 @@ export async function renameFromBrief(
   operations: Pick<BriefOperations, "getOpportunity">,
   brief: Pick<OpportunityLatestBrief, "briefId" | "version">,
   current: () => ApplicationNaming | undefined,
+  readJob?: ReadJob,
 ): Promise<void> {
   try {
-    const next = nameFromBrief(await operations.getOpportunity(brief.briefId, brief.version));
+    const before = current()?.name;
+    if (before === undefined) return;
+    const job = await readJob?.().catch(() => undefined);
+    if (!givenByRedakloop(before, job)) return;
+    // A job page's saved text names the place on its own line, so a title can lose it.
+    const location = /^Location: (.+)$/mu.exec(job?.text ?? "")?.[1];
+    const next = nameFromBrief(
+      await operations.getOpportunity(brief.briefId, brief.version),
+      location,
+    );
     const naming = current();
-    if (next !== undefined && naming !== undefined && isSiteName(naming.name)) {
+    if (next !== undefined && next !== before && naming?.name === before) {
       await naming.onRename(next);
     }
   } catch {
-    // The site's name stays, and the person can rename it.
+    // The name stays, and the person can change it.
   }
 }
 
 /**
- * On the simple path (`enabled`), replaces a job page's site name once its ad has been read
- * (#4119), once per brief version. The page is mounted per application, so the brief and the name
- * always belong together.
+ * On the simple path (`enabled`), replaces the name Redakloop gave from the page's site or the
+ * ad's first line once the ad has been read (#4119), once per brief version. The page is mounted
+ * per application, so the brief and the name always belong together.
  */
 export function useNameFromReadJob(
   latestBrief: OpportunityLatestBrief | null | undefined,
   operations: Pick<BriefOperations, "getOpportunity"> | undefined,
   naming: ApplicationNaming | undefined,
   enabled: boolean,
+  readJob?: ReadJob,
 ): void {
   const tried = useRef<string | null>(null);
-  const current = useRef({ operations, naming });
-  current.current = { operations, naming };
+  const current = useRef({ operations, naming, readJob });
+  current.current = { operations, naming, readJob };
   const briefId = latestBrief?.briefId;
   const version = latestBrief?.version;
   const wanted =
-    enabled &&
-    naming !== undefined &&
-    isSiteName(naming.name) &&
-    latestBrief != null &&
-    latestBrief.extraction === undefined;
+    enabled && naming !== undefined && latestBrief != null && latestBrief.extraction === undefined;
   useEffect(() => {
     const available = current.current.operations;
     if (!wanted || available === undefined || briefId === undefined || version === undefined)
@@ -82,6 +98,11 @@ export function useNameFromReadJob(
     const key = `${briefId}:${version}`;
     if (tried.current === key) return;
     tried.current = key;
-    void renameFromBrief(available, { briefId, version }, () => current.current.naming);
+    void renameFromBrief(
+      available,
+      { briefId, version },
+      () => current.current.naming,
+      current.current.readJob,
+    );
   }, [wanted, briefId, version]);
 }

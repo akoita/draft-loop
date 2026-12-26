@@ -1087,6 +1087,7 @@ export function ReviewWorkspace({
     briefOperations,
     applicationNaming,
     redakloopDecides(displayPreference.mode, "application-name") && !readOnly,
+    onReadJob,
   );
   // On the simple path Approve also downloads the CV as a Modern PDF (#3603).
   useDownloadAfterApproval(

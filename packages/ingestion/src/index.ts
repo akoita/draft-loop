@@ -8,6 +8,7 @@ import { markDocxHeadings } from "./docx-headings.js";
 import { type HiddenHtmlText, withoutInactiveHtml } from "./html-hidden-content.js";
 import { decodeHtmlEntities, markHtmlHeadings, withoutHiddenHtml } from "./html-text.js";
 import { extractJobPostingText } from "./job-posting-json-ld.js";
+import { withoutLinkedInPage } from "./linkedin-job-page.js";
 import { unsafeLiteralHostname } from "./network-address.js";
 import { extractPdfText } from "./pdf-text.js";
 import {
@@ -32,6 +33,7 @@ export {
   type VisibleHtml,
 } from "./html-hidden-content.js";
 export { expandLigatures, looksGarbled } from "./job-text-quality.js";
+export { withoutLinkedInPage } from "./linkedin-job-page.js";
 export {
   findPlantedInstructions,
   type PlantedInstruction,
@@ -1199,7 +1201,11 @@ async function extractSource(
       const hidden: HiddenHtmlText[] = [];
       const posting =
         options.preferJobPostingData === true ? extractJobPostingText(decoded, hidden) : null;
-      const text = posting === null ? extractHtml(decoded, hidden) : normalizeText(posting);
+      const page = posting === null ? extractHtml(decoded, hidden) : normalizeText(posting);
+      const text =
+        posting === null && options.preferJobPostingData === true
+          ? withoutLinkedInPage(page)
+          : page;
       return {
         text,
         ...(posting === null ? {} : { textOrigin: "job-posting-json-ld" as const }),

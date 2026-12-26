@@ -24,7 +24,7 @@ function application(overrides: Partial<ApplicationSummaryView> = {}): Applicati
     archivedAt: null,
     modelProfiles: null,
     nameChosen: false,
-    suggestedName: "Platform Engineer at Example Systems",
+    suggestedName: "Example Systems - Platform Engineer",
     ...overrides,
   };
 }
@@ -68,13 +68,13 @@ describe("application names", () => {
     const markup = renderToStaticMarkup(
       <ApplicationNameNudge
         name="Default application"
-        suggestedName="Platform Engineer at Example Systems"
+        suggestedName="Example Systems - Platform Engineer"
         onRename={rename}
         onChooseName={() => undefined}
       />,
     );
     expect(markup).toContain(">Name this application</h2>");
-    expect(markup).toContain(">Use “Platform Engineer at Example Systems”</button>");
+    expect(markup).toContain(">Use “Example Systems - Platform Engineer”</button>");
     expect(markup).toContain(">Choose another name</button>");
     expect(markup).toContain(">Keep “Default application”</button>");
 
@@ -95,7 +95,7 @@ describe("application names", () => {
   it("puts a pencil beside each card's name and nudges the unnamed default application", () => {
     const unnamed = card(application());
     expect(unnamed).toContain('aria-label="Rename Default application"');
-    expect(unnamed).toContain("such as “Platform Engineer at Example Systems”.");
+    expect(unnamed).toContain("such as “Example Systems - Platform Engineer”.");
     expect(unnamed).toContain(">Name it</button>");
 
     const named = card(application({ name: "Example Systems — Platform", nameChosen: true }));

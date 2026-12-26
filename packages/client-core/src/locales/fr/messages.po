@@ -1089,10 +1089,6 @@ msgstr "{reused, plural, one {# source inchangée réutilisée ; {extracted} ext
 msgid "{reviewer} is checking"
 msgstr "{reviewer} vérifie"
 
-#: packages/ui/src/simple-path-name.ts
-msgid "{role} at {employer}"
-msgstr "{role} chez {employer}"
-
 #: packages/ui/src/review.tsx
 msgid "{role} call in the {step} step"
 msgstr "appel {role} à l’étape {step}"

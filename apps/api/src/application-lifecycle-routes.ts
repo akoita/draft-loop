@@ -5,6 +5,7 @@ import {
   maximumChosenRunReasonLength,
 } from "@draft-loop/application";
 import { choosableModelProfileEfforts } from "@draft-loop/application/model-profile-catalog";
+import { withoutLinkedInPage } from "@draft-loop/ingestion";
 import { jobReadingSchema } from "@draft-loop/schemas";
 import {
   applicationIdSchema,
@@ -166,15 +167,20 @@ export function applicationJob(view: ApplicationView): z.infer<typeof applicatio
   }
   if (source.kind === "approved-url") {
     const { page, firstPage } = source;
+    // A copy saved before a page's surroundings were left out is shown clean too (#4124).
+    const text = page === undefined ? null : withoutLinkedInPage(page.text);
+    const earlier = firstPage === undefined ? null : withoutLinkedInPage(firstPage.text);
     return {
       origin: "url",
-      text: page?.text ?? null,
+      text,
       url: source.url,
       savedAt: page?.fetchedAt ?? null,
       copySource: page === undefined ? null : page.pasted === true ? "pasted" : "page",
       earlier:
-        firstPage === undefined ? null : { text: firstPage.text, savedAt: firstPage.fetchedAt },
-      aiInstructions: jobAdInstructions(page?.text ?? null, page?.hiddenText),
+        firstPage === undefined || earlier === null || earlier === text
+          ? null
+          : { text: earlier, savedAt: firstPage.fetchedAt },
+      aiInstructions: jobAdInstructions(text, page?.hiddenText),
     };
   }
   // A hosted workspace has no files, so a job named by a file path has no text to read.

@@ -11,6 +11,15 @@ function shorten(text: string): string {
   return flat.length <= nameLimit ? flat : `${flat.slice(0, nameLimit - 1).trimEnd()}…`;
 }
 
+/** A pasted job ad's first line with words in it, as a name. */
+export function nameFromJobText(jobText: string): string | undefined {
+  const line = jobText
+    .split(/\r?\n/u)
+    .map((candidate) => candidate.trim())
+    .find((candidate) => (candidate.match(/\p{L}/gu)?.length ?? 0) >= 3);
+  return line === undefined ? undefined : shorten(line);
+}
+
 /**
  * The name Redakloop gives an application the person left unnamed (#3609): the job ad's first
  * line with words in it, the job page's site, or the attached file's name. It can be renamed
@@ -30,11 +39,8 @@ export function nameFromJob(draft: NewApplicationDraft): string {
     }
   }
   if (draft.jobKind === "text") {
-    const line = draft.jobText
-      .split(/\r?\n/u)
-      .map((candidate) => candidate.trim())
-      .find((candidate) => (candidate.match(/\p{L}/gu)?.length ?? 0) >= 3);
-    if (line !== undefined) return shorten(line);
+    const name = nameFromJobText(draft.jobText);
+    if (name !== undefined) return name;
   }
   return t`New application`;
 }

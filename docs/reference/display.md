@@ -51,7 +51,7 @@ the detailed controls in place. Show everything takes none of them.
 | ---------------------------- | --------------------------------------------------------- |
 | Where your documents are kept | Keeps them together in the one place it makes on the first add. |
 | Building your profile | Builds it, or rebuilds it from the changed files, as soon as you open Career profile, once you have agreed to send your documents and when its price is at most $0.50. A dearer build waits for **Rebuild…**, which shows the price. You still confirm the facts. |
-| The application's name and language | Names it from the job ad when you leave the name empty, and writes in the ad's language. A job page starts as **Job at** and the site's name, then takes the job's title and employer once the ad is read. A name you typed stays. |
+| The application's name and language | Names it "Employer - Role" once the ad is read, when you leave the name empty, without the contract type or the job's own place. Until then a job page is **Job at** and the site's name, and a pasted ad its first line. An attached file keeps its own name. Writes in the ad's language. A name you typed stays. |
 | The job's requirements | Reads them from the job ad when the application opens, and accepts them unless the brief shows a problem. |
 | Models and run settings | Uses your plan's default pair and saved length. The start dialog becomes **Write my CV?** with one line; credits and consent stay in view. |
 | Autopilot | Turns it on when you start, so the run revises on its own. It pauses only for a claim you dispute or a draft that contradicts your documents. |

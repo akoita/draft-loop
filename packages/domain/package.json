@@ -27,6 +27,10 @@
       "types": "./src/application.ts",
       "import": "./src/application.ts"
     },
+    "./application-job-name": {
+      "types": "./src/application-job-name.ts",
+      "import": "./src/application-job-name.ts"
+    },
     "./run-ending": {
       "types": "./src/run-ending.ts",
       "import": "./src/run-ending.ts"

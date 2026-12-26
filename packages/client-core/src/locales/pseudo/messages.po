@@ -1095,10 +1095,6 @@ msgstr ""
 msgid "{reviewer} is checking"
 msgstr ""
 
-#: packages/ui/src/simple-path-name.ts
-msgid "{role} at {employer}"
-msgstr ""
-
 #: packages/ui/src/review.tsx
 msgid "{role} call in the {step} step"
 msgstr ""

@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
-import { expandLigatures, withoutPlantedInstructions } from "@draft-loop/ingestion";
+import {
+  expandLigatures,
+  withoutLinkedInPage,
+  withoutPlantedInstructions,
+} from "@draft-loop/ingestion";
 import type { OpportunityBriefSource } from "@draft-loop/schemas";
 import type { ApplicationJobSource } from "@draft-loop/schemas/application";
 import type { OpportunityBriefVersionRecord } from "@draft-loop/storage";
@@ -179,8 +183,9 @@ export async function extractApplicationBrief(
           status: "available",
           mediaType: "text/plain",
           checksum,
+          // A page copy saved before its surroundings were left out is cleaned here (#4124).
           // Instructions written for AI tools never reach the model (#3336).
-          text: expandLigatures(withoutPlantedInstructions(text)),
+          text: expandLigatures(withoutPlantedInstructions(withoutLinkedInPage(text))),
         },
       ],
       ...(command.signal === undefined ? {} : { signal: command.signal }),

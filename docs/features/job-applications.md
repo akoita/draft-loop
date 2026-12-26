@@ -104,6 +104,10 @@ until an owner or admin releases it
   then from its visible text. A page that gives fewer than 40 words is refused
   before anything is saved, with **Paste the job text** or a job file as the
   way on.
+- On a LinkedIn page in English, only the ad and its criteria are kept, for
+  you and for the models: the cookie notice, sign-in forms and other jobs are
+  left out. A page laid out differently is kept whole. An older saved copy is
+  shown and read the same way.
 - A page keeps at most two copies: the first one and the newest one. A later
   read never replaces the first copy, so a closed or expired page cannot erase
   the job.
