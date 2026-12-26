@@ -293,7 +293,8 @@ Runs read only the source versions a workspace selects; see
   and versions are recorded with each run.
 - Model presets range from economy (Claude Haiku 5.5 with GPT-6 Luna) to
   standard (Claude Opus 5.5 with GPT-6.1 Sol), plus Anthropic-only pairs with
-  a different Claude critic and opt-in development authors. Their CV quality is
+  a different Claude critic and opt-in development authors. The economy and
+  development pairs are for testing only. Their CV quality is
   unvalidated; see [CLI model profiles](docs/reference/cli-and-desktop.md#cli-model-profiles)
   and the [model strategy](docs/roadmap.md#model-strategy).
 - The hosted service is designed to store material only with recorded

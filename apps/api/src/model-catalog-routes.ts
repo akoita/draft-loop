@@ -1,6 +1,7 @@
 import {
   choosableModelProfileEfforts,
   isChoosableModelProfileEffort,
+  isTestingOnlyModel,
 } from "@draft-loop/application/model-profile-catalog";
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
@@ -19,6 +20,11 @@ const catalogModelSchema = z
     tier: z.enum(["economy", "standard", "premium"]),
     roles: z.array(z.enum(["author", "critic"])),
     qualityStatus: z.literal("unvalidated"),
+    testingOnly: z
+      .boolean()
+      .describe(
+        "For checking the workflow only: its CVs leave out much more than the default pair's. Selectable, but warn the person first.",
+      ),
     defaultEffort: z
       .enum([...choosableModelProfileEfforts, "provider-default"])
       .describe("The reasoning level a run uses when no level is chosen."),
@@ -50,7 +56,11 @@ const catalogPresetSchema = z
 const modelCatalogSchema = z
   .object({
     models: z.array(catalogModelSchema),
-    presets: z.array(catalogPresetSchema),
+    presets: z
+      .array(catalogPresetSchema)
+      .describe(
+        "The pairs to offer. One that uses a testing-only model is listed only where the deployment turns those presets on.",
+      ),
     defaultPresetId: z.string().describe("The preset a new workspace gets when it names no model."),
     localModels: z
       .array(z.string())
@@ -67,7 +77,11 @@ const modelCatalogSchema = z
  */
 export function registerModelCatalogRoutes(
   parent: FastifyInstance,
-  options: { readonly localModels?: readonly string[] } = {},
+  options: {
+    readonly localModels?: readonly string[];
+    /** Whether presets on testing-only models are offered; off unless set (#4117). */
+    readonly testingModels?: boolean;
+  } = {},
 ): void {
   const app = parent.withTypeProvider<ZodTypeProvider>();
 
@@ -80,7 +94,7 @@ export function registerModelCatalogRoutes(
       },
     },
     async () => {
-      const catalog = hostedModelCatalog();
+      const catalog = hostedModelCatalog(options.testingModels);
       return {
         models: catalog.models.flatMap(({ profile, qualityStatus, apiPricing, effortLevels }) => {
           const company: string = profile.provider;
@@ -94,6 +108,7 @@ export function registerModelCatalogRoutes(
               tier: profile.tier,
               roles: [...profile.roles],
               qualityStatus,
+              testingOnly: isTestingOnlyModel(profile.modelId),
               defaultEffort: profile.runtime.effort,
               effortLevels: effortLevels.filter(isChoosableModelProfileEffort),
               pricing: {

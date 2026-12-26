@@ -1,9 +1,10 @@
+import { isTestingOnlyPreset } from "@draft-loop/application/model-profile-catalog";
 import {
   documentLanguageChoiceLabel,
   documentLanguages,
 } from "@draft-loop/domain/document-language";
 import { modelProfileCatalog, modelProfilePresets } from "./model-profile-picker-state.js";
-import { isDevelopmentPreset, presetDisplayName } from "./model-profile-presentation.js";
+import { presetDisplayName } from "./model-profile-presentation.js";
 
 /** One model a preset assigns to a role, as the host's workspace records it. */
 export interface WorkspaceSetupModel {
@@ -40,12 +41,13 @@ export const defaultWorkspaceSetupRounds = 2;
 export const defaultWorkspaceSetupPresetId = "balanced";
 
 /**
- * The presets a new workspace can start from, with their models. Development presets stay out, and
+ * The presets a new workspace can start from, with their models. Testing-only presets stay out
+ * everywhere (#4117), and
  * so do the presets with another company's author, which need a key a first run does not ask for.
  */
 export function workspaceSetupPresets(): readonly WorkspaceSetupPreset[] {
   return modelProfilePresets.flatMap((preset) => {
-    if (isDevelopmentPreset(preset)) return [];
+    if (isTestingOnlyPreset(preset)) return [];
     const side = (reference: { readonly id: string; readonly version: number }) =>
       modelProfileCatalog.find(
         ({ profile }) => profile.id === reference.id && profile.version === reference.version,

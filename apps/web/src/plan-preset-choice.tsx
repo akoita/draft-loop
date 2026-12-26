@@ -8,6 +8,8 @@ export interface PlanPresetChoiceViewProps {
   readonly busy: boolean;
   readonly problem: string | null;
   /** Absent when the screens cannot change models from the dialog; Settings is then the way. */
+  /** The pair may run as it is; the presets are a suggestion (#4117). */
+  readonly suggested?: boolean;
   readonly onApply?: ((presetId: string) => void) | undefined;
 }
 
@@ -20,12 +22,17 @@ export function PlanPresetChoiceView({
   busy,
   problem,
   onApply,
+  suggested = false,
 }: PlanPresetChoiceViewProps) {
   const [selected, setSelected] = useState(choice.initialId);
   useEffect(() => setSelected(choice.initialId), [choice.initialId]);
   return (
     <fieldset className="start-plan-presets">
-      <legend>{t`Choose a preset your plan includes`}</legend>
+      <legend>
+        {suggested
+          ? t`Switch to a preset for a CV you will send`
+          : t`Choose a preset your plan includes`}
+      </legend>
       {choice.presets.map((preset) => (
         <label key={preset.id}>
           <input

@@ -868,6 +868,7 @@ export interface ApiSchemas {
     readonly tier: "economy" | "standard" | "premium";
     readonly roles: readonly ("author" | "critic")[];
     readonly qualityStatus: "unvalidated";
+    readonly testingOnly: boolean;
     readonly defaultEffort: "low" | "medium" | "high" | "xhigh" | "max" | "provider-default";
     readonly effortLevels: readonly ("low" | "medium" | "high" | "xhigh" | "max")[];
     readonly pricing: {

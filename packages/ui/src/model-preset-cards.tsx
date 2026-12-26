@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import type { ModelProfileSupportResult } from "./bridge.js";
 import {
   modelProfileEntryForReference,
-  modelProfilePresets,
   modelProfileRouteIsSupported,
+  offeredModelProfilePresets,
 } from "./model-profile-picker-state.js";
 import {
   formatUsdPerMillion,
@@ -152,9 +152,10 @@ export function ModelPresetCards({
   includeCustom = true,
   hideUnsupported = false,
 }: ModelPresetCardsProps) {
+  const offered = offeredModelProfilePresets(support);
   const presets = hideUnsupported
-    ? modelProfilePresets.filter((preset) => presetSupported(preset, support))
-    : modelProfilePresets;
+    ? offered.filter((preset) => presetSupported(preset, support))
+    : offered;
   return (
     <fieldset className="model-preset-cards">
       <legend>{legend}</legend>

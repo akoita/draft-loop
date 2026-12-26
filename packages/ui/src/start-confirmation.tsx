@@ -21,6 +21,7 @@ import {
   type ReviewedRequirementsSelection,
   reviewedRequirementsCounts,
 } from "./start-requirements-model.js";
+import { testingModelWarning } from "./testing-model-warning.js";
 
 /** The action a confirmed Start dispatches, unchanged from what the trigger would have sent. */
 export type StartReviewAction = Extract<ReviewAction, { readonly type: "start" }>;
@@ -49,6 +50,8 @@ export interface StartConfirmationSummary {
   readonly sameCompanyWarning: string | null;
   /** Said when a local model writes, which no local model has passed the quality check for. */
   readonly localWriterWarning: string | null;
+  /** Said when the writer or the reviewer is a testing-only model (#4117). */
+  readonly testingModelWarning: string | null;
   readonly inputs: readonly StartConfirmationLine[];
   readonly settings: readonly StartConfirmationLine[];
   readonly changedPairNote: string | null;
@@ -345,6 +348,7 @@ export function startConfirmationSummary(
       ? t`Author and critic are both from ${companyName(author.company)}, so the critique is not a cross-company check.`
       : null,
     localWriterWarning: localWriterWarningFor(author.company),
+    testingModelWarning: testingModelWarning(author.model, critic.model),
     inputs,
     settings,
     changedPairNote: changedPairNote(state),
@@ -555,6 +559,11 @@ export function StartConfirmation({
             ? t`Redakloop picked the settings. Nothing is sent and no credit is used until you start.`
             : t`Check what the run will use. No provider call is made until you start.`}
         </p>
+        {summary.testingModelWarning === null ? null : (
+          <p className="start-confirmation-warning" role="note">
+            {summary.testingModelWarning}
+          </p>
+        )}
         {summary.localWriterWarning === null ? null : (
           <p className="start-confirmation-warning" role="note">
             {summary.localWriterWarning}

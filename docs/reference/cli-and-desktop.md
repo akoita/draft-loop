@@ -147,6 +147,9 @@ and account or provider availability is unchecked.
 | `development-mistral`      | Mistral 5 Flash (public preview)               | GPT-6 Luna                                                    | Mistral, OpenAI            |
 | `development-mistral-nano` | Mistral 5 Nano (public preview)                | GPT-6 Luna                                                    | Mistral, OpenAI            |
 
+- **Economy and the development presets** are for testing: their models leave too
+  much out of a CV you would send. A Redakloop server hides them unless its
+  operator turns them on.
 - **Balanced** sits between economy and standard on cost.
   Its writer, and the `balanced-anthropic` writer, is `economy-anthropic-author@6`:
   Claude Sonnet 5.5 at high reasoning with a 64,000-token output budget. A pair

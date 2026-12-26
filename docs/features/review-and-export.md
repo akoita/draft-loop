@@ -203,6 +203,9 @@ same pill (#3425).
 
 - CV quality is not validated yet (#1309); the drafting row in the catalog
   stays `partial` until that gate passes.
+- Claude Haiku 5.5 and GPT-6 Luna are for testing only: they are in no preset of
+  the live service, and picking one as a custom pair shows a warning there and
+  before Start.
 - The server refuses a model pair whose author and critic come from the same
   company.
 

@@ -124,6 +124,8 @@ services:
       DRAFT_LOOP_ALLOW_PROVIDER_DATA: "true"
       # The local models this stack offers, separated by commas, such as `llama3.1:8b`.
       DRAFT_LOOP_LOCAL_MODELS: ${DRAFT_LOOP_LOCAL_MODELS:-}
+      # `on` offers the Economy preset, whose models are for testing only.
+      DRAFT_LOOP_TESTING_MODELS: ${DRAFT_LOOP_TESTING_MODELS:-off}
       # `google` turns on the live voice interview, with keys/google_speech_api_key (a service
       # account key) and the Google Cloud project it bills to.
       DRAFT_LOOP_LIVE_SPEECH: ${DRAFT_LOOP_LIVE_SPEECH:-off}

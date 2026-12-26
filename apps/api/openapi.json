@@ -10708,6 +10708,10 @@
             "type": "string",
             "const": "unvalidated"
           },
+          "testingOnly": {
+            "type": "boolean",
+            "description": "For checking the workflow only: its CVs leave out much more than the default pair's. Selectable, but warn the person first."
+          },
           "defaultEffort": {
             "type": "string",
             "enum": [
@@ -10779,6 +10783,7 @@
           "tier",
           "roles",
           "qualityStatus",
+          "testingOnly",
           "defaultEffort",
           "effortLevels",
           "pricing"
@@ -10857,7 +10862,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CatalogPresetInput"
-            }
+            },
+            "description": "The pairs to offer. One that uses a testing-only model is listed only where the deployment turns those presets on."
           },
           "defaultPresetId": {
             "type": "string",
@@ -25842,6 +25848,10 @@
             "type": "string",
             "const": "unvalidated"
           },
+          "testingOnly": {
+            "type": "boolean",
+            "description": "For checking the workflow only: its CVs leave out much more than the default pair's. Selectable, but warn the person first."
+          },
           "defaultEffort": {
             "type": "string",
             "enum": [
@@ -25914,6 +25924,7 @@
           "tier",
           "roles",
           "qualityStatus",
+          "testingOnly",
           "defaultEffort",
           "effortLevels",
           "pricing"
@@ -25996,7 +26007,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CatalogPreset"
-            }
+            },
+            "description": "The pairs to offer. One that uses a testing-only model is listed only where the deployment turns those presets on."
           },
           "defaultPresetId": {
             "type": "string",

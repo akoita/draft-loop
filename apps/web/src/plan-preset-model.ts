@@ -87,3 +87,32 @@ export function planPresetChoice(
   if (presets.length === 0) return undefined;
   return { presets, initialId: initialSetupPresetId(presets) };
 }
+
+/** What the catalog says about testing-only models (#4117). */
+export interface TestingModelCatalog {
+  readonly models: readonly (CatalogModel & { readonly testingOnly: boolean })[];
+  readonly presets: readonly { readonly id: string }[];
+}
+
+/**
+ * The presets to switch to when the run would use a testing-only model, or undefined when it does
+ * not or the plan allows none. The choice is offered, never required: the pair stays the person's.
+ */
+export function testingPairReplacement(
+  pair: ModelPair,
+  catalog: TestingModelCatalog,
+  planTiers: readonly string[] | undefined,
+): PlanPresetChoice | undefined {
+  const testing = (side: ModelSide) =>
+    catalog.models.some(
+      ({ company, model, testingOnly }) =>
+        testingOnly && company === side.company && model === side.model,
+    );
+  if (!testing(pair.author) && !testing(pair.critic)) return undefined;
+  const presets = presetsWithinTiers(
+    routablePresets(workspaceSetupPresets(), catalog.models),
+    planTiers,
+  ).filter(({ id }) => catalog.presets.some((offered) => offered.id === id));
+  if (presets.length === 0) return undefined;
+  return { presets, initialId: initialSetupPresetId(presets) };
+}

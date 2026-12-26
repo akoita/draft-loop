@@ -1,6 +1,7 @@
 import {
   type ChoosableModelProfileEffort,
   isChoosableModelProfileEffort,
+  isTestingOnlyPreset,
   listModelProfileCatalog,
   listModelProfilePresets,
   type ModelProfileCatalogEntry,
@@ -123,6 +124,19 @@ export function modelProfileWarning(
 
 export const modelProfileCatalog = listModelProfileCatalog();
 export const modelProfilePresets = listModelProfilePresets();
+
+/**
+ * The presets a person may pick: the ones the host lists, or, until it answers, all but the
+ * testing-only ones (#4117). A pair already saved keeps its name through `modelProfilePresets`.
+ */
+export function offeredModelProfilePresets(
+  support: ModelProfileSupportResult | undefined,
+): readonly ModelProfilePreset[] {
+  const listed = support?.presetIds;
+  return modelProfilePresets.filter((preset) =>
+    listed === undefined ? !isTestingOnlyPreset(preset) : listed.includes(preset.id),
+  );
+}
 
 export const modelProfileSupportUnavailableMessage = () =>
   t`Profile route support could not be checked. Retry or use the workspace model settings.`;

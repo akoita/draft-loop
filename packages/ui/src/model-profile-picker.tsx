@@ -1,7 +1,9 @@
+import { isTestingOnlyModel } from "@draft-loop/application/model-profile-catalog";
 import type { ModelProfileReferences } from "@draft-loop/application/model-profile-selection";
 import type { ModelProfile } from "@draft-loop/domain/model-profile";
 import { t } from "@lingui/core/macro";
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { ModelProfileSupportResult } from "./bridge.js";
 import { customPresetValue, ModelPresetCards } from "./model-preset-cards.js";
 import { ModelProfileBudget } from "./model-profile-budget.js";
 import { ProfileDetails } from "./model-profile-details.js";
@@ -19,8 +21,11 @@ import {
   modelProfileRouteIsSupported,
   modelProfileSelectionsEqual,
   modelProfileSupportForContext,
+  offeredModelProfilePresets,
+  workspaceModelsForProfileReferences,
 } from "./model-profile-picker-state.js";
 import { effortDisplayName } from "./model-profile-presentation.js";
+import { TestingModelWarning } from "./testing-model-warning.js";
 
 interface ModelProfilePickerProps {
   readonly workspaceId: string;
@@ -92,10 +97,14 @@ function startingDraft(start: ModelProfileReferences | null): DraftSelection {
   };
 }
 
-function presetForReferences(references: ModelProfileReferences | null): string {
+/** The offered preset a pair matches; a pair no offered preset names is a custom one. */
+function presetForReferences(
+  references: ModelProfileReferences | null,
+  support: ModelProfileSupportResult | undefined,
+): string {
   if (references === null) return "";
   return (
-    modelProfilePresets.find((preset) => {
+    offeredModelProfilePresets(support).find((preset) => {
       const presetReferences = modelProfilePresetReferences(preset);
       return modelProfileReferencesEqual(references, presetReferences);
     })?.id ?? ""
@@ -144,6 +153,8 @@ export function ModelProfilePicker({
   }, []);
 
   const selectedProfiles = currentDraftReferences;
+  const selectedModels =
+    selectedProfiles === null ? null : workspaceModelsForProfileReferences(selectedProfiles);
   const routeUnsupported =
     selectedProfiles !== null &&
     supportResult !== undefined &&
@@ -153,7 +164,7 @@ export function ModelProfilePicker({
   const applyDisabled =
     disabled || saving || selectedProfiles === null || !supportReady || routeUnsupported;
 
-  const matchedPresetId = presetForReferences(selectedProfiles);
+  const matchedPresetId = presetForReferences(selectedProfiles, supportResult);
   const showCustom = customMode || matchedPresetId === "";
 
   const onPresetChange = (presetId: string) => {
@@ -317,6 +328,7 @@ export function ModelProfilePicker({
                           <option key={profileToken(profile)} value={profileToken(profile)}>
                             {profile.id}@{profile.version} — {profile.provider}/{profile.modelId} —{" "}
                             {profile.tier}
+                            {isTestingOnlyModel(profile.modelId) ? t` — testing only` : ""}
                             {isSupported === false ? t` — unsupported with current route` : ""}
                           </option>
                         );
@@ -331,6 +343,12 @@ export function ModelProfilePicker({
           })}
         </div>
       ) : null}
+      {selectedModels === null ? null : (
+        <TestingModelWarning
+          authorModel={selectedModels.authorModel}
+          criticModel={selectedModels.criticModel}
+        />
+      )}
       {selectedProfiles === null ? null : (
         <div className="model-profile-picker-profile-pair model-profile-picker-effort">
           {(["author", "critic"] as const).map((role) => {

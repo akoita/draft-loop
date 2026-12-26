@@ -201,7 +201,7 @@ describe("model profile registry", () => {
         version: 1,
         provider: "openai",
         modelId: "gpt-6.1-terra",
-        tier: "standard",
+        tier: "economy",
         roles: ["critic"],
         runtime: {
           effort: "low",

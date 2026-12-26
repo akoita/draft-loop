@@ -680,6 +680,7 @@ export function createHttpBridge(options: HttpBridgeOptions): NativeBridge {
           // The hosted service reaches both companies with its own keys, never a person's session.
           authModes: { anthropic: "api-key", openai: "api-key" },
           profiles: catalog.models.map(({ id, version }) => ({ id, version, supported: true })),
+          presetIds: catalog.presets.map(({ id }) => id),
         };
       }
       case "workspace.configure-models": {

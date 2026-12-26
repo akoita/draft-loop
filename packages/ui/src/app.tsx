@@ -135,6 +135,7 @@ import {
   candidateProfilePendingBlockerMessage,
   candidateProfileStartBlockerMessage,
 } from "./start-checklist-model.js";
+import { TestingModelWarning } from "./testing-model-warning.js";
 import { ThemeToggle } from "./theme.js";
 import { ModelsIcon } from "./workspace-action-icons.js";
 import { type WorkspaceActivity, WorkspaceActivityBar } from "./workspace-activity.js";
@@ -214,11 +215,11 @@ export interface WorkspaceSetupDraft {
 
 export const initialWorkspaceSetupDraft: WorkspaceSetupDraft = Object.freeze({
   name: "draft-loop-workspace",
-  // The economy pair is the default development pair; creating with it applies the Economy preset.
+  // The Balanced pair: a default is never a testing-only model (#4117).
   authorCompany: "anthropic",
-  authorModel: "claude-haiku-5-5",
+  authorModel: "claude-sonnet-5-5",
   criticCompany: "openai",
-  criticModel: "gpt-6-luna",
+  criticModel: "gpt-6.1-terra",
   localEndpoint: "",
   independenceOverrideRationale: "",
   maxRounds: 3,
@@ -883,6 +884,7 @@ export function WorkspaceSetupForm({
         />
       </div>
       <LocalWriterWarning authorCompany={draft.authorCompany} />
+      <TestingModelWarning authorModel={draft.authorModel} criticModel={draft.criticModel} />
       {requiresLocalEndpoint(draft) ? (
         <label className="setup-field">
           <span>{t`Local model server`}</span>
