@@ -12454,6 +12454,10 @@ msgstr "La recherche des noms de projet a échoué. Rien n'a changé. Réessayez
 msgid "The provider could not be reached."
 msgstr "Le fournisseur est injoignable."
 
+#: packages/ui/src/coverage-kinds.ts
+msgid "The relevance score counts the requirements only. Responsibilities are checked beside them."
+msgstr "Le score de pertinence ne compte que les exigences. Les responsabilités sont vérifiées à part."
+
 #: packages/ui/src/findings-report-download.tsx
 msgid "The report could not be downloaded. Try again in a moment."
 msgstr "Le rapport n'a pas pu être téléchargé. Réessayez dans un instant."

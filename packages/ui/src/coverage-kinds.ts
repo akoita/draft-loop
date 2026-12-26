@@ -45,6 +45,13 @@ export function coverageKindsSummary(tallies: CoverageKindTallies): string {
   return t`${requirements.covered} of ${requirementTotal} covered · ${responsibilities.covered} of ${responsibilityTotal} covered`;
 }
 
+/** What the relevance score counts, said beside the two tallies; null when there is only one. */
+export function relevanceCountsNote(coverage: ReviewCoverageView): string | null {
+  return coverageKindTallies(coverage) === null
+    ? null
+    : t`The relevance score counts the requirements only. Responsibilities are checked beside them.`;
+}
+
 /** "over 9 requirements": what relevance is scored on, for a run that also checked responsibilities. */
 export function relevanceScope(coverage: ReviewCoverageView | null | undefined): string | null {
   if (coverage === null || coverage === undefined) return null;

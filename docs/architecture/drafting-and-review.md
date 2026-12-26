@@ -796,6 +796,10 @@ each round counts the findings that are gone. Evidence is named by source and
 line range only: the report holds no draft text and no evidence excerpt. CSV
 fields that start like a formula are prefixed with `'`.
 
+`summary.coverage` counts covered requirements and responsibilities apart
+(#4170). Relevance is scored on the requirements only; a run that checked no
+responsibilities has one count. The Coverage tab says the same.
+
 `cvSelection` names the run's selection by reference (#3544): ledger entry ids,
 role subject ids in CV order, each entry's tier, the requirements it answers
 and its reason, or why the run has none. Entry words stay in the ledger, which

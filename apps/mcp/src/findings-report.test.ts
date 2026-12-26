@@ -59,6 +59,7 @@ describe("get_findings_report", () => {
     );
     expect(tool?.annotations?.readOnlyHint).toBe(true);
     expect(tool?.description).toContain("review:read");
+    expect(tool?.description).toContain("requirements and responsibilities apart");
     expect(toolScopes.get_findings_report).toBe("review:read");
     const answer = await client.callTool({
       name: "get_findings_report",

@@ -131,6 +131,10 @@ describe("findings report", () => {
       open: 1,
       decisions: { pending: 1, deferred: 1 },
       categories: { coverage: 1, quality: 1 },
+      coverage: {
+        requirements: { covered: 0, total: 1 },
+        responsibilities: { covered: 1, total: 1 },
+      },
     });
     expect(report.findings).toHaveLength(4);
     expect(report.findings.map(({ round, change }) => `${round}:${change}`)).toEqual([
@@ -140,6 +144,55 @@ describe("findings report", () => {
       "2:new",
     ]);
     expect(report.rounds[1]).toMatchObject({ number: 2, blocking: 1, gone: 1 });
+  });
+
+  it("counts requirements and responsibilities apart (#4170)", () => {
+    const rows = [
+      ...Array.from({ length: 10 }, (_, at) => ({
+        id: `q${at}`,
+        kind: "requirement",
+        met: at < 9,
+      })),
+      ...Array.from({ length: 6 }, (_, at) => ({
+        id: `d${at}`,
+        kind: "responsibility",
+        met: at < 2,
+      })),
+    ];
+    const reportOf = (kept: typeof rows) =>
+      buildFindingsReport({
+        ...reportInput,
+        evidence: undefined,
+        requirements: kept.map(({ id, kind }) => ({ id, kind, text: `Fictional ${id}` })),
+        coverage: {
+          instructionsVersion: null,
+          summary: {
+            judged: kept.length,
+            satisfied: 0,
+            notSatisfied: 0,
+            invalid: 0,
+            unanswered: 0,
+          },
+          assessments: kept.map(({ id, met }) => ({
+            requirementId: id,
+            status: met ? ("covered" as const) : ("uncovered" as const),
+            basis: "judgement" as const,
+            evidence: [],
+            rationale: "Fictional.",
+          })),
+        },
+      });
+    const both = reportOf(rows);
+    expect(both.summary.coverage).toEqual({
+      requirements: { covered: 9, total: 10 },
+      responsibilities: { covered: 2, total: 6 },
+    });
+    expect(findingsReportMarkdown(both)).toContain(
+      "Requirements covered: 9 of 10. Responsibilities covered: 2 of 6. Relevance is scored on the requirements only.",
+    );
+    const alone = reportOf(rows.slice(0, 10));
+    expect(alone.summary.coverage).toEqual({ requirements: { covered: 9, total: 10 } });
+    expect(findingsReportMarkdown(alone)).not.toContain("Responsibilities covered");
   });
 
   it("summarises the round of the version the review kept (#4007)", () => {

@@ -70,6 +70,34 @@ function render(value: ReviewCoverageView, collapsed = false): string {
   );
 }
 
+describe("relevance and responsibilities (#4170)", () => {
+  const rows = (kind: "requirement" | "responsibility", total: number, covered: number) =>
+    Array.from({ length: total }, (_, at) => ({
+      requirementId: `${kind}-${at}`,
+      kind,
+      status: at < covered ? ("covered" as const) : ("uncovered" as const),
+      basis: "judgement" as const,
+      evidence: [],
+      rationale: "Fictional rationale.",
+    }));
+  const note = "The relevance score counts the requirements only.";
+
+  it("shows both counts and says which one the score follows", () => {
+    const html = render({
+      ...coverage,
+      assessments: [...rows("requirement", 10, 9), ...rows("responsibility", 6, 2)],
+    });
+    expect(html).toContain("9 of 10 requirements covered · 2 of 6 responsibilities covered");
+    expect(html).toContain(note);
+  });
+
+  it("shows one count for a job without responsibilities", () => {
+    const html = render({ ...coverage, assessments: rows("requirement", 10, 9) });
+    expect(html).toContain("9 of 10 covered");
+    expect(html).not.toContain(note);
+  });
+});
+
 describe("coverage summary line", () => {
   it("reads like the CLI summary and names the instructions version", () => {
     expect(coverageSummaryLine(coverage)).toBe(

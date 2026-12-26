@@ -21,7 +21,8 @@ and what blocks approval, so it can explain them in the chat
 ([agent channel](../reference/agent-channel.md#job-applications-and-runs)).
 With the same scope, `get_findings_report` gives every round's findings,
 decisions and coverage for analysis, as the Findings tab's **Download report**
-does. With **Decide findings**, the agent also records the decisions and edits you ask for,
+does. It counts the job's requirements, which the relevance score follows, and
+its responsibilities apart, like the Coverage tab. With **Decide findings**, the agent also records the decisions and edits you ask for,
 each logged as the agent's and changeable until you approve, and asks for
 another round or pauses, resumes or stops the run. Approving stays
 with you here.
@@ -194,13 +195,13 @@ Nothing is emailed: you send the link yourself.
    switch them on.
 3. Select **Preview as a reader** to read the exact copy, then **Create link**.
 
-| Afterwards                          | What happens                                                                              |
-| ----------------------------------- | ----------------------------------------------------------------------------------------- |
+| Afterwards                           | What happens                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------------ |
 | You edit the draft or ask a revision | Readers keep the shared version until you select **Share version N**                       |
-| You add or remove a person          | It applies at once                                                                        |
-| You select **Stop sharing**         | The copy is deleted and the link stops working at once                                    |
-| The end date passes                 | The link stops working; a share lasts 30 days, or 7 or 90                                 |
-| Someone else opens the link         | They read **This review is not available**, the same text as for a stopped or unknown link |
+| You add or remove a person           | It applies at once                                                                         |
+| You select **Stop sharing**          | The copy is deleted and the link stops working at once                                     |
+| The end date passes                  | The link stops working; a share lasts 30 days, or 7 or 90                                  |
+| Someone else opens the link          | They read **This review is not available**, the same text as for a stopped or unknown link |
 
 The link opens in the browser. To read it in the desktop client, copy the link and
 choose **Server > Open the shared link you copied**.
