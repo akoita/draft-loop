@@ -1,4 +1,5 @@
 import { t } from "@lingui/core/macro";
+import { isExtraRoundOffer } from "./extra-round.js";
 import { isKeptVersionInput } from "./kept-version-contract.js";
 import {
   type LedgerContradictionsResult,
@@ -1638,6 +1639,7 @@ const reviewScreenStateKeys = [
   "keptVersion",
   "setAside",
   "revisionBlocked",
+  "extraRound",
   "totalCostUsd",
   "unpricedCallCount",
   "budgetUsd",
@@ -3812,7 +3814,8 @@ function validateReviewAction(value: unknown): ReviewAction {
     case "recover-round-limit":
     case "stop":
     case "request-revision": {
-      if (!hasOnlyKeys(action, ["type", "candidateDirection"])) return invalidInput();
+      if (!hasOnlyKeys(action, ["type", "candidateDirection", "extraRound"])) return invalidInput();
+      if (action.extraRound !== undefined && action.extraRound !== true) return invalidInput();
       const candidateDirection =
         action.candidateDirection === undefined
           ? undefined
@@ -3820,6 +3823,7 @@ function validateReviewAction(value: unknown): ReviewAction {
       return {
         type: action.type,
         ...(candidateDirection === undefined ? {} : { candidateDirection }),
+        ...(action.extraRound === true ? { extraRound: true } : {}),
       };
     }
     case "export": {
@@ -6231,6 +6235,7 @@ function normalizeReviewState(value: unknown): ReviewStateResult {
   ) {
     return invalidInput();
   }
+  if (!isExtraRoundOffer(value.extraRound)) return invalidInput();
   if (
     value.checkedVersion !== undefined &&
     value.checkedVersion !== null &&

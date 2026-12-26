@@ -477,6 +477,10 @@ describe.runIf(connectionString !== undefined)("Postgres credit ledger", () => {
       ).resolves.toMatchObject({ refused: null, created: true });
       await expect(north.reservationsSince("2026-10-10T00:00:00.000Z")).resolves.toBe(3);
       await expect(north.reservationsSince("2026-10-10T10:00:01.000Z")).resolves.toBe(0);
+      // One more round of a run holds credits of its own and takes no slot of the day (#3649).
+      await north.reserve({ runId: "run-day#round-a1", credits: 1, estimateVersion: 1, now });
+      await expect(north.reservationsSince("2026-10-10T00:00:00.000Z")).resolves.toBe(3);
+      await north.refund({ runId: "run-day#round-a1", now });
       await expect(
         north.reserve({
           runId: "run-day",

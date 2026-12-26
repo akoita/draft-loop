@@ -6,7 +6,9 @@ import type {
 } from "@draft-loop/application";
 import type { RunSnapshot } from "@draft-loop/orchestrator";
 import type {
+  CreditBalance,
   CreditLedger,
+  CreditRunCaps,
   ModelCallMeter,
   OrganisationPlans,
   PrepareCallMeter,
@@ -26,7 +28,7 @@ export interface TenantEntitlements {
   /** The plan assignment, whose plan id a member's credit view names. */
   readonly assignment: OrganisationPlans["currentPlanAssignment"];
   readonly ledger: Pick<CreditLedger, "reserve" | "refund" | "balance"> &
-    Partial<Pick<CreditLedger, "reservationsSince">>;
+    Partial<Pick<CreditLedger, "reservationsSince" | "reservationFor">>;
   /**
    * The deployment's monthly spend pool and its ceiling in US dollars (#2459), shared by every
    * organisation; absent when the deployment sets none.
@@ -185,6 +187,90 @@ function logSpendPoolCrossing(
   }
 }
 
+/** Credits, and a share of the spend pool, held for one run or one extra round of it. */
+export interface CreditHold {
+  /** The balance around the reservation; null when it already existed, so nothing is told twice. */
+  readonly balances: { readonly before: CreditBalance; readonly after: CreditBalance } | null;
+  /** Returns the credits and the pool's share when what they were held for could not begin. */
+  readonly release: () => Promise<void>;
+}
+
+export interface CreditHoldRequest {
+  readonly tenant: TenantEntitlements;
+  /** A new id: the run's own, or one of its extra rounds'. */
+  readonly reservationId: string;
+  readonly credits: number;
+  readonly estimateVersion: number;
+  /** The most it may cost; undefined holds the whole pool. */
+  readonly usd: number | undefined;
+  readonly caps: CreditRunCaps;
+  readonly now: () => Date;
+  readonly log: FastifyBaseLogger;
+}
+
+/** Holds the credits and the pool's share, or throws the refusal with nothing held. */
+export async function holdCredits(request: CreditHoldRequest): Promise<CreditHold> {
+  const { tenant, reservationId: runId, credits, estimateVersion, caps, now, log } = request;
+  const reserved = await tenant.ledger.reserve({
+    runId,
+    credits,
+    estimateVersion,
+    now: now(),
+    caps,
+  });
+  if (reserved.refused === "run_cap") {
+    throw new EntitlementRefusedError({
+      code: "run_cap_reached",
+      cap: reserved.cap,
+      limit: reserved.limit,
+    });
+  }
+  if (reserved.refused === "insufficient") {
+    throw new EntitlementRefusedError({
+      code: "credits_insufficient",
+      estimate: credits,
+      remaining: reserved.balance.remaining,
+    });
+  }
+
+  const { spendPool } = tenant;
+  if (spendPool !== undefined) {
+    const { limitUsd, pool } = spendPool;
+    const usd = request.usd ?? limitUsd;
+    let pooled: Awaited<ReturnType<typeof pool.reserve>>;
+    try {
+      pooled = await pool.reserve({ runId, usd, limitUsd, now: now() });
+    } catch (error) {
+      await refundCredits(tenant, runId, now(), log);
+      throw error;
+    }
+    if (pooled.refused) {
+      await refundCredits(tenant, runId, now(), log);
+      log.warn({ event: "spend_pool_exhausted", limitUsd }, "spend pool exhausted");
+      throw new EntitlementRefusedError({ code: "spend_pool_exhausted" });
+    }
+    logSpendPoolCrossing(log, limitUsd, pooled.committedUsd - usd, pooled.committedUsd);
+  }
+
+  return {
+    balances: reserved.created
+      ? { before: reserved.balanceBefore, after: reserved.balanceAfter }
+      : null,
+    release: async () => {
+      await refundCredits(tenant, runId, now(), log);
+      if (spendPool === undefined) return;
+      try {
+        await spendPool.pool.close({ runId, usd: 0, now: now() });
+      } catch (closeError) {
+        log.error(
+          { runId, err: { type: (closeError as Error).name } },
+          "spend pool release failed after a run could not begin",
+        );
+      }
+    },
+  };
+}
+
 /** Same shape as the run ids the application service picks itself. */
 function newRunId(): string {
   return `run-${Date.now()}-${randomUUID().slice(0, 8)}`;
@@ -222,80 +308,28 @@ export function createEntitlementGate(options: EntitlementGateOptions): Entitlem
 
       const { estimate } = pricing;
       const runId = newRunId();
-      const reserved = await tenant.ledger.reserve({
-        runId,
+      const hold = await holdCredits({
+        tenant,
+        reservationId: runId,
         credits: estimate.credits,
         estimateVersion: estimate.version,
-        now: now(),
-        caps: { maxConcurrent: entitlements.concurrentRuns, maxPerDay: entitlements.runsPerDay },
-      });
-      if (reserved.refused === "run_cap") {
-        throw new EntitlementRefusedError({
-          code: "run_cap_reached",
-          cap: reserved.cap,
-          limit: reserved.limit,
-        });
-      }
-      if (reserved.refused === "insufficient") {
-        throw new EntitlementRefusedError({
-          code: "credits_insufficient",
-          estimate: estimate.credits,
-          remaining: reserved.balance.remaining,
-        });
-      }
-
-      const { spendPool } = tenant;
-      if (spendPool !== undefined) {
         // The run's own cost limit, which the ceiling bounds; a run without one holds the whole pool.
-        const usd = request.workspace.maxCostUsd ?? spendPool.limitUsd;
-        let pooled: Awaited<ReturnType<typeof spendPool.pool.reserve>>;
-        try {
-          pooled = await spendPool.pool.reserve({
-            runId,
-            usd,
-            limitUsd: spendPool.limitUsd,
-            now: now(),
-          });
-        } catch (error) {
-          await refundCredits(tenant, runId, now(), log);
-          throw error;
-        }
-        if (pooled.refused) {
-          await refundCredits(tenant, runId, now(), log);
-          log.warn(
-            { event: "spend_pool_exhausted", limitUsd: spendPool.limitUsd },
-            "spend pool exhausted",
-          );
-          throw new EntitlementRefusedError({ code: "spend_pool_exhausted" });
-        }
-        logSpendPoolCrossing(
-          log,
-          spendPool.limitUsd,
-          pooled.committedUsd - usd,
-          pooled.committedUsd,
-        );
-      }
+        usd: request.workspace.maxCostUsd,
+        caps: { maxConcurrent: entitlements.concurrentRuns, maxPerDay: entitlements.runsPerDay },
+        now,
+        log,
+      });
 
       const result = await begin(runId).catch(async (error: unknown) => {
         // The run was never saved, so nothing may keep its credits, its concurrency slot or its
         // share of the spend pool.
-        await refundCredits(tenant, runId, now(), log);
-        if (spendPool !== undefined) {
-          try {
-            await spendPool.pool.close({ runId, usd: 0, now: now() });
-          } catch (closeError) {
-            log.error(
-              { runId, err: { type: (closeError as Error).name } },
-              "spend pool release failed after a run could not begin",
-            );
-          }
-        }
+        await hold.release();
         throw error;
       });
       // Once the run is saved, so a reservation refunded for a failed begin alerts on nothing. The
       // ledger read both balances under its lock, so racing starts cross a threshold once.
-      if (reserved.created) {
-        logCreditCrossings(log, request.tenantId, reserved.balanceBefore, reserved.balanceAfter);
+      if (hold.balances !== null) {
+        logCreditCrossings(log, request.tenantId, hold.balances.before, hold.balances.after);
       }
       return result;
     },

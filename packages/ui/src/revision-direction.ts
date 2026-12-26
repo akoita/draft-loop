@@ -1,3 +1,5 @@
+import type { ReviewAction } from "./model.js";
+
 /**
  * The candidate's short direction for the author, sent with Request revision.
  *
@@ -11,16 +13,20 @@ export const maximumRevisionDirectionLength = 1_000;
 export const revisionDirectionsUnavailableNote =
   "Directions need a review started with the current author prompt. Start a new review to use them.";
 
-/** The `request-revision` action for the typed text: no direction field when it is blank. */
+/**
+ * The `request-revision` action for the typed text: no direction field when it is blank, and the
+ * extra round only when the person chose the button that names its price (#3649).
+ */
 export function requestRevisionAction(
   direction: string,
-):
-  | { readonly type: "request-revision" }
-  | { readonly type: "request-revision"; readonly candidateDirection: string } {
+  extraRound = false,
+): Extract<ReviewAction, { readonly type: "request-revision" }> {
   const candidateDirection = direction.trim();
-  return candidateDirection === ""
-    ? { type: "request-revision" }
-    : { type: "request-revision", candidateDirection };
+  return {
+    type: "request-revision",
+    ...(candidateDirection === "" ? {} : { candidateDirection }),
+    ...(extraRound ? { extraRound: true } : {}),
+  };
 }
 
 /** Request the revision with the typed directions, then clear the field. */
@@ -28,7 +34,8 @@ export function sendRevisionRequest(
   direction: string,
   send: (action: ReturnType<typeof requestRevisionAction>) => void,
   clear: () => void,
+  extraRound = false,
 ): void {
-  send(requestRevisionAction(direction));
+  send(requestRevisionAction(direction, extraRound));
   clear();
 }

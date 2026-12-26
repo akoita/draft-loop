@@ -127,6 +127,9 @@ let logLines: string[];
 const begin = vi.fn(async (_command: { runId?: string }) => snapshot);
 const reserve = vi.fn();
 const refund = vi.fn();
+const reservationFor = vi.fn();
+const status = vi.fn();
+const lifecycle = vi.fn();
 const enqueue = vi.fn(async (_workspaceId: string, _runId: string) => undefined);
 const entitlementsRead = vi.fn();
 const poolReserve = vi.fn();
@@ -197,6 +200,8 @@ function fakeApplication(): TenantApplication {
       getApplication: async () => scenario.application,
       listCanonicalCandidateProfileVersions: async () => [],
       begin,
+      status,
+      lifecycle,
     } as unknown as ApplicationService,
     workspaceRoot: (workspaceId) => workspaceId,
     enqueueRun: enqueue,
@@ -227,7 +232,7 @@ async function api(
       entitlementsFor: () => ({
         entitlements: entitlementsRead,
         assignment: vi.fn(),
-        ledger: { reserve, refund, balance: vi.fn() },
+        ledger: { reserve, refund, reservationFor, balance: vi.fn() },
         ...(scenario.spendPoolUsd === undefined
           ? {}
           : {
@@ -266,6 +271,66 @@ async function startRun(
   });
   return { status: response.statusCode, body: response.json(), headers: response.headers };
 }
+
+describe("buying one more round in sign-in mode (#3649)", () => {
+  const checked = {
+    ...snapshot,
+    runId: "run-1",
+    state: "awaiting-approval",
+    round: 2,
+    artifact: { id: "artifact-1", version: 2 },
+    budget: { maxRounds: 2, maxCostUsd: 4 },
+    totalCostUsd: 1,
+  } as unknown as RunSnapshot;
+
+  const revise = async (server: FastifyInstance, payload: object, key = "key-round-0001") => {
+    const response = await server.inject({
+      method: "POST",
+      url: "/v1/workspaces/r1/runs/run-1/revision",
+      headers: { authorization: `Bearer ${await memberToken()}`, "idempotency-key": key },
+      payload,
+    });
+    return { status: response.statusCode, body: response.json() };
+  };
+
+  beforeEach(() => {
+    status.mockReset().mockResolvedValue(checked);
+    lifecycle.mockReset().mockResolvedValue({ ...checked, state: "revising", round: 3 });
+    reservationFor
+      .mockReset()
+      .mockResolvedValue({ ...reservation, runId: "run-1", credits: 1, state: "settled" });
+  });
+
+  it("holds one credit once per key, then sends the run back with what paid for it", async () => {
+    const server = await api();
+
+    expect((await revise(server, { extraRound: true })).status).toBe(200);
+    expect((await revise(server, { extraRound: true })).status).toBe(200);
+
+    expect(reserve).toHaveBeenCalledOnce();
+    const { runId: reservationId, credits } = reserve.mock.calls[0]?.[0] ?? {};
+    expect(credits).toBe(1);
+    expect(lifecycle).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ action: "revision", extraRound: { reservationId } }),
+    );
+  });
+
+  it("spends nothing on a plain revision, and refuses without credits or an offer", async () => {
+    const server = await api();
+    expect((await revise(server, {})).status).toBe(200);
+    expect(reserve).not.toHaveBeenCalled();
+    lifecycle.mockClear();
+
+    scenario.refusal = { refused: "insufficient", balance: { ...balance, remaining: 0 } };
+    const poor = await revise(server, { extraRound: true }, "key-round-0002");
+    expect([poor.status, poor.body.error.code]).toEqual([402, "credits_insufficient"]);
+
+    status.mockResolvedValue({ ...checked, round: 1 });
+    const early = await revise(server, { extraRound: true }, "key-round-0003");
+    expect([early.status, early.body.error.code]).toEqual([409, "run_state_conflict"]);
+    expect(lifecycle).not.toHaveBeenCalled();
+  });
+});
 
 describe("starting a run in sign-in mode", () => {
   it("reserves the estimate for the run it begins, then queues it", async () => {

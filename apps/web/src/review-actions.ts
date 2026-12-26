@@ -128,7 +128,10 @@ export function createReviewActions(
           path,
           // Asking again queues the run again, so a retry must not ask twice.
           header: { "idempotency-key": idempotencyKey() },
-          body: direction === undefined ? {} : { candidateDirection: direction },
+          body: {
+            ...(direction === undefined ? {} : { candidateDirection: direction }),
+            ...(action.extraRound === undefined ? {} : { extraRound: action.extraRound }),
+          },
         });
         return;
       }

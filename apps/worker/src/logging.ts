@@ -179,5 +179,6 @@ export function runCreditsFields(closed: RunCreditsClosed): Record<string, unkno
     outcome: closed.outcome,
     estimatedUsd: closed.estimatedUsd,
     continued: closed.continued,
+    extraRound: closed.extraRound,
   };
 }

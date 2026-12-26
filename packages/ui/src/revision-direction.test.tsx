@@ -132,6 +132,22 @@ describe("the directions field", () => {
       },
     }) as unknown as ReviewFooterProps;
 
+  it("names the price of a round past the run's limits, without the keyboard shortcut (#3649)", () => {
+    const html = renderToStaticMarkup(
+      <ReviewFooter
+        {...props("")}
+        revision={{ ...props("").revision, extraRound: { credits: 1 } }}
+      />,
+    );
+    expect(html).toContain("Request one more round (1 credit)");
+    expect(html).toContain("One more round costs 1 credit");
+    expect(html).not.toContain("Alt+R");
+    expect(requestRevisionAction(" ", true)).toEqual({
+      type: "request-revision",
+      extraRound: true,
+    });
+  });
+
   it("sits beside Request revision, labelled optional and bounded", () => {
     const html = renderToStaticMarkup(<ReviewFooter {...props("")} />);
     expect(html).toContain("Directions for the author (optional)");

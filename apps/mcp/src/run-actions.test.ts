@@ -83,6 +83,21 @@ describe("run action tools (#3412)", () => {
     await client.close();
   });
 
+  it("buys a round past the limits only when told to, under a key of its own", async () => {
+    const { client, requests } = await connect();
+    await client.callTool({
+      name: "request_revision",
+      arguments: { run_id: "run_fixture_01", extra_round: true },
+    });
+    expect(requests.at(-1)).toEqual({
+      method: "POST",
+      url: `${base}/revision`,
+      key: "agent-extra-round-2-run_fixture_01",
+      body: { extraRound: true },
+    });
+    await client.close();
+  });
+
   it("stops and pauses without a key", async () => {
     const { client, requests } = await connect();
     await client.callTool({ name: "stop_run", arguments: { run_id: "run_fixture_01" } });
