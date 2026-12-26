@@ -1,0 +1,365 @@
+import type { ApiClient, ApiInput } from "@draft-loop/client-core/api-client";
+import { countedNouns } from "@draft-loop/ui/counted-nouns";
+import { formatDate } from "@draft-loop/ui/locale-format";
+import { t } from "@lingui/core/macro";
+import {
+  type FormEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
+import { useRecordId } from "./record-context.js";
+import {
+  type CareerRepositories,
+  type CareerRepository,
+  factsChanged,
+  readDetailText,
+  readsWaiting,
+  repositoryFactsOff,
+  repositoryFactsProblem,
+  repositoryStatusText,
+  splitRepositories,
+} from "./repository-facts-model.js";
+
+const route = "/v1/workspaces/{workspaceId}/career-repositories";
+/** How often the page looks again while a repository is being read. */
+const lookAgainMs = 5_000;
+
+export type RepositoryChange = ApiInput<`PUT ${typeof route}`>["body"];
+
+export interface RepositoryFactsPanelProps {
+  readonly view: CareerRepositories;
+  readonly busy: boolean;
+  readonly problem?: string | undefined;
+  readonly onChange: (change: RepositoryChange) => Promise<boolean>;
+  readonly onSearch: () => void;
+  readonly onRead: (name: string) => void;
+  readonly onRemoveFacts: (name: string) => void;
+}
+
+function Switch({
+  labelledBy,
+  describedBy,
+  on,
+  disabled,
+  onChange,
+}: {
+  readonly labelledBy: string;
+  readonly describedBy?: string;
+  readonly on: boolean;
+  readonly disabled: boolean;
+  readonly onChange: (on: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      className="review-share-switch"
+      aria-checked={on}
+      aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
+      disabled={disabled}
+      onClick={() => onChange(!on)}
+    />
+  );
+}
+
+function RepositoryRow({
+  entry,
+  panel,
+}: {
+  readonly entry: CareerRepository;
+  readonly panel: RepositoryFactsPanelProps;
+}) {
+  const id = useId();
+  const [removing, setRemoving] = useState(false);
+  const { view, busy, onChange, onRead, onRemoveFacts } = panel;
+  const { name, facts, lastRead } = entry;
+  const waiting = view.enabled && entry.enabled && entry.requestedAt !== undefined;
+  const detail = readDetailText(entry);
+  const disagreements = lastRead?.disagreements ?? [];
+  const count = countedNouns.fact(facts.length);
+  return (
+    <li className="repository-row">
+      <div className="repository-row-head">
+        <div>
+          <a id={`${id}-name`} href={`https://github.com/${name}`} target="_blank" rel="noreferrer">
+            {name}
+          </a>
+          {entry.fork === true ? <span className="evidence-file-tag">{t`Fork`}</span> : null}
+          {entry.yours ? null : (
+            <span className="evidence-file-tag">{t`Someone else's: only your part is kept`}</span>
+          )}
+          <p id={`${id}-status`} className="muted">
+            {repositoryStatusText(entry, view.enabled, (at) => formatDate(at) ?? at)}
+          </p>
+        </div>
+        <Switch
+          labelledBy={`${id}-name`}
+          describedBy={`${id}-status`}
+          on={entry.enabled}
+          disabled={busy}
+          onChange={(enabled) => void onChange({ kind: "repository", name, enabled })}
+        />
+      </div>
+      {disagreements.length === 0 ? null : (
+        <div className="repository-disagreements">
+          <strong>{t`Different from your profile. Nothing was changed.`}</strong>
+          <ul>
+            {disagreements.map(({ found, profile }) => (
+              <li key={found}>
+                {t`The repository says: ${found}`}
+                <br />
+                {t`Your profile says: ${profile}`}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {facts.length === 0 ? null : (
+        <details>
+          <summary>{t`Show the ${count} from this repository`}</summary>
+          <ul>
+            {facts.map((fact) => (
+              <li key={fact}>{fact}</li>
+            ))}
+          </ul>
+          {detail === undefined ? null : <p className="muted">{detail}</p>}
+        </details>
+      )}
+      {removing ? (
+        <div className="repository-confirm">
+          <p>{t`Take the ${count} out of your profile? Redakloop will not add them again.`}</p>
+          <button
+            type="button"
+            className="button button-primary"
+            disabled={busy}
+            onClick={() => {
+              setRemoving(false);
+              onRemoveFacts(name);
+            }}
+          >
+            {t`Take them out`}
+          </button>
+          <button
+            type="button"
+            className="button button-outline"
+            onClick={() => setRemoving(false)}
+          >
+            {t`Keep them`}
+          </button>
+        </div>
+      ) : (
+        <div className="repository-actions">
+          {view.enabled && entry.enabled && !waiting ? (
+            <button
+              type="button"
+              className="button button-outline"
+              disabled={busy}
+              onClick={() => onRead(name)}
+            >
+              {t`Read now`} <span className="sr-only">{name}</span>
+            </button>
+          ) : null}
+          {facts.length === 0 ? null : (
+            <button
+              type="button"
+              className="button button-quiet"
+              disabled={busy}
+              onClick={() => setRemoving(true)}
+            >
+              {t`Remove its facts`} <span className="sr-only">{name}</span>
+            </button>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** The main switch, each repository with what its reads added, and ways to find more. */
+export function RepositoryFactsPanel(props: RepositoryFactsPanelProps) {
+  const { view, busy, problem, onChange, onSearch } = props;
+  const id = useId();
+  const [address, setAddress] = useState("");
+  const { shown, others } = splitRepositories(view.repositories);
+  const rows = (entries: readonly CareerRepository[]): ReactNode => (
+    <ul className="repository-list">
+      {entries.map((entry) => (
+        <RepositoryRow key={entry.name} entry={entry} panel={props} />
+      ))}
+    </ul>
+  );
+  const add = async (event: FormEvent) => {
+    event.preventDefault();
+    if (address.trim() === "") return;
+    if (await onChange({ kind: "add", address: address.trim() })) setAddress("");
+  };
+  return (
+    <section className="panel host-panel repository-facts" aria-labelledby={`${id}-heading`}>
+      <h2 id={`${id}-heading`}>{t`Facts from your code repositories`}</h2>
+      <div className="repository-main">
+        <div>
+          <strong id={`${id}-main`}>{t`Read my public GitHub repositories`}</strong>
+          <p id={`${id}-effect`}>
+            {t`Redakloop reads the repositories turned on below and adds the career facts it finds to your profile, each with its source. You can take them out again.`}
+          </p>
+        </div>
+        <Switch
+          labelledBy={`${id}-main`}
+          describedBy={`${id}-effect`}
+          on={view.enabled}
+          disabled={busy}
+          onChange={(enabled) => void onChange({ kind: "switch", enabled })}
+        />
+      </div>
+      <p className="muted">
+        {t`It reads the documentation, releases and merged pull requests, never your source code, and sends them to OpenAI to find the facts.`}
+      </p>
+      {problem === undefined ? null : (
+        <p className="problem" role="alert">
+          {problem}
+        </p>
+      )}
+      <div aria-live="polite">
+        {shown.length === 0 ? (
+          <p>{t`No repository is on yet. Your documents name none under your own GitHub account.`}</p>
+        ) : (
+          rows(shown)
+        )}
+      </div>
+      <details className="repository-more">
+        <summary>
+          {others.length === 0
+            ? t`Add another repository`
+            : t`Add another repository, or turn on one of ${others.length} more`}
+        </summary>
+        {others.length === 0 ? null : rows(others)}
+        <form className="repository-add" onSubmit={(event) => void add(event)}>
+          <label htmlFor={`${id}-address`}>{t`Repository address`}</label>
+          <input
+            id={`${id}-address`}
+            type="text"
+            inputMode="url"
+            autoComplete="off"
+            placeholder="github.com/owner/name"
+            value={address}
+            onChange={(event) => setAddress(event.target.value)}
+          />
+          <button type="submit" className="button button-outline" disabled={busy}>
+            {t`Add and turn on`}
+          </button>
+        </form>
+        {view.logins.length === 0 ? (
+          <p className="muted">{t`To list your repositories, add your GitHub profile address to your career profile's contact details.`}</p>
+        ) : (
+          <button
+            type="button"
+            className="button button-outline"
+            disabled={busy}
+            onClick={onSearch}
+          >
+            {t`Find my repositories on GitHub`}
+          </button>
+        )}
+      </details>
+    </section>
+  );
+}
+
+export interface RepositoryFactsSectionProps {
+  readonly client: ApiClient;
+  /** Changes when the page's evidence changes, which may name other repositories. */
+  readonly revision: number;
+  /** Tells the page that a read or a removal changed the profile. */
+  readonly onChanged?: (() => void) | undefined;
+}
+
+/** Reads and changes the person's repositories; nothing on a server without the feature. */
+export function RepositoryFactsSection({
+  client,
+  revision,
+  onChanged,
+}: RepositoryFactsSectionProps) {
+  const workspaceId = useRecordId();
+  const [view, setView] = useState<CareerRepositories | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | undefined>(undefined);
+  const [looks, setLooks] = useState(0);
+  const latest = useRef<CareerRepositories | undefined>(undefined);
+  const changed = useRef(onChanged);
+  changed.current = onChanged;
+
+  const take = useCallback((next: CareerRepositories) => {
+    const before = latest.current;
+    latest.current = next;
+    setView(next);
+    if (before !== undefined && factsChanged(before, next)) changed.current?.();
+  }, []);
+
+  const load = useCallback(async () => {
+    try {
+      take(await client.call(`GET ${route}`, { path: { workspaceId } }));
+    } catch (error) {
+      // A list already on screen stays, and a waiting read is looked for again.
+      if (latest.current === undefined && !repositoryFactsOff(error)) {
+        setProblem(repositoryFactsProblem(error));
+      }
+    }
+    setLooks((count) => count + 1);
+  }, [client, workspaceId, take]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` reads the list again after the page's evidence changed.
+  useEffect(() => {
+    void load();
+  }, [load, revision]);
+
+  // Asked again after each answer while a read waits, and never otherwise.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `looks` starts the next wait after an answer that failed.
+  useEffect(() => {
+    if (view === undefined || busy || !readsWaiting(view)) return;
+    const timer = setTimeout(() => void load(), lookAgainMs);
+    return () => clearTimeout(timer);
+  }, [view, busy, load, looks]);
+
+  const act = async (call: () => Promise<CareerRepositories>): Promise<boolean> => {
+    setBusy(true);
+    setProblem(undefined);
+    try {
+      take(await call());
+      return true;
+    } catch (error) {
+      setProblem(repositoryFactsProblem(error));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+  const path = { workspaceId };
+
+  if (view === undefined) {
+    return problem === undefined ? null : (
+      <p className="problem" role="alert">
+        {t`Your code repositories could not be read. ${problem}`}
+      </p>
+    );
+  }
+  return (
+    <RepositoryFactsPanel
+      view={view}
+      busy={busy}
+      problem={problem}
+      onChange={(body) => act(() => client.call(`PUT ${route}`, { path, body }))}
+      onSearch={() => void act(() => client.call(`POST ${route}/search`, { path }))}
+      onRead={(name) =>
+        void act(() => client.call(`POST ${route}/reads`, { path, body: { name } }))
+      }
+      onRemoveFacts={(name) =>
+        void act(() => client.call(`POST ${route}/facts-removal`, { path, body: { name } }))
+      }
+    />
+  );
+}
