@@ -464,7 +464,7 @@ function LedgerRoles({
           <p>
             <strong>
               {nearIds.size === 0
-                ? t`No accomplishment in your list is worded like this line.`
+                ? t`No accomplishment in your list matches this line.`
                 : t`The accomplishments closest to this line`}
             </strong>
           </p>

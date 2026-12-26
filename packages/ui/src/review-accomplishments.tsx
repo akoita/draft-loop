@@ -163,7 +163,7 @@ export function useReviewAccomplishments(
 export const maximumReviewSearchEntries = 6;
 
 /**
- * The accomplishments behind one line, shown under it. With no entry worded like the line, a
+ * The accomplishments behind one line, shown under it. With no entry that matches the line, a
  * search over the whole list takes its place, so the person is never sent away empty-handed.
  */
 const shortHeader = (header: string): string =>
@@ -254,6 +254,7 @@ export function closestFirst<
 
 export function ReviewAccomplishmentsPanel({
   line,
+  jobHeader,
   accomplishments,
   onClose,
   onOpenProfile,
@@ -265,6 +266,8 @@ export function ReviewAccomplishmentsPanel({
   onNext,
 }: {
   readonly line: string;
+  /** The header of the job the line is under in the draft: its accomplishments come first. */
+  readonly jobHeader?: string | undefined;
   readonly accomplishments: ReviewAccomplishments;
   readonly onClose: () => void;
   /** Opens the whole list on the career profile. */
@@ -294,8 +297,13 @@ export function ReviewAccomplishmentsPanel({
   const [usedEntryId, setUsedEntryId] = useState<string | null>(null);
   const { status, entries, facts, busy, problem, correct } = accomplishments;
   const nearRank = useMemo(
-    () => new Map(ledgerEntriesNear(entries, line).map((id, rank) => [id, rank] as const)),
-    [entries, line],
+    () =>
+      new Map(
+        ledgerEntriesNear(entries, line, { jobHeader, facts }).map(
+          (id, rank) => [id, rank] as const,
+        ),
+      ),
+    [entries, facts, jobHeader, line],
   );
   const nearIds = nearRank;
   const adding = onAddLine !== undefined;
@@ -350,7 +358,7 @@ export function ReviewAccomplishmentsPanel({
       {status !== "ready" ? null : (
         <>
           {!searching && nearIds.size === 0 ? (
-            <p className="muted">{t`No accomplishment in your list is worded like this line. Search for a word of it.`}</p>
+            <p className="muted">{t`No accomplishment in your list matches this line. Search for a word of it.`}</p>
           ) : null}
           {!searching && nearIds.size > 0 ? (
             <p className="field-hint">

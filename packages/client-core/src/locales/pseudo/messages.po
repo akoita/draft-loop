@@ -6913,11 +6913,11 @@ msgid "No"
 msgstr ""
 
 #: packages/ui/src/profile-ledger.tsx
-msgid "No accomplishment in your list is worded like this line."
+msgid "No accomplishment in your list matches this line."
 msgstr ""
 
 #: packages/ui/src/review-accomplishments.tsx
-msgid "No accomplishment in your list is worded like this line. Search for a word of it."
+msgid "No accomplishment in your list matches this line. Search for a word of it."
 msgstr ""
 
 #: packages/ui/src/profile-ledger.tsx
