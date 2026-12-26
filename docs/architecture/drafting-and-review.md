@@ -858,6 +858,9 @@ ungrounded content.
 
 ### Claims and block text
 
+- **Added citations.** Before the check, the app adds at most three passages for
+  each date, number or name of a claim, whole-word matches first. It adds every
+  passage that holds one only when the three leave a check failing.
 - **Claims.** A claim with no evidence, an unrelated citation, or a changed exact
   value (dates, metrics, credentials, links, employers, multi-word titles) is
   rejected. Protected multi-word values must stay within one cited chunk.
