@@ -1,8 +1,10 @@
 import { runUsage } from "@draft-loop/application";
 import {
   createStorageRunStore,
+  type ExtraRound,
   type RunSnapshot,
   type RunState,
+  reservedRunId,
   retriesAutomatically,
 } from "@draft-loop/orchestrator";
 import type { RunJob } from "@draft-loop/run-queue";
@@ -47,6 +49,32 @@ export function creditActionForRun(run: RunSnapshot | undefined): RunCreditActio
 }
 
 /**
+ * What a run's state asks of the reservation of one of its extra rounds (#3649): the critic
+ * checked a version from that round, so its credits are spent; the run rests without one, so they
+ * go back; otherwise the round can still finish. A round the run never recorded, because the
+ * request failed after its credits were held, goes back too.
+ */
+export function creditActionForExtraRound(
+  run: RunSnapshot,
+  extra: ExtraRound | undefined,
+): RunCreditAction {
+  if (extra === undefined) return "refund";
+  const checked = run.executionHistory.some(
+    ({ step, status, round, runId }) =>
+      runId === run.runId && step === "critic" && status === "completed" && round >= extra.round,
+  );
+  if (checked) return "settle";
+  return finalStates.has(run.state) && !retriesAutomatically(run) ? "refund" : "keep";
+}
+
+/** The part of the run's cost an extra round added: up to the next one, or the run's cost now. */
+function extraRoundUsd(run: RunSnapshot, extra: ExtraRound, totalUsd: number): number {
+  const extras = run.extraRounds ?? [];
+  const next = extras[extras.indexOf(extra) + 1];
+  return Math.max(0, (next?.spentBeforeUsd ?? totalUsd) - extra.spentBeforeUsd);
+}
+
+/**
  * What a finished job asks of its run's reservation. A job dropped for an erased record or a
  * missing run leaves no run to deliver, so it refunds. A job that left the run alone, or paused or
  * queued it again, keeps the reservation; one that ran or found the run finished reads the run.
@@ -80,6 +108,8 @@ export interface RunCreditsClosed {
   readonly estimatedUsd: number | null;
   /** Whether the run went on past its limit to reach its first draft (#4139). */
   readonly continued: boolean;
+  /** Whether the credits were for one more round of the run (#3649), with that round's cost. */
+  readonly extraRound: boolean;
 }
 
 /** The run credit calls the run job handler makes. */
@@ -137,33 +167,43 @@ export function tenantRunCredits(options: TenantRunCreditsOptions): RunCredits {
       readonly spendPool: Pick<SpendPool, "close">;
     },
     tenantId: string,
-    runId: string,
+    /** The run's own reservation, or one of its extra rounds'. */
+    reservationId: string,
     action: Exclude<RunCreditAction, "keep">,
     run: RunSnapshot | undefined,
+    extra?: ExtraRound,
   ): Promise<void> => {
     const ledger = storage.creditLedger;
     // Reading first keeps a job without a reservation, or after a settlement, off the ledger lock.
-    const held = await ledger.reservationFor(runId);
+    const held = await ledger.reservationFor(reservationId);
     if (held?.state !== "open") return;
     const at = now();
     const result =
       action === "settle"
-        ? await ledger.settle({ runId, now: at })
-        : await ledger.refund({ runId, now: at });
+        ? await ledger.settle({ runId: reservationId, now: at })
+        : await ledger.refund({ runId: reservationId, now: at });
     if (!result.changed) return;
-    const estimatedUsd = run === undefined ? null : runUsage(run).estimatedUsd;
+    const totalUsd = run === undefined ? null : runUsage(run).estimatedUsd;
+    const isExtra = reservationId !== reservedRunId(reservationId);
+    const estimatedUsd =
+      !isExtra || run === undefined || totalUsd === null
+        ? totalUsd
+        : extra === undefined
+          ? 0
+          : extraRoundUsd(run, extra, totalUsd);
     // The pool counts what the run cost whether or not it left a draft: a refunded run still
     // spent model money. A run with no pool entry, as without a pool, writes nothing.
-    await storage.spendPool.close({ runId, usd: estimatedUsd ?? 0, now: at });
+    await storage.spendPool.close({ runId: reservationId, usd: estimatedUsd ?? 0, now: at });
     const reservation = result.reservation ?? held;
     options.onClosed({
       organisationId: tenantId,
-      runId,
+      runId: reservedRunId(reservationId),
       credits: reservation.credits,
       estimateVersion: reservation.estimateVersion,
       outcome: action === "settle" ? "settled" : "refunded",
       estimatedUsd,
       continued: run?.draftContinuation != null,
+      extraRound: isExtra,
     });
   };
 
@@ -175,11 +215,18 @@ export function tenantRunCredits(options: TenantRunCreditsOptions): RunCredits {
     });
     if (stale.length === 0) return;
     const runs = createStorageRunStore(storage);
-    for (const { runId } of stale) {
+    for (const { runId: reservationId } of stale) {
+      const runId = reservedRunId(reservationId);
       const run = await runs.loadRun(runId);
+      const extra = run?.extraRounds?.find((bought) => bought.reservationId === reservationId);
       // No saved run: it was never begun, or was erased with its record.
-      const action = run === undefined ? "refund" : creditActionForRun(run);
-      if (action !== "keep") await close(storage, tenantId, runId, action, run);
+      const action =
+        run === undefined
+          ? "refund"
+          : reservationId === runId
+            ? creditActionForRun(run)
+            : creditActionForExtraRound(run, extra);
+      if (action !== "keep") await close(storage, tenantId, reservationId, action, run, extra);
     }
   };
 
@@ -194,6 +241,13 @@ export function tenantRunCredits(options: TenantRunCreditsOptions): RunCredits {
       const action = creditActionForJob(outcome, run);
       if (action !== "keep") {
         await close(options.tenancy.forTenant(job.tenantId), job.tenantId, job.runId, action, run);
+      }
+      for (const extra of run?.extraRounds ?? []) {
+        if (run === undefined || (outcome !== "advanced" && outcome !== "settled")) break;
+        const asked = creditActionForExtraRound(run, extra);
+        if (asked === "keep") continue;
+        const storage = options.tenancy.forTenant(job.tenantId);
+        await close(storage, job.tenantId, extra.reservationId, asked, run, extra);
       }
       try {
         await reconcile(job.tenantId);

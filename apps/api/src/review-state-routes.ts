@@ -46,6 +46,8 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { apiError, apiErrorSchema } from "./errors.js";
 import { runApplicationName } from "./export-routes.js";
+import { withExtraRounds } from "./extra-round-view.js";
+import type { ExtraRounds } from "./extra-rounds.js";
 import { createStepTimer, slowReadLogMs } from "./step-timer.js";
 
 export interface ReviewStateRoutesOptions {
@@ -57,6 +59,8 @@ export interface ReviewStateRoutesOptions {
   readonly preferenceSources?: PreferenceSuggestions["sources"];
   /** Profile suggestions, so an approved run says how many of its edits wait there (#3168). */
   readonly factSuggestions?: Pick<FactSuggestionStore, "list">;
+  /** Prices one more round past the run's limits (#3649); absent where nothing is metered. */
+  readonly extraRounds?: Pick<ExtraRounds, "offer">;
 }
 
 /** Pending profile suggestions an approved run's edits filed, as a count only. */
@@ -428,7 +432,10 @@ export function registerReviewStateRoutes(
       const suggestions = await timer.step("suggestions", () =>
         runProfileSuggestions(options.factSuggestions, workspaceId, snapshot),
       );
-      return reviewStateView({
+      const extraRound = await timer.step("extraRound", () =>
+        options.extraRounds?.offer(request.caller, snapshot),
+      );
+      const shown = {
         ...withCoverageKinds(
           reviewState(
             descriptor,
@@ -455,7 +462,8 @@ export function registerReviewStateRoutes(
         ),
         ...suggestions,
         ...(details.cvSelection === undefined ? {} : { cvSelection: details.cvSelection }),
-      });
+      };
+      return reviewStateView(withExtraRounds(shown, snapshot, extraRound ?? null));
     },
   );
 }

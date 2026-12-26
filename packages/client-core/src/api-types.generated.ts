@@ -2171,6 +2171,9 @@ export interface ApiSchemas {
       readonly blockers: readonly (string)[];
     } | null;
     readonly candidateDirection: string | null;
+    readonly extraRound?: {
+      readonly credits: number;
+    } | null;
   };
   "RunSpan": {
     readonly span_id: string;
@@ -3635,6 +3638,7 @@ export interface ApiOperations {
     };
     readonly body: {
       readonly candidateDirection?: string;
+      readonly extraRound?: true;
     };
     readonly response: ApiSchemas["Run"];
   };

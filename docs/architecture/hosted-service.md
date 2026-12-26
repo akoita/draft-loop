@@ -300,6 +300,12 @@ cannot spend past a fixed budget.
 - **Extend.** A continued run adds its extra to its hold (#4139). The worker
   refuses it when the month has no room, if it is given the same
   `DRAFT_LOOP_SPEND_POOL_USD`; without it, the hold only grows.
+- **One more round.** `POST .../revision` with `extraRound` holds a second
+  reservation, `<run id>#round-<id>`, before the run changes (#3649). The run
+  records it with what it added to its limits. The worker settles it once a
+  critique finished on that round, and refunds it when the run rests without
+  one. The month's pool gets an entry of its own with the round's cost.
+  `apps/api/src/extra-rounds.ts` prices it from the run's settled reservation.
 - **Close.** When the worker settles or refunds the run's credits, it replaces
   the hold with the run's estimated cost. A run that could not begin closes at
   zero.
@@ -357,8 +363,8 @@ A job for a run with no reservation, as in owner-token mode, does nothing.
   found at the tenant's next job.
 - **Known limits.** Erasing a record does not close its paused runs'
   reservations at once. Reconciliation does, within an hour of the tenant's next
-  job. A run above the deployment's ceiling keeps its reservation. Rounds added
-  after the first draft are not charged again.
+  job. A run above the deployment's ceiling keeps its reservation. Rounds within
+  the run's own limits are not charged again.
 
 ### Reading estimates and balances
 

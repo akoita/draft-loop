@@ -1,13 +1,18 @@
 import type { ApplicationService, RunReview } from "@draft-loop/application";
-import { maximumCandidateDirectionCharacters, type RunSnapshot } from "@draft-loop/orchestrator";
+import {
+  maximumCandidateDirectionCharacters,
+  type RunSnapshot,
+  RunTransitionError,
+} from "@draft-loop/orchestrator";
 import { executingRunStates } from "@draft-loop/review-state";
 import type { FactSuggestionStore } from "@draft-loop/storage/fact-suggestions";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 
 import { agentDecisionActor, createAgentDecisionLimit } from "./agent-decision-limit.js";
 import { apiError, apiErrorSchema, RunQueueUnavailableError } from "./errors.js";
+import type { ExtraRounds, OfferedExtraRound } from "./extra-rounds.js";
 import type { IdempotencyStore } from "./idempotency.js";
 import { type ModelCallSwitch, refuseModelCallsPaused } from "./model-call-switch.js";
 import {
@@ -31,6 +36,8 @@ export interface ReviewRoutesOptions {
    * paused, since it only moves to approval and calls no model (#3639).
    */
   readonly modelCallSwitch?: ModelCallSwitch;
+  /** Sells one more round past the run's limits (#3649); absent where nothing is metered. */
+  readonly extraRounds?: ExtraRounds;
 }
 
 const identifierSchema = z
@@ -98,6 +105,12 @@ const revisionBody = z.strictObject({
     .max(maximumCandidateDirectionCharacters)
     .optional()
     .describe("The owner's short direction for the next round's author, never career evidence."),
+  extraRound: z
+    .literal(true)
+    .optional()
+    .describe(
+      "Buys one round past the run's limits, for the credits the review's `extraRound` names.",
+    ),
 });
 
 const idempotencyHeaders = z.object({
@@ -205,13 +218,28 @@ export const runReviewSchema = z
       .nullable()
       .describe("What the last approval attempt found; approving past blockers needs a rationale."),
     candidateDirection: z.string().nullable(),
+    extraRound: z
+      .object({ credits: z.number().int() })
+      .nullable()
+      .optional()
+      .describe(
+        "What one more round costs when the run's limits leave no room for a revision; null when none is on offer.",
+      ),
   })
   .meta({ id: "RunReview" });
 
-export function runReviewView(review: RunReview): z.infer<typeof runReviewSchema> {
+export function runReviewView(
+  review: RunReview,
+  /** The round on offer, or null for none; left out where a route does not price one. */
+  extraRound?: OfferedExtraRound | null,
+): z.infer<typeof runReviewSchema> {
   const { snapshot, ...rest } = review;
   // The review's arrays are readonly; the response schema still checks every field it sends.
-  return { run: runView(snapshot), ...rest } as z.infer<typeof runReviewSchema>;
+  return {
+    run: runView(snapshot),
+    ...rest,
+    ...(extraRound === undefined ? {} : { extraRound }),
+  } as z.infer<typeof runReviewSchema>;
 }
 
 /**
@@ -290,15 +318,21 @@ export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRou
         runId: request.params.runId,
       });
       if (review === undefined) return reply.code(404).send(notFound("run"));
-      return runReviewView(review);
+      const extraRound = await options.extraRounds?.offer(request.caller, review.snapshot);
+      return runReviewView(review, extraRound ?? null);
     },
   );
 
   /** The review after a decision, so a client redraws from what was saved. */
-  const reviewAfter = async (workspaceId: string, runId: string) => {
+  const reviewAfter = async (
+    caller: FastifyRequest["caller"],
+    workspaceId: string,
+    runId: string,
+  ) => {
     const review = await service.readRunReview?.({ root: workspaceRoot(workspaceId), runId });
     if (review === undefined) throw new Error("The decided run's review could not be read.");
-    return runReviewView(review);
+    const extraRound = await options.extraRounds?.offer(caller, review.snapshot);
+    return runReviewView(review, extraRound ?? null);
   };
 
   app.put(
@@ -326,7 +360,7 @@ export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRou
         ...(request.body.rationale === undefined ? {} : { rationale: request.body.rationale }),
         ...(actor === undefined ? {} : { actor }),
       });
-      const review = await reviewAfter(workspaceId, runId);
+      const review = await reviewAfter(request.caller, workspaceId, runId);
       const finding = review.findings.find((candidate) => candidate.id === findingId);
       // A content-free signal for the quality sweep (#2915): codes and the decision, never text.
       request.log.info(
@@ -371,7 +405,7 @@ export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRou
         });
       }
       const recordedMs = Date.now() - started;
-      const review = await reviewAfter(workspaceId, runId);
+      const review = await reviewAfter(request.caller, workspaceId, runId);
       // Content-free timing for the batch (#3680): how long recording took against the rebuild.
       request.log.info(
         {
@@ -411,7 +445,7 @@ export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRou
         replacementText: request.body.text,
         ...(actor === undefined ? {} : { actor }),
       });
-      return reviewAfter(workspaceId, runId);
+      return reviewAfter(request.caller, workspaceId, runId);
     },
   );
 
@@ -533,11 +567,11 @@ export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRou
       schema: {
         summary: "Ask for another round; a worker drafts it",
         description:
-          "Moves a run awaiting approval to revising, with the owner's optional direction for the author, then queues it. The API runs no model call. The round and budget limits apply (409 run_state_conflict). A retry with the same Idempotency-Key answers the same run and queues it again if needed. In sign-in mode the candidate record needs a current provider transmission consent naming every provider the workspace's models use (409 transmission_consent_required).",
+          "Moves a run awaiting approval to revising, with the owner's optional direction for the author, then queues it. The API runs no model call. The round and budget limits apply (409 run_state_conflict). In sign-in mode `extraRound` buys one round past them when the review offers it: its credits are held before the run changes, spent once the critic has checked the new version, and returned when the round ends without that; 402 credits_insufficient, 429 run_cap_reached and 503 spend_pool_exhausted refuse it as they refuse a run start. A retry with the same Idempotency-Key answers the same run and queues it again if needed. In sign-in mode the candidate record needs a current provider transmission consent naming every provider the workspace's models use (409 transmission_consent_required).",
         params: runParams,
         headers: idempotencyHeaders,
         body: revisionBody,
-        response: queuedActionResponses,
+        response: { ...queuedActionResponses, 402: apiErrorSchema, 429: apiErrorSchema },
       },
     },
     async (request) => {
@@ -549,13 +583,24 @@ export function registerReviewRoutes(parent: FastifyInstance, options: ReviewRou
         "revision",
         request.headers["idempotency-key"],
         request.body,
-        () =>
-          service.lifecycle({
-            root: workspaceRoot(workspaceId),
-            runId,
-            action: "revision",
-            ...(direction === undefined ? {} : { candidateDirection: direction }),
-          }),
+        async () => {
+          const root = workspaceRoot(workspaceId);
+          const revise = (reservationId?: string) =>
+            service.lifecycle({
+              root,
+              runId,
+              action: "revision",
+              ...(direction === undefined ? {} : { candidateDirection: direction }),
+              ...(reservationId === undefined ? {} : { extraRound: { reservationId } }),
+            });
+          if (request.body.extraRound === undefined) return revise();
+          if (options.extraRounds === undefined) {
+            throw new RunTransitionError("One more round is not on offer for this run.");
+          }
+          // Inside the key's one execution, so a replay never holds credits again.
+          const run = await service.status({ root, runId });
+          return options.extraRounds.buy(request.caller, run, request.log, revise);
+        },
       );
     },
   );

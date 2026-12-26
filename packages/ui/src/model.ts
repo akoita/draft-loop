@@ -379,6 +379,12 @@ export interface ReviewScreenState {
    * host does not say.
    */
   readonly revisionBlocked?: RevisionBlock | null;
+  /**
+   * One more round the person can buy when the run's limits leave no room for a revision (#3649);
+   * null or absent when none is on offer. While it is set, `revisionBlocked` is null and the round
+   * limit counts the round on offer, so every screen treats a revision as possible.
+   */
+  readonly extraRound?: ExtraRoundOfferView | null;
   readonly totalCostUsd: number;
   /** Model calls with no estimated cost, which `totalCostUsd` leaves out; absent when not counted. */
   readonly unpricedCallCount?: number;
@@ -495,6 +501,8 @@ export type ReviewAction =
       readonly type: "request-revision";
       /** The candidate's short direction for the author of the next round; never evidence. */
       readonly candidateDirection?: string;
+      /** Buys the round on offer past the run's limits, at the price shown (#3649). */
+      readonly extraRound?: true;
     }
   | { readonly type: "set-autopilot"; readonly enabled: boolean }
   | {
@@ -577,6 +585,11 @@ export function reviewFindingSummary(state: ReviewScreenState): ReviewFindingSum
 
 export function unresolvedBlockingFindings(state: ReviewScreenState): readonly ReviewFinding[] {
   return reviewFindingSummary(state).blocking;
+}
+
+/** What one more round costs, in credits. */
+export interface ExtraRoundOfferView {
+  readonly credits: number;
 }
 
 /** A limit that refuses another revision: the run's rounds, its cost budget or its time limit. */

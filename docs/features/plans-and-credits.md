@@ -28,6 +28,12 @@ owner token, has no organisation and answers `404` on these routes.
 - A run that hits its cost or time limit before a first draft goes on once by
   itself, on the same credits. If it still ends without a draft, the credits
   come back.
+- When a checked draft's review has no revision left, **Ask for another version**
+  offers one more round and names its price: one credit on the Balanced pair,
+  otherwise what a two-round run on the same models costs. The credits are spent
+  once the critic has checked the new version, and come back if it never does.
+  The round takes no slot of the day's runs. A round that would need more than
+  US$3 is not offered.
 - Once the day's runs are used, the Start dialog says so, gives the local time
   the limit resets (UTC midnight) and keeps Start disabled.
 
@@ -81,6 +87,7 @@ A plan sets these entitlements:
 | Screen | Credits and consent                                                           |
 | Screen | **Buy credits** beside the balance, when the service sells packs              |
 | API    | `GET /v1/organisation/credits`, `GET /v1/workspaces/{id}/runs/estimate`       |
+| API    | `POST /v1/workspaces/{id}/runs/{runId}/revision` with `extraRound` (one more round) |
 | API    | `GET /v1/workspaces/{id}/credits` (balance only, for agents too)               |
 | API    | `POST /v1/organisation/credit-purchases` (opens a hosted checkout)            |
 | API    | `POST /v1/payments/events` (the payment provider's signed events)             |

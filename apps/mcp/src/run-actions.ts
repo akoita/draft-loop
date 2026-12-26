@@ -19,8 +19,14 @@ export interface AgentRunAction {
   readonly next_step: string;
 }
 
+export interface RevisionOptions {
+  readonly direction?: string | undefined;
+  /** Buys the round on offer past the run's limits, for the credits get_review names. */
+  readonly extraRound?: boolean | undefined;
+}
+
 export interface RunActionsApi {
-  act(runId: string, action: RunAction, direction?: string): Promise<AgentRunAction>;
+  act(runId: string, action: RunAction, options?: RevisionOptions): Promise<AgentRunAction>;
 }
 
 interface RunBody {
@@ -41,12 +47,13 @@ const nextSteps: Readonly<Record<RunAction, string>> = {
 };
 
 /** One key per run, action and round, so a retried call never asks for two rounds. */
-const idempotencyKey = (runId: string, action: RunAction, round: number) =>
+const idempotencyKey = (runId: string, action: RunAction | "extra-round", round: number) =>
   `agent-${action}-${round}-${runId}`.slice(0, 128);
 
 export function createRunActionsApi(call: WorkspaceApiCall): RunActionsApi {
   return {
-    act: async (runId, action, direction) => {
+    act: async (runId, action, options = {}) => {
+      const extraRound = action === "revision" && options.extraRound === true;
       if (!runIdPattern.test(runId)) {
         throw new WorkJournalApiError("invalid_id", "That is not a Redakloop run id.", ["run_id"]);
       }
@@ -59,10 +66,23 @@ export function createRunActionsApi(call: WorkspaceApiCall): RunActionsApi {
           "content-type": "application/json",
           ...(current === undefined
             ? {}
-            : { "idempotency-key": idempotencyKey(runId, action, current.round) }),
+            : {
+                "idempotency-key": idempotencyKey(
+                  runId,
+                  extraRound ? "extra-round" : action,
+                  current.round,
+                ),
+              }),
         },
         body: JSON.stringify(
-          action === "revision" && direction !== undefined ? { candidateDirection: direction } : {},
+          action === "revision"
+            ? {
+                ...(options.direction === undefined
+                  ? {}
+                  : { candidateDirection: options.direction }),
+                ...(extraRound ? { extraRound: true } : {}),
+              }
+            : {},
         ),
       })) as RunBody;
       return {
@@ -76,7 +96,7 @@ export function createRunActionsApi(call: WorkspaceApiCall): RunActionsApi {
 }
 
 export const requestRevisionDescription =
-  "Ask for another round on a run waiting for approval, only when the candidate asked: the author revises the draft for the findings the candidate accepted, with their optional direction in a sentence or two. It reserves a run's cost limit against your monthly spend cap. The run's round limit applies; when none is left, say so. Needs the review:decide scope.";
+  "Ask for another round on a run waiting for approval, only when the candidate asked: the author revises the draft for the findings the candidate accepted, with their optional direction in a sentence or two. It reserves a run's cost limit against your monthly spend cap. The run's round limit applies. When none is left and get_review shows extra_round, one more round costs that many of the candidate's credits: tell them the price, and set extra_round only once they agreed to it. Needs the review:decide scope.";
 export const pauseRunDescription =
   "Pause a run that is drafting, reviewing or revising, only when the candidate asked; a step already running finishes. Needs the review:decide scope.";
 export const resumeRunDescription =
@@ -138,11 +158,18 @@ export function registerRunActionTools(
           .max(1_000)
           .optional()
           .describe("The candidate's short direction for the author, never new career facts."),
+        extra_round: z
+          .boolean()
+          .optional()
+          .describe(
+            "True buys one round past the run's limits with the candidate's credits; only after they agreed to the price.",
+          ),
       }),
       outputSchema,
       annotations: annotations(false),
     },
-    ({ run_id, direction }) => respond(() => api.act(run_id, "revision", direction)),
+    ({ run_id, direction, extra_round }) =>
+      respond(() => api.act(run_id, "revision", { direction, extraRound: extra_round })),
   );
   server.registerTool(
     "pause_run",

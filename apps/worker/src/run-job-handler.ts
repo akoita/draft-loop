@@ -10,7 +10,7 @@ import type { RunCriticFallback } from "@draft-loop/application/critic-fallback"
 import type { RunSpanRecorder } from "@draft-loop/application/run-span-recorder";
 import {
   automaticRetryTime,
-  budgetBeforeContinuation,
+  budgetBeforeExtras,
   type DraftContinuationOffer,
   defaultAutomaticRetryDelays,
   type RunSnapshot,
@@ -231,8 +231,7 @@ export function createRunJobHandler(options: RunJobHandlerOptions): RunJobHandle
       return "settled";
     }
     if (
-      runBudgetCeilingViolation(budgetBeforeContinuation(snapshot), options.budgetCeiling) !==
-      undefined
+      runBudgetCeilingViolation(budgetBeforeExtras(snapshot), options.budgetCeiling) !== undefined
     ) {
       return "over-ceiling";
     }

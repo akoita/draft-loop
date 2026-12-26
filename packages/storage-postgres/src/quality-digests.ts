@@ -101,6 +101,7 @@ const outcomesSql = `
   UNION ALL
   SELECT run_id, 'refunded' FROM credit_ledger
    WHERE kind = 'refund' AND created_at >= $1 AND created_at < $2
+     AND run_id NOT LIKE '%#round-%'
   UNION ALL
   SELECT DISTINCT run_id, 'stopped' FROM run_snapshots
    WHERE state IN ('stopped', 'budget-exhausted')

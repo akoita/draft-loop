@@ -143,6 +143,7 @@ describe.runIf(connectionString !== undefined)("run credits on Postgres", () => 
         outcome: "settled",
         estimatedUsd: 0,
         continued: false,
+        extraRound: false,
       },
     ]);
     // The line the margin alert reads: a stable message, ids and numbers only.

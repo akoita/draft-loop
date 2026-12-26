@@ -854,6 +854,14 @@ msgstr "{covered} sur {total} couvertes"
 msgid "{covered} of {total} covered · {notCovered} not covered"
 msgstr "{covered} sur {total} couvertes · {notCovered} non couvertes"
 
+#: packages/ui/src/extra-round.ts
+msgid "{credits, plural, one {Request one more round (# credit)} other {Request one more round (# credits)}}"
+msgstr "{credits, plural, one {Demander un tour de plus (# crédit)} other {Demander un tour de plus (# crédits)}}"
+
+#: packages/ui/src/extra-round.ts
+msgid "{credits, plural, one {This review used what it paid for. One more round costs # credit: the author revises your CV and the critic checks it again. If that check never happens, you get the credit back.} other {This review used what it paid for. One more round costs # credits: the author revises your CV and the critic checks it again. If that check never happens, you get the credits back.}}"
+msgstr "{credits, plural, one {Cette relecture a utilisé ce qu’elle avait payé. Un tour de plus coûte # crédit : le rédacteur révise votre CV et le relecteur le vérifie de nouveau. Si cette vérification n’a pas lieu, le crédit vous est rendu.} other {Cette relecture a utilisé ce qu’elle avait payé. Un tour de plus coûte # crédits : le rédacteur révise votre CV et le relecteur le vérifie de nouveau. Si cette vérification n’a pas lieu, les crédits vous sont rendus.}}"
+
 #: packages/ui/src/review-run-status.ts
 msgid "{doing} {until} Approval and export open after that."
 msgstr "{doing} {until} L’approbation et l’export s’ouvrent ensuite."

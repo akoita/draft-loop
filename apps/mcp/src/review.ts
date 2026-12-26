@@ -55,6 +55,8 @@ export interface AgentReview {
     }[];
   } | null;
   readonly candidate_direction: string | null;
+  /** Credits for one more round when the run's limits leave none; null when none is on offer. */
+  readonly extra_round: { readonly credits: number } | null;
   readonly draft: {
     readonly version: number;
     readonly sections: readonly {
@@ -122,6 +124,7 @@ export interface RunReviewBody {
     readonly blockers: readonly string[];
   } | null;
   readonly candidateDirection: string | null;
+  readonly extraRound?: { readonly credits: number } | null;
 }
 
 type Finding = RunReviewBody["findings"][number];
@@ -218,6 +221,7 @@ export function reviewOf(
               .map(({ dimension, score, threshold }) => ({ dimension, score, threshold })),
           },
     candidate_direction: body.candidateDirection,
+    extra_round: body.extraRound ?? null,
     draft:
       !options.includeDraft || body.draft === null
         ? null
@@ -258,7 +262,7 @@ export function createReviewApi(call: WorkspaceApiCall): ReviewApi {
 }
 
 export const getReviewDescription =
-  "Read where one CV run's review stands: whether the candidate can approve it now and, if not, why in plain words; each finding with its severity, whether it blocks approval, its decision and message; the readiness scores that fail; and, unless include_draft is false, the draft under review as sections and blocks with their ids. Findings default to those still needing the candidate's decision, blocking first; pass findings: all for every one. Use it to explain a run waiting for approval and to help the candidate decide. Deciding findings, editing and approving stay with the candidate in Redakloop. Needs the review:read scope.";
+  "Read where one CV run's review stands: whether the candidate can approve it now and, if not, why in plain words; each finding with its severity, whether it blocks approval, its decision and message; the readiness scores that fail; what one more round would cost in credits when the run's limits leave none (extra_round); and, unless include_draft is false, the draft under review as sections and blocks with their ids. Findings default to those still needing the candidate's decision, blocking first; pass findings: all for every one. Use it to explain a run waiting for approval and to help the candidate decide. Deciding findings, editing and approving stay with the candidate in Redakloop. Needs the review:read scope.";
 
 const reviewOutputSchema = z.object({
   run_id: z.string(),
@@ -296,6 +300,7 @@ const reviewOutputSchema = z.object({
     })
     .nullable(),
   candidate_direction: z.string().nullable(),
+  extra_round: z.object({ credits: z.number().int() }).nullable(),
   draft: z
     .object({
       version: z.number().int(),

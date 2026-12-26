@@ -44,10 +44,12 @@ import {
   exportTemplates,
 } from "./export-template.js";
 import { ExportTemplatePreview } from "./export-template-picker.js";
+import { extraRoundLabel, extraRoundNote } from "./extra-round.js";
 import { ACCEPT_UNAVAILABLE_NOTE } from "./finding-decision-help.js";
 import { type FooterRunningRound, FooterRunningRoundStrip } from "./footer-running-round.js";
 import {
   type ExportFormat,
+  type ExtraRoundOfferView,
   exportFormatLabels,
   exportFormats,
   type ReviewScreenState,
@@ -384,6 +386,8 @@ export interface ReviewFooterProps {
   readonly revision: {
     readonly disabled: boolean;
     readonly onRequest: () => void;
+    /** One more round on offer past the run's limits, with its price; null for a usual revision. */
+    readonly extraRound?: ExtraRoundOfferView | null;
     /** The candidate's directions for the author, typed beside the button; sent with the request. */
     readonly direction: string;
     readonly onDirectionChange: (direction: string) => void;
@@ -670,6 +674,9 @@ export function ReviewFooter({
                     />
                   </label>
                 ) : null}
+                {revision.unavailableReason == null && revision.extraRound != null ? (
+                  <p className="revision-direction-note">{extraRoundNote(revision.extraRound)}</p>
+                ) : null}
                 <div className="revision-request-row">
                   <span className="revision-direction-note">
                     {revision.unavailableReason != null
@@ -685,13 +692,16 @@ export function ReviewFooter({
                   <button
                     className="button button-quiet"
                     type="button"
-                    aria-keyshortcuts="Alt+R"
-                    title={t`Request revision (Alt+R)`}
+                    {...(revision.extraRound == null
+                      ? { "aria-keyshortcuts": "Alt+R", title: t`Request revision (Alt+R)` }
+                      : {})}
                     disabled={revision.disabled}
                     onClick={revision.onRequest}
                   >
-                    {t`Request revision`}
-                    <kbd>Alt+R</kbd>
+                    {revision.extraRound == null
+                      ? t`Request revision`
+                      : extraRoundLabel(revision.extraRound)}
+                    {revision.extraRound == null ? <kbd>Alt+R</kbd> : null}
                   </button>
                 </div>
               </DisplayFold>
