@@ -179,7 +179,7 @@ export const frenchHelpGuide: HelpGuide = {
       title: "Offres et crédits",
       paragraphs: [
         "Votre offre définit ce que vous pouvez utiliser. Crédits et consentement montre votre offre, ses limites et votre solde de crédits.",
-        "Avant qu’une relecture démarre, Redakloop affiche son prix en crédits. Ce prix n’augmente jamais, et les crédits vous sont rendus si aucun brouillon n’est produit. Si la relecture a beaucoup de documents à lire, une note peut signaler qu’il ne restera sans doute pas de place pour une révision.",
+        "Avant qu’une relecture démarre, Redakloop affiche son prix en crédits. Ce prix n’augmente jamais, et une relecture qui ne laisse aucun brouillon est remboursée. Si la relecture a beaucoup de documents à lire, une note peut signaler qu’il ne restera sans doute pas de place pour une révision.",
         "Quand un brouillon vérifié n’a plus de révision possible, « Demander une autre version » peut proposer un tour de plus, avec son prix sur le bouton. Là où le service en vend, Acheter des crédits liste les packs de crédits.",
       ],
       keywords: [
