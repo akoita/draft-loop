@@ -148,6 +148,8 @@ export interface ReviewFinding {
   readonly sectionId?: string;
   /** The job requirement a coverage finding is about, resolved by the host. */
   readonly requirement?: FindingRequirement;
+  /** True when it blocked the version before this one too, so the last revision left it unfixed. */
+  readonly returned?: boolean;
 }
 
 /**

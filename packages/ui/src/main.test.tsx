@@ -848,7 +848,7 @@ describe("desktop trust-centered review", () => {
     const html = renderToStaticMarkup(
       <ReviewWorkspace state={awaitingApproval} onAction={() => undefined} />,
     );
-    expect(html).toContain("Accepted · revision required");
+    expect(html).toContain("Accepted · waiting for a revision");
     expect(html).toContain("Request a revision for 1 accepted blocking finding");
     expect(html).toMatch(/aria-keyshortcuts="Alt\+A"[^>]*disabled=""/u);
   });

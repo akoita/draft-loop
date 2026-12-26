@@ -225,12 +225,17 @@ msgstr ""
 msgid "{0, plural, one {{roleLabel} profile} other {{roleLabel} profiles}}"
 msgstr ""
 
+#. placeholder {0}: box.count
+#: packages/ui/src/review-end-box.ts
+msgid "{0, plural, one {# accepted point waits for a revision} other {# accepted points wait for a revision}}"
+msgstr ""
+
 #. placeholder {0}: view.waiting
 #: packages/ui/src/next-for-you.tsx
 msgid "{0, plural, one {# application} other {# applications}}"
 msgstr ""
 
-#. placeholder {0}: blocking.length
+#. placeholder {0}: revisionLeft ? blocking.length - accepted : blocking.length
 #: packages/ui/src/review-footer.tsx
 msgid "{0, plural, one {# blocking finding needs a decision} other {# blocking findings need a decision}}"
 msgstr ""
@@ -1160,6 +1165,10 @@ msgstr ""
 msgid "{total, plural, one {# private-section rule} other {# private-section rules}}"
 msgstr ""
 
+#: packages/ui/src/finding-decision-state.tsx
+msgid "{undecidedBlocking, plural, one {Decide the other blocking finding, then request a revision. This one stays here and blocks approval until a revision fixes it.} other {Decide the # other blocking findings, then request a revision. This one stays here and blocks approval until a revision fixes it.}}"
+msgstr ""
+
 #: packages/ui/src/run-cost.ts
 msgid "{unpriced, plural, one {# model call has no recorded price, from a subscription session or a model without catalog rates.} other {# model calls have no recorded price, from a subscription session or a model without catalog rates.}}"
 msgstr ""
@@ -1489,6 +1498,10 @@ msgstr ""
 msgid "Accept all skips word-match findings"
 msgstr ""
 
+#: packages/ui/src/finding-decision-state.tsx
+msgid "Accept it for one more try, or correct the CV yourself and choose Override. If the finding is wrong, choose Reject."
+msgstr ""
+
 #: packages/ui/src/work-journal-intake.tsx
 msgid "Accept notes from agents"
 msgstr ""
@@ -1514,12 +1527,17 @@ msgstr ""
 msgid "Accepted"
 msgstr ""
 
+#: packages/ui/src/finding-decision-state.tsx
+msgctxt "finding decision"
+msgid "Accepted"
+msgstr ""
+
 #: packages/ui/src/review.tsx
 msgid "Accepted · no revision left"
 msgstr ""
 
-#: packages/ui/src/review.tsx
-msgid "Accepted · revision required"
+#: packages/ui/src/finding-decision-state.tsx
+msgid "Accepted · waiting for a revision"
 msgstr ""
 
 #: packages/ui/src/profile-fact-suggestions-model.ts
@@ -3742,6 +3760,11 @@ msgstr ""
 msgid "Defer"
 msgstr ""
 
+#: packages/ui/src/finding-decision-state.tsx
+msgctxt "finding decision"
+msgid "Deferred"
+msgstr ""
+
 #: packages/ui/src/career-interview-model.ts
 msgid "Degrees, courses and certificates."
 msgstr ""
@@ -5748,12 +5771,24 @@ msgstr ""
 msgid "Issues checked"
 msgstr ""
 
+#: packages/ui/src/finding-decision-state.tsx
+msgid "It does not block approval."
+msgstr ""
+
 #: packages/client-core/src/home-folder-model.ts
 msgid "It is empty."
 msgstr ""
 
+#: packages/ui/src/finding-decision-state.tsx
+msgid "It is fixed if you request a revision. It does not block approval."
+msgstr ""
+
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "It joins facts from different roles."
+msgstr ""
+
+#: packages/ui/src/finding-decision-state.tsx
+msgid "It still blocks approval until you choose another decision."
 msgstr ""
 
 #: packages/ui/src/review-end-box.ts
@@ -7360,6 +7395,10 @@ msgstr ""
 msgid "No revision is left in this run: start a new review, or use Approve with override and give your reason."
 msgstr ""
 
+#: packages/ui/src/finding-decision-state.tsx
+msgid "No revision is left. Correct the CV yourself and choose Override, or choose Reject if the finding is wrong."
+msgstr ""
+
 #: packages/ui/src/review-footer.tsx
 msgid "No revision left"
 msgstr ""
@@ -7519,6 +7558,10 @@ msgstr ""
 msgid "not finished"
 msgstr ""
 
+#: packages/ui/src/finding-decision-state.tsx
+msgid "Not fixed by the last revision"
+msgstr ""
+
 #: packages/ui/src/finding-title.ts
 msgid "Not found in the CV wording: "
 msgstr ""
@@ -7665,6 +7708,10 @@ msgstr ""
 #. placeholder {1}: formatDate(kit.createdAt) ?? kit.createdAt
 #: packages/ui/src/cover-letter-kit-screen.tsx
 msgid "Notes to write from, not sentences to copy. Prepared by {0} on {1}."
+msgstr ""
+
+#: packages/ui/src/finding-decision-state.tsx
+msgid "Nothing changes in your CV until you request a revision. The finding stays here and blocks approval until a revision fixes it."
 msgstr ""
 
 #: apps/web/src/operator.tsx
@@ -8169,6 +8216,11 @@ msgstr ""
 
 #: packages/ui/src/run-details.tsx
 msgid "overridden"
+msgstr ""
+
+#: packages/ui/src/finding-decision-state.tsx
+msgctxt "finding decision"
+msgid "Overridden"
 msgstr ""
 
 #: packages/ui/src/review.tsx
@@ -9239,6 +9291,11 @@ msgstr ""
 msgid "Rejected"
 msgstr ""
 
+#: packages/ui/src/finding-decision-state.tsx
+msgctxt "finding decision"
+msgid "Rejected"
+msgstr ""
+
 #: packages/ui/src/profile-fact-suggestions.tsx
 msgid "Rejected. Redakloop will not suggest that change again."
 msgstr ""
@@ -9418,6 +9475,8 @@ msgstr ""
 msgid "Request id {requestId}."
 msgstr ""
 
+#: packages/ui/src/finding-decision-state.tsx
+#: packages/ui/src/review-end-box.ts
 #: packages/ui/src/review-footer.tsx
 #: packages/ui/src/review.tsx
 msgid "Request revision"
@@ -12182,6 +12241,10 @@ msgstr ""
 msgid "The last review stopped before you approved a CV. Open it and start a new review from Run details."
 msgstr ""
 
+#: packages/ui/src/finding-decision-state.tsx
+msgid "The last revision did not fix this."
+msgstr ""
+
 #. placeholder {0}: latest.authorModel
 #. placeholder {1}: latest.criticModel
 #: packages/ui/src/start-confirmation.tsx
@@ -13274,6 +13337,14 @@ msgstr ""
 
 #: packages/ui/src/pasted-evidence-form.tsx
 msgid "Title (optional)"
+msgstr ""
+
+#: packages/ui/src/finding-decision-state.tsx
+msgid "To change your mind, choose another decision, or Overridden to edit your reason."
+msgstr ""
+
+#: packages/ui/src/finding-decision-state.tsx
+msgid "To change your mind, choose another decision."
 msgstr ""
 
 #: packages/ui/src/profile-plain-details.tsx
@@ -14686,8 +14757,16 @@ msgstr ""
 msgid "Your data"
 msgstr ""
 
+#: packages/ui/src/finding-decision-state.tsx
+msgid "Your decision is saved."
+msgstr ""
+
 #: apps/web/src/review-share.tsx
 msgid "Your decisions and reasons"
+msgstr ""
+
+#: packages/ui/src/review-end-box.ts
+msgid "Your decisions are saved, and nothing changes in your CV until you request a revision. You can approve once it has fixed what you accepted."
 msgstr ""
 
 #: packages/ui/src/application-language.tsx
