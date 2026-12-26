@@ -94,6 +94,7 @@ measures in section 5, then after.
 | Deletion of objects, rows, ledger and audit trail; record archive export; backups age out in 35 days | Disappearance, rights | Sprint 1l |
 | Content-free audit trail and alerts; no text in logs | Re-identification, accountability | `apps/api`, observability |
 | Members attest the basis for a candidate's material; candidate confirmation planned | Loss of control | ADR 0011 D7 |
+| A shared review is a filtered, dated copy: named accounts by default, contact details hidden, a preview first, one refusal for every closed link | Loss of control | `packages/review-state`, `packages/storage-postgres` review shares |
 
 ## 6. Residual risk and decision
 
@@ -123,3 +124,4 @@ changes, and at least once a year.
 | Date | Change |
 | ---- | ------ |
 | 2026-10-31 | First draft |
+| 2026-12-26 | Added the measure for read-only review sharing (#4151) |

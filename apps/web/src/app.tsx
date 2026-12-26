@@ -19,6 +19,7 @@ import { RecordContext } from "./record-context.js";
 import { Records } from "./records.js";
 import { type RecordMemory, recordMemory } from "./records-model.js";
 import type { TokenStore } from "./session.js";
+import { SharedReviewPage, useSharedReview } from "./shared-review-page.js";
 import { SharedScreens } from "./shared-screens.js";
 import {
   type Health,
@@ -155,6 +156,10 @@ export function Shell({
     return () => window.removeEventListener("hashchange", follow);
   }, []);
 
+  // A review someone shared covers the person's own screens the same way, in sign-in mode only.
+  const sharedReview = useSharedReview(mode === "sign-in");
+  const covered = operating || sharedReview.token !== undefined;
+
   const readHealth = useRef<() => void>(() => undefined);
   useEffect(() => {
     let current = true;
@@ -210,10 +215,18 @@ export function Shell({
     <DisplayPreferenceProvider value={display}>
       <div className="shell">
         {health === "unreachable" ? <ServiceDown /> : null}
-        {operating ? (
+        {sharedReview.token !== undefined ? (
+          <SharedReviewPage
+            key={sharedReview.token}
+            client={client}
+            token={sharedReview.token}
+            onClose={sharedReview.close}
+            release={serverRelease}
+          />
+        ) : operating ? (
           <OperatorPage client={client} onClose={closeOperator} focusNoteId={focusNoteId} />
         ) : null}
-        <div className="shell-screens" hidden={operating}>
+        <div className="shell-screens" hidden={covered}>
           {mode === "sign-in" ? (
             <>
               <Records

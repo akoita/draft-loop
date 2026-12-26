@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import {
   type ReviewShareAudience,
   reviewShareAudiences,
+  reviewShareDefaultDays,
   type SharedReview,
   sharedReviewSchema,
 } from "@draft-loop/schemas/review-share";
@@ -41,7 +42,8 @@ export interface ReviewShareStore {
       readonly audience: ReviewShareAudience;
       readonly emails: readonly string[];
       readonly copy: SharedReview;
-      readonly days: number;
+      /** Without it a live share keeps its end date and a new one lasts the default period. */
+      readonly days?: number;
     },
   ) => Promise<StoredReviewShare>;
   /** Changes who may read a live share or until when, never its copy. */
@@ -115,11 +117,13 @@ export function createReviewShareStore(client: SqlSession): ReviewShareStore {
         const [row] = await executor.query(
           `INSERT INTO review_shares
              (workspace_id, run_id, token, shared_by, audience, emails, copy, copied_at, expires_at)
-           VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, now(), now() + make_interval(days => $8))
+           VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, now(),
+             now() + make_interval(days => coalesce($8::int, $9::int)))
            ON CONFLICT (tenant_id, workspace_id, run_id) DO UPDATE SET
              shared_by = EXCLUDED.shared_by, audience = EXCLUDED.audience,
              emails = EXCLUDED.emails, copy = EXCLUDED.copy, copied_at = EXCLUDED.copied_at,
-             expires_at = EXCLUDED.expires_at
+             expires_at = CASE WHEN $8::int IS NULL THEN review_shares.expires_at
+               ELSE EXCLUDED.expires_at END
            RETURNING ${columns}`,
           [
             workspaceId,
@@ -129,7 +133,8 @@ export function createReviewShareStore(client: SqlSession): ReviewShareStore {
             audience,
             [...emails],
             JSON.stringify(sharedReviewSchema.parse(copy)),
-            days,
+            days ?? null,
+            reviewShareDefaultDays,
           ],
         );
         if (row === undefined) throw new Error("Sharing the review stored nothing.");

@@ -4,6 +4,7 @@ import { DisplayPreferenceProvider } from "./display-preference.js";
 
 import { DraftVersionActions } from "./draft-version-actions.js";
 import { draftVersionExport, draftVersionFileName } from "./draft-version-export.js";
+import { HostPanelsContext } from "./host-panels.js";
 import { createFixtureReviewState } from "./model.js";
 import { ReviewWorkspace } from "./review.js";
 
@@ -93,5 +94,23 @@ describe("draft version export", () => {
   it("keeps the edit note out of the toolbar until the person edits", () => {
     const html = renderToStaticMarkup(<ReviewWorkspace state={state} onAction={() => undefined} />);
     expect(html).not.toContain("Edits you make here are applied when you approve");
+  });
+});
+
+describe("the host's sharing control", () => {
+  const host = { reviewShare: ({ version }: { version: number }) => <i>share v{version}</i> };
+  const actions = (current: boolean) =>
+    renderToStaticMarkup(
+      <HostPanelsContext value={host}>
+        <DraftVersionActions artifact={state.artifact} runId="run-1" current={current} />
+      </HostPanelsContext>,
+    );
+
+  it("sits on the draft under review only, and nowhere without a host that shares", () => {
+    expect(actions(true)).toContain(`share v${state.artifact.version}`);
+    expect(actions(false)).not.toContain("share v");
+    expect(
+      renderToStaticMarkup(<DraftVersionActions artifact={state.artifact} runId="run-1" current />),
+    ).not.toContain("share v");
   });
 });

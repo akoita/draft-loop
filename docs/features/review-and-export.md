@@ -174,6 +174,32 @@ same pill (#3425).
   **Everything for analysis** on the Findings tab: a zip with each version,
   what changed between them and the findings report.
 
+## Share a review read-only
+
+On a server with sign-in, the **Share** icon beside Copy and Download opens a
+window that shares the version under review with other Redakloop accounts.
+Nothing is emailed: you send the link yourself.
+
+1. Choose who can open it: **Selected accounts**, one email at a time, or
+   **All Redakloop accounts**, which lets in anyone signed in who has the link.
+2. Choose what readers see. The CV and the findings are always there. Contact
+   details, quotes from your documents and your decisions are off until you
+   switch them on.
+3. Select **Preview as a reader** to read the exact copy, then **Create link**.
+
+| Afterwards                          | What happens                                                                              |
+| ----------------------------------- | ----------------------------------------------------------------------------------------- |
+| You edit the draft or ask a revision | Readers keep the shared version until you select **Share version N**                       |
+| You add or remove a person          | It applies at once                                                                        |
+| You select **Stop sharing**         | The copy is deleted and the link stops working at once                                    |
+| The end date passes                 | The link stops working; a share lasts 30 days, or 7 or 90                                 |
+| Someone else opens the link         | They read **This review is not available**, the same text as for a stopped or unknown link |
+
+Readers see the CV and the findings side by side, or one at a time on a phone,
+with no control that changes anything. Owner-token mode has no other accounts,
+so it shows no Share icon. How the copy is kept apart from your data:
+[Sharing a review read-only](../architecture/hosted-service.md#sharing-a-review-read-only).
+
 ## How to test it
 
 - Walk steps 4 and 5 of the [local server stack](../operations/local-server-stack.md);
@@ -186,6 +212,10 @@ same pill (#3425).
   `packages/ui/src/export-preview.test.tsx`,
   `packages/ui/src/provider-recovery.test.tsx`,
   `packages/ui/src/run-steps.test.tsx` and
+  `packages/ui/src/run-steps.test.tsx`,
+  `apps/api/src/review-share-routes.test.ts`,
+  `apps/web/src/review-share.test.tsx`,
+  `apps/web/src/shared-review.test.tsx` and
   `packages/orchestrator/src/person-hold.test.ts`.
 
 ## Surfaces
@@ -201,6 +231,7 @@ same pill (#3425).
 | API    | `/v1/workspaces/{id}/models`, `.../budget`, `.../autopilot`, `.../runs/estimate`                                                            |
 | API    | `GET .../runs/{runId}/trace` (the steps a run executed; content-free, people only)                                                          |
 | API    | `GET .../runs/{runId}/record` (the plan, each round's findings and the prompt versions; people only)                                        |
+| API    | `.../runs/{runId}/share`, `.../share/preview`, `POST /v1/shared-reviews/open` (people signed in only)                                       |
 | MCP    | none yet; run status is planned in [#2440](https://github.com/akoita/draft-loop/issues/2440)                                                |
 
 ## Limits

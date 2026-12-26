@@ -3695,7 +3695,7 @@ export interface ApiOperations {
         readonly evidenceQuotes: boolean;
         readonly decisions: boolean;
       };
-      readonly days: 7 | 30 | 90;
+      readonly days?: 7 | 30 | 90;
     };
     readonly response: ApiSchemas["ReviewShare"];
   };

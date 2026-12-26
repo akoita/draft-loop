@@ -100,9 +100,13 @@ describe.runIf(connectionString !== undefined)("Postgres review shares", () => {
     await withTenancy(async ({ sharesOf }) => {
       const owner = sharesOf("org-a");
       const { token } = await owner.publish(publish);
-      const replaced = await owner.publish({ ...publish, copy: copy(4) });
+      const shortened = await owner.change({ ...ref, days: 7 });
+      const { days: _days, ...undated } = publish;
+      const replaced = await owner.publish({ ...undated, copy: copy(4) });
 
       expect(replaced.token).toBe(token);
+      // Replacing the copy never extends the share by itself.
+      expect(replaced.expiresAt).toBe(shortened?.expiresAt);
       expect((await sharesOf("org-b").open({ token, ...reader }))?.copy.version).toBe(4);
     });
   });

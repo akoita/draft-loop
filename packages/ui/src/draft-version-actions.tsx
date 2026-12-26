@@ -6,6 +6,7 @@ import {
   draftVersionExport,
   draftVersionFileName,
 } from "./draft-version-export.js";
+import { HostReviewShare } from "./host-panels.js";
 import type { ReviewArtifact } from "./model.js";
 
 function saveText(content: string, fileName: string, format: DraftVersionFormat): void {
@@ -78,11 +79,14 @@ export function DraftVersionActions({
   artifact,
   runId,
   unsavedText,
+  current = false,
 }: {
   readonly artifact: ReviewArtifact;
   readonly runId: string;
   /** The unsaved text of a block; only for the draft the person is editing. */
   readonly unsavedText?: (blockId: string, saved: string) => string;
+  /** The draft under review, the one version a person can share; not an earlier one beside it. */
+  readonly current?: boolean;
 }) {
   const [withEdits, setWithEdits] = useState(false);
   const [copied, setCopied] = useState<"done" | "failed" | undefined>(undefined);
@@ -158,6 +162,9 @@ export function DraftVersionActions({
       >
         <DownloadIcon />
       </button>
+      {current ? (
+        <HostReviewShare runId={runId} version={version} unsaved={unsavedText !== undefined} />
+      ) : null}
       <details className="draft-version-more" ref={moreRef}>
         <summary
           className="draft-version-icon"

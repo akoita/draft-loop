@@ -7,6 +7,9 @@ export type ReviewShareAudience = (typeof reviewShareAudiences)[number];
 /** How long a shared review stays available, in days. There is no "forever". */
 export const reviewShareDays = [7, 30, 90] as const;
 
+/** How long a new share lasts when the person does not choose. */
+export const reviewShareDefaultDays = 30;
+
 /** The most accounts one shared review names. */
 export const reviewShareMaxEmails = 50;
 

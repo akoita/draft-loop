@@ -41,6 +41,7 @@ export const legalTextsFr: LegalTexts = {
           blocks: [
             "Vous gardez tous vos droits sur les éléments que vous téléversez et sur les documents que vous exportez. Vous autorisez {publisher} à les conserver et à les traiter uniquement pour fournir le service, comme le décrit la politique de confidentialité. Vos éléments ne servent pas à entraîner des modèles d'IA.",
             "Ne téléversez que des éléments que vous avez le droit de partager. Ne téléversez pas d'éléments sur une autre personne sans en avoir le droit, par exemple avec son accord.",
+            "Vous pouvez partager une copie en lecture seule d'une relecture avec d'autres comptes Redakloop. Vous choisissez qui peut l'ouvrir et ce qu'elle montre, et il vous revient de ne la partager qu'avec des personnes qui peuvent la voir. Quand quelqu'un partage une relecture avec vous, utilisez-la pour l'aider, et ne publiez ni ne transmettez son contenu sans son accord.",
           ],
         },
         {
@@ -113,6 +114,7 @@ export const legalTextsFr: LegalTexts = {
                 "Demandes de liste d'attente (adresse e-mail, date, version du texte de consentement et votre langue) : vérifier par e-mail que l'adresse est la vôtre, puis vous inviter quand une place s'ouvre. Base : votre consentement (art. 6(1)(a)).",
                 "Vos éléments (CV, notes de carrière, profils, offres d'emploi et documents que vous rédigez) : préparer vos candidatures. Base : le contrat, et votre consentement pour ce que vous choisissez de téléverser.",
                 "Brouillons et historique (brouillons, remarques de la critique, vos décisions, modèles utilisés, nombre de jetons et coût estimé) : vous montrer chaque brouillon, ses sources et son coût. Base : le contrat.",
+                "Relectures que vous partagez (une copie du texte du CV et des remarques de la critique, les détails que vous choisissez d'ajouter, et les adresses e-mail des personnes que vous nommez) : montrer la relecture aux comptes que vous choisissez. Base : le contrat ; pour les adresses que vous nommez, notre intérêt légitime à ne laisser entrer que ces personnes.",
                 "Questions d'assistance et avis que vous envoyez : vous répondre et améliorer le service. Base : le contrat et notre intérêt légitime.",
                 "Traces de sécurité (requêtes refusées, résultats des contrôles, journaux du serveur, traces d'audit sans contenu) : protéger le service. Base : notre intérêt légitime à la sécurité (art. 6(1)(f)).",
               ],
@@ -145,6 +147,7 @@ export const legalTextsFr: LegalTexts = {
               ],
             },
             "Chaque sous-traitant est lié par un accord de traitement des données. Nous ne vendons pas vos données, et ne les communiquons aux autorités que lorsque la loi l'exige.",
+            "Personne d'autre ne voit vos relectures, sauf si vous en partagez une. Les comptes que vous choisissez peuvent alors lire une copie qui montre votre nom ; vos coordonnées, les extraits de vos documents et vos décisions restent masqués, sauf si vous les affichez. Si vous choisissez tous les comptes Redakloop, toute personne connectée qui a le lien peut la lire, et peut transmettre le lien. Nous n'écrivons pas aux personnes que vous nommez, et nous ne vous disons pas si une adresse a un compte. Arrêter un partage supprime la copie, mais ne peut pas reprendre ce qu'un lecteur a déjà vu ou noté.",
             "Lorsque le service vend des packs de crédits, Stripe (Stripe Payments Europe, Limited, Irlande) les vend en tant que vendeur officiel (merchant of record), via son service Link. Stripe recueille vos données de paiement et votre adresse de facturation sur sa propre page, selon sa propre politique de confidentialité, et envoie le reçu. Redakloop ne voit jamais votre carte ; il reçoit seulement le pack acheté par votre organisation, le montant et le fait qu'il a été payé ou remboursé.",
             "Si vous choisissez Continuer avec Claude, Anthropic (Anthropic PBC, États-Unis) nous confirme votre compte Claude, selon sa propre politique de confidentialité. Redakloop reçoit un identifiant de compte, votre adresse e-mail et votre nom, rien de vos conversations avec Claude, et Anthropic apprend que vous vous êtes connecté à Redakloop. Si vous choisissez Continuer avec Google, Google (Google LLC, États-Unis) nous confirme de la même façon votre compte Google, selon sa propre politique de confidentialité : Redakloop reçoit un identifiant de compte, votre adresse e-mail et votre nom, et Google apprend que vous vous êtes connecté à Redakloop. La connexion par mot de passe ou par clé d'accès ne fait intervenir aucun tiers.",
           ],
@@ -155,6 +158,7 @@ export const legalTextsFr: LegalTexts = {
             {
               list: [
                 "Votre compte et vos éléments : jusqu'à ce que vous les supprimiez, ou jusqu'à la suppression du compte après 90 jours sans activité (avec un avertissement par e-mail deux semaines avant).",
+                "Une relecture partagée : jusqu'à ce que vous arrêtiez le partage, supprimiez ce dont elle vient, ou jusqu'à sa date de fin, que vous fixez à 90 jours au plus.",
                 "Après une suppression : les sauvegardes de la base expirent sous 35 jours.",
                 "Demandes de liste d'attente : jusqu'à votre invitation, au plus six mois ; une demande dont le lien de confirmation n'a jamais été ouvert est supprimée après 48 heures.",
                 "Journaux du serveur : 30 jours.",

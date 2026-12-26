@@ -741,8 +741,16 @@ flowchart LR
   the copy alone. An unknown, stopped or expired link and a reader it was not
   shared with get the same 404.
 - **End.** Stopping deletes the copy at once. A share lasts 7, 30 or 90 days;
+A share lasts 7, 30 or 90 days,
+  and sharing a newer version keeps its end date;
   the worker deletes expired copies at each start (`review-share-expiry.ts`).
   Closing a record or an organisation for erasure deletes its shares first.
+
+On the web, `apps/web/src/review-share.tsx` is the Share window, which fills
+the shared review screen's `reviewShare` host slot, and
+`shared-review-page.tsx` is the reader's page. The link is
+`/#shared=TOKEN`: the browser never sends what follows `#`, the screen clears it
+from the address, and it survives sign-in in the tab's own storage.
 
 Agent tokens cannot share or open a review. Owner-token mode has no other
 accounts, so the routes answer 404 there.

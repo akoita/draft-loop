@@ -26,6 +26,7 @@ import {
 } from "./screen-language-choice.js";
 import { ServiceNoticeWatch } from "./service-notice.js";
 import { createTokenStore } from "./session.js";
+import { sharedReviewFromHash, sharedReviewMemory } from "./shared-review-link.js";
 import { ServiceUnreachable } from "./sign-in.js";
 import "./styles.css";
 // After the web's own styles, so the shared screens keep the desktop's look.
@@ -84,6 +85,12 @@ if (linkedInvite !== undefined || waitlistConfirmToken !== undefined || welcome)
 const linkedReview = reviewRunFromHash(location.hash);
 if (linkedReview !== undefined) {
   reviewLinkMemory.keep(linkedReview);
+  history.replaceState(null, "", `${location.pathname}${location.search}`);
+}
+// A shared review's link holds its secret after `#` too; the screens open it after sign-in.
+const linkedShare = sharedReviewFromHash(location.hash);
+if (linkedShare !== undefined) {
+  sharedReviewMemory.keep(linkedShare);
   history.replaceState(null, "", `${location.pathname}${location.search}`);
 }
 const inviteCode = keptInviteCode(globalThis.sessionStorage);
