@@ -179,6 +179,7 @@ describe("run credits after a job", () => {
         estimateVersion: 1,
         outcome: "settled",
         estimatedUsd: 0,
+        continued: false,
       },
     ]);
     expect(runCreditsMessage).toBe("run credits settled");
@@ -189,6 +190,7 @@ describe("run credits after a job", () => {
       "estimateVersion",
       "outcome",
       "estimatedUsd",
+      "continued",
     ]);
   });
 

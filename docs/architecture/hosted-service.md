@@ -297,6 +297,9 @@ cannot spend past a fixed budget.
 - **Reserve.** After the credits, the gate holds the run's own cost limit
   (`maxCostUsd`) in `spend_pool_entries`. A start that would pass the ceiling
   is refused and its credits are refunded.
+- **Extend.** A continued run adds its extra to its hold (#4139). The worker
+  refuses it when the month has no room, if it is given the same
+  `DRAFT_LOOP_SPEND_POOL_USD`; without it, the hold only grows.
 - **Close.** When the worker settles or refunds the run's credits, it replaces
   the hold with the run's estimated cost. A run that could not begin closes at
   zero.
@@ -497,6 +500,13 @@ required.
 
 - **Before the plan**, a run whose limit cannot reach a first draft stops with
   nothing spent (`packages/application/src/first-draft-budget.ts`).
+- **One continuation.** A run with reserved credits that hits its cost or time
+  limit before a first draft goes on once, from its saved plan, with
+  `DRAFT_LOOP_DRAFT_CONTINUATION_USD` more and 30 more minutes (#4139). Its
+  credits stay reserved and the member pays nothing more. The extra must fit
+  the monthly spend pool. A run without reserved credits, as in owner-token
+  mode, never passes its limit
+  (`packages/orchestrator/src/draft-continuation.ts`).
 - **Without a draft**, a stopped run stays `budget-exhausted`: there is nothing
   to approve, no approval email goes out and its credits are returned. With a
   draft it moves to `awaiting-approval`.

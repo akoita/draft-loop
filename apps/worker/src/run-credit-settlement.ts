@@ -78,6 +78,8 @@ export interface RunCreditsClosed {
   readonly outcome: "settled" | "refunded";
   /** The run's estimated US dollar cost from its usage, as the job log line reports it; null without a run. */
   readonly estimatedUsd: number | null;
+  /** Whether the run went on past its limit to reach its first draft (#4139). */
+  readonly continued: boolean;
 }
 
 /** The run credit calls the run job handler makes. */
@@ -161,6 +163,7 @@ export function tenantRunCredits(options: TenantRunCreditsOptions): RunCredits {
       estimateVersion: reservation.estimateVersion,
       outcome: action === "settle" ? "settled" : "refunded",
       estimatedUsd,
+      continued: run?.draftContinuation != null,
     });
   };
 

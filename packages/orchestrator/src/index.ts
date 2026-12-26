@@ -89,6 +89,12 @@ import {
   type FindingDecisionEntry,
   findingDecisionsFromPayloads,
 } from "./consensus-stop.js";
+import {
+  continuedBeforeDraft,
+  type DraftContinuation,
+  type DraftContinuationOffer,
+  withDraftContinuation,
+} from "./draft-continuation.js";
 import { stoppedWithoutDraft } from "./draftless-stop.js";
 import { droppedCoverageFindings } from "./dropped-coverage.js";
 import {
@@ -583,6 +589,11 @@ export interface RunSnapshot {
    * aside; null or absent when they did not, or took it back.
    */
   readonly setAsideAt?: string | null;
+  /**
+   * The extra cost and time the run got when its limit hit before its first draft (#4139), already
+   * counted in `budget`; null or absent when it got none.
+   */
+  readonly draftContinuation?: DraftContinuation | null;
 }
 
 /** A version the critic checked, with what its critique left for the person. */
@@ -605,6 +616,7 @@ export type RunEventType =
   | "provider.recovered"
   | "provider.usage-limit"
   | "budget.exhausted"
+  | "budget.extended"
   | "user.paused"
   | "user.stopped"
   | "user.approved"
@@ -660,6 +672,8 @@ export interface ResumeOptions {
   readonly context?: ContextSnapshot;
   readonly budget?: RunBudget;
   readonly signal?: AbortSignal;
+  /** Lets the run go on once past its limit to reach a first draft (#4139); absent never does. */
+  readonly draftContinuation?: DraftContinuationOffer;
 }
 
 export interface RequestRevisionOptions {
@@ -1731,6 +1745,7 @@ export function createOrchestrationEngine(
   const clock = options.now ?? (() => new Date().toISOString());
   const tracer = options.tracer ?? noopRunTracer;
   const contextsByRunId = new Map<string, ContextSnapshot>();
+  const draftContinuations = new Map<string, DraftContinuationOffer>();
 
   /** What this engine last read or wrote for each run, so a stop made elsewhere is not overwritten. */
   const seenVersions = new Map<string, string>();
@@ -1977,6 +1992,13 @@ export function createOrchestrationEngine(
     reason: string,
     now: string,
   ): Promise<RunSnapshot> => {
+    // Still in its step, so the run takes it up again from what is saved.
+    const continued = await continuedBeforeDraft(
+      snapshot,
+      draftContinuations.get(snapshot.runId),
+      now,
+    );
+    if (continued !== undefined) return saveAndEmit(continued, "budget.extended", { reason });
     const exhausted = {
       ...settledForTransition(snapshot, now),
       state: "budget-exhausted" as const,
@@ -2921,6 +2943,8 @@ export function createOrchestrationEngine(
     if (context === undefined)
       throw new Error("A context snapshot is required to resume this run.");
     contextsByRunId.set(runId, context);
+    if (resumeOptions.draftContinuation === undefined) draftContinuations.delete(runId);
+    else draftContinuations.set(runId, resumeOptions.draftContinuation);
     if (
       legacyCriticRecovery &&
       (context.id !== snapshot.contextSnapshotId || context.workspaceId !== snapshot.workspaceId)
@@ -2942,7 +2966,14 @@ export function createOrchestrationEngine(
     const resumed =
       legacyCriticRecovery || resumeOptions.budget === undefined
         ? retaken
-        : { ...retaken, budget: validateBudget(resumeOptions.budget), updatedAt: clock() };
+        : {
+            ...retaken,
+            budget: withDraftContinuation(
+              validateBudget(resumeOptions.budget),
+              retaken.draftContinuation,
+            ),
+            updatedAt: clock(),
+          };
     const active = legacyCriticRecovery
       ? { ...resumed, state: "provider-error" as const, currentStep: "critic" as const }
       : resumed.state === "paused"
@@ -3465,6 +3496,11 @@ export * from "./career-interview-conversation.js";
 export * from "./career-interview-method.js";
 export { notBefore, notBeforeWithinClockStep } from "./causal-timestamp.js";
 export * from "./consensus-stop.js";
+export {
+  budgetBeforeContinuation,
+  type DraftContinuation,
+  type DraftContinuationOffer,
+} from "./draft-continuation.js";
 export { shownRunState, stoppedWithoutDraft } from "./draftless-stop.js";
 export * from "./duration-accounting.js";
 export * from "./failed-provider-call.js";
