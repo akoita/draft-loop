@@ -17,6 +17,19 @@ export const findingsReportVersion = 1;
 
 const modelSchema = z.strictObject({ company: z.string(), modelId: z.string() });
 
+/**
+ * What became of a finding in the next round (#4178): raised again; not raised again while its
+ * text changed or left, or stands word for word; or not raised again with no certain text to
+ * compare. Only a changed text can be a correction.
+ */
+export const findingFollowUps = [
+  "raised-again",
+  "text-changed",
+  "text-unchanged",
+  "not-raised",
+] as const;
+export type FindingFollowUp = (typeof findingFollowUps)[number];
+
 export const findingsReportFindingSchema = z.strictObject({
   round: z.number().int().nonnegative(),
   id: z.string(),
@@ -30,6 +43,8 @@ export const findingsReportFindingSchema = z.strictObject({
   claimId: z.string().optional(),
   /** How the finding relates to the round before: `new`, or `carried` when the same code and target were found there. */
   change: z.enum(["new", "carried"]),
+  /** What the next reviewed round did with it; absent in the latest one and in older reports. */
+  followUp: z.enum(findingFollowUps).optional(),
 });
 
 export const findingsReportEvidenceSchema = z.strictObject({
@@ -55,8 +70,10 @@ export const findingsReportRoundSchema = z.strictObject({
   state: z.string(),
   findings: z.number().int().nonnegative(),
   blocking: z.number().int().nonnegative(),
-  /** Findings of the round before that this round no longer reports. */
+  /** Findings of the round before that this round no longer reports, corrected or not. */
   gone: z.number().int().nonnegative(),
+  /** Those among them whose text did not change, so nothing shows a correction (#4178). */
+  goneTextUnchanged: z.number().int().nonnegative().optional(),
 });
 
 /**

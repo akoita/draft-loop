@@ -246,7 +246,7 @@ describe("findings report", () => {
   it("renders CSV that a spreadsheet cannot run as a formula", () => {
     const csv = findingsReportCsv(report).split("\r\n");
     expect(csv[0]).toBe(
-      "round,severity,category,code,decision,change,requirementId,sectionId,claimId,message,id",
+      "round,severity,category,code,decision,change,requirementId,sectionId,claimId,message,id,followUp",
     );
     expect(csv).toHaveLength(6);
     expect(csv[4]).toContain("'=SUM(A1) reads weak");

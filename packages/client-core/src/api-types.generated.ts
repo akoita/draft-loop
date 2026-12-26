@@ -1238,6 +1238,7 @@ export interface ApiSchemas {
       readonly findings: number;
       readonly blocking: number;
       readonly gone: number;
+      readonly goneTextUnchanged?: number;
     })[];
     readonly findings: readonly ({
       readonly round: number;
@@ -1251,6 +1252,7 @@ export interface ApiSchemas {
       readonly sectionId?: string;
       readonly claimId?: string;
       readonly change: "new" | "carried";
+      readonly followUp?: "raised-again" | "text-changed" | "text-unchanged" | "not-raised";
     })[];
     readonly cvSelection?: {
       readonly status: "selected";
