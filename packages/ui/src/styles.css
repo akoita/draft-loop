@@ -4535,8 +4535,16 @@ input[type="text"].workspace-title-input {
   background: var(--surface-inset);
 }
 
+.override-suggestion {
+  height: auto;
+  margin-top: var(--space-2);
+  padding-block: var(--space-1);
+  white-space: normal;
+}
+
 .override-editor-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-2);
   margin-top: var(--space-3);
@@ -4551,6 +4559,12 @@ input[type="text"].workspace-title-input {
 
 .set-aside-summary p {
   margin: 0;
+}
+
+.set-aside-clear {
+  margin: 0 0 var(--space-2);
+  color: var(--teal-bright);
+  font-weight: 700;
 }
 
 .set-aside-heading {

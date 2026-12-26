@@ -25,7 +25,7 @@ import {
   approvalReadinessNextStep,
   decidedBlockingFindings,
 } from "./approval-readiness-next-step.js";
-import { approvalSetAside } from "./approval-set-aside-model.js";
+import { approvalSetAside, draftChangedByPerson } from "./approval-set-aside-model.js";
 import { AutopilotToggle } from "./autopilot-toggle.js";
 import { BrandMark } from "./brand-mark.js";
 import { CompareSplitHandle, useCompareSplit } from "./compare-split.js";
@@ -75,6 +75,7 @@ import {
   FindingDecisionState,
   otherUndecidedBlocking,
   recordedDecisionLabels,
+  SELF_CORRECTED_REASON,
   waitingFindingStatus,
 } from "./finding-decision-state.js";
 import { findingProgressLine } from "./finding-progress.js";
@@ -1190,8 +1191,8 @@ export function ReviewWorkspace({
   // A draft that is not ready shows the "left out" findings it sets aside before it approves
   // (#3389). When the final checks fail only on those, the decisions are the override (#3762).
   const setAside = useMemo(
-    () => approvalSetAside(approvalReadiness, state.findings, state.artifact.claims),
-    [approvalReadiness, state.findings, state.artifact.claims],
+    () => approvalSetAside(approvalReadiness, state.findings, state.artifact),
+    [approvalReadiness, state.findings, state.artifact],
   );
   const setAsideOverride = setAsideReadinessOverride(approvalReadiness, setAside);
   const settledOverride = knownGapOverride ?? setAsideOverride;
@@ -1982,8 +1983,13 @@ export function ReviewWorkspace({
   const checksBlocker = footerBlocker(state, approvalReadiness, verdict, editNote !== null);
   // Findings the person set aside are the only failing checks, so the footer says approve (#3762).
   const gateBlocker =
-    setAsideOverride !== null && checksBlocker.kind === "final-checks"
-      ? { kind: "ready" as const, text: SET_ASIDE_SETTLED_BLOCKER(), tone: "safe" as const }
+    setAsideOverride !== null &&
+    (checksBlocker.kind === "final-checks" || checksBlocker.kind === "edited-checks")
+      ? {
+          kind: "ready" as const,
+          text: SET_ASIDE_SETTLED_BLOCKER(setAside?.draftEdited === true),
+          tone: "safe" as const,
+        }
       : checksBlocker;
   const openFindings = (): void => {
     const queue = findingQueueRef.current;
@@ -3456,7 +3462,7 @@ export function ReviewWorkspace({
         ) : knownGapOverride !== null && state.approval !== "approved" ? (
           <p className="warning-copy">{t`The final CV checks fail only on the gaps you marked as known. Approving records your reasons as the override.`}</p>
         ) : setAsideOverride !== null && state.approval !== "approved" ? (
-          <p className="warning-copy">{t`The final CV checks fail only on the left-out content you set aside. Approving records your decisions as the override.`}</p>
+          <p className="warning-copy">{t`The final CV checks fail only on findings you set aside. Approving records your decisions as the override.`}</p>
         ) : approvalReadiness?.applicationReady === false &&
           editNote !== null &&
           state.approval !== "approved" ? (
@@ -4823,6 +4829,22 @@ export function ReviewWorkspace({
                                     aria-label={t`Override rationale for ${finding.code}`}
                                   />
                                 </label>
+                                {rationale.trim() === "" && draftChangedByPerson(state.artifact) ? (
+                                  <button
+                                    className="button button-quiet override-suggestion"
+                                    type="button"
+                                    disabled={findingDecisionsLocked}
+                                    onClick={() => {
+                                      setOverrideReasons((current) => ({
+                                        ...current,
+                                        [finding.id]: SELF_CORRECTED_REASON(),
+                                      }));
+                                      overrideInputRefs.current.get(finding.id)?.focus();
+                                    }}
+                                  >
+                                    {t`Use “${SELF_CORRECTED_REASON()}”`}
+                                  </button>
+                                ) : null}
                                 <div className="override-editor-actions">
                                   <button
                                     className="button button-quiet"

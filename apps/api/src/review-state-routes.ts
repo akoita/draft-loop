@@ -212,12 +212,16 @@ function reviewedBrief(application: ApplicationView | undefined): OpportunityBri
   return { briefId: newest.briefId, version: newest.latestVersion };
 }
 
-/** The person's decisions and edits as the run recorded them; the hosted run keeps no rationale. */
+/** The person's decisions and edits as the run recorded them, with the reasons they typed. */
 function recordedDecisions(review: RunReview | undefined, workspaceName: string): ReviewDecisions {
   const decisions: Record<string, ReviewDecisions["decisions"][string]> = {};
+  const rationales: Record<string, string> = {};
   const edits: Record<string, string> = {};
   const additions: NonNullable<ReviewDecisions["additions"]>[number][] = [];
-  for (const finding of review?.findings ?? []) decisions[finding.id] = finding.decision;
+  for (const { id, decision, rationale } of review?.findings ?? []) {
+    decisions[id] = decision;
+    if (rationale !== undefined) rationales[id] = rationale;
+  }
   for (const section of review?.draft?.sections ?? []) {
     for (const block of section.blocks) {
       if (block.added?.afterBlockId !== undefined)
@@ -231,7 +235,7 @@ function recordedDecisions(review: RunReview | undefined, workspaceName: string)
       else if (block.edited) edits[block.id] = block.text;
     }
   }
-  return { decisions, rationales: {}, edits, additions, history: [], workspaceName };
+  return { decisions, rationales, edits, additions, history: [], workspaceName };
 }
 
 /**

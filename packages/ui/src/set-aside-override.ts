@@ -12,11 +12,13 @@ const findingEchoBlockers: ReadonlySet<ApprovalReadinessBlockerCode> = new Set([
 ]);
 
 /** The reason recorded for a finding set aside without one. */
-export const SET_ASIDE_RATIONALE = () => t`Left-out content set aside in review`;
+export const SET_ASIDE_RATIONALE = () => t`Finding set aside in review`;
 
 /** The footer's line once the set-aside findings are the only failing checks. */
-export const SET_ASIDE_SETTLED_BLOCKER = () =>
-  t`Ready to approve: the final checks fail only on the left-out content you set aside`;
+export const SET_ASIDE_SETTLED_BLOCKER = (draftEdited: boolean) =>
+  draftEdited
+    ? t`Ready to approve: approving checks your edits again`
+    : t`Ready to approve: the final checks fail only on findings you set aside`;
 
 /** The longest readiness override reason the approve action carries. */
 const MAXIMUM_OVERRIDE_RATIONALE_LENGTH = 500;
@@ -44,8 +46,7 @@ export function setAsideReadinessOverride(
     ...new Set(setAside.findings.map((finding) => finding.reason ?? SET_ASIDE_RATIONALE())),
   ].join("; ");
   const count = setAside.findings.length;
-  const rationale =
-    count === 1 ? reasons : t`${count} left-out findings set aside in review: ${reasons}`;
+  const rationale = count === 1 ? reasons : t`${count} findings set aside in review: ${reasons}`;
   return rationale.length <= MAXIMUM_OVERRIDE_RATIONALE_LENGTH
     ? rationale
     : `${rationale.slice(0, MAXIMUM_OVERRIDE_RATIONALE_LENGTH - 1)}…`;

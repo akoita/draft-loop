@@ -25,13 +25,15 @@ function leftOut(id: string, overrides: Partial<ReviewFinding> = {}): ReviewFind
   };
 }
 
+const draft = { claims: [], sections: [] };
+
 const echo = {
   applicationReady: false,
   blockers: [{ code: "report-error" }, { code: "disputed-dimension", dimension: "relevance" }],
 } as const;
 
 const override = (findings: readonly ReviewFinding[], readiness: typeof echo | null = echo) =>
-  setAsideReadinessOverride(readiness, approvalSetAside(readiness, findings, []));
+  setAsideReadinessOverride(readiness, approvalSetAside(readiness, findings, draft));
 
 describe("the override a set-aside finding records (#3762)", () => {
   it("turns the decisions into the readiness override", () => {
@@ -42,9 +44,7 @@ describe("the override a set-aside finding records (#3762)", () => {
         leftOut("b", { decision: "overridden", rationale: "Already in the summary." }),
         leftOut("warning", { severity: "warning", decision: "pending" }),
       ]),
-    ).toBe(
-      `2 left-out findings set aside in review: ${SET_ASIDE_RATIONALE()}; Already in the summary.`,
-    );
+    ).toBe(`2 findings set aside in review: ${SET_ASIDE_RATIONALE()}; Already in the summary.`);
     const long = override([leftOut("a", { rationale: "x".repeat(600) })]);
     expect(long).toHaveLength(500);
     expect(long?.endsWith("…")).toBe(true);
@@ -55,7 +55,7 @@ describe("the override a set-aside finding records (#3762)", () => {
       applicationReady: false,
       blockers: [...echo.blockers, { code: "deterministic-error", check: "missing-cv-header" }],
     } as const;
-    const setAside = approvalSetAside(mixed, [leftOut("a")], []);
+    const setAside = approvalSetAside(mixed, [leftOut("a")], draft);
     expect(setAsideReadinessOverride(mixed, setAside)).toBeNull();
     expect(
       setAsideReadinessOverride(
@@ -80,7 +80,7 @@ describe("the override a set-aside finding records (#3762)", () => {
     expect(
       setAsideReadinessOverride(
         { applicationReady: true, blockers: [] },
-        approvalSetAside(echo, [leftOut("a")], []),
+        approvalSetAside(echo, [leftOut("a")], draft),
       ),
     ).toBeNull();
   });
@@ -114,10 +114,29 @@ describe("approving after setting a left-out finding aside (#3762)", () => {
     const html = render(screenState([leftOut("a")]));
 
     expect(html).toContain("Approving records your decisions as the override.");
-    expect(html).toContain("Ready to approve: the final checks fail only on the left-out content");
+    expect(html).toContain(
+      "Ready to approve: the final checks fail only on findings you set aside",
+    );
     expect(html).toMatch(/>Next: approve</u);
     expect(html).not.toContain("Final CV checks block approval");
     expect(html).not.toContain("Approve with override");
+    expect(html).toMatch(/title="Approve artifact \(Alt\+A\)"(?! disabled)/u);
+  });
+
+  it("reads as ready with the person's own edits, which approval checks again", () => {
+    const state = screenState([leftOut("a", { decision: "overridden", rationale: "Added it." })]);
+    const html = render({
+      ...state,
+      artifact: {
+        ...state.artifact,
+        sections: state.artifact.sections.map((section) => ({
+          ...section,
+          blocks: section.blocks.map((block) => ({ ...block, edited: true })),
+        })),
+      },
+    });
+    expect(html).toContain("Ready to approve: approving checks your edits again");
+    expect(html).not.toContain("a readiness report finding blocks");
     expect(html).toMatch(/title="Approve artifact \(Alt\+A\)"(?! disabled)/u);
   });
 

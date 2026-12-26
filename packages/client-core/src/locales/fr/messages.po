@@ -761,13 +761,13 @@ msgstr "{count, plural, one {Marquer # lacune confirmée comme connue} other {Ma
 msgid "{count, plural, one {Show # fact about the employer} other {Show # facts about the employer}}"
 msgstr "{count, plural, one {Afficher # fait sur l’employeur} other {Afficher # faits sur l’employeur}}"
 
-#: packages/ui/src/approval-set-aside.tsx
-msgid "{count, plural, one {This draft is not ready, and # blocking finding about left-out content was set aside:} other {This draft is not ready, and # blocking findings about left-out content were set aside:}}"
-msgstr "{count, plural, one {Ce brouillon n’est pas prêt, et # constat bloquant sur un contenu laissé de côté a été écarté :} other {Ce brouillon n’est pas prêt, et # constats bloquants sur des contenus laissés de côté ont été écartés :}}"
-
 #: packages/ui/src/job-ad-instructions-notice.tsx
 msgid "{count, plural, one {This job ad has # instruction written for AI tools} other {This job ad has # instructions written for AI tools}}"
 msgstr "{count, plural, one {Cette offre contient # consigne écrite pour les outils d'IA} other {Cette offre contient # consignes écrites pour les outils d'IA}}"
+
+#: packages/ui/src/approval-set-aside.tsx
+msgid "{count, plural, one {You set aside # finding about content missing from the version the reviewer checked:} other {You set aside # findings about content missing from the version the reviewer checked:}}"
+msgstr "{count, plural, one {Vous avez écarté # constat sur un contenu absent de la version vérifiée par le relecteur :} other {Vous avez écarté # constats sur des contenus absents de la version vérifiée par le relecteur :}}"
 
 #: packages/ui/src/pasted-evidence-form.tsx
 msgid "{count} / {limit}"
@@ -778,8 +778,8 @@ msgid "{count} days from today"
 msgstr "{count} jours à partir d’aujourd’hui"
 
 #: packages/ui/src/set-aside-override.ts
-msgid "{count} left-out findings set aside in review: {reasons}"
-msgstr "{count} constats sur des contenus laissés de côté écartés en relecture : {reasons}"
+msgid "{count} findings set aside in review: {reasons}"
+msgstr "{count} constats écartés en relecture : {reasons}"
 
 #: apps/web/src/operator.tsx
 #: packages/ui/src/profile-freshness.ts
@@ -2197,6 +2197,10 @@ msgstr "Approuver le document (Alt+A)"
 msgid "Approve as career evidence"
 msgstr "Approuver comme élément de parcours"
 
+#: packages/ui/src/approval-set-aside.tsx
+msgid "Approve as it is"
+msgstr "Approuver tel quel"
+
 #: packages/ui/src/review-footer.tsx
 msgid "Approve past final CV checks"
 msgstr "Approuver malgré les vérifications"
@@ -2205,6 +2209,10 @@ msgstr "Approuver malgré les vérifications"
 msgid "Approve with a reason"
 msgstr "Approuver avec une raison"
 
+#: packages/ui/src/approval-set-aside.tsx
+msgid "Approve with my edits"
+msgstr "Approuver avec mes modifications"
+
 #: packages/ui/src/review-footer.tsx
 msgid "Approve with override"
 msgstr "Approuver avec dérogation"
@@ -2212,10 +2220,6 @@ msgstr "Approuver avec dérogation"
 #: packages/ui/src/review-footer.tsx
 msgid "Approve with override…"
 msgstr "Approuver avec dérogation…"
-
-#: packages/ui/src/approval-set-aside.tsx
-msgid "Approve without this content"
-msgstr "Approuver sans ce contenu"
 
 #: packages/client-core/src/application-list-model.ts
 msgid "Approved"
@@ -4824,6 +4828,10 @@ msgstr "décision sur le constat"
 msgid "Finding filters"
 msgstr "Filtres des constats"
 
+#: packages/ui/src/set-aside-override.ts
+msgid "Finding set aside in review"
+msgstr "Constat écarté en relecture"
+
 #: packages/ui/src/review.tsx
 msgid "Findings"
 msgstr "Constats"
@@ -5508,6 +5516,10 @@ msgstr "Je ne peux pas répondre moi-même pour l’instant, et aucune section d
 msgid "I can't answer that myself right now. These guide sections match your question:"
 msgstr "Je ne peux pas répondre moi-même pour l’instant. Ces sections du guide correspondent à votre question :"
 
+#: packages/ui/src/finding-decision-state.tsx
+msgid "I corrected this in the CV myself"
+msgstr "J’ai corrigé ce point moi-même dans le CV"
+
 #: packages/ui/src/career-interview-panel.tsx
 msgid "I don't remember"
 msgstr "Je ne me souviens pas"
@@ -6129,10 +6141,6 @@ msgstr "Retiré de la lettre"
 #: packages/ui/src/run-cv-selection-view.tsx
 msgid "Left out ({count})"
 msgstr "Écartées ({count})"
-
-#: packages/ui/src/set-aside-override.ts
-msgid "Left-out content set aside in review"
-msgstr "Contenu laissé de côté écarté en relecture"
 
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Legacy evidence takes one URL at a time"
@@ -7705,6 +7713,10 @@ msgstr "Notes des agents"
 msgid "Notes to write from, not sentences to copy. Prepared by {0} on {1}."
 msgstr "Des notes pour écrire, pas des phrases à copier. Préparé par {0} le {1}."
 
+#: packages/ui/src/approval-set-aside.tsx
+msgid "Nothing blocks approval."
+msgstr "Rien ne bloque l’approbation."
+
 #: packages/ui/src/finding-decision-state.tsx
 msgid "Nothing changes in your CV until you request a revision. The finding stays here and blocks approval until a revision fixes it."
 msgstr "Rien ne change dans votre CV tant que vous n’avez pas demandé de révision. Le constat reste ici et bloque l’approbation tant qu’une révision ne l’a pas corrigé."
@@ -9011,8 +9023,12 @@ msgid "Ready for your next job"
 msgstr "Prêt pour votre prochaine offre"
 
 #: packages/ui/src/set-aside-override.ts
-msgid "Ready to approve: the final checks fail only on the left-out content you set aside"
-msgstr "Prêt à approuver : les vérifications finales n’échouent que sur les contenus laissés de côté que vous avez écartés"
+msgid "Ready to approve: approving checks your edits again"
+msgstr "Prêt à approuver : l’approbation revérifie vos modifications"
+
+#: packages/ui/src/set-aside-override.ts
+msgid "Ready to approve: the final checks fail only on findings you set aside"
+msgstr "Prêt à approuver : les vérifications finales n’échouent que sur des constats que vous avez écartés"
 
 #: packages/ui/src/review-footer.tsx
 #: packages/ui/src/send-verdict.ts
@@ -9294,10 +9310,6 @@ msgstr "Rejeté"
 #: packages/ui/src/profile-fact-suggestions.tsx
 msgid "Rejected. Redakloop will not suggest that change again."
 msgstr "Refusée. Redakloop ne suggérera plus cette modification."
-
-#: packages/ui/src/approval-set-aside.tsx
-msgid "Rejecting a finding is your call, and a finding can be wrong. If you approve, the draft is recorded as approved without this content and can be exported as it is."
-msgstr "Rejeter un constat est votre décision, et un constat peut être erroné. Si vous approuvez, le brouillon est enregistré comme approuvé sans ce contenu et peut être exporté tel quel."
 
 #: apps/web/src/screening.tsx
 msgid "Release"
@@ -11917,6 +11929,10 @@ msgstr "Les réglages de modèles actuels sont indisponibles."
 msgid "The CV and the reviewer's findings"
 msgstr "Le CV et les constats du relecteur"
 
+#: packages/ui/src/approval-set-aside.tsx
+msgid "The CV has not changed since that check. If you approve, it is recorded as approved as it is, with your decisions, and can be exported."
+msgstr "Le CV n’a pas changé depuis cette vérification. Si vous approuvez, il est enregistré comme approuvé tel quel, avec vos décisions, et peut être exporté."
+
 #: packages/ui/src/next-step.ts
 msgid "The CV is approved. Pick a template and export it."
 msgstr "Le CV est approuvé. Choisissez un modèle et exportez-le."
@@ -12018,12 +12034,12 @@ msgid "The file is larger than 10 MB."
 msgstr "Le fichier dépasse 10 Mo."
 
 #: packages/ui/src/review.tsx
-msgid "The final CV checks fail only on the gaps you marked as known. Approving records your reasons as the override."
-msgstr "Les vérifications finales du CV n’échouent que sur les lacunes que vous avez marquées comme connues. Approuver enregistre vos motifs comme dérogation."
+msgid "The final CV checks fail only on findings you set aside. Approving records your decisions as the override."
+msgstr "Les vérifications finales du CV n’échouent que sur des constats que vous avez écartés. Approuver enregistre vos décisions comme dérogation."
 
 #: packages/ui/src/review.tsx
-msgid "The final CV checks fail only on the left-out content you set aside. Approving records your decisions as the override."
-msgstr "Les vérifications finales du CV n’échouent que sur les contenus laissés de côté que vous avez écartés. Approuver enregistre vos décisions comme dérogation."
+msgid "The final CV checks fail only on the gaps you marked as known. Approving records your reasons as the override."
+msgstr "Les vérifications finales du CV n’échouent que sur les lacunes que vous avez marquées comme connues. Approuver enregistre vos motifs comme dérogation."
 
 #: packages/ui/src/app.tsx
 msgid "The finding decisions could not be completed."
@@ -13659,6 +13675,11 @@ msgstr "Usage : {0}"
 msgid "Use “"
 msgstr "Utiliser « "
 
+#. placeholder {0}: SELF_CORRECTED_REASON()
+#: packages/ui/src/review.tsx
+msgid "Use “{0}”"
+msgstr "Utiliser « {0} »"
+
 #: packages/ui/src/run-draft-choice.tsx
 msgid "Use {label}'s draft"
 msgstr "Utiliser l’ébauche de {label}"
@@ -14553,6 +14574,10 @@ msgstr "Vous avez modifié {pending} faits dans ce CV. Les enregistrer dans votr
 #: packages/ui/src/profile-fact-suggestions.tsx
 msgid "You changed 1 fact in this CV. Save it to your profile?"
 msgstr "Vous avez modifié 1 fait dans ce CV. L’enregistrer dans votre profil ?"
+
+#: packages/ui/src/approval-set-aside.tsx
+msgid "You changed the CV after that check, so it may already include this. If you approve, your edits are checked again and your decisions are recorded with your version."
+msgstr "Vous avez modifié le CV après cette vérification : il contient peut-être déjà ce contenu. Si vous approuvez, vos modifications sont vérifiées à nouveau et vos décisions sont enregistrées avec votre version."
 
 #: packages/ui/src/career-interview-model.ts
 msgid "You chose to talk about: {title}"

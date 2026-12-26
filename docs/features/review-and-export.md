@@ -58,7 +58,9 @@ with you here.
    pause, resume or stop a run. When the draft is not ready and you rejected
    or overrode a blocking finding about left-out content, approving first
    lists each such finding with your decision and reason. Select **Approve
-   without this content** to go ahead, or **Back to review**. When those
+   as it is** to go ahead, or **Back to review**. If you changed the draft
+   yourself, the button reads **Approve with my edits**, and the override field
+   offers a ready-made reason. When those
    findings are the only blocking ones and the only failing final checks
    repeat them, that step is the whole approval: your decisions are recorded
    as the override, and no second reason is asked.

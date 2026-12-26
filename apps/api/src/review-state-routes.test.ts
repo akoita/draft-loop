@@ -152,6 +152,7 @@ const review = {
       severity: "warning",
       message: "The claim needs a dated source.",
       decision: "accepted",
+      rationale: "Added the date by hand.",
     },
   ],
   independentReview: {
@@ -400,6 +401,7 @@ describe("review state", () => {
         {
           id: findingId,
           decision: "accepted",
+          rationale: "Added the date by hand.",
           requirement: { id: "typescript-services", text: "Build TypeScript services" },
         },
       ],
