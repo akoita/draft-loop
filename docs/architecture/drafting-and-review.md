@@ -1854,12 +1854,14 @@ The layout reads structure from the blocks without editing their text:
   profile address (`header-lines.ts`, #1931).
 - **Role headers.** In Experience and Projects, a paragraph directly followed by
   bullets, or with a `|` segment and followed by a plain paragraph, is a role
-  header (`role-header.ts`). It is bold with extra space before it, except under
+  header (`role-header.ts`). So is a line that ends with its dates and has a
+  project's header under it. A header is bold with extra space before it, except under
   a section heading. A trailing month-year or year range is right-aligned on the
   same line, and a line too long to share its row with the dates falls back to
   plain bold.
 - **Context lines.** A plain paragraph directly after a role header is a context
-  line and stays regular.
+  line and stays regular. After a header with a `|` segment, so is every further
+  paragraph that ends as a sentence.
 - **Labels.** A paragraph or bullet opening with a short `Label:` and a space (at
   most five words and 40 characters, with a letter, not a URL scheme or a time)
   draws the label bold.
@@ -1885,11 +1887,11 @@ bullet marker, role header colour and context-line style, and an optional
 accent colour. Every value is bounded,
 and enums accept only what the renderer draws.
 
-| Template  | Profile             | Notes                                                                                                                                                                                                                  |
-| --------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Template  | Profile             | Notes                                                                                                                                                           |
+| --------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `modern`  | `standard-two-page` | The export default. Left-aligned name, uppercase headings and dated role headers in a teal accent, left-aligned text, light dashes for bullets, 9 to 10 pt body |
-| `classic` | `standard-two-page` | The renderer's fallback when no template is named                                                                                                                                                                      |
-| `compact` | `compact-one-page`  | Chosen by default for a one-page run                                                                                                                                                                                   |
+| `classic` | `standard-two-page` | The renderer's fallback when no template is named                                                                                                               |
+| `compact` | `compact-one-page`  | Chosen by default for a one-page run                                                                                                                            |
 
 `profileFromTemplate` (`templates.ts`) derives the profile all formats share.
 Settings a template does not carry (font names, wrapping caps, preview spacing,

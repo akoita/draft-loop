@@ -126,6 +126,13 @@ describe("role header splitting", () => {
     expect(splitRoleHeader("Employer | 2016 – 2019")?.left).toBe("Employer");
   });
 
+  it("does not take a sentence after the place for part of the dates", () => {
+    expect(isDateRange("June 2018 to December 2019, Paris")).toBe(true);
+    expect(
+      isDateRange("June 2018 to December 2019, Paris. Independent study of distributed ledgers."),
+    ).toBe(false);
+  });
+
   it("does not split when the last segment is not a date range", () => {
     expect(splitRoleHeader("Employer | Title")).toBeNull();
     expect(splitRoleHeader("Employer | Title | Paris")).toBeNull();
@@ -198,6 +205,59 @@ describe("role header blocks", () => {
       standard,
     );
     expect(summaryOnly.map((block) => block.kind)).toEqual(["heading", "paragraph"]);
+  });
+
+  const projectsUnderRole = (second: string): DraftArtifact => ({
+    ...cvWithRole("x"),
+    sections: [
+      sectionOf("experience", "experience", 0, [
+        { type: "paragraph", text: "Independent | Systems R&D | June 2024 to present, Paris" },
+        { type: "paragraph", text: "Northwind Player | streaming application" },
+        { type: "paragraph", text: "Streaming application for listeners." },
+        { type: "paragraph", text: second },
+        { type: "bullet", text: "Delivered the first milestone." },
+      ]),
+    ],
+  });
+
+  it("marks a dated heading above a project, and every sentence under a header as context", () => {
+    const cv = projectsUnderRole("The first screens ask for no account.");
+    const [, dated, project, first, second] = layoutBlocks(cv, standard);
+    expect([dated, project].map((block) => block?.kind)).toEqual(["role", "role"]);
+    expect([first, second].map((block) => [block?.kind, block?.context])).toEqual([
+      ["paragraph", true],
+      ["paragraph", true],
+    ]);
+    const { report, rendered } = qaPasses(cv, "pdf");
+    expect(report.passed).toBe(true);
+    const runs = pdfRuns(rendered.content);
+    const fontOf = (text: string) => runs.find((run) => run.text.includes(text))?.font;
+    expect(fontOf("Independent")).toBe("F3");
+    expect(fontOf("The first screens")).toBe("F1");
+    expect(qaPasses(cv, "docx").report.passed).toBe(true);
+  });
+
+  it("still reads a short title directly above bullets as a header", () => {
+    const blocks = layoutBlocks(projectsUnderRole("Northwind Catalogue"), standard);
+    expect(blocks[4]?.kind).toBe("role");
+  });
+
+  it("leaves a list of dated one-line roles as it was", () => {
+    const line = (year: number) => `Example Employer | Engineer | ${year} to ${year + 1}`;
+    const cv: DraftArtifact = {
+      ...cvWithRole("x"),
+      sections: [
+        sectionOf("experience", "experience", 0, [
+          { type: "paragraph", text: line(2012) },
+          { type: "paragraph", text: line(2010) },
+        ]),
+      ],
+    };
+    expect(layoutBlocks(cv, standard).map((block) => block.kind)).toEqual([
+      "heading",
+      "paragraph",
+      "paragraph",
+    ]);
   });
 
   it("adds space before a role except directly under a section heading", () => {

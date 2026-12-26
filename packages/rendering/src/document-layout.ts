@@ -13,6 +13,7 @@ import {
 } from "./inline-label.js";
 import { embeddedPdfFonts, embeddedTextUnits, type PdfFontFamily } from "./pdf-fonts.js";
 import {
+  isRoleContextLine,
   isRoleHeaderBlock,
   layoutRoleHeader,
   type RoleHeaderLines,
@@ -41,6 +42,8 @@ export interface LayoutBlock {
   readonly items?: readonly string[];
   /** A block of a letter or an answer: only the renderer's own labels are bold, bullets stay left. */
   readonly prose?: true;
+  /** A paragraph of the context under a role header, which some templates slant. */
+  readonly context?: true;
 }
 
 /** The page measurements the layout and the length estimate need; a subset of a layout profile. */
@@ -134,6 +137,7 @@ export function layoutSectionBlocks(
       kind,
       text: block.text,
       ...(isProseSection(section.kind) ? { prose: true } : {}),
+      ...(isRoleContextLine(section.kind, section.blocks, index) ? { context: true } : {}),
     });
     index += 1;
   }

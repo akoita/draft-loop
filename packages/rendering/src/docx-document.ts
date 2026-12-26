@@ -146,7 +146,7 @@ const proseAlign = (block: LayoutBlock): string =>
   block.prose === true ? `<w:jc w:val="left"/>` : "";
 
 /**
- * What a dash template adds to a plain paragraph: the line under a role header stays with the
+ * What a dash template adds to a plain paragraph: the lines under a role header stay with the
  * bullets after it, and a paragraph after a run of bullets gets space before it.
  */
 function dashParagraphProperties(
@@ -157,7 +157,7 @@ function dashParagraphProperties(
   const metrics = layoutMetrics(profile);
   if (metrics.bulletMarker !== "dash" || block.kind !== "paragraph") return "";
   const before = twips(listSpaceBeforePt(block, previous, metrics));
-  return `${previous?.kind === "role" ? "<w:keepNext/>" : ""}${before === 0 ? "" : `<w:spacing w:before="${before}"/>`}`;
+  return `${block.context === true ? "<w:keepNext/>" : ""}${before === 0 ? "" : `<w:spacing w:before="${before}"/>`}`;
 }
 
 function blockParagraph(
@@ -166,8 +166,7 @@ function blockParagraph(
   look: DocxLook,
   previous: LayoutBlock | undefined,
 ): string {
-  // The paragraph right under a role header is its context line (as `isRoleContextLine` decides).
-  const context = look.italicContext && block.kind === "paragraph" && previous?.kind === "role";
+  const context = look.italicContext && block.context === true;
   const extra = dashParagraphProperties(block, profile, previous);
   const labelled = labelledLayout(block, profile);
   if (labelled !== null) {
