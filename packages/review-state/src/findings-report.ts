@@ -92,6 +92,22 @@ function coverageRows(input: FindingsReportInput): FindingsReportCoverage[] {
   });
 }
 
+/** Requirements and responsibilities counted apart: relevance is scored on the first (#4170). */
+function coverageCounts(
+  rows: readonly FindingsReportCoverage[],
+): FindingsReport["summary"]["coverage"] {
+  if (rows.every(({ status }) => status === undefined)) return undefined;
+  const tally = (kept: readonly FindingsReportCoverage[]) => ({
+    covered: kept.filter(({ status }) => status === "covered").length,
+    total: kept.length,
+  });
+  const responsibilities = rows.filter(({ kind }) => kind === "responsibility");
+  return {
+    requirements: tally(rows.filter(({ kind }) => kind !== "responsibility")),
+    ...(responsibilities.length === 0 ? {} : { responsibilities: tally(responsibilities) }),
+  };
+}
+
 /** The run's selection by reference only (#3544); the ledger keeps the words. */
 function cvSelectionRow(record: RunRecord): FindingsReportCvSelection | undefined {
   const recorded = record.cvSelection;
@@ -160,6 +176,8 @@ export function buildFindingsReport(input: FindingsReportInput): FindingsReport 
       .find((round) => round.findings.length > 0 && round.state !== "passed-over")?.findings ?? [];
   const blocking = latest.filter(isBlocking).length;
   const cvSelection = cvSelectionRow(input.record);
+  const coverage = coverageRows(input);
+  const covered = coverageCounts(coverage);
   return {
     version: findingsReportVersion,
     runId: input.record.runId,
@@ -180,8 +198,9 @@ export function buildFindingsReport(input: FindingsReportInput): FindingsReport 
       open: latest.filter(({ decision }) => decision === "pending").length,
       decisions: count(latest.map(({ decision }) => decision)),
       categories: count(latest.map(({ category }) => category)),
+      ...(covered === undefined ? {} : { coverage: covered }),
     },
-    coverage: coverageRows(input),
+    coverage,
     rounds: roundRows,
     findings,
     ...(cvSelection === undefined ? {} : { cvSelection }),
@@ -256,6 +275,18 @@ function evidenceText(row: FindingsReportCoverage): string {
     .join("; ");
 }
 
+function coverageCountLines(counts: FindingsReport["summary"]["coverage"]): string[] {
+  if (counts === undefined) return [];
+  const { requirements, responsibilities } = counts;
+  const line = `Requirements covered: ${requirements.covered} of ${requirements.total}.`;
+  return responsibilities === undefined
+    ? [line, ""]
+    : [
+        `${line} Responsibilities covered: ${responsibilities.covered} of ${responsibilities.total}. Relevance is scored on the requirements only.`,
+        "",
+      ];
+}
+
 /** The report as Markdown, to read or paste into a chat. */
 export function findingsReportMarkdown(report: FindingsReport): string {
   const lines: string[] = [];
@@ -294,6 +325,7 @@ export function findingsReportMarkdown(report: FindingsReport): string {
       "",
       "## Coverage",
       "",
+      ...coverageCountLines(summary.coverage),
       "| Requirement | Kind | Status | Evidence |",
       "| --- | --- | --- | --- |",
     );

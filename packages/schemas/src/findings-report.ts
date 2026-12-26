@@ -84,6 +84,11 @@ export const findingsReportCvSelectionSchema = z.discriminatedUnion("status", [
   z.strictObject({ status: z.literal("none"), reason: z.enum(cvSelectionAbsences) }),
 ]);
 
+const coverageCountSchema = z.strictObject({
+  covered: z.number().int().nonnegative(),
+  total: z.number().int().nonnegative(),
+});
+
 export const findingsReportSchema = z.strictObject({
   version: z.literal(findingsReportVersion),
   runId: z.string(),
@@ -102,6 +107,16 @@ export const findingsReportSchema = z.strictObject({
     open: z.number().int().nonnegative(),
     decisions: z.partialRecord(z.enum(runRecordFindingDecisions), z.number().int().nonnegative()),
     categories: z.record(z.string(), z.number().int().nonnegative()),
+    /**
+     * What the current round covers (#4170). Relevance is scored on the requirements alone;
+     * responsibilities are absent when the run checked none. Absent without a coverage judgement.
+     */
+    coverage: z
+      .strictObject({
+        requirements: coverageCountSchema,
+        responsibilities: coverageCountSchema.optional(),
+      })
+      .optional(),
   }),
   coverage: z.array(findingsReportCoverageSchema),
   rounds: z.array(findingsReportRoundSchema),

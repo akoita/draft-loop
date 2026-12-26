@@ -12460,6 +12460,10 @@ msgstr "The project names could not be looked up. Nothing changed. Try again."
 msgid "The provider could not be reached."
 msgstr "The provider could not be reached."
 
+#: packages/ui/src/coverage-kinds.ts
+msgid "The relevance score counts the requirements only. Responsibilities are checked beside them."
+msgstr "The relevance score counts the requirements only. Responsibilities are checked beside them."
+
 #: packages/ui/src/findings-report-download.tsx
 msgid "The report could not be downloaded. Try again in a moment."
 msgstr "The report could not be downloaded. Try again in a moment."

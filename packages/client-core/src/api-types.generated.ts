@@ -1208,6 +1208,16 @@ export interface ApiSchemas {
       readonly open: number;
       readonly decisions: Record<string, never>;
       readonly categories: Record<string, never>;
+      readonly coverage?: {
+        readonly requirements: {
+          readonly covered: number;
+          readonly total: number;
+        };
+        readonly responsibilities?: {
+          readonly covered: number;
+          readonly total: number;
+        };
+      };
     };
     readonly coverage: readonly ({
       readonly requirementId: string;

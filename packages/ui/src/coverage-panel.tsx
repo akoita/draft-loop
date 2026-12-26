@@ -17,6 +17,7 @@ import {
   coverageStatusLabels,
   type ReviewCoverageView,
 } from "./coverage-contract.js";
+import { relevanceCountsNote } from "./coverage-kinds.js";
 import { COVERAGE_INFORMATION_NOTE } from "./finding-decision-help.js";
 import type { ReviewSection } from "./model.js";
 import { coverageCollapsedSummary, type ReviewWorkPanelProps } from "./review-work-tabs.js";
@@ -89,6 +90,7 @@ export function RequirementCoveragePanel({
 }): JSX.Element {
   const citedBlocks = citedBlocksById(sections);
   const summaryLine = coverageSummaryLine(coverage);
+  const countsNote = relevanceCountsNote(coverage);
   return (
     <section className="panel coverage-panel" aria-label={t`requirement coverage`} {...tabPanel}>
       <div className="section-heading compact">
@@ -115,6 +117,7 @@ export function RequirementCoveragePanel({
           </>
         )}
       </p>
+      {countsNote === null ? null : <p className="coverage-information-note">{countsNote}</p>}
       <div id="coverage-panel-body" hidden={collapsed}>
         <ul className="coverage-list" aria-label={t`Requirement coverage assessments`}>
           {coverage.assessments.map((assessment) => (
