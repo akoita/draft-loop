@@ -7,13 +7,16 @@
 
 /**
  * `evaluate_run` records the critic's verdict when a run reaches review or stops (#3237, #3240):
- * the online evaluation, as scores and codes only.
+ * the online evaluation, as scores and codes only. `call_model` times one model call of a step and
+ * `run_phase` one stretch of local work, each named by `draftloop.phase` (#4128).
  */
 export const runSpanNames = [
   "invoke_workflow",
   "invoke_agent",
   "retrieve_evidence",
   "evaluate_run",
+  "call_model",
+  "run_phase",
 ] as const;
 export type RunSpanName = (typeof runSpanNames)[number];
 
@@ -36,6 +39,7 @@ export const runSpanAttributeNames = [
   "draftloop.failure_stage",
   "draftloop.failure_reason",
   "draftloop.plan_call",
+  "draftloop.phase",
   "draftloop.retrieved_chunks",
   "draftloop.retrieved_sources",
   "draftloop.revision.mode",

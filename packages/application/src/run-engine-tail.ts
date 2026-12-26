@@ -15,6 +15,7 @@ import { createRunCoverageJudgementPlanner } from "./run-coverage-judgement.js";
 import { type RunCvSelectionHookDependencies, runCvSelectionHook } from "./run-cv-selection.js";
 import { runFactUsage } from "./run-fact-usage-snapshot.js";
 import type { RunOptions } from "./run-model-profiles.js";
+import { type RunPhaseTracer, runPhaseTracer } from "./run-phase-spans.js";
 import {
   type RequirementEvidenceGradeHook,
   runRequirementEvidenceGradeHook,
@@ -54,6 +55,7 @@ export function runEngineTail(
   storage: RunCvSelectionHookDependencies["storage"],
   workspaceId: string,
 ): RunEngineTail {
+  const tracer = options.tracer === undefined ? undefined : runPhaseTracer(options.tracer);
   return [
     options.userSessionRunners,
     options.userSessionTimeoutMs,
@@ -61,7 +63,7 @@ export function runEngineTail(
     options.authorProposalCaptureDirectory,
     options.localClaudeCategoryCaptureParent,
     withheld,
-    createRunCoverageJudgementPlanner({ root }),
+    timedCoveragePlanner(createRunCoverageJudgementPlanner({ root }), tracer),
     withEvidenceGrade(
       {
         ...runRecorders(
@@ -69,7 +71,7 @@ export function runEngineTail(
           workspaceId,
           runAuthorInputRecorder(storage, workspaceId, retrieval),
           options.applicationPlan,
-          options.tracer,
+          tracer,
         ),
         recordCallEvidence: runCallEvidenceRecorder(storage, workspaceId, retrieval),
         ...withSelection(selectionHook(retrieval, storage, workspaceId)),
@@ -90,6 +92,15 @@ export function runEngineTail(
       options.criticFallback,
     ),
   ];
+}
+
+/** Finding coverage candidates runs the local model over the draft, so its time is recorded. */
+function timedCoveragePlanner(
+  planner: CoverageJudgementPlanner,
+  tracer: RunPhaseTracer | undefined,
+): CoverageJudgementPlanner {
+  if (tracer === undefined) return planner;
+  return { plan: (input) => tracer.tracePhase("coverage-candidates", () => planner.plan(input)) };
 }
 
 /** The run's CV selection step (#3543) when the setting is on and the run pins a profile. */

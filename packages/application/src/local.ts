@@ -1282,7 +1282,7 @@ function providerAgents(
       userSessionTimeoutMs,
       localClaudeCategoryCaptureParent,
     );
-    return refuseWithheldText(adapter);
+    return refuseWithheldText(recorders?.tracer?.traceCalls(adapter, company, modelId) ?? adapter);
   }
   const promptContext = modelFacingContext(context);
   const author = createRecordedAuthorAgent(context, authorIdentity, {

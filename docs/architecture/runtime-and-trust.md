@@ -414,7 +414,13 @@ nothing.
 | `invoke_agent`      | Each author, critic or revision attempt            | Step, round, attempt, provider, model, tokens, estimated cost, error type, failure stage and reason                                  |
 | `retrieve_evidence` | Retrieval inside an attempt                        | Chunk count, distinct source count                                                                                                   |
 | `evaluate_run`      | A run reaching review, budget exhausted or stopped | The critic's verdict: ready, stop reason, mean readiness, uncovered requirements, error findings, author and critic models, run cost |
+| `call_model`        | Each model call inside an attempt                  | Phase, provider, model, tokens, error type                                                                                           |
+| `run_phase`         | Local work worth timing                            | Phase                                                                                                                                |
 
+- **Calls and phases.** `draftloop.phase` names a call by its output, such as
+  `draft_critique`, and local work by a fixed name, such as
+  `coverage-candidates`. The daily digest reports their durations like a
+  step's.
 - **Failure reason.** A failed attempt also carries the first diagnostic code
   in `draftloop.failure_reason`, such as `max_tokens`, so an output-limit stop
   is told apart from other invalid responses.

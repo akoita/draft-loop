@@ -24,7 +24,7 @@ interface LatencySpan {
 }
 
 /** The most latency rows one digest lists, the busiest first. */
-export const maximumDigestLatencies = 30;
+export const maximumDigestLatencies = 60;
 
 const text = (value: unknown, fallback: string): string =>
   typeof value === "string" && value !== "" ? value : fallback;
@@ -47,7 +47,11 @@ export function digestLatency(spans: readonly LatencySpan[]): DigestLatency[] {
     if (typeof ms !== "number" || !Number.isFinite(ms) || ms < 0) continue;
     if (span.name === "evaluate_run") continue;
     const operation = span.name;
-    const step = text(span.attributes["draftloop.step"], "none");
+    // A model call or a local phase (#4128) is named by its phase, a step attempt by its step.
+    const step = text(
+      span.attributes["draftloop.phase"] ?? span.attributes["draftloop.step"],
+      "none",
+    );
     const model = text(span.attributes["gen_ai.request.model"], "none");
     const key = `${operation}\u0000${step}\u0000${model}`;
     const group = groups.get(key) ?? { operation, step, model, ms: [] };
