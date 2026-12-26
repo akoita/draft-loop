@@ -202,6 +202,7 @@ export const humanOnlyRoutes: readonly string[] = [
   "GET /v1/workspaces/:workspaceId/career-interview/sessions/:sessionId/conflicts",
   "GET /v1/workspaces/:workspaceId/consents",
   "GET /v1/workspaces/:workspaceId/fact-usage",
+  "GET /v1/workspaces/:workspaceId/career-repositories",
   "GET /v1/workspaces/:workspaceId/runs/:runId/share",
   "GET /v1/workspaces/:workspaceId/writing-samples",
   "GET /v1/workspaces/:workspaceId/members",
@@ -283,6 +284,8 @@ export const humanOnlyRoutes: readonly string[] = [
   // The candidate's own corrections to their accomplishment ledger (#3530).
   // The candidate's own check of their ledger for contradictions: it spends their model calls.
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/ledger/contradictions",
+  // Which of their code repositories Redakloop may read is the candidate's own choice (#4200).
+  "POST /v1/workspaces/:workspaceId/career-repositories/search",
   // The candidate's own pass to name their projects: it spends their model calls.
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/project-names",
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/project-names/answers",
@@ -307,6 +310,7 @@ export const humanOnlyRoutes: readonly string[] = [
   "PUT /v1/workspaces/:workspaceId/budget",
   "PUT /v1/workspaces/:workspaceId/name",
   "PUT /v1/workspaces/:workspaceId/fact-usage",
+  "PUT /v1/workspaces/:workspaceId/career-repositories",
   "PUT /v1/workspaces/:workspaceId/runs/:runId/share",
   "PUT /v1/workspaces/:workspaceId/writing-samples",
   "PUT /v1/workspaces/:workspaceId/knowledge-selection",

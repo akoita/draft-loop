@@ -6626,6 +6626,93 @@
           "conflicts"
         ]
       },
+      "CareerRepositoriesInput": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "The main switch. Nothing is read while it is off."
+          },
+          "logins": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The person's GitHub accounts, as their evidence says."
+          },
+          "repositories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 140,
+                  "pattern": "^[A-Za-z0-9-]{1,39}\\/[A-Za-z0-9._-]{1,100}$",
+                  "description": "The repository as owner/name."
+                },
+                "origin": {
+                  "type": "string",
+                  "enum": [
+                    "evidence",
+                    "account",
+                    "person"
+                  ],
+                  "description": "Where it was found: named in the career evidence, in the person's GitHub account, or added by the person."
+                },
+                "yours": {
+                  "type": "boolean",
+                  "description": "Whether its owner is a GitHub account the evidence says is theirs."
+                },
+                "enabled": {
+                  "type": "boolean",
+                  "description": "Whether Redakloop may read it while the main switch is on."
+                },
+                "fork": {
+                  "description": "Whether it is a fork; absent until GitHub was asked.",
+                  "type": "boolean"
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 400
+                },
+                "pushedAt": {
+                  "description": "When it last received a commit.",
+                  "type": "string",
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "name",
+                "origin",
+                "yours",
+                "enabled"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "maximumEnabled": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "How many repositories can be on at once."
+          },
+          "searchedAt": {
+            "description": "When GitHub was last asked for the account's list.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "enabled",
+          "logins",
+          "repositories",
+          "maximumEnabled",
+          "searchedAt"
+        ]
+      },
       "CareerProfileInput": {
         "type": "object",
         "properties": {
@@ -22768,6 +22855,94 @@
         ],
         "additionalProperties": false
       },
+      "CareerRepositories": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "The main switch. Nothing is read while it is off."
+          },
+          "logins": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The person's GitHub accounts, as their evidence says."
+          },
+          "repositories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 140,
+                  "pattern": "^[A-Za-z0-9-]{1,39}\\/[A-Za-z0-9._-]{1,100}$",
+                  "description": "The repository as owner/name."
+                },
+                "origin": {
+                  "type": "string",
+                  "enum": [
+                    "evidence",
+                    "account",
+                    "person"
+                  ],
+                  "description": "Where it was found: named in the career evidence, in the person's GitHub account, or added by the person."
+                },
+                "yours": {
+                  "type": "boolean",
+                  "description": "Whether its owner is a GitHub account the evidence says is theirs."
+                },
+                "enabled": {
+                  "type": "boolean",
+                  "description": "Whether Redakloop may read it while the main switch is on."
+                },
+                "fork": {
+                  "description": "Whether it is a fork; absent until GitHub was asked.",
+                  "type": "boolean"
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 400
+                },
+                "pushedAt": {
+                  "description": "When it last received a commit.",
+                  "type": "string",
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "name",
+                "origin",
+                "yours",
+                "enabled"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "maximumEnabled": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "How many repositories can be on at once."
+          },
+          "searchedAt": {
+            "description": "When GitHub was last asked for the account's list.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "enabled",
+          "logins",
+          "repositories",
+          "maximumEnabled",
+          "searchedAt"
+        ],
+        "additionalProperties": false
+      },
       "CareerProfile": {
         "type": "object",
         "properties": {
@@ -33755,6 +33930,348 @@
             }
           },
           "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspaces/{workspaceId}/career-repositories": {
+      "get": {
+        "summary": "List the code repositories the career evidence names",
+        "description": "The GitHub repositories named in the career profile and the text sources, with those a search found and the person's switches. A repository starts on only when the evidence names it and its owner is the person's own account; nothing is read while the main switch is off. 404 repository_facts_off on a server without the feature.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerRepositories"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Change which code repositories may be read",
+        "description": "Turns the main switch or one repository on or off, or adds a repository by its GitHub address, which turns it on. At most 10 can be on: 409 too_many_repositories. Answers with the whole list. Only people may call it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "switch"
+                        ]
+                      },
+                      "enabled": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "enabled"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "repository"
+                        ]
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 140,
+                        "pattern": "^[A-Za-z0-9-]{1,39}\\/[A-Za-z0-9._-]{1,100}$"
+                      },
+                      "enabled": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "name",
+                      "enabled"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "add"
+                        ]
+                      },
+                      "address": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 300,
+                        "description": "A GitHub address or owner/name."
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "address"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerRepositories"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspaces/{workspaceId}/career-repositories/search": {
+      "post": {
+        "summary": "Find the person's public repositories on GitHub",
+        "description": "Asks GitHub for the public repositories of the accounts the career evidence says are the person's, and saves the list. Repositories the evidence does not name are listed off, and forks are left out. No model call. 503 github_busy when GitHub limits requests. Only people may call it.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerRepositories"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
             "description": "Default Response",
             "content": {
               "application/json": {

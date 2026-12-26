@@ -58,7 +58,7 @@ export interface HelpGuide {
  * available or partial feature page is in none of them, so a new capability gets its help text.
  */
 export const helpSectionFeatures: Readonly<Record<HelpSectionId, readonly string[]>> = {
-  evidence: ["career-evidence-sources.md", "career-profile.md"],
+  evidence: ["career-evidence-sources.md", "career-profile.md", "repository-facts.md"],
   job: ["job-applications.md"],
   draft: [],
   review: ["review-and-export.md"],

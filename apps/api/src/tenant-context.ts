@@ -13,9 +13,9 @@ import type { RunSpanStore } from "@draft-loop/storage/run-spans";
 import type { WorkspaceActivityStore } from "@draft-loop/storage/workspace-activity";
 import type { CreditPurchases, RecordNames, ReviewShareStore } from "@draft-loop/storage-postgres";
 import type { FastifyInstance } from "fastify";
-
 import type { ApiOptions } from "./app.js";
 import { noBriefExtractions } from "./brief-extraction.js";
+import { noCareerRepositories } from "./career-repository-routes.js";
 import { noContentScreening } from "./content-screening-service.js";
 import type { TenantEntitlementsFor } from "./entitlement-gate.js";
 import { createMemoryIdempotencyStore, type IdempotencyStore } from "./idempotency.js";
@@ -53,6 +53,7 @@ export type TenantApplication = Required<
     | "materialReviews"
     | "preferenceSuggestions"
     | "factUsage"
+    | "careerRepositories"
     | "writingSamples"
     | "factSuggestions"
     | "accomplishmentLedgers"
@@ -75,6 +76,7 @@ export type TenantApplication = Required<
     | "materialReviews"
     | "preferenceSuggestions"
     | "factUsage"
+    | "careerRepositories"
     | "writingSamples"
     | "factSuggestions"
     | "accomplishmentLedgers"
@@ -343,6 +345,7 @@ export function registerTenantApplications(
       if (factUsage === undefined) throw new TenantContextMissingError();
       return factUsage;
     }),
+    careerRepositories: forwarding(() => current().careerRepositories ?? noCareerRepositories),
     factSuggestions: forwarding(() => {
       const suggestions = current().factSuggestions;
       if (suggestions === undefined) throw new TenantContextMissingError();

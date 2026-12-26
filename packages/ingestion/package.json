@@ -26,6 +26,14 @@
     "./planted-instructions": {
       "types": "./src/planted-instructions.ts",
       "import": "./src/planted-instructions.ts"
+    },
+    "./github-addresses": {
+      "types": "./src/github-addresses.ts",
+      "import": "./src/github-addresses.ts"
+    },
+    "./github-repository": {
+      "types": "./src/github-repository.ts",
+      "import": "./src/github-repository.ts"
     }
   },
   "files": [

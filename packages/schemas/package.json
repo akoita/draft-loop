@@ -146,6 +146,10 @@
     "./workprint-unit": {
       "types": "./src/workprint-unit.ts",
       "import": "./src/workprint-unit.ts"
+    },
+    "./career-repositories": {
+      "types": "./src/career-repositories.ts",
+      "import": "./src/career-repositories.ts"
     }
   },
   "files": [

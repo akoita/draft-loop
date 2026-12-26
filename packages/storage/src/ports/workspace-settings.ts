@@ -18,6 +18,7 @@ export const workspaceSettingNames = [
   "fact-usage.json",
   "application-languages.json",
   "writing-samples.json",
+  "career-repositories.json",
 ] as const;
 
 export type WorkspaceSettingName = (typeof workspaceSettingNames)[number];

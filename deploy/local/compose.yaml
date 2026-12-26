@@ -119,6 +119,8 @@ services:
     environment:
       <<: *service-environment
       DRAFT_LOOP_PAGE_FETCHER_URL: http://page-fetcher:8080
+      # `on` lets people choose public GitHub repositories to read for career facts.
+      DRAFT_LOOP_REPOSITORY_FACTS: ${DRAFT_LOOP_REPOSITORY_FACTS:-off}
       # `rules` needs no provider; `rules+model` also asks Claude, with keys/anthropic_api_key.
       DRAFT_LOOP_SCREENING: ${DRAFT_LOOP_SCREENING:-rules}
       DRAFT_LOOP_ALLOW_PROVIDER_DATA: "true"

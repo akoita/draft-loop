@@ -6,10 +6,13 @@ import {
   type RunBudgetCeiling,
   withRunBudgetDefaults,
 } from "@draft-loop/application";
+import { createCareerRepositories } from "@draft-loop/application/career-repositories";
+import { careerRepositoryEvidence } from "@draft-loop/application/career-repository-evidence";
 import { createFactUsageService } from "@draft-loop/application/fact-usage";
 import { createPreferenceSuggestions } from "@draft-loop/application/preference-suggestions";
 import { createWorkJournalService } from "@draft-loop/application/work-journal";
 import { createWritingSamplesService } from "@draft-loop/application/writing-samples";
+import type { GithubReader } from "@draft-loop/ingestion/github-repository";
 import { openRunQueue } from "@draft-loop/run-queue";
 import type { BlobStoragePort } from "@draft-loop/storage";
 import {
@@ -73,6 +76,8 @@ export interface HostedApplicationParts {
   readonly maxSourceBytes?: number;
   /** What the tenant's uploads and job sources are screened with; the rule screener when unset. */
   readonly screening?: ContentScreeningSetup;
+  /** Lists public repositories on GitHub (#4200); repository facts are not served without it. */
+  readonly repositoryReader?: Pick<GithubReader, "listRepositories">;
 }
 
 /**
@@ -89,6 +94,13 @@ export function composeHostedApplication(
   const service = createApplicationService(
     createHostedApplicationDriver({ ...ports, settings, local: apiProviderOptions() }),
   );
+  const knowledgeIntake = createHostedKnowledgeIntake({
+    records: storage,
+    blobs,
+    storeId: hostedKnowledgeStoreId,
+    locate: parts.knowledgeLocation,
+    ...(parts.maxSourceBytes === undefined ? {} : { maxSourceBytes: parts.maxSourceBytes }),
+  });
   return {
     service,
     workspaceRoot: (workspaceId) => hostedWorkspaceReference(tenantId, workspaceId),
@@ -105,13 +117,7 @@ export function composeHostedApplication(
     budgetCeiling,
     monthUsage: storage.monthUsage,
     idempotency: createPostgresIdempotencyStore({ keys: storage.idempotencyKeys }),
-    knowledgeIntake: createHostedKnowledgeIntake({
-      records: storage,
-      blobs,
-      storeId: hostedKnowledgeStoreId,
-      locate: parts.knowledgeLocation,
-      ...(parts.maxSourceBytes === undefined ? {} : { maxSourceBytes: parts.maxSourceBytes }),
-    }),
+    knowledgeIntake,
     sensitivityRules: createHostedSensitivityRules({
       records: storage,
       storeId: hostedKnowledgeStoreId,
@@ -131,6 +137,16 @@ export function composeHostedApplication(
       service,
     }),
     factUsage: createFactUsageService(settings),
+    ...(parts.repositoryReader === undefined
+      ? {}
+      : {
+          careerRepositories: createCareerRepositories({
+            settings,
+            evidence: (root) =>
+              careerRepositoryEvidence({ service, intake: knowledgeIntake }, root),
+            reader: parts.repositoryReader,
+          }),
+        }),
     factSuggestions: storage.factSuggestions,
     writingSamples: createWritingSamplesService(settings),
     sourceEvidenceKinds: storage,
@@ -202,6 +218,7 @@ export async function openHostedTenants(
     onWakeError: () => undefined,
   },
   screening: ContentScreeningSetup = rulesScreeningSetup(),
+  repositoryReader?: HostedApplicationParts["repositoryReader"],
 ): Promise<HostedTenants> {
   const tenancy = await openPostgresTenancy({
     connectionString: config.databaseUrl,
@@ -243,6 +260,7 @@ export async function openHostedTenants(
             blobs: blobs.storageFor(tenantId),
             tenantId,
             budgetCeiling,
+            ...(repositoryReader === undefined ? {} : { repositoryReader }),
             enqueueRun: enqueueThenWake(
               (workspaceId, runId) => {
                 const requestId = currentRequestId();
