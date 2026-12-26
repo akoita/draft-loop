@@ -80,6 +80,7 @@ export const hostedDriverMethods = [
   "readRunRequirements",
   "readRunWritingPolicy",
   "readRunEvidenceMode",
+  "previewEvidenceMode",
   "readRunAuthorInput",
   "readRunApplicationPlan",
   "readRunModels",

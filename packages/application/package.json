@@ -27,6 +27,10 @@
       "types": "./src/model-profile-budget.ts",
       "import": "./src/model-profile-budget.ts"
     },
+    "./run-start-forecast": {
+      "types": "./src/run-start-forecast.ts",
+      "import": "./src/run-start-forecast.ts"
+    },
     "./run-credit-estimate": {
       "types": "./src/run-credit-estimate.ts",
       "import": "./src/run-credit-estimate.ts"

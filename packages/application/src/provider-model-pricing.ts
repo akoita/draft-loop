@@ -6,6 +6,9 @@ import {
 } from "@draft-loop/providers/model-identities";
 import { listModelProfileCatalog, type ModelProfileCatalogEntry } from "./model-profile-catalog.js";
 
+/** What a price depends on: the model, the role it plays and its profile. */
+export type PricedModel = Omit<ModelSelection, "promptTemplateVersion"> & Partial<ModelSelection>;
+
 function adapterPricing({ apiPricing }: ModelProfileCatalogEntry): ModelPricing {
   return {
     inputUsdPerMillionTokens: apiPricing.inputUsdPerMillion,
@@ -21,7 +24,7 @@ function adapterPricing({ apiPricing }: ModelProfileCatalogEntry): ModelPricing 
   };
 }
 
-function servesModel(entry: ModelProfileCatalogEntry, model: ModelSelection): boolean {
+function servesModel(entry: ModelProfileCatalogEntry, model: PricedModel): boolean {
   return entry.profile.provider === model.company && entry.profile.modelId === model.modelId;
 }
 
@@ -41,7 +44,7 @@ const retiredHydrogenPricing: ModelPricing = {
  * unpriced rather than guessed.
  */
 export function catalogModelPricing(
-  model: ModelSelection,
+  model: PricedModel,
   catalog: readonly ModelProfileCatalogEntry[] = listModelProfileCatalog(),
 ): ModelPricing | undefined {
   if (model.company === googleGeminiCompany && model.modelId === googleGemini4HydrogenModelId) {

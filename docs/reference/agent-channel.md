@@ -401,7 +401,7 @@ returns career evidence, and approving stays with the candidate.
 | `pause_run`, `resume_run`   | `review:decide`     | Pauses a working run or resumes a paused one                                                                                                 |
 | `stop_run`                  | `review:decide`     | Stops a run for good, after the candidate confirms                                                                                           |
 | `return_to_checked_version` | `review:decide`     | Brings back a run's last checked version when the newer one was never critiqued; spends nothing                                              |
-| `estimate_run`              | `runs:start`        | Prices a run, says what remains of the token's monthly spend cap, and passes on a recorded evaluation of the writer below the recall bar     |
+| `estimate_run`              | `runs:start`        | Gives a run's fixed price, says in `revision_likely` whether its cost limit probably leaves room for a revision, says what remains of the token's monthly spend cap, and passes on a recorded evaluation of the writer below the recall bar     |
 | `start_cv_run`              | `runs:start`        | Starts a CV run on the newest reviewed brief and the newest reviewed career profile, within the cap                                          |
 | `draft_cover_letter`        | `runs:start`        | Drafts and saves a cover letter, within the cap                                                                                              |
 | `draft_interview_prep`      | `runs:start`        | Drafts and saves interview questions with talking points, within the cap                                                                     |

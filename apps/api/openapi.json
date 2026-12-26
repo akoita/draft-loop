@@ -8444,6 +8444,27 @@
               "alternativeAuthorModelIds"
             ]
           },
+          "forecast": {
+            "description": "What the run will probably need, from the evidence it would send in full; absent when that is not known. It changes no price and refuses nothing.",
+            "type": "object",
+            "properties": {
+              "revisionLikely": {
+                "type": "boolean",
+                "description": "False when the run's cost limit probably pays for one draft and its check, with no revision."
+              },
+              "lowUsd": {
+                "description": "Owner-token mode: a first draft at its usual cost.",
+                "type": "number"
+              },
+              "highUsd": {
+                "description": "Owner-token mode: every round at the high estimate, at most the run's limit.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "revisionLikely"
+            ]
+          },
           "balance": {
             "description": "Sign-in mode, for a member.",
             "type": "object",
@@ -23857,6 +23878,28 @@
             ],
             "additionalProperties": false
           },
+          "forecast": {
+            "description": "What the run will probably need, from the evidence it would send in full; absent when that is not known. It changes no price and refuses nothing.",
+            "type": "object",
+            "properties": {
+              "revisionLikely": {
+                "type": "boolean",
+                "description": "False when the run's cost limit probably pays for one draft and its check, with no revision."
+              },
+              "lowUsd": {
+                "description": "Owner-token mode: a first draft at its usual cost.",
+                "type": "number"
+              },
+              "highUsd": {
+                "description": "Owner-token mode: every round at the high estimate, at most the run's limit.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "revisionLikely"
+            ],
+            "additionalProperties": false
+          },
           "balance": {
             "description": "Sign-in mode, for a member.",
             "type": "object",
@@ -34784,7 +34827,7 @@
     "/v1/workspaces/{workspaceId}/runs/estimate": {
       "get": {
         "summary": "Estimate the credits a run on the workspace's settings would reserve",
-        "description": "Prices the workspace as it is now, the way starting a run does: the application's own model pair when `applicationId` names one with a pair, then the pair `author` and `critic` name, otherwise the workspace's configured models, at its round limit. Refuses nothing. In sign-in mode a member also gets `plan` (whether the plan allows the tiers, with the code and the role and tier the run start would refuse with), `runsToday` (the day's started runs against the plan's daily limit, and when it resets) and `balance` (whether `remaining` covers the estimate). A model whose tier cannot be determined cannot be priced and answers 422 `model_tier_unknown`.",
+        "description": "Prices the workspace as it is now, the way starting a run does: the application's own model pair when `applicationId` names one with a pair, then the pair `author` and `critic` name, otherwise the workspace's configured models, at its round limit. Refuses nothing. In sign-in mode a member also gets `plan` (whether the plan allows the tiers, with the code and the role and tier the run start would refuse with), `runsToday` (the day's started runs against the plan's daily limit, and when it resets) and `balance` (whether `remaining` covers the estimate). `forecast` says whether the run's cost limit probably leaves room for a revision; in owner-token mode it also gives a likely cost range in US dollars. A model whose tier cannot be determined cannot be priced and answers 422 `model_tier_unknown`.",
         "parameters": [
           {
             "schema": {

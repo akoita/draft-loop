@@ -381,6 +381,11 @@ A job for a run with no reservation, as in owner-token mode, does nothing.
   - In sign-in mode it also returns `plan`, meaning whether the plan allows the
     tiers and which code the gate would answer, and `balance`, meaning whether
     `remaining` covers the estimate.
+  - `forecast` says whether the run's cost limit probably leaves room for a
+    revision (`revisionLikely`), from the evidence the run would send in full
+    (`run-start-forecast.ts`). Owner-token mode also gets `lowUsd` and
+    `highUsd`. It is absent when the evidence size is unknown, a model has no
+    catalog price or the evidence takes over four seconds to read.
 - **`GET /v1/organisation/credits`** (sign-in mode, any role) answers the plan id
   and entitlements (`modelTiers`, `runsPerDay`, `concurrentRuns`, `seats`,
   `candidateRecords`). It also answers the period's `allowance`, `used`,
