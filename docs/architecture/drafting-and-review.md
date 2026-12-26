@@ -791,8 +791,12 @@ map, and records nothing.
 
 The summary counts the latest round with findings, as the Findings tab does.
 A finding with severity `error` counts as blocking (#3470).
-Each finding says whether it is `new` or `carried` from the round before, and
-each round counts the findings that are gone. Evidence is named by source and
+Each finding says whether it is `new` or `carried` from the round before.
+Findings are matched by the text and the place they point to, because every
+draft gets new ids. A round counts the earlier findings it no longer raises, and
+those among them whose text is unchanged (#4178): the reviewer passed over them,
+which is not a correction. `followUp` says it for each finding: `raised-again`,
+`text-changed`, `text-unchanged`, or `not-raised` when no text can be compared. Evidence is named by source and
 line range only: the report holds no draft text and no evidence excerpt. CSV
 fields that start like a formula are prefixed with `'`.
 

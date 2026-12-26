@@ -1,4 +1,3 @@
-import { omissionEvidenceId } from "@draft-loop/orchestrator";
 import {
   type FindingsReport,
   type FindingsReportCoverage,
@@ -6,9 +5,11 @@ import {
   type FindingsReportFinding,
   findingsReportVersion,
 } from "@draft-loop/schemas/findings-report";
-import type { RunRecord, RunRecordFinding } from "@draft-loop/schemas/run-record";
+import type { RunRecord } from "@draft-loop/schemas/run-record";
 import type { RunRequirementEvidence } from "@draft-loop/schemas/run-requirement-evidence";
 import type { ReviewCoverageView } from "@draft-loop/ui/coverage-contract";
+
+import { findingKeys, followUpOf, type RoundDraft } from "./finding-follow-up.js";
 
 /** What a findings report is built from: reads the API already makes, nothing new is recorded. */
 export interface FindingsReportInput {
@@ -25,27 +26,19 @@ export interface FindingsReportInput {
     | undefined;
   readonly coverage?: ReviewCoverageView | null | undefined;
   readonly evidence?: RunRequirementEvidence | undefined;
+  /** Each round's draft, to tell a corrected line from one that stands (#4178). */
+  readonly drafts?: readonly RoundDraft[] | undefined;
   readonly generatedAt: string;
-}
-
-/**
- * A finding's target: the same code on the same requirement, section and claim, or for an
- * omission the evidence chunk it names (#3471).
- */
-function findingKey(finding: RunRecordFinding): string {
-  return [
-    finding.code,
-    finding.requirementId,
-    finding.sectionId,
-    finding.claimId,
-    omissionEvidenceId(finding),
-  ].join("|");
 }
 
 /** Stored findings are `error` or `warning`; an `error` blocks approval (#3470). */
 function isBlocking(finding: { readonly severity: string }): boolean {
   return finding.severity === "error";
 }
+
+/** Findings that answer to the same first key are one finding. */
+const distinct = (entries: readonly { readonly keys: readonly string[] }[]): number =>
+  new Set(entries.map(({ keys }) => keys[0])).size;
 
 function count<Key extends string>(keys: readonly Key[]): Record<Key, number> {
   const counts = {} as Record<Key, number>;
@@ -142,10 +135,32 @@ export function buildFindingsReport(input: FindingsReportInput): FindingsReport 
   const rounds = [...input.record.rounds].sort((left, right) => left.number - right.number);
   const findings: FindingsReportFinding[] = [];
   const roundRows: FindingsReport["rounds"] = [];
-  let previous = new Set<string>();
+  const drafts = input.drafts ?? [];
+  let previous: { readonly keys: readonly string[]; readonly index: number }[] = [];
   for (const round of rounds) {
-    const keys = new Set(round.findings.map(findingKey));
-    for (const finding of round.findings) {
+    const raised = round.findings.map((finding) => findingKeys(finding, drafts));
+    const now = new Set(raised.flat());
+    const before = new Set(previous.flatMap(({ keys }) => keys));
+    const gone = previous.filter(({ keys }) => !keys.some((key) => now.has(key)));
+    if (round.findings.length > 0) {
+      for (const { index } of previous) {
+        const finding = findings[index] as FindingsReportFinding;
+        const left = gone.some((entry) => entry.index === index);
+        const followUp = left ? followUpOf(finding, drafts, round.number) : "raised-again";
+        findings[index] = { ...finding, followUp };
+      }
+    }
+    const unchanged = gone.filter(({ index }) => findings[index]?.followUp === "text-unchanged");
+    roundRows.push({
+      number: round.number,
+      state: round.state,
+      findings: round.findings.length,
+      blocking: round.findings.filter(isBlocking).length,
+      gone: distinct(gone),
+      ...(input.drafts === undefined ? {} : { goneTextUnchanged: distinct(unchanged) }),
+    });
+    const start = findings.length;
+    for (const [index, finding] of round.findings.entries()) {
       findings.push({
         round: round.number,
         id: finding.id,
@@ -157,17 +172,12 @@ export function buildFindingsReport(input: FindingsReportInput): FindingsReport 
         ...(finding.requirementId === undefined ? {} : { requirementId: finding.requirementId }),
         ...(finding.sectionId === undefined ? {} : { sectionId: finding.sectionId }),
         ...(finding.claimId === undefined ? {} : { claimId: finding.claimId }),
-        change: previous.has(findingKey(finding)) ? "carried" : "new",
+        change: raised[index]?.some((key) => before.has(key)) ? "carried" : "new",
       });
     }
-    roundRows.push({
-      number: round.number,
-      state: round.state,
-      findings: round.findings.length,
-      blocking: round.findings.filter(isBlocking).length,
-      gone: [...previous].filter((key) => !keys.has(key)).length,
-    });
-    if (round.findings.length > 0) previous = keys;
+    if (round.findings.length > 0) {
+      previous = raised.map((keys, index) => ({ keys, index: start + index }));
+    }
   }
   // A review that kept an earlier version is summed up by that version's round (#4007).
   const latest =
@@ -339,22 +349,26 @@ export function findingsReportMarkdown(report: FindingsReport): string {
     "",
     "## Rounds",
     "",
-    "| Round | State | Findings | Blocking | Gone since the round before |",
-    "| --- | --- | --- | --- | --- |",
+    "| Round | State | Findings | Blocking | Not raised again | of which text unchanged |",
+    "| --- | --- | --- | --- | --- | --- |",
   );
   for (const round of report.rounds) {
     lines.push(
-      `| ${round.number} | ${cell(round.state)} | ${round.findings} | ${round.blocking} | ${round.gone} |`,
+      `| ${round.number} | ${cell(round.state)} | ${round.findings} | ${round.blocking} | ${round.gone} | ${round.goneTextUnchanged ?? "not known"} |`,
     );
   }
+  lines.push(
+    "",
+    "A finding that is not raised again is not proof of a correction: check the lines whose text is unchanged.",
+  );
   if (report.cvSelection !== undefined) lines.push(...cvSelectionMarkdown(report.cvSelection));
   for (const round of report.rounds) {
     const own = report.findings.filter((finding) => finding.round === round.number);
     if (own.length === 0) continue;
     lines.push("", `## Round ${round.number} findings`, "");
     lines.push(
-      "| Severity | Category | Code | Decision | Change | Target | Message |",
-      "| --- | --- | --- | --- | --- | --- | --- |",
+      "| Severity | Category | Code | Decision | Change | Next round | Target | Message |",
+      "| --- | --- | --- | --- | --- | --- | --- | --- |",
     );
     const ordered = [...own].sort(
       (left, right) => Number(isBlocking(right)) - Number(isBlocking(left)),
@@ -364,7 +378,7 @@ export function findingsReportMarkdown(report: FindingsReport): string {
         .filter((value) => value !== undefined)
         .join(", ");
       lines.push(
-        `| ${cell(finding.severity)} | ${cell(finding.category)} | ${cell(finding.code)} | ${cell(finding.decision)} | ${finding.change} | ${cell(target)} | ${cell(finding.message)} |`,
+        `| ${cell(finding.severity)} | ${cell(finding.category)} | ${cell(finding.code)} | ${cell(finding.decision)} | ${finding.change} | ${cell(finding.followUp)} | ${cell(target)} | ${cell(finding.message)} |`,
       );
     }
   }
@@ -383,6 +397,7 @@ const csvColumns = [
   "claimId",
   "message",
   "id",
+  "followUp",
 ] as const satisfies readonly (keyof FindingsReportFinding)[];
 
 /** One CSV field: quoted when needed, and never read as a formula by a spreadsheet. */

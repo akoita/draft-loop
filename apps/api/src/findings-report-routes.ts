@@ -4,6 +4,7 @@ import {
   draftVersionMarkdown,
   draftVersions,
 } from "@draft-loop/review-state/draft-versions";
+import { roundDrafts } from "@draft-loop/review-state/finding-follow-up";
 import {
   buildFindingsReport,
   findingsReportCsv,
@@ -175,6 +176,7 @@ async function readReport(
     requirements,
     coverage: reviewCoverage(snapshot, texts),
     evidence: await options.service.readRunRequirementEvidence?.({ root, runId }),
+    drafts: roundDrafts(snapshot),
     generatedAt: (options.now?.() ?? new Date()).toISOString(),
   });
   return { report, snapshot };
