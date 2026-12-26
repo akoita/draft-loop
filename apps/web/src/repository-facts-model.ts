@@ -1,0 +1,135 @@
+import {
+  ApiRequestError,
+  type ApiSchemas,
+  describeError,
+} from "@draft-loop/client-core/api-client";
+import { countedNouns } from "@draft-loop/ui/counted-nouns";
+import { plural, t } from "@lingui/core/macro";
+
+/** What the Career evidence page says about the repositories Redakloop may read (#4202). */
+
+export type CareerRepositories = ApiSchemas["CareerRepositories"];
+export type CareerRepository = CareerRepositories["repositories"][number];
+type Outcome = NonNullable<CareerRepository["lastRead"]>["outcome"];
+
+/** Whether the server has no such feature, so the page shows nothing about it. */
+export function repositoryFactsOff(error: unknown): boolean {
+  return error instanceof ApiRequestError && error.code === "repository_facts_off";
+}
+
+export function repositoryFactsProblem(error: unknown): string {
+  if (error instanceof ApiRequestError) {
+    switch (error.code) {
+      case "too_many_repositories":
+        return t`At most 10 repositories can be on. Turn one off first.`;
+      case "invalid_repository_address":
+        return t`Give the address of a public GitHub repository, such as github.com/owner/name.`;
+      case "github_busy":
+        return t`GitHub takes no more requests from Redakloop for now. Try again in an hour.`;
+      case "github_unavailable":
+        return t`GitHub did not answer. Try again in a few minutes.`;
+      case "reading_off":
+        return t`Turn reading on for this repository first.`;
+    }
+  }
+  return describeError(error);
+}
+
+/** Shown at once: what is on, waits, was read or added facts. The others stay folded. */
+export function splitRepositories(repositories: readonly CareerRepository[]): {
+  readonly shown: readonly CareerRepository[];
+  readonly others: readonly CareerRepository[];
+} {
+  const first = (entry: CareerRepository) =>
+    entry.enabled || entry.facts.length > 0 || entry.lastRead !== undefined;
+  return {
+    shown: repositories.filter(first),
+    others: repositories.filter((entry) => !first(entry)),
+  };
+}
+
+/** Whether a read is waiting or running, so the page looks again. */
+export function readsWaiting({ enabled, repositories }: CareerRepositories): boolean {
+  return enabled && repositories.some((entry) => entry.enabled && entry.requestedAt !== undefined);
+}
+
+/** Whether a read or a removal changed what the profile holds between two answers. */
+export function factsChanged(before: CareerRepositories, after: CareerRepositories): boolean {
+  const held = ({ repositories }: CareerRepositories) =>
+    JSON.stringify(repositories.map(({ name, facts }) => [name, facts]));
+  return held(before) !== held(after);
+}
+
+function outcomeText(outcome: Outcome, added: number): string {
+  switch (outcome) {
+    case "added":
+      return plural(added, {
+        one: "# fact added to your profile",
+        other: "# facts added to your profile",
+      });
+    case "nothing-new":
+      return t`Read, nothing new for your profile`;
+    case "unchanged":
+      return t`No change since the last read`;
+    case "no-profile":
+      return t`Build your career profile first, then read it`;
+    case "no-contribution":
+      return t`No commit by you was found in it`;
+    case "fork":
+      return t`Not read, because it is a fork`;
+    case "not-found":
+      return t`GitHub has no public repository at this address`;
+    case "github-busy":
+      return t`GitHub was busy. Read it again in an hour`;
+    case "github-unavailable":
+      return t`GitHub did not answer. Read it again later`;
+    case "month-limit":
+      return t`This month's reading limit is reached. It starts again next month`;
+    case "too-large":
+      return t`Too long to read within the cost limit`;
+    case "consent-required":
+      return t`Not read: allow your material to be sent to OpenAI first`;
+    case "paused":
+      return t`Not read: AI features are paused for now. Try again later`;
+    case "failed":
+      return t`The read failed and added nothing. You can try again`;
+  }
+}
+
+/** One line on where a repository stands. */
+export function repositoryStatusText(
+  { enabled, requestedAt, lastRead, facts }: CareerRepository,
+  readingOn: boolean,
+  day: (at: string) => string,
+): string {
+  if (enabled && readingOn && requestedAt !== undefined)
+    return t`Reading… this takes a few minutes`;
+  if (lastRead !== undefined) {
+    // The person took its facts out since: the read's count would say they are still there.
+    if (lastRead.outcome === "added" && facts.length === 0) {
+      return t`Read, and none of its facts are in your profile now`;
+    }
+    return `${outcomeText(lastRead.outcome, lastRead.added ?? 0)} · ${day(lastRead.at)}`;
+  }
+  if (!enabled) return t`Not read`;
+  return readingOn ? t`Not read yet` : t`Will be read once reading is on`;
+}
+
+/** What the last read went through, when it read anything. */
+export function readDetailText({ lastRead }: CareerRepository): string | undefined {
+  if (lastRead?.documents === undefined) return undefined;
+  const documents = countedNouns.document(lastRead.documents);
+  const pulls = plural(lastRead.pullRequests ?? 0, {
+    one: "# merged pull request",
+    other: "# merged pull requests",
+  });
+  const leftOut = lastRead.leftOut ?? 0;
+  const read = t`Read ${documents} and ${pulls}.`;
+  return leftOut === 0
+    ? read
+    : `${read} ${plural(leftOut, {
+        one: "# passage was left out because it could hold a secret or an instruction to a model.",
+        other:
+          "# passages were left out because they could hold a secret or an instruction to a model.",
+      })}`;
+}

@@ -284,6 +284,11 @@ msgstr "{0, plural, one {# lien} other {# liens}}"
 msgid "{0, plural, one {# matching section} other {# matching sections}}"
 msgstr "{0, plural, one {# section correspondante} other {# sections correspondantes}}"
 
+#. placeholder {0}: lastRead.pullRequests ?? 0
+#: apps/web/src/repository-facts-model.ts
+msgid "{0, plural, one {# merged pull request} other {# merged pull requests}}"
+msgstr "{0, plural, one {# pull request fusionnée} other {# pull requests fusionnées}}"
+
 #. placeholder {0}: usage.calls
 #: packages/ui/src/profile-derivation-usage.ts
 msgid "{0, plural, one {# model call} other {# model calls}}"
@@ -574,6 +579,10 @@ msgstr "{0} : cette exécution a utilisé ses {maximumRounds} tours."
 #: packages/ui/src/review-footer.tsx
 msgid "{accepted, plural, one {# accepted blocking finding needs a revision} other {# accepted blocking findings need a revision}}"
 msgstr "{accepted, plural, one {# constat bloquant accepté attend une révision} other {# constats bloquants acceptés attendent une révision}}"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "{added, plural, one {# fact added to your profile} other {# facts added to your profile}}"
+msgstr "{added, plural, one {# fait ajouté à votre profil} other {# faits ajoutés à votre profil}}"
 
 #: packages/ui/src/activity-notices-model.ts
 msgid "{agent} added a job"
@@ -967,6 +976,10 @@ msgstr "{later} autres ensuite."
 #: apps/web/src/feedback.tsx
 msgid "{left} characters left"
 msgstr "Encore {left} caractères"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "{leftOut, plural, one {# passage was left out because it could hold a secret or an instruction to a model.} other {# passages were left out because they could hold a secret or an instruction to a model.}}"
+msgstr "{leftOut, plural, one {# passage a été écarté car il pouvait contenir un secret ou une instruction adressée à un modèle.} other {# passages ont été écartés car ils pouvaient contenir un secret ou une instruction adressée à un modèle.}}"
 
 #: packages/ui/src/career-evidence-card.tsx
 msgid "{legacyCount, plural, one {# source ready} other {# sources ready}}"
@@ -1678,6 +1691,19 @@ msgstr "Ajoutez une description de poste cible."
 msgid "Add an email to apply this. Until then, any account with the link can open it."
 msgstr "Ajoutez une adresse e-mail pour appliquer ce choix. D’ici là, tout compte qui a le lien peut l’ouvrir."
 
+#: apps/web/src/repository-facts.tsx
+msgid "Add and turn on"
+msgstr "Ajouter et activer"
+
+#: apps/web/src/repository-facts.tsx
+msgid "Add another repository"
+msgstr "Ajouter un autre dépôt"
+
+#. placeholder {0}: others.length
+#: apps/web/src/repository-facts.tsx
+msgid "Add another repository, or turn on one of {0} more"
+msgstr "Ajouter un autre dépôt, ou en activer un parmi {0} autres"
+
 #: apps/web/src/records.tsx
 msgid "Add candidate"
 msgstr "Ajouter le candidat"
@@ -2330,6 +2356,10 @@ msgstr "Évalué par"
 msgid "Assistant"
 msgstr "Assistant"
 
+#: apps/web/src/repository-facts-model.ts
+msgid "At most 10 repositories can be on. Turn one off first."
+msgstr "10 dépôts au plus peuvent être activés. Désactivez-en un d’abord."
+
 #: apps/web/src/http-bridge.ts
 #: packages/ui/src/new-application-model.ts
 msgid "Attach a PDF, DOCX, Markdown or plain text file."
@@ -2591,6 +2621,10 @@ msgstr "Notifications du navigateur en arrière-plan"
 #: packages/ui/src/profile-status.ts
 msgid "Build the profile from my career evidence with local fixtures. Nothing is sent to a provider."
 msgstr "Construire le profil à partir de mes éléments de parcours avec des données locales. Rien n’est envoyé à un fournisseur."
+
+#: apps/web/src/repository-facts-model.ts
+msgid "Build your career profile first, then read it"
+msgstr "Créez d’abord votre profil professionnel, puis relancez la lecture"
 
 #: apps/web/src/credits.tsx
 msgid "Buy credits"
@@ -3916,6 +3950,10 @@ msgstr "Différences avec votre dossier"
 msgid "Different {noun}: {0} vs {1}"
 msgstr "{noun} différent : {0} contre {1}"
 
+#: apps/web/src/repository-facts.tsx
+msgid "Different from your profile. Nothing was changed."
+msgstr "Différent de votre profil. Rien n’a été modifié."
+
 #: apps/web/src/application-material-model.ts
 msgid "Direct"
 msgstr "Direct"
@@ -4709,6 +4747,10 @@ msgstr "Faits par catégorie"
 msgid "Facts from your career record"
 msgstr "Faits de votre dossier de carrière"
 
+#: apps/web/src/repository-facts.tsx
+msgid "Facts from your code repositories"
+msgstr "Faits tirés de vos dépôts de code"
+
 #: packages/ui/src/career-signposts.tsx
 msgid "Facts Redakloop finds in these documents are reviewed and edited in Career profile."
 msgstr "Les faits que Redakloop trouve dans ces documents sont relus et modifiés dans Profil professionnel."
@@ -4823,6 +4865,10 @@ msgstr "Les vérifications finales du CV sont refaites sur vos modifications"
 #: apps/web/src/interview-guide-model.ts
 msgid "Final round"
 msgstr "Dernier tour"
+
+#: apps/web/src/repository-facts.tsx
+msgid "Find my repositories on GitHub"
+msgstr "Trouver mes dépôts sur GitHub"
 
 #: packages/ui/src/review.tsx
 msgid "finding decision"
@@ -4985,6 +5031,10 @@ msgstr "Par exemple : on m’a demandé de préparer un court cas pratique"
 #: packages/ui/src/findings-report-download.tsx
 msgid "for tools and agents"
 msgstr "pour les outils et les agents"
+
+#: apps/web/src/repository-facts.tsx
+msgid "Fork"
+msgstr "Fork"
 
 #: apps/web/src/application-material-model.ts
 msgid "Formal"
@@ -5223,9 +5273,33 @@ msgstr "Premiers pas"
 msgid "Getting voice input ready ({0}%)…"
 msgstr "Préparation de la saisie vocale ({0} %)…"
 
+#: apps/web/src/repository-facts-model.ts
+msgid "GitHub did not answer. Read it again later"
+msgstr "GitHub n’a pas répondu. Relancez la lecture plus tard"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "GitHub did not answer. Try again in a few minutes."
+msgstr "GitHub n’a pas répondu. Réessayez dans quelques minutes."
+
+#: apps/web/src/repository-facts-model.ts
+msgid "GitHub has no public repository at this address"
+msgstr "GitHub n’a aucun dépôt public à cette adresse"
+
 #: apps/web/src/operator.tsx
 msgid "GitHub issue address"
 msgstr "Adresse du ticket GitHub"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "GitHub takes no more requests from Redakloop for now. Try again in an hour."
+msgstr "GitHub n’accepte plus de requêtes de Redakloop pour le moment. Réessayez dans une heure."
+
+#: apps/web/src/repository-facts-model.ts
+msgid "GitHub was busy. Read it again in an hour"
+msgstr "GitHub était occupé. Relancez la lecture dans une heure"
+
+#: apps/web/src/repository-facts.tsx
+msgid "github.com/owner/name"
+msgstr "github.com/proprietaire/nom"
 
 #: apps/web/src/records.tsx
 msgid "Give access"
@@ -5243,6 +5317,10 @@ msgstr "Donnez-lui un nom que vous reconnaîtrez, comme « {0} »."
 #: packages/ui/src/home.tsx
 msgid "Give it a name you will recognise, such as the role and the company."
 msgstr "Donnez-lui un nom que vous reconnaîtrez, comme le poste et l’entreprise."
+
+#: apps/web/src/repository-facts-model.ts
+msgid "Give the address of a public GitHub repository, such as github.com/owner/name."
+msgstr "Indiquez l’adresse d’un dépôt GitHub public, par exemple github.com/proprietaire/nom."
 
 #: apps/web/src/records-model.ts
 msgid "Give the candidate a name."
@@ -5798,6 +5876,10 @@ msgstr "Il sera corrigé si vous demandez une révision. Il ne bloque pas l’ap
 msgid "It joins facts from different roles."
 msgstr "Elle réunit des faits de postes différents."
 
+#: apps/web/src/repository-facts.tsx
+msgid "It reads the documentation, releases and merged pull requests, never your source code, and sends them to OpenAI to find the facts."
+msgstr "Il lit la documentation, les versions publiées et les pull requests fusionnées, jamais votre code source, et les envoie à OpenAI pour y trouver les faits."
+
 #: packages/ui/src/finding-decision-state.tsx
 msgid "It still blocks approval until you choose another decision."
 msgstr "Il bloque encore l’approbation tant que vous ne choisissez pas une autre décision."
@@ -5989,6 +6071,10 @@ msgstr "Limitez la note à {maximumConsentNoteLength} caractères."
 #: apps/web/src/screening-model.ts
 msgid "Keep the reason to {maximumReleaseReasonLength} characters or fewer."
 msgstr "Limitez le motif à {maximumReleaseReasonLength} caractères."
+
+#: apps/web/src/repository-facts.tsx
+msgid "Keep them"
+msgstr "Les garder"
 
 #: packages/ui/src/provider-recovery.tsx
 msgid "Keep waiting"
@@ -7142,9 +7228,17 @@ msgstr "Aucun élément de parcours"
 msgid "No career evidence yet. Your CV is enough to start, and you can add more at any time."
 msgstr "Aucun élément de parcours pour l’instant. Votre CV suffit pour commencer, et vous pourrez en ajouter à tout moment."
 
+#: apps/web/src/repository-facts-model.ts
+msgid "No change since the last read"
+msgstr "Aucun changement depuis la dernière lecture"
+
 #: packages/ui/src/review.tsx
 msgid "No command matches that search."
 msgstr "Aucune commande ne correspond à cette recherche."
+
+#: apps/web/src/repository-facts-model.ts
+msgid "No commit by you was found in it"
+msgstr "Aucun commit de votre part n’y a été trouvé"
 
 #: apps/web/src/application-material.tsx
 msgid "No common machine-writing habit found."
@@ -7369,6 +7463,10 @@ msgstr "Aucun tarif public d’API n’est disponible pour ce rôle enregistré.
 #: packages/ui/src/approval-set-aside.tsx
 msgid "No reason was recorded."
 msgstr "Aucun motif n’a été enregistré."
+
+#: apps/web/src/repository-facts.tsx
+msgid "No repository is on yet. Your documents name none under your own GitHub account."
+msgstr "Aucun dépôt n’est encore activé. Vos documents n’en citent aucun sous votre propre compte GitHub."
 
 #: apps/web/src/operator-trace.tsx
 msgid "No request id recorded."
@@ -7617,6 +7715,26 @@ msgstr "Non cité dans l’annonce"
 #: packages/ui/src/career-interview-panel.tsx
 msgid "Not now"
 msgstr "Pas maintenant"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "Not read"
+msgstr "Non lu"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "Not read yet"
+msgstr "Pas encore lu"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "Not read, because it is a fork"
+msgstr "Non lu, car c’est un fork"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "Not read: AI features are paused for now. Try again later"
+msgstr "Non lu : les fonctions d’IA sont en pause pour le moment. Réessayez plus tard"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "Not read: allow your material to be sent to OpenAI first"
+msgstr "Non lu : autorisez d’abord l’envoi de vos documents à OpenAI"
 
 #: packages/ui/src/send-verdict.ts
 msgid "Not ready to send yet"
@@ -8835,6 +8953,10 @@ msgstr "description de poste brute"
 msgid "Raw job description, chosen under Advanced (coverage scoring is less reliable)"
 msgstr "Description de poste brute, choisie dans Avancé (la notation de la couverture est moins fiable)"
 
+#: apps/web/src/repository-facts-model.ts
+msgid "Read {documents} and {pulls}."
+msgstr "Lecture de {documents} et {pulls}."
+
 #: packages/ui/src/agent-setup-model.ts
 msgid "Read a CV run's review: the draft waiting for your approval, its findings and what blocks approval"
 msgstr "Lire la relecture d’un CV : le brouillon qui attend votre approbation, ses constats et ce qui bloque l’approbation"
@@ -8866,6 +8988,14 @@ msgstr "Lu dans les données d’annonce de la page."
 #: apps/web/src/review-share.tsx
 msgid "Read it through: a finding can name something the CV leaves out, and a street or a city outside the header is not recognised as a contact detail."
 msgstr "Relisez tout : un constat peut citer un élément absent du CV, et une rue ou une ville hors de l’en-tête n’est pas reconnue comme une coordonnée."
+
+#: apps/web/src/repository-facts.tsx
+msgid "Read my public GitHub repositories"
+msgstr "Lire mes dépôts GitHub publics"
+
+#: apps/web/src/repository-facts.tsx
+msgid "Read now"
+msgstr "Lire maintenant"
 
 #: packages/ui/src/agent-setup-model.ts
 msgid "Read reviews"
@@ -8920,6 +9050,14 @@ msgstr "Lire votre profil professionnel relu, sauf les faits que vous avez marqu
 #: apps/web/src/review-share.tsx
 msgid "Read-only"
 msgstr "Lecture seule"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "Read, and none of its facts are in your profile now"
+msgstr "Lu, et aucun de ses faits n’est dans votre profil à présent"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "Read, nothing new for your profile"
+msgstr "Lu, rien de nouveau pour votre profil"
 
 #: apps/web/src/review-share.tsx
 msgid "Readers do not see this change yet."
@@ -9009,6 +9147,10 @@ msgstr "Lecture de vos profils professionnels relus…"
 #: apps/web/src/operator.tsx
 msgid "Reading…"
 msgstr "Lecture…"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "Reading… this takes a few minutes"
+msgstr "Lecture en cours… cela prend quelques minutes"
 
 #: packages/ui/src/profile-rebuild-card.tsx
 msgid "Reads every file again. Slower, and uses more model calls."
@@ -9243,6 +9385,10 @@ msgstr "Redakloop a repéré ces habitudes dans vos choix de relecture. Vous dé
 msgid "Redakloop picked the settings. Nothing is sent and no credit is used until you start."
 msgstr "Redakloop a choisi les réglages. Rien n’est envoyé et aucun crédit n’est utilisé avant que vous lanciez."
 
+#: apps/web/src/repository-facts.tsx
+msgid "Redakloop reads the repositories turned on below and adds the career facts it finds to your profile, each with its source. You can take them out again."
+msgstr "Redakloop lit les dépôts activés ci-dessous et ajoute à votre profil les faits de carrière qu’il y trouve, chacun avec sa source. Vous pouvez les retirer ensuite."
+
 #. placeholder {0}: state.artifact.version
 #: packages/ui/src/review-run-status.ts
 msgid "Redakloop retries the critic on version {0} shortly."
@@ -9386,6 +9532,10 @@ msgstr "Retirer le fait"
 msgid "Remove from folder"
 msgstr "Retirer du dossier"
 
+#: apps/web/src/repository-facts.tsx
+msgid "Remove its facts"
+msgstr "Retirer ses faits"
+
 #. placeholder {0}: ruleSentence(rule)
 #: apps/web/src/private-sections.tsx
 msgid "Remove rule: {0}"
@@ -9476,6 +9626,10 @@ msgstr "Réponse au membre"
 #: apps/web/src/shared-review-page.tsx
 msgid "Report a problem"
 msgstr "Signaler un problème"
+
+#: apps/web/src/repository-facts.tsx
+msgid "Repository address"
+msgstr "Adresse du dépôt"
 
 #. placeholder {0}: countedNouns.acceptedBlockingFinding(acceptedBlockingFindings.length)
 #: packages/ui/src/review.tsx
@@ -10891,6 +11045,10 @@ msgstr "Afficher le panneau latéral"
 msgid "show summary only"
 msgstr "n’afficher que le résumé"
 
+#: apps/web/src/repository-facts.tsx
+msgid "Show the {count} from this repository"
+msgstr "Afficher les faits de ce dépôt ({count})"
+
 #: packages/ui/src/cover-letter-annotated-screen.tsx
 msgid "Show the AI's wording"
 msgstr "Voir la formulation de l’IA"
@@ -11061,6 +11219,10 @@ msgstr "Seul auteur ou seule autrice"
 #: packages/ui/src/job-ad-instructions-notice.tsx
 msgid "Some job ads include requests meant for AI writing tools, often in text you can't see on the page. A draft that follows one can show the reader that AI wrote it. Redakloop leaves them out of what its models read."
 msgstr "Certaines offres contiennent des demandes destinées aux outils d'écriture par IA, souvent dans un texte invisible sur la page. Un brouillon qui en suit une peut montrer au lecteur qu'une IA l'a écrit. Redakloop les retire de ce que lisent ses modèles."
+
+#: apps/web/src/repository-facts.tsx
+msgid "Someone else's: only your part is kept"
+msgstr "À quelqu’un d’autre : seule votre part est gardée"
 
 #: apps/web/src/feedback.tsx
 #: apps/web/src/operator-model.ts
@@ -11507,6 +11669,14 @@ msgstr "Changer de compte"
 #: apps/web/src/plan-preset-choice.tsx
 msgid "Switch to a preset for a CV you will send"
 msgstr "Passer à un préréglage pour un CV que vous enverrez"
+
+#: apps/web/src/repository-facts.tsx
+msgid "Take the {count} out of your profile? Redakloop will not add them again."
+msgstr "Retirer {count} de votre profil ? Redakloop ne les ajoutera plus."
+
+#: apps/web/src/repository-facts.tsx
+msgid "Take them out"
+msgstr "Les retirer"
 
 #: packages/ui/src/simple-path-taken-out.tsx
 msgid "Taken out of your CV"
@@ -12466,6 +12636,10 @@ msgstr "La recherche des noms de projet a échoué. Rien n'a changé. Réessayez
 msgid "The provider could not be reached."
 msgstr "Le fournisseur est injoignable."
 
+#: apps/web/src/repository-facts-model.ts
+msgid "The read failed and added nothing. You can try again"
+msgstr "La lecture a échoué et n’a rien ajouté. Vous pouvez réessayer"
+
 #: packages/ui/src/coverage-kinds.ts
 msgid "The relevance score counts the requirements only. Responsibilities are checked beside them."
 msgstr "Le score de pertinence ne compte que les exigences. Les responsabilités sont vérifiées à part."
@@ -12473,6 +12647,10 @@ msgstr "Le score de pertinence ne compte que les exigences. Les responsabilités
 #: packages/ui/src/findings-report-download.tsx
 msgid "The report could not be downloaded. Try again in a moment."
 msgstr "Le rapport n'a pas pu être téléchargé. Réessayez dans un instant."
+
+#: apps/web/src/repository-facts.tsx
+msgid "The repository says: {found}"
+msgstr "Le dépôt dit : {found}"
 
 #: packages/client-core/src/refusal-text.ts
 msgid "The request could not be processed."
@@ -13091,6 +13269,10 @@ msgstr "Cette liste coûte plus qu’une construction ne peut dépenser, elle a 
 msgid "This live conversation reached its time limit. Start it again to go on."
 msgstr "Cette conversation en direct a atteint sa durée maximale. Relancez-la pour continuer."
 
+#: apps/web/src/repository-facts-model.ts
+msgid "This month's reading limit is reached. It starts again next month"
+msgstr "La limite de lecture de ce mois est atteinte. Elle repart le mois prochain"
+
 #: packages/ui/src/work-journal-model.ts
 msgid "This note is gone. Reload the list."
 msgstr "Cette note n’existe plus. Rechargez la liste."
@@ -13391,6 +13573,10 @@ msgstr "À vérifier"
 msgid "To check claims, allow sending career material to Anthropic in your consent settings. The other checks ran."
 msgstr "Pour vérifier les affirmations, autorisez l'envoi de vos éléments de carrière à Anthropic dans vos consentements. Les autres vérifications ont été faites."
 
+#: apps/web/src/repository-facts.tsx
+msgid "To list your repositories, add your GitHub profile address to your career profile's contact details."
+msgstr "Pour lister vos dépôts, ajoutez l’adresse de votre profil GitHub aux coordonnées de votre profil professionnel."
+
 #: packages/ui/src/findings-report-download.tsx
 msgid "to read or paste into a chat"
 msgstr "à lire ou à coller dans une discussion"
@@ -13413,6 +13599,10 @@ msgstr "jetons ; réflexion"
 #: packages/ui/src/writing-policy-editor.tsx
 msgid "Tone"
 msgstr "Ton"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "Too long to read within the cost limit"
+msgstr "Trop long à lire dans la limite de coût"
 
 #: apps/web/src/waitlist-model.ts
 msgid "Too many attempts from this connection. Wait an hour, then open the link again."
@@ -13500,6 +13690,10 @@ msgstr "Activez-le pour recevoir un e-mail chaque fois qu'une génération de CV
 #: packages/ui/src/work-journal-panel.tsx
 msgid "Turn on in Settings"
 msgstr "Activer dans les Réglages"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "Turn reading on for this repository first."
+msgstr "Activez d’abord la lecture de ce dépôt."
 
 #: packages/ui/src/speech-button.tsx
 msgid "Turning your words into text on this device…"
@@ -14289,6 +14483,10 @@ msgstr "Pourquoi cette priorité"
 msgid "Will acknowledge on save"
 msgstr "Prise en compte à l’enregistrement"
 
+#: apps/web/src/repository-facts-model.ts
+msgid "Will be read once reading is on"
+msgstr "Sera lu quand la lecture sera activée"
+
 #: apps/web/src/credits-model.ts
 msgid "With this much evidence, this review will probably write one draft and check it, with no room for a revision. Choose less expensive models or select less evidence to leave room for one."
 msgstr "Avec autant de documents, cette relecture va probablement rédiger un brouillon et le vérifier, sans place pour une révision. Choisissez des modèles moins chers ou sélectionnez moins de documents pour en laisser une."
@@ -14780,6 +14978,10 @@ msgstr "Vos modifications ne sont pas encore enregistrées."
 msgid "Your coach said"
 msgstr "Votre coach a dit"
 
+#: apps/web/src/repository-facts.tsx
+msgid "Your code repositories could not be read. {problem}"
+msgstr "Vos dépôts de code n’ont pas pu être lus. {problem}"
+
 #: packages/ui/src/profile-ledger.tsx
 msgid "Your correction was not saved. Reload the page and try again."
 msgstr "Votre correction n'a pas été enregistrée. Rechargez la page et réessayez."
@@ -15007,6 +15209,10 @@ msgstr "Les exécutions du jour de votre offre sont utilisées. Réessayez plus 
 #: packages/ui/src/application-steps-model.ts
 msgid "Your profile"
 msgstr "Votre profil"
+
+#: apps/web/src/repository-facts.tsx
+msgid "Your profile says: {profile}"
+msgstr "Votre profil dit : {profile}"
 
 #: packages/ui/src/profile-ledger.tsx
 msgid "Your profile was reviewed again after this list was made."

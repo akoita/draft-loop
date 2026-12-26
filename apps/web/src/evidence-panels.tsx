@@ -13,6 +13,7 @@ import {
   isPastedSource,
 } from "./evidence-file-model.js";
 import { useRecordId } from "./record-context.js";
+import { RepositoryFactsSection } from "./repository-facts.js";
 import { saveFile } from "./save-file.js";
 import { ScreeningNote, useScreening } from "./screening.js";
 import { useCanRelease } from "./screening-access.js";
@@ -294,7 +295,7 @@ function DownloadFileButton({
 }
 
 /**
- * The panels below the knowledge panel over one reading: file checks, then the optional ones, most
+ * The panels below the knowledge panel over one reading: file checks, the code repositories Redakloop reads, then the optional ones, most
  * used first: the career interview, then the work journal where the server serves it. Private
  * sections sit in the card's Advanced options (`evidence-advanced.tsx`).
  */
@@ -311,6 +312,7 @@ export function EvidenceSections({
   return (
     <>
       <EvidenceFileChecks client={client} revision={revision} groups={groups} problem={problem} />
+      <RepositoryFactsSection client={client} revision={revision} onChanged={onChanged} />
       <div className="evidence-optional">
         <h2>{t`More ways to add evidence`}</h2>
         <p>{t`Optional. You can use these at any time.`}</p>

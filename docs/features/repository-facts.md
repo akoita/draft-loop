@@ -8,8 +8,8 @@ Redakloop reads the public GitHub repositories a person turns on and adds the
 career facts it finds to their profile, instead of asking for them. This page
 is for an operator switching the feature on and for a developer changing it.
 
-**Status.** Finding, reading and undo work over the API. The screen (#4202) is
-not built yet. The feature is off unless the API and the worker both set
+**Status.** Finding, reading, undo and the screen are built. The feature is
+off unless the API and the worker both set
 `DRAFT_LOOP_REPOSITORY_FACTS=on`. The quality of the facts has not been
 measured with a real model yet.
 
@@ -95,12 +95,15 @@ OpenAI, or the read ends as `consent-required`.
 ## How to test it
 
 ```sh
-pnpm vitest run packages/ingestion/src/github packages/application/src/career-repo packages/application/src/repository-fact apps/api/src/career-repo apps/worker/src/repository-read
+pnpm vitest run packages/ingestion/src/github packages/application/src/career-repo packages/application/src/repository-fact apps/api/src/career-repo apps/worker/src/repository-read apps/web/src/repository-facts
 ```
 
 The tests use fictional repositories, call no model and reach no network.
 
 ## Surfaces
+
+On the web, **Career evidence** shows **Facts from your code repositories**
+below the documents. A server without the feature shows nothing there.
 
 All paths start with `/v1/workspaces/{id}/career-repositories`.
 

@@ -3363,6 +3363,11 @@ dialog.review-share .review-share-close {
   transform: translateX(18px);
 }
 
+.review-share-switch:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
 .review-share-newer {
   display: flex;
   flex-wrap: wrap;
@@ -3430,4 +3435,106 @@ dialog.review-share .review-share-close {
   .review-share-switch::after {
     transition: none;
   }
+}
+
+/* The code repositories Redakloop reads for career facts (#4202). */
+.repository-main,
+.repository-row-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.repository-facts p {
+  margin: var(--space-1) 0 0;
+}
+
+.repository-main {
+  margin-top: var(--space-2);
+}
+
+.repository-main strong,
+.repository-main p,
+.repository-more,
+.repository-row {
+  font-size: var(--text-sm);
+}
+
+.repository-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.repository-row {
+  display: grid;
+  gap: var(--space-2);
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-3);
+}
+
+.repository-row a {
+  margin-right: var(--space-2);
+  color: var(--teal-bright);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.repository-row .evidence-file-tag {
+  display: inline-block;
+}
+
+.repository-row ul {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
+}
+
+.repository-row li {
+  margin-top: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.repository-actions,
+.repository-confirm,
+.repository-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.repository-actions:empty {
+  display: none;
+}
+
+.repository-confirm p {
+  flex: 1 1 100%;
+}
+
+.repository-confirm,
+.repository-disagreements {
+  border: 1px solid var(--amber-line);
+  border-radius: var(--radius-sm);
+  background: var(--amber-wash);
+  padding: var(--space-3);
+}
+
+.repository-facts summary {
+  cursor: pointer;
+}
+
+.repository-add {
+  margin: var(--space-3) 0;
+}
+
+.repository-add label {
+  flex: 1 1 100%;
+}
+
+.repository-add input {
+  flex: 1 1 16rem;
+  min-width: 0;
 }
