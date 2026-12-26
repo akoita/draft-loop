@@ -75,7 +75,7 @@ export function missingRoleFindings(
       code: missingRoleCode,
       category: "coverage",
       severity: "error",
-      message: `Experience leaves out your role ${label} (${role.dates}). Every dated role appears, at least as a role line: request a revision to restore it.`,
+      message: `Experience leaves out your role ${label} (${role.dates}). Every dated role appears, at least as a role line: request a revision to restore it, or add the line in the draft.`,
     };
   });
 }

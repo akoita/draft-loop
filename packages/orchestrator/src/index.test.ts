@@ -20,6 +20,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   type AgentExecution,
   type AuthorRequest,
+  budgetBeforeContinuation,
   CallCostBudgetError,
   type CoverageJudgementPlan,
   type CoverageJudgementPlanner,
@@ -1658,6 +1659,133 @@ describe("durable orchestration", () => {
     // Nothing is left to finish: neither a resume nor a release asks for an approval.
     expect((await engine.releasePause("run-1")).state).toBe("budget-exhausted");
     expect((await engine.resume("run-1")).state).toBe("budget-exhausted");
+  });
+
+  describe("a limit that hits before the first draft, with an extra on offer (#4139)", () => {
+    const extra = { costUsd: 2, durationMs: 60_000 };
+    const refuses = (times: number) => {
+      let calls = 0;
+      return async () => {
+        calls += 1;
+        if (calls <= times) throw new CallCostBudgetError(2.5, 1);
+        return execution(artifact(), "anthropic", "author-test");
+      };
+    };
+    const limited = request({ budget: { maxRounds: 3, maxCostUsd: 4, maxDurationMs: 600_000 } });
+    const types = async (engine: ReturnType<typeof engineFixture>["engine"]) =>
+      (await engine.events("run-1")).map((event) => event.type);
+
+    it("goes on once from the same step and reaches its draft", async () => {
+      const { engine, author } = engineFixture({ author: refuses(1) });
+      await engine.begin(limited);
+      const claim = vi.fn(async () => true);
+
+      const result = await engine.resume("run-1", {
+        context: context(),
+        budget: limited.budget,
+        draftContinuation: { ...extra, claim },
+      });
+
+      expect(result.state).toBe("awaiting-approval");
+      expect(result.artifact).not.toBeNull();
+      expect(result.budget).toMatchObject({ maxCostUsd: 6, maxDurationMs: 660_000 });
+      expect(budgetBeforeContinuation(result)).toEqual(limited.budget);
+      expect(claim).toHaveBeenCalledOnce();
+      expect(author).toHaveBeenCalledTimes(2);
+      expect(await types(engine)).toContain("budget.extended");
+      expect(await types(engine)).not.toContain("budget.exhausted");
+    });
+
+    it("ends without a draft the second time, and never claims twice", async () => {
+      const { engine, author } = engineFixture({ author: refuses(5) });
+      await engine.begin(limited);
+      const claim = vi.fn(async () => true);
+
+      const result = await engine.resume("run-1", {
+        context: context(),
+        draftContinuation: { ...extra, claim },
+      });
+
+      expect(result).toMatchObject({ state: "budget-exhausted", artifact: null });
+      expect(claim).toHaveBeenCalledOnce();
+      expect(author).toHaveBeenCalledTimes(2);
+    });
+
+    it("keeps the extra when a later job resumes it with the workspace's own limit", async () => {
+      let calls = 0;
+      let minute = 0;
+      const { engine } = engineFixture({
+        now: () => new Date(Date.parse(timestamp) + minute * 60_000).toISOString(),
+        author: async () => {
+          calls += 1;
+          if (calls === 1) throw new CallCostBudgetError(2.5, 1);
+          if (calls === 2) {
+            throw Object.assign(new Error("busy"), { code: "invalid-response", retryable: true });
+          }
+          return execution(artifact(), "anthropic", "author-test");
+        },
+      });
+      await engine.begin(limited);
+      const waiting = await engine.resume("run-1", {
+        context: context(),
+        draftContinuation: extra,
+      });
+      expect(waiting.state).toBe("provider-error");
+      minute = 5;
+
+      const result = await engine.resume("run-1", { context: context(), budget: limited.budget });
+
+      expect(result.artifact).not.toBeNull();
+      expect(result.budget).toMatchObject({ maxCostUsd: 6, maxDurationMs: 660_000 });
+    });
+
+    it("ends at its own limit when the extra is refused, cannot be claimed or cannot help", async () => {
+      const offers = [
+        { ...extra, claim: async () => false },
+        {
+          ...extra,
+          claim: async () => {
+            throw new Error("database");
+          },
+        },
+      ];
+      for (const offer of offers) {
+        const { engine } = engineFixture({ author: refuses(1) });
+        await engine.begin(limited);
+        const result = await engine.resume("run-1", {
+          context: context(),
+          draftContinuation: offer,
+        });
+        expect(result.state).toBe("budget-exhausted");
+        expect(result.budget).toEqual(limited.budget);
+      }
+      const claim = vi.fn(async () => true);
+      const { engine } = engineFixture();
+      await engine.begin(limited);
+      const result = await engine.resume("run-1", {
+        context: context(),
+        budget: { maxRounds: 3, maxCostUsd: 0 },
+        draftContinuation: { costUsd: 0, durationMs: 0, claim },
+      });
+      expect(result.state).toBe("budget-exhausted");
+      expect(claim).not.toHaveBeenCalled();
+    });
+
+    it("gives nothing to a run that has its draft", async () => {
+      const claim = vi.fn(async () => true);
+      const { engine } = engineFixture({
+        critic: async () => {
+          throw new CallCostBudgetError(2.5, 1);
+        },
+      });
+      await engine.begin(limited);
+      const result = await engine.resume("run-1", {
+        context: context(),
+        draftContinuation: { ...extra, claim },
+      });
+      expect(result.state).toBe("awaiting-approval");
+      expect(claim).not.toHaveBeenCalled();
+    });
   });
 
   it("never saves a run in budget-exhausted on its way to approval (#3639)", async () => {

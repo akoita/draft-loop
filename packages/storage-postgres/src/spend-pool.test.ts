@@ -74,6 +74,25 @@ describe.runIf(connectionString !== undefined)("Postgres spend pool", () => {
     });
   });
 
+  it("adds a run's extra to its open reservation while the month has room (#4139)", async () => {
+    await withPool(async ({ north, rows }) => {
+      await north.reserve({ runId: "run-a", usd: 4, limitUsd: 7, now: november });
+      expect(await north.extend({ runId: "run-a", usd: 2, limitUsd: 7 })).toEqual({
+        refused: false,
+      });
+      expect(await north.committed(november)).toBe(6);
+      expect(await north.extend({ runId: "run-a", usd: 2, limitUsd: 7 })).toEqual({
+        refused: true,
+      });
+      expect(await north.extend({ runId: "run-a", usd: 2 })).toEqual({ refused: false });
+      await north.close({ runId: "run-a", usd: 5, now: november });
+      // A closed or unknown run has no reservation to add to.
+      expect(await north.extend({ runId: "run-a", usd: 2 })).toEqual({ refused: false });
+      expect(await north.extend({ runId: "run-b", usd: 2 })).toEqual({ refused: false });
+      expect(await rows()).toMatchObject([{ run_id: "run-a", reserved: 8, spent: 5 }]);
+    });
+  });
+
   it("counts what a closed run cost instead of its reservation, once", async () => {
     await withPool(async ({ north, south, rows }) => {
       await north.reserve({ runId: "run-a", usd: 1, limitUsd: 2, now: november });

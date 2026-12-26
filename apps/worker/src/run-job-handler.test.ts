@@ -99,6 +99,36 @@ describe("run job handler", () => {
     expect(service.resume).toHaveBeenCalledWith(expect.objectContaining({ criticFallback }));
   });
 
+  it("offers the run its extra, and checks the ceiling without it (#4139)", async () => {
+    const offer = { costUsd: 2, durationMs: 60_000 };
+    const continued = {
+      ...snapshot("drafting"),
+      budget: {
+        ...budgetCeiling,
+        maxCostUsd: budgetCeiling.maxCostUsd + offer.costUsd,
+        maxDurationMs: budgetCeiling.maxDurationMs + offer.durationMs,
+      },
+      draftContinuation: { ...offer, at: now.toISOString() },
+    };
+    const service = {
+      status: vi.fn<Service["status"]>(async () => continued),
+      resume: vi.fn<Service["resume"]>(async () => snapshot("awaiting-approval")),
+    };
+    const handler = createRunJobHandler({
+      serviceFor: () => service,
+      workspaceRoot: () => root,
+      allowProviderData: true,
+      budgetCeiling,
+      now: () => now,
+      draftContinuationFor: () => offer,
+    });
+    await handler(job, { requeue: async () => undefined });
+
+    expect(service.resume).toHaveBeenCalledWith(
+      expect.objectContaining({ draftContinuation: offer }),
+    );
+  });
+
   it("hands the run its span recorder and waits for its saves, also when the step throws", async () => {
     const flushed: string[] = [];
     const tracer = { startSpan: vi.fn() };

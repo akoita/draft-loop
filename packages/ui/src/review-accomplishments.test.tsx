@@ -53,7 +53,7 @@ describe("accomplishments corrected inside the review (#3869)", () => {
 
   it("offers a search when no entry is worded like the line", () => {
     const html = render("Negotiated supplier contracts across three countries", ready());
-    expect(html).toContain("No accomplishment in your list is worded like this line.");
+    expect(html).toContain("No accomplishment in your list matches this line.");
     expect(html).toContain("Search your accomplishments");
     expect(html).not.toContain("Mark as wrong");
   });

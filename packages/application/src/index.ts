@@ -5,7 +5,7 @@ import type {
   WritingPolicy,
   WritingPolicyLineage,
 } from "@draft-loop/domain";
-import type { RunSnapshot, RunTracer } from "@draft-loop/orchestrator";
+import type { DraftContinuationOffer, RunSnapshot, RunTracer } from "@draft-loop/orchestrator";
 import type { OutputFormat, PdfPrinter } from "@draft-loop/rendering";
 import type {
   AdjudicatedRevisionEffectOverride,
@@ -349,6 +349,8 @@ export interface ResumeRunCommand {
   readonly tracer?: RunTracer;
   /** The deployment's fallback critic for provider errors the run cannot wait out (#3131). */
   readonly criticFallback?: RunCriticFallback;
+  /** Lets the run go on once past its limit to reach a first draft (#4139); absent never does. */
+  readonly draftContinuation?: DraftContinuationOffer;
 }
 
 export type LifecycleAction =

@@ -91,6 +91,30 @@ export function draftRoles(sections: readonly ReviewSection[]): readonly DraftRo
   return roles;
 }
 
+/**
+ * The dated header of the job a line of Experience is under; undefined elsewhere. A project told
+ * inside a job has a header with no dates of its own, so its lines keep the job's.
+ */
+export function jobHeaderOf(
+  sections: readonly ReviewSection[],
+  blockId: string,
+): string | undefined {
+  for (const section of sections) {
+    if (section.kind !== "experience") continue;
+    let header: string | undefined;
+    for (const block of section.blocks) {
+      if (
+        block.type !== "bullet" &&
+        laidOutHeader.test(block.text) &&
+        years(block.text) !== undefined
+      )
+        header = block.text;
+      if (block.id === blockId) return header;
+    }
+  }
+  return undefined;
+}
+
 export interface AddedLineAnchor {
   readonly afterBlockId: string;
   /** The role header the line goes under, when one matches the entry. */

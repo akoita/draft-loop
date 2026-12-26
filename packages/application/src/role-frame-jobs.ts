@@ -13,11 +13,18 @@ import { roleNameWords, roleWords } from "./role-header-match.js";
 
 /** A profile can hold a narrated sentence where the title goes ("he held the lead role…"). */
 const narrated = /(?<![\p{L}\p{N}])(?:he|she|they|il|elle)(?![\p{L}\p{N}])|[.!?]\s*$/iu;
+/** A conjugated verb, which a title or a company name never holds ("she became lead"). */
+const conjugated =
+  /(?<![\p{L}\p{N}])(?:was|were|is|are|became|becomes|had|has|held|holds|joined|worked|acted|performs|performed|était|étaient|sont|fut|devient|devenue?|occupait)(?![\p{L}\p{N}])/u;
 const maximumTitleLength = 80;
+
+/** Whether an employer or role value names something instead of telling about it. */
+export const readsAsName = (value: string): boolean =>
+  !narrated.test(value) && !conjugated.test(value);
 
 /** Whether the profile's role value reads as a title; a narrated sentence is none (#3981). */
 export const readsAsTitle = (role: string): boolean =>
-  role.length <= maximumTitleLength && !narrated.test(role);
+  role.length <= maximumTitleLength && readsAsName(role);
 
 const titleOf = ({ role }: RoleFrameEntry): string | undefined =>
   role !== undefined && readsAsTitle(role) ? role : undefined;

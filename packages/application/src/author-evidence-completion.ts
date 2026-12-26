@@ -1,16 +1,42 @@
 import type { ScoredEvidenceChunk } from "@draft-loop/domain";
 import type { AuthorArtifactProposal } from "@draft-loop/schemas";
 
+import { completeAuthorClaimCoverage } from "./author-claim-coverage-completion.js";
 import { extractProtectedValues, supportsProtectedValue } from "./author-grounding.js";
+import { completeCvProposalIssues } from "./complete-cv.js";
 import { rememberedForEvidence } from "./evidence-memo.js";
 import {
   supportsSingleWordName,
   unsupportedSingleWordNames,
 } from "./single-word-name-grounding.js";
 
+type ProposalSection = AuthorArtifactProposal["sections"][number];
+type ProposalBlock = ProposalSection["blocks"][number];
+
+/**
+ * The most passages the app adds for one value or name of a claim (#4149). A year or a short
+ * acronym stands in a hundred passages of a full career source, and every later request of the
+ * run carried each of those links.
+ */
+export const maximumPassagesPerValue = 3;
+
+/** Passages that hold the value as a word of its own, before those that only contain its letters. */
+function closestFirst(
+  chunks: readonly ScoredEvidenceChunk[],
+  value: string,
+): readonly ScoredEvidenceChunk[] {
+  const words = value.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+  const whole = new RegExp(`(?<![\\p{L}\\p{N}])${words}(?![\\p{L}\\p{N}])`, "iu");
+  return [
+    ...chunks.filter(({ text }) => whole.test(text)),
+    ...chunks.filter(({ text }) => !whole.test(text)),
+  ];
+}
+
 function completedEvidenceChunkIds(
-  claim: AuthorArtifactProposal["sections"][number]["blocks"][number]["claims"][number],
+  claim: ProposalBlock["claims"][number],
   retrievedEvidence: readonly ScoredEvidenceChunk[],
+  limit: number,
 ): readonly string[] | null {
   if (!claim.substantive) return null;
 
@@ -29,11 +55,18 @@ function completedEvidenceChunkIds(
     completedIds.push(chunkId);
   }
 
+  const supporting = [
+    ...protectedValues.map((value) => ({ value, supports: supportsProtectedValue })),
+    ...uncitedNames.map((value) => ({ value, supports: supportsSingleWordName })),
+  ].flatMap(({ value, supports }) =>
+    closestFirst(
+      retrievedEvidence.filter((chunk) => supports(chunk.text, value)),
+      value,
+    ).slice(0, limit),
+  );
+  const added = new Set(supporting.map(({ id }) => id));
   for (const chunk of retrievedEvidence) {
-    const supportsAnyValue =
-      protectedValues.some((value) => supportsProtectedValue(chunk.text, value)) ||
-      uncitedNames.some((name) => supportsSingleWordName(chunk.text, name));
-    if (!supportsAnyValue || seen.has(chunk.id)) continue;
+    if (!added.has(chunk.id) || seen.has(chunk.id)) continue;
     seen.add(chunk.id);
     completedIds.push(chunk.id);
   }
@@ -47,10 +80,58 @@ function completedEvidenceChunkIds(
   return completedIds;
 }
 
+function completedBlock(
+  block: ProposalBlock,
+  retrievedEvidence: readonly ScoredEvidenceChunk[],
+  limit: number,
+): ProposalBlock {
+  let changed = false;
+  const claims = block.claims.map((claim) => {
+    const evidenceChunkIds = rememberedForEvidence(
+      retrievedEvidence,
+      "completed-citations",
+      [claim.substantive, claim.text, claim.evidenceChunkIds, String(limit)],
+      () => completedEvidenceChunkIds(claim, retrievedEvidence, limit),
+    );
+    if (evidenceChunkIds === null) return claim;
+    changed = true;
+    return { ...claim, evidenceChunkIds: [...evidenceChunkIds] };
+  });
+  return changed ? { ...block, claims } : block;
+}
+
+const issueCount = (
+  section: ProposalSection,
+  block: ProposalBlock,
+  retrievedEvidence: readonly ScoredEvidenceChunk[],
+): number =>
+  completeCvProposalIssues(
+    // The caller covers each line's claims next, from the passages cited here.
+    completeAuthorClaimCoverage({ sections: [{ ...section, blocks: [block] }] }, retrievedEvidence),
+    retrievedEvidence,
+  ).length;
+
+/**
+ * The block with a few passages per value, or with every supporting passage when the few leave a
+ * check failing that all of them pass, such as a date range that one other passage states whole.
+ */
+function sufficientlyCited(
+  section: ProposalSection,
+  block: ProposalBlock,
+  retrievedEvidence: readonly ScoredEvidenceChunk[],
+): ProposalBlock {
+  const few = completedBlock(block, retrievedEvidence, maximumPassagesPerValue);
+  if (few === block) return block;
+  const open = issueCount(section, few, retrievedEvidence);
+  if (open === 0) return few;
+  const all = completedBlock(block, retrievedEvidence, Number.POSITIVE_INFINITY);
+  return issueCount(section, all, retrievedEvidence) < open ? all : few;
+}
+
 /**
  * Complete omitted exact-value and single-word-name citations using only the
  * retrieved evidence.
- * Claim and surrounding proposal content remain provider-owned and unchanged.
+ * Claim text and surrounding proposal content remain provider-owned and unchanged.
  */
 export function completeAuthorEvidenceCitations(
   proposal: AuthorArtifactProposal,
@@ -58,25 +139,10 @@ export function completeAuthorEvidenceCitations(
 ): AuthorArtifactProposal {
   let proposalChanged = false;
   const sections = proposal.sections.map((section) => {
-    let sectionChanged = false;
-    const blocks = section.blocks.map((block) => {
-      let blockChanged = false;
-      const claims = block.claims.map((claim) => {
-        const evidenceChunkIds = rememberedForEvidence(
-          retrievedEvidence,
-          "completed-citations",
-          [claim.substantive, claim.text, claim.evidenceChunkIds],
-          () => completedEvidenceChunkIds(claim, retrievedEvidence),
-        );
-        if (evidenceChunkIds === null) return claim;
-        blockChanged = true;
-        return { ...claim, evidenceChunkIds: [...evidenceChunkIds] };
-      });
-      if (!blockChanged) return block;
-      sectionChanged = true;
-      return { ...block, claims };
-    });
-    if (!sectionChanged) return section;
+    const blocks = section.blocks.map((block) =>
+      sufficientlyCited(section, block, retrievedEvidence),
+    );
+    if (blocks.every((block, index) => block === section.blocks[index])) return section;
     proposalChanged = true;
     return { ...section, blocks };
   });

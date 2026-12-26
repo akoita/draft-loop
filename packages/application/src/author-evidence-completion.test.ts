@@ -108,6 +108,35 @@ describe("author evidence citation completion", () => {
     ]);
   });
 
+  it("adds a few passages for a value that many hold, those with the whole word first", () => {
+    const evidence = [
+      ...Array.from({ length: 20 }, (_, rank) => chunk(`part-${rank}`, "a social circle", rank)),
+      ...Array.from({ length: 20 }, (_, rank) => chunk(`word-${rank}`, "tests in CI", 20 + rank)),
+    ];
+    const completed = completeAuthorEvidenceCitations(singleClaimProposal("tests in CI"), evidence);
+
+    expect(completed.sections[0]?.blocks[0]?.claims[0]?.evidenceChunkIds).toEqual([
+      "word-0",
+      "word-1",
+      "word-2",
+    ]);
+  });
+
+  it("keeps every passage when only a later one states the claim's date range", () => {
+    const evidence = [
+      ...Array.from({ length: 5 }, (_, rank) => chunk(`start-${rank}`, "Joined in 2018.", rank)),
+      ...Array.from({ length: 5 }, (_, rank) => chunk(`end-${rank}`, "Left in 2020.", 5 + rank)),
+      chunk("range", "Engineer at Northwind, 2018 to 2020", 10),
+    ];
+    const completed = completeAuthorEvidenceCitations(
+      singleClaimProposal("Engineer, 2018 to 2020"),
+      evidence,
+    );
+
+    expect(completed.sections[0]?.blocks[0]?.claims[0]?.evidenceChunkIds).toContain("range");
+    expect(completeCvProposalIssues(completed, evidence)).toEqual([]);
+  });
+
   it("leaves non-substantive and protected-value-free claims unchanged", () => {
     const proposal = authorArtifactProposalSchema.parse({
       sections: [

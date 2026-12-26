@@ -85,6 +85,22 @@ describe("a job that several documents state", () => {
     ]);
   });
 
+  it("reads the employer's name and no title from the sentences filed beside them", () => {
+    const { roles } = buildRoleFrame([
+      fact("n-about", "notes", "employer", "Northwind was an online bookshop"),
+      ...job("notes", undefined, "Northwind", "June 2022 to June 2024"),
+      ...job("letter", undefined, "Northwind", "June 2022 to June 2024"),
+      ...job("cv", "Senior Backend Engineer", "Northwind", "Jun 2022 to Jun 2024"),
+      ...job("lead-note", "Ada became lead", "Globex Research", "January 2020 to May 2022"),
+      ...job("lead-cv", "Engineer and Tech Lead", "Globex Research", "Jan 2020 to May 2022"),
+    ]);
+
+    expect(roles.filter(({ restates }) => restates === undefined)).toMatchObject([
+      { subjectId: "cv", role: "Senior Backend Engineer", employer: "Northwind" },
+      { subjectId: "lead-cv", role: "Engineer and Tech Lead", employer: "Globex Research" },
+    ]);
+  });
+
   it("keeps two titles, other years and an ambiguous statement apart", () => {
     const { roles } = buildRoleFrame([
       ...job("a", "Data Engineer", "Northwind", "2018 to 2020"),
