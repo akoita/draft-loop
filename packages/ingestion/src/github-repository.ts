@@ -137,10 +137,15 @@ export function isPackageFile(path: string): boolean {
 const howToPage =
   /(?:^|\/)(?:operations|deployment|engineering|strategy|design|brand)\/|(?:^|\/)(?:roadmap|vision|strategy|getting-started|troubleshooting|configuration[\w-]*|testing|extending|releasing|delivery-plan|[\w-]*backlog)\.mdx?$/iu;
 
+const maximumLinkCharacters = 300;
+
 /** The documentation a page links to, in its order: how its authors rank their own pages. */
 export function linkedDocuments(path: string, content: string): string[] {
   const linked = new Set<string>();
-  for (const [, target = ""] of content.matchAll(/\]\(([^)\s#]+\.mdx?)(?:#[^)\s]*)?\)/giu)) {
+  // Cut by hand: one pattern over a whole page would be slow on a page made to be slow.
+  for (const link of content.split("](").slice(1)) {
+    const target = link.slice(0, maximumLinkCharacters).split(/[)\s#]/u, 1)[0] ?? "";
+    if (!/\.mdx?$/iu.test(target)) continue;
     // Only the repository's own pages: no other site, no path from a site's root.
     if (/^[a-z][a-z+.-]*:|^\//iu.test(target)) continue;
     const base = `https://repository.invalid/${path}`;
