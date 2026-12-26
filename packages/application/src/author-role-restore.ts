@@ -49,6 +49,14 @@ function insertIndex(
   return end === 0 ? blocks.length : end;
 }
 
+/** The candidate's sources of a role, as a claim cites them. */
+export const profileEvidence = (role: Role): DraftArtifact["claims"][number]["evidence"] =>
+  (role.sources ?? []).slice(0, 6).map(({ sourceId, versionId, excerpt }) => ({
+    sourcePath: `career-profile/source/${sourceId}`,
+    locator: `version:${versionId}`,
+    excerpt,
+  }));
+
 /** The role line as a block of the draft, with a claim citing the candidate's sources. */
 export function restoredRoleBlock(
   role: Role,
@@ -65,11 +73,7 @@ export function restoredRoleBlock(
       blockId: id,
       substantive: true,
       status: "unverified",
-      evidence: (role.sources ?? []).slice(0, 6).map(({ sourceId, versionId, excerpt }) => ({
-        sourcePath: `career-profile/source/${sourceId}`,
-        locator: `version:${versionId}`,
-        excerpt,
-      })),
+      evidence: profileEvidence(role),
     },
   };
 }

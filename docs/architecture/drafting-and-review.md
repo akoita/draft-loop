@@ -206,7 +206,8 @@ The same setting keeps Experience in one section
 (`packages/application/src/author-experience-sections.ts`, #4066). A section
 that is one job, with a title its dated role line already holds, joins the
 Experience section before it, so the job prints once and the steps below see
-every role.
+every role. When only the title names the employer, and the reviewed profile
+holds that job with a source, the name moves into the role line first (#4114).
 
 In every setting, a section with the same kind and title as the one just before
 it joins that section, so a CV never prints "Experience" above each job
