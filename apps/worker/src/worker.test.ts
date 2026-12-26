@@ -377,6 +377,15 @@ describe.runIf(connectionString !== undefined)("worker on the Postgres run queue
     });
     await start({ status: async ({ runId = "" }) => snapshot(runId, "drafting"), resume });
     const running = worker as Worker;
+    await queue.enqueue(
+      { tenantId: "tenant-a", workspaceId: "workspace-1", runId: "run-7" },
+      { startAfter: new Date(Date.now() + 60 * 60 * 1_000) },
+    );
+    await enqueue("run-6");
+    await eventually(() =>
+      expect(resume).toHaveBeenCalledWith(expect.objectContaining({ runId: "run-6" })),
+    );
+    // Drain mode starts with the job in flight: a slow queue must not let the worker go idle first.
     let stoppedAt: number | undefined;
     const stopped = new Promise<unknown>((resolve) => {
       stopWhenIdle(running, {
@@ -389,15 +398,6 @@ describe.runIf(connectionString !== undefined)("worker on the Postgres run queue
         },
       });
     });
-
-    await queue.enqueue(
-      { tenantId: "tenant-a", workspaceId: "workspace-1", runId: "run-7" },
-      { startAfter: new Date(Date.now() + 60 * 60 * 1_000) },
-    );
-    await enqueue("run-6");
-    await eventually(() =>
-      expect(resume).toHaveBeenCalledWith(expect.objectContaining({ runId: "run-6" })),
-    );
     // A long step keeps the worker busy past the idle time.
     await new Promise((resolve) => setTimeout(resolve, 2_000));
     expect(stoppedAt).toBeUndefined();
