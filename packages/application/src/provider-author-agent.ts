@@ -71,6 +71,7 @@ import {
   withAddedUsage,
 } from "./author-targeted-revision.js";
 import { thinRetryFindings } from "./author-thin-retry.js";
+import { withUnfinishedWorkLabels } from "./author-unfinished-work.js";
 import { guardCallCost } from "./call-cost-guard.js";
 import type { AuthorCvSelection, MustIncludeEntry } from "./cv-selection-author-input.js";
 import {
@@ -224,7 +225,9 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
           return pages <= targetPages;
         })
       : undefined;
-    const artifact = result?.artifact ?? draft;
+    // After every other step, so neither a cut nor a revision drops a label (#4165).
+    const unfinished = withUnfinishedWorkLabels(result?.artifact ?? draft);
+    const { artifact } = unfinished;
     const added = result?.filled.added ?? [];
     const skipped = result?.filled.skipped ?? new Map<string, SelectionFillSkipReason>();
     const restoredRoles = result?.roles.restored ?? [];
@@ -252,6 +255,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         restoredRoles.length +
         restoredSections.length +
         (reordered ? 1 : 0) +
+        unfinished.labelled +
         (restoredContact ? 1 : 0),
       restoredSections,
       findings: [
@@ -259,6 +263,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         ...roleRestoredFindings(restoredRoles),
         ...sectionRestoredFindings(restoredSections),
         ...rolesReorderedFindings(reordered),
+        ...unfinished.findings,
         ...selectionFillFindings(added),
         ...selectionFillPageFindings(fills, skipped),
         ...selectionFillFlaggedFindings(fills, skipped),
