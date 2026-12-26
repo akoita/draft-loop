@@ -12171,6 +12171,10 @@ msgstr "The review could not finish"
 msgid "The review has not written a draft yet. Resume or retry it from Run details."
 msgstr "The review has not written a draft yet. Resume or retry it from Run details."
 
+#: packages/ui/src/app.tsx
+msgid "The review in your link was not found. Look for it in Applications."
+msgstr "The review in your link was not found. Look for it in Applications."
+
 #: packages/ui/src/review-end-box.ts
 msgid "The review is done and nothing in it needs your OK."
 msgstr "The review is done and nothing in it needs your OK."

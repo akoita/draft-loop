@@ -969,10 +969,18 @@ export function App({
   port,
   hostActions,
   startView,
+  findStartReview,
 }: {
   readonly port?: HostSetupPort;
   /** The page the first workspace opens on, such as Career evidence from a shared link. */
   readonly startView?: WorkspaceView;
+  /**
+   * Finds the review a link asked for, such as the approval email's, asked once when the first
+   * workspace opens. Undefined when this person has no such review.
+   */
+  readonly findStartReview?: () => Promise<
+    { readonly applicationId: string; readonly runId: string } | undefined
+  >;
   /**
    * The host's own entries, such as credits, Help and the account, drawn at the foot of the menu
    * and under More on a phone.
@@ -1809,7 +1817,7 @@ export function App({
   const dismissActivityNotice = (key: string) =>
     setActivityNotices((current) => current.filter((notice) => notice.key !== key));
   /** Opens a notice's application on its run, reading the list when the screen has not yet. */
-  const openActivityNotice = (notice: ActivityNotice) => {
+  const openActivityNotice = (notice: Pick<ActivityNotice, "applicationId" | "runId">) => {
     const { applicationId, runId } = notice;
     if (applicationId === null) {
       setNavigation((current) => navigateTo(current, homeView));
@@ -1841,6 +1849,21 @@ export function App({
         setImportError(messageOf(reason, t`The application could not be opened.`)),
       );
   };
+
+  // A linked review opens over Home, so Back returns there.
+  const startReviewAsked = useRef(false);
+  const openStartReview = useRef(openActivityNotice);
+  openStartReview.current = openActivityNotice;
+  useEffect(() => {
+    if (findStartReview === undefined || activeWorkspaceId === null) return;
+    if (startReviewAsked.current) return;
+    startReviewAsked.current = true;
+    void findStartReview().then((review) => {
+      if (review === undefined) {
+        setImportError(t`The review in your link was not found. Look for it in Applications.`);
+      } else openStartReview.current(review);
+    });
+  }, [findStartReview, activeWorkspaceId]);
 
   /** Shows an application's new name on its page, on the Back trail and in the nudge. */
   const onApplicationRenamed = (application: ApplicationSummaryView) => {
