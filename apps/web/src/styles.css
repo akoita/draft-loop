@@ -1501,7 +1501,7 @@ button.small:where(:not(.shared-screens *), .app-menu-host *) {
 
 .main-column:has(> .onboarding-panel) > .application-material {
   max-width: 1000px;
-  margin: 0 auto;
+  margin: auto auto 0;
   padding-inline: var(--space-6);
 }
 

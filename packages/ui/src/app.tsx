@@ -2641,6 +2641,13 @@ export function App({
       {...(application === null
         ? {}
         : {
+            applicationNaming:
+              renameApplication === undefined
+                ? undefined
+                : {
+                    name: application.name,
+                    onRename: (name) => renameApplication(application.applicationId, name),
+                  },
             headerNotice: applicationNameNudge(application),
             afterReview: (
               <HostApplicationPanel
