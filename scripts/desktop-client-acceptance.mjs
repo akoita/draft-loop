@@ -1,13 +1,14 @@
 // Packaged acceptance for the desktop client (ADR 0011, D9; issue #2093). It launches the
 // packaged client with a fresh profile against a scripted fake Redakloop API on this computer
-// and checks the picker, the server window's isolation and navigation rules, that a remembered
+// and checks the picker, the server window's isolation and navigation rules, copying from a page,
+// opening a copied shared link, that a remembered
 // sign-in goes only to the server that proves it holds it (#2148), sign-in through the system
 // browser, and a relaunch.
 // No provider, no real server and no candidate material are involved.
 //
 // Usage: node scripts/desktop-client-acceptance.mjs [packaged executable] [evidence.json]
 // Without an executable it uses the one `pnpm --filter @draft-loop/desktop-client package` wrote.
-/* global console, document, fetch, location, setTimeout, URL -- Node and the pages under test. */
+/* global console, document, fetch, location, navigator, setTimeout, URL -- Node and the pages under test. */
 import { createHmac } from "node:crypto";
 import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -122,6 +123,46 @@ export async function signInThroughBrowser(app, window, issuer) {
   return window.evaluate(() => globalThis.answer);
 }
 
+/** What a Copy button does in a server page: whether the text reached the clipboard. */
+async function copiesFromPage(app, window) {
+  const text = "https://acceptance.example/copied";
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].focus());
+  await window.evaluate((value) => {
+    document.getElementById("ready").onclick = () => {
+      globalThis.copied = navigator.clipboard.writeText(value).then(
+        () => "copied",
+        (error) => String(error),
+      );
+    };
+  }, text);
+  await window.click("#ready");
+  const answer = await window.evaluate(() => globalThis.copied);
+  const onClipboard = await app.evaluate(({ clipboard }) => clipboard.readText());
+  const refusedRead = await window.evaluate(() =>
+    navigator.clipboard.readText().then(
+      () => false,
+      () => true,
+    ),
+  );
+  return answer === "copied" && onClipboard === text && refusedRead;
+}
+
+/** Copies a shared review's link, chooses its menu item and waits for the page to be on it. */
+async function opensCopiedSharedLink(app, window, origin) {
+  const fragment = `#shared=${"A".repeat(43)}`;
+  await app.evaluate(({ clipboard }, link) => clipboard.writeText(link), `${origin}/${fragment}`);
+  await app.evaluate(({ Menu }) => {
+    const items = Menu.getApplicationMenu().items.flatMap((item) => item.submenu?.items ?? []);
+    items.find((item) => item.accelerator === "CmdOrCtrl+Shift+O").click();
+  });
+  return window
+    .waitForFunction((expected) => location.hash === expected, fragment, { timeout: 10_000 })
+    .then(
+      () => true,
+      () => false,
+    );
+}
+
 /** Keeps the client off the release check, so no dialog opens during the run. */
 function clientEnvironment() {
   return { ...process.env, DRAFT_LOOP_DESKTOP_RELEASE_CHECK: "off" };
@@ -208,6 +249,9 @@ async function main() {
     checks.desktopHost = body.host === "desktop";
     checks.noNodeInPage = body.node === "undefined,undefined";
     checks.signInHook = body.signin === "function";
+
+    checks.copiesFromPage = await copiesFromPage(app, window);
+    checks.opensCopiedSharedLink = await opensCopiedSharedLink(app, window, origin);
 
     await window.click("#outside", { noWaitAfter: true });
     await window.waitForTimeout(500);

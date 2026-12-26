@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { NavigationScope } from "./navigation.js";
-import { denyPermissions, type GuardedContents, guardContents } from "./window-security.js";
+import { type GuardedContents, guardContents, limitPermissions } from "./window-security.js";
 
 type Listener = (event: { preventDefault(): void; url: string }) => void;
 
@@ -49,11 +49,11 @@ describe("guardContents", () => {
   });
 });
 
-describe("denyPermissions", () => {
-  it("refuses every permission request and check", () => {
+describe("limitPermissions", () => {
+  it("lets a page write text to the clipboard and refuses everything else", () => {
     let request: ((c: unknown, p: string, cb: (granted: boolean) => void) => void) | undefined;
-    let check: (() => boolean) | undefined;
-    denyPermissions({
+    let check: ((c: unknown, p: string) => boolean) | undefined;
+    limitPermissions({
       setPermissionRequestHandler: (handler) => {
         request = handler;
       },
@@ -61,9 +61,16 @@ describe("denyPermissions", () => {
         check = handler;
       },
     });
-    const callback = vi.fn();
-    request?.(undefined, "media", callback);
-    expect(callback).toHaveBeenCalledWith(false);
-    expect(check?.()).toBe(false);
+    const asked = (permission: string) => {
+      const callback = vi.fn();
+      request?.(undefined, permission, callback);
+      return callback.mock.calls[0]?.[0];
+    };
+    expect(asked("clipboard-sanitized-write")).toBe(true);
+    expect(check?.(undefined, "clipboard-sanitized-write")).toBe(true);
+    for (const permission of ["clipboard-read", "media", "geolocation", "notifications"]) {
+      expect(asked(permission)).toBe(false);
+      expect(check?.(undefined, permission)).toBe(false);
+    }
   });
 });

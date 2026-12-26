@@ -4,7 +4,11 @@ import { ScreensI18nProvider } from "@draft-loop/ui/i18n";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { sharedReviewFromHash, sharedReviewLink } from "./shared-review-link.js";
+import {
+  keepLaterSharedReviews,
+  sharedReviewFromHash,
+  sharedReviewLink,
+} from "./shared-review-link.js";
 import { openSharedReview, SharedReviewPage } from "./shared-review-page.js";
 import { orderedFindings, type SharedReview, SharedReviewView } from "./shared-review-view.js";
 
@@ -64,6 +68,29 @@ describe("a shared review's link", () => {
     for (const hash of ["", "#shared=", "#shared=short", `#shared=${token}x`, "#review=run-1"]) {
       expect(sharedReviewFromHash(hash)).toBeUndefined();
     }
+  });
+});
+
+describe("a link that reaches a page already open", () => {
+  it("is kept until the person has signed in, and other fragments are not", () => {
+    const kept: string[] = [];
+    const location = { hash: "" };
+    let changed = () => {};
+    keepLaterSharedReviews(
+      {
+        location,
+        addEventListener: (_type: string, listener: unknown) => {
+          changed = listener as () => void;
+        },
+      },
+      { read: () => kept.at(-1), keep: (value) => kept.push(value), forget: () => {} },
+    );
+    location.hash = "#review=run-1";
+    changed();
+    expect(kept).toEqual([]);
+    location.hash = `#shared=${token}`;
+    changed();
+    expect(kept).toEqual([token]);
   });
 });
 

@@ -26,7 +26,11 @@ import {
 } from "./screen-language-choice.js";
 import { ServiceNoticeWatch } from "./service-notice.js";
 import { createTokenStore } from "./session.js";
-import { sharedReviewFromHash, sharedReviewMemory } from "./shared-review-link.js";
+import {
+  keepLaterSharedReviews,
+  sharedReviewFromHash,
+  sharedReviewMemory,
+} from "./shared-review-link.js";
 import { ServiceUnreachable } from "./sign-in.js";
 import "./styles.css";
 // After the web's own styles, so the shared screens keep the desktop's look.
@@ -93,6 +97,7 @@ if (linkedShare !== undefined) {
   sharedReviewMemory.keep(linkedShare);
   history.replaceState(null, "", `${location.pathname}${location.search}`);
 }
+keepLaterSharedReviews(window);
 const inviteCode = keptInviteCode(globalThis.sessionStorage);
 
 /** The screen's own address, where the identity provider returns after signing in and out. */

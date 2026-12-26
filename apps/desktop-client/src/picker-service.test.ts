@@ -46,6 +46,16 @@ describe("picker service", () => {
     });
   });
 
+  it("opens a server on the fragment of a shared link", async () => {
+    const { picker, openServer } = service({ reachable: true, signIn: "owner" });
+    await picker.open(hostedOrigin, undefined, "#shared=token");
+    expect(openServer).toHaveBeenCalledWith(
+      hostedOrigin,
+      { reachable: true, signIn: "owner" },
+      "#shared=token",
+    );
+  });
+
   it("refuses a bad address without checking it", async () => {
     const { picker, openServer } = service({ reachable: true, signIn: "owner" });
     expect(await picker.open("http://draftloop.example")).toMatchObject({ ok: false });

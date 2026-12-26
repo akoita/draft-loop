@@ -195,6 +195,9 @@ Nothing is emailed: you send the link yourself.
 | The end date passes                 | The link stops working; a share lasts 30 days, or 7 or 90                                 |
 | Someone else opens the link         | They read **This review is not available**, the same text as for a stopped or unknown link |
 
+The link opens in the browser. To read it in the desktop client, copy the link and
+choose **Server > Open the shared link you copied**.
+
 Readers see the CV and the findings side by side, or one at a time on a phone,
 with no control that changes anything. Owner-token mode has no other accounts,
 so it shows no Share icon. How the copy is kept apart from your data:
