@@ -19,6 +19,7 @@ import type { PreferredRequirementEvidence } from "./requirement-achievement-pla
 import type { RoleFrame } from "./role-frame.js";
 import type { RecordAuthorInput } from "./run-author-input.js";
 import type { RecordCallEvidence } from "./run-call-evidence.js";
+import { type RunCostForecast, runCostForecastAttributes } from "./run-cost-forecast.js";
 import type { RunCvSelectionHook } from "./run-cv-selection.js";
 import type { RunPhaseTracer } from "./run-phase-spans.js";
 import type { RequirementEvidenceGradeHook } from "./run-requirement-evidence-grade.js";
@@ -91,6 +92,7 @@ export function recordedApplicationPlanner(
   deps: Omit<ProviderApplicationPlannerDependencies, "record" | "userError">,
 ): ApplicationPlanner | undefined {
   if (recorders?.recordApplicationPlan === undefined) return undefined;
+  const { tracer } = recorders;
   return createProviderApplicationPlanner({
     ...deps,
     userError: (message) => new CliUserError(message),
@@ -103,6 +105,12 @@ export function recordedApplicationPlanner(
       ? {}
       : { criticMapEvidence: recorders.criticMapEvidence }),
     ...(recorders.cvSelection === undefined ? {} : { cvSelection: recorders.cvSelection }),
+    ...(tracer === undefined
+      ? {}
+      : {
+          recordCostForecast: (forecast: RunCostForecast) =>
+            tracer.startSpan("run_phase", runCostForecastAttributes(forecast)).end("ok"),
+        }),
   });
 }
 

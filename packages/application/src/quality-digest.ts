@@ -1,11 +1,13 @@
 import type { RunSpanAttributes, RunSpanName, RunSpanStatus } from "@draft-loop/domain/run-span";
 
 import { type DigestCoverLetters, digestCoverLetters } from "./cover-letter-digest.js";
+import { type DigestForecast, digestForecast } from "./forecast-digest.js";
 import { type DigestLatency, digestLatency } from "./latency-trend.js";
 import type { DigestOutcomes } from "./outcome-digest.js";
 import { type DigestQuality, digestQuality } from "./quality-trend.js";
 
 export * from "./cover-letter-digest.js";
+export * from "./forecast-digest.js";
 export * from "./latency-trend.js";
 export * from "./outcome-digest.js";
 export * from "./quality-trend.js";
@@ -72,6 +74,8 @@ export interface QualityDigest {
   };
   /** Output quality from the day's `evaluate_run` spans (#3240). */
   readonly quality: DigestQuality;
+  /** How close the day's cost forecasts came to the runs' real cost (#4138). */
+  readonly forecast: DigestForecast;
   /** Step latency from the day's finished spans (#3251). */
   readonly latency: readonly DigestLatency[];
   /** What members did with their drafts that day, per model pair (#3245). */
@@ -203,6 +207,7 @@ export function buildQualityDigest(input: {
       medianChunks: median(chunkCounts),
     },
     quality: digestQuality(input.spans),
+    forecast: digestForecast(input.spans),
     latency: digestLatency(input.spans),
     outcomes: input.outcomes ?? { feedbackNotes: 0, pairs: [] },
     coverLetters: input.coverLetters ?? digestCoverLetters({ organisations: [], checks: 0 }),

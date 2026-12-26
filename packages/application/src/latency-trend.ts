@@ -1,5 +1,7 @@
 import type { RunSpanAttributes, RunSpanName } from "@draft-loop/domain/run-span";
 
+import { runCostForecastOf } from "./run-cost-forecast.js";
+
 /**
  * Step latency in the daily digest (#3251): each day's finished spans reduced to p50 and p95
  * durations by operation, step and model, then the last seven days compared with the seven
@@ -46,6 +48,8 @@ export function digestLatency(spans: readonly LatencySpan[]): DigestLatency[] {
     const ms = span.durationMs;
     if (typeof ms !== "number" || !Number.isFinite(ms) || ms < 0) continue;
     if (span.name === "evaluate_run") continue;
+    // The cost forecast is a record, not work that takes time.
+    if (runCostForecastOf(span.attributes) !== undefined) continue;
     const operation = span.name;
     // A model call or a local phase (#4128) is named by its phase, a step attempt by its step.
     const step = text(
