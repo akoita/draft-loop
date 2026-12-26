@@ -27,7 +27,7 @@ export const exportTemplateLabels = (): Readonly<Record<ExportTemplate, string>>
 export const exportTemplateDescriptions = (): Readonly<Record<ExportTemplate, string>> => ({
   classic: t`Two pages, centred name, ruled headings and room for full role histories.`,
   compact: t`One page with smaller type and tighter spacing, so the most fits on each page.`,
-  modern: t`Two pages, left-aligned name, teal headings and dates, justified text.`,
+  modern: t`Two pages, left-aligned name, teal headings and dates, light dashes for bullets.`,
 });
 
 /** The pages each template aims for, as the rendering package's layout profiles set them. */

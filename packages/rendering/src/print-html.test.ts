@@ -66,7 +66,7 @@ function printedUnits(html: string): { kind: string; text: string }[] {
   return [...html.matchAll(pattern)].map((match) => ({
     kind: match[2] ?? "",
     text: (match[3] ?? "")
-      .replace(/^<span class="bullet">• <\/span>/u, "")
+      .replace(/^<span class="bullet">[•-] <\/span>/u, "")
       .replaceAll(/<[^>]+>/gu, "")
       .replaceAll(/&(?:amp|lt|gt|quot|#39);/gu, (entity) => entities[entity] ?? entity),
   }));
@@ -92,19 +92,20 @@ describe("print HTML", () => {
     expect(html).not.toMatch(/letter-spacing|text-transform/u);
   });
 
-  it("draws Modern with a left name, teal uppercase headings and dates, justified text", () => {
+  it("draws Modern with a left name, teal headings and dated roles, and light dashes", () => {
     const html = renderPrintHtml(artifact, { templateId: "modern" });
     expect(html).toContain("text-align:left;color:#1b2329;");
     expect(html).toMatch(/h2\{[^}]*color:#0f6e5c;text-transform:uppercase;/u);
     expect(html).toContain("p.role .date{font-weight:700;color:#0f6e5c;}");
-    expect(html).toContain("p:not(.role):not(.contact),li:not(.plain){text-align:justify;}");
-    expect(html).toContain("p.labelled{margin-bottom:2pt;padding-left:10pt;text-indent:-10pt;}");
+    expect(html).toContain("p.role{color:#0f6e5c;}");
+    expect(html).not.toContain("text-align:justify");
+    expect(html.match(/<span class="bullet">- <\/span>/gu)).toHaveLength(5);
     expect(html).not.toMatch(/letter-spacing/u);
     // The units keep the artifact's own text; the case transform is presentation only.
     expect(printedUnits(html)).toEqual(printedUnits(renderPrintHtml(artifact)));
   });
 
-  it("marks the line under a role header as its context line, italic only in Modern", () => {
+  it("marks the line under a role header as its context line, kept with its bullets in Modern", () => {
     const withContext: DraftArtifact = {
       ...artifact,
       sections: artifact.sections.map((section) =>
@@ -123,10 +124,9 @@ describe("print HTML", () => {
     expect(renderPrintHtml(withContext)).toContain(
       '<p class="context" data-dl-unit="body">Engines for the Royal Society, London.</p>',
     );
-    expect(renderPrintHtml(withContext)).not.toContain("font-style:italic");
-    expect(renderPrintHtml(withContext, { templateId: "modern" })).toContain(
-      "p.context{margin-bottom:1pt;font-style:italic;",
-    );
+    const modern = renderPrintHtml(withContext, { templateId: "modern" });
+    expect(modern).toContain("p.context{break-after:avoid;}");
+    expect(modern).not.toContain("font-style:italic");
   });
 
   it("titles the document with the candidate's name for the PDF metadata", () => {

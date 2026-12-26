@@ -85,14 +85,19 @@ export function recoverPdfRuns(runs: readonly PdfTextRun[]): readonly PdfTextRun
   return splitCompactRuns(joinRoleDateRuns(joinLabelRuns(joinTitleRuns(runs))));
 }
 
-const pdfRunTagNames = { label: "Label", compact: "Compact", title: "Title" } as const;
+const pdfRunTagNames = {
+  label: "Label",
+  compact: "Compact",
+  title: "Title",
+  date: "Date",
+  links: "Links",
+} as const;
 
 /** The marked-content tag at the start of a content-stream line, when it carries one of ours. */
 export function pdfRunTag(lineBeforeText: string): PdfTextRun["tag"] {
-  const name = /^\/DL(Label|Compact|Title) BMC /u.exec(lineBeforeText)?.[1];
-  if (name === "Label") return "label";
-  if (name === "Title") return "title";
-  return name === "Compact" ? "compact" : undefined;
+  const name = /^\/DL(\w+) BMC /u.exec(lineBeforeText)?.[1];
+  const tags = Object.keys(pdfRunTagNames) as (keyof typeof pdfRunTagNames)[];
+  return tags.find((tag) => pdfRunTagNames[tag] === name);
 }
 
 /** The content-stream wrapper that marks a text command with one of our tags. */

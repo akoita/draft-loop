@@ -95,7 +95,7 @@ describe("built-in rendering templates", () => {
     }
     expect(getRenderingTemplate("classic").version).toBe(1);
     expect(getRenderingTemplate("compact").version).toBe(2);
-    expect(getRenderingTemplate("modern").version).toBe(1);
+    expect(getRenderingTemplate("modern").version).toBe(2);
     expect(getRenderingTemplate(undefined).id).toBe("classic");
     expect(Object.isFrozen(getRenderingTemplate("compact"))).toBe(true);
   });

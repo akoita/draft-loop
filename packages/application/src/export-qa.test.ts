@@ -254,7 +254,7 @@ describe("application export rendering QA", () => {
           expect(record.payload).toMatchObject({
             format: record.format,
             approved: true,
-            renderingTemplate: { id: "modern", version: 1 },
+            renderingTemplate: { id: "modern", version: 2 },
             renderingQa: { complete: true, passed: true },
           });
           expect(JSON.stringify(record.payload)).not.toContain("Synthetic evidence");
