@@ -75,6 +75,7 @@ export const englishHelpGuide: HelpGuide = {
         "Once it is approved, Download your CV sits at the top: pick a template and a format, then download. You can come back later for another template.",
         "To show a review to someone, select the Share icon beside Copy and Download. Add the email of each person's Redakloop account, or choose All Redakloop accounts, then select Create link and send the link yourself. Readers see a read-only copy of that version. Contact details, quotes from your documents and your decisions stay hidden unless you switch them on; Preview as a reader shows the exact copy.",
         "A share ends after 30 days, or 7 or 90 if you choose. Changes you make later stay private until you share the new version. Open Share again to add or remove people, or to stop: the copy is deleted and the link stops working at once.",
+        "A shared link opens in your browser. To read it in the desktop app instead, version 0.12 or later, copy the link, then choose Server, Open the shared link you copied.",
       ],
       keywords: [
         "finding",

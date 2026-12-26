@@ -75,6 +75,7 @@ export const frenchHelpGuide: HelpGuide = {
         "Une fois le CV approuvé, Téléchargez votre CV est en haut : choisissez un modèle de mise en page et un format, puis téléchargez. Vous pourrez revenir plus tard pour un autre modèle.",
         "Pour montrer une relecture à quelqu’un, choisissez l’icône Partager à côté de Copier et Télécharger. Ajoutez l’e-mail du compte Redakloop de chaque personne, ou choisissez Tous les comptes Redakloop, puis Créer le lien, et envoyez le lien vous-même. Les lecteurs voient une copie en lecture seule de cette version. Vos coordonnées, les extraits de vos documents et vos décisions restent masqués sauf si vous les activez ; Voir comme un lecteur montre la copie exacte.",
         "Un partage prend fin après 30 jours, ou 7 ou 90 si vous le choisissez. Vos changements suivants restent privés jusqu’à ce que vous partagiez la nouvelle version. Rouvrez Partager pour ajouter ou retirer des personnes, ou pour arrêter : la copie est supprimée et le lien cesse aussitôt de fonctionner.",
+        "Un lien de partage s’ouvre dans votre navigateur. Pour le lire dans l’application de bureau, à partir de la version 0.12, copiez le lien, puis choisissez Serveur, Ouvrir le lien de partage copié.",
       ],
       keywords: [
         "constat",
