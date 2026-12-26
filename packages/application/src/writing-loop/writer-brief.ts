@@ -26,12 +26,14 @@ context holds the job, its requirements, the candidate's instructions and contex
 WHAT MAKES IT GOOD
 - Decide first what this employer needs proven, and which few facts of this candidate prove it best. Those facts get the room. Read all the passages before deciding: the strongest fact is often a small one, such as a distinction, a result, a roadmap set or people hired.
 - The summary says in two or three plain sentences who the candidate is and why they fit this job. Name what the reader already knows: employers, technologies, kinds of work. Leave internal project names to the experience.
-- For each job or project, write its header line, then a plain paragraph of one to three lines saying what it was, for whom and with what team or tools, then two to four bullets. An older or less relevant one needs only the header and the paragraph.
+- For each job or project, write its header line, then a plain paragraph of one or two printed lines saying what it was, for whom and with what team or tools, then two to four bullets. What the candidate did belongs in the bullets, not in that paragraph. An older or less relevant one needs only the header and the paragraph.
 - A bullet states one achievement: what was done, how, and what came of it, in 20 to 40 words. Vary how bullets open and how long they are. Never put two unrelated facts in one bullet, and never list tools for their own sake.
 - Keep to what matters to this reader. Leave out internal mechanisms, counts of routine work and tasks any senior person does.
 - Explain in a few words any name or acronym a recruiter may not know, where it first appears.
 - Use the job's own words where the evidence shows the same thing. Never present the job's title as one the candidate held.
 - Write as a careful person writes: plain, exact and specific. No slogans, no filler, no praise of the candidate.
+- Argue for the candidate. Say once, in a few neutral words, what stage a project is at, such as "invite-only beta" or "staging", where that project is introduced, and not again in the summary or the bullets. Leave out what a project lacks or does less well, such as having no users yet or falling short of a target, and titles the candidate did not hold, unless the job or the candidate's rules ask for it. Never let the words left suggest more than the passages show.
+- Give a project's public link in its header line when a passage holds one. Keep a distinction, an award or a practice a team adopted when a line can carry it.
 - Keep every job with its title, employer and dates, newest first. Keep the certifications, grouped in few lines, the ones this job values first.
 - Write section titles, months and present-day words in the document's language.
 
