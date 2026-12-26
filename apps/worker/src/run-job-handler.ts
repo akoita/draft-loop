@@ -10,6 +10,8 @@ import type { RunCriticFallback } from "@draft-loop/application/critic-fallback"
 import type { RunSpanRecorder } from "@draft-loop/application/run-span-recorder";
 import {
   automaticRetryTime,
+  budgetBeforeContinuation,
+  type DraftContinuationOffer,
   defaultAutomaticRetryDelays,
   type RunSnapshot,
   type RunState,
@@ -119,6 +121,11 @@ export interface RunJobHandlerOptions {
    * the run cannot wait out and when the record's consent covers its company. Unset, none.
    */
   readonly criticFallbackFor?: (job: RunJob) => RunCriticFallback | undefined;
+  /**
+   * What the job's run may use past its limit, once, to reach its first draft (#4139). Unset, a
+   * run that hits its limit without a draft ends there.
+   */
+  readonly draftContinuationFor?: (job: RunJob) => DraftContinuationOffer | undefined;
   /** How long to wait when a usage limit names no reset time. Defaults to 15 minutes. */
   readonly usageLimitRetryMs?: number;
   /** The least wait after a rate limit, which can outlast the provider's hint. Defaults to 1 minute. */
@@ -223,7 +230,10 @@ export function createRunJobHandler(options: RunJobHandlerOptions): RunJobHandle
     } else if (!executableStates.has(snapshot.state)) {
       return "settled";
     }
-    if (runBudgetCeilingViolation(snapshot.budget, options.budgetCeiling) !== undefined) {
+    if (
+      runBudgetCeilingViolation(budgetBeforeContinuation(snapshot), options.budgetCeiling) !==
+      undefined
+    ) {
       return "over-ceiling";
     }
     /** Pauses an active run, so its resume is the person's; a run already waiting stays as it is. */
@@ -246,6 +256,7 @@ export function createRunJobHandler(options: RunJobHandlerOptions): RunJobHandle
     }
     const spans = options.spansFor?.(job);
     const criticFallback = options.criticFallbackFor?.(job);
+    const draftContinuation = options.draftContinuationFor?.(job);
     let advanced: RunSnapshot;
     try {
       advanced = await service.resume({
@@ -254,6 +265,7 @@ export function createRunJobHandler(options: RunJobHandlerOptions): RunJobHandle
         allowProviderData: options.allowProviderData,
         ...(spans === undefined ? {} : { tracer: spans.tracer }),
         ...(criticFallback === undefined ? {} : { criticFallback }),
+        ...(draftContinuation === undefined ? {} : { draftContinuation }),
       });
       // The critic's verdict as the run's online evaluation (#3240), once per arrival at review.
       // Like every span, it must never fail the run.

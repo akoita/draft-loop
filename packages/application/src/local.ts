@@ -125,6 +125,7 @@ import { openRunCandidateRetrieval } from "./run-evidence-retrieval.js";
 import {
   type BeginStartRunOptions,
   bindRunModelProfiles,
+  engineResumeOptions,
   projectResumeRunOptions,
   projectStartRunOptions,
   type ResumeRunOptions,
@@ -1642,11 +1643,10 @@ export async function resumeRun(
     writeRunPreflight(config, io.write, budget(config), context);
     const map = await announceRunEvidence(storage, candidateRetrieval, config.id, runId, io.write);
     return await map.beside(options.tracer, async () => {
-      const snapshot = await runEngine.resume(runId, {
-        context,
-        budget: budget(config),
-        ...(options.signal === undefined ? {} : { signal: options.signal }),
-      });
+      const snapshot = await runEngine.resume(
+        runId,
+        engineResumeOptions(options, context, budget(config)),
+      );
       await saveRunHistory(() => saveTypedHistory(storage, config, snapshot), io);
       return printRun(runEngine, snapshot, io);
     });

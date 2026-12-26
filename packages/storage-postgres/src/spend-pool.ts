@@ -24,6 +24,16 @@ export interface SpendPool {
    * run reserves nothing and is not refused.
    */
   readonly reserve: (input: ReserveSpendInput) => Promise<ReserveSpendResult>;
+  /**
+   * Adds `usd` to the run's open reservation (#4139), unless that would take its month above
+   * `limitUsd`; without a limit only the amount is recorded. A run with no open reservation, as
+   * without a pool, adds nothing and is not refused.
+   */
+  readonly extend: (input: {
+    readonly runId: string;
+    readonly usd: number;
+    readonly limitUsd?: number;
+  }) => Promise<{ readonly refused: boolean }>;
   /** Replaces the run's reservation with what it cost. Unknown or closed runs write nothing. */
   readonly close: (input: {
     readonly runId: string;
@@ -84,6 +94,28 @@ export function createSpendPool(client: SqlSession): SpendPool {
           [runId, month, usd, now.toISOString()],
         );
         return { refused: false, committedUsd: committedUsd + usd };
+      });
+    },
+    extend: async ({ runId, usd, limitUsd }) => {
+      requireRunId(runId);
+      requireAmount("An extension", usd, false);
+      if (limitUsd !== undefined) requireAmount("A spend pool limit", limitUsd, false);
+      return client.transaction(async (executor) => {
+        await executor.query("SELECT pg_advisory_xact_lock($1)", [spendPoolLockKey]);
+        const [entry] = await executor.query(
+          "SELECT month FROM spend_pool_entries WHERE run_id = $1 AND closed_at IS NULL",
+          [runId],
+        );
+        if (entry === undefined) return { refused: false };
+        const [row] = await executor.query(committedSql, [entry.month]);
+        if (limitUsd !== undefined && Number(row?.committed ?? 0) + usd > limitUsd) {
+          return { refused: true };
+        }
+        await executor.query(
+          "UPDATE spend_pool_entries SET reserved_usd = reserved_usd + $2 WHERE run_id = $1",
+          [runId, usd],
+        );
+        return { refused: false };
       });
     },
     close: async ({ runId, usd, now }) => {

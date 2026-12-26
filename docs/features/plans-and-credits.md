@@ -25,6 +25,9 @@ owner token, has no organisation and answers `404` on these routes.
 - One credit covers a run of up to two rounds. A premium model, or a high
   reasoning level chosen beyond what the model's own profiles use, doubles it. A
   preset's own level is included, so a Balanced run costs one credit.
+- A run that hits its cost or time limit before a first draft goes on once by
+  itself, on the same credits. If it still ends without a draft, the credits
+  come back.
 - Once the day's runs are used, the Start dialog says so, gives the local time
   the limit resets (UTC midnight) and keeps Start disabled.
 

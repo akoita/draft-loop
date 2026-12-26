@@ -6,7 +6,12 @@ import {
   type ModelSelection,
 } from "@draft-loop/domain";
 import type { ModelProfile } from "@draft-loop/domain/model-profile";
-import type { RunBudget, RunTracer } from "@draft-loop/orchestrator";
+import type {
+  DraftContinuationOffer,
+  ResumeOptions,
+  RunBudget,
+  RunTracer,
+} from "@draft-loop/orchestrator";
 import { modelProfileSchema } from "@draft-loop/schemas/model-profile";
 import type { RunCriticFallback } from "./critic-fallback.js";
 import { isGoogleGemini4AuthorProfile } from "./gemini-4-profiles.js";
@@ -65,6 +70,8 @@ export interface RunOptions {
   readonly tracer?: RunTracer;
   /** The deployment's fallback critic (#3131); absent keeps the configured critic only. */
   readonly criticFallback?: RunCriticFallback;
+  /** The extra a resumed run may use once to reach its first draft (#4139); absent gives none. */
+  readonly draftContinuation?: DraftContinuationOffer;
 }
 
 export type BeginStartRunOptions = Omit<RunOptions, "signal" | "writingPolicyOverrideChecksum">;
@@ -115,7 +122,7 @@ export function projectResumeRunOptions(
   command: ResumeRunCommand,
   providerOptions: Omit<
     ResumeRunOptions,
-    "runId" | "allowProviderData" | "signal" | "tracer" | "criticFallback"
+    "runId" | "allowProviderData" | "signal" | "tracer" | "criticFallback" | "draftContinuation"
   >,
 ): ResumeRunOptions {
   return {
@@ -126,7 +133,25 @@ export function projectResumeRunOptions(
     ...(command.signal === undefined ? {} : { signal: command.signal }),
     ...(command.tracer === undefined ? {} : { tracer: command.tracer }),
     ...(command.criticFallback === undefined ? {} : { criticFallback: command.criticFallback }),
+    ...(command.draftContinuation === undefined
+      ? {}
+      : { draftContinuation: command.draftContinuation }),
     ...providerOptions,
+  };
+}
+
+/** What the engine's resume takes from the options of a resumed run. */
+export function engineResumeOptions(
+  options: Pick<ResumeRunOptions, "signal" | "draftContinuation">,
+  context: ContextSnapshot,
+  budget: RunBudget,
+): ResumeOptions {
+  const { signal, draftContinuation } = options;
+  return {
+    context,
+    budget,
+    ...(signal === undefined ? {} : { signal }),
+    ...(draftContinuation === undefined ? {} : { draftContinuation }),
   };
 }
 

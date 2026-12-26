@@ -17,6 +17,7 @@ import { runBetaRetention } from "./beta-retention-wiring.js";
 import { openTenantBlobs } from "./blob-backend.js";
 import { claudeRefusalFallbackSetting, modelCallsPaused } from "./claude-refusal-fallback.js";
 import { readWorkerConfig } from "./config.js";
+import { readDraftContinuation, tenantDraftContinuation } from "./draft-continuation.js";
 import { embeddingModelReadiness } from "./embedding-model.js";
 import { failedCallLines } from "./failed-call-logging.js";
 import { ledgerBuildSpendCapUsd } from "./ledger-build-handler.js";
@@ -58,6 +59,7 @@ import { recordRunActivity } from "./workspace-activity.js";
 const config = readWorkerConfig(process.env);
 // Transactional email is off unless the deployment sets a sender; a partial setting stops here.
 const mail = readMailConfig(process.env);
+const draftContinuation = readDraftContinuation(process.env);
 if (config.modelRoutes !== undefined) {
   // Routes that process material outside the EU are deployment choices, so each start names them.
   console.info(logLine("INFO", "model routes", routeFields(config.modelRoutes)));
@@ -200,6 +202,10 @@ const worker = await startWorker({
           quarantineFields(job, quarantined),
         ),
       ),
+    // A run with reserved credits that hits its limit before a first draft goes on once (#4139).
+    ...(draftContinuation === undefined
+      ? {}
+      : { draftContinuationFor: tenantDraftContinuation({ tenancy, config: draftContinuation }) }),
     // A run's reserved credits are settled when it has a draft and refunded when it ended without
     // one; a deployment with no reservations (owner-token mode) does nothing here.
     credits: tenantRunCredits({
