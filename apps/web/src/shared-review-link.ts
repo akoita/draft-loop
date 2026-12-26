@@ -2,7 +2,7 @@
  * The link to a review someone shared (`/#shared=TOKEN`). The secret sits after `#`, so the
  * browser never sends it with a page request; the screen tidies the address as soon as it is read.
  */
-import { createReviewLinkMemory } from "./review-link.js";
+import { createReviewLinkMemory, type ReviewLinkMemory } from "./review-link.js";
 
 /** The token an address's fragment names, or undefined. */
 export function sharedReviewFromHash(hash: string): string | undefined {
@@ -21,3 +21,17 @@ export const sharedReviewMemory = createReviewLinkMemory(
   () => globalThis.sessionStorage,
   "draft-loop.shared-review",
 );
+
+/**
+ * Keeps a link that reaches a page already open, such as one the desktop app opens before the
+ * person signs in: the sign-in screen shows no review, and the screens read the link after it.
+ */
+export function keepLaterSharedReviews(
+  page: Pick<Window, "addEventListener"> & { readonly location: { readonly hash: string } },
+  memory: ReviewLinkMemory = sharedReviewMemory,
+): void {
+  page.addEventListener("hashchange", () => {
+    const linked = sharedReviewFromHash(page.location.hash);
+    if (linked !== undefined) memory.keep(linked);
+  });
+}

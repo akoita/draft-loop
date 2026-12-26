@@ -4,6 +4,7 @@ import { join } from "node:path";
 import {
   app,
   BrowserWindow,
+  clipboard,
   dialog,
   ipcMain,
   Menu,
@@ -29,6 +30,7 @@ import {
 } from "./remembered-sign-in.js";
 import { type CheckFetch, checkServer, type ServerCheck } from "./server-check.js";
 import { createServerListStore } from "./servers.js";
+import { readSharedLink } from "./shared-link.js";
 import { createScreenLanguageStore, screenLanguageChannels } from "./shell-language.js";
 import {
   isShellLanguage,
@@ -43,7 +45,7 @@ import {
 } from "./sign-in-contract.js";
 import { createTokenOffers, type TokenOffers } from "./token-offer.js";
 import { type ProofFetch, serverHoldsToken } from "./token-proof.js";
-import { denyPermissions, guardContents } from "./window-security.js";
+import { guardContents, limitPermissions } from "./window-security.js";
 import {
   createWindowStateStore,
   defaultWindowBounds,
@@ -110,7 +112,7 @@ function configureSession(partition: string, origin: string): Electron.Session {
   const serverSession = session.fromPartition(partition);
   if (configuredSessions.has(partition)) return serverSession;
   configuredSessions.add(partition);
-  denyPermissions(serverSession);
+  limitPermissions(serverSession);
   // Every top-level page of the server, a reload included, waits for a fresh proof (#2148): a
   // process that took the address after the window opened reads no remembered token.
   serverSession.webRequest.onBeforeRequest({ urls: [`${origin}/*`] }, (details, callback) => {
@@ -203,7 +205,7 @@ function openPicker(): void {
 }
 
 /** Opens one server's own web screen, in its own storage partition. */
-function openServer(origin: string, check: ServerCheck & { reachable: true }): void {
+function openServer(origin: string, check: ServerCheck & { reachable: true }, fragment = ""): void {
   const partition = partitionFor(origin);
   configureSession(partition, origin);
   const window = createWindow({ partition, preload: join(__dirname, "preload.js") });
@@ -228,7 +230,7 @@ function openServer(origin: string, check: ServerCheck & { reachable: true }): v
   });
   // The remembered token goes only to a server that proves it holds it (#2148), checked before
   // each page loads; otherwise the person signs in again, and the token stays remembered.
-  void window.loadURL(`${origin}/`);
+  void window.loadURL(`${origin}/${fragment}`);
 }
 
 const fetchForCheck: CheckFetch = (url, init) => fetch(url, init);
@@ -258,6 +260,32 @@ async function openAtLaunch(): Promise<void> {
     return;
   }
   const result = await picker.open(selected);
+  if (!result.ok) openPicker();
+}
+
+/** Opens the shared review whose link the person copied, in the window or on its other server. */
+async function openCopiedSharedLink(): Promise<void> {
+  const known = store()
+    .read()
+    .servers.map((server) => server.origin);
+  const link = readSharedLink(await clipboard.readText(), known);
+  if (link.kind !== "open") {
+    const elsewhere = link.kind === "unknown-server";
+    await dialog.showMessageBox({
+      type: "info",
+      message: elsewhere ? text().sharedLinkElsewhere(link.origin) : text().noSharedLink,
+      detail: elsewhere ? text().sharedLinkElsewhereDetail : text().noSharedLinkDetail,
+      buttons: [text().ok],
+    });
+    return;
+  }
+  const contents = currentWindow?.isDestroyed() === false ? currentWindow.webContents : undefined;
+  // The server's own page follows a new fragment without loading again, so nothing typed is lost.
+  if (contents !== undefined && serverOrigins.get(contents.id) === link.origin) {
+    void contents.loadURL(`${link.origin}/${link.fragment}`);
+    return;
+  }
+  const result = await picker.open(link.origin, undefined, link.fragment);
   if (!result.ok) openPicker();
 }
 
@@ -343,6 +371,11 @@ function buildMenu(): void {
     label: text().serverMenu,
     submenu: [
       { label: text().switchServer, accelerator: "CmdOrCtrl+Shift+S", click: () => openPicker() },
+      {
+        label: text().openSharedLink,
+        accelerator: "CmdOrCtrl+Shift+O",
+        click: () => void openCopiedSharedLink(),
+      },
       { type: "separator" },
       { role: "reload" },
     ],

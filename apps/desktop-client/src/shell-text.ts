@@ -30,6 +30,11 @@ export function negotiateShellLanguage(
 export interface ShellText {
   readonly serverMenu: string;
   readonly switchServer: string;
+  readonly openSharedLink: string;
+  readonly noSharedLink: string;
+  readonly noSharedLinkDetail: string;
+  readonly sharedLinkElsewhere: (origin: string) => string;
+  readonly sharedLinkElsewhereDetail: string;
   readonly viewMenu: string;
   readonly checkForNewVersion: string;
   readonly noNewerVersion: string;
@@ -67,6 +72,12 @@ export interface ShellText {
 const english: ShellText = {
   serverMenu: "Server",
   switchServer: "Switch server…",
+  openSharedLink: "Open the shared link you copied",
+  noSharedLink: "No shared link to open.",
+  noSharedLinkDetail: "Copy the link to a shared review, then choose this menu again.",
+  sharedLinkElsewhere: (origin) => `This link is for ${origin}, which is not one of your servers.`,
+  sharedLinkElsewhereDetail:
+    "If you trust it, add it with Server > Switch server, then open the link again.",
   viewMenu: "View",
   checkForNewVersion: "Check for a new version…",
   noNewerVersion: "No newer desktop version was found.",
@@ -107,6 +118,13 @@ const english: ShellText = {
 const french: ShellText = {
   serverMenu: "Serveur",
   switchServer: "Changer de serveur…",
+  openSharedLink: "Ouvrir le lien de partage copié",
+  noSharedLink: "Aucun lien de partage à ouvrir.",
+  noSharedLinkDetail: "Copiez le lien d’une relecture partagée, puis choisissez à nouveau ce menu.",
+  sharedLinkElsewhere: (origin) =>
+    `Ce lien mène à ${origin}, qui ne fait pas partie de vos serveurs.`,
+  sharedLinkElsewhereDetail:
+    "Si vous lui faites confiance, ajoutez-le avec Serveur > Changer de serveur, puis rouvrez le lien.",
   viewMenu: "Affichage",
   checkForNewVersion: "Rechercher une nouvelle version…",
   noNewerVersion: "Aucune version de bureau plus récente n’a été trouvée.",

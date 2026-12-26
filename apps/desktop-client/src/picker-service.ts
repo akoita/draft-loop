@@ -7,8 +7,8 @@ import type { ShellLanguage } from "./shell-text.js";
 export interface PickerServiceDependencies {
   readonly store: ServerListStore;
   check(origin: string): Promise<ServerCheck>;
-  /** Opens the server's window once it passed its check. */
-  openServer(origin: string, check: ServerCheck & { reachable: true }): void;
+  /** Opens the server's window once it passed its check, on the address's fragment if one is given. */
+  openServer(origin: string, check: ServerCheck & { reachable: true }, fragment?: string): void;
   /** Clears the server's storage partition. */
   clearServerData(origin: string): Promise<void>;
   /** The language the picker writes in; English when left out. */
@@ -29,7 +29,7 @@ export function createPickerService(dependencies: PickerServiceDependencies) {
     setUnreachable(origin: string, reason: string): void {
       unreachable = { origin, reason };
     },
-    async open(address: string, name?: string): Promise<PickerOpenResult> {
+    async open(address: string, name?: string, fragment?: string): Promise<PickerOpenResult> {
       const parsed = parseServerAddress(address);
       if (!parsed.ok) return parsed;
       const check = await dependencies.check(parsed.origin);
@@ -44,7 +44,8 @@ export function createPickerService(dependencies: PickerServiceDependencies) {
         withServer(list, { origin: parsed.origin, name: label.slice(0, 80) }),
       );
       unreachable = undefined;
-      dependencies.openServer(parsed.origin, check);
+      if (fragment === undefined) dependencies.openServer(parsed.origin, check);
+      else dependencies.openServer(parsed.origin, check, fragment);
       return { ok: true };
     },
     async remove(origin: string): Promise<PickerView> {

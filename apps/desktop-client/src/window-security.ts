@@ -14,7 +14,7 @@ export interface GuardedSession {
   setPermissionRequestHandler(
     handler: (contents: unknown, permission: string, callback: (granted: boolean) => void) => void,
   ): void;
-  setPermissionCheckHandler(handler: () => boolean): void;
+  setPermissionCheckHandler(handler: (contents: unknown, permission: string) => boolean): void;
 }
 
 /**
@@ -41,8 +41,14 @@ export function guardContents(
   contents.on("will-redirect", guard);
 }
 
-/** The server's pages get no device permissions: no camera, microphone, location or notifications. */
-export function denyPermissions(session: GuardedSession): void {
-  session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
-  session.setPermissionCheckHandler(() => false);
+/**
+ * The server's pages get no device permissions: no camera, microphone, location or notifications.
+ * They may write text to the clipboard, which their Copy buttons do, but never read it.
+ */
+export function limitPermissions(session: GuardedSession): void {
+  const allowed = (permission: string) => permission === "clipboard-sanitized-write";
+  session.setPermissionRequestHandler((_contents, permission, callback) =>
+    callback(allowed(permission)),
+  );
+  session.setPermissionCheckHandler((_contents, permission) => allowed(permission));
 }
