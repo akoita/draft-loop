@@ -7011,6 +7011,10 @@ msgstr "Pas encore d’ébauche : l’approbation s’ouvre dès que le rédacte
 msgid "No draft yet: the review is paused"
 msgstr "Pas encore de brouillon : la relecture est en pause"
 
+#: packages/ui/src/review-footer.tsx
+msgid "No draft, so there is nothing to approve"
+msgstr "Pas de brouillon, donc rien à valider"
+
 #: packages/ui/src/review-no-draft.ts
 msgid "No draft: this review reached its limit"
 msgstr "Pas de brouillon : cette relecture a atteint sa limite"

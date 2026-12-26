@@ -7017,6 +7017,10 @@ msgstr "No draft yet: approval opens once the author produces a valid draft"
 msgid "No draft yet: the review is paused"
 msgstr "No draft yet: the review is paused"
 
+#: packages/ui/src/review-footer.tsx
+msgid "No draft, so there is nothing to approve"
+msgstr "No draft, so there is nothing to approve"
+
 #: packages/ui/src/review-no-draft.ts
 msgid "No draft: this review reached its limit"
 msgstr "No draft: this review reached its limit"
