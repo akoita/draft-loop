@@ -1,10 +1,10 @@
 /*
- * Prototype for the writing-loop comparison; no run uses it.
- *
  * Checks one CV line against the evidence and answers with reasons. It never changes the line.
  * Code settles only what it can settle in any language: figures, dates and addresses. A name or
  * a counted word it cannot place is passed on as a question, because a word that is missing from
  * English evidence may simply be French.
+ *
+ * No run uses this yet (#4186); the writing loop (#4188) will.
  */
 
 export interface EvidencePassage {
@@ -176,6 +176,8 @@ export function createLineCheck(
       settle("counted-word", word, (facts) => facts.numbers.has(String(count)));
     }
     for (const name of namesOf(rest)) {
+      // A capitalised month belongs to its date, settled above.
+      if (months.has(plain(name))) continue;
       settle("name", name, (facts) =>
         (unaccented(name).match(/[\p{L}\p{N}]+/gu) ?? []).every((part) => facts.words.has(part)),
       );
