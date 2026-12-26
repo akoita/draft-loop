@@ -1,6 +1,7 @@
 import type { ScoredEvidenceChunk } from "@draft-loop/domain";
 import type { TextEmbedder } from "@draft-loop/embeddings";
 import { createMemoryRunTracer } from "@draft-loop/orchestrator";
+import type { ModelRequest, ModelResponse } from "@draft-loop/providers";
 import type { RetrievalPort } from "@draft-loop/storage";
 import { describe, expect, it, vi } from "vitest";
 
@@ -8,6 +9,7 @@ import type { EvidenceModeDecision } from "./full-source-evidence.js";
 import type { RequirementEvidenceMap } from "./requirement-evidence-map.js";
 import { withRequirementPickedEvidence } from "./requirement-picked-evidence.js";
 import { runEvidenceMapRecording } from "./run-evidence-map-recording.js";
+import { runPhaseTracer } from "./run-phase-spans.js";
 import { withRequirementEvidenceMap } from "./run-requirement-evidence-map.js";
 
 const keywordMap: RequirementEvidenceMap = {
@@ -101,6 +103,85 @@ describe("recording the requirement-evidence map beside a run", () => {
       await recording.beside(undefined, async () => ({ state: "awaiting-approval" as const })),
     ).toEqual({ state: "awaiting-approval" });
     expect(lines).toEqual(["Requirement evidence: could not be recorded for this run"]);
+  });
+
+  it("reads passages only while the run waits for a model, then finishes at once", async () => {
+    vi.useFakeTimers();
+    try {
+      const reads: string[] = [];
+      const embedder: TextEmbedder = {
+        identity: {} as TextEmbedder["identity"],
+        embed: async (texts) => {
+          reads.push(...texts);
+          return texts.map(() => new Float32Array([1, 0]));
+        },
+        dispose: async () => undefined,
+      };
+      const chunks = Array.from({ length: 40 }, (_, index) => ({
+        id: `c${index}`,
+        sourceId: "s1",
+        text: `alpha ${index}`,
+        lineStart: 1,
+        lineEnd: 1,
+        score: 1,
+      })) as unknown as ScoredEvidenceChunk[];
+      const mapped = withRequirementEvidenceMap(
+        {
+          port: { queryEvidence: async () => [] } as RetrievalPort,
+          evidenceModeDecision: async () =>
+            ({
+              requestedMode: "full-source",
+              effectiveMode: "full-source",
+            }) as EvidenceModeDecision,
+          fullSourceEvidence: async () => chunks,
+        },
+        { requirements: [{ id: "r1", text: "lead", priority: "must" }] } as never,
+        {
+          tier: "97m",
+          modelService: {
+            status: async () => ({ state: "ready", modelDirectory: "/models" }) as never,
+          },
+          createEmbedder: async () => embedder,
+          relevanceFloor: { maxMarginFromTop: 0.05, minimumScore: 0.5 },
+        },
+      );
+      const { events, recording } = setup(mapped.requirementEvidenceMap);
+      const tracer = createMemoryRunTracer();
+      const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+      const adapter = runPhaseTracer(tracer).traceCalls(
+        {
+          company: "anthropic",
+          execute: async () => {
+            await pause(4_000);
+            return {} as ModelResponse;
+          },
+        } as never,
+        "anthropic",
+        "model",
+      );
+      const counts: number[] = [];
+
+      const finished = recording.beside(tracer, async () => {
+        await pause(10_000);
+        counts.push(reads.length);
+        await adapter.execute({} as ModelRequest).catch(() => undefined);
+        counts.push(reads.length);
+        await pause(10_000);
+        counts.push(reads.length);
+        return { state: "awaiting-approval" as const };
+      });
+      await vi.advanceTimersByTimeAsync(24_500);
+      await finished;
+
+      expect(counts[0]).toBe(0);
+      expect(counts[1]).toBeGreaterThan(0);
+      expect(counts[1]).toBeLessThan(chunks.length);
+      expect(counts[2]).toBe(counts[1]);
+      expect(reads).toHaveLength(chunks.length + 1);
+      expect(events).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("still makes a capped run wait for the map it writes from", async () => {

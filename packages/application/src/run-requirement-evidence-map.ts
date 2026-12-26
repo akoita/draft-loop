@@ -12,6 +12,7 @@ import {
   requirementEvidenceRerankEnabled,
   rerankRequirementEvidenceMap,
 } from "./requirement-evidence-rerank.js";
+import { patientEmbedder, type ReadingTurn } from "./run-model-wait.js";
 import {
   openRunEmbedder,
   type RunSemanticRetrievalOptions,
@@ -129,10 +130,14 @@ export function withRequirementEvidenceMap<Runtime extends RequirementEvidenceMa
 ): Runtime & {
   readonly requirementEvidenceMap: (
     signal?: AbortSignal,
+    turn?: ReadingTurn,
   ) => Promise<RequirementEvidenceMap | undefined>;
 } {
   let map: Promise<RequirementEvidenceMap | undefined> | undefined;
-  const requirementEvidenceMap = (signal?: AbortSignal) => {
+  let needed = false;
+  const requirementEvidenceMap = (signal?: AbortSignal, turn?: ReadingTurn) => {
+    // A caller without a turn waits for the map itself, so what is left is read at once.
+    if (turn === undefined) needed = true;
     map ??= (async () => {
       const requirements = (context.requirements ?? []).map(({ id, text }) => ({ id, text }));
       if (requirements.length === 0) return undefined;
@@ -146,13 +151,17 @@ export function withRequirementEvidenceMap<Runtime extends RequirementEvidenceMa
         ...(options.shareEmbedder === undefined ? {} : { shareEmbedder: options.shareEmbedder }),
       }).catch(() => ({ ok: false as const }));
       const { passageVectors } = options;
-      const embedding = !opened.ok
+      const reader =
+        !opened.ok || turn === undefined
+          ? opened
+          : { ok: true as const, embedder: patientEmbedder(opened.embedder, turn, () => needed) };
+      const embedding = !reader.ok
         ? { unavailableReason: "no-model" as const }
         : {
             embedder:
               passageVectors === undefined
-                ? opened.embedder
-                : withStoredPassageVectors(opened.embedder, passageVectors),
+                ? reader.embedder
+                : withStoredPassageVectors(reader.embedder, passageVectors),
           };
       const built = await buildRequirementEvidenceMap({
         requirements,
