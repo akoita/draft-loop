@@ -227,6 +227,7 @@ export async function openHostedTenants(
         runSpansFor: (tenantId) => tenancy.forTenant(tenantId).runSpans,
         workspaceActivityFor: (tenantId) => tenancy.forTenant(tenantId).workspaceActivity,
         creditPurchasesFor: (tenantId) => tenancy.forTenant(tenantId).creditPurchases,
+        reviewSharesFor: (tenantId) => tenancy.forTenant(tenantId).reviewShares,
         recordNamesFor: (tenantId) => tenancy.forTenant(tenantId).recordNames,
         erasureFor: (tenantId) => ({
           records: tenancy.forTenant(tenantId).recordErasure,

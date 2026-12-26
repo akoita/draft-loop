@@ -147,6 +147,7 @@ import type { ResearchRuns } from "./research-runs.js";
 import { registerResponseCompression } from "./response-compression.js";
 import { registerReviewAdditionRoutes } from "./review-addition-routes.js";
 import { registerReviewRoutes } from "./review-routes.js";
+import { registerReviewShareRoutes } from "./review-share-routes.js";
 import { registerReviewStateRoutes } from "./review-state-routes.js";
 import { reviewedProfileLedger } from "./reviewed-profile-ledger.js";
 import { registerRunRecordRoutes } from "./run-record-routes.js";
@@ -899,6 +900,13 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
               application.preferenceSuggestions?.sources(root) ?? Promise.resolve([]),
           }),
     });
+    if (options.tenants?.reviewSharesFor !== undefined) {
+      registerReviewShareRoutes(app, {
+        service: application.service,
+        workspaceRoot: application.workspaceRoot,
+        reviewSharesFor: options.tenants.reviewSharesFor,
+      });
+    }
     registerExportRoutes(app, {
       service: application.service,
       workspaceRoot: application.workspaceRoot,

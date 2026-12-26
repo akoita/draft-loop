@@ -11,7 +11,7 @@ import type { AgentConnectionCapStore } from "@draft-loop/storage/agent-connecti
 import type { AgentTokenStore } from "@draft-loop/storage/agent-tokens";
 import type { RunSpanStore } from "@draft-loop/storage/run-spans";
 import type { WorkspaceActivityStore } from "@draft-loop/storage/workspace-activity";
-import type { CreditPurchases, RecordNames } from "@draft-loop/storage-postgres";
+import type { CreditPurchases, RecordNames, ReviewShareStore } from "@draft-loop/storage-postgres";
 import type { FastifyInstance } from "fastify";
 
 import type { ApiOptions } from "./app.js";
@@ -130,6 +130,8 @@ export interface TenantApplications {
   readonly workspaceActivityFor?: (tenantId: string) => WorkspaceActivityStore;
   /** A tenant's candidate record names (#2737); without it records are shown by id only. */
   readonly recordNamesFor?: (tenantId: string) => RecordNames;
+  /** A tenant's shared reviews; without it no review is shared. */
+  readonly reviewSharesFor?: (tenantId: string) => ReviewShareStore;
   /** A tenant's credit pack purchases (#2709); without it payment events grant nothing. */
   readonly creditPurchasesFor?: (tenantId: string) => Pick<CreditPurchases, "record" | "refund">;
 }

@@ -87,6 +87,8 @@ export function createCandidateRecordErasure(client: SqlSession): CandidateRecor
         await executor.query("INSERT INTO candidate_record_erasures (workspace_id) VALUES ($1)", [
           id,
         ]);
+        // Readers in other organisations stop here, not when the rows go.
+        await executor.query("DELETE FROM review_shares WHERE workspace_id = $1", [id]);
         return { state: "closed", resumed: false, objectKeys: await objectKeys(executor, id) };
       });
     },

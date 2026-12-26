@@ -27,6 +27,8 @@ export interface RecordedReviewAddition {
 
 interface RecordedReviewChoices {
   readonly decisions: ReadonlyMap<string, FindingDecision>;
+  /** The reason the candidate typed for a finding's latest decision, when they gave one. */
+  readonly rationales: ReadonlyMap<string, string>;
   readonly edits: ReadonlyMap<string, string>;
   /** By addition id, in the order the candidate first added them. */
   readonly additions: ReadonlyMap<string, RecordedReviewAddition>;
@@ -45,10 +47,11 @@ export function recordedChoices(
   artifactId: string | undefined,
 ): RecordedReviewChoices {
   const decisions = new Map<string, FindingDecision>();
+  const rationales = new Map<string, string>();
   const edits = new Map<string, string>();
   const additions = new Map<string, RecordedReviewAddition>();
   const ordered = [...records].sort((left, right) => left.createdAt.localeCompare(right.createdAt));
-  for (const { payload, artifactId: recordArtifactId } of ordered) {
+  for (const { payload, rationale, artifactId: recordArtifactId } of ordered) {
     if (typeof payload !== "object" || payload === null || Array.isArray(payload)) continue;
     const { action, findingId, decision, blockId, replacementText } = payload as Readonly<
       Record<string, unknown>
@@ -60,6 +63,8 @@ export function recordedChoices(
       findingDecisions.has(decision)
     ) {
       decisions.set(findingId, decision as FindingDecision);
+      if (rationale === defaultFindingRationale(decision)) rationales.delete(findingId);
+      else rationales.set(findingId, rationale);
     }
     if (
       action === "edit-block" &&
@@ -92,7 +97,7 @@ export function recordedChoices(
       }
     }
   }
-  return { decisions, edits, additions };
+  return { decisions, rationales, edits, additions };
 }
 
 /** The lines the candidate added to one artifact version, as approval applies them. */
@@ -108,6 +113,11 @@ export function recordedReviewAdditions(
       evidence,
     }),
   );
+}
+
+/** What the log says of a finding decision the candidate gave no reason for. */
+function defaultFindingRationale(decision: string): string {
+  return `Candidate marked the finding as ${decision}.`;
 }
 
 /** What the decision log stores for one review choice: its type, its reason and its payload. */
@@ -146,7 +156,7 @@ export function reviewDecisionRecord(command: RecordReviewDecisionCommand): {
     case "finding":
       return {
         type: findingDecisionType(command.decision),
-        rationale: command.rationale ?? `Candidate marked the finding as ${command.decision}.`,
+        rationale: command.rationale ?? defaultFindingRationale(command.decision),
         payload: {
           action: "finding-decision",
           findingId: command.targetId,

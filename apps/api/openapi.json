@@ -12489,6 +12489,270 @@
           "candidateDirection"
         ]
       },
+      "SharedReviewInput": {
+        "type": "object",
+        "properties": {
+          "candidateName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "job": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "shows": {
+            "type": "object",
+            "properties": {
+              "contactDetails": {
+                "type": "boolean",
+                "description": "Email, phone, address and links."
+              },
+              "evidenceQuotes": {
+                "type": "boolean",
+                "description": "The passages of the person's documents behind each line."
+              },
+              "decisions": {
+                "type": "boolean",
+                "description": "What the person decided on each finding, with their reasons."
+              }
+            },
+            "required": [
+              "contactDetails",
+              "evidenceQuotes",
+              "decisions"
+            ],
+            "additionalProperties": false
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "blocks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "quotes": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "kind",
+                "blocks"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "sectionId": {
+                  "type": "string"
+                },
+                "requirement": {
+                  "type": "string"
+                },
+                "decision": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "code",
+                "severity",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "candidateName",
+          "job",
+          "version",
+          "shows",
+          "sections",
+          "findings"
+        ],
+        "additionalProperties": false
+      },
+      "ReviewShareInput": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The secret part of the link; the web opens /#shared=TOKEN."
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "selected",
+              "all"
+            ]
+          },
+          "emails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "options": {
+            "type": "object",
+            "properties": {
+              "contactDetails": {
+                "type": "boolean",
+                "description": "Email, phone, address and links."
+              },
+              "evidenceQuotes": {
+                "type": "boolean",
+                "description": "The passages of the person's documents behind each line."
+              },
+              "decisions": {
+                "type": "boolean",
+                "description": "What the person decided on each finding, with their reasons."
+              }
+            },
+            "required": [
+              "contactDetails",
+              "evidenceQuotes",
+              "decisions"
+            ],
+            "additionalProperties": false
+          },
+          "version": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The draft version readers see."
+          },
+          "copiedAt": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "audience",
+          "emails",
+          "options",
+          "version",
+          "copiedAt",
+          "expiresAt"
+        ]
+      },
+      "ReviewShareStateInput": {
+        "type": "object",
+        "properties": {
+          "share": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewShareInput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null while the review is not shared."
+          },
+          "currentVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The draft version under review now; null before the first draft."
+          }
+        },
+        "required": [
+          "share",
+          "currentVersion"
+        ]
+      },
+      "OpenedSharedReviewInput": {
+        "type": "object",
+        "properties": {
+          "review": {
+            "$ref": "#/components/schemas/SharedReviewInput"
+          },
+          "copiedAt": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "review",
+          "copiedAt",
+          "expiresAt"
+        ]
+      },
       "ReviewStateInput": {
         "type": "object",
         "properties": {
@@ -27675,6 +27939,273 @@
         ],
         "additionalProperties": false
       },
+      "SharedReview": {
+        "type": "object",
+        "properties": {
+          "candidateName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "job": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "shows": {
+            "type": "object",
+            "properties": {
+              "contactDetails": {
+                "type": "boolean",
+                "description": "Email, phone, address and links."
+              },
+              "evidenceQuotes": {
+                "type": "boolean",
+                "description": "The passages of the person's documents behind each line."
+              },
+              "decisions": {
+                "type": "boolean",
+                "description": "What the person decided on each finding, with their reasons."
+              }
+            },
+            "required": [
+              "contactDetails",
+              "evidenceQuotes",
+              "decisions"
+            ],
+            "additionalProperties": false
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "blocks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "quotes": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "kind",
+                "blocks"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "sectionId": {
+                  "type": "string"
+                },
+                "requirement": {
+                  "type": "string"
+                },
+                "decision": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "code",
+                "severity",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "candidateName",
+          "job",
+          "version",
+          "shows",
+          "sections",
+          "findings"
+        ],
+        "additionalProperties": false
+      },
+      "ReviewShare": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The secret part of the link; the web opens /#shared=TOKEN."
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "selected",
+              "all"
+            ]
+          },
+          "emails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "options": {
+            "type": "object",
+            "properties": {
+              "contactDetails": {
+                "type": "boolean",
+                "description": "Email, phone, address and links."
+              },
+              "evidenceQuotes": {
+                "type": "boolean",
+                "description": "The passages of the person's documents behind each line."
+              },
+              "decisions": {
+                "type": "boolean",
+                "description": "What the person decided on each finding, with their reasons."
+              }
+            },
+            "required": [
+              "contactDetails",
+              "evidenceQuotes",
+              "decisions"
+            ],
+            "additionalProperties": false
+          },
+          "version": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The draft version readers see."
+          },
+          "copiedAt": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "audience",
+          "emails",
+          "options",
+          "version",
+          "copiedAt",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "ReviewShareState": {
+        "type": "object",
+        "properties": {
+          "share": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewShare"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null while the review is not shared."
+          },
+          "currentVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The draft version under review now; null before the first draft."
+          }
+        },
+        "required": [
+          "share",
+          "currentVersion"
+        ],
+        "additionalProperties": false
+      },
+      "OpenedSharedReview": {
+        "type": "object",
+        "properties": {
+          "review": {
+            "$ref": "#/components/schemas/SharedReview"
+          },
+          "copiedAt": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "review",
+          "copiedAt",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
       "ReviewState": {
         "type": "object",
         "properties": {
@@ -40115,6 +40646,512 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ReviewState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspaces/{workspaceId}/runs/{runId}/share": {
+      "get": {
+        "summary": "Read how a review is shared",
+        "description": "The live share of the run's review, if any, and the version under review now. Only a person signed in to an account shares or opens one: agent tokens are refused, and owner-token mode, which has no other accounts, answers 404.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "runId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewShareState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Share a review read-only, or replace the shared copy",
+        "description": "Stores a frozen copy of the version under review for the chosen accounts and answers its link. A live share keeps its link and gets the new copy, people and date. Later versions and edits are never shared by themselves. Only a person signed in to an account shares or opens one: agent tokens are refused, and owner-token mode, which has no other accounts, answers 404.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "The version the person previewed; another one answers 409."
+                  },
+                  "audience": {
+                    "type": "string",
+                    "enum": [
+                      "selected",
+                      "all"
+                    ]
+                  },
+                  "emails": {
+                    "description": "The accounts to share with, by the email they sign in with.",
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 320,
+                      "pattern": "^[^\\s@]+@[^\\s@]+$"
+                    }
+                  },
+                  "options": {
+                    "type": "object",
+                    "properties": {
+                      "contactDetails": {
+                        "type": "boolean",
+                        "description": "Email, phone, address and links."
+                      },
+                      "evidenceQuotes": {
+                        "type": "boolean",
+                        "description": "The passages of the person's documents behind each line."
+                      },
+                      "decisions": {
+                        "type": "boolean",
+                        "description": "What the person decided on each finding, with their reasons."
+                      }
+                    },
+                    "required": [
+                      "contactDetails",
+                      "evidenceQuotes",
+                      "decisions"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "days": {
+                    "type": "number",
+                    "enum": [
+                      7,
+                      30,
+                      90
+                    ]
+                  }
+                },
+                "required": [
+                  "version",
+                  "audience",
+                  "emails",
+                  "options",
+                  "days"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "runId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewShare"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Change who may read a shared review, or until when",
+        "description": "The shared copy and its link stay as they are. Only a person signed in to an account shares or opens one: agent tokens are refused, and owner-token mode, which has no other accounts, answers 404.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "audience": {
+                    "type": "string",
+                    "enum": [
+                      "selected",
+                      "all"
+                    ]
+                  },
+                  "emails": {
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 320,
+                      "pattern": "^[^\\s@]+@[^\\s@]+$"
+                    }
+                  },
+                  "days": {
+                    "description": "Restarts the period from now.",
+                    "type": "number",
+                    "enum": [
+                      7,
+                      30,
+                      90
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "runId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewShare"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Stop sharing a review",
+        "description": "Deletes the shared copy: its link opens nothing from the next request. Only a person signed in to an account shares or opens one: agent tokens are refused, and owner-token mode, which has no other accounts, answers 404.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "runId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default Response"
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspaces/{workspaceId}/runs/{runId}/share/preview": {
+      "post": {
+        "summary": "Preview a review as a reader would see it",
+        "description": "Builds the exact copy sharing would store, and stores nothing. Only a person signed in to an account shares or opens one: agent tokens are refused, and owner-token mode, which has no other accounts, answers 404.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "options": {
+                    "type": "object",
+                    "properties": {
+                      "contactDetails": {
+                        "type": "boolean",
+                        "description": "Email, phone, address and links."
+                      },
+                      "evidenceQuotes": {
+                        "type": "boolean",
+                        "description": "The passages of the person's documents behind each line."
+                      },
+                      "decisions": {
+                        "type": "boolean",
+                        "description": "What the person decided on each finding, with their reasons."
+                      }
+                    },
+                    "required": [
+                      "contactDetails",
+                      "evidenceQuotes",
+                      "decisions"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "options"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "in": "path",
+            "name": "runId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedReview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/shared-reviews/open": {
+      "post": {
+        "summary": "Open a review someone shared",
+        "description": "Answers the frozen copy behind a link when it is shared with the caller's account. An unknown, stopped or expired link and one shared with other accounts all answer the same 404. Only a person signed in to an account shares or opens one: agent tokens are refused, and owner-token mode, which has no other accounts, answers 404.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "token"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenedSharedReview"
                 }
               }
             }

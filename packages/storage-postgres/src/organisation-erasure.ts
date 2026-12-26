@@ -29,6 +29,8 @@ export function createOrganisationErasure(client: SqlSession): OrganisationErasu
         await executor.query(
           "UPDATE organisations SET closing_at = now() WHERE id = current_setting('draft_loop.tenant_id', true)",
         );
+        // Readers in other organisations stop here, not when the rows go.
+        await executor.query("DELETE FROM review_shares");
         return { state: "closing", resumed: false };
       }),
 

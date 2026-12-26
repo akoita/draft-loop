@@ -364,6 +364,11 @@ export async function seedRecord(
       [tenant, record],
     ],
     [
+      `INSERT INTO review_shares (tenant_id, workspace_id, run_id, token, shared_by, audience, copy, copied_at, expires_at)
+       VALUES ($1, $2, 'run-1', left(md5($1 || $2) || md5($2 || $1), 43), 'member-1', 'all', '{}', $3, now() + interval '30 days')`,
+      [tenant, record, at],
+    ],
+    [
       `INSERT INTO run_spans (tenant_id, workspace_id, run_id, span_id, name, started_at)
        VALUES ($1, $2, 'run-1', 'span-1', 'invoke_workflow', $3)`,
       [tenant, record, at],
