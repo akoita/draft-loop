@@ -5,25 +5,29 @@ import type {
   RepositoryDocument,
   RepositoryMaterial,
 } from "@draft-loop/ingestion/github-repository";
+import { CallCostBudgetError } from "@draft-loop/orchestrator";
 import type { DataExposurePolicy, JsonObject } from "@draft-loop/providers";
 import { containsSecretLikeContent } from "@draft-loop/schemas/work-journal";
 import type { ApplicationMaterialModelExecutor } from "./application-material-model.js";
 import { defaultModelProfileRegistry } from "./model-profiles.js";
 
 /**
- * The career facts one public repository supports (#4201). One call reads the bounded material a
- * `GithubReader` collected and answers with short statements, each with the exact words it rests
- * on. Code keeps a statement only when those words are in the document it names, its figures and
+ * The career facts one public repository supports (#4201). A few calls, one after the other, read
+ * the bounded material a `GithubReader` collected, a part each, and answer with short statements,
+ * each with the exact words it rests on. Code keeps a statement only when those words are in the document it names, its figures and
  * names are among them, and nothing in it looks like a secret. What the project does and what the
  * person did are kept apart: only a pull request the person opened can support the second.
  * Commit counts and dates come from GitHub, with no model.
  */
 
 export const repositoryFactsModelId = "gpt-6.1-terra";
-export const repositoryFactsPromptVersion = "repository-facts-v1";
+export const repositoryFactsPromptVersion = "repository-facts-v2";
 export const repositoryFactsMaxOutputTokens = 12_000;
 /** The most facts one read keeps. */
-export const maximumFactsPerRead = 40;
+export const maximumFactsPerRead = 60;
+/** The most text one call reads: given a whole repository at once, a model skips most of it. */
+const maximumCallCharacters = 56_000;
+const maximumFactsPerCall = 24;
 const maximumStatementCharacters = 320;
 const maximumQuoteCharacters = 400;
 
@@ -117,10 +121,11 @@ const outputSchema = {
 
 const systemPrompt = [
   "You read the public documentation of one software repository and list the facts a career profile should hold about it. `documents` are its README, documentation, package files, releases and merged pull requests; each has an `id`.",
-  "Pick what a recruiter or an engineer would find worth knowing: what the product is for and who uses it, what it lets people do, notable features, architecture and integration choices, technologies that carry the design, quality and evaluation practices, and measured results. Leave out installation steps, contribution rules, routine fixes, dependency updates and anything planned, proposed or not built yet.",
-  `Give at most ${maximumFactsPerRead} facts, the most telling first. Prefer one specific fact over several vague ones, never state the same thing twice, and cover the whole product before going into the detail of one part.`,
-  "`statement`: one plain sentence that stands on its own without the project's name, at most 40 words, in the document's language. Say only what the quote says: add no praise, no purpose, no scale and no figure it does not state. Start with a verb where you can.",
-  "`quote`: the exact words of the document that support the statement, copied character for character, at most 60 words, from one place.",
+  "Pick what a recruiter or an engineer would find worth knowing. Go through every document and look for each of these: what the product is for and who uses it; what it lets people do; what other products, assistants or agents can do with it, action by action; how it explains or justifies what it decides; architecture and integration choices; the languages and main frameworks of each application, which a package file shows; how quality is measured, and what a check blocks or demands; and measured results.",
+  "Leave out installation steps, contribution rules, routine fixes, dependency updates, anything planned, proposed or not built yet, and statements that only say what the product lacks.",
+  `Give at most ${maximumFactsPerCall} facts. Prefer the specific over the vague, and never state the same thing twice. Cover every area the documents describe before going into the detail of one.`,
+  "`statement`: one plain sentence that stands on its own without the project's name, at most 30 words, in the document's language. Every part of it must be said by the quote, not by another passage: when the quote does not say a part, leave that part out. Add no praise, no purpose, no scale and no figure it does not state. Start with a verb where you can.",
+  "`quote`: the exact words of the document that support the statement, copied character for character, at most 60 words, from one place. For a package file, quote the dependency lines; the file's path says which application they belong to.",
   "`source`: the `id` of the document the quote comes from.",
   "`status`: how far this is delivered, only when that document says so in its own words: `live`, `beta`, `alpha`, `staging` or `prototype`. Use `planned` for something not built. Otherwise `unstated`.",
   "`about`: `project` for what the software does. `person` only for work described by a pull request marked `openedByPerson`; then the statement says what the person did, starting with a past-tense verb.",
@@ -153,6 +158,24 @@ function shared(text: string, other: string): number {
   if (own.size === 0) return 1;
   const held = stems(other);
   return [...own].filter((stem) => held.has(stem)).length / own.size;
+}
+
+/** Words that join or open a clause and state nothing by themselves. */
+const plainWords = new Set(
+  "that this with from into their them each when than only while without using uses added adds built made offers provides supports lets runs shows including across against before after during alongside".split(
+    " ",
+  ),
+);
+
+/** Whether a part of the statement shares no word with the quote: a claim added to it. */
+function hasUnquotedPart(statement: string, quote: string): boolean {
+  const words = (text: string) =>
+    (normalizedFactText(text).match(/\p{L}{4,}/gu) ?? []).filter((word) => !plainWords.has(word));
+  const quoted = new Set(words(quote).map((word) => word.slice(0, 4)));
+  return statement
+    .split(/[,;:]|\s(?:and|or|while|before|without|with|plus)\s/iu)
+    .map((part) => new Set(words(part).map((word) => word.slice(0, 4))))
+    .some((part) => part.size >= 2 && ![...part].some((stem) => quoted.has(stem)));
 }
 
 /** The words that back each status, looked for in the document that states the fact. */
@@ -254,12 +277,17 @@ export function checkedRepositoryFacts(
     if (document === undefined || found === undefined) return "quote-not-found";
     if (containsSecretLikeContent(`${text}\n${found.text}`)) return "secret";
     if (about === "person" && document.byPerson !== true) return "not-the-persons";
-    const quoted = normalizedFactText(`${found.text} ${projectName}`);
+    // A package file's path says which application its dependencies belong to.
+    const backing = document.kind === "package" ? `${found.text} ${document.label}` : found.text;
+    // A name may come from elsewhere on the page the quote is on; a figure may not.
+    const named = normalizedFactText(`${document.text} ${document.label} ${projectName}`);
     const figuresQuoted = new Set(figures(found.text));
     if (
       figures(text).some((figure) => !figuresQuoted.has(figure)) ||
-      names(text).some((name) => !quoted.includes(normalizedFactText(name))) ||
-      shared(text, found.text) < 0.5
+      names(text).some((name) => !named.includes(normalizedFactText(name))) ||
+      // A dependency line has no sentence to share words with: its names are the check.
+      (document.kind !== "package" && shared(text, backing) < 0.5) ||
+      hasUnquotedPart(text, backing)
     ) {
       return "not-in-quote";
     }
@@ -332,43 +360,94 @@ export interface RepositoryFactExtractionOptions {
   readonly signal?: AbortSignal;
 }
 
-/** One model call over a repository's material. Material with no document makes no call. */
+/** What each call reads: documentation with the package files first, then what was delivered. */
+function callParts(
+  documents: ReadonlyMap<string, RepositoryDocument>,
+): (readonly [string, RepositoryDocument])[][] {
+  const order = ["document", "package", "release", "pull-request"];
+  const sorted = [...documents].sort(
+    ([, left], [, right]) => order.indexOf(left.kind) - order.indexOf(right.kind),
+  );
+  const parts: (readonly [string, RepositoryDocument])[][] = [];
+  let used = Number.POSITIVE_INFINITY;
+  for (const entry of sorted) {
+    const size = entry[1].text.length;
+    if (used + size > maximumCallCharacters) {
+      parts.push([]);
+      used = 0;
+    }
+    parts.at(-1)?.push(entry);
+    used += size;
+  }
+  return parts;
+}
+
+/**
+ * Reads a repository's material in a few calls, each told what the ones before it found. Material
+ * with no document makes no call. A later call the cost cap refuses ends the read with the facts
+ * already found; any other failure fails the read.
+ */
 export async function extractRepositoryFacts(
   options: RepositoryFactExtractionOptions,
   material: RepositoryMaterial,
   known: readonly string[],
 ): Promise<CheckedRepositoryFacts> {
-  const fallbackName = material.repository.name.split("/")[1] ?? material.repository.name;
-  if (material.documents.length === 0) return { projectName: fallbackName, facts: [], refused: {} };
+  let projectName = material.repository.name.split("/")[1] ?? material.repository.name;
+  const facts: RepositoryFact[] = [];
+  const refused: Partial<Record<RepositoryFactRefusal, number>> = {};
   const documents = new Map(
     material.documents.map((document, index) => [`d${index + 1}`, document]),
   );
-  const response = await options.executor.execute({
-    contextSnapshotId: options.contextId,
-    model: options.model,
-    systemPrompt,
-    input: {
-      repository: {
-        name: material.repository.name,
-        description: material.repository.description,
-        topics: [...material.repository.topics],
-      },
-      known: [...known],
-      documents: [...documents].map(([id, document]) => ({
-        id,
-        kind: document.kind,
-        label: document.label,
-        ...(document.date === undefined ? {} : { date: document.date }),
-        ...(document.byPerson === undefined ? {} : { openedByPerson: document.byPerson }),
-        text: document.text,
-      })),
-    },
-    outputSchema,
-    outputName: "repository_facts",
-    maxOutputTokens:
-      options.model.profile?.runtime.maxOutputTokens ?? repositoryFactsMaxOutputTokens,
-    dataPolicy: options.dataPolicy,
-    ...(options.signal === undefined ? {} : { signal: options.signal }),
-  });
-  return checkedRepositoryFacts(response.output, documents, fallbackName);
+  const refuse = (reason: RepositoryFactRefusal, count = 1) => {
+    refused[reason] = (refused[reason] ?? 0) + count;
+  };
+  for (const [index, part] of callParts(documents).entries()) {
+    let response: Awaited<ReturnType<ApplicationMaterialModelExecutor["execute"]>>;
+    try {
+      response = await options.executor.execute({
+        contextSnapshotId: options.contextId,
+        model: options.model,
+        systemPrompt,
+        input: {
+          repository: {
+            name: material.repository.name,
+            description: material.repository.description,
+            topics: [...material.repository.topics],
+          },
+          known: [...known, ...facts.map(({ statement }) => statement)],
+          documents: part.map(([id, document]) => ({
+            id,
+            kind: document.kind,
+            label: document.label,
+            ...(document.date === undefined ? {} : { date: document.date }),
+            ...(document.byPerson === undefined ? {} : { openedByPerson: document.byPerson }),
+            text: document.text,
+          })),
+        },
+        outputSchema,
+        outputName: "repository_facts",
+        maxOutputTokens:
+          options.model.profile?.runtime.maxOutputTokens ?? repositoryFactsMaxOutputTokens,
+        dataPolicy: options.dataPolicy,
+        ...(options.signal === undefined ? {} : { signal: options.signal }),
+      });
+    } catch (error) {
+      if (index > 0 && error instanceof CallCostBudgetError) break;
+      throw error;
+    }
+    const answer = checkedRepositoryFacts(response.output, new Map(part), projectName);
+    // The first part holds the README, which names the product.
+    if (index === 0) projectName = answer.projectName;
+    for (const [reason, count] of Object.entries(answer.refused)) {
+      refuse(reason as RepositoryFactRefusal, count);
+    }
+    for (const fact of answer.facts) {
+      const repeated = facts.some(
+        (held) => held.about === fact.about && sameStatement(held.statement, fact.statement),
+      );
+      if (repeated || facts.length >= maximumFactsPerRead) refuse("repeated");
+      else facts.push(fact);
+    }
+  }
+  return { projectName, facts, refused };
 }

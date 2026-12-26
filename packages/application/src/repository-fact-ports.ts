@@ -32,7 +32,7 @@ export interface RepositoryFactCall {
   readonly costUsd: number;
 }
 
-/** The read's one model call over the host's provider routes, under the cap it is given. */
+/** The read's model calls over the host's provider routes, all of them under the cap it is given. */
 export function repositoryFactExtractor(options: {
   readonly allowProviderData: boolean;
   readonly local?: LocalApplicationDriverOptions;
@@ -61,12 +61,13 @@ export function repositoryFactExtractor(options: {
               local.userSessionTimeoutMs,
             );
             const response = await adapter.execute(request as never);
-            costUsd = response.cost.estimatedUsd ?? 0;
+            const callUsd = response.cost.estimatedUsd ?? 0;
+            costUsd += callUsd;
             options.onCall?.({
               model: response.modelId,
               inputTokens: response.usage.inputTokens,
               outputTokens: response.usage.outputTokens,
-              costUsd,
+              costUsd: callUsd,
             });
             return response;
           },
@@ -82,7 +83,16 @@ export function repositoryFactExtractor(options: {
         },
         material,
         known,
-      );
+      ).catch((error: unknown) => {
+        if (costUsd === 0) throw error;
+        // The calls before the failed one were billed too.
+        throw Object.assign(
+          new Error("A later call of the repository read failed.", { cause: error }),
+          {
+            billed: { cost: { estimatedUsd: costUsd + failedCallCostUsd(error) } },
+          },
+        );
+      });
       return { ...found, costUsd };
     },
   };

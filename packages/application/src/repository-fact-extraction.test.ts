@@ -1,4 +1,5 @@
 import type { RepositoryDocument } from "@draft-loop/ingestion/github-repository";
+import { CallCostBudgetError } from "@draft-loop/orchestrator";
 import { describe, expect, it } from "vitest";
 import {
   checkedRepositoryFacts,
@@ -73,7 +74,20 @@ describe("the facts kept from a repository (#4201)", () => {
       { statement: "Serves offline tide tables with Redis." },
       "not-in-quote",
     ],
+    [
+      "a figure from elsewhere on the page",
+      {
+        statement: "Serves offline tide tables to 40 harbours.",
+        quote: "Tidemark serves offline tide tables",
+      },
+      "not-in-quote",
+    ],
     ["another claim", { statement: "Improves safety for sailors everywhere." }, "not-in-quote"],
+    [
+      "a part the quote does not say",
+      { statement: "Serves offline tide tables to 40 harbours, with automatic storm warnings." },
+      "not-in-quote",
+    ],
     ["something planned", { status: "planned" }, "planned"],
     ["the person's part from a README", { about: "person" }, "not-the-persons"],
     ["no statement", { statement: 3 }, "malformed"],
@@ -100,6 +114,41 @@ describe("the facts kept from a repository (#4201)", () => {
     expect(found.refused).toEqual({ "not-the-persons": 1 });
   });
 
+  it("accepts a name written elsewhere on the quoted page", () => {
+    const statement = "Serves offline tide tables from the Postgres store.";
+    const found = check(fact({ statement, quote: "Tidemark serves offline tide tables" }));
+    expect(found.facts).toMatchObject([{ statement }]);
+  });
+
+  it("takes a framework from a package file, whose path names the application", () => {
+    const packages = new Map<string, RepositoryDocument>([
+      [
+        "d1",
+        {
+          kind: "package",
+          label: "apps/studio/package.json",
+          url: "https://github.com/ada-example/tidemark/blob/main/apps/studio/package.json",
+          text: '{ "dependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" } }',
+        },
+      ],
+    ]);
+    const found = checkedRepositoryFacts(
+      {
+        projectName: "tidemark",
+        facts: [
+          fact({ statement: "Builds the studio with React.", quote: '"react": "^19.0.0"' }),
+          fact({ statement: "Builds the studio with Vue.", quote: '"react": "^19.0.0"' }),
+        ],
+      },
+      packages,
+      "tidemark",
+    );
+    expect(found.facts.map(({ statement }) => statement)).toEqual([
+      "Builds the studio with React.",
+    ]);
+    expect(found.refused).toEqual({ "not-in-quote": 1 });
+  });
+
   it("falls back to the repository's name when the documents never write the answered one", () => {
     const found = checkedRepositoryFacts({ projectName: "Tide Titan", facts: [] }, documents, "tm");
     expect(found.projectName).toBe("tm");
@@ -122,6 +171,42 @@ describe("the facts kept from a repository (#4201)", () => {
       "Made 1,200 of 1,250 commits between 2026-01-02 and 2026-05-01; 90 of the newest 100 name an AI coding agent as co-author",
     );
     expect(countedRepositoryFacts(undefined, url)).toEqual([]);
+  });
+
+  it("reads large material in parts, tells each call what is known, and stops at the cap", async () => {
+    const inputs: { known: string[]; documents: { label: string }[] }[] = [];
+    const read = (failure?: Error) =>
+      extractRepositoryFacts(
+        {
+          executor: {
+            execute: async ({ input }: { input: (typeof inputs)[number] }) => {
+              if (inputs.length === 1 && failure !== undefined) throw failure;
+              inputs.push(input);
+              return { output: { projectName: "Tidemark", facts: [fact({ source: "d2" })] } };
+            },
+          } as never,
+          model: repositoryFactsModel(),
+          dataPolicy: {} as never,
+          contextId: "c",
+        },
+        {
+          repository: { name: "ada-example/tidemark", description: "", topics: [] },
+          documents: [{ ...pull(true), text: "Tide forecasts. ".repeat(3_500) }, readme],
+          leftOut: 0,
+        } as never,
+        ["Known already"],
+      );
+    const found = await read();
+    expect(inputs.map(({ documents: sent }) => sent.map(({ label }) => label))).toEqual([
+      ["README.md"],
+      ["pull request #7"],
+    ]);
+    expect(inputs[1]?.known).toEqual(["Known already", found.facts[0]?.statement]);
+    expect(found).toMatchObject({ projectName: "Tidemark", refused: { "quote-not-found": 1 } });
+    inputs.length = 0;
+    expect((await read(new CallCostBudgetError(1, 0))).facts).toHaveLength(1);
+    inputs.length = 0;
+    await expect(read(new Error("Provider down"))).rejects.toThrow("Provider down");
   });
 
   it("sends the documents as data in one call, and makes none without a document", async () => {

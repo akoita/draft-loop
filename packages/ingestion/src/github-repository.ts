@@ -14,9 +14,11 @@ import type { UrlFetcher } from "./pinned-url-fetcher.js";
 
 /** The most text one read collects, about 45,000 tokens. */
 export const maximumRepositoryCharacters = 160_000;
-/** The most of one document that is kept. */
+/** The most of a README or an index page that is kept. */
 export const maximumDocumentCharacters = 14_000;
-const maximumDocuments = 24;
+/** The most of any other page: what it is about comes first, and more pages fit. */
+const maximumPageCharacters = 5_000;
+const maximumDocuments = 30;
 const maximumPackageFiles = 6;
 const maximumReleases = 3;
 const maximumPackageCharacters = 3_000;
@@ -129,6 +131,52 @@ export function isPackageFile(path: string): boolean {
   return /(?:^|\/)(?:package\.json|pyproject\.toml|requirements\.txt|go\.mod|Cargo\.toml|Gemfile|pom\.xml|build\.gradle(?:\.kts)?|composer\.json)$/u.test(
     path,
   );
+}
+
+/** Pages on running, changing or planning a project, read after the ones on what it does. */
+const howToPage =
+  /(?:^|\/)(?:operations|deployment|engineering|strategy|design|brand)\/|(?:^|\/)(?:roadmap|vision|strategy|getting-started|troubleshooting|configuration[\w-]*|testing|extending|releasing|delivery-plan|[\w-]*backlog)\.mdx?$/iu;
+
+const maximumLinkCharacters = 300;
+
+/** The documentation a page links to, in its order: how its authors rank their own pages. */
+export function linkedDocuments(path: string, content: string): string[] {
+  const linked = new Set<string>();
+  // Cut by hand: one pattern over a whole page would be slow on a page made to be slow.
+  for (const link of content.split("](").slice(1)) {
+    const target = link.slice(0, maximumLinkCharacters).split(/[)\s#]/u, 1)[0] ?? "";
+    if (!/\.mdx?$/iu.test(target)) continue;
+    // Only the repository's own pages: no other site, no path from a site's root.
+    if (/^[a-z][a-z+.-]*:|^\//iu.test(target)) continue;
+    const base = `https://repository.invalid/${path}`;
+    linked.add(decodeURIComponentSafe(new URL(target, base).pathname.slice(1)));
+  }
+  return [...linked];
+}
+
+const decodeURIComponentSafe = (text: string): string => {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+};
+
+/** How many pages of one directory are read before another directory gets its turn. */
+const pagesPerTurn = 4;
+
+/** The same pages, a few of each directory at a time, so one large area never fills the read. */
+function inTurns(paths: readonly string[]): string[] {
+  const seen = new Map<string, number>();
+  return paths
+    .map((path) => {
+      const directory = path.slice(0, path.lastIndexOf("/") + 1);
+      const position = seen.get(directory) ?? 0;
+      seen.set(directory, position + 1);
+      return { path, turn: Math.floor(position / pagesPerTurn) };
+    })
+    .sort((left, right) => left.turn - right.turn)
+    .map(({ path }) => path);
 }
 
 const depth = (path: string) => path.split("/").length;
@@ -450,16 +498,37 @@ export function createGithubReader(fetcher: UrlFetcher): GithubReader {
       }
 
       let fetched = 0;
-      for (const path of ordered(files.filter(isRepositoryDocument), documentRank)) {
-        if (fetched >= maximumDocuments || used >= maximumRepositoryCharacters - 1_000) break;
+      /** Reads one page; undefined once no more fits. */
+      const page = async (path: string, limit: number): Promise<string | undefined> => {
+        if (fetched >= maximumDocuments || used >= maximumRepositoryCharacters - 1_000) {
+          return undefined;
+        }
         const content = await file(path);
-        if (content === undefined) continue;
+        if (content === undefined) return "";
         fetched += 1;
-        const room = Math.min(maximumDocumentCharacters, maximumRepositoryCharacters - used);
+        const room = Math.min(limit, maximumRepositoryCharacters - used);
         add(
           { kind: "document", label: path, url: shownAt(path), text: content.slice(0, room) },
           maximumRepositoryCharacters,
         );
+        return content;
+      };
+      const pages = ordered(files.filter(isRepositoryDocument), documentRank);
+      const entries = pages.filter((path) => documentRank(path) <= 1);
+      const linked: string[] = [];
+      for (const path of entries) {
+        linked.push(...linkedDocuments(path, (await page(path, maximumDocumentCharacters)) ?? ""));
+      }
+      const offered = new Set(pages);
+      const own = [...new Set(linked)].filter((path) => offered.has(path));
+      const rest = new Set([...inTurns(own), ...pages]);
+      for (const path of entries) rest.delete(path);
+      const chosen = [...rest];
+      for (const path of [
+        ...chosen.filter((candidate) => !howToPage.test(candidate)),
+        ...chosen.filter((candidate) => howToPage.test(candidate)),
+      ]) {
+        if ((await page(path, maximumPageCharacters)) === undefined) break;
       }
 
       const contribution =
