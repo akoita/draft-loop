@@ -158,6 +158,15 @@ even while a call is running.
 | Waiting for you     | A retry or another action needs you, as after a key problem                                 | Fix the cause, then Retry     |
 | Can't recover       | No attempt is left                                                                          | Stop, then start a new review |
 
+When the account that pays a model provider has no credit left, who runs the
+server decides what the card says:
+
+- **Hosted service:** the problem is on Redakloop's side and nothing needs
+  fixing on yours. The card says whether the review's credits were returned (no
+  draft was written) or stay used (one was). Try again later.
+- **Your own server:** add credit to that provider account, then start a new
+  review.
+
 ### See what a run did
 
 Open **Run details**, then **Steps**. Each line is one model call: author,

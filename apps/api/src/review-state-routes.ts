@@ -450,7 +450,12 @@ export function registerReviewStateRoutes(
             setup,
             preflight,
             // The worker retries a failed step itself (#1763), so the screen never offers it.
-            { running: executingRunStates.has(snapshot.state), retriedByHost: true },
+            // Only the hosted service sells rounds, and there the provider account is its own.
+            {
+              running: executingRunStates.has(snapshot.state),
+              retriedByHost: true,
+              serviceOwnsProviderAccount: options.extraRounds !== undefined,
+            },
             details.writingPolicy,
             requirementTexts,
             details.evidenceMode,

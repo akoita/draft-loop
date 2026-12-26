@@ -14,10 +14,12 @@ import {
 } from "@draft-loop/storage/fact-suggestions";
 import { fixtureFactSuggestion } from "@draft-loop/storage/fact-suggestions-conformance";
 import { createCapabilityPort } from "@draft-loop/ui/bridge";
-import type { FastifyInstance } from "fastify";
+import Fastify, { type FastifyInstance } from "fastify";
+import { serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { buildApi } from "./app.js";
+import { registerReviewStateRoutes } from "./review-state-routes.js";
 
 const ownerToken = "owner-token-for-tests-0123456789abcdef";
 const authorization = `Bearer ${ownerToken}`;
@@ -654,6 +656,54 @@ describe("review state", () => {
       await expect(throughPort(state)).resolves.toMatchObject({ ok: true });
     },
   );
+
+  it("asks only a self-hosted server's owner to add credit to the provider account", async () => {
+    const failed = {
+      ...snapshot,
+      state: "provider-error",
+      currentStep: "author",
+      artifact: null,
+      lastError: {
+        code: "quota-exhausted",
+        retryable: false,
+        attempt: 1,
+        message: "provider text",
+        provider: "openai",
+        modelId: "critic-test",
+        step: "author",
+        maxAttempts: 3,
+        providerRequestId: null,
+      },
+    } as unknown as RunSnapshot;
+    const failure = async (hosted: boolean) => {
+      app = Fastify();
+      app.setValidatorCompiler(validatorCompiler);
+      app.setSerializerCompiler(serializerCompiler);
+      registerReviewStateRoutes(app, {
+        service: scriptedService({
+          ...baseMethods,
+          status: async () => failed,
+          readRunReview: async () => review,
+          readRunRequirements: async () => [],
+        }),
+        workspaceRoot: (workspaceId) => `/tenants/owner/workspaces/${workspaceId}`,
+        ...(hosted ? { extraRounds: { offer: async () => null } } : {}),
+      });
+      const response = await app.inject({ method: "GET", url: `${url}?runId=run-1` });
+      expect(response.statusCode, response.body).toBe(200);
+      await expect(throughPort(response.json())).resolves.toMatchObject({ ok: true });
+      await app.close();
+      return response.json().providerFailure;
+    };
+
+    const hosted = await failure(true);
+    expect(hosted).toMatchObject({ code: "quota-exhausted", serviceCredit: "returned" });
+    expect(hosted.explanation).toContain("nothing for you to fix");
+    expect(hosted.explanation).not.toContain("Add credits");
+    const selfHosted = await failure(false);
+    expect(selfHosted.explanation).toContain("Add credits");
+    expect(selfHosted).not.toHaveProperty("serviceCredit");
+  });
 
   it("names when the worker's retry starts, counted from the failure", async () => {
     const failedAt = "2026-10-25T10:00:00.000Z";

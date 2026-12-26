@@ -1733,6 +1733,7 @@ const providerFailureResultKeys = resultKeys<ProviderFailureView>()([
   "retryNotBefore",
   "availableActions",
   "diagnostics",
+  "serviceCredit",
 ]);
 
 /**
@@ -6427,6 +6428,9 @@ function normalizeReviewState(value: unknown): ReviewStateResult {
       "unknown",
     ] as const);
     stringValue(failure.explanation, 500);
+    if (failure.serviceCredit !== undefined) {
+      enumValue(failure.serviceCredit, ["returned", "used", "extra-round-returned"] as const);
+    }
     identifier(failure.provider);
     identifier(failure.model);
     enumValue(failure.step, ["author", "critic", "revision"] as const);

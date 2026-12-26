@@ -1303,6 +1303,10 @@ msgstr "Un CV, un export de profil ou des notes sur votre travail."
 msgid "A draft is being written. Wait for it to finish or stop it, then delete your account."
 msgstr "Une version est en cours de rédaction. Attendez qu’elle se termine ou arrêtez-la, puis supprimez votre compte."
 
+#: packages/ui/src/provider-recovery.tsx
+msgid "A draft was already written, so the credits for this review stay used. The draft is kept."
+msgstr "Un brouillon a déjà été rédigé, donc les crédits de cette relecture restent utilisés. Le brouillon est conservé."
+
 #: packages/ui/src/cover-letter-help.tsx
 msgid "A draft with a note on each paragraph, to rewrite in your words."
 msgstr "Un brouillon avec une note sur chaque paragraphe, à réécrire avec vos mots."
@@ -7158,6 +7162,10 @@ msgstr "Pas besoin de CV. Un intervieweur vous pose des questions sur votre trav
 msgid "No draft artifact available yet."
 msgstr "Aucune ébauche disponible pour l’instant."
 
+#: packages/ui/src/provider-recovery.tsx
+msgid "No draft was written, so the credits for this review are returned to your account."
+msgstr "Aucun brouillon n’a été rédigé, donc les crédits de cette relecture vous sont rendus."
+
 #: packages/ui/src/review-no-draft.ts
 msgid "No draft yet"
 msgstr "Pas encore de brouillon"
@@ -11872,6 +11880,10 @@ msgstr "La copie n’a pas pu être enregistrée."
 msgid "The credit estimate could not be read."
 msgstr "L’estimation de crédits n’a pas pu être lue."
 
+#: packages/ui/src/provider-recovery.tsx
+msgid "The credits for the extra round are returned to your account. The first draft was written, so the review's own credits stay used. The draft is kept."
+msgstr "Les crédits du tour supplémentaire vous sont rendus. Le premier brouillon a été rédigé, donc les crédits de la relecture elle-même restent utilisés. Le brouillon est conservé."
+
 #: packages/ui/src/run-application-plan.ts
 msgid "The critic accepted this plan before drafting."
 msgstr "Le relecteur a accepté ce plan avant la rédaction."
@@ -13023,6 +13035,10 @@ msgstr "Ceci est un test public gratuit, sur invitation. Il peut changer ou s'in
 msgid "This is a free test version: it can stop at any time, and we will make an effort to let you download your data first. To write and review your drafts, Redakloop sends the parts of your material you select to Anthropic and OpenAI, which process them outside the European Union."
 msgstr "Ceci est une version de test gratuite : elle peut s'arrêter à tout moment, et nous ferons notre possible pour vous laisser télécharger vos données avant. Pour rédiger et relire vos brouillons, Redakloop envoie les extraits de vos éléments que vous choisissez à Anthropic et OpenAI, qui les traitent hors de l'Union européenne."
 
+#: packages/ui/src/provider-recovery.tsx
+msgid "This is a problem on Redakloop's side, and there is nothing for you to fix."
+msgstr "Le problème vient de Redakloop, et vous n’avez rien à corriger."
+
 #: packages/ui/src/earlier-run.ts
 msgid "This is an earlier run. Open the latest run to change it."
 msgstr "Ceci est une exécution antérieure. Ouvrez la dernière exécution pour la modifier."
@@ -13120,6 +13136,10 @@ msgstr "Cette reprise n’est pas encore disponible sur le service hébergé. Ar
 msgid "This Redakloop server does not offer sign-in from the phone app. Use the web app instead."
 msgstr "Ce serveur Redakloop ne propose pas la connexion depuis l'application mobile. Utilisez plutôt l'application web."
 
+#: packages/ui/src/provider-recovery.tsx
+msgid "This review can't continue. A new review will fail the same way until we fix this, so please try again later."
+msgstr "Cette relecture ne peut pas continuer. Une nouvelle relecture échouera de la même façon tant que nous n’aurons pas réglé ce problème : réessayez plus tard."
+
 #: packages/ui/src/review-end-box.ts
 msgid "This review can't revise any more, so keep each point as it is to approve, or start a new review to change it."
 msgstr "Cette relecture ne peut plus réviser : gardez chaque point tel quel pour approuver, ou lancez une nouvelle relecture pour le modifier."
@@ -13182,7 +13202,7 @@ msgstr "Cette exécution n’a pas noté les sources."
 msgid "This run did not use a reviewed career profile, so nothing was selected from your accomplishments."
 msgstr "Cette exécution n’a pas utilisé de profil professionnel relu : aucune réalisation n’a été choisie."
 
-#: packages/ui/src/review.tsx
+#: packages/ui/src/provider-recovery.tsx
 msgid "This run has no retry left. Stop it, then start a new review."
 msgstr "Cette exécution n’a plus de tentative. Arrêtez-la, puis démarrez une nouvelle relecture."
 
