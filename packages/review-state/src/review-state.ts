@@ -57,6 +57,7 @@ import { readableFindingMessage } from "./finding-message.js";
 import { refusalFallbackViews } from "./refusal-fallback-view.js";
 import { returnedFindingIds } from "./returned-findings.js";
 import { reviewCoverage } from "./review-coverage.js";
+import { serviceAccountFailure } from "./service-provider-account.js";
 import { usageLimitView } from "./usage-limit-view.js";
 
 /** The person's review choices a host keeps beside a run: finding decisions and block edits. */
@@ -117,6 +118,11 @@ export interface BackgroundRunStatus {
    * it by hand (#1764). Absent on the desktop, whose person retries.
    */
   readonly retriedByHost?: boolean;
+  /**
+   * The service pays the model providers, as the hosted service does, so the person can't add
+   * credit to the account that ran out. Absent where the person runs the server or the app.
+   */
+  readonly serviceOwnsProviderAccount?: boolean;
 }
 
 function reviewExecution(
@@ -176,7 +182,7 @@ export const providerFailureExplanations: Readonly<Record<ProviderFailureView["c
 
 function providerFailure(
   snapshot: RunSnapshot,
-  retriedByHost: boolean,
+  { retriedByHost = false, serviceOwnsProviderAccount = false }: BackgroundRunStatus,
 ): ProviderFailureView | null {
   const legacyCriticRecovery =
     snapshot.state === "awaiting-approval" &&
@@ -214,6 +220,7 @@ function providerFailure(
       diagnostics: snapshot.lastError.diagnostics ?? [],
       fallbackExplanation: providerFailureExplanations[code],
     }),
+    ...(serviceOwnsProviderAccount ? serviceAccountFailure(code, snapshot) : {}),
     provider: snapshot.lastError.provider,
     model: snapshot.lastError.modelId,
     step: snapshot.lastError.step,
@@ -532,7 +539,7 @@ export function reviewState(
     },
     providerTransmissionPreflight: preflight,
     providerRoutes: providerRoutesView(providerAuthModeConfiguration),
-    providerFailure: providerFailure(snapshot, background.retriedByHost === true),
+    providerFailure: providerFailure(snapshot, background),
     usageLimit: usageLimitView(snapshot),
     criticFallback: criticFallbackView(snapshot),
     refusalFallbacks: refusalFallbackViews(snapshot),

@@ -186,6 +186,13 @@ export interface ProviderExposureView {
 
 export type ProviderFailureAction = "retry" | "return-to-review" | "stop";
 
+/**
+ * What happened to the member's credits when the service's own provider account ran out: the
+ * review's credits went back, they stay used because a draft exists, or only a bought extra
+ * round's went back.
+ */
+export type ServiceCreditOutcome = "returned" | "used" | "extra-round-returned";
+
 export interface ProviderFailureView {
   readonly code:
     | "authentication"
@@ -217,6 +224,8 @@ export interface ProviderFailureView {
   readonly retryNotBefore: string | null;
   readonly availableActions: readonly ProviderFailureAction[];
   readonly diagnostics: readonly ProviderFailureDiagnostic[];
+  /** Present when the service's own provider account ran out, which the person can't fix. */
+  readonly serviceCredit?: ServiceCreditOutcome;
 }
 
 export interface ProviderFailureDiagnostic {

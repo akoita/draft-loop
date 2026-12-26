@@ -136,9 +136,12 @@ import { plainLedgerText } from "./profile-ledger-model.js";
 import { findingAccomplishmentLine } from "./profile-ledger-near.js";
 import {
   automaticRetryLine,
+  noRetryLine,
   ProviderFailureStopButton,
+  providerFailureHeadline,
   providerRecoveryEyebrow,
   providerRecoveryKind,
+  ServiceCreditLine,
 } from "./provider-recovery.js";
 import type { ProviderSignInReadiness } from "./provider-sign-in-readiness.js";
 import { formatReadinessBlockers } from "./readiness-blocker-groups.js";
@@ -3736,7 +3739,8 @@ export function ReviewWorkspace({
               <p className="eyebrow">
                 {providerRecoveryEyebrow(providerRecoveryKind(state.providerFailure))}
               </p>
-              <h2>{state.providerFailure.explanation}</h2>
+              <h2>{providerFailureHeadline(state.providerFailure)}</h2>
+              <ServiceCreditLine failure={state.providerFailure} />
               <p className="subtle">
                 {state.providerFailure.provider} · {state.providerFailure.model} ·{" "}
                 {failedCallLabel(state.providerFailure)} {t`· attempt`}{" "}
@@ -3795,7 +3799,7 @@ export function ReviewWorkspace({
                   {retryWaitLabel(retryRemainingMs)}).
                 </p>
               ) : !state.providerFailure.availableActions.some((action) => action !== "stop") ? (
-                <p className="subtle">{t`This run has no retry left. Stop it, then start a new review.`}</p>
+                <p className="subtle">{noRetryLine(state.providerFailure)}</p>
               ) : null}
             </section>
           ) : null}

@@ -1309,6 +1309,10 @@ msgstr "A CV, a profile export or notes about your work."
 msgid "A draft is being written. Wait for it to finish or stop it, then delete your account."
 msgstr "A draft is being written. Wait for it to finish or stop it, then delete your account."
 
+#: packages/ui/src/provider-recovery.tsx
+msgid "A draft was already written, so the credits for this review stay used. The draft is kept."
+msgstr "A draft was already written, so the credits for this review stay used. The draft is kept."
+
 #: packages/ui/src/cover-letter-help.tsx
 msgid "A draft with a note on each paragraph, to rewrite in your words."
 msgstr "A draft with a note on each paragraph, to rewrite in your words."
@@ -7164,6 +7168,10 @@ msgstr "No CV needed. An interviewer asks about your work, in writing or out lou
 msgid "No draft artifact available yet."
 msgstr "No draft artifact available yet."
 
+#: packages/ui/src/provider-recovery.tsx
+msgid "No draft was written, so the credits for this review are returned to your account."
+msgstr "No draft was written, so the credits for this review are returned to your account."
+
 #: packages/ui/src/review-no-draft.ts
 msgid "No draft yet"
 msgstr "No draft yet"
@@ -11878,6 +11886,10 @@ msgstr "The copy could not be saved."
 msgid "The credit estimate could not be read."
 msgstr "The credit estimate could not be read."
 
+#: packages/ui/src/provider-recovery.tsx
+msgid "The credits for the extra round are returned to your account. The first draft was written, so the review's own credits stay used. The draft is kept."
+msgstr "The credits for the extra round are returned to your account. The first draft was written, so the review's own credits stay used. The draft is kept."
+
 #: packages/ui/src/run-application-plan.ts
 msgid "The critic accepted this plan before drafting."
 msgstr "The critic accepted this plan before drafting."
@@ -13029,6 +13041,10 @@ msgstr "This is a free public test, open by invitation. It may change or pause w
 msgid "This is a free test version: it can stop at any time, and we will make an effort to let you download your data first. To write and review your drafts, Redakloop sends the parts of your material you select to Anthropic and OpenAI, which process them outside the European Union."
 msgstr "This is a free test version: it can stop at any time, and we will make an effort to let you download your data first. To write and review your drafts, Redakloop sends the parts of your material you select to Anthropic and OpenAI, which process them outside the European Union."
 
+#: packages/ui/src/provider-recovery.tsx
+msgid "This is a problem on Redakloop's side, and there is nothing for you to fix."
+msgstr "This is a problem on Redakloop's side, and there is nothing for you to fix."
+
 #: packages/ui/src/earlier-run.ts
 msgid "This is an earlier run. Open the latest run to change it."
 msgstr "This is an earlier run. Open the latest run to change it."
@@ -13126,6 +13142,10 @@ msgstr "This recovery is not available on the hosted service yet. Stop the run a
 msgid "This Redakloop server does not offer sign-in from the phone app. Use the web app instead."
 msgstr "This Redakloop server does not offer sign-in from the phone app. Use the web app instead."
 
+#: packages/ui/src/provider-recovery.tsx
+msgid "This review can't continue. A new review will fail the same way until we fix this, so please try again later."
+msgstr "This review can't continue. A new review will fail the same way until we fix this, so please try again later."
+
 #: packages/ui/src/review-end-box.ts
 msgid "This review can't revise any more, so keep each point as it is to approve, or start a new review to change it."
 msgstr "This review can't revise any more, so keep each point as it is to approve, or start a new review to change it."
@@ -13188,7 +13208,7 @@ msgstr "This run did not grade the sources."
 msgid "This run did not use a reviewed career profile, so nothing was selected from your accomplishments."
 msgstr "This run did not use a reviewed career profile, so nothing was selected from your accomplishments."
 
-#: packages/ui/src/review.tsx
+#: packages/ui/src/provider-recovery.tsx
 msgid "This run has no retry left. Stop it, then start a new review."
 msgstr "This run has no retry left. Stop it, then start a new review."
 

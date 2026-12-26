@@ -28,6 +28,40 @@ export function providerRecoveryEyebrow(kind: ProviderRecoveryKind): string {
   }
 }
 
+/** What went wrong. The service's own account running out is said as such, never as advice to pay. */
+export function providerFailureHeadline(failure: ProviderFailureView): string {
+  return failure.serviceCredit === undefined
+    ? failure.explanation
+    : t`This is a problem on Redakloop's side, and there is nothing for you to fix.`;
+}
+
+/** What happened to the member's credits, for a failure of the service's own account. */
+export function ServiceCreditLine({ failure }: { readonly failure: ProviderFailureView }) {
+  switch (failure.serviceCredit) {
+    case undefined:
+      return null;
+    case "returned":
+      return (
+        <p>{t`No draft was written, so the credits for this review are returned to your account.`}</p>
+      );
+    case "used":
+      return (
+        <p>{t`A draft was already written, so the credits for this review stay used. The draft is kept.`}</p>
+      );
+    case "extra-round-returned":
+      return (
+        <p>{t`The credits for the extra round are returned to your account. The first draft was written, so the review's own credits stay used. The draft is kept.`}</p>
+      );
+  }
+}
+
+/** What to do with a run nothing can resume. A new review only helps once the service is fixed. */
+export function noRetryLine(failure: ProviderFailureView): string {
+  return failure.serviceCredit === undefined
+    ? t`This run has no retry left. Stop it, then start a new review.`
+    : t`This review can't continue. A new review will fail the same way until we fix this, so please try again later.`;
+}
+
 function waitLabel(waitMs: number): string {
   return countedNouns.second(Math.max(1, Math.ceil(waitMs / 1_000)));
 }
