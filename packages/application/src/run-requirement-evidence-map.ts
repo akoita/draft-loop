@@ -17,6 +17,7 @@ import {
   type RunSemanticRetrievalOptions,
   runEmbeddingModelRoot,
 } from "./run-semantic-retrieval.js";
+import { type RunPassageVectors, withStoredPassageVectors } from "./stored-passage-embedder.js";
 
 /**
  * Where a run uses its requirement-evidence map. Unset or empty means the default uses; `off`
@@ -111,6 +112,8 @@ export type RunRequirementEvidenceMapOptions = Pick<
   /** Reorder candidates with the local cross-encoder; defaults to the rerank setting. */
   readonly rerank?: boolean;
   readonly openCrossEncoder?: () => Promise<CrossEncoder | undefined>;
+  /** Keeps passage vectors between runs (#4130); without it every map embeds every passage. */
+  readonly passageVectors?: RunPassageVectors;
 };
 
 /**
@@ -142,10 +145,19 @@ export function withRequirementEvidenceMap<Runtime extends RequirementEvidenceMa
         ...(options.createEmbedder === undefined ? {} : { createEmbedder: options.createEmbedder }),
         ...(options.shareEmbedder === undefined ? {} : { shareEmbedder: options.shareEmbedder }),
       }).catch(() => ({ ok: false as const }));
+      const { passageVectors } = options;
+      const embedding = !opened.ok
+        ? { unavailableReason: "no-model" as const }
+        : {
+            embedder:
+              passageVectors === undefined
+                ? opened.embedder
+                : withStoredPassageVectors(opened.embedder, passageVectors),
+          };
       const built = await buildRequirementEvidenceMap({
         requirements,
         eligible,
-        ...(opened.ok ? { embedder: opened.embedder } : { unavailableReason: "no-model" as const }),
+        ...embedding,
         ...(options.relevanceFloor === undefined ? {} : { floor: options.relevanceFloor }),
         ...(signal === undefined ? {} : { signal }),
       });

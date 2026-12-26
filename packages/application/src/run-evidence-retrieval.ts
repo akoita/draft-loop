@@ -4,6 +4,7 @@ import type {
   CanonicalCandidateProfileStoragePort,
   SemanticRetrievalTraceAccessPort,
 } from "@draft-loop/storage";
+import type { PassageVectorStore } from "@draft-loop/storage/passage-vectors";
 import { createPinnedCandidateKnowledgeSourceReferenceChunkLoader } from "./candidate-experience-body-evidence.js";
 import {
   type CandidateKnowledgeRuntimeConfig,
@@ -79,7 +80,7 @@ export async function openRunCandidateRetrieval(
   storage: Pick<CandidateKnowledgeLexicalStoragePort, "appendCandidateKnowledgeRetrievalTrace"> &
     Partial<SemanticRetrievalTraceAccessPort> &
     Partial<Pick<CanonicalCandidateProfileStoragePort, "getCanonicalCandidateProfile">> &
-    RunFactUsageStorage,
+    RunFactUsageStorage & { readonly passageVectors?: PassageVectorStore },
   root: string,
   config: CandidateKnowledgeRuntimeConfig,
   context: ContextSnapshot,
@@ -122,6 +123,9 @@ export async function openRunCandidateRetrieval(
   const mapped = withRequirementEvidenceMap(withFacts, context, {
     tier: retrieval.modelTier,
     ...semanticDependencies,
+    ...(storage.passageVectors === undefined
+      ? {}
+      : { passageVectors: { store: storage.passageVectors, workspaceId: config.id } }),
   });
   // Outermost, so the picks are added to the final selection, profile facts included.
   const picked = withRequirementPickedEvidence(mapped, context, {

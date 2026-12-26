@@ -25,6 +25,7 @@ import { createOrganisationErasure } from "./organisation-erasure.js";
 import { organisationErasureGrant } from "./organisation-erasure-migration.js";
 import { createOrganisationPlans } from "./organisation-plans.js";
 import { organisationPlanGrants } from "./organisation-plans-migration.js";
+import { createPassageVectorStore } from "./passage-vectors.js";
 import { createPrepareCallMeter } from "./prepare-call-meter.js";
 import { createRecordArchiveRows } from "./record-archive.js";
 import { createCandidateRecordErasure } from "./record-erasure.js";
@@ -168,6 +169,7 @@ function tenantStorage(client: SqlSession) {
     accomplishmentLedgers: createAccomplishmentLedgerStore(client),
     savedApplicationMaterial: createSavedApplicationMaterialStore(client),
     researchBriefs: createResearchBriefStore(client),
+    passageVectors: createPassageVectorStore(client),
     runSpans: createRunSpanStore(client),
     workspaceActivity: createWorkspaceActivityStore(client),
     appendAuditEvent: (input: AuditEventInput): Promise<AuditEvent> =>

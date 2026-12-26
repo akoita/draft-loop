@@ -70,8 +70,8 @@ know are unaffected, so the version stays 1.
   knowledge bases are included only in owner-token mode, which has one record.
 - The organisation's member directory, or which members a record is assigned
   to.
-- Provider request bodies, idempotency results, and search indexes derived
-  from the sources.
+- Provider request bodies, idempotency results, and search indexes and
+  passage vectors derived from the sources.
 
 ## Checks
 

@@ -139,6 +139,14 @@
       "types": "./src/agent-tokens.ts",
       "import": "./src/agent-tokens.ts"
     },
+    "./passage-vectors": {
+      "types": "./src/passage-vectors.ts",
+      "import": "./src/passage-vectors.ts"
+    },
+    "./passage-vectors-conformance": {
+      "types": "./src/passage-vectors-conformance.ts",
+      "import": "./src/passage-vectors-conformance.ts"
+    },
     "./run-spans": {
       "types": "./src/run-spans.ts",
       "import": "./src/run-spans.ts"

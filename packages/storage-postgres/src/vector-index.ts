@@ -29,11 +29,11 @@ const vectorIndexSql =
   "SELECT model_id, model_revision, model_sha256, dimensions, pooling, runtime, lexical_manifest_checksum FROM candidate_knowledge_vector_indexes WHERE store_id = $1 AND knowledge_base_id = $2";
 
 /** pgvector's text form; each component prints and parses back as the same float32. */
-function vectorLiteral(vector: Float32Array): string {
+export function vectorLiteral(vector: Float32Array): string {
   return `[${Array.from(vector).join(",")}]`;
 }
 
-function parseVector(value: unknown, dimensions: number): Float32Array {
+export function parseVector(value: unknown, dimensions: number): Float32Array {
   const components: unknown = typeof value === "string" ? JSON.parse(value) : undefined;
   if (!Array.isArray(components) || components.length !== dimensions) {
     throw new StorageValidationError("Stored candidate knowledge vector has an invalid size");

@@ -378,6 +378,12 @@ writer does not wait for it. A run that writes, picks or grades from the map
 waits for it at that point. A run that fails, pauses or stops ends the build,
 and its next start builds the map again.
 
+On the hosted service, the model reads each passage once
+(`stored-passage-embedder.ts`, #4130). Later runs and restarts read its vector
+from [storage](storage-and-tenancy.md#postgres-and-the-hosted-driver), also
+after a build that stopped half-way. Only new or changed passages, or a new
+model version, are read again.
+
 The map is printed when it is ready and recorded as a content-free
 `run.requirement-evidence-map` audit event: ids, source lines, origins and
 scores, never text. By default it does not change what the writer or the critic receives.
