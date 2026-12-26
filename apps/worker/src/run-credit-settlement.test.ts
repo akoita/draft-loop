@@ -180,6 +180,7 @@ describe("run credits after a job", () => {
         outcome: "settled",
         estimatedUsd: 0,
         continued: false,
+        extraRound: false,
       },
     ]);
     expect(runCreditsMessage).toBe("run credits settled");
@@ -191,6 +192,7 @@ describe("run credits after a job", () => {
       "outcome",
       "estimatedUsd",
       "continued",
+      "extraRound",
     ]);
   });
 
@@ -314,5 +316,63 @@ describe("reconciling stale reservations", () => {
 
     expect(creditLedger.settle).toHaveBeenCalledOnce();
     expect(onSweepError).toHaveBeenCalledWith("org-north", expect.any(Error));
+  });
+});
+
+describe("the credits of one more round (#3649)", () => {
+  const id = "run-1#round-a1";
+  const extra = {
+    reservationId: id,
+    round: 3,
+    costUsd: 1,
+    durationMs: 0,
+    spentBeforeUsd: 0,
+    at: "2026-10-24T11:00:00.000Z",
+  };
+  const settled = { ...reservation("run-1"), state: "settled" as const };
+  const critique = (round: number) => ({
+    runId: "run-1",
+    step: "critic",
+    status: "completed",
+    round,
+    estimatedUsd: 0,
+  });
+  const after = (state: string, rounds: readonly number[], extras: readonly object[] = [extra]) =>
+    ({
+      ...run(state, { draft: true }),
+      executionHistory: rounds.map(critique),
+      extraRounds: extras,
+    }) as unknown as RunSnapshot;
+
+  it("spends them once the critic checked the round's version", async () => {
+    const { handler, reservations, closed, spendPool } = credits([settled, reservation(id)]);
+
+    await handler.afterJob(job, "advanced", after("awaiting-approval", [1, 2, 3]));
+
+    expect(reservations.get(id)?.state).toBe("settled");
+    expect(closed).toMatchObject([{ runId: "run-1", outcome: "settled", extraRound: true }]);
+    expect(spendPool.close).toHaveBeenCalledExactlyOnceWith({ runId: id, usd: 0, now });
+  });
+
+  it("returns them when the round ended without a check, and keeps them while it can go on", async () => {
+    const ended = credits([settled, reservation(id)]);
+    await ended.handler.afterJob(job, "advanced", after("awaiting-approval", [1, 2]));
+    expect(ended.reservations.get(id)?.state).toBe("refunded");
+
+    const paused = credits([settled, reservation(id)]);
+    await paused.handler.afterJob(job, "advanced", after("paused", [1, 2]));
+    expect(paused.reservations.get(id)?.state).toBe("open");
+  });
+
+  it("reconciles a stale round against its run, never as a run nobody saved", async () => {
+    const old = reservation(id, "2026-10-24T08:00:00.000Z");
+    const going = credits([settled, old], { "run-1": after("revising", [1, 2]) });
+    await going.handler.afterJob(job, "held");
+    expect(going.reservations.get(id)?.state).toBe("open");
+
+    // The request failed after its credits were held, so the run never recorded the round.
+    const orphan = credits([settled, old], { "run-1": after("awaiting-approval", [1, 2], []) });
+    await orphan.handler.afterJob(job, "held");
+    expect(orphan.reservations.get(id)?.state).toBe("refunded");
   });
 });

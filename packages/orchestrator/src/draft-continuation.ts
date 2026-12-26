@@ -40,19 +40,6 @@ export function withDraftContinuation(
   };
 }
 
-/** The run's budget without its extra: what its workspace set, which a ceiling is checked against. */
-export function budgetBeforeContinuation(
-  run: Pick<RunSnapshot, "budget" | "draftContinuation">,
-): RunBudget {
-  const extra = run.draftContinuation;
-  return extra === null || extra === undefined
-    ? run.budget
-    : withDraftContinuation(run.budget, {
-        costUsd: -extra.costUsd,
-        durationMs: -extra.durationMs,
-      });
-}
-
 /**
  * The run with its limit raised so it can go on to its first draft, or undefined when it must end:
  * it has a draft, it already used its extra, the extra would not lift the limit that stopped it,

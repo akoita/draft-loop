@@ -161,7 +161,10 @@ export interface CreditLedger {
   }) => Promise<readonly CreditReservation[]>;
   /** Runs in flight: reservations neither settled nor refunded. */
   readonly openReservationCount: () => Promise<number>;
-  /** Reservations created at or after `since` (an ISO timestamp, a UTC day start), not refunded. */
+  /**
+   * Runs started at or after `since` (an ISO timestamp, a UTC day start), not refunded. One more
+   * round of a run (#3649) has a reservation of its own but starts no run, so it is not counted.
+   */
   readonly reservationsSince: (since: CreditClock) => Promise<number>;
 }
 
@@ -562,6 +565,7 @@ async function countSince(executor: SqlExecutor, since: Date): Promise<number> {
   const [row] = await executor.query(
     `SELECT count(DISTINCT r.run_id) AS runs FROM credit_ledger r
       WHERE r.kind = 'reserve' AND r.created_at >= $1
+        AND r.run_id NOT LIKE '%#round-%'
         AND NOT EXISTS (SELECT 1 FROM credit_ledger c
                          WHERE c.run_id = r.run_id AND c.kind = 'refund')`,
     [since.toISOString()],

@@ -864,6 +864,14 @@ msgstr ""
 msgid "{covered} of {total} covered · {notCovered} not covered"
 msgstr ""
 
+#: packages/ui/src/extra-round.ts
+msgid "{credits, plural, one {Request one more round (# credit)} other {Request one more round (# credits)}}"
+msgstr ""
+
+#: packages/ui/src/extra-round.ts
+msgid "{credits, plural, one {This review used what it paid for. One more round costs # credit: the author revises your CV and the critic checks it again. If that check never happens, you get the credit back.} other {This review used what it paid for. One more round costs # credits: the author revises your CV and the critic checks it again. If that check never happens, you get the credits back.}}"
+msgstr ""
+
 #: packages/ui/src/review-run-status.ts
 msgid "{doing} {until} Approval and export open after that."
 msgstr ""
@@ -9067,6 +9075,7 @@ msgid "Recruiters and AI-detection tools often spot a letter written entirely by
 msgstr ""
 
 #: apps/web/src/entry-page.tsx
+#: apps/web/src/shared-review-page.tsx
 #: packages/ui/src/app-menu.tsx
 #: packages/ui/src/app.tsx
 msgid "Redakloop"

@@ -79,6 +79,7 @@ import { createEntitlementGate, type EntitlementGate } from "./entitlement-gate.
 import { sendError, sendNotFound } from "./errors.js";
 import { registerExportPreviewRoutes } from "./export-preview-routes.js";
 import { registerExportRoutes } from "./export-routes.js";
+import { createExtraRounds, type ExtraRounds } from "./extra-rounds.js";
 import { registerFactSuggestionRoutes } from "./fact-suggestion-routes.js";
 import { registerFactUsageRoutes } from "./fact-usage-routes.js";
 import type { FeedbackReplyMailer } from "./feedback-reply-mail.js";
@@ -663,12 +664,14 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
     });
   }
   let entitlementGate: EntitlementGate | undefined;
+  let extraRounds: ExtraRounds | undefined;
   if (application !== undefined && auth.mode === "oidc") {
     const entitlementsFor = options.tenants?.entitlementsFor;
     if (entitlementsFor === undefined) {
       throw new Error("Sign-in mode starts runs only against the organisation's plan and credits.");
     }
     entitlementGate = createEntitlementGate({ service: application.service, entitlementsFor });
+    extraRounds = createExtraRounds({ entitlementsFor });
   }
   // Sign-in mode only: owner-token mode has no organisation to hold a plan.
   const entitlementsFor = options.tenants?.entitlementsFor;
@@ -881,6 +884,7 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
       idempotency,
       enqueueRun: application.enqueueRun,
       modelCallSwitch,
+      ...(extraRounds === undefined ? {} : { extraRounds }),
       ...(application.factSuggestions === undefined
         ? {}
         : { factSuggestions: application.factSuggestions }),
@@ -888,6 +892,7 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
     registerReviewStateRoutes(app, {
       service: application.service,
       workspaceRoot: application.workspaceRoot,
+      ...(extraRounds === undefined ? {} : { extraRounds }),
       ...(application.factSuggestions === undefined
         ? {}
         : { factSuggestions: application.factSuggestions }),

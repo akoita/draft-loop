@@ -114,7 +114,7 @@ export function SharedReviewPage({
       <header className="shared-review-bar">
         <p className="shared-review-brand">
           <BrandMark className="entry-brand-mark" />
-          <span>Redakloop</span>
+          <span>{t`Redakloop`}</span>
         </p>
         <div className="shared-review-actions">
           <WebHelpMenu client={client} mode="sign-in" release={release} />

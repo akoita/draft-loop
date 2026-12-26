@@ -20,7 +20,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   type AgentExecution,
   type AuthorRequest,
-  budgetBeforeContinuation,
+  budgetBeforeExtras,
   CallCostBudgetError,
   type CoverageJudgementPlan,
   type CoverageJudgementPlanner,
@@ -29,10 +29,13 @@ import {
   createOrchestrationEngine,
   createStorageRunStore,
   type ExecutionRecord,
+  extraRoundOffer,
+  extraRoundReservationId,
   hasCompletedIndependentCritique,
   InMemoryRunStore,
   type RunSnapshot,
   type RunTracer,
+  reservedRunId,
   resolveSnapshotPayload,
 } from "./index.js";
 
@@ -1689,7 +1692,7 @@ describe("durable orchestration", () => {
       expect(result.state).toBe("awaiting-approval");
       expect(result.artifact).not.toBeNull();
       expect(result.budget).toMatchObject({ maxCostUsd: 6, maxDurationMs: 660_000 });
-      expect(budgetBeforeContinuation(result)).toEqual(limited.budget);
+      expect(budgetBeforeExtras(result)).toEqual(limited.budget);
       expect(claim).toHaveBeenCalledOnce();
       expect(author).toHaveBeenCalledTimes(2);
       expect(await types(engine)).toContain("budget.extended");
@@ -1785,6 +1788,72 @@ describe("durable orchestration", () => {
       });
       expect(result.state).toBe("awaiting-approval");
       expect(claim).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("one more round past the run's limits (#3649)", () => {
+    const oneRound = request({ budget: { maxRounds: 1, maxCostUsd: 4, maxDurationMs: 600_000 } });
+    const extraRound = { reservationId: "run-1#round-a1" };
+
+    it("adds the round, records what pays for it and keeps it through a resume", async () => {
+      const { engine } = engineFixture();
+      const checked = await engine.start(oneRound);
+      expect(checked.state).toBe("awaiting-approval");
+      await expect(engine.requestRevision("run-1")).rejects.toThrow(/Maximum round limit/u);
+
+      const revising = await engine.requestRevision("run-1", { extraRound });
+
+      expect(revising).toMatchObject({ state: "revising", budget: { maxRounds: 2 } });
+      expect(revising.extraRounds).toMatchObject([
+        { ...extraRound, round: 2, spentBeforeUsd: checked.totalCostUsd },
+      ]);
+      // A worker resumes with the workspace's own limits; the extra stays on top of them.
+      const result = await engine.resume("run-1", {
+        context: context(),
+        budget: oneRound.budget,
+      });
+      expect(result).toMatchObject({ state: "awaiting-approval", round: 2 });
+      expect(result.budget.maxRounds).toBe(2);
+      expect(budgetBeforeExtras(result)).toEqual(oneRound.budget);
+    });
+
+    it("refuses it while the run has a revision of its own left", async () => {
+      const { engine } = engineFixture();
+      const checked = await engine.start(
+        request({ budget: { maxRounds: 3, maxCostUsd: 4, maxDurationMs: 600_000 } }),
+      );
+      expect(extraRoundOffer(checked, checked.updatedAt)).toBeNull();
+      await expect(engine.requestRevision("run-1", { extraRound })).rejects.toThrow(
+        /not on offer/u,
+      );
+    });
+
+    it("offers what a spent cost limit needs, and nothing when a round costs too much", async () => {
+      const { engine } = engineFixture();
+      const checked = await engine.start(oneRound);
+      const spent = (usd: number) => ({
+        ...checked,
+        budget: { maxRounds: 3, maxCostUsd: 2 },
+        totalCostUsd: usd,
+        executionHistory: checked.executionHistory.map((entry, index) => ({
+          ...entry,
+          estimatedUsd: index === 0 ? usd : 0,
+        })),
+      });
+
+      expect(extraRoundOffer(spent(1.6), checked.updatedAt)).toMatchObject({
+        round: 2,
+        costUsd: 1.6,
+        spendUsd: 2,
+      });
+      expect(extraRoundOffer(spent(2.5), checked.updatedAt)).toBeNull();
+    });
+
+    it("reads the run back from a round's reservation id", () => {
+      const id = extraRoundReservationId("run-1", "a1");
+      expect(id).toBe(extraRound.reservationId);
+      expect(reservedRunId(id)).toBe("run-1");
+      expect(reservedRunId("run-1")).toBe("run-1");
     });
   });
 

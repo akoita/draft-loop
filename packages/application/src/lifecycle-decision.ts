@@ -73,6 +73,8 @@ export interface LifecycleOptions {
   readonly readinessOverrideRationale?: string;
   /** Revision only: the candidate's short direction for the author of the next round. */
   readonly candidateDirection?: string;
+  /** Revision only: one round past the run's limits, under the reservation that pays for it. */
+  readonly extraRound?: { readonly reservationId: string };
 }
 
 /** Runs one lifecycle command other than approval, which also applies the review's edits. */

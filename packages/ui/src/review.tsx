@@ -54,6 +54,7 @@ import {
   exportTemplateApplicationKey,
 } from "./export-template.js";
 import { useExportTemplate } from "./export-template-picker.js";
+import { extraRoundLabel } from "./extra-round.js";
 import {
   ACCEPT_UNAVAILABLE_NOTE,
   ACCEPTED_WITHOUT_REVISION_NUDGE,
@@ -1115,6 +1116,7 @@ export function ReviewWorkspace({
   // up (#3699), no revision can fix an accepted finding, so Accept stops being a way to resolve a
   // blocking one.
   const noRevision = revisionClosed(state);
+  const extraRound = state.extraRound ?? null;
   const decisionContext = useMemo(() => ({ revisionAvailable: !noRevision }), [noRevision]);
   const claimById = useMemo(
     () => new Map(state.artifact.claims.map((claim) => [claim.id, claim])),
@@ -1305,10 +1307,13 @@ export function ReviewWorkspace({
     const direction = directionsUnavailable ? "" : revisionDirection;
     setSentDirection(sentRevisionDirection(state, direction));
     revealRunPanelRequested.current = true;
-    sendRevisionRequest(direction, onAction, () =>
-      setRevisionDirectionDraft({ key: revisionDirectionKey, text: "" }),
+    sendRevisionRequest(
+      direction,
+      onAction,
+      () => setRevisionDirectionDraft({ key: revisionDirectionKey, text: "" }),
+      extraRound !== null,
     );
-  }, [directionsUnavailable, onAction, revisionDirection, revisionDirectionKey, state]);
+  }, [extraRound, directionsUnavailable, onAction, revisionDirection, revisionDirectionKey, state]);
   const sidePanel = useSidePanelWidth();
   const { setCollapsed: setSidePanelCollapsed } = sidePanel;
   const showRunPanel = useCallback((): void => {
@@ -2049,6 +2054,8 @@ export function ReviewWorkspace({
             state.state === "awaiting-approval" &&
             state.reviewComplete &&
             !noRevision &&
+            // A round that costs credits is asked for with the button that names its price.
+            extraRound === null &&
             transmissionReady
           ) {
             event.preventDefault();
@@ -2190,6 +2197,7 @@ export function ReviewWorkspace({
     state.approval,
     state.reviewComplete,
     noRevision,
+    extraRound,
     state.state,
     transmissionReady,
   ]);
@@ -2281,8 +2289,8 @@ export function ReviewWorkspace({
     },
     {
       id: "request-revision",
-      label: t`Request revision`,
-      note: "Alt+R",
+      label: extraRound === null ? t`Request revision` : extraRoundLabel(extraRound),
+      note: extraRound === null ? "Alt+R" : "",
       disabledReason: revisionReason,
       run: requestRevision,
     },
@@ -3527,6 +3535,7 @@ export function ReviewWorkspace({
           !transmissionReady ||
           pendingReviewAction !== null,
         onRequest: requestRevision,
+        extraRound,
         direction: revisionDirection,
         directionsUnavailable,
         unavailableReason: lastingRevisionBlock,

@@ -93,7 +93,6 @@ import {
   continuedBeforeDraft,
   type DraftContinuation,
   type DraftContinuationOffer,
-  withDraftContinuation,
 } from "./draft-continuation.js";
 import { stoppedWithoutDraft } from "./draftless-stop.js";
 import { droppedCoverageFindings } from "./dropped-coverage.js";
@@ -105,6 +104,7 @@ import {
   settleDurationAccounting,
   settleDurationAccountingFromOutside,
 } from "./duration-accounting.js";
+import { type ExtraRound, withExtraRound, withRunExtras } from "./extra-round.js";
 import { failedAttemptCost } from "./failed-attempt-cost.js";
 import { type FailedProviderCall, failedProviderCall } from "./failed-provider-call.js";
 import {
@@ -594,6 +594,8 @@ export interface RunSnapshot {
    * counted in `budget`; null or absent when it got none.
    */
   readonly draftContinuation?: DraftContinuation | null;
+  /** The rounds added past the run's own limit (#3649), already counted in `budget`. */
+  readonly extraRounds?: readonly ExtraRound[];
 }
 
 /** A version the critic checked, with what its critique left for the person. */
@@ -682,6 +684,11 @@ export interface RequestRevisionOptions {
    * author and to the critic of that round, and is never treated as evidence.
    */
   readonly candidateDirection?: string;
+  /**
+   * Adds one round past the run's limits (#3649), under the reservation that pays for it. Refused
+   * while the run still has room for a revision of its own.
+   */
+  readonly extraRound?: { readonly reservationId: string };
 }
 
 export interface ApproveOptions {
@@ -2968,10 +2975,7 @@ export function createOrchestrationEngine(
         ? retaken
         : {
             ...retaken,
-            budget: withDraftContinuation(
-              validateBudget(resumeOptions.budget),
-              retaken.draftContinuation,
-            ),
+            budget: withRunExtras(validateBudget(resumeOptions.budget), retaken),
             updatedAt: clock(),
           };
     const active = legacyCriticRecovery
@@ -3302,20 +3306,26 @@ export function createOrchestrationEngine(
     revisionOptions: RequestRevisionOptions = {},
   ): Promise<RunSnapshot> => {
     const directionText = normalizeCandidateDirectionText(revisionOptions.candidateDirection);
-    const snapshot = await loadForAction(runId);
-    if (snapshot.state !== "awaiting-approval")
+    const loaded = await loadForAction(runId);
+    if (loaded.state !== "awaiting-approval")
       throw new RunTransitionError("Only a run awaiting approval can request revision.");
-    if (!hasCompletedIndependentCritique(snapshot)) {
+    if (!hasCompletedIndependentCritique(loaded)) {
       throw new RunTransitionError(
         "A completed independent critic review is required before requesting revision.",
       );
+    }
+    const now = clock();
+    const { extraRound } = revisionOptions;
+    const snapshot =
+      extraRound === undefined ? loaded : withExtraRound(loaded, extraRound.reservationId, now);
+    if (snapshot === undefined) {
+      throw new RunTransitionError("One more round is not on offer for this run.");
     }
     if (roundsUsed(snapshot) >= snapshot.budget.maxRounds) {
       throw new RunTransitionError(
         `Maximum round limit reached (${snapshot.budget.maxRounds}). Increase the workspace limit before requesting another revision.`,
       );
     }
-    const now = clock();
     const nextRound = roundsUsed(snapshot) + 1;
     // The engine refuses only a spent limit here; a revision the budget may not finish is caught
     // when it runs and keeps the checked version (#3683).
@@ -3496,13 +3506,20 @@ export * from "./career-interview-conversation.js";
 export * from "./career-interview-method.js";
 export { notBefore, notBeforeWithinClockStep } from "./causal-timestamp.js";
 export * from "./consensus-stop.js";
-export {
-  budgetBeforeContinuation,
-  type DraftContinuation,
-  type DraftContinuationOffer,
+export type {
+  DraftContinuation,
+  DraftContinuationOffer,
 } from "./draft-continuation.js";
 export { shownRunState, stoppedWithoutDraft } from "./draftless-stop.js";
 export * from "./duration-accounting.js";
+export {
+  budgetBeforeExtras,
+  type ExtraRound,
+  type ExtraRoundOffer,
+  extraRoundOffer,
+  extraRoundReservationId,
+  reservedRunId,
+} from "./extra-round.js";
 export * from "./failed-provider-call.js";
 export {
   type KeptVersion,

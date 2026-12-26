@@ -100,7 +100,9 @@ with you here.
    version for free and be approved (route `return-to-checked`, agent tool
    `return_to_checked_version`). A run waiting for approval whose rounds, cost
    or time limit allows no revision disables **Request revision**, under **Ask for
-   another version**, and says why;
+   another version**, and says why. On the hosted service a paid review offers
+   [one more round](plans-and-credits.md#how-to-use-it) there instead, at the
+   price on the button. Without that offer,
    its points box offers keeping each point to approve, or a new review.
    Any run waiting for approval also offers **Start a new review** in
    **Run details**; the waiting run keeps its draft and findings and can

@@ -12480,6 +12480,27 @@
               "string",
               "null"
             ]
+          },
+          "extraRound": {
+            "description": "What one more round costs when the run's limits leave no room for a revision; null when none is on offer.",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "credits": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "credits"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -27932,6 +27953,28 @@
               "string",
               "null"
             ]
+          },
+          "extraRound": {
+            "description": "What one more round costs when the run's limits leave no room for a revision; null when none is on offer.",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "credits": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "credits"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -40322,7 +40365,7 @@
     "/v1/workspaces/{workspaceId}/runs/{runId}/revision": {
       "post": {
         "summary": "Ask for another round; a worker drafts it",
-        "description": "Moves a run awaiting approval to revising, with the owner's optional direction for the author, then queues it. The API runs no model call. The round and budget limits apply (409 run_state_conflict). A retry with the same Idempotency-Key answers the same run and queues it again if needed. In sign-in mode the candidate record needs a current provider transmission consent naming every provider the workspace's models use (409 transmission_consent_required).",
+        "description": "Moves a run awaiting approval to revising, with the owner's optional direction for the author, then queues it. The API runs no model call. The round and budget limits apply (409 run_state_conflict). In sign-in mode `extraRound` buys one round past them when the review offers it: its credits are held before the run changes, spent once the critic has checked the new version, and returned when the round ends without that; 402 credits_insufficient, 429 run_cap_reached and 503 spend_pool_exhausted refuse it as they refuse a run start. A retry with the same Idempotency-Key answers the same run and queues it again if needed. In sign-in mode the candidate record needs a current provider transmission consent naming every provider the workspace's models use (409 transmission_consent_required).",
         "requestBody": {
           "required": true,
           "content": {
@@ -40335,6 +40378,13 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 1000
+                  },
+                  "extraRound": {
+                    "description": "Buys one round past the run's limits, for the credits the review's `extraRound` names.",
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
                   }
                 },
                 "additionalProperties": false
@@ -40392,6 +40442,16 @@
               }
             }
           },
+          "402": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Default Response",
             "content": {
@@ -40413,6 +40473,16 @@
             }
           },
           "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
             "description": "Default Response",
             "content": {
               "application/json": {
