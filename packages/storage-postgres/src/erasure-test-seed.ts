@@ -354,6 +354,11 @@ export async function seedRecord(
       [tenant, record, at],
     ],
     [
+      `INSERT INTO passage_vectors (tenant_id, workspace_id, model_key, text_hash, vector)
+       VALUES ($1, $2, $3, $3, '[1,2,3]')`,
+      [tenant, history, checksum],
+    ],
+    [
       `INSERT INTO workspace_activity (tenant_id, workspace_id, kind, actor_kind, run_id)
        VALUES ($1, $2, 'run_started', 'agent', 'run-1')`,
       [tenant, record],

@@ -98,6 +98,11 @@ How Postgres matches the local store:
 - **Vectors:** stored as pgvector `vector` values and ranked exactly in the
   application. There is no approximate (HNSW) index: one person's knowledge
   base is small, and exact ranking keeps hits identical to the local index.
+- **Passage vectors** (Postgres only, `passage_vectors`): what the embedding
+  model made of each evidence passage, so a run embeds it once. The key is the
+  workspace, the model and the SHA-256 of the text, never the text. They are
+  personal data like the passages: row-level security isolates them, and
+  erasing the record or the organisation deletes them.
 - **Workspace settings:** one row per document, keyed by workspace reference
   and document name.
 

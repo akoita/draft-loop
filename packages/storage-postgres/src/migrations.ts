@@ -38,6 +38,7 @@ import { organisationActivityMigration } from "./organisation-activity-migration
 import { organisationClosingMigration } from "./organisation-closing-migration.js";
 import { organisationErasureMigration } from "./organisation-erasure-migration.js";
 import { organisationPlansMigration } from "./organisation-plans-migration.js";
+import { passageVectorsMigration } from "./passage-vectors-migration.js";
 import { prepareCallMeterMigration } from "./prepare-call-meter-migration.js";
 import { projectEvidenceKindMigration } from "./project-evidence-kind-migration.js";
 import { qualityDigestsMigration } from "./quality-digests-migration.js";
@@ -888,6 +889,7 @@ export const postgresMigrations: readonly PostgresMigration[] = [
   workspaceActivityMigration,
   workspaceActivityPersonMigration,
   betaInviteAccessNoteMigration,
+  passageVectorsMigration,
 ];
 
 /** Serializes concurrent migrators on one database; any constant shared by all of them works. */
