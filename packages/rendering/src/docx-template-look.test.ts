@@ -1,9 +1,12 @@
 import type { DraftArtifact } from "@draft-loop/schemas";
+import type { RenderingTemplate } from "@draft-loop/schemas/rendering-template";
 import { describe, expect, it } from "vitest";
-
+import { buildDocx } from "./docx-document.js";
 import {
   extractTextFromRenderedDocument,
+  getRenderingTemplate,
   inspectControlledDocument,
+  profileFromTemplate,
   type RenderedDocument,
   renderArtifact,
   validateAtsExtractability,
@@ -73,6 +76,7 @@ function docxParts(templateId: string): {
   readonly rendered: RenderedDocument;
   readonly document: string;
   readonly styles: string;
+  readonly numbering: string;
 } {
   const rendered = renderArtifact(artifact, "docx", { ...renderOptions, templateId });
   const parts = storedZipParts(rendered.content);
@@ -80,6 +84,7 @@ function docxParts(templateId: string): {
     rendered,
     document: parts.get("word/document.xml") ?? "",
     styles: parts.get("word/styles.xml") ?? "",
+    numbering: parts.get("word/numbering.xml") ?? "",
   };
 }
 
@@ -99,8 +104,31 @@ function paragraphWith(document: string, text: string): string {
   );
 }
 
+/** Modern with the justified text and italic context line a template may ask for. */
+function justifiedParts(): { readonly document: string; readonly styles: string } {
+  const template: RenderingTemplate = {
+    ...getRenderingTemplate("modern"),
+    body: { align: "justify" },
+    roles: { contextStyle: "italic", titleColor: "ink" },
+  };
+  const parts = storedZipParts(
+    buildDocx({
+      artifact,
+      profile: profileFromTemplate(template),
+      template,
+      documentTitle: "CV",
+      generatedAt: fixtureGeneratedAt,
+    }),
+  );
+  return {
+    document: parts.get("word/document.xml") ?? "",
+    styles: parts.get("word/styles.xml") ?? "",
+  };
+}
+
 describe("Modern DOCX look (#1412)", () => {
   const modern = docxParts("modern");
+  const justified = justifiedParts();
 
   it("left-aligns the name and contact line, with the print CSS's name colour", () => {
     expect(style(modern.styles, "Title")).toContain('<w:jc w:val="left"/>');
@@ -116,9 +144,27 @@ describe("Modern DOCX look (#1412)", () => {
     expect(paragraphWith(modern.document, "Experience")).toContain(">Experience</w:t>");
   });
 
-  it("justifies body text and keeps role headers left so the date tab holds", () => {
-    expect(style(modern.styles, "Normal")).toContain('<w:jc w:val="both"/>');
-    expect(style(modern.styles, "Role")).toContain('<w:jc w:val="left"/>');
+  it("keeps text left, and justifies it for a template that asks, role headers excepted", () => {
+    expect(modern.styles).not.toContain('<w:jc w:val="both"/>');
+    expect(style(justified.styles, "Normal")).toContain('<w:jc w:val="both"/>');
+    expect(style(justified.styles, "Role")).toContain('<w:jc w:val="left"/>');
+  });
+
+  it("draws bullets as accent dashes with an indented column, space between and no page split", () => {
+    expect(modern.numbering).toContain('<w:lvlText w:val="-"/>');
+    expect(modern.numbering).toContain('<w:color w:val="0F6E5C"/>');
+    const bullet = style(modern.styles, "ListBullet");
+    expect(bullet).toContain("<w:keepLines/>");
+    expect(bullet).toContain('<w:ind w:left="220" w:hanging="180"/>');
+    expect(bullet).toContain('w:after="32"');
+  });
+
+  it("draws a dated role header in the accent and keeps the line under it with its bullets", () => {
+    expect(paragraphWith(modern.document, "Example Works")).toContain(
+      '<w:b/><w:color w:val="0F6E5C"/></w:rPr><w:t xml:space="preserve">Example Works | Staff Engineer</w:t>',
+    );
+    const context = paragraphWith(modern.document, "Internal developer platform");
+    expect(context).toContain('<w:pStyle w:val="Normal"/><w:keepNext/>');
   });
 
   it("draws role dates bold in the accent colour", () => {
@@ -127,16 +173,16 @@ describe("Modern DOCX look (#1412)", () => {
     );
   });
 
-  it("puts the line under a role header in the italic context style", () => {
-    expect(style(modern.styles, "RoleContext")).toContain("<w:i/>");
-    expect(paragraphWith(modern.document, "Internal developer platform")).toContain(
+  it("puts the line under a role header in the italic context style when asked", () => {
+    expect(style(justified.styles, "RoleContext")).toContain("<w:i/>");
+    expect(paragraphWith(justified.document, "Internal developer platform")).toContain(
       '<w:pStyle w:val="RoleContext"/>',
     );
   });
 
-  it("hangs a labelled paragraph's later lines under its label", () => {
-    expect(style(modern.styles, "Labelled")).toContain('w:hanging="220"');
-    const labelled = paragraphWith(modern.document, "Delivery:");
+  it("hangs a labelled paragraph's later lines under its label in justified text", () => {
+    expect(style(justified.styles, "Labelled")).toContain('w:hanging="220"');
+    const labelled = paragraphWith(justified.document, "Delivery:");
     expect(labelled).toContain('<w:pStyle w:val="Labelled"/>');
     expect(labelled).toContain("<w:b/>");
   });
@@ -154,7 +200,7 @@ describe("Modern DOCX look (#1412)", () => {
     expect(extractTextFromRenderedDocument(modern.rendered)).toBe(
       extractTextFromRenderedDocument(classic.rendered),
     );
-    expect(modern.rendered.metadata.renderingTemplate).toEqual({ id: "modern", version: 1 });
+    expect(modern.rendered.metadata.renderingTemplate).toEqual({ id: "modern", version: 2 });
   });
 
   it("uses Modern's margins rather than Classic's", () => {

@@ -127,6 +127,7 @@ export function layoutProfileIdForTemplate(template: RenderingTemplate): Renderi
 export function profileFromTemplate(template: RenderingTemplate): RenderingLayoutProfile {
   const constants = sansFamilyConstants[template.page.targetPages];
   const { fonts, spacing } = template;
+  const bodyLine = fonts.bodyPt * fonts.lineHeight;
   return {
     id: layoutProfileIdForTemplate(template),
     pageWidthMm: 210,
@@ -141,7 +142,8 @@ export function profileFromTemplate(template: RenderingTemplate): RenderingLayou
       lineHeight: fonts.lineHeight,
     },
     lineMetricsPt: {
-      body: Math.round(fonts.bodyPt * fonts.lineHeight),
+      // A body size that can grow needs finer steps than whole points.
+      body: fonts.maxBodyPt === undefined ? Math.round(bodyLine) : Math.round(bodyLine * 10) / 10,
       heading: constants.headingLinePt,
     },
     spacingPt: {
@@ -155,6 +157,9 @@ export function profileFromTemplate(template: RenderingTemplate): RenderingLayou
       titleAfterPt: spacing.titleAfterPt,
       contactAfterPt: spacing.contactAfterPt,
       bulletIndentPt: constants.bulletIndentPt,
+      ...(template.bullets.marker === "dash"
+        ? { bulletMarker: "dash" as const, bulletGapPt: template.bullets.gapPt }
+        : {}),
     },
     previewSpacingPt: { ...constants.previewSpacingPt },
     wrapping: { ...constants.wrapping },

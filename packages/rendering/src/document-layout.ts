@@ -12,7 +12,13 @@ import {
   splitProseInlineLabel,
 } from "./inline-label.js";
 import { embeddedPdfFonts, embeddedTextUnits, type PdfFontFamily } from "./pdf-fonts.js";
-import { isRoleHeaderBlock, layoutRoleHeader, type RoleHeaderLines } from "./role-header.js";
+import {
+  isRoleHeaderBlock,
+  layoutRoleHeader,
+  type RoleHeaderLines,
+  type RoleLinkParts,
+  splitRoleLinks,
+} from "./role-header.js";
 
 /**
  * One laid-out unit of a controlled DOCX or PDF. Both formats are built from this single model so
@@ -219,7 +225,14 @@ export interface LayoutMetrics {
   readonly titleAfterPt: number;
   readonly contactAfterPt: number;
   readonly bulletIndentPt: number;
+  /** A light dash with an indented text column; a dot tight against its text when left out. */
+  readonly bulletMarker?: "dash";
+  /** Extra space between two dash bullets. */
+  readonly bulletGapPt?: number;
 }
+
+/** Space from the left edge to a dash bullet's marker; its text starts at `bulletIndentPt`. */
+export const dashOffsetPt = 2;
 
 export function layoutMetrics(profile: LayoutMetricsProfile): LayoutMetrics {
   return {
@@ -242,9 +255,29 @@ export function contentWidthPt(profile: LayoutMetricsProfile): number {
   return widthMm * pointsPerMillimeter;
 }
 
-/** Width the "• " prefix takes; bullet text on every line is indented by this much. */
+/** Where a bullet's text starts: every line is indented by this much. */
 export function bulletPrefixWidthPt(profile: LayoutMetricsProfile): number {
+  const metrics = layoutMetrics(profile);
+  if (metrics.bulletMarker === "dash") return metrics.bulletIndentPt;
   return textWidthPt("• ", profile.typography.bodyFontSizePt, false, profilePdfFont(profile));
+}
+
+/**
+ * The wrap a dash template's body text uses: a last line that would hold one word takes the two
+ * words before it, so no line of a CV holds a single word.
+ */
+function wrapBodyText(text: string, widthPt: number, profile: LayoutMetricsProfile): string[] {
+  const body = profile.typography.bodyFontSizePt;
+  const font = profilePdfFont(profile);
+  const lines = [...wrapTextToWidth(text, widthPt, body, false, Number.POSITIVE_INFINITY, font)];
+  if (layoutMetrics(profile).bulletMarker !== "dash" || lines.length < 2) return lines;
+  const last = lines.at(-1) ?? "";
+  const before = (lines.at(-2) ?? "").split(" ");
+  const joined = `${before.slice(-2).join(" ")} ${last}`;
+  if (last.includes(" ") || before.length < 5 || textWidthPt(joined, body, false, font) > widthPt) {
+    return lines;
+  }
+  return [...lines.slice(0, -2), before.slice(0, -2).join(" "), joined];
 }
 
 function bulletFitsOneLine(text: string, profile: LayoutMetricsProfile): boolean {
@@ -279,8 +312,7 @@ export function labelledLayout(
     widthPt: contentWidthPt(profile) - indent,
     boldWidth: (text) => textWidthPt(text, body, true, font),
     regularWidth: (text) => textWidthPt(text, body, false, font),
-    wrap: (text, width) =>
-      wrapTextToWidth(text, width, body, false, Number.POSITIVE_INFINITY, font),
+    wrap: (text, width) => wrapBodyText(text, width, profile),
   });
 }
 
@@ -292,16 +324,8 @@ export function blockLines(block: LayoutBlock, profile: LayoutMetricsProfile): r
   if (block.kind === "role") return roleHeaderLines(block, profile).lines;
   const labelled = labelledLayout(block, profile);
   if (labelled !== null) return labelledTextLines(labelled);
-  const body = profile.typography.bodyFontSizePt;
   const indent = block.kind === "bullet" ? bulletPrefixWidthPt(profile) : 0;
-  return wrapTextToWidth(
-    block.text,
-    contentWidthPt(profile) - indent,
-    body,
-    false,
-    Number.POSITIVE_INFINITY,
-    profilePdfFont(profile),
-  );
+  return wrapBodyText(block.text, contentWidthPt(profile) - indent, profile);
 }
 
 /** A role block's wrapped bold lines and, when the dates are right-aligned, the date. */
@@ -320,9 +344,35 @@ export function roleHeaderLines(
   });
 }
 
+/**
+ * A dash template's undated role line as a bold title and light links, when the whole line fits on
+ * one line; null when it has no link or wraps, and is drawn bold throughout.
+ */
+export function roleLinkParts(
+  block: LayoutBlock,
+  profile: LayoutMetricsProfile,
+): RoleLinkParts | null {
+  if (layoutMetrics(profile).bulletMarker !== "dash") return null;
+  return roleHeaderLines(block, profile).lines.length === 1 ? splitRoleLinks(block.text) : null;
+}
+
 /** Whether a role header gets the extra space before it: not directly under a section heading. */
 export function roleHasSpaceBefore(previous: LayoutBlock | undefined): boolean {
   return previous !== undefined && previous.kind !== "heading";
+}
+
+/**
+ * Extra space a dash template puts before a block: between two bullets, and before a paragraph that
+ * follows a run of bullets, so the paragraph does not read as part of the list.
+ */
+export function listSpaceBeforePt(
+  block: LayoutBlock,
+  previous: LayoutBlock | undefined,
+  metrics: LayoutMetrics,
+): number {
+  if (metrics.bulletMarker !== "dash" || previous?.kind !== "bullet") return 0;
+  if (block.kind === "bullet") return metrics.bulletGapPt ?? 0;
+  return block.kind === "paragraph" ? metrics.roleBeforePt : 0;
 }
 
 /** The height one block takes, including its spacing, in points. */
@@ -349,7 +399,11 @@ export function blockHeightPt(
         metrics.blockAfterPt
       );
     default:
-      return lineCount * profile.lineMetricsPt.body + metrics.blockAfterPt;
+      return (
+        listSpaceBeforePt(block, previous, metrics) +
+        lineCount * profile.lineMetricsPt.body +
+        metrics.blockAfterPt
+      );
   }
 }
 

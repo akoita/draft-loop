@@ -51,6 +51,8 @@ export const renderingTemplateSchema = z
       headingPt,
       namePt,
       lineHeight,
+      /** The largest body size to use when it adds no page; `bodyPt` is always the smallest. */
+      maxBodyPt: bodyPt.optional(),
     }),
     spacing: z.strictObject({
       headingBeforePt: spacingPt,
@@ -67,7 +69,16 @@ export const renderingTemplateSchema = z
       ruleColor: hexColour("ruleColor"),
     }),
     body: z.strictObject({ align: z.enum(["left", "justify"]) }),
-    roles: z.strictObject({ contextStyle: z.enum(["regular", "italic"]) }),
+    /**
+     * "dot" draws a dot tight against its text. "dash" draws a light dash, an indented text column,
+     * `gapPt` between bullets, and keeps each bullet on one page.
+     */
+    bullets: z.strictObject({ marker: z.enum(["dot", "dash"]), gapPt: spacingPt }),
+    roles: z.strictObject({
+      contextStyle: z.enum(["regular", "italic"]),
+      /** "accent" colours a dated role header and draws an undated one's links light. */
+      titleColor: z.enum(["ink", "accent"]),
+    }),
     skills: z.strictObject({ style: z.literal("as-written") }),
     /** Colours the section headings and role dates; null keeps the default navy ink. */
     accentColor: hexColour("accentColor").nullable(),
@@ -78,6 +89,16 @@ export const renderingTemplateSchema = z
         code: "custom",
         path: ["fonts", "headingPt"],
         message: "heading size must be at least the body size",
+      });
+    }
+    if (
+      template.fonts.maxBodyPt !== undefined &&
+      template.fonts.maxBodyPt < template.fonts.bodyPt
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["fonts", "maxBodyPt"],
+        message: "largest body size must be at least the body size",
       });
     }
     if (template.fonts.namePt < template.fonts.headingPt) {
