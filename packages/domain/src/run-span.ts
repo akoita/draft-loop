@@ -8,7 +8,8 @@
 /**
  * `evaluate_run` records the critic's verdict when a run reaches review or stops (#3237, #3240):
  * the online evaluation, as scores and codes only. `call_model` times one model call of a step and
- * `run_phase` one stretch of local work, each named by `draftloop.phase` (#4128).
+ * `run_phase` one stretch of local work, each named by `draftloop.phase` (#4128). The
+ * `draftloop.forecast.*` numbers are the run's cost forecast, in dollars (#4138).
  */
 export const runSpanNames = [
   "invoke_workflow",
@@ -40,6 +41,9 @@ export const runSpanAttributeNames = [
   "draftloop.failure_reason",
   "draftloop.plan_call",
   "draftloop.phase",
+  "draftloop.forecast.version",
+  "draftloop.forecast.first_draft_usd",
+  "draftloop.forecast.later_round_usd",
   "draftloop.retrieved_chunks",
   "draftloop.retrieved_sources",
   "draftloop.revision.mode",

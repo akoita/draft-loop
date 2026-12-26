@@ -56,6 +56,7 @@ import { assertFirstDraftAffordable } from "./first-draft-budget.js";
 import type { PreferredRequirementEvidence } from "./requirement-achievement-plan.js";
 import { responseExecution, withBilledCall } from "./response-execution.js";
 import { type RecordCallEvidence, reportCallEvidence } from "./run-call-evidence.js";
+import { forecastRunCost, type RunCostForecast } from "./run-cost-forecast.js";
 import type { CvSelectionBill, RunCvSelectionHook } from "./run-cv-selection.js";
 import { criticOutputBudget } from "./run-model-profiles.js";
 
@@ -91,6 +92,8 @@ export interface ProviderApplicationPlannerDependencies {
   readonly criticMapEvidence?: () => Promise<PreferredRequirementEvidence | undefined>;
   /** Selects from the profile's ledger before the plan (#3543); absent selects nothing. */
   readonly cvSelection?: RunCvSelectionHook | undefined;
+  /** Receives the run's cost forecast before its first paid call (#4138); absent makes none. */
+  readonly recordCostForecast?: ((forecast: RunCostForecast) => void) | undefined;
 }
 
 /** Whether runs recorded on this author prompt version plan; unknown versions do not. */
@@ -367,10 +370,11 @@ export function createProviderApplicationPlanner(
   /**
    * Stops the run before anything is paid when its limit cannot reach a first draft (#4121). The
    * evidence map is left out of the estimate, since asking for it can start a paid grading call.
+   * The same two requests give the run's cost forecast (#4138).
    */
   const checkFirstDraftFits = (request: ApplicationPlanRequest): void => {
     const { remainingCostUsd } = request;
-    if (remainingCostUsd === undefined) return;
+    if (remainingCostUsd === undefined && deps.recordCostForecast === undefined) return;
     const planCall = buildCall(
       "author",
       request,
@@ -389,7 +393,11 @@ export function createProviderApplicationPlanner(
       "application_plan_review",
       undefined,
     );
-    assertFirstDraftAffordable(planCall.modelRequest, reviewCall.modelRequest, remainingCostUsd);
+    if (remainingCostUsd !== undefined) {
+      assertFirstDraftAffordable(planCall.modelRequest, reviewCall.modelRequest, remainingCostUsd);
+    }
+    const forecast = forecastRunCost(planCall.modelRequest, reviewCall.modelRequest);
+    if (forecast !== undefined) deps.recordCostForecast?.(forecast);
   };
 
   const reviewPlan = async (

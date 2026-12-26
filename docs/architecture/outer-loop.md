@@ -37,7 +37,7 @@ flowchart TB
 | Part      | What it does                                                                                                                                                                                | Where                                                 |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | Signals   | Spans per author, critic, revision and retrieval call; one log line per finding decision                                                                                                    | [Run traces](runtime-and-trust.md#run-traces)         |
-| Digest    | Reduces one UTC day of spans to counts, codes, model ids and sample run ids, plus output quality by model pair, member outcomes, cover letter help, step latency, and week-over-week trends | `packages/application/src/quality-digest.ts`          |
+| Digest    | Reduces one UTC day of spans to counts, codes, model ids and sample run ids, plus output quality by model pair, member outcomes, cover letter help, cost forecasts, step latency, and week-over-week trends | `packages/application/src/quality-digest.ts`          |
 | Ledger    | Tracks each pattern's status across days                                                                                                                                                    | `packages/application/src/quality-insights.ts`        |
 | Sweep     | Builds the digest, updates the ledger, logs both                                                                                                                                            | `apps/worker/src/quality-digest-sweep.ts`             |
 | Storage   | `quality_digests`, `quality_insights` and `cover_letter_check_counts`, deployment-wide, content-free                                                                                        | `packages/storage-postgres/src/quality-digests.ts`    |
@@ -87,6 +87,10 @@ sequenceDiagram
   `trend` pair carries `outcomes.current` and `outcomes.previous`, with the
   week's `acceptRate` next to its ready rate; `trend.feedbackNotes` compares
   the two weeks' notes.
+- **Cost forecast.** The digest's `forecast` compares each run that reached
+  review with the cost forecast before its first paid call (#4138):
+  `medianError` as a share of the real cost, and `underHigh`, the runs that
+  stayed under the high estimate. A run that crosses midnight UTC is left out.
 - **Cover letter help.** The digest's `coverLetters` counts how the Cover
   letter tab's help was used that day, across every organisation (#3282). The
   table lists each field. No letter, kit or id leaves the database.
