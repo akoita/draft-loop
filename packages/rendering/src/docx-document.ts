@@ -5,12 +5,15 @@ import { docxAiGeneratedCoreProperties } from "./ai-generated-mark.js";
 import { docxCompactStyle } from "./compact-list.js";
 import {
   contentWidthPt,
+  dashOffsetPt,
   type LayoutBlock,
   labelledLayout,
   layoutBlocks,
   layoutMetrics,
+  listSpaceBeforePt,
   roleHasSpaceBefore,
   roleHeaderLines,
+  roleLinkParts,
 } from "./document-layout.js";
 import type { RenderingLayoutProfile } from "./index.js";
 
@@ -29,8 +32,8 @@ const bulletNumberingId = 1;
 
 /**
  * What a template draws beyond its metrics (#1412), matching the desktop's print CSS: Modern's
- * left-aligned name, accent headings and dates, uppercase headings, justified body text, italic
- * context line and hanging labelled paragraphs. Classic and Compact set none of these, so their
+ * left-aligned name, accent headings and role headers, uppercase headings and light dashes, and the
+ * justified body text and italic context line a template may ask for. Classic and Compact set none of these, so their
  * DOCX is unchanged. Uppercase is the `caps` run property, so the text stays as written.
  */
 interface DocxLook {
@@ -43,6 +46,8 @@ interface DocxLook {
   readonly headingCaps: boolean;
   readonly justify: boolean;
   readonly italicContext: boolean;
+  /** Dated role headers in the accent, undated ones in the name's colour. */
+  readonly coloredRoles: boolean;
 }
 
 const hexColor = (color: string): string => color.replace(/^#/u, "").toUpperCase();
@@ -59,6 +64,7 @@ function docxLook(template: RenderingTemplate): DocxLook {
     headingCaps: template.headings.case === "uppercase",
     justify: template.body.align === "justify",
     italicContext: template.roles.contextStyle === "italic",
+    coloredRoles: template.roles.titleColor === "accent",
   };
 }
 
@@ -98,8 +104,8 @@ function labelledParagraph(
   return `<w:p><w:pPr><w:pStyle w:val="${style}"/>${extraProperties}</w:pPr>${boldRun(label)}<w:r><w:t xml:space="preserve">${escapeXml(rest)}</w:t></w:r></w:p>`;
 }
 
-const boldRun = (text: string): string =>
-  `<w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">${escapeXml(text)}</w:t></w:r>`;
+const boldRun = (text: string, color: string | null = null): string =>
+  `<w:r><w:rPr><w:b/>${colorProperty(color)}</w:rPr><w:t xml:space="preserve">${escapeXml(text)}</w:t></w:r>`;
 
 /**
  * A role header: a bold run and, when the last " | " segment is a date range, a right tab stop at
@@ -121,16 +127,38 @@ function roleParagraph(
   // An accent template draws the dates bold in its accent colour.
   const dateProperties =
     look.accentColor === null ? "" : `<w:rPr><w:b/>${colorProperty(look.accentColor)}</w:rPr>`;
+  const color = date === null ? look.nameColor : look.accentColor;
+  const titleRun = (text: string): string => boldRun(text, look.coloredRoles ? color : null);
+  const linked = roleLinkParts(block, profile);
+  const undated =
+    linked === null
+      ? titleRun(block.text)
+      : `${titleRun(linked.title)}<w:r><w:rPr>${colorProperty(look.accentColor)}</w:rPr><w:t xml:space="preserve">${escapeXml(linked.links)}</w:t></w:r>`;
   const runs =
     date === null
-      ? boldRun(block.text)
-      : `${boldRun(block.text.slice(0, block.text.lastIndexOf(" | ")).trim())}<w:r><w:tab/></w:r><w:r>${dateProperties}<w:t xml:space="preserve">${escapeXml(date)}</w:t></w:r>`;
+      ? undated
+      : `${titleRun(block.text.slice(0, block.text.lastIndexOf(" | ")).trim())}<w:r><w:tab/></w:r><w:r>${dateProperties}<w:t xml:space="preserve">${escapeXml(date)}</w:t></w:r>`;
   return `<w:p><w:pPr><w:pStyle w:val="Role"/>${tabStop}${noSpace}</w:pPr>${runs}</w:p>`;
 }
 
 /** A letter's or an answer's list, such as a guide's sources, is never justified (#2850). */
 const proseAlign = (block: LayoutBlock): string =>
   block.prose === true ? `<w:jc w:val="left"/>` : "";
+
+/**
+ * What a dash template adds to a plain paragraph: the lines under a role header stay with the
+ * bullets after it, and a paragraph after a run of bullets gets space before it.
+ */
+function dashParagraphProperties(
+  block: LayoutBlock,
+  profile: RenderingLayoutProfile,
+  previous: LayoutBlock | undefined,
+): string {
+  const metrics = layoutMetrics(profile);
+  if (metrics.bulletMarker !== "dash" || block.kind !== "paragraph") return "";
+  const before = twips(listSpaceBeforePt(block, previous, metrics));
+  return `${block.context === true ? "<w:keepNext/>" : ""}${before === 0 ? "" : `<w:spacing w:before="${before}"/>`}`;
+}
 
 function blockParagraph(
   block: LayoutBlock,
@@ -139,6 +167,7 @@ function blockParagraph(
   previous: LayoutBlock | undefined,
 ): string {
   const context = look.italicContext && block.context === true;
+  const extra = dashParagraphProperties(block, profile, previous);
   const labelled = labelledLayout(block, profile);
   if (labelled !== null) {
     const numbering = `<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${bulletNumberingId}"/></w:numPr>${proseAlign(block)}`;
@@ -146,7 +175,7 @@ function blockParagraph(
       return labelledParagraph("ListBullet", labelled.label, block, numbering);
     }
     const style = context ? "RoleContext" : look.justify ? "Labelled" : "Normal";
-    return labelledParagraph(style, labelled.label, block);
+    return labelledParagraph(style, labelled.label, block, extra);
   }
   if (context) return paragraph("RoleContext", block.text);
   switch (block.kind) {
@@ -167,7 +196,7 @@ function blockParagraph(
         `<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${bulletNumberingId}"/></w:numPr>${proseAlign(block)}`,
       );
     default:
-      return paragraph("Normal", block.text);
+      return paragraph("Normal", block.text, extra);
   }
 }
 
@@ -190,6 +219,7 @@ function stylesXml(
   look: DocxLook,
 ): string {
   const metrics = layoutMetrics(profile);
+  const dash = metrics.bulletMarker === "dash";
   const family = escapeXml(profile.typography.docxFontFamily);
   const font = `<w:rFonts w:ascii="${family}" w:hAnsi="${family}" w:eastAsia="${family}" w:cs="${family}"/>`;
   const bodySize = halfPoints(profile.typography.bodyFontSizePt);
@@ -227,14 +257,19 @@ function stylesXml(
         ]
       : []),
     `<w:style w:type="paragraph" w:styleId="${docxCompactStyle}"><w:name w:val="Compact List"/><w:basedOn w:val="Normal"/><w:qFormat/></w:style>`,
-    `<w:style w:type="paragraph" w:styleId="ListBullet"><w:name w:val="List Bullet"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:numPr><w:numId w:val="${bulletNumberingId}"/></w:numPr><w:ind w:left="${twips(metrics.bulletIndentPt)}" w:hanging="${twips(metrics.bulletIndentPt)}"/></w:pPr></w:style>`,
+    `<w:style w:type="paragraph" w:styleId="ListBullet"><w:name w:val="List Bullet"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr>${dash ? "<w:keepLines/>" : ""}<w:numPr><w:numId w:val="${bulletNumberingId}"/></w:numPr>${dash ? spacing(0, metrics.blockAfterPt + (metrics.bulletGapPt ?? 0)) : ""}<w:ind w:left="${twips(metrics.bulletIndentPt)}" w:hanging="${twips(metrics.bulletIndentPt - (dash ? dashOffsetPt : 0))}"/></w:pPr></w:style>`,
     `</w:styles>`,
   );
 }
 
-function numberingXml(profile: RenderingLayoutProfile): string {
-  const indent = twips(layoutMetrics(profile).bulletIndentPt);
-  return `${xmlDeclaration}<w:numbering xmlns:w="${wordNamespace}"><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="&#8226;"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="${indent}" w:hanging="${indent}"/></w:pPr><w:rPr><w:rFonts w:ascii="${escapeXml(profile.typography.docxFontFamily)}" w:hAnsi="${escapeXml(profile.typography.docxFontFamily)}" w:cs="${escapeXml(profile.typography.docxFontFamily)}" w:hint="default"/></w:rPr></w:lvl></w:abstractNum><w:num w:numId="${bulletNumberingId}"><w:abstractNumId w:val="0"/></w:num></w:numbering>`;
+function numberingXml(profile: RenderingLayoutProfile, look: DocxLook): string {
+  const metrics = layoutMetrics(profile);
+  const dash = metrics.bulletMarker === "dash";
+  const indent = twips(metrics.bulletIndentPt);
+  const hanging = indent - (dash ? twips(dashOffsetPt) : 0);
+  const marker = dash ? "-" : "&#8226;";
+  const markerColor = dash ? colorProperty(look.accentColor) : "";
+  return `${xmlDeclaration}<w:numbering xmlns:w="${wordNamespace}"><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="${marker}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="${indent}" w:hanging="${hanging}"/></w:pPr><w:rPr><w:rFonts w:ascii="${escapeXml(profile.typography.docxFontFamily)}" w:hAnsi="${escapeXml(profile.typography.docxFontFamily)}" w:cs="${escapeXml(profile.typography.docxFontFamily)}" w:hint="default"/>${markerColor}</w:rPr></w:lvl></w:abstractNum><w:num w:numId="${bulletNumberingId}"><w:abstractNumId w:val="0"/></w:num></w:numbering>`;
 }
 
 function coreXml(title: string, createdAt: string): string {
@@ -354,7 +389,7 @@ export function buildDocx(input: DocxRenderInput): Uint8Array {
     "word/_rels/document.xml.rels": documentRelationshipsXml,
     "word/document.xml": documentXml(artifact, profile, look),
     "word/styles.xml": stylesXml(artifact, profile, look),
-    "word/numbering.xml": numberingXml(profile),
+    "word/numbering.xml": numberingXml(profile, look),
     "docProps/core.xml": coreXml(input.documentTitle, input.generatedAt),
   });
 }

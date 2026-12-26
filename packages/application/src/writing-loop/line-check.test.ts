@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+import { createLineCheck } from "./line-check.js";
+
+// An invented career.
+const evidence = [
+  {
+    id: "p1",
+    text: "Led the billing migration at Northwind for a team of four. 1,250,000 invoices moved in March 2021.",
+  },
+  { id: "p2", text: "Wrote the pricing service in Kotlin, used by the sales analysts." },
+];
+
+describe("line check", () => {
+  const check = createLineCheck(evidence);
+
+  it("accepts a true French line drawn from English evidence", () => {
+    const { refused, questions } = check({
+      text: "Pilotage de la migration de facturation : 1 250 000 factures en mars 2021, équipe de quatre personnes.",
+      sources: ["p1"],
+    });
+    expect(refused).toEqual([]);
+    expect(questions).toEqual([]);
+  });
+
+  it("refuses a figure that is nowhere in the evidence, and says which", () => {
+    const { refused } = check({ text: "Moved 1,350,000 invoices.", sources: ["p1"] });
+    expect(refused).toMatchObject([{ kind: "number", value: "1,350,000" }]);
+  });
+
+  it("asks a reader about a name the evidence does not hold", () => {
+    const { refused, questions } = check({
+      text: "Led the billing migration at Contoso.",
+      sources: ["p1"],
+    });
+    expect(refused).toEqual([]);
+    expect(questions).toMatchObject([{ kind: "name", value: "Contoso" }]);
+  });
+
+  it("refuses a line that cites no passage", () => {
+    expect(check({ text: "Led the migration.", sources: ["p9"] }).refused).toMatchObject([
+      { kind: "no-source" },
+    ]);
+  });
+
+  it("reads months, grouped numbers and counted words alike in French and English", () => {
+    const { refused, questions } = check({
+      text: "Quatre personnes, 1.250.000 factures, Mars 2021.",
+      sources: ["p1"],
+    });
+    expect([...refused, ...questions]).toEqual([]);
+  });
+
+  it("refuses a date and an address the evidence does not hold", () => {
+    const { refused } = check({
+      text: "Billing migration, April 2021, northwind.example.com",
+      sources: ["p1"],
+    });
+    expect(refused.map(({ kind }) => kind)).toEqual(expect.arrayContaining(["address", "date"]));
+  });
+
+  it("asks when a figure stands in a passage the line does not cite", () => {
+    const { refused, questions } = check({
+      text: "Priced 1,250,000 invoices.",
+      sources: ["p2"],
+    });
+    expect(refused).toEqual([]);
+    expect(questions).toMatchObject([{ kind: "number", value: "1,250,000" }]);
+  });
+});

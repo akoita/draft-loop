@@ -1826,6 +1826,24 @@ and applied the same way to HTML, PDF and DOCX.
   labels, compact lists). Records written as `v3` (role headers), `v2` or `v1`
   still parse.
 
+### Runs of bullets in Modern
+
+Modern keeps a run of bullets light and readable (`bullets.marker: "dash"`):
+
+- **Marker and indent.** A small accent dash, then one indented column for every
+  line of the bullet, with a little space between bullets.
+- **Page breaks.** A bullet of up to six lines is never split. A role header stays
+  on the page of its context lines and first bullet.
+- **Paragraphs.** One that follows a run of bullets gets the space a role header
+  gets. In the PDF, no line of body text holds a single word.
+- **Role headers.** A dated one is teal with its dates. An undated one is near
+  black, with its web links light.
+- **Body size.** `fitTemplateToPages` (`template-fit.ts`) picks the largest size up
+  to `maxBodyPt` that adds no page. Word and the print view must also leave a few
+  lines free, because they wrap the text themselves.
+
+The length estimate and the author's page fit measure at the smallest size.
+
 ### How the layout reads structure
 
 The layout reads structure from the blocks without editing their text:
@@ -1865,14 +1883,15 @@ restore it, so content integrity compares role lines like any paragraph.
 A rendering template is validated data (`renderingTemplateSchema`,
 `@draft-loop/schemas/rendering-template`): margins and page target, font sizes
 and line height, spacing, heading rule and case, name and body alignment, the
-role context-line style and an optional accent colour. Every value is bounded,
+bullet marker, role header colour and context-line style, and an optional
+accent colour. Every value is bounded,
 and enums accept only what the renderer draws.
 
-| Template  | Profile             | Notes                                                                                                                                                                                                                  |
-| --------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `modern`  | `standard-two-page` | The export default. Left-aligned name, uppercase headings and role dates in a teal accent, justified text, labelled paragraphs with a hanging indent, an italic (slanted Carlito) context line under each role (#1329) |
-| `classic` | `standard-two-page` | The renderer's fallback when no template is named                                                                                                                                                                      |
-| `compact` | `compact-one-page`  | Chosen by default for a one-page run                                                                                                                                                                                   |
+| Template  | Profile             | Notes                                                                                                                                                           |
+| --------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `modern`  | `standard-two-page` | The export default. Left-aligned name, uppercase headings and dated role headers in a teal accent, left-aligned text, light dashes for bullets, 9 to 10 pt body |
+| `classic` | `standard-two-page` | The renderer's fallback when no template is named                                                                                                               |
+| `compact` | `compact-one-page`  | Chosen by default for a one-page run                                                                                                                            |
 
 `profileFromTemplate` (`templates.ts`) derives the profile all formats share.
 Settings a template does not carry (font names, wrapping caps, preview spacing,
@@ -1884,12 +1903,12 @@ Every output draws the template's options (the printed PDF and DOCX since #1412,
 the built-in PDF writer since #1791):
 
 - **DOCX:** paragraph styles carry the look: `Title` alignment, `caps` and the
-  accent on `Heading1`, justified `Normal`, a `RoleContext` style and a
-  `Labelled` style with a hanging indent. Classic and Compact DOCX bytes are
-  unchanged.
+  accent on `Heading1`, and dashes with `keepLines` on `ListBullet`. A template
+  that asks for justified text or an italic context line also gets the
+  `Labelled` and `RoleContext` styles.
 - **Built-in PDF writer:** name alignment, fill colours for the name, contact
-  line, headings and role dates, the rule colour, justified lines, and the
-  context line slanted and grey. Capitalised headings carry their written text
+  line, headings and role headers, the rule colour, bullet dashes, and on
+  request justified lines and a slanted context line. Capitalised headings carry their written text
   as `/ActualText`.
 
 In both, the text stays as written, so QA reads the same words as from Classic.

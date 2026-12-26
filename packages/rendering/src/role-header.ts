@@ -44,6 +44,28 @@ export function splitRoleHeader(text: string): RoleHeaderParts | null {
   return left !== "" && isDateRange(date) ? { left, date } : null;
 }
 
+// A web address in a role line. "Node.js" and "ASP.NET" are names, not links.
+const linkPattern =
+  /^(?:https?:\/\/\S+|(?:[\w-]+\.)+(?:com|org|io|dev|app|ai|eu|fr|co|me|xyz|test)(?:\/\S*)?)$/iu;
+
+/** A role line as its bold title and the links after it, separator included; joined, the text. */
+export interface RoleLinkParts {
+  readonly title: string;
+  readonly links: string;
+}
+
+/** Split an undated role line where its first link segment starts; null when it has none. */
+export function splitRoleLinks(text: string): RoleLinkParts | null {
+  if (splitRoleHeader(text) !== null) return null;
+  const segments = text.split(roleSeparator);
+  const first = segments.findIndex(
+    (segment, index) => index > 0 && linkPattern.test(segment.trim()),
+  );
+  if (first < 0) return null;
+  const title = segments.slice(0, first).join(roleSeparator);
+  return { title, links: text.slice(title.length) };
+}
+
 const hasPipeSegment = (text: string | undefined): boolean =>
   text?.includes(roleSeparator) === true;
 
@@ -170,18 +192,19 @@ export interface PdfTextRun {
   readonly x: number;
   readonly y: number;
   /**
-   * Marked-content tag the layout wrote around the run: an inline label, a compact list line or a
-   * line of the title.
+   * Marked-content tag the layout wrote around the run: an inline label, a compact list line, a
+   * line of the title, or a role header's bold date or links.
    */
-  readonly tag?: "label" | "compact" | "title" | undefined;
+  readonly tag?: "label" | "compact" | "title" | "date" | "links" | undefined;
 }
 
 /** The F3 resource is the role-header bold: the same face as F2, not a section heading. */
 export const roleFontNumber = 3;
 
 /**
- * Join a right-aligned date back onto its role line: a regular run on the same baseline as the
- * role-header run before it is the dates, which the layout draws without the " | " before them.
+ * Join a right-aligned date or a link back onto its role line: a regular or tagged run on the same
+ * baseline as the role-header run before it. The layout draws dates without the " | " before them
+ * and links with it.
  */
 export function joinRoleDateRuns(runs: readonly PdfTextRun[]): readonly PdfTextRun[] {
   const joined: PdfTextRun[] = [];
@@ -191,13 +214,13 @@ export function joinRoleDateRuns(runs: readonly PdfTextRun[]): readonly PdfTextR
       previous !== undefined &&
       previous.tag === undefined &&
       previous.fontNumber === roleFontNumber &&
-      run.fontNumber === 1 &&
+      (run.fontNumber === 1 || run.tag === "date") &&
       run.y === previous.y &&
       run.x > previous.x
     ) {
       joined[joined.length - 1] = {
         ...previous,
-        text: `${previous.text}${roleSeparator}${run.text}`,
+        text: `${previous.text}${run.tag === "links" ? " " : roleSeparator}${run.text.trim()}`,
       };
     } else {
       joined.push(run);

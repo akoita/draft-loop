@@ -21,7 +21,8 @@ const valid = {
   name: { align: "center" },
   headings: { case: "as-written", rule: true, ruleColor: "#94a3ad" },
   body: { align: "left" },
-  roles: { contextStyle: "regular" },
+  bullets: { marker: "dot", gapPt: 0 },
+  roles: { contextStyle: "regular", titleColor: "ink" },
   skills: { style: "as-written" },
   accentColor: null,
 };
@@ -64,6 +65,7 @@ describe("renderingTemplateSchema", () => {
     [["headings", "case"], "upper"],
     [["body", "align"], "center"],
     [["roles", "contextStyle"], "bold"],
+    [["bullets", "marker"], "star"],
     [["fonts", "family"], "serif"],
     [["skills", "style"], "grouped"],
     [["page", "size"], "Letter"],
@@ -71,13 +73,14 @@ describe("renderingTemplateSchema", () => {
     expect(renderingTemplateSchema.safeParse(withChange(path, value)).success).toBe(false);
   });
 
-  it("accepts the Modern options: left name, uppercase headings, accent, justified text", () => {
+  it("accepts the Modern options: left name, uppercase headings, accent, light dashes", () => {
     const modern = {
       ...valid,
       name: { align: "left" },
       headings: { ...valid.headings, case: "uppercase" },
-      body: { align: "justify" },
-      roles: { contextStyle: "italic" },
+      fonts: { ...valid.fonts, maxBodyPt: 10 },
+      bullets: { marker: "dash", gapPt: 0.6 },
+      roles: { contextStyle: "regular", titleColor: "accent" },
       accentColor: "#0f6e5c",
     };
     expect(renderingTemplateSchema.safeParse(modern).success).toBe(true);
@@ -85,6 +88,13 @@ describe("renderingTemplateSchema", () => {
 
   it("rejects unknown keys", () => {
     expect(renderingTemplateSchema.safeParse({ ...valid, extra: true }).success).toBe(false);
+  });
+
+  it("rejects a largest body size under the body size", () => {
+    const smaller = { ...valid, fonts: { ...valid.fonts, maxBodyPt: 8.5 } };
+    expect(renderingTemplateSchema.safeParse(smaller).error?.issues[0]?.message).toBe(
+      "largest body size must be at least the body size",
+    );
   });
 
   it("rejects a heading smaller than the body", () => {

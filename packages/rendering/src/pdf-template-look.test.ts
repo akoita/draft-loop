@@ -1,13 +1,16 @@
 import type { DraftArtifact } from "@draft-loop/schemas";
+import type { RenderingTemplate } from "@draft-loop/schemas/rendering-template";
 import { describe, expect, it } from "vitest";
-
 import {
   extractTextFromRenderedDocument,
+  getRenderingTemplate,
   inspectControlledDocument,
+  profileFromTemplate,
   readPdfTextRuns,
   renderArtifact,
   validateAtsExtractability,
 } from "./index.js";
+import { buildPdf } from "./pdf-document.js";
 import { fixtureGeneratedAt, sectionOf } from "./synthetic-cv.fixture.js";
 
 /** A fictional CV whose summary and bullet wrap, so justified lines can be checked. */
@@ -50,22 +53,39 @@ const artifact: DraftArtifact = {
 
 const renderOptions = { generatedAt: fixtureGeneratedAt, allowUnbackedClaims: true };
 
+function drawingOf(content: Uint8Array) {
+  const raw = new TextDecoder("latin1").decode(content);
+  const stream = raw.match(/stream\r?\n([\s\S]*?)\r?\nendstream/gu)?.join("\n") ?? "";
+  return { stream, runs: readPdfTextRuns(content) };
+}
+
 function pdf(templateId: string) {
   const rendered = renderArtifact(artifact, "pdf", { ...renderOptions, templateId });
-  const raw = new TextDecoder("latin1").decode(rendered.content);
-  const stream = raw.match(/stream\r?\n([\s\S]*?)\r?\nendstream/gu)?.join("\n") ?? "";
-  return { rendered, stream, runs: readPdfTextRuns(rendered.content) };
+  return { rendered, ...drawingOf(rendered.content) };
+}
+
+/** Modern with the justified text and slanted context line a template may ask for. */
+function justifiedPdf() {
+  const template: RenderingTemplate = {
+    ...getRenderingTemplate("modern"),
+    body: { align: "justify" },
+    roles: { contextStyle: "italic", titleColor: "ink" },
+  };
+  const profile = profileFromTemplate(template);
+  return drawingOf(
+    buildPdf({ artifact, profile, template, documentTitle: "CV", generatedAt: undefined }),
+  );
 }
 
 /** The run whose drawn text ends with `text`, as a viewer reads it. */
-function runDrawing(drawing: ReturnType<typeof pdf>, text: string) {
+function runDrawing(drawing: ReturnType<typeof drawingOf>, text: string) {
   const run = drawing.runs.find((candidate) => candidate.text.endsWith(text));
   if (run === undefined) throw new Error(`no line draws ${text}`);
   return run;
 }
 
 /** The content-stream line whose drawn run ends with `text`. */
-function lineDrawing(drawing: ReturnType<typeof pdf>, text: string): string {
+function lineDrawing(drawing: ReturnType<typeof drawingOf>, text: string): string {
   return runDrawing(drawing, text).line;
 }
 
@@ -78,6 +98,7 @@ const mmToPt = 72 / 25.4;
 describe("built-in PDF template looks", () => {
   const modern = pdf("modern");
   const classic = pdf("classic");
+  const justified = justifiedPdf();
 
   it("draws Modern's name at the left margin and Classic's centred", () => {
     const name = "Robin Placeholder, Platform Engineer";
@@ -93,21 +114,24 @@ describe("built-in PDF template looks", () => {
     expect(runDrawing(classic, "Experience").actualText).toBeNull();
   });
 
-  it("justifies Modern's wrapped body lines but not their last line", () => {
+  it("justifies wrapped body lines but not their last line, for a template that asks", () => {
     // Glyph-id text widens its spaces in a TJ array; word spacing applies to one-byte codes only.
-    const spaced = modern.stream.split("\n").filter((line) => /\] TJ ET/u.test(line));
+    const spaced = justified.stream.split("\n").filter((line) => /\] TJ ET/u.test(line));
     expect(spaced.length).toBeGreaterThanOrEqual(2);
-    expect(lineDrawing(modern, "a shared release calendar.")).not.toContain(" TJ ");
+    expect(lineDrawing(justified, "release calendar.")).not.toContain(" TJ ");
+    expect(modern.stream).not.toContain(" TJ ");
     expect(classic.stream).not.toContain(" TJ ");
   });
 
-  it("slants and greys Modern's context line, and keeps Classic upright", () => {
-    const context = lineDrawing(modern, "Internal developer platform for a fictional retailer.");
+  it("slants and greys the context line for a template that asks, and keeps others upright", () => {
+    const context = lineDrawing(justified, "Internal developer platform for a fictional retailer.");
     expect(context).toMatch(/^q 1 0 0\.2000 1 /u);
     expect(context).toContain("0.2902 0.3333 0.3765 rg");
-    expect(
-      lineDrawing(classic, "Internal developer platform for a fictional retailer."),
-    ).not.toContain(" cm ");
+    for (const upright of [modern, classic]) {
+      expect(
+        lineDrawing(upright, "Internal developer platform for a fictional retailer."),
+      ).not.toContain(" cm ");
+    }
   });
 
   it("restores the fill colour after every coloured run", () => {
@@ -129,9 +153,9 @@ describe("built-in PDF template looks", () => {
     );
     expect(observation.clippedText).toBe(false);
     expect(validateAtsExtractability(modern.rendered, artifact).passed).toBe(true);
-    // A justified bullet draws its prefix as its own run, which reads back with one more space.
+    // Only the bullet's own marker differs.
     const words = (rendered: typeof modern.rendered): string =>
-      extractTextFromRenderedDocument(rendered).replace(/\s+/gu, " ");
+      extractTextFromRenderedDocument(rendered).replace(/ [-•]\s+/gu, " ");
     expect(words(modern.rendered)).toBe(words(classic.rendered));
   });
 });

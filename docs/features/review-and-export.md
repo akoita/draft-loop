@@ -119,7 +119,8 @@ with you here.
    start confirmation of an application sets that application's own pair; the
    account's default pair, which every other application uses, stays as it is.
 4. Export the approved draft as Markdown, DOCX or PDF, from the `classic`,
-   `compact` or `modern` template (`modern` is the default). On the hosted
+   `compact` or `modern` template (`modern` is the default). `modern` draws
+   bullets as light dashes and uses type up to 10 pt when that adds no page. On the hosted
    service these controls are the **Download your CV** card. It leads the side
    panel, and comes before the draft on a phone or a narrow window. **Preview**
    (Alt+P) shows the exact file first, page by page, with the page count

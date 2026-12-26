@@ -13496,7 +13496,7 @@ msgid "Two pages, centred name, ruled headings and room for full role histories.
 msgstr ""
 
 #: packages/ui/src/export-template.ts
-msgid "Two pages, left-aligned name, teal headings and dates, justified text."
+msgid "Two pages, left-aligned name, teal headings and dates, light dashes for bullets."
 msgstr ""
 
 #: apps/web/src/record-actions.tsx

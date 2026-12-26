@@ -29,7 +29,8 @@ const classicTemplate: RenderingTemplate = {
   name: { align: "center" },
   headings: { case: "as-written", rule: true, ruleColor: "#94a3ad" },
   body: { align: "left" },
-  roles: { contextStyle: "regular" },
+  bullets: { marker: "dot", gapPt: 0 },
+  roles: { contextStyle: "regular", titleColor: "ink" },
   skills: { style: "as-written" },
   accentColor: null,
 };
@@ -54,37 +55,40 @@ const compactTemplate: RenderingTemplate = {
   name: { align: "center" },
   headings: { case: "as-written", rule: true, ruleColor: "#94a3ad" },
   body: { align: "left" },
-  roles: { contextStyle: "regular" },
+  bullets: { marker: "dot", gapPt: 0 },
+  roles: { contextStyle: "regular", titleColor: "ink" },
   skills: { style: "as-written" },
   accentColor: null,
 };
 
 /*
- * Modern (#1329) follows the person's own hand-made reference CV: a left-aligned name, uppercase
- * headings and role dates in one teal accent, justified body text and an italic context line under
- * each role. It keeps Classic's two-page density and stays single column for applicant tracking.
+ * Modern follows the person's own hand-made CVs: a left-aligned name, uppercase headings and dated
+ * role headers in one teal accent, and left-aligned text. A run of bullets stays light: small
+ * dashes, an indented text column and a little space between bullets. The body grows from 9 to
+ * 10 pt when that adds no page. It stays single column for applicant tracking.
  */
 const modernTemplate: RenderingTemplate = {
   schemaVersion: 1,
   id: "modern",
-  version: 1,
+  version: 2,
   displayName: "Modern",
   description:
-    "Two-page CV with a left-aligned name, teal uppercase headings and dates, justified text and an italic line under each role.",
+    "Two-page CV with a left-aligned name, teal headings and dates, and light dashes with indented text for bullets.",
   page: { size: "A4", marginsMm: { top: 11, right: 13, bottom: 11, left: 13 }, targetPages: 2 },
-  fonts: { family: "sans", bodyPt: 9, headingPt: 10, namePt: 20, lineHeight: 1.2 },
+  fonts: { family: "sans", bodyPt: 9, headingPt: 10, namePt: 20, lineHeight: 1.22, maxBodyPt: 10 },
   spacing: {
-    headingBeforePt: 7,
-    headingAfterPt: 2,
+    headingBeforePt: 8,
+    headingAfterPt: 4,
     blockAfterPt: 1,
-    roleBeforePt: 5,
+    roleBeforePt: 6,
     titleAfterPt: 1,
     contactAfterPt: 0,
   },
   name: { align: "left" },
   headings: { case: "uppercase", rule: true, ruleColor: "#0f6e5c" },
-  body: { align: "justify" },
-  roles: { contextStyle: "italic" },
+  body: { align: "left" },
+  bullets: { marker: "dash", gapPt: 0.6 },
+  roles: { contextStyle: "regular", titleColor: "accent" },
   skills: { style: "as-written" },
   accentColor: "#0f6e5c",
 };

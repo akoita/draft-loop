@@ -42,6 +42,7 @@ import {
 import { pdfActualTextOperand, pdfRunTag, recoverPdfRuns } from "./pdf-run-recovery.js";
 import type { PrintedTextUnit } from "./print-html.js";
 import { docxParagraphUnits, type PdfTextRun } from "./role-header.js";
+import { fitTemplateToPages } from "./template-fit.js";
 
 export type OutputFormat = "markdown" | "pdf" | "docx";
 export const outputFormats: readonly OutputFormat[] = ["markdown", "pdf", "docx"];
@@ -455,7 +456,7 @@ function bytesForFormat(
   const documentTitle = getLocalizedDocumentTitle(artifact.kind ?? "cv", artifact.language);
   if (format === "pdf") {
     // The template's own metrics and look, as the DOCX draws them (#1791).
-    const template = resolveRenderingTemplate(options);
+    const template = fitTemplateToPages(artifact, resolveRenderingTemplate(options));
     return buildPdf({
       artifact,
       profile: profileFromTemplate(template),
@@ -464,8 +465,12 @@ function bytesForFormat(
       generatedAt: options.generatedAt,
     });
   }
-  // The DOCX draws the template's own metrics and look (#1412).
-  const template = resolveRenderingTemplate(options);
+  // The DOCX draws the template's own metrics and look (#1412). Word wraps the text itself, so a
+  // larger size must leave a few lines free.
+  const template = fitTemplateToPages(artifact, resolveRenderingTemplate(options), {
+    stepPt: 0.5,
+    spareLines: 3,
+  });
   return buildDocx({
     artifact,
     profile: profileFromTemplate(template),

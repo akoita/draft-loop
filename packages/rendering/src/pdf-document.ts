@@ -3,14 +3,19 @@ import type { RenderingTemplate } from "@draft-loop/schemas/rendering-template";
 
 import { pdfAiGeneratedInfoEntries } from "./ai-generated-mark.js";
 import {
+  blockHeightPt,
   blockLines,
+  bulletPrefixWidthPt,
+  dashOffsetPt,
   type LayoutBlock,
   labelledLayout,
   layoutBlocks,
   layoutMetrics,
+  listSpaceBeforePt,
   profilePdfFont,
   roleHasSpaceBefore,
   roleHeaderLines,
+  roleLinkParts,
   textWidthPt,
   wrapTextToWidth,
 } from "./document-layout.js";
@@ -34,7 +39,8 @@ import { winAnsiCode, windows1252Characters } from "./winansi.js";
  * A dependency-free PDF of the same layout the DOCX uses: text in the profile's font (bold for the
  * title and headings), a rule under each heading, hanging bullets and the profile's A4 margins,
  * drawn with the template's look (#1791): the name's alignment, heading case and colours, the
- * rule's colour, accent-coloured dates, justified text and a slanted context line under a role.
+ * rule's colour, accent-coloured dates, justified text and a slanted context line under a role, or
+ * light dashes for bullets, coloured role headers and bullets that never split across pages.
  * Carlito is embedded in full as a Unicode font: its text is written as glyph ids and read back
  * through a ToUnicode map, so every character Carlito has a glyph for survives (#1829). Helvetica
  * is the unembedded standard font, written in WinAnsi, so Latin accents and common punctuation
@@ -168,6 +174,8 @@ interface PdfLook {
   readonly headingCaps: boolean;
   readonly justify: boolean;
   readonly italicContext: boolean;
+  /** Dated role headers in the accent, undated ones in the name's colour; else both in black. */
+  readonly coloredRoles: boolean;
 }
 
 function rgb(hex: string): string {
@@ -187,6 +195,7 @@ function pdfLook(template: RenderingTemplate | undefined): PdfLook {
     headingCaps: template?.headings.case === "uppercase",
     justify: template?.body.align === "justify",
     italicContext: template?.roles.contextStyle === "italic",
+    coloredRoles: template?.roles.titleColor === "accent",
   };
 }
 
@@ -222,6 +231,25 @@ function glyphOperand(hex: string, spaceHex: string, spacingThousandths: number)
 
 const contextSlant = 0.2;
 
+/** The longest bullet a dash template keeps on one page; a longer one may split. */
+const wholeBulletLines = 6;
+
+/** The height of a role header's context lines and first bullet, which stay with the header. */
+function roleOpeningHeightPt(
+  blocks: readonly LayoutBlock[],
+  roleIndex: number,
+  profile: RenderingLayoutProfile,
+): number {
+  let height = 0;
+  for (let index = roleIndex + 1; index < blocks.length; index += 1) {
+    const block = blocks[index];
+    if (block?.kind !== "paragraph" && block?.kind !== "bullet") break;
+    height += blockHeightPt(block, profile, blocks[index - 1]);
+    if (block.kind === "bullet") break;
+  }
+  return height;
+}
+
 function pageCommands(
   profile: RenderingLayoutProfile,
   blocks: readonly LayoutBlock[],
@@ -237,9 +265,10 @@ function pageCommands(
   const bottom = toPoints(profile.marginsMm.bottom);
   const body = profile.typography.bodyFontSizePt;
   const bodyLine = profile.lineMetricsPt.body;
-  const bulletPrefix = "• ";
+  const dash = metrics.bulletMarker === "dash";
+  const bulletPrefix = dash ? "- " : "• ";
   const font = profilePdfFont(profile);
-  const bulletTextOffset = textWidthPt(bulletPrefix, body, false, font);
+  const bulletTextOffset = bulletPrefixWidthPt(profile);
 
   const pages: PlacedLine[][] = [[]];
   let y = top;
@@ -289,6 +318,13 @@ function pageCommands(
         : drawableText(style.written, data);
     return written === undefined ? restored : actualText(written, restored, true);
   };
+  /** A bullet's marker drawn on its own, apart from the text it opens. */
+  const placeMarker = (): void =>
+    place(
+      text("F1", body, left + (dash ? dashOffsetPt : 0), y - body, bulletPrefix, {
+        color: dash ? look.accentColor : null,
+      }),
+    );
   /** A line's left edge under the name's alignment. */
   const aligned = (width: number): number =>
     look.nameAlign === "left" ? left : Math.max(left, (left + right - width) / 2);
@@ -306,6 +342,11 @@ function pageCommands(
 
   blocks.forEach((block, index) => {
     const next = blocks[index + 1];
+    if (dash && !atPageTop()) {
+      y -= listSpaceBeforePt(block, blocks[index - 1], metrics);
+      const lineCount = block.kind === "bullet" ? blockLines(block, profile).length : 0;
+      if (lineCount <= wholeBulletLines && y - lineCount * bodyLine < bottom) startPage();
+    }
     if (block.kind === "title") {
       const wrapped = wrapTextToWidth(
         block.text,
@@ -392,15 +433,31 @@ function pageCommands(
       const before =
         !atPageTop() && roleHasSpaceBefore(blocks[index - 1]) ? metrics.roleBeforePt : 0;
       // Keep a role header with the first line of its bullets rather than ending a page on it.
-      const needed = before + lines.length * bodyLine + metrics.blockAfterPt + bodyLine;
+      const opening = dash ? roleOpeningHeightPt(blocks, index, profile) : bodyLine;
+      const needed = before + lines.length * bodyLine + metrics.blockAfterPt + opening;
       if (y - needed < bottom && !atPageTop()) startPage();
       else y -= before;
+      const titleColor = date === null ? look.nameColor : look.accentColor;
+      const color = look.coloredRoles ? titleColor : null;
+      const linked = roleLinkParts(block, profile);
       lines.forEach((line, lineIndex) => {
         if (y - bodyLine < bottom && !atPageTop()) startPage();
-        place(text("F3", body, left, y - body, line));
+        place(text("F3", body, left, y - body, linked?.title ?? line, { color }));
+        if (linked !== null) {
+          const linksX = left + textWidthPt(linked.title, body, true, font);
+          const links = text("F1", body, linksX, y - body, linked.links, {
+            color: look.accentColor,
+          });
+          place(tagPdfCommands("links", links));
+        }
         if (date !== null && lineIndex === lines.length - 1) {
-          const dateX = right - textWidthPt(date, body, false, font);
-          place(text("F1", body, dateX, y - body, date, { color: look.accentColor }));
+          const dateX = right - textWidthPt(date, body, look.coloredRoles, font);
+          const style = { color: look.accentColor };
+          place(
+            look.coloredRoles
+              ? tagPdfCommands("date", text("F3", body, dateX, y - body, date, style))
+              : text("F1", body, dateX, y - body, date, style),
+          );
         }
         y -= bodyLine;
       });
@@ -425,7 +482,7 @@ function pageCommands(
       for (let lineIndex = 0; lineIndex < lineCount; lineIndex += 1) {
         if (y - bodyLine < bottom && !atPageTop()) startPage();
         if (lineIndex === 0) {
-          if (isBullet) place(text("F1", body, left, y - body, bulletPrefix));
+          if (isBullet) placeMarker();
           place(tagPdfCommands("label", text("F3", body, textX, y - body, labelled.label)));
           if (labelled.firstRest !== "") {
             const restX =
@@ -455,11 +512,11 @@ function pageCommands(
         const x = left + bulletTextOffset;
         // A letter's or an answer's list, such as a guide's sources, is never justified (#2850).
         const wordSpacing = block.prose === true ? 0 : justified(line, x, isLast);
-        if (lineIndex === 0 && wordSpacing === 0) {
+        if (lineIndex === 0 && wordSpacing === 0 && !dash) {
           place(text("F1", body, left, y - body, `${bulletPrefix}${line}`));
         } else {
           // Word spacing would also widen the gap after the bullet, so it is drawn on its own.
-          if (lineIndex === 0) place(text("F1", body, left, y - body, bulletPrefix));
+          if (lineIndex === 0) placeMarker();
           place(text("F1", body, x, y - body, line, { wordSpacing }));
         }
       } else {
@@ -473,7 +530,16 @@ function pageCommands(
     });
     y -= metrics.blockAfterPt;
   });
-  return pages;
+  return { pages, freePt: y - bottom };
+}
+
+/** How many pages a layout fills and the height left on its last page, in points. */
+export function pdfPageExtent(
+  artifact: DraftArtifact,
+  profile: RenderingLayoutProfile,
+): { readonly pages: number; readonly freePt: number } {
+  const { pages, freePt } = pageCommands(profile, layoutBlocks(artifact, profile));
+  return { pages: pages.length, freePt };
 }
 
 export interface PdfRenderInput {
@@ -555,7 +621,7 @@ export function buildPdf(input: PdfRenderInput): Uint8Array {
           bold: createPdfGlyphEncoder(embedded.bold),
           fonts: embedded,
         };
-  const pages = pageCommands(
+  const { pages } = pageCommands(
     profile,
     layoutBlocks(artifact, profile),
     pdfLook(input.template),

@@ -3,12 +3,18 @@ import type { DraftArtifact } from "@draft-loop/schemas";
 import type { RenderingTemplate } from "@draft-loop/schemas/rendering-template";
 
 import { carlitoBold, carlitoRegular } from "./carlito-font-data.js";
-import { isTitleBlockSection } from "./document-layout.js";
+import { dashOffsetPt, isTitleBlockSection } from "./document-layout.js";
 import { headerLines } from "./header-lines.js";
 import { isProseSection, splitSectionInlineLabel } from "./inline-label.js";
 import { typesetArtifact } from "./language-conventions.js";
 import { embeddedFontFlateBytes } from "./pdf-fonts.js";
-import { isRoleContextLine, isRoleHeaderBlock, splitRoleHeader } from "./role-header.js";
+import {
+  isRoleContextLine,
+  isRoleHeaderBlock,
+  splitRoleHeader,
+  splitRoleLinks,
+} from "./role-header.js";
+import { fitTemplateToPages } from "./template-fit.js";
 import { getRenderingTemplate } from "./templates.js";
 import type { EmbeddedFontData } from "./truetype-font.js";
 
@@ -19,7 +25,7 @@ import type { EmbeddedFontData } from "./truetype-font.js";
  *
  * Every visible block carries `data-dl-unit` ("heading" or "body") and its text content is exactly
  * the artifact block's text, so the engine that printed it can report back what it drew and
- * rendering QA can compare that with the artifact. A bullet is a real "•" in a fixed-width box with a
+ * rendering QA can compare that with the artifact. A bullet is a real "•" or "-" in a fixed-width box with a
  * hanging indent, so it extracts as text like a hand-made CV; QA ignores a leading bullet glyph.
  * There is no letter-spacing, which can split words for CV parsers. Modern's uppercase headings are
  * a CSS case transform: the reported unit keeps the artifact's own text, and the printed PDF holds
@@ -88,10 +94,20 @@ function labelled(sectionKind: string, text: string): string {
     : `<strong>${escapeHtml(parts.label)}</strong>${escapeHtml(parts.rest)}`;
 }
 
-/** A role header: bold, with the date range right-aligned; the separator stays for copy and paste. */
-function roleHeader(text: string): string {
+/**
+ * A role header: bold, with the date range right-aligned; the separator stays for copy and paste.
+ * A dash template draws an undated header's links light.
+ */
+function roleHeader(text: string, dash: boolean): string {
   const parts = splitRoleHeader(text);
-  if (parts === null) return unit("p", "body", "role", escapeHtml(text));
+  if (parts === null) {
+    const linked = dash ? splitRoleLinks(text) : null;
+    const inner =
+      linked === null
+        ? escapeHtml(text)
+        : `<span>${escapeHtml(linked.title)}<span class="links">${escapeHtml(linked.links)}</span></span>`;
+    return unit("p", "body", dash ? "role undated" : "role", inner);
+  }
   const inner = `<span class="role-title">${escapeHtml(parts.left)}</span><span class="separator"> | </span><span class="date">${escapeHtml(parts.date)}</span>`;
   return unit("p", "body", "role", inner);
 }
@@ -103,7 +119,7 @@ function paragraphClass(section: DraftArtifact["sections"][number], index: numbe
   return splitSectionInlineLabel(section.kind, text) === null ? "" : "labelled";
 }
 
-function sectionHtml(section: DraftArtifact["sections"][number]): string {
+function sectionHtml(section: DraftArtifact["sections"][number], dash: boolean): string {
   if (isTitleBlockSection(section)) {
     return `<header>${headerLines(section)
       .map((line) =>
@@ -123,14 +139,14 @@ function sectionHtml(section: DraftArtifact["sections"][number]): string {
     if (block.type === "bullet") {
       // A letter's or an answer's list, such as a guide's sources, is never justified (#2850).
       const className = isProseSection(section.kind) ? "plain" : "";
-      const inner = `<span class="bullet">• </span>${labelled(section.kind, block.text)}`;
+      const inner = `<span class="bullet">${dash ? "-" : "•"} </span>${labelled(section.kind, block.text)}`;
       bullets.push(unit("li", "body", className, inner));
       return;
     }
     closeList();
     parts.push(
       isRoleHeaderBlock(section.kind, section.blocks, index)
-        ? roleHeader(block.text)
+        ? roleHeader(block.text, dash)
         : unit("p", "body", paragraphClass(section, index), labelled(section.kind, block.text)),
     );
   });
@@ -139,7 +155,7 @@ function sectionHtml(section: DraftArtifact["sections"][number]): string {
 }
 
 function printCss(template: RenderingTemplate): string {
-  const { page, fonts, spacing, headings, name, body, roles } = template;
+  const { page, fonts, spacing, headings, name, body, roles, bullets } = template;
   const accent = template.accentColor ?? inkColor;
   const nameColor = template.accentColor === null ? inkColor : "#1b2329";
   const headingCase = headings.case === "uppercase" ? "text-transform:uppercase;" : "";
@@ -170,6 +186,22 @@ function printCss(template: RenderingTemplate): string {
     ...(template.accentColor === null
       ? []
       : [`p.role .date{font-weight:700;color:${template.accentColor};}`]),
+    ...(roles.titleColor === "accent"
+      ? [
+          `p.role{color:${accent};}`,
+          `p.role.undated{color:${nameColor};}`,
+          `p.role .links{font-weight:400;color:${accent};}`,
+        ]
+      : []),
+    ...(bullets.marker === "dash"
+      ? [
+          `li{margin-bottom:${spacing.blockAfterPt + bullets.gapPt}pt;}`,
+          `li .bullet{padding-left:${dashOffsetPt}pt;color:${accent};}`,
+          `ul+p:not(.role){margin-top:${spacing.roleBeforePt}pt;}`,
+          "p.context{break-after:avoid;}",
+          "p,li{text-wrap:pretty;}",
+        ]
+      : []),
     // A justified template also hangs a labelled paragraph's lines under its label.
     ...(body.align === "justify"
       ? [
@@ -187,11 +219,15 @@ function printCss(template: RenderingTemplate): string {
 /** The print-ready HTML of an artifact, drawn with a built-in rendering template. */
 export function renderPrintHtml(source: DraftArtifact, options: PrintHtmlOptions = {}): string {
   const artifact = typesetArtifact(source);
-  const template = getRenderingTemplate(options.templateId);
+  // The browser wraps the text itself, so a larger size must leave a few lines free.
+  const template = fitTemplateToPages(artifact, getRenderingTemplate(options.templateId), {
+    spareLines: 5,
+  });
+  const dash = template.bullets.marker === "dash";
   const body = artifact.sections
     .slice()
     .sort((left, right) => left.order - right.order)
-    .map(sectionHtml)
+    .map((section) => sectionHtml(section, dash))
     .join("");
   const language = escapeHtml(artifact.language);
   const header = artifact.sections.find(isTitleBlockSection);

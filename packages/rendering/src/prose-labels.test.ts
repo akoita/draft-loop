@@ -93,6 +93,5 @@ describe("labels and alignment in letters and guides (#2850)", () => {
     expect(html).not.toContain("<strong>Describe what you did:</strong>");
     expect(html).toContain("<strong>Avoid:</strong>");
     expect(html).toContain('<li class="plain"');
-    expect(html).toContain("li:not(.plain){text-align:justify;}");
   });
 });
