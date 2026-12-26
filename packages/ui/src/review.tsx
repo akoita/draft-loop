@@ -143,6 +143,7 @@ import {
   addedLineAnchor,
   addedLinePlaces,
   additionIdForEntry,
+  jobHeaderOf,
   similarDraftLine,
 } from "./review-added-line.js";
 import { reviewChord } from "./review-chords.js";
@@ -2642,6 +2643,7 @@ export function ReviewWorkspace({
         {accomplishments === undefined || !blockPanelOpen ? null : (
           <ReviewAccomplishmentsPanel
             line={draftEdits.text(block.id, block.text)}
+            jobHeader={jobHeaderOf(state.artifact.sections, block.id)}
             accomplishments={accomplishments}
             onClose={() => setAccomplishmentsFor(null)}
             {...(onOpenAccomplishments === undefined
@@ -4723,6 +4725,11 @@ export function ReviewWorkspace({
                             !findingPanelOpen ? null : (
                               <ReviewAccomplishmentsPanel
                                 line={accomplishmentLine}
+                                jobHeader={
+                                  findingBlockId === null
+                                    ? undefined
+                                    : jobHeaderOf(state.artifact.sections, findingBlockId)
+                                }
                                 accomplishments={accomplishments}
                                 onClose={() => setAccomplishmentsFor(null)}
                                 {...(onOpenAccomplishments === undefined || findingBlockId === null

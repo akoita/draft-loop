@@ -1,7 +1,7 @@
 import type { CanonicalCandidateProfileFact } from "@draft-loop/domain";
 import { parseRoleDateRange, type RoleDateRange, roleDateAfter } from "@draft-loop/validation";
 import type { SectionFact } from "./author-section-restore.js";
-import { withRestatedJobs } from "./role-frame-jobs.js";
+import { readsAsName, withRestatedJobs } from "./role-frame-jobs.js";
 
 /*
  * The role frame (#3536): every employment in the run's reviewed profile, with its role,
@@ -88,14 +88,19 @@ export function buildRoleFrame(facts: readonly FrameFact[]): RoleFrame {
     const placing = facts.filter(
       (fact) => fact.subjectId === subjectId && placingCategories.has(fact.category),
     );
-    const first = (category: string) =>
-      placing.find((fact) => fact.category === category)?.value.trim() || undefined;
+    const stating = (category: string) => placing.filter((fact) => fact.category === category);
+    const first = (category: string) => stating(category)[0]?.value.trim() || undefined;
+    // A profile can file a sentence about the company, or about the role, beside its name.
+    const named = (category: string) =>
+      stating(category)
+        .find(({ value }) => readsAsName(value))
+        ?.value.trim() || first(category);
     const dates = first("date");
     const range = dates === undefined ? undefined : parseRoleDateRange(dates);
     return {
       subjectId,
-      role: first("role"),
-      employer: first("employer"),
+      role: named("role"),
+      employer: named("employer"),
       dates,
       range,
       factIds: placing.map((fact) => fact.id),

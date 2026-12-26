@@ -6,6 +6,7 @@ import {
   addedLinePlaces,
   additionIdForEntry,
   draftRoles,
+  jobHeaderOf,
   similarDraftLine,
 } from "./review-added-line.js";
 
@@ -35,6 +36,31 @@ const sections: readonly ReviewSection[] = [
   },
   { id: "education", title: "Education", kind: "education", blocks: [header("e1", "A degree.")] },
 ];
+
+describe("jobHeaderOf", () => {
+  it("names the dated job a line is under, through a project told inside it", () => {
+    const job = "Example Ledger | Staff Engineer | 2022 - Present";
+    const nested: readonly ReviewSection[] = [
+      {
+        id: "experience",
+        title: "Experience",
+        kind: "experience",
+        blocks: [
+          bullet("loose"),
+          header("j", job),
+          bullet("j1"),
+          header("p", "Orbit | a side tool"),
+          bullet("p1"),
+        ],
+      },
+      { id: "skills", title: "Skills", kind: "skills", blocks: [bullet("k1")] },
+    ];
+    expect(jobHeaderOf(nested, "j1")).toBe(job);
+    expect(jobHeaderOf(nested, "p1")).toBe(job);
+    expect(jobHeaderOf(nested, "loose")).toBeUndefined();
+    expect(jobHeaderOf(nested, "k1")).toBeUndefined();
+  });
+});
 
 describe("addedLineAnchor", () => {
   it("follows the last bullet of the role that shares the most words with the entry's role", () => {

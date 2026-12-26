@@ -46,6 +46,58 @@ describe("the accomplishments behind a line (#3859)", () => {
     expect(ledgerEntriesNear(entries, "")).toEqual([]);
   });
 
+  // Fictional: a French CV line over accomplishments kept in English (the case of a French job ad).
+  const english = [
+    entry("t1", "Introduced unit and functional tests in the API"),
+    entry("t2", "Wrote the project's official report"),
+    entry("t3", "Ran scoping meetings with Norvane executives on the ORBIT deployment"),
+    entry("t4", "Tuned the nightly batch of the pricing engine"),
+    entry("t5", "Hired two interns for the data team"),
+  ];
+
+  it("finds English accomplishments from a French line, and the reverse", () => {
+    expect(
+      ledgerEntriesNear(
+        english,
+        "Reprend VELA, projet européen : tests unitaires et fonctionnels sur l'API, rédaction du rapport officiel du projet.",
+      ).toSorted(),
+    ).toEqual(["t1", "t2"]);
+    expect(
+      ledgerEntriesNear(
+        english,
+        "Réunions de cadrage avec des dirigeants de Norvane sur le déploiement d'ORBIT",
+      ),
+    ).toEqual(["t3"]);
+    expect(
+      ledgerEntriesNear(
+        [entry("f1", "Rédaction du rapport officiel du projet"), entry("f2", "Vente de meubles")],
+        "Wrote the official report of the project",
+      ),
+    ).toEqual(["f1"]);
+  });
+
+  it("puts the accomplishments of the line's own job first", () => {
+    const at = (id: string, subjectId: string) =>
+      ({ ...(entry(id, "Wrote unit tests for the billing API") as object), subjectId }) as never;
+    const fact = (subjectId: string, category: string, value: string) =>
+      ({ id: `${subjectId}-${category}`, subjectId, category, value }) as never;
+    const facts = [
+      fact("old", "employer", "Norvane"),
+      fact("old", "date", "2015 to 2018"),
+      fact("new", "employer", "Orbit Labs"),
+      fact("new", "date", "2020 to 2022"),
+    ];
+    const both = [at("o", "old"), at("n", "new")];
+    const line = "Tests unitaires de l'API de facturation";
+    expect(ledgerEntriesNear(both, line)).toEqual(["o", "n"]);
+    expect(
+      ledgerEntriesNear(both, line, {
+        jobHeader: "Orbit Labs | Engineer | Jan 2020 to May 2022",
+        facts,
+      })[0],
+    ).toBe("n");
+  });
+
   it("opens at most a handful of entries", () => {
     const many = Array.from({ length: 20 }, (_, index) =>
       entry(`m${index}`, "Built the supervision interface for nightly batch jobs"),
@@ -124,7 +176,7 @@ describe("the accomplishments behind a line (#3859)", () => {
 
   it("says so when no accomplishment is worded like the line", () => {
     const html = render("Negotiated supplier contracts across three countries");
-    expect(html).toContain("No accomplishment in your list is worded like this line.");
+    expect(html).toContain("No accomplishment in your list matches this line.");
     expect(html).not.toContain("No accomplishment matches.");
   });
 });

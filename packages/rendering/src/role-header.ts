@@ -13,7 +13,7 @@ const roleSeparator = " | ";
 const monthWord = String.raw`\p{L}{3,10}\.?`;
 const yearNumber = String.raw`(?:19|20)\d{2}`;
 const datePoint = String.raw`(?:${monthWord}\s+)?${yearNumber}`;
-const ongoingWord = String.raw`(?:present|current|now|today|ongoing|présent|actuel|heute|aktuell)`;
+const ongoingWord = String.raw`(?:present|current|now|today|ongoing|présent|actuel|aujourd['’]hui|heute|aktuell)`;
 const rangeJoiner = String.raw`(?:to|until|till|à|bis|-|–|—)`;
 // A range, optionally followed by a place after a comma ("Jan 2020 to Mar 2021, Paris").
 const dateRangePattern = new RegExp(
