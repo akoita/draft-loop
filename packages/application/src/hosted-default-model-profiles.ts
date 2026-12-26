@@ -8,7 +8,9 @@ import {
 
 /**
  * The profile pair a hosted run uses when nothing names one: the first preset, Economy first,
- * whose author and critic are the workspace's own models. Undefined when no preset matches.
+ * whose author and critic are the workspace's own models. For a custom pair that no preset holds,
+ * such as a Sonnet writer with a Luna reviewer, each side takes the profile the first preset with
+ * that model gives it (#4117). Undefined when a model is in no preset.
  *
  * A hosted workspace keeps only its model ids, so a run that named no profiles reached the
  * provider without one: no thinking effort and the adapter's 4,096-token default output budget,
@@ -18,13 +20,23 @@ export function presetProfileReferencesFor(
   configured: ConfiguredModelPair,
   registry: ModelProfileRegistry = defaultModelProfileRegistry,
 ): ModelProfileReferences | undefined {
-  for (const preset of listModelProfilePresets()) {
-    const references = { author: preset.author, critic: preset.critic };
-    if (describeModelProfileSelectionMismatch(configured, references, registry) === undefined) {
-      return references;
-    }
-  }
-  return undefined;
+  const presets = listModelProfilePresets();
+  const fits = (references: ModelProfileReferences) =>
+    describeModelProfileSelectionMismatch(configured, references, registry) === undefined;
+  const preset = presets.find(fits);
+  if (preset !== undefined) return { author: preset.author, critic: preset.critic };
+
+  const sideOf = (role: "author" | "critic") =>
+    presets.find((candidate) => {
+      const { id, version } = candidate[role];
+      const profile = registry.resolve(id, version, role);
+      return (
+        profile.provider === configured[role].company && profile.modelId === configured[role].model
+      );
+    })?.[role];
+  const author = sideOf("author");
+  const critic = sideOf("critic");
+  return author === undefined || critic === undefined ? undefined : { author, critic };
 }
 
 /**
