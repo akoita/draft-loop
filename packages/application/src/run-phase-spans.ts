@@ -1,6 +1,7 @@
 import type { RunSpanAttributes, RunSpanStatus } from "@draft-loop/domain/run-span";
 import { contentFreeSpanAttributes, type RunSpan, type RunTracer } from "@draft-loop/orchestrator";
 import type { ModelRequest, ModelResponse } from "@draft-loop/providers";
+import { runModelWait } from "./run-model-wait.js";
 
 /*
  * What a run's time goes to inside a step (#4128). A step's own span covers planning, plan review,
@@ -93,7 +94,7 @@ export function runPhaseTracer(tracer: RunTracer): RunPhaseTracer {
             "gen_ai.request.model": modelId,
             "draftloop.phase": request.outputName,
           }),
-          () => adapter.execute(request),
+          () => runModelWait(tracer).during(() => adapter.execute(request)),
           ({ usage }) =>
             contentFreeSpanAttributes({
               "gen_ai.usage.input_tokens": usage.inputTokens,

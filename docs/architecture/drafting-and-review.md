@@ -374,8 +374,10 @@ keyword matches fill the remaining places. Without a calibrated model, or when t
 and says why.
 
 The map is built beside the run (`run-evidence-map-recording.ts`), so the
-writer does not wait for it. A run that writes, picks or grades from the map
-waits for it at that point. A run that fails, pauses or stops ends the build,
+writer does not wait for it. The local model holds the worker's thread while it
+reads, so it reads one passage at a time, and only while the run waits for a
+model's answer (`run-model-wait.ts`, #4163). A run that writes, picks or grades
+from the map waits for it at that point, and what is left is then read at once. A run that fails, pauses or stops ends the build,
 and its next start builds the map again.
 
 On the hosted service, the model reads each passage once

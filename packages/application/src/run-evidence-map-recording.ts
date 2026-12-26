@@ -9,6 +9,7 @@ import {
   requirementEvidenceMapAuditPayload,
   requirementEvidenceMapPreflightLine,
 } from "./requirement-evidence-map.js";
+import { type ReadingTurn, runModelWait } from "./run-model-wait.js";
 import { runPhaseTracer } from "./run-phase-spans.js";
 
 /*
@@ -16,13 +17,18 @@ import { runPhaseTracer } from "./run-phase-spans.js";
  * the map reads every eligible passage with the local model, which takes minutes on a large career
  * record. On a full-source run with the default uses, the map is only shown to the person. A run
  * that writes, picks or grades from the map awaits the same memoized map itself, so what a model
- * receives never depends on which of the two finishes first.
+ * receives never depends on which of the two finishes first. The passages are read only while the
+ * run waits for a model (#4163), then without waiting once the run's work is over.
  */
 
 export interface RunEvidenceMapRetrieval {
-  /** The run's memoized map; `signal` stops the build between two batches of passages. */
+  /**
+   * The run's memoized map; `signal` stops the build between two passages. Each passage takes its
+   * `turn`, until a caller that gives none needs the map.
+   */
   readonly requirementEvidenceMap?: (
     signal?: AbortSignal,
+    turn?: ReadingTurn,
   ) => Promise<RequirementEvidenceMap | undefined>;
   /** The map's chunks, so the event records where each candidate came from (#3009). */
   readonly fullSourceEvidence?: () => Promise<readonly ScoredEvidenceChunk[]>;
@@ -59,8 +65,8 @@ export function runEvidenceMapRecording(
   if (build === undefined) return noRunEvidenceMapRecording;
 
   /** Shows and records the map; content-free, ids and scores only. */
-  const record = async (signal: AbortSignal): Promise<void> => {
-    const map = await build(signal);
+  const record = async (signal: AbortSignal, turn: ReadingTurn | undefined): Promise<void> => {
+    const map = await build(signal, turn);
     if (map === undefined || signal.aborted) return;
     write(requirementEvidenceMapPreflightLine(map));
     await storage.appendAuditEvent({
@@ -81,7 +87,11 @@ export function runEvidenceMapRecording(
     beside: async (tracer, work) => {
       const controller = new AbortController();
       const { signal } = controller;
-      const recording = () => record(signal);
+      let workIsOver = false;
+      const wait = tracer === undefined ? undefined : runModelWait(tracer);
+      const turn: ReadingTurn | undefined =
+        wait && ((hurried) => wait.turn(() => workIsOver || hurried()));
+      const recording = () => record(signal, turn);
       const recorded = (
         tracer === undefined
           ? recording()
@@ -97,6 +107,7 @@ export function runEvidenceMapRecording(
         controller.abort();
         throw error;
       } finally {
+        workIsOver = true;
         // The caller closes the storage next, so nothing may still be writing to it.
         await recorded;
       }
