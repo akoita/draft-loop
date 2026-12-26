@@ -44,6 +44,7 @@ export const legalTextsEn: LegalTexts = {
           blocks: [
             "You keep every right to the material you upload and to the documents you export. You allow {publisher} to store and process that material only to provide the service, as the privacy policy describes. Your material is not used to train AI models.",
             "Upload only material you have the right to share. Do not upload material about another person unless you are allowed to process it, for example with their consent.",
+            "You can share a read-only copy of a review with other Redakloop accounts. You choose who can open it and what it shows, and you are responsible for sharing it only with people who may see it. When someone shares a review with you, use it to help them, and do not publish or pass on what it says without their agreement.",
           ],
         },
         {
@@ -116,6 +117,7 @@ export const legalTextsEn: LegalTexts = {
                 "Waitlist requests (email address, the day, the version of the consent text and your language): to confirm the address is yours by email, then to invite you when a place opens. Basis: your consent (Art. 6(1)(a)).",
                 "Your material (CVs, career notes, profiles, job posts and the documents you write): to prepare your applications. Basis: the contract, and your consent for what you choose to upload.",
                 "Drafts and run history (drafts, the critic's findings, your decisions, the models used, token counts and estimated cost): to show you each draft, its sources and its cost. Basis: the contract.",
+                "Reviews you share (a copy of the CV text and the critic's findings, the extra details you choose to show, and the email addresses of the people you name): to show the review to the accounts you choose. Basis: the contract; for the addresses you name, our legitimate interest in letting only those people in.",
                 "Support questions and feedback you send: to answer you and improve the service. Basis: the contract and our legitimate interest.",
                 "Security records (refused requests, screening results, server logs, content-free audit records): to keep the service safe. Basis: our legitimate interest in security (Art. 6(1)(f)).",
               ],
@@ -148,6 +150,7 @@ export const legalTextsEn: LegalTexts = {
               ],
             },
             "Each processor is bound by a data processing agreement. We do not sell your data, and we share it with authorities only when the law requires it.",
+            "Nobody else sees your reviews unless you share one. The accounts you choose can then read a copy that shows your name; your contact details, quotes from your documents and your decisions stay hidden unless you show them. If you choose all Redakloop accounts, anyone signed in who has the link can read it, and can pass the link on. We do not write to the people you name, and we do not tell you whether an address has an account. Stopping a share deletes the copy, but cannot take back what a reader already saw or noted.",
             "Where the service sells credit packs, Stripe (Stripe Payments Europe, Limited, Ireland) sells them as the merchant of record, through its Link service. Stripe collects your payment details and billing address on its own page, under its own privacy policy, and sends the receipt. Redakloop never sees your card; it receives only which pack your organisation bought, the amount and whether it was paid or refunded.",
             "If you choose Continue with Claude, Anthropic (Anthropic PBC, United States) confirms your Claude account to us, under its own privacy policy. Redakloop receives an account identifier, your email address and your name, nothing from your Claude conversations, and Anthropic learns that you signed in to Redakloop. If you choose Continue with Google, Google (Google LLC, United States) confirms your Google account to us in the same way, under its own privacy policy: Redakloop receives an account identifier, your email address and your name, and Google learns that you signed in to Redakloop. Signing in with a password or a passkey involves no third party.",
           ],
@@ -158,6 +161,7 @@ export const legalTextsEn: LegalTexts = {
             {
               list: [
                 "Your account and material: until you delete them, or until your account is deleted after 90 days without activity (you get an email warning two weeks before).",
+                "A shared review: until you stop sharing it, delete what it came from, or reach its end date, which you set at most 90 days ahead.",
                 "After a deletion: database backups age out within 35 days.",
                 "Waitlist requests: until you are invited, at most six months; a request whose confirmation link was never opened goes after 48 hours.",
                 "Server logs: 30 days.",

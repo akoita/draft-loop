@@ -71,7 +71,9 @@ const publishBody = z.strictObject({
   audience: audienceSchema,
   emails: emailsSchema.describe("The accounts to share with, by the email they sign in with."),
   options: reviewShareOptionsSchema,
-  days: daysSchema,
+  days: daysSchema
+    .optional()
+    .describe("Without it a live share keeps its end date and a new one lasts 30 days."),
 });
 
 const changeBody = z.strictObject({
@@ -207,7 +209,7 @@ export function registerReviewShareRoutes(
     {
       schema: {
         summary: "Share a review read-only, or replace the shared copy",
-        description: `Stores a frozen copy of the version under review for the chosen accounts and answers its link. A live share keeps its link and gets the new copy, people and date. Later versions and edits are never shared by themselves. ${signInNote}`,
+        description: `Stores a frozen copy of the version under review for the chosen accounts and answers its link. A live share keeps its link, and its end date unless days are given, and gets the new copy and people. Later versions and edits are never shared by themselves. ${signInNote}`,
         params,
         body: publishBody,
         response: { 200: shareSchema, 409: apiErrorSchema, ...errorResponses },
@@ -235,11 +237,11 @@ export function registerReviewShareRoutes(
         audience,
         emails,
         copy,
-        days,
+        ...(days === undefined ? {} : { days }),
       });
       // Content-free: how wide the share is, never who it names.
       request.log.info(
-        { workspaceId, runId, audience, readers: emails.length, days, version },
+        { workspaceId, runId, audience, readers: emails.length, version },
         "review shared",
       );
       reply.header("cache-control", "no-store");

@@ -73,9 +73,14 @@ export const frenchHelpGuide: HelpGuide = {
       paragraphs: [
         "Quand l’exécution est prête, lisez le brouillon et chaque constat. Acceptez ou rejetez chaque constat, puis choisissez Approuver et télécharger le PDF. Pour des changements avant cela, ouvrez Demander une autre version et dites quoi changer.",
         "Une fois le CV approuvé, Téléchargez votre CV est en haut : choisissez un modèle de mise en page et un format, puis téléchargez. Vous pourrez revenir plus tard pour un autre modèle.",
+        "Pour montrer une relecture à quelqu’un, choisissez l’icône Partager à côté de Copier et Télécharger. Ajoutez l’e-mail du compte Redakloop de chaque personne, ou choisissez Tous les comptes Redakloop, puis Créer le lien, et envoyez le lien vous-même. Les lecteurs voient une copie en lecture seule de cette version. Vos coordonnées, les extraits de vos documents et vos décisions restent masqués sauf si vous les activez ; Voir comme un lecteur montre la copie exacte.",
+        "Un partage prend fin après 30 jours, ou 7 ou 90 si vous le choisissez. Vos changements suivants restent privés jusqu’à ce que vous partagiez la nouvelle version. Rouvrez Partager pour ajouter ou retirer des personnes, ou pour arrêter : la copie est supprimée et le lien cesse aussitôt de fonctionner.",
       ],
       keywords: [
         "constat",
+        "partager",
+        "lecture seule",
+        "lien",
         "approuver",
         "télécharger",
         "PDF",

@@ -40738,7 +40738,7 @@
       },
       "put": {
         "summary": "Share a review read-only, or replace the shared copy",
-        "description": "Stores a frozen copy of the version under review for the chosen accounts and answers its link. A live share keeps its link and gets the new copy, people and date. Later versions and edits are never shared by themselves. Only a person signed in to an account shares or opens one: agent tokens are refused, and owner-token mode, which has no other accounts, answers 404.",
+        "description": "Stores a frozen copy of the version under review for the chosen accounts and answers its link. A live share keeps its link, and its end date unless days are given, and gets the new copy and people. Later versions and edits are never shared by themselves. Only a person signed in to an account shares or opens one: agent tokens are refused, and owner-token mode, which has no other accounts, answers 404.",
         "requestBody": {
           "required": true,
           "content": {
@@ -40793,6 +40793,7 @@
                     "additionalProperties": false
                   },
                   "days": {
+                    "description": "Without it a live share keeps its end date and a new one lasts 30 days.",
                     "type": "number",
                     "enum": [
                       7,
@@ -40805,8 +40806,7 @@
                   "version",
                   "audience",
                   "emails",
-                  "options",
-                  "days"
+                  "options"
                 ],
                 "additionalProperties": false
               }

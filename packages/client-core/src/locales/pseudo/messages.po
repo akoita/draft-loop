@@ -769,6 +769,10 @@ msgstr ""
 msgid "{count} / {limit}"
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "{count} days from today"
+msgstr ""
+
 #: packages/ui/src/set-aside-override.ts
 msgid "{count} left-out findings set aside in review: {reasons}"
 msgstr ""
@@ -1493,6 +1497,10 @@ msgstr ""
 msgid "Accept: {0}"
 msgstr ""
 
+#: apps/web/src/shared-review-view.tsx
+msgid "Accepted"
+msgstr ""
+
 #: packages/ui/src/review.tsx
 msgid "Accepted · no revision left"
 msgstr ""
@@ -1596,6 +1604,10 @@ msgstr ""
 msgid "Actual costs may differ. This excludes extra calls, retries, input growth, cache, tools, batch, regional premiums, and unsupported long context. The scenario estimates list-rate API usage only and does not change the selected profiles or their runtime budgets."
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "Add"
+msgstr ""
+
 #: apps/web/src/records.tsx
 msgid "Add a candidate"
 msgstr ""
@@ -1631,6 +1643,10 @@ msgstr ""
 
 #: packages/ui/src/start-checklist-model.ts
 msgid "Add a target job description."
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Add an email to apply this. Until then, any account with the link can open it."
 msgstr ""
 
 #: apps/web/src/records.tsx
@@ -1685,6 +1701,10 @@ msgstr ""
 
 #: packages/ui/src/review.tsx
 msgid "Add the career evidence Redakloop is allowed to use. Your files stay in this workspace. Redakloop will not invent missing experience or start an agent run until the target job and career evidence are present."
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Add the email of at least one person."
 msgstr ""
 
 #: packages/ui/src/application-steps-model.ts
@@ -1777,6 +1797,10 @@ msgstr ""
 msgid "Advanced options for this run"
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "After {count} days"
+msgstr ""
+
 #: packages/ui/src/agent-setup.tsx
 #: packages/ui/src/connected-agents.tsx
 msgid "Agent"
@@ -1851,6 +1875,10 @@ msgstr ""
 msgid "All findings have a recorded decision."
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "All Redakloop accounts"
+msgstr ""
+
 #: packages/ui/src/review.tsx
 msgid "All resolved"
 msgstr ""
@@ -1912,6 +1940,10 @@ msgstr ""
 #. placeholder {0}: countedNouns.excerpt(claim.moreEvidence)
 #: packages/ui/src/review.tsx
 msgid "Also linked: {0}"
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Always"
 msgstr ""
 
 #: apps/web/src/sensitivity-model.ts
@@ -2007,6 +2039,10 @@ msgstr ""
 #: packages/ui/src/start-confirmation.tsx
 #: packages/ui/src/usage-limit.ts
 msgid "Anthropic"
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Anyone signed in to Redakloop who has the link. They can pass the link on."
 msgstr ""
 
 #: packages/ui/src/start-confirmation.tsx
@@ -2394,6 +2430,10 @@ msgstr ""
 msgid "Awards"
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "Back"
+msgstr ""
+
 #. placeholder {0}: back.label
 #: packages/ui/src/home.tsx
 msgid "Back to {0}"
@@ -2469,6 +2509,7 @@ msgstr ""
 msgid "blocking"
 msgstr ""
 
+#: apps/web/src/shared-review-view.tsx
 #: packages/ui/src/review.tsx
 msgid "Blocking"
 msgstr ""
@@ -3025,6 +3066,7 @@ msgstr ""
 
 #: apps/web/src/feedback.tsx
 #: apps/web/src/operator.tsx
+#: apps/web/src/review-share.tsx
 #: packages/ui/src/export-preview.tsx
 #: packages/ui/src/help-panel.tsx
 #: packages/ui/src/opportunity-brief-review.tsx
@@ -3244,6 +3286,14 @@ msgstr ""
 msgid "Contact details"
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "Contact details (email, phone, address, links)"
+msgstr ""
+
+#: apps/web/src/shared-review-view.tsx
+msgid "Contact details hidden"
+msgstr ""
+
 #: apps/web/src/private-sections.tsx
 msgid "contains"
 msgstr ""
@@ -3295,6 +3345,10 @@ msgstr ""
 
 #: packages/ui/src/draft-version-actions.tsx
 msgid "Copy as plain text"
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Copy link"
 msgstr ""
 
 #: packages/ui/src/draft-version-actions.tsx
@@ -3415,6 +3469,10 @@ msgstr ""
 
 #: packages/ui/src/knowledge.tsx
 msgid "Create knowledge store"
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Create link"
 msgstr ""
 
 #: apps/web/src/beta-sign-up.tsx
@@ -3563,6 +3621,10 @@ msgstr ""
 
 #: packages/ui/src/workspace-model-summary.tsx
 msgid "Custom profile pair"
+msgstr ""
+
+#: apps/web/src/shared-review-view.tsx
+msgid "CV"
 msgstr ""
 
 #: packages/ui/src/profile-fact-usage.tsx
@@ -4259,6 +4321,10 @@ msgstr ""
 msgid "Email me"
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "Email of their Redakloop account"
+msgstr ""
+
 #: packages/ui/src/approval-email-setting.tsx
 msgid "Email when a run waits for approval"
 msgstr ""
@@ -4736,6 +4802,10 @@ msgstr ""
 msgid "Findings — the queue"
 msgstr ""
 
+#: apps/web/src/shared-review-view.tsx
+msgid "Findings · {count}"
+msgstr ""
+
 #: packages/ui/src/review-work-tabs.tsx
 msgid "Findings · {needsAction}"
 msgstr ""
@@ -4931,6 +5001,10 @@ msgstr ""
 
 #: packages/ui/src/job-description-panel.tsx
 msgid "From the workspace's job file."
+msgstr ""
+
+#: apps/web/src/shared-review-view.tsx
+msgid "From their documents"
 msgstr ""
 
 #: packages/ui/src/review-accomplishments.tsx
@@ -5156,6 +5230,10 @@ msgstr ""
 #: packages/ui/src/getting-started.tsx
 #: packages/ui/src/next-step-card.tsx
 msgid "Go to Career evidence"
+msgstr ""
+
+#: apps/web/src/shared-review-page.tsx
+msgid "Go to my Redakloop"
 msgstr ""
 
 #: packages/ui/src/review.tsx
@@ -5519,6 +5597,10 @@ msgstr ""
 msgid "In use"
 msgstr ""
 
+#: apps/web/src/shared-review-view.tsx
+msgid "In: {section}"
+msgstr ""
+
 #: packages/ui/src/draft-version-actions.tsx
 msgid "Include my unsaved edits"
 msgstr ""
@@ -5813,6 +5895,10 @@ msgstr ""
 msgid "Keep parts of your documents, such as Salary or Health, away from the models. Mark Markdown sections by their heading. Never-send sections never reach a model; only-if-allowed sections stay out unless the workspace allows sensitive material."
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "Keep sharing"
+msgstr ""
+
 #: packages/ui/src/career-interview-live.tsx
 msgid "Keep talking to go on, or press Done speaking."
 msgstr ""
@@ -5851,6 +5937,10 @@ msgstr ""
 
 #: apps/web/src/operator-model.ts
 msgid "Kept"
+msgstr ""
+
+#: apps/web/src/shared-review-view.tsx
+msgid "Kept as it is"
 msgstr ""
 
 #: packages/ui/src/review.tsx
@@ -5984,6 +6074,10 @@ msgstr ""
 msgid "Led the redesign of the billing workspace for European teams."
 msgstr ""
 
+#: apps/web/src/shared-review-view.tsx
+msgid "Left for later"
+msgstr ""
+
 #: apps/web/src/application-material.tsx
 #: apps/web/src/interview-guide.tsx
 msgid "Left out"
@@ -6064,6 +6158,14 @@ msgstr ""
 
 #: apps/web/src/operator.tsx
 msgid "Link an issue"
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Link copied. Send it to your readers."
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Link to send"
 msgstr ""
 
 #: packages/ui/src/review.tsx
@@ -7388,6 +7490,10 @@ msgstr ""
 msgid "Not checked"
 msgstr ""
 
+#: apps/web/src/shared-review-view.tsx
+msgid "Not decided yet"
+msgstr ""
+
 #: packages/ui/src/start-checklist.tsx
 msgid "Not done"
 msgstr ""
@@ -7682,6 +7788,11 @@ msgstr ""
 msgid "On"
 msgstr ""
 
+#. placeholder {0}: until ?? ""
+#: apps/web/src/review-share.tsx
+msgid "On {0}"
+msgstr ""
+
 #: apps/web/src/interview-guide-model.ts
 msgid "On site"
 msgstr ""
@@ -7757,6 +7868,10 @@ msgstr ""
 
 #: packages/ui/src/job-requirements-extraction.tsx
 msgid "Only the job description is sent. Your career evidence is not sent. Nothing is sent until you choose Extract."
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Only the people whose email you add."
 msgstr ""
 
 #: apps/web/src/operator-trace.tsx
@@ -7902,6 +8017,10 @@ msgstr ""
 
 #: apps/web/src/records.tsx
 msgid "Opening Redakloop…"
+msgstr ""
+
+#: apps/web/src/shared-review-page.tsx
+msgid "Opening the shared review…"
 msgstr ""
 
 #: apps/web/src/workspace.tsx
@@ -8400,6 +8519,10 @@ msgstr ""
 msgid "Preview"
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "Preview as a reader"
+msgstr ""
+
 #. placeholder {0}: exportFormatLabels[exportAction.format]
 #: packages/ui/src/review-footer.tsx
 msgid "Preview the {0} file before exporting (Alt+P)"
@@ -8602,6 +8725,10 @@ msgstr ""
 msgid "Quote it if you write to us about this note."
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "Quotes from your documents"
+msgstr ""
+
 #. placeholder {0}: view.reason
 #: packages/ui/src/run-requirement-evidence.tsx
 msgid "Ranked by keywords only ({0})."
@@ -8656,6 +8783,10 @@ msgstr ""
 msgid "Read from the page's job posting data."
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "Read it through: a finding can name something the CV leaves out, and a street or a city outside the header is not recognised as a contact detail."
+msgstr ""
+
 #: packages/ui/src/agent-setup-model.ts
 msgid "Read reviews"
 msgstr ""
@@ -8706,12 +8837,33 @@ msgstr ""
 msgid "Read your reviewed career profile, except facts you marked never to say, and suggest updates that wait for your decision"
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "Read-only"
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Readers do not see this change yet."
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Readers now see version {version}."
+msgstr ""
+
+#. placeholder {0}: share.version
+#: apps/web/src/review-share.tsx
+msgid "Readers still see version {0}."
+msgstr ""
+
 #: packages/ui/src/career-evidence.ts
 msgid "Readiness could not be checked."
 msgstr ""
 
 #: packages/ui/src/home-model.ts
 msgid "Reading career evidence…"
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Reading how this review is shared…"
 msgstr ""
 
 #: apps/web/src/consent.tsx
@@ -8952,6 +9104,10 @@ msgstr ""
 msgid "Redakloop cannot price one of the workspace's models yet. Choose another preset or model."
 msgstr ""
 
+#: apps/web/src/shared-review-page.tsx
+msgid "Redakloop did not answer. Try your link again in a moment."
+msgstr ""
+
 #: apps/web/src/landing.tsx
 msgid "Redakloop drafts a CV and a cover letter for each job from your own documents. One AI model writes, a model from another company checks each claim against your sources, and you approve what goes out."
 msgstr ""
@@ -9065,6 +9221,10 @@ msgstr ""
 msgid "Reject"
 msgstr ""
 
+#: apps/web/src/shared-review-view.tsx
+msgid "Rejected"
+msgstr ""
+
 #: packages/ui/src/profile-fact-suggestions.tsx
 msgid "Rejected. Redakloop will not suggest that change again."
 msgstr ""
@@ -9105,9 +9265,14 @@ msgstr ""
 
 #: apps/web/src/private-sections.tsx
 #: apps/web/src/records.tsx
+#: apps/web/src/review-share.tsx
 #: packages/ui/src/connected-agents.tsx
 #: packages/ui/src/profile.tsx
 msgid "Remove"
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Remove {email}"
 msgstr ""
 
 #: packages/ui/src/connected-agents.tsx
@@ -9220,6 +9385,10 @@ msgstr ""
 
 #: apps/web/src/operator-feedback-reply.tsx
 msgid "Reply to the member"
+msgstr ""
+
+#: apps/web/src/shared-review-page.tsx
+msgid "Report a problem"
 msgstr ""
 
 #. placeholder {0}: countedNouns.acceptedBlockingFinding(acceptedBlockingFindings.length)
@@ -10147,6 +10316,10 @@ msgstr ""
 msgid "saved."
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "Saved."
+msgstr ""
+
 #: packages/ui/src/profile-fact-suggestions.tsx
 msgid "Saved. Your profile now holds this project's name."
 msgstr ""
@@ -10331,6 +10504,10 @@ msgstr ""
 msgid "Selected"
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "Selected accounts"
+msgstr ""
+
 #: packages/ui/src/review.tsx
 msgid "Selected override"
 msgstr ""
@@ -10505,8 +10682,37 @@ msgstr ""
 msgid "Setup guide"
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "Share this review"
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Share v{version} read-only"
+msgstr ""
+
+#. placeholder {0}: currentVersion ?? 0
+#: apps/web/src/review-share.tsx
+msgid "Share version {0}"
+msgstr ""
+
+#: apps/web/src/shared-review-page.tsx
+msgid "Shared by {candidateName} · Version {version}, copied {copied} · available until {until}"
+msgstr ""
+
 #: packages/ui/src/review.tsx
 msgid "Shared lineage overridden on a recorded rationale; critique was not independent"
+msgstr ""
+
+#: apps/web/src/shared-review-page.tsx
+msgid "Shared review"
+msgstr ""
+
+#: apps/web/src/shared-review-page.tsx
+msgid "Shared with you · read-only"
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Sharing stopped. The link no longer opens anything."
 msgstr ""
 
 #: apps/web/src/application-material-model.ts
@@ -10517,6 +10723,7 @@ msgstr ""
 msgid "Should include ({count})"
 msgstr ""
 
+#: apps/web/src/shared-review-view.tsx
 #: packages/ui/src/profile-plain-details.tsx
 #: packages/ui/src/run-stage-track.tsx
 msgid "Show"
@@ -11028,6 +11235,14 @@ msgstr ""
 msgid "Stop run"
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "Stop sharing"
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Stop sharing? The copy is deleted and the link stops working at once."
+msgstr ""
+
 #: packages/ui/src/connected-agents.tsx
 msgid "Stop spending"
 msgstr ""
@@ -11084,6 +11299,10 @@ msgstr ""
 #: packages/ui/src/review.tsx
 #: packages/ui/src/writing-progress.tsx
 msgid "Stopping…"
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Stops on its own"
 msgstr ""
 
 #: packages/ui/src/profile-fact-text.tsx
@@ -11306,6 +11525,10 @@ msgstr ""
 
 #: apps/web/src/waitlist-model.ts
 msgid "That confirmation link has expired or is unknown. Join the waitlist again below to get a new one."
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "That did not work. Try again."
 msgstr ""
 
 #: apps/web/src/waitlist-model.ts
@@ -11622,6 +11845,10 @@ msgstr ""
 msgid "The current model settings are unavailable."
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "The CV and the reviewer's findings"
+msgstr ""
+
 #: packages/ui/src/next-step.ts
 msgid "The CV is approved. Pick a template and export it."
 msgstr ""
@@ -11842,6 +12069,10 @@ msgstr ""
 msgid "The job"
 msgstr ""
 
+#: apps/web/src/shared-review-view.tsx
+msgid "The job asks for: {requirement}"
+msgstr ""
+
 #: packages/ui/src/review-end-box-view.tsx
 msgid "The job asks:"
 msgstr ""
@@ -11954,6 +12185,10 @@ msgstr ""
 
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "The letter is longer than {maximum} characters; shorten it to check it."
+msgstr ""
+
+#: apps/web/src/shared-review-page.tsx
+msgid "The link may have ended, or it was shared with another account. Check that you signed in with the email it was shared with, or ask the person who sent it."
 msgstr ""
 
 #: packages/ui/src/profile-ledger-model.ts
@@ -12171,12 +12406,20 @@ msgstr ""
 msgid "The review action could not be completed."
 msgstr ""
 
+#: apps/web/src/shared-review-page.tsx
+msgid "The review could not be opened."
+msgstr ""
+
 #: packages/ui/src/review.tsx
 msgid "The review could not continue:"
 msgstr ""
 
 #: packages/ui/src/review-end-box.ts
 msgid "The review could not finish"
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "The review has a newer version now. Check it, then share again."
 msgstr ""
 
 #: packages/ui/src/review-no-draft.ts
@@ -12246,6 +12489,10 @@ msgstr ""
 
 #: packages/ui/src/review.tsx
 msgid "The reviewed version failed the final CV checks. Approving makes a new version with your edits and checks it again; a check that still fails then needs a recorded reason."
+msgstr ""
+
+#: apps/web/src/shared-review-view.tsx
+msgid "The reviewer found nothing to change."
 msgstr ""
 
 #: apps/web/src/interview-guide-model.ts
@@ -12490,6 +12737,10 @@ msgstr ""
 msgid "There is no consent to withdraw."
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "There is no draft to share yet."
+msgstr ""
+
 #: packages/ui/src/kept-version.tsx
 #: packages/ui/src/review.tsx
 msgid "There is no previous version to compare with."
@@ -12607,6 +12858,10 @@ msgstr ""
 msgid "This demo splits the job text into reviewable requirements with local fixtures. Nothing is sent to a provider."
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "This does not look like an email address."
+msgstr ""
+
 #: packages/ui/src/review-end-box.ts
 msgid "This draft can't be approved any more. Start a new review to get a CV you can approve, or leave it as it is."
 msgstr ""
@@ -12700,6 +12955,10 @@ msgstr ""
 msgid "This is the first artifact version."
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "This is the last person. Add someone else first, or stop sharing."
+msgstr ""
+
 #: packages/ui/src/application-language.tsx
 msgid "This job posting looks {label}."
 msgstr ""
@@ -12775,6 +13034,10 @@ msgstr ""
 
 #: packages/ui/src/review-footer.tsx
 msgid "This review has ended. Start a new review from Run details to revise again."
+msgstr ""
+
+#: apps/web/src/shared-review-page.tsx
+msgid "This review is not available."
 msgstr ""
 
 #: apps/web/src/review-actions.ts
@@ -12918,6 +13181,10 @@ msgstr ""
 
 #: packages/ui/src/career-interview-model.ts
 msgid "This session has enough topics. Finish or set one aside first."
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "This share has ended. Close this window and open it again to share anew."
 msgstr ""
 
 #: packages/client-core/src/oidc-session.ts
@@ -13081,6 +13348,7 @@ msgstr ""
 
 #: apps/mobile/src/applications-screen.tsx
 #: apps/mobile/src/sign-in-screen.tsx
+#: apps/web/src/shared-review-page.tsx
 #: packages/ui/src/job-description-panel.tsx
 #: packages/ui/src/job-requirements-extraction.tsx
 #: packages/ui/src/opportunity-brief-review.tsx
@@ -13249,6 +13517,10 @@ msgstr ""
 
 #: packages/ui/src/profile-status.ts
 msgid "Update the profile from my career evidence with local fixtures. Nothing is sent to a provider."
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Update what they see"
 msgstr ""
 
 #: packages/ui/src/profile-status-view.tsx
@@ -13492,9 +13764,19 @@ msgstr ""
 msgid "Version {0} is saved but not reviewed. Review it before an application uses it."
 msgstr ""
 
+#. placeholder {0}: sharedVersion ?? 0
+#. placeholder {1}: until ?? ""
+#: apps/web/src/review-share.tsx
+msgid "Version {0} is shared until {1}"
+msgstr ""
+
 #. placeholder {0}: input.candidateProfile.version
 #: packages/ui/src/start-checklist-model.ts
 msgid "Version {0}."
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Version {currentVersion} · read-only"
 msgstr ""
 
 #: packages/ui/src/kept-version.tsx
@@ -13507,6 +13789,10 @@ msgstr ""
 
 #: apps/web/src/help-menu.tsx
 msgid "Version {version} · Released {day}"
+msgstr ""
+
+#: apps/web/src/shared-review-page.tsx
+msgid "Version {version}, copied {copied} · available until {until}"
 msgstr ""
 
 #: packages/ui/src/profile-status-view.tsx
@@ -13607,6 +13893,7 @@ msgstr ""
 msgid "warning"
 msgstr ""
 
+#: apps/web/src/shared-review-view.tsx
 #: packages/ui/src/job-requirements-extraction.tsx
 #: packages/ui/src/opportunity-brief-review.tsx
 #: packages/ui/src/review.tsx
@@ -13665,6 +13952,10 @@ msgstr ""
 #: apps/web/src/landing.tsx
 #: apps/web/src/oidc-sign-in.tsx
 msgid "Welcome back"
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "What a reader sees"
 msgstr ""
 
 #: packages/ui/src/cover-letter-annotated-model.ts
@@ -13752,6 +14043,10 @@ msgstr ""
 msgid "What they ask for, and your proof"
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "What they see"
+msgstr ""
+
 #: apps/web/src/private-sections.tsx
 msgid "What to do with matching sections"
 msgstr ""
@@ -13822,6 +14117,10 @@ msgstr ""
 
 #: packages/ui/src/career-interview-model.ts
 msgid "Which of these would you like to talk about? You can also choose something else."
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Who can open it"
 msgstr ""
 
 #: apps/web/src/records.tsx
@@ -13906,6 +14205,7 @@ msgstr ""
 msgid "Working on your profile…"
 msgstr ""
 
+#: apps/web/src/review-share.tsx
 #: packages/ui/src/profile-status-view.tsx
 msgid "Working…"
 msgstr ""
@@ -14185,6 +14485,10 @@ msgstr ""
 msgid "You have done every step. For your next job, start again at Add the job you want."
 msgstr ""
 
+#: apps/web/src/review-share.tsx
+msgid "You have edits that are not saved yet. Readers get the saved text."
+msgstr ""
+
 #: packages/client-core/src/refusal-text.ts
 msgid "You have sent the most notes a member can send in 24 hours. Try again later."
 msgstr ""
@@ -14196,6 +14500,11 @@ msgstr ""
 
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "You have unsaved changes. Save them before marking the brief reviewed."
+msgstr ""
+
+#. placeholder {0}: currentVersion ?? 0
+#: apps/web/src/review-share.tsx
+msgid "You now have version {0}."
 msgstr ""
 
 #: packages/ui/src/approval-set-aside.tsx
@@ -14266,6 +14575,10 @@ msgstr ""
 
 #: apps/mobile/src/applications-screen.tsx
 msgid "Your applications cannot be read right now. Pull down or try again in a moment."
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Your browser did not allow copying. Select the link and copy it."
 msgstr ""
 
 #: packages/ui/src/career-page-tabs.tsx
@@ -14352,6 +14665,10 @@ msgstr ""
 #: apps/web/src/account-page.tsx
 #: apps/web/src/account-settings.tsx
 msgid "Your data"
+msgstr ""
+
+#: apps/web/src/review-share.tsx
+msgid "Your decisions and reasons"
 msgstr ""
 
 #: packages/ui/src/application-language.tsx

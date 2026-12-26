@@ -28,7 +28,10 @@ export interface ReviewLinkMemory {
   forget(): void;
 }
 
-export function createReviewLinkMemory(storage: () => Storage | undefined): ReviewLinkMemory {
+export function createReviewLinkMemory(
+  storage: () => Storage | undefined,
+  key = reviewKey,
+): ReviewLinkMemory {
   const quietly = <Value>(use: () => Value): Value | undefined => {
     try {
       return use();
@@ -38,9 +41,9 @@ export function createReviewLinkMemory(storage: () => Storage | undefined): Revi
     }
   };
   return {
-    read: () => quietly(() => storage()?.getItem(reviewKey)) ?? undefined,
-    keep: (runId) => void quietly(() => storage()?.setItem(reviewKey, runId)),
-    forget: () => void quietly(() => storage()?.removeItem(reviewKey)),
+    read: () => quietly(() => storage()?.getItem(key)) ?? undefined,
+    keep: (runId) => void quietly(() => storage()?.setItem(key, runId)),
+    forget: () => void quietly(() => storage()?.removeItem(key)),
   };
 }
 

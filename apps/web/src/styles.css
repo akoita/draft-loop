@@ -2917,3 +2917,517 @@ button.small:where(:not(.shared-screens *), .app-menu-host *) {
 .app-tab-more .credit-chip-short {
   display: none;
 }
+
+/* A review someone shared (read-only): the CV on its sheet and the findings beside it. The view
+   sizes itself on its own box, so the page and the Share window's preview use the same rules. */
+.shared-review-page {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding-bottom: var(--space-8);
+}
+
+.shared-review-page h1:focus {
+  outline: none;
+}
+
+.shared-review-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+  border-bottom: 1px solid var(--border);
+  padding: var(--space-3) 0;
+}
+
+.shared-review-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-weight: 700;
+}
+
+.shared-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* On a phone the mark alone stands for the name, so the actions stay on its line. */
+@media (max-width: 30rem) {
+  .shared-review-brand span {
+    display: none;
+  }
+}
+
+.shared-review-message {
+  max-width: 34rem;
+}
+
+.shared-review-title {
+  margin-bottom: var(--space-5);
+}
+
+.shared-review-title h1 {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: var(--text-xl);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.shared-review-title p {
+  margin: 0;
+}
+
+.shared-review-chip {
+  display: inline-block;
+  border-radius: var(--radius-pill);
+  padding: 2px var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.shared-review-chip.is-shared {
+  color: var(--teal-bright);
+  background: var(--teal-wash);
+}
+
+.shared-review-chip.is-blocking {
+  color: var(--red);
+  background: var(--red-wash);
+}
+
+.shared-review-chip.is-warning {
+  color: var(--amber);
+  background: var(--amber-wash);
+}
+
+.shared-review {
+  container-type: inline-size;
+}
+
+.shared-review-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+}
+
+.shared-review-parts {
+  display: none;
+  margin: 0 0 var(--space-4);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 0;
+}
+
+.shared-review-parts button {
+  min-height: 44px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding: 0 var(--space-4);
+  color: var(--text-2);
+  background: none;
+  font-weight: 600;
+}
+
+.shared-review-parts button[aria-pressed="true"] {
+  border-bottom-color: var(--teal);
+  color: var(--text-1);
+}
+
+.shared-review-paper {
+  border-radius: 2px;
+  padding: var(--space-7) var(--space-8);
+  color: var(--paper-ink);
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px var(--sheet-edge),
+    var(--shadow-sheet);
+  font-family: var(--font-serif);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.shared-review-paper h3 {
+  margin: var(--space-5) 0 var(--space-2);
+  border-bottom: 1px solid var(--paper-rule);
+  padding-bottom: var(--space-1);
+  color: var(--paper-ink);
+  font-size: var(--text-md);
+}
+
+.shared-review-paper h3.shared-review-name {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  font-size: 1.5rem;
+}
+
+.shared-review-paper p {
+  margin: 0 0 var(--space-2);
+  color: var(--paper-ink);
+  white-space: pre-line;
+}
+
+.shared-review-paper p.shared-review-hidden {
+  color: var(--paper-ink-2);
+  font-style: italic;
+  font-size: var(--text-sm);
+}
+
+.shared-review-paper p.shared-review-bullet {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.shared-review-paper p.shared-review-bullet::before {
+  flex: none;
+  content: "•";
+}
+
+.shared-review-quotes {
+  margin: 0 0 var(--space-3);
+  color: var(--paper-ink-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+}
+
+.shared-review-quotes summary {
+  cursor: pointer;
+}
+
+.shared-review-quotes blockquote {
+  margin: var(--space-2) 0;
+  border-left: 2px solid var(--paper-rule);
+  padding-left: var(--space-3);
+}
+
+.shared-review-findings h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+}
+
+.shared-review-findings ul {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shared-review-finding {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.shared-review-finding p {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
+}
+
+.shared-review-finding p.shared-review-finding-title {
+  color: var(--text-1);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.shared-review-report {
+  margin: var(--space-5) 0 0;
+}
+
+/* No room for both: one part at a time. */
+@container (max-width: 44rem) {
+  .shared-review-parts {
+    display: flex;
+  }
+
+  .shared-review-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shared-review-paper {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .shared-review-findings h2 {
+    display: none;
+  }
+}
+
+@container (max-width: 44rem) {
+  .shared-review[data-part="cv"] .shared-review-findings,
+  .shared-review[data-part="findings"] .shared-review-paper {
+    display: none;
+  }
+}
+
+/* The Share window on the review page. */
+.review-share {
+  width: calc(100% - 2rem);
+  max-width: 36rem;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border-strong);
+  --review-share-pad: var(--space-6);
+  border-radius: var(--radius-lg);
+  padding: var(--review-share-pad);
+  color: var(--text-1);
+  background: var(--surface);
+  box-shadow: var(--shadow-modal);
+  font-size: var(--text-base);
+  text-align: start;
+}
+
+.review-share::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: var(--scrim);
+}
+
+.review-share-wide {
+  max-width: 68rem;
+  background: var(--bg);
+}
+
+.review-share-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+dialog.review-share .review-share-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.review-share p {
+  margin: 0;
+}
+
+.review-share .review-share-note {
+  display: block;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.review-share-wide > .review-share-note {
+  margin-bottom: var(--space-4);
+}
+
+dialog.review-share .review-share-close {
+  min-width: 44px;
+  min-height: 44px;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0 0;
+  background: transparent;
+  font-size: var(--text-md);
+}
+
+.review-share-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0 0 var(--space-5);
+  border: 0;
+  padding: 0;
+}
+
+.review-share .review-share-group > :is(legend, h3) {
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  color: var(--text-1);
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.review-share-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+}
+
+.review-share-choice[data-checked="true"] {
+  border-color: var(--teal);
+  background: var(--teal-wash);
+}
+
+.review-share-choice input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 2px 0 0;
+  accent-color: var(--teal);
+}
+
+.review-share-people ul {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-share-add {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.review-share :is(.review-share-add input, .review-share-link, select) {
+  box-sizing: border-box;
+  min-height: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  color: var(--text-1);
+  background: var(--surface);
+  font: inherit;
+}
+
+.review-share-add input {
+  flex: 1;
+  min-width: 0;
+}
+
+.review-share-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.review-share-row:last-child {
+  border-bottom: 0;
+}
+
+.review-share .review-share-row :is(.button, select) {
+  flex: none;
+  width: auto;
+}
+
+.review-share-row .button-quiet,
+.review-share-newer .button-quiet {
+  color: var(--teal-bright);
+}
+
+/* The track and the knob carry the state by position as well as colour. */
+.review-share-switch {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 0;
+  background: var(--text-4);
+  cursor: pointer;
+}
+
+.review-share-switch::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  content: "";
+  transition: transform var(--dur) var(--ease);
+}
+
+.review-share-switch[aria-checked="true"] {
+  background: var(--teal);
+}
+
+.review-share-switch[aria-checked="true"]::after {
+  transform: translateX(18px);
+}
+
+.review-share-newer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--amber-line);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-4);
+  background: var(--amber-wash);
+}
+
+.review-share-link {
+  width: 100%;
+  margin-top: var(--space-2);
+  text-overflow: ellipsis;
+}
+
+.review-share .problem {
+  margin-top: var(--space-2);
+  color: var(--red);
+  font-size: var(--text-sm);
+}
+
+.review-share-said {
+  min-height: 1.5rem;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+.review-share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  position: sticky;
+  bottom: calc(-1 * var(--review-share-pad));
+  margin: 0 calc(-1 * var(--review-share-pad)) calc(-1 * var(--review-share-pad));
+  border-top: 1px solid var(--border);
+  padding: var(--space-3) var(--review-share-pad);
+  background: var(--surface);
+}
+
+.review-share-stop {
+  margin-right: auto;
+}
+
+.review-share-actions .button {
+  min-height: 44px;
+}
+
+@media (max-width: 40rem) {
+  .review-share {
+    --review-share-pad: var(--space-4);
+  }
+
+  .review-share-actions .button {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review-share-switch::after {
+    transition: none;
+  }
+}

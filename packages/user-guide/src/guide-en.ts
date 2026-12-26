@@ -73,8 +73,21 @@ export const englishHelpGuide: HelpGuide = {
       paragraphs: [
         "When the run is ready, read the draft and each finding. Accept or reject each finding, then select Approve and download PDF. If you want changes first, open Ask for another version and say what to change.",
         "Once it is approved, Download your CV sits at the top: pick a template and a format, then download. You can come back later for another template.",
+        "To show a review to someone, select the Share icon beside Copy and Download. Add the email of each person's Redakloop account, or choose All Redakloop accounts, then select Create link and send the link yourself. Readers see a read-only copy of that version. Contact details, quotes from your documents and your decisions stay hidden unless you switch them on; Preview as a reader shows the exact copy.",
+        "A share ends after 30 days, or 7 or 90 if you choose. Changes you make later stay private until you share the new version. Open Share again to add or remove people, or to stop: the copy is deleted and the link stops working at once.",
       ],
-      keywords: ["finding", "approve", "download", "PDF", "Word", "template", "save"],
+      keywords: [
+        "finding",
+        "approve",
+        "download",
+        "PDF",
+        "Word",
+        "template",
+        "save",
+        "share",
+        "read-only",
+        "link",
+      ],
       screenshot: {
         alt: "The Findings panel: two blocking findings to accept, reject, defer or override, then Approve and download PDF.",
       },

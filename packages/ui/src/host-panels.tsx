@@ -60,6 +60,20 @@ export interface HostPanels {
    * Without it the review offers no preview.
    */
   readonly exportPreview?: LoadExportPreview;
+  /**
+   * Shown beside Copy and Download on the draft under review, such as an icon that shares the
+   * review read-only with other accounts. A host with no other accounts leaves it out.
+   */
+  readonly reviewShare?: (context: ReviewShareContext) => ReactNode;
+}
+
+/** What the host's sharing control on the draft under review is given. */
+export interface ReviewShareContext {
+  readonly runId: string;
+  /** The version on screen. */
+  readonly version: number;
+  /** The draft has text typed but not saved, which a shared copy would not hold. */
+  readonly unsaved: boolean;
 }
 
 /** What the host's panel above the Career evidence card is given. */
@@ -173,4 +187,9 @@ export function useHostSettings(): Pick<HostPanels, "workspaceSettings" | "accou
 /** The host's export preview reader, or undefined when the host offers no preview (#2498). */
 export function useExportPreview(): LoadExportPreview | undefined {
   return useContext(HostPanelsContext).exportPreview;
+}
+
+/** The host's sharing control on the draft under review; nothing without one. */
+export function HostReviewShare(context: ReviewShareContext) {
+  return useContext(HostPanelsContext).reviewShare?.(context) ?? null;
 }

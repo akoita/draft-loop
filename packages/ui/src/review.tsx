@@ -1433,6 +1433,7 @@ export function ReviewWorkspace({
       <DraftVersionActions
         artifact={state.artifact}
         runId={state.runId}
+        current
         {...(draftEditable && draftEdits.unsaved ? { unsavedText: draftEdits.text } : {})}
       />
     );

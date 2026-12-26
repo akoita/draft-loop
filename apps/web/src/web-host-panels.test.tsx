@@ -17,6 +17,7 @@ describe("the web's host panels", () => {
       "Reading the candidate&#x27;s consents",
     );
     expect(panels.startDialog).toBeDefined();
+    expect(panels.reviewShare).toBeDefined();
     expect(panels.evidenceAfter?.({ revision: 0 })).toBeDefined();
   });
 
@@ -25,6 +26,7 @@ describe("the web's host panels", () => {
 
     expect(panels.evidenceBefore).toBeUndefined();
     expect(panels.startDialog).toBeUndefined();
+    expect(panels.reviewShare).toBeUndefined();
     expect(panels.evidenceAfter?.({ revision: 0 })).toBeDefined();
   });
 
