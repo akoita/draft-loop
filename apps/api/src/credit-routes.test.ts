@@ -409,7 +409,7 @@ describe("GET /v1/workspaces/:workspaceId/runs/estimate", () => {
       body: {
         // Standard on both sides: base 1, three rounds span two blocks.
         credits: 2,
-        estimateVersion: 2,
+        estimateVersion: 3,
         basis: { base: 1, premium: false, highReasoning: false, roundBlocks: 2 },
         maxRounds: 3,
         authorTier: "standard",
@@ -466,6 +466,26 @@ describe("GET /v1/workspaces/:workspaceId/runs/estimate", () => {
       authorTier: "premium",
       plan: { allowed: false, code: "model_tier_not_in_plan", role: "author", tier: "premium" },
     });
+  });
+
+  it("prices the pair the start will name, as the start reserves it (#4136)", async () => {
+    const server = await api();
+    const estimate = "/v1/workspaces/r1/runs/estimate";
+    const critic = "balanced-openai-critic@1";
+
+    const included = await get(
+      server,
+      `${estimate}?author=economy-anthropic-author@6&critic=${critic}`,
+    );
+    const chosen = await get(
+      server,
+      `${estimate}?author=economy-anthropic-author@6:xhigh&critic=${critic}`,
+    );
+
+    // Three rounds span two blocks: base 1, then base 2.
+    expect(included.body).toMatchObject({ credits: 2, authorTier: "economy" });
+    expect(chosen.body).toMatchObject({ credits: 4, basis: { highReasoning: true } });
+    expect((await get(server, `${estimate}?author=not a reference`)).status).toBe(400);
   });
 
   it("names the role and tier of the workspace's own models the plan lacks", async () => {
@@ -569,7 +589,7 @@ describe("GET /v1/workspaces/:workspaceId/runs/estimate", () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
       credits: 2,
-      estimateVersion: 2,
+      estimateVersion: 3,
       basis: { base: 1, premium: false, highReasoning: false, roundBlocks: 2 },
       maxRounds: 3,
       authorTier: "standard",

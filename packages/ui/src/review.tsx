@@ -2684,6 +2684,7 @@ export function ReviewWorkspace({
         {...(modelPairChoice === undefined ? {} : { modelChoice: modelPairChoice(false) })}
         applicationId={startApplicationId}
         turnsAutopilotOn={turnsAutopilotOn}
+        modelProfiles={startModelProfiles}
         {...(applyModelPreset === undefined ? {} : { applyModelPreset })}
       />
     );

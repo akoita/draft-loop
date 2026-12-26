@@ -2913,6 +2913,8 @@ export interface ApiOperations {
     };
     readonly query?: {
       readonly applicationId?: string;
+      readonly author?: string;
+      readonly critic?: string;
     };
     readonly response: ApiSchemas["RunEstimate"];
   };

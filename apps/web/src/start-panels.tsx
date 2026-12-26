@@ -31,6 +31,7 @@ export function StartPanel({
   applicationId,
   setBlockedReason,
   applyModelPreset,
+  modelProfiles,
 }: StartPanelProps) {
   const workspaceId = useRecordId();
   const [pair, setPair] = useState<ModelPair | undefined>(undefined);
@@ -130,6 +131,7 @@ export function StartPanel({
         client={client}
         workspaceId={workspaceId}
         applicationId={applicationId ?? undefined}
+        pair={modelProfiles}
         modelsKey={pair === undefined ? "" : `${pair.author.model}|${pair.critic.model}`}
         refresh={0}
         onBlocked={setRunsReason}

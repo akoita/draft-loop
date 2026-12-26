@@ -1,6 +1,7 @@
 import { createContext, type ReactNode, useContext } from "react";
 import type { CoverLetterKitCapabilities } from "./cover-letter-kit-capabilities.js";
 import type { LoadExportPreview } from "./export-preview.js";
+import type { StartModelProfiles } from "./start-confirmation.js";
 
 /**
  * Panels a host adds to the shared screens. Every slot is optional and renders nothing when the
@@ -97,6 +98,8 @@ export interface HomeEvidenceContext {
 export interface StartDialogContext {
   readonly applicationId: string | null;
   readonly setBlockedReason: (reason: string | null) => void;
+  /** The exact pair the start will name, so the host prices that pair (#4136). */
+  readonly modelProfiles?: StartModelProfiles | undefined;
   /**
    * Applies a model preset to the workspace from inside the dialog, as Settings would (#2864), so
    * the dialog's model lines follow. Absent when the screens cannot change models here.

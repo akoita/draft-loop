@@ -309,10 +309,11 @@ cannot spend past a fixed budget.
   `modelProfiles`, else the workspace's models (`resolveRunCreditTiers`).
 - **Estimate.** `estimateRunCredits` prices the run at the workspace's round
   limit.
-- **Rule v2.** 1 credit per block of two rounds, doubled when a model is
-  premium or a named profile runs at `high`, `xhigh` or `max`.
-- **Versioned.** Each reservation records the rule version that priced it, so a
-  v1 run keeps its price.
+- **Rule v3.** 1 credit per block of two rounds, doubled when a model is
+  premium or a named pair chooses `high`, `xhigh` or `max`. A level that one of
+  the model's own profiles runs at by default is included.
+- **Versioned.** Each reservation records the rule version that priced it, so an
+  earlier run keeps its price.
 
 ### Reserving credits
 
@@ -364,6 +365,8 @@ A job for a run with no reservation, as in owner-token mode, does nothing.
   - It prices with `priceRun` (`run-pricing.ts`), the same function as the
     gate, so the number shown is the number reserved.
   - `?applicationId=` prices an application's own pair.
+  - `?author=id@version&critic=id@version` prices the pair a start will name,
+    with `:level` after a version for a chosen reasoning level.
   - It refuses nothing and works in both modes. An unknown tier answers 422
     `model_tier_unknown`.
   - In sign-in mode it also returns `plan`, meaning whether the plan allows the

@@ -199,6 +199,14 @@ describe("run estimate", () => {
         { path: { workspaceId: "record-a" }, query: { applicationId: "app-1" } },
       ],
     ]);
+    await readEstimate(client, "record-a", undefined, {
+      author: { id: "writer", version: 6, effort: "high" },
+      critic: { id: "critic", version: 1 },
+    });
+    expect(calls[1]).toEqual([
+      "GET /v1/workspaces/{workspaceId}/runs/estimate",
+      { path: { workspaceId: "record-a" }, query: { author: "writer@6:high", critic: "critic@1" } },
+    ]);
     const unknown = await readEstimate(
       clientAnswering(() => refusal(422, "model_tier_unknown")),
       "record-a",

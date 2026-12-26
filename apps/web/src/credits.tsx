@@ -7,6 +7,7 @@ import {
   balanceLine,
   type CreditPackOffer,
   type CreditsState,
+  type EstimatePair,
   type EstimateState,
   estimateLine,
   estimateNotes,
@@ -181,6 +182,8 @@ export interface RunEstimateProps {
   readonly client: ApiClient;
   readonly workspaceId: string;
   readonly applicationId: string | undefined;
+  /** The pair the start will name, priced as it will be charged. */
+  readonly pair?: EstimatePair | undefined;
   /** The workspace's models; a change reads the estimate again. */
   readonly modelsKey: string;
   /** Changes when the balance may have changed, such as after a run starts. */
@@ -191,19 +194,20 @@ export interface RunEstimateProps {
 
 /** Reads the credits the next run would use; read again when the workspace or application changes. */
 export function RunEstimateLine(props: RunEstimateProps) {
-  const { client, workspaceId, applicationId, modelsKey, refresh, onBlocked } = props;
+  const { client, workspaceId, applicationId, pair, modelsKey, refresh, onBlocked } = props;
+  const pairKey = JSON.stringify([pair?.author, pair?.critic]);
   const [state, setState] = useState<EstimateState>({ kind: "loading" });
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: modelsKey and refresh re-read the estimate
+  // biome-ignore lint/correctness/useExhaustiveDependencies: modelsKey, pairKey and refresh re-read the estimate
   useEffect(() => {
     let current = true;
-    void readEstimate(client, workspaceId, applicationId).then((next) => {
+    void readEstimate(client, workspaceId, applicationId, pair).then((next) => {
       if (current) setState(next);
     });
     return () => {
       current = false;
     };
-  }, [client, workspaceId, applicationId, modelsKey, refresh]);
+  }, [client, workspaceId, applicationId, modelsKey, pairKey, refresh]);
 
   const blocked = state.kind === "ready" ? runsUsedUp(state.estimate) : undefined;
   useEffect(() => {
