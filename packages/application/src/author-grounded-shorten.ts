@@ -58,8 +58,19 @@ function holdsWord(text: string): boolean {
   return wordCharacter.test(text);
 }
 
-/** The punctuation that joined two kept parts, from the text that stood between them. */
-function separatorOf(gap: string): string {
+/** A kept part that can open a sentence: "Senior", "2024", not "and". */
+const opensSentence = /^["'“‘«([]*\s*[\p{Lu}\p{N}]/u;
+/** A sentence end, with any closing quote or bracket, right before the next kept part. */
+const sentenceEnd = /([.!?…])["'”’»)\]]*\s+$/u;
+
+/**
+ * The punctuation that joined two kept parts, from the text that stood between them. When a cut
+ * claim ended its sentence, the kept part before it now does, so the sentence end stays and not
+ * the comma that led to the claim (#4168).
+ */
+function separatorOf(gap: string, next: string): string {
+  const ending = sentenceEnd.exec(gap)?.[1];
+  if (ending !== undefined && opensSentence.test(next)) return `${ending} `;
   const leading = /^[^\p{L}\p{N}]*/u.exec(gap)?.[0] ?? "";
   if (/\S/u.test(leading)) return /\s$/u.test(leading) ? leading : `${leading} `;
   const trailing = /[^\p{L}\p{N}]*$/u.exec(gap)?.[0] ?? "";
@@ -115,7 +126,9 @@ export function shortenedInPlace(
     const before = kept[at - 1];
     if (before !== undefined) {
       const gap = block.text.slice(before.end, span.start);
-      text += keepsGap(before.end, span.start, before.start, span.end) ? gap : separatorOf(gap);
+      text += keepsGap(before.end, span.start, before.start, span.end)
+        ? gap
+        : separatorOf(gap, block.text.slice(span.start, span.end));
     }
     text += block.text.slice(span.start, span.end);
   }
