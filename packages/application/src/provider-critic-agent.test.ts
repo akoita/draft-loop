@@ -669,42 +669,30 @@ describe("omission check over every chunk (critic v10, #2046)", () => {
     });
   });
 
-  it("carries what the earlier slices billed when the guard refuses a later call", async () => {
-    const bill = (calls: number) => ({
-      usage: {
-        inputTokens: 100 * calls,
-        outputTokens: 10 * calls,
-        totalTokens: 110 * calls,
-        cachedInputTokens: 5 * calls,
-      },
-      cost: { estimatedUsd: 0.1 * calls },
-    });
-    for (const [refused, billedCalls] of [
-      [2, 1],
-      [3, 2],
+  it("carries what the calls in flight billed when the guard refuses one", async () => {
+    // The two slices and the critique are sent together, in this order (#4131): whichever is
+    // refused, the other two finish and what they billed reaches the error.
+    for (const [refused, inputTokens, estimatedUsd] of [
+      [1, 1100, 0.6],
+      [2, 1100, 0.6],
+      [3, 200, 0.2],
     ] as const) {
       const requests: ModelRequest<JsonObject>[] = [];
       const error = await slicedCritic(requests, (call) => call === refused)
         .execute({ ...critique(1), retrievedEvidence: many, applicationPlan: plan } as never)
         .catch((caught: unknown) => caught);
       expect(error).toBeInstanceOf(CallCostBudgetError);
-      expect(requests).toHaveLength(refused);
-      const billed = (error as { billed?: { cost: { estimatedUsd: number } } }).billed;
-      expect(billed).toMatchObject({ usage: bill(billedCalls).usage });
-      expect(billed?.cost.estimatedUsd).toBeCloseTo(bill(billedCalls).cost.estimatedUsd);
+      expect(requests.map(({ outputName }) => outputName)).toEqual([
+        "omission_check",
+        "omission_check",
+        "draft_critique",
+      ]);
+      const billed = (
+        error as { billed?: { usage: { inputTokens: number }; cost: { estimatedUsd: number } } }
+      ).billed;
+      expect(billed?.usage.inputTokens).toBe(inputTokens);
+      expect(billed?.cost.estimatedUsd).toBeCloseTo(estimatedUsd);
     }
-    // The slices run together (#2233): when the first is refused, the second is already in
-    // flight, and what it billed still reaches the error; the critique is never sent.
-    const requests: ModelRequest<JsonObject>[] = [];
-    const error = await slicedCritic(requests, (call) => call === 1)
-      .execute({ ...critique(1), retrievedEvidence: many, applicationPlan: plan } as never)
-      .catch((caught: unknown) => caught);
-    expect(error).toBeInstanceOf(CallCostBudgetError);
-    expect(requests.map(({ outputName }) => outputName)).toEqual([
-      "omission_check",
-      "omission_check",
-    ]);
-    expect((error as { billed?: unknown }).billed).toMatchObject({ usage: bill(1).usage });
   });
 });
 

@@ -13,11 +13,11 @@ import {
   type ModelResponse,
 } from "@draft-loop/providers";
 
-import { mapWithBoundedConcurrency } from "./bounded-concurrency.js";
 import { guardCallCost } from "./call-cost-guard.js";
 import { withCandidateDirection } from "./candidate-direction.js";
 import * as criticPrompt from "./critic-adjudication.js";
 import { withApplicationPlan } from "./critic-application-plan.js";
+import { criticCallsTogether } from "./critic-calls-together.js";
 import {
   criticCoverageJudgementParts,
   critiqueOutputSchemaFor,
@@ -207,10 +207,10 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
         await deps.createAdapter(deps.criticCompany, deps.criticModel, "critic"),
         remainingCostUsd,
       );
-      // The omission check (#2039) goes first: it is the cheap call, and the guard counts what it
-      // spent before pricing the critique. When the critique is then refused, the error carries
-      // the check's bill so the run's record still counts it. The check carries the critic's own
-      // output budget: a provider adapter refuses a request whose budget differs from the
+      // The omission check (#2039) starts first and the critique runs beside it (#4131): the guard
+      // makes a call that does not fit wait for those in flight. When one is refused, the error
+      // carries the others' bill so the run's record still counts it. The check carries the
+      // critic's own output budget: a provider adapter refuses a request whose budget differs from the
       // selected profile's, which is how the 2026-11-01 r10 run of reference G lost its
       // critique before the check was sent (#2044). A v10 run makes one call per slice of the
       // retrieved evidence (#2046); a refusal mid-way carries what the earlier slices billed.
@@ -279,11 +279,12 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
               ledgerChunks,
             );
       let checked: (readonly OmissionCheckOmission[])[];
+      let response: ModelResponse<JsonObject>;
       try {
-        checked = await mapWithBoundedConcurrency(
+        ({ checked, response } = await criticCallsTogether({
           slices,
-          omissionCheckConcurrency,
-          async (slice) => {
+          sliceConcurrency: omissionCheckConcurrency,
+          checkSlice: async (slice) => {
             const checkResponse = await adapter.execute({
               contextSnapshotId: context.id,
               model: context.modelConfiguration.critic,
@@ -301,13 +302,8 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
             });
             return omissionsTheCvLacks(parseOmissionCheck(checkResponse.output, slice), artifact);
           },
-        );
-      } catch (error) {
-        throw withBill(error);
-      }
-      let response: ModelResponse<JsonObject>;
-      try {
-        response = await adapter.execute(request);
+          critique: () => adapter.execute(request),
+        }));
       } catch (error) {
         throw withBill(error);
       }

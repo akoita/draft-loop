@@ -1190,9 +1190,10 @@ miss stays a warning.
 
 ## How the critic reviews a draft
 
-Each round, the critic model makes two kinds of call: an omission check, then
-the critique. Both return structured findings, never a rewritten CV, and the
-critic execution record sums the tokens and cost of every call.
+Each round, the critic model makes two kinds of call at the same time: an
+omission check and the critique. Both return structured findings, never a
+rewritten CV, and the critic execution record sums the tokens and cost of every
+call.
 
 ```mermaid
 flowchart LR
@@ -1312,10 +1313,11 @@ A blocking omission makes the round revise. One the author does not fix within
 a revision pauses the run as a persisting finding instead of looping. On the
 web, open omission warnings read "supported accomplishments left out".
 
-The check runs before the critique, so a critique the guard then refuses still
-carries the check's cost. Up to four slices run at once. The cost guard reserves
-each call's worst cost while it is in flight, and a slice that does not fit
-waits for the others to bill. A refusal part-way carries what the other slices
+The check and the critique run together (`critic-calls-together.ts`, #4131),
+since neither reads the other's answer. Up to four slices run at once beside the
+critique. The cost guard reserves each call's worst cost while it is in flight,
+and a call that does not fit waits for the others to bill. When one call fails,
+no new one starts, those in flight finish, and the error carries what they
 billed. A run with no candidate chunks skips the check.
 
 ### Critic prompt versions
