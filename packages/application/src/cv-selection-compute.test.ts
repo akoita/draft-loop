@@ -73,7 +73,7 @@ function answering(answers: Readonly<Record<string, Answer>>): GradeCall {
 const base = { ledger, requirements, facts, createdAt: "2026-12-06T10:00:00.000Z" };
 
 describe("computeCvSelection", () => {
-  it("checks the whole list in one call and chooses tiers in the role frame", async () => {
+  it("checks the whole list in two readings and chooses tiers in the role frame", async () => {
     const calls: unknown[] = [];
     const check = answering({ Led: [["r1"]], Ran: [[], ["r2"]] });
     const result = await computeCvSelection({
@@ -83,7 +83,7 @@ describe("computeCvSelection", () => {
         return check(request);
       },
     });
-    expect(calls).toEqual(["accomplishment_job_check"]);
+    expect(calls).toEqual(["accomplishment_job_check", "accomplishment_job_check"]);
     expect(result.selection.uncheckedEntryIds).toEqual([]);
     expect(cvSelectionSchema.safeParse(result.selection).success).toBe(true);
     expect(result.selection.ledger).toEqual({ id: "ledger-1", version: 2 });
@@ -93,7 +93,10 @@ describe("computeCvSelection", () => {
     // The role shows two entries at least, so its second one stays (#4020).
     expect(tiers).toEqual({ lead: "must-include", kube: "should-include" });
     expect(result.selection.roles.map(({ subjectId }) => subjectId)).toEqual(["s1"]);
-    expect(result.billed).toEqual(billed);
+    expect(result.billed).toMatchObject({
+      usage: { inputTokens: 200, outputTokens: 40 },
+      cost: { estimatedUsd: 0.002 },
+    });
   });
 
   it("reads an entry that shares no word with the job (#4102)", async () => {
@@ -117,8 +120,8 @@ describe("computeCvSelection", () => {
     expect(result.selection.uncheckedEntryIds).toEqual(["legacy"]);
     const item = result.selection.items.find(({ entryId }) => entryId === "legacy");
     expect(item).toMatchObject({ tier: "cut", answers: [], reason: uncheckedReason });
-    // The entry is asked once more, and both calls are billed.
-    expect(result.billed?.usage.inputTokens).toBe(200);
+    // The entry is asked once more, and all three calls are billed.
+    expect(result.billed?.usage.inputTokens).toBe(300);
   });
 
   it("never sends an entry the candidate keeps for interviews", async () => {
@@ -135,7 +138,7 @@ describe("computeCvSelection", () => {
         return answering({ Led: [[]], Ran: [[]] })(request);
       },
     });
-    expect(texts).toHaveLength(2);
+    expect(new Set(texts).size).toBe(2);
     expect(texts.join(" ")).not.toContain("Settled");
   });
 

@@ -1,5 +1,5 @@
 import type { ContextSnapshot } from "@draft-loop/domain";
-import type { JsonObject, ModelResponse } from "@draft-loop/providers";
+import { addBilledUsage, type JsonObject, type ModelResponse } from "@draft-loop/providers";
 import { runCvSelectionRecordSchema } from "@draft-loop/schemas/run-record";
 import { createMemoryAccomplishmentLedgerStore } from "@draft-loop/storage/accomplishment-ledgers";
 import { fixtureAccomplishmentLedger } from "@draft-loop/storage/accomplishment-ledgers-conformance";
@@ -31,6 +31,11 @@ const billed = {
   usage: { inputTokens: 10, outputTokens: 5, totalTokens: 15 },
   cost: { estimatedUsd: 0.002 },
 };
+/** The list is read twice (#4112). */
+const billedTwice = addBilledUsage(
+  billed as unknown as ModelResponse<JsonObject>,
+  billed as unknown as ModelResponse<JsonObject>,
+);
 const supports: GradeCall = async () =>
   ({
     output: { rows: [{ id: "a1", supports: ["r1"], partlySupports: [] }] },
@@ -76,9 +81,9 @@ describe("run CV selection", () => {
       calls += 1;
       return supports(request);
     };
-    expect(await hook?.select("run-1", call)).toEqual(billed);
+    expect(await hook?.select("run-1", call)).toEqual(billedTwice);
     expect(await hook?.select("run-1", call)).toBeUndefined();
-    expect(calls).toBe(1);
+    expect(calls).toBe(2);
     expect(events).toHaveLength(1);
     expect(events[0]?.eventType).toBe(cvSelectionEventType);
     expect(events[0]?.payload).toMatchObject({
@@ -231,7 +236,7 @@ describe("run CV selection", () => {
     const { deps, events } = await setup(5);
     // A creation time the record refuses makes the choice fail once the grading is paid for.
     const hook = runCvSelectionHook({ ...deps, now: () => "not a time" }, true);
-    expect(await hook?.select("run-1", supports)).toEqual(billed);
+    expect(await hook?.select("run-1", supports)).toEqual(billedTwice);
     expect(events[0]?.payload).toEqual({
       status: "none",
       reason: "failed",
@@ -256,7 +261,7 @@ describe("run CV selection", () => {
       },
       true,
     );
-    expect(await hook?.select("run-1", supports)).toEqual(billed);
+    expect(await hook?.select("run-1", supports)).toEqual(billedTwice);
     expect(waits).toEqual([10, 20]);
     expect(events[0]?.payload).toMatchObject({ status: "selected" });
   });
@@ -285,7 +290,7 @@ describe("run CV selection", () => {
       return supports(...args);
     };
     await hook?.select("run-1", graded);
-    expect(grades).toBe(1);
+    expect(grades).toBe(2);
     expect(events).toHaveLength(1);
   });
 });

@@ -97,10 +97,13 @@ paid measure decides.
 
 1. The critic model reads every entry the CV may use against every requirement
    of the job (#4102). Each call holds 72 entries and all the requirements, and
-   answers one row per entry with the requirements it meets, fully or in part. The
-   calls are billed on the plan review
+   answers one row per entry with the requirements it meets, fully or in part.
+   Each group is read twice at the same time, because one reading varies between
+   runs (#4112). A requirement is met when one reading says so and the other
+   agrees at least in part. Any other mention counts in part. The calls are billed on the plan review
    (`packages/application/src/cv-selection-entry-check.ts`).
-2. Entries with no single answer are asked once more, in one call. An entry still
+2. Entries that neither reading answered are asked once more, in one call. An
+   entry with one reading keeps it. An entry still
    unread is recorded in `uncheckedEntryIds`, and its reason says it was not
    checked. An entry with no answers that is not listed there was read and judged
    to meet nothing.

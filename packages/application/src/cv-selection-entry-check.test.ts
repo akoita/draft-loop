@@ -5,7 +5,7 @@ import {
   checkEntriesAgainstJob,
   entriesPerCheckCall,
   entryCheckMap,
-  maximumEntryCheckCalls,
+  maximumEntryCheckGroups,
 } from "./cv-selection-entry-check.js";
 import type { GradeCall } from "./run-requirement-evidence-grade.js";
 
@@ -31,7 +31,7 @@ const respond = (rows: readonly unknown[]) =>
 const none = ({ id }: Asked) => ({ id, supports: [], partlySupports: [] });
 
 describe("checking every accomplishment against the whole job (#4102)", () => {
-  it("reads every entry once, with every requirement, over as many calls as needed", async () => {
+  it("reads every entry twice, with every requirement, over as many calls as needed", async () => {
     const read: string[] = [];
     const call: GradeCall = async ({ input }) => {
       expect(input.requirements).toHaveLength(2);
@@ -40,13 +40,58 @@ describe("checking every accomplishment against the whole job (#4102)", () => {
     };
     const all = entries(entriesPerCheckCall * 2 + 5);
     const result = await checkEntriesAgainstJob({ entries: all, requirements, call });
-    expect(read).toEqual(all.map(({ text }) => text));
+    expect(read.toSorted()).toEqual(all.flatMap(({ text }) => [text, text]).toSorted());
     expect(result.checked.size).toBe(all.length);
-    expect(result.billed?.usage.inputTokens).toBe(300);
+    expect(result.billed?.usage.inputTokens).toBe(600);
+  });
+
+  it("combines two readings that differ (#4112)", async () => {
+    const both = [...requirements, { id: "requirement-agents", text: "Agents" }];
+    const readings = [
+      { id: "a1", supports: ["r1", "r2"], partlySupports: ["r3"] },
+      { id: "a1", supports: ["r1"], partlySupports: ["r3"] },
+      { id: "a1", supports: ["r3"], partlySupports: ["r1"] },
+      { id: "a1", supports: [], partlySupports: [] },
+    ];
+    const check = async (first: number, second: number) => {
+      const left = [readings[first], readings[second]];
+      const { checked } = await checkEntriesAgainstJob({
+        entries: entries(1),
+        requirements: both,
+        call: async () => respond([left.shift()]),
+      });
+      return Object.fromEntries(checked.get("entry-0") ?? []);
+    };
+    // One reading alone counts in part; a full one the other backs in part stays full.
+    expect(await check(0, 1)).toEqual({
+      "requirement-search": "supports",
+      "requirement-safety": "partly-supports",
+      "requirement-agents": "partly-supports",
+    });
+    expect(await check(1, 2)).toEqual({
+      "requirement-search": "supports",
+      "requirement-agents": "supports",
+    });
+    expect(await check(3, 3)).toEqual({});
+  });
+
+  it("keeps the one reading it has when the other fails", async () => {
+    let calls = 0;
+    const { checked } = await checkEntriesAgainstJob({
+      entries: entries(1),
+      requirements,
+      call: async () => {
+        calls += 1;
+        if (calls === 1) throw new Error("provider down");
+        return respond([{ id: "a1", supports: ["r1"], partlySupports: [] }]);
+      },
+    });
+    expect([...(checked.get("entry-0") ?? [])]).toEqual([["requirement-search", "supports"]]);
+    expect(calls).toBe(2);
   });
 
   it("has room for the largest list a ledger may hold", () => {
-    expect(entriesPerCheckCall * maximumEntryCheckCalls).toBeGreaterThanOrEqual(1_000);
+    expect(entriesPerCheckCall * maximumEntryCheckGroups).toBeGreaterThanOrEqual(1_000);
   });
 
   it("maps the answers back to ids and keeps the weaker of two readings", async () => {
@@ -77,7 +122,7 @@ describe("checking every accomplishment against the whole job (#4102)", () => {
         asked.push(askedIn(input).map(({ text }) => text));
         const [first, second, third] = askedIn(input);
         return respond(
-          asked.length === 1
+          asked.length <= 2
             ? [
                 none(first as Asked),
                 none(second as Asked),
@@ -88,8 +133,8 @@ describe("checking every accomplishment against the whole job (#4102)", () => {
         );
       },
     });
-    expect(asked[1]).toEqual(["Did task 1", "Did task 2", "Did task 3"]);
-    expect(asked).toHaveLength(2);
+    expect(asked[2]).toEqual(["Did task 1", "Did task 2", "Did task 3"]);
+    expect(asked).toHaveLength(3);
     expect([...checked.keys()]).toEqual(["entry-0", "entry-1"]);
   });
 
@@ -105,7 +150,7 @@ describe("checking every accomplishment against the whole job (#4102)", () => {
       call: failing,
     });
     expect(result).toEqual({ checked: new Map() });
-    expect(calls).toBe(1);
+    expect(calls).toBe(2);
     const controller = new AbortController();
     controller.abort();
     await expect(
