@@ -338,6 +338,8 @@ export interface ApiOptions {
   readonly speechModelRoot?: string;
   /** The models the deployment's local endpoint serves (ADR 0011, D5); none when unset. */
   readonly localModels?: readonly string[];
+  /** Offers the presets on testing-only models, for a test environment (#4117); off when unset. */
+  readonly testingModels?: boolean;
   /** Speech for the live career interview (#2361); unset, the live route is not served. */
   readonly liveSpeech?: LiveInterviewSpeech;
   /** Each member's live voice use shared by every instance; without it, instance memory. */
@@ -840,10 +842,10 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
         ledgers: application.accomplishmentLedgers,
       });
     }
-    registerModelCatalogRoutes(
-      app,
-      options.localModels === undefined ? {} : { localModels: options.localModels },
-    );
+    registerModelCatalogRoutes(app, {
+      ...(options.localModels === undefined ? {} : { localModels: options.localModels }),
+      ...(options.testingModels === undefined ? {} : { testingModels: options.testingModels }),
+    });
     registerApplicationLifecycleRoutes(app, {
       service: application.service,
       workspaceRoot: application.workspaceRoot,

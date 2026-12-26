@@ -112,6 +112,16 @@ describe("ApplicationModelPairChoice", () => {
     expect(html).toContain("The model pair could not be saved.");
   });
 
+  it("names an own pair the host no longer offers and warns about its models (#4117)", () => {
+    const html = renderToStaticMarkup(<ApplicationModelPairChoice {...props} pair={economy} />);
+    expect(html).not.toContain('value="economy"');
+    expect(html).toContain("Now: Preset Economy");
+    expect(html).toContain("Claude Haiku 5.5 and GPT-6 Luna are for testing only.");
+    expect(
+      renderToStaticMarkup(<ApplicationModelPairChoice {...props} pair={standard} />),
+    ).not.toContain("for testing only");
+  });
+
   it("holds every choice while disabled, without the saving line", () => {
     const html = renderToStaticMarkup(<ApplicationModelPairChoice {...props} disabled />);
     const radios = html.match(/<input[^>]*type="radio"[^>]*>/gu) ?? [];

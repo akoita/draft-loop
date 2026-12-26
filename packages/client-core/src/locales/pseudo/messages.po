@@ -16,6 +16,10 @@ msgid " — not met"
 msgstr ""
 
 #: packages/ui/src/model-profile-picker.tsx
+msgid " — testing only"
+msgstr ""
+
+#: packages/ui/src/model-profile-picker.tsx
 msgid " — unsupported with current route"
 msgstr ""
 
@@ -882,6 +886,14 @@ msgstr ""
 
 #: packages/ui/src/career-interview-model.ts
 msgid "{first} and {second}"
+msgstr ""
+
+#: packages/ui/src/testing-model-warning.tsx
+msgid "{first} and {second} are for testing only. They often leave out important experience, so do not send a CV made with them. Choose a preset for a CV you will send."
+msgstr ""
+
+#: packages/ui/src/testing-model-warning.tsx
+msgid "{first} is for testing only. It often leaves out important experience, so do not send a CV made with it. Choose a preset for a CV you will send."
 msgstr ""
 
 #: packages/ui/src/career-interview-model.ts
@@ -7597,6 +7609,11 @@ msgstr ""
 msgid "Now using reviewed version {0}."
 msgstr ""
 
+#. placeholder {0}: applicationPairLabel(pair)
+#: packages/ui/src/application-model-pair.tsx
+msgid "Now: {0}"
+msgstr ""
+
 #: packages/ui/src/career-interview-panel.tsx
 #: packages/ui/src/profile.tsx
 #: packages/ui/src/review.tsx
@@ -11161,6 +11178,10 @@ msgstr ""
 #. placeholder {0}: right.facts.label
 #: packages/ui/src/run-comparison.tsx
 msgid "Swap sides: show {0} on the left"
+msgstr ""
+
+#: apps/web/src/plan-preset-choice.tsx
+msgid "Switch to a preset for a CV you will send"
 msgstr ""
 
 #: packages/ui/src/simple-path-taken-out.tsx

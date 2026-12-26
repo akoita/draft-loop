@@ -14,6 +14,7 @@ interface Catalog {
     readonly version: number;
     readonly company: string;
     readonly model: string;
+    readonly testingOnly: boolean;
     readonly roles: readonly string[];
     readonly defaultEffort: string;
     readonly effortLevels: readonly string[];
@@ -29,10 +30,14 @@ interface Catalog {
 
 let app: FastifyInstance;
 
-async function readCatalog(localModels?: readonly string[]): Promise<Catalog> {
+async function readCatalog(
+  localModels?: readonly string[],
+  testingModels?: boolean,
+): Promise<Catalog> {
   app = await buildApi({
     ownerToken,
     ...(localModels === undefined ? {} : { localModels }),
+    ...(testingModels === undefined ? {} : { testingModels }),
     application: {
       service: {} as never,
       workspaceRoot: (workspaceId) => `/tenants/owner/workspaces/${workspaceId}`,
@@ -77,7 +82,6 @@ describe("hosted model catalog", () => {
     const served = new Map(catalog.models.map((model) => [`${model.id}@${model.version}`, model]));
 
     expect(catalog.presets.map(({ id }) => id)).toEqual([
-      "economy",
       "balanced",
       "standard",
       "balanced-anthropic",
@@ -92,6 +96,20 @@ describe("hosted model catalog", () => {
       // Only the Anthropic-only presets keep one company on both sides.
       if (!preset.id.endsWith("-anthropic")) expect(author?.company).not.toBe(critic?.company);
     }
+  });
+
+  it("keeps testing-only models for a custom pair and offers their preset only when told to (#4117)", async () => {
+    const testingModels = (catalog: Catalog) =>
+      catalog.models.filter(({ testingOnly }) => testingOnly).map(({ model }) => model);
+    const live = await readCatalog();
+    expect(testingModels(live)).toEqual(["claude-haiku-5-5", "gpt-6-luna"]);
+    expect(live.presets.map(({ id }) => id)).not.toContain("economy");
+    await app.close();
+
+    const testing = await readCatalog(undefined, true);
+    expect(testingModels(testing)).toEqual(testingModels(live));
+    expect(testing.presets.map(({ id }) => id)).toContain("economy");
+    expect(testing.defaultPresetId).toBe("balanced");
   });
 
   it("defaults to the balanced preset, with Claude Sonnet as the author", async () => {

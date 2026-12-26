@@ -1992,13 +1992,13 @@ describe("desktop workspace setup", () => {
     expect(workspaceSetupBlocker({ ...named, name: "  " }, { status: "idle" })).toBe(
       "Name the workspace before creating it.",
     );
-    // The form starts on the economy pair, so it can be created as-is.
+    // The form starts on the balanced pair, so it can be created as-is.
     expect(workspaceSetupBlocker(initialWorkspaceSetupDraft, { status: "idle" })).toBeNull();
     expect(initialWorkspaceSetupDraft).toMatchObject({
       authorCompany: "anthropic",
-      authorModel: "claude-haiku-5-5",
+      authorModel: "claude-sonnet-5-5",
       criticCompany: "openai",
-      criticModel: "gpt-6-luna",
+      criticModel: "gpt-6.1-terra",
     });
     expect(
       workspaceSetupBlocker(

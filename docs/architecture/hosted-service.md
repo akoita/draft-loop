@@ -543,6 +543,11 @@ of them through a revision round
   Claude Sonnet 5.5 as the author and GPT-6.1 Terra as the critic. The CLI keeps
   the cheaper Economy pair as its default. The Anthropic-only presets use a
   different Claude model on each side, so they need no override.
+- **Testing-only models.** Claude Haiku 5.5 and GPT-6 Luna check the workflow
+  but leave too much out of a CV. The catalog marks them `testingOnly`. They stay
+  selectable as a custom pair, where the screens warn about them. The Economy
+  preset, which uses both, is listed only with `DRAFT_LOOP_TESTING_MODELS=on` on
+  the API. No default pair ever uses them.
 - **Autopilot** is on for a new hosted workspace unless the request turns it
   off. A run then revises through the critic's blocking findings up to its
   round limit.

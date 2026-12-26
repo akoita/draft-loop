@@ -11,6 +11,7 @@ import {
   type ModelPair,
   type PlanPresetChoice,
   planPresetChoice,
+  testingPairReplacement,
 } from "./plan-preset-model.js";
 import { useRecordId } from "./record-context.js";
 
@@ -34,8 +35,10 @@ export function StartPanel({
   const workspaceId = useRecordId();
   const [pair, setPair] = useState<ModelPair | undefined>(undefined);
   const [catalog, setCatalog] = useState<ApiSchemas["ModelCatalog"]["models"]>([]);
+  const [offeredPresets, setOfferedPresets] = useState<ApiSchemas["ModelCatalog"]["presets"]>([]);
   const [reads, setReads] = useState(0);
   const [planChoice, setPlanChoice] = useState<PlanPresetChoice | undefined>(undefined);
+  const [replacement, setReplacement] = useState<PlanPresetChoice | undefined>(undefined);
   const [applying, setApplying] = useState(false);
   const [applyProblem, setApplyProblem] = useState<string | null>(null);
 
@@ -57,6 +60,7 @@ export function StartPanel({
         if (!current) return;
         const models = modelCatalog?.models ?? [];
         setCatalog(models);
+        setOfferedPresets(modelCatalog?.presets ?? []);
         setPair(applicationRunPair(workspace, application?.modelProfiles, models));
       },
       // Anthropic and OpenAI name the providers until the pair is read.
@@ -72,20 +76,21 @@ export function StartPanel({
   useEffect(() => {
     if (pair === undefined) return;
     let current = true;
+    const choose = (tiers: readonly string[] | undefined) => {
+      if (!current) return;
+      setPlanChoice(planPresetChoice(pair, catalog, tiers));
+      setReplacement(
+        testingPairReplacement(pair, { models: catalog, presets: offeredPresets }, tiers),
+      );
+    };
     client.call("GET /v1/organisation/credits", {}).then(
-      (credits) => {
-        if (current) {
-          setPlanChoice(planPresetChoice(pair, catalog, credits.entitlements.modelTiers));
-        }
-      },
-      () => {
-        if (current) setPlanChoice(undefined);
-      },
+      (credits) => choose(credits.entitlements.modelTiers),
+      () => choose(undefined),
     );
     return () => {
       current = false;
     };
-  }, [client, pair, catalog]);
+  }, [client, pair, catalog, offeredPresets]);
 
   const consent = useConsents(client, "provider-transmission", pair);
   const consentReason = transmissionBlockedReason(consent.consents, consent.providers);
@@ -97,6 +102,9 @@ export function StartPanel({
   useEffect(() => {
     setBlockedReason(reason);
   }, [reason, setBlockedReason]);
+
+  // A pair the plan refuses must change; a testing-only pair may stay, so it only gets the offer.
+  const presetChoice = planChoice ?? replacement;
 
   const apply =
     applyModelPreset === undefined
@@ -126,9 +134,10 @@ export function StartPanel({
         refresh={0}
         onBlocked={setRunsReason}
       />
-      {planChoice === undefined ? null : (
+      {presetChoice === undefined ? null : (
         <PlanPresetChoiceView
-          choice={planChoice}
+          choice={presetChoice}
+          suggested={planChoice === undefined}
           busy={applying}
           problem={applyProblem}
           onApply={apply}

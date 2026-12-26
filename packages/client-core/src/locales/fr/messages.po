@@ -10,6 +10,10 @@ msgid " — not met"
 msgstr " — non respecté"
 
 #: packages/ui/src/model-profile-picker.tsx
+msgid " — testing only"
+msgstr " — pour les tests seulement"
+
+#: packages/ui/src/model-profile-picker.tsx
 msgid " — unsupported with current route"
 msgstr " — non pris en charge par la route actuelle"
 
@@ -877,6 +881,14 @@ msgstr "{fileName} dépasse la taille acceptée par ce service."
 #: packages/ui/src/career-interview-model.ts
 msgid "{first} and {second}"
 msgstr "{first} et {second}"
+
+#: packages/ui/src/testing-model-warning.tsx
+msgid "{first} and {second} are for testing only. They often leave out important experience, so do not send a CV made with them. Choose a preset for a CV you will send."
+msgstr "{first} et {second} sont réservés aux tests. Ils oublient souvent des expériences importantes : n’envoyez pas un CV rédigé avec eux. Choisissez un préréglage pour un CV que vous enverrez."
+
+#: packages/ui/src/testing-model-warning.tsx
+msgid "{first} is for testing only. It often leaves out important experience, so do not send a CV made with it. Choose a preset for a CV you will send."
+msgstr "{first} est réservé aux tests. Il oublie souvent des expériences importantes : n’envoyez pas un CV rédigé avec lui. Choisissez un préréglage pour un CV que vous enverrez."
 
 #: packages/ui/src/career-interview-model.ts
 msgid "{first}, {second} and {third}"
@@ -7592,6 +7604,11 @@ msgstr "Actuellement"
 msgid "Now using reviewed version {0}."
 msgstr "Version relue {0} utilisée."
 
+#. placeholder {0}: applicationPairLabel(pair)
+#: packages/ui/src/application-model-pair.tsx
+msgid "Now: {0}"
+msgstr "Actuellement : {0}"
+
 #: packages/ui/src/career-interview-panel.tsx
 #: packages/ui/src/profile.tsx
 #: packages/ui/src/review.tsx
@@ -11157,6 +11174,10 @@ msgstr "Inverser les côtés"
 #: packages/ui/src/run-comparison.tsx
 msgid "Swap sides: show {0} on the left"
 msgstr "Inverser les côtés : afficher {0} à gauche"
+
+#: apps/web/src/plan-preset-choice.tsx
+msgid "Switch to a preset for a CV you will send"
+msgstr "Passer à un préréglage pour un CV que vous enverrez"
 
 #: packages/ui/src/simple-path-taken-out.tsx
 msgid "Taken out of your CV"

@@ -77,6 +77,7 @@ const catalog: ApiSchemas["ModelCatalog"] = {
       tier: "economy",
       roles: ["author"],
       qualityStatus: "unvalidated",
+      testingOnly: false,
       defaultEffort: "low",
       effortLevels: ["low", "medium", "high", "xhigh", "max"],
       pricing: {
@@ -95,6 +96,7 @@ const catalog: ApiSchemas["ModelCatalog"] = {
       tier: "standard",
       roles: ["critic"],
       qualityStatus: "unvalidated",
+      testingOnly: false,
       defaultEffort: "low",
       effortLevels: ["low", "medium", "high", "xhigh", "max"],
       pricing: {
@@ -106,7 +108,15 @@ const catalog: ApiSchemas["ModelCatalog"] = {
       },
     },
   ],
-  presets: [],
+  presets: [
+    {
+      id: "balanced",
+      label: "Balanced",
+      tier: "standard",
+      author: { id: "economy-anthropic-author", version: 6 },
+      critic: { id: "balanced-openai-critic", version: 1 },
+    },
+  ],
   defaultPresetId: "balanced",
   localModels: ["qwen3:32b"],
 };
@@ -797,6 +807,7 @@ describe("the shared screens' commands over HTTP", () => {
           { id: "economy-anthropic-author", version: 1, supported: true },
           { id: "standard-openai-critic", version: 2, supported: true },
         ],
+        presetIds: ["balanced"],
       },
     });
     expect(independence).toMatchObject({ ok: true, value: { lineagesDistinct: true } });

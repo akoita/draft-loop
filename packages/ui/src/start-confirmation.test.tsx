@@ -319,6 +319,31 @@ describe("start confirmation dialog", () => {
     expect(html).not.toContain(">Settings<");
   });
 
+  it("warns about a testing-only pair above the models, without blocking Start (#4117)", () => {
+    const preflight = liveState().providerTransmissionPreflight;
+    const summary = startConfirmationSummary(
+      liveState({
+        providerTransmissionPreflight: {
+          ...preflight,
+          author: { ...preflight.author, model: "claude-haiku-5-5" },
+          critic: { ...preflight.critic, model: "gpt-6-luna" },
+        },
+      }),
+      { action: start },
+    );
+    const html = renderToStaticMarkup(
+      <StartConfirmation
+        summary={summary}
+        dialogRef={createRef<HTMLDivElement>()}
+        onStart={() => undefined}
+        onCancel={() => undefined}
+      />,
+    );
+
+    expect(html).toContain("Claude Haiku 5.5 and GPT-6 Luna are for testing only.");
+    expect(html).toContain(">Start</button>");
+  });
+
   it("shows the local writer warning as a note that does not block Start", () => {
     const summary = {
       ...startConfirmationSummary(liveState(), { action: start }),

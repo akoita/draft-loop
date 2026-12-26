@@ -12,10 +12,9 @@ import {
 } from "./workspace-setup.js";
 
 describe("first-run workspace setup", () => {
-  it("offers the Anthropic author presets without the development ones", () => {
+  it("offers the Anthropic author presets without the testing-only ones", () => {
     const presets = workspaceSetupPresets();
     expect(presets.map(({ id }) => id)).toEqual([
-      "economy",
       "balanced",
       "standard",
       "balanced-anthropic",
@@ -40,7 +39,7 @@ describe("first-run workspace setup", () => {
     expect(advanced).toContain("<summary>Advanced options</summary>");
     expect(advanced).toContain('<option value="2" selected="">2 rounds</option>');
     expect(advanced).toContain('checked="" value="balanced"');
-    expect(advanced).toContain("<strong>Economy</strong>");
+    expect(advanced).not.toContain("<strong>Economy</strong>");
     expect(advanced).toContain("<strong>Standard</strong>");
     expect(advanced).toContain("Runs use fixtures and call no model.");
     expect(advanced).toContain('aria-pressed="false">Turn demo mode on</button>');
@@ -75,12 +74,12 @@ describe("first-run workspace setup", () => {
     activateScreenLocale("en");
     const presets = workspaceSetupPresets();
     const balanced = presets.find(({ id }) => id === "balanced");
-    const economy = presets.find(({ id }) => id === "economy");
+    const standard = presets.find(({ id }) => id === "standard");
     expect(
       workspaceSetupAdvancedNote({ maxRounds: 2, preset: balanced, fixtureMode: false }),
     ).toBeNull();
-    expect(workspaceSetupAdvancedNote({ maxRounds: 3, preset: economy, fixtureMode: true })).toBe(
-      "Economy · 3 rounds · Demo mode on",
+    expect(workspaceSetupAdvancedNote({ maxRounds: 3, preset: standard, fixtureMode: true })).toBe(
+      "Standard · 3 rounds · Demo mode on",
     );
   });
 });
@@ -90,9 +89,9 @@ describe("presets a plan allows (#2864)", () => {
 
   it("keeps only presets whose two models are in the plan's tiers", () => {
     const economy = presetsWithinTiers(presets, ["economy"]);
-    expect(economy.length).toBeGreaterThan(0);
     expect(economy.every(({ tiers }) => tiers?.every((tier) => tier === "economy"))).toBe(true);
-    expect(economy.some(({ id }) => id === "balanced")).toBe(false);
+    // An economy-only plan keeps the Balanced pair (#4117).
+    expect(economy.map(({ id }) => id)).toEqual(["balanced"]);
   });
 
   it("keeps every preset when the plan's tiers are unknown", () => {
@@ -100,10 +99,10 @@ describe("presets a plan allows (#2864)", () => {
   });
 
   it("selects the first allowed preset when the default is not offered", () => {
-    const economy = presetsWithinTiers(presets, ["economy"]);
+    const others = presets.filter(({ id }) => id !== "balanced");
     const html = renderToStaticMarkup(
-      <WorkspaceSetupScreen presets={economy} busy={false} problem={null} onCreate={() => {}} />,
+      <WorkspaceSetupScreen presets={others} busy={false} problem={null} onCreate={() => {}} />,
     );
-    expect(html).toContain(`checked="" value="${economy[0]?.id}"`);
+    expect(html).toContain(`checked="" value="${others[0]?.id}"`);
   });
 });

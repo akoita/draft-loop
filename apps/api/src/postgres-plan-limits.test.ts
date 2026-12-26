@@ -218,8 +218,8 @@ describe.runIf(connectionString !== undefined)(
       expect(first.status).toBe(201);
       // A record created without models starts on a pair the plan's tiers allow (#2864).
       expect(first.body).toMatchObject({
-        author: { company: "anthropic", model: "claude-haiku-5-5" },
-        critic: { company: "openai", model: "gpt-6-luna" },
+        author: { company: "anthropic", model: "claude-sonnet-5-5" },
+        critic: { company: "openai", model: "gpt-6.1-terra" },
       });
       expect((await createRecord("org-small", "r2")).status).toBe(201);
 

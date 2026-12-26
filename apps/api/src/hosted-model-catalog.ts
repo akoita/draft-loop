@@ -1,5 +1,6 @@
 import {
   getModelProfilePreset,
+  isTestingOnlyPreset,
   listModelProfileCatalog,
   listModelProfilePresets,
   type ModelProfileCatalogEntry,
@@ -29,13 +30,19 @@ export interface HostedModelCatalog {
   readonly defaultPresetId: ModelProfilePresetId;
 }
 
-/** The catalog's profiles the gateway serves, and the presets whose author and critic both are. */
-export function hostedModelCatalog(): HostedModelCatalog {
+/**
+ * The catalog's profiles the gateway serves, and the presets whose author and critic both are. A
+ * preset on a testing-only model is left out unless the deployment offers them (#4117); its models
+ * stay listed for a custom pair.
+ */
+export function hostedModelCatalog(testingModels = false): HostedModelCatalog {
   const models = listModelProfileCatalog().filter((entry) => servedByGateway(entry.profile));
   const served = new Set(models.map(({ profile }) => `${profile.id}@${profile.version}`));
   const presets = listModelProfilePresets().filter(
     ({ author, critic }) =>
-      served.has(`${author.id}@${author.version}`) && served.has(`${critic.id}@${critic.version}`),
+      served.has(`${author.id}@${author.version}`) &&
+      served.has(`${critic.id}@${critic.version}`) &&
+      (testingModels || !isTestingOnlyPreset({ author, critic })),
   );
   return { models, presets, defaultPresetId: hostedDefaultPresetId };
 }
@@ -54,7 +61,8 @@ export interface HostedModelPair {
 /**
  * The preset a new workspace starts on: the hosted default, or, when a plan's model tiers leave it
  * out, the first served preset with an Anthropic author and an OpenAI critic both inside them
- * (#2864). Without tiers, or when none fits, the hosted default.
+ * (#2864). Without tiers, or when none fits, the hosted default. Never a testing-only model, even
+ * where the deployment offers its presets (#4117).
  */
 export function hostedDefaultPresetFor(tiers: readonly string[] | undefined): ModelProfilePresetId {
   if (tiers === undefined) return hostedDefaultPresetId;

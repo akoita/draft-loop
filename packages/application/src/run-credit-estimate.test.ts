@@ -146,7 +146,7 @@ describe("resolveRunCreditTiers", () => {
   it("reads the tiers of a preset's exact pair", () => {
     for (const [presetId, expected] of [
       ["economy", ["economy", "economy"]],
-      ["balanced", ["economy", "standard"]],
+      ["balanced", ["economy", "economy"]],
       ["standard", ["standard", "standard"]],
     ] as const) {
       const preset = getModelProfilePreset(presetId);
@@ -185,7 +185,7 @@ describe("resolveRunCreditTiers", () => {
     expect(result).toEqual({
       status: "known",
       authorTier: "economy",
-      criticTier: "standard",
+      criticTier: "economy",
       authorEffort: "xhigh",
       criticEffort: "low",
     });

@@ -16,6 +16,10 @@ msgid " — not met"
 msgstr " — not met"
 
 #: packages/ui/src/model-profile-picker.tsx
+msgid " — testing only"
+msgstr " — testing only"
+
+#: packages/ui/src/model-profile-picker.tsx
 msgid " — unsupported with current route"
 msgstr " — unsupported with current route"
 
@@ -883,6 +887,14 @@ msgstr "{fileName} is larger than this service accepts."
 #: packages/ui/src/career-interview-model.ts
 msgid "{first} and {second}"
 msgstr "{first} and {second}"
+
+#: packages/ui/src/testing-model-warning.tsx
+msgid "{first} and {second} are for testing only. They often leave out important experience, so do not send a CV made with them. Choose a preset for a CV you will send."
+msgstr "{first} and {second} are for testing only. They often leave out important experience, so do not send a CV made with them. Choose a preset for a CV you will send."
+
+#: packages/ui/src/testing-model-warning.tsx
+msgid "{first} is for testing only. It often leaves out important experience, so do not send a CV made with it. Choose a preset for a CV you will send."
+msgstr "{first} is for testing only. It often leaves out important experience, so do not send a CV made with it. Choose a preset for a CV you will send."
 
 #: packages/ui/src/career-interview-model.ts
 msgid "{first}, {second} and {third}"
@@ -7598,6 +7610,11 @@ msgstr "Now"
 msgid "Now using reviewed version {0}."
 msgstr "Now using reviewed version {0}."
 
+#. placeholder {0}: applicationPairLabel(pair)
+#: packages/ui/src/application-model-pair.tsx
+msgid "Now: {0}"
+msgstr "Now: {0}"
+
 #: packages/ui/src/career-interview-panel.tsx
 #: packages/ui/src/profile.tsx
 #: packages/ui/src/review.tsx
@@ -11163,6 +11180,10 @@ msgstr "Swap sides"
 #: packages/ui/src/run-comparison.tsx
 msgid "Swap sides: show {0} on the left"
 msgstr "Swap sides: show {0} on the left"
+
+#: apps/web/src/plan-preset-choice.tsx
+msgid "Switch to a preset for a CV you will send"
+msgstr "Switch to a preset for a CV you will send"
 
 #: packages/ui/src/simple-path-taken-out.tsx
 msgid "Taken out of your CV"

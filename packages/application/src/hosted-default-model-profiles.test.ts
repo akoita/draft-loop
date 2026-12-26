@@ -30,7 +30,19 @@ describe("hosted runs without named profiles", () => {
     expect(resolved?.author.modelId).toBe("claude-haiku-5-5");
   });
 
-  it("leave a pair no preset covers without profiles", () => {
+  it("bind each side of a custom pair to its own model's profile (#4117)", () => {
+    expect(
+      presetProfileReferencesFor({
+        author: { company: "anthropic", model: "claude-sonnet-5-5" },
+        critic: economyModels.critic,
+      }),
+    ).toEqual({
+      author: getModelProfilePreset("balanced").author,
+      critic: getModelProfilePreset("economy").critic,
+    });
+  });
+
+  it("leave a model no preset holds without profiles", () => {
     expect(
       presetProfileReferencesFor({
         author: { company: "anthropic", model: "claude-unknown" },

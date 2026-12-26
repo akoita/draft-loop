@@ -11,6 +11,7 @@ import {
   workspaceModelsForProfileReferences,
 } from "./model-profile-picker-state.js";
 import { isDevelopmentPreset } from "./model-profile-presentation.js";
+import { testingModelWarning } from "./testing-model-warning.js";
 
 const economyPreset = modelProfilePresets.find((preset) => preset.id === "economy");
 if (economyPreset === undefined) throw new Error("The economy preset must be registered.");
@@ -30,6 +31,8 @@ function supportState(supported: boolean): ModelProfileSupportState {
     result: {
       ...apiKeySupport,
       profiles: apiKeySupport.profiles.map((profile) => ({ ...profile, supported })),
+      // A test environment, which offers every preset.
+      presetIds: modelProfilePresets.map(({ id }) => id),
     },
   };
 }
@@ -220,6 +223,39 @@ describe("desktop model profile picker rendering", () => {
 
     expect(html).toMatch(/checked="" value="economy"/);
     expect(html).not.toContain("legacy path");
+  });
+});
+
+describe("testing-only models on the live service (#4117)", () => {
+  const live: ModelProfileSupportState = {
+    status: "ready",
+    workspaceId: "workspace-1",
+    generation: 2,
+    result: { ...apiKeySupport, presetIds: ["balanced", "standard"] },
+  };
+
+  it("offers only the host's presets and shows a saved testing pair as a custom one, with a warning", () => {
+    const html = renderPicker(live, economy);
+    expect(html).not.toContain('value="economy"');
+    expect(html).toContain('value="balanced"');
+    expect(html).toMatch(/checked="" value="custom"/);
+    expect(html).toContain("anthropic/claude-haiku-5-5 — economy — testing only");
+    expect(html).toContain("Claude Haiku 5.5 and GPT-6 Luna are for testing only.");
+    expect(html).toMatch(/<button[^>]*type="button">Apply for future runs/);
+  });
+
+  it("names one testing model alone, and says nothing for a pair made for real CVs", () => {
+    expect(testingModelWarning("claude-sonnet-5-5", "gpt-6-luna")).toMatch(
+      /^GPT-6 Luna is for testing only\./u,
+    );
+    expect(testingModelWarning("claude-sonnet-5-5", "gpt-6.1-terra")).toBeNull();
+  });
+
+  it("hides the testing presets until the host has answered", () => {
+    const html = renderPicker({ status: "loading", workspaceId: "workspace-1", generation: 2 });
+    expect(html).not.toContain('value="economy"');
+    expect(html).not.toContain(">Development — ");
+    expect(html).toContain('value="balanced"');
   });
 });
 

@@ -15,6 +15,8 @@ export interface ModelProfileSupportResult {
   readonly workspaceId: string;
   readonly authModes: RunProviderAuthModeConfiguration;
   readonly profiles: readonly ModelProfileRouteSupport[];
+  /** The presets the host offers; without them, all but the testing-only ones (#4117). */
+  readonly presetIds?: readonly string[];
 }
 
 export interface SavedModelProfilesReadInput {
@@ -141,7 +143,7 @@ export function parseModelProfileSupportResult(
   value: unknown,
   expectedWorkspaceId?: string,
 ): ModelProfileSupportResult {
-  const result = exactRecord(value, ["workspaceId", "authModes", "profiles"]);
+  const result = exactRecord(value, ["workspaceId", "authModes", "profiles", "presetIds"]);
   const workspaceId = identifier(result.workspaceId);
   if (expectedWorkspaceId !== undefined && workspaceId !== expectedWorkspaceId)
     return invalidInput();
@@ -165,11 +167,19 @@ export function parseModelProfileSupportResult(
     seen.add(key);
     return { id, version, supported: profile.supported };
   });
+  const { presetIds } = result;
+  if (
+    presetIds !== undefined &&
+    (!Array.isArray(presetIds) || presetIds.length > maximumProfileSupportEntries)
+  ) {
+    return invalidInput();
+  }
 
   return {
     workspaceId,
     authModes: { anthropic: mode(modes.anthropic), openai: mode(modes.openai) },
     profiles,
+    ...(presetIds === undefined ? {} : { presetIds: presetIds.map(identifier) }),
   };
 }
 

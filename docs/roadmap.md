@@ -77,7 +77,7 @@ The current curated choices use three tiers:
 
 | Tier         | Pair                              | Purpose                                      |
 | ------------ | --------------------------------- | -------------------------------------------- |
-| **Economy**  | Claude Haiku 5.5 + GPT-6 Luna     | Lower-cost configuration and workflow checks |
+| **Economy**  | Claude Haiku 5.5 + GPT-6 Luna     | Testing and development only (#4117)         |
 | **Balanced** | Claude Sonnet 5.5 + GPT-6.1 Terra | Middle-cost configuration                    |
 | **Standard** | Claude Opus 5.5 + GPT-6.1 Sol     | Opt-in configuration for more demanding work |
 
@@ -90,6 +90,10 @@ the economy author before Haiku 5.5, is reused as the Balanced author. GPT-6.1
 Terra is the Balanced reviewer at half of GPT-6.1 Sol's price (#1887). Each
 role's reasoning level can be raised or lowered within the levels its model
 allows, and runs record the level they used (milestone 57).
+
+The economy pair is for testing: the hosted service leaves it out of its presets
+and defaults. A person can still pick those models as a custom pair, with a
+warning, and a test environment turns the preset back on.
 
 Validation has two levels, and each claim applies only to the models that
 produced it:

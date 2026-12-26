@@ -268,7 +268,9 @@ export const defaultModelProfileRegistry = createModelProfileRegistry([
     version: 1,
     provider: "openai",
     modelId: "gpt-6.1-terra",
-    tier: "standard",
+    // The tier plans are limited by: a plan that allows only the economy tier runs the Balanced
+    // pair (#4117). A recorded run keeps the tier it was saved with.
+    tier: "economy",
     roles: ["critic"],
     runtime: {
       effort: "low",

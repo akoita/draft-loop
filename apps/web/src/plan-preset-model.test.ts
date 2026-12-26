@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { applicationRunPair, planPresetChoice } from "./plan-preset-model.js";
+import {
+  applicationRunPair,
+  planPresetChoice,
+  testingPairReplacement,
+} from "./plan-preset-model.js";
 
 const catalog = [
   { company: "anthropic", model: "claude-haiku-5-5", tier: "economy" },
@@ -52,5 +56,38 @@ describe("the presets offered when the pair is outside the plan (#2864)", () => 
   it("treats a model the catalog does not know as outside the plan", () => {
     const unknown = { ...standardPair, critic: { company: "openai", model: "gpt-retired" } };
     expect(planPresetChoice(unknown, catalog, ["economy", "standard"])).toBeDefined();
+  });
+});
+
+describe("the presets suggested over a testing-only pair (#4117)", () => {
+  const models = [
+    { company: "anthropic", model: "claude-haiku-5-5", tier: "economy", testingOnly: true },
+    { company: "anthropic", model: "claude-sonnet-5-5", tier: "economy", testingOnly: false },
+    { company: "openai", model: "gpt-6-luna", tier: "economy", testingOnly: true },
+    { company: "openai", model: "gpt-6.1-terra", tier: "economy", testingOnly: false },
+  ];
+  const live = { models, presets: [{ id: "balanced" }] };
+  const testingPair = {
+    author: { company: "anthropic", model: "claude-haiku-5-5" },
+    critic: { company: "openai", model: "gpt-6-luna" },
+  };
+
+  it("suggests the Balanced pair, on an economy-only plan too", () => {
+    for (const tiers of [undefined, ["economy"]]) {
+      const choice = testingPairReplacement(testingPair, live, tiers);
+      expect(choice?.presets.map(({ id }) => id)).toEqual(["balanced"]);
+      expect(choice?.initialId).toBe("balanced");
+    }
+  });
+
+  it("suggests it when only the reviewer is testing-only, and nothing for a sound pair", () => {
+    expect(
+      testingPairReplacement({ ...standardPair, critic: testingPair.critic }, live, undefined),
+    ).toBeDefined();
+    expect(testingPairReplacement(standardPair, live, undefined)).toBeUndefined();
+  });
+
+  it("suggests nothing when the service offers no other preset", () => {
+    expect(testingPairReplacement(testingPair, { models, presets: [] }, undefined)).toBeUndefined();
   });
 });

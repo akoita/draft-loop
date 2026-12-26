@@ -1,6 +1,7 @@
 import type { ModelProfile } from "@draft-loop/domain/model-profile";
 import { allowedModelProfileEfforts, modelProfileEffortSource } from "./model-profile-efforts.js";
 import { defaultModelProfileRegistry } from "./model-profiles.js";
+import { isTestingOnlyModel } from "./testing-only-models.js";
 
 export {
   allowedModelProfileEfforts,
@@ -9,6 +10,7 @@ export {
   choosableModelProfileEfforts,
   isChoosableModelProfileEffort,
 } from "./model-profile-efforts.js";
+export { isTestingOnlyModel } from "./testing-only-models.js";
 
 export interface ModelProfileCatalogPricing {
   readonly inputUsdPerMillion: number;
@@ -415,6 +417,21 @@ function detachedPreset(preset: ModelProfilePreset): ModelProfilePreset {
     author: { ...preset.author },
     critic: { ...preset.critic },
   };
+}
+
+/** Whether a preset's author or critic is a testing-only model. */
+export function isTestingOnlyPreset({
+  author,
+  critic,
+}: Pick<ModelProfilePreset, "author" | "critic">): boolean {
+  return (
+    isTestingOnlyModel(
+      defaultModelProfileRegistry.resolve(author.id, author.version, "author").modelId,
+    ) ||
+    isTestingOnlyModel(
+      defaultModelProfileRegistry.resolve(critic.id, critic.version, "critic").modelId,
+    )
+  );
 }
 
 /** Profiles a person can pick for a custom pair although no preset uses them. */

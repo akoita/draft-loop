@@ -11,10 +11,13 @@ import {
   modelProfilePresetReferences,
   modelProfilePresets,
   modelProfileReferencesEqual,
+  offeredModelProfilePresets,
   withModelProfileLevels,
+  workspaceModelsForProfileReferences,
 } from "./model-profile-picker-state.js";
 import { modelDisplayName, presetDisplayName } from "./model-profile-presentation.js";
 import { SetupOption } from "./setup-option.js";
+import { TestingModelWarning } from "./testing-model-warning.js";
 
 /** The choice that keeps the workspace's pair for the application. */
 export const workspacePairValue = "workspace";
@@ -112,6 +115,10 @@ export function ApplicationModelPairChoice({
 }: ApplicationModelPairChoiceProps) {
   const checked = applicationPairValue(pair);
   const locked = saving || disabled;
+  const own = pair === null ? null : workspaceModelsForProfileReferences(pair);
+  // A pair no card names, such as a preset the host no longer offers, is named in words.
+  const unlisted =
+    pair !== null && !offeredModelProfilePresets(support).some(({ id }) => id === checked);
   const showEverything = useShowEverything();
   const choice = (
     <>
@@ -145,6 +152,11 @@ export function ApplicationModelPairChoice({
           const chosen = applicationPairForValue(value);
           if (chosen !== undefined) onChoose(chosen);
         }}
+      />
+      {unlisted ? <p className="subtle">{t`Now: ${applicationPairLabel(pair)}`}</p> : null}
+      <TestingModelWarning
+        authorModel={own?.authorModel ?? workspace.author.model}
+        criticModel={own?.criticModel ?? workspace.critic.model}
       />
       {saving ? <p className="flow-status" role="status">{t`Saving the model pair…`}</p> : null}
       {errorMessage === null ? null : (
