@@ -1,5 +1,6 @@
 import type { DraftArtifact } from "@draft-loop/schemas";
 
+import { withEnglishHeadingWords } from "./french-heading-phrases.js";
 import type { RoleFrameEntry } from "./role-frame.js";
 
 /*
@@ -37,13 +38,8 @@ const legalSuffixes = new Set([
 ]);
 
 export function roleWords(text: string): string[] {
-  return (
-    text
-      .normalize("NFKD")
-      .replace(/\p{M}/gu, "")
-      .toLowerCase()
-      .match(/[\p{L}\p{N}]+/gu) ?? []
-  );
+  const plain = text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+  return withEnglishHeadingWords(plain).match(/[\p{L}\p{N}]+/gu) ?? [];
 }
 
 /** The words that name a role: its employer's, else its title's; empty when it has neither. */

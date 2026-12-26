@@ -1,12 +1,15 @@
-import type { AuthorArtifactProposal } from "@draft-loop/schemas";
+import type { AuthorArtifactProposal, DraftArtifact } from "@draft-loop/schemas";
+
+import { withFrenchHeadingPhrases } from "./french-heading-phrases.js";
+import { isDatedHeader } from "./role-header-match.js";
 
 /*
  * Slips the writer or the grounding step can leave on the page, put right by code (#4147).
  *
  * The writer's instructions quote the title "Core areas", so a CV in another language could keep
  * that English heading, which the candidate cannot edit. The career profile is often in English,
- * so a French CV could copy its dates as they stand. And a line cut down to its supported claims,
- * or stopped early by the writer, could end on a comma.
+ * so a French CV could copy its dates, or the set phrases of a job heading, as they stand. And a
+ * line cut down to its supported claims, or stopped early by the writer, could end on a comma.
  */
 
 const coreAreasTitles: Readonly<Record<string, string>> = {
@@ -67,25 +70,52 @@ const withFrenchDates = (text: string): string =>
         `${start} à ${end.toLowerCase() === "present" ? "présent" : end}`,
     );
 
-/** The proposal with its Core areas title and dates in the document's language and no line left open. */
+/** One line's text in the document's language: its dates, and the set phrases of a job heading. */
+function localisedText(text: string, language: string, heading: boolean): string {
+  if (!language.toLowerCase().startsWith("fr")) return text;
+  return withFrenchDates(heading ? withFrenchHeadingPhrases(text) : text);
+}
+
+/** The draft with the job headings the app wrote from the profile in the document's language. */
+export function withFinishedRoleLines(artifact: DraftArtifact, blockPrefix: string): DraftArtifact {
+  const finished = (text: string) => localisedText(text, artifact.language, true);
+  return {
+    ...artifact,
+    sections: artifact.sections.map((section) => ({
+      ...section,
+      blocks: section.blocks.map((block) =>
+        block.id.startsWith(blockPrefix) ? { ...block, text: finished(block.text) } : block,
+      ),
+    })),
+    claims: artifact.claims.map((claim) =>
+      claim.blockId.startsWith(blockPrefix) ? { ...claim, text: finished(claim.text) } : claim,
+    ),
+  };
+}
+
+/**
+ * The proposal with its Core areas title, dates and job headings in the document's language and
+ * no line left open.
+ */
 export function withFinishedText(
   proposal: AuthorArtifactProposal,
   language: string,
 ): AuthorArtifactProposal {
-  const dated = language.toLowerCase().startsWith("fr") ? withFrenchDates : (text: string) => text;
   return {
     sections: proposal.sections.map((section) => ({
       ...section,
       title: sectionTitle(section.title, section.kind, language),
       blocks: section.blocks.map((block) => {
-        const text = withoutOpenEnd(dated(block.text));
+        const heading = section.kind === "experience" && isDatedHeader(block);
+        const localised = (value: string) => localisedText(value, language, heading);
+        const text = withoutOpenEnd(localised(block.text));
         if (text === "" || text === block.text) return block;
         return {
           ...block,
           text,
           // A claim changes with the words of its line, so it still reads inside it.
           claims: block.claims.map((claim) => {
-            const own = dated(claim.text);
+            const own = localised(claim.text);
             const open = block.text.includes(claim.text) && !text.includes(own);
             return { ...claim, text: open ? withoutOpenEnd(own) : own };
           }),
