@@ -88,6 +88,7 @@ import {
   assessConsensus,
   type FindingDecisionEntry,
   findingDecisionsFromPayloads,
+  settledFindingCheck,
 } from "./consensus-stop.js";
 import {
   continuedBeforeDraft,
@@ -1870,6 +1871,7 @@ export function createOrchestrationEngine(
     artifact: NonNullable<RunSnapshot["artifact"]>,
     context: ContextSnapshot,
     now: string,
+    decisions: readonly FindingDecisionEntry[] = [],
   ) => {
     const currentCritiques = snapshot.executionHistory.filter(
       (execution) =>
@@ -1899,6 +1901,7 @@ export function createOrchestrationEngine(
       budget: snapshot.budget,
       priorScoreHistory: snapshot.scoreHistory,
       ...(latestRevisionTrace === undefined ? {} : { latestRevisionTrace }),
+      isSettledFinding: settledFindingCheck(artifact, snapshot.latestEvaluation, decisions),
       createdAt: now,
     });
   };
@@ -2645,6 +2648,7 @@ export function createOrchestrationEngine(
       [...snapshot.findings, ...critiqueIssues, ...execution.output.findings, ...lostCoverage],
       judgedIds,
     );
+    const decisions = (await options.store.listFindingDecisions?.(snapshot.runId)) ?? [];
     const evaluation = evaluateReadiness(
       snapshot.artifact as DraftArtifact,
       readinessContext(context),
@@ -2652,6 +2656,11 @@ export function createOrchestrationEngine(
         round: snapshot.round,
         priorScoreHistory: snapshot.scoreHistory,
         findings: combined,
+        isSettledFinding: settledFindingCheck(
+          snapshot.artifact as DraftArtifact,
+          evaluationBefore(snapshot),
+          decisions,
+        ),
         maxRounds: snapshot.budget.maxRounds,
         ...(judgedIds.length === 0 ? {} : { coveredRequirementIds: judgedIds }),
       },
@@ -2661,7 +2670,7 @@ export function createOrchestrationEngine(
       runId: snapshot.runId,
       artifact: snapshot.artifact as DraftArtifact,
       findings: combined,
-      decisions: (await options.store.listFindingDecisions?.(snapshot.runId)) ?? [],
+      decisions,
       previousEvaluation: evaluationBefore(snapshot),
       classification: execution.findingClassification,
     });
@@ -3108,7 +3117,13 @@ export function createOrchestrationEngine(
     );
     const edited = numberedAfterPassedOver(edits, snapshot);
     const approvedVersion = edited ?? snapshot.artifact;
-    const readinessDecision = currentReadinessDecision(snapshot, approvedVersion, context, now);
+    const readinessDecision = currentReadinessDecision(
+      snapshot,
+      approvedVersion,
+      context,
+      now,
+      (await options.store.listFindingDecisions?.(runId)) ?? [],
+    );
     if (edited !== null && !readinessDecision.applicationReady && overrideRationale === undefined)
       // The decision judges a version that exists only once approved, so nothing is saved.
       throw new RunTransitionError(

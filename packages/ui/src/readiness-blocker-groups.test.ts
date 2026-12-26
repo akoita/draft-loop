@@ -39,6 +39,16 @@ describe("grouped readiness blockers", () => {
     ).toHaveLength(2);
   });
 
+  it("gives a disputed dimension with a failing score one reason (#4164)", () => {
+    expect(
+      formatReadinessBlockers([
+        { code: "unmet-rubric-threshold", dimension: "accuracy", score: 0.65, threshold: 0.8 },
+        { code: "disputed-dimension", dimension: "accuracy" },
+        { code: "disputed-dimension", dimension: "evidence" },
+      ]),
+    ).toEqual(["Accuracy score 65%; 80% required", "A readiness dimension remains disputed"]);
+  });
+
   it("keeps different checks and dimensions apart, and single blockers as before", () => {
     const blockers: ApprovalReadinessBlocker[] = [
       wordMatch,

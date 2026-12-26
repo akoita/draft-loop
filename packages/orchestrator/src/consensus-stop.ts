@@ -103,6 +103,36 @@ export function blockingFindingIdentities(
   return [...identities].sort();
 }
 
+/** The blocking findings the candidate settled, up to and including this evaluation's round. */
+export function settledIdentities(
+  evaluation: ReadinessEvaluation | null | undefined,
+  decisions: readonly FindingDecisionEntry[],
+): ReadonlySet<string> {
+  const latestDecision = new Map(
+    decisions.map(({ findingId, decision }) => [findingId, decision] as const),
+  );
+  const settled = new Set(evaluation?.settledFindingIdentities ?? []);
+  for (const { identity, findingId } of evaluation?.blockingFindingRefs ?? []) {
+    const decision = latestDecision.get(findingId);
+    if (decision !== undefined && settledDecisions.has(decision)) settled.add(identity);
+    else if (decision === "accepted") settled.delete(identity);
+  }
+  return settled;
+}
+
+/** Whether a finding on this artifact is one the candidate settled (#4164). */
+export function settledFindingCheck(
+  artifact: DraftArtifact,
+  evaluation: ReadinessEvaluation | null | undefined,
+  decisions: readonly FindingDecisionEntry[],
+): (finding: ReadinessFinding) => boolean {
+  const settled = settledIdentities(evaluation, decisions);
+  return (finding) =>
+    settled.has(
+      findingIdentity({ code: finding.code, target: targetOf(artifact, finding) }, artifact),
+    );
+}
+
 /**
  * Decide the consensus stop reason for one critic pass.
  *
@@ -138,15 +168,7 @@ export function assessConsensus(
       : [],
   );
   // Decisions were made on the previous round's findings; carry each settled identity forward.
-  const latestDecision = new Map(
-    (input.decisions ?? []).map(({ findingId, decision }) => [findingId, decision]),
-  );
-  const settled = new Set(previous?.settledFindingIdentities ?? []);
-  for (const { identity, findingId } of previous?.blockingFindingRefs ?? []) {
-    const decision = latestDecision.get(findingId);
-    if (decision !== undefined && settledDecisions.has(decision)) settled.add(identity);
-    else if (decision === "accepted") settled.delete(identity);
-  }
+  const settled = settledIdentities(previous, input.decisions ?? []);
 
   let persisting: readonly string[];
   let resolved: number;

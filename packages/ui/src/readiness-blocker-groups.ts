@@ -25,7 +25,19 @@ export function groupReadinessBlockers(
   blockers: readonly ApprovalReadinessBlocker[],
 ): readonly ReadinessBlockerGroup[] {
   const groups = new Map<string, { blocker: ApprovalReadinessBlocker; count: number }>();
+  // A score below its threshold says more than "disputed" about the same dimension (#4164).
+  const scored = new Set(
+    blockers.flatMap(({ code, dimension }) =>
+      code === "unmet-rubric-threshold" && dimension !== undefined ? [dimension] : [],
+    ),
+  );
   for (const blocker of blockers) {
+    if (
+      blocker.code === "disputed-dimension" &&
+      blocker.dimension !== undefined &&
+      scored.has(blocker.dimension)
+    )
+      continue;
     const key = groupKey(blocker);
     const group = groups.get(key);
     if (group === undefined) groups.set(key, { blocker, count: 1 });
