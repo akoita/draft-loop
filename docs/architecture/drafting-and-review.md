@@ -908,6 +908,20 @@ confined to individual blocks, the draft keeps the blocks that pass:
 - the kept draft is checked again with the same rules, and carries one
   content-free `ungrounded-author-content-dropped` warning with the counts.
 
+Work the source calls unfinished keeps that status (#4165,
+`packages/application/src/author-unfinished-work.ts`). After every draft and
+revision, and after the app's own lines and cuts, each line is compared with the
+passages it cites:
+
+- the piece of work it matches is marked in progress or planned: a short label in
+  the CV's language follows it, such as "(in progress)" or "(en cours)";
+- the passages leave it open, for example because finished work fits the line as
+  well: the draft carries an `unfinished-work-unclear` warning and no label.
+
+A mark counts only as a status, in brackets, after a dash or as what a sentence
+says of its subject. A heading's mark covers the lines under it. A status alone
+on its line speaks of the whole project and labels nothing.
+
 A job header that fails these checks is never just removed, because its lines
 would then stand under the job above
 (`packages/application/src/author-lost-role-headers.ts`, #4083). The first of

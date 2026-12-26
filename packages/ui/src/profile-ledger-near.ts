@@ -1,7 +1,7 @@
+import { lineConcepts } from "@draft-loop/domain/line-concepts";
 import { createContext } from "react";
 import type { LedgerEntryView } from "./accomplishment-ledger-contract.js";
 import type { CanonicalCandidateProfileFactResult } from "./bridge.js";
-import { lineConcepts } from "./line-concepts.js";
 import { ledgerRoleGroups, ledgerYearSpan } from "./profile-ledger-model.js";
 
 /**

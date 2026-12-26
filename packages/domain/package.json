@@ -47,6 +47,10 @@
       "types": "./src/writer-recall-record.ts",
       "import": "./src/writer-recall-record.ts"
     },
+    "./line-concepts": {
+      "types": "./src/line-concepts.ts",
+      "import": "./src/line-concepts.ts"
+    },
     "./fact-usage": {
       "types": "./src/fact-usage.ts",
       "import": "./src/fact-usage.ts"
