@@ -274,7 +274,11 @@ async function suggestFromBriefs(
   const newest = [...briefs].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
   if (newest === undefined) return null;
   const record = await storage.getLatestOpportunityBrief(workspaceId, newest.briefId);
-  const name = suggestedApplicationName(record?.brief.role?.value, record?.brief.employer?.value);
+  const name = suggestedApplicationName(
+    record?.brief.role?.value,
+    record?.brief.employer?.value,
+    record?.brief.location?.value,
+  );
   return name === undefined || name === currentName ? null : name;
 }
 

@@ -548,7 +548,7 @@ pnpm --filter @draft-loop/cli start application rename default "Acme, Staff Engi
   Escape cancels.
 - **Naming nudge.** Until the default application has a chosen name, its page
   and Home card ask for one. When its newest brief names the role or employer,
-  the page offers "Role at Employer" in one click. Keeping the current name
+  the page offers "Employer - Role" in one click. Keeping the current name
   ends the nudge.
 
 ### Archiving and deleting

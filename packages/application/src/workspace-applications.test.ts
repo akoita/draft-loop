@@ -315,7 +315,7 @@ describe("workspace applications", () => {
     expect((await service.listApplications({ root }))[0]).toMatchObject({
       name: "Default application",
       nameChosen: false,
-      suggestedName: "Platform Engineer at Example Systems",
+      suggestedName: "Example Systems - Platform Engineer",
     });
 
     const renamedDefault = await service.renameApplication?.({
