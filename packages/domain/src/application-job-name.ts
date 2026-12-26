@@ -4,7 +4,7 @@ import { applicationNameMaxLength } from "./application.js";
 const contractWord = /^(?:cdi|cdd|permanent|full[- ]?time|temps[- ]plein)$/iu;
 
 /** Gender notes such as H/F, F/M/X or m/w/d. */
-const genderNote = /^[hfmwdxn](?:\s?\/\s?[hfmwdxn]){1,3}$/iu;
+const genderNote = /^[hfmwdxn](?: ?\/ ?[hfmwdxn]){1,3}$/iu;
 
 const flat = (text: string | undefined): string => text?.replace(/\s+/gu, " ").trim() ?? "";
 
@@ -38,14 +38,13 @@ export function roleWithoutContract(role: string, location?: string): string {
       .map((place) => place.trim().toLowerCase())
       .filter((place) => place !== ""),
   );
+  // `flat` leaves single spaces only, so the patterns below need no repeated space.
   const parts = title
-    .replace(/\s*[([]([^()[\]]*)[)\]]/gu, (whole, inside: string) =>
-      inside.split(/\s+[-–—|]\s+/u).every((part) => saysNothingOfTheRole(part, places))
-        ? ""
-        : whole,
+    .replace(/ ?[([]([^()[\]]*)[)\]]/gu, (whole, inside: string) =>
+      inside.split(/ [-–—|] /u).every((part) => saysNothingOfTheRole(part, places)) ? "" : whole,
     )
-    .replace(/\s+[hfmwdxn](?:\/[hfmwdxn]){1,3}(?=$|\s+[-–—|]\s)/giu, "")
-    .split(/(\s+[-–—|]\s+)/u);
+    .replace(/ [hfmwdxn](?:\/[hfmwdxn]){1,3}(?=$| [-–—|]\s)/giu, "")
+    .split(/( [-–—|] )/u);
   // Even entries are the title's parts and odd ones the marks between them.
   let start = 0;
   let end = parts.length - 1;
