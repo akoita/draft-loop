@@ -590,7 +590,7 @@
       },
       "warnings": {
         "coverage-omitted-accomplishment": 3,
-        "dense-bullet-series": 6,
+        "dense-bullet-series": 5,
         "missing-cv-header": 1,
         "uncovered-requirement": 3
       },
@@ -836,7 +836,7 @@
         "uncovered-requirement": 1
       },
       "warnings": {
-        "dense-bullet-series": 6,
+        "dense-bullet-series": 5,
         "missing-cv-header": 1,
         "uncovered-requirement": 3
       },
@@ -888,7 +888,7 @@
         "uncovered-requirement": 1
       },
       "warnings": {
-        "dense-bullet-series": 6,
+        "dense-bullet-series": 5,
         "missing-cv-header": 1,
         "uncovered-requirement": 3
       },

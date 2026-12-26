@@ -363,7 +363,37 @@ function buildArtifact(
     ]);
   }
   const { removedBlocks, shortenedBlocks, omittedRequiredSections } = grounded;
-  const proposal = withFinishedText(grounded.proposal, options.context.language);
+  const artifact = buildArtifactAsWritten({
+    ...options,
+    proposal: withFinishedText(grounded.proposal, options.context.language),
+  });
+  const executionHash = executionDigest(options.executionId);
+  const lostHeaders = [...grounded.lostHeaders].map(([key, text]): LostRoleHeader => {
+    const [sectionIndex, blockIndex] = key.split(":").map(Number);
+    return { text, blockId: blockId(executionHash, sectionIndex ?? 0, blockIndex ?? 0) };
+  });
+  return {
+    artifact,
+    removedBlocks,
+    shortenedBlocks,
+    omittedRequiredSections,
+    replacedHeaders: grounded.replacedHeaders,
+    lostHeaders,
+  };
+}
+
+/**
+ * The canonical artifact of a proposal whose text is kept exactly as it is: only the ids, the
+ * evidence excerpts and the version are added. The caller has settled the content.
+ */
+export function buildArtifactAsWritten(
+  options: Pick<
+    BuildAuthorArtifactOptions,
+    "executionId" | "context" | "retrievedEvidence" | "currentArtifact" | "createdAt"
+  > & { readonly proposal: AuthorArtifactProposal },
+): DraftArtifact {
+  const { proposal } = options;
+  const retrievedEvidence = options.retrievedEvidence ?? [];
   const evidenceByClaim = normalizeEvidence(proposal, options.context, retrievedEvidence);
   const executionHash = executionDigest(options.executionId);
   const claimCount = proposal.sections.reduce(
@@ -394,10 +424,6 @@ function buildArtifact(
     };
   });
 
-  const lostHeaders = [...grounded.lostHeaders].map(([key, text]): LostRoleHeader => {
-    const [sectionIndex, blockIndex] = key.split(":").map(Number);
-    return { text, blockId: blockId(executionHash, sectionIndex ?? 0, blockIndex ?? 0) };
-  });
   const claims: Array<NewArtifactInput["claims"][number]> = [];
   let flattenedClaimIndex = 0;
   for (const [sectionIndex, section] of proposal.sections.entries()) {
@@ -437,18 +463,9 @@ function buildArtifact(
   };
 
   try {
-    const artifact =
-      options.currentArtifact === null || options.currentArtifact === undefined
-        ? createArtifact(input)
-        : createArtifactVersion(options.currentArtifact, input);
-    return {
-      artifact,
-      removedBlocks,
-      shortenedBlocks,
-      omittedRequiredSections,
-      replacedHeaders: grounded.replacedHeaders,
-      lostHeaders,
-    };
+    return options.currentArtifact === null || options.currentArtifact === undefined
+      ? createArtifact(input)
+      : createArtifactVersion(options.currentArtifact, input);
   } catch {
     throw new z.ZodError([
       {
