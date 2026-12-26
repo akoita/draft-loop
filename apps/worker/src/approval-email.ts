@@ -1,7 +1,7 @@
 /**
  * The approval email (#3409, #3429): when a run reaches the approval step, each active member of
- * its organisation who turned the email on gets one message with the round and a link, never the
- * run's material. It is sent once per arrival at approval: on the job that moves the run there.
+ * its organisation who turned the email on gets one message with the round and a link to the run,
+ * never the run's material: no job title, employer or job search name. It is sent once per arrival at approval: on the job that moves the run there.
  * A failure is logged and never reaches the run.
  */
 
@@ -55,16 +55,26 @@ export function reachedApproval(
 }
 
 /**
- * The message: the round and two links, the service and the one that stops the email. Without an
- * unsubscribe link, the second goes to the setting.
+ * The link that opens the run's review. It names the run alone, after `#` so it reaches no server
+ * log. Never add the workspace id: it is made from the job search's name, which can be a person's.
+ */
+export function approvalReviewLink(serviceUrl: string, runId: string): string {
+  return `${serviceUrl.replace(/\/+$/u, "")}/#review=${encodeURIComponent(runId)}`;
+}
+
+/**
+ * The message: the round and two links, the run's review and the one that stops the email. Without
+ * an unsubscribe link, the second goes to the setting.
  */
 export function approvalWaitEmail(input: {
   readonly locale: MailLocale;
   readonly round: number;
+  readonly runId: string;
   readonly serviceUrl: string;
   readonly unsubscribeLink?: string;
 }): Pick<MailMessage, "subject" | "text"> {
   const base = input.serviceUrl.replace(/\/+$/u, "");
+  const review = approvalReviewLink(input.serviceUrl, input.runId);
   const settings = input.unsubscribeLink ?? `${base}/#coding-agents`;
   if (input.locale === "fr") {
     return {
@@ -74,7 +84,7 @@ export function approvalWaitEmail(input: {
         "",
         `Une génération de CV est arrivée à l'étape de validation (tour ${input.round}). Elle attend vos décisions et votre validation.`,
         "",
-        `Ouvrez Redakloop pour la relire : ${base}`,
+        `Ouvrez la relecture : ${review}`,
         "Votre assistant peut aussi vous montrer la relecture et noter vos décisions ; la validation reste à vous.",
         "",
         `Vous recevez ce message parce que vous avez activé ces e-mails. Pour les arrêter : ${settings}`,
@@ -90,7 +100,7 @@ export function approvalWaitEmail(input: {
       "",
       `A CV run reached the approval step (round ${input.round}). It waits for your decisions and your approval.`,
       "",
-      `Open Redakloop to review it: ${base}`,
+      `Open the review: ${review}`,
       "Your assistant can also show you the review and record your decisions; approving stays with you.",
       "",
       `You get this because you turned these emails on. To stop them: ${settings}`,
@@ -103,7 +113,7 @@ export function approvalWaitEmail(input: {
 /** Emails each member who asked; resolves how many messages went out. */
 export async function sendApprovalEmails(
   ports: ApprovalEmailPorts,
-  job: { readonly tenantId: string },
+  job: { readonly tenantId: string; readonly runId: string },
   run: Pick<RunSnapshot, "round">,
 ): Promise<number> {
   let sent = 0;
@@ -115,6 +125,7 @@ export async function sendApprovalEmails(
     const message = approvalWaitEmail({
       locale: recipient.locale,
       round: run.round,
+      runId: job.runId,
       serviceUrl: ports.serviceUrl,
       ...(unsubscribeLink === undefined ? {} : { unsubscribeLink }),
     });

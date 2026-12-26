@@ -4,10 +4,11 @@ import { createCapabilityPort } from "@draft-loop/ui/bridge";
 import { createBridgeReviewPort } from "@draft-loop/ui/native";
 import { startViewForFragment } from "@draft-loop/ui/shared-link";
 import { t } from "@lingui/core/macro";
-import { type ReactNode, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useMemo, useRef, useState } from "react";
 import { describeStartError } from "./credits-model.js";
 import { droppedFile } from "./dropped-file.js";
 import { createHttpBridge } from "./http-bridge.js";
+import { locateReview, reviewLinkMemory } from "./review-link.js";
 import { QuarantineRefusalPanel } from "./screening.js";
 import { quarantineRefusal } from "./screening-model.js";
 
@@ -36,6 +37,14 @@ export function SharedScreens({
   const refusal = shown?.error;
   // A shared link names its page in the fragment, read once when the screens open (#2149).
   const [startView] = useState(() => startViewForFragment(window.location.hash));
+  // The approval email's link names a run, opened once and then forgotten.
+  const [linkedRun] = useState(() => reviewLinkMemory.read());
+  const findStartReview = useCallback(async () => {
+    if (linkedRun === undefined) return undefined;
+    const review = await locateReview(client, [workspaceId], linkedRun);
+    reviewLinkMemory.forget();
+    return review;
+  }, [client, workspaceId, linkedRun]);
   // Read on each load, so a new name never rebuilds the port and reopens the screens.
   const name = useRef(workspaceName);
   name.current = workspaceName;
@@ -71,6 +80,7 @@ export function SharedScreens({
           port={port}
           {...(hostActions === undefined ? {} : { hostActions })}
           {...(startView === undefined ? {} : { startView })}
+          {...(linkedRun === undefined ? {} : { findStartReview })}
         />
       </div>
     </>

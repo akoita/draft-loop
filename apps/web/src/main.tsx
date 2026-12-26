@@ -18,6 +18,7 @@ import {
 } from "./invite-link.js";
 import { NewReleaseWatch } from "./new-release.js";
 import { OidcApp, type ScreenNavigation } from "./oidc-sign-in.js";
+import { reviewLinkMemory, reviewRunFromHash } from "./review-link.js";
 import {
   desktopScreenLanguage,
   initialScreenLocale,
@@ -77,6 +78,12 @@ const waitlistConfirmToken = waitlistConfirmTokenFromHash(location.hash);
 const welcome = welcomeFromHash(location.hash);
 if (linkedInvite !== undefined) keepInviteCode(globalThis.sessionStorage, linkedInvite);
 if (linkedInvite !== undefined || waitlistConfirmToken !== undefined || welcome) {
+  history.replaceState(null, "", `${location.pathname}${location.search}`);
+}
+// The approval email's link names a run; the screens open it once they are there.
+const linkedReview = reviewRunFromHash(location.hash);
+if (linkedReview !== undefined) {
+  reviewLinkMemory.keep(linkedReview);
   history.replaceState(null, "", `${location.pathname}${location.search}`);
 }
 const inviteCode = keptInviteCode(globalThis.sessionStorage);

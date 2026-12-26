@@ -19,11 +19,12 @@ describe("the approval email", () => {
       const message = approvalWaitEmail({
         locale,
         round: 2,
+        runId: "run-1",
         serviceUrl: "https://app.example.test/",
       });
       expect(message.text).toContain("2");
       expect(message.text.match(/https?:\/\/\S+/gu)).toEqual([
-        "https://app.example.test",
+        "https://app.example.test/#review=run-1",
         "https://app.example.test/#coding-agents",
       ]);
     }
@@ -47,7 +48,7 @@ describe("the approval email", () => {
         },
         serviceUrl: "https://app.example.test/",
       },
-      { tenantId: "org-north" },
+      { tenantId: "org-north", runId: "run-1" },
       { round: 1 },
     );
     const link = `https://app.example.test/v1/approval-email/unsubscribe?organisation=org-north&member=member-a&secret=${secret}`;
@@ -79,7 +80,7 @@ describe("the approval email", () => {
         },
         serviceUrl: "https://app.example.test",
       },
-      { tenantId: "org-north" },
+      { tenantId: "org-north", runId: "run-1" },
       { round: 1 },
     );
     expect(count).toBe(2);
@@ -101,7 +102,7 @@ describe("the approval email", () => {
         },
         serviceUrl: "https://app.example.test",
       },
-      { tenantId: "org-north" },
+      { tenantId: "org-north", runId: "run-1" },
       { round: 1 },
     );
     expect([count, calls]).toEqual([0, 0]);
