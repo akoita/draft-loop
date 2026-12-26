@@ -11,9 +11,11 @@ export class CallCostBudgetError extends Error {
   constructor(
     readonly estimatedUsd: number,
     readonly remainingUsd: number,
+    /** What the estimate covers, as the reason names it. */
+    what = "the next call",
   ) {
     super(
-      `maximum cost budget exhausted: the next call could cost up to $${estimatedUsd.toFixed(2)} and $${Math.max(0, remainingUsd).toFixed(2)} remains`,
+      `maximum cost budget exhausted: ${what} could cost up to $${estimatedUsd.toFixed(2)} and $${Math.max(0, remainingUsd).toFixed(2)} remains`,
     );
   }
 }

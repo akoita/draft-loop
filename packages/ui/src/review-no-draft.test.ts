@@ -18,6 +18,12 @@ describe("the review without a draft", () => {
     if (kind === "paused") expect(guidance.detail).toContain("Resume the review");
   });
 
+  it("says a run at its limit cannot continue (#4121)", () => {
+    const { label, detail } = noDraftGuidance("budget-exhausted");
+    expect(label).toBe("No draft: this review reached its limit");
+    expect(detail).toContain("it can't continue");
+  });
+
   it("treats exactly the runs Home calls ended as ended", () => {
     for (const state of ["stopped", "budget-exhausted", "paused", "reviewing", "approved"]) {
       expect(noDraftGuidance(state).kind === "ended").toBe(runEndedBeforeApproval(state));

@@ -189,3 +189,22 @@ describe("selection spend in the plan step (#3787)", () => {
     expect((await planner.review({ ...request(5), plan })).estimatedUsd).toBeCloseTo(0.01);
   });
 });
+
+describe("a limit that cannot reach a first draft (#4121)", () => {
+  it("stops before the selection or any plan call is paid", async () => {
+    const { planner, requests } = plannerWith([aliasedPlan], grading(0.01));
+    const priced = {
+      ...context,
+      modelConfiguration: {
+        ...context.modelConfiguration,
+        critic: { ...context.modelConfiguration.critic, modelId: "gpt-6.1-terra" },
+      },
+    } as unknown as ContextSnapshot;
+
+    await expect(planner.plan({ ...request(0.0001), context: priced })).rejects.toThrow(
+      /a plan and a first draft could cost/u,
+    );
+
+    expect(requests).toEqual([]);
+  });
+});

@@ -14,6 +14,7 @@ import {
   type RunSnapshot,
   type RunState,
   retriesAutomatically,
+  stoppedWithoutDraft,
 } from "@draft-loop/orchestrator";
 import type { RunJob, RunJobHandler } from "@draft-loop/run-queue";
 import { type MemorySample, withMemorySamples } from "./memory-sampler.js";
@@ -197,6 +198,8 @@ export function createRunJobHandler(options: RunJobHandlerOptions): RunJobHandle
     const snapshot = await service.status({ root, runId: job.runId });
     if (snapshot === undefined) return "missing";
     seen(snapshot);
+    // A run that reached its limit before its first draft is over: nothing is left to finish.
+    if (stoppedWithoutDraft(snapshot)) return "settled";
     if (snapshot.state === "budget-exhausted") {
       // An earlier job stopped between the budget stop and the move to approval (#3639). Resuming
       // only finishes that move: no step runs and nothing reaches a provider.

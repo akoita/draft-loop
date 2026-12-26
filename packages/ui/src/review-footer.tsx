@@ -158,7 +158,10 @@ export function footerBlocker(
   if (state.artifact.version <= 0) {
     return {
       kind: "no-artifact",
-      text: t`No draft yet: approval opens once the author produces a valid draft`,
+      text:
+        state.state === "budget-exhausted"
+          ? t`No draft, so there is nothing to approve`
+          : t`No draft yet: approval opens once the author produces a valid draft`,
       tone: "neutral",
     };
   }

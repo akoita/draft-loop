@@ -81,7 +81,9 @@ with you here.
    **Bring back version N**, its last checked version, for free. One that used
    its budget offers **Open it for approval**, even while model calls are
    paused. Without a checked version, **Start a new review** is the main
-   action. **Leave it as it is** is always there, and is saved on the run, so
+   action. A run whose limit cannot pay for a first draft stops before it
+   spends anything, says that it cannot continue and sends no approval
+   email. **Leave it as it is** is always there, and is saved on the run, so
    the choice holds on every device until **Show the choices again**. A revision starts only
    when the run's budget and time limit still cover a round like its earlier ones, so the
    critic can check what the author writes; otherwise the review waits for

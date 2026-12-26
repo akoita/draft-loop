@@ -22,8 +22,8 @@ export type RunCreditAction =
 /**
  * States a run does not leave without the person or an operator. Everything else, such as a pause,
  * a step in flight or a rate limit waiting for its retry, can still continue and keeps its
- * reservation. A `budget-exhausted` snapshot is read the same way, though the orchestrator moves
- * straight on to `awaiting-approval`.
+ * reservation. A run that spent its budget moves on to `awaiting-approval` with its draft, or
+ * stays `budget-exhausted` without one.
  */
 const finalStates: ReadonlySet<RunState> = new Set([
   "awaiting-approval",
