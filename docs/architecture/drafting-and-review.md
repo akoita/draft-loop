@@ -1020,6 +1020,10 @@ cited evidence.
 tool` separates the product, language and descriptor. A sentence opening
   `At <Employer>, <lowercase action> ...` with one capitalized token protects
   that employer name only in that exact structure.
+- **Technical names in French or in the plural.** `API REST` passes from
+  `REST APIs`, `Serveur MCP` from `MCP server` and `WebSockets` from
+  `WebSocket`. The words must be neighbours in one sentence of one cited chunk,
+  and one of them must be an acronym or a mixed-case name.
 - **Whole tokens.** A standalone mixed-case name needs whole-token support:
   `SuperTypeScript` cannot support `TypeScript`.
 

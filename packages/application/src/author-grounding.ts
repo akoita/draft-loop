@@ -16,6 +16,7 @@ import {
 import { supportsInlineStrongMultiwordName } from "./inline-strong-name-grounding.js";
 import { narrowOpeningActionVerbs, withoutOpeningActionVerb } from "./opening-action-verbs.js";
 import { supportsProtectedValueParaphrase } from "./protected-value-equivalence.js";
+import { supportsTechnicalNameForm } from "./technical-name-grounding.js";
 
 const protectedNumberPattern = /(?<![\p{L}\p{N}])\d+(?:[.,]\d+)*(?:%|[kmb])?(?![\p{L}\p{N}])/giu;
 
@@ -134,14 +135,18 @@ export function supportsProtectedValue(evidence: string, protectedValue: string)
   const possessiveNameSupport = supportsPossessiveProtectedName(evidence, protectedValue);
   if (possessiveNameSupport !== undefined) return possessiveNameSupport;
   if (singleTitleCaseNamePattern.test(protectedValue)) {
-    return (source.match(/[\p{L}\p{N}]+/gu) ?? []).some((token) => token === value);
+    return (
+      (source.match(/[\p{L}\p{N}]+/gu) ?? []).some((token) => token === value) ||
+      supportsTechnicalNameForm(evidence, protectedValue)
+    );
   }
   if (/\s/u.test(value)) {
     if (source.replace(/\s+/gu, " ").includes(value.replace(/\s+/gu, " "))) return true;
     return (
       supportsInlineStrongMultiwordName(evidence, protectedValue) ||
       supportsCompositionalMultiwordValue(evidence, protectedValue) ||
-      supportsSpelledOutAcronym(evidence, protectedValue)
+      supportsSpelledOutAcronym(evidence, protectedValue) ||
+      supportsTechnicalNameForm(evidence, protectedValue)
     );
   }
   return source.includes(value) || supportsAcronymOfSourcePhrase(evidence, protectedValue);
