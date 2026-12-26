@@ -18,7 +18,7 @@ import { readRunRequirementEvidence } from "./run-requirement-evidence-read.js";
 import { evidenceModes } from "./workspace-evidence-mode.js";
 
 /** The write side lives with the decision; the local driver reaches both through this module. */
-export { announceRunEvidenceMode } from "./full-source-evidence.js";
+export { announceRunEvidence } from "./full-source-evidence.js";
 
 /**
  * The evidence mode a run actually used, read back from its `run.evidence-mode` audit event, so a

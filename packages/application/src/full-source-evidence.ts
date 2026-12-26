@@ -10,10 +10,11 @@ import type { AuditTrailStoragePort } from "@draft-loop/storage";
 import type { CandidateKnowledgeRetrievalResult } from "./knowledge-base.js";
 import { legacyEvidencePreflightLine } from "./legacy-evidence-migration.js";
 import {
-  type RequirementEvidenceMap,
-  requirementEvidenceMapAuditPayload,
-  requirementEvidenceMapPreflightLine,
-} from "./requirement-evidence-map.js";
+  noRunEvidenceMapRecording,
+  type RunEvidenceMapRecording,
+  type RunEvidenceMapRetrieval,
+  runEvidenceMapRecording,
+} from "./run-evidence-map-recording.js";
 import {
   type RetrievalModeDecision,
   retrievalModePreflightLine,
@@ -132,39 +133,38 @@ export function evidenceModePreflightLine(decision: EvidenceModeDecision): strin
   } (${size})`;
 }
 
-export interface EvidenceModeRetrieval {
+export interface EvidenceModeRetrieval extends RunEvidenceMapRetrieval {
   readonly evidenceModeDecision: () => Promise<EvidenceModeDecision>;
   /** Present only when the workspace retrieval mode is semantic or hybrid. */
   readonly retrievalModeDecision?: () => Promise<RetrievalModeDecision | undefined>;
-  /** The run's requirement-evidence map (#2981); undefined without requirements or full source. */
-  readonly requirementEvidenceMap?: () => Promise<RequirementEvidenceMap | undefined>;
-  /** The map's chunks, so the event records where each candidate came from (#3009). */
-  readonly fullSourceEvidence?: () => Promise<readonly ScoredEvidenceChunk[]>;
 }
 
 /**
  * Show the evidence mode in the transmission preflight and keep it in run history as an audit
  * event. Retrieval mode, the default, adds neither a line nor an event. A semantic or hybrid
  * retrieval mode adds its own line and `run.retrieval-mode` event, whether or not it could be used.
+ * The returned recording builds the requirement-evidence map beside the run's own work.
  */
-export async function announceRunEvidenceMode(
+export async function announceRunEvidence(
   storage: Pick<AuditTrailStoragePort, "appendAuditEvent">,
   retrieval: EvidenceModeRetrieval | undefined,
   workspaceId: string,
   runId: string,
   write: (line: string) => void,
-): Promise<void> {
+): Promise<RunEvidenceMapRecording> {
   if (retrieval === undefined) {
     write(legacyEvidencePreflightLine);
-    return;
+    return noRunEvidenceMapRecording;
   }
   const decision = await retrieval.evidenceModeDecision();
   if (decision.requestedMode === "full-source") {
     await announceEvidenceMode(storage, decision, workspaceId, runId, write);
   }
-  await announceRequirementEvidenceMap(storage, retrieval, workspaceId, runId, write);
+  const recording = runEvidenceMapRecording(storage, retrieval, workspaceId, runId, write);
   const retrievalMode = await retrieval.retrievalModeDecision?.();
-  if (retrievalMode === undefined || retrievalMode.requestedMode === "lexical") return;
+  if (retrievalMode === undefined || retrievalMode.requestedMode === "lexical") {
+    return recording;
+  }
   write(retrievalModePreflightLine(retrievalMode));
   await storage.appendAuditEvent({
     id: `retrieval-mode:${runId}:${randomUUID()}`,
@@ -183,31 +183,7 @@ export async function announceRunEvidenceMode(
     },
     createdAt: new Date().toISOString(),
   });
-}
-
-/** Show and record the requirement-evidence map; content-free, ids and scores only. */
-async function announceRequirementEvidenceMap(
-  storage: Pick<AuditTrailStoragePort, "appendAuditEvent">,
-  retrieval: EvidenceModeRetrieval,
-  workspaceId: string,
-  runId: string,
-  write: (line: string) => void,
-): Promise<void> {
-  const map = await retrieval.requirementEvidenceMap?.();
-  if (map === undefined) return;
-  write(requirementEvidenceMapPreflightLine(map));
-  await storage.appendAuditEvent({
-    id: `requirement-evidence-map:${runId}:${randomUUID()}`,
-    workspaceId,
-    eventType: "run.requirement-evidence-map",
-    entityType: "run",
-    entityId: runId,
-    payload: requirementEvidenceMapAuditPayload(
-      map,
-      (await retrieval.fullSourceEvidence?.()) ?? [],
-    ),
-    createdAt: new Date().toISOString(),
-  });
+  return recording;
 }
 
 async function announceEvidenceMode(

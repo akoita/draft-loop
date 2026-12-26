@@ -124,10 +124,12 @@ export function withRequirementEvidenceMap<Runtime extends RequirementEvidenceMa
   context: Pick<ContextSnapshot, "requirements">,
   options: RunRequirementEvidenceMapOptions,
 ): Runtime & {
-  readonly requirementEvidenceMap: () => Promise<RequirementEvidenceMap | undefined>;
+  readonly requirementEvidenceMap: (
+    signal?: AbortSignal,
+  ) => Promise<RequirementEvidenceMap | undefined>;
 } {
   let map: Promise<RequirementEvidenceMap | undefined> | undefined;
-  const requirementEvidenceMap = () => {
+  const requirementEvidenceMap = (signal?: AbortSignal) => {
     map ??= (async () => {
       const requirements = (context.requirements ?? []).map(({ id, text }) => ({ id, text }));
       if (requirements.length === 0) return undefined;
@@ -145,6 +147,7 @@ export function withRequirementEvidenceMap<Runtime extends RequirementEvidenceMa
         eligible,
         ...(opened.ok ? { embedder: opened.embedder } : { unavailableReason: "no-model" as const }),
         ...(options.relevanceFloor === undefined ? {} : { floor: options.relevanceFloor }),
+        ...(signal === undefined ? {} : { signal }),
       });
       if (!(options.rerank ?? requirementEvidenceRerankEnabled())) return built;
       const encoder = await (options.openCrossEncoder ?? (() => openRunCrossEncoder()))().catch(

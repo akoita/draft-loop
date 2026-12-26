@@ -12,7 +12,7 @@ import type { SourceSensitivityRule } from "@draft-loop/domain/source-sensitivit
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { candidateKnowledgeRuntimeRetrieval } from "./candidate-knowledge-retrieval.js";
 import {
-  announceRunEvidenceMode,
+  announceRunEvidence,
   decideFullSourceEvidence,
   defaultFullSourceBudgetCharacters,
   type EvidenceModeDecision,
@@ -208,7 +208,7 @@ describe("full-source evidence", () => {
 
     const lines: string[] = [];
     const appendAuditEvent = vi.fn(async (input: unknown) => input as never);
-    await announceRunEvidenceMode(
+    await announceRunEvidence(
       { appendAuditEvent },
       runtime,
       "workspace-full-source",
@@ -239,7 +239,7 @@ describe("full-source evidence", () => {
     const { runtime } = retrieval(fixture, "full-source");
     const lines: string[] = [];
     const appendAuditEvent = vi.fn(async (input: unknown) => input as never);
-    await announceRunEvidenceMode({ appendAuditEvent }, runtime, "workspace", "run-2", (line) =>
+    await announceRunEvidence({ appendAuditEvent }, runtime, "workspace", "run-2", (line) =>
       lines.push(line),
     );
     const evidence = await runtime.port.queryEvidence(query);
@@ -263,7 +263,7 @@ describe("full-source evidence", () => {
     });
     const lines: string[] = [];
     const appendAuditEvent = vi.fn();
-    await announceRunEvidenceMode(
+    await announceRunEvidence(
       { appendAuditEvent },
       explicit.runtime,
       "workspace",
@@ -374,7 +374,7 @@ describe("full-source evidence", () => {
   it("shows and records the requirement-evidence map without evidence text", async () => {
     const lines: string[] = [];
     const appendAuditEvent = vi.fn(async (input: unknown) => input as never);
-    await announceRunEvidenceMode(
+    const recording = await announceRunEvidence(
       { appendAuditEvent },
       {
         evidenceModeDecision: async () =>
@@ -393,6 +393,8 @@ describe("full-source evidence", () => {
       "run-4",
       (line) => lines.push(line),
     );
+    expect(lines).toEqual([]);
+    await recording.beside(undefined, async () => ({ state: "awaiting-approval" as const }));
     expect(lines).toEqual([
       "Requirement evidence: 1 of 2 requirements matched by keywords only (no local model is installed)",
     ]);

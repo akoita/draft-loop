@@ -593,7 +593,7 @@ evaluation components until deletion, retention, isolation, provenance and
 quality are validated. On the server their vectors live in pgvector
 ([storage and tenancy](storage-and-tenancy.md)).
 
-**On by default: the requirement-evidence map.** Before the writer starts, a
+**On by default: the requirement-evidence map.** Beside its other work, a
 run maps each job requirement to its best evidence with a local embedding
 model, then keywords. A run over its budget or cost cap adds the map's picks
 instead of shared-word picks. A local cross-encoder can rerank the map. See

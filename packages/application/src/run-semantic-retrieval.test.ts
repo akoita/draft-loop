@@ -15,7 +15,7 @@ import {
 } from "@draft-loop/storage/knowledge-store";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { candidateContactEvidenceQuery } from "./candidate-contact-evidence.js";
-import { announceRunEvidenceMode } from "./full-source-evidence.js";
+import { announceRunEvidence } from "./full-source-evidence.js";
 import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
 import { openRunCandidateRetrieval } from "./run-evidence-retrieval.js";
 import { resetRunEmbedderCacheForTests } from "./run-semantic-retrieval.js";
@@ -259,7 +259,7 @@ describe("run semantic retrieval", () => {
   async function announce(run: Run, id = workspaceId) {
     const lines: string[] = [];
     const appendAuditEvent = vi.fn(async (input: unknown) => input as never);
-    await announceRunEvidenceMode({ appendAuditEvent }, run.runtime, id, "run-1", (line) =>
+    await announceRunEvidence({ appendAuditEvent }, run.runtime, id, "run-1", (line) =>
       lines.push(line),
     );
     return { lines, appendAuditEvent };

@@ -120,7 +120,7 @@ import { agentRecorderDependencies, createRecordedAuthorAgent } from "./run-auth
 import { readRunContext, runRequirementTexts } from "./run-context-read.js";
 import { createRecordedCriticAgent } from "./run-critic-agent.js";
 import { runEngineTail } from "./run-engine-tail.js";
-import { announceRunEvidenceMode, withRunHistoryReaders } from "./run-evidence-mode.js";
+import { announceRunEvidence, withRunHistoryReaders } from "./run-evidence-mode.js";
 import { openRunCandidateRetrieval } from "./run-evidence-retrieval.js";
 import {
   type BeginStartRunOptions,
@@ -135,7 +135,7 @@ import {
   writeRunPreflight,
 } from "./run-model-profiles.js";
 import { modelConfiguration } from "./run-model-selection.js";
-import { outputCoverageAssessments, outputEvents, outputSnapshot } from "./run-output.js";
+import { outputCoverageAssessments, outputEvents, outputSnapshot, printRun } from "./run-output.js";
 import { runSensitivityExclusions } from "./run-sensitivity-exclusions.js";
 import { resolveRunApplication, withWorkspaceApplications } from "./workspace-applications.js";
 import { configureWorkspaceAutopilot } from "./workspace-autopilot.js";
@@ -1546,7 +1546,7 @@ async function createRun(
     await application.bind(storage, config.id, runId);
     const runBudget = budget(config);
     writeRunPreflight(config, io.write, runBudget, inputs.context);
-    await announceRunEvidenceMode(storage, candidateRetrieval, config.id, runId, io.write);
+    const map = await announceRunEvidence(storage, candidateRetrieval, config.id, runId, io.write);
     const runEngine = engine(
       storage,
       config,
@@ -1570,12 +1570,12 @@ async function createRun(
         inputs.context.candidateKnowledgeSelection,
       );
     }
-    const snapshot = advance ? await runEngine.start(request) : await runEngine.begin(request);
-    await saveRunHistory(() => saveTypedHistory(storage, config, snapshot), io);
-    await saveWorkspaceConfig(root, { ...config, latestRunId: runId });
-    outputEvents(await runEngine.events(runId), io);
-    outputSnapshot(snapshot, io);
-    return snapshot;
+    return await map.beside(options.tracer, async () => {
+      const snapshot = await (advance ? runEngine.start(request) : runEngine.begin(request));
+      await saveRunHistory(() => saveTypedHistory(storage, config, snapshot), io);
+      await saveWorkspaceConfig(root, { ...config, latestRunId: runId });
+      return printRun(runEngine, snapshot, io);
+    });
   } finally {
     await storage.close();
   }
@@ -1640,16 +1640,16 @@ export async function resumeRun(
       ...runEngineTail(options, candidateRetrieval, withheld, root, storage, config.id),
     );
     writeRunPreflight(config, io.write, budget(config), context);
-    await announceRunEvidenceMode(storage, candidateRetrieval, config.id, runId, io.write);
-    const snapshot = await runEngine.resume(runId, {
-      context,
-      budget: budget(config),
-      ...(options.signal === undefined ? {} : { signal: options.signal }),
+    const map = await announceRunEvidence(storage, candidateRetrieval, config.id, runId, io.write);
+    return await map.beside(options.tracer, async () => {
+      const snapshot = await runEngine.resume(runId, {
+        context,
+        budget: budget(config),
+        ...(options.signal === undefined ? {} : { signal: options.signal }),
+      });
+      await saveRunHistory(() => saveTypedHistory(storage, config, snapshot), io);
+      return printRun(runEngine, snapshot, io);
     });
-    await saveRunHistory(() => saveTypedHistory(storage, config, snapshot), io);
-    outputEvents(await runEngine.events(runId), io);
-    outputSnapshot(snapshot, io);
-    return snapshot;
   } finally {
     await storage.close();
   }
@@ -1678,9 +1678,7 @@ export async function lifecycleRun(
         ? await approveWithReviewEdits(runEngine, storage, runId, options)
         : await engineLifecycleAction(runEngine, action, runId, options);
     await saveLifecycleDecision(storage, config.id, action, snapshot);
-    outputEvents(await runEngine.events(runId), io);
-    outputSnapshot(snapshot, io);
-    return snapshot;
+    return await printRun(runEngine, snapshot, io);
   } finally {
     await storage.close();
   }

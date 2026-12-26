@@ -95,6 +95,17 @@ export function currentRoundCoverageJudgement(
     .at(-1)?.coverageJudgement;
 }
 
+/** Prints a run's events and its snapshot, and returns the snapshot. */
+export async function printRun(
+  engine: { readonly events: (runId: string) => Promise<readonly RunEvent[]> },
+  snapshot: RunSnapshot,
+  io: ApplicationIo,
+): Promise<RunSnapshot> {
+  outputEvents(await engine.events(snapshot.runId), io);
+  outputSnapshot(snapshot, io);
+  return snapshot;
+}
+
 /** Lists each requirement's coverage assessment; prints nothing when none was recorded. */
 export function outputCoverageAssessments(snapshot: RunSnapshot, io: ApplicationIo): void {
   const judgement = currentRoundCoverageJudgement(snapshot);
