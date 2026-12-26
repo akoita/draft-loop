@@ -3,6 +3,7 @@ import {
   createGithubReader,
   isPackageFile,
   isRepositoryDocument,
+  linkedDocuments,
   maximumRepositoryCharacters,
   screenedRepositoryText,
 } from "./github-repository.js";
@@ -129,6 +130,44 @@ describe("reading a public GitHub repository (#4200)", () => {
       lastCommit: "2026-04-09",
       agentCoAuthored: { commits: 1, of: 3 },
     });
+  });
+
+  it("reads the pages the README links to first, a few of each directory, how-to pages last", async () => {
+    const paths = [
+      "README.md",
+      ...["a", "b", "c", "d", "e", "f"].map((name) => `docs/features/${name}.md`),
+      "docs/reference/api.md",
+      "docs/operations/deploy.md",
+      "docs/aside.md",
+    ];
+    const raw = `https://raw.githubusercontent.com/ada-example/tidemark/${commit}`;
+    const { api } = site();
+    const linked = [paths[8], ...paths.slice(2, 8)].map((path) => `[x](${path}#part)`).join(" ");
+    const { reader } = site({
+      ...Object.fromEntries(paths.map((path) => [`${raw}/${path}`, `The page ${path}.`])),
+      [`${raw}/README.md`]: `# Tidemark ${linked}`,
+      [`${api}/git/trees/${commit}?recursive=1`]: {
+        tree: paths.map((path) => ({ type: "blob", path })),
+      },
+    });
+    const { documents } = await reader.read("ada-example/tidemark");
+    const labels = documents.filter(({ kind }) => kind === "document").map(({ label }) => label);
+    expect(labels.slice(0, 7)).toEqual([
+      "README.md",
+      ...["b", "c", "d", "e"].map((name) => `docs/features/${name}.md`),
+      "docs/reference/api.md",
+      "docs/features/f.md",
+    ]);
+    expect(labels.at(-1)).toBe("docs/operations/deploy.md");
+  });
+
+  it("finds the repository's own pages behind a page's links", () => {
+    const text =
+      "[a](../reference/a%20b.md) [b](c.mdx#x) [c](https://example.test/d.md) [d](/e.md) [e](c.mdx)";
+    expect(linkedDocuments("docs/features/README.md", text)).toEqual([
+      "docs/reference/a b.md",
+      "docs/features/c.mdx",
+    ]);
   });
 
   it("stays within its size limit", async () => {

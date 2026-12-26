@@ -54,13 +54,21 @@ flowchart TD
   requests, and the person's counted commits and dates.
 - It never requests source code, sends no credential and stops at 160,000
   characters.
+- After the README and the index pages, it reads the pages they link to, a few
+  of each directory at a time. Pages on running or planning the project come
+  last. A page nothing links to may not be read.
+- The model reads this in parts of at most 56,000 characters, one call after
+  the other, all under the read's one cost cap. Each call is told what the
+  earlier ones found.
 - It leaves out any passage that looks like a secret or an instruction to a
   model, and counts it.
 
 ### Which facts are kept
 
 - **Exact words.** Each fact names a document and quotes it. Code refuses a
-  fact whose quote, figures or names are not there.
+  fact whose quote or names are not in that document, whose figures are not in
+  the quote, or with a part that shares no word with the quote. A part that
+  goes beyond the quote in similar words can still pass.
 - **The project and the person.** What the project does and what the person
   did are separate facts. Only a pull request the person opened supports the
   second. Commit counts come from GitHub, with no model, and say how many
