@@ -421,6 +421,10 @@ nothing.
   `draft_critique`, and local work by a fixed name, such as
   `coverage-candidates`. The daily digest reports their durations like a
   step's.
+- **Cost forecast.** Before the first paid call, one `run_phase` span named
+  `cost-forecast` carries what the run will probably cost: its first draft
+  and each later round, in dollars, with the forecast's version. The rule is in
+  `packages/application/src/run-cost-forecast.ts`.
 - **Failure reason.** A failed attempt also carries the first diagnostic code
   in `draftloop.failure_reason`, such as `max_tokens`, so an output-limit stop
   is told apart from other invalid responses.

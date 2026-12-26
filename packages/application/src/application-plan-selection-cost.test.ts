@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import { createProviderApplicationPlanner } from "./application-plan-agent.js";
 import { worstCallCostUsd } from "./call-cost-guard.js";
+import type { RunCostForecast } from "./run-cost-forecast.js";
 import type { CvSelectionBill, RunCvSelectionHook } from "./run-cv-selection.js";
 
 // Fictional requirement, evidence and plan only (#3787).
@@ -89,7 +90,11 @@ function selectionHook(bill: CvSelectionBill | undefined): RunCvSelectionHook {
   };
 }
 
-function plannerWith(responses: JsonObject[], bill?: CvSelectionBill) {
+function plannerWith(
+  responses: JsonObject[],
+  bill?: CvSelectionBill,
+  recordCostForecast?: (forecast: RunCostForecast) => void,
+) {
   const requests: ModelRequest<JsonObject>[] = [];
   const planner = createProviderApplicationPlanner({
     promptContext: context,
@@ -112,9 +117,19 @@ function plannerWith(responses: JsonObject[], bill?: CvSelectionBill) {
     critic: { company: "openai", modelId: "c" },
     userError: (message) => new Error(message),
     ...(bill === undefined ? {} : { cvSelection: selectionHook(bill) }),
+    recordCostForecast,
   });
   return { planner, requests };
 }
+
+/** The context with a critic the catalog prices. */
+const priced = {
+  ...context,
+  modelConfiguration: {
+    ...context.modelConfiguration,
+    critic: { ...context.modelConfiguration.critic, modelId: "gpt-6.1-terra" },
+  },
+} as unknown as ContextSnapshot;
 
 const request = (remainingCostUsd?: number) => ({
   executionId: "run-1:plan:plan",
@@ -193,18 +208,34 @@ describe("selection spend in the plan step (#3787)", () => {
 describe("a limit that cannot reach a first draft (#4121)", () => {
   it("stops before the selection or any plan call is paid", async () => {
     const { planner, requests } = plannerWith([aliasedPlan], grading(0.01));
-    const priced = {
-      ...context,
-      modelConfiguration: {
-        ...context.modelConfiguration,
-        critic: { ...context.modelConfiguration.critic, modelId: "gpt-6.1-terra" },
-      },
-    } as unknown as ContextSnapshot;
-
     await expect(planner.plan({ ...request(0.0001), context: priced })).rejects.toThrow(
       /a plan and a first draft could cost/u,
     );
 
     expect(requests).toEqual([]);
+  });
+});
+
+describe("the cost forecast of the plan step (#4138)", () => {
+  it("is recorded once before the first paid call, with or without a limit", async () => {
+    for (const limit of [undefined, 5]) {
+      const forecasts: RunCostForecast[] = [];
+      const callsBefore: number[] = [];
+      const { planner, requests } = plannerWith([aliasedPlan], undefined, (forecast) => {
+        forecasts.push(forecast);
+        callsBefore.push(requests.length);
+      });
+      await planner.plan({ ...request(limit), context: priced });
+      expect(forecasts).toHaveLength(1);
+      expect(forecasts[0]?.firstDraftUsd).toBeGreaterThan(0);
+      expect(callsBefore).toEqual([0]);
+    }
+  });
+
+  it("is left out when a model has no catalog price", async () => {
+    const forecasts: RunCostForecast[] = [];
+    const { planner } = plannerWith([aliasedPlan], undefined, (made) => forecasts.push(made));
+    await planner.plan(request(5));
+    expect(forecasts).toEqual([]);
   });
 });
