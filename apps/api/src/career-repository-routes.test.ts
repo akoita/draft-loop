@@ -1,14 +1,11 @@
 import type { ApplicationService } from "@draft-loop/application";
-import {
-  type CareerRepositoriesService,
-  createCareerRepositories,
-} from "@draft-loop/application/career-repositories";
+import { createCareerRepositories } from "@draft-loop/application/career-repositories";
 import { GithubReadError } from "@draft-loop/ingestion/github-repository";
 import type { FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { buildApi } from "./app.js";
-import { noCareerRepositories } from "./career-repository-routes.js";
+import { type CareerRepositories, noCareerRepositories } from "./career-repository-routes.js";
 
 const ownerToken = "owner-token-for-tests-0123456789abcdef";
 const headers = { authorization: `Bearer ${ownerToken}` };
@@ -16,7 +13,7 @@ const url = "/v1/workspaces/workspace-1/career-repositories";
 
 let app: FastifyInstance;
 
-async function build(careerRepositories?: CareerRepositoriesService): Promise<void> {
+async function build(careerRepositories?: CareerRepositories): Promise<void> {
   app = await buildApi({
     ownerToken,
     application: {
@@ -30,9 +27,12 @@ async function build(careerRepositories?: CareerRepositoriesService): Promise<vo
   });
 }
 
-function repositories(listRepositories: () => Promise<never[]>): CareerRepositoriesService {
+function repositories(
+  listRepositories: () => Promise<never[]>,
+  queued: string[] = [],
+): CareerRepositories {
   const docs = new Map<string, string>();
-  return createCareerRepositories({
+  const service = createCareerRepositories({
     settings: {
       read: async (root) => docs.get(root),
       write: async (root, _name, content) => void docs.set(root, content),
@@ -44,6 +44,11 @@ function repositories(listRepositories: () => Promise<never[]>): CareerRepositor
     }),
     reader: { listRepositories },
   });
+  return {
+    ...service,
+    queueReads: async (workspaceId) => void queued.push(workspaceId),
+    removeFacts: async () => 3,
+  };
 }
 
 afterEach(async () => {
@@ -52,20 +57,33 @@ afterEach(async () => {
 
 describe("career repository routes (#4200)", () => {
   it("lists, switches and refuses what cannot be read", async () => {
-    await build(repositories(async () => []));
+    const queued: string[] = [];
+    await build(repositories(async () => [], queued));
     const listed = await app.inject({ method: "GET", url, headers });
     expect(listed.statusCode).toBe(200);
     expect(listed.json()).toEqual({
       enabled: false,
       logins: ["ada-example"],
       repositories: [
-        { name: "ada-example/tidemark", origin: "evidence", yours: true, enabled: true },
+        { name: "ada-example/tidemark", origin: "evidence", yours: true, enabled: true, facts: [] },
       ],
       maximumEnabled: 10,
       searchedAt: null,
     });
     const put = (payload: object) => app.inject({ method: "PUT", url, headers, payload });
-    expect((await put({ kind: "switch", enabled: true })).json()).toMatchObject({ enabled: true });
+    const post = (path: string, name: string) =>
+      app.inject({ method: "POST", url: `${url}/${path}`, headers, payload: { name } });
+    expect((await post("reads", "ada-example/tidemark")).json().error.code).toBe("reading_off");
+    expect(queued).toEqual([]);
+    expect((await put({ kind: "switch", enabled: true })).json()).toMatchObject({
+      enabled: true,
+      repositories: [{ requestedAt: expect.any(String) }],
+    });
+    expect(queued).toEqual(["workspace-1"]);
+    expect((await post("reads", "ada-example/tidemark")).statusCode).toBe(200);
+    expect(queued).toHaveLength(2);
+    expect((await post("reads", "a/none")).statusCode).toBe(404);
+    expect((await post("facts-removal", "ada-example/tidemark")).statusCode).toBe(200);
     expect((await put({ kind: "repository", name: "a/none", enabled: true })).statusCode).toBe(404);
     expect((await put({ kind: "add", address: "not an address" })).statusCode).toBe(422);
     expect((await put({ kind: "repository", name: "../x", enabled: true })).statusCode).toBe(400);

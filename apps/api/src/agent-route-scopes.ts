@@ -286,6 +286,8 @@ export const humanOnlyRoutes: readonly string[] = [
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/ledger/contradictions",
   // Which of their code repositories Redakloop may read is the candidate's own choice (#4200).
   "POST /v1/workspaces/:workspaceId/career-repositories/search",
+  "POST /v1/workspaces/:workspaceId/career-repositories/reads",
+  "POST /v1/workspaces/:workspaceId/career-repositories/facts-removal",
   // The candidate's own pass to name their projects: it spends their model calls.
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/project-names",
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/project-names/answers",

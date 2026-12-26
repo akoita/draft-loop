@@ -225,6 +225,13 @@ person's choices only.
   it, and `GET` reads the ledger and the build's state. A job with `extend`
   set (the route's `{"extend": true}`) keeps the version's ledger and adds
   what follow-up calls find, as a version that corrects it.
+- **Repository reads.** Career facts from the public repositories a person
+  turned on (#4201, off unless `DRAFT_LOOP_REPOSITORY_FACTS=on`). The job
+  carries the tenant and workspace only; which repositories wait is in the
+  workspace's settings. A read makes at most one model call, capped at
+  US$0.25, and none for a repository without a new commit. Its outcome is
+  saved with the repository, so a failure is shown and never paid for twice
+  ([how it works](../features/repository-facts.md)).
 - **Derivation routes.** `/v1/workspaces/:id/profiles/:profileId/derivation`
   starts (POST), reads (GET) and cancels (DELETE) a derivation. A start needs
   the record's transmission consent in sign-in mode. The profile's own routes

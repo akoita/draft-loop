@@ -15,6 +15,7 @@ import {
   type PinnedUrlFetcherOptions,
   type UrlFetcher,
 } from "@draft-loop/ingestion";
+import { hostedJobPageFetcher } from "@draft-loop/ingestion/hosted-page-fetcher";
 import type { ApplicationJobSource } from "@draft-loop/schemas/application";
 import type { OpportunityBriefVersionRecord } from "@draft-loop/storage";
 import type {
@@ -23,12 +24,10 @@ import type {
 } from "@draft-loop/storage/content-screening";
 import type { FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it, vi } from "vitest";
-
 import { buildApi } from "./app.js";
 import type { BriefExtractions } from "./brief-extraction.js";
 import type { HostedContentScreening } from "./content-screening-service.js";
 import { jobPageRetryDelayMs } from "./job-page-brief.js";
-import { hostedJobPageFetcher } from "./page-fetcher-client.js";
 
 const ownerToken = "owner-token-for-tests-0123456789abcdef";
 const authorization = `Bearer ${ownerToken}`;

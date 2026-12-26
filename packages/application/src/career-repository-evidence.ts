@@ -1,3 +1,4 @@
+import { factUsageKey } from "@draft-loop/domain/fact-usage";
 import type { CareerRepositoryEvidence } from "./career-repositories.js";
 import type { HostedKnowledgeIntake } from "./hosted-knowledge-intake.js";
 import type { ApplicationService } from "./index.js";
@@ -36,8 +37,10 @@ export async function careerRepositoryEvidence(
   }
   const contacts: string[] = [];
   const texts: string[] = [];
+  const facts = new Map<string, string>();
   for (const { profile } of newest.values()) {
     for (const fact of profile.facts) {
+      if (fact.category === "project") facts.set(factUsageKey(fact), fact.value);
       const own = fact.category === "contact" || fact.category === "approved-link";
       (own ? contacts : texts).push(fact.value);
       for (const { quote } of fact.provenance) if (quote !== undefined) texts.push(quote);
@@ -63,5 +66,5 @@ export async function careerRepositoryEvidence(
       if (file !== undefined) texts.push(new TextDecoder().decode(file.bytes));
     }
   }
-  return { contacts, texts: [...new Set(texts)] };
+  return { contacts, texts: [...new Set(texts)], facts };
 }

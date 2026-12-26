@@ -48,6 +48,10 @@ export interface WorkerConfig {
    * use fixtures and call no provider.
    */
   readonly modelRoutes?: WorkerModelRoutes;
+  /** The separate page fetcher public repositories are read through; the worker itself when unset. */
+  readonly pageFetcherUrl?: string;
+  /** Whether queued repository reads are taken (#4201); off by default. */
+  readonly repositoryFacts?: true;
   /** The deployment's endpoint for `local` models; without it a local model's call is refused. */
   readonly localModelEndpoint?: string;
   /** The critic a run switches to after a provider error it cannot wait out (#3131). */
@@ -171,10 +175,29 @@ export function readWorkerConfig(env: NodeJS.ProcessEnv): WorkerConfig {
     ...(localModelEndpoint === undefined ? {} : { localModelEndpoint }),
     ...(criticFallback === undefined ? {} : { criticFallback }),
     ...(claudeRefusalFallback === undefined ? {} : { claudeRefusalFallback }),
+    ...repositoryFactSettings(env),
     ...(readyFile === undefined ? {} : { readyFile }),
     mode: workerMode(env),
     ...workerPoolSizes(env),
   };
+}
+
+/** `DRAFT_LOOP_REPOSITORY_FACTS` and the page fetcher repositories are read through (#4201). */
+function repositoryFactSettings(
+  env: NodeJS.ProcessEnv,
+): Pick<WorkerConfig, "repositoryFacts" | "pageFetcherUrl"> {
+  const value = env.DRAFT_LOOP_REPOSITORY_FACTS ?? "";
+  if (!["", "on", "off"].includes(value)) {
+    throw new WorkerConfigError("DRAFT_LOOP_REPOSITORY_FACTS must be on or off.");
+  }
+  if (value !== "on") return {};
+  const pageFetcherUrl = env.DRAFT_LOOP_PAGE_FETCHER_URL ?? "";
+  if (pageFetcherUrl !== "" && !/^https?:\/\/[^/?#@\s]+\/?$/u.test(pageFetcherUrl)) {
+    throw new WorkerConfigError(
+      "DRAFT_LOOP_PAGE_FETCHER_URL must be an http or https origin, with no path, query or credentials.",
+    );
+  }
+  return { repositoryFacts: true, ...(pageFetcherUrl === "" ? {} : { pageFetcherUrl }) };
 }
 
 /**

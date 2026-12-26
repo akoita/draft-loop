@@ -113,6 +113,27 @@ describe("the repositories Redakloop may read (#4200)", () => {
     ).rejects.toMatchObject({ code: "repository_not_found" });
   });
 
+  it("asks for a first read of what is on, and for another only on request", async () => {
+    const { service } = build();
+    const name = "ada-example/tidemark";
+    const waiting = (settings: {
+      repositories: readonly { name: string; requestedAt?: string | undefined }[];
+    }) => settings.repositories.filter((entry) => entry.requestedAt).map((entry) => entry.name);
+    await expect(service.requestRead(root, name)).rejects.toMatchObject({ code: "reading_off" });
+    expect(waiting(await service.change(root, { kind: "switch", enabled: true }))).toEqual([
+      name,
+      "ada-example/forked",
+    ]);
+    expect(
+      waiting(await service.change(root, { kind: "repository", name, enabled: false })),
+    ).toEqual(["ada-example/forked"]);
+    await expect(service.requestRead(root, name)).rejects.toMatchObject({ code: "reading_off" });
+    await expect(service.requestRead(root, "a/unknown")).rejects.toMatchObject({
+      code: "repository_not_found",
+    });
+    expect(waiting(await service.change(root, { kind: "switch", enabled: false }))).toEqual([]);
+  });
+
   it("keeps at most ten on", async () => {
     const names = Array.from({ length: 12 }, (_, index) => `github.com/ada-example/r${index}`);
     const { service } = build({ contacts: ["github.com/ada-example"], texts: names });
