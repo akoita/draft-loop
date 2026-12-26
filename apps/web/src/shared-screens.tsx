@@ -9,6 +9,7 @@ import { describeStartError } from "./credits-model.js";
 import { droppedFile } from "./dropped-file.js";
 import { createHttpBridge } from "./http-bridge.js";
 import { locateReview, reviewLinkMemory } from "./review-link.js";
+import { ReviewLinkNotice } from "./review-link-notice.js";
 import { QuarantineRefusalPanel } from "./screening.js";
 import { quarantineRefusal } from "./screening-model.js";
 
@@ -39,10 +40,12 @@ export function SharedScreens({
   const [startView] = useState(() => startViewForFragment(window.location.hash));
   // The approval email's link names a run, opened once and then forgotten.
   const [linkedRun] = useState(() => reviewLinkMemory.read());
+  const [linkMissed, setLinkMissed] = useState(false);
   const findStartReview = useCallback(async () => {
     if (linkedRun === undefined) return undefined;
     const review = await locateReview(client, [workspaceId], linkedRun);
     reviewLinkMemory.forget();
+    setLinkMissed(review === undefined);
     return review;
   }, [client, workspaceId, linkedRun]);
   // Read on each load, so a new name never rebuilds the port and reopens the screens.
@@ -75,6 +78,12 @@ export function SharedScreens({
       {refusal === undefined ? null : (
         <RefusalNotice client={client} refusal={refusal} onDismiss={() => setShown(undefined)} />
       )}
+      {linkMissed && linkedRun !== undefined ? (
+        <ReviewLinkNotice
+          onKeepLink={() => reviewLinkMemory.keep(linkedRun)}
+          onDismiss={() => setLinkMissed(false)}
+        />
+      ) : null}
       <div className="shared-screens">
         <App
           port={port}

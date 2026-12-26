@@ -118,6 +118,16 @@ label:where(:not(.shared-screens *), .app-menu-host *) {
   padding: 0.5rem 0.75rem;
 }
 
+.notice > p {
+  margin: 0 0 0.5rem;
+}
+
+.notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 /* A new release is serving (#1904): one line above the screen until the person reloads. */
 .new-release {
   position: sticky;

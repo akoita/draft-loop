@@ -3858,6 +3858,7 @@ msgstr "Disconnect {name}? Its token stops working now."
 msgid "Discovery answered {0}."
 msgstr "Discovery answered {0}."
 
+#: apps/web/src/review-link-notice.tsx
 #: apps/web/src/shared-screens.tsx
 #: packages/ui/src/activity-notices.tsx
 #: packages/ui/src/preference-suggestions-panel.tsx
@@ -5430,6 +5431,10 @@ msgstr "If one is a real request from the employer, such as a word to show you r
 #: packages/ui/src/simple-path-taken-out.tsx
 msgid "If one is true, add a document that shows it in Career evidence, then write the CV again."
 msgstr "If one is true, add a document that shows it in Career evidence, then write the CV again."
+
+#: apps/web/src/review-link-notice.tsx
+msgid "If the email was sent to another address, sign in with that account and your link is tried again."
+msgstr "If the email was sent to another address, sign in with that account and your link is tried again."
 
 #: apps/web/src/interview-guide-model.ts
 msgid "If you read one thing"
@@ -11189,6 +11194,10 @@ msgstr "Swap sides"
 msgid "Swap sides: show {0} on the left"
 msgstr "Swap sides: show {0} on the left"
 
+#: apps/web/src/review-link-notice.tsx
+msgid "Switch account"
+msgstr "Switch account"
+
 #: apps/web/src/plan-preset-choice.tsx
 msgid "Switch to a preset for a CV you will send"
 msgstr "Switch to a preset for a CV you will send"
@@ -12175,9 +12184,9 @@ msgstr "The review could not finish"
 msgid "The review has not written a draft yet. Resume or retry it from Run details."
 msgstr "The review has not written a draft yet. Resume or retry it from Run details."
 
-#: packages/ui/src/app.tsx
-msgid "The review in your link was not found. Look for it in Applications."
-msgstr "The review in your link was not found. Look for it in Applications."
+#: apps/web/src/review-link-notice.tsx
+msgid "The review in your link can't be opened from this account."
+msgstr "The review in your link can't be opened from this account."
 
 #: packages/ui/src/review-end-box.ts
 msgid "The review is done and nothing in it needs your OK."
@@ -14124,6 +14133,10 @@ msgstr "You"
 #: packages/ui/src/application-steps-model.ts
 msgid "You allowed Redakloop to read this job page when you created this application."
 msgstr "You allowed Redakloop to read this job page when you created this application."
+
+#: apps/web/src/review-link-notice.tsx
+msgid "You are signed in as {email}. If the email was sent to another address, sign in with that account and your link is tried again."
+msgstr "You are signed in as {email}. If the email was sent to another address, sign in with that account and your link is tried again."
 
 #: apps/web/src/beta-sign-up.tsx
 msgid "You are signed in, but this sign-in has no Redakloop account yet. Enter the invite code you received by email to create it."

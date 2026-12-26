@@ -3852,6 +3852,7 @@ msgstr "Déconnecter {name} ? Son jeton cesse de fonctionner dès maintenant."
 msgid "Discovery answered {0}."
 msgstr "La découverte a répondu {0}."
 
+#: apps/web/src/review-link-notice.tsx
 #: apps/web/src/shared-screens.tsx
 #: packages/ui/src/activity-notices.tsx
 #: packages/ui/src/preference-suggestions-panel.tsx
@@ -5424,6 +5425,10 @@ msgstr "Si l'une d'elles est une vraie demande de l'employeur, par exemple un mo
 #: packages/ui/src/simple-path-taken-out.tsx
 msgid "If one is true, add a document that shows it in Career evidence, then write the CV again."
 msgstr "Si l’une est vraie, ajoutez un document qui la montre dans Éléments de parcours, puis rédigez à nouveau le CV."
+
+#: apps/web/src/review-link-notice.tsx
+msgid "If the email was sent to another address, sign in with that account and your link is tried again."
+msgstr "Si l’e-mail a été envoyé à une autre adresse, connectez-vous avec ce compte : votre lien sera réessayé."
 
 #: apps/web/src/interview-guide-model.ts
 msgid "If you read one thing"
@@ -11183,6 +11188,10 @@ msgstr "Inverser les côtés"
 msgid "Swap sides: show {0} on the left"
 msgstr "Inverser les côtés : afficher {0} à gauche"
 
+#: apps/web/src/review-link-notice.tsx
+msgid "Switch account"
+msgstr "Changer de compte"
+
 #: apps/web/src/plan-preset-choice.tsx
 msgid "Switch to a preset for a CV you will send"
 msgstr "Passer à un préréglage pour un CV que vous enverrez"
@@ -12169,9 +12178,9 @@ msgstr "La relecture n’a pas pu se terminer"
 msgid "The review has not written a draft yet. Resume or retry it from Run details."
 msgstr "La relecture n’a pas encore écrit de brouillon. Reprenez-la ou relancez-la depuis Détails de l’exécution."
 
-#: packages/ui/src/app.tsx
-msgid "The review in your link was not found. Look for it in Applications."
-msgstr "La relecture de votre lien est introuvable. Cherchez-la dans Candidatures."
+#: apps/web/src/review-link-notice.tsx
+msgid "The review in your link can't be opened from this account."
+msgstr "La relecture de votre lien ne peut pas être ouverte depuis ce compte."
 
 #: packages/ui/src/review-end-box.ts
 msgid "The review is done and nothing in it needs your OK."
@@ -14118,6 +14127,10 @@ msgstr "Vous"
 #: packages/ui/src/application-steps-model.ts
 msgid "You allowed Redakloop to read this job page when you created this application."
 msgstr "Vous avez autorisé Redakloop à lire cette page d’offre en créant cette candidature."
+
+#: apps/web/src/review-link-notice.tsx
+msgid "You are signed in as {email}. If the email was sent to another address, sign in with that account and your link is tried again."
+msgstr "Vous utilisez le compte {email}. Si l’e-mail a été envoyé à une autre adresse, connectez-vous avec ce compte : votre lien sera réessayé."
 
 #: apps/web/src/beta-sign-up.tsx
 msgid "You are signed in, but this sign-in has no Redakloop account yet. Enter the invite code you received by email to create it."
