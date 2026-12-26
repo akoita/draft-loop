@@ -18,15 +18,20 @@ import type { GradeCall } from "./run-requirement-evidence-grade.js";
  * requirement and answers one row per entry, naming only the requirements it meets. A row for
  * each entry is what proves the entry was read: an entry with no row is asked once more, then
  * recorded as unchecked, never taken as a negative verdict. Short aliases stand for ids.
+ *
+ * The model's reading of one list varies between runs, so every group is read twice and the two
+ * readings are combined (#4112); a single reading let strong work drop out by chance.
  */
 
 /** Entries one call reads: enough to keep the calls few, few enough to answer every one. */
 export const entriesPerCheckCall = 72;
-/** Calls that read the largest list an accomplishment ledger may hold. */
-export const maximumEntryCheckCalls = Math.ceil(
+/** Groups that hold the largest list an accomplishment ledger may have. */
+export const maximumEntryCheckGroups = Math.ceil(
   maximumAccomplishmentLedgerEntries / entriesPerCheckCall,
 );
-/** One more call reads the entries the others left without an answer. */
+/** Independent readings of each group, made at the same time and combined. */
+export const readingsPerGroup = 2;
+/** One more call reads the entries every reading left without an answer. */
 export const maximumEntryRecheckCalls = 1;
 
 export const entryCheckOutputName = "accomplishment_job_check";
@@ -117,7 +122,22 @@ function parseRows(
   return checked;
 }
 
-/** Reads every entry against every requirement; a failed call leaves its entries unread. */
+/**
+ * Two readings of one entry as one: met when one says so and the other agrees at least in part, met
+ * in part when only one of them names the requirement or both say in part.
+ */
+function combined(first: Verdicts | undefined, second: Verdicts): Verdicts {
+  if (first === undefined) return second;
+  const verdicts = new Map<string, "supports" | "partly-supports">();
+  for (const id of new Set([...first.keys(), ...second.keys()])) {
+    const readings = [first.get(id), second.get(id)];
+    const met = readings.includes("supports") && !readings.includes(undefined);
+    verdicts.set(id, met ? "supports" : "partly-supports");
+  }
+  return verdicts;
+}
+
+/** Reads every entry against every requirement; a failed call leaves its reading out. */
 export async function checkEntriesAgainstJob(
   request: EntryCheckRequest,
 ): Promise<EntryCheckResult> {
@@ -145,25 +165,30 @@ export async function checkEntriesAgainstJob(
       billed = addBilledUsage(billed, { usage: response.usage, cost: response.cost });
       const entryOf = new Map(group.map(({ id }, index) => [`a${index + 1}`, id]));
       for (const [id, verdicts] of parseRows(response.output, entryOf, requirementOf)) {
-        checked.set(id, verdicts);
+        checked.set(id, combined(checked.get(id), verdicts));
       }
     } catch (error) {
       if (isAbort(error, signal)) throw error;
     }
   };
-  const readAll = async (entries: EntryCheckRequest["entries"], calls: number) => {
-    for (let call = 0; call < calls; call += 1) {
-      const group = entries.slice(call * entriesPerCheckCall, (call + 1) * entriesPerCheckCall);
+  const readAll = async (
+    entries: EntryCheckRequest["entries"],
+    groups: number,
+    readings: number,
+  ) => {
+    for (let index = 0; index < groups; index += 1) {
+      const group = entries.slice(index * entriesPerCheckCall, (index + 1) * entriesPerCheckCall);
       if (group.length === 0) return;
-      await read(group);
+      await Promise.all(Array.from({ length: readings }, () => read(group)));
     }
   };
-  await readAll(request.entries, maximumEntryCheckCalls);
+  await readAll(request.entries, maximumEntryCheckGroups, readingsPerGroup);
   // When no call answered at all, the provider is down and one more call would fail too.
   if (checked.size > 0) {
     await readAll(
       request.entries.filter(({ id }) => !checked.has(id)),
       maximumEntryRecheckCalls,
+      1,
     );
   }
   return billed === undefined ? { checked } : { checked, billed };

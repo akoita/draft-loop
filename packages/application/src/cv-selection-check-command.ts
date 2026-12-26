@@ -13,6 +13,7 @@ import {
   entriesPerCheckCall,
   entryCheckSystemPrompt,
   maximumEntryRecheckCalls,
+  readingsPerGroup,
 } from "./cv-selection-entry-check.js";
 import { defaultEmbeddingModelTier } from "./embedding-model-install.js";
 import { environmentCredentialResolver, providerDataPolicy } from "./glm-provider-routing.js";
@@ -124,7 +125,7 @@ const pricing = catalogModelPricing(selection);
 if (pricing === undefined) throw new Error(`No catalog price for ${company}:${modelId}.`);
 const outputCap = criticOutputBudget(selection);
 // A generous bound per call: a full group of entries of 1,200 characters with every requirement, at
-// three characters a token, and a full output. The list is read in groups, then asked once more.
+// three characters a token, and a full output. The list is read in groups, each twice, then asked once more.
 const requirementCharacters = requirements.reduce((sum, { text }) => sum + text.length + 40, 0);
 const callBoundUsd =
   ((entriesPerCheckCall * 1_200 + entryCheckSystemPrompt.length + requirementCharacters) / 3 +
@@ -132,7 +133,8 @@ const callBoundUsd =
     (pricing.inputUsdPerMillionTokens / 1_000_000) +
   outputCap * (pricing.outputUsdPerMillionTokens / 1_000_000);
 const boundUsd =
-  (Math.ceil(ledger.entries.length / entriesPerCheckCall) + maximumEntryRecheckCalls) *
+  (Math.ceil(ledger.entries.length / entriesPerCheckCall) * readingsPerGroup +
+    maximumEntryRecheckCalls) *
   callBoundUsd;
 if (boundUsd > capUsd) {
   throw new Error(
