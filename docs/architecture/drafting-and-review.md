@@ -1026,6 +1026,11 @@ tool` separates the product, language and descriptor. A sentence opening
   `REST APIs`, `Serveur MCP` from `MCP server` and `WebSockets` from
   `WebSocket`. The words must be neighbours in one sentence of one cited chunk,
   and one of them must be an acronym or a mixed-case name.
+- **Acronyms.** An acronym passes only as a name of its own in the source: a
+  word, a plural, a part of a hyphenated or mixed-case name (`SQL` in
+  `PostgreSQL`), its French or English counterpart (`IA` and `AI`), or its
+  spelled-out form. Letters inside a word, such as `CI` in `social`, do not
+  count.
 - **Whole tokens.** A standalone mixed-case name needs whole-token support:
   `SuperTypeScript` cannot support `TypeScript`.
 

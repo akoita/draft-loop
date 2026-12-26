@@ -1,9 +1,6 @@
 import type { ScoredEvidenceChunk } from "@draft-loop/domain";
-import {
-  numberedNameSuffixPattern,
-  supportsAcronymOfSourcePhrase,
-  supportsSpelledOutAcronym,
-} from "./acronym-grounding.js";
+import { numberedNameSuffixPattern, supportsSpelledOutAcronym } from "./acronym-grounding.js";
+import { supportsAcronymToken } from "./acronym-token-grounding.js";
 import {
   protectedSoftwareDescriptionParts,
   softwareObjectAppositivePattern,
@@ -149,7 +146,7 @@ export function supportsProtectedValue(evidence: string, protectedValue: string)
       supportsTechnicalNameForm(evidence, protectedValue)
     );
   }
-  return source.includes(value) || supportsAcronymOfSourcePhrase(evidence, protectedValue);
+  return supportsAcronymToken(evidence, protectedValue) ?? source.includes(value);
 }
 
 /** Keep wrapped identities within a chunk, but detect experience contradictions across chunks. */
