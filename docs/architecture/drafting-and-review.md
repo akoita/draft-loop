@@ -1719,6 +1719,12 @@ The assembler in `packages/evaluations` orders the findings, assigns their
 origin, validates the report, and returns an immutable projection with no
 provider payloads or hidden reasoning.
 
+The accuracy score starts at 100% and loses 35 points for each wrong claim and
+25 for each claim only marked disputed. A claim counts once, whether a
+deterministic check, the critic or both report it. Warnings do not count, and
+neither do findings the candidate rejected, overrode or deferred; an error
+still blocks approval either way. A stored score is never rewritten.
+
 ### Stopping decision
 
 `packages/schemas` also owns the application-readiness stopping decision. It

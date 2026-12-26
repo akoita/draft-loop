@@ -9,6 +9,7 @@ import {
 } from "@draft-loop/schemas";
 
 import { isRequirementCoveredByBlock } from "@draft-loop/validation";
+import { accuracyScore } from "./accuracy-score.js";
 
 export * from "./evidence-usage.js";
 export * from "./pilot.js";
@@ -71,6 +72,8 @@ export interface ReadinessEvaluationOptions {
   readonly priorScoreHistory?: ReadinessScoreHistory;
   readonly findings?: readonly ReadinessFinding[];
   readonly validationResult?: Readonly<{ readonly issues: readonly ReadinessFinding[] }>;
+  /** Whether the candidate rejected, overrode or deferred a finding; accuracy leaves it out. */
+  readonly isSettledFinding?: (finding: ReadinessFinding) => boolean;
   readonly stableRounds?: number;
   readonly scoreDelta?: number;
   readonly maxRounds?: number;
@@ -300,10 +303,6 @@ function findingCount(
   ).length;
 }
 
-function rationaleCount(value: number, noun: string): string {
-  return `${value} ${noun}${value === 1 ? "" : "s"}`;
-}
-
 function normalizeHistoryEntry(entry: ReadinessScoreHistoryEntry): ReadinessScoreVector {
   if (isScoreList(entry)) {
     const vector = {} as Record<ReadinessDimension, number>;
@@ -431,7 +430,10 @@ export function evaluateReadiness(
     findingCount(findings, "unsupported-quantification", "error") +
     findingCount(findings, "inconsistent-date", "error");
   const unsupportedClaims = findingCount(findings, "unsupported-claim", "error");
-  const disputedClaims = artifact.claims.filter((claim) => claim.status === "disputed").length;
+  const accuracy = accuracyScore(
+    artifact,
+    findings.filter((finding) => options.isSettledFinding?.(finding) !== true),
+  );
   const substantiveClaims = artifact.claims.filter((claim) => claim.substantive).length;
   const clarity = artifact.sections.every((section) =>
     section.blocks.every((block) => wordCount(block.text) <= 45),
@@ -454,14 +456,7 @@ export function evaluateReadiness(
     },
     {
       dimension: "accuracy",
-      score: clampScore(
-        (substantiveClaims === 0 ? 0 : 1) -
-          Math.min(1, factualityErrors * 0.35 + disputedClaims * 0.25),
-      ),
-      rationale:
-        factualityErrors === 0
-          ? "no deterministic factuality conflicts"
-          : rationaleCount(factualityErrors, "deterministic factuality conflict"),
+      ...accuracy,
     },
     {
       dimension: "differentiation",

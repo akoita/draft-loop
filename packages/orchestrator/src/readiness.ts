@@ -101,6 +101,8 @@ export interface BuildApplicationReadinessDecisionInput {
   readonly priorScoreHistory: ReadonlyArray<ReadinessEvaluation["scoreVector"]>;
   readonly latestRevisionTrace?: AdjudicatedRevisionTrace;
   readonly explicitGapRequirementIds?: readonly string[];
+  /** Whether the candidate settled a finding; it still blocks, but accuracy leaves it out. */
+  readonly isSettledFinding?: (finding: ReadinessFinding) => boolean;
   readonly createdAt: string;
 }
 
@@ -304,6 +306,7 @@ function readinessEvaluation(
       round: input.round,
       priorScoreHistory: input.priorScoreHistory,
       maxRounds: input.budget.maxRounds,
+      ...(input.isSettledFinding === undefined ? {} : { isSettledFinding: input.isSettledFinding }),
       ...(judgedIds.length === 0 ? {} : { coveredRequirementIds: judgedIds }),
       findings: [
         ...deterministicFindings.map(asReadinessFinding),
