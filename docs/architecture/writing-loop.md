@@ -95,6 +95,8 @@ It gives at most five points, the most decisive first:
 - **A quote** is shown only when a passage holds those words. A contradicted
   fact without one is a doubt and does not block. The quoted passage has to be
   about the same thing as the line.
+- **A point that would add a weakness**, such as a failure or a limit, is
+  dropped. Only a contradicted fact may lower a claim.
 - **A blocking point** could change whether the candidate is called. On
   Autopilot it starts the revision.
 - **Coverage verdicts** come in the same answer, in the usual format.

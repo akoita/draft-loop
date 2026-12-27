@@ -66,6 +66,7 @@ const point = (extra: JsonObject): JsonObject => ({
   proof: "",
   source: "",
   makeRoom: "",
+  addsWeakness: false,
   blocking: false,
   ...extra,
 });
@@ -99,6 +100,24 @@ describe("the recruiter's points", () => {
     );
     expect(findings.map(({ severity }) => severity)).toEqual(["error", "error"]);
     expect(findings[1]).toMatchObject({ sectionId: artifact.sections[0]?.id });
+  });
+
+  it("drops a point that would have the CV state a weakness, but still corrects a fact", () => {
+    const findings = found(
+      point({ addsWeakness: true, blocking: true }),
+      point({
+        kind: "wrong-fact",
+        line: "L2",
+        proof: "piloted by two analysts",
+        source: "E2",
+        addsWeakness: true,
+      }),
+      point({ kind: "weak-line", line: "L3" }),
+    );
+    expect(findings.map(({ code }) => code)).toEqual([
+      "recruiter-wrong-fact",
+      "recruiter-weak-line",
+    ]);
   });
 
   it("keeps the first five points and accepts none", () => {

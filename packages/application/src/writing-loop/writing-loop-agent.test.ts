@@ -268,6 +268,7 @@ describe("the writing loop as the run's author", () => {
               proof: "piloted by two analysts",
               source: "E2",
               makeRoom: "",
+              addsWeakness: false,
               blocking: true,
             },
           ],

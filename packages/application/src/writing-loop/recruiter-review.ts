@@ -42,6 +42,7 @@ points: at most ${maximumReviewPoints}, the one that would most change your deci
 - opening: the headline or the summary does not make the case for this job.
 - wrong-fact: a line says something its passages contradict. Quote the passage in proof. That passage speaks of the same thing as the line: one about another feature, person or time contradicts nothing.
 - form: something in the printed pages would make a reader stumble, such as the same idea twice, a block too dense to scan or a break in a bad place.
+You are choosing what argues for this candidate. Never ask the CV to state a failure, a limit, a missing skill or an unfavourable result, nor to repeat or stress the stage a project is at. When a line states one the job did not ask for, that line is a weak-line: ask to take it out, and with it any result that would mislead without it.
 Do not report a gap no passage can fill, a difference of taste, a tool or keyword for its own sake, or a detail of an own project when employed work already proves the same thing.
 
 For each point give:
@@ -50,6 +51,7 @@ For each point give:
 - action: one sentence on what to do, without writing the line.
 - proof: words copied exactly from one passage, and source: that passage's id; empty strings when the point needs none.
 - makeRoom: when the action adds text and the CV has no room, the id of the line that proves least and can go or shrink; otherwise an empty string.
+- addsWeakness: true when following the action would make the CV state a failure, a limit, a missing skill or an unfavourable result; otherwise false.
 - blocking: true when settling the point could change whether this candidate is called, such as the best proof of a main responsibility missing; false for an improvement. A wrong fact is always blocking.
 Write problem and action in English. Return structured output only.`;
 
@@ -61,6 +63,7 @@ const pointSchema = z.strictObject({
   proof: z.string(),
   source: z.string(),
   makeRoom: z.string(),
+  addsWeakness: z.boolean(),
   blocking: z.boolean(),
 });
 const reviewSchema = z.object({ points: z.array(pointSchema) });
@@ -109,7 +112,8 @@ const startOf = (text: string) => (text.length > 90 ? `${text.slice(0, 90).trimE
 
 /**
  * The review's points as findings. A quoted proof is shown only when a passage holds those words;
- * without it a contradicted fact is a doubt, so it does not block. Throws on an unusable answer.
+ * without it a contradicted fact is a doubt, so it does not block. A point that asks the CV to state
+ * a weakness is dropped, except to correct a contradicted fact. Throws on an unusable answer.
  */
 export function reviewFindings(
   output: unknown,
@@ -119,7 +123,8 @@ export function reviewFindings(
   const byId = new Map(lines.map((line) => [line.id, line]));
   return reviewSchema
     .parse(output)
-    .points.slice(0, maximumReviewPoints)
+    .points.filter(({ kind, addsWeakness }) => kind === "wrong-fact" || !addsWeakness)
+    .slice(0, maximumReviewPoints)
     .map(({ kind, line, problem, action, proof, source, makeRoom, blocking }, index) => {
       const about = byId.get(line);
       const words = plain(proof);
