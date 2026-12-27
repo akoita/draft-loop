@@ -427,8 +427,10 @@ describe("the size a CV prints at", () => {
   };
 
   it("asks for cuts when two pages fit only in small print, and not otherwise", () => {
-    const notes = Array.from({ length: 90 }, (_, index) => {
-      const artifact = cvOf(index + 1);
+    // One page, both ends of the second page, every size around its full end, and well past it.
+    const sizes = [1, 31, 32, 34, 45, 55, 56, 59, 60, 61, 62, 63, 64, 65, 66, 90];
+    const notes = sizes.map((size) => {
+      const artifact = cvOf(size);
       const { pages, targetPages } = measurePageFit(artifact, "two-page");
       return {
         fits: pages <= targetPages,
