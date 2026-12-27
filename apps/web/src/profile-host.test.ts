@@ -1,11 +1,8 @@
-import {
-  type ApiClient,
-  ApiRequestError,
-  type ApiSchemas,
-} from "@draft-loop/client-core/api-client";
+import { ApiRequestError, type ApiSchemas } from "@draft-loop/client-core/api-client";
 import { canonicalCandidateProfileGenerationCancelledMessage } from "@draft-loop/ui/bridge";
 import { describe, expect, it } from "vitest";
-import { createProfileAnswers, type ProfileCommand } from "./profile-bridge.js";
+import { hostOver } from "./host-test-support.js";
+import { createProfile } from "./profile-host.js";
 
 const workspaceId = "owner";
 const profileId = "career";
@@ -53,40 +50,30 @@ function profileView(
   } as unknown as ApiSchemas["CareerProfile"];
 }
 
-type Handler = (input: Record<string, unknown>) => unknown;
+type Handlers = Parameters<typeof hostOver>[0];
 
-function answersOver(handlers: Readonly<Record<string, Handler>>) {
-  const calls: { operation: string; input: Record<string, unknown> }[] = [];
-  const client: ApiClient = {
-    call: async (operation, input) => {
-      calls.push({ operation, input: input as Record<string, unknown> });
-      const handler = handlers[operation];
-      if (handler === undefined) throw new Error(`unexpected call: ${operation}`);
-      return (await handler(input as Record<string, unknown>)) as never;
-    },
-  };
+/** The profile functions over fake routes, with the API's own errors left as they are. */
+function profileOver(handlers: Handlers) {
+  const { client, calls } = hostOver(handlers);
   const waits: number[] = [];
-  const answer = createProfileAnswers(client, {
+  const profile = createProfile(client, (_command, work) => work(), workspaceId, {
     pollMs: 5,
     sleep: async (ms) => {
       waits.push(ms);
     },
   });
-  return { answer, calls, waits };
+  return { profile, calls, waits };
 }
 
 const derivationPath = "/v1/workspaces/{workspaceId}/profiles/{profileId}/derivation";
-const derive: ProfileCommand = {
-  type: "profile.derive",
-  input: { workspaceId, profileId, providerTransmissionApproved: true },
-};
+const approved = { profileId, providerTransmissionApproved: true };
 
 /** Answers each derivation read with the next state, holding the last. */
-function derivationStates(...states: ApiSchemas["CareerProfileDerivation"][]): Handler {
+function derivationStates(...states: ApiSchemas["CareerProfileDerivation"][]): Handlers[string] {
   return () => (states.length > 1 ? states.shift() : states[0]);
 }
 
-describe("career profile commands over HTTP", () => {
+describe("the career profile over HTTP", () => {
   it("reads the companies the person already agreed to send documents to (#3599)", async () => {
     const entry = (action: "granted" | "withdrawn") => ({
       current: {
@@ -103,22 +90,20 @@ describe("career profile commands over HTTP", () => {
       },
       history: [],
     });
-    const grant: ProfileCommand = {
-      type: "consent.transmission-grant",
-      input: { workspaceId },
-    };
-    const granted = answersOver({
+    const granted = profileOver({
       "GET /v1/workspaces/{workspaceId}/consents": () => entry("granted"),
     });
-    expect(await granted.answer(grant)).toEqual({ providers: ["anthropic", "openai"] });
-    const withdrawn = answersOver({
+    expect(await granted.profile.getTransmissionGrant()).toEqual({
+      providers: ["anthropic", "openai"],
+    });
+    const withdrawn = profileOver({
       "GET /v1/workspaces/{workspaceId}/consents": () => entry("withdrawn"),
     });
-    expect(await withdrawn.answer(grant)).toEqual({ providers: [] });
+    expect(await withdrawn.profile.getTransmissionGrant()).toEqual({ providers: [] });
   });
 
   it("queues a derivation with the person's approval and waits for the version it saved", async () => {
-    const { answer, calls, waits } = answersOver({
+    const { profile, calls, waits } = profileOver({
       [`POST ${derivationPath}`]: () => ({ status: "pending", started: false }),
       [`GET ${derivationPath}`]: derivationStates(
         { status: "pending", started: false },
@@ -128,7 +113,7 @@ describe("career profile commands over HTTP", () => {
       "GET /v1/workspaces/{workspaceId}/profiles/{profileId}": () => profileView(3),
     });
 
-    const derived = await answer(derive);
+    const derived = await profile.deriveCanonicalCandidateProfile(approved);
 
     expect(derived).toMatchObject({ workspaceId, profileId, version: 3, status: "draft" });
     expect(calls[0]?.input).toEqual({
@@ -150,7 +135,7 @@ describe("career profile commands over HTTP", () => {
       outputTokens: 800,
       estimatedUsd: 0.02,
     };
-    const { answer } = answersOver({
+    const { profile } = profileOver({
       [`POST ${derivationPath}`]: () => ({ status: "pending", started: false }),
       [`GET ${derivationPath}`]: () => ({
         status: "derived",
@@ -162,7 +147,7 @@ describe("career profile commands over HTTP", () => {
       "GET /v1/workspaces/{workspaceId}/profiles/{profileId}": () => profileView(2),
     });
 
-    expect(await answer(derive)).toMatchObject({
+    expect(await profile.deriveCanonicalCandidateProfile(approved)).toMatchObject({
       version: 2,
       reusedSourceCount: 3,
       extractedSourceCount: 1,
@@ -172,7 +157,7 @@ describe("career profile commands over HTTP", () => {
 
   it("records the ticked approval as the author's grant and queues again once (#2811)", async () => {
     let queued = 0;
-    const { answer, calls } = answersOver({
+    const { profile, calls } = profileOver({
       [`POST ${derivationPath}`]: () => {
         queued += 1;
         if (queued === 1) {
@@ -192,7 +177,9 @@ describe("career profile commands over HTTP", () => {
       "GET /v1/workspaces/{workspaceId}/profiles/{profileId}": () => profileView(1),
     });
 
-    await expect(answer(derive)).resolves.toMatchObject({ version: 1 });
+    await expect(profile.deriveCanonicalCandidateProfile(approved)).resolves.toMatchObject({
+      version: 1,
+    });
 
     const grant = calls.find(
       ({ operation }) => operation === "POST /v1/workspaces/{workspaceId}/consents",
@@ -210,20 +197,20 @@ describe("career profile commands over HTTP", () => {
   });
 
   it("records no grant without the person's tick, and keeps other refusals", async () => {
-    for (const [approved, error] of [
+    for (const [ticked, error] of [
       [false, new ApiRequestError(409, "transmission_consent_required", "Consent needed.")],
       [true, new ApiRequestError(409, "derivation_running", "Already running.")],
     ] as const) {
-      const { answer, calls } = answersOver({
+      const { profile, calls } = profileOver({
         [`POST ${derivationPath}`]: () => {
           throw error;
         },
       });
 
       await expect(
-        answer({
-          type: "profile.derive",
-          input: { workspaceId, profileId, providerTransmissionApproved: approved },
+        profile.deriveCanonicalCandidateProfile({
+          profileId,
+          providerTransmissionApproved: ticked,
         }),
       ).rejects.toBe(error);
       expect(calls.map(({ operation }) => operation)).toEqual([`POST ${derivationPath}`]);
@@ -231,16 +218,13 @@ describe("career profile commands over HTTP", () => {
   });
 
   it("asks for every source again only when the person chose it", async () => {
-    const { answer, calls } = answersOver({
+    const { profile, calls } = profileOver({
       [`POST ${derivationPath}`]: () => ({ status: "pending", started: false }),
       [`GET ${derivationPath}`]: () => ({ status: "derived", version: 1 }),
       "GET /v1/workspaces/{workspaceId}/profiles/{profileId}": () => profileView(1),
     });
 
-    await answer({
-      type: "profile.derive",
-      input: { workspaceId, profileId, fullExtraction: true },
-    });
+    await profile.deriveCanonicalCandidateProfile({ profileId, fullExtraction: true });
 
     expect(calls[0]?.input).toMatchObject({
       body: { providerDataApproved: false, fullExtraction: true },
@@ -261,17 +245,17 @@ describe("career profile commands over HTTP", () => {
       ],
     ];
     for (const [state, message] of outcomes) {
-      const { answer } = answersOver({
+      const { profile } = profileOver({
         [`POST ${derivationPath}`]: () => ({ status: "pending", started: false }),
         [`GET ${derivationPath}`]: () => state,
       });
 
-      await expect(answer(derive)).rejects.toThrow(message);
+      await expect(profile.deriveCanonicalCandidateProfile(approved)).rejects.toThrow(message);
     }
   });
 
   it("reads progress while a derivation waits or runs, and nothing active before or after", async () => {
-    const { answer } = answersOver({
+    const { profile } = profileOver({
       [`GET ${derivationPath}`]: derivationStates(
         { status: "pending", started: false },
         { status: "pending", started: true, completedCalls: 2, plannedCalls: 5 },
@@ -279,50 +263,47 @@ describe("career profile commands over HTTP", () => {
         { status: "derived", version: 1 },
       ),
     });
-    const missing = answersOver({
+    const missing = profileOver({
       [`GET ${derivationPath}`]: () => {
         throw new ApiRequestError(404, "not_found", "No derivation of this profile.");
       },
     });
-    const progress: ProfileCommand = {
-      type: "profile.progress",
-      input: { workspaceId, profileId },
-    };
+    const progress = () => profile.getCanonicalCandidateProfileProgress(profileId);
 
     // Queued and not yet claimed by a worker, the screen says it waits to start.
-    expect(await answer(progress)).toEqual({ active: true, queued: true });
-    expect(await answer(progress)).toEqual({ active: true, completedCalls: 2, plannedCalls: 5 });
-    expect(await answer(progress)).toEqual({ active: true });
-    expect(await answer(progress)).toEqual({ active: false });
-    expect(await missing.answer(progress)).toEqual({ active: false });
+    expect(await progress()).toEqual({ active: true, queued: true });
+    expect(await progress()).toEqual({ active: true, completedCalls: 2, plannedCalls: 5 });
+    expect(await progress()).toEqual({ active: true });
+    expect(await progress()).toEqual({ active: false });
+    expect(await missing.profile.getCanonicalCandidateProfileProgress(profileId)).toEqual({
+      active: false,
+    });
   });
 
   it("cancels the running derivation", async () => {
-    const { answer, calls } = answersOver({
+    const { profile, calls } = profileOver({
       [`DELETE ${derivationPath}`]: () => ({ cancelled: true }),
     });
 
-    expect(await answer({ type: "profile.cancel", input: { workspaceId, profileId } })).toEqual({
+    expect(await profile.cancelCanonicalCandidateProfileGeneration(profileId)).toEqual({
       cancelled: true,
     });
     expect(calls[0]?.input).toEqual({ path: { workspaceId, profileId } });
   });
 
   it("edits and reviews against the version the person saw", async () => {
-    const { answer, calls } = answersOver({
+    const { profile, calls } = profileOver({
       "PATCH /v1/workspaces/{workspaceId}/profiles/{profileId}": () => profileView(2),
       "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/review": () =>
         profileView(3, "reviewed"),
     });
 
-    const edited = await answer({
-      type: "profile.edit",
-      input: { workspaceId, profileId, expectedVersion: 1, patch: { issues: [] } },
+    const edited = await profile.editCanonicalCandidateProfile({
+      profileId,
+      expectedVersion: 1,
+      patch: { issues: [] },
     });
-    const reviewed = await answer({
-      type: "profile.review",
-      input: { workspaceId, profileId, expectedVersion: 2 },
-    });
+    const reviewed = await profile.reviewCanonicalCandidateProfile(profileId, 2);
 
     expect(edited).toMatchObject({ version: 2, status: "draft" });
     expect(reviewed).toMatchObject({ version: 3, status: "reviewed" });
@@ -333,7 +314,7 @@ describe("career profile commands over HTTP", () => {
   });
 
   it("builds the reviewed-profile catalog a run chooses from", async () => {
-    const { answer } = answersOver({
+    const { profile } = profileOver({
       "GET /v1/workspaces/{workspaceId}/profiles": () => ({
         versions: [
           profileView(1, "reviewed"),
@@ -343,22 +324,23 @@ describe("career profile commands over HTTP", () => {
       }),
     });
 
-    const catalog = await answer({ type: "profile.catalog", input: { workspaceId } });
+    const catalog = await profile.listReviewedCanonicalCandidateProfiles(workspaceId);
 
     expect(catalog).toEqual({
       workspaceId,
       profiles: [{ profileId, version: 1, reviewedAt: timestamp }],
     });
+    // The profile page lists drafts too, so a draft can be opened again.
+    const summaries = await profile.listCanonicalCandidateProfileSummaries(workspaceId);
+    expect(summaries.map((saved) => saved.profileId).sort()).toEqual(["career", "other"]);
   });
 
   it("refuses a record that names another profile than the one asked for", async () => {
-    const { answer } = answersOver({
+    const { profile } = profileOver({
       "GET /v1/workspaces/{workspaceId}/profiles/{profileId}": () =>
         profileView(1, "draft", "other"),
     });
 
-    await expect(
-      answer({ type: "profile.get", input: { workspaceId, profileId } }),
-    ).rejects.toThrow();
+    await expect(profile.getCanonicalCandidateProfile(profileId)).rejects.toThrow();
   });
 });

@@ -25,17 +25,7 @@ import { t } from "@lingui/core/macro";
 import { Refusal, refuse } from "./bridge-refusal.js";
 import { apiErrorCode, type HostCallListeners } from "./host-call.js";
 import { existingJobPageApplication } from "./job-page-duplicate.js";
-import {
-  createKnowledgeAnswers,
-  hostedKnowledgeCapabilities,
-  isKnowledgeCommand,
-  type PickFile,
-} from "./knowledge-bridge.js";
-import {
-  createProfileAnswers,
-  hostedProfileCapabilities,
-  isProfileCommand,
-} from "./profile-bridge.js";
+import type { PickFile } from "./knowledge-host.js";
 import { createReviewActions, type DownloadFile } from "./review-actions.js";
 import { saveFile } from "./save-file.js";
 import { sourceMediaType } from "./sources-model.js";
@@ -60,14 +50,12 @@ export const hostedBridgeCapabilities = [
   "application.set-models",
   "application.set-language",
   "application.choose-run",
-  ...hostedKnowledgeCapabilities,
   "opportunity.create",
   "opportunity.get",
   "opportunity.list",
   "opportunity.latest",
   "opportunity.edit",
   "opportunity.review",
-  ...hostedProfileCapabilities,
   "run.status",
   "run.start",
   "run.pause",
@@ -197,8 +185,6 @@ function hostedSource(source: OpportunityCreateSource) {
 export function createHttpBridge(options: HttpBridgeOptions): NativeBridge {
   const { client } = options;
   const idempotencyKey = options.idempotencyKey ?? (() => globalThis.crypto.randomUUID());
-  const answerKnowledge = createKnowledgeAnswers(client, options.pickFile);
-  const answerProfile = createProfileAnswers(client);
   const reviewAction = createReviewActions(client, idempotencyKey, options.download ?? saveFile);
 
   /** The run as the server projects it, with the workspace named in words, never by its id. */
@@ -246,8 +232,6 @@ export function createHttpBridge(options: HttpBridgeOptions): NativeBridge {
     });
 
   async function answer(command: BridgeCommand): Promise<unknown> {
-    if (isKnowledgeCommand(command)) return answerKnowledge(command);
-    if (isProfileCommand(command)) return answerProfile(command);
     switch (command.type) {
       case "application.list": {
         const { workspaceId } = command.input;

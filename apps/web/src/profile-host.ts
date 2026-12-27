@@ -4,16 +4,15 @@ import {
   ApiRequestError,
   type ApiSchemas,
 } from "@draft-loop/client-core/api-client";
-import {
-  type BridgeCommand,
-  canonicalCandidateProfileGenerationCancelledMessage,
-} from "@draft-loop/ui/bridge";
+import { canonicalCandidateProfileGenerationCancelledMessage } from "@draft-loop/ui/bridge";
+import type { HostProfileCapabilities } from "@draft-loop/ui/native";
 import { projectReviewedCanonicalCandidateProfileCatalog } from "@draft-loop/ui/profile-catalog-projection";
 import { projectProfileFreshness } from "@draft-loop/ui/profile-freshness-projection";
 import { projectCanonicalCandidateProfileRecord } from "@draft-loop/ui/profile-projection";
 import { t } from "@lingui/core/macro";
 import { refuse } from "./bridge-refusal.js";
 import { isConsentProvider } from "./consent-model.js";
+import type { HostCall } from "./host-call.js";
 import { addTransmissionProviders } from "./transmission-grant.js";
 
 function isTransmissionRefusal(error: unknown): boolean {
@@ -24,29 +23,7 @@ function isTransmissionRefusal(error: unknown): boolean {
   );
 }
 
-/** The career profile commands the hosted service serves, in the port's order. */
-export const hostedProfileCapabilities = [
-  "profile.derive",
-  "profile.progress",
-  "profile.cancel",
-  "profile.get",
-  "profile.list",
-  "profile.freshness",
-  "profile.estimate",
-  "profile.edit",
-  "profile.review",
-  "profile.catalog",
-  "consent.transmission-grant",
-] as const;
-
-type ProfileCommandType = (typeof hostedProfileCapabilities)[number];
-export type ProfileCommand = Extract<BridgeCommand, { type: ProfileCommandType }>;
-
-export function isProfileCommand(command: BridgeCommand): command is ProfileCommand {
-  return (hostedProfileCapabilities as readonly string[]).includes(command.type);
-}
-
-export interface ProfileAnswerOptions {
+export interface DerivationWait {
   /** How long to wait between reads of a running derivation. Defaults to two seconds. */
   readonly pollMs?: number;
   /** Waits between reads; a timer when unset, replaced in tests. */
@@ -70,43 +47,64 @@ function derivationFailure(state: ApiSchemas["CareerProfileDerivation"]): never 
   return refuse(state.message ?? t`The career profile could not be derived. Try again.`);
 }
 
+type ProfileHost = Required<
+  Omit<HostProfileCapabilities, "factUsage" | "factSuggestions" | "ledger">
+>;
+
 /**
- * Answers the career profile commands over the profile routes (ADR 0011, D9), in the desktop
- * host's shapes and through the same projections. A derivation runs on the worker: the answer
- * waits for it as the desktop's own call waits, reading its progress between waits, so the screens'
- * progress and cancel work unchanged.
+ * The career profile of the workspace on screen, over the profile routes (ADR 0011, D9). A
+ * derivation runs on the worker, so deriving waits for the version it saves while the screens read
+ * its progress or cancel it.
  */
-export function createProfileAnswers(client: ApiClient, options: ProfileAnswerOptions = {}) {
+export function createProfile(
+  client: ApiClient,
+  call: HostCall,
+  workspaceId: string,
+  options: DerivationWait = {},
+): ProfileHost {
   const sleep = options.sleep ?? wait;
   const pollMs = options.pollMs ?? defaultPollMs;
-  const project = (workspaceId: string, record: unknown, profileId?: string) =>
-    projectCanonicalCandidateProfileRecord(workspaceId, record, refuse, profileId);
-  const profilePath = (workspaceId: string, profileId: string) => ({
-    path: { workspaceId, profileId },
-  });
-  const derivation = async (workspaceId: string, profileId: string) => {
+  const project = (record: unknown, profileId?: string, workspace = workspaceId) =>
+    projectCanonicalCandidateProfileRecord(workspace, record, refuse, profileId);
+  const profilePath = (profileId: string) => ({ path: { workspaceId, profileId } });
+  const derivation = async (profileId: string) => {
     try {
       return await client.call(
         "GET /v1/workspaces/{workspaceId}/profiles/{profileId}/derivation",
-        profilePath(workspaceId, profileId),
+        profilePath(profileId),
       );
     } catch (error) {
       if (error instanceof ApiRequestError && error.status === 404) return undefined;
       throw error;
     }
   };
+  const catalog = (workspace: string, includeDrafts: boolean) =>
+    call("profile.catalog", async () => {
+      const { versions } = await client.call("GET /v1/workspaces/{workspaceId}/profiles", {
+        path: { workspaceId: workspace },
+      });
+      return projectReviewedCanonicalCandidateProfileCatalog(
+        workspace,
+        versions,
+        (record) => project(record, undefined, workspace),
+        { includeDrafts },
+      );
+    });
 
-  return async (command: ProfileCommand): Promise<unknown> => {
-    switch (command.type) {
-      case "profile.derive": {
-        const { workspaceId, profileId } = command.input;
-        const approved = command.input.providerTransmissionApproved === true;
+  return {
+    deriveCanonicalCandidateProfile: ({
+      profileId,
+      providerTransmissionApproved,
+      fullExtraction,
+    }) =>
+      call("profile.derive", async () => {
+        const approved = providerTransmissionApproved === true;
         const queue = () =>
           client.call("POST /v1/workspaces/{workspaceId}/profiles/{profileId}/derivation", {
-            ...profilePath(workspaceId, profileId),
+            ...profilePath(profileId),
             body: {
               providerDataApproved: approved,
-              ...(command.input.fullExtraction === true ? { fullExtraction: true } : {}),
+              ...(fullExtraction === true ? { fullExtraction: true } : {}),
             },
           });
         try {
@@ -131,15 +129,14 @@ export function createProfileAnswers(client: ApiClient, options: ProfileAnswerOp
           await queue();
         }
         for (;;) {
-          const state = await derivation(workspaceId, profileId);
+          const state = await derivation(profileId);
           if (state?.status === "derived") {
             const record = await client.call(
               "GET /v1/workspaces/{workspaceId}/profiles/{profileId}",
-              { ...profilePath(workspaceId, profileId), query: { version: state.version } },
+              { ...profilePath(profileId), query: { version: state.version } },
             );
             // The worker's totals for this derivation ride on the version it saved (#2815).
             return project(
-              workspaceId,
               {
                 ...record,
                 ...(state.reusedSourceCount === undefined ||
@@ -159,10 +156,10 @@ export function createProfileAnswers(client: ApiClient, options: ProfileAnswerOp
           }
           await sleep(pollMs);
         }
-      }
-      case "profile.progress": {
-        const { workspaceId, profileId } = command.input;
-        const state = await derivation(workspaceId, profileId);
+      }),
+    getCanonicalCandidateProfileProgress: (profileId) =>
+      call("profile.progress", async () => {
+        const state = await derivation(profileId);
         if (state?.status !== "pending") return { active: false };
         if (!state.started) return { active: true, queued: true };
         return {
@@ -171,96 +168,90 @@ export function createProfileAnswers(client: ApiClient, options: ProfileAnswerOp
             ? {}
             : { completedCalls: state.completedCalls, plannedCalls: state.plannedCalls }),
         };
-      }
-      case "profile.cancel": {
-        const { workspaceId, profileId } = command.input;
-        return client.call(
+      }),
+    cancelCanonicalCandidateProfileGeneration: (profileId) =>
+      call("profile.cancel", () =>
+        client.call(
           "DELETE /v1/workspaces/{workspaceId}/profiles/{profileId}/derivation",
-          profilePath(workspaceId, profileId),
-        );
-      }
-      case "profile.get": {
-        const { workspaceId, profileId, version } = command.input;
-        const record = await client.call("GET /v1/workspaces/{workspaceId}/profiles/{profileId}", {
-          ...profilePath(workspaceId, profileId),
-          ...(version === undefined ? {} : { query: { version } }),
-        });
-        return project(workspaceId, record, profileId);
-      }
-      case "profile.list": {
-        const { workspaceId, profileId } = command.input;
+          profilePath(profileId),
+        ),
+      ),
+    getCanonicalCandidateProfile: (profileId, version) =>
+      call("profile.get", async () =>
+        project(
+          await client.call("GET /v1/workspaces/{workspaceId}/profiles/{profileId}", {
+            ...profilePath(profileId),
+            ...(version === undefined ? {} : { query: { version } }),
+          }),
+          profileId,
+        ),
+      ),
+    listCanonicalCandidateProfileVersions: (profileId) =>
+      call("profile.list", async () => {
         const { versions } = await client.call(
           "GET /v1/workspaces/{workspaceId}/profiles/{profileId}/versions",
-          profilePath(workspaceId, profileId),
+          profilePath(profileId),
         );
         return {
           workspaceId,
           profileId,
-          versions: versions.map((record) => project(workspaceId, record, profileId)),
+          versions: versions.map((record) => project(record, profileId)),
         };
-      }
-      case "profile.freshness": {
-        const { workspaceId, profileId } = command.input;
-        const freshness = await client.call(
-          "GET /v1/workspaces/{workspaceId}/profiles/{profileId}/freshness",
-          profilePath(workspaceId, profileId),
-        );
-        return projectProfileFreshness(workspaceId, profileId, freshness);
-      }
-      case "profile.estimate": {
-        const { workspaceId, profileId, fullExtraction } = command.input;
-        return await client.call(
-          "GET /v1/workspaces/{workspaceId}/profiles/{profileId}/derivation-estimate",
-          {
-            ...profilePath(workspaceId, profileId),
-            ...(fullExtraction === true ? { query: { fullExtraction: "true" as const } } : {}),
-          },
-        );
-      }
-      case "profile.edit": {
-        const { workspaceId, profileId, expectedVersion, patch } = command.input;
+      }),
+    getCandidateProfileFreshness: (workspace, profileId) =>
+      call("profile.freshness", async () =>
+        projectProfileFreshness(
+          workspace,
+          profileId,
+          await client.call("GET /v1/workspaces/{workspaceId}/profiles/{profileId}/freshness", {
+            path: { workspaceId: workspace, profileId },
+          }),
+        ),
+      ),
+    estimateCanonicalCandidateProfileDerivation: ({ profileId, fullExtraction }) =>
+      call("profile.estimate", () =>
+        client.call("GET /v1/workspaces/{workspaceId}/profiles/{profileId}/derivation-estimate", {
+          ...profilePath(profileId),
+          ...(fullExtraction === true ? { query: { fullExtraction: "true" as const } } : {}),
+        }),
+      ),
+    editCanonicalCandidateProfile: ({ profileId, expectedVersion, patch }) =>
+      call("profile.edit", async () => {
         type Body = ApiInput<"PATCH /v1/workspaces/{workspaceId}/profiles/{profileId}">["body"];
         const record = await client.call(
           "PATCH /v1/workspaces/{workspaceId}/profiles/{profileId}",
           {
-            ...profilePath(workspaceId, profileId),
-            // The port's patch is the API's: facts and issues, which the service validates again.
+            ...profilePath(profileId),
+            // The screens' patch is the API's: facts and issues, which the service validates.
             body: { expectedVersion, patch: patch as Body["patch"] },
           },
         );
-        return project(workspaceId, record, profileId);
-      }
-      case "profile.review": {
-        const { workspaceId, profileId, expectedVersion } = command.input;
-        const record = await client.call(
-          "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/review",
-          { ...profilePath(workspaceId, profileId), body: { expectedVersion } },
-        );
-        return project(workspaceId, record, profileId);
-      }
-      case "consent.transmission-grant": {
-        // The simple path rebuilds the profile on its own only for a company already agreed to.
+        return project(record, profileId);
+      }),
+    reviewCanonicalCandidateProfile: (profileId, expectedVersion) =>
+      call("profile.review", async () =>
+        project(
+          await client.call("POST /v1/workspaces/{workspaceId}/profiles/{profileId}/review", {
+            ...profilePath(profileId),
+            body: { expectedVersion },
+          }),
+          profileId,
+        ),
+      ),
+    // The simple path rebuilds the profile on its own only for a company already agreed to.
+    getTransmissionGrant: () =>
+      call("consent.transmission-grant", async () => {
         const consents = await client.call("GET /v1/workspaces/{workspaceId}/consents", {
-          path: { workspaceId: command.input.workspaceId },
+          path: { workspaceId },
         });
         const current = consents.current["provider-transmission"];
         return {
           providers:
             current?.action === "granted" ? current.providers.filter(isConsentProvider) : [],
         };
-      }
-      case "profile.catalog": {
-        const { workspaceId } = command.input;
-        const { versions } = await client.call("GET /v1/workspaces/{workspaceId}/profiles", {
-          path: { workspaceId },
-        });
-        return projectReviewedCanonicalCandidateProfileCatalog(
-          workspaceId,
-          versions,
-          (record) => project(workspaceId, record),
-          { includeDrafts: command.input.includeDrafts === true },
-        );
-      }
-    }
+      }),
+    listReviewedCanonicalCandidateProfiles: (workspace) => catalog(workspace, false),
+    listCanonicalCandidateProfileSummaries: async (workspace) =>
+      (await catalog(workspace, true)).summaries ?? [],
   };
 }

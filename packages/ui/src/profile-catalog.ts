@@ -17,12 +17,6 @@ export interface SavedCanonicalCandidateProfileSummary {
   readonly reviewedVersion?: number;
 }
 
-export interface ReviewedCanonicalCandidateProfileCatalogInput {
-  readonly workspaceId: string;
-  /** Also return a summary of every saved profile, newest first. */
-  readonly includeDrafts?: true;
-}
-
 export interface ReviewedCanonicalCandidateProfileCatalogResult {
   readonly workspaceId: string;
   readonly profiles: readonly ReviewedCanonicalCandidateProfileSummary[];

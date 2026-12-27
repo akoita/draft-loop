@@ -1,4 +1,4 @@
-import { browserFilePicker, type PickFile } from "./knowledge-bridge.js";
+import { browserFilePicker, type PickFile } from "./knowledge-host.js";
 
 /**
  * A file dropped on the Career evidence card. The screens import through a command that carries no

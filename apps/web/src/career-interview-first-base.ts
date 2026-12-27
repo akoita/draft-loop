@@ -1,5 +1,5 @@
 import type { ApiClient } from "@draft-loop/client-core/api-client";
-import { defaultHostedKnowledgeBaseName } from "./knowledge-bridge.js";
+import { defaultHostedKnowledgeBaseName } from "./knowledge-host.js";
 
 /**
  * Where a confirmed interview summary goes when the record selects no knowledge base (#2733): the

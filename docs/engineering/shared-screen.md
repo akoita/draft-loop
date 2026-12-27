@@ -34,8 +34,7 @@ flowchart LR
    `hostOver` in `host-test-support.ts` tests it. The desktop client shows the
    server's web screen, so it needs no change.
 
-   Applications, opportunities, the career profile, career evidence, models
-   and the review still go through named commands in `bridge.ts` and
+   Applications, opportunities, models and the review still go through named commands in `bridge.ts` and
    `http-bridge.ts`. Add no new command there.
 5. **Run review.** A view model for the run review screens belongs in
    `packages/review-state`, which fills it on the server side for the
