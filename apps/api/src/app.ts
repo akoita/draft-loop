@@ -43,7 +43,6 @@ import { type AgentConnectionCapsFor, registerAgentSpendGate } from "./agent-spe
 import { registerAgentTokenRoutes } from "./agent-token-routes.js";
 import { registerApplicationFileRoutes } from "./application-file-routes.js";
 import { registerApplicationFolderRoutes } from "./application-folder-routes.js";
-import { registerApplicationImportRoutes } from "./application-import-routes.js";
 import { registerApplicationJobCopyRoutes } from "./application-job-copy-routes.js";
 import { registerApplicationLifecycleRoutes } from "./application-lifecycle-routes.js";
 import {
@@ -887,14 +886,6 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
       service: application.service,
       workspaceRoot: application.workspaceRoot,
     });
-    // A desktop import writes history as it was recorded, so only the one owner may send one.
-    if (auth.mode !== "oidc") {
-      registerApplicationImportRoutes(app, {
-        service: application.service,
-        workspaceRoot: application.workspaceRoot,
-        ...(screening === undefined ? {} : { screening }),
-      });
-    }
     registerApplicationFileRoutes(app, {
       service: application.service,
       workspaceRoot: application.workspaceRoot,

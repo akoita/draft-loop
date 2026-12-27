@@ -251,7 +251,6 @@ export const humanOnlyRoutes: readonly string[] = [
   "POST /v1/shared-reviews/open",
   "POST /v1/workspaces/:workspaceId/agent-tokens",
   "POST /v1/workspaces/:workspaceId/application-folders",
-  "POST /v1/workspaces/:workspaceId/application-imports",
   "POST /v1/workspaces/:workspaceId/runs/:runId/share/preview",
   // A person asks the support assistant; an agent reads the guide through search_help (#2882).
   "POST /v1/workspaces/:workspaceId/support/conversations",

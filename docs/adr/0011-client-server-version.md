@@ -480,11 +480,8 @@ backup format (ADR 0007), plus applications and their history. The upload
 is explicit, and the local copy is unchanged. This is optional for the
 first release.
 
-Built 2026-11-03 as the CLI's `draft-loop server import`, a client of the
-HTTP API ([self-hosted guide](../operations/self-hosted.md#coming-from-the-v08-desktop-alpha)).
-Evidence goes through the ordinary upload route, so screening applies. The
-application import route is offered in owner-token mode only, until sign-in
-mode has its own review.
+Built 2026-11-03 as a CLI command and removed on 2026-12-27 (#3180), once the
+v0.8 desktop it read from had been retired for seven weeks.
 
 ### D13. Plans and entitlements
 
@@ -677,7 +674,7 @@ is a supported product surface, like the web (D9). Maintenance mode
 (2026-10-28) applies to the full-local desktop architecture, not to the
 desktop itself. The v0.8 engine was retired on 2026-11-04, after the client
 shipped in v0.9.0, and its code left the repository. Its users bring their work
-across with `draft-loop server import` (D12). The desktop does not start or
+across with the import of D12 until 2026-12-27, when it was removed. The desktop does not start or
 install the local stack (decided 2026-11-01). Local-first runs stay in the CLI
 and the shared packages.
 

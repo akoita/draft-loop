@@ -47,10 +47,6 @@
       "types": "./src/fact-suggestion.ts",
       "import": "./src/fact-suggestion.ts"
     },
-    "./application-bundle": {
-      "types": "./src/application-bundle.ts",
-      "import": "./src/application-bundle.ts"
-    },
     "./opportunity-draft-patch": {
       "types": "./src/opportunity-draft-patch.ts",
       "import": "./src/opportunity-draft-patch.ts"

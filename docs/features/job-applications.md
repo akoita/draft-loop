@@ -90,7 +90,6 @@ until an owner or admin releases it
 | API    | `PUT .../applications/{applicationId}/job`, `PUT .../job/from-file` (replace)  |
 | API    | `/v1/workspaces/{id}/opportunities`, `.../{briefId}/versions`, `.../review`    |
 | API    | `/v1/workspaces/{id}/application-folders`                                      |
-| API    | `POST /v1/workspaces/{id}/application-imports` (from a v0.8 desktop workspace) |
 | MCP    | none yet; planned in [#2440](https://github.com/akoita/draft-loop/issues/2440) |
 
 ## Limits

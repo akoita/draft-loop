@@ -27,7 +27,7 @@ One set of packages runs in four ways, which differ only at their adapters
 
 | Way to run | Status | Clients | Storage and keys | Model routes |
 | --- | --- | --- | --- | --- |
-| Self-hosted server ([guide](../operations/self-hosted.md)) | Main local option | The web screen in a browser, the CLI's `server import`, agents through `redakloop-mcp` ([agent channel](../reference/agent-channel.md)) | Postgres with pgvector and files in Docker volumes; keys from local files | `direct` Claude and OpenAI routes, or an OpenAI-compatible local model |
+| Self-hosted server ([guide](../operations/self-hosted.md)) | Main local option | The web screen in a browser, the CLI's [work journal](../operations/self-hosted.md#work-journal), agents through `redakloop-mcp` ([agent channel](../reference/agent-channel.md)) | Postgres with pgvector and files in Docker volumes; keys from local files | `direct` Claude and OpenAI routes, or an OpenAI-compatible local model |
 | Desktop client ([guide](../reference/cli-and-desktop.md#desktop-client)) | Alpha (v0.12.0) | An Electron window over the web screen of a self-hosted server or the hosted service | None of its own: the server's storage and keys; the owner token is remembered in the system keychain | The server's |
 | CLI | Source only | Terminal commands | A local SQLite workspace store and portable CKB | Anthropic and OpenAI SDK adapters, plus opt-in development authors |
 | Hosted service ([architecture](hosted-service.md)) | Invite-only beta in production | The web screen, agents through `redakloop-mcp` | Cloud SQL Postgres and Cloud Storage in the EU, per-tenant encryption | Claude on Vertex AI in the EU and the OpenAI critic through the model gateway, each route recorded |
@@ -39,8 +39,7 @@ adapters differ: keys from local files or Secret Manager, files on disk or
 Cloud Storage, `direct` model routes or Vertex AI in the EU.
 
 The desktop is a client of the server beside the web (ADR 0011, D9). The v0.8
-desktop with its own local engine is retired; `draft-loop server import` moves
-its workspaces to a server.
+desktop with its own local engine is retired.
 
 ## The system at a glance
 
@@ -86,7 +85,7 @@ flowchart LR
   api --> support
   support -->|guide and own account only| gw
   api & worker -->|invites and notices| mail
-  cli -->|server import| api
+  cli -->|work journal| api
   api --> app
   api -->|ids only| queue
   queue --> worker

@@ -186,56 +186,6 @@ To restore, for example on a new machine:
 Restore refuses a stack that already holds data, and an archive from a newer
 server version than the one installed.
 
-## Coming from the v0.8 desktop alpha
-
-The v0.8 desktop alpha ran its own local engine and is retired. Its installed
-copies keep their files on disk, so you can still move them. The `draft-loop` CLI copies its career evidence, applications and
-run history into this server, and never changes the desktop's files. From a
-clone of this repository, run the CLI as `pnpm start -- <command>`.
-
-1. Write a portable backup of the desktop's career evidence. The desktop keeps
-   it in the `candidate-knowledge` folder of its data folder:
-   `%LOCALAPPDATA%\DraftLoop` on Windows, `~/Library/Application Support/DraftLoop`
-   on macOS and `~/.local/share/draft-loop` on Linux.
-2. Open the server's web screen once and finish its setup, so its workspace
-   exists.
-3. Check what the import would send. It prints counts and sends nothing.
-4. Send it with the owner token, which `draft-loop-server token` prints. Name
-   each desktop workspace folder with its own `--workspace`.
-
-```text
-draft-loop knowledge store backup <candidate-knowledge folder> <backup> --yes
-draft-loop server import <backup> --workspace <folder>
-DRAFT_LOOP_SERVER_TOKEN=<token> draft-loop server import <backup> --workspace <folder> --approve
-```
-
-What the import brings:
-
-- **Career evidence.** Each active knowledge base becomes a knowledge base on
-  the server, with the latest version of each source. Each file goes through
-  the same upload, screening and quarantine as a file added on the Career
-  evidence page.
-- **Applications.** Each application of a workspace arrives with its job, its
-  job briefs and its runs, so it shows on Home and its runs open for review.
-  The job text is screened against each imported brief.
-
-What it leaves behind:
-
-- **Files the server does not take,** retired sources and archived bases. The
-  server takes PDF, Word, Markdown and plain text.
-- **Exported files.** Export the imported runs again on the server.
-- **Sensitivity choices** made on the desktop. Set them again on the server.
-- **An application whose job text cannot be read,** such as a moved job file.
-  The import counts it.
-
-Running it again is safe. Files and applications already on the server are not
-written again, so an interrupted import resumes. A run or job brief id the
-server already holds elsewhere refuses that application.
-
-`--server` names another server than `http://127.0.0.1:8080`, and
-`--token-file` reads the token from a file. Only a self-hosted server signed in
-with its owner token takes applications.
-
 ## Work journal
 
 Agents such as Claude Code or Codex can record notable work you shipped as
