@@ -38,11 +38,11 @@ export function createFindingsReport(
     // The simple path's "Taken out" list (#3620): read from the JSON report, kept in memory.
     takenOut: (workspaceId, runId) =>
       call("run.taken-out", async () => {
-        const report: unknown = await client.call(
+        const report = await client.call(
           "GET /v1/workspaces/{workspaceId}/runs/{runId}/findings-report",
           { path: { workspaceId, runId }, query: { format: "json" } },
         );
-        return { runId, claims: takenOutClaims(report) };
+        return { runId, claims: typeof report === "string" ? [] : takenOutClaims(report) };
       }),
   };
 }

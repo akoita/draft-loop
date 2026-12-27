@@ -1,23 +1,21 @@
 /** Safe renderer projection of one persisted application-readiness decision. */
-export const approvalReadinessBlockerCodes = [
-  "incomplete-report-inputs",
-  "independent-review-incomplete",
-  "deterministic-error",
-  "report-error",
-  "unmet-rubric-threshold",
-  "disputed-dimension",
-  "missing-revision-effect",
-] as const;
+export type ApprovalReadinessBlockerCode =
+  | "incomplete-report-inputs"
+  | "independent-review-incomplete"
+  | "deterministic-error"
+  | "report-error"
+  | "unmet-rubric-threshold"
+  | "disputed-dimension"
+  | "missing-revision-effect";
 
-export const approvalReadinessDimensions = [
-  "relevance",
-  "evidence",
-  "accuracy",
-  "differentiation",
-  "clarity",
-  "format",
-  "credibility",
-] as const;
+export type ApprovalReadinessDimension =
+  | "relevance"
+  | "evidence"
+  | "accuracy"
+  | "differentiation"
+  | "clarity"
+  | "format"
+  | "credibility";
 
 /**
  * The deterministic checks a "deterministic-error" blocker can name, with the words the screens
@@ -46,10 +44,6 @@ export const approvalReadinessCheckLabels = {
   "writing-policy-ascii-punctuation": "punctuation (writing policy)",
 } as const;
 export type ApprovalReadinessCheck = keyof typeof approvalReadinessCheckLabels;
-const approvalReadinessChecks = Object.keys(
-  approvalReadinessCheckLabels,
-) as readonly ApprovalReadinessCheck[];
-
 /**
  * Why the loop stopped, as the stopping decision records it (#1110), plus autopilot's conflict
  * pause, which the host marks from the run snapshot (#2013).
@@ -64,9 +58,6 @@ export const approvalReadinessStopReasons = [
   "continue",
 ] as const;
 export type ApprovalReadinessStopReason = (typeof approvalReadinessStopReasons)[number];
-
-export type ApprovalReadinessBlockerCode = (typeof approvalReadinessBlockerCodes)[number];
-export type ApprovalReadinessDimension = (typeof approvalReadinessDimensions)[number];
 
 export interface ApprovalReadinessBlocker {
   readonly code: ApprovalReadinessBlockerCode;
@@ -95,202 +86,6 @@ export function approvalReadinessForArtifact(
   return readiness?.artifactId === artifact.id && readiness.artifactVersion === artifact.version
     ? readiness
     : null;
-}
-
-const readinessKeys = [
-  "artifactId",
-  "artifactVersion",
-  "applicationReady",
-  "blockers",
-  "overridden",
-  "stopReason",
-];
-const blockerKeys = ["code", "check", "dimension", "score", "threshold"];
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isOneOf<Value extends string>(value: unknown, values: readonly Value[]): value is Value {
-  return typeof value === "string" && values.includes(value as Value);
-}
-
-function isScore(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1;
-}
-
-/** Strictly validates the small content-free shape allowed over the bridge. */
-export function normalizeApprovalReadiness(value: unknown): ApprovalReadiness | null {
-  if (!isRecord(value) || Object.keys(value).some((key) => !readinessKeys.includes(key))) {
-    return null;
-  }
-  if (
-    typeof value.artifactId !== "string" ||
-    value.artifactId.length === 0 ||
-    value.artifactId.length > 200 ||
-    [...value.artifactId].some((character) => character < " " || character === "\u007f") ||
-    !Number.isSafeInteger(value.artifactVersion) ||
-    (value.artifactVersion as number) < 1 ||
-    typeof value.applicationReady !== "boolean" ||
-    !Array.isArray(value.blockers) ||
-    value.blockers.length > 100 ||
-    (value.overridden !== undefined && (value.overridden !== true || value.applicationReady)) ||
-    (value.stopReason !== undefined && !isOneOf(value.stopReason, approvalReadinessStopReasons))
-  ) {
-    return null;
-  }
-
-  const blockers: ApprovalReadinessBlocker[] = [];
-  for (const rawBlocker of value.blockers) {
-    if (
-      !isRecord(rawBlocker) ||
-      Object.keys(rawBlocker).some((key) => !blockerKeys.includes(key)) ||
-      !isOneOf(rawBlocker.code, approvalReadinessBlockerCodes)
-    ) {
-      return null;
-    }
-    const dimension = rawBlocker.dimension;
-    if (dimension !== undefined && !isOneOf(dimension, approvalReadinessDimensions)) return null;
-    const check = rawBlocker.check;
-    if (
-      check !== undefined &&
-      (rawBlocker.code !== "deterministic-error" || !isOneOf(check, approvalReadinessChecks))
-    ) {
-      return null;
-    }
-    const score = rawBlocker.score;
-    const threshold = rawBlocker.threshold;
-    if (rawBlocker.code === "unmet-rubric-threshold") {
-      if (
-        !isOneOf(dimension, approvalReadinessDimensions) ||
-        !isScore(score) ||
-        !isScore(threshold) ||
-        score >= threshold
-      ) {
-        return null;
-      }
-    } else if (score !== undefined || threshold !== undefined) {
-      return null;
-    }
-    blockers.push({
-      code: rawBlocker.code,
-      ...(check === undefined ? {} : { check }),
-      ...(dimension === undefined ? {} : { dimension }),
-      ...(score === undefined ? {} : { score }),
-      ...(threshold === undefined ? {} : { threshold }),
-    });
-  }
-  if (value.applicationReady !== (blockers.length === 0)) return null;
-  return {
-    artifactId: value.artifactId,
-    artifactVersion: value.artifactVersion as number,
-    applicationReady: value.applicationReady,
-    blockers,
-    ...(value.overridden === true ? { overridden: true as const } : {}),
-    ...(value.stopReason === undefined ? {} : { stopReason: value.stopReason }),
-  };
-}
-
-function matchingArtifact(
-  identity: unknown,
-  artifact: { readonly id: string; readonly version: number },
-): boolean {
-  if (!isRecord(identity)) return false;
-  return identity.id === artifact.id && identity.version === artifact.version;
-}
-
-/**
- * Drops stale/malformed decisions and exposes only blocker codes, the failed check's code, and
- * rubric numbers.
- */
-export function projectApprovalReadiness(
-  decision: unknown,
-  artifact: { readonly id: string; readonly version: number },
-  approvedArtifact?: unknown,
-): ApprovalReadiness | null {
-  if (!isRecord(decision) || !matchingArtifact(decision.artifact, artifact)) return null;
-  if (typeof decision.applicationReady !== "boolean" || !Array.isArray(decision.blockers)) {
-    return null;
-  }
-  const evaluation =
-    isRecord(decision.report) && isRecord(decision.report.evaluation)
-      ? decision.report.evaluation
-      : null;
-  const thresholdResults =
-    evaluation !== null && Array.isArray(evaluation.thresholdResults)
-      ? evaluation.thresholdResults
-      : [];
-  const blockers: ApprovalReadinessBlocker[] = [];
-  for (const rawBlocker of decision.blockers) {
-    if (!isRecord(rawBlocker) || !isOneOf(rawBlocker.code, approvalReadinessBlockerCodes)) {
-      return null;
-    }
-    const dimension = rawBlocker.dimension;
-    if (dimension !== undefined && !isOneOf(dimension, approvalReadinessDimensions)) return null;
-    if (rawBlocker.code === "unmet-rubric-threshold") {
-      if (!isOneOf(dimension, approvalReadinessDimensions)) return null;
-      const result = thresholdResults.find(
-        (entry) => isRecord(entry) && entry.dimension === dimension,
-      );
-      if (
-        !isRecord(result) ||
-        result.meets !== false ||
-        !isScore(result.score) ||
-        !isScore(result.threshold) ||
-        result.score >= result.threshold
-      ) {
-        return null;
-      }
-      blockers.push({
-        code: rawBlocker.code,
-        dimension,
-        score: result.score,
-        threshold: result.threshold,
-      });
-    } else {
-      const check = rawBlocker.checkCode;
-      blockers.push({
-        code: rawBlocker.code,
-        ...(rawBlocker.code === "deterministic-error" && isOneOf(check, approvalReadinessChecks)
-          ? { check }
-          : {}),
-        ...(dimension === undefined ? {} : { dimension }),
-      });
-    }
-  }
-  const overridden =
-    decision.applicationReady === false &&
-    matchingArtifact(approvedArtifact, artifact) &&
-    isRecord((approvedArtifact as Record<string, unknown>).readinessOverride);
-  return normalizeApprovalReadiness({
-    artifactId: artifact.id,
-    artifactVersion: artifact.version,
-    applicationReady: decision.applicationReady,
-    blockers,
-    ...(overridden ? { overridden: true } : {}),
-    ...(isOneOf(decision.stopReason, approvalReadinessStopReasons)
-      ? { stopReason: decision.stopReason }
-      : {}),
-  });
-}
-
-/** True only for the exact persisted blocker-derived lifecycle error. */
-export function isApplicationNotReadyFailure(error: unknown, decision: unknown): boolean {
-  if (!(error instanceof Error) || !isRecord(decision) || decision.applicationReady !== false) {
-    return false;
-  }
-  const blockers = decision.blockers;
-  if (
-    !Array.isArray(blockers) ||
-    blockers.length === 0 ||
-    blockers.some(
-      (blocker) => !isRecord(blocker) || !isOneOf(blocker.code, approvalReadinessBlockerCodes),
-    )
-  ) {
-    return false;
-  }
-  const codes = blockers.map((blocker) => (blocker as Record<string, unknown>).code).join(", ");
-  return error.message === `The current artifact is not application-ready (${codes}).`;
 }
 
 /** Fixed, content-free copy for the finite persisted blocker vocabulary. */

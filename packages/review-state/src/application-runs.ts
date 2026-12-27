@@ -11,11 +11,9 @@ import {
   markChosenRun,
   maximumApplicationRuns,
   meanReadinessScore,
-  normalizeApplicationRuns,
   orderApplicationRuns,
 } from "@draft-loop/ui/application-run-list";
 
-const maximumModelLength = 200;
 /**
  * How many runs' snapshots are read at once. A cold list read them one by one, about a second
  * each, so opening an application with many runs took 20 seconds; a few at a time keeps well
@@ -45,7 +43,7 @@ export type ApplicationRunRowsReader = (
 
 /**
  * The review's run list for one application: each run's snapshot and recorded models, newest
- * first and capped at the bridge limit. Runs whose snapshot is gone are left out.
+ * first and capped. Runs whose snapshot is gone are left out.
  *
  * Create one reader per host. A review action reloads the list, so a run's row is reused until
  * its summary's `updatedAt` changes, and its models, which never change, are read once.
@@ -73,8 +71,8 @@ export function createApplicationRunRowsReader(
     return {
       runId: listed.runId,
       startedAt: listed.startedAt,
-      authorModel: (runModels?.author.modelId ?? "").slice(0, maximumModelLength),
-      criticModel: (runModels?.critic.modelId ?? "").slice(0, maximumModelLength),
+      authorModel: runModels?.author.modelId ?? "",
+      criticModel: runModels?.critic.modelId ?? "",
       ...(runModels?.author.effort === undefined ? {} : { authorEffort: runModels.author.effort }),
       ...(runModels?.critic.effort === undefined ? {} : { criticEffort: runModels.critic.effort }),
       round: listed.round,
@@ -110,8 +108,8 @@ export function createApplicationRunRowsReader(
     const row: ApplicationRunInput = {
       runId: snapshot.runId,
       startedAt: snapshot.startedAt,
-      authorModel: (runModels?.author.modelId ?? "").slice(0, maximumModelLength),
-      criticModel: (runModels?.critic.modelId ?? "").slice(0, maximumModelLength),
+      authorModel: runModels?.author.modelId ?? "",
+      criticModel: runModels?.critic.modelId ?? "",
       ...(runModels?.author.effort === undefined ? {} : { authorEffort: runModels.author.effort }),
       ...(runModels?.critic.effort === undefined ? {} : { criticEffort: runModels.critic.effort }),
       round: snapshot.round,
@@ -172,10 +170,6 @@ export function createApplicationRunRowsReader(
       Array.from({ length: Math.min(applicationRunReadConcurrency, newest.length) }, readNext),
     );
     const read = rowsRead.filter((row): row is ApplicationRunInput => row !== undefined);
-    return (
-      normalizeApplicationRuns(
-        markChosenRun(orderApplicationRuns(read, latestRunId), application.chosenRun?.runId),
-      ) ?? null
-    );
+    return markChosenRun(orderApplicationRuns(read, latestRunId), application.chosenRun?.runId);
   };
 }

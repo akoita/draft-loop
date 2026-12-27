@@ -8,6 +8,10 @@ import { t } from "@lingui/core/macro";
  * projections.
  */
 
+import type {
+  ModelProfileRouteSupport,
+  RunProviderAuthModeConfiguration,
+} from "@draft-loop/application/model-profile-selection";
 import type { ApiInput, ApiSchemas } from "@draft-loop/client-core/api-client";
 import type {
   OpportunityBriefSelection,
@@ -47,7 +51,6 @@ export type {
   FactUsageView,
 } from "./fact-usage-contract.js";
 export type { FindingsReportFormat } from "./findings-report-contract.js";
-export type { ModelProfileSupportResult } from "./model-profile-bridge.js";
 export type {
   ReviewedCanonicalCandidateProfileCatalogResult,
   SavedCanonicalCandidateProfileSummary,
@@ -79,6 +82,14 @@ export type ModelCompany = (typeof modelCompanies)[number];
 
 /** The companies whose catalogue can be listed: the ones a workspace can choose. */
 export type ModelDiscoveryProvider = ModelCompany;
+
+export interface ModelProfileSupportResult {
+  readonly workspaceId: string;
+  readonly authModes: RunProviderAuthModeConfiguration;
+  readonly profiles: readonly ModelProfileRouteSupport[];
+  /** The presets the host offers; without them, all but the testing-only ones (#4117). */
+  readonly presetIds?: readonly string[];
+}
 
 export interface KnowledgeSelectionEntry {
   readonly storeId: string;

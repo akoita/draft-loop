@@ -27,7 +27,6 @@ import {
 } from "@draft-loop/orchestrator";
 import { defaultUserSessionTimeoutMs } from "@draft-loop/providers";
 import type { ApplicationRunRowView } from "@draft-loop/ui/application-run-list";
-import { projectApprovalReadiness } from "@draft-loop/ui/approval-readiness";
 import type { RunWritingPolicyProjection } from "@draft-loop/ui/bridge";
 import { findingRequirement } from "@draft-loop/ui/finding-requirement";
 import type {
@@ -49,6 +48,7 @@ import { providerSessionModelFeedback } from "@draft-loop/ui/provider-session-mo
 import type { RunAuthorInputView } from "@draft-loop/ui/run-author-input";
 import type { RunEvidenceModeView } from "@draft-loop/ui/run-evidence-mode";
 
+import { approvalReadinessView } from "./approval-readiness-view.js";
 import { withAutopilotPause } from "./autopilot-pause.js";
 import { criticFallbackView } from "./critic-fallback-view.js";
 import { executionCallLimitMs } from "./execution-call-limit.js";
@@ -512,7 +512,7 @@ export function reviewState(
     round: roundsUsed(snapshot),
     approval: snapshot.approval,
     approvalReadiness: withAutopilotPause(
-      projectApprovalReadiness(snapshot.readinessDecision, artifact, snapshot.approvedArtifact),
+      approvalReadinessView(snapshot.readinessDecision, artifact, snapshot.approvedArtifact),
       snapshot,
     ),
     reviewComplete: hasCompletedIndependentCritique(snapshot),

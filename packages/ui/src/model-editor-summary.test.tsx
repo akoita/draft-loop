@@ -3,8 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { ModelProfileSupportResult } from "./bridge.js";
 import { ModelEditorSummary, modelEditorSummaryText } from "./model-editor-summary.js";
-import { projectModelProfileSupport } from "./model-profile-bridge.js";
 import { modelProfilePresetReferences, modelProfilePresets } from "./model-profile-picker-state.js";
+import { modelProfileSupport } from "./model-profile-support.test-support.js";
 
 function presetReferences(id: string): ModelProfileReferences {
   const preset = modelProfilePresets.find((candidate) => candidate.id === id);
@@ -19,7 +19,7 @@ const author = { company: "anthropic", model: "claude-opus-5-5" };
 const critic = { company: "openai", model: "gpt-6.1-sol" };
 
 function support(supported: boolean): ModelProfileSupportResult {
-  const result = projectModelProfileSupport("workspace-1", {
+  const result = modelProfileSupport("workspace-1", {
     anthropic: "api-key",
     openai: "api-key",
   });

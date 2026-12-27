@@ -3,7 +3,6 @@ import {
   type ApplicationRunInput,
   type ApplicationRunRowView,
   meanReadinessScore,
-  normalizeApplicationRuns,
   orderApplicationRuns,
 } from "./application-run-list.js";
 
@@ -80,31 +79,5 @@ describe("ordering an application's runs", () => {
     expect(meanReadinessScore({})).toBeUndefined();
     expect(meanReadinessScore(undefined)).toBeUndefined();
     expect(meanReadinessScore({ relevance: Number.NaN })).toBeUndefined();
-  });
-});
-
-describe("normalizing the run list", () => {
-  it("accepts rows with and without a score", () => {
-    expect(normalizeApplicationRuns([latest, earlier])).toEqual([latest, earlier]);
-    expect(normalizeApplicationRuns([])).toEqual([]);
-  });
-
-  it("rejects malformed rows, oversized lists and two latest rows", () => {
-    for (const value of [
-      [{ ...latest, extra: 1 }],
-      [{ ...latest, round: -1 }],
-      [{ ...latest, round: 1.5 }],
-      [{ ...latest, round: 1_000_001 }],
-      [{ ...latest, score: 1.2 }],
-      [{ ...latest, score: Number.POSITIVE_INFINITY }],
-      [{ ...latest, runId: "" }],
-      [{ ...latest, authorModel: "x".repeat(201) }],
-      [{ ...latest, latest: "yes" }],
-      [latest, { ...earlier, latest: true }],
-      Array.from({ length: 51 }, () => earlier),
-      latest,
-    ]) {
-      expect(normalizeApplicationRuns(value)).toBeUndefined();
-    }
   });
 });

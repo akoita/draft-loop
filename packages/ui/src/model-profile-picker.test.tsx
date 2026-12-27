@@ -1,7 +1,6 @@
 import type { ModelProfileReferences } from "@draft-loop/application/model-profile-selection";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { projectModelProfileSupport } from "./model-profile-bridge.js";
 import { ModelProfilePicker } from "./model-profile-picker.js";
 import {
   type ModelProfileSupportState,
@@ -11,6 +10,7 @@ import {
   workspaceModelsForProfileReferences,
 } from "./model-profile-picker-state.js";
 import { isDevelopmentPreset } from "./model-profile-presentation.js";
+import { modelProfileSupport } from "./model-profile-support.test-support.js";
 import { testingModelWarning } from "./testing-model-warning.js";
 
 const economyPreset = modelProfilePresets.find((preset) => preset.id === "economy");
@@ -18,7 +18,7 @@ if (economyPreset === undefined) throw new Error("The economy preset must be reg
 const economy = modelProfilePresetReferences(economyPreset);
 if (economy === null) throw new Error("The economy preset must resolve to registered profiles.");
 
-const apiKeySupport = projectModelProfileSupport("workspace-1", {
+const apiKeySupport = modelProfileSupport("workspace-1", {
   anthropic: "api-key",
   openai: "api-key",
 });

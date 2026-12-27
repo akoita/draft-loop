@@ -37,10 +37,7 @@ import type {
 } from "@draft-loop/ui/model";
 import { type RunAuthorInputView, runAuthorInputView } from "@draft-loop/ui/run-author-input";
 import { type RunCvSelectionView, runCvSelectionView } from "@draft-loop/ui/run-cv-selection";
-import {
-  normalizeRunEvidenceMode,
-  type RunEvidenceModeView,
-} from "@draft-loop/ui/run-evidence-mode";
+import type { RunEvidenceModeView } from "@draft-loop/ui/run-evidence-mode";
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
@@ -281,9 +278,8 @@ export function registerReviewStateRoutes(
       cvSelection:
         selection === undefined ? undefined : runCvSelectionView(selection, requirementTexts),
       writingPolicy: policy === undefined ? undefined : runPolicyView(policy),
-      evidenceMode: mode === undefined ? null : (normalizeRunEvidenceMode(mode) ?? null),
-      authorInput:
-        input === undefined ? null : (runAuthorInputView(input, requirementTexts) ?? null),
+      evidenceMode: mode ?? null,
+      authorInput: input === undefined ? null : runAuthorInputView(input, requirementTexts),
     };
   };
 

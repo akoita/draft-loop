@@ -3,7 +3,6 @@ import { createRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { ApplicationRunRowView } from "./application-run-list.js";
-import { normalizeApplicationRuns } from "./application-run-list.js";
 import { createFixtureReviewState, type ReviewScreenState } from "./model.js";
 import { ModelProfileBudget } from "./model-profile-budget.js";
 import { RunDetailsDrawer } from "./run-details.js";
@@ -79,13 +78,6 @@ describe("reasoning levels before and after a run", () => {
     expect(html).toContain("High reasoning");
     expect(html).toContain("Low reasoning");
     expect(renderDrawer({ ...fixture, applicationRuns: [row({})] })).not.toContain("reasoning<");
-  });
-
-  it("carries a recorded level across the bridge and refuses an unknown one", () => {
-    expect(normalizeApplicationRuns([row({ authorEffort: "xhigh" })])?.[0]?.authorEffort).toBe(
-      "xhigh",
-    );
-    expect(normalizeApplicationRuns([row({ authorEffort: "extreme" as never })])).toBeUndefined();
   });
 
   it("notes a raised level in the cost scenario, but not a default or lowered one", () => {

@@ -3,7 +3,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { applicationPairLabel } from "./application-model-pair.js";
 import { appliedPairName } from "./model-editor-summary.js";
-import { projectModelProfileSupport } from "./model-profile-bridge.js";
 import { ModelProfilePicker } from "./model-profile-picker.js";
 import {
   modelProfileEffortChoices,
@@ -11,6 +10,7 @@ import {
   modelProfileSelectionsEqual,
   withModelProfileLevels,
 } from "./model-profile-picker-state.js";
+import { modelProfileSupport } from "./model-profile-support.test-support.js";
 
 const balanced: ModelProfileReferences = {
   author: { id: "economy-anthropic-author", version: 6 },
@@ -31,7 +31,7 @@ function renderPicker(applied: ModelProfileReferences): string {
         status: "ready",
         workspaceId: "workspace-1",
         generation: 1,
-        result: projectModelProfileSupport("workspace-1", {
+        result: modelProfileSupport("workspace-1", {
           anthropic: "api-key",
           openai: "api-key",
         }),

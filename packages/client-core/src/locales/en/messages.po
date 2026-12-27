@@ -12131,10 +12131,6 @@ msgstr "The member's account space. Each feedback note shows it under Context, a
 msgid "The model pair could not be saved."
 msgstr "The model pair could not be saved."
 
-#: packages/ui/src/model-profile-bridge.ts
-msgid "The model profile bridge payload is invalid."
-msgstr "The model profile bridge payload is invalid."
-
 #: apps/web/src/application-material-model.ts
 msgid "The model's answer could not be used, so nothing was drafted. Try again."
 msgstr "The model's answer could not be used, so nothing was drafted. Try again."

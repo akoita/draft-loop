@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { createFixtureReviewState, type ReviewScreenState } from "./model.js";
 import { ReviewWorkspace } from "./review.js";
 import {
-  normalizeRunCvSelection,
   type RunCvSelectionItemView,
   type RunCvSelectionView,
   runCvSelectionView,
@@ -82,17 +81,6 @@ describe("CV selection in Run details (#3546)", () => {
 });
 
 describe("the stored CV selection", () => {
-  it("rejects unknown keys, tiers and reasons", () => {
-    expect(normalizeRunCvSelection({ ...selection, extra: 1 })).toBeUndefined();
-    expect(
-      normalizeRunCvSelection({
-        ...selection,
-        items: [{ ...selection.items[0], tier: "maybe" }],
-      }),
-    ).toBeUndefined();
-    expect(normalizeRunCvSelection({ status: "none", reason: "bored" })).toBeUndefined();
-  });
-
   it("resolves requirement ids to their text on the host", () => {
     const view = runCvSelectionView(
       {
