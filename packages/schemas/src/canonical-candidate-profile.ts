@@ -406,36 +406,38 @@ const canonicalCandidateProfileVersionSchema = z
   .positive()
   .refine(Number.isSafeInteger, "must be a safe integer");
 
+/** A profile version's fields, without the checks that span them: what the API documents. */
+export const canonicalCandidateProfileShapeSchema = z.strictObject({
+  schemaVersion: z
+    .literal(canonicalCandidateProfileSchemaVersion)
+    .default(canonicalCandidateProfileSchemaVersion),
+  id: canonicalCandidateProfileIdSchema,
+  version: canonicalCandidateProfileVersionSchema,
+  parentVersion: canonicalCandidateProfileVersionSchema.nullable(),
+  status: canonicalCandidateProfileStatusSchema,
+  createdAt: strictTimestampSchema,
+  updatedAt: strictTimestampSchema,
+  reviewedAt: strictTimestampSchema.optional(),
+  candidateKnowledgeSelection: canonicalCandidateProfileSelectionSchema.optional(),
+  extraction: canonicalCandidateProfileExtractionIdentitySchema.optional(),
+  facts: z
+    .array(canonicalCandidateProfileFactSchema)
+    .max(maximumCanonicalCandidateProfileFactCount),
+  issues: z
+    .array(canonicalCandidateProfileIssueSchema)
+    .max(maximumCanonicalCandidateProfileIssueCount)
+    .default([]),
+});
+
 /**
  * Strict persisted profile shape. The transform delegates cross-field
  * provenance, lineage, review, and canonical-order checks to the framework-
  * free domain boundary and returns the deeply immutable representation.
  */
-export const canonicalCandidateProfileSchema = z
-  .strictObject({
-    schemaVersion: z
-      .literal(canonicalCandidateProfileSchemaVersion)
-      .default(canonicalCandidateProfileSchemaVersion),
-    id: canonicalCandidateProfileIdSchema,
-    version: canonicalCandidateProfileVersionSchema,
-    parentVersion: canonicalCandidateProfileVersionSchema.nullable(),
-    status: canonicalCandidateProfileStatusSchema,
-    createdAt: strictTimestampSchema,
-    updatedAt: strictTimestampSchema,
-    reviewedAt: strictTimestampSchema.optional(),
-    candidateKnowledgeSelection: canonicalCandidateProfileSelectionSchema.optional(),
-    extraction: canonicalCandidateProfileExtractionIdentitySchema.optional(),
-    facts: z
-      .array(canonicalCandidateProfileFactSchema)
-      .max(maximumCanonicalCandidateProfileFactCount),
-    issues: z
-      .array(canonicalCandidateProfileIssueSchema)
-      .max(maximumCanonicalCandidateProfileIssueCount)
-      .default([]),
-  })
-  .transform((profile) =>
+export const canonicalCandidateProfileSchema = canonicalCandidateProfileShapeSchema.transform(
+  (profile) =>
     createCanonicalCandidateProfile(profile as unknown as CanonicalCandidateProfileDomainInput),
-  );
+);
 
 export type CanonicalCandidateProfileSchemaInput = z.input<typeof canonicalCandidateProfileSchema>;
 export type CanonicalCandidateProfileSchemaOutput = z.output<

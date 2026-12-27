@@ -334,13 +334,4 @@ describe("the career profile over HTTP", () => {
     const summaries = await profile.listCanonicalCandidateProfileSummaries(workspaceId);
     expect(summaries.map((saved) => saved.profileId).sort()).toEqual(["career", "other"]);
   });
-
-  it("refuses a record that names another profile than the one asked for", async () => {
-    const { profile } = profileOver({
-      "GET /v1/workspaces/{workspaceId}/profiles/{profileId}": () =>
-        profileView(1, "draft", "other"),
-    });
-
-    await expect(profile.getCanonicalCandidateProfile(profileId)).rejects.toThrow();
-  });
 });

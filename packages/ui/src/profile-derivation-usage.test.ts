@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  normalizeProfileDerivationUsage,
-  profileDerivationUsageSummary,
-} from "./profile-derivation-usage.js";
-
-const invalid = (): never => {
-  throw new Error("invalid");
-};
+import { profileDerivationUsageSummary } from "./profile-derivation-usage.js";
 
 const usage = {
   calls: 3,
@@ -18,16 +11,6 @@ const usage = {
 };
 
 describe("profile derivation usage", () => {
-  it("reads a host's usage and refuses a malformed one", () => {
-    expect(normalizeProfileDerivationUsage(undefined, invalid)).toBeUndefined();
-    expect(normalizeProfileDerivationUsage(usage, invalid)).toEqual(usage);
-    expect(() => normalizeProfileDerivationUsage({ ...usage, extra: 1 }, invalid)).toThrow();
-    expect(() => normalizeProfileDerivationUsage({ ...usage, failedCalls: 4 }, invalid)).toThrow();
-    expect(() =>
-      normalizeProfileDerivationUsage({ ...usage, estimatedUsd: -1 }, invalid),
-    ).toThrow();
-  });
-
   it("names the calls, tokens and cost in one line", () => {
     expect(profileDerivationUsageSummary(usage)).toBe(
       `3 model calls, ${(52_400).toLocaleString()} tokens, about $0.08.`,

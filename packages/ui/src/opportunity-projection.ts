@@ -1,207 +1,59 @@
-import { t } from "@lingui/core/macro";
-/**
- * The renderer's view of a saved job brief, projected from the record a host's service returns:
- * the desktop's application service, or the hosted API's brief view (ADR 0011, D9). Both hosts
- * run the same projection, so neither can show the screens a field the other leaves out.
- */
+import type { ApiSchemas } from "@draft-loop/client-core/api-client";
 
-import type { OpportunityLatestBrief, OpportunityRecordResult } from "./bridge.js";
-import { normalizeJobReading } from "./opportunity-job-reading.js";
+import type {
+  OpportunityLatestBrief,
+  OpportunityRecordResult,
+  OpportunitySourceResult,
+} from "./bridge.js";
 
-/** How a host refuses a record it cannot project; it never returns. */
-export type ProjectionFailure = (message: string) => never;
+type Brief = ApiSchemas["Opportunity"]["brief"];
 
-function opportunityRecordObject(
-  value: unknown,
-  fail: ProjectionFailure,
-): {
-  readonly brief: Record<string, unknown>;
-  readonly checksum: string | null;
-  readonly extraction?: "pending" | "failed" | "limited";
-} {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return fail(t`The opportunity service returned an invalid record.`);
-  }
-  const record = value as Record<string, unknown>;
-  const brief = record.brief;
-  if (typeof brief === "object" && brief !== null && !Array.isArray(brief)) {
-    return {
-      brief: brief as Record<string, unknown>,
-      checksum: typeof record.checksum === "string" ? record.checksum : null,
-      ...(record.extraction === "pending" ||
-      record.extraction === "failed" ||
-      record.extraction === "limited"
-        ? { extraction: record.extraction }
-        : {}),
-    };
-  }
-  return { brief: record, checksum: null };
-}
-
-function opportunitySourcedText(
-  value: unknown,
-  fail: ProjectionFailure,
-): OpportunityRecordResult["role"] {
-  if (value === null) return null;
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return fail(t`The opportunity service returned an invalid fact.`);
-  }
-  const fact = value as Record<string, unknown>;
-  return { value: fact.value, sourceIds: fact.sourceIds } as OpportunityRecordResult["role"];
-}
-
-function opportunitySource(
-  value: unknown,
-  fail: ProjectionFailure,
-): OpportunityRecordResult["sources"][number] {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return fail(t`The opportunity service returned an invalid source.`);
-  }
-  const source = value as Record<string, unknown>;
-  const provenance = source.provenance;
-  if (typeof provenance !== "object" || provenance === null || Array.isArray(provenance)) {
-    return fail(t`The opportunity service returned an invalid source.`);
-  }
-  const provenanceRecord = provenance as Record<string, unknown>;
-  const kind = provenanceRecord.kind;
-  const checksum =
-    kind === "approved-url" ? provenanceRecord.contentChecksum : provenanceRecord.checksum;
-  if (typeof kind !== "string" || typeof source.id !== "string") {
-    return fail(t`The opportunity service returned an invalid source.`);
-  }
+/** A source without the page address or file name its provenance may carry: no screen shows them. */
+function opportunitySource({
+  id,
+  classification,
+  status,
+  provenance,
+}: Brief["sources"][number]): OpportunitySourceResult {
   return {
-    id: source.id,
-    kind,
-    classification: source.classification,
-    status: source.status,
-    checksum: checksum === null || typeof checksum === "string" ? checksum : null,
-    capturedAt: provenanceRecord.capturedAt,
-    ...(provenanceRecord.textOrigin === "job-posting-json-ld"
-      ? { textOrigin: "job-posting-json-ld" }
+    id,
+    kind: provenance.kind,
+    classification,
+    status,
+    checksum: provenance.kind === "approved-url" ? provenance.contentChecksum : provenance.checksum,
+    capturedAt: provenance.capturedAt,
+    ...("textOrigin" in provenance && provenance.textOrigin !== undefined
+      ? { textOrigin: provenance.textOrigin }
       : {}),
-  } as OpportunityRecordResult["sources"][number];
-}
-
-function opportunityFactCollection<
-  Value extends "responsibilities" | "requirements" | "priorities",
->(value: unknown, field: Value, fail: ProjectionFailure): OpportunityRecordResult[Value] {
-  if (!Array.isArray(value)) {
-    return fail(t`The opportunity service returned invalid facts.`);
-  }
-  return value.map((entry) => {
-    if (typeof entry !== "object" || entry === null || Array.isArray(entry)) {
-      return fail(t`The opportunity service returned invalid facts.`);
-    }
-    const fact = entry as Record<string, unknown>;
-    return {
-      id: fact.id,
-      text: fact.text,
-      sourceIds: fact.sourceIds,
-      ...(field === "requirements" ? { priority: fact.priority } : {}),
-      ...(field !== "priorities" && fact.excerpt !== undefined ? { excerpt: fact.excerpt } : {}),
-    } as OpportunityRecordResult[Value][number];
-  }) as OpportunityRecordResult[Value];
-}
-
-function opportunityInstructions(
-  value: unknown,
-  fail: ProjectionFailure,
-): OpportunityRecordResult["candidateInstructions"] {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return fail(t`The opportunity service returned invalid instructions.`);
-  }
-  const instructions = value as Record<string, unknown>;
-  const list = (candidate: unknown): readonly unknown[] => {
-    if (!Array.isArray(candidate)) {
-      return fail(t`The opportunity service returned invalid instructions.`);
-    }
-    return candidate;
   };
-  return {
-    tone: opportunitySourcedText(instructions.tone, fail),
-    applicationGoal: opportunitySourcedText(instructions.applicationGoal, fail),
-    forbiddenLanguage: list(instructions.forbiddenLanguage).map((entry) =>
-      opportunitySourcedText(entry, fail),
-    ),
-    focusAreas: list(instructions.focusAreas).map((entry) => opportunitySourcedText(entry, fail)),
-  } as OpportunityRecordResult["candidateInstructions"];
 }
 
-function opportunityIssues(
-  value: unknown,
-  fail: ProjectionFailure,
-): OpportunityRecordResult["issues"] {
-  if (!Array.isArray(value)) {
-    return fail(t`The opportunity service returned invalid issues.`);
-  }
-  return value.map((entry) => {
-    if (typeof entry !== "object" || entry === null || Array.isArray(entry)) {
-      return fail(t`The opportunity service returned invalid issues.`);
-    }
-    const issue = entry as Record<string, unknown>;
-    return {
-      id: issue.id,
-      code: issue.code,
-      status: issue.status,
-      severity: issue.severity,
-      message: issue.message,
-      sourceIds: issue.sourceIds,
-    };
-  }) as OpportunityRecordResult["issues"];
-}
-
-/**
- * Projects a persisted opportunity record before it reaches the renderer.
- *
- * In particular, URL provenance (originalUrl/finalUrl) and local file
- * paths/display names are intentionally not copied. This projection is kept
- * separate from bridge validation so a future application/storage field cannot
- * accidentally become renderer-visible merely by being added to a brief.
- */
-export function projectOpportunityRecord(
-  workspaceId: string,
-  value: unknown,
-  fail: ProjectionFailure,
-): OpportunityRecordResult {
-  const { brief, checksum, extraction } = opportunityRecordObject(value, fail);
-  if (
-    typeof brief.id !== "string" ||
-    typeof brief.version !== "number" ||
-    (brief.priorVersion !== null && typeof brief.priorVersion !== "number") ||
-    (brief.reviewedAt !== null && typeof brief.reviewedAt !== "string") ||
-    typeof brief.createdAt !== "string" ||
-    typeof brief.status !== "string"
-  ) {
-    return fail(t`The opportunity service returned an invalid record.`);
-  }
-  const sources = Array.isArray(brief.sources)
-    ? brief.sources.map((source) => opportunitySource(source, fail))
-    : fail(t`The opportunity service returned invalid sources.`);
+/** The screens' view of a saved job brief. The API checked the record before it answered. */
+export function projectOpportunityRecord({
+  workspaceId,
+  checksum,
+  brief,
+  extraction,
+}: ApiSchemas["Opportunity"]): OpportunityRecordResult {
   return {
     workspaceId,
     briefId: brief.id,
     version: brief.version,
     priorVersion: brief.priorVersion,
-    status: brief.status as OpportunityRecordResult["status"],
+    status: brief.status,
     createdAt: brief.createdAt,
     reviewedAt: brief.reviewedAt,
     checksum,
-    sources,
-    role: opportunitySourcedText(brief.role, fail),
-    employer: opportunitySourcedText(brief.employer, fail),
-    responsibilities: opportunityFactCollection(brief.responsibilities, "responsibilities", fail),
-    requirements: opportunityFactCollection(brief.requirements, "requirements", fail),
-    priorities: opportunityFactCollection(brief.priorities, "priorities", fail),
-    candidateInstructions: opportunityInstructions(brief.candidateInstructions, fail),
-    issues: opportunityIssues(brief.issues, fail),
+    sources: brief.sources.map(opportunitySource),
+    role: brief.role,
+    employer: brief.employer,
+    responsibilities: brief.responsibilities,
+    requirements: brief.requirements,
+    priorities: brief.priorities,
+    candidateInstructions: brief.candidateInstructions,
+    issues: brief.issues,
     ...(extraction === undefined ? {} : { extraction }),
-    ...(brief.jobReading === undefined || brief.jobReading === null
-      ? {}
-      : {
-          jobReading: normalizeJobReading(brief.jobReading, () =>
-            fail(t`The opportunity service returned an invalid job reading.`),
-          ),
-        }),
+    ...(brief.jobReading === undefined ? {} : { jobReading: brief.jobReading }),
   };
 }
 

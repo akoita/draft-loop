@@ -29,7 +29,6 @@ export function createOpportunities(
   workspaceId: string,
   openedApplication: () => string | undefined,
 ): OpportunitiesHost {
-  const project = (record: unknown) => projectOpportunityRecord(workspaceId, record, refuse);
   const brief = (briefId: string, version?: number) =>
     client.call("GET /v1/workspaces/{workspaceId}/opportunities/{briefId}", {
       path: { workspaceId, briefId },
@@ -78,7 +77,7 @@ export function createOpportunities(
         const applicationId = openedApplication();
         const taken: ApiSource[] = [];
         for (const source of sources) taken.push(await apiSource(source));
-        return project(
+        return projectOpportunityRecord(
           await client.call("POST /v1/workspaces/{workspaceId}/opportunities", {
             path: { workspaceId },
             body: { sources: taken, ...(applicationId === undefined ? {} : { applicationId }) },
@@ -86,7 +85,7 @@ export function createOpportunities(
         );
       }),
     getOpportunity: (briefId, version) =>
-      call("opportunity.get", async () => project(await brief(briefId, version))),
+      call("opportunity.get", async () => projectOpportunityRecord(await brief(briefId, version))),
     listOpportunityVersions: (briefId) =>
       call("opportunity.list", async () => {
         const { versions } = await client.call(
@@ -95,7 +94,7 @@ export function createOpportunities(
         );
         // The list carries each version's dates only, so each version is read for its record.
         const records = await Promise.all(versions.map(({ version }) => brief(briefId, version)));
-        return { workspaceId, briefId, versions: records.map(project) };
+        return { workspaceId, briefId, versions: records.map(projectOpportunityRecord) };
       }),
     getLatestOpportunity: () =>
       call("opportunity.latest", async () => {
@@ -113,17 +112,16 @@ export function createOpportunities(
       }),
     editOpportunity: ({ briefId, expectedVersion, patch }) =>
       call("opportunity.edit", async () => {
-        type Body = ApiInput<"PATCH /v1/workspaces/{workspaceId}/opportunities/{briefId}">["body"];
-        return project(
+        return projectOpportunityRecord(
           await client.call("PATCH /v1/workspaces/{workspaceId}/opportunities/{briefId}", {
             path: { workspaceId, briefId },
-            body: { expectedVersion, patch: patch as Body["patch"] },
+            body: { expectedVersion, patch },
           }),
         );
       }),
     reviewOpportunity: (briefId, expectedVersion) =>
       call("opportunity.review", async () =>
-        project(
+        projectOpportunityRecord(
           await client.call("POST /v1/workspaces/{workspaceId}/opportunities/{briefId}/review", {
             path: { workspaceId, briefId },
             body: { expectedVersion },

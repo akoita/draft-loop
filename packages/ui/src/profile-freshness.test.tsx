@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import type { ProfileFreshnessResult } from "./bridge.js";
 import { HomeView, ProfileFreshnessNote } from "./home.js";
 import type { HomeProfileStatus } from "./home-model.js";
 import type { HostProfileCapabilities } from "./native.js";
@@ -8,38 +9,43 @@ import {
   profileFreshnessChangeText,
   profileFreshnessPresentation,
 } from "./profile-freshness.js";
-import type { ProfileFreshnessResult } from "./profile-freshness-contract.js";
 
-const result = (overrides: Partial<ProfileFreshnessResult> = {}): ProfileFreshnessResult => ({
-  workspaceId: "workspace-1",
-  profileId: "profile-1",
-  state: "up-to-date",
-  version: 3,
-  reviewedVersion: null,
-  newSourceCount: 0,
-  changedSourceCount: 0,
-  removedSourceCount: 0,
-  ...overrides,
-});
+const upToDate: ProfileFreshnessResult = { state: "up-to-date", version: 3 };
+
+const changed = (counts: {
+  readonly newSourceCount?: number;
+  readonly changedSourceCount?: number;
+  readonly removedSourceCount?: number;
+}) =>
+  ({
+    state: "update-available",
+    version: 3,
+    newSourceCount: 0,
+    changedSourceCount: 0,
+    removedSourceCount: 0,
+    ...counts,
+  }) as const;
 
 const reviewed: HomeProfileStatus = { kind: "reviewed", version: 3 };
 
 describe("profile freshness wording", () => {
   it("lists each kind of change with the noun after the last count", () => {
-    expect(profileFreshnessChangeText(result({ newSourceCount: 2, changedSourceCount: 1 }))).toBe(
+    expect(profileFreshnessChangeText(changed({ newSourceCount: 2, changedSourceCount: 1 }))).toBe(
       "2 new, 1 updated source",
     );
-    expect(profileFreshnessChangeText(result({ newSourceCount: 1 }))).toBe("1 new source");
-    expect(profileFreshnessChangeText(result({ removedSourceCount: 3 }))).toBe("3 retired sources");
+    expect(profileFreshnessChangeText(changed({ newSourceCount: 1 }))).toBe("1 new source");
+    expect(profileFreshnessChangeText(changed({ removedSourceCount: 3 }))).toBe(
+      "3 retired sources",
+    );
     expect(
       profileFreshnessChangeText(
-        result({ newSourceCount: 1, changedSourceCount: 2, removedSourceCount: 4 }),
+        changed({ newSourceCount: 1, changedSourceCount: 2, removedSourceCount: 4 }),
       ),
     ).toBe("1 new, 2 updated, 4 retired sources");
   });
 
   it("says up to date for a reviewed profile that matches the evidence", () => {
-    expect(profileFreshnessPresentation(reviewed, result())).toEqual({
+    expect(profileFreshnessPresentation(reviewed, upToDate)).toEqual({
       tone: "ready",
       text: "Up to date with your career evidence",
     });
@@ -47,10 +53,7 @@ describe("profile freshness wording", () => {
 
   it("offers an update when the evidence changed", () => {
     expect(
-      profileFreshnessPresentation(
-        reviewed,
-        result({ state: "update-available", newSourceCount: 2, changedSourceCount: 1 }),
-      ),
+      profileFreshnessPresentation(reviewed, changed({ newSourceCount: 2, changedSourceCount: 1 })),
     ).toEqual({
       tone: "attention",
       text: "Career evidence changed: 2 new, 1 updated source",
@@ -60,10 +63,11 @@ describe("profile freshness wording", () => {
 
   it("asks for the review of a draft newer than the reviewed profile", () => {
     expect(
-      profileFreshnessPresentation(
-        reviewed,
-        result({ state: "review-pending", version: 4, reviewedVersion: 3 }),
-      )?.text,
+      profileFreshnessPresentation(reviewed, {
+        state: "review-pending",
+        version: 4,
+        reviewedVersion: 3,
+      })?.text,
     ).toBe("Draft version 4 awaiting your review");
   });
 
@@ -76,11 +80,11 @@ describe("profile freshness wording", () => {
       { kind: "unavailable" },
       { kind: "failed", version: 1 },
     ] as const) {
-      expect(profileFreshnessPresentation(profile, result())).toBeUndefined();
+      expect(profileFreshnessPresentation(profile, upToDate)).toBeUndefined();
     }
     expect(profileFreshnessPresentation(reviewed, undefined)).toBeUndefined();
     expect(
-      profileFreshnessPresentation(reviewed, result({ state: "unavailable" })),
+      profileFreshnessPresentation(reviewed, { state: "unavailable", version: 3 }),
     ).toBeUndefined();
   });
 });
@@ -92,7 +96,7 @@ describe("profile freshness loading", () => {
 
   it("passes the workspace and profile ids to the host", async () => {
     const calls: string[][] = [];
-    const answer = result();
+    const answer = upToDate;
     await expect(
       loadProfileFreshness(
         capabilities(async (workspaceId, profileId) => {
@@ -149,17 +153,14 @@ describe("profile freshness on Home", () => {
   }
 
   it("shows the up to date line without an action", () => {
-    const html = home(reviewed, result());
+    const html = home(reviewed, upToDate);
     expect(html).toContain("Up to date with your career evidence");
     expect(html).toContain("home-freshness-ready");
     expect(html).not.toContain("home-freshness-action");
   });
 
   it("shows the changed-evidence line with the update action", () => {
-    const html = home(
-      reviewed,
-      result({ state: "update-available", newSourceCount: 2, changedSourceCount: 1 }),
-    );
+    const html = home(reviewed, changed({ newSourceCount: 2, changedSourceCount: 1 }));
     expect(html).toContain("Career evidence changed: 2 new, 1 updated source");
     expect(html).toMatch(/<button[^>]*home-freshness-action[^>]*>Update profile<\/button>/u);
     expect(html).toContain("home-freshness-attention");

@@ -825,7 +825,72 @@ export interface ApiSchemas {
   "CareerProfile": {
     readonly workspaceId: string;
     readonly checksum: string;
-    readonly profile: unknown;
+    readonly profile: {
+      readonly schemaVersion: 1;
+      readonly id: string;
+      readonly version: number;
+      readonly parentVersion: number | null;
+      readonly status: "draft" | "reviewed";
+      readonly createdAt: string;
+      readonly updatedAt: string;
+      readonly reviewedAt?: string;
+      readonly candidateKnowledgeSelection?: unknown;
+      readonly extraction?: {
+        readonly company: string;
+        readonly modelId: string;
+        readonly promptTemplateVersion: string;
+        readonly extractionProfile?: {
+          readonly id: string;
+          readonly version: number;
+        };
+        readonly sensitivity?: {
+          readonly excludedTiers: readonly ("normal" | "sensitive" | "never-share")[];
+          readonly rules: readonly ({
+            readonly storeId: string;
+            readonly knowledgeBaseId: string;
+            readonly rulesVersion: number;
+            readonly rulesChecksum: string;
+          })[];
+        };
+        readonly evidenceKinds?: readonly ({
+          readonly storeId: string;
+          readonly knowledgeBaseId: string;
+          readonly sourceId: string;
+          readonly versionId: string;
+          readonly kind: "cv" | "linkedin-export" | "performance-review" | "notes" | "transcript" | "work-journal" | "project" | "other";
+        })[];
+      };
+      readonly facts: readonly ({
+        readonly id: string;
+        readonly category: "identity" | "contact" | "role" | "employer" | "date" | "employment-detail" | "achievement" | "project" | "skill" | "certification" | "education" | "language" | "approved-link";
+        readonly subjectId?: string;
+        readonly field: string;
+        readonly value: string;
+        readonly provenance: readonly ({
+          readonly storeId: string;
+          readonly knowledgeBaseId: string;
+          readonly sourceId: string;
+          readonly versionId: string;
+          readonly kind: "candidate-provided" | "public-corroboration";
+          readonly quote?: string;
+        })[];
+      })[];
+      readonly issues: readonly ({
+        readonly id: string;
+        readonly code: "conflict-date" | "conflict-title" | "conflict-duration" | "conflict-metric" | "conflict-value" | "duplicate" | "omission";
+        readonly severity: "error" | "warning";
+        readonly status: "open" | "acknowledged" | "resolved";
+        readonly message: string;
+        readonly factIds: readonly (string)[];
+        readonly sourceRefs: readonly ({
+          readonly storeId: string;
+          readonly knowledgeBaseId: string;
+          readonly sourceId: string;
+          readonly versionId: string;
+          readonly kind: "candidate-provided" | "public-corroboration";
+        })[];
+      })[];
+    };
   };
   "CareerProfileCancel": {
     readonly cancelled: boolean;
@@ -1544,22 +1609,22 @@ export interface ApiSchemas {
           readonly originalUrl: string;
           readonly finalUrl?: string;
           readonly capturedAt: string;
-          readonly contentChecksum: unknown | null;
+          readonly contentChecksum: string | null;
           readonly textOrigin?: "job-posting-json-ld";
         } | {
           readonly kind: "local-file";
           readonly displayName: string;
           readonly capturedAt: string;
-          readonly checksum: unknown | null;
+          readonly checksum: string | null;
           readonly textOrigin?: "job-posting-json-ld";
         } | {
           readonly kind: "pasted-content";
           readonly capturedAt: string;
-          readonly checksum: unknown | null;
+          readonly checksum: string | null;
         } | {
           readonly kind: "candidate-input";
           readonly capturedAt: string;
-          readonly checksum: unknown | null;
+          readonly checksum: string | null;
         };
       })[];
       readonly role: {

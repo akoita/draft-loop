@@ -1,62 +1,8 @@
+import type { ApiSchemas } from "@draft-loop/client-core/api-client";
 import { plural, t } from "@lingui/core/macro";
 
-/**
- * What a career profile derivation's model calls used (#2815): content-free totals, failed calls
- * included. `estimatedUsd` is null when a model has no price.
- */
-export interface ProfileDerivationUsage {
-  readonly calls: number;
-  readonly failedCalls: number;
-  readonly inputTokens: number;
-  readonly outputTokens: number;
-  readonly estimatedUsd: number | null;
-}
-
-const usageKeys = new Set(["calls", "failedCalls", "inputTokens", "outputTokens", "estimatedUsd"]);
-const maximumCount = 1_000_000_000;
-
-function count(value: unknown): number | undefined {
-  return typeof value === "number" &&
-    Number.isSafeInteger(value) &&
-    value >= 0 &&
-    value <= maximumCount
-    ? value
-    : undefined;
-}
-
-/** Reads a host's usage; undefined when absent, and a throw from `invalid` when malformed. */
-export function normalizeProfileDerivationUsage(
-  value: unknown,
-  invalid: () => never,
-): ProfileDerivationUsage | undefined {
-  if (value === undefined) return undefined;
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return invalid();
-  const record = value as Record<string, unknown>;
-  if (!Object.keys(record).every((key) => usageKeys.has(key))) return invalid();
-  const calls = count(record.calls);
-  const failedCalls = count(record.failedCalls);
-  const inputTokens = count(record.inputTokens);
-  const outputTokens = count(record.outputTokens);
-  const estimatedUsd =
-    record.estimatedUsd === null
-      ? null
-      : typeof record.estimatedUsd === "number" &&
-          Number.isFinite(record.estimatedUsd) &&
-          record.estimatedUsd >= 0
-        ? record.estimatedUsd
-        : undefined;
-  if (
-    calls === undefined ||
-    failedCalls === undefined ||
-    failedCalls > calls ||
-    inputTokens === undefined ||
-    outputTokens === undefined ||
-    estimatedUsd === undefined
-  ) {
-    return invalid();
-  }
-  return { calls, failedCalls, inputTokens, outputTokens, estimatedUsd };
-}
+/** What a career profile derivation's model calls used (#2815), as the API totals it. */
+export type ProfileDerivationUsage = ApiSchemas["CareerProfileDerivationUsage"];
 
 function formatUsd(usd: number): string {
   return usd > 0 && usd < 0.01 ? `$${usd.toFixed(3)}` : `$${usd.toFixed(2)}`;

@@ -7,7 +7,6 @@ import { t } from "@lingui/core/macro";
 import type { ApplicationJobResult } from "./application-job-contract.js";
 import type { CandidateProfileSelection } from "./model.js";
 import type { HostProfileCapabilities } from "./native.js";
-import { parseReviewedCanonicalCandidateProfileCatalogResult } from "./profile-catalog.js";
 
 // -- The new application's name and job ------------------------------------------------------
 
@@ -214,10 +213,7 @@ export async function loadReviewedProfileChoices(
   const listCatalog = capabilities.listReviewedCanonicalCandidateProfiles;
   if (listCatalog === undefined) return { status: "unsupported" };
   try {
-    const catalog = parseReviewedCanonicalCandidateProfileCatalogResult(
-      await listCatalog(workspaceId),
-      workspaceId,
-    );
+    const catalog = await listCatalog(workspaceId);
     const listVersions = capabilities.listCanonicalCandidateProfileVersions;
     const choices: ReviewedProfileChoice[] = [];
     for (const entry of catalog.profiles) {

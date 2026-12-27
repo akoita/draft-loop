@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import type {
   CanonicalCandidateProfileIssueResult,
   CanonicalCandidateProfileRecordResult,
+  ProfileFreshnessResult,
 } from "./bridge.js";
-import type { ProfileFreshnessResult } from "./profile-freshness-contract.js";
 import { projectCanonicalCandidateProfileOutcome } from "./profile-outcome.js";
 import { profileApprovalText, projectProfileStatus } from "./profile-status.js";
 
@@ -74,17 +74,12 @@ function statusOf(
   });
 }
 
-function freshness(state: ProfileFreshnessResult["state"]): ProfileFreshnessResult {
-  return {
-    workspaceId: "workspace-1",
-    profileId: "sample-profile",
-    state,
-    version: 3,
-    reviewedVersion: null,
-    newSourceCount: state === "update-available" ? 2 : 0,
-    changedSourceCount: state === "update-available" ? 1 : 0,
-    removedSourceCount: 0,
-  };
+function freshness(
+  state: "update-available" | "up-to-date" | "unavailable",
+): ProfileFreshnessResult {
+  return state === "update-available"
+    ? { state, version: 3, newSourceCount: 2, changedSourceCount: 1, removedSourceCount: 0 }
+    : { state, version: 3 };
 }
 
 describe("career profile status", () => {

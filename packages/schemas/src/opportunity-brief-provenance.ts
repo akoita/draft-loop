@@ -15,7 +15,7 @@ export const opportunityBriefTextOriginSchema = z.enum(opportunityBriefTextOrigi
 const opportunityBriefChecksumSchema = z
   .string()
   .regex(/^[a-f0-9]{64}$/iu, "must be a SHA-256 checksum")
-  .transform((value) => value.toLowerCase());
+  .toLowerCase();
 const opportunityBriefUrlSchema = opportunityBriefNonEmptyString
   .max(opportunityBriefMaximumTextLength)
   .refine((value) => {

@@ -17,6 +17,7 @@ import {
   invalidApplicationNameMessage,
   needsApplicationName,
 } from "./application-name-model.js";
+import type { ProfileFreshnessResult } from "./bridge.js";
 import { HomeConversationStart } from "./career-conversation-start.js";
 import {
   type CareerEvidenceCapabilities,
@@ -93,7 +94,6 @@ import {
   type ProfileFreshnessPresentation,
   profileFreshnessPresentation,
 } from "./profile-freshness.js";
-import type { ProfileFreshnessResult } from "./profile-freshness-contract.js";
 import {
   type ProfileGenerationActivity,
   ProfileGenerationSummary,
