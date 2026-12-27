@@ -772,386 +772,97 @@ export class SemanticValidationError extends Error {
   }
 }
 
-function selectionValidationIssue(
-  issues: SemanticValidationIssue[],
-  field: string,
-  message: string,
-): void {
-  addIssue(issues, "invalid-value", field, message);
-}
+type SelectionIssue = (field: string, message: string) => void;
 
-function validateCandidateKnowledgeSelectionLifecycleRevision(
-  value: unknown,
+/** A selected source must be managed, current and not retired, with one kind of origin. */
+function checkSelectionLifecycleRevision(
+  revision: CandidateKnowledgeSelectionLifecycleRevisionInput,
   field: string,
-  issues: SemanticValidationIssue[],
-): value is CandidateKnowledgeSelectionLifecycleRevisionInput {
-  if (!isRecord(value)) {
-    selectionValidationIssue(issues, field, "a lifecycle revision object is required.");
-    return false;
-  }
-  const revision = value as Partial<CandidateKnowledgeSelectionLifecycleRevisionInput>;
-  if (
-    !candidateKnowledgeBaseStates.includes(
-      revision.knowledgeBaseState as CandidateKnowledgeBaseState,
-    )
-  ) {
-    selectionValidationIssue(issues, `${field}.knowledgeBaseState`, "must be active or archived.");
-  }
-  if (revision.knowledgeBaseState === "active" && revision.knowledgeBaseArchivedAt !== null) {
-    selectionValidationIssue(
-      issues,
-      `${field}.knowledgeBaseArchivedAt`,
-      "must be null for an active knowledge base.",
-    );
-  }
-  if (
-    revision.knowledgeBaseState === "archived" &&
-    !isIsoTimestamp(revision.knowledgeBaseArchivedAt)
-  ) {
-    selectionValidationIssue(
-      issues,
-      `${field}.knowledgeBaseArchivedAt`,
-      "must be a valid timestamp for an archived knowledge base.",
-    );
-  }
+  issue: SelectionIssue,
+): void {
   if (revision.knowledgeBaseState !== "active" || revision.knowledgeBaseArchivedAt !== null) {
-    selectionValidationIssue(
-      issues,
-      field,
-      "selected lifecycle evidence requires an active knowledge base.",
-    );
+    issue(field, "selected lifecycle evidence requires an active knowledge base.");
   }
-  if (!isNonEmptyString(revision.versionId)) {
-    selectionValidationIssue(issues, `${field}.versionId`, "a version id is required.");
-  }
-  if (!isSafePositiveInteger(revision.version)) {
-    selectionValidationIssue(issues, `${field}.version`, "must be a positive safe integer.");
-  }
-  if (!isIsoTimestamp(revision.createdAt)) {
-    selectionValidationIssue(issues, `${field}.createdAt`, "must be a valid ISO timestamp.");
-  }
-  if (typeof revision.managed !== "boolean") {
-    selectionValidationIssue(issues, `${field}.managed`, "must be a boolean.");
-  } else if (!revision.managed) {
-    selectionValidationIssue(
-      issues,
-      `${field}.managed`,
-      "selected lifecycle evidence requires a managed latest version.",
-    );
-  }
-  if (revision.originBoundAt !== null && !isIsoTimestamp(revision.originBoundAt)) {
-    selectionValidationIssue(
-      issues,
-      `${field}.originBoundAt`,
-      "must be null or a valid ISO timestamp.",
-    );
-  }
-  if (revision.provenanceFetchedAt !== null && !isIsoTimestamp(revision.provenanceFetchedAt)) {
-    selectionValidationIssue(
-      issues,
-      `${field}.provenanceFetchedAt`,
-      "must be null or a valid ISO timestamp.",
-    );
+  if (!revision.managed) {
+    issue(`${field}.managed`, "selected lifecycle evidence requires a managed latest version.");
   }
   if (revision.originBoundAt !== null && revision.provenanceFetchedAt !== null) {
-    selectionValidationIssue(
-      issues,
-      field,
-      "must not contain both file-origin and URL-provenance evidence.",
-    );
+    issue(field, "must not contain both file-origin and URL-provenance evidence.");
   }
   if (
-    revision.managed === true &&
+    revision.managed &&
     revision.originBoundAt === null &&
     revision.provenanceFetchedAt === null
   ) {
-    selectionValidationIssue(
-      issues,
-      field,
-      "managed lifecycle evidence requires an origin or URL provenance timestamp.",
-    );
+    issue(field, "managed lifecycle evidence requires an origin or URL provenance timestamp.");
   }
-
-  if (revision.observation !== null) {
-    if (!isRecord(revision.observation)) {
-      selectionValidationIssue(
-        issues,
+  const { observation } = revision;
+  if (observation !== null) {
+    if (observation.status !== "current" || observation.stale) {
+      issue(
         `${field}.observation`,
-        "must be null or an observation object.",
+        "selected lifecycle evidence requires a current, non-stale observation.",
       );
-    } else {
-      const observation =
-        revision.observation as Partial<CandidateKnowledgeSelectionLifecycleObservationRevision>;
-      if (!isNonEmptyString(observation.observedVersionId)) {
-        selectionValidationIssue(
-          issues,
-          `${field}.observation.observedVersionId`,
-          "an observed version id is required.",
-        );
-      }
-      if (
-        !candidateKnowledgeSelectionLifecycleObservationStatuses.includes(
-          observation.status as CandidateKnowledgeSelectionLifecycleObservationStatus,
-        )
-      ) {
-        selectionValidationIssue(
-          issues,
-          `${field}.observation.status`,
-          "must be a recognized refresh status.",
-        );
-      }
-      if (observation.status !== "current" || observation.stale !== false) {
-        selectionValidationIssue(
-          issues,
-          `${field}.observation`,
-          "selected lifecycle evidence requires a current, non-stale observation.",
-        );
-      }
-      if (!isIsoTimestamp(observation.checkedAt)) {
-        selectionValidationIssue(
-          issues,
-          `${field}.observation.checkedAt`,
-          "must be a valid ISO timestamp.",
-        );
-      }
-      if (
-        observation.lastRefreshedVersionId !== null &&
-        !isNonEmptyString(observation.lastRefreshedVersionId)
-      ) {
-        selectionValidationIssue(
-          issues,
-          `${field}.observation.lastRefreshedVersionId`,
-          "must be null or a non-empty version id.",
-        );
-      }
-      if (observation.lastRefreshedAt !== null && !isIsoTimestamp(observation.lastRefreshedAt)) {
-        selectionValidationIssue(
-          issues,
-          `${field}.observation.lastRefreshedAt`,
-          "must be null or a valid ISO timestamp.",
-        );
-      }
-      if (
-        (observation.lastRefreshedVersionId === null) !==
-        (observation.lastRefreshedAt === null)
-      ) {
-        selectionValidationIssue(
-          issues,
-          `${field}.observation`,
-          "last-refreshed version and timestamp must be paired.",
-        );
-      }
-      if (typeof observation.stale !== "boolean") {
-        selectionValidationIssue(issues, `${field}.observation.stale`, "must be a boolean.");
-      }
-      if (
-        isIsoTimestamp(observation.lastRefreshedAt) &&
-        isIsoTimestamp(observation.checkedAt) &&
-        Date.parse(observation.lastRefreshedAt) > Date.parse(observation.checkedAt)
-      ) {
-        selectionValidationIssue(
-          issues,
-          `${field}.observation`,
-          "last-refreshed timestamp must not follow checkedAt.",
-        );
-      }
+    }
+    if ((observation.lastRefreshedVersionId === null) !== (observation.lastRefreshedAt === null)) {
+      issue(`${field}.observation`, "last-refreshed version and timestamp must be paired.");
+    }
+    if (
+      observation.lastRefreshedAt !== null &&
+      Date.parse(observation.lastRefreshedAt) > Date.parse(observation.checkedAt)
+    ) {
+      issue(`${field}.observation`, "last-refreshed timestamp must not follow checkedAt.");
     }
   }
-
   if (revision.retirement !== null) {
-    selectionValidationIssue(
-      issues,
-      `${field}.retirement`,
-      "selected lifecycle evidence must not be retired.",
-    );
-    if (!isRecord(revision.retirement)) {
-      selectionValidationIssue(
-        issues,
-        `${field}.retirement`,
-        "must be null or a retirement object.",
-      );
-    } else {
-      const retirement =
-        revision.retirement as Partial<CandidateKnowledgeSelectionLifecycleRetirementRevision>;
-      if (!isIsoTimestamp(retirement.retiredAt)) {
-        selectionValidationIssue(
-          issues,
-          `${field}.retirement.retiredAt`,
-          "must be a valid ISO timestamp.",
-        );
-      }
-      if (retirement.reason !== "user-requested") {
-        selectionValidationIssue(issues, `${field}.retirement.reason`, "must be user-requested.");
-      }
-    }
+    issue(`${field}.retirement`, "selected lifecycle evidence must not be retired.");
   }
-
-  if (revision.directory !== null) {
-    if (!isRecord(revision.directory)) {
-      selectionValidationIssue(
-        issues,
-        `${field}.directory`,
-        "must be null or a directory revision object.",
-      );
-    } else {
-      const directory =
-        revision.directory as Partial<CandidateKnowledgeSelectionLifecycleDirectoryRevision>;
-      if (!isNonEmptyString(directory.directoryId)) {
-        selectionValidationIssue(issues, `${field}.directory.directoryId`, "an id is required.");
-      }
-      if (!isSafePositiveInteger(directory.rootRevision)) {
-        selectionValidationIssue(
-          issues,
-          `${field}.directory.rootRevision`,
-          "must be a positive safe integer.",
-        );
-      }
-      if (!isSafePositiveInteger(directory.memberRevision)) {
-        selectionValidationIssue(
-          issues,
-          `${field}.directory.memberRevision`,
-          "must be a positive safe integer.",
-        );
-      }
-      if (!isIsoTimestamp(directory.rootBoundAt)) {
-        selectionValidationIssue(
-          issues,
-          `${field}.directory.rootBoundAt`,
-          "must be a valid ISO timestamp.",
-        );
-      }
-      if (!isIsoTimestamp(directory.memberBoundAt)) {
-        selectionValidationIssue(
-          issues,
-          `${field}.directory.memberBoundAt`,
-          "must be a valid ISO timestamp.",
-        );
-      }
-      if (revision.originBoundAt === null || revision.provenanceFetchedAt !== null) {
-        selectionValidationIssue(
-          issues,
-          `${field}.directory`,
-          "directory evidence requires a file origin binding.",
-        );
-      }
-    }
+  if (
+    revision.directory !== null &&
+    (revision.originBoundAt === null || revision.provenanceFetchedAt !== null)
+  ) {
+    issue(`${field}.directory`, "directory evidence requires a file origin binding.");
   }
-  return true;
 }
 
-function validateCandidateKnowledgeSelectionSnapshotInput(
-  value: unknown,
-  issues: SemanticValidationIssue[],
-): value is CandidateKnowledgeSelectionSnapshotInput {
-  if (!isRecord(value)) {
-    selectionValidationIssue(issues, "candidateKnowledgeSelection", "an object is required.");
-    return false;
+function selectionRuleIssues(
+  snapshot: CandidateKnowledgeSelectionSnapshotInput,
+): readonly SemanticValidationIssue[] {
+  const issues: SemanticValidationIssue[] = [];
+  const issue: SelectionIssue = (field, message) =>
+    addIssue(issues, "invalid-value", field, message);
+  if (snapshot.entries.length === 0) {
+    issue("candidateKnowledgeSelection.entries", "at least one knowledge-base entry is required.");
   }
-  const snapshot = value as Partial<CandidateKnowledgeSelectionSnapshotInput>;
-  if (
-    snapshot.schemaVersion !== undefined &&
-    snapshot.schemaVersion !== candidateKnowledgeSelectionSnapshotSchemaVersion
-  ) {
-    selectionValidationIssue(
-      issues,
-      "candidateKnowledgeSelection.schemaVersion",
-      "only schema version 1 is supported.",
-    );
-  }
-  if (!isIsoTimestamp(snapshot.capturedAt)) {
-    selectionValidationIssue(
-      issues,
-      "candidateKnowledgeSelection.capturedAt",
-      "must be a valid ISO timestamp.",
-    );
-  }
-  if (!Array.isArray(snapshot.entries) || snapshot.entries.length === 0) {
-    selectionValidationIssue(
-      issues,
-      "candidateKnowledgeSelection.entries",
-      "at least one knowledge-base entry is required.",
-    );
-    return false;
-  }
-  const logicalEntries = new Set<string>();
-  for (const [entryIndex, entryValue] of snapshot.entries.entries()) {
+  const knowledgeBases = new Set<string>();
+  for (const [entryIndex, entry] of snapshot.entries.entries()) {
     const field = `candidateKnowledgeSelection.entries[${entryIndex}]`;
-    if (!isRecord(entryValue)) {
-      selectionValidationIssue(issues, field, "must be an object.");
-      continue;
+    const key = `${entry.storeId}\u0000${entry.knowledgeBaseId}`;
+    if (knowledgeBases.has(key)) {
+      issue(field, "store and knowledge-base selections must be unique.");
     }
-    const entry = entryValue as Partial<CandidateKnowledgeSelectionSnapshotEntryInput>;
-    const storeId = typeof entry.storeId === "string" ? entry.storeId.trim() : "";
-    const knowledgeBaseId =
-      typeof entry.knowledgeBaseId === "string" ? entry.knowledgeBaseId.trim() : "";
-    if (storeId === "") selectionValidationIssue(issues, `${field}.storeId`, "an id is required.");
-    if (knowledgeBaseId === "") {
-      selectionValidationIssue(issues, `${field}.knowledgeBaseId`, "an id is required.");
-    }
-    const logicalKey = `${storeId}\u0000${knowledgeBaseId}`;
-    if (logicalEntries.has(logicalKey)) {
-      selectionValidationIssue(
-        issues,
-        field,
-        "store and knowledge-base selections must be unique.",
-      );
-    }
-    logicalEntries.add(logicalKey);
-    if (!Array.isArray(entry.sources) || entry.sources.length === 0) {
-      selectionValidationIssue(
-        issues,
-        `${field}.sources`,
-        "at least one lifecycle-ready source is required.",
-      );
-      continue;
+    knowledgeBases.add(key);
+    if (entry.sources.length === 0) {
+      issue(`${field}.sources`, "at least one lifecycle-ready source is required.");
     }
     const sourceIds = new Set<string>();
-    for (const [sourceIndex, sourceValue] of entry.sources.entries()) {
+    for (const [sourceIndex, source] of entry.sources.entries()) {
       const sourceField = `${field}.sources[${sourceIndex}]`;
-      if (!isRecord(sourceValue)) {
-        selectionValidationIssue(issues, sourceField, "must be an object.");
-        continue;
+      if (sourceIds.has(source.sourceId)) {
+        issue(`${sourceField}.sourceId`, "source ids must be unique.");
       }
-      const source = sourceValue as Partial<CandidateKnowledgeSelectionSnapshotSourceInput>;
-      const sourceId = typeof source.sourceId === "string" ? source.sourceId.trim() : "";
-      const versionId = typeof source.versionId === "string" ? source.versionId.trim() : "";
-      if (sourceId === "")
-        selectionValidationIssue(issues, `${sourceField}.sourceId`, "an id is required.");
-      if (versionId === "") {
-        selectionValidationIssue(issues, `${sourceField}.versionId`, "an id is required.");
-      }
-      if (sourceIds.has(sourceId)) {
-        selectionValidationIssue(issues, `${sourceField}.sourceId`, "source ids must be unique.");
-      }
-      sourceIds.add(sourceId);
-      validateCandidateKnowledgeSelectionLifecycleRevision(
+      sourceIds.add(source.sourceId);
+      checkSelectionLifecycleRevision(
         source.lifecycleRevision,
         `${sourceField}.lifecycleRevision`,
-        issues,
+        issue,
       );
-      if (
-        isRecord(source.lifecycleRevision) &&
-        typeof source.lifecycleRevision.versionId === "string" &&
-        source.lifecycleRevision.versionId.trim() !== "" &&
-        source.lifecycleRevision.versionId.trim() !== versionId
-      ) {
-        selectionValidationIssue(
-          issues,
-          `${sourceField}.versionId`,
-          "must match lifecycleRevision.versionId.",
-        );
+      if (source.lifecycleRevision.versionId !== source.versionId) {
+        issue(`${sourceField}.versionId`, "must match lifecycleRevision.versionId.");
       }
     }
   }
-  return true;
-}
-
-export function validateCandidateKnowledgeSelectionSnapshot(
-  value: unknown,
-): SemanticValidationResult {
-  const issues: SemanticValidationIssue[] = [];
-  validateCandidateKnowledgeSelectionSnapshotInput(value, issues);
-  return { valid: issues.length === 0, issues };
+  return issues;
 }
 
 const opportunityBriefReferenceKeys = new Set(["briefId", "version", "checksum"]);
@@ -1965,12 +1676,7 @@ export function validateContextSnapshotInput(input: unknown): SemanticValidation
   validateRubric(candidate, issues);
   validateOutputConstraints(candidate, issues);
   if (candidate.candidateKnowledgeSelection !== undefined) {
-    const selectionValidation = validateCandidateKnowledgeSelectionSnapshot(
-      candidate.candidateKnowledgeSelection,
-    );
-    for (const issue of selectionValidation.issues) {
-      addIssue(issues, issue.code, issue.field, issue.message);
-    }
+    issues.push(...selectionRuleIssues(candidate.candidateKnowledgeSelection));
   }
   if (candidate.opportunityBriefReference !== undefined) {
     validateOpportunityBriefReference(candidate.opportunityBriefReference, issues);
@@ -2044,95 +1750,35 @@ function normalizeWritingPolicyLineage(lineage: WritingPolicyLineage): WritingPo
   };
 }
 
-function normalizeSelectionLifecycleRevision(
-  revision: CandidateKnowledgeSelectionLifecycleRevisionInput,
-): CandidateKnowledgeSelectionLifecycleRevision {
-  return {
-    knowledgeBaseState: revision.knowledgeBaseState,
-    knowledgeBaseArchivedAt:
-      revision.knowledgeBaseArchivedAt === null ? null : revision.knowledgeBaseArchivedAt.trim(),
-    versionId: revision.versionId.trim(),
-    version: revision.version,
-    createdAt: revision.createdAt.trim(),
-    managed: revision.managed,
-    originBoundAt: revision.originBoundAt === null ? null : revision.originBoundAt.trim(),
-    observation:
-      revision.observation === null
-        ? null
-        : {
-            observedVersionId: revision.observation.observedVersionId.trim(),
-            status: revision.observation.status,
-            checkedAt: revision.observation.checkedAt.trim(),
-            lastRefreshedVersionId:
-              revision.observation.lastRefreshedVersionId === null
-                ? null
-                : revision.observation.lastRefreshedVersionId.trim(),
-            lastRefreshedAt:
-              revision.observation.lastRefreshedAt === null
-                ? null
-                : revision.observation.lastRefreshedAt.trim(),
-            stale: revision.observation.stale,
-          },
-    retirement:
-      revision.retirement === null
-        ? null
-        : {
-            retiredAt: revision.retirement.retiredAt.trim(),
-            reason: revision.retirement.reason,
-          },
-    provenanceFetchedAt:
-      revision.provenanceFetchedAt === null ? null : revision.provenanceFetchedAt.trim(),
-    directory:
-      revision.directory === null
-        ? null
-        : {
-            directoryId: revision.directory.directoryId.trim(),
-            rootRevision: revision.directory.rootRevision,
-            rootBoundAt: revision.directory.rootBoundAt.trim(),
-            memberRevision: revision.directory.memberRevision,
-            memberBoundAt: revision.directory.memberBoundAt.trim(),
-          },
-  };
+function compareStrings(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
 }
 
+/**
+ * Applies the rules a selection of evidence must meet and puts it in canonical order. The shape of
+ * each field is the selection schema's to check.
+ */
 export function createCandidateKnowledgeSelectionSnapshot(
   input: CandidateKnowledgeSelectionSnapshotInput,
 ): CandidateKnowledgeSelectionSnapshot {
-  const validation = validateCandidateKnowledgeSelectionSnapshot(input);
-  if (!validation.valid) {
-    throw new SemanticValidationError(validation.issues);
-  }
-
-  const entries = input.entries
-    .map((entry) => ({
-      storeId: entry.storeId.trim() as CandidateKnowledgeStoreId,
-      knowledgeBaseId: entry.knowledgeBaseId.trim() as CandidateKnowledgeBaseId,
-      sources: entry.sources
-        .map((source) => ({
-          sourceId: source.sourceId.trim() as CandidateKnowledgeSourceId,
-          versionId: source.versionId.trim() as CandidateKnowledgeSourceVersionId,
-          lifecycleRevision: normalizeSelectionLifecycleRevision(source.lifecycleRevision),
-        }))
-        .sort((left, right) => {
-          const sourceOrder =
-            left.sourceId < right.sourceId ? -1 : left.sourceId > right.sourceId ? 1 : 0;
-          if (sourceOrder !== 0) return sourceOrder;
-          return left.versionId < right.versionId ? -1 : left.versionId > right.versionId ? 1 : 0;
-        }),
-    }))
-    .sort((left, right) => {
-      if (left.storeId !== right.storeId) return left.storeId < right.storeId ? -1 : 1;
-      if (left.knowledgeBaseId !== right.knowledgeBaseId) {
-        return left.knowledgeBaseId < right.knowledgeBaseId ? -1 : 1;
-      }
-      return 0;
-    });
-
+  const issues = selectionRuleIssues(input);
+  if (issues.length > 0) throw new SemanticValidationError(issues);
   return cloneAndFreeze({
     schemaVersion: candidateKnowledgeSelectionSnapshotSchemaVersion,
-    capturedAt: input.capturedAt.trim(),
-    entries,
-  });
+    capturedAt: input.capturedAt,
+    entries: input.entries
+      .map((entry) => ({
+        ...entry,
+        sources: [...entry.sources].sort((left, right) =>
+          compareStrings(left.sourceId, right.sourceId),
+        ),
+      }))
+      .sort(
+        (left, right) =>
+          compareStrings(left.storeId, right.storeId) ||
+          compareStrings(left.knowledgeBaseId, right.knowledgeBaseId),
+      ),
+  } as unknown as CandidateKnowledgeSelectionSnapshot);
 }
 
 function normalizeRequirement(requirement: JobRequirementInput): JobRequirement {

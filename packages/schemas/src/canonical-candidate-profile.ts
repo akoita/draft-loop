@@ -1,6 +1,6 @@
 import type {
   CandidateKnowledgeSelectionSnapshotInput,
-  CanonicalCandidateProfileInput as CanonicalCandidateProfileDomainInput,
+  CanonicalCandidateProfile as DomainCanonicalCandidateProfile,
 } from "@draft-loop/domain";
 import {
   candidateKnowledgeSelectionSnapshotSchemaVersion,
@@ -436,7 +436,7 @@ export const canonicalCandidateProfileShapeSchema = z.strictObject({
  */
 export const canonicalCandidateProfileSchema = canonicalCandidateProfileShapeSchema.transform(
   (profile) =>
-    createCanonicalCandidateProfile(profile as unknown as CanonicalCandidateProfileDomainInput),
+    createCanonicalCandidateProfile(profile as unknown as DomainCanonicalCandidateProfile),
 );
 
 export type CanonicalCandidateProfileSchemaInput = z.input<typeof canonicalCandidateProfileSchema>;
