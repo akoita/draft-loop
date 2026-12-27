@@ -258,7 +258,7 @@ function roleOpeningHeightPt(
 }
 
 /** The most of a page that may stay empty so that a job starts on the next one. */
-const maximumPageGap = 0.2;
+const maximumPageGap = 0.15;
 
 /** The height of a role with all its lines, up to the next role or heading. */
 function roleHeightPt(

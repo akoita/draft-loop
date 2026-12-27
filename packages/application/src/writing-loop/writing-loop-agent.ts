@@ -230,8 +230,16 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
     };
     const writerResponses: ModelResponse<JsonObject>[] = [];
 
-    /** The review that follows, asked early: the points of a first draft while it can change. */
+    /**
+     * The review that follows, asked early, while the CV can still change. A first draft hears
+     * every point. A revision already answers a review, so it hears only what must not stand,
+     * such as a fact its new wording got wrong: no rewrite may follow the last review.
+     */
     const secondReading = async (draft: CvDraft): Promise<readonly string[]> => {
+      // Nothing new to read, or the person turned a point down: it must not come back here.
+      const decisions = request.pendingAdjudication?.plan.decisions ?? [];
+      const turnedDown = decisions.some(({ disposition }) => disposition !== "accept");
+      if (draft === evidence.draft || turnedDown) return [];
       const { artifact, names } = evidence.build(draft);
       const lines = reviewedLines(artifact).map((line) => ({
         ...line,
@@ -263,9 +271,14 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
         candidateDirection: request.candidateDirection,
         signal,
       });
-      return findingsOf((await send(call)).output).map(({ message, claimId }) =>
-        secondReadingNote(message, lines.find((line) => line.claimId === claimId)?.id),
-      );
+      return findingsOf((await send(call)).output)
+        .filter(
+          ({ category, severity }) =>
+            currentArtifact === null || category === "factuality" || severity === "error",
+        )
+        .map(({ message, claimId }) =>
+          secondReadingNote(message, lines.find((line) => line.claimId === claimId)?.id),
+        );
     };
 
     // A revision hears once about the lines it took out: a second telling would only cost a turn.
@@ -352,8 +365,7 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
           return readLineReading(response.output);
         },
         review,
-        // A revision already answers a review, and another one follows it.
-        ...(currentArtifact === null ? { secondReading } : {}),
+        secondReading,
         keepAfter: (error) => {
           if (signal?.aborted === true) return false;
           // The loop goes on without this call, so its bill joins the step's here.

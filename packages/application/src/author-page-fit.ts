@@ -4,6 +4,7 @@ import type { JsonObject, ModelResponse } from "@draft-loop/providers";
 import {
   blockHeightPt,
   blockLines,
+  comfortableBodyPt,
   getRenderingTemplate,
   isTitleBlockSection,
   type LengthPageTarget,
@@ -105,9 +106,6 @@ export function measurePageFit(
         ) + pageFitMarginLines;
   return { pages, targetPages, layoutName: template.displayName, heightPt, linesOver };
 }
-
-/** The body size a two-page CV reads at with ease, in points. */
-const comfortableBodyPt = 9.5;
 
 /** The size a draft prints at, and the lines to take out so it prints at a comfortable one: none
  * for a draft past its pages, which has its own count of lines to remove. */

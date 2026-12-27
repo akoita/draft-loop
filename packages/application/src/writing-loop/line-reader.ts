@@ -18,9 +18,9 @@ Read every line in lines with the passages its sources name, and answer for ever
 
 Report a line that:
 - states a fact, result, cause, number, name, tool or place that its passages do not state;
-- makes the role bigger: led for took part in, designed for used, a whole team's work as one person's, several for one;
+- makes the role bigger: led for took part in, designed for used, a whole team's work as one person's, a whole project for the part the candidate had, several for one;
 - makes the status more advanced: in production for a pilot or staging, finished for planned or under way, certified for studying. A line about unfinished work must say so;
-- drops a limit that changes the meaning, such as about, up to or partly;
+- drops a limit that changes the meaning, such as about, up to or partly, or promises more than the passages do, such as never, always, every or without any;
 - attaches a true fact to the wrong employer, project or period.
 questions lists what a program could not settle about a line, such as a name absent from the passages: decide each one. A translation, an everyday word, a well-known full form of an acronym or a short explanation of what a named tool is does not need a passage.
 
