@@ -7,6 +7,7 @@ import {
 import type { AuditTrailStoragePort } from "@draft-loop/storage";
 import { z } from "zod";
 import { CliUserError } from "./cli-user-error.js";
+import { withExpiredCertificationCheck } from "./expired-certifications.js";
 import { profileFactEvidenceIdPrefix } from "./profile-fact-evidence.js";
 import {
   type AuthorInputRecord,
@@ -208,7 +209,8 @@ export function authorRecorderDependencies(
   | "selectionKept"
   | "selectionFills"
   | "restoreCvSelection"
-> {
+> &
+  Pick<RunRecorders, "expiredCertifications"> {
   if (recorders === undefined) return {};
   return {
     recordAuthorInput: recorders.recordAuthorInput,
@@ -217,6 +219,9 @@ export function authorRecorderDependencies(
       ? {}
       : { preferredEvidence: recorders.preferredEvidence }),
     ...(recorders.roleFrame === undefined ? {} : { roleFrame: recorders.roleFrame }),
+    ...(recorders.expiredCertifications === undefined
+      ? {}
+      : { expiredCertifications: recorders.expiredCertifications }),
     ...(recorders.cvSelection === undefined
       ? {}
       : {
@@ -246,18 +251,27 @@ export function agentRecorderDependencies(recorders: RunRecorders | undefined) {
 export function createRecordedAuthorAgent(
   context: ProviderAuthorAgentDependencies["context"],
   identity: { readonly company: string; readonly modelId: string },
-  deps: Omit<
+  {
+    expiredCertifications,
+    ...deps
+  }: Omit<
     ProviderAuthorAgentDependencies,
     "context" | "authorCompany" | "authorModel" | "userError" | "createAdapter"
   > &
-    Pick<WritingLoopAuthorDependencies, "createAdapter">,
+    Pick<WritingLoopAuthorDependencies, "createAdapter"> &
+    Pick<RunRecorders, "expiredCertifications">,
   writesInLoop = writingLoopEnabled(),
 ) {
-  return (writesInLoop ? createWritingLoopAuthorAgent : createProviderAuthorAgent)({
+  const author = (writesInLoop ? createWritingLoopAuthorAgent : createProviderAuthorAgent)({
     ...deps,
     context,
     authorCompany: identity.company,
     authorModel: identity.modelId,
     userError: (message) => new CliUserError(message),
   });
+  return withExpiredCertificationCheck(
+    author,
+    expiredCertifications,
+    context.outputConstraints.requiredSections ?? [],
+  );
 }

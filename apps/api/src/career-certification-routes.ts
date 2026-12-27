@@ -26,6 +26,9 @@ export interface CareerCertificationRoutesOptions {
 const params = z.strictObject({ workspaceId: z.string().min(1) });
 
 const entrySchema = careerCertificationSchema.omit({ factIds: true, takenOut: true }).extend({
+  keepExpired: z
+    .boolean()
+    .describe("Whether new CVs may still name it after it expired, with its dates."),
   held: careerCertificationSchema.shape.held.describe(
     "added: a new fact. completed: a certification the profile had gained its dates. listed: the profile already names it and nothing was added.",
   ),
@@ -54,6 +57,7 @@ const view = (entries: readonly CareerCertificationView[]) =>
   entries.map(({ factIds: _, takenOut: __, ...entry }) => ({
     ...entry,
     disagrees: entry.disagrees === true,
+    keepExpired: entry.keepExpired === true,
   }));
 
 /** Stands in on a server without the feature: its routes answer that they are not available. */
@@ -69,6 +73,7 @@ export const noCareerCertifications: CareerCertificationsService = {
   list: off,
   importFile: off,
   include: off,
+  keepExpired: off,
 };
 
 const errors = {
@@ -126,21 +131,23 @@ export function registerCareerCertificationRoutes(
     careerCertificationsPath,
     {
       schema: {
-        summary: "Take an imported certification out of the profile, or put it back",
+        summary: "Take an imported certification out of the profile, or keep an expired one in CVs",
         description:
-          "Changes the career profile as one new version. Taking one out removes only what the import added, and importing it again does not put it back. Answers with the whole list. Only people may call it.",
+          "included changes the career profile as one new version. Taking one out removes only what the import added, and importing it again does not put it back. keepExpired lets new CVs name a certification after it expired, with its dates; without it they leave it out. Answers with the whole list. Only people may call it.",
         params,
-        body: z.strictObject({
-          id: careerCertificationSchema.shape.id,
-          included: z.boolean(),
-        }),
+        body: z.union([
+          z.strictObject({ id: careerCertificationSchema.shape.id, included: z.boolean() }),
+          z.strictObject({ id: careerCertificationSchema.shape.id, keepExpired: z.boolean() }),
+        ]),
         response: { 200: viewSchema, ...errors },
       },
     },
     async (request, reply) => {
       try {
         const root = workspaceRoot(request.params.workspaceId);
-        await certifications.include(root, request.body.id, request.body.included);
+        const { body } = request;
+        if ("included" in body) await certifications.include(root, body.id, body.included);
+        else await certifications.keepExpired(root, body.id, body.keepExpired);
         return { certifications: view(await certifications.list(root)) };
       } catch (error) {
         return refuse(reply, error);

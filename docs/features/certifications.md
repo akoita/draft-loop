@@ -9,7 +9,8 @@ certification to the career profile, with its dates and source. This page is for
 an operator switching the feature on and for a developer changing it.
 
 **Status.** Importing, taking out and the expiry mark work on the Career
-evidence page, in English and French. The feature is off unless the API sets
+evidence page, in English and French. A CV leaves expired
+ones out. The feature is off unless the API sets
 `DRAFT_LOOP_CERTIFICATIONS=on`.
 
 ## How it works
@@ -61,10 +62,23 @@ two certifications.
 A certification has expired when the last day its date can mean has passed: a
 month counts until its end. A file without an end date never expires.
 
+Every draft and revision of a CV is compared with the expired ones, by code:
+
+| Where the CV names it | What happens |
+| --- | --- |
+| On its own line or list entry | It is left out, and a finding says so |
+| In a comma list with others | It stays, followed by "(expired May 2022)" |
+| In a sentence, such as the summary | A warning names the line; nothing is rewritten |
+| Alone in a section the application requires | It stays, with the same note |
+
+- **Keeping one:** "Keep it in new CVs" leaves it in, always with its end date.
+- **Another year in the profile:** the check leaves that certification alone.
+- **Not covered:** a certification that no imported file gave an end date.
+
 ## How to test it
 
 ```sh
-pnpm vitest run packages/ingestion/src/certification-file.test.ts packages/application/src/career-certifications.test.ts apps/api/src/career-certification-routes.test.ts apps/web/src/certifications.test.tsx
+pnpm vitest run packages/ingestion/src/certification-file.test.ts packages/application/src/career-certifications.test.ts packages/application/src/expired-certifications.test.ts apps/api/src/career-certification-routes.test.ts apps/web/src/certifications.test.tsx
 ```
 
 The tests use fictional certifications, call no model and reach no network.
@@ -78,7 +92,7 @@ The API routes are at `/v1/workspaces/{id}/career-certifications`.
 | Web | Career evidence, "Certifications" | Takes one or more files, says what each import did, and lists the certifications with a switch to take each one out |
 | API | `GET` | Lists the imported certifications and whether each has expired |
 | API | `POST` | Imports one file, sent as the request body |
-| API | `PUT` | Takes one out of the profile, or puts it back |
+| API | `PUT` | Takes one out of the profile or puts it back, or keeps an expired one in CVs |
 
 Agent tokens cannot call these routes. In sign-in mode an import needs the
 record's material storage consent.

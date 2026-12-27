@@ -14,6 +14,7 @@ import {
 } from "./application-plan-agent.js";
 import { CliUserError } from "./cli-user-error.js";
 import type { RunCriticFallback } from "./critic-fallback.js";
+import type { ExpiredCertification } from "./expired-certifications.js";
 import type { ProviderCriticAgentDependencies } from "./provider-critic-agent.js";
 import type { PreferredRequirementEvidence } from "./requirement-achievement-plan.js";
 import type { RoleFrame } from "./role-frame.js";
@@ -62,6 +63,8 @@ export interface RunRecorders {
   readonly cvSelection?: RunCvSelectionHook;
   /** The run's role frame for the writer's role presence check (#3483); absent checks none. */
   readonly roleFrame?: () => Promise<RoleFrame | undefined>;
+  /** The imported certifications that have expired (#4231); absent checks none. */
+  readonly expiredCertifications?: () => Promise<readonly ExpiredCertification[]>;
   /** The deployment's fallback critic (#3131); absent keeps the configured critic only. */
   readonly criticFallback?: RunCriticFallback;
 }

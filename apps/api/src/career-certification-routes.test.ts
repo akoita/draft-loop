@@ -45,6 +45,7 @@ afterEach(async () => {
 describe("career certification routes (#4229)", () => {
   it("imports a file, lists it and takes one out", async () => {
     let inProfile = false;
+    let keep = false;
     await build({
       list: async () => [
         {
@@ -57,6 +58,7 @@ describe("career certification routes (#4229)", () => {
           factIds: ["fact-1"],
           inProfile,
           expired: false,
+          keepExpired: keep,
         },
       ],
       importFile: async (_root, bytes) => {
@@ -72,12 +74,15 @@ describe("career certification routes (#4229)", () => {
         }
         inProfile = included;
       },
+      keepExpired: async (_root, _wanted, wantedKeep) => {
+        keep = wantedKeep;
+      },
     });
     const imported = await upload("badge");
     expect(imported.statusCode).toBe(200);
     expect(imported.json()).toMatchObject({
       imported: { added: 1 },
-      certifications: [{ id, inProfile: true, disagrees: false }],
+      certifications: [{ id, inProfile: true, disagrees: false, keepExpired: false }],
     });
     expect(imported.body).not.toContain("fact-1");
     const refused = await upload("other");
@@ -87,6 +92,10 @@ describe("career certification routes (#4229)", () => {
     expect((await put({ id, included: false })).json()).toMatchObject({
       certifications: [{ inProfile: false }],
     });
+    expect((await put({ id, keepExpired: true })).json()).toMatchObject({
+      certifications: [{ inProfile: false, keepExpired: true }],
+    });
+    expect((await put({ id, included: true, keepExpired: true })).statusCode).toBe(400);
     expect((await put({ id: id.replace("0", "1"), included: false })).statusCode).toBe(404);
     expect((await put({ id: "../x", included: false })).statusCode).toBe(400);
     expect((await app.inject({ method: "GET", url, headers })).statusCode).toBe(200);

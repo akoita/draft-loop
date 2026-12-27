@@ -727,6 +727,7 @@ export interface ApiSchemas {
       readonly held: "added" | "completed" | "listed";
       readonly profileText?: string;
       readonly disagrees: boolean;
+      readonly keepExpired: boolean;
       readonly inProfile: boolean;
       readonly expired: boolean;
     })[];
@@ -746,6 +747,7 @@ export interface ApiSchemas {
       readonly held: "added" | "completed" | "listed";
       readonly profileText?: string;
       readonly disagrees: boolean;
+      readonly keepExpired: boolean;
       readonly inProfile: boolean;
       readonly expired: boolean;
     })[];
@@ -2989,6 +2991,9 @@ export interface ApiOperations {
     readonly body: {
       readonly id: string;
       readonly included: boolean;
+    } | {
+      readonly id: string;
+      readonly keepExpired: boolean;
     };
     readonly response: ApiSchemas["CareerCertifications"];
   };

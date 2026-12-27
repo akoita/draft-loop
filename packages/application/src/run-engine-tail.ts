@@ -4,6 +4,7 @@ import type { RetrievalPort } from "@draft-loop/storage";
 import { runRoleFrameLoader } from "./author-role-presence.js";
 import type { CandidateKnowledgeSensitivityExclusions } from "./candidate-knowledge-sensitivity-exclusion.js";
 import type { EmbeddingModelTier } from "./embedding-model-install.js";
+import { readExpiredCertifications } from "./expired-certifications.js";
 import {
   openRunCrossEncoder,
   requirementEvidenceRerankEnabled,
@@ -74,6 +75,7 @@ export function runEngineTail(
           tracer,
         ),
         recordCallEvidence: runCallEvidenceRecorder(storage, workspaceId, retrieval),
+        expiredCertifications: () => readExpiredCertifications(root),
         ...withSelection(selectionHook(retrieval, storage, workspaceId)),
         ...withRoleFrame(
           runRoleFrameLoader(storage, workspaceId, retrieval?.selectionContext, () =>
