@@ -105,8 +105,6 @@ describe.runIf(connectionString !== undefined)("shared screens on the hosted API
       });
       const home = await port.load();
       expect(home).toMatchObject({ workspaceId: ownerWorkspaceId, runId: "pending" });
-      // The hosted service fetches an approved job page too (#1813).
-      expect(port.jobPagesAllowed).toBeUndefined();
 
       // New application: a name and the pasted job, then its requirement step.
       const created = await port.createApplication?.(

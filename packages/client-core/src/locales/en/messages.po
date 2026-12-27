@@ -1407,10 +1407,6 @@ msgstr "A new version of Redakloop is available."
 msgid "A newer screening result replaced this one. Reload to see the current status."
 msgstr "A newer screening result replaced this one. Reload to see the current status."
 
-#: apps/web/src/http-bridge.ts
-msgid "A one-run writing policy cannot be used on the hosted service yet."
-msgstr "A one-run writing policy cannot be used on the hosted service yet."
-
 #: packages/ui/src/cover-letter-kit-model.ts
 msgid "A paragraph holds at most {maximumOwnLetterParagraphCharacters} characters. Split the long one."
 msgstr "A paragraph holds at most {maximumOwnLetterParagraphCharacters} characters. Split the long one."
@@ -2352,7 +2348,7 @@ msgstr "At most 10 repositories can be on. Turn one off first."
 msgid "At most 500 certifications can be kept."
 msgstr "At most 500 certifications can be kept."
 
-#: apps/web/src/http-bridge.ts
+#: apps/web/src/sources-model.ts
 #: packages/ui/src/new-application-model.ts
 msgid "Attach a PDF, DOCX, Markdown or plain text file."
 msgstr "Attach a PDF, DOCX, Markdown or plain text file."
@@ -6240,7 +6236,7 @@ msgstr "Local model server"
 msgid "Local model server address"
 msgstr "Local model server address"
 
-#: apps/web/src/http-bridge.ts
+#: apps/web/src/workspace-settings-host.ts
 msgid "Local models run on this service's own endpoint; leave the address empty."
 msgstr "Local models run on this service's own endpoint; leave the address empty."
 
@@ -7918,7 +7914,7 @@ msgstr "Open a run from its feedback note with View the run's trace, or type the
 msgid "Open a workspace first."
 msgstr "Open a workspace first."
 
-#: packages/ui/src/native.ts
+#: apps/web/src/review-host.ts
 msgid "Open an application before choosing one of its runs."
 msgstr "Open an application before choosing one of its runs."
 
@@ -8272,10 +8268,6 @@ msgstr "Paste the description"
 msgid "Paste the job description"
 msgstr "Paste the job description"
 
-#: apps/web/src/http-bridge.ts
-msgid "Paste the job description first."
-msgstr "Paste the job description first."
-
 #: packages/ui/src/screen-hint.tsx
 msgid "Paste the job description or its link, then select Create application."
 msgstr "Paste the job description or its link, then select Create application."
@@ -8297,7 +8289,7 @@ msgstr "Paste the job description, as the page showed it"
 msgid "Paste the owner token."
 msgstr "Paste the owner token."
 
-#: apps/web/src/http-bridge.ts
+#: apps/web/src/opportunities-host.ts
 msgid "Paste this application's job description first."
 msgstr "Paste this application's job description first."
 
@@ -9820,7 +9812,7 @@ msgstr "Review suggested updates"
 msgid "Review the job requirements first."
 msgstr "Review the job requirements first."
 
-#: apps/web/src/http-bridge.ts
+#: apps/web/src/review-host.ts
 msgid "Review this application's requirements first."
 msgstr "Review this application's requirements first."
 
@@ -10602,7 +10594,7 @@ msgstr "Set aside"
 msgid "Set status for all {0} {severity} issues"
 msgstr "Set status for all {0} {severity} issues"
 
-#: apps/web/src/http-bridge.ts
+#: apps/web/src/review-host.ts
 msgid "Set the draft's length in the writing policy on the hosted service."
 msgstr "Set the draft's length in the writing policy on the hosted service."
 
@@ -11829,22 +11821,6 @@ msgstr "The CV, cover letter and interview questions of new runs use this langua
 msgid "The dates from the file are not in your profile"
 msgstr "The dates from the file are not in your profile"
 
-#: packages/ui/src/bridge.ts
-msgid "The desktop command input is invalid."
-msgstr "The desktop command input is invalid."
-
-#: packages/ui/src/bridge.ts
-msgid "The desktop host denied this operation."
-msgstr "The desktop host denied this operation."
-
-#: packages/ui/src/native-startup.ts
-msgid "The desktop native connection is unavailable. Restart Redakloop and try again."
-msgstr "The desktop native connection is unavailable. Restart Redakloop and try again."
-
-#: packages/ui/src/bridge.ts
-msgid "The desktop operation could not be completed."
-msgstr "The desktop operation could not be completed."
-
 #: apps/web/src/record-actions.tsx
 msgid "The download holds your documents, each job application with its job text, letters and exported drafts, your profile, work journal and consent history, in files you can open."
 msgstr "The download holds your documents, each job application with its job text, letters and exported drafts, your profile, work journal and consent history, in files you can open."
@@ -11945,7 +11921,7 @@ msgstr "The folder could not be renamed. Try again."
 msgid "the hiring process"
 msgstr "the hiring process"
 
-#: apps/web/src/http-bridge.ts
+#: apps/web/src/workspace-settings-host.ts
 msgid "The hosted service derives each model's lineage itself."
 msgstr "The hosted service derives each model's lineage itself."
 
@@ -11953,13 +11929,9 @@ msgstr "The hosted service derives each model's lineage itself."
 msgid "The hosted service runs Anthropic and OpenAI models only."
 msgstr "The hosted service runs Anthropic and OpenAI models only."
 
-#: apps/web/src/http-bridge.ts
+#: apps/web/src/review-host.ts
 msgid "The hosted service starts a run from the reviewed requirements."
 msgstr "The hosted service starts a run from the reviewed requirements."
-
-#: apps/web/src/http-bridge.ts
-msgid "The hosted service takes a job as the application's own job or pasted text."
-msgstr "The hosted service takes a job as the application's own job or pasted text."
 
 #: packages/client-core/src/oidc-model.ts
 msgid "The identity provider did not say when the token expires."
@@ -12333,10 +12305,6 @@ msgstr "The repository says: {found}"
 msgid "The request could not be processed."
 msgstr "The request could not be processed."
 
-#: packages/ui/src/bridge.ts
-msgid "The requested desktop resource was not found."
-msgstr "The requested desktop resource was not found."
-
 #: packages/ui/src/start-checklist-model.ts
 msgid "The requirements brief is a draft. Review it before starting, or choose to start from the raw job description under Advanced."
 msgstr "The requirements brief is a draft. Review it before starting, or choose to start from the raw job description under Advanced."
@@ -12632,7 +12600,7 @@ msgstr "The workspace could not be created."
 msgid "The workspace could not be renamed."
 msgstr "The workspace could not be renamed."
 
-#: apps/web/src/http-bridge.ts
+#: apps/web/src/applications-host.ts
 msgid "The workspace has no default application."
 msgstr "The workspace has no default application."
 
@@ -12719,10 +12687,6 @@ msgstr "This account is not a member of an organisation yet. Ask your organisati
 #: apps/web/src/account-deletion.tsx
 msgid "This account runs Redakloop as an operator, so it cannot be deleted from here. Remove its operator role first."
 msgstr "This account runs Redakloop as an operator, so it cannot be deleted from here. Remove its operator role first."
-
-#: packages/ui/src/bridge.ts
-msgid "This action is not available in this version of Redakloop."
-msgstr "This action is not available in this version of Redakloop."
 
 #: apps/web/src/research-brief-model.ts
 msgid "This application could not be researched."
@@ -12904,10 +12868,6 @@ msgstr "This is an older version. Open the latest one to finish the review."
 #: apps/web/src/certifications-model.ts
 msgid "This is not a badge file or a LinkedIn certifications list."
 msgstr "This is not a badge file or a LinkedIn certifications list."
-
-#: apps/web/src/http-bridge.ts
-msgid "This is not available on the hosted service yet."
-msgstr "This is not available on the hosted service yet."
 
 #: packages/ui/src/app.tsx
 msgid "This is recorded with every run of the workspace and shown at the approval gate."
@@ -13150,7 +13110,7 @@ msgstr "This server keeps no drafts, so it cannot keep your letter."
 msgid "This server keeps no drafts, so it cannot keep your version beside one."
 msgstr "This server keeps no drafts, so it cannot keep your version beside one."
 
-#: apps/web/src/http-bridge.ts
+#: apps/web/src/workspace-settings-host.ts
 msgid "This service runs Anthropic, OpenAI and its own local models only."
 msgstr "This service runs Anthropic, OpenAI and its own local models only."
 

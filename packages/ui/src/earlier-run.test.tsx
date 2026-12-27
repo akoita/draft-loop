@@ -1,11 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { ApplicationRunRowView } from "./application-run-list.js";
-import { createCapabilityPort, type NativeBridge } from "./bridge.js";
-import { bridgeCapabilities } from "./bridge-capabilities.js";
 import { earlierRunAllowsAction } from "./earlier-run.js";
 import { createFixtureReviewState, type ReviewScreenState } from "./model.js";
-import { createBridgeReviewPort, createNativeCapabilityPort } from "./native.js";
 import { ReviewWorkspace } from "./review.js";
 
 const latest: ApplicationRunRowView = {
@@ -45,107 +42,6 @@ describe("the earlier-run marker", () => {
     ] as const) {
       expect(earlierRunAllowsAction(type)).toBe(false);
     }
-  });
-});
-
-function loadReview(value: unknown) {
-  const bridge: NativeBridge = {
-    capabilities: ["review.load"],
-    invoke: async () => ({ ok: true, value }) as never,
-  };
-  return createCapabilityPort(bridge).execute({ type: "review.load", input: {} });
-}
-
-/*
- * Drift proof: a real payload goes through the real review-state validator, so a field added to
- * the interface but not to the runtime allowlist fails here instead of in the app.
- */
-describe("the earlier-run marker over the bridge", () => {
-  it("accepts a real payload unchanged", async () => {
-    for (const earlierRun of [{ latestRunId: "run-b" }, null]) {
-      const state = { ...createFixtureReviewState(), earlierRun };
-      await expect(loadReview(state)).resolves.toEqual({ ok: true, value: state });
-    }
-  });
-});
-
-function portWith() {
-  const state = createFixtureReviewState();
-  const invoke = vi.fn<NativeBridge["invoke"]>(async (command) => {
-    if (command.type === "review.load" || command.type === "review.dispatch") {
-      return { ok: true, value: state };
-    }
-    return { ok: false, error: { code: "capability-unavailable", message: command.type } };
-  });
-  const port = createBridgeReviewPort(
-    createNativeCapabilityPort({ capabilities: bridgeCapabilities as never, invoke }),
-  );
-  return { port, invoke, state };
-}
-
-describe("opening a run through the review port", () => {
-  it("loads the chosen run until the latest run is opened again", async () => {
-    const { port, invoke } = portWith();
-    if (port.openRun === undefined || port.selectApplication === undefined) {
-      throw new Error("Expected the application capabilities");
-    }
-    port.selectApplication("app-1");
-    await port.openRun("run-a");
-    expect(invoke).toHaveBeenLastCalledWith({
-      type: "review.load",
-      input: { applicationId: "app-1", runId: "run-a" },
-    });
-    await port.load();
-    expect(invoke).toHaveBeenLastCalledWith({
-      type: "review.load",
-      input: { applicationId: "app-1", runId: "run-a" },
-    });
-    await port.openRun(null);
-    expect(invoke).toHaveBeenLastCalledWith({
-      type: "review.load",
-      input: { applicationId: "app-1" },
-    });
-  });
-
-  it("returns to the latest run when the application changes or a review starts", async () => {
-    const { port, invoke, state } = portWith();
-    if (port.openRun === undefined || port.selectApplication === undefined) {
-      throw new Error("Expected the application capabilities");
-    }
-    port.selectApplication("app-1");
-    await port.openRun("run-a");
-    port.selectApplication("app-2");
-    await port.load();
-    expect(invoke).toHaveBeenLastCalledWith({
-      type: "review.load",
-      input: { applicationId: "app-2" },
-    });
-
-    await port.openRun("run-c");
-    await port.dispatch(state, { type: "start" });
-    await port.load();
-    expect(invoke).toHaveBeenLastCalledWith({
-      type: "review.load",
-      input: { applicationId: "app-2" },
-    });
-  });
-
-  it("drops a run the host refuses to open", async () => {
-    const { port, invoke } = portWith();
-    if (port.openRun === undefined || port.selectApplication === undefined) {
-      throw new Error("Expected the application capabilities");
-    }
-    port.selectApplication("app-1");
-    invoke.mockResolvedValueOnce({
-      ok: false,
-      error: { code: "not-found", message: "That run does not belong to this application." },
-    });
-    await expect(port.openRun("run-foreign")).rejects.toThrow("does not belong");
-    await port.load();
-    expect(invoke).toHaveBeenLastCalledWith({
-      type: "review.load",
-      input: { applicationId: "app-1" },
-    });
   });
 });
 

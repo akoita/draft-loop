@@ -1,9 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { createCapabilityPort, type NativeBridge } from "./bridge.js";
-import { bridgeCapabilities } from "./bridge-capabilities.js";
 import { createFixtureReviewState, type ReviewAction } from "./model.js";
-import { createBridgeReviewPort, createNativeCapabilityPort } from "./native.js";
 import { ReviewWorkspace } from "./review.js";
 import { ReviewFooter, type ReviewFooterProps } from "./review-footer.js";
 import {
@@ -17,45 +14,14 @@ import { runAuthorInputDisplay } from "./run-author-input-display.js";
 
 const noop = (): void => undefined;
 
-function reviewPort() {
-  const state = createFixtureReviewState();
-  const invoke = vi.fn<NativeBridge["invoke"]>(async (command) =>
-    command.type === "review.load" || command.type === "review.dispatch"
-      ? { ok: true, value: state }
-      : { ok: false, error: { code: "capability-unavailable", message: command.type } },
-  );
-  const port = createBridgeReviewPort(
-    createNativeCapabilityPort({ capabilities: bridgeCapabilities as never, invoke }),
-  );
-  return { port, invoke, state };
-}
-
-/*
- * Drift proof: the action goes through the real capability port and its real validator, so a
- * field added to the action type but not to the runtime allowlist fails here, not in the app.
- */
-describe("Request revision with directions over the bridge", () => {
-  it("still delivers a plain request without a direction", async () => {
-    const { port, invoke, state } = reviewPort();
-    await port.dispatch(state, { type: "request-revision" });
-    const sent = invoke.mock.calls.at(-1)?.[0] as { input: { action: unknown } };
-    expect(sent.input.action).toEqual({ type: "request-revision" });
-  });
-
-  it("carries the recorded direction in the author input through the real validator", async () => {
+describe("the recorded direction", () => {
+  it("is shown with the run's author input, and an empty one is refused", () => {
     const authorInput = {
       sentChunkCount: 3,
       sentFactCount: 1,
       unmatchedRequirements: [],
       candidateDirection: { text: "Drop certification dates.", createdAt: "2026-10-15T10:00:00Z" },
     };
-    const bridge: NativeBridge = {
-      capabilities: ["review.load"],
-      invoke: async () =>
-        ({ ok: true, value: { ...createFixtureReviewState(), authorInput } }) as never,
-    };
-    const loaded = await createCapabilityPort(bridge).execute({ type: "review.load", input: {} });
-    expect(loaded).toMatchObject({ ok: true, value: { authorInput } });
     expect(normalizeRunAuthorInput({ ...authorInput, candidateDirection: { text: "" } })).toBe(
       undefined,
     );

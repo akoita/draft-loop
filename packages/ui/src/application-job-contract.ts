@@ -24,38 +24,7 @@ export const applicationJobOrigins = [
 ] as const;
 export type ApplicationJobOrigin = (typeof applicationJobOrigins)[number];
 
-export interface ApplicationJobInput {
-  readonly workspaceId: string;
-  /** The application whose job to read; omitted means the workspace's default application. */
-  readonly applicationId?: string;
-}
-
 export type JobPageCopySource = "page" | "pasted";
-
-/**
- * Saves a copy of a URL job's page (#2593): read once more from the approved address, or the
- * text the person pasted when the page can no longer be read.
- */
-export interface ApplicationJobCopyInput extends ApplicationJobInput {
-  readonly text?: string;
-}
-
-/**
- * Replaces the application's job: new text, an approved job page address or an attached file,
- * exactly one of them. The file carries its name, type and bytes, never a path.
- */
-export interface ApplicationJobReplaceInput extends ApplicationJobInput {
-  readonly jobText?: string;
-  /** An approved job page address: the person approved fetching it when they gave it. */
-  readonly jobUrl?: string;
-  readonly jobFile?: ApplicationJobReplaceFile;
-}
-
-export interface ApplicationJobReplaceFile {
-  readonly name: string;
-  readonly mediaType: string;
-  readonly bytes: Uint8Array;
-}
 
 /** An earlier copy of a job page, kept when a later read of the page gave different text. */
 export interface SavedJobPageCopy {

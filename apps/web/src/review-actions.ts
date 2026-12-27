@@ -1,11 +1,10 @@
 import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
-import type { BridgeCommand } from "@draft-loop/ui/bridge";
 import { defaultExportTemplate } from "@draft-loop/ui/export-template";
+import type { ReviewAction } from "@draft-loop/ui/model";
 import { t } from "@lingui/core/macro";
 import { refuse } from "./bridge-refusal.js";
 
-type ReviewDispatch = Extract<BridgeCommand, { type: "review.dispatch" }>["input"];
-type ReviewAction = Exclude<ReviewDispatch["action"], { type: "start" }>;
+type RunAction = Exclude<ReviewAction, { type: "start" }>;
 
 /** Hands an exported document to the browser as a file to save. */
 export type DownloadFile = (bytes: Blob, fileName: string) => void;
@@ -38,7 +37,7 @@ export function createReviewActions(
   idempotencyKey: () => string,
   download: DownloadFile,
 ) {
-  return async (workspaceId: string, runId: string, action: ReviewAction): Promise<void> => {
+  return async (workspaceId: string, runId: string, action: RunAction): Promise<void> => {
     // Autopilot is the workspace's setting, so it changes before the first run too (#1969).
     if (action.type === "set-autopilot") {
       await client.call("PUT /v1/workspaces/{workspaceId}/autopilot", {

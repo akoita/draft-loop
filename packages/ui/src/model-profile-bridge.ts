@@ -5,10 +5,6 @@ import {
 } from "@draft-loop/application/model-profile-selection";
 import { t } from "@lingui/core/macro";
 
-export interface ModelProfileSupportInput {
-  readonly workspaceId: string;
-}
-
 export interface ModelProfileSupportResult {
   readonly workspaceId: string;
   readonly authModes: RunProviderAuthModeConfiguration;

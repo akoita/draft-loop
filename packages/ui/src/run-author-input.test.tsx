@@ -1,6 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { createCapabilityPort, type NativeBridge } from "./bridge.js";
 import { createFixtureReviewState, type ReviewScreenState } from "./model.js";
 import { ReviewWorkspace } from "./review.js";
 import { type RunAuthorInputView, runAuthorInputView } from "./run-author-input.js";
@@ -123,36 +122,5 @@ describe("run author input view", () => {
       ]),
     );
     expect(view?.unmatchedRequirements).toEqual(["Own the release process", "c"]);
-  });
-});
-
-function loadReview(value: unknown) {
-  const fixture = createFixtureReviewState();
-  const bridge: NativeBridge = {
-    capabilities: ["review.load"],
-    invoke: async () => ({ ok: true, value }) as never,
-  };
-  return createCapabilityPort(bridge).execute({
-    type: "review.load",
-    input: { workspaceId: fixture.workspaceId },
-  });
-}
-
-/*
- * Drift proof: a real payload goes through the real review-state validator, so a field added to
- * the interface but not to the runtime allowlist fails here instead of in the app.
- */
-describe("run author input over the bridge", () => {
-  it("accepts a real payload unchanged", async () => {
-    const { knowledgeChunkCount: _c, knowledgeFactCount: _f, ...noTotals } = sent;
-    for (const authorInput of [
-      sent,
-      { ...sent, unmatchedRequirements: ["Lead synthetic platform migrations"] },
-      noTotals,
-      null,
-    ]) {
-      const state = { ...createFixtureReviewState(), authorInput };
-      await expect(loadReview(state)).resolves.toEqual({ ok: true, value: state });
-    }
   });
 });

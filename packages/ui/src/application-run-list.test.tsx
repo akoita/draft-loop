@@ -6,8 +6,6 @@ import {
   normalizeApplicationRuns,
   orderApplicationRuns,
 } from "./application-run-list.js";
-import { createCapabilityPort, type NativeBridge } from "./bridge.js";
-import { createFixtureReviewState } from "./model.js";
 
 function run(runId: string, startedAt: string, extra: Partial<ApplicationRunInput> = {}) {
   return {
@@ -107,31 +105,6 @@ describe("normalizing the run list", () => {
       latest,
     ]) {
       expect(normalizeApplicationRuns(value)).toBeUndefined();
-    }
-  });
-});
-
-function loadReview(value: unknown) {
-  const fixture = createFixtureReviewState();
-  const bridge: NativeBridge = {
-    capabilities: ["review.load"],
-    invoke: async () => ({ ok: true, value }) as never,
-  };
-  return createCapabilityPort(bridge).execute({
-    type: "review.load",
-    input: { workspaceId: fixture.workspaceId },
-  });
-}
-
-/*
- * Drift proof: a real payload goes through the real review-state validator, so a field added to
- * the interface but not to the runtime allowlist fails here instead of in the app.
- */
-describe("the run list over the bridge", () => {
-  it("accepts a real payload unchanged", async () => {
-    for (const applicationRuns of [[latest, earlier], [latest], [], null]) {
-      const state = { ...createFixtureReviewState(), applicationRuns };
-      await expect(loadReview(state)).resolves.toEqual({ ok: true, value: state });
     }
   });
 });

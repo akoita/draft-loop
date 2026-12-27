@@ -1,13 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { ApplicationRunRowView } from "./application-run-list.js";
-import type { NativeBridge } from "./bridge.js";
-import { bridgeCapabilities } from "./bridge-capabilities.js";
 import { chosenRunAllowsAction } from "./earlier-run.js";
 import { EarlierRunNotice } from "./earlier-run-view.js";
 import { applicationChosenRunText, applicationRunToOpen } from "./home-model.js";
 import { createFixtureReviewState, type ReviewScreenState } from "./model.js";
-import { createBridgeReviewPort, createNativeCapabilityPort } from "./native.js";
 import { RunComparisonView } from "./run-comparison.js";
 import { runComparisonReducer } from "./run-comparison-model.js";
 import { RunDraftChoice, runDraftChoiceOffered } from "./run-draft-choice.js";
@@ -121,43 +118,6 @@ describe("Use this run's draft", () => {
 });
 
 describe("opening the chosen run", () => {
-  function portWith() {
-    const invoke = vi.fn<NativeBridge["invoke"]>(async (command) => {
-      if (command.type === "review.load") return { ok: true, value: fixture };
-      if (command.type === "application.choose-run") {
-        return {
-          ok: true,
-          value: {
-            workspaceId: "workspace-1",
-            application: {
-              id: "app-1",
-              name: "Acme",
-              jobSourceKind: "pasted-text",
-              status: "in-review",
-              isDefault: false,
-              createdAt: "2026-10-08T10:00:00.000Z",
-              updatedAt: "2026-10-08T10:00:00.000Z",
-              runCount: 2,
-              briefCount: 0,
-              exportCount: 0,
-              latestRunId: "run-2",
-              archivedAt: null,
-              modelProfiles: null,
-              nameChosen: true,
-              suggestedName: null,
-              chosenRun: { runId: "run-1", runNumber: 1 },
-            },
-          },
-        };
-      }
-      return { ok: false, error: { code: "capability-unavailable", message: command.type } };
-    });
-    const port = createBridgeReviewPort(
-      createNativeCapabilityPort({ capabilities: bridgeCapabilities as never, invoke }),
-    );
-    return { port, invoke };
-  }
-
   it("opens an application on its chosen run when that is not the latest", async () => {
     expect(applicationRunToOpen({ latestRunId: "run-2" })).toBeUndefined();
     expect(
@@ -165,50 +125,6 @@ describe("opening the chosen run", () => {
     ).toBeUndefined();
     const chosen = { latestRunId: "run-2", chosenRun: { runId: "run-1", runNumber: 1 } };
     expect(applicationRunToOpen(chosen)).toBe("run-1");
-
-    const { port, invoke } = portWith();
-    if (port.selectApplication === undefined || port.openRun === undefined) {
-      throw new Error("Expected the application capabilities");
-    }
-    port.selectApplication("app-1", applicationRunToOpen(chosen));
-    await port.load();
-    expect(invoke).toHaveBeenLastCalledWith({
-      type: "review.load",
-      input: { applicationId: "app-1", runId: "run-1" },
-    });
-    // The run switcher still reaches the latest run.
-    await port.openRun(null);
-    expect(invoke).toHaveBeenLastCalledWith({
-      type: "review.load",
-      input: { applicationId: "app-1" },
-    });
-    port.selectApplication("app-1");
-    await port.load();
-    expect(invoke).toHaveBeenLastCalledWith({
-      type: "review.load",
-      input: { applicationId: "app-1" },
-    });
-  });
-
-  it("records the choice and then opens the chosen run", async () => {
-    const { port, invoke } = portWith();
-    if (port.selectApplication === undefined || port.chooseRun === undefined) {
-      throw new Error("Expected the choose-run capability");
-    }
-    port.selectApplication("app-1");
-    await port.chooseRun("workspace-1", "run-1", "Tighter summary");
-    expect(invoke.mock.calls.map(([command]) => command)).toEqual([
-      {
-        type: "application.choose-run",
-        input: {
-          workspaceId: "workspace-1",
-          applicationId: "app-1",
-          runId: "run-1",
-          reason: "Tighter summary",
-        },
-      },
-      { type: "review.load", input: { applicationId: "app-1", runId: "run-1" } },
-    ]);
   });
 });
 

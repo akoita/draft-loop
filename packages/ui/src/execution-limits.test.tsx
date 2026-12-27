@@ -1,6 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { createCapabilityPort, type NativeBridge } from "./bridge.js";
 import { executionLimitText, formatLimitDuration } from "./execution-limits.js";
 import {
   createFixtureReviewState,
@@ -60,24 +59,5 @@ describe("run-progress line", () => {
       "author · anthropic/claude-opus-5-5 · attempt 1 · elapsed 54 s · call limit 10 min · no run limit",
     );
     expect(html).not.toContain("no timeout configured");
-  });
-});
-
-/*
- * A real payload goes through the real review-state validator, so a call limit the host sends
- * reaches the renderer unchanged.
- */
-describe("execution call limit over the bridge", () => {
-  it("accepts a real payload with the call limit unchanged", async () => {
-    const state = stateWith(authorOnSession);
-    const bridge: NativeBridge = {
-      capabilities: ["review.load"],
-      invoke: async () => ({ ok: true, value: state }) as never,
-    };
-    const result = await createCapabilityPort(bridge).execute({
-      type: "review.load",
-      input: { workspaceId: state.workspaceId },
-    });
-    expect(result).toMatchObject({ ok: true, value: { execution: { callLimitMs: 600_000 } } });
   });
 });

@@ -1,6 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { createCapabilityPort, type NativeBridge } from "./bridge.js";
 import { createFixtureReviewState, type ReviewScreenState } from "./model.js";
 import { ReviewWorkspace } from "./review.js";
 import {
@@ -44,17 +43,6 @@ function render(cvSelection?: RunCvSelectionView | null): string {
   return renderToStaticMarkup(<ReviewWorkspace state={state} onAction={() => undefined} />);
 }
 
-function loadReview(value: unknown) {
-  const bridge: NativeBridge = {
-    capabilities: ["review.load"],
-    invoke: async () => ({ ok: true, value }) as never,
-  };
-  return createCapabilityPort(bridge).execute({
-    type: "review.load",
-    input: { workspaceId: createFixtureReviewState().workspaceId },
-  });
-}
-
 describe("CV selection in Run details (#3546)", () => {
   it("lists kept accomplishments by tier, the unanswered requirements and the left-out ones", () => {
     const html = render(selection);
@@ -93,16 +81,7 @@ describe("CV selection in Run details (#3546)", () => {
   });
 });
 
-describe("CV selection over the bridge", () => {
-  it("accepts a real payload unchanged, and null or absent", async () => {
-    const fixture = createFixtureReviewState();
-    const state = { ...fixture, cvSelection: selection };
-    await expect(loadReview(state)).resolves.toEqual({ ok: true, value: state });
-    await expect(loadReview({ ...fixture, cvSelection: null })).resolves.toMatchObject({
-      ok: true,
-    });
-  });
-
+describe("the stored CV selection", () => {
   it("rejects unknown keys, tiers and reasons", () => {
     expect(normalizeRunCvSelection({ ...selection, extra: 1 })).toBeUndefined();
     expect(

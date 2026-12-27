@@ -1,6 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { createCapabilityPort, type NativeBridge } from "./bridge.js";
 import { findingRequirement } from "./finding-requirement.js";
 import { findingTitle } from "./finding-title.js";
 import { createFixtureReviewState, type ReviewFinding, type ReviewScreenState } from "./model.js";
@@ -79,34 +78,5 @@ describe("finding titles in the review", () => {
       '<span class="finding-summary-message">Not found in the CV wording: Lead synthetic platform migrations</span>',
     );
     expect(html).not.toContain("Requirement is not covered by deterministic token matching.");
-  });
-});
-
-function loadReview(value: unknown) {
-  const fixture = createFixtureReviewState();
-  const bridge: NativeBridge = {
-    capabilities: ["review.load"],
-    invoke: async () => ({ ok: true, value }) as never,
-  };
-  return createCapabilityPort(bridge).execute({
-    type: "review.load",
-    input: { workspaceId: fixture.workspaceId },
-  });
-}
-
-/*
- * Drift proof: a real payload goes through the real review-state validator, so a finding field
- * added to the interface but not to the runtime allowlist fails here instead of in the app.
- */
-describe("finding requirements over the bridge", () => {
-  it("accepts a real payload unchanged", async () => {
-    const fixture = createFixtureReviewState();
-    for (const state of [
-      stateWith([...fixture.findings, coverageFinding()]),
-      stateWith([coverageFinding({ requirement: { id: "req-2", text: "x".repeat(300) } })]),
-      fixture,
-    ]) {
-      await expect(loadReview(state)).resolves.toEqual({ ok: true, value: state });
-    }
   });
 });

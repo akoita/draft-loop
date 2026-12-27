@@ -1,7 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { createCapabilityPort, type OpportunityRecordResult } from "./bridge.js";
-import { bridgeCapabilities } from "./bridge-capabilities.js";
+import type { OpportunityRecordResult } from "./bridge.js";
 import { briefDialogClosesAfter, OpportunityBriefReviewView } from "./opportunity-brief-review.js";
 import {
   acknowledgeIssue,
@@ -583,21 +582,6 @@ describe("an employer the candidate enters", () => {
     expect(html).toContain('<span class="brief-entered-tag">Entered by you</span>');
     expect(view(record(), null)).not.toContain("Entered by you");
     expect(briefSourceLabel(entered.sources[1])).toBe("Entered by you");
-  });
-
-  it("keeps the candidate-provided classification through the bridge result allowlist", async () => {
-    const port = createCapabilityPort({
-      capabilities: [...bridgeCapabilities],
-      invoke: async () => ({ ok: true, value: entered }) as never,
-    });
-    const result = await port.execute({
-      type: "opportunity.get",
-      input: { workspaceId: "workspace-1", briefId: "brief-abc" },
-    });
-    expect(result).toMatchObject({
-      ok: true,
-      value: { sources: [{}, { classification: "candidate-provided-fact" }] },
-    });
   });
 });
 

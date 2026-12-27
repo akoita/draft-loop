@@ -1,10 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { ApplicationRunRowView } from "./application-run-list.js";
-import type { NativeBridge } from "./bridge.js";
-import { bridgeCapabilities } from "./bridge-capabilities.js";
 import { createFixtureReviewState, type ReviewArtifact, type ReviewScreenState } from "./model.js";
-import { createBridgeReviewPort, createNativeCapabilityPort } from "./native.js";
 import { ReviewWorkspace } from "./review.js";
 import { RunComparisonView } from "./run-comparison.js";
 import {
@@ -276,32 +273,5 @@ describe("the review while comparing", () => {
     const another = { ...openState, runId: "run-earlier" };
     expect(runComparisonActive(loaded, another)).toBe(false);
     expect(render(loaded, another)).not.toContain('aria-label="Run comparison"');
-  });
-});
-
-describe("reading a run for comparison through the review port", () => {
-  it("reads the run without moving the review off the open run", async () => {
-    const invoke = vi.fn<NativeBridge["invoke"]>(async (command) =>
-      command.type === "review.load"
-        ? { ok: true, value: fixture }
-        : { ok: false, error: { code: "capability-unavailable", message: command.type } },
-    );
-    const port = createBridgeReviewPort(
-      createNativeCapabilityPort({ capabilities: bridgeCapabilities as never, invoke }),
-    );
-    if (port.loadRunForComparison === undefined || port.selectApplication === undefined) {
-      throw new Error("Expected the application capabilities");
-    }
-    port.selectApplication("app-1");
-    await port.loadRunForComparison("run-earlier");
-    expect(invoke).toHaveBeenLastCalledWith({
-      type: "review.load",
-      input: { applicationId: "app-1", runId: "run-earlier" },
-    });
-    await port.load();
-    expect(invoke).toHaveBeenLastCalledWith({
-      type: "review.load",
-      input: { applicationId: "app-1" },
-    });
   });
 });

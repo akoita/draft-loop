@@ -1401,10 +1401,6 @@ msgstr "Une nouvelle version de Redakloop est disponible."
 msgid "A newer screening result replaced this one. Reload to see the current status."
 msgstr "Un résultat de filtrage plus récent a remplacé celui-ci. Rechargez pour voir l’état actuel."
 
-#: apps/web/src/http-bridge.ts
-msgid "A one-run writing policy cannot be used on the hosted service yet."
-msgstr "Une politique de rédaction pour une seule exécution n’est pas encore disponible sur le service hébergé."
-
 #: packages/ui/src/cover-letter-kit-model.ts
 msgid "A paragraph holds at most {maximumOwnLetterParagraphCharacters} characters. Split the long one."
 msgstr "Un paragraphe compte au plus {maximumOwnLetterParagraphCharacters} caractères. Coupez le plus long."
@@ -2346,7 +2342,7 @@ msgstr "10 dépôts au plus peuvent être activés. Désactivez-en un d’abord.
 msgid "At most 500 certifications can be kept."
 msgstr "500 certifications au plus peuvent être conservées."
 
-#: apps/web/src/http-bridge.ts
+#: apps/web/src/sources-model.ts
 #: packages/ui/src/new-application-model.ts
 msgid "Attach a PDF, DOCX, Markdown or plain text file."
 msgstr "Joignez un fichier PDF, DOCX, Markdown ou texte brut."
@@ -6234,7 +6230,7 @@ msgstr "Serveur de modèles local"
 msgid "Local model server address"
 msgstr "Adresse du serveur de modèles local"
 
-#: apps/web/src/http-bridge.ts
+#: apps/web/src/workspace-settings-host.ts
 msgid "Local models run on this service's own endpoint; leave the address empty."
 msgstr "Les modèles locaux tournent sur le point d’accès propre à ce service ; laissez l’adresse vide."
 
@@ -7912,7 +7908,7 @@ msgstr "Ouvrez une exécution depuis sa note avec Voir la trace de l’exécutio
 msgid "Open a workspace first."
 msgstr "Ouvrez d’abord un espace de travail."
 
-#: packages/ui/src/native.ts
+#: apps/web/src/review-host.ts
 msgid "Open an application before choosing one of its runs."
 msgstr "Ouvrez une candidature avant de choisir l’une de ses exécutions."
 
@@ -8266,10 +8262,6 @@ msgstr "Coller la description"
 msgid "Paste the job description"
 msgstr "Collez l’offre d’emploi"
 
-#: apps/web/src/http-bridge.ts
-msgid "Paste the job description first."
-msgstr "Collez d’abord l’offre d’emploi."
-
 #: packages/ui/src/screen-hint.tsx
 msgid "Paste the job description or its link, then select Create application."
 msgstr "Collez la description du poste ou son lien, puis choisissez Créer la candidature."
@@ -8291,7 +8283,7 @@ msgstr "Collez la description du poste, telle que la page l’affichait"
 msgid "Paste the owner token."
 msgstr "Collez le jeton propriétaire."
 
-#: apps/web/src/http-bridge.ts
+#: apps/web/src/opportunities-host.ts
 msgid "Paste this application's job description first."
 msgstr "Collez d’abord l’offre d’emploi de cette candidature."
 
@@ -9814,7 +9806,7 @@ msgstr "Relire les mises à jour suggérées"
 msgid "Review the job requirements first."
 msgstr "Relisez d’abord les exigences de l’offre."
 
-#: apps/web/src/http-bridge.ts
+#: apps/web/src/review-host.ts
 msgid "Review this application's requirements first."
 msgstr "Relisez d’abord les exigences de cette candidature."
 
@@ -10596,7 +10588,7 @@ msgstr "Mettre de côté"
 msgid "Set status for all {0} {severity} issues"
 msgstr "Définir l’état des {0} problèmes {severity}"
 
-#: apps/web/src/http-bridge.ts
+#: apps/web/src/review-host.ts
 msgid "Set the draft's length in the writing policy on the hosted service."
 msgstr "Définissez la longueur de l’ébauche dans la politique de rédaction du service hébergé."
 
@@ -11823,22 +11815,6 @@ msgstr "Le CV, la lettre de motivation et les questions d’entretien des nouvel
 msgid "The dates from the file are not in your profile"
 msgstr "Les dates du fichier ne sont pas dans votre profil"
 
-#: packages/ui/src/bridge.ts
-msgid "The desktop command input is invalid."
-msgstr "La commande de bureau est invalide."
-
-#: packages/ui/src/bridge.ts
-msgid "The desktop host denied this operation."
-msgstr "L’hôte de bureau a refusé cette opération."
-
-#: packages/ui/src/native-startup.ts
-msgid "The desktop native connection is unavailable. Restart Redakloop and try again."
-msgstr "La connexion native de bureau n’est pas disponible. Redémarrez Redakloop et réessayez."
-
-#: packages/ui/src/bridge.ts
-msgid "The desktop operation could not be completed."
-msgstr "L’opération de bureau n’a pas pu aboutir."
-
 #: apps/web/src/record-actions.tsx
 msgid "The download holds your documents, each job application with its job text, letters and exported drafts, your profile, work journal and consent history, in files you can open."
 msgstr "Le téléchargement contient vos documents, chaque candidature avec le texte de l'offre, ses lettres et ses brouillons exportés, votre profil, votre journal de travail et l'historique de vos consentements, dans des fichiers que vous pouvez ouvrir."
@@ -11939,7 +11915,7 @@ msgstr "Le dossier n’a pas pu être renommé. Réessayez."
 msgid "the hiring process"
 msgstr "le processus de recrutement"
 
-#: apps/web/src/http-bridge.ts
+#: apps/web/src/workspace-settings-host.ts
 msgid "The hosted service derives each model's lineage itself."
 msgstr "Le service hébergé détermine lui-même la filiation de chaque modèle."
 
@@ -11947,13 +11923,9 @@ msgstr "Le service hébergé détermine lui-même la filiation de chaque modèle
 msgid "The hosted service runs Anthropic and OpenAI models only."
 msgstr "Le service hébergé n’utilise que des modèles Anthropic et OpenAI."
 
-#: apps/web/src/http-bridge.ts
+#: apps/web/src/review-host.ts
 msgid "The hosted service starts a run from the reviewed requirements."
 msgstr "Le service hébergé lance une exécution à partir des exigences relues."
-
-#: apps/web/src/http-bridge.ts
-msgid "The hosted service takes a job as the application's own job or pasted text."
-msgstr "Le service hébergé prend une offre comme offre propre à la candidature ou comme texte collé."
 
 #: packages/client-core/src/oidc-model.ts
 msgid "The identity provider did not say when the token expires."
@@ -12327,10 +12299,6 @@ msgstr "Le dépôt dit : {found}"
 msgid "The request could not be processed."
 msgstr "La requête n’a pas pu être traitée."
 
-#: packages/ui/src/bridge.ts
-msgid "The requested desktop resource was not found."
-msgstr "La ressource de bureau demandée est introuvable."
-
 #: packages/ui/src/start-checklist-model.ts
 msgid "The requirements brief is a draft. Review it before starting, or choose to start from the raw job description under Advanced."
 msgstr "Le brief d’exigences est un brouillon. Relisez-le avant de commencer, ou choisissez de partir de la description de poste brute dans Avancé."
@@ -12626,7 +12594,7 @@ msgstr "L’espace de travail n’a pas pu être créé."
 msgid "The workspace could not be renamed."
 msgstr "L’espace de travail n’a pas pu être renommé."
 
-#: apps/web/src/http-bridge.ts
+#: apps/web/src/applications-host.ts
 msgid "The workspace has no default application."
 msgstr "L’espace de travail n’a pas de candidature par défaut."
 
@@ -12713,10 +12681,6 @@ msgstr "Ce compte n’est encore membre d’aucune organisation. Demandez une in
 #: apps/web/src/account-deletion.tsx
 msgid "This account runs Redakloop as an operator, so it cannot be deleted from here. Remove its operator role first."
 msgstr "Ce compte gère Redakloop en tant qu’opérateur : il ne peut pas être supprimé d’ici. Retirez d’abord son rôle d’opérateur."
-
-#: packages/ui/src/bridge.ts
-msgid "This action is not available in this version of Redakloop."
-msgstr "Cette action n’est pas disponible dans cette version de Redakloop."
 
 #: apps/web/src/research-brief-model.ts
 msgid "This application could not be researched."
@@ -12898,10 +12862,6 @@ msgstr "C’est une ancienne version. Ouvrez la plus récente pour terminer la r
 #: apps/web/src/certifications-model.ts
 msgid "This is not a badge file or a LinkedIn certifications list."
 msgstr "Ce n’est ni un fichier de badge ni une liste de certifications LinkedIn."
-
-#: apps/web/src/http-bridge.ts
-msgid "This is not available on the hosted service yet."
-msgstr "Ceci n’est pas encore disponible sur le service hébergé."
 
 #: packages/ui/src/app.tsx
 msgid "This is recorded with every run of the workspace and shown at the approval gate."
@@ -13144,7 +13104,7 @@ msgstr "Ce serveur ne garde aucun brouillon : il ne peut pas garder votre lettre
 msgid "This server keeps no drafts, so it cannot keep your version beside one."
 msgstr "Ce serveur ne garde aucun brouillon : il ne peut pas garder votre version à côté."
 
-#: apps/web/src/http-bridge.ts
+#: apps/web/src/workspace-settings-host.ts
 msgid "This service runs Anthropic, OpenAI and its own local models only."
 msgstr "Ce service n’utilise que des modèles Anthropic, OpenAI et ses propres modèles locaux."
 

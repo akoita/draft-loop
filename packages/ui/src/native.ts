@@ -1,61 +1,48 @@
-import { t } from "@lingui/core/macro";
 import type { LedgerCapabilities } from "./accomplishment-ledger-capabilities.js";
 import type { ActivityFeedCapabilities } from "./activity-feed-capabilities.js";
 import type { ApplicationSummaryView } from "./application-contract.js";
 import type { ApplicationFolderCapabilities } from "./application-folder-capabilities.js";
-import {
-  type ApplicationJobResult,
-  type BridgeResult,
-  bridgeCapabilities,
-  type CanonicalCandidateProfileCancelResult,
-  type CanonicalCandidateProfileDeriveInput,
-  type CanonicalCandidateProfileEditInput,
-  type CanonicalCandidateProfileListResult,
-  type CanonicalCandidateProfileProgressResult,
-  type CanonicalCandidateProfileRecordResult,
-  type CapabilityPort,
-  createCapabilityPort,
-  type KnowledgeCurrentResult,
-  type KnowledgeFileImportResult,
-  type KnowledgeReadinessResult,
-  type KnowledgeSelectionEntry,
-  type KnowledgeSelectionResult,
-  type ModelCandidate,
-  type ModelDiscoveryProvider,
-  type ModelProfileSupportResult,
-  type ModelsListResult,
-  type ModelsPreviewIndependenceResult,
-  type NativeBridge,
-  type OpportunityCreateInput,
-  type OpportunityEditInput,
-  type OpportunityLatestResult,
-  type OpportunityListResult,
-  type OpportunityRecordResult,
-  type ProfileDerivationEstimateInput,
-  type ProfileDerivationEstimateResult,
-  type ProfileFreshnessResult,
-  type ReviewedCanonicalCandidateProfileCatalogResult,
-  type SavedCanonicalCandidateProfileSummary,
-  type WorkspaceConfigureModelsInput,
-  type WritingPolicyReadResult,
+import type {
+  ApplicationJobResult,
+  CanonicalCandidateProfileCancelResult,
+  CanonicalCandidateProfileDeriveInput,
+  CanonicalCandidateProfileEditInput,
+  CanonicalCandidateProfileListResult,
+  CanonicalCandidateProfileProgressResult,
+  CanonicalCandidateProfileRecordResult,
+  KnowledgeCurrentResult,
+  KnowledgeFileImportResult,
+  KnowledgeReadinessResult,
+  KnowledgeSelectionEntry,
+  KnowledgeSelectionResult,
+  ModelCandidate,
+  ModelDiscoveryProvider,
+  ModelProfileSupportResult,
+  ModelsListResult,
+  ModelsPreviewIndependenceResult,
+  OpportunityCreateInput,
+  OpportunityEditInput,
+  OpportunityLatestResult,
+  OpportunityListResult,
+  OpportunityRecordResult,
+  ProfileDerivationEstimateInput,
+  ProfileDerivationEstimateResult,
+  ProfileFreshnessResult,
+  ReviewedCanonicalCandidateProfileCatalogResult,
+  SavedCanonicalCandidateProfileSummary,
+  WorkspaceConfigureModelsInput,
+  WritingPolicyReadResult,
 } from "./bridge.js";
 import type { KnowledgeEnsureDefaultResult } from "./career-evidence-contract.js";
 import type { CoverLetterKitCapabilities } from "./cover-letter-kit-capabilities.js";
 import type { FactSuggestionCapabilities } from "./fact-suggestions-capabilities.js";
 import type { FactUsageCapabilities } from "./fact-usage-capabilities.js";
 import type { FindingsReportCapabilities } from "./findings-report-capabilities.js";
-import {
-  createFixtureReviewPort,
-  type ReviewAction,
-  type ReviewScreenPort,
-  type ReviewScreenState,
-} from "./model.js";
-import { createNativeStartupUnavailablePort, isElectronRendererRuntime } from "./native-startup.js";
+import type { ReviewScreenPort, ReviewScreenState } from "./model.js";
 import type { NewApplicationJob } from "./new-application-model.js";
 import type { RunRequirementEvidenceCapabilities } from "./run-requirement-evidence-capabilities.js";
 import type { RunTraceCapabilities } from "./run-trace-capabilities.js";
 
-export type { NativeBridge } from "./bridge.js";
 export type {
   ActivityFeedCapabilities,
   ApplicationFolderCapabilities,
@@ -216,11 +203,6 @@ export type HostSetupPort = ReviewScreenPort &
 export interface HostApplicationCapabilities {
   readonly listApplications?: (workspaceId: string) => Promise<readonly ApplicationSummaryView[]>;
   /**
-   * False when the host cannot fetch a job page for the person: New application then takes pasted
-   * text or a file only. Both the desktop and the hosted service fetch an approved page (#1813).
-   */
-  readonly jobPagesAllowed?: boolean;
-  /**
    * Creates an application and resolves with its summary. The job is pasted text, `{ url }`: a
    * job page the person approved fetching, read only when requirements are extracted, or
    * `{ file }`: an attached file whose text the host keeps as if pasted.
@@ -294,10 +276,6 @@ export interface HostApplicationCapabilities {
   ) => Promise<ReviewScreenState>;
 }
 
-export function createNativeCapabilityPort(nativeBridge: NativeBridge): CapabilityPort {
-  return createCapabilityPort(nativeBridge);
-}
-
 export class HostBridgeError extends Error {
   public readonly code: string;
 
@@ -306,452 +284,4 @@ export class HostBridgeError extends Error {
     this.name = "HostBridgeError";
     this.code = code;
   }
-}
-
-function unwrap<Value>(result: BridgeResult<Value>): Value {
-  if (result.ok) return result.value;
-  throw new HostBridgeError(result.error.code, result.error.message);
-}
-
-export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetupPort {
-  // The application the review is scoped to; every load and run start carries it.
-  let applicationId: string | undefined;
-  // An earlier run of that application opened from the run list; undefined shows the latest.
-  let runId: string | undefined;
-  const scopeTo = (selected: string | undefined) => {
-    applicationId = selected;
-    runId = undefined;
-  };
-  const load = async (): Promise<ReviewScreenState> => {
-    const result = await capabilityPort.execute({
-      type: "review.load",
-      input:
-        applicationId === undefined
-          ? {}
-          : { applicationId, ...(runId === undefined ? {} : { runId }) },
-    });
-    return unwrap(result);
-  };
-  const refresh = async (): Promise<ReviewScreenState> => load();
-  return {
-    load,
-    ...(capabilityPort.hasCapability("application.list")
-      ? {
-          selectApplication: (selected: string | null, openRunId?: string) => {
-            scopeTo(selected ?? undefined);
-            if (selected !== null) runId = openRunId;
-          },
-          openRun: async (selected: string | null) => {
-            runId = selected ?? undefined;
-            try {
-              return await load();
-            } catch (error) {
-              // A run that cannot be opened leaves the review on the latest run.
-              runId = undefined;
-              throw error;
-            }
-          },
-          ...(capabilityPort.hasCapability("application.choose-run")
-            ? {
-                chooseRun: async (workspaceId: string, selected: string, reason: string | null) => {
-                  if (applicationId === undefined) {
-                    throw new Error(t`Open an application before choosing one of its runs.`);
-                  }
-                  unwrap(
-                    await capabilityPort.execute({
-                      type: "application.choose-run",
-                      input: {
-                        workspaceId,
-                        applicationId,
-                        runId: selected,
-                        ...(reason === null ? {} : { reason }),
-                      },
-                    }),
-                  );
-                  runId = selected;
-                  try {
-                    return await load();
-                  } catch (error) {
-                    runId = undefined;
-                    throw error;
-                  }
-                },
-              }
-            : {}),
-          loadRunForComparison: async (selected: string) =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "review.load",
-                input:
-                  applicationId === undefined
-                    ? { runId: selected }
-                    : { applicationId, runId: selected },
-              }),
-            ),
-          listApplications: async (workspaceId: string) =>
-            unwrap(
-              await capabilityPort.execute({ type: "application.list", input: { workspaceId } }),
-            ).applications,
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("application.create")
-      ? {
-          createApplication: async (workspaceId: string, name: string, job: NewApplicationJob) =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "application.create",
-                input: {
-                  workspaceId,
-                  name,
-                  ...(typeof job === "string"
-                    ? { jobText: job }
-                    : "file" in job
-                      ? { jobFile: job.file }
-                      : { jobUrl: job.url, jobUrlApproved: true as const }),
-                },
-              }),
-            ).application,
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("application.archive")
-      ? {
-          archiveApplication: async (
-            workspaceId: string,
-            applicationId: string,
-            archived: boolean,
-          ) =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "application.archive",
-                input: { workspaceId, applicationId, archived },
-              }),
-            ).application,
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("application.rename")
-      ? {
-          renameApplication: async (workspaceId: string, applicationId: string, name: string) =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "application.rename",
-                input: { workspaceId, applicationId, name },
-              }),
-            ).application,
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("application.set-models")
-      ? {
-          setApplicationModels: async (
-            workspaceId: string,
-            applicationId: string,
-            modelProfiles: ApplicationSummaryView["modelProfiles"],
-          ) =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "application.set-models",
-                input: { workspaceId, applicationId, modelProfiles },
-              }),
-            ).application,
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("application.set-language")
-      ? {
-          setApplicationLanguage: async (
-            workspaceId: string,
-            applicationId: string,
-            language: string | null,
-          ) =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "application.set-language",
-                input: { workspaceId, applicationId, language },
-              }),
-            ).application,
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("workspace.configure-models")
-      ? {
-          configureModels: async (
-            workspaceId: string,
-            selection: Omit<WorkspaceConfigureModelsInput, "workspaceId">,
-          ) => {
-            unwrap(
-              await capabilityPort.execute({
-                type: "workspace.configure-models",
-                input: { workspaceId, ...selection },
-              }),
-            );
-            return refresh();
-          },
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("writing-policy.read")
-      ? {
-          readWritingPolicy: async (workspaceId: string, checksum?: string) =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "writing-policy.read",
-                input: { workspaceId, ...(checksum === undefined ? {} : { checksum }) },
-              }),
-            ),
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("writing-policy.save")
-      ? {
-          saveWritingPolicy: async (workspaceId: string, content: string) => {
-            unwrap(
-              await capabilityPort.execute({
-                type: "writing-policy.save",
-                input: { workspaceId, content },
-              }),
-            );
-            return refresh();
-          },
-        }
-      : {}),
-    dispatch: async (state: ReviewScreenState, action: ReviewAction) => {
-      const result = await capabilityPort.execute({
-        type: "review.dispatch",
-        input: {
-          workspaceId: state.workspaceId,
-          runId: state.runId,
-          action,
-          ...(applicationId === undefined ? {} : { applicationId }),
-        },
-      });
-      const next = unwrap(result);
-      // A new review is the application's latest run, so later loads follow it.
-      if (action.type === "start") runId = undefined;
-      return next;
-    },
-    // A host that keeps no provider keys, such as the hosted service, offers none of these.
-    ...(capabilityPort.hasCapability("models.list")
-      ? {
-          listModels: async (provider: ModelDiscoveryProvider) =>
-            unwrap(await capabilityPort.execute({ type: "models.list", input: { provider } })),
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("models.preview-independence")
-      ? {
-          previewIndependence: async (author: ModelCandidate, critic: ModelCandidate) =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "models.preview-independence",
-                input: { author, critic },
-              }),
-            ),
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("models.profile-support")
-      ? {
-          getModelProfileSupport: async (workspaceId: string) =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "models.profile-support",
-                input: { workspaceId },
-              }),
-            ),
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("opportunity.create")
-      ? {
-          createOpportunity: async (input: Omit<OpportunityCreateInput, "workspaceId">) => {
-            const state = await load();
-            return unwrap(
-              await capabilityPort.execute({
-                type: "opportunity.create",
-                input: {
-                  workspaceId: state.workspaceId,
-                  ...input,
-                  ...(applicationId === undefined ? {} : { applicationId }),
-                },
-              }),
-            );
-          },
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("opportunity.get")
-      ? {
-          getOpportunity: async (briefId: string, version?: number) => {
-            const state = await load();
-            return unwrap(
-              await capabilityPort.execute({
-                type: "opportunity.get",
-                input: {
-                  workspaceId: state.workspaceId,
-                  briefId,
-                  ...(version === undefined ? {} : { version }),
-                },
-              }),
-            );
-          },
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("opportunity.list")
-      ? {
-          listOpportunityVersions: async (briefId: string) => {
-            const state = await load();
-            return unwrap(
-              await capabilityPort.execute({
-                type: "opportunity.list",
-                input: { workspaceId: state.workspaceId, briefId },
-              }),
-            );
-          },
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("opportunity.latest")
-      ? {
-          getLatestOpportunity: async () => {
-            const state = await load();
-            return unwrap(
-              await capabilityPort.execute({
-                type: "opportunity.latest",
-                input: {
-                  workspaceId: state.workspaceId,
-                  ...(applicationId === undefined ? {} : { applicationId }),
-                },
-              }),
-            );
-          },
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("application.job-replace")
-      ? {
-          replaceApplicationJob: async (job: NewApplicationJob) => {
-            const state = await load();
-            return unwrap(
-              await capabilityPort.execute({
-                type: "application.job-replace",
-                input: {
-                  workspaceId: state.workspaceId,
-                  ...(applicationId === undefined ? {} : { applicationId }),
-                  ...(typeof job === "string"
-                    ? { jobText: job }
-                    : "url" in job
-                      ? { jobUrl: job.url }
-                      : { jobFile: job.file }),
-                },
-              }),
-            );
-          },
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("application.job-copy")
-      ? {
-          saveApplicationJobCopy: async (text?: string) => {
-            const state = await load();
-            return unwrap(
-              await capabilityPort.execute({
-                type: "application.job-copy",
-                input: {
-                  workspaceId: state.workspaceId,
-                  ...(applicationId === undefined ? {} : { applicationId }),
-                  ...(text === undefined ? {} : { text }),
-                },
-              }),
-            );
-          },
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("application.job")
-      ? {
-          getApplicationJob: async () => {
-            const state = await load();
-            return unwrap(
-              await capabilityPort.execute({
-                type: "application.job",
-                input: {
-                  workspaceId: state.workspaceId,
-                  ...(applicationId === undefined ? {} : { applicationId }),
-                },
-              }),
-            );
-          },
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("opportunity.edit")
-      ? {
-          editOpportunity: async (input: Omit<OpportunityEditInput, "workspaceId">) => {
-            const state = await load();
-            return unwrap(
-              await capabilityPort.execute({
-                type: "opportunity.edit",
-                input: {
-                  workspaceId: state.workspaceId,
-                  ...input,
-                  ...(applicationId === undefined ? {} : { applicationId }),
-                },
-              }),
-            );
-          },
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("opportunity.review")
-      ? {
-          reviewOpportunity: async (briefId: string, expectedVersion: number) => {
-            const state = await load();
-            return unwrap(
-              await capabilityPort.execute({
-                type: "opportunity.review",
-                input: {
-                  workspaceId: state.workspaceId,
-                  briefId,
-                  expectedVersion,
-                  ...(applicationId === undefined ? {} : { applicationId }),
-                },
-              }),
-            );
-          },
-        }
-      : {}),
-  };
-}
-
-export interface ReviewScreenPortStartupOptions {
-  /** Override the preload bridge for tests and isolated renderer startup. */
-  readonly nativeBridge?: unknown;
-  /** Override runtime detection without granting additional bridge capability. */
-  readonly electronRuntime?: boolean;
-}
-
-/** Uses a host-backed review port when available; only browser mode gets the fixture. */
-export function createReviewScreenPort(
-  options: ReviewScreenPortStartupOptions = {},
-): HostSetupPort {
-  const nativeBridge =
-    "nativeBridge" in options ? options.nativeBridge : getNativeBridgeCandidate();
-  const electronRuntime = options.electronRuntime ?? isElectronRendererRuntime();
-
-  if (isNativeBridge(nativeBridge)) {
-    const capabilityPort = createNativeCapabilityPort(nativeBridge);
-    if (
-      capabilityPort.hasCapability("review.load") &&
-      capabilityPort.hasCapability("review.dispatch")
-    ) {
-      return createBridgeReviewPort(capabilityPort);
-    }
-  }
-
-  return electronRuntime ? createNativeStartupUnavailablePort() : createFixtureReviewPort();
-}
-
-const nativeBridgeGlobalKey = "__DRAFT_LOOP_NATIVE_BRIDGE__";
-
-function isNativeBridge(value: unknown): value is NativeBridge {
-  if (typeof value !== "object" || value === null) return false;
-  const candidate = value as {
-    readonly capabilities?: unknown;
-    readonly invoke?: unknown;
-  };
-  if (!Array.isArray(candidate.capabilities) || typeof candidate.invoke !== "function") {
-    return false;
-  }
-  return candidate.capabilities.every((capability) =>
-    (bridgeCapabilities as readonly string[]).includes(capability as string),
-  );
-}
-
-function getNativeBridgeCandidate(): unknown {
-  return (globalThis as Record<string, unknown>)[nativeBridgeGlobalKey];
 }

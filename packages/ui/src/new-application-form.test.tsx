@@ -149,16 +149,6 @@ describe("New application form", () => {
     expect(approved).not.toMatch(submitDisabled);
   });
 
-  it("offers pasted text and a file, but no job page, from a host that fetches none", () => {
-    const html = renderToStaticMarkup(
-      <NewApplicationFormView {...props} jobPagesAllowed={false} />,
-    );
-    expect(html).toContain("Paste the job description");
-    expect(html).toContain("Paste text");
-    expect(html).toContain("Attach file");
-    expect(html).not.toContain("Job page address");
-  });
-
   it("takes an attached job file, and says why a chosen file was refused", () => {
     const draft = { ...emptyNewApplicationDraft, name: "Acme", jobKind: "file" as const };
     const html = renderToStaticMarkup(<NewApplicationFormView {...props} draft={draft} />);

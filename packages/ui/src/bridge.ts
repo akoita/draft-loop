@@ -17,25 +17,6 @@ import type {
   CanonicalCandidateProfileStatus,
 } from "@draft-loop/domain";
 import type {
-  ApplicationArchiveInput,
-  ApplicationChooseRunInput,
-  ApplicationCreateInput,
-  ApplicationGetInput,
-  ApplicationListInput,
-  ApplicationListResult,
-  ApplicationRecordResult,
-  ApplicationRenameInput,
-  ApplicationSetLanguageInput,
-  ApplicationSetModelsInput,
-} from "./application-contract.js";
-import type {
-  ApplicationJobCopyInput,
-  ApplicationJobInput,
-  ApplicationJobReplaceInput,
-  ApplicationJobResult,
-} from "./application-job-contract.js";
-import { bridgeCapabilities } from "./bridge-capabilities.js";
-import type {
   OpportunityBriefSelection,
   PendingWritingPolicyOverride,
   ReviewAction,
@@ -45,27 +26,8 @@ import type {
   WritingPolicyLineage,
   WritingPolicyVersionMetadata,
 } from "./model.js";
-import type {
-  ModelProfileSupportInput,
-  ModelProfileSupportResult,
-} from "./model-profile-bridge.js";
 import type { JobReadingResult } from "./opportunity-job-reading.js";
 import type { ProfileDerivationUsage } from "./profile-derivation-usage.js";
-
-// Re-export the safe policy vocabulary from the bridge so consumers that only
-// depend on renderer contracts do not need to import the model module.
-export type {
-  OpportunityBriefSelection,
-  PendingWritingPolicyOverride,
-  RunWritingPolicyProjection,
-  WritingPolicyIdentity,
-  WritingPolicyLineage,
-  WritingPolicyVersionMetadata,
-};
-
-export { bridgeCapabilities };
-
-export type BridgeCapability = (typeof bridgeCapabilities)[number];
 
 export type {
   LedgerCorrectionInput,
@@ -87,10 +49,7 @@ export type {
   ApplicationMoveInput,
 } from "./application-folder-contract.js";
 export type {
-  ApplicationJobCopyInput,
-  ApplicationJobInput,
   ApplicationJobOrigin,
-  ApplicationJobReplaceInput,
   ApplicationJobResult,
 } from "./application-job-contract.js";
 export type {
@@ -108,10 +67,7 @@ export type {
   FactUsageView,
 } from "./fact-usage-contract.js";
 export type { FindingsReportFormat } from "./findings-report-contract.js";
-export type {
-  ModelProfileSupportInput,
-  ModelProfileSupportResult,
-} from "./model-profile-bridge.js";
+export type { ModelProfileSupportResult } from "./model-profile-bridge.js";
 export type {
   ReviewedCanonicalCandidateProfileCatalogResult,
   SavedCanonicalCandidateProfileSummary,
@@ -128,6 +84,16 @@ export type { RunRequirementEvidenceView } from "./run-requirement-evidence-cont
 export type { RunTraceResult, RunTraceSpanView } from "./run-trace-contract.js";
 export type { TakenOutClaim, TakenOutResult } from "./taken-out-contract.js";
 export type { TransmissionGrantResult } from "./transmission-grant-contract.js";
+// Re-export the safe policy vocabulary from the bridge so consumers that only
+// depend on renderer contracts do not need to import the model module.
+export type {
+  OpportunityBriefSelection,
+  PendingWritingPolicyOverride,
+  RunWritingPolicyProjection,
+  WritingPolicyIdentity,
+  WritingPolicyLineage,
+  WritingPolicyVersionMetadata,
+};
 
 /**
  * The provider companies a workspace can be configured to use.
@@ -139,34 +105,8 @@ export type { TransmissionGrantResult } from "./transmission-grant-contract.js";
 export const modelCompanies = ["anthropic", "openai", "zai", "google", "mistral", "local"] as const;
 export type ModelCompany = (typeof modelCompanies)[number];
 
-/**
- * The companies whose catalogue can be listed.
- *
- * Model discovery follows workspace companies rather than credential hosts:
- * `local` has no credential, Z.ai uses DeepInfra as its credential host, and
- * Google uses the Gemini API key, and Mistral its own key. The list is exactly the set of companies
- * accepted for workspace choices.
- */
-export const modelDiscoveryProviders = modelCompanies;
-export type ModelDiscoveryProvider = (typeof modelDiscoveryProviders)[number];
-
-export const runStates = [
-  "collecting",
-  "ingesting",
-  "drafting",
-  "reviewing",
-  "revising",
-  "awaiting-approval",
-  "approved",
-  "exported",
-  "paused",
-  "provider-error",
-  "stopped",
-  "budget-exhausted",
-] as const;
-
-export type BridgeRunState = (typeof runStates)[number];
-export type RunApproval = "pending" | "approved" | "rejected";
+/** The companies whose catalogue can be listed: the ones a workspace can choose. */
+export type ModelDiscoveryProvider = ModelCompany;
 
 export interface KnowledgeSelectionEntry {
   readonly storeId: string;
@@ -202,12 +142,6 @@ export interface WorkspaceConfigureModelsInput {
 /** The largest policy text the application accepts: 64 KiB. */
 export const maximumWritingPolicyContentBytes = 64 * 1024;
 
-export interface WritingPolicyReadInput {
-  readonly workspaceId: string;
-  /** Reads this exact version from the workspace's history; omit for the active policy. */
-  readonly checksum?: string;
-}
-
 /**
  * The policy text the editor starts from.
  *
@@ -223,75 +157,9 @@ export interface WritingPolicyReadResult {
   readonly isDefaultTemplate: boolean;
 }
 
-export interface WritingPolicySaveInput {
-  readonly workspaceId: string;
-  /** The whole policy text; it becomes a new immutable version for future runs. */
-  readonly content: string;
-}
-
-/** The version now active, reported back so the editor shows what was written. */
-export interface WritingPolicySaveResult {
-  readonly workspaceId: string;
-  readonly version: string;
-  readonly checksum: string;
-}
-
 export interface RunStatusInput {
   readonly workspaceId: string;
   readonly runId?: string;
-}
-
-export interface RunStartInput {
-  readonly workspaceId: string;
-  /** Optional exact reviewed opportunity version to bind to this run. */
-  readonly opportunityBrief?: OpportunityBriefSelectionInput;
-  /** Optional exact reviewed canonical candidate-profile version to bind to this run. */
-  readonly candidateProfile?: CandidateProfileSelectionInput;
-  /** Optional exact lowercase SHA-256 writing-policy override identity. */
-  readonly writingPolicyOverrideChecksum?: string;
-  /** The application the run belongs to; omitted means the default application. */
-  readonly applicationId?: string;
-}
-
-export interface OpportunityBriefSelectionInput {
-  readonly briefId: string;
-  readonly version: number;
-}
-
-export interface CandidateProfileSelectionInput {
-  readonly profileId: string;
-  readonly version: number;
-}
-
-export interface RunLifecycleInput {
-  readonly workspaceId: string;
-  readonly runId: string;
-}
-
-export interface ReviewLoadInput {
-  readonly workspaceId?: string;
-  readonly runId?: string;
-  /** Scopes the review to one application; omitted means the workspace's latest run. */
-  readonly applicationId?: string;
-}
-
-export interface ReviewDispatchInput {
-  readonly workspaceId: string;
-  readonly runId: string;
-  readonly action: ReviewAction;
-  /** The application a started run belongs to; omitted means the default application. */
-  readonly applicationId?: string;
-}
-
-export interface ModelsListInput {
-  readonly provider: ModelDiscoveryProvider;
-  /**
-   * Which open workspace names the local server to ask. Only meaningful for
-   * `local`; the hosted providers are reached at their own fixed address.
-   */
-  readonly workspaceId?: string;
-  /** Ask the provider again rather than answering from the host's short cache. */
-  readonly refresh?: boolean;
 }
 
 /**
@@ -312,19 +180,6 @@ export interface ModelCandidate {
    * one; absent lets the derivation speak.
    */
   readonly lineage?: string;
-}
-
-/**
- * A candidate pairing, asked about before it is committed to.
- *
- * The question this carries -- "would these two count as independent?" -- has
- * exactly one correct answer, and it lives in the domain. The renderer asks
- * rather than works it out, because a surface that recomputes the rule goes on
- * showing the old answer after the rule changes.
- */
-export interface ModelsPreviewIndependenceInput {
-  readonly author: ModelCandidate;
-  readonly critic: ModelCandidate;
 }
 
 export interface KnowledgeBaseSummary {
@@ -367,8 +222,7 @@ export interface KnowledgeReadinessResult {
  * What adding a file did to the knowledge base: made a new source, appended a new version to the
  * source the file came from, or found the same content already held and wrote nothing.
  */
-export const knowledgeFileIntakeOutcomes = ["added", "new-version", "already-present"] as const;
-export type KnowledgeFileIntakeOutcome = (typeof knowledgeFileIntakeOutcomes)[number];
+export type KnowledgeFileIntakeOutcome = "added" | "new-version" | "already-present";
 
 export interface KnowledgeFileImportResult {
   readonly storeId: string;
@@ -387,59 +241,16 @@ export interface KnowledgeSelectionResult {
   readonly entries: readonly KnowledgeSelectionEntry[];
 }
 
-/**
- * The pairing a workspace is configured with after a change.
- *
- * Reported back rather than assumed, so a renderer shows what was written
- * instead of what it asked for; the two differ whenever the host trimmed,
- * refused, or dropped something. `localEndpoint` is here because "local" is a
- * claim about where candidate material goes, and a surface that says so must be
- * able to name the address.
- */
-export interface WorkspaceModelsResult {
-  readonly workspaceId: string;
-  readonly authorCompany: ModelCompany;
-  readonly authorModel: string;
-  readonly criticCompany: ModelCompany;
-  readonly criticModel: string;
-  readonly localEndpoint: string | null;
-}
+export type OpportunitySourceKind =
+  | "approved-url"
+  | "local-file"
+  | "pasted-content"
+  | "candidate-input";
 
-export interface RunStatus {
-  readonly workspaceId: string;
-  readonly runId: string | null;
-  readonly state: BridgeRunState;
-  readonly round: number;
-  readonly approval: RunApproval;
-  /** Safe policy identities recorded with this run, when available. */
-  readonly writingPolicy?: RunWritingPolicyProjection | null;
-}
-
-export type ReviewStateResult = ReviewScreenState;
-
-/**
- * Renderer-facing opportunity intake descriptors.
- *
- * These descriptors deliberately carry no local path. The renderer can ask
- * the host to open a native picker, but only the host may resolve the selected
- * path and pass it to the application service. URL and pasted material are
- * explicit user inputs; the provider-transmission approval on the enclosing
- * command is a separate gate.
- */
-export const opportunitySourceKinds = [
-  "approved-url",
-  "local-file",
-  "pasted-content",
-  "candidate-input",
-] as const;
-export type OpportunitySourceKind = (typeof opportunitySourceKinds)[number];
-
-export const opportunitySourceClassifications = [
-  "job-posting",
-  "social-announcement",
-  "company-context",
-] as const;
-export type OpportunitySourceClassification = (typeof opportunitySourceClassifications)[number];
+export type OpportunitySourceClassification =
+  | "job-posting"
+  | "social-announcement"
+  | "company-context";
 
 export interface OpportunityCreateSourceBase {
   readonly id: string;
@@ -447,23 +258,7 @@ export interface OpportunityCreateSourceBase {
   readonly capturedAt?: string;
 }
 
-export interface OpportunityCreateUrlSource extends OpportunityCreateSourceBase {
-  readonly kind: "approved-url";
-  readonly url: string;
-  readonly approved: true;
-}
-
-export interface OpportunityCreateLocalFileSource extends OpportunityCreateSourceBase {
-  readonly kind: "local-file";
-  /** The native host owns the file picker; no path crosses this API. */
-  readonly selection: "native-dialog";
-}
-
-/**
- * The workspace's own configured job document. The host resolves and reads it,
- * so the renderer sends and receives no path; the document is the target job
- * posting by definition.
- */
+/** The application's own job: its pasted text, or the job page the person approved with it. */
 export interface OpportunityCreateWorkspaceJobDescriptionSource {
   readonly id: string;
   readonly kind: "workspace-job-description";
@@ -492,9 +287,8 @@ export interface OpportunityCreateCandidateSource {
   readonly instructions?: OpportunityCandidateInstructionsInput;
 }
 
+/** What requirements are read from. A page address comes only with the application, never here. */
 export type OpportunityCreateSource =
-  | OpportunityCreateUrlSource
-  | OpportunityCreateLocalFileSource
   | OpportunityCreateWorkspaceJobDescriptionSource
   | OpportunityCreatePastedSource
   | OpportunityCreateCandidateSource;
@@ -502,33 +296,11 @@ export type OpportunityCreateSource =
 export interface OpportunityCreateInput {
   readonly workspaceId: string;
   readonly sources: readonly OpportunityCreateSource[];
-  /** Enables provider transmission only when explicitly set to true. */
-  readonly providerTransmissionApproved?: boolean;
-  /** The application the brief belongs to; omitted means the workspace's default application. */
-  readonly applicationId?: string;
 }
 
 /** The fixed message a cancelled extraction reports; the renderer shows it as a status, not a failure. */
 export const opportunityExtractionCancelledMessage = () =>
   t`Extraction cancelled. No brief was saved.`;
-
-export interface OpportunityGetInput {
-  readonly workspaceId: string;
-  readonly briefId: string;
-  /** Omit to reload the latest durable version. */
-  readonly version?: number;
-}
-
-export interface OpportunityListInput {
-  readonly workspaceId: string;
-  readonly briefId: string;
-}
-
-/** Asks for the most recent opportunity brief of an application (default: the workspace's). */
-export interface OpportunityLatestInput {
-  readonly workspaceId: string;
-  readonly applicationId?: string;
-}
 
 export interface OpportunitySourcedTextInput {
   readonly value: string;
@@ -605,17 +377,6 @@ export interface OpportunityEditInput {
   /** The latest version the editor read; stale writes are rejected by the app. */
   readonly expectedVersion: number;
   readonly patch: OpportunityEditPatch;
-  /** The application the brief belongs to; omitted means the workspace's default application. */
-  readonly applicationId?: string;
-}
-
-export interface OpportunityReviewInput {
-  readonly workspaceId: string;
-  readonly briefId: string;
-  /** The latest version the reviewer read; stale reviews are rejected by the app. */
-  readonly expectedVersion: number;
-  /** The application the brief belongs to; omitted means the workspace's default application. */
-  readonly applicationId?: string;
 }
 
 export interface OpportunitySourceResult {
@@ -895,160 +656,9 @@ export interface ModelsPreviewIndependenceResult {
   readonly lineagesDistinct: boolean;
 }
 
-export interface BridgeCommandInputMap {
-  "workspace.configure-models": WorkspaceConfigureModelsInput;
-  "writing-policy.read": WritingPolicyReadInput;
-  "writing-policy.save": WritingPolicySaveInput;
-  "application.list": ApplicationListInput;
-  "application.get": ApplicationGetInput;
-  "application.job": ApplicationJobInput;
-  "application.job-copy": ApplicationJobCopyInput;
-  "application.job-replace": ApplicationJobReplaceInput;
-  "application.create": ApplicationCreateInput;
-  "application.archive": ApplicationArchiveInput;
-  "application.rename": ApplicationRenameInput;
-  "application.set-models": ApplicationSetModelsInput;
-  "application.set-language": ApplicationSetLanguageInput;
-  "application.choose-run": ApplicationChooseRunInput;
-  "opportunity.create": OpportunityCreateInput;
-  "opportunity.get": OpportunityGetInput;
-  "opportunity.list": OpportunityListInput;
-  "opportunity.latest": OpportunityLatestInput;
-  "opportunity.edit": OpportunityEditInput;
-  "opportunity.review": OpportunityReviewInput;
-  "run.status": RunStatusInput;
-  "run.start": RunStartInput;
-  "run.pause": RunLifecycleInput;
-  "run.resume": RunLifecycleInput;
-  "run.stop": RunLifecycleInput;
-  "review.load": ReviewLoadInput;
-  "review.dispatch": ReviewDispatchInput;
-  "models.list": ModelsListInput;
-  "models.preview-independence": ModelsPreviewIndependenceInput;
-  "models.profile-support": ModelProfileSupportInput;
-}
-
-export interface BridgeCommandOutputMap {
-  "workspace.configure-models": WorkspaceModelsResult;
-  "writing-policy.read": WritingPolicyReadResult;
-  "writing-policy.save": WritingPolicySaveResult;
-  "application.list": ApplicationListResult;
-  "application.get": ApplicationRecordResult;
-  "application.job": ApplicationJobResult;
-  "application.job-copy": ApplicationJobResult;
-  "application.job-replace": ApplicationJobResult;
-  "application.create": ApplicationRecordResult;
-  "application.archive": ApplicationRecordResult;
-  "application.rename": ApplicationRecordResult;
-  "application.set-models": ApplicationRecordResult;
-  "application.set-language": ApplicationRecordResult;
-  "application.choose-run": ApplicationRecordResult;
-  "opportunity.create": OpportunityRecordResult;
-  "opportunity.get": OpportunityRecordResult;
-  "opportunity.list": OpportunityListResult;
-  "opportunity.latest": OpportunityLatestResult;
-  "opportunity.edit": OpportunityRecordResult;
-  "opportunity.review": OpportunityRecordResult;
-  "run.status": RunStatus;
-  "run.start": RunStatus;
-  "run.pause": RunStatus;
-  "run.resume": RunStatus;
-  "run.stop": RunStatus;
-  "review.load": ReviewStateResult;
-  "review.dispatch": ReviewStateResult;
-  "models.list": ModelsListResult;
-  "models.preview-independence": ModelsPreviewIndependenceResult;
-  "models.profile-support": ModelProfileSupportResult;
-}
-
-export type BridgeCommandName = keyof BridgeCommandInputMap;
-
-export type BridgeCommand = {
-  [Name in BridgeCommandName]: {
-    readonly type: Name;
-    readonly input: BridgeCommandInputMap[Name];
-  };
-}[BridgeCommandName];
-
-export type BridgeOutput<Command extends BridgeCommand> = BridgeCommandOutputMap[Command["type"]];
-
 export type BridgeErrorCode =
   | "invalid-input"
   | "capability-unavailable"
   | "permission-denied"
   | "not-found"
   | "operation-failed";
-
-export interface BridgeError {
-  readonly code: BridgeErrorCode;
-  readonly message: string;
-  readonly capability?: BridgeCapability;
-}
-
-export type BridgeResult<Value> =
-  | { readonly ok: true; readonly value: Value }
-  | { readonly ok: false; readonly error: BridgeError };
-
-export interface NativeBridge {
-  /** Hosts may advertise only capabilities from bridgeCapabilities. */
-  readonly capabilities: ReadonlySet<BridgeCapability> | readonly BridgeCapability[];
-  readonly invoke: (command: BridgeCommand) => Promise<BridgeResult<unknown>>;
-}
-
-export interface CapabilityPort {
-  readonly capabilities: readonly BridgeCapability[];
-  readonly hasCapability: (capability: BridgeCapability) => boolean;
-  readonly execute: <Command extends BridgeCommand>(
-    command: Command,
-  ) => Promise<BridgeResult<BridgeOutput<Command>>>;
-}
-
-const errorMessages = (): Readonly<Record<BridgeErrorCode, string>> => ({
-  "invalid-input": t`The desktop command input is invalid.`,
-  "capability-unavailable": t`This action is not available in this version of Redakloop.`,
-  "permission-denied": t`The desktop host denied this operation.`,
-  "not-found": t`The requested desktop resource was not found.`,
-  "operation-failed": t`The desktop operation could not be completed.`,
-});
-
-export function bridgeError(code: BridgeErrorCode, capability?: BridgeCapability): BridgeError {
-  return {
-    code,
-    message: errorMessages()[code],
-    ...(capability === undefined ? {} : { capability }),
-  };
-}
-
-/**
- * The screens' one way to their host. The host and the screens ship in one bundle and the API
- * checks what it receives and answers, so a command and its value pass through as they are.
- */
-export function createCapabilityPort(nativeBridge: NativeBridge): CapabilityPort {
-  const advertised = new Set<BridgeCapability>(nativeBridge.capabilities);
-  const capabilities = Object.freeze(
-    bridgeCapabilities.filter((capability) => advertised.has(capability)),
-  );
-
-  return Object.freeze({
-    capabilities,
-    hasCapability: (capability: BridgeCapability) => advertised.has(capability),
-    execute: async <Command extends BridgeCommand>(
-      command: Command,
-    ): Promise<BridgeResult<BridgeOutput<Command>>> => {
-      if (!advertised.has(command.type)) {
-        return { ok: false, error: bridgeError("capability-unavailable", command.type) };
-      }
-      try {
-        const response = (await nativeBridge.invoke(command)) as BridgeResult<
-          BridgeOutput<Command>
-        >;
-        return response.ok
-          ? response
-          : { ok: false, error: { ...response.error, capability: command.type } };
-      } catch {
-        // A host answers with a refusal instead of throwing; whatever it threw stays off the screen.
-        return { ok: false, error: bridgeError("operation-failed", command.type) };
-      }
-    },
-  });
-}

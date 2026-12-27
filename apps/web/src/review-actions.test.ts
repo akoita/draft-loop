@@ -1,6 +1,8 @@
-import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
+import { ApiRequestError } from "@draft-loop/client-core/api-client";
+import type { ReviewAction, ReviewScreenState } from "@draft-loop/ui/model";
 import { describe, expect, it } from "vitest";
-import { createHttpBridge } from "./http-bridge.js";
+import { hostOver } from "./host-test-support.js";
+import { createReview } from "./review-host.js";
 import { syntheticRun } from "./test-fixtures.js";
 
 const workspaceId = "owner";
@@ -9,31 +11,24 @@ const projected = { workspaceId, runId, state: "awaiting-approval" };
 // The owner token's workspace reads as "Your workspace" in the screens' headings.
 const shown = { ...projected, workspaceName: "Your workspace" };
 
-type Handler = (input: Record<string, unknown>) => unknown;
-
-function portOver(handlers: Readonly<Record<string, Handler>>) {
-  const calls: { operation: string; input: Record<string, unknown> }[] = [];
-  const client: ApiClient = {
-    call: async (operation, input) => {
-      calls.push({ operation, input: input as Record<string, unknown> });
-      const handler = handlers[operation];
-      if (handler === undefined) throw new Error(`unexpected call: ${operation}`);
-      return (await handler(input as Record<string, unknown>)) as never;
-    },
-  };
-  // The bridge itself: the port would also check the projected state, which these stubs leave out.
+function portOver(handlers: Parameters<typeof hostOver>[0]) {
+  const { client, call, calls } = hostOver(handlers);
   const downloads: { bytes: Blob; fileName: string }[] = [];
-  const bridge = createHttpBridge({
-    client,
+  const { port } = createReview(client, call, {
+    workspaceId,
     idempotencyKey: () => "review-key-01",
     download: (bytes, fileName) => downloads.push({ bytes, fileName }),
   });
-  const dispatch = (action: Record<string, unknown>, onRun = runId) =>
-    bridge.invoke({
-      type: "review.dispatch",
-      input: { workspaceId, runId: onRun, applicationId: "app-ledger", action },
-    } as never);
-  return { dispatch, calls, downloads };
+  port.selectApplication("app-ledger");
+  const dispatch = (action: ReviewAction, onRun = runId) =>
+    port.dispatch({ workspaceId, runId: onRun } as ReviewScreenState, action);
+  /** The refusal of an action the test expects to fail. */
+  const refusal = (action: ReviewAction) =>
+    dispatch(action).then(
+      () => expect.unreachable("the action was not refused"),
+      (error: unknown) => error,
+    );
+  return { dispatch, refusal, calls, downloads };
 }
 
 const reviewState = { "GET /v1/workspaces/{workspaceId}/review-state": () => projected };
@@ -44,7 +39,7 @@ const reload = {
 
 describe("the shared review screen's actions over HTTP", () => {
   it("words the refusal of an edit made while the run is still being reviewed", async () => {
-    const { dispatch } = portOver({
+    const { refusal } = portOver({
       ...reviewState,
       "PUT /v1/workspaces/{workspaceId}/runs/{runId}/edits/{blockId}": () => {
         throw new ApiRequestError(
@@ -55,14 +50,11 @@ describe("the shared review screen's actions over HTTP", () => {
       },
     });
 
-    const result = await dispatch({ type: "edit-block", blockId: "summary-1", text: "New text." });
+    const result = await refusal({ type: "edit-block", blockId: "summary-1", text: "New text." });
 
     expect(result).toMatchObject({
-      ok: false,
-      error: {
-        message:
-          "This review moved on since the page was read, for example to the next Autopilot round, so this change was not saved. The page now shows where the review stands.",
-      },
+      message:
+        "This review moved on since the page was read, for example to the next Autopilot round, so this change was not saved. The page now shows where the review stands.",
     });
   });
 
@@ -79,7 +71,7 @@ describe("the shared review screen's actions over HTTP", () => {
       rationale: "The source covers it.",
     });
 
-    expect(result).toEqual({ ok: true, value: shown });
+    expect(result).toEqual(shown);
     expect(calls).toEqual([
       {
         operation: "PUT /v1/workspaces/{workspaceId}/runs/{runId}/findings/{findingId}/decision",
@@ -142,7 +134,7 @@ describe("the shared review screen's actions over HTTP", () => {
 
   it("approves, and shows failing final checks rather than an error", async () => {
     let approvals = 0;
-    const { dispatch, calls } = portOver({
+    const { dispatch, refusal, calls } = portOver({
       ...reviewState,
       "POST /v1/workspaces/{workspaceId}/runs/{runId}/approve": () => {
         approvals += 1;
@@ -161,18 +153,17 @@ describe("the shared review screen's actions over HTTP", () => {
     });
 
     const blocked = await dispatch({ type: "approve" });
-    const unresolved = await dispatch({ type: "approve" });
+    const unresolved = await refusal({ type: "approve" });
     const approved = await dispatch({
       type: "approve",
       readinessOverrideRationale: "The employer asked for two pages.",
     });
 
-    expect(blocked).toEqual({ ok: true, value: shown });
+    expect(blocked).toEqual(shown);
     expect(unresolved).toMatchObject({
-      ok: false,
-      error: { message: "Resolve, reject, or override blocking findings before approval." },
+      message: "Resolve, reject, or override blocking findings before approval.",
     });
-    expect(approved).toEqual({ ok: true, value: shown });
+    expect(approved).toEqual(shown);
     expect(calls.at(-2)?.input).toEqual({
       path: { workspaceId, runId },
       body: { readinessOverrideRationale: "The employer asked for two pages." },
@@ -182,17 +173,14 @@ describe("the shared review screen's actions over HTTP", () => {
   it("shows edits that still fail the final checks as an error, since nothing was saved", async () => {
     const message =
       "Your edited draft still fails the final CV checks (missing-cv-header). Change the edits, or approve with an override reason.";
-    const { dispatch } = portOver({
+    const { refusal } = portOver({
       ...reviewState,
       "POST /v1/workspaces/{workspaceId}/runs/{runId}/approve": () => {
         throw new ApiRequestError(409, "edits_readiness_blocked", message);
       },
     });
 
-    await expect(dispatch({ type: "approve" })).resolves.toMatchObject({
-      ok: false,
-      error: { message },
-    });
+    expect(await refusal({ type: "approve" })).toMatchObject({ message });
   });
 
   it("asks for another round with the person's direction, once per key", async () => {
@@ -218,8 +206,8 @@ describe("the shared review screen's actions over HTTP", () => {
       "POST /v1/workspaces/{workspaceId}/runs/{runId}/stop": () => syntheticRun,
     });
 
-    for (const type of ["pause", "resume", "stop"]) {
-      expect(await dispatch({ type })).toEqual({ ok: true, value: shown });
+    for (const type of ["pause", "resume", "stop"] as const) {
+      expect(await dispatch({ type })).toEqual(shown);
     }
 
     expect(calls.filter(({ operation }) => operation.startsWith("POST"))).toEqual([
@@ -246,7 +234,7 @@ describe("the shared review screen's actions over HTTP", () => {
       fingerprint: "a".repeat(64),
     });
 
-    expect(result).toEqual({ ok: true, value: shown });
+    expect(result).toEqual(shown);
     expect(calls).toEqual([reload]);
   });
 
@@ -271,8 +259,8 @@ describe("the shared review screen's actions over HTTP", () => {
       { type: "export" },
       { type: "export", format: "docx" },
       { type: "export", format: "pdf", template: "compact" },
-    ]) {
-      expect(await dispatch(action)).toEqual({ ok: true, value: shown });
+    ] as const) {
+      expect(await dispatch(action)).toEqual(shown);
     }
 
     const exports = calls.filter(({ operation }) => operation.endsWith("/exports"));
@@ -292,7 +280,7 @@ describe("the shared review screen's actions over HTTP", () => {
   });
 
   it("downloads nothing when the export is refused", async () => {
-    const { dispatch, downloads } = portOver({
+    const { refusal, downloads } = portOver({
       ...reviewState,
       "POST /v1/workspaces/{workspaceId}/runs/{runId}/exports": () => {
         throw new ApiRequestError(
@@ -303,12 +291,9 @@ describe("the shared review screen's actions over HTTP", () => {
       },
     });
 
-    const refused = await dispatch({ type: "export", format: "docx" });
+    const refused = await refusal({ type: "export", format: "docx" });
 
-    expect(refused).toMatchObject({
-      ok: false,
-      error: { message: "Only an approved run can be exported." },
-    });
+    expect(refused).toMatchObject({ message: "Only an approved run can be exported." });
     expect(downloads).toEqual([]);
   });
 
@@ -318,10 +303,7 @@ describe("the shared review screen's actions over HTTP", () => {
       "PUT /v1/workspaces/{workspaceId}/autopilot": () => ({}),
     });
 
-    expect(await dispatch({ type: "set-autopilot", enabled: true })).toEqual({
-      ok: true,
-      value: shown,
-    });
+    expect(await dispatch({ type: "set-autopilot", enabled: true })).toEqual(shown);
 
     expect(calls).toEqual([
       {
@@ -350,11 +332,11 @@ describe("the shared review screen's actions over HTTP", () => {
   });
 
   it("refuses what the hosted service does not do yet, calling nothing", async () => {
-    const { dispatch, calls } = portOver(reviewState);
+    const { refusal, calls } = portOver(reviewState);
 
-    const refused = await dispatch({ type: "recover-round-limit" });
+    const refused = await refusal({ type: "recover-round-limit" });
 
-    expect(refused).toMatchObject({ ok: false, error: { code: "operation-failed" } });
+    expect(refused).toMatchObject({ code: "operation-failed" });
     expect(calls).toEqual([]);
   });
 
@@ -400,7 +382,7 @@ describe("the shared review screen's actions over HTTP", () => {
       "POST /v1/workspaces/{workspaceId}/runs/{runId}/return-to-checked": () => ({}),
     });
 
-    expect(await dispatch({ type: "recover-to-review" })).toEqual({ ok: true, value: shown });
+    expect(await dispatch({ type: "recover-to-review" })).toEqual(shown);
     expect(calls).toEqual([
       {
         operation: "POST /v1/workspaces/{workspaceId}/runs/{runId}/return-to-checked",

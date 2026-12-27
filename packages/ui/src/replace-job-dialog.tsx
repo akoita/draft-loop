@@ -18,8 +18,6 @@ export interface ReplaceJobDialogProps {
   readonly onReplaced: () => void;
   /** Closes without changing anything: the current job and its requirements stay. */
   readonly onClose: () => void;
-  /** False offers pasted text or a file, for a host that fetches no job page. */
-  readonly jobPagesAllowed?: boolean;
 }
 
 /**
@@ -31,7 +29,6 @@ export function ReplaceJobDialog({
   replaceJob,
   onReplaced,
   onClose,
-  jobPagesAllowed = true,
 }: ReplaceJobDialogProps) {
   const [draft, setDraft] = useState(initialDraft);
   const [saving, setSaving] = useState(false);
@@ -71,7 +68,6 @@ export function ReplaceJobDialog({
       busy={saving}
       errorMessage={error}
       dialogRef={dialogRef}
-      jobPagesAllowed={jobPagesAllowed}
       onDraftChange={setDraft}
       onSubmit={() => void save()}
       onCancel={close}
