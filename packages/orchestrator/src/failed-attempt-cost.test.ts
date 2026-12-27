@@ -138,6 +138,33 @@ const start = (maxCostUsd?: number) => ({
   budget: { maxRounds: 3, ...(maxCostUsd === undefined ? {} : { maxCostUsd }) },
 });
 
+describe("a run stopped by an account out of credit", () => {
+  it("continues its failed step when the person resumes it, and never by itself", async () => {
+    let calls = 0;
+    const { engine, authorCalls } = harness(async () => {
+      calls += 1;
+      if (calls === 1)
+        throw Object.assign(new Error("No credit left."), {
+          code: "quota-exhausted",
+          retryable: false,
+        });
+      return execution(artifact("2026-08-12T10:00:00.000Z"), "anthropic", "author-test");
+    });
+
+    const failed = await engine.start(start());
+    expect(failed).toMatchObject({
+      state: "provider-error",
+      lastError: { code: "quota-exhausted", retryable: false },
+    });
+    expect(authorCalls).toHaveBeenCalledTimes(1);
+
+    const resumed = await engine.resume("run-1");
+    expect(resumed.lastError).toBeNull();
+    expect(resumed.artifact).not.toBeNull();
+    expect(authorCalls).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("cost of a failed attempt (#1967)", () => {
   it("records a rejected response's tokens and cost on the failed execution and the run", async () => {
     const { engine } = harness(async () => {

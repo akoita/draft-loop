@@ -70,6 +70,7 @@ import {
   type AuthorRetryCorrection,
   buildAuthorRetryCorrections,
 } from "./author-retry-feedback.js";
+import { canResumeFailedStep } from "./automatic-retry.js";
 import { autopilotConflicts, autopilotDecision, hasAutopilotConflict } from "./autopilot.js";
 import { cacheTokens } from "./cache-tokens.js";
 import { callCostBudgetReason, remainingCostField } from "./call-cost-budget.js";
@@ -2753,7 +2754,7 @@ export function createOrchestrationEngine(
   ): Promise<
     { readonly snapshot: RunSnapshot; readonly feedback?: AuthorRetryFeedback } | undefined
   > => {
-    if (current.lastError?.retryable !== true) return undefined;
+    if (!canResumeFailedStep(current.lastError)) return undefined;
     let feedback: AuthorRetryFeedback | undefined;
     if (current.currentStep === "author" || current.currentStep === "revision") {
       const diagnostics = current.lastError.diagnostics;
