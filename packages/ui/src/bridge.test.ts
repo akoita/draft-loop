@@ -974,24 +974,6 @@ describe("desktop capability bridge", () => {
     ).toThrow("invalid");
   });
 
-  it("rejects traversal and unbounded export paths before invoking the host", async () => {
-    const invoke = vi.fn<NativeBridge["invoke"]>();
-    const port = createCapabilityPort(bridge(invoke));
-
-    const result = await port.execute({
-      type: "export.write",
-      input: {
-        workspaceId: "workspace-1",
-        runId: "run-1",
-        format: "pdf",
-        relativePath: "../outside.pdf",
-      },
-    });
-
-    expect(result).toMatchObject({ ok: false, error: { code: "invalid-input" } });
-    expect(invoke).not.toHaveBeenCalled();
-  });
-
   it("accepts Mistral as a workspace company and model-discovery provider", () => {
     expect(modelCompanies).toContain("mistral");
     expect(modelDiscoveryProviders).toContain("mistral");
@@ -1575,32 +1557,6 @@ describe("desktop capability bridge", () => {
     });
     for (const malformed of [{}, { cancelled: "true" }, { cancelled: true, path: "/private" }]) {
       await expect(respond(malformed, "profile.cancel")).resolves.toMatchObject({
-        ok: false,
-        error: { code: "operation-failed" },
-      });
-    }
-  });
-
-  it("validates opportunity.cancel at runtime and normalizes its result", async () => {
-    const cancel = {
-      type: "opportunity.cancel" as const,
-      input: { workspaceId: "workspace-1" },
-    };
-    expect(validateBridgeCommand(cancel)).toEqual(cancel);
-    expect(bridgeCapabilities).toContain("opportunity.cancel");
-    for (const input of [{}, { workspaceId: "workspace-1", briefId: "brief-1" }, "workspace-1"]) {
-      expect(() => validateBridgeCommand({ type: "opportunity.cancel", input })).toThrow("invalid");
-    }
-    const respond = (value: unknown) =>
-      createCapabilityPort(
-        bridge(async () => ({ ok: true, value }), ["opportunity.cancel"]),
-      ).execute(cancel);
-    await expect(respond({ cancelled: false })).resolves.toEqual({
-      ok: true,
-      value: { cancelled: false },
-    });
-    for (const malformed of [{}, { cancelled: "true" }, { cancelled: true, path: "/private" }]) {
-      await expect(respond(malformed)).resolves.toMatchObject({
         ok: false,
         error: { code: "operation-failed" },
       });

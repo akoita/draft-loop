@@ -60,11 +60,7 @@ import {
   type ApplicationArchiveInput,
   type ApplicationChooseRunInput,
   type ApplicationCreateInput,
-  type ApplicationDeleteInput,
-  type ApplicationDeleteResult,
   type ApplicationGetInput,
-  type ApplicationImportInput,
-  type ApplicationImportResult,
   type ApplicationJobFileInput,
   type ApplicationListInput,
   type ApplicationListResult,
@@ -75,18 +71,14 @@ import {
   applicationArchiveKeys,
   applicationChooseRunKeys,
   applicationCreateKeys,
-  applicationDeleteKeys,
   applicationGetKeys,
-  applicationImportKeys,
   applicationListKeys,
   applicationRenameKeys,
   applicationSetLanguageKeys,
   applicationSetModelsKeys,
   documentLanguageCode,
   maximumApplicationJobTextLength,
-  normalizeApplicationDeleteResult,
   normalizeApplicationDisplayName,
-  normalizeApplicationImportResult,
   normalizeApplicationListResult,
   normalizeApplicationModelProfiles,
   normalizeApplicationRecordResult,
@@ -629,16 +621,6 @@ const knowledgeSelectionInputKeys = inputKeys<KnowledgeSelectionInput>()([
   "combinationApproved",
 ]);
 
-/**
- * Shrinks the open workspace's run history. The host keeps a verified backup beside the history
- * file and refuses while a run is working; only sizes and the backup's file name come back.
- */
-export interface WorkspaceCompactHistoryInput {
-  readonly workspaceId: string;
-}
-
-const workspaceCompactHistoryKeys = inputKeys<WorkspaceCompactHistoryInput>()(["workspaceId"]);
-
 export interface WorkspaceCompactHistoryResult {
   readonly workspaceId: string;
   readonly beforeBytes: number;
@@ -647,14 +629,6 @@ export interface WorkspaceCompactHistoryResult {
   readonly backupFileName: string;
   readonly runsVerified: number;
 }
-
-const workspaceCompactHistoryResultKeys = resultKeys<WorkspaceCompactHistoryResult>()([
-  "workspaceId",
-  "beforeBytes",
-  "afterBytes",
-  "backupFileName",
-  "runsVerified",
-]);
 
 /**
  * The models an already-created workspace should use from its next run.
@@ -825,18 +799,6 @@ const reviewDispatchKeys = inputKeys<ReviewDispatchInput>()([
   "applicationId",
 ]);
 
-/**
- * Markdown the renderer prepared, saved where the person picks in a save dialog. The host writes
- * nothing when the dialog is cancelled.
- */
-export interface MarkdownFileSaveInput {
-  /** A plain `.md` file name the dialog suggests; never a path. */
-  readonly suggestedName: string;
-  readonly content: string;
-}
-
-const markdownFileSaveKeys = inputKeys<MarkdownFileSaveInput>()(["suggestedName", "content"]);
-
 /** The most Markdown one save writes, in UTF-8 bytes. */
 export const maximumMarkdownFileSaveBytes = 2_000_000;
 
@@ -853,21 +815,6 @@ const sourceAddUrlKeys = inputKeys<SourceAddUrlInput>()([
   "url",
   "target",
   "approved",
-]);
-
-export interface ExportWriteInput {
-  readonly workspaceId: string;
-  readonly runId: string;
-  readonly format: ExportFormat;
-  /** Workspace-relative and, when supplied, restricted to the exports folder. */
-  readonly relativePath?: string;
-}
-
-const exportWriteKeys = inputKeys<ExportWriteInput>()([
-  "workspaceId",
-  "runId",
-  "format",
-  "relativePath",
 ]);
 
 export interface ModelsListInput {
@@ -1313,8 +1260,6 @@ export interface MarkdownFileSaveResult {
   readonly fileName: string | null;
 }
 
-const markdownFileSaveResultKeys = resultKeys<MarkdownFileSaveResult>()(["saved", "fileName"]);
-
 export interface SourceAddUrlResult {
   readonly sourcePath: string;
   readonly originalUrl: string;
@@ -1477,11 +1422,6 @@ const opportunityCreateKeys = inputKeys<OpportunityCreateInput>()([
   "applicationId",
 ]);
 
-/** Cancels the workspace's in-flight requirements extraction; nothing is saved. */
-export interface OpportunityCancelInput {
-  readonly workspaceId: string;
-}
-
 export interface OpportunityCancelResult {
   readonly cancelled: boolean;
 }
@@ -1489,9 +1429,6 @@ export interface OpportunityCancelResult {
 /** The fixed message a cancelled extraction reports; the renderer shows it as a status, not a failure. */
 export const opportunityExtractionCancelledMessage = () =>
   t`Extraction cancelled. No brief was saved.`;
-
-const opportunityCancelKeys = inputKeys<OpportunityCancelInput>()(["workspaceId"]);
-const opportunityCancelResultKeys = resultKeys<OpportunityCancelResult>()(["cancelled"]);
 
 export interface OpportunityGetInput {
   readonly workspaceId: string;
@@ -2143,22 +2080,6 @@ const canonicalCandidateProfileListResultKeys = resultKeys<CanonicalCandidatePro
   "versions",
 ]);
 
-export interface ExportResult {
-  readonly exportId: string;
-  readonly workspaceId: string;
-  readonly runId: string;
-  readonly format: ExportFormat;
-  readonly relativePath: string;
-}
-
-const exportResultKeys = resultKeys<ExportResult>()([
-  "exportId",
-  "workspaceId",
-  "runId",
-  "format",
-  "relativePath",
-]);
-
 /**
  * A model id the provider says the configured credential can reach.
  *
@@ -2223,17 +2144,14 @@ export interface BridgeCommandInputMap {
   "workspace.configure-models": WorkspaceConfigureModelsInput;
   "writing-policy.read": WritingPolicyReadInput;
   "writing-policy.save": WritingPolicySaveInput;
-  "workspace.compact-history": WorkspaceCompactHistoryInput;
   "application.list": ApplicationListInput;
   "application.get": ApplicationGetInput;
   "application.job": ApplicationJobInput;
   "application.job-copy": ApplicationJobCopyInput;
   "application.job-replace": ApplicationJobReplaceInput;
   "application.create": ApplicationCreateInput;
-  "application.import": ApplicationImportInput;
   "application.archive": ApplicationArchiveInput;
   "application.rename": ApplicationRenameInput;
-  "application.delete": ApplicationDeleteInput;
   "application.set-models": ApplicationSetModelsInput;
   "application.set-language": ApplicationSetLanguageInput;
   "application.choose-run": ApplicationChooseRunInput;
@@ -2279,7 +2197,6 @@ export interface BridgeCommandInputMap {
   "knowledge.import-url": KnowledgeUrlImportInput;
   "knowledge.select": KnowledgeSelectionInput;
   "opportunity.create": OpportunityCreateInput;
-  "opportunity.cancel": OpportunityCancelInput;
   "opportunity.get": OpportunityGetInput;
   "opportunity.list": OpportunityListInput;
   "opportunity.latest": OpportunityLatestInput;
@@ -2303,9 +2220,7 @@ export interface BridgeCommandInputMap {
   "review.load": ReviewLoadInput;
   "review.dispatch": ReviewDispatchInput;
   "review.preview-evidence": ReviewEvidencePreviewInput;
-  "file.save-markdown": MarkdownFileSaveInput;
   "source.add-url": SourceAddUrlInput;
-  "export.write": ExportWriteInput;
   "models.list": ModelsListInput;
   "models.preview-independence": ModelsPreviewIndependenceInput;
   "models.profile-support": ModelProfileSupportInput;
@@ -2319,17 +2234,14 @@ export interface BridgeCommandOutputMap {
   "workspace.configure-models": WorkspaceModelsResult;
   "writing-policy.read": WritingPolicyReadResult;
   "writing-policy.save": WritingPolicySaveResult;
-  "workspace.compact-history": WorkspaceCompactHistoryResult;
   "application.list": ApplicationListResult;
   "application.get": ApplicationRecordResult;
   "application.job": ApplicationJobResult;
   "application.job-copy": ApplicationJobResult;
   "application.job-replace": ApplicationJobResult;
   "application.create": ApplicationRecordResult;
-  "application.import": ApplicationImportResult;
   "application.archive": ApplicationRecordResult;
   "application.rename": ApplicationRecordResult;
-  "application.delete": ApplicationDeleteResult;
   "application.set-models": ApplicationRecordResult;
   "application.set-language": ApplicationRecordResult;
   "application.choose-run": ApplicationRecordResult;
@@ -2375,7 +2287,6 @@ export interface BridgeCommandOutputMap {
   "knowledge.import-url": KnowledgeUrlImportResult;
   "knowledge.select": KnowledgeSelectionResult;
   "opportunity.create": OpportunityRecordResult;
-  "opportunity.cancel": OpportunityCancelResult;
   "opportunity.get": OpportunityRecordResult;
   "opportunity.list": OpportunityListResult;
   "opportunity.latest": OpportunityLatestResult;
@@ -2399,9 +2310,7 @@ export interface BridgeCommandOutputMap {
   "review.load": ReviewStateResult;
   "review.dispatch": ReviewStateResult;
   "review.preview-evidence": ReviewEvidencePreviewResult;
-  "file.save-markdown": MarkdownFileSaveResult;
   "source.add-url": SourceAddUrlResult;
-  "export.write": ExportResult;
   "models.list": ModelsListResult;
   "models.preview-independence": ModelsPreviewIndependenceResult;
   "models.profile-support": ModelProfileSupportResult;
@@ -2465,12 +2374,6 @@ const errorMessages = (): Readonly<Record<BridgeErrorCode, string>> => ({
 
 const bridgeErrorCodes = Object.freeze(Object.keys(errorMessages()) as BridgeErrorCode[]);
 const maxBridgeErrorMessageLength = 500;
-
-const exportExtensionByFormat: Readonly<Record<ExportFormat, string>> = {
-  docx: ".docx",
-  markdown: ".md",
-  pdf: ".pdf",
-};
 
 const commandNames = new Set<BridgeCommandName>(bridgeCapabilities);
 
@@ -2616,20 +2519,6 @@ function relativePath(value: unknown): string {
   return result;
 }
 
-function pathSegment(value: unknown): string {
-  const result = stringValue(value, 256);
-  if (
-    result === "." ||
-    result === ".." ||
-    result.includes("/") ||
-    result.includes("\\") ||
-    result.includes("\u0000")
-  ) {
-    return invalidInput();
-  }
-  return result;
-}
-
 function enumValue<Value extends string>(value: unknown, values: readonly Value[]): Value {
   if (typeof value !== "string" || !values.includes(value as Value)) {
     return invalidInput();
@@ -2723,10 +2612,6 @@ function localEndpointUrl(value: unknown): string {
 
 function optionalLocalEndpointUrl(value: unknown): string | undefined {
   return value === undefined ? undefined : localEndpointUrl(value);
-}
-
-function optionalRelativePath(value: unknown): string | undefined {
-  return value === undefined ? undefined : relativePath(value);
 }
 
 function requireRecord(value: unknown): Record<string, unknown> {
@@ -2880,35 +2765,6 @@ function validateKnowledgeSelectionInput(value: unknown): KnowledgeSelectionInpu
 /** A person's name for a workspace, trimmed; the bounds live in `workspace-name.ts`. */
 function workspaceDisplayName(value: unknown): string {
   return normalizeWorkspaceDisplayName(value) ?? invalidInput();
-}
-
-function validateWorkspaceCompactHistoryInput(value: unknown): WorkspaceCompactHistoryInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, workspaceCompactHistoryKeys)) return invalidInput();
-  return { workspaceId: identifier(input.workspaceId) };
-}
-
-const compactionBackupFileName = /^history\.sqlite\.pre-compaction-[0-9]{8}T[0-9]{6}Z$/u;
-
-function byteCount(value: unknown): number {
-  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) return invalidInput();
-  return value;
-}
-
-function normalizeWorkspaceCompactHistoryResult(value: unknown): WorkspaceCompactHistoryResult {
-  const result = requireRecord(value);
-  if (!hasOnlyKeys(result, workspaceCompactHistoryResultKeys)) return invalidInput();
-  const backupFileName = result.backupFileName;
-  if (typeof backupFileName !== "string" || !compactionBackupFileName.test(backupFileName)) {
-    return invalidInput();
-  }
-  return {
-    workspaceId: identifier(result.workspaceId),
-    beforeBytes: byteCount(result.beforeBytes),
-    afterBytes: byteCount(result.afterBytes),
-    backupFileName,
-    runsVerified: byteCount(result.runsVerified),
-  };
 }
 
 /**
@@ -3366,14 +3222,6 @@ const applicationJobFileMediaTypes: readonly string[] = [
   "text/plain",
 ];
 
-function validateApplicationImportInput(value: unknown): ApplicationImportInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, applicationImportKeys)) return invalidInput();
-  const workspaceId = identifier(input.workspaceId);
-  const selection = nativeDialogSelection(input.selection);
-  return selection === undefined ? { workspaceId } : { workspaceId, selection };
-}
-
 function validateApplicationArchiveInput(value: unknown): ApplicationArchiveInput {
   const input = requireRecord(value);
   if (!hasOnlyKeys(input, applicationArchiveKeys) || typeof input.archived !== "boolean") {
@@ -3434,23 +3282,6 @@ function validateApplicationSetLanguageInput(value: unknown): ApplicationSetLang
     applicationId: identifier(input.applicationId),
     language,
   };
-}
-
-function validateApplicationDeleteInput(value: unknown): ApplicationDeleteInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, applicationDeleteKeys)) return invalidInput();
-  return {
-    workspaceId: identifier(input.workspaceId),
-    applicationId: identifier(input.applicationId),
-  };
-}
-
-function normalizeApplicationDelete(value: unknown): ApplicationDeleteResult {
-  return normalizeApplicationDeleteResult(value) ?? invalidInput();
-}
-
-function normalizeApplicationImport(value: unknown): ApplicationImportResult {
-  return normalizeApplicationImportResult(value) ?? invalidInput();
 }
 
 function normalizeApplicationList(value: unknown): ApplicationListResult {
@@ -3645,12 +3476,6 @@ function validateOpportunityCreateInput(value: unknown): OpportunityCreateInput 
     ...(providerTransmissionApproved === undefined ? {} : { providerTransmissionApproved }),
     ...(applicationId === undefined ? {} : { applicationId }),
   };
-}
-
-function validateOpportunityCancelInput(value: unknown): OpportunityCancelInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, opportunityCancelKeys)) return invalidInput();
-  return { workspaceId: identifier(input.workspaceId) };
 }
 
 function validateOpportunitySourcedTextInput(value: unknown): OpportunitySourcedTextInput {
@@ -4154,39 +3979,6 @@ function validateCanonicalCandidateProfileReviewInput(
   };
 }
 
-function validateMarkdownFileSaveInput(value: unknown): MarkdownFileSaveInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, markdownFileSaveKeys)) return invalidInput();
-  const suggestedName = pathSegment(input.suggestedName);
-  if (!suggestedName.toLowerCase().endsWith(".md") || suggestedName.length > 120) {
-    return invalidInput();
-  }
-  if (
-    typeof input.content !== "string" ||
-    new TextEncoder().encode(input.content).length > maximumMarkdownFileSaveBytes
-  ) {
-    return invalidInput();
-  }
-  return { suggestedName, content: input.content };
-}
-
-function validateExportWriteInput(value: unknown): ExportWriteInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, exportWriteKeys)) return invalidInput();
-  const path = optionalRelativePath(input.relativePath);
-  if (path !== undefined && !path.startsWith("exports/")) return invalidInput();
-  const format = enumValue(input.format, exportFormats);
-  if (path !== undefined && !path.toLowerCase().endsWith(exportExtensionByFormat[format])) {
-    return invalidInput();
-  }
-  return {
-    workspaceId: identifier(input.workspaceId),
-    runId: identifier(input.runId),
-    format,
-    ...(path === undefined ? {} : { relativePath: path }),
-  };
-}
-
 function validateModelsListInput(value: unknown): ModelsListInput {
   const input = requireRecord(value);
   if (!hasOnlyKeys(input, modelsListKeys)) return invalidInput();
@@ -4279,11 +4071,6 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
         type: "writing-policy.save",
         input: validateWritingPolicySaveInput(command.input),
       };
-    case "workspace.compact-history":
-      return {
-        type: "workspace.compact-history",
-        input: validateWorkspaceCompactHistoryInput(command.input),
-      };
     case "application.list":
       return { type: "application.list", input: validateApplicationListInput(command.input) };
     case "application.get":
@@ -4302,8 +4089,6 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
       };
     case "application.create":
       return { type: "application.create", input: validateApplicationCreateInput(command.input) };
-    case "application.import":
-      return { type: "application.import", input: validateApplicationImportInput(command.input) };
     case "application.archive":
       return {
         type: "application.archive",
@@ -4311,8 +4096,6 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
       };
     case "application.rename":
       return { type: "application.rename", input: validateApplicationRenameInput(command.input) };
-    case "application.delete":
-      return { type: "application.delete", input: validateApplicationDeleteInput(command.input) };
     case "application.set-models":
       return {
         type: "application.set-models",
@@ -4514,11 +4297,6 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
         type: "opportunity.create",
         input: validateOpportunityCreateInput(command.input),
       };
-    case "opportunity.cancel":
-      return {
-        type: "opportunity.cancel",
-        input: validateOpportunityCancelInput(command.input),
-      };
     case "opportunity.get":
       return { type: "opportunity.get", input: validateOpportunityGetInput(command.input) };
     case "opportunity.list":
@@ -4601,12 +4379,8 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
         type: "review.preview-evidence",
         input: validateReviewEvidencePreviewInput(command.input),
       };
-    case "file.save-markdown":
-      return { type: "file.save-markdown", input: validateMarkdownFileSaveInput(command.input) };
     case "source.add-url":
       return { type: "source.add-url", input: validateSourceAddUrlInput(command.input) };
-    case "export.write":
-      return { type: "export.write", input: validateExportWriteInput(command.input) };
     case "models.list":
       return { type: "models.list", input: validateModelsListInput(command.input) };
     case "models.preview-independence":
@@ -5442,16 +5216,6 @@ function normalizeReviewState(value: unknown): ReviewStateResult {
   } as unknown as ReviewScreenState;
 }
 
-function normalizeMarkdownFileSaveResult(value: unknown): MarkdownFileSaveResult {
-  const result = requireRecord(value);
-  if (!hasOnlyKeys(result, markdownFileSaveResultKeys) || typeof result.saved !== "boolean") {
-    return invalidInput();
-  }
-  if (!result.saved)
-    return result.fileName === null ? { saved: false, fileName: null } : invalidInput();
-  return { saved: true, fileName: pathSegment(result.fileName) };
-}
-
 function normalizeSourceAddUrlResult(value: unknown): SourceAddUrlResult {
   const result = requireRecord(value);
   if (!hasOnlyKeys(result, sourceAddUrlResultKeys)) {
@@ -5841,12 +5605,6 @@ function normalizeCanonicalCandidateProfileProgressResult(
   return { active, completedCalls, plannedCalls };
 }
 
-function normalizeOpportunityCancelResult(value: unknown): OpportunityCancelResult {
-  const result = requireRecord(value);
-  if (!hasOnlyKeys(result, opportunityCancelResultKeys)) return invalidInput();
-  return { cancelled: booleanValue(result.cancelled) };
-}
-
 function normalizeCanonicalCandidateProfileCancelResult(
   value: unknown,
 ): CanonicalCandidateProfileCancelResult {
@@ -5985,26 +5743,6 @@ function normalizeCanonicalCandidateProfileListResult(
   return { workspaceId, profileId, versions };
 }
 
-function normalizeExportResult(value: unknown): ExportResult {
-  const result = requireRecord(value);
-  if (!hasOnlyKeys(result, exportResultKeys)) return invalidInput();
-  const format = enumValue(result.format, exportFormats);
-  const path = relativePath(result.relativePath);
-  if (
-    !path.startsWith("exports/") ||
-    !path.toLowerCase().endsWith(exportExtensionByFormat[format])
-  ) {
-    return invalidInput();
-  }
-  return {
-    exportId: identifier(result.exportId),
-    workspaceId: identifier(result.workspaceId),
-    runId: identifier(result.runId),
-    format,
-    relativePath: path,
-  };
-}
-
 /**
  * Polices a catalogue on its way to the renderer.
  *
@@ -6059,8 +5797,6 @@ function normalizeModelsPreviewIndependenceResult(value: unknown): ModelsPreview
 
 function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
   switch (command.type) {
-    case "workspace.compact-history":
-      return normalizeWorkspaceCompactHistoryResult(value);
     case "application.list":
       return normalizeApplicationList(value);
     case "application.job":
@@ -6128,10 +5864,6 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
       return normalizeAnnotatedDraftLoadResult(value) ?? invalidInput();
     case "cover-letter-kit.prepare-draft":
       return normalizeAnnotatedDraftPrepareResult(value) ?? invalidInput();
-    case "application.delete":
-      return normalizeApplicationDelete(value);
-    case "application.import":
-      return normalizeApplicationImport(value);
     case "workspace.configure-models":
       return normalizeWorkspaceModelsResult(value);
     case "writing-policy.read":
@@ -6148,8 +5880,6 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
     case "opportunity.edit":
     case "opportunity.review":
       return normalizeOpportunityRecordResult(value);
-    case "opportunity.cancel":
-      return normalizeOpportunityCancelResult(value);
     case "opportunity.list":
       return normalizeOpportunityListResult(value);
     case "opportunity.latest":
@@ -6203,12 +5933,8 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
       return normalizeReviewState(value);
     case "review.preview-evidence":
       return normalizeReviewEvidencePreviewResult(value);
-    case "file.save-markdown":
-      return normalizeMarkdownFileSaveResult(value);
     case "source.add-url":
       return normalizeSourceAddUrlResult(value);
-    case "export.write":
-      return normalizeExportResult(value);
     case "models.list":
       return normalizeModelsListResult(value);
     case "models.preview-independence":

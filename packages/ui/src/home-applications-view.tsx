@@ -106,10 +106,6 @@ export function ApplicationsToolbar({
 /** What a row can do besides opening; each action is absent when the host cannot do it. */
 export interface ApplicationRowActions {
   readonly onArchive?: () => void;
-  readonly onRequestDelete?: () => void;
-  readonly onConfirmDelete?: () => void;
-  readonly onCancelDelete?: () => void;
-  readonly confirmingDelete?: boolean;
   readonly busy?: boolean;
   /** Move to entries for the "⋯" menu; absent on a host without folders. */
   readonly moveTargets?: readonly { readonly label: string; readonly onMove: () => void }[];
@@ -122,7 +118,6 @@ export function ApplicationsTable({
   onOpen,
   actionsFor,
   status,
-  deleteConfirmation,
   compact = false,
 }: {
   readonly applications: readonly ApplicationSummaryView[];
@@ -132,7 +127,6 @@ export function ApplicationsTable({
   readonly actionsFor: (application: ApplicationSummaryView) => ApplicationRowActions;
   /** The status chip, drawn by Home so both views show the same one. */
   readonly status: (application: ApplicationSummaryView) => ReactNode;
-  readonly deleteConfirmation: (name: string) => string;
   /** Home's short list: no run count and no column headings on screen. */
   readonly compact?: boolean;
 }) {
@@ -167,7 +161,6 @@ export function ApplicationsTable({
               onOpen={onOpen}
               actions={actionsFor(application)}
               status={status(application)}
-              deleteConfirmation={deleteConfirmation}
               compact={compact}
             />
           ))}
@@ -183,7 +176,6 @@ function ApplicationRow({
   onOpen,
   actions,
   status,
-  deleteConfirmation,
   compact,
 }: {
   readonly application: ApplicationSummaryView;
@@ -191,14 +183,13 @@ function ApplicationRow({
   readonly onOpen: (application: ApplicationSummaryView) => void;
   readonly actions: ApplicationRowActions;
   readonly status: ReactNode;
-  readonly deleteConfirmation: (name: string) => string;
   readonly compact: boolean;
 }) {
   const archived = application.archivedAt !== null;
   const busy = actions.busy === true;
-  const { onArchive, onRequestDelete, onConfirmDelete, onCancelDelete } = actions;
+  const { onArchive } = actions;
   const moves = actions.moveTargets ?? [];
-  const hasMenu = onArchive !== undefined || onRequestDelete !== undefined || moves.length > 0;
+  const hasMenu = onArchive !== undefined || moves.length > 0;
   return (
     <tr className={archived ? "applications-row applications-row-archived" : "applications-row"}>
       <td>
@@ -218,59 +209,30 @@ function ApplicationRow({
       {compact ? null : <td className="numeric">{application.runCount}</td>}
       <td>
         <div className="applications-row-actions">
-          {actions.confirmingDelete === true ? (
-            <fieldset className="application-card-confirm">
-              <legend>{deleteConfirmation(application.name)}</legend>
-              <div className="application-card-actions">
-                <button
-                  className="button button-danger"
-                  type="button"
-                  disabled={busy}
-                  onClick={onConfirmDelete}
-                >{t`Delete`}</button>
-                <button
-                  className="button button-outline"
-                  type="button"
-                  onClick={onCancelDelete}
-                >{t`Cancel`}</button>
+          <button
+            className="button button-outline"
+            type="button"
+            aria-label={t`Open ${application.name}`}
+            onClick={() => onOpen(application)}
+          >{t`Open`}</button>
+          {hasMenu ? (
+            <details className="applications-row-menu">
+              <summary aria-label={t`More actions for ${application.name}`}>⋯</summary>
+              <div className="applications-row-menu-items">
+                <MoveToItems name={application.name} targets={moves} busy={busy} />
+                {onArchive === undefined ? null : (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    aria-label={`${archived ? t`Restore` : t`Archive`} ${application.name}`}
+                    onClick={onArchive}
+                  >
+                    {archived ? t`Restore` : t`Archive`}
+                  </button>
+                )}
               </div>
-            </fieldset>
-          ) : (
-            <>
-              <button
-                className="button button-outline"
-                type="button"
-                aria-label={t`Open ${application.name}`}
-                onClick={() => onOpen(application)}
-              >{t`Open`}</button>
-              {hasMenu ? (
-                <details className="applications-row-menu">
-                  <summary aria-label={t`More actions for ${application.name}`}>⋯</summary>
-                  <div className="applications-row-menu-items">
-                    <MoveToItems name={application.name} targets={moves} busy={busy} />
-                    {onArchive === undefined ? null : (
-                      <button
-                        type="button"
-                        disabled={busy}
-                        aria-label={`${archived ? t`Restore` : t`Archive`} ${application.name}`}
-                        onClick={onArchive}
-                      >
-                        {archived ? t`Restore` : t`Archive`}
-                      </button>
-                    )}
-                    {onRequestDelete === undefined ? null : (
-                      <button
-                        type="button"
-                        disabled={busy}
-                        aria-label={t`Delete ${application.name}`}
-                        onClick={onRequestDelete}
-                      >{t`Delete`}</button>
-                    )}
-                  </div>
-                </details>
-              ) : null}
-            </>
-          )}
+            </details>
+          ) : null}
         </div>
       </td>
     </tr>

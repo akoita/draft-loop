@@ -320,58 +320,6 @@ describe("application.create job source", () => {
   });
 });
 
-describe("application.import", () => {
-  const counts = { runs: 1, briefs: 1, briefVersions: 3, exports: 1, skippedExports: 0 };
-  const result = { workspaceId: "workspace-1", application, imported: counts };
-
-  it("is advertised and accepts only the workspace id and the native-dialog selection", () => {
-    expect(bridgeCapabilities).toContain("application.import");
-    for (const input of [
-      { workspaceId: "workspace-1" },
-      { workspaceId: "workspace-1", selection: "native-dialog" },
-    ]) {
-      expect(validateBridgeCommand({ type: "application.import", input })).toEqual({
-        type: "application.import",
-        input,
-      });
-    }
-  });
-
-  it("never accepts a path from the renderer", () => {
-    for (const input of [
-      {},
-      { workspaceId: "w", path: "/home/me/other-workspace" },
-      { workspaceId: "w", sourceRoot: "/home/me/other-workspace" },
-      { workspaceId: "w", selection: "/home/me/other-workspace" },
-      { workspaceId: "../x" },
-    ]) {
-      expect(() => validateBridgeCommand({ type: "application.import", input })).toThrow();
-    }
-  });
-
-  it("accepts a real result unchanged and rejects extra, missing or malformed fields", async () => {
-    const command = {
-      type: "application.import",
-      input: { workspaceId: "workspace-1", selection: "native-dialog" },
-    } as const;
-    await expect(portReturning(result).execute(command)).resolves.toEqual({
-      ok: true,
-      value: result,
-    });
-    const { skippedExports: _omitted, ...withoutSkipped } = counts;
-    for (const bad of [
-      { ...result, sourcePath: "/home/me/other-workspace" },
-      { ...result, imported: { ...counts, path: "/x" } },
-      { ...result, imported: withoutSkipped },
-      { ...result, imported: { ...counts, runs: -1 } },
-      { ...result, application: { ...application, jobPath: "/home/me/job.md" } },
-      { workspaceId: "workspace-1", application },
-    ]) {
-      await expect(portReturning(bad).execute(command)).resolves.toMatchObject({ ok: false });
-    }
-  });
-});
-
 describe("application.rename", () => {
   it("is advertised, trims the name and refuses empty, long or extra input", () => {
     expect(bridgeCapabilities).toContain("application.rename");
@@ -473,10 +421,9 @@ describe("application.choose-run", () => {
   });
 });
 
-describe("application.archive and application.delete", () => {
-  it("are advertised and accept only ids and the archive flag", () => {
+describe("application.archive", () => {
+  it("is advertised and accepts only ids and the archive flag", () => {
     expect(bridgeCapabilities).toContain("application.archive");
-    expect(bridgeCapabilities).toContain("application.delete");
     for (const archived of [true, false]) {
       const archive = {
         type: "application.archive",
@@ -484,19 +431,12 @@ describe("application.archive and application.delete", () => {
       };
       expect(validateBridgeCommand(archive)).toEqual(archive);
     }
-    const remove = {
-      type: "application.delete",
-      input: { workspaceId: "workspace-1", applicationId: "app-1" },
-    };
-    expect(validateBridgeCommand(remove)).toEqual(remove);
     for (const command of [
       { type: "application.archive", input: { workspaceId: "w", applicationId: "a" } },
       {
         type: "application.archive",
         input: { workspaceId: "w", applicationId: "a", archived: "yes" },
       },
-      { type: "application.delete", input: { workspaceId: "w", applicationId: "../a" } },
-      { type: "application.delete", input: { workspaceId: "w", applicationId: "a", force: true } },
     ]) {
       expect(() => validateBridgeCommand(command)).toThrow();
     }
@@ -517,22 +457,5 @@ describe("application.archive and application.delete", () => {
         application: { ...application, archivedAt: "yesterday" },
       }).execute(archive),
     ).resolves.toMatchObject({ ok: false });
-
-    const remove = {
-      type: "application.delete",
-      input: { workspaceId: "workspace-1", applicationId: "app-1" },
-    } as const;
-    const deleted = { workspaceId: "workspace-1", applicationId: "app-1", deleted: true };
-    await expect(portReturning(deleted).execute(remove)).resolves.toEqual({
-      ok: true,
-      value: deleted,
-    });
-    for (const bad of [
-      { ...deleted, deleted: false },
-      { ...deleted, jobPath: "/home/me/job.md" },
-      { workspaceId: "workspace-1", applicationId: "app-1" },
-    ]) {
-      await expect(portReturning(bad).execute(remove)).resolves.toMatchObject({ ok: false });
-    }
   });
 });

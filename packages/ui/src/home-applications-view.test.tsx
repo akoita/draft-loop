@@ -53,7 +53,6 @@ function render(
       applications={{ status: "ready", applications }}
       now={now}
       onArchiveApplication={() => undefined}
-      onDeleteApplication={() => undefined}
       onOpenApplication={() => undefined}
       onOpenApplications={() => undefined}
       onManageProfile={() => undefined}

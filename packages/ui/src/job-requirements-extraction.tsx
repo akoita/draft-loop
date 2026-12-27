@@ -1,7 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
-  type OpportunityCancelResult,
   type OpportunityCreateInput,
   type OpportunityEditInput,
   type OpportunityIssueResult,
@@ -28,8 +27,6 @@ export interface JobRequirementsExtractionBinding {
   readonly createOpportunity?: (
     input: Omit<OpportunityCreateInput, "workspaceId">,
   ) => Promise<OpportunityRecordResult>;
-  /** Aborts the in-flight extraction; absent when the host cannot, which hides the Cancel button. */
-  readonly cancelOpportunityExtraction?: () => Promise<OpportunityCancelResult>;
   /** Read, edit and review the brief; absent when the host cannot, which hides the review dialog. */
   readonly getOpportunity?: (briefId: string, version?: number) => Promise<OpportunityRecordResult>;
   readonly editOpportunity?: (
@@ -135,8 +132,7 @@ export type JobRequirementsPhase =
   | { readonly kind: "consent" }
   | {
       readonly kind: "running";
-      readonly cancelling?: boolean;
-      /** The brief is saved and the service is extracting it; nothing is left to cancel. */
+      /** The brief is saved and the service is extracting it. */
       readonly background?: boolean;
     }
   | { readonly kind: "done"; readonly summary: JobRequirementsSummary }
@@ -153,8 +149,6 @@ export interface JobRequirementsExtractionViewProps {
   readonly onOpen: () => void;
   readonly onConfirm: () => void;
   readonly onCancel: () => void;
-  /** Cancels the running extraction; the Cancel button is shown only when this is provided. */
-  readonly onCancelExtraction?: () => void;
 }
 
 const fixtureExtractionNote = () =>
@@ -197,7 +191,6 @@ export function JobRequirementsExtractionView({
   onOpen,
   onConfirm,
   onCancel,
-  onCancelExtraction,
 }: JobRequirementsExtractionViewProps) {
   const openReplacement = useOpenJobReplacement();
   const providerName = providerDisplayName(writingModel.company);
@@ -284,21 +277,8 @@ export function JobRequirementsExtractionView({
                 ? pendingExtractionNote()
                 : readingPage
                   ? t`Redakloop is fetching the job page you approved. Its text then goes to ${providerName} (${modelName}) to split into requirements.`
-                  : onCancelExtraction === undefined
-                    ? // A host that cannot stop the request does not offer Cancel, so the note does
-                      // not promise it (#1832).
-                      t`Waiting for ${providerName} (${modelName}). This can take a minute.`
-                    : t`Waiting for ${providerName} (${modelName}). Cancel to stop the request; nothing is saved unless extraction finishes.`}
+                  : t`Waiting for ${providerName} (${modelName}). This can take a minute.`}
           </p>
-          {onCancelExtraction === undefined || phase.background === true ? null : (
-            <button
-              className="button button-quiet"
-              type="button"
-              aria-label={t`Cancel extraction`}
-              disabled={phase.cancelling === true}
-              onClick={onCancelExtraction}
-            >{t`Cancel`}</button>
-          )}
         </div>
       );
     }
@@ -422,7 +402,7 @@ export function JobRequirementsExtraction({
     handledSignal.current = openSignal;
     setPhase((current) => (current.kind === "idle" ? { kind: "consent" } : current));
   }, [openSignal]);
-  const { createOpportunity, cancelOpportunityExtraction } = binding;
+  const { createOpportunity } = binding;
   if (createOpportunity === undefined) return null;
   const briefOperations = briefOperationsOf(binding);
 
@@ -430,17 +410,6 @@ export function JobRequirementsExtraction({
     setPhase({ kind: "running" });
     // A screen left mid-extraction stays mounted while hidden, so it still records the outcome.
     void runJobRequirementsExtraction(createOpportunity).then(setPhase);
-  };
-
-  const cancelExtraction = () => {
-    if (cancelOpportunityExtraction === undefined) return;
-    setPhase((current) =>
-      current.kind === "running" ? { kind: "running", cancelling: true } : current,
-    );
-    // The cancelled create request settles the card; a failed cancel leaves it cancellable.
-    void cancelOpportunityExtraction().catch(() => {
-      setPhase((current) => (current.kind === "running" ? { kind: "running" } : current));
-    });
   };
 
   return (
@@ -465,9 +434,6 @@ export function JobRequirementsExtraction({
       onOpen={() => setPhase({ kind: "consent" })}
       onConfirm={confirm}
       onCancel={() => setPhase({ kind: "idle" })}
-      {...(cancelOpportunityExtraction === undefined
-        ? {}
-        : { onCancelExtraction: cancelExtraction })}
     />
   );
 }

@@ -8,23 +8,16 @@ import { t } from "@lingui/core/macro";
  *
  * Above the drafts, a table compares what each run recorded (models, rounds, readiness,
  * coverage, blocking findings and cost) and says in words where the runs' inputs differ, so a
- * model pair is not credited for a better input. "Export comparison" saves that table, the input
- * differences and both drafts as a Markdown file where the reviewer picks.
+ * model pair is not credited for a better input.
  *
  * Both drafts are read-only. The other run's draft comes from a read-only load that leaves the
  * review on the open run, and the review stops every change while the comparison is shown.
  * "Close comparison" and Escape return to the open run.
  */
 
-import { type JSX, useCallback, useEffect, useReducer, useRef, useState } from "react";
-import type { MarkdownFileSaveResult } from "./bridge.js";
+import { type JSX, useCallback, useEffect, useReducer, useRef } from "react";
 import { BlockRedline, pairDraftSections } from "./draft-redline.js";
 import type { ReviewArtifact, ReviewScreenState } from "./model.js";
-import {
-  comparisonMarkdownFits,
-  runComparisonFileName,
-  runComparisonMarkdown,
-} from "./run-comparison-export.js";
 import { type RunComparisonFacts, runComparisonFacts } from "./run-comparison-facts.js";
 import {
   type ComparisonSide,
@@ -39,12 +32,6 @@ export type { ChooseRunDraft };
 
 /** Reads one of the application's runs for comparison without opening it. */
 export type LoadRunForComparison = (runId: string) => Promise<ReviewScreenState>;
-
-/** Saves Markdown where the reviewer picks in a save dialog. */
-export type SaveMarkdownFile = (
-  suggestedName: string,
-  content: string,
-) => Promise<MarkdownFileSaveResult>;
 
 export interface RunComparisonControls {
   /** The comparison shown over the open run, or null when there is none. */
@@ -274,51 +261,10 @@ export function RunComparisonFactsTable({
   );
 }
 
-type ExportStatus =
-  | { readonly kind: "idle" }
-  | { readonly kind: "saving" }
-  | { readonly kind: "saved"; readonly fileName: string | null }
-  | { readonly kind: "cancelled" }
-  | { readonly kind: "failed"; readonly message: string };
-
-function ExportStatusLine({ status }: { readonly status: ExportStatus }): JSX.Element | null {
-  switch (status.kind) {
-    case "idle":
-      return null;
-    case "saving":
-      return (
-        <p
-          className="subtle run-comparison-export-status"
-          role="status"
-        >{t`Saving the comparison…`}</p>
-      );
-    case "saved":
-      return (
-        <p className="subtle run-comparison-export-status" role="status">
-          {t`Comparison saved`}
-          {status.fileName === null ? "" : t` as ${status.fileName}`}.
-        </p>
-      );
-    case "cancelled":
-      return (
-        <p
-          className="subtle run-comparison-export-status"
-          role="status"
-        >{t`Export cancelled; nothing was saved.`}</p>
-      );
-    case "failed":
-      return (
-        <p className="warning-copy run-comparison-export-status" role="alert">
-          {t`The comparison could not be saved:`} {status.message}
-        </p>
-      );
-  }
-}
-
 /**
- * The comparison itself: a header with the swap, export and close controls, the runs' recorded
+ * The comparison itself: a header with the swap and close controls, the runs' recorded
  * facts and input differences, and the two drafts. It carries no edit, decision or approval
- * control; the export only writes the file the reviewer picks, and "Use this run's draft" only
+ * control; "Use this run's draft" only
  * records which run the application approves and exports.
  */
 export function RunComparisonView({
@@ -326,20 +272,16 @@ export function RunComparisonView({
   state,
   onSwap,
   onClose,
-  onSaveMarkdown,
   onChooseRun,
 }: {
   readonly comparison: RunComparisonState;
   readonly state: ReviewScreenState;
   readonly onSwap: () => void;
   readonly onClose: () => void;
-  /** Saves the exported comparison; absent when the host cannot save a file. */
-  readonly onSaveMarkdown?: SaveMarkdownFile;
   /** Uses one side's draft for approval and export; absent offers no choice. */
   readonly onChooseRun?: ChooseRunDraft;
 }): JSX.Element {
   const { left, right } = comparisonSides(comparison, state);
-  const [exportStatus, setExportStatus] = useState<ExportStatus>({ kind: "idle" });
   const closeRef = useRef<HTMLButtonElement>(null);
   // Entering the comparison moves focus into it, so Tab continues from the comparison.
   useEffect(() => {
@@ -354,33 +296,6 @@ export function RunComparisonView({
           left: left.facts.label,
           right: right.facts.label,
         });
-
-  const exportComparison = (): void => {
-    if (onSaveMarkdown === undefined || facts === null) return;
-    const content = runComparisonMarkdown({ facts, left: leftArtifact, right: rightArtifact });
-    if (!comparisonMarkdownFits(content)) {
-      setExportStatus({
-        kind: "failed",
-        message: "it is larger than the 2 MB a saved file can be.",
-      });
-      return;
-    }
-    setExportStatus({ kind: "saving" });
-    void onSaveMarkdown(runComparisonFileName(facts.leftLabel, facts.rightLabel), content).then(
-      (result) =>
-        setExportStatus(
-          result.saved ? { kind: "saved", fileName: result.fileName } : { kind: "cancelled" },
-        ),
-      (reason: unknown) =>
-        setExportStatus({
-          kind: "failed",
-          message:
-            reason instanceof Error && reason.message !== ""
-              ? reason.message
-              : t`The file could not be written.`,
-        }),
-    );
-  };
 
   return (
     <section className="run-comparison" aria-label={t`Run comparison`}>
@@ -403,14 +318,6 @@ export function RunComparisonView({
             aria-label={t`Swap sides: show ${right.facts.label} on the left`}
             onClick={onSwap}
           >{t`Swap sides`}</button>
-          {onSaveMarkdown === undefined ? null : (
-            <button
-              className="button button-quiet"
-              type="button"
-              disabled={facts === null || exportStatus.kind === "saving"}
-              onClick={exportComparison}
-            >{t`Export comparison`}</button>
-          )}
           <button
             className="button button-outline"
             type="button"
@@ -420,7 +327,6 @@ export function RunComparisonView({
           >{t`Close comparison`}</button>
         </div>
       </header>
-      <ExportStatusLine status={exportStatus} />
       {facts === null ? null : <RunComparisonFactsTable facts={facts} />}
       <div className="run-comparison-grid">
         <div className="diff-column run-comparison-side">

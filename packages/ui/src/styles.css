@@ -2191,10 +2191,6 @@ input[type="text"].workspace-title-input {
   color: var(--text-3);
 }
 
-.run-comparison-export-status {
-  margin: 0;
-}
-
 /* On a phone the two drafts stack, and their recorded facts wrap instead of widening the page. */
 @media (max-width: 640px) {
   .run-comparison-grid {
@@ -8682,7 +8678,7 @@ input[type="text"].workspace-title-input {
   gap: var(--space-2);
 }
 
-.home-import-success {
+.home-action-success {
   color: var(--text-1);
 }
 
@@ -8994,7 +8990,7 @@ input[type="text"].workspace-title-input {
   min-height: 28px;
 }
 
-.application-card > :is(.application-card-actions, .application-card-confirm):last-child {
+.application-card > .application-card-actions:last-child {
   margin-top: auto;
 }
 

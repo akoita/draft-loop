@@ -34,16 +34,6 @@ function portWith(capabilities: readonly string[]) {
     if (command.type === "application.create") {
       return { ok: true, value: { workspaceId: state.workspaceId, application } };
     }
-    if (command.type === "application.import") {
-      return {
-        ok: true,
-        value: {
-          workspaceId: state.workspaceId,
-          application,
-          imported: { runs: 1, briefs: 0, briefVersions: 0, exports: 0, skippedExports: 0 },
-        },
-      };
-    }
     if (command.type === "application.archive") {
       return {
         ok: true,
@@ -51,12 +41,6 @@ function portWith(capabilities: readonly string[]) {
           workspaceId: state.workspaceId,
           application: { ...application, archivedAt: "2026-10-09T10:00:00.000Z" },
         },
-      };
-    }
-    if (command.type === "application.delete") {
-      return {
-        ok: true,
-        value: { workspaceId: state.workspaceId, applicationId: "app-1", deleted: true },
       };
     }
     return { ok: false, error: { code: "capability-unavailable", message: command.type } };
@@ -72,9 +56,7 @@ describe("application scope in the desktop review port", () => {
     const without = portWith(["review.load"]).port;
     expect(without.listApplications).toBeUndefined();
     expect(without.createApplication).toBeUndefined();
-    expect(without.importApplication).toBeUndefined();
     expect(without.archiveApplication).toBeUndefined();
-    expect(without.deleteApplication).toBeUndefined();
     expect(without.selectApplication).toBeUndefined();
     const withApplications = portWith([...bridgeCapabilities]).port;
     expect(withApplications.listApplications).toBeDefined();
@@ -94,19 +76,7 @@ describe("application scope in the desktop review port", () => {
     });
   });
 
-  it("imports through the bridge with the native folder picker and sends no path", async () => {
-    const { port, invoke, state } = portWith([...bridgeCapabilities]);
-    await expect(port.importApplication?.(state.workspaceId)).resolves.toEqual({
-      application,
-      imported: { runs: 1, briefs: 0, briefVersions: 0, exports: 0, skippedExports: 0 },
-    });
-    expect(invoke).toHaveBeenCalledWith({
-      type: "application.import",
-      input: { workspaceId: state.workspaceId, selection: "native-dialog" },
-    });
-  });
-
-  it("archives and deletes through the bridge commands", async () => {
+  it("archives through the bridge command", async () => {
     const { port, invoke, state } = portWith([...bridgeCapabilities]);
     await expect(port.archiveApplication?.(state.workspaceId, "app-1", true)).resolves.toEqual({
       ...application,
@@ -115,11 +85,6 @@ describe("application scope in the desktop review port", () => {
     expect(invoke).toHaveBeenLastCalledWith({
       type: "application.archive",
       input: { workspaceId: state.workspaceId, applicationId: "app-1", archived: true },
-    });
-    await expect(port.deleteApplication?.(state.workspaceId, "app-1")).resolves.toBeUndefined();
-    expect(invoke).toHaveBeenLastCalledWith({
-      type: "application.delete",
-      input: { workspaceId: state.workspaceId, applicationId: "app-1" },
     });
   });
 

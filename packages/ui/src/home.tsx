@@ -5,9 +5,6 @@ import {
   type ApplicationActionNotice,
   applicationActionErrorNotice,
   applicationActionSuccessNotice,
-  applicationDeleteConfirmation,
-  applicationDeleteExplanation,
-  canDeleteApplication,
   partitionApplications,
 } from "./application-archive-model.js";
 import {
@@ -15,12 +12,6 @@ import {
   normalizeApplicationDisplayName,
 } from "./application-contract.js";
 import type { ApplicationFolderView } from "./application-folder-contract.js";
-import {
-  type ApplicationImportNotice,
-  applicationImportErrorNotice,
-  applicationImportExplanation,
-  applicationImportSuccessNotice,
-} from "./application-import-model.js";
 import {
   applicationRenameFailureMessage,
   invalidApplicationNameMessage,
@@ -226,12 +217,6 @@ export interface ApplicationCardActions {
   readonly onArchive?: () => void;
   /** Stores a new name; the card's name is edited in place with the pencil beside it. */
   readonly onRename?: (name: string) => Promise<void>;
-  /** Asks to delete; present only for an application that can be deleted. */
-  readonly onRequestDelete?: () => void;
-  readonly onConfirmDelete?: () => void;
-  readonly onCancelDelete?: () => void;
-  /** True while the delete confirmation is showing on this card. */
-  readonly confirmingDelete?: boolean;
   /** True while an action on this card, or anything else in the workspace, is running. */
   readonly busy?: boolean;
   /** Move to entries for the card's "⋯" menu; absent on a host without folders. */
@@ -254,7 +239,7 @@ export function ApplicationCard({
 }) {
   const metaId = `application-meta-${application.id}`;
   const archived = application.archivedAt !== null;
-  const { onArchive, onRename, onRequestDelete, onConfirmDelete, onCancelDelete } = actions;
+  const { onArchive, onRename } = actions;
   const busy = actions.busy === true;
   const inputId = `application-name-input-${application.id}`;
   const renameButtonId = `application-rename-${application.id}`;
@@ -374,63 +359,34 @@ export function ApplicationCard({
           >{t`Name it`}</button>
         </div>
       ) : null}
-      {actions.confirmingDelete === true && onConfirmDelete !== undefined ? (
-        <fieldset className="application-card-confirm">
-          <legend>{applicationDeleteConfirmation(application.name)}</legend>
-          <div className="application-card-actions">
-            <button
-              className="button button-danger"
-              type="button"
-              disabled={busy}
-              onClick={onConfirmDelete}
-            >{t`Delete`}</button>
-            <button
-              className="button button-outline"
-              type="button"
-              disabled={busy}
-              onClick={onCancelDelete}
-            >{t`Cancel`}</button>
-          </div>
-        </fieldset>
-      ) : (
-        <div className="application-card-actions">
-          {/* The name opens the application too, but reads as a title; this says it out loud. */}
+      <div className="application-card-actions">
+        {/* The name opens the application too, but reads as a title; this says it out loud. */}
+        <button
+          className="button button-outline"
+          type="button"
+          aria-label={t`Open ${application.name}`}
+          onClick={() => onOpen(application)}
+        >{t`Open`}</button>
+        {onArchive === undefined ? null : (
           <button
             className="button button-outline"
             type="button"
-            aria-label={t`Open ${application.name}`}
-            onClick={() => onOpen(application)}
-          >{t`Open`}</button>
-          {onArchive === undefined ? null : (
-            <button
-              className="button button-outline"
-              type="button"
-              disabled={busy}
-              aria-label={`${archived ? t`Restore` : t`Archive`} ${application.name}`}
-              onClick={onArchive}
-            >
-              {archived ? t`Restore` : t`Archive`}
-            </button>
-          )}
-          {onRequestDelete === undefined ? null : (
-            <button
-              className="button button-danger"
-              type="button"
-              disabled={busy}
-              aria-label={t`Delete ${application.name}`}
-              onClick={onRequestDelete}
-            >{t`Delete`}</button>
-          )}
-          {actions.moveTargets === undefined || actions.moveTargets.length === 0 ? null : (
-            <details className="applications-row-menu">
-              <summary aria-label={t`More actions for ${application.name}`}>⋯</summary>
-              <div className="applications-row-menu-items">
-                <MoveToItems name={application.name} targets={actions.moveTargets} busy={busy} />
-              </div>
-            </details>
-          )}
-        </div>
-      )}
+            disabled={busy}
+            aria-label={`${archived ? t`Restore` : t`Archive`} ${application.name}`}
+            onClick={onArchive}
+          >
+            {archived ? t`Restore` : t`Archive`}
+          </button>
+        )}
+        {actions.moveTargets === undefined || actions.moveTargets.length === 0 ? null : (
+          <details className="applications-row-menu">
+            <summary aria-label={t`More actions for ${application.name}`}>⋯</summary>
+            <div className="applications-row-menu-items">
+              <MoveToItems name={application.name} targets={actions.moveTargets} busy={busy} />
+            </div>
+          </details>
+        )}
+      </div>
     </li>
   );
 }
@@ -444,7 +400,6 @@ function ApplicationsList({
   onOpen,
   onArchive,
   onRename,
-  onDelete,
   busyApplicationId = null,
   runningApplicationId = null,
   disabled = false,
@@ -464,7 +419,6 @@ function ApplicationsList({
   readonly onRename?:
     | ((application: ApplicationSummaryView, name: string) => Promise<void>)
     | undefined;
-  readonly onDelete?: ((application: ApplicationSummaryView) => void) | undefined;
   readonly busyApplicationId?: string | null;
   readonly runningApplicationId?: string | null;
   readonly disabled?: boolean;
@@ -484,7 +438,6 @@ function ApplicationsList({
     setFolderPreferences(next);
     writeFolderPreferences(browserPreferenceStorage(), next);
   };
-  const [confirmingId, setConfirmingId] = useState<string | null>(null);
   // View and sort come back from this device; search and status filter start empty.
   const [stored] = useState(() => readApplicationListPreferences(browserPreferenceStorage()));
   const [query, setQuery] = useState(
@@ -543,23 +496,12 @@ function ApplicationsList({
               onMove: () => folders.onMove(application, target.folderId),
             })),
           }),
-      // The application whose review is running cannot be archived, deleted or moved meanwhile.
+      // The application whose review is running cannot be archived or moved meanwhile.
       busy: disabled || busyApplicationId !== null || application.id === runningApplicationId,
-      confirmingDelete: confirmingId === application.id,
       ...(onArchive === undefined ? {} : { onArchive: () => onArchive(application, !isArchived) }),
       ...(onRename === undefined
         ? {}
         : { onRename: (name: string) => onRename(application, name) }),
-      ...(onDelete === undefined || !canDeleteApplication(application)
-        ? {}
-        : {
-            onRequestDelete: () => setConfirmingId(application.id),
-            onConfirmDelete: () => {
-              setConfirmingId(null);
-              onDelete(application);
-            },
-            onCancelDelete: () => setConfirmingId(null),
-          }),
     };
   };
   const card = (application: ApplicationSummaryView) => (
@@ -601,7 +543,6 @@ function ApplicationsList({
             onOpen={onOpen}
             actionsFor={actionsFor}
             status={statusChip}
-            deleteConfirmation={applicationDeleteConfirmation}
             compact
           />
         )}
@@ -622,7 +563,6 @@ function ApplicationsList({
         onOpen={onOpen}
         actionsFor={actionsFor}
         status={statusChip}
-        deleteConfirmation={applicationDeleteConfirmation}
       />
     ) : (
       <ul className="application-list" aria-label={label}>
@@ -730,9 +670,6 @@ function ApplicationsList({
           {showArchived ? (
             <div id="home-archived-applications" className="home-archived-applications-body">
               {group(shownArchived, t`Archived applications`)}
-              {onDelete === undefined ? null : (
-                <p className="home-card-copy">{applicationDeleteExplanation()}</p>
-              )}
             </div>
           ) : null}
         </div>
@@ -756,7 +693,7 @@ export interface HomeViewProps {
   readonly now: Date;
   readonly errorMessage?: string | null;
   /**
-   * Disables the actions that change applications (new, import, archive, delete) while a
+   * Disables the actions that change applications (new, archive) while a
    * workspace operation runs. Moving between pages always stays available.
    */
   readonly disabled?: boolean;
@@ -774,12 +711,6 @@ export interface HomeViewProps {
   readonly settings?: ReactNode;
   /** Present when the host can create applications. */
   readonly onNewApplication?: () => void;
-  /** Present when the host can import another workspace as an application. */
-  readonly onImportApplication?: () => void;
-  /** True while the folder picker or the import is running. */
-  readonly importing?: boolean;
-  /** The outcome of the last import: what it copied, or why it was refused. */
-  readonly importNotice?: ApplicationImportNotice | null;
   /** Present when the host can archive and restore applications. */
   readonly onArchiveApplication?: (application: ApplicationSummaryView, archived: boolean) => void;
   /** Present when the host can rename applications; rejects with the message to show. */
@@ -787,11 +718,9 @@ export interface HomeViewProps {
     application: ApplicationSummaryView,
     name: string,
   ) => Promise<void>;
-  /** Present when the host can delete applications; called after the person confirmed. */
-  readonly onDeleteApplication?: (application: ApplicationSummaryView) => void;
-  /** The application an archive, restore or delete is running on. */
+  /** The application an archive or restore is running on. */
   readonly busyApplicationId?: string | null;
-  /** The outcome of the last archive, restore or delete. */
+  /** The outcome of the last archive or restore. */
   readonly applicationNotice?: ApplicationActionNotice | null;
   /** Opens the archived applications on first render; for tests and previews. */
   readonly initialShowArchived?: boolean;
@@ -828,12 +757,8 @@ export function HomeView({
   profileSuggestions,
   settings,
   onNewApplication,
-  onImportApplication,
-  importing = false,
-  importNotice = null,
   onArchiveApplication,
   onRenameApplication,
-  onDeleteApplication,
   busyApplicationId = null,
   applicationNotice = null,
   initialShowArchived = false,
@@ -952,17 +877,6 @@ export function HomeView({
                   className={onHome ? undefined : "sr-only"}
                 >{t`Applications`}</h2>
                 <div className="home-section-actions">
-                  {onHome || onImportApplication === undefined ? null : (
-                    <button
-                      className="button button-outline"
-                      type="button"
-                      disabled={disabled || importing}
-                      aria-describedby="home-import-explanation"
-                      onClick={onImportApplication}
-                    >
-                      {importing ? t`Importing…` : t`Import from another workspace`}
-                    </button>
-                  )}
                   {onNewApplication === undefined ? null : (
                     <button
                       className={onHome ? "button button-outline" : "button button-primary"}
@@ -973,34 +887,19 @@ export function HomeView({
                   )}
                 </div>
               </div>
-              {onHome || onImportApplication === undefined ? null : (
-                <p className="home-card-copy" id="home-import-explanation">
-                  {applicationImportExplanation()}
-                </p>
-              )}
               {!disabled || disabledReason === null ? null : (
                 <p className="home-card-copy home-actions-blocked" role="status">
                   {disabledReason}
                 </p>
               )}
-              {[importNotice, applicationNotice].map((notice, index) =>
-                notice === null ? null : notice.kind === "error" ? (
-                  <div
-                    className="error-banner"
-                    role="alert"
-                    key={index === 0 ? "import" : "action"}
-                  >
-                    <p>{notice.message}</p>
-                  </div>
-                ) : (
-                  <p
-                    className="home-card-copy home-import-success"
-                    role="status"
-                    key={index === 0 ? "import" : "action"}
-                  >
-                    {notice.message}
-                  </p>
-                ),
+              {applicationNotice === null ? null : applicationNotice.kind === "error" ? (
+                <div className="error-banner" role="alert">
+                  <p>{applicationNotice.message}</p>
+                </div>
+              ) : (
+                <p className="home-card-copy home-action-success" role="status">
+                  {applicationNotice.message}
+                </p>
               )}
               <ApplicationsList
                 state={applications}
@@ -1008,7 +907,6 @@ export function HomeView({
                 onOpen={onOpenApplication}
                 onArchive={onArchiveApplication}
                 onRename={onRenameApplication}
-                onDelete={onDeleteApplication}
                 busyApplicationId={busyApplicationId}
                 runningApplicationId={runningApplicationId}
                 disabled={disabled}
@@ -1139,9 +1037,7 @@ export function HomeScreen({
   const evidenceRef = useRef(evidenceCapabilities);
   evidenceRef.current = evidenceCapabilities;
   const listApplications = applicationCapabilities.listApplications;
-  const importApplication = applicationCapabilities.importApplication;
   const archiveApplication = applicationCapabilities.archiveApplication;
-  const deleteApplication = applicationCapabilities.deleteApplication;
   const renameApplication = applicationCapabilities.renameApplication;
   const createApplication = applicationCapabilities.createApplication;
   const setApplicationLanguage = applicationCapabilities.setApplicationLanguage;
@@ -1150,17 +1046,13 @@ export function HomeScreen({
   const [creatingApplication, setCreatingApplication] = useState(false);
   const [busyApplicationId, setBusyApplicationId] = useState<string | null>(null);
   const [applicationNotice, setApplicationNotice] = useState<ApplicationActionNotice | null>(null);
-  const [importing, setImporting] = useState(false);
-  const [importNotice, setImportNotice] = useState<ApplicationImportNotice | null>(null);
   const [applicationsRevision, setApplicationsRevision] = useState(0);
-  const importRun = useRef(0);
+  const actionRun = useRef(0);
 
-  // A different workspace never inherits the previous one's import outcome.
+  // A different workspace never inherits the previous one's action outcome.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the workspace id is the trigger.
   useEffect(() => {
-    importRun.current += 1;
-    setImporting(false);
-    setImportNotice(null);
+    actionRun.current += 1;
     setBusyApplicationId(null);
     setApplicationNotice(null);
   }, [workspaceId]);
@@ -1171,23 +1063,22 @@ export function HomeScreen({
     action: ApplicationAction,
     operation: () => Promise<unknown>,
   ) => {
-    const run = importRun.current;
+    const run = actionRun.current;
     setBusyApplicationId(application.id);
-    setImportNotice(null);
     setApplicationNotice(null);
     operation()
       .then(() => {
-        if (run !== importRun.current) return;
+        if (run !== actionRun.current) return;
         setApplicationNotice(applicationActionSuccessNotice(application.name, action));
         setApplicationsRevision((revision) => revision + 1);
       })
       .catch((error: unknown) => {
-        if (run === importRun.current) {
+        if (run === actionRun.current) {
           setApplicationNotice(applicationActionErrorNotice(error, action));
         }
       })
       .finally(() => {
-        if (run === importRun.current) setBusyApplicationId(null);
+        if (run === actionRun.current) setBusyApplicationId(null);
       });
   };
   const onArchiveApplication =
@@ -1214,37 +1105,6 @@ export function HomeScreen({
               : current,
           );
           onApplicationRenamed?.(renamed);
-        };
-  const onDeleteApplication =
-    deleteApplication === undefined
-      ? undefined
-      : (application: ApplicationSummaryView) =>
-          runApplicationAction(application, "delete", () =>
-            deleteApplication(workspaceId, application.id),
-          );
-
-  const runImport =
-    importApplication === undefined
-      ? undefined
-      : () => {
-          const run = ++importRun.current;
-          setImporting(true);
-          setImportNotice(null);
-          setApplicationNotice(null);
-          importApplication(workspaceId)
-            .then((result) => {
-              if (run !== importRun.current) return;
-              setImportNotice(
-                applicationImportSuccessNotice(result.application.name, result.imported),
-              );
-              setApplicationsRevision((revision) => revision + 1);
-            })
-            .catch((error: unknown) => {
-              if (run === importRun.current) setImportNotice(applicationImportErrorNotice(error));
-            })
-            .finally(() => {
-              if (run === importRun.current) setImporting(false);
-            });
         };
 
   // Read again when a generation ends, so a Home left open shows the profile it saved.
@@ -1359,14 +1219,13 @@ export function HomeScreen({
             setApplicationsRevision((revision) => revision + 1);
           },
           onMove: (application, folderId) => {
-            const run = importRun.current;
+            const run = actionRun.current;
             setBusyApplicationId(application.id);
-            setImportNotice(null);
             setApplicationNotice(null);
             folderCapabilities
               .moveApplication(workspaceId, application.id, folderId)
               .then(() => {
-                if (run !== importRun.current) return;
+                if (run !== actionRun.current) return;
                 setApplicationNotice({
                   kind: "success",
                   message: folderMoveNotice(application, folderId, folders),
@@ -1374,7 +1233,7 @@ export function HomeScreen({
                 setApplicationsRevision((revision) => revision + 1);
               })
               .catch((error: unknown) => {
-                if (run !== importRun.current) return;
+                if (run !== actionRun.current) return;
                 setApplicationNotice({
                   kind: "error",
                   message: folderErrorMessage(
@@ -1384,7 +1243,7 @@ export function HomeScreen({
                 });
               })
               .finally(() => {
-                if (run === importRun.current) setBusyApplicationId(null);
+                if (run === actionRun.current) setBusyApplicationId(null);
               });
           },
         };
@@ -1421,12 +1280,8 @@ export function HomeScreen({
           })}
       {...(settings === undefined ? {} : { settings })}
       {...(canCreate ? { onNewApplication: () => setCreatingApplication(true) } : {})}
-      {...(runImport === undefined ? {} : { onImportApplication: runImport })}
-      importing={importing}
-      importNotice={importNotice}
       {...(onArchiveApplication === undefined ? {} : { onArchiveApplication })}
       {...(onRenameApplication === undefined ? {} : { onRenameApplication })}
-      {...(onDeleteApplication === undefined ? {} : { onDeleteApplication })}
       busyApplicationId={busyApplicationId}
       applicationNotice={applicationNotice}
       {...(folderActions === undefined ? {} : { folders: folderActions })}

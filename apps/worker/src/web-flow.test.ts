@@ -261,7 +261,6 @@ describe.runIf(connectionString !== undefined)("web screen flow on Postgres", ()
           }),
         ),
       );
-      expect(screens.exportsDownload).toBe(true);
       // Opened from the home's application list, as the screens open it.
       if (application === undefined) throw new Error("The default application is listed.");
       screens.selectApplication?.(application.id);

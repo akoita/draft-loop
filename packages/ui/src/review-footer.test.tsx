@@ -340,7 +340,7 @@ describe("ReviewFooter", () => {
     });
     expect(approved).toContain('class="gate-blocker gate-blocker-safe"');
     expect(approved).toContain(">Approved · ready to export</p>");
-    expect(approved).toMatch(/title="Export as Markdown \(Alt\+E\)">Export…<kbd>/u);
+    expect(approved).toMatch(/title="Export as Markdown \(Alt\+E\)">Download Markdown<kbd>/u);
     expect(approved).toContain('<legend class="sr-only">Export format</legend>');
     expect(approved).toContain('name="export-format" value="docx"/>DOCX');
     expect(approved).toContain('name="export-format" value="pdf"/>PDF');
@@ -362,7 +362,7 @@ describe("ReviewFooter", () => {
     });
     expect(exported).toContain(">Exported to /tmp/cv.md</p>");
     expect(exported).not.toContain('class="export-path"');
-    expect(exported).toMatch(/title="Export as Markdown again \(Alt\+E\)">Export again…<kbd>/u);
+    expect(exported).toMatch(/title="Export as Markdown again \(Alt\+E\)">Download Markdown<kbd>/u);
   });
 
   it("folds an exported run's docked footer to its status line, with a toggle to open it", () => {
@@ -440,7 +440,7 @@ describe("ReviewFooter", () => {
     expect(html).toContain("Exporting Markdown… Elapsed 4 min 36 s.");
   });
 
-  it("says a hosted export downloads instead of naming a Save As dialog", () => {
+  it("says an export downloads when it is ready", () => {
     const exportAction: ReviewFooterProps["exportAction"] = {
       disabled: true,
       pathLabel: "Available after approval",
@@ -451,7 +451,6 @@ describe("ReviewFooter", () => {
       template: "modern",
       onTemplateChange: noop,
       note: null,
-      downloads: true,
       onExport: noop,
     };
     const pending = render({
