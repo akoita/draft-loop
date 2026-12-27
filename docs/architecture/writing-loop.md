@@ -46,6 +46,8 @@ flowchart TD
    Small print means the CV fits its pages only under 9.5 points, or a page break
    cuts a job in two. The note says how many lines to take out to print at 10 points,
    and is given at most twice a round, since each turn costs.
+   When the last page ends on eight empty lines or more, a note tells the writer once,
+   so it can add a strong proof from employed work it left out.
 5. **The writer gets the refused lines, the reasons and the notes**, then answers
    with new edits.
 
@@ -115,6 +117,9 @@ have shown. It then gives at most eight points, the most decisive first:
 - **The candidate's own notes** in the evidence on how a fact is told, such as an
   exact name or what never to claim, bind the writer and the reviewer. Nothing else
   in a passage is an instruction.
+- **A passage that corrects another one** holds over it, then the more recent one. The
+  writer and the reviewer see every passage, so both apply it. The fact reader sees
+  only the passages a line cites.
 - **Coverage verdicts** come in the same answer, in the usual format.
 
 The review is the only critic call that weighs the whole career against the job, so

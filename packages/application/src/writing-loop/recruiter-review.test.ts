@@ -239,7 +239,7 @@ describe("the recruiter's review as the run's critic", () => {
     expect(execution.estimatedUsd).toBeCloseTo(0.2);
     expect(requests[1]?.input).toMatchObject({
       firstReading: kept,
-      print: { textPoints: 10, jobsCutByAPageBreak: 0, linesTooMany: 0 },
+      print: { textPoints: 10, jobsCutByAPageBreak: 0, linesTooMany: 0, linesFree: 0 },
       lines: [{ id: "L1" }, { id: "L2", text: texts[1] }, { id: "L3" }],
       coverageJudgementRequests: [{ candidates: [{ blockId: "L2" }] }],
       retrievedEvidence: [{ id: "E1" }, { id: "E2" }],

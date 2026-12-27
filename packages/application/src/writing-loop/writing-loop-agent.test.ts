@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createProviderApplicationPlanner } from "../application-plan-agent.js";
 import { measurePageFit } from "../author-page-fit.js";
 import { createRecordedAuthorAgent } from "../run-author-input.js";
-import { draftNotes, printSizeNote } from "./draft-notes.js";
+import { draftNotes, freeRoomNote, printSizeNote } from "./draft-notes.js";
 import { writingLoopEnabled, writingLoopSetting } from "./setting.js";
 
 // An invented career.
@@ -396,13 +396,26 @@ describe("the size a CV prints at", () => {
     const notes = Array.from({ length: 90 }, (_, index) => {
       const artifact = cvOf(index + 1);
       const { pages, targetPages } = measurePageFit(artifact, "two-page");
-      return { fits: pages <= targetPages, note: printSizeNote(artifact, "two-page") };
+      return {
+        fits: pages <= targetPages,
+        note: printSizeNote(artifact, "two-page"),
+        room: freeRoomNote(artifact, "two-page"),
+        pages,
+      };
     });
     expect(notes[0]?.note).toBeUndefined();
     const last = notes.filter(({ fits }) => fits).at(-1);
     expect(last?.note).toMatch(/only at 9(\.25)? points.*about \d+ printed lines.*at 10 points/u);
     // A CV past its pages is told how many lines to remove instead.
-    expect(notes.at(-1)).toEqual({ fits: false, note: undefined });
+    expect(notes.at(-1)).toMatchObject({ fits: false, note: undefined, room: undefined });
+
+    // The empty end of the last page is told only where one page or a full one leaves it.
+    const secondPage = notes.filter(({ pages, fits }) => pages === 2 && fits);
+    expect(secondPage.some(({ room }) => /about \d+ empty lines/u.test(room ?? ""))).toBe(true);
+    expect(secondPage.every(({ note, room }) => note === undefined || room === undefined)).toBe(
+      true,
+    );
+    expect(notes[0]?.room).toBeUndefined();
   });
 });
 

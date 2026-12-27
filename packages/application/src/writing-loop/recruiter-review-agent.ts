@@ -199,6 +199,7 @@ export function recruiterReviewCall(input: RecruiterReviewInput) {
           textPoints: print.bodyPt,
           jobsCutByAPageBreak: print.splitJobs,
           linesTooMany: print.linesToTake,
+          linesFree: print.linesFree,
         },
         lines: lines.map(({ id, section, type, text }) => ({
           id,
