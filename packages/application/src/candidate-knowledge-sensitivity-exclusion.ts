@@ -2,7 +2,7 @@ import type { CandidateKnowledgeSelectionSnapshot, ContextSnapshot } from "@draf
 import type { SourceSensitivityTier } from "@draft-loop/domain/source-sensitivity";
 import { ingestBytes as defaultIngestBytes } from "@draft-loop/ingestion";
 import type { JsonObject, ModelRequest, ModelResponse } from "@draft-loop/providers";
-import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
+import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
 
 import { CliUserError } from "./cli-user-error.js";
 import type { CandidateKnowledgeRetrievalResult } from "./knowledge-base.js";
@@ -57,7 +57,7 @@ export interface CandidateKnowledgeSensitivityExclusions {
 }
 
 export interface CandidateKnowledgeSensitivityExclusionDependencies {
-  readonly open?: (storeRoot: string) => Promise<CandidateKnowledgeStoreHandle>;
+  readonly open?: (storeRoot: string) => Promise<CandidateKnowledgeRunStore>;
   readonly ingestBytes?: typeof defaultIngestBytes;
   readonly excludedTiers?: ReadonlySet<SourceSensitivityTier>;
 }

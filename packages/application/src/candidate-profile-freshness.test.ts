@@ -64,7 +64,7 @@ describe("candidate profile freshness", () => {
   beforeEach(async () => {
     directory = await mkdtemp(join(tmpdir(), "draft-loop-profile-freshness-"));
     storeRoot = join(directory, "knowledge-store");
-    storage = openTestHistory(join(directory, "workspace.sqlite"));
+    storage = openTestHistory(join(directory, "workspace.db"));
     tick = 0;
     await storage.saveWorkspace(workspace);
     const initialized = await knowledge.initializeStore({ storeRoot, displayName: "Career" });

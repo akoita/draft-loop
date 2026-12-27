@@ -93,7 +93,6 @@ export async function previewEvidenceMode(
     context,
     withheld,
     mode,
-    undefined,
     maxEvidenceTokens,
   );
   if (runtime === undefined) return undefined;

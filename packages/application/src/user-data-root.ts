@@ -6,8 +6,7 @@ function nonEmpty(value: string | undefined): string | undefined {
 }
 
 /**
- * The per-user DraftLoop data directory, shared by every local store that is not part of a
- * workspace: the embedding models and the default candidate knowledge store.
+ * The per-user DraftLoop data directory, where the embedding models live.
  */
 export function defaultDraftLoopDataRoot(
   input: {
@@ -28,11 +27,4 @@ export function defaultDraftLoopDataRoot(
   }
   const base = nonEmpty(env.XDG_DATA_HOME) ?? join(home, ".local", "share");
   return join(base, "draft-loop");
-}
-
-/** Where the automatically created candidate knowledge store lives, unless the host overrides it. */
-export function defaultCandidateKnowledgeStoreRoot(
-  input: Parameters<typeof defaultDraftLoopDataRoot>[0] = {},
-): string {
-  return join(defaultDraftLoopDataRoot(input), "candidate-knowledge");
 }

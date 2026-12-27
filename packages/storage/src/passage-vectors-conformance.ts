@@ -1,7 +1,6 @@
 import { expect } from "vitest";
-
-import type { CandidateKnowledgeVectorEmbeddingIdentity } from "./knowledge-vector-index.js";
 import { type PassageVectorStore, passageTextHash } from "./passage-vectors.js";
+import type { CandidateKnowledgeVectorEmbeddingIdentity } from "./text-embedding-identity.js";
 
 export const fixturePassageModel: CandidateKnowledgeVectorEmbeddingIdentity = {
   modelId: "fictional-embedder",

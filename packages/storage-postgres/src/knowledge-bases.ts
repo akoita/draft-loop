@@ -22,7 +22,7 @@ import { StorageConflictError, StorageValidationError } from "@draft-loop/storag
 import { requireNonEmpty } from "@draft-loop/storage/history-records";
 import type { SqlExecutor, SqlSession } from "./sql-client.js";
 
-/** The knowledge-base methods this store implements so far; lifecycle and directories come later. */
+/** Knowledge bases, their sources and the sources' versions. */
 export type CandidateKnowledgeBaseRecords = Pick<
   CandidateKnowledgeBaseStoragePort,
   | "ensureDefaultCandidateKnowledgeBase"

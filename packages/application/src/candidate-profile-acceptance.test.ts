@@ -261,7 +261,7 @@ async function createFixture(prefix: string, text: string): Promise<Fixture> {
   const directory = await mkdtemp(join(tmpdir(), `draft-loop-${prefix}-`));
   const storeRoot = join(directory, "candidate-knowledge");
   const sourcePath = join(directory, "candidate-career.md");
-  const databasePath = join(directory, "workspace.sqlite");
+  const databasePath = join(directory, "workspace.db");
   const storage = openTestHistory(databasePath);
   const knowledgeService = createTestKnowledge({ now: () => createdAt });
   const workspace: WorkspaceRecord = {
@@ -304,7 +304,7 @@ async function createFixture(prefix: string, text: string): Promise<Fixture> {
 }
 
 describe("canonical candidate profile representative-career acceptance", () => {
-  it("derives every category with exact candidate provenance and survives JSON and SQLite restart", async () => {
+  it("derives every category with exact candidate provenance and survives JSON and a storage restart", async () => {
     const text = sourceText(completeFactDescriptors);
     const fixture = await createFixture("profile-acceptance", text);
     const extractor = recordingExtractor((sourceId, source) =>

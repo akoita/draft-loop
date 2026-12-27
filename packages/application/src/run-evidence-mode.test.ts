@@ -6,8 +6,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 import { createApplicationService } from "./index.js";
 import { readWorkspace } from "./local.js";
-import { storageFactory, withStorageFactory } from "./local-storage-factory.js";
 import { parseRunEvidenceModePayload, readRunEvidenceMode } from "./run-evidence-mode.js";
+import { storageFactory, withStorageFactory } from "./storage-factory.js";
 
 describe("run evidence mode reader", () => {
   const roots: string[] = [];

@@ -8,15 +8,6 @@ import {
 
 type JsonValue = AuditEvent["payload"];
 
-interface VerifyStatement {
-  readonly get: (...parameters: readonly unknown[]) => Record<string, unknown> | undefined;
-  readonly all: (...parameters: readonly unknown[]) => readonly Record<string, unknown>[];
-}
-
-export interface AuditChainDatabase {
-  readonly prepare: (sql: string) => VerifyStatement;
-}
-
 export interface AuditChainProblem {
   readonly eventId: string;
   readonly sequence: number;
@@ -203,29 +194,4 @@ export function startAuditChainWalk(workspaceId: string): AuditChainWalk {
     },
     result: () => ({ ok: problems.length === 0, eventCount, problems: [...problems] }),
   };
-}
-
-/** Walks a workspace's audit chain in SQLite and reports every break (see `startAuditChainWalk`). */
-export function verifyAuditChain(
-  database: AuditChainDatabase,
-  workspaceId: string,
-): AuditChainVerification {
-  const walk = startAuditChainWalk(workspaceId);
-  const page = database.prepare(
-    `SELECT ${auditChainEventColumns} FROM audit_events WHERE workspace_id = ? AND sequence > ? ORDER BY sequence LIMIT ?`,
-  );
-  const snapshotRow = database.prepare(
-    `SELECT ${auditChainSnapshotColumns} FROM run_snapshots WHERE id = ?`,
-  );
-  let lastSequence = 0;
-  for (;;) {
-    const rows = page.all(workspaceId, lastSequence, auditChainPageSize);
-    if (rows.length === 0) break;
-    for (const row of rows) {
-      lastSequence = Number(row.sequence);
-      const target = walk.event(row);
-      if (target !== undefined) walk.snapshot(target, snapshotRow.get(target.snapshotId));
-    }
-  }
-  return walk.result();
 }

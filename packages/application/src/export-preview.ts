@@ -1,8 +1,8 @@
 import { CliUserError } from "./cli-user-error.js";
 import { renderApprovedRun } from "./export-run.js";
 import { readWorkspace } from "./local.js";
-import { storageFactory } from "./local-storage-factory.js";
 import { assertRunExportable } from "./run-exports.js";
+import { storageFactory } from "./storage-factory.js";
 
 /** What to preview: an approved run, the format and, optionally, the template to draw it with. */
 export interface ExportPreviewCommand {

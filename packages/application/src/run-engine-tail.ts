@@ -1,9 +1,7 @@
-import type { ContextSnapshot } from "@draft-loop/domain";
+import type { ContextSnapshot, RetrievalPort } from "@draft-loop/domain";
 import type { CoverageJudgementPlanner } from "@draft-loop/orchestrator";
-import type { RetrievalPort } from "@draft-loop/storage";
 import { runRoleFrameLoader } from "./author-role-presence.js";
 import type { CandidateKnowledgeSensitivityExclusions } from "./candidate-knowledge-sensitivity-exclusion.js";
-import type { EmbeddingModelTier } from "./embedding-model-install.js";
 import { readExpiredCertifications } from "./expired-certifications.js";
 import {
   openRunCrossEncoder,
@@ -14,6 +12,7 @@ import { type RunAuthorInputTotalsSource, runAuthorInputRecorder } from "./run-a
 import { type RunCallEvidenceModeSource, runCallEvidenceRecorder } from "./run-call-evidence.js";
 import { createRunCoverageJudgementPlanner } from "./run-coverage-judgement.js";
 import { type RunCvSelectionHookDependencies, runCvSelectionHook } from "./run-cv-selection.js";
+import { openRunEmbedder } from "./run-embedder.js";
 import { runFactUsage } from "./run-fact-usage-snapshot.js";
 import type { RunOptions } from "./run-model-profiles.js";
 import { type RunPhaseTracer, runPhaseTracer } from "./run-phase-spans.js";
@@ -22,7 +21,6 @@ import {
   runRequirementEvidenceGradeHook,
 } from "./run-requirement-evidence-grade.js";
 import { criticEvidenceFromMap, preferredEvidenceFromMap } from "./run-requirement-evidence-map.js";
-import { openRunEmbedder, runEmbeddingModelRoot } from "./run-semantic-retrieval.js";
 
 /** The trailing, run-scoped arguments of the engine factory, in its parameter order. */
 export type RunEngineTail = readonly [
@@ -48,7 +46,6 @@ export function runEngineTail(
             ContextSnapshot,
             "id" | "requirements" | "candidateProfileReference"
           >;
-          readonly retrievalModelTier?: EmbeddingModelTier;
         })
     | undefined,
   withheld: CandidateKnowledgeSensitivityExclusions | undefined,
@@ -64,7 +61,7 @@ export function runEngineTail(
     options.authorProposalCaptureDirectory,
     options.localClaudeCategoryCaptureParent,
     withheld,
-    timedCoveragePlanner(createRunCoverageJudgementPlanner({ root }), tracer),
+    timedCoveragePlanner(createRunCoverageJudgementPlanner(), tracer),
     withEvidenceGrade(
       {
         ...runRecorders(
@@ -113,14 +110,12 @@ function selectionHook(
 ) {
   const context = retrieval?.selectionContext;
   if (context?.candidateProfileReference === undefined) return undefined;
-  const tier = retrieval?.retrievalModelTier;
   return runCvSelectionHook({
     storage,
     workspaceId,
     context,
     openEmbedder: async () => {
-      if (tier === undefined) return { unavailableReason: "no-model" as const };
-      const opened = await openRunEmbedder({ tier, modelRoot: runEmbeddingModelRoot() });
+      const opened = await openRunEmbedder();
       return opened.ok ? { embedder: opened.embedder } : { unavailableReason: "no-model" as const };
     },
     openEncoder: async () =>

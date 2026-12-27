@@ -1,11 +1,5 @@
-import type { RetrievalPort } from "@draft-loop/domain";
 import type { RunHistoryStorage } from "./history.js";
-import type {
-  CandidateKnowledgeLexicalStoragePort,
-  EvidenceChronologyStoragePort,
-  EvidenceStoragePort,
-  SemanticRetrievalTraceAccessPort,
-} from "./retrieval.js";
+import type { CandidateKnowledgeLexicalStoragePort } from "./retrieval.js";
 import type {
   CanonicalCandidateProfileStoragePort,
   OpportunityBriefStoragePort,
@@ -15,17 +9,12 @@ import type { ClosableStoragePort, WorkspaceApplicationsStoragePort } from "./wo
 
 /**
  * One workspace's history as the application layer opens it: run history, versioned records,
- * applications and retrieval. The local driver backs it with SQLite; a server driver supplies
- * another implementation of the same ports.
+ * applications and retrieval traces. `packages/storage-postgres` implements it.
  */
 export type WorkspaceHistoryStorage = RunHistoryStorage &
   OpportunityBriefStoragePort &
   CanonicalCandidateProfileStoragePort &
   WritingPolicyStoragePort &
   WorkspaceApplicationsStoragePort &
-  RetrievalPort &
-  EvidenceStoragePort &
-  EvidenceChronologyStoragePort &
   CandidateKnowledgeLexicalStoragePort &
-  SemanticRetrievalTraceAccessPort &
   ClosableStoragePort;

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { canonicalProfileExcludedSensitivityTiers } from "./canonical-profile-sensitivity-filter.js";
 import { CliUserError } from "./cli-user-error.js";
-import { createTestKnowledge } from "./embedded-test-support.js";
+import { createTestKnowledge, openTestKnowledgeStore } from "./embedded-test-support.js";
 import { runSensitivityExclusions } from "./run-sensitivity-exclusions.js";
 import {
   excludedSensitivityTiersForConsent,
@@ -124,7 +124,7 @@ describe("sensitive knowledge consent", () => {
 
   describe("with a real knowledge base", () => {
     const knowledge = createTestKnowledge();
-    const sensitivity = createSourceSensitivityService();
+    const sensitivity = createSourceSensitivityService({ open: openTestKnowledgeStore });
 
     async function fixture() {
       const directory = await temporaryDirectory("draft-loop-consent-kb-");

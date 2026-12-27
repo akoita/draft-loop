@@ -11,12 +11,12 @@ import type { OpportunityBriefVersionRecord } from "@draft-loop/storage";
 
 import { type LocalApplicationDriverOptions, readWorkspace } from "./local.js";
 import { opportunityExtractionPortFor } from "./local-extraction-ports.js";
-import { storageFactory } from "./local-storage-factory.js";
 import { processOpportunityExtraction } from "./opportunity-extraction.js";
 import {
   createOpportunityPersistenceService,
   opportunityBriefVersionStaleErrorMessage,
 } from "./opportunity-persistence.js";
+import { storageFactory } from "./storage-factory.js";
 
 /** Extract a brief from the job text its application keeps, at the version it was queued for. */
 export interface ExtractApplicationBriefCommand {

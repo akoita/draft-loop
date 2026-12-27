@@ -26,8 +26,6 @@ import type { OutputFormat } from "@draft-loop/rendering";
 import { contextSnapshotSchema } from "@draft-loop/schemas";
 import type {
   CanonicalCandidateProfileVersionRecord,
-  EvidenceChunkRecord,
-  EvidenceSourceRecord,
   OpportunityBriefVersionRecord,
   WorkspaceHistoryStorage,
   WritingPolicyVersionRecord,
@@ -43,7 +41,6 @@ import {
   candidateKnowledgeRequestGuard,
 } from "./candidate-knowledge-sensitivity-exclusion.js";
 import { createCanonicalCandidateProfilePersistenceService } from "./candidate-profile-persistence.js";
-import { createChronologyRetrieval } from "./chronology-retrieval.js";
 import { CliUserError, WorkspaceNotFoundError } from "./cli-user-error.js";
 import { type ExportRunOptions, exportApprovedRun } from "./export-run.js";
 import {
@@ -98,7 +95,6 @@ import {
   type ProviderUserSessionRunners,
 } from "./local-provider-adapter.js";
 import { localJobRequirements } from "./local-requirements.js";
-import { storageFactory } from "./local-storage-factory.js";
 import { decisionRoundId, saveRunHistory, saveTypedHistory } from "./local-typed-history.js";
 import type { ModelProfileRegistry } from "./model-profiles.js";
 import { noopAgents } from "./noop-agents.js";
@@ -138,6 +134,7 @@ import {
 import { modelConfiguration } from "./run-model-selection.js";
 import { outputCoverageAssessments, outputEvents, outputSnapshot, printRun } from "./run-output.js";
 import { runSensitivityExclusions } from "./run-sensitivity-exclusions.js";
+import { storageFactory } from "./storage-factory.js";
 import { resolveRunApplication, withWorkspaceApplications } from "./workspace-applications.js";
 import { configureWorkspaceAutopilot } from "./workspace-autopilot.js";
 import { workspaceFiles } from "./workspace-files.js";
@@ -710,7 +707,6 @@ export async function initWorkspace(
   const jobDescription = resolve(root, options.jobDescription);
   const sources = resolve(root, options.sources);
   await workspaceFiles().requireJobDescription(jobDescription);
-  await workspaceFiles().requireSourceDirectory(sources);
   if (
     (await workspaceSettings()
       .read(root, configFilename)
@@ -998,45 +994,26 @@ export async function reconfigureWorkspaceModels(
   return next;
 }
 
-interface PreparedInputs {
-  readonly context: ContextSnapshot;
-  readonly sources: readonly NormalizedSource[];
-}
-
 async function prepareInputs(
   root: string,
   config: WorkspaceConfig,
   opportunityRecord?: OpportunityBriefVersionRecord,
   writingPolicy?: NonNullable<ContextSnapshot["writingPolicy"]>,
   candidateProfileReference?: ContextSnapshot["candidateProfileReference"],
-): Promise<PreparedInputs> {
+): Promise<ContextSnapshot> {
   const candidateKnowledgeSelection = await validateConfiguredKnowledgeSelection(
     config.candidateKnowledgeSelection,
   );
-  const sourceDirectory = pathFromWorkspace(root, config.sourceDirectory);
-  await workspaceFiles().requireSourceDirectory(sourceDirectory);
+  if (candidateKnowledgeSelection === undefined) {
+    throw new CliUserError("No career evidence is selected for this workspace.");
+  }
   const reviewedOpportunity =
     opportunityRecord === undefined ? undefined : reviewedOpportunityContext(opportunityRecord);
   const jobDescription =
     reviewedOpportunity?.jobDescription ??
     (await workspaceFiles().readJobDescription(pathFromWorkspace(root, config.jobDescriptionPath)));
-  const files = await workspaceFiles().listSourceFiles(sourceDirectory);
-  if (files.length === 0 && candidateKnowledgeSelection === undefined) {
-    throw new CliUserError("No supported local source files were found in the source directory.");
-  }
-  const ingestion = await ingestSources(files.map((path) => ({ path })));
-  const sourceWithNoChunks = ingestion.sources.find((source) => source.chunks.length === 0);
-  if (
-    ingestion.issues.length > 0 ||
-    (files.length > 0 && ingestion.sources.length === 0) ||
-    sourceWithNoChunks !== undefined
-  ) {
-    throw new SourceIngestionUserError(
-      ingestion.issues[0]?.sourcePath ?? sourceWithNoChunks?.source.path ?? files[0] ?? "source",
-    );
-  }
   const requirements = reviewedOpportunity?.requirements ?? localJobRequirements(jobDescription);
-  const context = createContextSnapshot({
+  return createContextSnapshot({
     id: `context-${randomUUID()}`,
     workspaceId: config.id,
     createdAt: timestamp(),
@@ -1061,43 +1038,34 @@ async function prepareInputs(
       format: 0.8,
       credibility: 0.8,
     },
-    evidenceManifest: [
-      ...ingestion.sources.map((source, index) => ({
-        id: `source-${index + 1}`,
-        path: source.source.path,
-        mediaType: source.mediaType,
-        checksum: source.checksum,
-      })),
-      ...(candidateKnowledgeSelection?.entries.flatMap((entry) =>
-        entry.sources.map((source) => {
-          const reference = {
-            storeId: entry.storeId,
-            knowledgeBaseId: entry.knowledgeBaseId,
-            sourceId: source.sourceId,
-            versionId: source.versionId,
-          };
-          const id = candidateKnowledgeEvidenceSourceId(reference);
-          return {
-            id,
-            path: `candidate-knowledge/${id}`,
-            mediaType: "application/octet-stream",
-            checksum: candidateKnowledgeEvidenceChecksum(reference),
-          };
-        }),
-      ) ?? []),
-    ],
+    evidenceManifest: candidateKnowledgeSelection.entries.flatMap((entry) =>
+      entry.sources.map((source) => {
+        const reference = {
+          storeId: entry.storeId,
+          knowledgeBaseId: entry.knowledgeBaseId,
+          sourceId: source.sourceId,
+          versionId: source.versionId,
+        };
+        const id = candidateKnowledgeEvidenceSourceId(reference);
+        return {
+          id,
+          path: `candidate-knowledge/${id}`,
+          mediaType: "application/octet-stream",
+          checksum: candidateKnowledgeEvidenceChecksum(reference),
+        };
+      }),
+    ),
     modelConfiguration: modelConfiguration(config),
     ...reviewedOpportunitySnapshotFields(reviewedOpportunity),
     ...(candidateProfileReference === undefined ? {} : { candidateProfileReference }),
-    ...(candidateKnowledgeSelection === undefined ? {} : { candidateKnowledgeSelection }),
+    candidateKnowledgeSelection,
   });
-  return { context, sources: ingestion.sources };
 }
 
 async function saveInputs(
   storage: WorkspaceHistoryStorage,
   config: WorkspaceConfig,
-  inputs: PreparedInputs,
+  context: ContextSnapshot,
 ): Promise<void> {
   const now = timestamp();
   await storage.saveWorkspace({
@@ -1107,41 +1075,12 @@ async function saveInputs(
     updatedAt: now,
   });
   await storage.saveContextSnapshot({
-    id: inputs.context.id,
+    id: context.id,
     workspaceId: config.id,
-    schemaVersion: inputs.context.schemaVersion,
-    createdAt: inputs.context.createdAt,
-    payload: asJsonObject(inputs.context),
+    schemaVersion: context.schemaVersion,
+    createdAt: context.createdAt,
+    payload: asJsonObject(context),
   });
-  for (const [sourceIndex, source] of inputs.sources.entries()) {
-    const sourceId = inputs.context.evidenceManifest[sourceIndex]?.id;
-    if (sourceId === undefined) continue;
-    const existingSource = await storage.getEvidenceSource(sourceId);
-    const evidenceCreatedAt = existingSource?.createdAt ?? now;
-    const sourceRecord: EvidenceSourceRecord = {
-      id: sourceId,
-      workspaceId: config.id,
-      path: source.source.path,
-      mediaType: source.mediaType,
-      checksum: source.checksum,
-      createdAt: evidenceCreatedAt,
-    };
-    await storage.saveEvidenceSource(sourceRecord);
-    for (const [ordinal, chunk] of source.chunks.entries()) {
-      const chunkRecord: EvidenceChunkRecord = {
-        id: chunk.id,
-        workspaceId: config.id,
-        sourceId,
-        ordinal,
-        lineStart: chunk.locator.lineStart,
-        lineEnd: chunk.locator.lineEnd,
-        checksum: chunk.checksum,
-        text: chunk.text,
-        createdAt: evidenceCreatedAt,
-      };
-      await storage.saveEvidenceChunk(chunkRecord);
-    }
-  }
 }
 
 function budget(config: WorkspaceConfig): RunBudget {
@@ -1263,7 +1202,7 @@ function engine(
     ...(coverageJudgement === undefined ? {} : { coverageJudgement }),
     ...(recorders?.tracer === undefined ? {} : { tracer: recorders.tracer }),
     store: createStorageRunStore(storage),
-    retrieval: retrieval ?? createChronologyRetrieval(storage, context),
+    ...(retrieval === undefined ? {} : { retrieval }),
     contextResolver: async (contextSnapshotId) => {
       const record = await storage.getContextSnapshot(contextSnapshotId);
       return record === undefined
@@ -1337,7 +1276,7 @@ async function createRun(
     providerAuthModeConfiguration,
   );
   // Keep the historical fail-before-persistence boundary for an ordinary run:
-  // source validation happens before opening SQLite. A managed policy is
+  // source validation happens before opening the history. A managed policy is
   // compiled here as part of that same validation, then imported only after
   // the inputs are known to be usable.
   const precompiledPolicy =
@@ -1346,7 +1285,7 @@ async function createRun(
     config.writingPolicyPath !== undefined
       ? await managedWritingPolicy(root)
       : undefined;
-  const legacyInputs =
+  const legacyContext =
     options.opportunityBrief === undefined &&
     options.candidateProfile === undefined &&
     (config.writingPolicyChecksum === undefined || precompiledPolicy !== undefined)
@@ -1405,8 +1344,8 @@ async function createRun(
             version: candidateProfileRecord.profile.version,
             checksum: candidateProfileRecord.checksum,
           };
-    const preparedInputs =
-      legacyInputs ??
+    const preparedContext =
+      legacyContext ??
       (await prepareInputs(
         root,
         application.withJob(config),
@@ -1414,16 +1353,13 @@ async function createRun(
         effectivePolicy,
         candidateProfileReference,
       ));
-    const inputs =
+    const context =
       resolvedModelProfiles === undefined
-        ? preparedInputs
-        : {
-            ...preparedInputs,
-            context: bindRunModelProfiles(preparedInputs.context, resolvedModelProfiles),
-          };
+        ? preparedContext
+        : bindRunModelProfiles(preparedContext, resolvedModelProfiles);
     if (candidateProfileRecord !== undefined) {
       const profileSelection = candidateProfileRecord.profile.candidateKnowledgeSelection;
-      const contextSelection = inputs.context.candidateKnowledgeSelection;
+      const contextSelection = context.candidateKnowledgeSelection;
       if (
         profileSelection === undefined ||
         contextSelection === undefined ||
@@ -1434,33 +1370,28 @@ async function createRun(
         );
       }
     }
-    await saveInputs(storage, config, inputs);
-    const withheld = await runSensitivityExclusions(root, config, inputs.context);
+    await saveInputs(storage, config, context);
+    const withheld = await runSensitivityExclusions(root, config, context);
     const candidateRetrieval = await openRunCandidateRetrieval(
       storage,
       root,
       config,
-      inputs.context,
+      context,
       withheld,
     );
-    const retrieval =
-      candidateRetrieval === undefined
-        ? await storage.inspectEvidenceRetrieval(inputs.context.jobDescription, {
-            workspaceId: config.id,
-          })
-        : await candidateRetrieval.inspect(inputs.context.jobDescription);
+    const retrieval = await candidateRetrieval.inspect(context.jobDescription);
     io.write(
       `retrieval: status=${retrieval.status} indexedChunks=${retrieval.indexedChunkCount} selectedChunks=${retrieval.selectedChunkCount} selectedSources=${retrieval.selectedSourceCount}`,
     );
     const runId = options.runId ?? `run-${Date.now()}-${randomUUID().slice(0, 8)}`;
     await application.bind(storage, config.id, runId);
     const runBudget = budget(config);
-    writeRunPreflight(config, io.write, runBudget, inputs.context);
+    writeRunPreflight(config, io.write, runBudget, context);
     const map = await announceRunEvidence(storage, candidateRetrieval, config.id, runId, io.write);
     const runEngine = engine(
       storage,
       config,
-      inputs.context,
+      context,
       options.allowProviderData === true,
       true,
       options.resolveCredential ?? environmentCredentialResolver,
@@ -1471,14 +1402,11 @@ async function createRun(
     const request = {
       runId,
       workspace: createWorkspace(config.id),
-      context: inputs.context,
+      context,
       budget: runBudget,
     };
     if (advance) {
-      await assertCandidateKnowledgeSelectionStable(
-        root,
-        inputs.context.candidateKnowledgeSelection,
-      );
+      await assertCandidateKnowledgeSelectionStable(root, context.candidateKnowledgeSelection);
     }
     return await map.beside(options.tracer, async () => {
       const snapshot = await (advance ? runEngine.start(request) : runEngine.begin(request));
@@ -1742,7 +1670,6 @@ async function activeWritingPolicyMetadata(
   config: WorkspaceConfig,
 ): Promise<WritingPolicyVersionMetadata | undefined> {
   if (config.writingPolicyChecksum === undefined) return undefined;
-  if (!((await storageFactory().hasHistory?.(root)) ?? true)) return undefined;
   const storage = await openStorage(root);
   try {
     const record = await storage.getWritingPolicyVersion(config.id, config.writingPolicyChecksum);
@@ -1905,42 +1832,6 @@ export async function readRunWritingPolicy(
           }
         : writingPolicyVersionMetadata(overrideRecord);
     return { effective, lineage, base, override };
-  } finally {
-    await storage.close();
-  }
-}
-
-export async function queryWorkspaceEvidence(
-  root: string,
-  query: string,
-  options?: { readonly limit?: number },
-  _io?: ApplicationIo,
-): Promise<readonly ScoredEvidenceChunk[]> {
-  const config = await readWorkspace(root);
-  const storage = await openStorage(root);
-  try {
-    return await storage.queryEvidence(query, {
-      workspaceId: config.id,
-      ...(options?.limit === undefined ? {} : { limit: options.limit }),
-    });
-  } finally {
-    await storage.close();
-  }
-}
-
-export async function inspectWorkspaceEvidenceRetrieval(
-  root: string,
-  query: string,
-  options?: { readonly limit?: number },
-  _io?: ApplicationIo,
-): Promise<EvidenceRetrievalInspection> {
-  const config = await readWorkspace(root);
-  const storage = await openStorage(root);
-  try {
-    return await storage.inspectEvidenceRetrieval(query, {
-      workspaceId: config.id,
-      ...(options?.limit === undefined ? {} : { limit: options.limit }),
-    });
   } finally {
     await storage.close();
   }
@@ -2217,20 +2108,6 @@ export function createLocalApplicationDriver(
       exportRun(command.root, command.runId, command.outputPath, io, command.format, command),
     latestExportPath: async (command) =>
       latestExportPath(command.root, command.runId, command.format),
-    queryEvidence: async (command, io) =>
-      queryWorkspaceEvidence(
-        command.root,
-        command.query,
-        command.limit === undefined ? undefined : { limit: command.limit },
-        io,
-      ),
-    inspectEvidenceRetrieval: async (command, io) =>
-      inspectWorkspaceEvidenceRetrieval(
-        command.root,
-        command.query,
-        command.limit === undefined ? undefined : { limit: command.limit },
-        io,
-      ),
     recordReviewDecision: async (command) => recordReviewDecision(command),
     readIndependentReview: async (command) => readRunIndependentReview(command.root, command.runId),
     readRunWritingPolicy: async (command) => readRunWritingPolicy(command),

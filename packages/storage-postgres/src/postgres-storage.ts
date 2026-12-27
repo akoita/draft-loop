@@ -53,7 +53,6 @@ import {
 } from "./sql-client.js";
 import { tenantDirectoryGrant } from "./tenant-directory-migration.js";
 import { createUsageReads } from "./usage.js";
-import { createVectorIndex } from "./vector-index.js";
 import { createVersionedRecords } from "./versioned-records.js";
 import { createWorkJournalNoteStore } from "./work-journal-notes.js";
 import { createWorkspaceActivityStore } from "./workspace-activity.js";
@@ -157,7 +156,6 @@ function tenantStorage(client: SqlSession) {
     ...createUsageReads(client),
     ...createRecordArchiveRows(client),
     ...createSourceEvidenceKindOverrides(client),
-    candidateKnowledgeVectorIndex: createVectorIndex(client),
     applications: createApplications(client),
     candidateRecords: createCandidateRecordAccess(client),
     idempotencyKeys: createIdempotencyKeys(client),

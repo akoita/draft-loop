@@ -6,16 +6,10 @@ import type {
   CandidateKnowledgeLexicalRetrievalResult,
   CandidateKnowledgeRetrievalScope,
   CandidateKnowledgeRetrievalScopeInput,
-  CandidateKnowledgeRetrievalSourceVersionReferenceInput,
   CandidateKnowledgeRetrievalStatus,
   CandidateKnowledgeRetrievalTrace,
   CandidateKnowledgeRetrievalTraceInput,
-  EvidenceRetrievalInspection,
-  RetrievalOptions,
-  RetrievalPort,
-  ScoredEvidenceChunk,
 } from "@draft-loop/domain";
-import type { SemanticRetrievalTraceStoragePort } from "../semantic-retrieval-trace.js";
 
 /** Complete replacement of one CKB's deterministic lexical projection. */
 export interface CandidateKnowledgeLexicalIndexRebuildInput {
@@ -24,16 +18,6 @@ export interface CandidateKnowledgeLexicalIndexRebuildInput {
   readonly chunks: readonly CandidateKnowledgeLexicalChunkInput[];
   readonly createdAt: string;
 }
-
-/** Incremental replacement of chunks in the current exact CKB projection. */
-export interface CandidateKnowledgeLexicalIndexUpsertInput {
-  readonly scope: CandidateKnowledgeRetrievalScopeInput;
-  readonly index: CandidateKnowledgeLexicalIndexIdentityInput;
-  readonly chunks: readonly CandidateKnowledgeLexicalChunkInput[];
-}
-
-export type CandidateKnowledgeLexicalSourceVersionDeletionInput =
-  CandidateKnowledgeRetrievalSourceVersionReferenceInput;
 
 export interface CandidateKnowledgeLexicalIndexRecord {
   readonly scope: CandidateKnowledgeRetrievalScope;
@@ -65,12 +49,6 @@ export interface CandidateKnowledgeLexicalStoragePort {
   readonly rebuildCandidateKnowledgeLexicalIndex: (
     input: CandidateKnowledgeLexicalIndexRebuildInput,
   ) => Promise<CandidateKnowledgeLexicalIndexRecord>;
-  readonly upsertCandidateKnowledgeLexicalChunks: (
-    input: CandidateKnowledgeLexicalIndexUpsertInput,
-  ) => Promise<CandidateKnowledgeLexicalIndexRecord>;
-  readonly deleteCandidateKnowledgeLexicalSourceVersion: (
-    input: CandidateKnowledgeLexicalSourceVersionDeletionInput,
-  ) => Promise<void>;
   readonly inspectCandidateKnowledgeLexicalIndex: (
     scope: CandidateKnowledgeRetrievalScopeInput,
     index?: CandidateKnowledgeLexicalIndexIdentityInput,
@@ -89,53 +67,4 @@ export interface CandidateKnowledgeLexicalStoragePort {
     workspaceId: string,
     options?: CandidateKnowledgeRetrievalTraceListOptions,
   ) => Promise<readonly CandidateKnowledgeRetrievalTrace[]>;
-}
-
-export interface EvidenceSourceRecord {
-  readonly id: string;
-  readonly workspaceId: string;
-  readonly path: string;
-  readonly mediaType: string;
-  readonly checksum: string;
-  readonly createdAt: string;
-}
-
-export interface EvidenceChunkRecord {
-  readonly id: string;
-  readonly workspaceId: string;
-  readonly sourceId: string;
-  readonly ordinal: number;
-  readonly lineStart: number;
-  readonly lineEnd: number;
-  readonly checksum: string;
-  readonly text: string;
-  readonly createdAt: string;
-}
-
-export type { RetrievalOptions, RetrievalPort, ScoredEvidenceChunk };
-export type EvidenceSearchHit = ScoredEvidenceChunk;
-export type EvidenceSearchOptions = RetrievalOptions;
-
-/** Legacy local evidence: sources and their chunks, and an inspectable search over them. */
-export interface EvidenceStoragePort {
-  readonly saveEvidenceSource: (record: EvidenceSourceRecord) => Promise<void>;
-  readonly getEvidenceSource: (id: string) => Promise<EvidenceSourceRecord | undefined>;
-  readonly saveEvidenceChunk: (record: EvidenceChunkRecord) => Promise<void>;
-  readonly inspectEvidenceRetrieval: (
-    query: string,
-    optionsOrLimit?: EvidenceSearchOptions | number,
-  ) => Promise<EvidenceRetrievalInspection>;
-}
-
-/** Approved local evidence read back in source order, for legacy local-source contexts. */
-export interface EvidenceChronologyStoragePort {
-  readonly readApprovedChronology: (
-    workspaceId: string,
-    sources: readonly Pick<EvidenceSourceRecord, "id" | "checksum">[],
-  ) => Promise<readonly ScoredEvidenceChunk[]>;
-}
-
-/** The semantic and hybrid retrieval traces that annotate lexical traces. */
-export interface SemanticRetrievalTraceAccessPort {
-  readonly candidateKnowledgeSemanticRetrievalTrace: SemanticRetrievalTraceStoragePort;
 }

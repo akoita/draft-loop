@@ -2,9 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { openSqliteStorage } from "@draft-loop/storage";
 import { createFilesystemBlobStorage } from "@draft-loop/storage/blobs";
-import { CandidateKnowledgeOperationUnsupportedError } from "@draft-loop/storage/run-knowledge-store";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { openPostgresCandidateKnowledgeStore } from "./postgres-knowledge-store.js";
 import type { PostgresStorage } from "./postgres-storage.js";
@@ -147,35 +145,23 @@ describe.runIf(connectionString !== undefined)("Postgres candidate knowledge sto
     ).rejects.toThrow("does not match its checksum");
   });
 
-  it("stores sensitivity rules exactly as the local store does", async () => {
+  it("numbers and checksums each saved list of sensitivity rules, in order", async () => {
     await seedSource(storage, { managed: true });
-    const local = openSqliteStorage(join(blobRoot, "local.sqlite"));
-    try {
-      await local.createCandidateKnowledgeBase({
-        id: "ckb-1",
-        displayName: "Career",
-        description: "",
-        isDefault: true,
-        createdAt,
-      });
-      const input = { rules: { rules: [salaryRule] }, createdAt };
+    const input = { rules: { rules: [salaryRule] }, createdAt };
 
-      const hosted = await storage.appendCandidateKnowledgeSourceSensitivityRules("ckb-1", input);
-      const expected = await local.appendCandidateKnowledgeSourceSensitivityRules("ckb-1", input);
+    const saved = await storage.appendCandidateKnowledgeSourceSensitivityRules("ckb-1", input);
 
-      expect(hosted).toEqual(expected);
-      expect(await (await open()).getCandidateKnowledgeSourceSensitivityRules("ckb-1")).toEqual(
-        expected,
-      );
-      await expect(
-        storage.appendCandidateKnowledgeSourceSensitivityRules("ckb-1", {
-          rules: { rules: [] },
-          createdAt: "2026-10-20T10:00:00.000Z",
-        }),
-      ).rejects.toThrow("must not move backwards");
-    } finally {
-      await local.close();
-    }
+    expect(saved).toMatchObject({ knowledgeBaseId: "ckb-1", version: 1, rules: [salaryRule] });
+    expect(saved.checksum).toMatch(/^[0-9a-f]{64}$/u);
+    expect(await (await open()).getCandidateKnowledgeSourceSensitivityRules("ckb-1")).toEqual(
+      saved,
+    );
+    await expect(
+      storage.appendCandidateKnowledgeSourceSensitivityRules("ckb-1", {
+        rules: { rules: [] },
+        createdAt: "2026-10-20T10:00:00.000Z",
+      }),
+    ).rejects.toThrow("must not move backwards");
   });
 
   it("keeps one tenant's store, bytes and rules from another", async () => {
@@ -198,13 +184,10 @@ describe.runIf(connectionString !== undefined)("Postgres candidate knowledge sto
     }
   });
 
-  it("offers a run's operations only, and closing it leaves the storage open", async () => {
+  it("leaves the storage open when it closes", async () => {
     await seedSource(storage, { managed: true });
     const store = await open();
 
-    await expect(store.listCandidateKnowledgeSources("ckb-1")).rejects.toBeInstanceOf(
-      CandidateKnowledgeOperationUnsupportedError,
-    );
     await store.close();
 
     expect(await storage.getCandidateKnowledgeStore("store-1")).toBeDefined();

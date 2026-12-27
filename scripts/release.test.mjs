@@ -268,7 +268,7 @@ describe("package size reports", () => {
   test("uses exact path rules for categories", () => {
     assert.equal(classifySizeReportPath("runtime/electron"), "runtime");
     assert.equal(
-      classifySizeReportPath("node_modules/better-sqlite3/build/binding.node"),
+      classifySizeReportPath("node_modules/onnxruntime-node/build/binding.node"),
       "nativeModules",
     );
     assert.equal(classifySizeReportPath("node_modules/react/index.js"), "dependencies");
@@ -286,7 +286,7 @@ describe("package size reports", () => {
     const inputDirectory = join(rootDirectory, "package");
     writeSizedFile(join(inputDirectory, "runtime", "electron"), 4);
     writeSizedFile(
-      join(inputDirectory, "node_modules", "better-sqlite3", "build", "binding.node"),
+      join(inputDirectory, "node_modules", "onnxruntime-node", "build", "binding.node"),
       5,
     );
     writeSizedFile(join(inputDirectory, "node_modules", "react", "index.js"), 6);
@@ -320,7 +320,7 @@ describe("package size reports", () => {
         { path: "dist/main.js", category: "generated", bytes: 8 },
         { path: "dist/main.js.map", category: "sourceMaps", bytes: 9 },
         {
-          path: "node_modules/better-sqlite3/build/binding.node",
+          path: "node_modules/onnxruntime-node/build/binding.node",
           category: "nativeModules",
           bytes: 5,
         },

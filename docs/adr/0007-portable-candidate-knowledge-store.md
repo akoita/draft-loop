@@ -1,6 +1,8 @@
 # ADR 0007: Keep candidate knowledge in a portable local store
 
-- Status: Accepted
+- Status: Superseded by [ADR 0011](0011-client-server-version.md). The portable
+  local store was removed on 2026-12-27; knowledge bases live in the server's
+  Postgres and blob storage. Its source, version and selection rules still hold
 - Date: 2026-08-21
 - Decision owners: Redakloop maintainers
 

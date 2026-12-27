@@ -24,7 +24,7 @@ import type {
   ApplicationStoragePort,
 } from "@draft-loop/storage/application-store";
 import { createApplicationFolderService, moveApplicationToFolder } from "./application-folders.js";
-import { type ApplicationHistory, historyExists, openHistory } from "./application-history.js";
+import { type ApplicationHistory, openHistory } from "./application-history.js";
 import {
   applicationLanguage,
   readApplicationLanguages,
@@ -44,7 +44,6 @@ import {
   currentChosenRun,
 } from "./chosen-run.js";
 import { CliUserError } from "./cli-user-error.js";
-import { compactWorkspaceHistory } from "./history-compaction.js";
 import type { ApplicationDriver, CreateOpportunityCommand, StartRunCommand } from "./index.js";
 import { applyModelProfileEffort } from "./model-profile-efforts.js";
 import { defaultModelProfileRegistry, type ModelProfileRegistry } from "./model-profiles.js";
@@ -118,11 +117,6 @@ export interface RenameApplicationCommand {
   readonly name: string;
 }
 
-export interface DeleteApplicationCommand {
-  readonly root: string;
-  readonly applicationId: string;
-}
-
 export interface SetApplicationModelsCommand {
   readonly root: string;
   readonly applicationId: string;
@@ -146,11 +140,6 @@ export interface WorkspaceApplicationService {
   readonly archive: (command: ArchiveApplicationCommand) => Promise<ApplicationView>;
   /** Renames any application, including the default one; resolves with it. */
   readonly rename: (command: RenameApplicationCommand) => Promise<ApplicationView>;
-  /**
-   * Deletes a created application that holds no run, brief or export, with its stored job text.
-   * The default application and applications with history can only be archived.
-   */
-  readonly delete: (command: DeleteApplicationCommand) => Promise<void>;
   /** Sets or clears the model pair a created application's new runs use; resolves with it. */
   readonly setModels: (command: SetApplicationModelsCommand) => Promise<ApplicationView>;
   readonly setLanguage: (command: SetApplicationLanguageCommand) => Promise<ApplicationView>;
@@ -427,9 +416,6 @@ export function createWorkspaceApplicationService(
   const list: WorkspaceApplicationService["list"] = async ({ root: rootInput }) => {
     const root = resolve(rootInput);
     const workspace = await dependencies.readWorkspace(root);
-    if (!(await historyExists(root))) {
-      return [await describeDefaultApplication(root, workspace, undefined)];
-    }
     const storage = await openHistory(root);
     try {
       const stored = await storage.applications.listApplications(workspace.id);
@@ -452,7 +438,6 @@ export function createWorkspaceApplicationService(
       return (await list({ root }))[0];
     }
     const workspace = await dependencies.readWorkspace(root);
-    if (!(await historyExists(root))) return undefined;
     const storage = await openHistory(root);
     try {
       const view = await describeStoredApplication(storage, workspace.id, applicationId);
@@ -468,7 +453,6 @@ export function createWorkspaceApplicationService(
     get,
     clearChosenRunForNewRun: async (rootInput, applicationId, newRunId) => {
       const root = resolve(rootInput);
-      if (!(await historyExists(root))) return;
       const workspace = await dependencies.readWorkspace(root);
       const storage = await openHistory(root);
       try {
@@ -584,37 +568,6 @@ export function createWorkspaceApplicationService(
       const view = await get({ root, applicationId });
       if (view === undefined) throw new CliUserError("The application could not be read back.");
       return view;
-    },
-    delete: async ({ root: rootInput, applicationId }) => {
-      const root = resolve(rootInput);
-      if (applicationId === defaultApplicationId) {
-        throw new CliUserError(
-          "The default application is the workspace's own job. Archive it instead.",
-        );
-      }
-      const view = await get({ root, applicationId });
-      if (view === undefined) {
-        throw new CliUserError(`Application ${applicationId} was not found.`);
-      }
-      if (view.runs.length > 0 || view.briefs.length > 0 || view.exports.length > 0) {
-        throw new CliUserError(
-          "This application has runs, briefs or exports, so it can only be archived.",
-        );
-      }
-      const workspace = await dependencies.readWorkspace(root);
-      const storage = await openHistory(root);
-      try {
-        await storage.applications.deleteApplication(workspace.id, applicationId);
-      } finally {
-        await storage.close();
-      }
-      // Pasted job text is the only file an application owns; a local file is only referenced.
-      if (view.jobSource.kind === "pasted-text") {
-        await rm(join(root, historyDirectory, "applications", applicationId), {
-          recursive: true,
-          force: true,
-        });
-      }
     },
     create: async (command) => {
       const root = resolve(command.root);
@@ -808,13 +761,11 @@ export function withWorkspaceApplications(
         const snapshot = await driver.status({ root: command.root, runId });
         return snapshot !== undefined && snapshot.artifact !== null;
       }),
-    compactHistory: async (command) => compactWorkspaceHistory(command, dependencies),
     createApplication: async (command) => service.create(command),
     listApplications: async (command) => service.list(command),
     getApplication: async (command) => service.get(command),
     archiveApplication: async (command) => service.archive(command),
     renameApplication: async (command) => service.rename(command),
-    deleteApplication: async (command) => service.delete(command),
     listApplicationFolders: async (command) => folders.listFolders(command),
     createApplicationFolder: async (command) => folders.createFolder(command),
     renameApplicationFolder: async (command) => folders.renameFolder(command),

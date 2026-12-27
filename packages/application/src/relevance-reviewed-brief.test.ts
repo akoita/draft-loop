@@ -115,7 +115,6 @@ async function relevanceWith(verdicts: Record<string, "satisfied" | "not-satisfi
     store: new InMemoryRunStore(),
     now: () => stamp,
     coverageJudgement: createRunCoverageJudgementPlanner({
-      root: "/fictional/workspace",
       open: async () => ({ ok: false, reason: "model-absent" }),
     }),
   });

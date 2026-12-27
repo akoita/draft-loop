@@ -15,12 +15,11 @@ import {
   maximumEntryRecheckCalls,
   readingsPerGroup,
 } from "./cv-selection-entry-check.js";
-import { defaultEmbeddingModelTier } from "./embedding-model-install.js";
 import { environmentCredentialResolver, providerDataPolicy } from "./glm-provider-routing.js";
 import { createProviderAdapter } from "./local-provider-adapter.js";
 import { catalogModelPricing } from "./provider-model-pricing.js";
+import { openRunEmbedder } from "./run-embedder.js";
 import { criticOutputBudget } from "./run-model-profiles.js";
-import { openRunEmbedder, runEmbeddingModelRoot } from "./run-semantic-retrieval.js";
 
 /*
  * `pnpm eval:selection`: selects from a frozen ledger for a job's weighted requirements with live
@@ -162,10 +161,7 @@ const facts = pack.roles.flatMap((role) => [
   },
 ]) as Parameters<typeof computeCvSelection>[0]["facts"];
 
-const opened = await openRunEmbedder({
-  tier: defaultEmbeddingModelTier,
-  modelRoot: runEmbeddingModelRoot(),
-}).catch(() => ({ ok: false as const }));
+const opened = await openRunEmbedder().catch(() => ({ ok: false as const }));
 process.stdout.write(
   `selection: ${company}:${modelId}, ${ledger.entries.length} entries, ${requirements.length} requirements, ${opened.ok ? "embedder" : "words only"}, cap US$${capUsd}\n`,
 );

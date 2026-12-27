@@ -79,7 +79,7 @@ export interface PostgresMigration {
 
 /**
  * Text columns keep timestamps and payloads exactly as the application wrote them, so checksums
- * computed over the canonical payload text match SQLite's byte for byte.
+ * computed over the canonical payload text can be checked again.
  */
 export const postgresMigrations: readonly PostgresMigration[] = [
   {

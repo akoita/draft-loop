@@ -174,22 +174,6 @@ export interface ExportRecord extends ExportRecordInput {
   readonly checksum: string;
 }
 
-export interface RetentionPlan {
-  readonly before: string;
-  readonly auditEventsEligible: number;
-  readonly immutableBusinessRecords: true;
-}
-
-export interface RetentionPurgeOptions {
-  readonly confirmed: boolean;
-}
-
-export interface RetentionPurgeResult {
-  readonly before: string;
-  readonly deletedAuditEventsCount: number;
-  readonly executedAt: string;
-}
-
 /** Typed history boundary shared by CLI and future UI adapters. */
 export interface HistoryStoragePort {
   readonly saveRun: (input: RunRecordInput) => Promise<RunRecord>;

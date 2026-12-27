@@ -5,7 +5,7 @@ import type {
   WorkspaceSettingsPort,
 } from "@draft-loop/storage";
 import { StorageSecurityError, StorageValidationError } from "@draft-loop/storage/errors";
-import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
+import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
 import { hostedWorkspaceHistory } from "./hosted-workspace-history.js";
 import { openPostgresCandidateKnowledgeStore } from "./postgres-knowledge-store.js";
 import type { PostgresTenantStorage } from "./postgres-storage.js";
@@ -67,7 +67,7 @@ export interface HostedApplicationPorts {
     readonly open: (reference: string) => Promise<WorkspaceHistoryStorage>;
     readonly exportBlobs: BlobStoragePort;
   };
-  readonly openKnowledgeStore: (reference: string) => Promise<CandidateKnowledgeStoreHandle>;
+  readonly openKnowledgeStore: (reference: string) => Promise<CandidateKnowledgeRunStore>;
 }
 
 /**

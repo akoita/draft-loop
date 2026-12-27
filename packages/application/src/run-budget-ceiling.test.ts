@@ -123,7 +123,7 @@ describe("withRunBudgetDefaults", () => {
 
     expect(await port.read("w", "workspace.json")).toBe(complete);
     expect(await port.read("w", "evidence-mode.json")).toBe("{}");
-    expect(await port.read("w", "retrieval-mode.json")).toBeUndefined();
+    expect(await port.read("w", "fact-usage.json")).toBeUndefined();
     expect(await malformed.read("w", "workspace.json")).toBe("{");
   });
 });

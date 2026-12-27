@@ -4,12 +4,9 @@ import process from "node:process";
 import { pathToFileURL } from "node:url";
 
 export const hotspotLineLimits = Object.freeze({
-  "packages/application/src/knowledge-base.ts": 5_780,
-  "packages/application/src/local.ts": 2_251,
+  "packages/application/src/local.ts": 2_128,
   "packages/domain/src/index.ts": 4_121,
   "packages/schemas/src/index.ts": 3_809,
-  "packages/storage/src/index.ts": 12_297,
-  "packages/storage/src/knowledge-store.ts": 4_794,
 });
 
 function lineCount(content) {

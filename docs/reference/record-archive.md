@@ -80,9 +80,3 @@ before the download starts, and again as they are written. An object that is
 missing or changed fails the download with 409 `archive_integrity`, or ends a
 download already under way without a valid zip; it is never written
 unchecked.
-
-## Relation to the portable backup
-
-The archive is not the local version's portable knowledge backup (ADR 0007),
-which holds one knowledge store without runs or consents. Converting between
-them belongs to importing a local workspace (ADR 0011, D12).

@@ -2,8 +2,8 @@
 
 This page is for a developer who changes how Redakloop stores workspaces,
 candidate knowledge, exports and run history, or how the hosted service keeps
-tenants apart. Application code names storage ports only. A local driver and a
-hosted driver implement them (ADR 0011, D3 and D15).
+tenants apart. Application code names storage ports only. The hosted driver
+implements them on Postgres and blob storage (ADR 0011, D3 and D15).
 
 Start with the [architecture overview](overview.md) for the system map. The
 hosted routes that use this storage are in [Hosted service](hosted-service.md).
@@ -11,13 +11,10 @@ hosted routes that use this storage are in [Hosted service](hosted-service.md).
 ```mermaid
 flowchart TB
   app["Application contracts<br/>packages/application"] --> ports["Storage ports<br/>packages/storage/src/ports"]
-  ports --> local["Local driver<br/>tests and benches, being removed"]
   ports --> hosted["Hosted driver<br/>createHostedApplicationDriver"]
-  local --> sqlite[("SQLite workspace store<br/>and portable CKB")]
-  local --> files[("Files under the workspace")]
   hosted --> pg[("Postgres + pgvector<br/>packages/storage-postgres")]
   hosted --> blobs[("Cloud Storage or files<br/>packages/storage-gcs")]
-  conformance["Conformance suite<br/>@draft-loop/storage/conformance"] -. checks .-> local & hosted
+  conformance["Conformance suite<br/>@draft-loop/storage/conformance"] -. checks .-> hosted
 ```
 
 ## Contents
@@ -32,36 +29,32 @@ flowchart TB
 ## Storage ports
 
 The port interfaces and record types live in `packages/storage/src/ports/`.
-Application modules name these ports, never the SQLite class.
+Application modules name these ports, never a database.
 
-| Port               | What goes through it                                                                         | Local implementation                                      | How another driver plugs in                       |
-| ------------------ | -------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------- |
-| Storage factory    | Workspace history and records                                                                | `local-storage-factory.ts`, the one module opening SQLite | `withStorageFactory`                              |
-| Workspace settings | Configuration, writing policy, and documents recording modes, model pair, consent, decisions | Files under `<root>/.draft-loop/`, written atomically     | `withWorkspaceSettings`                           |
-| Workspace files    | A job description and source folder                                                          | `workspace-files.ts`                                      | `withWorkspaceFiles(noWorkspaceFiles, ...)`       |
-| Knowledge store    | The stores a run's selection names (`openKnowledgeStore`)                                    | The store's folder                                        | `withKnowledgeStoreOpener`                        |
-| Blobs              | Exported documents, read and checked by content checksum                                     | Today's export paths                                      | `packages/storage-gcs` on Cloud Storage           |
-| Managed files      | Candidate-knowledge files keyed by source and version, checked by checksum and size          | The CKB's managed store                                   | Same port; backup and path lookup stay local-only |
+| Port               | What goes through it                                                                         | On the server                                              | How a driver plugs in                       |
+| ------------------ | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------- |
+| Storage factory    | Workspace history and records                                                                | `hostedWorkspaceHistory`                                   | `withStorageFactory`                        |
+| Workspace settings | Configuration, writing policy, and documents recording modes, model pair, consent, decisions | One Postgres row per document                              | `withWorkspaceSettings`                     |
+| Workspace files    | A job description and source folder                                                          | None: runs start from a reviewed brief and a selection     | `withWorkspaceFiles(noWorkspaceFiles, ...)` |
+| Knowledge store    | The stores a run's selection names (`openKnowledgeStore`)                                    | `openPostgresCandidateKnowledgeStore`                      | `withKnowledgeStoreOpener`                  |
+| Blobs              | Exported documents and source bytes, checked by content checksum                             | `packages/storage-gcs`, or files on disk when self-hosted  | `BlobStoragePort`                           |
+
+There is no default storage: a call outside a driver fails with
+`No workspace storage is configured.`
 
 Rules that cut across the ports:
 
-- **Local-only maintenance:** only the local storage factory reaches SQLite
-  backup, integrity checks and history compaction.
 - **No local files:** a driver without them starts runs only from a reviewed
   job brief and a knowledge selection.
-- **Run-only knowledge stores:** a non-local store offers just a run's
+- **Run-only knowledge stores:** the store a run opens offers just a run's
   operations (`@draft-loop/storage/run-knowledge-store`): readiness,
-  sensitivity rules, pinned source bytes, and the lexical and vector
-  projections. `runOnlyCandidateKnowledgeStore` refuses everything else.
-- **Managed writes:** intake stages and verifies bytes, then publishes them
-  without replacing an existing file, or rolls them back. Deletion stages a
-  base's files away from their keys, then removes or restores them. Store-open
-  recovery and the unknown-entry inventory use the same port.
+  sensitivity rules, evidence kinds, pinned source bytes, and the lexical
+  index.
 
 `createHostedApplicationDriver` (`packages/application/src/hosted-driver.ts`)
 is the shared driver over injected ports (ADR 0011, D15):
 
-- It runs the local driver's code inside the four `with…` wrappers, so a call
+- It runs the application's code inside the four `with…` wrappers, so a call
   never touches the filesystem.
 - Its workspace reference is an opaque absolute POSIX path, such as
   `/tenants/<tenant>/workspaces/<id>`.
@@ -72,13 +65,11 @@ is the shared driver over injected ports (ADR 0011, D15):
 ## Postgres and the hosted driver
 
 A conformance suite, exported as `@draft-loop/storage/conformance`, checks the
-contracts any implementation must honour. It runs against SQLite in
-`pnpm test`. `packages/storage-postgres` passes the history, versioned-record,
-application, knowledge-base, lexical-retrieval, vector-index and
-workspace-settings groups.
+contracts any implementation must honour. `packages/storage-postgres` runs it
+against Postgres.
 
-Both stores share these rules, so they accept, hash, chain and audit records
-the same way and differ only in their queries:
+The rules that validate, hash, chain and audit records live in
+`packages/storage`. Postgres code holds only the queries:
 
 | Rules                                        | Module                                            |
 | -------------------------------------------- | ------------------------------------------------- |
@@ -87,18 +78,14 @@ the same way and differ only in their queries:
 | Versioned-record chains                      | `@draft-loop/storage/versioned-records`           |
 | Knowledge-source versions                    | `@draft-loop/storage/candidate-knowledge`         |
 | Lexical index and retrieval traces           | `@draft-loop/storage/candidate-knowledge-lexical` |
-| Vector validation, staleness and hit ranking | `@draft-loop/storage/knowledge-vector-rules`      |
 
-How Postgres matches the local store:
+How Postgres stores and ranks:
 
 - **Lexical ranking:** `@draft-loop/storage/lexical-ranking` tokenizes as
   FTS5's `unicode61` tokenizer does and computes `bm25()` in the application,
-  over chunks Postgres selects through a GIN index (ADR 0011, D11). Parity
-  tests check that both stores return the same chunks, order and scores.
-- **Vectors:** stored as pgvector `vector` values and ranked exactly in the
-  application. There is no approximate (HNSW) index: one person's knowledge
-  base is small, and exact ranking keeps hits identical to the local index.
-- **Passage vectors** (Postgres only, `passage_vectors`): what the embedding
+  over chunks Postgres selects through a GIN index (ADR 0011, D11). A test
+  checks tokens and scores against values recorded from FTS5.
+- **Passage vectors** (`passage_vectors`, pgvector): what the embedding
   model made of each evidence passage, so a run embeds it once. The key is the
   workspace, the model and the SHA-256 of the text, never the text. They are
   personal data like the passages: row-level security isolates them, and
@@ -116,10 +103,9 @@ The hosted pieces the worker composes per job, for the tenant the job names:
 | `hostedWorkspaceReference`, `hostedKnowledgeStoreReference` | The references the driver addresses                                                                                |
 
 Postgres records the store, which versions the service holds bytes for and
-where, and the versioned sensitivity rules, hashed as the local store does. A
+where, and the versioned sensitivity rules. A
 hosted file source's origin is the upload, so it is ready once its latest
-version's bytes are held. The legacy local evidence folder and semantic
-retrieval traces refuse, since hosted runs take evidence from knowledge bases.
+version's bytes are held.
 
 ## Tenant isolation
 

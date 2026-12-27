@@ -11,7 +11,7 @@ import type {
   CandidateKnowledgeSourceRecord,
   CandidateKnowledgeSourceVersionRecord,
 } from "@draft-loop/storage";
-import type { CandidateKnowledgeStoreDescriptor } from "@draft-loop/storage/knowledge-store";
+import type { CandidateKnowledgeStoreDescriptor } from "@draft-loop/storage/run-knowledge-store";
 
 import { CliUserError } from "./cli-user-error.js";
 import {

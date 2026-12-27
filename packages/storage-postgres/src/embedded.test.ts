@@ -4,7 +4,6 @@ import { join } from "node:path";
 import {
   describeApplicationsConformance,
   describeCandidateKnowledgeRetrievalConformance,
-  describeCandidateKnowledgeVectorConformance,
   describeHistoryRecordsConformance,
   describeWorkspaceSettingsConformance,
 } from "@draft-loop/storage/conformance";
@@ -29,7 +28,6 @@ describe("embedded Postgres storage", () => {
   describeHistoryRecordsConformance("embedded Postgres", openStorage);
   describeApplicationsConformance("embedded Postgres", openStorage);
   describeCandidateKnowledgeRetrievalConformance("embedded Postgres", openStorage);
-  describeCandidateKnowledgeVectorConformance("embedded Postgres", openStorage);
   describeWorkspaceSettingsConformance("embedded Postgres", async () => {
     const { storage, close } = await openStorage();
     return {

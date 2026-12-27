@@ -6,8 +6,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 import { createApplicationService } from "./index.js";
 import { readWorkspace } from "./local.js";
-import { storageFactory, withStorageFactory } from "./local-storage-factory.js";
 import { readRunAuthorInput } from "./run-author-input-read.js";
+import { storageFactory, withStorageFactory } from "./storage-factory.js";
 
 describe("run author input reader", () => {
   const roots: string[] = [];

@@ -3,8 +3,8 @@ import type { ModelProfileEffort } from "@draft-loop/domain/model-profile";
 
 import type { StatusCommand } from "./index.js";
 import { readWorkspace } from "./local.js";
-import { storageFactory } from "./local-storage-factory.js";
 import { readRunContext } from "./run-context-read.js";
+import { storageFactory } from "./storage-factory.js";
 
 /** One role's model as a run was configured with it. */
 export interface RunModelIdentity {
@@ -27,7 +27,6 @@ export interface RunModels {
 export async function readRunModels(command: StatusCommand): Promise<RunModels | undefined> {
   const root = resolve(command.root);
   const factory = storageFactory();
-  if (factory.hasHistory !== undefined && !(await factory.hasHistory(root))) return undefined;
   const context = await readRunContext(root, command.runId, {
     readWorkspace,
     openStorage: factory.open,

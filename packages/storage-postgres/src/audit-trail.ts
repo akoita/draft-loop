@@ -100,8 +100,8 @@ export async function listAuditEventRows(
 }
 
 /**
- * Targeted audit reads. Verification pages through the chain with the same walk SQLite drives, so
- * both implementations report the same problems for the same rows.
+ * Targeted audit reads. Verification pages through the chain with the walk of
+ * `@draft-loop/storage/audit-trail`.
  */
 export function createAuditEventReads(executor: SqlExecutor): AuditEventReadsPort {
   return {

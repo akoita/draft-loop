@@ -12,13 +12,13 @@ import {
 import type { DecisionRecord, FindingRecord } from "@draft-loop/storage";
 
 import { readWorkspace } from "./local.js";
-import { storageFactory } from "./local-storage-factory.js";
 import {
   applicationPlanEventType,
   parseRunApplicationPlanPayload,
 } from "./run-application-plan.js";
 import { cvSelectionEventType } from "./run-cv-selection.js";
 import { runInputFingerprint } from "./run-input-fingerprint.js";
+import { storageFactory } from "./storage-factory.js";
 
 export interface RunRecordCommand {
   readonly root: string;
@@ -123,7 +123,6 @@ export async function readRunRecord(command: RunRecordCommand): Promise<RunRecor
   const root = resolve(command.root);
   const config = await readWorkspace(root);
   const factory = storageFactory();
-  if (factory.hasHistory !== undefined && !(await factory.hasHistory(root))) return undefined;
   const storage = await factory.open(root);
   try {
     const snapshot = await createStorageRunStore(storage).loadRun(command.runId);

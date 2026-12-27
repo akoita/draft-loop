@@ -3,8 +3,8 @@ import { resolve } from "node:path";
 import { authorPromptSupportsCandidateDirection } from "./author-adjudication.js";
 import type { StatusCommand } from "./index.js";
 import { readWorkspace } from "./local.js";
-import { storageFactory } from "./local-storage-factory.js";
 import { readRunContext } from "./run-context-read.js";
+import { storageFactory } from "./storage-factory.js";
 
 /** The reviewed requirements brief a run was bound to when it started. */
 export interface RunBriefInput {
@@ -47,7 +47,6 @@ function supportsDirections(version: string): boolean {
 export async function readRunInputs(command: StatusCommand): Promise<RunInputs | undefined> {
   const root = resolve(command.root);
   const factory = storageFactory();
-  if (factory.hasHistory !== undefined && !(await factory.hasHistory(root))) return undefined;
   const context = await readRunContext(root, command.runId, {
     readWorkspace,
     openStorage: factory.open,

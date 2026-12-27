@@ -1,13 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, relative, resolve, sep } from "node:path";
+import { basename, extname, join, relative, resolve, sep } from "node:path";
 import { createCandidateKnowledgeSource } from "@draft-loop/domain";
-import { ingestFile } from "@draft-loop/ingestion";
+import { ingestFile, supportedMediaTypes } from "@draft-loop/ingestion";
 import type { BlobStoragePort, WorkspaceHistoryStorage } from "@draft-loop/storage";
 import { createFilesystemBlobStorage } from "@draft-loop/storage/blobs";
-import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
-import { candidateKnowledgeRunOperations } from "@draft-loop/storage/run-knowledge-store";
+import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
 import {
   hostedWorkspaceHistory,
   openPostgresCandidateKnowledgeStore,
@@ -18,12 +17,7 @@ import type { ApplicationDriver } from "./index.js";
 import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
 import { setDefaultKnowledgeStoreOpener } from "./knowledge-store-opener.js";
 import { createLocalApplicationDriver, type LocalApplicationDriverOptions } from "./local.js";
-import { setDefaultStorageFactory } from "./local-storage-factory.js";
-import {
-  localWorkspaceFiles,
-  type WorkspaceFilesPort,
-  withWorkspaceFiles,
-} from "./workspace-files.js";
+import { setDefaultStorageFactory } from "./storage-factory.js";
 
 /*
  * The server's storage for a test, on the Postgres that runs in this process. Importing this
@@ -70,21 +64,18 @@ export function openTestHistory(path: string): TestHistory {
   return { ...storage, ...hostedWorkspaceHistory(storage) };
 }
 
-export async function openTestKnowledgeStore(
-  storeRoot: string,
-): Promise<CandidateKnowledgeStoreHandle> {
+export async function openTestKnowledgeStore(storeRoot: string) {
   const storeId = storeIds.get(resolve(storeRoot));
   if (storeId === undefined) throw new Error(`No knowledge store at ${storeRoot}.`);
   const storage = tenantFor(storeRoot);
   const store = await openPostgresCandidateKnowledgeStore({ storage, blobs: sourceBytes, storeId });
   // A plain object, so a test can wrap one operation with a spread.
   return {
-    ...Object.fromEntries(candidateKnowledgeRunOperations.map((name) => [name, store[name]])),
-    descriptor: store.descriptor,
+    ...store,
     getCandidateKnowledgeBase: storage.getCandidateKnowledgeBase,
     appendCandidateKnowledgeSourceSensitivityRules:
       storage.appendCandidateKnowledgeSourceSensitivityRules,
-  } as unknown as CandidateKnowledgeStoreHandle;
+  };
 }
 
 setDefaultStorageFactory({
@@ -104,7 +95,10 @@ export function createTestKnowledge(options: TestKnowledgeOptions = {}) {
   const now = options.now ?? (() => new Date().toISOString());
   const generateId = options.generateId ?? randomUUID;
   const { createKnowledgeSelectionSnapshot, queryCandidateKnowledge, ...service } =
-    createCandidateKnowledgeStoreService({ ...options, now, generateId });
+    createCandidateKnowledgeStoreService({
+      now,
+      ...(options.open === undefined ? {} : { open: options.open }),
+    });
 
   async function record(
     storage: PostgresTenantStorage,
@@ -227,8 +221,30 @@ export function createTestKnowledge(options: TestKnowledgeOptions = {}) {
   };
 }
 
-/** Workspace files as a server run sees them: the job description, and no evidence folder. */
-const jobFileOnly: WorkspaceFilesPort = { ...localWorkspaceFiles, listSourceFiles: async () => [] };
+function isSupportedSourceFile(path: string): boolean {
+  const extension = extname(path).toLowerCase();
+  return supportedMediaTypes.some((mediaType) => {
+    if (mediaType === "text/plain") return [".txt", ".text"].includes(extension);
+    if (mediaType === "text/markdown") return [".md", ".markdown"].includes(extension);
+    if (mediaType === "text/html") return [".html", ".htm"].includes(extension);
+    if (mediaType === "application/pdf") return extension === ".pdf";
+    return extension === ".docx";
+  });
+}
+
+/** Supported files under the path, in a stable order; hidden entries are skipped. */
+async function collectSourceFiles(path: string): Promise<readonly string[]> {
+  const details = await stat(path);
+  if (details.isFile()) return isSupportedSourceFile(path) ? [path] : [];
+  if (!details.isDirectory()) return [];
+  const entries = await readdir(path, { withFileTypes: true });
+  const files: string[] = [];
+  for (const entry of entries.sort((left, right) => left.name.localeCompare(right.name))) {
+    if (entry.name.startsWith(".")) continue;
+    files.push(...(await collectSourceFiles(join(path, entry.name))));
+  }
+  return files;
+}
 
 /**
  * The application driver over the server's storage. A test still names an evidence folder when it
@@ -239,21 +255,11 @@ export function createTestApplicationDriver(
   options?: LocalApplicationDriverOptions,
 ): ApplicationDriver {
   const driver = createLocalApplicationDriver(options);
-  const methods = Object.entries(driver).map(([name, method]) => [
-    name,
-    typeof method === "function"
-      ? (...parameters: readonly unknown[]) =>
-          withWorkspaceFiles(jobFileOnly, () => Promise.resolve(method.apply(driver, parameters)))
-      : method,
-  ]);
-  const served = Object.fromEntries(methods) as ApplicationDriver;
   return {
-    ...served,
+    ...driver,
     initialize: async (command, io) => {
-      const workspace = await served.initialize(command, io);
-      const files = await localWorkspaceFiles.listSourceFiles(
-        resolve(command.root, command.sources),
-      );
+      const workspace = await driver.initialize(command, io);
+      const files = await collectSourceFiles(resolve(command.root, command.sources));
       if (files.length === 0) return workspace;
       const knowledge = createTestKnowledge();
       const storeRoot = resolve(command.root, "test-knowledge");
@@ -262,7 +268,7 @@ export function createTestApplicationDriver(
       for (const sourcePath of files) {
         await knowledge.importKnowledgeSourceFile({ storeRoot, knowledgeBaseId, sourcePath });
       }
-      return served.configureKnowledgeSelection(
+      return driver.configureKnowledgeSelection(
         { root: command.root, entries: [{ storeRoot, storeId: store.id, knowledgeBaseId }] },
         { write: () => undefined },
       );

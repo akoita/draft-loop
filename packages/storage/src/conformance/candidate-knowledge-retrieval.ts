@@ -281,52 +281,6 @@ const lexicalContracts: readonly StorageContract<CandidateKnowledgeRetrievalStor
     },
   },
   {
-    name: "lexical index: an upsert replaces a chunk's text",
-    check: async (storage) => {
-      const { scopeA, refA1 } = await seedIndexedKnowledge(storage);
-      await storage.upsertCandidateKnowledgeLexicalChunks({
-        scope: scopeA,
-        index: lexicalIndex(scopeA),
-        chunks: [lexicalChunk("chunk-a1-0", refA1, "Built Rust services", 0)],
-      });
-      await expect(
-        storage.queryCandidateKnowledge({
-          purpose: "factual-checks",
-          query: "Rust",
-          scope: scopeA,
-        }),
-      ).resolves.toMatchObject({ status: "matched", hits: [{ chunkId: "chunk-a1-0" }] });
-      const typescript = await storage.queryCandidateKnowledge({
-        purpose: "factual-checks",
-        query: "TypeScript",
-        scope: scopeA,
-      });
-      expect(typescript.status).not.toBe("matched");
-    },
-  },
-  {
-    name: "lexical index: deleting a source version unindexes its scope only",
-    check: async (storage) => {
-      const { scopeA, scopeB, refA1 } = await seedIndexedKnowledge(storage);
-      await storage.deleteCandidateKnowledgeLexicalSourceVersion(refA1);
-      await expect(storage.inspectCandidateKnowledgeLexicalIndex(scopeA)).resolves.toMatchObject({
-        status: "not-indexed",
-        indexedChunkCount: 0,
-      });
-      await expect(
-        storage.queryCandidateKnowledge({
-          purpose: "critic-review",
-          query: "TypeScript",
-          scope: scopeA,
-        }),
-      ).resolves.toMatchObject({ status: "not-indexed", hits: [] });
-      await expect(storage.inspectCandidateKnowledgeLexicalIndex(scopeB)).resolves.toMatchObject({
-        status: "matched",
-        indexedChunkCount: 1,
-      });
-    },
-  },
-  {
     name: "lexical index: a different scope over an indexed base is stale",
     check: async (storage) => {
       const { refA1 } = await seedIndexedKnowledge(storage);

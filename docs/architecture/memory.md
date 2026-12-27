@@ -65,7 +65,7 @@ What each kind holds:
 - **`evidence-retrieval`:** the evidence chunks retrieved for a run, lexical
   by default and semantic when the workspace opts in.
 - **`candidate-facts`:** the reviewed career profile with citations, drawn
-  from the knowledge base ([ADR 0007](../adr/0007-portable-candidate-knowledge-store.md)).
+  from the knowledge base ([candidate evidence](candidate-evidence.md#candidate-knowledge-base)).
 - **`pending-evidence`:** work journal notes from an agent, waiting in
   an inbox until the person approves them as evidence. Confirmed career
   interview topics take the same path.

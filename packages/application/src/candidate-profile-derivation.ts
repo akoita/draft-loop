@@ -15,7 +15,7 @@ import type {
   CanonicalCandidateProfileProvenanceReference,
 } from "@draft-loop/schemas";
 import type { CanonicalCandidateProfileVersionRecord } from "@draft-loop/storage";
-import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
+import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
 
 import type { AccomplishmentLedgerSource } from "./accomplishment-ledger-derivation.js";
 import { buildCanonicalCandidateProfile } from "./candidate-profile.js";
@@ -169,7 +169,7 @@ export interface CanonicalCandidateProfileDerivationDependencies {
     CandidateKnowledgeStoreService,
     "createKnowledgeSelectionSnapshot"
   >;
-  readonly openKnowledgeStore?: (root: string) => Promise<CandidateKnowledgeStoreHandle>;
+  readonly openKnowledgeStore?: (root: string) => Promise<CandidateKnowledgeRunStore>;
   readonly ingestBytes?: typeof defaultIngestBytes;
   readonly now?: () => string;
 }
@@ -293,7 +293,7 @@ function normalizedSource(
   return { status: "normalized", source };
 }
 
-async function closeQuietly(handle: CandidateKnowledgeStoreHandle | undefined): Promise<void> {
+async function closeQuietly(handle: CandidateKnowledgeRunStore | undefined): Promise<void> {
   if (handle === undefined) return;
   try {
     await handle.close();
@@ -305,7 +305,7 @@ async function closeQuietly(handle: CandidateKnowledgeStoreHandle | undefined): 
 async function materializeSelection(
   snapshot: CandidateKnowledgeSelectionSnapshot,
   selections: readonly CreateKnowledgeSelectionSnapshotSelection[],
-  openKnowledgeStore: (root: string) => Promise<CandidateKnowledgeStoreHandle>,
+  openKnowledgeStore: (root: string) => Promise<CandidateKnowledgeRunStore>,
   ingestBytes: typeof defaultIngestBytes,
   excludedSensitivityTiers: ReadonlySet<SourceSensitivityTier> | undefined,
 ): Promise<MaterializationResult> {
@@ -317,7 +317,7 @@ async function materializeSelection(
   const logicalSelections = new Set<string>();
 
   for (const selection of selections) {
-    let handle: CandidateKnowledgeStoreHandle | undefined;
+    let handle: CandidateKnowledgeRunStore | undefined;
     try {
       handle = await openKnowledgeStore(selection.storeRoot);
       const storeId = handle.descriptor.id;

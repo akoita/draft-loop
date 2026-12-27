@@ -329,7 +329,7 @@ describe("canonical profile fact quotes across versions", () => {
   beforeEach(async () => {
     directory = await mkdtemp(join(tmpdir(), "draft-loop-profile-quotes-"));
     storeRoot = join(directory, "knowledge-store");
-    storage = openTestHistory(join(directory, "workspace.sqlite"));
+    storage = openTestHistory(join(directory, "workspace.db"));
     await storage.saveWorkspace(workspace);
     const initialized = await knowledge.initializeStore({ storeRoot, displayName: "Career" });
     const id = initialized.knowledgeBases[0]?.id;

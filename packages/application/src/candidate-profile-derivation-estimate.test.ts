@@ -62,7 +62,7 @@ describe("career profile derivation estimate (#3182)", () => {
     const storeRoot = join(directory, "knowledge-store");
     const sourcePath = join(directory, "career.md");
     const knowledgeService = createTestKnowledge({ now: () => createdAt });
-    const storage = openTestHistory(join(directory, "workspace.sqlite"));
+    const storage = openTestHistory(join(directory, "workspace.db"));
     const extract = vi.fn(async (request) => ({
       schemaVersion: 1,
       facts: canonicalCandidateProfileFactCategories.map((category, index) => ({

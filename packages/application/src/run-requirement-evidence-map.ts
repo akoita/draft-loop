@@ -12,12 +12,8 @@ import {
   requirementEvidenceRerankEnabled,
   rerankRequirementEvidenceMap,
 } from "./requirement-evidence-rerank.js";
+import { openRunEmbedder, type RunEmbedderOptions } from "./run-embedder.js";
 import { patientEmbedder, type ReadingTurn } from "./run-model-wait.js";
-import {
-  openRunEmbedder,
-  type RunSemanticRetrievalOptions,
-  runEmbeddingModelRoot,
-} from "./run-semantic-retrieval.js";
 import { type RunPassageVectors, withStoredPassageVectors } from "./stored-passage-embedder.js";
 
 /**
@@ -105,11 +101,7 @@ export interface RequirementEvidenceMapRuntime {
   readonly fullSourceEvidence: () => Promise<readonly ScoredEvidenceChunk[]>;
 }
 
-export type RunRequirementEvidenceMapOptions = Pick<
-  RunSemanticRetrievalOptions,
-  "tier" | "modelService" | "createEmbedder" | "shareEmbedder" | "relevanceFloor"
-> & {
-  readonly modelRoot?: string;
+export type RunRequirementEvidenceMapOptions = RunEmbedderOptions & {
   /** Reorder candidates with the local cross-encoder; defaults to the rerank setting. */
   readonly rerank?: boolean;
   readonly openCrossEncoder?: () => Promise<CrossEncoder | undefined>;
@@ -143,13 +135,7 @@ export function withRequirementEvidenceMap<Runtime extends RequirementEvidenceMa
       if (requirements.length === 0) return undefined;
       const eligible = await runtime.fullSourceEvidence();
       if (eligible.length === 0) return undefined;
-      const opened = await openRunEmbedder({
-        tier: options.tier,
-        modelRoot: options.modelRoot ?? runEmbeddingModelRoot(),
-        ...(options.modelService === undefined ? {} : { modelService: options.modelService }),
-        ...(options.createEmbedder === undefined ? {} : { createEmbedder: options.createEmbedder }),
-        ...(options.shareEmbedder === undefined ? {} : { shareEmbedder: options.shareEmbedder }),
-      }).catch(() => ({ ok: false as const }));
+      const opened = await openRunEmbedder(options).catch(() => ({ ok: false as const }));
       const { passageVectors } = options;
       const reader =
         !opened.ok || turn === undefined

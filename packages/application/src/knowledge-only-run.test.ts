@@ -114,9 +114,7 @@ describe("a run whose career evidence comes only from a knowledge base", () => {
       );
       const failure = driver.begin({ root, allowProviderData: false }, silent);
       await expect(failure).rejects.toBeInstanceOf(CliUserError);
-      await expect(failure).rejects.toThrow(
-        "No supported local source files were found in the source directory.",
-      );
+      await expect(failure).rejects.toThrow("No career evidence is selected for this workspace.");
     } finally {
       await rm(root, { recursive: true, force: true });
     }

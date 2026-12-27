@@ -1,6 +1,5 @@
 /**
- * Application folders on Postgres (#2281), the same contract as the SQLite store. Rows carry the
- * tenant from the session setting, as every candidate-record table does.
+ * Application folders (#2281). Rows carry the tenant from the session setting, as every candidate-record table does.
  */
 import { defaultApplicationId } from "@draft-loop/domain/application";
 import { applicationFolderLimit } from "@draft-loop/domain/application-folder";

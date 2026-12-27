@@ -139,11 +139,8 @@ export const applicationFolderContracts: readonly StorageContract<ApplicationsSt
         StorageValidationError,
       );
 
-      // The name is free again, and deleting an application drops its placement.
+      // The name is free again.
       await applications.createFolder({ workspaceId, id: "fld_again001", name: "one", createdAt });
-      await applications.setApplicationFolder(workspaceId, "app-b", "fld_again001", createdAt);
-      await applications.deleteApplication(workspaceId, "app-b");
-      expect((await applications.listFolderPlacements(workspaceId)).size).toBe(0);
     },
   },
 ];

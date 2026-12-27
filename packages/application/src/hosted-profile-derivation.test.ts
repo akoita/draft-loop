@@ -2,12 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { BlobStoragePort } from "@draft-loop/storage";
-import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
-import {
-  type CandidateKnowledgeRunStore,
-  candidateKnowledgeRunOperations,
-  runOnlyCandidateKnowledgeStore,
-} from "@draft-loop/storage/run-knowledge-store";
+import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { canonicalCandidateProfileDerivationApprovalErrorMessage } from "./candidate-profile-derivation.js";
@@ -58,17 +53,6 @@ const noExports: BlobStoragePort = {
   delete: async () => false,
 };
 
-/** Only the operations a hosted store offers, as the Postgres store offers them. */
-function hostedStore(handle: CandidateKnowledgeStoreHandle): CandidateKnowledgeStoreHandle {
-  const operations = Object.fromEntries(
-    candidateKnowledgeRunOperations.map((name) => [name, handle[name].bind(handle)]),
-  );
-  return runOnlyCandidateKnowledgeStore({
-    descriptor: handle.descriptor,
-    ...operations,
-  } as CandidateKnowledgeRunStore);
-}
-
 /** A hosted fixture workspace whose selection names one synthetic career source. */
 async function hostedWorkspace() {
   const directory = await mkdtemp(join(tmpdir(), "draft-loop-hosted-profile-"));
@@ -95,14 +79,14 @@ async function hostedWorkspace() {
     knowledgeBaseId: "hosted-ckb",
     sourcePath,
   });
-  const history = join(directory, "history.sqlite");
+  const history = join(directory, "history.db");
   const service = createApplicationService(
     createHostedApplicationDriver({
       settings: memorySettings(),
       storage: { open: async () => openTestHistory(history), exportBlobs: noExports },
       openKnowledgeStore: async (reference) => {
         if (reference !== storeReference) throw new Error("unknown store");
-        return hostedStore(await openTestKnowledgeStore(storeRoot));
+        return await openTestKnowledgeStore(storeRoot);
       },
     }),
   );

@@ -214,10 +214,10 @@ afterEach(() => {
     rmSync(directory, { recursive: true, force: true });
 });
 
-async function sqliteStorage(runs: FixtureRun[]): Promise<ReviewSignalsStorage> {
+async function testStorage(runs: FixtureRun[]): Promise<ReviewSignalsStorage> {
   const directory = mkdtempSync(join(tmpdir(), "review-signals-"));
   directories.push(directory);
-  const storage = openTestHistory(join(directory, "workspace.sqlite"));
+  const storage = openTestHistory(join(directory, "workspace.db"));
   await storage.saveWorkspace({
     id: workspaceId,
     state: "collecting",
@@ -292,7 +292,7 @@ describe("review terms", () => {
 
 describe.each([
   ["in memory", async (runs: FixtureRun[]) => memoryStorage(runs)],
-  ["on SQLite", sqliteStorage],
+  ["on Postgres", testStorage],
 ])("review signals %s", (_label, open) => {
   it("counts dismissed findings by code with their runs and applications", async () => {
     const signals = await readReviewSignals(await open(fixture()), workspaceId);

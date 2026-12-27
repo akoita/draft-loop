@@ -10,7 +10,7 @@ import {
   maximumCandidateKnowledgeRetrievalChunkTextLength,
 } from "@draft-loop/domain";
 import { ingestBytes } from "@draft-loop/ingestion";
-import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
+import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
 import { selectCandidateIndependentProjectEvidence } from "./candidate-independent-project-evidence.js";
 import { parseLeadingMarkdownHeading } from "./candidate-knowledge-heading.js";
 import {
@@ -48,7 +48,7 @@ function provenanceKey(value: {
   return JSON.stringify([value.storeId, value.knowledgeBaseId, value.sourceId, value.versionId]);
 }
 
-async function closeHandle(handle: CandidateKnowledgeStoreHandle | undefined): Promise<void> {
+async function closeHandle(handle: CandidateKnowledgeRunStore | undefined): Promise<void> {
   if (handle === undefined) return;
   try {
     await handle.close();
@@ -87,10 +87,10 @@ export function createPinnedCandidateKnowledgeSourceReferenceChunkLoader(
         throw new Error(sourceReadFailureMessage);
       }
 
-      let matchedHandle: CandidateKnowledgeStoreHandle | undefined;
+      let matchedHandle: CandidateKnowledgeRunStore | undefined;
       for (const binding of bindings) {
         if (binding.knowledgeBaseId !== reference.knowledgeBaseId) continue;
-        let candidate: CandidateKnowledgeStoreHandle | undefined;
+        let candidate: CandidateKnowledgeRunStore | undefined;
         try {
           candidate = await openKnowledgeStore(binding.storeRoot);
         } catch {

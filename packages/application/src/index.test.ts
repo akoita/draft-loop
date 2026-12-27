@@ -106,14 +106,6 @@ function driver(): ApplicationDriver {
     reviewCanonicalCandidateProfile: vi.fn(async () => profileRecord),
     export: vi.fn(async () => "exports/run-1.md"),
     latestExportPath: vi.fn(async () => null),
-    queryEvidence: vi.fn(async () => []),
-    inspectEvidenceRetrieval: vi.fn<ApplicationDriver["inspectEvidenceRetrieval"]>(async () => ({
-      status: "not-indexed",
-      indexedChunkCount: 0,
-      selectedChunkCount: 0,
-      selectedSourceCount: 0,
-      hits: [],
-    })),
     recordReviewDecision: vi.fn(async () => undefined),
     readIndependentReview: vi.fn<ApplicationDriver["readIndependentReview"]>(async () => ({
       authorLineage: "anthropic:author",
@@ -233,30 +225,6 @@ describe("application service contract", () => {
       root: "workspace",
       runId: "run-1",
     });
-  });
-
-  it("forwards queryEvidence with normalized root", async () => {
-    const underlying = driver();
-    const service = createApplicationService(underlying);
-
-    await service.queryEvidence({ root: "workspace", query: "typescript" });
-
-    expect(underlying.queryEvidence).toHaveBeenCalledWith(
-      { root: "workspace", query: "typescript" },
-      expect.objectContaining({ write: expect.any(Function) }),
-    );
-  });
-
-  it("forwards retrieval inspection with normalized root", async () => {
-    const underlying = driver();
-    const service = createApplicationService(underlying);
-
-    await service.inspectEvidenceRetrieval({ root: "workspace", query: "typescript" });
-
-    expect(underlying.inspectEvidenceRetrieval).toHaveBeenCalledWith(
-      { root: "workspace", query: "typescript" },
-      expect.objectContaining({ write: expect.any(Function) }),
-    );
   });
 
   it("forwards opportunity version commands and validates their roots", async () => {

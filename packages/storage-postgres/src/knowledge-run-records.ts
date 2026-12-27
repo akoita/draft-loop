@@ -15,7 +15,7 @@ import {
 } from "@draft-loop/storage/candidate-knowledge";
 import { StorageConflictError, StorageValidationError } from "@draft-loop/storage/errors";
 import { requireNonEmpty } from "@draft-loop/storage/history-records";
-import type { CandidateKnowledgeStoreDescriptor } from "@draft-loop/storage/knowledge-store";
+import type { CandidateKnowledgeStoreDescriptor } from "@draft-loop/storage/run-knowledge-store";
 import {
   prepareSourceSensitivityRulesAppend,
   requireSourceSensitivityRulesChronology,

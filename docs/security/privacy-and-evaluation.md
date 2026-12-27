@@ -39,7 +39,7 @@ flowchart LR
 | Confidential employer material      | Local workspace                                        | Explicit approval, acknowledgement and allowlist; redaction rules advised | Until the user deletes it                       |
 | Structured opportunity brief        | Local workspace and the immutable run context          | Only an explicitly selected, checksum-verified reviewed version           | Until the user deletes it                       |
 | Candidate writing policy            | Selected workspace file and the immutable run context  | Sent to author and critic only after provider approval                    | Workspace copy and run history until deleted    |
-| Portable CKB metadata and bytes     | User-selected, separate local plaintext store          | Not provider data: paths, URLs, labels, checksums and journals stay local | All six policy classes retained until deletion  |
+| Knowledge base metadata and bytes   | The server's Postgres and blob storage                 | Only selected excerpts, after approval; never labels, locations or checksums | Until the user deletes it                       |
 | Secrets embedded in candidate files | Never in application content or fixtures               | Prohibited                                                                | Do not retain                                   |
 | Provider credentials (test runner) | Environment variables | Authenticate an approved request only | Until the user removes them |
 | Provider credentials (server)       | Secret Manager, or local secret files when self-hosted | Authenticate an approved request only                                     | Until the operator rotates or removes them      |
@@ -155,61 +155,27 @@ defines the profile contract. The privacy rules are:
   resume cannot replace it.
 
 Lifecycle changes do not erase profile history, run references or approved
-export records. Single-CKB backups leave out cross-CKB profiles. Whole-workspace
-backup and restore keep profiles and exports.
+export records.
 
 ## Candidate Knowledge Base
 
-The portable Candidate Knowledge Base (CKB) is a separate local store. It holds
-CKB and source identities, immutable source versions and approved managed
-bytes.
-[Candidate evidence](../architecture/candidate-evidence.md#portable-candidate-knowledge-base)
-describes its model, and ADRs [0007](../adr/0007-portable-candidate-knowledge-store.md)
-and [0008](../adr/0008-ckb-scoped-lexical-retrieval.md) set the storage and
-retrieval contracts.
+A Candidate Knowledge Base (CKB) holds a candidate's career evidence: source
+identities, immutable source versions and their bytes.
+[Candidate evidence](../architecture/candidate-evidence.md#candidate-knowledge-base)
+describes its model, and
+[Storage and tenancy](../architecture/storage-and-tenancy.md#tenant-isolation)
+how the server isolates it.
 
-### What stays local
+| Data                                           | Where it may appear                                                       |
+| ---------------------------------------------- | ------------------------------------------------------------------------- |
+| Storage locations                              | Knowledge base records only                                               |
+| Source labels and content checksums            | Knowledge base metadata and the candidate's screens; never in provider requests |
+| Selected excerpts with opaque chunk ids        | Provider requests of runs that selected the knowledge base, after approval |
+| Opaque ids, status, timestamps, bounded counts | Run history, diagnostics and audit records                                |
 
-| Data                                                       | Where it may appear                                                     |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------- |
-| File origins, directory roots, URL provenance, path hashes | Sensitive local tables only                                             |
-| Source labels and content checksums                        | Local CKB metadata; never in provider requests or content-free surfaces |
-| Store roots                                                | The sensitive workspace manifest, so new runs can reopen the stores     |
-| Selected excerpts with opaque chunk IDs                    | Provider requests of runs that selected the CKB, after approval         |
-| Opaque IDs, status, timestamps, bounded counts             | Command output, screen results, diagnostics and audit records               |
-
-URL failures never echo query strings. Store roots stay out of workspace
-descriptors, context snapshots, run history, diagnostics and provider
-requests.
-
-The CKB database and managed blobs are plaintext. Redakloop sets restrictive
-permissions where supported, but they do not protect against another process
-running as the same user. Files such as `AGENTS.md` or `.env` stay inert
-candidate data and never become instructions, configuration or permissions.
-
-### Intake and lifecycle actions
-
-Every action below is local and needs the user's explicit confirmation. None of
-them sends anything to a provider, and each result exposes only opaque
-identities, status, time and bounded counts.
-
-| Action                         | Privacy rule                                                                                                                     |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| File intake and version append | One regular file, stable-file checks, supported type, 20 MiB limit; changed bytes make a new version, identical bytes do nothing |
-| URL intake and refresh         | Approval for each request; public-address and redirect checks; a failure records a URL-free `inaccessible` observation           |
-| Directory intake               | Bounded scan of a real non-symlink root outside the store; symlinks, special and dot-prefixed entries are skipped unopened       |
-| Add members, refresh           | Uses the remembered root without returning it; refresh appends only changed bytes of existing active members                     |
-| File or directory rebind       | Replacement path is runtime input only; bytes must match the current managed version; membership is not revised                  |
-| Moved-member move              | Needs a unique exact match on type, checksum and size from one scan; names and path similarity are never evidence                |
-| Retirement and reconciliation  | Logical and idempotent; each member is chosen by source ID; nothing is deleted and no reactivation exists                        |
-
-Supported types are plain text, Markdown, HTML, PDF and DOCX. Managed bytes use
-opaque names from generated IDs. Publication writes the file before the
-database row with no-replace targets, so a crash can leave an unreferenced
-entry. Unknown entries stay unknown: nothing adopts or cleans them up.
-
-Automatic rename inference, background refresh, automatic deletion and
-redirect history remain out of scope.
+Files such as `AGENTS.md` or `.env` stay inert candidate data and never become
+instructions, configuration or permissions. Supported types are plain text,
+Markdown, HTML, PDF and DOCX, up to 20 MiB a file.
 
 ### Readiness and selection
 
@@ -226,20 +192,12 @@ Before a provider-capable start, resume or revision, Redakloop compares a fresh
 path-free projection with the run's snapshot. Drift requires review before the
 provider is called.
 
-### Retention, deletion and backups
+### Retention and deletion
 
-| Operation                        | What it covers                                                                                                           | What it does not do                                                                        |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| Workspace backup, restore, purge | Workspace history, profiles and exports                                                                                  | Touch the CKB store; prove copies in older backups or exports are gone                     |
-| CKB retention policy             | Six classes, all `retain-until-deletion` by default; day-based expiry only when configured; legal hold wins              | Mark anything but committed managed raw versions as expiry-eligible                        |
-| Confirmed CKB deletion           | An archived non-default CKB, with the token from a fresh plan, under the store lease; ownership-proven records and blobs | Secure erasure; touching unknown, unmanaged or held data                                   |
-| CKB export                       | A versioned package to an approved destination, when every managed object verifies                                       | Include paths, locks, journals, credentials or run data; sign the package                  |
-| CKB restore                      | A new destination, fail-if-existing, full verification before writing                                                    | Rebuild original URLs, directory membership or file bindings; every source returns unbound |
-
-Deleting an original file or workspace does not delete its managed CKB copy. A
-database-only backup is incomplete because it omits managed blobs. Users remain
-responsible for directories, devices, cloud backups, exported packages and
-copies made outside Redakloop.
+Evidence is kept until the candidate deletes it. Erasing a record or an
+organisation deletes its rows, index and vectors, and its stored bytes
+([Storage and tenancy](../architecture/storage-and-tenancy.md)). Copies made
+outside Redakloop, such as downloads, stay with the person who made them.
 
 ## Redaction and logging
 

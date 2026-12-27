@@ -50,7 +50,7 @@ const briefSelect =
 /** The append lock namespace; the second key hashes the workspace and the record kind. */
 const versionedRecordLockNamespace = 0x76657273;
 
-/** Serializes appends to one workspace's chain of one record kind, as SQLite's writer lock does. */
+/** Serializes appends to one workspace's chain of one record kind. */
 async function lockChain(executor: SqlExecutor, workspaceId: string, kind: string): Promise<void> {
   await executor.query("SELECT pg_advisory_xact_lock($1, hashtext($2))", [
     versionedRecordLockNamespace,
@@ -115,7 +115,7 @@ async function writingPolicyLeaf(executor: SqlExecutor, workspaceId: string) {
 /**
  * Opportunity briefs, canonical candidate profiles and writing policies on Postgres. The rules
  * (validation, append chains, audit events, row checks) come from
- * `@draft-loop/storage/versioned-records`, the same code SQLite runs.
+ * `@draft-loop/storage/versioned-records`.
  */
 export function createVersionedRecords(client: SqlSession) {
   async function saveWritingPolicyVersion(
@@ -400,7 +400,7 @@ export function createVersionedRecords(client: SqlSession) {
           requireNonEmpty(profileId, "canonical candidate profileId").trim(),
         );
       }
-      // Bounded, byte-ordered catalog, as SQLite enumerates it; each profile's chain is checked.
+      // Bounded, byte-ordered catalog; each profile's chain is checked.
       const rows = await client.query(
         `SELECT DISTINCT profile_id COLLATE "C" AS profile_id FROM canonical_candidate_profile_versions WHERE workspace_id = $1 ORDER BY 1 LIMIT $2`,
         [normalizedWorkspaceId, maximumCanonicalCandidateProfileCatalogNameCount + 1],

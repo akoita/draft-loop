@@ -15,15 +15,6 @@ import {
 
 type JsonValue = AuditEvent["payload"];
 
-interface AuditWriteStatement {
-  readonly get: (...parameters: readonly unknown[]) => Record<string, unknown> | undefined;
-  readonly run: (...parameters: readonly unknown[]) => unknown;
-}
-
-export interface AuditWriteDatabase {
-  readonly prepare: (sql: string) => AuditWriteStatement;
-}
-
 export const sensitiveKeyPattern =
   /(?:api(?:[-_ ]?key)|(?:api|access|refresh|provider|auth)[-_ ]?token|(?:^|[-_.])token$|secret|password|credential|authorization)/iu;
 const hiddenContentKeyPattern =
@@ -89,73 +80,4 @@ export interface AuditEventChecksumFields {
 
 export function auditEventChecksum(fields: AuditEventChecksumFields): string {
   return checksum(serialize({ ...fields }));
-}
-
-const auditEventSelect =
-  "SELECT sequence, id, workspace_id, event_type, entity_type, entity_id, payload_json, payload_checksum, previous_event_checksum, event_checksum, created_at FROM audit_events WHERE id = ?";
-
-/**
- * Appends one audit event, chained to the workspace's previous one. Run it inside the caller's
- * transaction. The same id with the same content returns the stored event; with other content it
- * is a conflict, since audit events are immutable.
- */
-export function insertAuditEventRow(
-  database: AuditWriteDatabase,
-  input: AuditEventInput,
-): AuditEvent {
-  if (input.id.trim() === "") throw new StorageValidationError("audit event id must not be empty");
-  const payloadChecksumValue = payloadChecksum(input.payload);
-  const existing = database.prepare(auditEventSelect).get(input.id);
-  if (existing !== undefined) {
-    const existingEvent = auditFromRow(existing);
-    if (
-      existingEvent.workspaceId !== input.workspaceId ||
-      existingEvent.eventType !== input.eventType ||
-      existingEvent.entityType !== input.entityType ||
-      existingEvent.entityId !== input.entityId ||
-      existingEvent.payloadChecksum !== payloadChecksumValue ||
-      existingEvent.createdAt !== input.createdAt
-    ) {
-      throw new StorageConflictError(`audit event ${input.id} is immutable`);
-    }
-    return existingEvent;
-  }
-  const previous = database
-    .prepare(
-      "SELECT event_checksum FROM audit_events WHERE workspace_id = ? ORDER BY sequence DESC LIMIT 1",
-    )
-    .get(input.workspaceId);
-  const previousEventChecksum =
-    typeof previous?.event_checksum === "string" ? previous.event_checksum : null;
-  const eventChecksum = auditEventChecksum({
-    createdAt: input.createdAt,
-    entityId: input.entityId,
-    entityType: input.entityType,
-    eventType: input.eventType,
-    id: input.id,
-    payloadChecksum: payloadChecksumValue,
-    previousEventChecksum,
-    workspaceId: input.workspaceId,
-  });
-  database
-    .prepare(
-      "INSERT INTO audit_events (id, workspace_id, event_type, entity_type, entity_id, payload_json, payload_checksum, previous_event_checksum, event_checksum, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-    )
-    .run(
-      input.id,
-      input.workspaceId,
-      input.eventType,
-      input.entityType,
-      input.entityId,
-      serialize(input.payload),
-      payloadChecksumValue,
-      previousEventChecksum,
-      eventChecksum,
-      input.createdAt,
-    );
-  const row = database.prepare(auditEventSelect).get(input.id);
-  if (row === undefined) {
-    throw new StorageConflictError(`audit event ${input.id} could not be read after insert`);
-  }
-  return auditFromRow(row);
 }

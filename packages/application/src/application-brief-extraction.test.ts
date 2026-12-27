@@ -91,7 +91,7 @@ async function liveBrief(options: { readonly kept?: string; readonly pasted?: st
       storage: {
         open: async (reference) =>
           openTestHistory(
-            join(directory, `${createHash("sha256").update(reference).digest("hex")}.sqlite`),
+            join(directory, `${createHash("sha256").update(reference).digest("hex")}.db`),
           ),
         exportBlobs: noExports,
       },

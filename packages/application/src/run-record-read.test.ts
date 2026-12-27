@@ -7,7 +7,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createTestApplicationDriver } from "./embedded-test-support.js";
 import { createApplicationService } from "./index.js";
 import { readWorkspace } from "./local.js";
-import { storageFactory } from "./local-storage-factory.js";
 import { cvSelectionEventType } from "./run-cv-selection.js";
 import { readRunCvSelection } from "./run-cv-selection-read.js";
 import {
@@ -16,6 +15,7 @@ import {
   recordRoundState,
   writerCalls,
 } from "./run-record-read.js";
+import { storageFactory } from "./storage-factory.js";
 
 function decision(
   createdAt: string,

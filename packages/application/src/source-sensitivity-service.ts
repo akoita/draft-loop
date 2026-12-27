@@ -7,9 +7,8 @@ import {
   sourceSensitivityTiers,
 } from "@draft-loop/domain/source-sensitivity";
 import { sourceSensitivityRuleListSchema } from "@draft-loop/schemas/source-sensitivity";
-import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
+import type { CandidateKnowledgeBaseStoragePort } from "@draft-loop/storage";
 import { CliUserError } from "./cli-user-error.js";
-import { openKnowledgeStore } from "./knowledge-store-opener.js";
 
 /**
  * Reads and edits a knowledge base's sensitivity rules. Rules are stored as immutable versions;
@@ -63,8 +62,19 @@ export interface SourceSensitivityService {
   ) => Promise<SourceSensitivityRulesView>;
 }
 
+/** The stored rules of the knowledge bases, and whether a knowledge base exists. */
+export interface SourceSensitivityRuleStore
+  extends Pick<
+    CandidateKnowledgeBaseStoragePort,
+    | "getCandidateKnowledgeBase"
+    | "getCandidateKnowledgeSourceSensitivityRules"
+    | "appendCandidateKnowledgeSourceSensitivityRules"
+  > {
+  readonly close: () => Promise<void>;
+}
+
 export interface SourceSensitivityServiceDependencies {
-  readonly open?: (storeRoot: string) => Promise<CandidateKnowledgeStoreHandle>;
+  readonly open: (storeRoot: string) => Promise<SourceSensitivityRuleStore>;
   readonly now?: () => string;
   readonly generateId?: () => string;
 }
@@ -108,8 +118,8 @@ function validatedRules(rules: readonly SourceSensitivityRule[]): SourceSensitiv
 }
 
 async function useHandle<T>(
-  acquire: () => Promise<CandidateKnowledgeStoreHandle>,
-  operation: (handle: CandidateKnowledgeStoreHandle) => Promise<T>,
+  acquire: () => Promise<SourceSensitivityRuleStore>,
+  operation: (handle: SourceSensitivityRuleStore) => Promise<T>,
 ): Promise<T> {
   const handle = await acquire();
   try {
@@ -124,7 +134,7 @@ async function useHandle<T>(
 }
 
 async function requireKnowledgeBase(
-  handle: CandidateKnowledgeStoreHandle,
+  handle: SourceSensitivityRuleStore,
   knowledgeBaseId: string,
 ): Promise<void> {
   if ((await handle.getCandidateKnowledgeBase(knowledgeBaseId)) === undefined) {
@@ -133,14 +143,14 @@ async function requireKnowledgeBase(
 }
 
 export function createSourceSensitivityService(
-  dependencies: SourceSensitivityServiceDependencies = {},
+  dependencies: SourceSensitivityServiceDependencies,
 ): SourceSensitivityService {
-  const open = dependencies.open ?? openKnowledgeStore;
+  const { open } = dependencies;
   const now = dependencies.now ?? (() => new Date().toISOString());
   const generateId = dependencies.generateId ?? (() => `rule-${randomUUID().slice(0, 8)}`);
 
   const readView = async (
-    handle: CandidateKnowledgeStoreHandle,
+    handle: SourceSensitivityRuleStore,
     knowledgeBaseId: string,
   ): Promise<SourceSensitivityRulesView> => {
     await requireKnowledgeBase(handle, knowledgeBaseId);
@@ -156,7 +166,7 @@ export function createSourceSensitivityService(
         };
   };
 
-  /** Saves a new rule-list version inside the store's writer lease so concurrent edits cannot lose rules. */
+  /** Saves a new rule-list version on top of the current one. */
   const edit = (
     command: StoreCommand,
     change: (current: SourceSensitivityRulesView) => readonly SourceSensitivityRule[],
@@ -166,28 +176,23 @@ export function createSourceSensitivityService(
     return useHandle(
       () => open(storeRoot),
       async (handle) => {
-        const run = async (): Promise<SourceSensitivityRulesView> => {
-          const current = await readView(handle, knowledgeBaseId);
-          const rules = validatedRules(change(current));
-          const requested = Date.parse(now());
-          const latest =
-            current.createdAt === null ? Number.NEGATIVE_INFINITY : Date.parse(current.createdAt);
-          const createdAt = new Date(Math.max(requested, latest)).toISOString();
-          const saved = await handle.appendCandidateKnowledgeSourceSensitivityRules(
-            knowledgeBaseId,
-            { rules: { rules }, createdAt },
-          );
-          return {
-            knowledgeBaseId,
-            version: saved.version,
-            checksum: saved.checksum,
-            createdAt: saved.createdAt,
-            rules: saved.rules,
-          };
+        const current = await readView(handle, knowledgeBaseId);
+        const rules = validatedRules(change(current));
+        const requested = Date.parse(now());
+        const latest =
+          current.createdAt === null ? Number.NEGATIVE_INFINITY : Date.parse(current.createdAt);
+        const createdAt = new Date(Math.max(requested, latest)).toISOString();
+        const saved = await handle.appendCandidateKnowledgeSourceSensitivityRules(knowledgeBaseId, {
+          rules: { rules },
+          createdAt,
+        });
+        return {
+          knowledgeBaseId,
+          version: saved.version,
+          checksum: saved.checksum,
+          createdAt: saved.createdAt,
+          rules: saved.rules,
         };
-        return typeof handle.withWriterLease === "function"
-          ? handle.withWriterLease("ckb-sensitivity-rules-edit", run)
-          : run();
       },
     );
   };

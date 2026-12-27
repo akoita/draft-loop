@@ -1,16 +1,7 @@
-import { type AuditChainVerification, verifyAuditChain } from "./audit-chain-verification.js";
+import type { AuditChainVerification } from "./audit-chain-verification.js";
 import type { AuditEvent } from "./ports/history.js";
 
 type JsonValue = AuditEvent["payload"];
-
-interface AuditReadStatement {
-  readonly get: (...parameters: readonly unknown[]) => Record<string, unknown> | undefined;
-  readonly all: (...parameters: readonly unknown[]) => readonly Record<string, unknown>[];
-}
-
-interface AuditReadDatabase {
-  readonly prepare: (sql: string) => AuditReadStatement;
-}
 
 /** Identifies one entity's events of one type inside a workspace's audit trail. */
 export interface LatestAuditEventQuery {
@@ -59,40 +50,5 @@ export function auditFromRow(row: Record<string, unknown>): AuditEvent {
     previousEventChecksum: nullableText(row, "previous_event_checksum"),
     eventChecksum: text(row, "event_checksum"),
     createdAt: text(row, "created_at"),
-  };
-}
-
-/**
- * The filter compares only the leading identity columns, so SQLite never reads the payloads of
- * the rows it skips; the trail is short in rows even when it is large in bytes.
- */
-export const latestAuditEventSql = `SELECT ${auditEventColumns} FROM audit_events WHERE workspace_id = ? AND event_type = ? AND entity_type = ? AND entity_id = ? ORDER BY sequence DESC LIMIT 1`;
-
-/** One entity's events of one type in chain order, under the same payload-free filter. */
-export const entityAuditEventsSql = `SELECT ${auditEventColumns} FROM audit_events WHERE workspace_id = ? AND event_type = ? AND entity_type = ? AND entity_id = ? ORDER BY sequence`;
-
-export function createAuditEventReads(
-  database: AuditReadDatabase,
-  ensureOpen: () => void,
-): AuditEventReadsPort {
-  return {
-    findLatestAuditEvent: async ({ workspaceId, eventType, entityType, entityId }) => {
-      ensureOpen();
-      const row = database
-        .prepare(latestAuditEventSql)
-        .get(workspaceId, eventType, entityType, entityId);
-      return row === undefined ? undefined : auditFromRow(row);
-    },
-    listEntityAuditEvents: async ({ workspaceId, eventType, entityType, entityId }) => {
-      ensureOpen();
-      return database
-        .prepare(entityAuditEventsSql)
-        .all(workspaceId, eventType, entityType, entityId)
-        .map(auditFromRow);
-    },
-    verifyAuditChain: async (workspaceId) => {
-      ensureOpen();
-      return verifyAuditChain(database, workspaceId);
-    },
   };
 }

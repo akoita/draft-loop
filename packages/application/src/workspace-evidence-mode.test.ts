@@ -131,18 +131,14 @@ describe("workspace evidence mode", () => {
     await expect(readWorkspaceEvidenceMode(root)).rejects.toBeInstanceOf(CliUserError);
   });
 
-  it("reads the setting every time a run opens its retrieval, and fails closed on a corrupt one", async () => {
+  it("refuses a run without selected evidence, and a corrupt setting", async () => {
     const root = await workspace();
     const storage = { appendCandidateKnowledgeRetrievalTrace: async () => undefined as never };
     const config = { id: "workspace", requiredSections: [] };
     const context = {} as never;
-    // Without a candidate knowledge selection there is no retrieval to configure.
-    expect(await openRunCandidateRetrieval(storage, root, config, context)).toBeUndefined();
-    await writeWorkspaceEvidenceMode(root, "full-source");
-    expect(await openRunCandidateRetrieval(storage, root, config, context)).toBeUndefined();
+    const open = () => openRunCandidateRetrieval(storage, root, config, context);
+    await expect(open()).rejects.toThrow("This run has no career evidence selected.");
     await writeFile(modePath(root), "corrupt", "utf8");
-    await expect(openRunCandidateRetrieval(storage, root, config, context)).rejects.toBeInstanceOf(
-      CliUserError,
-    );
+    await expect(open()).rejects.toThrow(evidenceModeInvalidMessage);
   });
 });

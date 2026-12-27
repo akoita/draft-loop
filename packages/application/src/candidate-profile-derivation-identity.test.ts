@@ -23,7 +23,7 @@ describe("canonical profile derivation extraction identity", () => {
     const storeRoot = join(directory, "knowledge-store");
     const sourcePath = join(directory, "career.md");
     const knowledgeService = createTestKnowledge({ now: () => createdAt });
-    const storage = openTestHistory(join(directory, "workspace.sqlite"));
+    const storage = openTestHistory(join(directory, "workspace.db"));
     const workspace: WorkspaceRecord = {
       id: "workspace-1",
       state: "collecting",

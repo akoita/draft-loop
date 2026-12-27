@@ -1,6 +1,5 @@
 /**
- * The audit-trail building blocks another storage implementation reuses, so its records hash and
- * chain exactly as SQLite's do: canonical serialization, payload and chain checksums, the row
+ * The audit-trail building blocks a storage implementation uses to hash and chain its records: canonical serialization, payload and chain checksums, the row
  * mapping, and the chain walk that verification drives.
  */
 export {

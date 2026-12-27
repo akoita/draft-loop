@@ -224,10 +224,10 @@ const identity: EmbeddingModelIdentity = {
   pooling: "cls",
   runtime: "fake-runtime",
 };
-const floor = { maxMarginFromTop: 0.5, minimumScore: 0.5 };
+const _floor = { maxMarginFromTop: 0.5, minimumScore: 0.5 };
 
 /** Leadership-flavoured texts point one way, language skills another, everything else a third. */
-function fakeEmbedder(embed?: TextEmbedder["embed"]): TextEmbedder {
+function _fakeEmbedder(embed?: TextEmbedder["embed"]): TextEmbedder {
   return {
     identity,
     embed:
@@ -254,9 +254,8 @@ describe("rankProfileFactEvidence", () => {
       limit: 8,
     });
 
-    expect(ranked.effectiveMode).toBe("lexical");
-    expect(ranked.candidates.map(({ factId }) => factId)).toEqual(["f-k8s"]);
-    expect(ranked.candidates[0]?.item.rank).toBeLessThan(0);
+    expect(ranked.map(({ factId }) => factId)).toEqual(["f-k8s"]);
+    expect(ranked[0]?.item.rank).toBeLessThan(0);
   });
 
   it("selects no facts for a query without searchable terms", async () => {
@@ -264,77 +263,9 @@ describe("rankProfileFactEvidence", () => {
       candidates: await candidates(),
       query: "and the of",
       limit: 8,
-      semantic: { mode: "semantic", embedder: fakeEmbedder(), relevanceFloor: floor },
     });
 
-    expect(ranked).toEqual({ candidates: [], effectiveMode: "lexical" });
-  });
-
-  it("ranks by meaning in semantic mode", async () => {
-    const ranked = await rankProfileFactEvidence({
-      candidates: await candidates(),
-      query: "people leadership",
-      limit: 8,
-      semantic: { mode: "semantic", embedder: fakeEmbedder(), relevanceFloor: floor },
-    });
-
-    expect(ranked.effectiveMode).toBe("semantic");
-    // Neither fact shares a word with the query; the floor drops the unrelated ones.
-    expect(ranked.candidates.map(({ factId }) => factId)).toEqual(["f-k8s", "f-span", "f-mentor"]);
-  });
-
-  it("fuses vector and lexical ranks in hybrid mode", async () => {
-    const request = {
-      candidates: await candidates(),
-      query: "TypeScript programming migration",
-      limit: 8,
-    };
-    const semantic = await rankProfileFactEvidence({
-      ...request,
-      semantic: { mode: "semantic", embedder: fakeEmbedder(), relevanceFloor: floor },
-    });
-    const hybrid = await rankProfileFactEvidence({
-      ...request,
-      semantic: { mode: "hybrid", embedder: fakeEmbedder(), relevanceFloor: floor },
-    });
-
-    expect(semantic.candidates.map(({ factId }) => factId)).toEqual(["f-ts"]);
-    expect(hybrid.effectiveMode).toBe("hybrid");
-    // f-ts carries both signals; f-k8s joins through its lexical match on "migration".
-    expect(hybrid.candidates.map(({ factId }) => factId)).toEqual(["f-ts", "f-k8s"]);
-  });
-
-  it("falls back to the lexical ranking when embedding fails", async () => {
-    const ranked = await rankProfileFactEvidence({
-      candidates: await candidates(),
-      query: "Kubernetes",
-      limit: 8,
-      semantic: {
-        mode: "hybrid",
-        embedder: fakeEmbedder(async () => {
-          throw new Error("model crashed");
-        }),
-      },
-    });
-
-    expect(ranked.effectiveMode).toBe("lexical");
-    expect(ranked.candidates.map(({ factId }) => factId)).toEqual(["f-k8s"]);
-  });
-
-  it("falls back to the lexical ranking when the floor rejects every fact", async () => {
-    const ranked = await rankProfileFactEvidence({
-      candidates: await candidates(),
-      query: "TypeScript",
-      limit: 8,
-      semantic: {
-        mode: "semantic",
-        embedder: fakeEmbedder(),
-        relevanceFloor: { maxMarginFromTop: 0, minimumScore: 2 },
-      },
-    });
-
-    expect(ranked.effectiveMode).toBe("lexical");
-    expect(ranked.candidates.map(({ factId }) => factId)).toEqual(["f-ts"]);
+    expect(ranked).toEqual([]);
   });
 });
 

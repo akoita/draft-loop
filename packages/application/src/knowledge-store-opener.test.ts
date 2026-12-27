@@ -1,12 +1,6 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
-import {
-  type CandidateKnowledgeRunStore,
-  candidateKnowledgeRunOperations,
-  runOnlyCandidateKnowledgeStore,
-} from "@draft-loop/storage/run-knowledge-store";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createTestApplicationDriver,
@@ -45,17 +39,9 @@ async function knowledgeOnlyWorkspace(): Promise<{ root: string; storeRoot: stri
   return { root, storeRoot };
 }
 
-/** Only the run's operations of a real local store, as a hosted store would offer them. */
-function runOperationsOf(handle: CandidateKnowledgeStoreHandle): CandidateKnowledgeRunStore {
-  const operations = Object.fromEntries(
-    candidateKnowledgeRunOperations.map((name) => [name, handle[name].bind(handle)]),
-  );
-  return { descriptor: handle.descriptor, ...operations } as CandidateKnowledgeRunStore;
-}
-
 describe("knowledge store opener", () => {
   it.each(["retrieval", "full-source"] as const)(
-    "runs a %s fixture round on a store that offers only a run's operations",
+    "reads a %s fixture round's evidence through the store opener of the call",
     async (mode) => {
       const { root, storeRoot } = await knowledgeOnlyWorkspace();
       const driver = createTestApplicationDriver();
@@ -71,9 +57,7 @@ describe("knowledge store opener", () => {
       const opened: string[] = [];
       const opener = async (reference: string) => {
         opened.push(reference);
-        return runOnlyCandidateKnowledgeStore(
-          runOperationsOf(await openTestKnowledgeStore(reference)),
-        );
+        return openTestKnowledgeStore(reference);
       };
 
       const resumed = await withKnowledgeStoreOpener(opener, async () => {

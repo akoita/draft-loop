@@ -33,7 +33,7 @@ export { runSnapshotRef } from "./run-snapshot-audit.js";
 
 /**
  * Run-history validation, checksums, audit events and row mapping, shared by every storage
- * implementation so a record validates, hashes and audits the same way in SQLite and Postgres.
+ * implementation so a record validates, hashes and audits the same way everywhere.
  * Row mappers accept any driver's row, keyed by the shared column names.
  */
 

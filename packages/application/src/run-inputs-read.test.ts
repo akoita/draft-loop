@@ -5,8 +5,8 @@ import { createStorageRunStore } from "@draft-loop/orchestrator";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 import { createApplicationService } from "./index.js";
-import { storageFactory, withStorageFactory } from "./local-storage-factory.js";
 import { readRunInputs } from "./run-inputs-read.js";
+import { storageFactory, withStorageFactory } from "./storage-factory.js";
 
 describe("run inputs reader", () => {
   const roots: string[] = [];

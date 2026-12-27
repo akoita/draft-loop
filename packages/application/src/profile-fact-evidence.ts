@@ -8,12 +8,6 @@ import type {
   CanonicalCandidateProfileFactProvenanceReference,
   ScoredEvidenceChunk,
 } from "@draft-loop/domain";
-import {
-  applySemanticRelevanceFloor,
-  type SemanticRelevanceFloor,
-  semanticRelevanceFloorForIdentity,
-  type TextEmbedder,
-} from "@draft-loop/embeddings";
 import { evidenceQueryTerms } from "@draft-loop/storage/evidence-retrieval-precision";
 
 import {
@@ -21,8 +15,6 @@ import {
   candidateKnowledgeEvidenceSourceId,
 } from "./candidate-knowledge-retrieval.js";
 import { normalizePlainEvidenceText } from "./evidence-text-normalization.js";
-import type { SemanticRetrievalMode } from "./semantic-candidate-knowledge-retrieval.js";
-import type { RetrievalMode } from "./workspace-retrieval-mode.js";
 
 /**
  * Run evidence drawn from a reviewed canonical profile. Each fact with a grounded quote becomes one
@@ -223,30 +215,14 @@ export async function profileFactEvidenceCandidates(
   return candidates;
 }
 
-export interface ProfileFactSemanticRanking {
-  readonly mode: SemanticRetrievalMode;
-  readonly embedder: TextEmbedder;
-  /** Overrides the model's calibrated relevance floor; injectable for tests. */
-  readonly relevanceFloor?: SemanticRelevanceFloor;
-}
-
 export interface RankProfileFactEvidenceRequest {
   readonly candidates: readonly ProfileFactEvidenceCandidate[];
   readonly query: string;
   readonly limit: number;
-  /** The run's effective semantic mode and embedder; absent means lexical ranking. */
-  readonly semantic?: ProfileFactSemanticRanking;
-}
-
-export interface RankedProfileFactEvidence {
-  /** Best first; each item's rank is lower for a better match, as chunk ranks are. */
-  readonly candidates: readonly ProfileFactEvidenceCandidate[];
-  readonly effectiveMode: RetrievalMode;
 }
 
 const bm25K1 = 1.2;
 const bm25B = 0.75;
-const reciprocalRankFusionK = 60;
 
 function tokens(value: string): readonly string[] {
   return (
@@ -289,44 +265,6 @@ function lexicalScores(
   return scored.sort((left, right) => right.score - left.score || left.index - right.index);
 }
 
-function cosine(left: Float32Array, right: Float32Array): number {
-  let dot = 0;
-  let leftNorm = 0;
-  let rightNorm = 0;
-  for (let index = 0; index < left.length; index += 1) {
-    const a = left[index] ?? 0;
-    const b = right[index] ?? 0;
-    dot += a * b;
-    leftNorm += a * a;
-    rightNorm += b * b;
-  }
-  const norm = Math.sqrt(leftNorm) * Math.sqrt(rightNorm);
-  return norm === 0 ? 0 : Math.max(-1, Math.min(1, dot / norm));
-}
-
-async function vectorScores(
-  candidates: readonly ProfileFactEvidenceCandidate[],
-  query: string,
-  semantic: ProfileFactSemanticRanking,
-): Promise<readonly { readonly index: number; readonly score: number }[] | undefined> {
-  try {
-    const [queryVector] = await semantic.embedder.embed([query], "query");
-    const vectors = await semantic.embedder.embed(
-      candidates.map(({ item }) => item.text),
-      "document",
-    );
-    if (queryVector === undefined || vectors.length !== candidates.length) return undefined;
-    const scored = vectors
-      .map((vector, index) => ({ index, score: cosine(queryVector, vector) }))
-      .sort((left, right) => right.score - left.score || left.index - right.index);
-    const floor =
-      semantic.relevanceFloor ?? semanticRelevanceFloorForIdentity(semantic.embedder.identity);
-    return floor === undefined ? scored : applySemanticRelevanceFloor(scored, floor);
-  } catch {
-    return undefined;
-  }
-}
-
 function ranked(
   candidates: readonly ProfileFactEvidenceCandidate[],
   order: readonly { readonly index: number; readonly score: number }[],
@@ -341,41 +279,15 @@ function ranked(
 }
 
 /**
- * Rank fact candidates against the run query, under the same rules as the primary chunk query:
- * lexical BM25 by default; semantic or hybrid (reciprocal-rank fusion of vector and BM25 ranks)
- * when the run's semantic mode is in effect. A query without searchable terms selects no facts.
- * Semantic ranking falls back to the lexical result when embedding fails or the relevance floor
- * rejects every fact.
+ * The fact candidates that share a term with the run query, best BM25 score first; each item's rank
+ * is lower for a better match, as chunk ranks are.
  */
-export async function rankProfileFactEvidence(
+export function rankProfileFactEvidence(
   request: RankProfileFactEvidenceRequest,
-): Promise<RankedProfileFactEvidence> {
-  const { candidates, semantic } = request;
-  const limit = Math.max(0, Math.floor(request.limit));
-  const terms = evidenceQueryTerms(request.query);
-  const lexical = lexicalScores(candidates, terms);
-  const lexicalResult: RankedProfileFactEvidence = {
-    candidates: ranked(candidates, lexical, limit),
-    effectiveMode: "lexical",
-  };
-  if (semantic === undefined || terms.length === 0 || candidates.length === 0 || limit === 0) {
-    return lexicalResult;
-  }
-  const vectors = await vectorScores(candidates, request.query, semantic);
-  if (vectors === undefined || vectors.length === 0) return lexicalResult;
-  if (semantic.mode === "semantic") {
-    return { candidates: ranked(candidates, vectors, limit), effectiveMode: "semantic" };
-  }
-  const fused = new Map<number, number>();
-  for (const order of [vectors, lexical]) {
-    for (const [position, { index }] of order.entries()) {
-      fused.set(index, (fused.get(index) ?? 0) + 1 / (reciprocalRankFusionK + position + 1));
-    }
-  }
-  const order = [...fused.entries()]
-    .map(([index, score]) => ({ index, score }))
-    .sort((left, right) => right.score - left.score || left.index - right.index);
-  return { candidates: ranked(candidates, order, limit), effectiveMode: "hybrid" };
+): readonly ProfileFactEvidenceCandidate[] {
+  const { candidates, query } = request;
+  const order = lexicalScores(candidates, evidenceQueryTerms(query));
+  return ranked(candidates, order, Math.max(0, Math.floor(request.limit)));
 }
 
 export interface MergeProfileFactEvidenceRequest {

@@ -7,9 +7,3 @@ export function isMissing(error: unknown): boolean {
     (error as { readonly code?: unknown }).code === "ENOENT"
   );
 }
-
-export function errorCode(error: unknown): unknown {
-  return typeof error === "object" && error !== null && "code" in error
-    ? (error as { readonly code?: unknown }).code
-    : undefined;
-}

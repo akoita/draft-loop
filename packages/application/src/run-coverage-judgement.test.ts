@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type ContextSnapshot, createContextSnapshot, createWorkspace } from "@draft-loop/domain";
@@ -6,10 +6,9 @@ import type { EmbeddingModelIdentity, TextEmbedder } from "@draft-loop/embedding
 import { createOrchestrationEngine, InMemoryRunStore } from "@draft-loop/orchestrator";
 import type { DraftArtifact } from "@draft-loop/schemas";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { defaultEmbeddingModelTier, embeddingModelTiers } from "./embedding-model-install.js";
+import { defaultEmbeddingModelTier } from "./embedding-model-install.js";
 import { createRunCoverageJudgementPlanner } from "./run-coverage-judgement.js";
-import { openRunEmbedder, resetRunEmbedderCacheForTests } from "./run-semantic-retrieval.js";
-import { writeWorkspaceRetrievalMode } from "./workspace-retrieval-mode.js";
+import { openRunEmbedder, resetRunEmbedderCacheForTests } from "./run-embedder.js";
 
 const identity: EmbeddingModelIdentity = {
   modelId: "fake-model",
@@ -71,7 +70,7 @@ describe("run coverage judgement planner", () => {
   it("returns the requests for needs-judgement candidates and keeps covered assessments", async () => {
     const root = await temporaryRoot();
     const open = vi.fn(async () => ({ ok: true as const, embedder: fakeEmbedder() }));
-    const planner = createRunCoverageJudgementPlanner({ root, modelRoot: root, open, floor });
+    const planner = createRunCoverageJudgementPlanner({ modelRoot: root, open, floor });
 
     const plan = await planner.plan({ artifact, context });
 
@@ -88,7 +87,6 @@ describe("run coverage judgement planner", () => {
     const root = await temporaryRoot();
     const open = async () => ({ ok: true as const, embedder: fakeEmbedder() });
     const planner = createRunCoverageJudgementPlanner({
-      root,
       modelRoot: root,
       open,
       floor: { maxMarginFromTop: 0.05, minimumScore: 0.99 },
@@ -102,7 +100,7 @@ describe("run coverage judgement planner", () => {
   it("still asks the critic about each uncovered requirement when the model is not installed (#1835)", async () => {
     const root = await temporaryRoot();
     const modelRoot = join(root, "no-models");
-    const planner = createRunCoverageJudgementPlanner({ root, modelRoot, floor });
+    const planner = createRunCoverageJudgementPlanner({ modelRoot, floor });
 
     await expect(planner.plan({ artifact, context })).resolves.toEqual({
       assessments: expect.any(Array),
@@ -119,57 +117,12 @@ describe("run coverage judgement planner", () => {
       },
     };
     const open = async () => ({ ok: true as const, embedder: failing });
-    const planner = createRunCoverageJudgementPlanner({ root, modelRoot: root, open, floor });
+    const planner = createRunCoverageJudgementPlanner({ modelRoot: root, open, floor });
 
     await expect(planner.plan({ artifact, context })).resolves.toEqual({
       assessments: expect.any(Array),
       requests: [{ requirementId: "r-orchestration", candidateBlockIds: [] }],
     });
-  });
-
-  it("opens the model tier saved in the workspace retrieval mode, even when lexical", async () => {
-    const root = await temporaryRoot();
-    const tier = embeddingModelTiers.find((candidate) => candidate !== defaultEmbeddingModelTier);
-    if (tier === undefined) throw new Error("expected a non-default embedding tier");
-    await writeWorkspaceRetrievalMode(root, { mode: "lexical", modelTier: tier });
-    const open = vi.fn(async () => ({ ok: false as const, reason: "model-absent" as const }));
-    const planner = createRunCoverageJudgementPlanner({ root, modelRoot: "models", open });
-
-    await expect(planner.plan({ artifact, context })).resolves.toEqual({
-      assessments: expect.any(Array),
-      requests: [{ requirementId: "r-orchestration", candidateBlockIds: [] }],
-    });
-
-    expect(open).toHaveBeenCalledWith({ tier, modelRoot: "models" });
-  });
-
-  it("reads the setting once per planner", async () => {
-    const root = await temporaryRoot();
-    const open = vi.fn(async () => ({ ok: false as const, reason: "model-absent" as const }));
-    const planner = createRunCoverageJudgementPlanner({ root, modelRoot: "models", open });
-
-    await planner.plan({ artifact, context });
-    await writeWorkspaceRetrievalMode(root, { mode: "semantic", modelTier: "97m" });
-    await planner.plan({ artifact, context });
-
-    expect(open).toHaveBeenCalledTimes(2);
-    for (const call of open.mock.calls) {
-      expect(call).toEqual([{ tier: defaultEmbeddingModelTier, modelRoot: "models" }]);
-    }
-  });
-
-  it("plans without candidates, not failing, when the retrieval setting is unreadable", async () => {
-    const root = await temporaryRoot();
-    await mkdir(join(root, ".draft-loop"), { recursive: true });
-    await writeFile(join(root, ".draft-loop", "retrieval-mode.json"), "{not json", "utf8");
-    const open = vi.fn();
-    const planner = createRunCoverageJudgementPlanner({ root, open });
-
-    await expect(planner.plan({ artifact, context })).resolves.toEqual({
-      assessments: expect.any(Array),
-      requests: [{ requirementId: "r-orchestration", candidateBlockIds: [] }],
-    });
-    expect(open).not.toHaveBeenCalled();
   });
 
   it("shares one embedder per model directory and tier with semantic retrieval", async () => {
@@ -188,8 +141,8 @@ describe("run coverage judgement planner", () => {
         createEmbedder,
         shareEmbedder: true,
       });
-    const first = createRunCoverageJudgementPlanner({ root, modelRoot: root, open, floor });
-    const second = createRunCoverageJudgementPlanner({ root, modelRoot: root, open, floor });
+    const first = createRunCoverageJudgementPlanner({ modelRoot: root, open, floor });
+    const second = createRunCoverageJudgementPlanner({ modelRoot: root, open, floor });
 
     await first.plan({ artifact, context });
     await second.plan({ artifact, context });
@@ -200,7 +153,7 @@ describe("run coverage judgement planner", () => {
   });
 
   it("sends candidates to a fake critic, applies its verdicts and stores them with the execution", async () => {
-    const root = await temporaryRoot();
+    const _root = await temporaryRoot();
     const stamp = "2026-10-01T10:00:00.000Z";
     const runContext = createContextSnapshot({
       id: "context-1",
@@ -291,7 +244,6 @@ describe("run coverage judgement planner", () => {
       store: new InMemoryRunStore(),
       now: () => stamp,
       coverageJudgement: createRunCoverageJudgementPlanner({
-        root,
         open: async () => ({ ok: true, embedder: fakeEmbedder() }),
         floor,
       }),

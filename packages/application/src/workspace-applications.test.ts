@@ -68,7 +68,7 @@ describe("workspace applications", () => {
 
     expect(rest).toEqual([]);
     expect(only).toMatchObject({ id: "default", status: "collecting", runs: [], briefs: [] });
-    await expect(stat(join(root, ".draft-loop", "history.sqlite"))).rejects.toThrow();
+    await expect(stat(join(root, ".draft-loop", "history.db"))).rejects.toThrow();
     expect(await readFile(configPath, "utf8")).toBe(before);
   });
 
@@ -308,41 +308,6 @@ describe("workspace applications", () => {
     await expect(
       service.renameApplication?.({ root, applicationId: "missing", name: "Name" }),
     ).rejects.toThrow(CliUserError);
-  });
-
-  it("deletes an empty application with its stored job, and refuses the default or one with runs", async () => {
-    const { root, service } = await workspace();
-    const empty = await service.createApplication({
-      root,
-      name: "Empty",
-      jobSource: { kind: "pasted-text", text: "Nothing yet.\n" },
-    });
-    const withRun = await service.createApplication({
-      root,
-      name: "With run",
-      jobSource: { kind: "pasted-text", text: "Build tools.\n" },
-    });
-    await service.start({ root, applicationId: withRun.id }, silent);
-    if (empty.jobSource.kind !== "pasted-text") throw new Error("unexpected source");
-    const storedJob = join(root, empty.jobSource.storedPath);
-
-    await service.deleteApplication?.({ root, applicationId: empty.id });
-
-    expect(await service.getApplication({ root, applicationId: empty.id })).toBeUndefined();
-    await expect(stat(storedJob)).rejects.toThrow();
-    await expect(service.deleteApplication?.({ root, applicationId: withRun.id })).rejects.toThrow(
-      /can only be archived/u,
-    );
-    await expect(service.deleteApplication?.({ root, applicationId: "default" })).rejects.toThrow(
-      /Archive it instead/u,
-    );
-    await expect(service.deleteApplication?.({ root, applicationId: empty.id })).rejects.toThrow(
-      CliUserError,
-    );
-    expect((await service.listApplications({ root })).map((item) => item.id)).toEqual([
-      "default",
-      withRun.id,
-    ]);
   });
 
   async function modelConfigurationOfRun(

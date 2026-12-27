@@ -5,7 +5,7 @@ import type {
   SourceSensitivityTier,
 } from "@draft-loop/domain/source-sensitivity";
 import { type JsonObject, type ModelRequest, ProviderAdapterError } from "@draft-loop/providers";
-import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
+import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
 import { describe, expect, it, vi } from "vitest";
 
 import { createCanonicalCandidateProfileDerivationService } from "./candidate-profile-derivation.js";
@@ -153,7 +153,7 @@ async function derive(
       },
     ),
     close: vi.fn(async () => undefined),
-  } as unknown as CandidateKnowledgeStoreHandle;
+  } as unknown as CandidateKnowledgeRunStore;
 
   const providerRequests: ProviderRequest[] = [];
   const extractionRequests: CanonicalCandidateProfileExtractionRequest[] = [];

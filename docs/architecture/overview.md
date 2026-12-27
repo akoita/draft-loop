@@ -222,8 +222,8 @@ flowchart TB
 | `artifacts`, `rendering` | Approved structured output and Markdown, DOCX and PDF rendering |
 | `providers` | Provider identity, SDK translation, data-policy enforcement and model calls |
 | `model-gateway` | The server's model routes: Claude on Vertex AI in the EU, the opt-in Claude API fallback, the critic's routes, the self-hosted `direct` routes, provider keys and the injection screener |
-| `storage` | Storage ports, the SQLite workspace store and the portable candidate knowledge base (CKB) |
-| `storage-postgres`, `storage-gcs` | The server's implementations of those ports on Postgres and Cloud Storage |
+| `storage` | Storage ports, the record types and rules every implementation shares, and the conformance suite |
+| `storage-postgres`, `storage-gcs` | The implementations of those ports on Postgres and Cloud Storage |
 | `run-queue` | The durable run, brief and profile queues on Postgres (pg-boss), with ids-only payloads |
 | `embeddings` | Local text-embedding and cross-encoder runtimes and their pinned model manifests |
 | `mail` | The transactional email port, its Brevo adapter and the sender settings |
@@ -241,25 +241,18 @@ on, are in the repository's `AGENTS.md`.
 ```mermaid
 flowchart LR
   app["Application contracts"] --> ports["Storage ports"]
-  ports --> local["Local driver<br/>tests and benches"]
   ports --> hosted["Hosted driver<br/>API and worker"]
-  local --> sqlite[("SQLite store, CKB<br/>and files")]
   hosted --> pg[("Postgres<br/>row-level security")]
   hosted --> blobs[("Cloud Storage<br/>tenant prefixes")]
 ```
 
-Application code names storage ports, never SQLite or Postgres. The local
-driver keeps a workspace in SQLite and files; the hosted driver runs the same
-code over Postgres and Cloud Storage without touching the filesystem. One
-conformance suite checks both.
+Application code names storage ports, never Postgres. The hosted driver runs it
+over Postgres and Cloud Storage without touching the filesystem. Tests and the
+offline benches run the same storage on an in-process Postgres.
 
 In the hosted service, every table carries `tenant_id` under forced row-level
 security, every stored object sits under its tenant's prefix, and each request
 is served from its caller's tenant.
-
-The local driver is being removed
-([#4268](https://github.com/akoita/draft-loop/issues/4268)): only tests and the
-offline benches still use it.
 
 Detail: [Storage and tenancy](storage-and-tenancy.md).
 
@@ -296,7 +289,7 @@ the [threat model](../security/threat-model.md) and
 | [The harness](harness.md) | What surrounds each model call: context, checks, limits, recovery, and where each part's code is |
 | [Hosted service](hosted-service.md) | The run queue, model routes, run limits, the `/v1` API from setup to export, organisations and plans, intake screening |
 | [Storage and tenancy](storage-and-tenancy.md) | Storage ports, local and hosted drivers, tenant isolation, blobs and run history |
-| [Candidate evidence](candidate-evidence.md) | Job briefs, writing policy, the portable CKB, career profiles and retrieval in runs |
+| [Candidate evidence](candidate-evidence.md) | Job briefs, writing policy, the knowledge base, career profiles and retrieval in runs |
 | [Drafting and review](drafting-and-review.md) | The evaluator–optimizer loop, grounding checks, critique, stopping decisions and rendering |
 | [The writing loop](writing-loop.md) | Optional, off by default: one writer over several turns, with checks that refuse a line and never edit it, and a recruiter's review |
 | [Memory model](memory.md) | Every kind of memory a run uses, who writes and reads it, and the rules they follow |
@@ -313,7 +306,6 @@ the [threat model](../security/threat-model.md) and
 - Runs send full source by default. The requirement-evidence map ranks
   evidence with a local embedding model and keywords, and picks the evidence
   a capped run adds ([requirement-evidence map](drafting-and-review.md#requirement-evidence-map)).
-  Its use by the writer and the critic, reranking and the opt-in vector and
-  hybrid retrieval modes stay off by default.
+  Its use by the writer and the critic and reranking stay off by default.
 - Rendering QA is bounded: OOXML cannot establish true office pagination or
   visual clipping, and the artifact model has no structured links or images.
