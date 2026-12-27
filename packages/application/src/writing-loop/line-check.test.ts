@@ -36,6 +36,23 @@ describe("line check", () => {
     expect(questions).toMatchObject([{ kind: "name", value: "Contoso" }]);
   });
 
+  it("takes a job's name and dates from the heading above the cited passage", () => {
+    const underHeading = createLineCheck([
+      { id: "h1", text: "### Northwind — Billing Lead — March 2021 to May 2022" },
+      { id: "p1", text: "Moved the invoices to the new system.", under: ["h1"] },
+      { id: "h2", text: "### Contoso — Analyst — June 2022 to present" },
+    ]);
+    const text = "Moved the invoices at Northwind to the new system from March 2021.";
+    expect(underHeading({ text, sources: ["p1"] })).toEqual({
+      refused: [],
+      questions: [],
+      headings: ["h1"],
+    });
+    const other = underHeading({ text: "Moved the invoices at Contoso.", sources: ["p1"] });
+    expect(other.headings).toEqual([]);
+    expect(other.questions).toMatchObject([{ kind: "name", value: "Contoso" }]);
+  });
+
   it("refuses a line that cites no passage", () => {
     expect(check({ text: "Led the migration.", sources: [] }).refused).toMatchObject([
       { kind: "no-source" },

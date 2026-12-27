@@ -55,7 +55,17 @@ export function printSizeNote(
 }
 
 /** Empty lines at the end of the last page worth a second look; fewer are a margin. */
-const roomWorthUsing = 8;
+export const roomWorthUsing = 8;
+
+/** A name put in the header's title, which no page shows; nothing when a line holds it. */
+export function unprintedTitleNote({ sections }: DraftArtifact): string | undefined {
+  const header = sections.find(({ kind }) => kind === "header");
+  if (header === undefined || !/^\p{Lu}\S*(?:\s+\S+)+$/u.test(header.title)) return undefined;
+  const title = header.title.toLocaleLowerCase();
+  return header.blocks.some(({ text }) => text.toLocaleLowerCase().includes(title))
+    ? undefined
+    : `The title of the header section, "${header.title}", does not print. If it is the candidate's name, title the section Header and make the name its first line.`;
+}
 
 /** What the empty end of the last page could hold; nothing when the CV has no room to spare. */
 export function freeRoomNote(
@@ -159,7 +169,8 @@ export function draftNotes({ artifact, context, frame, nameOf }: DraftNotesInput
         );
 
   const contact = missingContactNote(artifact, frame, context.candidateInstructions);
-  const details = contact === undefined ? [] : [contact];
+  const title = unprintedTitleNote(artifact);
+  const details = [title, contact].filter((note) => note !== undefined);
 
   const missing = outputConstraints.requiredSections
     .filter((section) => !hasRequiredArtifactSection(artifact, section))

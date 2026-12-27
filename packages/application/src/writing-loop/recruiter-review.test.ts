@@ -86,6 +86,19 @@ describe("the recruiter's points", () => {
     expect(finding?.message).toContain("Kept a parser tidy");
   });
 
+  it("asks nothing to give way while the last page has room", () => {
+    const roomy = (hasRoom: boolean) =>
+      reviewFindings(
+        { points: [point({ makeRoom: "L3" })] },
+        reviewedLines(artifact),
+        passages,
+        undefined,
+        hasRoom,
+      )[0]?.message;
+    expect(roomy(false)).toContain("To make room");
+    expect(roomy(true)).not.toContain("To make room");
+  });
+
   it("never shows a quote no passage holds, and does not block on it", () => {
     const [finding] = found(
       point({ kind: "wrong-fact", line: "L2", proof: "used by 900 analysts", blocking: true }),

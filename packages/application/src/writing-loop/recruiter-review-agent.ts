@@ -27,6 +27,7 @@ import {
 } from "../response-execution.js";
 import { reportCallEvidence } from "../run-call-evidence.js";
 import { criticOutputBudget } from "../run-model-profiles.js";
+import { roomWorthUsing } from "./draft-notes.js";
 import { type FirstReading, readAsStranger } from "./first-reading.js";
 import { printedPages } from "./printed-pages.js";
 import {
@@ -241,7 +242,14 @@ export function recruiterReviewCall(input: RecruiterReviewInput) {
   return {
     call,
     instructionsVersion: judgement.instructionsVersion,
-    findingsOf: (output: unknown) => reviewFindings(output, lines, passages, earlier?.memory),
+    findingsOf: (output: unknown) =>
+      reviewFindings(
+        output,
+        lines,
+        passages,
+        earlier?.memory,
+        print.linesToTake === 0 && print.linesFree >= roomWorthUsing,
+      ),
   };
 }
 

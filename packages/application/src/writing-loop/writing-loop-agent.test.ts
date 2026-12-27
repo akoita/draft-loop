@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createProviderApplicationPlanner } from "../application-plan-agent.js";
 import { measurePageFit } from "../author-page-fit.js";
 import { createRecordedAuthorAgent } from "../run-author-input.js";
-import { draftNotes, freeRoomNote, printSizeNote } from "./draft-notes.js";
+import { draftNotes, freeRoomNote, printSizeNote, unprintedTitleNote } from "./draft-notes.js";
 import { writingLoopEnabled, writingLoopSetting } from "./setting.js";
 
 // An invented career.
@@ -163,6 +163,30 @@ describe("the writing loop as the run's author", () => {
       passages: [{ id: "E1", text: evidence[0]?.text }],
       lines: [{ id: "a", sources: ["E1"] }],
     });
+  });
+
+  it("gives the reader the job's heading, and cites it for the dates it states", async () => {
+    const { author, requests } = agent([edits([line("a", "Migration en mars 2021.", ["E2"])])]);
+    const retrievedEvidence = [
+      passage("job", "### Northwind — Lead — March 2021 to May 2022", 0),
+      passage("work", "Led the billing migration.", 1),
+    ];
+    const { output } = await author.execute({ ...request(), retrievedEvidence });
+    expect(requests[1]?.input).toMatchObject({
+      passages: [{ id: "E1" }, { id: "E2", under: ["E1"] }],
+      lines: [{ id: "a", sources: ["E2", "E1"], questions: [] }],
+    });
+    expect(output.claims[0]?.evidence).toHaveLength(2);
+  });
+
+  it("says a name left in the header's title does not print", async () => {
+    const header = { id: "S1", title: "Ada Marsh", kind: "header" };
+    const { output } = await agent([
+      edits([line("a", "Cheffe de projet", ["E1"])], [header]),
+    ]).author.execute(request());
+    expect(unprintedTitleNote(output)).toContain('"Ada Marsh", does not print');
+    const named = { ...output.sections[0], title: "Header" } as (typeof output.sections)[number];
+    expect(unprintedTitleNote({ ...output, sections: [named] })).toBeUndefined();
   });
 
   it("reports a line it left out instead of rewriting it", async () => {
@@ -403,8 +427,10 @@ describe("the size a CV prints at", () => {
   };
 
   it("asks for cuts when two pages fit only in small print, and not otherwise", () => {
-    const notes = Array.from({ length: 90 }, (_, index) => {
-      const artifact = cvOf(index + 1);
+    // One page, both ends of the second page, every size around its full end, and well past it.
+    const sizes = [1, 31, 32, 34, 45, 55, 56, 59, 60, 61, 62, 63, 64, 65, 66, 90];
+    const notes = sizes.map((size) => {
+      const artifact = cvOf(size);
       const { pages, targetPages } = measurePageFit(artifact, "two-page");
       return {
         fits: pages <= targetPages,
