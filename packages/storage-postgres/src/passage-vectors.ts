@@ -1,3 +1,4 @@
+import { StorageValidationError } from "@draft-loop/storage/errors";
 import {
   type PassageVectorStore,
   passageVectorModelKey,
@@ -5,7 +6,19 @@ import {
   requirePassageVectors,
 } from "@draft-loop/storage/passage-vectors";
 import type { SqlSession } from "./sql-client.js";
-import { parseVector, vectorLiteral } from "./vector-index.js";
+
+/** pgvector's text form; each component prints and parses back as the same float32. */
+function vectorLiteral(vector: Float32Array): string {
+  return `[${Array.from(vector).join(",")}]`;
+}
+
+function parseVector(value: unknown, dimensions: number): Float32Array {
+  const components: unknown = typeof value === "string" ? JSON.parse(value) : undefined;
+  if (!Array.isArray(components) || components.length !== dimensions) {
+    throw new StorageValidationError("A stored passage vector has an invalid size");
+  }
+  return new Float32Array(components as number[]);
+}
 
 /** One tenant's passage vectors on Postgres; row-level security confines them. */
 export function createPassageVectorStore(client: SqlSession): PassageVectorStore {

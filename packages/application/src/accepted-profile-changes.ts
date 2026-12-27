@@ -9,7 +9,7 @@ import {
 } from "./candidate-profile-persistence.js";
 import { CliUserError } from "./cli-user-error.js";
 import { readWorkspace, validateConfiguredKnowledgeSelection } from "./local.js";
-import { storageFactory } from "./local-storage-factory.js";
+import { storageFactory } from "./storage-factory.js";
 
 /** One source version, by the ids a profile's evidence selection records it with. */
 export interface ProfileSourceReference {

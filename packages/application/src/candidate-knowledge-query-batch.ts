@@ -9,8 +9,6 @@ import {
   maximumCandidateKnowledgeRetrievalQueryLength,
 } from "@draft-loop/domain";
 import type { ingestBytes } from "@draft-loop/ingestion";
-import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
-import { StorageWriterLeaseError } from "@draft-loop/storage/writer-lease";
 import {
   type PreparedCandidateKnowledgeLexicalSelection,
   synchronizeCandidateKnowledgeLexicalSelection,
@@ -23,6 +21,8 @@ import type {
   QueryCandidateKnowledgeCommand,
   RebuildCandidateKnowledgeLexicalIndexesCommand,
 } from "./knowledge-base.js";
+import type { KnowledgeStoreOpener } from "./knowledge-store-opener.js";
+import { requireText, useKnowledgeStore } from "./use-knowledge-store.js";
 
 export function lexicalIndexFailure(): Error {
   return new Error("The candidate knowledge lexical index could not be synchronized.");
@@ -46,8 +46,8 @@ export interface CandidateKnowledgeBatchQuery {
 /**
  * Queries of one retrieval operation that share one synchronized and verified CKB selection.
  *
- * The first `query` snapshots the selection and synchronizes (or reuses) each lexical index under
- * the store writer lease, exactly as a standalone query does. Later queries only read. `verify`
+ * The first `query` snapshots the selection and synchronizes (or reuses) each lexical index,
+ * exactly as a standalone query does. Later queries only read. `verify`
  * re-snapshots the selection and fails when it changed since synchronization, so one operation
  * is checked once rather than once per query. A batch is single-operation: do not span several
  * operations with one batch, so selection drift stays bounded by the operation.
@@ -64,20 +64,9 @@ export interface CandidateKnowledgeQueryBatchDependencies {
   readonly createSnapshot: (
     command: CreateKnowledgeSelectionSnapshotCommand,
   ) => Promise<KnowledgeSelectionSnapshot>;
-  readonly open: (storeRoot: string) => Promise<CandidateKnowledgeStoreHandle>;
+  readonly open: KnowledgeStoreOpener;
   readonly ingestBytes: typeof ingestBytes;
   readonly now: () => string;
-  readonly requireText: (value: string, label: string) => string;
-  readonly requireStoreRoot: (value: string) => string;
-  readonly useHandle: <T>(
-    acquire: () => Promise<CandidateKnowledgeStoreHandle>,
-    operation: (handle: CandidateKnowledgeStoreHandle) => Promise<T>,
-  ) => Promise<T>;
-  readonly useWriterHandle: <T>(
-    operation: string,
-    acquire: () => Promise<CandidateKnowledgeStoreHandle>,
-    callback: (handle: CandidateKnowledgeStoreHandle) => Promise<T>,
-  ) => Promise<T>;
 }
 
 export interface CandidateKnowledgeLexicalQueryRuntime {
@@ -195,11 +184,8 @@ export function createCandidateKnowledgeLexicalQueryRuntime(
       throw lexicalIndexFailure();
     }
     const selections = command.selections.map((selection) => ({
-      storeRoot: dependencies.requireStoreRoot(selection.storeRoot),
-      knowledgeBaseId: dependencies.requireText(
-        selection.knowledgeBaseId,
-        "Candidate knowledge base id",
-      ),
+      storeRoot: requireText(selection.storeRoot, "Candidate knowledge store root"),
+      knowledgeBaseId: requireText(selection.knowledgeBaseId, "Candidate knowledge base id"),
     }));
     return {
       selections,
@@ -210,7 +196,6 @@ export function createCandidateKnowledgeLexicalQueryRuntime(
   };
 
   const mapSynchronizationFailure = (error: unknown): Error => {
-    if (error instanceof StorageWriterLeaseError) return error;
     if (
       error instanceof Error &&
       (error.message === lexicalIndexFailure().message ||
@@ -231,21 +216,18 @@ export function createCandidateKnowledgeLexicalQueryRuntime(
       const createdAt = command.createdAt ?? dependencies.now();
       const prepared: PreparedCandidateKnowledgeLexicalSelection[] = [];
       for (const selection of selectionCommand.selections) {
-        const indexed = await dependencies.useWriterHandle(
-          "ckb-lexical-rebuild",
-          () => dependencies.open(selection.storeRoot),
-          (handle) =>
-            synchronizeCandidateKnowledgeLexicalSelection({
-              handle,
-              selection,
-              snapshot,
-              scopeForEntry: lexicalScopeForEntry,
-              ingestBytes: dependencies.ingestBytes,
-              createdAt,
-              reuseCurrent,
-              indexFailure: lexicalIndexFailure,
-              selectionChangedFailure: lexicalSelectionChangedFailure,
-            }),
+        const indexed = await useKnowledgeStore(dependencies.open, selection.storeRoot, (handle) =>
+          synchronizeCandidateKnowledgeLexicalSelection({
+            handle,
+            selection,
+            snapshot,
+            scopeForEntry: lexicalScopeForEntry,
+            ingestBytes: dependencies.ingestBytes,
+            createdAt,
+            reuseCurrent,
+            indexFailure: lexicalIndexFailure,
+            selectionChangedFailure: lexicalSelectionChangedFailure,
+          }),
         );
         prepared.push(indexed);
       }
@@ -279,8 +261,9 @@ export function createCandidateKnowledgeLexicalQueryRuntime(
       readonly result: CandidateKnowledgeLexicalRetrievalResult;
     }> = [];
     for (const target of prepared) {
-      const result = await dependencies.useHandle(
-        () => dependencies.open(target.selection.storeRoot),
+      const result = await useKnowledgeStore(
+        dependencies.open,
+        target.selection.storeRoot,
         async (handle) => {
           if (handle.descriptor.id !== target.entry.storeId) {
             throw lexicalSelectionChangedFailure();
@@ -377,7 +360,6 @@ export function createCandidateKnowledgeLexicalQueryRuntime(
           const { prepared } = await synchronized;
           return await queryPrepared(prepared, query, limit);
         } catch (error) {
-          if (error instanceof StorageWriterLeaseError) throw error;
           if (
             error instanceof Error &&
             (error.message === lexicalRetrievalFailure().message ||

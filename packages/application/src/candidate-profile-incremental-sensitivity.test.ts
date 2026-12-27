@@ -8,7 +8,7 @@ import {
   createCandidateKnowledgeSelectionSnapshot,
 } from "@draft-loop/domain";
 import type { SourceSensitivityRule } from "@draft-loop/domain/source-sensitivity";
-import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
+import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildCanonicalCandidateProfile } from "./candidate-profile.js";
@@ -213,7 +213,7 @@ describe("derivation records and reuses sensitivity filtering", () => {
 
   beforeEach(async () => {
     directory = await mkdtemp(join(tmpdir(), "draft-loop-sensitivity-reuse-"));
-    storage = openTestHistory(join(directory, "workspace.sqlite"));
+    storage = openTestHistory(join(directory, "workspace.db"));
     await storage.saveWorkspace({
       id: "workspace-1",
       state: "collecting",
@@ -267,7 +267,7 @@ describe("derivation records and reuses sensitivity filtering", () => {
       bytes,
     })),
     close: vi.fn(async () => undefined),
-  } as unknown as CandidateKnowledgeStoreHandle;
+  } as unknown as CandidateKnowledgeRunStore;
   const persistence = () => createCanonicalCandidateProfilePersistenceService(storage);
 
   function derive(excludedSensitivityTiers?: ReadonlySet<"sensitive" | "never-share">) {

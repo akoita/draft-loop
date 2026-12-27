@@ -7,18 +7,6 @@
       "types": "./src/index.ts",
       "import": "./src/index.ts"
     },
-    "./knowledge-store": {
-      "types": "./src/knowledge-store.ts",
-      "import": "./src/knowledge-store.ts"
-    },
-    "./history-compaction": {
-      "types": "./src/history-compaction.ts",
-      "import": "./src/history-compaction.ts"
-    },
-    "./writer-lease": {
-      "types": "./src/writer-lease.ts",
-      "import": "./src/writer-lease.ts"
-    },
     "./evidence-retrieval-precision": {
       "types": "./src/evidence-retrieval-precision.ts",
       "import": "./src/evidence-retrieval-precision.ts"
@@ -30,10 +18,6 @@
     "./application-folder-store": {
       "types": "./src/application-folder-store.ts",
       "import": "./src/application-folder-store.ts"
-    },
-    "./sqlite-handle": {
-      "types": "./src/sqlite-handle.ts",
-      "import": "./src/sqlite-handle.ts"
     },
     "./blobs": {
       "types": "./src/filesystem-blob-storage.ts",
@@ -123,10 +107,6 @@
       "types": "./src/candidate-knowledge-lexical-ranking.ts",
       "import": "./src/candidate-knowledge-lexical-ranking.ts"
     },
-    "./knowledge-vector-rules": {
-      "types": "./src/knowledge-vector-rules.ts",
-      "import": "./src/knowledge-vector-rules.ts"
-    },
     "./conformance": {
       "types": "./src/conformance/index.ts",
       "import": "./src/conformance/index.ts"
@@ -202,10 +182,6 @@
     "./saved-application-material": {
       "types": "./src/saved-application-material.ts",
       "import": "./src/saved-application-material.ts"
-    },
-    "./chronology-evidence": {
-      "types": "./src/chronology-evidence.ts",
-      "import": "./src/chronology-evidence.ts"
     }
   },
   "files": [
@@ -216,10 +192,6 @@
   },
   "dependencies": {
     "@draft-loop/domain": "workspace:*",
-    "@draft-loop/schemas": "workspace:*",
-    "drizzle-orm": "0.45.4"
-  },
-  "optionalDependencies": {
-    "better-sqlite3": "13.2.0"
+    "@draft-loop/schemas": "workspace:*"
   }
 }

@@ -7,7 +7,6 @@ import { withPresetModelProfiles } from "./hosted-default-model-profiles.js";
 import type { ApplicationDriver } from "./index.js";
 import { type KnowledgeStoreOpener, withKnowledgeStoreOpener } from "./knowledge-store-opener.js";
 import { createLocalApplicationDriver, type LocalApplicationDriverOptions } from "./local.js";
-import { type StorageFactory, withStorageFactory } from "./local-storage-factory.js";
 import {
   assertRunExportable,
   hostedExportPath,
@@ -16,6 +15,7 @@ import {
 } from "./run-exports.js";
 import { releaseRunPause } from "./run-pause-release.js";
 import { assertReviewDecisionTarget, assertRunInWorkspace, readRunReview } from "./run-review.js";
+import { type StorageFactory, withStorageFactory } from "./storage-factory.js";
 import { noWorkspaceFiles, withWorkspaceFiles } from "./workspace-files.js";
 import { type WorkspaceSettingsPort, withWorkspaceSettings } from "./workspace-settings.js";
 

@@ -1,5 +1,4 @@
 import type { CandidateKnowledgeBaseStoragePort } from "@draft-loop/storage";
-import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
 import type { SourceSensitivityRuleStoragePort } from "@draft-loop/storage/source-sensitivity-rules";
 
 import { HostedKnowledgeIntakeError } from "./hosted-knowledge-intake.js";
@@ -52,9 +51,8 @@ export function createHostedSensitivityRules(
       records.getCandidateKnowledgeSourceSensitivityRules,
     appendCandidateKnowledgeSourceSensitivityRules:
       records.appendCandidateKnowledgeSourceSensitivityRules,
-    withWriterLease: <Result>(_operation: string, callback: () => Promise<Result>) => callback(),
     close: async () => undefined,
-  } as unknown as CandidateKnowledgeStoreHandle;
+  };
   const service = createSourceSensitivityService({
     open: async () => handle,
     ...(options.now === undefined ? {} : { now: options.now }),

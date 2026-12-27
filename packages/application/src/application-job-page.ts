@@ -3,7 +3,7 @@ import type { ApplicationJobPage } from "@draft-loop/schemas/application";
 
 import { CliUserError } from "./cli-user-error.js";
 import { readWorkspace } from "./local.js";
-import { storageFactory } from "./local-storage-factory.js";
+import { storageFactory } from "./storage-factory.js";
 import { type ApplicationJobSourceInput, persistJobSource } from "./workspace-applications.js";
 import { workspaceFiles } from "./workspace-files.js";
 

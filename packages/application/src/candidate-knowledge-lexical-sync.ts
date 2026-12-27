@@ -2,7 +2,7 @@ import type { CandidateKnowledgeRetrievalScopeInput } from "@draft-loop/domain";
 import type { ingestBytes } from "@draft-loop/ingestion";
 import type { CandidateKnowledgeLexicalIndexRecord } from "@draft-loop/storage";
 import { computeCandidateKnowledgeLexicalManifestChecksum } from "@draft-loop/storage";
-import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
+import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
 import { deriveCandidateKnowledgeLexicalChunks } from "./candidate-knowledge-source-chunks.js";
 import type {
   CreateKnowledgeSelectionSnapshotSelection,
@@ -23,7 +23,7 @@ export interface PreparedCandidateKnowledgeLexicalSelection {
 }
 
 export interface CandidateKnowledgeLexicalSelectionSyncRequest {
-  readonly handle: CandidateKnowledgeStoreHandle;
+  readonly handle: CandidateKnowledgeRunStore;
   readonly selection: CreateKnowledgeSelectionSnapshotSelection;
   readonly snapshot: KnowledgeSelectionSnapshot;
   readonly scopeForEntry: (entry: SnapshotEntry) => CandidateKnowledgeRetrievalScopeInput;

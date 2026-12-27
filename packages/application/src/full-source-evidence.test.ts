@@ -11,7 +11,7 @@ import type {
 import type { SourceSensitivityRule } from "@draft-loop/domain/source-sensitivity";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { candidateKnowledgeRuntimeRetrieval } from "./candidate-knowledge-retrieval.js";
-import { createTestKnowledge } from "./embedded-test-support.js";
+import { createTestKnowledge, openTestKnowledgeStore } from "./embedded-test-support.js";
 import {
   announceRunEvidence,
   decideFullSourceEvidence,
@@ -67,7 +67,7 @@ function contextWith(fixture: Fixture, contextWindowTokens?: number): ContextSna
 describe("full-source evidence", () => {
   const directories: string[] = [];
   const knowledge = createTestKnowledge();
-  const sensitivity = createSourceSensitivityService();
+  const sensitivity = createSourceSensitivityService({ open: openTestKnowledgeStore });
 
   afterEach(async () => {
     vi.restoreAllMocks();
@@ -288,7 +288,6 @@ describe("full-source evidence", () => {
       contextWith(fixture),
       undefined,
       "full-source",
-      undefined,
       2_500,
     );
     if (runtime === undefined) throw new Error("Expected candidate knowledge retrieval.");

@@ -1,9 +1,8 @@
 import { resolve } from "node:path";
 import { type ModelProfileEffort, modelProfileEfforts } from "@draft-loop/domain/model-profile";
 import type { RunListFields, RunListFieldsPort } from "@draft-loop/storage/run-list-fields";
-
-import { storageFactory } from "./local-storage-factory.js";
 import type { RunModelIdentity, RunModels } from "./run-models-read.js";
+import { storageFactory } from "./storage-factory.js";
 
 /** The runs whose list rows to read, in one workspace. */
 export interface RunListRowsCommand {
@@ -59,7 +58,6 @@ export async function readRunListRows(
 ): Promise<readonly RunListRow[] | undefined> {
   const root = resolve(command.root);
   const factory = storageFactory();
-  if (factory.hasHistory !== undefined && !(await factory.hasHistory(root))) return [];
   const storage = (await factory.open(root)) as Awaited<ReturnType<typeof factory.open>> &
     Partial<RunListFieldsPort>;
   try {

@@ -1021,7 +1021,7 @@ you decide. Nothing changes until you accept one, and no model is called.
 
 A workspace reads its career evidence from one or more **knowledge bases**, each
 a set of versioned sources
-([ADR 0007](../adr/0007-portable-candidate-knowledge-store.md)). Add and update
+([candidate evidence](../architecture/candidate-evidence.md#candidate-knowledge-base)). Add and update
 sources on the **Career evidence** page; see
 [career evidence sources](../features/career-evidence-sources.md).
 
@@ -1195,34 +1195,6 @@ server, the evaluation commands look for models in one per-user folder. Set
 
 The runtime supports Linux x64 and arm64, Windows x64 and arm64, and macOS on
 Apple silicon.
-
-### Retrieval mode
-
-The **retrieval mode** chooses how a workspace's knowledge is searched. It is
-a workspace setting, read when a run starts or resumes. No screen or command
-changes it, so a workspace uses `lexical`.
-
-| Mode                | Search                                                                                  |
-| ------------------- | --------------------------------------------------------------------------------------- |
-| `lexical` (default) | Keywords only                                                                           |
-| `semantic`          | By meaning, with the [local embedding model](#local-embedding-model) of the chosen tier |
-| `hybrid`            | Keyword and semantic results fused                                                      |
-
-In a run:
-
-- **Scope.** The mode applies only to the main job-requirement query. The
-  contact, chronology, priority, skills and required-section queries stay
-  lexical, and the byte and chunk limits are unchanged.
-- **Sensitivity.** Withheld chunks are removed from semantic and hybrid hits too.
-- **Visible fallback.** When the model is absent, corrupt or unsupported, the
-  runtime fails, or an index is stale, the run uses lexical retrieval. Its
-  preflight says so, for example
-  `Retrieval mode: semantic requested; using lexical (model-absent).` A
-  `run.retrieval-mode` event and `semantic-unavailable` traces record the
-  reason. A run that uses the mode records `semantic-used` traces with the
-  model identity.
-- **Vectors.** Missing vectors are built from the selected source versions when
-  a run starts, which takes a moment the first time.
 
 ## Requirement coverage
 

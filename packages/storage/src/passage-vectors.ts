@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
-
-import type { CandidateKnowledgeVectorEmbeddingIdentity } from "./knowledge-vector-index.js";
-import { validatedIdentity } from "./knowledge-vector-rules.js";
 import { StorageValidationError } from "./storage-errors.js";
+import {
+  type CandidateKnowledgeVectorEmbeddingIdentity,
+  validatedIdentity,
+} from "./text-embedding-identity.js";
 
 /**
  * The vectors of a workspace's evidence passages (#4130), so a run embeds a passage once and

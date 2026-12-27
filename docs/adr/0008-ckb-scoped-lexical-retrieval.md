@@ -1,6 +1,8 @@
 # ADR 0008: Keep active lexical indexes with each candidate knowledge store
 
-- Status: Accepted
+- Status: Accepted. Since 2026-12-27 its only implementation is the Postgres
+  index of [ADR 0011, D11](0011-client-server-version.md); the SQLite one was
+  removed
 - Date: 2026-08-30
 - Decision owners: Redakloop maintainers
 

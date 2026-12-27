@@ -121,8 +121,7 @@ async function readMany<Record>(
 
 /**
  * Runs and their child records on Postgres. Validation, checksums, audit events and row mapping
- * come from `@draft-loop/storage/history-records`, the same code SQLite runs, and lists keep
- * SQLite's order.
+ * come from `@draft-loop/storage/history-records`.
  */
 export function createRunHistory(client: SqlSession) {
   const getRunSnapshotById = (id: string) =>

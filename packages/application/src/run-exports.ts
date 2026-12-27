@@ -6,8 +6,8 @@ import { extensionForFormat, type OutputFormat } from "@draft-loop/rendering";
 import type { ExportRecord } from "@draft-loop/storage";
 
 import { readWorkspace } from "./local.js";
-import { storageFactory } from "./local-storage-factory.js";
 import { RunActionError } from "./run-action-error.js";
+import { storageFactory } from "./storage-factory.js";
 
 export interface RunExportsCommand {
   readonly root: string;

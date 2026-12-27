@@ -189,11 +189,11 @@ describe("canonical candidate profile persistence service", () => {
     }).toThrow(TypeError);
   });
 
-  it("matches the SQLite payload checksum and reloads through the application boundary", async () => {
+  it("matches the stored payload checksum and reloads through the application boundary", async () => {
     const directory = await mkdtemp(join(tmpdir(), "draft-loop-canonical-profile-application-"));
-    const filename = join(directory, "history.sqlite");
+    const filename = join(directory, "history.db");
     const workspace: WorkspaceRecord = {
-      id: "workspace-sqlite",
+      id: "workspace-stored",
       state: "collecting",
       createdAt,
       updatedAt: createdAt,

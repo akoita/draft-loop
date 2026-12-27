@@ -9,9 +9,9 @@ import {
 import type { AccomplishmentLedgerStore } from "@draft-loop/storage/accomplishment-ledgers";
 
 import { readWorkspace } from "./local.js";
-import { storageFactory } from "./local-storage-factory.js";
 import { cvSelectionEventType } from "./run-cv-selection.js";
 import type { RunRecordCommand } from "./run-record-read.js";
+import { storageFactory } from "./storage-factory.js";
 
 /*
  * The run's CV selection as Run details shows it (#3546): each selected or cut entry with what it
@@ -45,7 +45,6 @@ export async function readRunCvSelection(
   const root = resolve(command.root);
   const config = await readWorkspace(root);
   const factory = storageFactory();
-  if (factory.hasHistory !== undefined && !(await factory.hasHistory(root))) return undefined;
   const storage = await factory.open(root);
   try {
     const snapshot = await createStorageRunStore(storage).loadRun(command.runId);

@@ -141,7 +141,7 @@ describe("deriving a profile from a proposal with unpaired conflicts", () => {
 
   beforeEach(async () => {
     directory = await mkdtemp(join(tmpdir(), "draft-loop-profile-paired-"));
-    storage = openTestHistory(join(directory, "workspace.sqlite"));
+    storage = openTestHistory(join(directory, "workspace.db"));
   });
 
   afterEach(async () => {

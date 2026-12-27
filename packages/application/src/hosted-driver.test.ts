@@ -4,12 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { RunTransitionError } from "@draft-loop/orchestrator";
 import type { BlobStoragePort } from "@draft-loop/storage";
-import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
-import {
-  type CandidateKnowledgeRunStore,
-  candidateKnowledgeRunOperations,
-  runOnlyCandidateKnowledgeStore,
-} from "@draft-loop/storage/run-knowledge-store";
+import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createTestKnowledge,
@@ -18,7 +13,7 @@ import {
 } from "./embedded-test-support.js";
 import { createHostedApplicationDriver } from "./hosted-driver.js";
 import { type ApplicationService, createApplicationService } from "./index.js";
-import type { StorageFactory } from "./local-storage-factory.js";
+import type { StorageFactory } from "./storage-factory.js";
 import type { WorkspaceSettingName, WorkspaceSettingsPort } from "./workspace-settings.js";
 
 const silent = { write: () => undefined };
@@ -60,20 +55,13 @@ const memoryBlobs: BlobStoragePort = {
   delete: async ({ location }) => exportedDocuments.delete(location),
 };
 
-/** History kept away from the reference, as a database keeps it: one SQLite file per workspace. */
+/** History kept away from the reference, as a database keeps it: one history per workspace. */
 function scratchHistory(directory: string): StorageFactory {
   return {
     open: async (reference) =>
-      openTestHistory(join(directory, `${sha256(Buffer.from(reference))}.sqlite`)),
+      openTestHistory(join(directory, `${sha256(Buffer.from(reference))}.db`)),
     exportBlobs: memoryBlobs,
   };
-}
-
-function runOperationsOf(handle: CandidateKnowledgeStoreHandle): CandidateKnowledgeRunStore {
-  const operations = Object.fromEntries(
-    candidateKnowledgeRunOperations.map((name) => [name, handle[name].bind(handle)]),
-  );
-  return { descriptor: handle.descriptor, ...operations } as CandidateKnowledgeRunStore;
 }
 
 /** A synthetic knowledge base in a local store that the hosted opener serves by reference. */
@@ -132,9 +120,7 @@ async function begunRun(prepare?: (service: ApplicationService) => Promise<void>
       openKnowledgeStore: async (reference) => {
         opened.push(reference);
         if (reference !== storeReference) throw new Error(`unknown store ${reference}`);
-        return runOnlyCandidateKnowledgeStore(
-          runOperationsOf(await openTestKnowledgeStore(storeRoot)),
-        );
+        return await openTestKnowledgeStore(storeRoot);
       },
     }),
   );
@@ -646,7 +632,7 @@ describe("hosted application driver", () => {
     });
 
     await expect(
-      driver.queryEvidence({ root: workspace, query: "testing" }, silent),
-    ).rejects.toThrow("queryEvidence is not available in the hosted service yet.");
+      driver.requestAdjudicatedRevision?.({ root: workspace, runId: "run-1" } as never, silent),
+    ).rejects.toThrow("requestAdjudicatedRevision is not available in the hosted service yet.");
   });
 });

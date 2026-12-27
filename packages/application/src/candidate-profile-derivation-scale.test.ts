@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createCandidateKnowledgeSelectionSnapshot } from "@draft-loop/domain";
 import type { JsonObject } from "@draft-loop/providers";
-import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
+import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { createCanonicalCandidateProfileDerivationService } from "./candidate-profile-derivation.js";
@@ -168,10 +168,10 @@ describe("canonical candidate profile derivation at real scale", () => {
         bytes,
       }),
       close: async () => undefined,
-    } as unknown as CandidateKnowledgeStoreHandle;
+    } as unknown as CandidateKnowledgeRunStore;
 
     const directory = await mkdtemp(join(tmpdir(), "draft-loop-profile-scale-"));
-    const storage = openTestHistory(join(directory, "workspace.sqlite"));
+    const storage = openTestHistory(join(directory, "workspace.db"));
     let partCount = 0;
     try {
       await storage.saveWorkspace({

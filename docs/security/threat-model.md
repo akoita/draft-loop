@@ -95,7 +95,7 @@ only the security properties that the threats rely on.
 ### Canonical profiles
 
 - **Sensitive data.** Profile facts are sensitive candidate data, stored only in
-  workspace-local SQLite with checksums, lineage and immutable triggers. Audit
+  the workspace's history with checksums, lineage and immutable triggers. Audit
   events exclude values, messages, content, URLs and paths.
 - **Verified reads.** Derivation reads exact managed versions as fresh,
   verified byte copies. Paths and origins never cross that boundary.
@@ -111,29 +111,20 @@ only the security properties that the threats rely on.
   changed versions therefore fail closed for future use, while history stays
   auditable.
 
-### The portable CKB
+### The candidate knowledge base
 
-- **A plaintext local store.** It has logical identity, immutable versions and
-  opaque managed bytes.
-- **Intake limits.** Intake enforces supported types, extraction, stable-file
-  checks, a 20 MiB per-file limit, and bounded directory traversal.
-- **Sensitive and local.** Host paths, URL provenance and membership hashes are
-  not portable identity. Manifests, provider requests and diagnostics exclude
-  them, and labels and checksums too.
-- **Confirmed lifecycle actions.** Refresh, rebind, retirement, directory
-  reconciliation and deletion are explicit and guarded, and each needs
-  confirmation where it writes. Apply steps repeat their bounded scan and never
-  trust preview state.
-- **Ownership needs evidence.** File shape never proves ownership. Unknown,
-  unjournaled or mismatched entries are preserved, and recovery acts only on
-  verified, journalled records under a newer fencing generation.
-- **Selection.** Indexing reads a frozen readiness projection, never the
-  sensitive tables. A selection records only portable IDs and safe revisions,
-  combining CKBs needs explicit approval, and runs revalidate readiness before
+- **Versioned.** It has logical identity, immutable versions and stored bytes
+  that a run reads only when they match their checksum and size.
+- **Intake limits.** Intake enforces supported types, extraction and a 20 MiB
+  per-file limit.
+- **Excluded from providers.** Manifests, provider requests and diagnostics
+  carry no storage location, URL, label or checksum.
+- **Selection.** Indexing reads a readiness projection, never the source
+  tables. A selection records only opaque ids and safe revisions, combining
+  knowledge bases needs explicit approval, and runs revalidate readiness before
   each provider-capable step.
-- **Retrieval.** Runs retrieve only exact selected source versions. Contracts
-  are in [ADR 0007](../adr/0007-portable-candidate-knowledge-store.md) and
-  [ADR 0008](../adr/0008-ckb-scoped-lexical-retrieval.md).
+- **Retrieval.** Runs retrieve only exact selected source versions
+  ([ADR 0008](../adr/0008-ckb-scoped-lexical-retrieval.md)).
 
 ## Assets and trust boundaries
 
@@ -142,9 +133,6 @@ only the security properties that the threats rely on.
 | Selected files and approved pages → ingestion   | Career history, employer material, indirect instructions               | Explicit approval, type and size checks, extraction, source and evidence boundaries, bounded context, no autonomous tools                                                                              | Parsers and source text stay untrusted, and can carry prompt injection or edge cases                               |
 | Workspace → model provider                      | Candidate context, prompts, drafts, provider identity                  | `DataExposurePolicy`, explicit `--allow-provider-data` per command, bounded scope, visible provider, model and endpoint, budgets                                                                       | Provider retention and training are external                                                                       |
 | Workspace → approved URL                        | The URL, local network reachability, fetched bytes, provenance         | Explicit approval, HTTPS, literal and resolved-address checks, a connection pinned to the checked address, redirect, time, size and content limits, URL-free errors                                    | Tracking, malicious markup and sensitive query strings                                                             |
-| Approved directory → CKB intake                 | Files, paths, traversal reachability, total size                       | A real non-symlink root outside the store, canonical containment, bounded deterministic traversal, no child symlinks or special entries, complete preflight                                            | Same-user mutation races; counts reveal limited shape; later changes do not reconcile automatically                |
-| Local file or directory → portable CKB          | Plaintext bytes, identity, origins, labels, checksums, lifecycle state | Opaque managed copies, immutable versions, sensitive bindings, path-free results, confirmed add and retirement                                                                                         | Same-user processes and backups can read plaintext; reactivation is not built                                      |
-| CKB filesystem → inventory and journal          | Unknown entries, ownership evidence                                    | Count-only inventory; versioned integrity and staging identity; durable recovery claims under a newer fencing generation; no shape-based adoption                                                      | Unjournaled, legacy, mismatched and unknown entries stay unknown and are kept                                      |
 | Application → local model endpoint              | Candidate data, credentials, output                                    | Explicit adapter configuration, a structured provider boundary, a loopback policy for the `local` company                                                                                              | "Local" does not prove identity, same-machine operation or trustworthy retention                                   |
 | Application → installed user-session runtime    | Context, local files, the provider session, the process environment    | Empty temporary directory, tools, customizations, MCP and web disabled where supported, bounded IO, structured output, no OAuth extraction                                                             | Vendor runtime and subscription behaviour can change; output ceilings are not fully enforceable                    |
 | Workspace history and retrieval → local storage | Run metadata, evidence chunks, decisions, artifacts, derived indexes   | Workspace identifiers, checksums, immutable records, scoped lexical retrieval, safe-payload validation                                                                                                 | Host compromise, deletion bugs and isolation mistakes can expose or mix data                                       |
@@ -170,16 +158,16 @@ threat keeps its number.
 | T-006 | High / medium         | A generated link, image, HTML fragment or export fetches remote content or spoofs trusted content                                          | Controlled rendering and visible export approval; external submission is out of scope                                                                                                               | Sanitize links and images, disable active content, and test supported viewers                                     |
 | T-007 | Medium / high         | A provider, critic, malformed response or retry policy causes an unbounded loop or cost spike                                              | Round, cost, duration and attempt budgets; a per-call cost guard; bounded adapter retries; cancellation is non-retryable                                                                            | Keep deterministic timeout and restart tests                                                                      |
 | T-008 | High / medium         | Data stays readable after a user believes history or a copy was deleted                                                                    | Explicit local purge, backup operations, content-free diagnostics, documented retention limits                                                                                                      | Define coverage for FTS, exports, backups, temp files and CKB copies on every platform                            |
-| T-009 | High / medium         | Retrieval mixes workspaces, serves stale chunks, or keeps derived data after source deletion                                               | Workspace-scoped legacy queries; exact-version CKB indexes behind strict single-CKB scopes (migration 25); whole-projection invalidation on deletion; visible drift; content-free traces            | Prove lifecycle-triggered synchronization before vector or hybrid retrieval becomes a default                     |
+| T-009 | High / medium         | Retrieval mixes workspaces, serves stale chunks, or keeps derived data after source deletion                                               | Exact-version indexes behind strict single-CKB scopes; index removal with the source; visible drift; content-free traces            | Keep the tenant and scope isolation tests                     |
 | T-010 | High / medium         | A configured "local" endpoint is remote, malicious or impersonated                                                                         | Explicit endpoint policy; literal loopback host checks for the `local` company                                                                                                                      | Show and approve the exact endpoint identity; define authentication and certificate expectations                  |
 | T-011 | High / medium         | A dependency, build workflow, installer or update path runs with local access                                                              | Pinned dependencies, lockfile review, secret and license scans, checksums, platform builds, SBOM; the desktop client's release check never downloads                                                | Add signed installers, provenance, verified update and rollback, and release-key procedures                       |
 | T-012 | High / medium         | A subscription runtime loads tools, repository instructions, plugins or account settings beyond the request                                | Empty temporary directory, disabled tools, customizations, MCP and web, bounded output, rejected tool events, no OAuth copy                                                                         | Keep experimental until vendor terms, retention and enforceable budgets are tested                                |
-| T-013 | High / medium         | Plaintext managed bytes or a copied CKB remain after the original or workspace is deleted                                                  | Opaque names; identity separate from paths; a six-class retention policy; destination-approved export and restore exclude machine-local state                                                       | Same-user access remains; exported and restored copies need their own deletion; derived-data cleanup is not built |
+| T-013 | Retired | Plaintext managed bytes or a copied CKB remain after the original or workspace is deleted | Retired with the local knowledge store on 2026-12-27. | See the server threat model |
 | T-014 | High / medium         | A label or checksum leaks information, a duplicate is treated as identity, or a config-like file becomes an instruction                    | Content-free projections omit labels and checksums; duplicate signals are read-only and per CKB; every candidate file is inert data                                                                 | Keep the screens and diagnostics separate; adversarial filename tests                                             |
-| T-015 | High / medium         | A selected file changes during validation, copying, rebind or move                                                                         | Regular-file, type and size checks, stable capture, immutable copy, checksum and size verification, exact latest-version match, a guarded handle                                                    | Same-user races cannot be eliminated; keep boundary tests                                                         |
-| T-016 | Medium / high         | A crash or concurrent writer leaves an unreferenced blob, or metadata without verified bytes                                               | File first and database second, no-replace targets, managed markers, versioned write records, durable recovery claims, fenced lease takeover, deterministic retry                                   | Legacy, unjournaled and unknown residue needs a separate visible decision                                         |
-| T-017 | Medium / medium       | Inventory leaks entry identity, or is mistaken for cleanup authority                                                                       | Bounded counts only; no names, IDs, paths, checksums, content, unknown-byte reads, recursion, symlink following, mutation or provider exposure                                                      | Counts still reveal limited shape; scan limits can leave it incomplete                                            |
-| T-018 | Medium / medium       | A journal entry, matching bytes or a staging-shaped name is mistaken for ownership                                                         | Recovery and retention need versioned ownership evidence; expiry plans and confirmed deletion act only on verified committed versions                                                               | Keep exact-plan confirmation, under-lease revalidation and interruption recovery at every destructive boundary    |
+| T-015 | Retired | A selected file changes during validation, copying, rebind or move | Retired with the local knowledge store on 2026-12-27. | See the server threat model |
+| T-016 | Retired | A crash or concurrent writer leaves an unreferenced blob, or metadata without verified bytes | Retired with the local knowledge store on 2026-12-27. | See the server threat model |
+| T-017 | Retired | Inventory leaks entry identity, or is mistaken for cleanup authority | Retired with the local knowledge store on 2026-12-27. | See the server threat model |
+| T-018 | Retired | A journal entry, matching bytes or a staging-shaped name is mistaken for ownership | Retired with the local knowledge store on 2026-12-27. | See the server threat model |
 | T-019 | High / medium         | A retired or ineligible source stays selectable, or retirement is presented as deletion                                                    | Immutable retirement and a path-free readiness projection block ineligible state; deletion invalidates derived rows; confirmed deletion is limited to archived non-default CKBs                     | Reactivation is future work; same-user races remain                                                               |
 | T-020 | High / medium         | Directory traversal follows a symlink, escapes its root, opens special or hidden files, exceeds limits, or writes after a failed preflight | Real non-symlink root, canonical containment, deterministic limits, skipped unsafe entries, complete preflight, guarded rebind and move                                                             | Same-user races remain; automatic reconciliation and deletion are deferred                                        |
 | T-021 | High / medium         | A run combines an unapproved CKB, records ambiguous scope, accepts a replaced store, continues after drift, or leaks a store root          | Bindings pin logical identities; runs record path-free snapshots; provider-capable steps revalidate; retrieval binds to exact versions with content-free traces                                     | Cross-store validation is not atomic; same-user writes can race the final check                                   |
@@ -300,14 +288,6 @@ These risks remain open now:
   verification, and accurate disclosure to users.
 - **URL fetching** needs continuing SSRF, redirect, DNS, parser and egress review
   whenever sources or formats expand.
-- **Retrieval.** Deletion, rebuild, provenance and workspace isolation need
-  integrated proof before vector or hybrid retrieval becomes a default.
-- **Deferred CKB work.** Automatic move inference, automatic retirement,
-  cross-store writer coordination, background refresh, and cleanup or secure
-  erasure beyond verified CKB-owned data.
-- **Local storage policy.** Plaintext permissions, copied stores, missing or
-  corrupt blobs, writer coordination, cleanup approval, migration rollback and
-  backup destinations need explicit policy and platform evidence.
 - **Releases.** Signed desktop client updates, installer permissions and
   release-key response need a deployment review.
 
@@ -318,5 +298,6 @@ Related pages:
 
 - [Privacy and evaluation](privacy-and-evaluation.md): retention, redaction,
   logging and evaluation
-- [ADR 0007](../adr/0007-portable-candidate-knowledge-store.md): the CKB contract
+- [Candidate evidence](../architecture/candidate-evidence.md#candidate-knowledge-base):
+  the knowledge base contract
 - [Architecture overview](../architecture/overview.md): system boundaries

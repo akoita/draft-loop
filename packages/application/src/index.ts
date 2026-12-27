@@ -54,7 +54,6 @@ import { CliUserError } from "./cli-user-error.js";
 import type { RunCriticFallback } from "./critic-fallback.js";
 import type { EvidenceModePreview, EvidenceModePreviewCommand } from "./evidence-mode-preview.js";
 import type { ExportPreview, ExportPreviewCommand } from "./export-preview.js";
-import type { CompactHistoryCommand, CompactHistoryResult } from "./history-compaction.js";
 import type { EstimateLocalCanonicalProfileDerivationCommand } from "./local-profile-derivation.js";
 import type { ChoosableModelProfileEffort } from "./model-profile-efforts.js";
 import type {
@@ -84,7 +83,6 @@ import type {
   ApplicationView,
   ArchiveApplicationCommand,
   CreateApplicationCommand,
-  DeleteApplicationCommand,
   GetApplicationCommand,
   ListApplicationsCommand,
   RenameApplicationCommand,
@@ -620,14 +618,6 @@ export interface ApplicationDriver {
   ) => Promise<CanonicalCandidateProfileVersionRecord>;
   readonly export: (command: ExportCommand, io?: ApplicationIo) => Promise<string>;
   readonly latestExportPath: (command: LatestExportPathCommand) => Promise<string | null>;
-  readonly queryEvidence: (
-    command: QueryEvidenceCommand,
-    io?: ApplicationIo,
-  ) => Promise<readonly ScoredEvidenceChunk[]>;
-  readonly inspectEvidenceRetrieval: (
-    command: QueryEvidenceCommand,
-    io?: ApplicationIo,
-  ) => Promise<EvidenceRetrievalInspection>;
   readonly recordReviewDecision: (command: RecordReviewDecisionCommand) => Promise<void>;
   /**
    * What independence a run recorded when it was configured.
@@ -750,7 +740,6 @@ export interface ApplicationDriver {
   /** Renames an application, including the default one, and records the name as chosen. */
   readonly renameApplication?: (command: RenameApplicationCommand) => Promise<ApplicationView>;
   /** Deletes a created application that holds no run, brief or export. */
-  readonly deleteApplication?: (command: DeleteApplicationCommand) => Promise<void>;
   /** Folders that group applications on Home; one level, one folder per application. */
   readonly listApplicationFolders?: (
     command: ListApplicationFoldersCommand,
@@ -780,7 +769,6 @@ export interface ApplicationDriver {
     command: ChooseApplicationRunCommand,
   ) => Promise<ApplicationView>;
   /** Shrinks the workspace's run history behind a verified backup; see `compactWorkspaceHistory`. */
-  readonly compactHistory?: (command: CompactHistoryCommand) => Promise<CompactHistoryResult>;
 }
 
 export interface ApplicationService extends ApplicationDriver {
@@ -918,13 +906,6 @@ export function createApplicationService(driver: ApplicationDriver): Application
       driver.export({ ...command, root: requireRoot(command.root) }, normalizeIo(io)),
     latestExportPath: async (command) =>
       driver.latestExportPath({ ...command, root: requireRoot(command.root) }),
-    queryEvidence: async (command, io) =>
-      driver.queryEvidence({ ...command, root: requireRoot(command.root) }, normalizeIo(io)),
-    inspectEvidenceRetrieval: async (command, io) =>
-      driver.inspectEvidenceRetrieval(
-        { ...command, root: requireRoot(command.root) },
-        normalizeIo(io),
-      ),
     recordReviewDecision: async (command) =>
       driver.recordReviewDecision({ ...command, root: requireRoot(command.root) }),
     readIndependentReview: async (command) =>
@@ -1046,11 +1027,6 @@ export function createApplicationService(driver: ApplicationDriver): Application
         ...command,
         root: requireRoot(command.root),
       }),
-    deleteApplication: async (command) =>
-      requireApplicationApi(driver.deleteApplication)({
-        ...command,
-        root: requireRoot(command.root),
-      }),
     listApplicationFolders: async (command) =>
       requireApplicationApi(driver.listApplicationFolders)({
         ...command,
@@ -1091,8 +1067,6 @@ export function createApplicationService(driver: ApplicationDriver): Application
         ...command,
         root: requireRoot(command.root),
       }),
-    compactHistory: async (command) =>
-      requireApplicationApi(driver.compactHistory)({ ...command, root: requireRoot(command.root) }),
   };
   return Object.freeze(service);
 }
@@ -1140,7 +1114,6 @@ export {
 } from "./export-preview.js";
 export { ExportRenderingQaError, failedRenderingQaChecks } from "./export-qa.js";
 export { environmentCredentialResolver } from "./glm-provider-routing.js";
-export * from "./history-compaction.js";
 export {
   createHostedApplicationDriver,
   type HostedApplicationDriverOptions,
@@ -1152,13 +1125,12 @@ export * from "./hosted-sensitivity-rules.js";
 export * from "./job-description-file.js";
 export * from "./knowledge-base.js";
 export type { KnowledgeStoreOpener } from "./knowledge-store-opener.js";
-export * from "./legacy-evidence-migration.js";
+
 export { RunHistoryNotReadyError } from "./lifecycle-decision.js";
 export * from "./local.js";
 export * from "./local-endpoint.js";
 export type { AnthropicRouteFactory } from "./local-provider-adapter.js";
 export { JobRequirementUserError, localJobRequirements } from "./local-requirements.js";
-export type { StorageFactory } from "./local-storage-factory.js";
 export * from "./opportunity-brief.js";
 export * from "./opportunity-extraction.js";
 export * from "./opportunity-intake.js";
@@ -1184,6 +1156,7 @@ export type {
   RunCvSelectionDetails,
   RunCvSelectionDetailsItem,
 } from "./run-cv-selection-read.js";
+export * from "./run-embedder.js";
 export {
   parseRunEvidenceModePayload,
   type RunEvidenceMode,
@@ -1259,14 +1232,13 @@ export {
 } from "./run-review.js";
 export { type RunStepRoute, runStepRoutes } from "./run-routes.js";
 export { runUsage, summarizeUsage, type UsageLine, type UsageSummary } from "./run-usage.js";
-export * from "./semantic-candidate-knowledge-retrieval.js";
 export * from "./semantic-coverage-candidates.js";
 export * from "./sensitive-knowledge-consent.js";
 export * from "./source-sensitivity-service.js";
+export type { StorageFactory } from "./storage-factory.js";
 export { unprofiledModelPricing } from "./unprofiled-model-pricing.js";
 export * from "./user-data-root.js";
 export * from "./workspace-applications.js";
 export * from "./workspace-evidence-mode.js";
 export * from "./workspace-model-profile-selection.js";
-export * from "./workspace-retrieval-mode.js";
 export { maximumWritingPolicyBytes } from "./writing-policy-file.js";

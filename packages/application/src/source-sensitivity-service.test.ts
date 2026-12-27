@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CliUserError } from "./cli-user-error.js";
-import { createTestKnowledge } from "./embedded-test-support.js";
+import { createTestKnowledge, openTestKnowledgeStore } from "./embedded-test-support.js";
 import { createSourceSensitivityService } from "./source-sensitivity-service.js";
 
 const markdown = [
@@ -30,6 +30,7 @@ describe("source sensitivity service", () => {
   const knowledge = createTestKnowledge();
   let tick = 0;
   const service = createSourceSensitivityService({
+    open: openTestKnowledgeStore,
     now: () => new Date(Date.UTC(2030, 0, 1, 0, 0, tick++)).toISOString(),
   });
 

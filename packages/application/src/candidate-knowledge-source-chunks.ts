@@ -9,7 +9,7 @@ import {
   maximumCandidateKnowledgeRetrievalIndexedChunkCount,
 } from "@draft-loop/domain";
 import { ingestBytes as defaultIngestBytes } from "@draft-loop/ingestion";
-import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
+import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
 
 /** Stable digest used by the pinned-source lexical projection. */
 export function lexicalDigest(parts: readonly (string | number)[]): string {
@@ -18,7 +18,7 @@ export function lexicalDigest(parts: readonly (string | number)[]): string {
 
 /** Re-derive lexical chunks only from the exact managed versions in a pinned entry. */
 export async function deriveCandidateKnowledgeLexicalChunks(
-  handle: CandidateKnowledgeStoreHandle,
+  handle: CandidateKnowledgeRunStore,
   entry: CandidateKnowledgeSelectionSnapshotEntry,
   ingest: typeof defaultIngestBytes = defaultIngestBytes,
   failureFactory: () => Error = () =>

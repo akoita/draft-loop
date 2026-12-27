@@ -1,7 +1,7 @@
 import type { TextEmbedder } from "@draft-loop/embeddings";
 import { type PassageVectorStore, passageTextHash } from "@draft-loop/storage/passage-vectors";
 
-import { embeddingStorageIdentity } from "./semantic-candidate-knowledge-retrieval.js";
+import { embeddingStorageIdentity } from "./run-embedder.js";
 
 /** Where a run keeps the vectors of its passages. */
 export interface RunPassageVectors {

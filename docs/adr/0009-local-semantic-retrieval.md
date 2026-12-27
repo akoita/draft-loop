@@ -1,6 +1,9 @@
 # ADR 0009: Add local semantic retrieval with Granite Embedding R2
 
-- Status: Accepted
+- Status: Partly superseded. The semantic and hybrid retrieval modes were removed
+  on 2026-12-27, because nothing could turn them on. The local embedding model
+  remains and ranks the
+  [requirement-evidence map](../architecture/drafting-and-review.md#requirement-evidence-map)
 - Date: 2026-10-06
 - Decision owners: Redakloop maintainers
 

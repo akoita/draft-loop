@@ -32,8 +32,6 @@ import type {
   CandidateKnowledgeLexicalIndexInspection,
   CandidateKnowledgeLexicalIndexRebuildInput,
   CandidateKnowledgeLexicalIndexRecord,
-  CandidateKnowledgeLexicalIndexUpsertInput,
-  CandidateKnowledgeLexicalSourceVersionDeletionInput,
   CandidateKnowledgeRetrievalTraceListOptions,
 } from "./ports/retrieval.js";
 import { StorageValidationError } from "./storage-errors.js";
@@ -50,13 +48,6 @@ export const candidateKnowledgeLexicalIndexRebuildKeys = new Set([
   "index",
   "chunks",
   "createdAt",
-]);
-export const candidateKnowledgeLexicalIndexUpsertKeys = new Set(["scope", "index", "chunks"]);
-export const candidateKnowledgeLexicalSourceVersionDeletionKeys = new Set([
-  "storeId",
-  "knowledgeBaseId",
-  "sourceId",
-  "versionId",
 ]);
 export const maximumCandidateKnowledgeLexicalIndexChunkCount = 100_000;
 export const maximumCandidateKnowledgeRetrievalTraceListCount = 1_024;
@@ -334,38 +325,6 @@ export function prepareLexicalIndexRebuild(
     );
   }
   return { ...prepared, chunks, createdAt };
-}
-
-/** Validates an upsert of chunks into the current index of the same scope. */
-export function prepareLexicalIndexUpsert(
-  input: CandidateKnowledgeLexicalIndexUpsertInput,
-): PreparedLexicalIndexWrite {
-  const record = requireStrictStorageObject(
-    input,
-    candidateKnowledgeLexicalIndexUpsertKeys,
-    "candidate knowledge lexical index upsert",
-  );
-  const prepared = prepareLexicalIndexWrite(record);
-  return {
-    ...prepared,
-    chunks: validatedCandidateKnowledgeLexicalChunks(record.chunks, prepared.scope),
-  };
-}
-
-/** Validates the source version whose deletion clears its knowledge base's index. */
-export function lexicalSourceVersionDeletion(
-  input: CandidateKnowledgeLexicalSourceVersionDeletionInput,
-): CandidateKnowledgeRetrievalSourceVersionReference {
-  const record = requireStrictStorageObject(
-    input,
-    candidateKnowledgeLexicalSourceVersionDeletionKeys,
-    "candidate knowledge lexical source-version deletion",
-  );
-  const parsed = candidateKnowledgeRetrievalSourceVersionReferenceSchema.safeParse(record);
-  if (!parsed.success) {
-    throw new StorageValidationError("Candidate knowledge lexical source-version is invalid");
-  }
-  return parsed.data as CandidateKnowledgeRetrievalSourceVersionReference;
 }
 
 /** Maps a stored index row; the chunk count comes from the implementation's own query. */

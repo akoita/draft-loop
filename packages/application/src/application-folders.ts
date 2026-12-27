@@ -6,7 +6,7 @@
 import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { StorageConflictError, StorageValidationError } from "@draft-loop/storage/errors";
-import { type ApplicationHistory, historyExists, openHistory } from "./application-history.js";
+import { type ApplicationHistory, openHistory } from "./application-history.js";
 import { CliUserError } from "./cli-user-error.js";
 import type {
   ApplicationView,
@@ -133,10 +133,7 @@ export function createApplicationFolderService(
     return folder;
   };
   return {
-    listFolders: async ({ root }) => {
-      if (!(await historyExists(resolve(root)))) return [];
-      return withHistory(root, describe);
-    },
+    listFolders: async ({ root }) => withHistory(root, describe),
     createFolder: async ({ root, name }) =>
       withHistory(root, async (storage, workspaceId) => {
         const folder = await storage.applications.createFolder({

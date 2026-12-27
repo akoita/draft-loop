@@ -5,8 +5,8 @@ import type { WorkspaceSettingsPort } from "@draft-loop/storage";
 import { CliUserError } from "./cli-user-error.js";
 import { defaultWritingPolicyContent } from "./default-writing-policy.js";
 import type { ApplicationService } from "./index.js";
-import { type StorageFactory, storageFactory } from "./local-storage-factory.js";
 import { type ReviewSignals, readReviewSignals } from "./review-signals.js";
+import { type StorageFactory, storageFactory } from "./storage-factory.js";
 import { workspaceSettings } from "./workspace-settings.js";
 
 /**
@@ -216,7 +216,7 @@ async function readDismissed(settings: WorkspaceSettingsPort, root: string): Pro
 }
 
 export interface PreferenceSuggestionsOptions {
-  /** The workspace histories; the local SQLite files when unset. */
+  /** The workspace histories; the process default when unset. */
   readonly storage?: StorageFactory;
   /** The workspace settings; the local `.draft-loop` files when unset. */
   readonly settings?: WorkspaceSettingsPort;

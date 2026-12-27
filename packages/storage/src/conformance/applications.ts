@@ -322,55 +322,6 @@ export const applicationsContracts: readonly StorageContract<ApplicationsStorage
           createdAt,
         ),
       ).rejects.toBeInstanceOf(StorageValidationError);
-
-      // Deleting an empty application removes its pair with it.
-      await applications.setModelProfiles(workspaceId, "app-a", frontier, createdAt);
-      await applications.deleteApplication(workspaceId, "app-a");
-      expect(await applications.getModelProfiles(workspaceId, "app-a")).toBeUndefined();
-    },
-  },
-  {
-    name: "applications: deletes an empty application and refuses one that holds runs or briefs",
-    check: async (storage) => {
-      await seedWorkspace(storage);
-      const { applications } = storage;
-      for (const id of ["app-empty", "app-run", "app-brief"]) {
-        await applications.insertApplication({ workspaceId, id, name: id, jobSource, createdAt });
-      }
-      await applications.setArchived(workspaceId, "app-empty", createdAt);
-      await applications.bindRun({
-        workspaceId,
-        applicationId: "app-run",
-        runId: "run-1",
-        createdAt,
-      });
-      await applications.bindBrief({
-        workspaceId,
-        applicationId: "app-brief",
-        briefId: "brief-1",
-        createdAt,
-      });
-
-      await applications.deleteApplication(workspaceId, "app-empty");
-      expect(await applications.getApplication(workspaceId, "app-empty")).toBeUndefined();
-      expect(await applications.listArchived(workspaceId)).toEqual(new Map());
-
-      await expect(applications.deleteApplication(workspaceId, "app-run")).rejects.toBeInstanceOf(
-        StorageConflictError,
-      );
-      await expect(applications.deleteApplication(workspaceId, "app-brief")).rejects.toBeInstanceOf(
-        StorageConflictError,
-      );
-      await expect(applications.deleteApplication(workspaceId, "default")).rejects.toBeInstanceOf(
-        StorageValidationError,
-      );
-      await expect(applications.deleteApplication(workspaceId, "app-empty")).rejects.toBeInstanceOf(
-        StorageValidationError,
-      );
-      expect((await applications.listApplications(workspaceId)).map((item) => item.id)).toEqual([
-        "app-brief",
-        "app-run",
-      ]);
     },
   },
   {

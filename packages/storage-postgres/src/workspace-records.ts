@@ -68,7 +68,7 @@ function artifactVersionFromRow(row: SqlRow): ArtifactVersionRecord {
 
 /**
  * Workspaces and the immutable records every run points at. Each write appends its audit event in
- * the same transaction, with the same event ids and payloads as the SQLite implementation.
+ * the same transaction.
  */
 export function createWorkspaceRecords(client: SqlSession) {
   return {

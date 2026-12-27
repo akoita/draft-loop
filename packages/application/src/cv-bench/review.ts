@@ -11,12 +11,8 @@ import {
   createTestKnowledge,
   openTestHistory,
 } from "../embedded-test-support.js";
-import {
-  type StorageFactory,
-  storageFactory,
-  withStorageFactory,
-} from "../local-storage-factory.js";
 import { cvSelectionSetting } from "../run-cv-selection.js";
+import { type StorageFactory, storageFactory, withStorageFactory } from "../storage-factory.js";
 import { writingLoopSetting } from "../writing-loop/setting.js";
 import { type BenchCase, type BenchJob, benchEvidence, benchJobPost } from "./case.js";
 import { extractionAnswer } from "./extraction-answers.js";

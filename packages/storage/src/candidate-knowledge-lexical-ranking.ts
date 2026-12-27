@@ -1,8 +1,6 @@
 /**
  * BM25 ranking that reproduces SQLite FTS5's `bm25()` for a store that keeps chunk tokens
- * itself (ADR 0011, D11). FTS5 is the reference: the local store ranks with it, and a hosted
- * store ranks the same chunks in the same order with the same scores when it tokenizes text
- * with `lexicalTokens` and passes the same table-wide statistics.
+ * itself (ADR 0011, D11): it tokenizes text with `lexicalTokens` and passes table-wide statistics.
  */
 
 /** FTS5's default `bm25()` parameters. */
@@ -84,7 +82,7 @@ export function lexicalBm25Rank(
   return -1.0 * score;
 }
 
-/** Byte order of UTF-8 strings, as SQLite's BINARY collation compares them. */
+/** Byte order of UTF-8 strings. */
 export function compareBinary(left: string, right: string): number {
   return Buffer.compare(Buffer.from(left, "utf8"), Buffer.from(right, "utf8"));
 }

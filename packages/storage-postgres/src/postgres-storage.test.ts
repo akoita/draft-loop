@@ -3,7 +3,6 @@ import { auditEventChecksum } from "@draft-loop/storage/audit-trail";
 import {
   describeApplicationsConformance,
   describeCandidateKnowledgeRetrievalConformance,
-  describeCandidateKnowledgeVectorConformance,
   describeHistoryRecordsConformance,
   describeWorkspaceSettingsConformance,
 } from "@draft-loop/storage/conformance";
@@ -23,11 +22,9 @@ const connectionString = process.env.DRAFT_LOOP_TEST_POSTGRES_URL;
 describe.runIf(connectionString !== undefined)("Postgres storage", () => {
   const url = connectionString ?? "";
 
-  // Every history and versioned-record group, as SQLite runs them.
   describeHistoryRecordsConformance("Postgres", () => openIsolated(url));
   describeApplicationsConformance("Postgres", () => openIsolated(url));
   describeCandidateKnowledgeRetrievalConformance("Postgres", () => openIsolated(url));
-  describeCandidateKnowledgeVectorConformance("Postgres", () => openIsolated(url));
   describeWorkspaceSettingsConformance("Postgres", async () => {
     const { storage, close } = await openIsolated(url);
     return {

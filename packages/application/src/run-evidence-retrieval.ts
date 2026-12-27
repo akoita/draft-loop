@@ -2,7 +2,6 @@ import type { ContextSnapshot } from "@draft-loop/domain";
 import type {
   CandidateKnowledgeLexicalStoragePort,
   CanonicalCandidateProfileStoragePort,
-  SemanticRetrievalTraceAccessPort,
 } from "@draft-loop/storage";
 import type { PassageVectorStore } from "@draft-loop/storage/passage-vectors";
 import { createPinnedCandidateKnowledgeSourceReferenceChunkLoader } from "./candidate-experience-body-evidence.js";
@@ -16,23 +15,15 @@ import {
 } from "./candidate-knowledge-sensitivity-exclusion.js";
 import { CliUserError } from "./cli-user-error.js";
 import { withRequirementPickedEvidence } from "./requirement-picked-evidence.js";
+import type { RunEmbedderOptions } from "./run-embedder.js";
 import { withFactUsageExclusions } from "./run-fact-usage-exclusions.js";
 import { type RunFactUsageStorage, runFactUsage } from "./run-fact-usage-snapshot.js";
-import {
-  loadPinnedProfile,
-  runCandidateProfileUnavailableMessage,
-  withPinnedProfileFacts,
-} from "./run-profile-fact-retrieval.js";
+import { loadPinnedProfile, withPinnedProfileFacts } from "./run-profile-fact-retrieval.js";
 import {
   enabledRequirementEvidenceMapUses,
   withRequirementEvidenceMap,
 } from "./run-requirement-evidence-map.js";
-import {
-  type RunSemanticRetrievalOptions,
-  runEmbeddingModelRoot,
-} from "./run-semantic-retrieval.js";
 import { readWorkspaceEvidenceMode } from "./workspace-evidence-mode.js";
-import { readWorkspaceRetrievalMode } from "./workspace-retrieval-mode.js";
 
 /**
  * The run's withheld-section filter, extended with the source text of the pinned profile's facts
@@ -68,17 +59,18 @@ async function heldBackFactsWithheld(
   });
 }
 
+export const runWithoutEvidenceMessage =
+  "This run has no career evidence selected. Start a new run.";
+
 /**
- * Build a run's candidate-knowledge retrieval with the workspace evidence and retrieval modes in
- * force. Both are read here, once, when a run starts or resumes, and fail closed when a setting
- * cannot be read. Lexical retrieval, the default, takes exactly the path it always did. When the
+ * Build a run's candidate-knowledge retrieval with the workspace evidence mode in force, read
+ * here once when a run starts or resumes, and failing closed when it cannot be read. When the
  * run's context pins a reviewed candidate profile, that exact version is loaded and verified here
  * too, and its facts lead the evidence (see run-profile-fact-retrieval). A run whose full source
  * passes the workspace cost cap adds requirement-picked chunks (see requirement-picked-evidence).
  */
 export async function openRunCandidateRetrieval(
   storage: Pick<CandidateKnowledgeLexicalStoragePort, "appendCandidateKnowledgeRetrievalTrace"> &
-    Partial<SemanticRetrievalTraceAccessPort> &
     Partial<Pick<CanonicalCandidateProfileStoragePort, "getCanonicalCandidateProfile">> &
     RunFactUsageStorage & { readonly passageVectors?: PassageVectorStore },
   root: string,
@@ -86,43 +78,25 @@ export async function openRunCandidateRetrieval(
   context: ContextSnapshot,
   withheld?: CandidateKnowledgeSensitivityExclusions,
   /** Injection point for the model location and embedder; tests use it, runs use the defaults. */
-  semanticDependencies: Partial<RunSemanticRetrievalOptions> = {},
+  embedderOptions: RunEmbedderOptions = {},
 ) {
   const { mode, maxEvidenceTokens } = await readWorkspaceEvidenceMode(root);
-  const retrieval = await readWorkspaceRetrievalMode(root);
-  const semantic: RunSemanticRetrievalOptions | undefined =
-    retrieval.mode === "lexical"
-      ? undefined
-      : {
-          modelRoot: runEmbeddingModelRoot(),
-          ...semanticDependencies,
-          mode: retrieval.mode,
-          tier: retrieval.modelTier,
-        };
   const runtime = candidateKnowledgeRuntimeRetrieval(
     storage,
     config,
     context,
     await heldBackFactsWithheld(storage, root, config, context, withheld),
     mode,
-    semantic,
     maxEvidenceTokens,
   );
-  if (runtime === undefined) {
-    if (context.candidateProfileReference !== undefined) {
-      throw new CliUserError(runCandidateProfileUnavailableMessage);
-    }
-    return undefined;
-  }
+  if (runtime === undefined) throw new CliUserError(runWithoutEvidenceMessage);
   const withFacts = await withPinnedProfileFacts(runtime, {
     storage,
     workspaceId: config.id,
     context,
-    ...(semantic === undefined ? {} : { semanticOptions: semantic }),
   });
   const mapped = withRequirementEvidenceMap(withFacts, context, {
-    tier: retrieval.modelTier,
-    ...semanticDependencies,
+    ...embedderOptions,
     ...(storage.passageVectors === undefined
       ? {}
       : { passageVectors: { store: storage.passageVectors, workspaceId: config.id } }),
@@ -132,5 +106,5 @@ export async function openRunCandidateRetrieval(
     useEvidenceMap: enabledRequirementEvidenceMapUses().has("fallback"),
   });
   // The CV selection step (#3543) reads the job and the pinned profile from the run's context.
-  return { ...picked, selectionContext: context, retrievalModelTier: retrieval.modelTier };
+  return { ...picked, selectionContext: context };
 }

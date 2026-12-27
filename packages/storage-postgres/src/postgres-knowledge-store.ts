@@ -1,7 +1,6 @@
 import type { BlobStoragePort } from "@draft-loop/storage";
 import { StorageValidationError } from "@draft-loop/storage/errors";
-import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
-import { runOnlyCandidateKnowledgeStore } from "@draft-loop/storage/run-knowledge-store";
+import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
 import type { PostgresTenantStorage } from "./postgres-storage.js";
 
 export interface PostgresCandidateKnowledgeStoreOptions {
@@ -15,23 +14,19 @@ export interface PostgresCandidateKnowledgeStoreOptions {
 /**
  * Opens one tenant's candidate knowledge store for runs and profile derivations (ADR 0011, D3,
  * D11): records and projections from Postgres, source bytes from blob storage checked against the
- * version's recorded checksum and size. It offers those operations only; intake and every
- * local-only operation refuse (see `runOnlyCandidateKnowledgeStore`).
+ * version's recorded checksum and size.
  */
 export async function openPostgresCandidateKnowledgeStore(
   options: PostgresCandidateKnowledgeStoreOptions,
-): Promise<CandidateKnowledgeStoreHandle> {
+): Promise<CandidateKnowledgeRunStore> {
   const { storage, blobs } = options;
   const descriptor = await storage.getCandidateKnowledgeStore(options.storeId);
   if (descriptor === undefined) {
     throw new StorageValidationError(`candidate knowledge store ${options.storeId} was not found`);
   }
-  const vectors = storage.candidateKnowledgeVectorIndex;
-  return runOnlyCandidateKnowledgeStore({
+  return {
     descriptor,
     close: async () => undefined,
-    // Each lexical and vector write already holds its index's advisory lock for its transaction.
-    withWriterLease: (_operation, callback) => callback(),
     getCandidateKnowledgeBaseLifecycleReadiness:
       storage.getCandidateKnowledgeBaseLifecycleReadiness,
     getCandidateKnowledgeSourceSensitivityRules:
@@ -63,9 +58,5 @@ export async function openPostgresCandidateKnowledgeStore(
     inspectCandidateKnowledgeLexicalIndex: storage.inspectCandidateKnowledgeLexicalIndex,
     queryCandidateKnowledge: storage.queryCandidateKnowledge,
     rebuildCandidateKnowledgeLexicalIndex: storage.rebuildCandidateKnowledgeLexicalIndex,
-    inspectCandidateKnowledgeVectorIndex: vectors.inspectCandidateKnowledgeVectorIndex,
-    queryCandidateKnowledgeVectors: vectors.queryCandidateKnowledgeVectors,
-    upsertCandidateKnowledgeVectors: vectors.upsertCandidateKnowledgeVectors,
-    deleteCandidateKnowledgeVectorIndex: vectors.deleteCandidateKnowledgeVectorIndex,
-  });
+  };
 }

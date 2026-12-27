@@ -45,8 +45,7 @@ function disableOnnxRuntimeTelemetry(): void {
 
 /**
  * Loads `onnxruntime-node`, falling back to the copy that packaged desktop
- * builds ship under `process.resourcesPath` (the same way better-sqlite3 is
- * shipped). The result is not cached here; use `loadOnnxRuntime`.
+ * builds ship under `process.resourcesPath`. The result is not cached here; use `loadOnnxRuntime`.
  */
 export async function loadOnnxRuntimeUncached(
   options: OnnxRuntimeLoaderOptions = {},

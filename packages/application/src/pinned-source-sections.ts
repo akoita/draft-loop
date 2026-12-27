@@ -4,7 +4,7 @@ import {
   classifySourceSections,
 } from "@draft-loop/domain/source-sensitivity";
 import { ingestBytes as defaultIngestBytes } from "@draft-loop/ingestion";
-import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
+import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
 
 /** One pinned source version split into classified sections under its knowledge base's rules. */
 export interface PinnedSourceSections {
@@ -24,11 +24,11 @@ type SnapshotEntry = CandidateKnowledgeSelectionSnapshot["entries"][number];
 export async function openPinnedEntryStore(
   bindings: readonly { readonly storeRoot: string; readonly knowledgeBaseId: string }[],
   entry: SnapshotEntry,
-  open: (storeRoot: string) => Promise<CandidateKnowledgeStoreHandle>,
-): Promise<CandidateKnowledgeStoreHandle> {
+  open: (storeRoot: string) => Promise<CandidateKnowledgeRunStore>,
+): Promise<CandidateKnowledgeRunStore> {
   for (const binding of bindings) {
     if (binding.knowledgeBaseId !== entry.knowledgeBaseId) continue;
-    let handle: CandidateKnowledgeStoreHandle | undefined;
+    let handle: CandidateKnowledgeRunStore | undefined;
     try {
       handle = await open(binding.storeRoot);
     } catch {
@@ -45,7 +45,7 @@ export async function openPinnedEntryStore(
  * has no rules (every section is normal). Throws when a pinned version cannot be read as text.
  */
 export async function readPinnedEntrySections(
-  handle: CandidateKnowledgeStoreHandle,
+  handle: CandidateKnowledgeRunStore,
   entry: SnapshotEntry,
   ingest: typeof defaultIngestBytes = defaultIngestBytes,
 ): Promise<readonly PinnedSourceSections[] | undefined> {

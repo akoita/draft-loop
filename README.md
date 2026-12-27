@@ -247,7 +247,7 @@ pnpm validate
 | Product core    | Framework-free domain contracts, Zod schemas, orchestrator ports                                             |
 | Server          | Fastify API typed by Zod, a worker on a pg-boss run queue, a separate page fetcher                           |
 | Providers       | Explicit Anthropic and OpenAI SDK adapters; OpenAI-compatible local models on the server                     |
-| Data and output | Postgres with pgvector on the server; SQLite via Drizzle ORM on the desktop; Markdown, PDF, and DOCX exports |
+| Data and output | Postgres with pgvector; Markdown, PDF, and DOCX exports |
 | Packaging       | Server images on GitHub Container Registry with Docker Compose; desktop ZIP archives                         |
 | Quality         | Biome, ESLint, Markdownlint, Vitest, GitHub Actions                                                          |
 
@@ -261,8 +261,9 @@ links the detailed views of the
 [drafting and review](docs/architecture/drafting-and-review.md), and
 [runtime and trust](docs/architecture/runtime-and-trust.md).
 
-Career evidence lives in a portable Candidate Knowledge Base (CKB): versioned
-source files with a lexical index, and optional local semantic retrieval.
+Career evidence lives in a Candidate Knowledge Base (CKB): versioned source
+files with a lexical index, and a map from each job requirement to its evidence
+built with a local embedding model.
 Runs read only the source versions a workspace selects; see
 [Candidate evidence](docs/architecture/candidate-evidence.md).
 

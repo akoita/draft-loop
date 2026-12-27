@@ -72,9 +72,9 @@ async function readChosenRun(
 }
 
 /**
- * Applications inside a workspace on Postgres, with the same rules as the SQLite store: runs and
+ * Applications inside a workspace: runs and
  * briefs are bound by immutable rows, and an unbound one belongs to the derived default
- * application. Text is ordered with the "C" collation so lists match SQLite's byte order.
+ * application. Text is ordered with the "C" collation so lists keep byte order.
  */
 export function createApplications(client: SqlSession): ApplicationStoragePort {
   const bind = async (
@@ -397,42 +397,5 @@ export function createApplications(client: SqlSession): ApplicationStoragePort {
         await appendAuditEventRow(executor, auditEvent(cleared));
         return cleared;
       }),
-    deleteApplication: async (workspaceId, applicationId) => {
-      if (applicationId === defaultApplicationId) {
-        throw new StorageValidationError("The default application is derived and never deleted");
-      }
-      await client.transaction(async (executor) => {
-        const [stored] = await executor.query(
-          "SELECT 1 AS present FROM applications WHERE workspace_id = $1 AND application_id = $2 FOR UPDATE",
-          [workspaceId, applicationId],
-        );
-        if (stored === undefined) {
-          throw new StorageValidationError(`Application ${applicationId} was not found`);
-        }
-        for (const table of ["application_run_bindings", "application_brief_bindings"] as const) {
-          const [bound] = await executor.query(
-            `SELECT 1 AS present FROM ${table} WHERE workspace_id = $1 AND application_id = $2 LIMIT 1`,
-            [workspaceId, applicationId],
-          );
-          if (bound !== undefined) {
-            throw new StorageConflictError(
-              `Application ${applicationId} holds runs or briefs and can only be archived`,
-            );
-          }
-        }
-        for (const table of [
-          "application_archives",
-          "application_folder_placements",
-          "application_model_profiles",
-          "application_chosen_runs",
-          "applications",
-        ] as const) {
-          await executor.query(
-            `DELETE FROM ${table} WHERE workspace_id = $1 AND application_id = $2`,
-            [workspaceId, applicationId],
-          );
-        }
-      });
-    },
   };
 }

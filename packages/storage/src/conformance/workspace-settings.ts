@@ -46,11 +46,11 @@ export const workspaceSettingsContracts: readonly StorageContract<WorkspaceSetti
     name: "workspace settings: remove deletes the document once",
     check: async ({ settings, workspaces: [workspace] }) => {
       await settings.write(workspace, "model-profile-selection.json", "{}\n");
-      await settings.write(workspace, "retrieval-mode.json", "{}\n");
+      await settings.write(workspace, "evidence-mode.json", "{}\n");
       expect(await settings.remove(workspace, "model-profile-selection.json")).toBe(true);
       expect(await settings.read(workspace, "model-profile-selection.json")).toBeUndefined();
       expect(await settings.remove(workspace, "model-profile-selection.json")).toBe(false);
-      expect(await settings.read(workspace, "retrieval-mode.json")).toBe("{}\n");
+      expect(await settings.read(workspace, "evidence-mode.json")).toBe("{}\n");
     },
   },
   {
@@ -58,10 +58,10 @@ export const workspaceSettingsContracts: readonly StorageContract<WorkspaceSetti
     check: async ({ settings, workspaces: [first, second] }) => {
       await settings.write(first, "sensitive-knowledge-consent.json", "first\n");
       await settings.write(second, "sensitive-knowledge-consent.json", "second\n");
-      await settings.write(first, "legacy-evidence-migration.json", "other\n");
+      await settings.write(first, "fact-usage.json", "other\n");
       expect(await settings.read(first, "sensitive-knowledge-consent.json")).toBe("first\n");
       expect(await settings.read(second, "sensitive-knowledge-consent.json")).toBe("second\n");
-      expect(await settings.read(second, "legacy-evidence-migration.json")).toBeUndefined();
+      expect(await settings.read(second, "fact-usage.json")).toBeUndefined();
       await settings.remove(first, "sensitive-knowledge-consent.json");
       expect(await settings.read(second, "sensitive-knowledge-consent.json")).toBe("second\n");
     },

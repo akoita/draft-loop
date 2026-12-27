@@ -9,7 +9,7 @@ import {
 } from "@draft-loop/domain";
 import type { CanonicalCandidateProfileExtractionProposal } from "@draft-loop/schemas";
 import type { WorkspaceRecord } from "@draft-loop/storage";
-import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
+import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -80,7 +80,7 @@ describe("canonical candidate profile derivation", () => {
     const directory = await mkdtemp(join(tmpdir(), "draft-loop-profile-derivation-"));
     const storeRoot = join(directory, "knowledge-store");
     const sourcePath = join(directory, "career.md");
-    const databasePath = join(directory, "workspace.sqlite");
+    const databasePath = join(directory, "workspace.db");
     const knowledgeService = createTestKnowledge({
       now: () => createdAt,
     });
@@ -204,7 +204,7 @@ describe("canonical candidate profile derivation", () => {
   });
 
   it("keeps the failure cause off the fixed message so local diagnostics can classify it", async () => {
-    const storageFailure = new Error("private storage path /home/candidate/workspace.sqlite");
+    const storageFailure = new Error("private storage path /home/candidate/workspace.db");
     const service = createCanonicalCandidateProfileDerivationService({
       persistence: {
         getLatestCanonicalCandidateProfile: vi.fn(async () => undefined),
@@ -303,7 +303,7 @@ describe("canonical candidate profile derivation", () => {
         bytes: new TextEncoder().encode("Candidate history"),
       })),
       close,
-    } as unknown as CandidateKnowledgeStoreHandle;
+    } as unknown as CandidateKnowledgeRunStore;
     const extract = vi.fn(async (request) =>
       extractionProposal(request.sources[0]?.id ?? "none", request.sources[0]?.text ?? ""),
     );
@@ -360,7 +360,7 @@ describe("canonical candidate profile derivation", () => {
         bytes: new TextEncoder().encode(content),
       })),
       close: vi.fn(async () => undefined),
-    } as unknown as CandidateKnowledgeStoreHandle;
+    } as unknown as CandidateKnowledgeRunStore;
     const extract = vi.fn(async (request) =>
       extractionProposal(request.sources[0]?.id ?? "none", request.sources[0]?.text ?? ""),
     );
@@ -411,7 +411,7 @@ describe("canonical candidate profile derivation", () => {
         bytes: new Uint8Array([0, 1, 2, 3]),
       })),
       close,
-    } as unknown as CandidateKnowledgeStoreHandle;
+    } as unknown as CandidateKnowledgeRunStore;
     const extract = vi.fn();
     const saveCanonicalCandidateProfile = vi.fn(async (workspaceId, profile) => ({
       workspaceId,
@@ -694,7 +694,7 @@ async function deriveFromSources(
       },
     ),
     close: vi.fn(async () => undefined),
-  } as unknown as CandidateKnowledgeStoreHandle;
+  } as unknown as CandidateKnowledgeRunStore;
   const extract = vi.fn(async (_request: unknown) => extractOutput);
   const saveCanonicalCandidateProfile = vi.fn(async (workspaceId, profile) => ({
     workspaceId,

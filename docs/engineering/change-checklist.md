@@ -20,8 +20,8 @@ and what you deferred, under the template's impact sections.
 - [ ] Persisted or exchanged data has a Zod schema in `packages/schemas`.
 - [ ] An API change regenerates the clients' types
       ([Add an API route](api-route.md)).
-- [ ] Both storage drivers move together: the SQLite driver in
-      `packages/storage` and the Postgres driver in `packages/storage-postgres`.
+- [ ] A storage change updates the port in `packages/storage`, its Postgres
+      implementation in `packages/storage-postgres` and the conformance suite.
 
 ## People and data
 

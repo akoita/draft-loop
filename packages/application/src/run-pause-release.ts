@@ -7,9 +7,9 @@ import {
 } from "@draft-loop/orchestrator";
 
 import { readWorkspace } from "./local.js";
-import { storageFactory } from "./local-storage-factory.js";
 import { noopAgents } from "./noop-agents.js";
 import { RunActionError } from "./run-action-error.js";
+import { storageFactory } from "./storage-factory.js";
 
 export interface ReleasePauseCommand {
   readonly root: string;

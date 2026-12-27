@@ -20,7 +20,7 @@ export interface RunSnapshotAuditReference {
   readonly checksum: string;
 }
 
-/** `sequence` is the snapshot row's autoincrement key, which SQLite returns as the insert rowid. */
+/** `sequence` is the snapshot row's autoincrement key. */
 export function runSnapshotRef(
   snapshotId: string,
   runId: string,

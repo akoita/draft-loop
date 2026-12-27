@@ -1,8 +1,7 @@
-import type { ScoredEvidenceChunk } from "@draft-loop/domain";
+import type { RetrievalPort, ScoredEvidenceChunk } from "@draft-loop/domain";
 import type { TextEmbedder } from "@draft-loop/embeddings";
 import { createMemoryRunTracer } from "@draft-loop/orchestrator";
 import type { ModelRequest, ModelResponse } from "@draft-loop/providers";
-import type { RetrievalPort } from "@draft-loop/storage";
 import { describe, expect, it, vi } from "vitest";
 
 import type { EvidenceModeDecision } from "./full-source-evidence.js";

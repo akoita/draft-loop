@@ -6,7 +6,7 @@ import { workJournalMigration } from "./work-journal-migration.js";
  * Evidence-kind overrides on the hosted service (#2022): the kind a writer or the candidate set
  * for a source, so an approved work-journal note is extracted as `work-journal` and not by
  * detection. Rows are append-only per source; the latest sequence wins and a `NULL` kind clears
- * the override, as in the local SQLite store. Erasing a record or an organisation removes them:
+ * the override. Erasing a record or an organisation removes them:
  * the two erasure functions are redefined from version 23's with the table added.
  */
 const table = `

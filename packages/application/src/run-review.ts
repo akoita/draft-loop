@@ -13,7 +13,6 @@ import { contextSnapshotSchema, type DraftArtifact } from "@draft-loop/schemas";
 
 import type { FindingDecision, RecordReviewDecisionCommand } from "./index.js";
 import { readWorkspace } from "./local.js";
-import { storageFactory } from "./local-storage-factory.js";
 import {
   type RecordedReviewAddition,
   recordedChoices,
@@ -21,6 +20,7 @@ import {
 } from "./recorded-review-choices.js";
 import { RunActionError } from "./run-action-error.js";
 import { runRequirementTexts } from "./run-context-read.js";
+import { storageFactory } from "./storage-factory.js";
 
 export interface RunReviewCommand {
   readonly root: string;

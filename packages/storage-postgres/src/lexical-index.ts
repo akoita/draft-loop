@@ -15,9 +15,7 @@ import {
   lexicalIndexRecordFromRow,
   lexicalRetrievalResult,
   lexicalScopeEquals,
-  lexicalSourceVersionDeletion,
   prepareLexicalIndexRebuild,
-  prepareLexicalIndexUpsert,
   prepareRetrievalTrace,
   requireSingleCandidateKnowledgeLexicalScope,
   retrievalTraceKey,
@@ -212,67 +210,6 @@ export function createLexicalIndex(client: SqlSession): CandidateKnowledgeLexica
         );
         await insertChunks(executor, storeId, knowledgeBaseId, chunks);
         return requireStoredIndex(executor, storeId, knowledgeBaseId);
-      });
-    },
-    upsertCandidateKnowledgeLexicalChunks: async (input) => {
-      const { scope, identity, storeId, knowledgeBaseId, chunks } =
-        prepareLexicalIndexUpsert(input);
-      return client.transaction(async (executor) => {
-        await lockIndex(executor, storeId, knowledgeBaseId);
-        const existing = await readIndex(executor, storeId, knowledgeBaseId);
-        if (existing === undefined) {
-          throw new StorageConflictError("Candidate knowledge lexical index must be rebuilt first");
-        }
-        if (!lexicalScopeEquals(existing.scope, scope)) {
-          throw new StorageConflictError("Candidate knowledge lexical index scope has changed");
-        }
-        for (const chunk of chunks) {
-          await executor.query(
-            `DELETE FROM candidate_knowledge_lexical_chunks
-             WHERE store_id = $1 AND knowledge_base_id = $2
-               AND (chunk_id = $3 OR (source_id = $4 AND version_id = $5 AND ordinal = $6))`,
-            [
-              storeId,
-              knowledgeBaseId,
-              chunk.chunkId,
-              chunk.metadata.provenance.sourceId,
-              chunk.metadata.provenance.versionId,
-              chunk.ordinal,
-            ],
-          );
-          await insertChunks(executor, storeId, knowledgeBaseId, [chunk]);
-        }
-        await executor.query(
-          `UPDATE candidate_knowledge_lexical_indexes
-           SET schema_version = $1, indexer_id = $2, manifest_checksum = $3, scope_json = $4, created_at = $5, stale = 0
-           WHERE store_id = $6 AND knowledge_base_id = $7`,
-          [
-            identity.schemaVersion,
-            identity.indexerId,
-            identity.manifestChecksum,
-            candidateKnowledgeLexicalScopeJson(scope),
-            now(),
-            storeId,
-            knowledgeBaseId,
-          ],
-        );
-        return requireStoredIndex(executor, storeId, knowledgeBaseId);
-      });
-    },
-    deleteCandidateKnowledgeLexicalSourceVersion: async (input) => {
-      const reference = lexicalSourceVersionDeletion(input);
-      // A deleted source version invalidates the whole manifest, so the index and all its chunks
-      // go together and the next query needs a full rebuild.
-      await client.transaction(async (executor) => {
-        await lockIndex(executor, reference.storeId, reference.knowledgeBaseId);
-        await executor.query(
-          "DELETE FROM candidate_knowledge_lexical_chunks WHERE store_id = $1 AND knowledge_base_id = $2",
-          [reference.storeId, reference.knowledgeBaseId],
-        );
-        await executor.query(
-          "DELETE FROM candidate_knowledge_lexical_indexes WHERE store_id = $1 AND knowledge_base_id = $2",
-          [reference.storeId, reference.knowledgeBaseId],
-        );
       });
     },
     inspectCandidateKnowledgeLexicalIndex: inspect,

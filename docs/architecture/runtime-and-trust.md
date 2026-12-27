@@ -463,7 +463,7 @@ nothing.
 ## Clients and adapters
 
 Every client is an adapter over the shared application driver. The driver keeps
-a workspace manifest beside its SQLite history, ingests selected sources, builds
+a workspace manifest beside its history, ingests selected sources, builds
 context snapshots and drives orchestration.
 
 | Client                                 | Where paths and files come from                                                    | Boundary                                                                                                                                                                                                          |
@@ -488,8 +488,7 @@ complete-or-partial result contracts.
   or widen an approved source, URL or provider scope.
 
 The CKB contracts are in
-[Portable Candidate Knowledge Base](candidate-evidence.md#portable-candidate-knowledge-base),
-and are canonical in [ADR 0007](../adr/0007-portable-candidate-knowledge-store.md).
+[Candidate Knowledge Base](candidate-evidence.md#candidate-knowledge-base).
 
 ## Exports
 
