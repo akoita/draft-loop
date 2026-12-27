@@ -29,6 +29,8 @@ export interface ApiConfig {
   readonly pageFetcherUrl?: string;
   /** Whether people can let Redakloop read their public code repositories (#4199); off by default. */
   readonly repositoryFacts?: true;
+  /** Whether people can import certifications from a badge file or a list (#4227); off by default. */
+  readonly certifications?: true;
   /** Whether the worker checks those repositories daily for new work (#4213), which the page says. */
   readonly repositoryWatch?: true;
   /** Requests and refused credentials per source address and minute (#2145). */
@@ -83,7 +85,12 @@ export function readApiConfig(env: NodeJS.ProcessEnv): ApiConfig {
   if (!["", "on", "off"].includes(repositoryWatch)) {
     throw new ApiConfigError("DRAFT_LOOP_REPOSITORY_WATCH must be on or off.");
   }
+  const certifications = env.DRAFT_LOOP_CERTIFICATIONS ?? "";
+  if (!["", "on", "off"].includes(certifications)) {
+    throw new ApiConfigError("DRAFT_LOOP_CERTIFICATIONS must be on or off.");
+  }
   return {
+    ...(certifications === "on" ? { certifications: true as const } : {}),
     ...(repositoryFacts === "on" ? { repositoryFacts: true as const } : {}),
     ...(repositoryFacts === "on" && repositoryWatch === "on"
       ? { repositoryWatch: true as const }

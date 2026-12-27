@@ -1,0 +1,98 @@
+---
+status: partial
+---
+
+# Certifications from your files
+
+Redakloop reads a digital badge or a LinkedIn certifications list and adds each
+certification to the career profile, with its dates and source. This page is for
+an operator switching the feature on and for a developer changing it.
+
+**Status.** Importing, taking out and the expiry mark work over the API. The
+screen is not built yet. The feature is off unless the API sets
+`DRAFT_LOOP_CERTIFICATIONS=on`.
+
+## How it works
+
+```mermaid
+flowchart TD
+  file["Badge file or<br/>LinkedIn list"] --> read["Read by code"]
+  read -->|cannot be read| why["Says why"]
+  read --> known{"Named in<br/>the profile?"}
+  known -->|no| fact["New fact with<br/>issuer and dates"]
+  known -->|yes, alone| dates["Only its<br/>missing dates"]
+  known -->|yes, with others<br/>or another year| nothing["Nothing changed"]
+  fact --> profile["New profile version<br/>with one source"]
+  dates --> profile
+  profile -->|take out| removed["Only what the<br/>import added leaves"]
+```
+
+### Which files are read
+
+| File | What is read |
+| --- | --- |
+| Open Badges 1, 2 or 3, as JSON or a signed token | Name, issuer, dates, address |
+| A PNG badge that holds one of them | The same |
+| `Certifications.csv` of a LinkedIn data export | The same, and the licence number |
+
+- **No request is made.** An address in a file is kept, never opened. Badge
+  platforms forbid automatic reading of their pages, so the person brings the
+  file.
+- **Nothing is verified.** The saved source says that the issuer was not asked.
+- **Other files are refused with a reason:** a certificate in PDF belongs with
+  the documents, a ZIP has to be opened first, and a picture holds no badge.
+
+### How certifications enter the profile
+
+- **A new one** becomes one fact, such as "Data Engineer, Example Cloud (issued
+  July 2025, valid until July 2027)".
+- **One the profile names by itself** gains only the dates it lacks.
+- **One named in a line with others** is left as it is.
+- **Another year in the profile** is shown, and nothing changes.
+- **A renewal** replaces the dates of the earlier import.
+- **One the person took out** stays out when its file is imported again.
+
+A name matches when the same words remain without the issuer, the dates and
+words such as "certified". "Data Engineer" and "Data Engineer Associate" stay
+two certifications.
+
+### Expiry
+
+A certification has expired when the last day its date can mean has passed: a
+month counts until its end. A file without an end date never expires.
+
+## How to test it
+
+```sh
+pnpm vitest run packages/ingestion/src/certification-file.test.ts packages/application/src/career-certifications.test.ts apps/api/src/career-certification-routes.test.ts
+```
+
+The tests use fictional certifications, call no model and reach no network.
+
+## Surfaces
+
+All use `/v1/workspaces/{id}/career-certifications`.
+
+| Kind | Surface | What it does |
+| ---- | ------- | ------------ |
+| API | `GET` | Lists the imported certifications and whether each has expired |
+| API | `POST` | Imports one file, sent as the request body |
+| API | `PUT` | Takes one out of the profile, or puts it back |
+
+Agent tokens cannot call these routes. In sign-in mode an import needs the
+record's material storage consent.
+
+## Limits
+
+- At most 5 MB and 300 certifications a file, and 500 for one person.
+- A badge that names its details only by an address cannot be read.
+- An import needs a career profile that cites at least one source.
+- The source of an import stays in the career evidence after a certification
+  is taken out. Building the whole profile again reads it, so delete the source
+  too when it must not return.
+
+## Related
+
+- [Career evidence sources](career-evidence-sources.md)
+- [Career profile](career-profile.md)
+- [Career facts from your repositories](repository-facts.md)

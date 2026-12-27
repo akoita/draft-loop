@@ -122,6 +122,8 @@ services:
       # `on` lets people choose public GitHub repositories to read for career facts.
       DRAFT_LOOP_REPOSITORY_FACTS: ${DRAFT_LOOP_REPOSITORY_FACTS:-off}
       DRAFT_LOOP_REPOSITORY_WATCH: ${DRAFT_LOOP_REPOSITORY_WATCH:-off}
+      # `on` lets people import certifications from their own files.
+      DRAFT_LOOP_CERTIFICATIONS: ${DRAFT_LOOP_CERTIFICATIONS:-off}
       # `rules` needs no provider; `rules+model` also asks Claude, with keys/anthropic_api_key.
       DRAFT_LOOP_SCREENING: ${DRAFT_LOOP_SCREENING:-rules}
       DRAFT_LOOP_ALLOW_PROVIDER_DATA: "true"

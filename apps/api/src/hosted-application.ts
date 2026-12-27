@@ -6,6 +6,7 @@ import {
   type RunBudgetCeiling,
   withRunBudgetDefaults,
 } from "@draft-loop/application";
+import { createCareerCertifications } from "@draft-loop/application/career-certifications";
 import { createCareerRepositories } from "@draft-loop/application/career-repositories";
 import { careerRepositoryEvidence } from "@draft-loop/application/career-repository-evidence";
 import { createFactUsageService } from "@draft-loop/application/fact-usage";
@@ -14,10 +15,14 @@ import {
   hostedKnowledgeStoreId,
 } from "@draft-loop/application/hosted-knowledge-location";
 import { createPreferenceSuggestions } from "@draft-loop/application/preference-suggestions";
-import { repositoryProfilePorts } from "@draft-loop/application/repository-fact-ports";
+import {
+  repositoryProfilePorts,
+  repositorySourcePublisher,
+} from "@draft-loop/application/repository-fact-ports";
 import { removeRepositoryFacts } from "@draft-loop/application/repository-fact-reading";
 import { createWorkJournalService } from "@draft-loop/application/work-journal";
 import { createWritingSamplesService } from "@draft-loop/application/writing-samples";
+import { createRuleContentScreener } from "@draft-loop/ingestion/content-screening-rules";
 import type { GithubReader } from "@draft-loop/ingestion/github-repository";
 import { openRunQueue } from "@draft-loop/run-queue";
 import type { BlobStoragePort } from "@draft-loop/storage";
@@ -85,6 +90,8 @@ export interface HostedApplicationParts {
   readonly repositoryReader?: Pick<GithubReader, "listRepositories">;
   /** Whether the worker checks those repositories daily for new work (#4213). */
   readonly repositoryWatch?: boolean;
+  /** Whether people can import certifications from their own files (#4229). */
+  readonly certifications?: boolean;
   /** Queues the repository reads a workspace asked for (#4201). */
   readonly queueRepositoryReads?: (workspaceId: string) => Promise<void>;
 }
@@ -146,6 +153,27 @@ export function composeHostedApplication(
       service,
     }),
     factUsage: createFactUsageService(settings),
+    ...(parts.certifications === true
+      ? {
+          careerCertifications: createCareerCertifications({
+            settings,
+            profile: (root) =>
+              repositoryProfilePorts({ service, root, ledgers: storage.accomplishmentLedgers }),
+            publish: repositorySourcePublisher({
+              intake: knowledgeIntake,
+              setEvidenceKind: async (knowledgeBaseId, sourceId) => {
+                await storage.appendCandidateKnowledgeSourceEvidenceKindOverride(
+                  knowledgeBaseId,
+                  sourceId,
+                  { kind: "other", createdAt: new Date().toISOString() },
+                );
+              },
+              screener: createRuleContentScreener(),
+              ...(parts.screening?.mode === "off" ? {} : { screenings: storage.contentScreening }),
+            }),
+          }),
+        }
+      : {}),
     ...(parts.repositoryReader === undefined
       ? {}
       : {
@@ -241,6 +269,7 @@ export async function openHostedTenants(
   screening: ContentScreeningSetup = rulesScreeningSetup(),
   repositoryReader?: HostedApplicationParts["repositoryReader"],
   repositoryWatch?: boolean,
+  certifications?: boolean,
 ): Promise<HostedTenants> {
   const tenancy = await openPostgresTenancy({
     connectionString: config.databaseUrl,
@@ -284,6 +313,7 @@ export async function openHostedTenants(
             budgetCeiling,
             ...(repositoryReader === undefined ? {} : { repositoryReader }),
             ...(repositoryWatch === undefined ? {} : { repositoryWatch }),
+            ...(certifications === undefined ? {} : { certifications }),
             queueRepositoryReads: async (workspaceId) => {
               // Queued, then the worker woken as for a run; a wake failure only delays it.
               const queued = await queue.enqueueRepositoryReads({ tenantId, workspaceId });

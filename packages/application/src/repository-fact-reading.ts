@@ -107,7 +107,7 @@ export interface RepositoryReadResult {
 const same = (left: string, right: string) => left.toLowerCase() === right.toLowerCase();
 
 /** The knowledge base the profile cites most, which the read's source joins. */
-function citedKnowledgeBase(record: ProfileRecord): string | undefined {
+export function citedKnowledgeBase(record: ProfileRecord): string | undefined {
   const counts = new Map<string, number>();
   for (const { provenance } of record.profile.facts) {
     for (const { knowledgeBaseId } of provenance) {
@@ -392,6 +392,24 @@ function profileFact(
   } as unknown as CanonicalCandidateProfileFact;
 }
 
+/** The profile without some facts, which its issues stop naming too. */
+export function patchWithoutFacts(
+  profile: Pick<ProfileRecord["profile"], "facts" | "issues">,
+  ids: ReadonlySet<string>,
+): CanonicalCandidateProfilePatch {
+  return {
+    facts: profile.facts.filter(({ id }) => !ids.has(id)),
+    ...(profile.issues.some((issue) => issue.factIds.some((id) => ids.has(id)))
+      ? {
+          issues: profile.issues.map((issue) => ({
+            ...issue,
+            factIds: issue.factIds.filter((id) => !ids.has(id)),
+          })),
+        }
+      : {}),
+  } as unknown as CanonicalCandidateProfilePatch;
+}
+
 /** Reads every repository a read was asked for, one after the other. */
 export async function readRequestedRepositories(
   dependencies: RepositoryReadDependencies,
@@ -447,17 +465,7 @@ export async function removeRepositoryFacts(
       const saved = await profile.save({
         profileId: latest.profile.id,
         expectedVersion: latest.profile.version,
-        patch: {
-          facts: latest.profile.facts.filter(({ id }) => !ids.has(id)),
-          ...(latest.profile.issues.some((issue) => issue.factIds.some((id) => ids.has(id)))
-            ? {
-                issues: latest.profile.issues.map((issue) => ({
-                  ...issue,
-                  factIds: issue.factIds.filter((id) => !ids.has(id)),
-                })),
-              }
-            : {}),
-        } as unknown as CanonicalCandidateProfilePatch,
+        patch: patchWithoutFacts(latest.profile, ids),
         statements: [],
         reviewed: latest.profile.status === "reviewed",
       });

@@ -26,6 +26,11 @@ const storageRoutes: ReadonlySet<string> = new Set([
   "POST /v1/knowledge-bases/:knowledgeBaseId/sources",
 ]);
 
+/** The upload that stores a candidate's material with the workspace's own record. */
+const workspaceStorageRoutes: ReadonlySet<string> = new Set([
+  "POST /v1/workspaces/:workspaceId/career-certifications",
+]);
+
 /** The routes that queue work for a worker, which sends approved material to the providers. */
 const transmissionRoutes: ReadonlySet<string> = new Set([
   "POST /v1/workspaces/:workspaceId/runs",
@@ -87,6 +92,15 @@ export function registerConsentEnforcement(
     if (!permitsMaterialStorage(state)) throw new ConsentRequiredError("storage_consent_required");
   };
 
+  const requireWorkspaceStorageConsent: preHandlerHookHandler = async (request) => {
+    const workspaceId = param(request, "workspaceId");
+    if (request.caller?.kind !== "member" || workspaceId === undefined) return;
+    const state = await consents.current(
+      await consentRecordId(service, workspaceRoot, workspaceId),
+    );
+    if (!permitsMaterialStorage(state)) throw new ConsentRequiredError("storage_consent_required");
+  };
+
   const transmissionCheck =
     (scope: "pair" | "author"): preHandlerHookHandler =>
     async (request) => {
@@ -109,11 +123,13 @@ export function registerConsentEnforcement(
     const keys = methods.map((method) => routeKey(method, route.url));
     const check = keys.some((key) => storageRoutes.has(key))
       ? requireStorageConsent
-      : keys.some((key) => transmissionRoutes.has(key))
-        ? requireTransmissionConsent
-        : keys.some((key) => authorTransmissionRoutes.has(key))
-          ? requireAuthorTransmissionConsent
-          : undefined;
+      : keys.some((key) => workspaceStorageRoutes.has(key))
+        ? requireWorkspaceStorageConsent
+        : keys.some((key) => transmissionRoutes.has(key))
+          ? requireTransmissionConsent
+          : keys.some((key) => authorTransmissionRoutes.has(key))
+            ? requireAuthorTransmissionConsent
+            : undefined;
     if (check === undefined) return;
     const existing = route.preHandler;
     route.preHandler =

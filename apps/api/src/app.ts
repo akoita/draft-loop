@@ -6,6 +6,7 @@ import {
   type RunBudgetCeiling,
   type UsageLine,
 } from "@draft-loop/application";
+import type { CareerCertificationsService } from "@draft-loop/application/career-certifications";
 import type { FactUsageService } from "@draft-loop/application/fact-usage";
 import type { PreferenceSuggestions } from "@draft-loop/application/preference-suggestions";
 import type { WorkJournalService } from "@draft-loop/application/work-journal";
@@ -58,6 +59,7 @@ import {
 } from "./beta-waitlist-routes.js";
 import type { BriefExtractions } from "./brief-extraction.js";
 import { createBriefExtractionAllowance } from "./brief-extraction-allowance.js";
+import { registerCareerCertificationRoutes } from "./career-certification-routes.js";
 import type { LiveInterviewSpeech } from "./career-interview-live.js";
 import {
   type CareerInterviewParts,
@@ -260,6 +262,8 @@ export interface ApiOptions {
     readonly factUsage?: FactUsageService;
     /** The code repositories Redakloop may read (#4200); without them those routes are not served. */
     readonly careerRepositories?: CareerRepositories;
+    /** Certifications from a person's own files (#4229); the routes answer 404 when it is off. */
+    readonly careerCertifications?: CareerCertificationsService;
     /** The candidate's writing samples (#2513); without them those routes are not served. */
     readonly writingSamples?: WritingSamplesService;
     /** Suggested career profile updates (#3069); without them those routes are not served. */
@@ -753,6 +757,12 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
     if (application.careerRepositories !== undefined) {
       registerCareerRepositoryRoutes(app, {
         repositories: application.careerRepositories,
+        workspaceRoot: application.workspaceRoot,
+      });
+    }
+    if (application.careerCertifications !== undefined) {
+      registerCareerCertificationRoutes(app, {
+        certifications: application.careerCertifications,
         workspaceRoot: application.workspaceRoot,
       });
     }

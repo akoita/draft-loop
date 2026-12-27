@@ -150,6 +150,10 @@
     "./career-repositories": {
       "types": "./src/career-repositories.ts",
       "import": "./src/career-repositories.ts"
+    },
+    "./career-certifications": {
+      "types": "./src/career-certifications.ts",
+      "import": "./src/career-certifications.ts"
     }
   },
   "files": [

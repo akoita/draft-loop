@@ -263,6 +263,10 @@
       "types": "./src/career-repositories.ts",
       "import": "./src/career-repositories.ts"
     },
+    "./career-certifications": {
+      "types": "./src/career-certifications.ts",
+      "import": "./src/career-certifications.ts"
+    },
     "./career-repository-evidence": {
       "types": "./src/career-repository-evidence.ts",
       "import": "./src/career-repository-evidence.ts"

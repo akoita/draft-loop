@@ -22,6 +22,14 @@ describe("readApiConfig", () => {
     expect(() => watch("on", "yes")).toThrow("DRAFT_LOOP_REPOSITORY_WATCH");
   });
 
+  it("serves the certifications import only when it is switched on (#4229)", () => {
+    const read = (value: string) =>
+      readApiConfig({ DRAFT_LOOP_API_OWNER_TOKEN: ownerToken, DRAFT_LOOP_CERTIFICATIONS: value });
+    expect(read("on").certifications).toBe(true);
+    expect(read("off").certifications).toBeUndefined();
+    expect(() => read("yes")).toThrow("DRAFT_LOOP_CERTIFICATIONS");
+  });
+
   it("reads Cloud Run's port and the owner token", () => {
     expect(readApiConfig({ PORT: "9000", DRAFT_LOOP_API_OWNER_TOKEN: ownerToken })).toEqual({
       host: "0.0.0.0",

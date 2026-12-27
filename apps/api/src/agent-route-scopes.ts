@@ -203,6 +203,7 @@ export const humanOnlyRoutes: readonly string[] = [
   "GET /v1/workspaces/:workspaceId/consents",
   "GET /v1/workspaces/:workspaceId/fact-usage",
   "GET /v1/workspaces/:workspaceId/career-repositories",
+  "GET /v1/workspaces/:workspaceId/career-certifications",
   "GET /v1/workspaces/:workspaceId/runs/:runId/share",
   "GET /v1/workspaces/:workspaceId/writing-samples",
   "GET /v1/workspaces/:workspaceId/members",
@@ -288,6 +289,8 @@ export const humanOnlyRoutes: readonly string[] = [
   "POST /v1/workspaces/:workspaceId/career-repositories/search",
   "POST /v1/workspaces/:workspaceId/career-repositories/reads",
   "POST /v1/workspaces/:workspaceId/career-repositories/facts-removal",
+  // What their own files say about their certifications is theirs to add and take out (#4229).
+  "POST /v1/workspaces/:workspaceId/career-certifications",
   // The candidate's own pass to name their projects: it spends their model calls.
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/project-names",
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/project-names/answers",
@@ -313,6 +316,7 @@ export const humanOnlyRoutes: readonly string[] = [
   "PUT /v1/workspaces/:workspaceId/name",
   "PUT /v1/workspaces/:workspaceId/fact-usage",
   "PUT /v1/workspaces/:workspaceId/career-repositories",
+  "PUT /v1/workspaces/:workspaceId/career-certifications",
   "PUT /v1/workspaces/:workspaceId/runs/:runId/share",
   "PUT /v1/workspaces/:workspaceId/writing-samples",
   "PUT /v1/workspaces/:workspaceId/knowledge-selection",

@@ -712,6 +712,50 @@ export interface ApiSchemas {
     readonly consentVersion: string;
     readonly joinedAt: string;
   };
+  "CareerCertifications": {
+    readonly certifications: readonly ({
+      readonly id: string;
+      readonly kind: "certification" | "course";
+      readonly name: string;
+      readonly issuer?: string;
+      readonly issuedOn?: string;
+      readonly expiresOn?: string;
+      readonly url?: string;
+      readonly credentialId?: string;
+      readonly origin: "badge" | "linkedin";
+      readonly importedAt: string;
+      readonly held: "added" | "completed" | "listed";
+      readonly profileText?: string;
+      readonly disagrees: boolean;
+      readonly inProfile: boolean;
+      readonly expired: boolean;
+    })[];
+  };
+  "CareerCertificationsImport": {
+    readonly certifications: readonly ({
+      readonly id: string;
+      readonly kind: "certification" | "course";
+      readonly name: string;
+      readonly issuer?: string;
+      readonly issuedOn?: string;
+      readonly expiresOn?: string;
+      readonly url?: string;
+      readonly credentialId?: string;
+      readonly origin: "badge" | "linkedin";
+      readonly importedAt: string;
+      readonly held: "added" | "completed" | "listed";
+      readonly profileText?: string;
+      readonly disagrees: boolean;
+      readonly inProfile: boolean;
+      readonly expired: boolean;
+    })[];
+    readonly imported: {
+      readonly added: number;
+      readonly completed: number;
+      readonly unchanged: number;
+      readonly skipped: number;
+    };
+  };
   "CareerInterviewActionInput": {
     readonly action: "accept";
     readonly topic_key: string;
@@ -2931,6 +2975,30 @@ export interface ApiOperations {
       readonly workspaceId: string;
     };
     readonly response: ApiSchemas["CareerRepositories"];
+  };
+  "GET /v1/workspaces/{workspaceId}/career-certifications": {
+    readonly path: {
+      readonly workspaceId: string;
+    };
+    readonly response: ApiSchemas["CareerCertifications"];
+  };
+  "PUT /v1/workspaces/{workspaceId}/career-certifications": {
+    readonly path: {
+      readonly workspaceId: string;
+    };
+    readonly body: {
+      readonly id: string;
+      readonly included: boolean;
+    };
+    readonly response: ApiSchemas["CareerCertifications"];
+  };
+  "POST /v1/workspaces/{workspaceId}/career-certifications": {
+    readonly path: {
+      readonly workspaceId: string;
+    };
+    readonly body: Blob;
+    readonly contentType: "application/octet-stream";
+    readonly response: ApiSchemas["CareerCertificationsImport"];
   };
   "GET /v1/workspaces/{workspaceId}/profiles/{profileId}/suggestions": {
     readonly path: {
