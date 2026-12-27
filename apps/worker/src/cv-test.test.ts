@@ -67,11 +67,14 @@ describe("CV test run", () => {
     const out = join(folder, "run");
     // The first review has a blocking finding, so two of the three rounds are used.
     await startCvTest({ ...start([join(folder, "career.md")]), maxRounds: 3 }, silent);
-    await resumeCvTest(out, silent, { revise: true });
+    const budgets: string[] = [];
+    const io = { write: (line: string) => void budgets.push(line) };
+    await resumeCvTest(out, io, { revise: true, maxCostUsd: 2 });
 
     expect(JSON.parse(await readFile(join(out, "record.json"), "utf8"))).toMatchObject({
       rounds: [{ number: 1 }, { number: 2 }, { number: 3 }],
     });
+    expect(budgets.join("\n")).toContain("3 rounds, US$2");
     await expect(resumeCvTest(out, silent, { revise: true })).rejects.toThrow(
       "Maximum round limit reached",
     );
