@@ -1,18 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { stat } from "node:fs/promises";
-import { basename, isAbsolute, join, relative, resolve } from "node:path";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import {
   type ContextSnapshot,
   createContextSnapshot,
   createWorkspace,
-  type EvidenceRetrievalInspection,
   type IndependentReviewRecord,
   maximumIndependenceOverrideRationaleLength,
   maximumModelLineageLength,
   type RetrievalPort,
-  type ScoredEvidenceChunk,
 } from "@draft-loop/domain";
-import { ingestSources, type NormalizedSource } from "@draft-loop/ingestion";
 import {
   type CoverageJudgementPlanner,
   createOrchestrationEngine,
@@ -257,28 +254,7 @@ export interface WorkspaceConfig {
 }
 export type CliIo = ApplicationIo;
 
-function safeSourceBasename(sourcePath: string): string {
-  const name = [...basename(sourcePath)]
-    .filter((character) => {
-      const codePoint = character.codePointAt(0) ?? 0;
-      return codePoint > 0x1f && (codePoint < 0x7f || codePoint > 0x9f);
-    })
-    .join("")
-    .replace(/["\\]/gu, "")
-    .trim();
-  return name.length > 0 ? name.slice(0, 120) : "selected source";
-}
-
 export { CliUserError, WorkspaceNotFoundError };
-
-export class SourceIngestionUserError extends CliUserError {
-  constructor(sourcePath: string) {
-    super(
-      `The source file "${safeSourceBasename(sourcePath)}" could not be used. Try another supported text-bearing file or export.`,
-    );
-    this.name = "SourceIngestionUserError";
-  }
-}
 
 const defaultIo: CliIo = { write: (line) => console.log(line) };
 

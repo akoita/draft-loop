@@ -234,18 +234,3 @@ export function latestBriefNote(latest: OpportunityLatestBrief): string {
     ? t`${counts} A draft cannot start a run until you review it.`
     : t`${counts} Runs start from these requirements.`;
 }
-
-/**
- * Whether a start blocker is the local parser's refusal of the raw job description, so the
- * blocker can offer to extract the requirements into a brief instead of asking for hand edits.
- */
-export function isJobRequirementRefusal(
-  blocker: string,
-  jobRequirementProblem: string | null | undefined,
-): boolean {
-  return (
-    jobRequirementProblem !== null &&
-    jobRequirementProblem !== undefined &&
-    blocker === jobRequirementProblem
-  );
-}

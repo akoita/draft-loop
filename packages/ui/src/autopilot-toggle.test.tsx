@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { createFixtureReviewState, reduceReviewState } from "./model.js";
+import { createFixtureReviewState } from "./model.js";
 import { ReviewWorkspace } from "./review.js";
 
 const autopilotInput = (html: string): string =>
@@ -40,13 +40,5 @@ describe("autopilot toggle", () => {
     );
 
     expect(html).not.toContain("Autopilot");
-  });
-
-  it("reflects a toggle immediately in the local state", () => {
-    const state = withAutopilot(false);
-
-    expect(reduceReviewState(state, { type: "set-autopilot", enabled: true }).setup.autopilot).toBe(
-      true,
-    );
   });
 });

@@ -1,5 +1,4 @@
 import type {
-  EvidenceRetrievalInspection,
   IndependentReviewRecord,
   ScoredEvidenceChunk,
   WritingPolicy,
@@ -90,13 +89,7 @@ import type {
   SetApplicationModelsCommand,
 } from "./workspace-applications.js";
 
-export type {
-  EvidenceRetrievalInspection,
-  IndependentReviewRecord,
-  ScoredEvidenceChunk,
-  WritingPolicy,
-  WritingPolicyLineage,
-};
+export type { IndependentReviewRecord, ScoredEvidenceChunk, WritingPolicy, WritingPolicyLineage };
 
 export interface ApplicationIo {
   readonly write: (line: string) => void;
@@ -473,12 +466,6 @@ export interface LatestExportPathCommand {
   readonly runId: string;
   /** Omit to find the latest completed export of any format. */
   readonly format?: OutputFormat;
-}
-
-export interface QueryEvidenceCommand {
-  readonly root: string;
-  readonly query: string;
-  readonly limit?: number;
 }
 
 export type FindingDecision = "pending" | "accepted" | "rejected" | "deferred" | "overridden";

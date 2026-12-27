@@ -22,7 +22,6 @@ import {
   type WorkspaceSetupDraft,
   WorkspaceSetupForm,
   workspaceSetupBlocker,
-  workspaceSetupFailureMessage,
 } from "./app.js";
 import type { ModelCompany } from "./bridge.js";
 import { DisplayPreferenceProvider } from "./display-preference.js";
@@ -31,12 +30,9 @@ import {
   type IndependentReviewView,
   type ReviewAction,
   type ReviewScreenState,
-  reduceReviewState,
   reviewFindingSummary,
   roundLimitRecoveryRequired,
-  unresolvedBlockingFindings,
 } from "./model.js";
-import { HostBridgeError } from "./native.js";
 import {
   bulkFindingDecisionTargets,
   canExportReview,
@@ -544,9 +540,6 @@ describe("desktop trust-centered review", () => {
     expect(html).toContain("Stop run");
     expect(html).toContain("Validation details");
     expect(html).toContain("sections.0.blocks: invalid_type");
-    expect(reduceReviewState(state, { type: "resume" }).state).toBe("reviewing");
-    expect(reduceReviewState(state, { type: "recover-to-review" }).state).toBe("provider-error");
-    expect(reduceReviewState(state, { type: "stop" }).state).toBe("stopped");
   });
 
   it("keeps retry disabled while the provider cooldown is active", () => {
@@ -756,14 +749,14 @@ describe("desktop trust-centered review", () => {
     const receivedStates: ReviewScreenState[] = [];
     const receivedActions: ReviewAction[] = [];
 
-    const result = await dispatchFindingDecisions(
+    await dispatchFindingDecisions(
       initial,
       initial.findings.map((finding) => finding.id),
       "accepted",
       async (state, action) => {
         receivedStates.push(state);
         receivedActions.push(action);
-        return reduceReviewState(state, action);
+        return state;
       },
     );
 
@@ -775,7 +768,6 @@ describe("desktop trust-centered review", () => {
       },
     ]);
     expect(receivedStates).toHaveLength(1);
-    expect(result.findings.map((finding) => finding.decision)).toEqual(["accepted", "accepted"]);
   });
 
   it("keeps fully resolved findings compact by default", () => {
@@ -805,16 +797,20 @@ describe("desktop trust-centered review", () => {
 
   it("keeps an accepted blocking finding actionable until the artifact is revised", () => {
     const initial = createFixtureReviewState();
-    const accepted = reduceReviewState(initial, {
-      type: "finding-decision",
-      findingId: "finding-unsupported-claim",
-      decision: "accepted",
-    });
+    const findings = initial.findings.map((finding) =>
+      finding.id === "finding-unsupported-claim"
+        ? { ...finding, decision: "accepted" as const }
+        : finding,
+    );
     // The fixture sits at its round limit; one round earlier a revision can still fix it.
-    const awaitingApproval = { ...accepted, state: "awaiting-approval" as const, round: 1 };
+    const awaitingApproval = {
+      ...initial,
+      findings,
+      state: "awaiting-approval" as const,
+      round: 1,
+    };
 
-    expect(unresolvedBlockingFindings(awaitingApproval)).toHaveLength(1);
-    expect(reduceReviewState(awaitingApproval, { type: "approve" }).approval).toBe("pending");
+    expect(reviewFindingSummary(awaitingApproval).blocking).toHaveLength(1);
 
     const html = renderToStaticMarkup(
       <ReviewWorkspace state={awaitingApproval} onAction={() => undefined} />,
@@ -857,24 +853,6 @@ describe("desktop trust-centered review", () => {
     expect(html).not.toContain("No unresolved blocking findings.");
     expect(html).toContain("Approve artifact");
     expect(html).toMatch(/aria-keyshortcuts="Alt\+A"[^>]*disabled=""/u);
-  });
-
-  it("requires an explicit override before approval can be committed", () => {
-    const initial = createFixtureReviewState();
-    expect(unresolvedBlockingFindings(initial)).toHaveLength(1);
-    const blocked = reduceReviewState(initial, { type: "approve" });
-    expect(blocked.state).toBe("paused");
-
-    const overridden = reduceReviewState(initial, {
-      type: "finding-decision",
-      findingId: "finding-unsupported-claim",
-      decision: "overridden",
-      rationale: "Verified against the candidate's original source.",
-    });
-    const readyForApproval = { ...overridden, state: "awaiting-approval" as const };
-    const approved = reduceReviewState(readyForApproval, { type: "approve" });
-    expect(approved.state).toBe("approved");
-    expect(approved.approval).toBe("approved");
   });
 
   it("tells the person to wait, not to act, while a review round is still running", () => {
@@ -975,10 +953,6 @@ describe("desktop trust-centered review", () => {
     expect(missingHtml).not.toContain("ready to export");
     expect(missingHtml).toContain("Next: export again to save a new copy");
     expect(missingHtml).not.toContain("Next: export<");
-    expect(reduceReviewState(missing, { type: "export" })).toMatchObject({
-      state: "exported",
-      exportPath: `exports/${fixture.runId}.md`,
-    });
   });
 
   it("offers a new review after an approved or budget-exhausted run", () => {
@@ -1034,13 +1008,6 @@ describe("desktop trust-centered review", () => {
     };
 
     expect(canExportReview(state, null)).toBe(false);
-    expect(reduceReviewState(state, { type: "export" })).toEqual(state);
-    expect(
-      reduceReviewState({ ...state, state: "awaiting-approval" }, { type: "request-revision" }),
-    ).toEqual({
-      ...state,
-      state: "awaiting-approval",
-    });
     const html = renderToStaticMarkup(<ReviewWorkspace state={state} onAction={() => undefined} />);
     expect(html).toContain("Version 2 has not been critiqued yet");
     expect(html).toContain("approval and export need a finished critique.");
@@ -1078,53 +1045,6 @@ describe("desktop trust-centered review", () => {
     );
     expect(html).toContain("1 unresolved warning");
     expect(html).toContain("Approval is available with 1 unresolved non-blocking warning");
-    expect(reduceReviewState(warningOnly, { type: "approve" }).approval).toBe("approved");
-  });
-
-  it("does not accept an override without a rationale", () => {
-    const initial = createFixtureReviewState();
-    const unchanged = reduceReviewState(initial, {
-      type: "finding-decision",
-      findingId: "finding-unsupported-claim",
-      decision: "overridden",
-    });
-    expect(unchanged.findings[0]?.decision).toBe("pending");
-  });
-
-  it("only acknowledges the currently projected provider policy", () => {
-    const initial = {
-      ...createFixtureReviewState(),
-      providerTransmissionPreflight: {
-        ...createFixtureReviewState().providerTransmissionPreflight,
-        required: true,
-        acknowledged: false,
-        fingerprint: "b".repeat(64),
-      },
-    };
-    expect(
-      reduceReviewState(initial, {
-        type: "acknowledge-provider-transmission",
-        fingerprint: "a".repeat(64),
-      }).providerTransmissionPreflight.acknowledged,
-    ).toBe(false);
-    expect(
-      reduceReviewState(initial, {
-        type: "acknowledge-provider-transmission",
-        fingerprint: "b".repeat(64),
-      }).providerTransmissionPreflight.acknowledged,
-    ).toBe(true);
-  });
-
-  it("keeps export unavailable until after approval", () => {
-    const state = createFixtureReviewState();
-    expect(reduceReviewState(state, { type: "export" }).state).toBe("paused");
-    const approved = {
-      ...state,
-      state: "approved" as const,
-      approval: "approved" as const,
-      findings: state.findings.map((finding) => ({ ...finding, decision: "overridden" as const })),
-    };
-    expect(reduceReviewState(approved, { type: "export" }).state).toBe("exported");
   });
 
   it("makes an in-flight PDF export visible and prevents duplicate actions", () => {
@@ -1864,36 +1784,6 @@ describe("desktop workspace setup", () => {
     );
   });
 
-  it("turns a refused local address into something correctable", () => {
-    const local: WorkspaceSetupDraft = {
-      ...named,
-      criticCompany: "local",
-      criticModel: "qwen3",
-      localEndpoint: "http://10.0.0.4:11434/v1",
-    };
-
-    expect(
-      workspaceSetupFailureMessage(
-        new HostBridgeError("invalid-input", "The desktop command input is invalid."),
-        local,
-      ),
-    ).toBe(
-      "The desktop command input is invalid. Check the local model server address: it must be on this machine, such as http://127.0.0.1:11434/v1, and carry no username or password.",
-    );
-    expect(
-      workspaceSetupFailureMessage(
-        new HostBridgeError("operation-failed", "The desktop operation could not be completed."),
-        local,
-      ),
-    ).toBe("The desktop operation could not be completed.");
-    expect(
-      workspaceSetupFailureMessage(
-        new HostBridgeError("invalid-input", "The desktop command input is invalid."),
-        named,
-      ),
-    ).toBe("The desktop command input is invalid.");
-  });
-
   it("reports distinct lineages as a claim rather than as proof", () => {
     const html = renderForm(named, ready("anthropic:claude-sonnet-4-5", "openai:gpt-5", true));
 
@@ -2054,10 +1944,6 @@ describe("desktop workspace setup", () => {
     expect(html).toContain("Round 3 was opened after the configured maximum of 2");
     expect(html).toContain("Return to reviewed Round 2");
     expect(html).toMatch(/title="Request revision \(Alt\+R\)"[^>]*disabled=""/u);
-
-    const recovered = reduceReviewState(stranded, { type: "recover-round-limit" });
-    expect(recovered).toMatchObject({ round: 2, reviewComplete: true });
-    expect(roundLimitRecoveryRequired(recovered)).toBe(false);
   });
 
   it("keeps the last fully reviewed artifact approvable when the round cap is reached", () => {

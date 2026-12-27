@@ -16,7 +16,6 @@ import {
   type ReviewAction,
   type ReviewFinding,
   type ReviewScreenState,
-  reduceReviewState,
 } from "./model.js";
 import { ReviewWorkspace } from "./review.js";
 
@@ -80,13 +79,13 @@ describe("confirmed coverage gaps (#1873)", () => {
   it("records each gap as an override with the known-gap reason", async () => {
     const initial = stateWith([gap("a"), gap("b")]);
     const actions: ReviewAction[] = [];
-    const result = await dispatchFindingDecisions(
+    await dispatchFindingDecisions(
       initial,
       ["a", "b"],
       "overridden",
       async (state, action) => {
         actions.push(action);
-        return reduceReviewState(state, action);
+        return state;
       },
       () => undefined,
       KNOWN_GAP_RATIONALE(),
@@ -98,10 +97,6 @@ describe("confirmed coverage gaps (#1873)", () => {
         decision: "overridden",
         rationale: KNOWN_GAP_RATIONALE(),
       },
-    ]);
-    expect(result.findings.map((finding) => finding.decision)).toEqual([
-      "overridden",
-      "overridden",
     ]);
   });
 });

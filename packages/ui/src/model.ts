@@ -585,10 +585,6 @@ export function reviewFindingSummary(state: ReviewScreenState): ReviewFindingSum
   };
 }
 
-export function unresolvedBlockingFindings(state: ReviewScreenState): readonly ReviewFinding[] {
-  return reviewFindingSummary(state).blocking;
-}
-
 /** What one more round costs, in credits. */
 export interface ExtraRoundOfferView {
   readonly credits: number;
@@ -613,171 +609,6 @@ export function roundLimitRecoveryRequired(state: ReviewScreenState): boolean {
     !state.reviewComplete &&
     state.round > state.providerTransmissionPreflight.budget.maxRounds
   );
-}
-
-export function reduceReviewState(
-  state: ReviewScreenState,
-  action: ReviewAction,
-): ReviewScreenState {
-  switch (action.type) {
-    case "finding-decision":
-      if (action.decision === "overridden" && (action.rationale ?? "").trim() === "") return state;
-      return {
-        ...state,
-        findings: state.findings.map((finding) =>
-          finding.id === action.findingId
-            ? {
-                ...finding,
-                decision: action.decision,
-                ...(action.rationale === undefined ? {} : { rationale: action.rationale }),
-              }
-            : finding,
-        ),
-      };
-    case "finding-decisions":
-      return action.findingIds.reduce(
-        (next, findingId) =>
-          reduceReviewState(next, {
-            type: "finding-decision",
-            findingId,
-            decision: action.decision,
-            ...(action.rationale === undefined ? {} : { rationale: action.rationale }),
-          }),
-        state,
-      );
-    case "edit-block":
-      return {
-        ...state,
-        artifact: {
-          ...state.artifact,
-          sections: state.artifact.sections.map((section) => ({
-            ...section,
-            blocks: section.blocks.map((block) =>
-              block.id === action.blockId ? { ...block, text: action.text } : block,
-            ),
-          })),
-        },
-      };
-    case "add-line": {
-      const id = `candidate-added-${action.additionId}`;
-      const line: ReviewBlock = {
-        id,
-        type: "bullet",
-        text: action.text,
-        claimIds: [],
-        added: {
-          additionId: action.additionId,
-          afterBlockId: action.afterBlockId,
-          profileId: action.profileId,
-          entryId: action.entryId,
-        },
-      };
-      return {
-        ...state,
-        artifact: {
-          ...state.artifact,
-          sections: state.artifact.sections.map((section) => ({
-            ...section,
-            blocks: section.blocks
-              .filter((block) => block.id !== id)
-              .flatMap((block) => (block.id === action.afterBlockId ? [block, line] : [block])),
-          })),
-        },
-      };
-    }
-    case "remove-added-line":
-      return {
-        ...state,
-        artifact: {
-          ...state.artifact,
-          sections: state.artifact.sections.map((section) => ({
-            ...section,
-            blocks: section.blocks.filter((block) => block.added?.additionId !== action.additionId),
-          })),
-        },
-      };
-    case "pause":
-      return state.state === "approved" || state.state === "exported"
-        ? state
-        : { ...state, state: "paused", execution: { ...state.execution, status: "idle" } };
-    case "acknowledge-provider-transmission":
-      if (
-        !state.providerTransmissionPreflight.required ||
-        action.fingerprint !== state.providerTransmissionPreflight.fingerprint
-      ) {
-        return state;
-      }
-      return {
-        ...state,
-        providerExposure: { ...state.providerExposure, transmissionAllowed: true },
-        providerTransmissionPreflight: {
-          ...state.providerTransmissionPreflight,
-          acknowledged: true,
-          acknowledgedAt: new Date().toISOString(),
-        },
-      };
-    case "set-autopilot":
-      return { ...state, setup: { ...state.setup, autopilot: action.enabled } };
-    case "start":
-      return state.state === "collecting" && state.setup.ready
-        ? { ...state, state: "drafting", execution: { ...state.execution, status: "running" } }
-        : state;
-    case "resume":
-      return state.state === "paused" ||
-        (state.state === "provider-error" && state.providerFailure?.retryAvailable === true)
-        ? {
-            ...state,
-            state: "reviewing",
-            providerFailure: null,
-            usageLimit: null,
-            execution: { ...state.execution, status: "running" },
-          }
-        : state;
-    case "set-aside":
-      return { ...state, setAside: action.aside };
-    case "recover-to-review":
-      return state.state === "provider-error" &&
-        state.reviewComplete &&
-        state.providerFailure?.availableActions.includes("return-to-review")
-        ? { ...state, state: "awaiting-approval", providerFailure: null }
-        : state;
-    case "recover-round-limit":
-      return roundLimitRecoveryRequired(state)
-        ? {
-            ...state,
-            round: state.round - 1,
-            reviewComplete: true,
-            evaluation: { ...state.evaluation, stopReason: "round-limit-recovered" },
-          }
-        : state;
-    case "stop":
-      return state.state === "provider-error" || state.execution.status !== "idle"
-        ? {
-            ...state,
-            state: "stopped",
-            providerFailure: null,
-            execution: { ...state.execution, status: "idle" },
-          }
-        : state;
-    case "request-revision":
-      return state.state === "awaiting-approval" && state.reviewComplete
-        ? { ...state, state: "revising", approval: "rejected", round: state.round + 1 }
-        : state;
-    case "approve":
-      return state.state === "awaiting-approval" &&
-        state.reviewComplete &&
-        unresolvedBlockingFindings(state).length === 0
-        ? { ...state, state: "approved", approval: "approved" }
-        : state;
-    case "export":
-      return (state.state === "approved" || state.state === "exported") && state.reviewComplete
-        ? {
-            ...state,
-            state: "exported",
-            exportPath: `exports/${state.runId}.${exportFormatExtensions[action.format ?? "markdown"]}`,
-          }
-        : state;
-  }
 }
 
 const evidence = (status: EvidenceStatus = "supports"): ReviewEvidence => ({
@@ -984,12 +815,5 @@ export function createFixtureReviewState(): ReviewScreenState {
       ready: true,
       nextSteps: [],
     },
-  };
-}
-
-export function createFixtureReviewPort(): ReviewScreenPort {
-  return {
-    load: async () => createFixtureReviewState(),
-    dispatch: async (state, action) => reduceReviewState(state, action),
   };
 }

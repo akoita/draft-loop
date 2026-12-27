@@ -92,7 +92,3 @@ export const memoryKinds = [
 ] as const satisfies readonly MemoryKind[];
 
 export type MemoryKindId = (typeof memoryKinds)[number]["id"];
-
-export function findMemoryKind(id: string): MemoryKind | undefined {
-  return memoryKinds.find((kind) => kind.id === id);
-}
