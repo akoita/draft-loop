@@ -165,7 +165,7 @@ describe("the recruiter's review as the run's critic", () => {
     wouldCall: "maybe",
     why: "One line proves it.",
   };
-  const review = async (output: JsonObject, first: () => JsonObject = () => kept) => {
+  const review = async (output: JsonObject, first: () => JsonObject = () => kept, round = 1) => {
     const requests: ModelRequest<JsonObject>[] = [];
     const deps = {
       promptContext: context,
@@ -198,7 +198,7 @@ describe("the recruiter's review as the run's critic", () => {
     const execution = await critic.execute({
       executionId: "execution",
       runId: "run",
-      round: 1,
+      round,
       context,
       artifact,
       deterministicFindings: [],
@@ -207,7 +207,7 @@ describe("the recruiter's review as the run's critic", () => {
       ],
       retrievedEvidence: passages.map(chunk),
     } as unknown as CriticRequest);
-    return { requests, execution };
+    return { requests, execution, critic };
   };
 
   it("reads the printed CV and returns findings and verdicts on the draft's ids", async () => {
@@ -242,6 +242,27 @@ describe("the recruiter's review as the run's critic", () => {
       findings: [{ code: "recruiter-weak-line", claimId: claimIds[2] }],
       coverageJudgements: [{ requirementId: "requirement", citedBlockIds: [blockIds[1]] }],
     });
+  });
+
+  it("blocks on the best proof missing in the first round, and later only on a wrong fact", async () => {
+    const output = {
+      points: [
+        point({ blocking: true }),
+        point({ kind: "wrong-fact", line: "L2", proof: "piloted by two analysts", source: "E2" }),
+      ],
+      coverageJudgements: [],
+    };
+    const severities = async (round: number) =>
+      (await review(output, undefined, round)).execution.output.findings.map(
+        ({ severity }) => severity,
+      );
+    expect(await severities(1)).toEqual(["error", "error"]);
+    expect(await severities(2)).toEqual(["warning", "error"]);
+  });
+
+  it("weighs a requirement the revision gave up itself", async () => {
+    const { critic } = await review({ points: [], coverageJudgements: [] });
+    expect(critic.weighsLostCoverage).toBe(true);
   });
 
   it("goes on without a first reading that fails", async () => {

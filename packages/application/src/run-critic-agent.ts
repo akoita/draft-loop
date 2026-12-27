@@ -21,7 +21,7 @@ export function createRecordedCriticAgent(
   deps: Pick<ProviderCriticAgentDependencies, "promptContext" | "dataPolicy" | "createAdapter">,
   writesInLoop = writingLoopEnabled(),
 ): CriticAgent {
-  return runCriticWithFallback(identity, recorders?.criticFallback, (company, modelId) =>
+  const critic = runCriticWithFallback(identity, recorders?.criticFallback, (company, modelId) =>
     (writesInLoop ? createRecruiterReviewAgent : createProviderCriticAgent)({
       context,
       ...deps,
@@ -31,4 +31,5 @@ export function createRecordedCriticAgent(
       ...criticRecorderDependencies(recorders),
     }),
   );
+  return writesInLoop ? { ...critic, weighsLostCoverage: true } : critic;
 }

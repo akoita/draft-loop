@@ -377,6 +377,8 @@ export interface AuthorAgent {
 }
 
 export interface CriticAgent {
+  /** Its review weighs what a revision gave up, so a lost requirement is announced, not blocking. */
+  readonly weighsLostCoverage?: boolean;
   readonly execute: (request: CriticRequest) => Promise<AgentExecution<Critique>>;
 }
 
@@ -2642,6 +2644,7 @@ export function createOrchestrationEngine(
       previous: previousRoundCoverageAssessments(withRoundBefore(snapshot)),
       current: execution.coverageJudgement?.assessments,
       findings: snapshot.findings,
+      blocks: options.critic.weighsLostCoverage !== true,
       previousArtifact: previousRoundDraft(withRoundBefore(snapshot)),
       currentArtifact: (snapshot.artifact as DraftArtifact | null) ?? undefined,
     });

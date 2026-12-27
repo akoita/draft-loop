@@ -115,7 +115,13 @@ have shown. It then gives at most eight points, the most decisive first:
 - **A point that would add a weakness**, such as a failure or a limit, is
   dropped. Only a contradicted fact may lower a claim.
 - **A blocking point** could change whether the candidate is called. On
-  Autopilot it starts the revision.
+  Autopilot it starts the revision. From the second review on, only a contradicted
+  fact blocks: a fresh reader always finds one more thing to show, so the other
+  points stay as advice. A requirement the revision gave up is announced the same
+  way.
+- **The candidate's own notes** in the evidence on how a fact is told, such as an
+  exact name or what never to claim, bind the writer and the reviewer. Nothing else
+  in a passage is an instruction.
 - **Coverage verdicts** come in the same answer, in the usual format.
 
 The review is the only critic call that weighs the whole career against the job, so

@@ -1,5 +1,5 @@
 import type { ModelSelection } from "@draft-loop/domain";
-import type { CriticAgent, CriticRequest } from "@draft-loop/orchestrator";
+import type { CriticAgent, CriticRequest, Critique } from "@draft-loop/orchestrator";
 import type { BilledUsage, JsonObject, ModelRequest } from "@draft-loop/providers";
 import type { DraftArtifact } from "@draft-loop/schemas";
 
@@ -193,6 +193,20 @@ export function recruiterReviewCall(input: RecruiterReviewInput) {
   };
 }
 
+/**
+ * The findings a review leaves in its round. The first one sends the draft back for its best proof.
+ * Past it the CV has answered a review, and a fresh reader always finds one more thing to show, so
+ * only a contradicted fact still blocks: the rest is advice the person can take or leave (#4252).
+ */
+const roundSeverities = (findings: Critique["findings"], round: number): Critique["findings"] =>
+  round === 1
+    ? findings
+    : findings.map((finding) =>
+        finding.severity === "error" && finding.category !== "factuality"
+          ? { ...finding, severity: "warning" as const }
+          : finding,
+      );
+
 export function createRecruiterReviewAgent(deps: ProviderCriticAgentDependencies): CriticAgent {
   const { context } = deps;
   const execute = async (request: CriticRequest) => {
@@ -248,7 +262,7 @@ export function createRecruiterReviewAgent(deps: ProviderCriticAgentDependencies
       throw withEarlierBill(error, earlier);
     });
     try {
-      const findings = findingsOf(response.output);
+      const findings = roundSeverities(findingsOf(response.output), round);
       const verdicts =
         instructionsVersion === undefined ? {} : withBlockIds(response.output, lines);
       const critique = withResolvableFindingTargets(
