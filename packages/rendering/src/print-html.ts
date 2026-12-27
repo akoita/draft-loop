@@ -222,6 +222,7 @@ export function renderPrintHtml(source: DraftArtifact, options: PrintHtmlOptions
   // The browser wraps the text itself, so a larger size must leave a few lines free.
   const template = fitTemplateToPages(artifact, getRenderingTemplate(options.templateId), {
     spareLines: 5,
+    wholeRoles: false,
   });
   const dash = template.bullets.marker === "dash";
   const body = artifact.sections

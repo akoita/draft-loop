@@ -471,6 +471,7 @@ function bytesForFormat(
   const template = fitTemplateToPages(artifact, resolveRenderingTemplate(options), {
     stepPt: 0.5,
     spareLines: 3,
+    wholeRoles: false,
   });
   return buildDocx({
     artifact,
