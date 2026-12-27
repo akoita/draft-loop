@@ -7,7 +7,7 @@ a CV is written. [ADR 0013](../adr/0013-writing-loop.md) records why it exists.
 
 It replaces four boxes of [a run at a glance](drafting-and-review.md#a-run-at-a-glance):
 the plan, the draft, its grounding checks and the critique. Stop rules, approval
-and export are the same.
+and export are the same: [the harness](harness.md) compares the two.
 
 A run makes few passes on purpose: three writer turns for a draft, two for a
 revision. In two measured runs, long rewriting took most of the time and removed
@@ -53,7 +53,7 @@ flowchart TD
    page count, a missing job or section, a job heading with nothing under it, missing
    contact details, more than four bullets in a row, small print, and the [quality warnings](drafting-and-review.md#deterministic-quality-warnings).
    Small print means the CV fits its pages only under 10 points, or a page break
-   cuts a job in two. The note says how many lines to take out to print at 10 points,
+   cuts a job in two. The note says how many lines to take out to print at 10 points.
    When the last page ends on eight empty lines or more, a note tells the writer,
    so it can add a strong proof from employed work it left out.
 5. **The writer gets the refused lines, the reasons and the notes**, then answers

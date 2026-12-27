@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Redakloop's harness</title>
+  <desc id="desc">One step of a run: code picks the context, prices the call, sends it to the model, checks the answer and saves the result. A rejected answer goes back with its reasons, at most three attempts for the step. Around every step sit the independent critic, the run's limits, retries and resume, the person's approval, and traces and tests.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1319"/><stop offset="1" stop-color="#141b24"/></linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#232a33"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6f7d8e"/></marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f0b53c"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="url(#bg)"/>
+  <rect width="1200" height="640" rx="24" fill="url(#dots)"/>
+  <g font-family="Inter, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+    <text x="40" y="54" font-size="14" font-weight="700" letter-spacing="2.5" fill="#f0b53c">THE HARNESS</text>
+    <text x="40" y="88" font-size="26" font-weight="700" fill="#f2fbf8">The model writes. Code decides what it reads, spends and keeps.</text>
+    <rect x="30" y="116" width="1140" height="282" rx="20" fill="#11151b" fill-opacity="0.75" stroke="#2fd0b8" stroke-width="1.5" stroke-dasharray="10 8"/>
+    <text x="56" y="150" font-size="14" font-weight="700" letter-spacing="2" fill="#6ae3cf">ONE STEP OF A RUN</text>
+    <text x="236" y="150" font-size="15" fill="#9aa7b4">· a draft, a review or a revision</text>
+    <rect x="52" y="196" width="196" height="116" rx="14" fill="#161a21" stroke="#3b4652" stroke-width="1.5"/>
+    <circle cx="78" cy="226" r="13" fill="#232a33"/><text x="78" y="231" font-size="14" font-weight="700" fill="#f0b53c" text-anchor="middle">1</text>
+    <text x="100" y="232" font-size="17" font-weight="700" fill="#f2fbf8">Context</text>
+    <text x="68" y="266" font-size="15" fill="#9aa7b4">job, evidence,</text>
+    <text x="68" y="287" font-size="15" fill="#9aa7b4">your writing rules</text>
+    <path d="M251 254 H 274" stroke="#6f7d8e" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="277" y="196" width="196" height="116" rx="14" fill="#161a21" stroke="#3b4652" stroke-width="1.5"/>
+    <circle cx="303" cy="226" r="13" fill="#232a33"/><text x="303" y="231" font-size="14" font-weight="700" fill="#f0b53c" text-anchor="middle">2</text>
+    <text x="325" y="232" font-size="17" font-weight="700" fill="#f2fbf8">Price</text>
+    <text x="293" y="266" font-size="15" fill="#9aa7b4">could this call pass</text>
+    <text x="293" y="287" font-size="15" fill="#9aa7b4">the cost limit?</text>
+    <path d="M476 254 H 499" stroke="#6f7d8e" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="502" y="196" width="196" height="116" rx="14" fill="#05231e" stroke="#2fd0b8" stroke-width="2"/>
+    <circle cx="528" cy="226" r="13" fill="#232a33"/><text x="528" y="231" font-size="14" font-weight="700" fill="#f0b53c" text-anchor="middle">3</text>
+    <text x="550" y="232" font-size="17" font-weight="700" fill="#f2fbf8">Model call</text>
+    <text x="518" y="266" font-size="15" fill="#6ae3cf">one structured</text>
+    <text x="518" y="287" font-size="15" fill="#6ae3cf">answer</text>
+    <path d="M701 254 H 724" stroke="#6f7d8e" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="727" y="196" width="196" height="116" rx="14" fill="#161a21" stroke="#3b4652" stroke-width="1.5"/>
+    <circle cx="753" cy="226" r="13" fill="#232a33"/><text x="753" y="231" font-size="14" font-weight="700" fill="#f0b53c" text-anchor="middle">4</text>
+    <text x="775" y="232" font-size="17" font-weight="700" fill="#f2fbf8">Checks</text>
+    <text x="743" y="266" font-size="15" fill="#9aa7b4">right shape, true</text>
+    <text x="743" y="287" font-size="15" fill="#9aa7b4">to the evidence?</text>
+    <path d="M926 254 H 949" stroke="#6f7d8e" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="952" y="196" width="196" height="116" rx="14" fill="#161a21" stroke="#3b4652" stroke-width="1.5"/>
+    <circle cx="978" cy="226" r="13" fill="#232a33"/><text x="978" y="231" font-size="14" font-weight="700" fill="#f0b53c" text-anchor="middle">5</text>
+    <text x="1000" y="232" font-size="17" font-weight="700" fill="#f2fbf8">Save</text>
+    <text x="968" y="266" font-size="15" fill="#9aa7b4">answer, cost and</text>
+    <text x="968" y="287" font-size="15" fill="#9aa7b4">events, then next step</text>
+    <path d="M825 314 V 354 H 150 V 318" fill="none" stroke="#f0b53c" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arrowAmber)"/>
+    <text x="487.5" y="380" font-size="14" font-weight="600" fill="#f0b53c" text-anchor="middle">refused: the reasons go back, three attempts at most</text>
+    <text x="40" y="440" font-size="14" font-weight="700" letter-spacing="2" fill="#6ae3cf">AROUND EVERY STEP</text>
+    <rect x="30" y="460" width="216" height="142" rx="14" fill="#161a21" stroke="#f0b53c" stroke-width="1.5"/>
+    <text x="48" y="492" font-size="17" font-weight="700" fill="#f2fbf8">Independent critic</text>
+    <text x="48" y="522" font-size="15" fill="#9aa7b4">another model, by</text>
+    <text x="48" y="544" font-size="15" fill="#9aa7b4">default from another</text>
+    <text x="48" y="566" font-size="15" fill="#9aa7b4">company, reviews</text>
+    <rect x="261" y="460" width="216" height="142" rx="14" fill="#161a21" stroke="#2fd0b8" stroke-width="1.5"/>
+    <text x="279" y="492" font-size="17" font-weight="700" fill="#f2fbf8">Limits</text>
+    <text x="279" y="522" font-size="15" fill="#9aa7b4">rounds, cost and time;</text>
+    <text x="279" y="544" font-size="15" fill="#9aa7b4">a call too dear is</text>
+    <text x="279" y="566" font-size="15" fill="#9aa7b4">never sent</text>
+    <rect x="492" y="460" width="216" height="142" rx="14" fill="#161a21" stroke="#2fd0b8" stroke-width="1.5"/>
+    <text x="510" y="492" font-size="17" font-weight="700" fill="#f2fbf8">Recovery</text>
+    <text x="510" y="522" font-size="15" fill="#9aa7b4">retries, pauses, and</text>
+    <text x="510" y="544" font-size="15" fill="#9aa7b4">resumes from the</text>
+    <text x="510" y="566" font-size="15" fill="#9aa7b4">last saved step</text>
+    <rect x="723" y="460" width="216" height="142" rx="14" fill="#161a21" stroke="#f0b53c" stroke-width="1.5"/>
+    <text x="741" y="492" font-size="17" font-weight="700" fill="#f2fbf8">You</text>
+    <text x="741" y="522" font-size="15" fill="#9aa7b4">decide on findings;</text>
+    <text x="741" y="544" font-size="15" fill="#9aa7b4">nothing is exported</text>
+    <text x="741" y="566" font-size="15" fill="#9aa7b4">without approval</text>
+    <rect x="954" y="460" width="216" height="142" rx="14" fill="#161a21" stroke="#2fd0b8" stroke-width="1.5"/>
+    <text x="972" y="492" font-size="17" font-weight="700" fill="#f2fbf8">Traces and tests</text>
+    <text x="972" y="522" font-size="15" fill="#9aa7b4">cost and failures, no</text>
+    <text x="972" y="544" font-size="15" fill="#9aa7b4">candidate text; a free</text>
+    <text x="972" y="566" font-size="15" fill="#9aa7b4">offline bench</text>
+  </g>
+</svg>

@@ -1,8 +1,8 @@
 # Documentation
 
 Redakloop is an alpha that runs as a self-hosted server on your own machine,
-as a desktop app, or from the source-only CLI; a hosted service is in
-development on the same packages. The desktop app is a client of the server.
+as a desktop app, or from the source-only CLI; the hosted service runs the same
+packages as an invite-only beta. The desktop app is a client of the server.
 This index routes candidates,
 contributors, maintainers, and operators to the current information they need.
 
@@ -14,8 +14,10 @@ contributors, maintainers, and operators to the current information they need.
 | Find a feature, its status and where it runs                             | [Feature catalog](features/README.md)                                                                                                                                                                                 |
 | Understand the current product and status                                | [Roadmap and current status](roadmap.md)                                                                                                                                                                              |
 | Understand the ways to run, the components and a run's path, in diagrams | [Architecture overview](architecture/overview.md)                                                                                                                                                                     |
+| Understand how the code around the models works: context, checks, limits, recovery | [The harness](architecture/harness.md) |
 | Read source, policy, opportunity, and profile contracts                  | [Candidate evidence architecture](architecture/candidate-evidence.md)                                                                                                                                                 |
 | Read drafting, review, and rendering boundaries                          | [Drafting and review architecture](architecture/drafting-and-review.md)                                                                                                                                               |
+| Read how one writer corrects its own lines, off by default | [The writing loop](architecture/writing-loop.md) |
 | Read what a run remembers and who writes it                               | [Memory model](architecture/memory.md)                                                                                                                                                                                |
 | Read workflow, provider, and trust boundaries                            | [Runtime and trust architecture](architecture/runtime-and-trust.md)                                                                                                                                                   |
 | Find recurring quality problems in production runs                       | [Outer loop](architecture/outer-loop.md)                                                                                                                                                                               |
