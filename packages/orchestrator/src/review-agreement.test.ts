@@ -243,7 +243,15 @@ describe("reviews that lead to an agreement", () => {
     expect(seen[0]?.earlierReviews).toBeUndefined();
     expect(seen[1]?.earlierReviews).toMatchObject({
       artifact: { id: "draft-1" },
-      points: [{ round: 1, problem: "Say who used it.", blocking: true, line: written(1), reply }],
+      points: [
+        {
+          round: 1,
+          problem: "Say who used it.",
+          blocking: true,
+          line: written(1),
+          reply: { ...reply, reason: "The evidence does not say. (2)" },
+        },
+      ],
     });
   });
 
