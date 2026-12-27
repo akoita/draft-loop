@@ -43,6 +43,7 @@ import { pdfActualTextOperand, pdfRunTag, recoverPdfRuns } from "./pdf-run-recov
 import type { PrintedTextUnit } from "./print-html.js";
 import { docxParagraphUnits, type PdfTextRun } from "./role-header.js";
 import { fitTemplateToPages } from "./template-fit.js";
+import { hasUnwrittenExternalLink } from "./text-links.js";
 
 export type OutputFormat = "markdown" | "pdf" | "docx";
 export const outputFormats: readonly OutputFormat[] = ["markdown", "pdf", "docx"];
@@ -832,6 +833,7 @@ function stripPdfLiteralContent(value: string): string {
 function detectActiveContent(
   content: Uint8Array,
   format: OutputFormat,
+  artifact: DraftArtifact,
 ): {
   readonly detected: boolean;
   readonly signatures: readonly (typeof renderingQaActiveContentSignatures)[number][];
@@ -883,7 +885,7 @@ function detectActiveContent(
     ) {
       detectedSignatures.add("docx-attached-template");
     }
-    if (relationshipXml.some((xml) => /\bTargetMode\s*=\s*["']External["']/iu.test(xml))) {
+    if (hasUnwrittenExternalLink(relationshipXml, artifact)) {
       detectedSignatures.add("docx-external-link");
     }
     const xmlEntries = entries
@@ -1057,7 +1059,11 @@ export function buildRenderingQaReport(input: BuildRenderingQaReportInput): Buil
     punctuationPreserved,
   };
 
-  const activeContent = detectActiveContent(input.rendered.content, renderedMetadata.format);
+  const activeContent = detectActiveContent(
+    input.rendered.content,
+    renderedMetadata.format,
+    artifact,
+  );
   const deterministicPageCount =
     renderedMetadata.format === "pdf" ? inspectPdfPageCount(input.rendered.content) : null;
   const targetPageCount = renderingMetadataTargetPageCount(renderedMetadata.layoutProfile);

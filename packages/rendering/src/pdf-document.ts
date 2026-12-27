@@ -32,6 +32,7 @@ import {
   pdfUnicodeTextString,
   toUnicodeCMap,
 } from "./pdf-unicode-font.js";
+import { type TextLink, textLinks } from "./text-links.js";
 import type { EmbeddedFontData } from "./truetype-font.js";
 import { winAnsiCode, windows1252Characters } from "./winansi.js";
 
@@ -153,6 +154,12 @@ interface PlacedLine {
   readonly commands: string;
 }
 
+/** A clickable area of a page, in points from its bottom left corner. */
+interface PlacedLink {
+  readonly url: string;
+  readonly rect: readonly [number, number, number, number];
+}
+
 function toPoints(millimeters: number): number {
   return millimeters * pointsPerMillimeter;
 }
@@ -271,10 +278,14 @@ function pageCommands(
   const bulletTextOffset = bulletPrefixWidthPt(profile);
 
   const pages: PlacedLine[][] = [[]];
+  const pageLinks: PlacedLink[][] = [[]];
+  /** The addresses of the block being drawn; a line holds one only when it holds it whole. */
+  let blockLinks: readonly TextLink[] = [];
   let y = top;
   const atPageTop = (): boolean => y === top;
   const startPage = (): void => {
     pages.push([]);
+    pageLinks.push([]);
     y = top;
   };
   const place = (commands: string): void => {
@@ -295,6 +306,20 @@ function pageCommands(
   ) => {
     const color = style.color === undefined || style.color === null ? "" : `${style.color} rg `;
     const wordSpacing = style.wordSpacing ?? 0;
+    const before = (value: string): number =>
+      textWidthPt(value, size, font !== "F1", profilePdfFont(profile)) +
+      (value.split(" ").length - 1) * wordSpacing;
+    let searched = 0;
+    for (const link of blockLinks) {
+      const start = value.indexOf(link.text, searched);
+      if (start === -1) continue;
+      searched = start + link.text.length;
+      const from = x + before(value.slice(0, start));
+      const to = x + before(value.slice(0, searched));
+      pageLinks
+        .at(-1)
+        ?.push({ url: link.url, rect: [from, baseline - size * 0.25, to, baseline + size * 0.8] });
+    }
     if (faces === null) {
       const spacing = wordSpacing === 0 ? "" : `${fixed(wordSpacing)} Tw `;
       const run = `BT ${color}/${font} ${size} Tf ${spacing}1 0 0 1 ${fixed(x)} ${fixed(baseline)} Tm (${pdfLiteral(value)}) Tj ET`;
@@ -342,6 +367,7 @@ function pageCommands(
 
   blocks.forEach((block, index) => {
     const next = blocks[index + 1];
+    blockLinks = textLinks(block.text, block.kind === "contact" || block.kind === "role");
     if (dash && !atPageTop()) {
       y -= listSpaceBeforePt(block, blocks[index - 1], metrics);
       const lineCount = block.kind === "bullet" ? blockLines(block, profile).length : 0;
@@ -530,7 +556,7 @@ function pageCommands(
     });
     y -= metrics.blockAfterPt;
   });
-  return { pages, freePt: y - bottom };
+  return { pages, pageLinks, freePt: y - bottom };
 }
 
 /** How many pages a layout fills and the height left on its last page, in points. */
@@ -621,7 +647,7 @@ export function buildPdf(input: PdfRenderInput): Uint8Array {
           bold: createPdfGlyphEncoder(embedded.bold),
           fonts: embedded,
         };
-  const { pages } = pageCommands(
+  const { pages, pageLinks } = pageCommands(
     profile,
     layoutBlocks(artifact, profile),
     pdfLook(input.template),
@@ -652,15 +678,21 @@ export function buildPdf(input: PdfRenderInput): Uint8Array {
     });
   }
   const pageIds: number[] = [];
-  for (const page of pages) {
+  for (const [index, page] of pages.entries()) {
     const pageId = objects.length;
     const contentId = pageId + 1;
     pageIds.push(pageId);
+    const links = pageLinks[index] ?? [];
+    const annotations = links.map((_, link) => `${contentId + 1 + link} 0 R`).join(" ");
     const stream = page.map((line) => line.commands).join("\n");
     objects[pageId] =
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${fixed(pageWidth)} ${fixed(pageHeight)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 4 0 R >> >> /Contents ${contentId} 0 R >>`;
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${fixed(pageWidth)} ${fixed(pageHeight)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 4 0 R >> >> /Contents ${contentId} 0 R${links.length === 0 ? "" : ` /Annots [${annotations}]`} >>`;
     // Page content is ASCII (non-ASCII text is octal-escaped), so its length is a byte count.
     objects[contentId] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+    links.forEach(({ url, rect }, link) => {
+      objects[contentId + 1 + link] =
+        `<< /Type /Annot /Subtype /Link /Rect [${rect.map(fixed).join(" ")}] /Border [0 0 0] /A << /Type /Action /S /URI /URI (${pdfLiteral(url)}) >> >>`;
+    });
   }
   objects[2] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${pageIds.length} >>`;
 

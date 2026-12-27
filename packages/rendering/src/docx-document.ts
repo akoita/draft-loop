@@ -16,6 +16,7 @@ import {
   roleLinkParts,
 } from "./document-layout.js";
 import type { RenderingLayoutProfile } from "./index.js";
+import { textLinks } from "./text-links.js";
 
 /**
  * The DOCX package for an approved artifact: one flowing body of ordinary paragraphs with named
@@ -25,6 +26,7 @@ import type { RenderingLayoutProfile } from "./index.js";
  */
 
 const wordNamespace = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+const officeRelationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 const xmlDeclaration = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`;
 const twipsPerPoint = 20;
 const twipsPerMillimeter = 56.6929134;
@@ -200,17 +202,52 @@ function blockParagraph(
   }
 }
 
+const linkRelationshipId = (index: number): string => `rIdLink${index + 1}`;
+
+/**
+ * A paragraph with its addresses clickable. Each run that holds some is written again in parts:
+ * the same text in the same look, with each address inside a hyperlink. `urls` collects where
+ * they lead, in the order of their relationships.
+ */
+function withHyperlinks(paragraphXml: string, block: LayoutBlock, urls: string[]): string {
+  const links = textLinks(block.text, block.kind === "contact" || block.kind === "role");
+  if (links.length === 0) return paragraphXml;
+  let next = 0;
+  return paragraphXml.replace(
+    /<w:r>(<w:rPr>(?:(?!<\/w:rPr>).)*<\/w:rPr>)?<w:t xml:space="preserve">([^<]*)<\/w:t><\/w:r>/gu,
+    (_run, properties: string | undefined, escaped: string) => {
+      const run = (text: string): string =>
+        text === "" ? "" : `<w:r>${properties ?? ""}<w:t xml:space="preserve">${text}</w:t></w:r>`;
+      let rest = escaped;
+      let parts = "";
+      for (let link = links[next]; link !== undefined; link = links[next]) {
+        const address = escapeXml(link.text);
+        const start = rest.indexOf(address);
+        if (start === -1) break;
+        parts += `${run(rest.slice(0, start))}<w:hyperlink r:id="${linkRelationshipId(urls.length)}" w:history="1">${run(address)}</w:hyperlink>`;
+        rest = rest.slice(start + address.length);
+        urls.push(link.url);
+        next += 1;
+      }
+      return parts + run(rest);
+    },
+  );
+}
+
 function documentXml(
   artifact: DraftArtifact,
   profile: RenderingLayoutProfile,
   look: DocxLook,
+  urls: string[],
 ): string {
   const { top, right, bottom, left } = profile.marginsMm;
   const margin = (millimeters: number): number => Math.round(millimeters * twipsPerMillimeter);
   const body = layoutBlocks(artifact, profile)
-    .map((block, index, blocks) => blockParagraph(block, profile, look, blocks[index - 1]))
+    .map((block, index, blocks) =>
+      withHyperlinks(blockParagraph(block, profile, look, blocks[index - 1]), block, urls),
+    )
     .join("");
-  return `${xmlDeclaration}<w:document xmlns:w="${wordNamespace}"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${margin(top)}" w:right="${margin(right)}" w:bottom="${margin(bottom)}" w:left="${margin(left)}" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  return `${xmlDeclaration}<w:document xmlns:w="${wordNamespace}" xmlns:r="${officeRelationships}"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${margin(top)}" w:right="${margin(right)}" w:bottom="${margin(bottom)}" w:left="${margin(left)}" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
 }
 
 function stylesXml(
@@ -280,7 +317,8 @@ const contentTypesXml = `${xmlDeclaration}<Types xmlns="http://schemas.openxmlfo
 
 const packageRelationshipsXml = `${xmlDeclaration}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`;
 
-const documentRelationshipsXml = `${xmlDeclaration}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>`;
+const documentRelationshipsXml = (urls: readonly string[]): string =>
+  `${xmlDeclaration}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>${urls.map((url, index) => `<Relationship Id="${linkRelationshipId(index)}" Type="${officeRelationships}/hyperlink" Target="${escapeXml(url)}" TargetMode="External"/>`).join("")}</Relationships>`;
 
 function crc32(bytes: Uint8Array): number {
   let crc = 0xffffffff;
@@ -383,11 +421,13 @@ export interface DocxRenderInput {
 export function buildDocx(input: DocxRenderInput): Uint8Array {
   const { artifact, profile } = input;
   const look = docxLook(input.template);
+  const urls: string[] = [];
+  const documentPart = documentXml(artifact, profile, look, urls);
   return zipStored({
     "[Content_Types].xml": contentTypesXml,
     "_rels/.rels": packageRelationshipsXml,
-    "word/_rels/document.xml.rels": documentRelationshipsXml,
-    "word/document.xml": documentXml(artifact, profile, look),
+    "word/_rels/document.xml.rels": documentRelationshipsXml(urls),
+    "word/document.xml": documentPart,
     "word/styles.xml": stylesXml(artifact, profile, look),
     "word/numbering.xml": numberingXml(profile, look),
     "docProps/core.xml": coreXml(input.documentTitle, input.generatedAt),
