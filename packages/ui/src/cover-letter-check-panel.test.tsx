@@ -1,13 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  type BridgeCommand,
-  type BridgeResult,
-  createCapabilityPort,
-  type NativeBridge,
-} from "./bridge.js";
-import { createCoverLetterCheckCapability } from "./cover-letter-check-capabilities.js";
 import type { CoverLetterCheckView } from "./cover-letter-check-contract.js";
 import {
   CoverLetterCheckPanel,
@@ -124,34 +117,5 @@ describe("Check my letter panel", () => {
     const host = vi.fn(async () => check);
     renderToStaticMarkup(<CoverLetterCheckPanel text={letter} check={host} />);
     expect(host).not.toHaveBeenCalled();
-  });
-});
-
-describe("Check my letter capability", () => {
-  it("is absent without the command and sends the letter through the port with it", async () => {
-    const commands: BridgeCommand[] = [];
-    const bridge = (capabilities: readonly string[]): NativeBridge => ({
-      capabilities: capabilities as NativeBridge["capabilities"],
-      invoke: async (command) => {
-        commands.push(command);
-        return { ok: true, value: { workspaceId: "w1", applicationId: "app_1", check } };
-      },
-    });
-    const unwrap = <Value,>(result: BridgeResult<Value>): Value => {
-      if (!result.ok) throw new Error(result.error.message);
-      return result.value;
-    };
-    const without = createCapabilityPort(bridge([]));
-    expect(createCoverLetterCheckCapability(without, unwrap)).toBeUndefined();
-
-    const port = createCapabilityPort(bridge(["application.check-cover-letter"]));
-    const checkLetter = createCoverLetterCheckCapability(port, unwrap);
-    expect(await checkLetter?.("w1", "app_1", letter)).toEqual(check);
-    expect(commands).toEqual([
-      {
-        type: "application.check-cover-letter",
-        input: { workspaceId: "w1", applicationId: "app_1", text: letter },
-      },
-    ]);
   });
 });

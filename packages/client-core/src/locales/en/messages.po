@@ -12090,11 +12090,11 @@ msgstr "The job this draft is written for, under the Job tab. A different job ne
 msgid "the job, your profile and short quotes from your documents"
 msgstr "the job, your profile and short quotes from your documents"
 
-#: apps/web/src/cover-letter-kit-bridge.ts
+#: apps/web/src/cover-letter-kit-host.ts
 msgid "The job's brief lists no requirement yet, so there is nothing for a kit to answer. Extract the requirements first."
 msgstr "The job's brief lists no requirement yet, so there is nothing for a kit to answer. Extract the requirements first."
 
-#: apps/web/src/cover-letter-kit-bridge.ts
+#: apps/web/src/cover-letter-kit-host.ts
 msgid "The kit broke its own rules twice, so it was refused. Try again."
 msgstr "The kit broke its own rules twice, so it was refused. Try again."
 
@@ -12929,7 +12929,7 @@ msgstr "This is the last person. Add someone else first, or stop sharing."
 msgid "This job posting looks {label}."
 msgstr "This job posting looks {label}."
 
-#: apps/web/src/cover-letter-kit-bridge.ts
+#: apps/web/src/cover-letter-kit-host.ts
 msgid "This kit would pass the server's cost cap for one request."
 msgstr "This kit would pass the server's cost cap for one request."
 
@@ -13138,15 +13138,15 @@ msgstr "This server has no model set up for the career interview. Ask whoever ru
 msgid "This server has no speech model installed, so voice input is off."
 msgstr "This server has no speech model installed, so voice input is off."
 
-#: apps/web/src/cover-letter-kit-bridge.ts
+#: apps/web/src/cover-letter-kit-host.ts
 msgid "This server keeps no drafts, so it cannot keep a kit beside your letter."
 msgstr "This server keeps no drafts, so it cannot keep a kit beside your letter."
 
-#: apps/web/src/cover-letter-kit-bridge.ts
+#: apps/web/src/cover-letter-kit-host.ts
 msgid "This server keeps no drafts, so it cannot keep your letter."
 msgstr "This server keeps no drafts, so it cannot keep your letter."
 
-#: apps/web/src/cover-letter-kit-bridge.ts
+#: apps/web/src/cover-letter-kit-host.ts
 msgid "This server keeps no drafts, so it cannot keep your version beside one."
 msgstr "This server keeps no drafts, so it cannot keep your version beside one."
 

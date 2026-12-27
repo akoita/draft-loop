@@ -2,40 +2,42 @@
 
 This guide is for a developer or coding agent adding or changing a screen in
 `packages/ui`. The web and the desktop client show the same screens. A screen
-reaches its host only through the capability port, so it runs in a browser
-and never imports Electron, Node built-ins, provider SDKs or server packages.
+reaches its host only through the typed functions it is given, so it runs in a
+browser and never imports Electron, Node built-ins, provider SDKs or server packages.
 
 ## Where the pieces go
 
 ```mermaid
 flowchart LR
-  screen["packages/ui<br/>screen component"] --> caps["packages/ui<br/>FEATURE-capabilities.ts"]
-  caps --> port["CapabilityPort<br/>bridge.ts command"]
-  port --> web["apps/web/src/FEATURE-bridge.ts<br/>calls the API"]
+  screen["packages/ui<br/>screen component"] --> caps["packages/ui<br/>FEATURE-capabilities.ts<br/>types only"]
+  web["apps/web/src/FEATURE-host.ts<br/>typed API calls"] -->|implements| caps
   web --> api["HTTP API route"]
   state["packages/review-state<br/>host-side view models"] -.-> screen
 ```
 
 ## Steps
 
-1. **Contract.** Put the screen's input and output types in
+1. **Contract.** Put the types the screen shows in
    `packages/ui/src/<feature>-contract.ts`.
-2. **Commands.** Add the command names to `bridgeCapabilities` in
-   `packages/ui/src/bridge-capabilities.ts` and their inputs to the command
-   map in `bridge.ts`. Keep `bridge.ts` to thin wiring. The port passes inputs
-   and answers through: check what a person types in the screen, and everything
-   else in the API route.
-3. **Capabilities.** Build a small `<feature>-capabilities.ts` that returns
-   typed functions only when the host offers every command, and `undefined`
-   otherwise. A host without them shows no controls;
+2. **Capabilities.** Name what the screen can do as an interface of typed
+   functions in `<feature>-capabilities.ts`, and add it as an optional member
+   of `HostSetupPort` in `native.ts`. A host without it shows no controls;
    `application-folder-capabilities.ts` is the model.
-4. **Screen.** Write the component and a separate `<feature>-model.ts` for
+3. **Screen.** Write the component and a separate `<feature>-model.ts` for
    logic you can test without rendering. Give it one primary action for the
-   current step.
-5. **Web host.** Answer the commands in `apps/web/src/<feature>-bridge.ts`
-   with the generated API client, and register it in `http-bridge.ts`. The
-   desktop client shows the server's web screen, so it needs no change.
-6. **Run review.** A view model for the run review screens belongs in
+   current step, and check there what a person types. The API route checks
+   everything else.
+4. **Web host.** Build the interface in `apps/web/src/<feature>-host.ts` with
+   the generated API client, and add it to `host-port.ts`. Wrap each function
+   in `call("<feature>.<action>", …)`, which turns a refusal into words and
+   tells the shell about it. `application-folder-host.ts` is the model, and
+   `hostOver` in `host-test-support.ts` tests it. The desktop client shows the
+   server's web screen, so it needs no change.
+
+   Applications, opportunities, the career profile, career evidence, models
+   and the review still go through named commands in `bridge.ts` and
+   `http-bridge.ts`. Add no new command there.
+5. **Run review.** A view model for the run review screens belongs in
    `packages/review-state`, which fills it on the server side for the
    hosted API.
 

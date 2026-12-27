@@ -74,18 +74,6 @@ export interface CoverLetterKitLoadResult {
   readonly letter: OwnCoverLetterView | null;
 }
 
-export interface CoverLetterKitPrepareResult {
-  readonly kit: CoverLetterKitView;
-}
-
-export interface OwnCoverLetterSaveResult {
-  readonly letter: OwnCoverLetterView;
-}
-
-export interface OwnCoverLetterDownloadResult {
-  readonly letterId: string;
-}
-
 /** A letter holds at most ten paragraphs of 4,000 characters, as any saved cover letter. */
 export const maximumOwnLetterParagraphs = 10;
 export const maximumOwnLetterParagraphCharacters = 4_000;

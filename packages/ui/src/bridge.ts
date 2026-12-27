@@ -1,5 +1,4 @@
 import { t } from "@lingui/core/macro";
-import type { LedgerContradictionsResult } from "./ledger-contradictions-contract.js";
 /**
  * Renderer-safe contracts for the desktop capability boundary.
  *
@@ -18,16 +17,6 @@ import type {
   CanonicalCandidateProfileStatus,
 } from "@draft-loop/domain";
 import type {
-  LedgerContradictionsInput,
-  LedgerCorrectInput,
-  LedgerInput,
-  LedgerResult,
-} from "./accomplishment-ledger-contract.js";
-import type {
-  WorkspaceActivityReadInput,
-  WorkspaceActivityReadResult,
-} from "./activity-feed-contract.js";
-import type {
   ApplicationArchiveInput,
   ApplicationChooseRunInput,
   ApplicationCreateInput,
@@ -40,16 +29,6 @@ import type {
   ApplicationSetModelsInput,
 } from "./application-contract.js";
 import type {
-  ApplicationFolderCreateInput,
-  ApplicationFolderDeleteInput,
-  ApplicationFolderDeleteResult,
-  ApplicationFolderListInput,
-  ApplicationFolderListResult,
-  ApplicationFolderRecordResult,
-  ApplicationFolderRenameInput,
-  ApplicationMoveInput,
-} from "./application-folder-contract.js";
-import type {
   ApplicationJobCopyInput,
   ApplicationJobInput,
   ApplicationJobReplaceInput,
@@ -60,40 +39,6 @@ import type {
   KnowledgeEnsureDefaultInput,
   KnowledgeEnsureDefaultResult,
 } from "./career-evidence-contract.js";
-import type {
-  AnnotatedDraftLoadResult,
-  AnnotatedDraftPrepareResult,
-} from "./cover-letter-annotated-contract.js";
-import type {
-  CoverLetterCheckInput,
-  CoverLetterCheckResult,
-} from "./cover-letter-check-contract.js";
-import type {
-  CoverLetterKitLoadResult,
-  CoverLetterKitPrepareResult,
-  CoverLetterKitScopeInput,
-  OwnCoverLetterDownloadInput,
-  OwnCoverLetterDownloadResult,
-  OwnCoverLetterSaveInput,
-  OwnCoverLetterSaveResult,
-} from "./cover-letter-kit-contract.js";
-import type {
-  FactSuggestionAcceptInput,
-  FactSuggestionAcceptResult,
-  FactSuggestionListInput,
-  FactSuggestionListResult,
-  FactSuggestionRejectInput,
-  FactSuggestionRejectResult,
-} from "./fact-suggestions-contract.js";
-import type {
-  FactUsageGetInput,
-  FactUsageResult,
-  FactUsageSetInput,
-} from "./fact-usage-contract.js";
-import type {
-  FindingsReportDownloadInput,
-  FindingsReportDownloadResult,
-} from "./findings-report-contract.js";
 import type {
   OpportunityBriefSelection,
   PendingWritingPolicyOverride,
@@ -123,18 +68,6 @@ import type {
   ProfileFreshnessResult,
 } from "./profile-freshness-contract.js";
 import type {
-  ProjectNameAnswerInput,
-  ProjectNameAnswerResult,
-  ProjectNamesInput,
-  ProjectNamesResult,
-} from "./project-names-contract.js";
-import type {
-  RunRequirementEvidenceInput,
-  RunRequirementEvidenceResult,
-} from "./run-requirement-evidence-contract.js";
-import type { RunTraceInput, RunTraceResult } from "./run-trace-contract.js";
-import type { TakenOutInput, TakenOutResult } from "./taken-out-contract.js";
-import type {
   TransmissionGrantInput,
   TransmissionGrantResult,
 } from "./transmission-grant-contract.js";
@@ -155,11 +88,9 @@ export { bridgeCapabilities };
 export type BridgeCapability = (typeof bridgeCapabilities)[number];
 
 export type {
-  LedgerCorrectInput,
   LedgerCorrectionInput,
   LedgerEntryView,
   LedgerFieldView,
-  LedgerInput,
   LedgerPatternView,
   LedgerResult,
   LedgerScreenView,
@@ -184,31 +115,19 @@ export type {
 } from "./application-job-contract.js";
 export type {
   CoverLetterCheckInput,
-  CoverLetterCheckResult,
   CoverLetterCheckView,
 } from "./cover-letter-check-contract.js";
 export type {
-  FactSuggestionAcceptInput,
   FactSuggestionAcceptItem,
   FactSuggestionAcceptResult,
-  FactSuggestionListInput,
   FactSuggestionListResult,
-  FactSuggestionRejectInput,
-  FactSuggestionRejectResult,
   FactSuggestionView,
 } from "./fact-suggestions-contract.js";
 export type {
   FactUsageChangeView,
-  FactUsageGetInput,
-  FactUsageResult,
-  FactUsageSetInput,
   FactUsageView,
 } from "./fact-usage-contract.js";
-export type {
-  FindingsReportDownloadInput,
-  FindingsReportDownloadResult,
-  FindingsReportFormat,
-} from "./findings-report-contract.js";
+export type { FindingsReportFormat } from "./findings-report-contract.js";
 export type {
   ModelProfileSupportInput,
   ModelProfileSupportResult,
@@ -227,13 +146,9 @@ export type {
   ProfileFreshnessResult,
   ProfileFreshnessState,
 } from "./profile-freshness-contract.js";
-export type {
-  RunRequirementEvidenceInput,
-  RunRequirementEvidenceResult,
-  RunRequirementEvidenceView,
-} from "./run-requirement-evidence-contract.js";
-export type { RunTraceInput, RunTraceResult, RunTraceSpanView } from "./run-trace-contract.js";
-export type { TakenOutClaim, TakenOutInput, TakenOutResult } from "./taken-out-contract.js";
+export type { RunRequirementEvidenceView } from "./run-requirement-evidence-contract.js";
+export type { RunTraceResult, RunTraceSpanView } from "./run-trace-contract.js";
+export type { TakenOutClaim, TakenOutResult } from "./taken-out-contract.js";
 export type {
   TransmissionGrantInput,
   TransmissionGrantResult,
@@ -1081,35 +996,7 @@ export interface BridgeCommandInputMap {
   "application.set-models": ApplicationSetModelsInput;
   "application.set-language": ApplicationSetLanguageInput;
   "application.choose-run": ApplicationChooseRunInput;
-  "application.move": ApplicationMoveInput;
-  "application.check-cover-letter": CoverLetterCheckInput;
-  "application-folder.list": ApplicationFolderListInput;
-  "application-folder.create": ApplicationFolderCreateInput;
-  "application-folder.rename": ApplicationFolderRenameInput;
-  "application-folder.delete": ApplicationFolderDeleteInput;
-  "fact-usage.get": FactUsageGetInput;
-  "fact-usage.set": FactUsageSetInput;
-  "fact-suggestions.list": FactSuggestionListInput;
-  "fact-suggestions.accept": FactSuggestionAcceptInput;
-  "fact-suggestions.reject": FactSuggestionRejectInput;
-  "project-names.suggest": ProjectNamesInput;
-  "project-names.answer": ProjectNameAnswerInput;
-  "ledger.get": LedgerInput;
-  "ledger.build": LedgerInput;
-  "ledger.correct": LedgerCorrectInput;
-  "ledger.contradictions": LedgerContradictionsInput;
-  "run.trace": RunTraceInput;
-  "run.findings-report": FindingsReportDownloadInput;
-  "run.taken-out": TakenOutInput;
   "consent.transmission-grant": TransmissionGrantInput;
-  "workspace.activity": WorkspaceActivityReadInput;
-  "run.requirement-evidence": RunRequirementEvidenceInput;
-  "cover-letter-kit.load": CoverLetterKitScopeInput;
-  "cover-letter-kit.prepare": CoverLetterKitScopeInput;
-  "cover-letter-kit.save-letter": OwnCoverLetterSaveInput;
-  "cover-letter-kit.download-letter": OwnCoverLetterDownloadInput;
-  "cover-letter-kit.load-draft": CoverLetterKitScopeInput;
-  "cover-letter-kit.prepare-draft": CoverLetterKitScopeInput;
   "knowledge.current": KnowledgeCurrentInput;
   "knowledge.readiness": KnowledgeReadinessInput;
   "knowledge.import-file": KnowledgeFileImportInput;
@@ -1159,35 +1046,7 @@ export interface BridgeCommandOutputMap {
   "application.set-models": ApplicationRecordResult;
   "application.set-language": ApplicationRecordResult;
   "application.choose-run": ApplicationRecordResult;
-  "application.move": ApplicationRecordResult;
-  "application.check-cover-letter": CoverLetterCheckResult;
-  "application-folder.list": ApplicationFolderListResult;
-  "application-folder.create": ApplicationFolderRecordResult;
-  "application-folder.rename": ApplicationFolderRecordResult;
-  "application-folder.delete": ApplicationFolderDeleteResult;
-  "fact-usage.get": FactUsageResult;
-  "fact-usage.set": FactUsageResult;
-  "fact-suggestions.list": FactSuggestionListResult;
-  "fact-suggestions.accept": FactSuggestionAcceptResult;
-  "fact-suggestions.reject": FactSuggestionRejectResult;
-  "project-names.suggest": ProjectNamesResult;
-  "project-names.answer": ProjectNameAnswerResult;
-  "ledger.get": LedgerResult;
-  "ledger.build": LedgerResult;
-  "ledger.correct": LedgerResult;
-  "ledger.contradictions": LedgerContradictionsResult;
-  "run.trace": RunTraceResult;
-  "run.findings-report": FindingsReportDownloadResult;
-  "run.taken-out": TakenOutResult;
   "consent.transmission-grant": TransmissionGrantResult;
-  "workspace.activity": WorkspaceActivityReadResult;
-  "run.requirement-evidence": RunRequirementEvidenceResult;
-  "cover-letter-kit.load": CoverLetterKitLoadResult;
-  "cover-letter-kit.prepare": CoverLetterKitPrepareResult;
-  "cover-letter-kit.save-letter": OwnCoverLetterSaveResult;
-  "cover-letter-kit.download-letter": OwnCoverLetterDownloadResult;
-  "cover-letter-kit.load-draft": AnnotatedDraftLoadResult;
-  "cover-letter-kit.prepare-draft": AnnotatedDraftPrepareResult;
   "knowledge.current": KnowledgeCurrentResult;
   "knowledge.readiness": KnowledgeReadinessResult;
   "knowledge.import-file": KnowledgeFileImportResult;

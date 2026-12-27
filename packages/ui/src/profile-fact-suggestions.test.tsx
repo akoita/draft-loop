@@ -1,8 +1,7 @@
 import { factSuggestionTarget } from "@draft-loop/domain/fact-suggestion";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import type { CanonicalCandidateProfileFactResult, CapabilityPort } from "./bridge.js";
-import { createFactSuggestionCapabilities } from "./fact-suggestions-capabilities.js";
+import type { CanonicalCandidateProfileFactResult } from "./bridge.js";
 import type { FactSuggestionView } from "./fact-suggestions-contract.js";
 import {
   ProfileFactSuggestions,
@@ -225,49 +224,6 @@ describe("suggested career profile updates", () => {
     );
     expect(html).not.toContain("Name my projects");
     expect(html).toContain("Your own description of this project");
-  });
-
-  it("offers the capabilities only when the host serves all three commands", async () => {
-    const executed: unknown[] = [];
-    const port = (capabilities: readonly string[]): CapabilityPort =>
-      ({
-        capabilities,
-        hasCapability: (name: string) => capabilities.includes(name),
-        execute: async (command: unknown) => {
-          executed.push(command);
-          return { ok: true, value: { suggestionId: "fsg_correct001" } };
-        },
-      }) as unknown as CapabilityPort;
-    const unwrap = <Value,>(result: { ok: boolean; value?: Value }) => result.value as Value;
-    expect(
-      createFactSuggestionCapabilities(
-        port(["fact-suggestions.list", "fact-suggestions.accept"]),
-        unwrap as never,
-      ),
-    ).toBeUndefined();
-    const capabilities = createFactSuggestionCapabilities(
-      port(["fact-suggestions.list", "fact-suggestions.accept", "fact-suggestions.reject"]),
-      unwrap as never,
-    );
-    expect(capabilities?.suggestProjectNames).toBeUndefined();
-    expect(
-      createFactSuggestionCapabilities(
-        port([
-          "fact-suggestions.list",
-          "fact-suggestions.accept",
-          "fact-suggestions.reject",
-          "project-names.suggest",
-        ]),
-        unwrap as never,
-      )?.suggestProjectNames,
-    ).toBeDefined();
-    await capabilities?.rejectFactSuggestion("w", "p", "fsg_correct001");
-    expect(executed).toEqual([
-      {
-        type: "fact-suggestions.reject",
-        input: { workspaceId: "w", profileId: "p", suggestionId: "fsg_correct001" },
-      },
-    ]);
   });
 });
 

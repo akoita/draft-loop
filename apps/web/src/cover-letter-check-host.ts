@@ -1,17 +1,5 @@
 import type { ApiClient } from "@draft-loop/client-core/api-client";
-import type { BridgeCommand, CoverLetterCheckView } from "@draft-loop/ui/bridge";
-
-/** Check my letter (#3280) over the hosted API. */
-export const hostedCoverLetterCheckCapabilities = ["application.check-cover-letter"] as const;
-
-type CoverLetterCheckCommandType = (typeof hostedCoverLetterCheckCapabilities)[number];
-export type CoverLetterCheckCommand = Extract<BridgeCommand, { type: CoverLetterCheckCommandType }>;
-
-export function isCoverLetterCheckCommand(
-  command: BridgeCommand,
-): command is CoverLetterCheckCommand {
-  return (hostedCoverLetterCheckCapabilities as readonly string[]).includes(command.type);
-}
+import type { CoverLetterCheckView } from "@draft-loop/ui/cover-letter-check-contract";
 
 type CheckBody = Awaited<ReturnType<typeof checkCoverLetter>>;
 
@@ -64,17 +52,8 @@ export function coverLetterCheckView(body: CheckBody): CoverLetterCheckView {
   };
 }
 
-/** Answers the check command over `/cover-letter-check`. */
-export function createCoverLetterCheckAnswers(client: ApiClient) {
-  return async (command: CoverLetterCheckCommand): Promise<unknown> => {
-    const { workspaceId, applicationId, text } = command.input;
-    const body = await checkCoverLetter(client, workspaceId, applicationId, text);
-    return { workspaceId, applicationId, check: coverLetterCheckView(body) };
-  };
-}
-
 /**
- * The check bound to one application, for a web screen that holds the API client directly:
+ * Check my letter (#3280) bound to one application, for a web screen that holds the API client directly:
  * `<CoverLetterCheckPanel text={letter} check={webCoverLetterCheck(client, workspaceId, id)} />`.
  */
 export function webCoverLetterCheck(

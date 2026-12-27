@@ -1,8 +1,7 @@
 /**
- * What the profile can do with suggested updates (#3069), built from the capability port only
- * when the host offers all three commands. A host without them gets no Suggested updates box.
+ * What the profile can do with suggested updates (#3069). A host without them gets no Suggested
+ * updates box.
  */
-import type { BridgeResult, CapabilityPort } from "./bridge.js";
 import type {
   FactSuggestionAcceptItem,
   FactSuggestionAcceptResult,
@@ -37,65 +36,4 @@ export interface FactSuggestionCapabilities {
     subjectId: string,
     name: string,
   ) => Promise<ProjectNameAnswerResult>;
-}
-
-export const factSuggestionCommands = [
-  "fact-suggestions.list",
-  "fact-suggestions.accept",
-  "fact-suggestions.reject",
-] as const;
-
-export function createFactSuggestionCapabilities(
-  port: CapabilityPort,
-  unwrap: <Value>(result: BridgeResult<Value>) => Value,
-): FactSuggestionCapabilities | undefined {
-  if (!factSuggestionCommands.every((command) => port.hasCapability(command))) return undefined;
-  return {
-    listFactSuggestions: async (workspaceId, profileId) =>
-      unwrap(
-        await port.execute({ type: "fact-suggestions.list", input: { workspaceId, profileId } }),
-      ),
-    acceptFactSuggestions: async (workspaceId, profileId, items) =>
-      unwrap(
-        await port.execute({
-          type: "fact-suggestions.accept",
-          input: { workspaceId, profileId, items },
-        }),
-      ),
-    rejectFactSuggestion: async (workspaceId, profileId, suggestionId) => {
-      unwrap(
-        await port.execute({
-          type: "fact-suggestions.reject",
-          input: { workspaceId, profileId, suggestionId },
-        }),
-      );
-    },
-    ...(port.hasCapability("project-names.suggest")
-      ? {
-          suggestProjectNames: async (workspaceId: string, profileId: string) =>
-            unwrap(
-              await port.execute({
-                type: "project-names.suggest",
-                input: { workspaceId, profileId },
-              }),
-            ),
-        }
-      : {}),
-    ...(port.hasCapability("project-names.answer")
-      ? {
-          answerProjectName: async (
-            workspaceId: string,
-            profileId: string,
-            subjectId: string,
-            name: string,
-          ) =>
-            unwrap(
-              await port.execute({
-                type: "project-names.answer",
-                input: { workspaceId, profileId, subjectId, name },
-              }),
-            ),
-        }
-      : {}),
-  };
 }

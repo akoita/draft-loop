@@ -22,17 +22,3 @@ export type FactUsageChangeView =
       readonly level: FactUsageLevel | null;
     }
   | { readonly kind: "fact"; readonly key: string; readonly level: FactUsageLevel | null };
-
-export interface FactUsageGetInput {
-  readonly workspaceId: string;
-}
-
-export interface FactUsageSetInput {
-  readonly workspaceId: string;
-  readonly change: FactUsageChangeView;
-}
-
-export interface FactUsageResult {
-  readonly workspaceId: string;
-  readonly usage: FactUsageView;
-}

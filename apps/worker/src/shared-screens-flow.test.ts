@@ -10,11 +10,9 @@ import {
   migratePostgresStorage,
   openPostgresStorage,
 } from "@draft-loop/storage-postgres";
-import { createCapabilityPort } from "@draft-loop/ui/bridge";
 import { loadCareerEvidenceStatus } from "@draft-loop/ui/career-evidence";
 import { addFirstCareerEvidence } from "@draft-loop/ui/career-evidence-setup";
-import { createBridgeReviewPort } from "@draft-loop/ui/native";
-import { createApiClient, createHttpBridge, ownerWorkspaceId } from "@draft-loop/web";
+import { createApiClient, createHostPort, ownerWorkspaceId } from "@draft-loop/web";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -97,9 +95,7 @@ describe.runIf(connectionString !== undefined)("shared screens on the hosted API
     });
     const api = await buildApi({ ownerToken, application });
     const client = createApiClient({ token: ownerToken, fetch: injectFetch(api) });
-    const port = createBridgeReviewPort(
-      createCapabilityPort(createHttpBridge({ client, pickFile: async () => evidenceFile })),
-    );
+    const port = createHostPort({ client, pickFile: async () => evidenceFile });
 
     try {
       // The shell sets the workspace up first; the shared screens then open on it.

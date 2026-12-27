@@ -79,9 +79,3 @@ export interface CoverLetterCheckInput {
   readonly applicationId: string;
   readonly text: string;
 }
-
-export interface CoverLetterCheckResult {
-  readonly workspaceId: string;
-  readonly applicationId: string;
-  readonly check: CoverLetterCheckView;
-}

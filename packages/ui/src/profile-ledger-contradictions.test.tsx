@@ -1,8 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { createLedgerCapabilities } from "./accomplishment-ledger-capabilities.js";
 import type { LedgerEntryView } from "./accomplishment-ledger-contract.js";
-import type { CapabilityPort } from "./bridge.js";
 import {
   LedgerContradictionCheck,
   LedgerEntryCheck,
@@ -128,44 +126,5 @@ describe("checking one accomplishment against the list", () => {
     expect(renderEntry({ contradictions: elsewhere })).toContain(
       "Nothing in your list disagrees with this one.",
     );
-  });
-});
-
-describe("the contradiction check's contract", () => {
-  const result = {
-    workspaceId: "w",
-    profileId: "p",
-    ledgerVersion: 4,
-    checkedEntries: 3,
-    contradictions,
-  };
-
-  it("is offered only where the host has the command", async () => {
-    const executed: unknown[] = [];
-    const port = (commands: readonly string[]): CapabilityPort =>
-      ({
-        hasCapability: (command: string) => commands.includes(command),
-        execute: async (command: unknown) => {
-          executed.push(command);
-          return { ok: true, value: result };
-        },
-      }) as unknown as CapabilityPort;
-    const unwrap = <Value,>(answer: { readonly ok: boolean; readonly value?: Value }) =>
-      answer.value as Value;
-    const without = createLedgerCapabilities(port(["ledger.get", "ledger.build"]), unwrap as never);
-    expect(without?.checkContradictions).toBe(undefined);
-    const withCheck = createLedgerCapabilities(
-      port(["ledger.get", "ledger.build", "ledger.contradictions"]),
-      unwrap as never,
-    );
-    expect(await withCheck?.checkContradictions?.("w", "p")).toEqual(result);
-    await withCheck?.checkContradictions?.("w", "p", [["e1", "e2"]]);
-    expect(executed).toEqual([
-      { type: "ledger.contradictions", input: { workspaceId: "w", profileId: "p" } },
-      {
-        type: "ledger.contradictions",
-        input: { workspaceId: "w", profileId: "p", asked: [["e1", "e2"]] },
-      },
-    ]);
   });
 });

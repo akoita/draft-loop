@@ -1,17 +1,8 @@
 import { t } from "@lingui/core/macro";
-import {
-  createLedgerCapabilities,
-  type LedgerCapabilities,
-} from "./accomplishment-ledger-capabilities.js";
-import {
-  type ActivityFeedCapabilities,
-  createActivityFeedCapabilities,
-} from "./activity-feed-capabilities.js";
+import type { LedgerCapabilities } from "./accomplishment-ledger-capabilities.js";
+import type { ActivityFeedCapabilities } from "./activity-feed-capabilities.js";
 import type { ApplicationSummaryView } from "./application-contract.js";
-import {
-  type ApplicationFolderCapabilities,
-  createApplicationFolderCapabilities,
-} from "./application-folder-capabilities.js";
+import type { ApplicationFolderCapabilities } from "./application-folder-capabilities.js";
 import {
   type ApplicationJobResult,
   type BridgeResult,
@@ -49,22 +40,10 @@ import {
   type WritingPolicyReadResult,
 } from "./bridge.js";
 import type { KnowledgeEnsureDefaultResult } from "./career-evidence-contract.js";
-import {
-  type CoverLetterKitCapabilities,
-  createCoverLetterKitCapabilities,
-} from "./cover-letter-kit-capabilities.js";
-import {
-  createFactSuggestionCapabilities,
-  type FactSuggestionCapabilities,
-} from "./fact-suggestions-capabilities.js";
-import {
-  createFactUsageCapabilities,
-  type FactUsageCapabilities,
-} from "./fact-usage-capabilities.js";
-import {
-  createFindingsReportCapabilities,
-  type FindingsReportCapabilities,
-} from "./findings-report-capabilities.js";
+import type { CoverLetterKitCapabilities } from "./cover-letter-kit-capabilities.js";
+import type { FactSuggestionCapabilities } from "./fact-suggestions-capabilities.js";
+import type { FactUsageCapabilities } from "./fact-usage-capabilities.js";
+import type { FindingsReportCapabilities } from "./findings-report-capabilities.js";
 import {
   createFixtureReviewPort,
   type ReviewAction,
@@ -73,13 +52,21 @@ import {
 } from "./model.js";
 import { createNativeStartupUnavailablePort, isElectronRendererRuntime } from "./native-startup.js";
 import type { NewApplicationJob } from "./new-application-model.js";
-import {
-  createRunRequirementEvidenceCapabilities,
-  type RunRequirementEvidenceCapabilities,
-} from "./run-requirement-evidence-capabilities.js";
-import { createRunTraceCapabilities, type RunTraceCapabilities } from "./run-trace-capabilities.js";
+import type { RunRequirementEvidenceCapabilities } from "./run-requirement-evidence-capabilities.js";
+import type { RunTraceCapabilities } from "./run-trace-capabilities.js";
 
 export type { NativeBridge } from "./bridge.js";
+export type {
+  ActivityFeedCapabilities,
+  ApplicationFolderCapabilities,
+  CoverLetterKitCapabilities,
+  FactSuggestionCapabilities,
+  FactUsageCapabilities,
+  FindingsReportCapabilities,
+  LedgerCapabilities,
+  RunRequirementEvidenceCapabilities,
+  RunTraceCapabilities,
+};
 
 import type { TransmissionGrantResult } from "./transmission-grant-contract.js";
 
@@ -346,15 +333,6 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
     return unwrap(result);
   };
   const refresh = async (): Promise<ReviewScreenState> => load();
-  const applicationFolders = createApplicationFolderCapabilities(capabilityPort, unwrap);
-  const factUsage = createFactUsageCapabilities(capabilityPort, unwrap);
-  const factSuggestions = createFactSuggestionCapabilities(capabilityPort, unwrap);
-  const ledger = createLedgerCapabilities(capabilityPort, unwrap);
-  const runTrace = createRunTraceCapabilities(capabilityPort, unwrap);
-  const findingsReport = createFindingsReportCapabilities(capabilityPort, unwrap);
-  const activityFeed = createActivityFeedCapabilities(capabilityPort, unwrap);
-  const runRequirementEvidence = createRunRequirementEvidenceCapabilities(capabilityPort, unwrap);
-  const coverLetterKit = createCoverLetterKitCapabilities(capabilityPort, unwrap);
   return {
     load,
     ...(capabilityPort.hasCapability("application.list")
@@ -491,15 +469,6 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
             ).application,
         }
       : {}),
-    ...(applicationFolders === undefined ? {} : { applicationFolders }),
-    ...(factUsage === undefined ? {} : { factUsage }),
-    ...(factSuggestions === undefined ? {} : { factSuggestions }),
-    ...(ledger === undefined ? {} : { ledger }),
-    ...(runTrace === undefined ? {} : { runTrace }),
-    ...(findingsReport === undefined ? {} : { findingsReport }),
-    ...(activityFeed === undefined ? {} : { activityFeed }),
-    ...(runRequirementEvidence === undefined ? {} : { runRequirementEvidence }),
-    ...(coverLetterKit === undefined ? {} : { coverLetterKit }),
     ...(capabilityPort.hasCapability("workspace.configure-models")
       ? {
           configureModels: async (

@@ -1,13 +1,11 @@
 import type { ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
 import { App } from "@draft-loop/ui/app";
-import { createCapabilityPort } from "@draft-loop/ui/bridge";
-import { createBridgeReviewPort } from "@draft-loop/ui/native";
 import { startViewForFragment } from "@draft-loop/ui/shared-link";
 import { t } from "@lingui/core/macro";
 import { type ReactNode, useCallback, useMemo, useRef, useState } from "react";
 import { describeStartError } from "./credits-model.js";
 import { droppedFile } from "./dropped-file.js";
-import { createHttpBridge } from "./http-bridge.js";
+import { createHostPort } from "./host-port.js";
 import { locateReview, reviewLinkMemory } from "./review-link.js";
 import { ReviewLinkNotice } from "./review-link-notice.js";
 import { QuarantineRefusalPanel } from "./screening.js";
@@ -53,23 +51,19 @@ export function SharedScreens({
   name.current = workspaceName;
   const port = useMemo(
     () =>
-      createBridgeReviewPort(
-        createCapabilityPort(
-          createHttpBridge({
-            client,
-            workspaceId,
-            workspaceName: () => name.current,
-            pickFile: droppedFile.pickFile,
-            onRefusal: (error, command) => {
-              if (!shownByItsScreen(error, command)) setShown({ error, command });
-            },
-            // A retry of the refused command that now succeeds, such as an upload once the
-            // storage consent is recorded, resolves the refusal, so its notice goes away.
-            onSucceeded: (command) =>
-              setShown((current) => (current?.command === command ? undefined : current)),
-          }),
-        ),
-      ),
+      createHostPort({
+        client,
+        workspaceId,
+        workspaceName: () => name.current,
+        pickFile: droppedFile.pickFile,
+        onRefusal: (error, command) => {
+          if (!shownByItsScreen(error, command)) setShown({ error, command });
+        },
+        // A retry of the refused command that now succeeds, such as an upload once the
+        // storage consent is recorded, resolves the refusal, so its notice goes away.
+        onSucceeded: (command) =>
+          setShown((current) => (current?.command === command ? undefined : current)),
+      }),
     [client, workspaceId],
   );
 

@@ -21,11 +21,6 @@ export interface FactSuggestionView {
   readonly createdAt: string;
 }
 
-export interface FactSuggestionListInput {
-  readonly workspaceId: string;
-  readonly profileId: string;
-}
-
 export interface FactSuggestionListResult {
   readonly workspaceId: string;
   readonly profileId: string;
@@ -40,12 +35,6 @@ export interface FactSuggestionAcceptItem {
   readonly edit?: FactSuggestionChange | undefined;
 }
 
-export interface FactSuggestionAcceptInput {
-  readonly workspaceId: string;
-  readonly profileId: string;
-  readonly items: readonly FactSuggestionAcceptItem[];
-}
-
 export interface FactSuggestionAcceptResult {
   readonly applied: readonly string[];
   /** Suggestions whose fact changed first; they were not applied. */
@@ -54,14 +43,4 @@ export interface FactSuggestionAcceptResult {
   readonly profile?:
     | { readonly version: number; readonly status: "draft" | "reviewed" }
     | undefined;
-}
-
-export interface FactSuggestionRejectInput {
-  readonly workspaceId: string;
-  readonly profileId: string;
-  readonly suggestionId: string;
-}
-
-export interface FactSuggestionRejectResult {
-  readonly suggestionId: string;
 }

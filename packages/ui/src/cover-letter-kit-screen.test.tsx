@@ -1,11 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { createCapabilityPort, type NativeBridge } from "./bridge.js";
-import { bridgeCapabilities } from "./bridge-capabilities.js";
 import { CoverLetterCheckPanel } from "./cover-letter-check-panel.js";
 import { CoverLetterHelpChoice } from "./cover-letter-help.js";
-import { createCoverLetterKitCapabilities } from "./cover-letter-kit-capabilities.js";
 import { fixtureKit } from "./cover-letter-kit-fixture.test-support.js";
 import { CoverLetterKitPanel, type CoverLetterKitPanelProps } from "./cover-letter-kit-screen.js";
 
@@ -113,26 +110,5 @@ describe("Check my letter under the editor", () => {
     expect(checkAt).toBeGreaterThan(html.indexOf("Download PDF"));
     expect(checkAt).toBeGreaterThan(editorAt);
     expect(html.slice(checkAt)).toContain("sends this text once to Anthropic");
-  });
-});
-
-describe("the kit commands", () => {
-  it("are offered only when the host serves every one of them", () => {
-    const bridge = (capabilities: readonly string[]): NativeBridge => ({
-      capabilities: capabilities as NativeBridge["capabilities"],
-      invoke: async () => ({ ok: true, value: {} }) as never,
-    });
-    expect(
-      createCoverLetterKitCapabilities(createCapabilityPort(bridge(bridgeCapabilities)), (r) => {
-        if (!r.ok) throw new Error(r.error.message);
-        return r.value;
-      }),
-    ).toBeDefined();
-    expect(
-      createCoverLetterKitCapabilities(
-        createCapabilityPort(bridge(["cover-letter-kit.load", "cover-letter-kit.prepare"])),
-        (r) => (r.ok ? r.value : undefined) as never,
-      ),
-    ).toBeUndefined();
   });
 });
