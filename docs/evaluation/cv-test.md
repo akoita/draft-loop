@@ -56,6 +56,18 @@ step:
 pnpm cv:test --out ~/cv/run-1 --resume --allow-provider-data
 ```
 
+## Ask for one more correction
+
+A run that waits for approval with a round and money left can be corrected once
+more, within its own limits. The writer gets the last review's findings:
+
+```sh
+pnpm cv:test --out ~/cv/run-1 --revise --allow-provider-data
+```
+
+The command refuses a run with no round left. A correction you ask for never
+falls back to the version before it.
+
 ## How it works
 
 ```mermaid

@@ -90,7 +90,7 @@ with you here.
    spends anything, says that it cannot continue and sends no approval
    email. **Leave it as it is** is always there, and is saved on the run, so
    the choice holds on every device until **Show the choices again**. A revision starts only
-   when the run's budget and time limit still cover a round like its earlier ones, so the
+   when the run's budget still covers a rewrite and its review, and its time limit a usual round, so the
    critic can check what the author writes; otherwise the review waits for
    approval on its best checked version. When a later round leaves more
    blocking findings than an earlier one, the review ends on the earlier

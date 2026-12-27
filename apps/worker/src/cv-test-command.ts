@@ -22,6 +22,7 @@ const { values: options } = parseArgs({
     "max-cost-usd": { type: "string" },
     fixture: { type: "boolean", default: false },
     resume: { type: "boolean", default: false },
+    revise: { type: "boolean", default: false },
     "allow-provider-data": { type: "boolean", default: false },
   },
 });
@@ -63,8 +64,9 @@ async function start() {
   );
 }
 
-const result = await (options.resume ? resumeCvTest(out, io) : start()).catch((error: unknown) =>
-  fail(error instanceof Error ? error.message : String(error)),
+const { resume, revise } = options;
+const result = await (resume || revise ? resumeCvTest(out, io, { revise }) : start()).catch(
+  (error: unknown) => fail(error instanceof Error ? error.message : String(error)),
 );
 io.write(
   `${result.state}${result.error === null ? "" : ` (${result.error})`}, $${result.costUsd.toFixed(2)}, in ${out}`,
