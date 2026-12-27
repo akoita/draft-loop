@@ -36,13 +36,11 @@ export const accomplishmentProofStrengths = [
   "stated-outcome",
   "activity-only",
 ] as const;
-export type AccomplishmentProofStrength = (typeof accomplishmentProofStrengths)[number];
 
 export const accomplishmentPatternKinds = ["through-line", "progression"] as const;
 
 /** Where the candidate lets an entry be used; the same levels as a profile fact's usage. */
 export const accomplishmentUsageLevels = ["cv", "interview-only", "never-say"] as const;
-export type AccomplishmentUsageLevel = (typeof accomplishmentUsageLevels)[number];
 
 const idSchema = nonEmptyString.max(maximumIdLength);
 const textSchema = nonEmptyString.max(maximumAccomplishmentLedgerTextLength);
@@ -107,7 +105,6 @@ export const accomplishmentLedgerPatternSchema = z.strictObject({
   /** A pattern spans entries: at least two. */
   entryIds: idsSchema.min(2),
 });
-export type AccomplishmentLedgerPattern = z.infer<typeof accomplishmentLedgerPatternSchema>;
 
 /** Every field of an entry, quoted or inferred, in a fixed order with its path. */
 export function accomplishmentLedgerFields(entry: AccomplishmentLedgerEntry): readonly {

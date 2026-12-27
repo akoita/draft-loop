@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  maximumWorkspaceNameLength,
-  normalizeWorkspaceDisplayName,
-  workspaceFolderName,
-} from "./workspace-name.js";
+import { maximumWorkspaceNameLength, normalizeWorkspaceDisplayName } from "./workspace-name.js";
 
 describe("normalizeWorkspaceDisplayName", () => {
   it("trims and keeps spaces, accents and dashes", () => {
@@ -28,25 +24,5 @@ describe("normalizeWorkspaceDisplayName", () => {
     }
     expect(normalizeWorkspaceDisplayName(42)).toBeUndefined();
     expect(normalizeWorkspaceDisplayName(undefined)).toBeUndefined();
-  });
-});
-
-describe("workspaceFolderName", () => {
-  it("slugs a display name to lowercase ASCII", () => {
-    expect(workspaceFolderName("Northwind — Staff Engineer")).toBe("northwind-staff-engineer");
-    expect(workspaceFolderName("Équipe Données")).toBe("equipe-donnees");
-  });
-
-  it("keeps a name that is already a safe folder name", () => {
-    expect(workspaceFolderName("Draft-Loop_Smoke.1")).toBe("Draft-Loop_Smoke.1");
-  });
-
-  it("falls back when nothing safe remains", () => {
-    expect(workspaceFolderName("—— ✓")).toBe("draft-loop-workspace");
-    expect(workspaceFolderName("...")).toBe("draft-loop-workspace");
-  });
-
-  it("never produces a path separator or leading dot", () => {
-    expect(workspaceFolderName(".hidden: name?*")).toBe("hidden-name");
   });
 });

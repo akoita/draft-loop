@@ -12,7 +12,6 @@ import { z } from "zod";
 
 /** Where a note came from: the web screen, or an agent passing on the candidate's note. */
 export const feedbackContextSources = ["web", "agent"] as const;
-export type FeedbackContextSource = (typeof feedbackContextSources)[number];
 
 /** The most recent API errors a note carries. */
 export const maximumFeedbackRecentErrors = 5;
@@ -99,8 +98,6 @@ export const feedbackClientContextSchema = z
   )
   .meta({ id: "FeedbackClientContext" });
 
-export type FeedbackClientContext = z.infer<typeof feedbackClientContextSchema>;
-
 /** What a stored note carries: the client's facts and the server's own. */
 export const feedbackContextSchema = z
   .strictObject({
@@ -138,5 +135,3 @@ export const feedbackTriageSchema = z
       .describe("The GitHub issue the note led to; null clears it, leaving it out keeps it."),
   })
   .meta({ id: "FeedbackTriage" });
-
-export type FeedbackTriage = z.infer<typeof feedbackTriageSchema>;

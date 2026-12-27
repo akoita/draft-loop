@@ -136,20 +136,6 @@ export function projectProfileStatus({
   };
 }
 
-/** The label of the primary action button. */
-export function profilePrimaryActionLabel(status: ProfileStatus): string | null {
-  switch (status.primaryAction) {
-    case "review":
-      return status.issueCount > 0 ? t`Review issues` : t`Review profile`;
-    case "update":
-      return t`Update profile`;
-    case "generate":
-      return t`Generate profile`;
-    case null:
-      return null;
-  }
-}
-
 export interface ProfileApprovalTextInput {
   readonly mode: "generate" | "update";
   /** Sources in the career evidence the host reports; omitted when it cannot say. */

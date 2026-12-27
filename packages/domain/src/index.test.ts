@@ -1,33 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  archiveCandidateKnowledgeBase,
   assertIndependentReview,
   type CanonicalCandidateProfileInput,
   type ContextSnapshotInput,
-  candidateKnowledgeRetrievalPurposes,
-  candidateKnowledgeRetrievalStatuses,
   canonicalCandidateProfileExtractionSchemaVersion,
   canonicalCandidateProfileFactCategories,
   canonicalizeModelId,
-  createAgentContextReference,
-  createCandidateKnowledgeBase,
-  createCandidateKnowledgeLexicalChunk,
-  createCandidateKnowledgeLexicalHit,
-  createCandidateKnowledgeLexicalIndexIdentity,
-  createCandidateKnowledgeLexicalProviderHit,
-  createCandidateKnowledgeLexicalRetrievalRequest,
-  createCandidateKnowledgeLexicalRetrievalResult,
-  createCandidateKnowledgeRetrievalScope,
-  createCandidateKnowledgeRetrievalTrace,
   createCandidateKnowledgeSelectionSnapshot,
   createCandidateKnowledgeSource,
-  createCandidateKnowledgeSourceRetirement,
   createCandidateKnowledgeSourceVersion,
   createCandidateKnowledgeStore,
   createCanonicalCandidateProfile,
   createContextSnapshot,
-  createProfile,
   createWorkspace,
   curatedModelLineage,
   deriveModelLineage,
@@ -36,11 +21,7 @@ import {
   type ModelConfigurationInput,
   type ModelSelection,
   maximumIndependenceOverrideRationaleLength,
-  renameCandidateKnowledgeBase,
   SemanticValidationError,
-  validateCandidateKnowledgeLexicalRetrievalResult,
-  validateCandidateKnowledgeRetrievalScope,
-  validateCandidateKnowledgeRetrievalTrace,
   validateCandidateKnowledgeSelectionSnapshot,
   validateCanonicalCandidateProfile,
   workflowStates,
@@ -750,17 +731,6 @@ describe("domain workspace and context snapshots", () => {
     }
   });
 
-  it("creates author and critic references to one snapshot id", () => {
-    const snapshot = createContextSnapshot(validInput());
-    const author = createAgentContextReference(snapshot, snapshot.modelConfiguration.author);
-    const critic = createAgentContextReference(snapshot, snapshot.modelConfiguration.critic);
-
-    expect(author.contextSnapshotId).toBe(snapshot.id);
-    expect(critic.contextSnapshotId).toBe(snapshot.id);
-    expect(author.role).toBe("author");
-    expect(critic.role).toBe("critic");
-  });
-
   it("derives a lineage from company and model id when none is declared", () => {
     expect(deriveModelLineage({ company: "Anthropic", modelId: "Claude-Opus-5" })).toBe(
       "anthropic:claude-opus-5",
@@ -1158,46 +1128,6 @@ describe("curated model lineage", () => {
       lineagesDistinct: true,
       required: true,
     });
-  });
-});
-
-describe("CandidateProfile", () => {
-  it("creates a profile with required fields", () => {
-    const profile = createProfile("profile-1", { name: "My Full Profile" });
-    expect(profile.id).toBe("profile-1");
-    expect(profile.name).toBe("My Full Profile");
-    expect(profile.description).toBe("");
-    expect(profile.createdAt).toBeTruthy();
-    expect(profile.updatedAt).toBeTruthy();
-    expect(profile.createdAt).toBe(profile.updatedAt);
-  });
-
-  it("creates a profile with description", () => {
-    const profile = createProfile("profile-2", {
-      name: "Tech Experience",
-      description: "Open source and professional work",
-    });
-    expect(profile.name).toBe("Tech Experience");
-    expect(profile.description).toBe("Open source and professional work");
-  });
-
-  it("trims whitespace from name and description", () => {
-    const profile = createProfile("p-1", {
-      name: "  Padded Name  ",
-      description: "  Padded Description  ",
-    });
-    expect(profile.name).toBe("Padded Name");
-    expect(profile.description).toBe("Padded Description");
-  });
-
-  it("rejects empty profile id", () => {
-    expect(() => createProfile("", { name: "Test" })).toThrow(/profile id is required/i);
-    expect(() => createProfile("   ", { name: "Test" })).toThrow(/profile id is required/i);
-  });
-
-  it("rejects empty profile name", () => {
-    expect(() => createProfile("p-1", { name: "" })).toThrow(/profile name is required/i);
-    expect(() => createProfile("p-1", { name: "   " })).toThrow(/profile name is required/i);
   });
 });
 
@@ -1606,122 +1536,6 @@ describe("CanonicalCandidateProfile", () => {
   });
 });
 
-describe("CandidateKnowledgeBase", () => {
-  const createdAt = "2026-08-20T09:00:00.000Z";
-  const renamedAt = "2026-08-20T10:00:00.000Z";
-  const archivedAt = "2026-08-20T11:00:00.000Z";
-  const renamedArchivedAt = "2026-08-20T12:00:00.000Z";
-
-  it("creates a canonical active knowledge base", () => {
-    expect(
-      createCandidateKnowledgeBase(
-        "  ckb-primary  ",
-        {
-          displayName: "  Career Evidence  ",
-          description: "  Sanitized professional material  ",
-          isDefault: true,
-        },
-        createdAt,
-      ),
-    ).toEqual({
-      id: "ckb-primary",
-      displayName: "Career Evidence",
-      description: "Sanitized professional material",
-      isDefault: true,
-      state: "active",
-      createdAt,
-      updatedAt: createdAt,
-    });
-  });
-
-  it("rejects blank identifiers and display names", () => {
-    expect(() =>
-      createCandidateKnowledgeBase("  ", { displayName: "Career Evidence" }, createdAt),
-    ).toThrow(/id is required/i);
-    expect(() => createCandidateKnowledgeBase("ckb-1", { displayName: "  " }, createdAt)).toThrow(
-      /display name is required/i,
-    );
-  });
-
-  it("renames active and archived knowledge bases while preserving lifecycle fields", () => {
-    const active = createCandidateKnowledgeBase(
-      "ckb-1",
-      { displayName: "Career Evidence" },
-      createdAt,
-    );
-    const activeRenamed = renameCandidateKnowledgeBase(active, "Current Evidence", renamedAt);
-    expect(activeRenamed).toEqual({
-      ...active,
-      displayName: "Current Evidence",
-      updatedAt: renamedAt,
-    });
-
-    const archived = archiveCandidateKnowledgeBase(activeRenamed, archivedAt);
-    const renamed = renameCandidateKnowledgeBase(
-      archived,
-      "  Historical Evidence  ",
-      renamedArchivedAt,
-    );
-
-    expect(renamed).toEqual({
-      ...archived,
-      displayName: "Historical Evidence",
-      updatedAt: renamedArchivedAt,
-    });
-    expect(renamed.archivedAt).toBe(archivedAt);
-  });
-
-  it("archives a non-default active knowledge base at the transition timestamp", () => {
-    const knowledgeBase = createCandidateKnowledgeBase(
-      "ckb-1",
-      { displayName: "Career Evidence" },
-      createdAt,
-    );
-
-    expect(archiveCandidateKnowledgeBase(knowledgeBase, archivedAt)).toEqual({
-      ...knowledgeBase,
-      state: "archived",
-      updatedAt: archivedAt,
-      archivedAt,
-    });
-  });
-
-  it("does not archive the default knowledge base or repeat an archive transition", () => {
-    const defaultKnowledgeBase = createCandidateKnowledgeBase(
-      "ckb-default",
-      { displayName: "Default Evidence", isDefault: true },
-      createdAt,
-    );
-    expect(() => archiveCandidateKnowledgeBase(defaultKnowledgeBase, archivedAt)).toThrow(
-      /default candidate knowledge base cannot be archived/i,
-    );
-
-    const archived = archiveCandidateKnowledgeBase(
-      createCandidateKnowledgeBase("ckb-other", { displayName: "Other Evidence" }, createdAt),
-      archivedAt,
-    );
-    expect(() => archiveCandidateKnowledgeBase(archived, renamedAt)).toThrow(/already archived/i);
-  });
-
-  it("rejects invalid and out-of-order lifecycle timestamps", () => {
-    expect(() =>
-      createCandidateKnowledgeBase("ckb-1", { displayName: "Career Evidence" }, "not-a-date"),
-    ).toThrow(/valid ISO timestamp/i);
-
-    const knowledgeBase = createCandidateKnowledgeBase(
-      "ckb-1",
-      { displayName: "Career Evidence" },
-      createdAt,
-    );
-    expect(() =>
-      renameCandidateKnowledgeBase(knowledgeBase, "Renamed", "2026-08-20T08:00:00Z"),
-    ).toThrow(/must not precede/i);
-    expect(() => archiveCandidateKnowledgeBase(knowledgeBase, "2026-08-20T08:00:00Z")).toThrow(
-      /must not precede/i,
-    );
-  });
-});
-
 describe("CandidateKnowledgeSource", () => {
   const createdAt = "2026-08-21T09:00:00.000Z";
 
@@ -1780,48 +1594,6 @@ describe("CandidateKnowledgeSource", () => {
         { knowledgeBaseId: "ckb-1", kind: "file", displayName: "Career" },
         "2026-08-21",
       ),
-    ).toThrow(/valid ISO timestamp/i);
-  });
-});
-
-describe("CandidateKnowledgeSourceRetirement", () => {
-  const createdAt = "2026-08-21T09:00:00.000Z";
-
-  it("creates the canonical user-requested marker", () => {
-    expect(
-      createCandidateKnowledgeSourceRetirement({
-        sourceId: "  source-1  ",
-        retiredAt: createdAt,
-        reason: "user-requested",
-      }),
-    ).toEqual({
-      sourceId: "source-1",
-      retiredAt: createdAt,
-      reason: "user-requested",
-    });
-  });
-
-  it("rejects unsupported reasons and malformed metadata", () => {
-    expect(() =>
-      createCandidateKnowledgeSourceRetirement({
-        sourceId: "source-1",
-        retiredAt: createdAt,
-        reason: "imported" as "user-requested",
-      }),
-    ).toThrow(/reason must be user-requested/i);
-    expect(() =>
-      createCandidateKnowledgeSourceRetirement({
-        sourceId: " ",
-        retiredAt: createdAt,
-        reason: "user-requested",
-      }),
-    ).toThrow(/source id is required/i);
-    expect(() =>
-      createCandidateKnowledgeSourceRetirement({
-        sourceId: "source-1",
-        retiredAt: "not-a-date",
-        reason: "user-requested",
-      }),
     ).toThrow(/valid ISO timestamp/i);
   });
 });
@@ -1976,234 +1748,5 @@ describe("profileId propagation", () => {
   it("trims profileId whitespace", () => {
     const snapshot = createContextSnapshot(validInput({ profileId: "  profile-1  " }));
     expect(snapshot.profileId).toBe("profile-1");
-  });
-});
-
-describe("CKB lexical retrieval contracts", () => {
-  const sourceVersion = {
-    storeId: "store-a",
-    knowledgeBaseId: "knowledge-a",
-    sourceId: "source-a",
-    versionId: "version-a",
-  };
-  const alternateSourceVersion = {
-    storeId: "store-z",
-    knowledgeBaseId: "knowledge-z",
-    sourceId: "source-z",
-    versionId: "version-z",
-  };
-  const indexManifestChecksum = "b".repeat(64);
-
-  function validChunk(overrides: Record<string, unknown> = {}) {
-    return {
-      chunkId: "chunk-a",
-      ordinal: 0,
-      lineStart: 1,
-      lineEnd: 3,
-      text: "Built a reliable local-first application.",
-      metadata: {
-        careerEntity: "career-a",
-        section: "Experience",
-        technology: "TypeScript",
-        provenance: sourceVersion,
-      },
-      ...overrides,
-    };
-  }
-
-  it("normalizes immutable exact scopes and exposes only the five purposes", () => {
-    expect(candidateKnowledgeRetrievalPurposes).toEqual([
-      "opportunity-requirements",
-      "achievement-recall",
-      "factual-checks",
-      "contradiction-detection",
-      "critic-review",
-    ]);
-    expect(candidateKnowledgeRetrievalStatuses).toEqual([
-      "matched",
-      "bounded-fallback",
-      "not-indexed",
-      "stale",
-      "no-query",
-    ]);
-
-    const scope = createCandidateKnowledgeRetrievalScope({
-      sources: [alternateSourceVersion, sourceVersion],
-    });
-    expect(scope.sources.map((source) => source.storeId)).toEqual(["store-a", "store-z"]);
-    expect(Object.isFrozen(scope)).toBe(true);
-    expect(Object.isFrozen(scope.sources)).toBe(true);
-    expect(
-      createCandidateKnowledgeLexicalRetrievalRequest({
-        purpose: "achievement-recall",
-        query: "  TypeScript  ",
-        scope: { sources: [sourceVersion] },
-      }),
-    ).toMatchObject({ query: "TypeScript", limit: 20, schemaVersion: 1 });
-    expect(
-      validateCandidateKnowledgeRetrievalScope({ sources: [alternateSourceVersion, sourceVersion] })
-        .valid,
-    ).toBe(false);
-    expect(
-      validateCandidateKnowledgeRetrievalScope({
-        sources: [{ ...sourceVersion, path: "/private/candidate" }],
-      }).valid,
-    ).toBe(false);
-  });
-
-  it("bounds chunks, keeps exact provenance, and prevents provider metadata leakage", () => {
-    const chunk = createCandidateKnowledgeLexicalChunk(validChunk());
-    expect(chunk.metadata.provenance).toEqual(sourceVersion);
-    expect(Object.isFrozen(chunk)).toBe(true);
-    expect(Object.isFrozen(chunk.metadata)).toBe(true);
-    expect(
-      createCandidateKnowledgeLexicalProviderHit({
-        chunkId: chunk.chunkId,
-        text: chunk.text,
-      }),
-    ).toEqual({ chunkId: "chunk-a", text: "Built a reliable local-first application." });
-    expect(() =>
-      createCandidateKnowledgeLexicalChunk(validChunk({ lineStart: 4, lineEnd: 3 })),
-    ).toThrow(/lineStart|lineEnd/i);
-    expect(() =>
-      createCandidateKnowledgeLexicalProviderHit({
-        chunkId: "chunk-a",
-        text: "safe",
-        path: "/private/candidate",
-      } as never),
-    ).toThrow(/not supported|safe opaque/i);
-  });
-
-  it("requires manifest identity and records bounded hits without query text", () => {
-    const index = createCandidateKnowledgeLexicalIndexIdentity({
-      indexerId: "ckb-fts5-v1",
-      manifestChecksum: indexManifestChecksum.toUpperCase(),
-    });
-    expect(index).toEqual({
-      schemaVersion: 1,
-      indexerId: "ckb-fts5-v1",
-      manifestChecksum: indexManifestChecksum,
-    });
-
-    const firstHit = createCandidateKnowledgeLexicalHit({
-      ...validChunk({ chunkId: "chunk-b", metadata: { provenance: sourceVersion } }),
-      bm25Rank: -2,
-    });
-    const secondHit = createCandidateKnowledgeLexicalHit({
-      ...validChunk({ chunkId: "chunk-a", metadata: { provenance: sourceVersion } }),
-      bm25Rank: -1,
-    });
-    const result = createCandidateKnowledgeLexicalRetrievalResult({
-      purpose: "factual-checks",
-      status: "matched",
-      scope: { sources: [sourceVersion] },
-      index,
-      indexedChunkCount: 2,
-      selectedChunkCount: 2,
-      selectedSourceCount: 1,
-      hits: [firstHit, secondHit],
-    });
-    expect(result.hits.map((hit) => hit.chunkId)).toEqual(["chunk-b", "chunk-a"]);
-    expect(validateCandidateKnowledgeLexicalRetrievalResult(result).valid).toBe(true);
-
-    const trace = createCandidateKnowledgeRetrievalTrace({
-      id: "trace-1",
-      workspaceId: "workspace-1",
-      operationId: "operation-1",
-      purpose: result.purpose,
-      queryChecksum: checksum,
-      scope: { sources: [sourceVersion] },
-      index,
-      status: result.status,
-      indexedChunkCount: result.indexedChunkCount,
-      selectedChunkCount: result.selectedChunkCount,
-      selectedSourceCount: result.selectedSourceCount,
-      latencyMs: 12,
-      selectedChunks: [
-        { chunkId: "chunk-b", bm25Rank: -2 },
-        { chunkId: "chunk-a", bm25Rank: -1 },
-      ],
-      createdAt: "2026-08-12T10:00:00.000Z",
-    });
-    const serialized = JSON.stringify(trace);
-    expect(serialized).not.toMatch(/Built a reliable|TypeScript|\/private|https?:/i);
-    expect(trace.selectedChunks.map((chunk) => chunk.chunkId)).toEqual(["chunk-b", "chunk-a"]);
-    expect(validateCandidateKnowledgeRetrievalTrace(trace).valid).toBe(true);
-    expect(Object.isFrozen(trace)).toBe(true);
-    expect(Object.isFrozen(trace.selectedChunks)).toBe(true);
-  });
-
-  it("rejects unsafe identities, source mismatches, duplicate hits, and invalid trace values", () => {
-    expect(() =>
-      createCandidateKnowledgeLexicalIndexIdentity({
-        indexerId: "../index",
-        manifestChecksum: checksum,
-      }),
-    ).toThrow(/safe opaque/i);
-    expect(() =>
-      createCandidateKnowledgeLexicalIndexIdentity({
-        indexerId: "ckb-fts5-v1",
-        manifestChecksum: "not-a-checksum",
-      }),
-    ).toThrow(/SHA-256/i);
-
-    const invalidResult = {
-      purpose: "matched",
-      status: "matched",
-      scope: { sources: [sourceVersion] },
-      index: {
-        indexerId: "ckb-fts5-v1",
-        manifestChecksum: checksum,
-      },
-      indexedChunkCount: 1,
-      selectedChunkCount: 2,
-      selectedSourceCount: 1,
-      hits: [
-        { ...validChunk({ metadata: { provenance: alternateSourceVersion } }), bm25Rank: 1 },
-        { ...validChunk({ metadata: { provenance: alternateSourceVersion } }), bm25Rank: 2 },
-      ],
-    };
-    expect(validateCandidateKnowledgeLexicalRetrievalResult(invalidResult).valid).toBe(false);
-    expect(
-      validateCandidateKnowledgeLexicalRetrievalResult({
-        ...invalidResult,
-        purpose: "factual-checks",
-        status: "not-indexed",
-        indexedChunkCount: 1,
-        selectedChunkCount: 0,
-        selectedSourceCount: 0,
-        hits: [],
-      }).valid,
-    ).toBe(false);
-    expect(
-      validateCandidateKnowledgeLexicalRetrievalResult({
-        ...invalidResult,
-        purpose: "factual-checks",
-        status: "stale",
-        index: null,
-        selectedChunkCount: 0,
-        selectedSourceCount: 0,
-        hits: [],
-      }).valid,
-    ).toBe(false);
-    expect(
-      validateCandidateKnowledgeRetrievalTrace({
-        id: "trace-1",
-        workspaceId: "workspace-1",
-        operationId: "operation-1",
-        purpose: "critic-review",
-        queryChecksum: "not-a-checksum",
-        scope: { sources: [sourceVersion] },
-        index: null,
-        status: "no-query",
-        indexedChunkCount: 0,
-        selectedChunkCount: 0,
-        selectedSourceCount: 0,
-        latencyMs: -1,
-        selectedChunks: [],
-        createdAt: "not-a-date",
-        root: "/private/candidate",
-      }).valid,
-    ).toBe(false);
   });
 });

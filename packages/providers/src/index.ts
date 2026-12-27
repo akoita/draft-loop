@@ -42,26 +42,12 @@ import type { AnthropicRoute, ProviderRoute, RouteFallback } from "./provider-ro
 
 export * from "./anthropic-billing-error.js";
 export * from "./anthropic-refusal-fallback.js";
-export * from "./author-model-preflight.js";
 export * from "./provider-error-identity.js";
 export * from "./provider-route.js";
 export * from "./user-session.js";
 
 export type ProviderId = ModelCompany;
 export type { AgentRole, ModelSelection };
-
-/**
- * Whether two selections are served by different provider companies.
- *
- * This is a data-exposure question — who receives candidate material — and it
- * is deliberately not the independent-review check. Independence is decided by
- * model lineage in `@draft-loop/domain`'s `hasIndependentReview`; comparing
- * companies both refuses two models from one company and accepts two vendors
- * serving one set of weights. Do not reuse this as an independence gate.
- */
-export function usesDifferentProviders(author: ModelSelection, critic: ModelSelection): boolean {
-  return author.company.trim() !== critic.company.trim();
-}
 
 export type JsonPrimitive = boolean | null | number | string;
 export type JsonValue = JsonPrimitive | JsonObject | readonly JsonValue[];
@@ -1223,13 +1209,6 @@ export function createAnthropicAdapter<
   return new AnthropicAdapter<Input, Output>(client, options);
 }
 
-export function createOpenAIAdapter<
-  Input extends JsonValue = JsonValue,
-  Output extends JsonValue = JsonValue,
->(client: OpenAIClient, options: ProviderAdapterOptions): OpenAIAdapter<Input, Output> {
-  return new OpenAIAdapter<Input, Output>(client, options);
-}
-
 export interface LocalClient {
   readonly endpoint?: string;
   readonly fetch?: typeof fetch;
@@ -1359,18 +1338,7 @@ export function createLocalModelAdapter<
 >(client: LocalClient = {}, options: ProviderAdapterOptions): LocalModelAdapter<Input, Output> {
   return new LocalModelAdapter<Input, Output>(client, options);
 }
-
-/** Checking a hosted API key through the model lookup endpoint, before any billed call. */
-export * from "./api-key-check.js";
 export { addBilledUsage } from "./billed-usage.js";
 export * from "./deepinfra-glm.js";
-/**
- * Model discovery: which model ids a configured credential can actually reach.
- *
- * Re-exported here because this package publishes one entry point. Discovery
- * only uses this module's error types inside function bodies, so the cycle is
- * resolved before anything reads it.
- */
-export * from "./discovery.js";
 export * from "./google-gemini.js";
 export * from "./mistral.js";

@@ -74,10 +74,6 @@ export interface OpportunityExtractionResult {
   readonly jobReading?: JobReading;
 }
 
-export interface OpportunityExtractionProcessor {
-  readonly extract: (request: OpportunityExtractionRequest) => Promise<OpportunityExtractionResult>;
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -420,13 +416,4 @@ export async function processOpportunityExtraction(
         : [];
     return extractionFailure(operationId, sources);
   }
-}
-
-/** Create a frozen processor when a caller prefers an object boundary. */
-export function createOpportunityExtractionProcessor(
-  port: OpportunityExtractionPort,
-): OpportunityExtractionProcessor {
-  const extract = (request: OpportunityExtractionRequest): Promise<OpportunityExtractionResult> =>
-    processOpportunityExtraction(port, request);
-  return Object.freeze({ extract });
 }

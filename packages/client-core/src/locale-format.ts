@@ -17,7 +17,7 @@ const formatLocales: Readonly<Record<string, string>> = {
 
 /** The `Intl` locale for the active screen locale, or for an explicit one. */
 export function formatLocale(locale?: string): string {
-  if (locale !== undefined && locale.includes("-")) return locale;
+  if (locale?.includes("-")) return locale;
   return formatLocales[locale ?? i18n.locale] ?? formatLocales.en ?? "en-GB";
 }
 
@@ -64,19 +64,6 @@ export function formatDate(
   }).format(date);
 }
 
-/** A time of day, such as `14:05:09`; `undefined` for an invalid date. */
-export function formatTime(
-  value: Date | string | number,
-  options: FormatOptions = {},
-): string | undefined {
-  const date = asDate(value);
-  if (date === undefined) return undefined;
-  return new Intl.DateTimeFormat(formatLocale(options.locale), {
-    timeStyle: "medium",
-    ...zoned(options),
-  }).format(date);
-}
-
 /** A whole or decimal number with the locale's grouping, such as `12,000` or `12 000`. */
 export function formatNumber(value: number, options: Pick<FormatOptions, "locale"> = {}): string {
   return new Intl.NumberFormat(formatLocale(options.locale)).format(value);
@@ -99,12 +86,4 @@ export function formatList(
     style: "long",
     type: options.type ?? "conjunction",
   }).format(items);
-}
-
-/** The locale's plural category for a count, such as `one` or `other`. */
-export function pluralCategory(
-  count: number,
-  options: Pick<FormatOptions, "locale"> = {},
-): Intl.LDMLPluralRule {
-  return new Intl.PluralRules(formatLocale(options.locale)).select(count);
 }

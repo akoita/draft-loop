@@ -120,15 +120,6 @@ export function factUsageAllows(level: FactUsageLevel, purpose: FactUsagePurpose
   return level === "cv" || purpose === "interview";
 }
 
-/** The facts a purpose may use, in their original order. */
-export function filterFactsForUsage<Fact extends FactUsageSubject>(
-  facts: readonly Fact[],
-  settings: FactUsageSettings,
-  purpose: FactUsagePurpose,
-): Fact[] {
-  return facts.filter((fact) => factUsageAllows(resolveFactUsage(settings, fact), purpose));
-}
-
 /**
  * The settings with one level set or cleared. `undefined` clears it, so the fact or section falls
  * back to the next level. Setting a fact to its section's level is still stored, so a later section

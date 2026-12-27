@@ -31,10 +31,6 @@ export function writingPolicyByteLength(text: string): number {
   return new TextEncoder().encode(text).byteLength;
 }
 
-export function writingPolicyOverLimit(text: string): boolean {
-  return writingPolicyByteLength(text) > maximumWritingPolicyContentBytes;
-}
-
 function formatKibibytes(bytes: number): string {
   return `${(bytes / 1024).toFixed(1)} KiB`;
 }

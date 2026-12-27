@@ -88,12 +88,7 @@ import {
   workspaceModelsForProfileReferences,
 } from "./model-profile-picker-state.js";
 import { hasFallbackModelSuggestions, ModelSuggestionDatalist } from "./model-suggestions.js";
-import {
-  createReviewScreenPort,
-  HostBridgeError,
-  type HostSetupPort,
-  type WorkspaceModelSelection,
-} from "./native.js";
+import { createReviewScreenPort, HostBridgeError, type HostSetupPort } from "./native.js";
 import type { NewApplicationJob } from "./new-application-model.js";
 import {
   backTarget,
@@ -535,19 +530,6 @@ export function workspaceSetupBlocker(
     return t`Record why one lineage on both sides is acceptable before creating the workspace.`;
   }
   return null;
-}
-
-/** The draft as `workspace.create` input; blanks are left to the workspace. */
-export function workspaceModelSelection(draft: WorkspaceSetupDraft): WorkspaceModelSelection {
-  return {
-    authorCompany: draft.authorCompany,
-    authorModel: draft.authorModel,
-    criticCompany: draft.criticCompany,
-    criticModel: draft.criticModel,
-    ...(requiresLocalEndpoint(draft) ? { localEndpoint: draft.localEndpoint } : {}),
-    independenceOverrideRationale: draft.independenceOverrideRationale,
-    maxRounds: draft.maxRounds,
-  };
 }
 
 /**

@@ -2112,7 +2112,6 @@ msgstr "Candidature : {applicationName}"
 
 #: apps/mobile/src/applications-screen.tsx
 #: packages/ui/src/app-menu.tsx
-#: packages/ui/src/career-flow.tsx
 #: packages/ui/src/home.tsx
 #: packages/ui/src/page-navigation.ts
 msgid "Applications"
@@ -2710,7 +2709,6 @@ msgstr "Parcours"
 
 #: packages/ui/src/app-menu.tsx
 #: packages/ui/src/career-evidence.ts
-#: packages/ui/src/career-flow.tsx
 #: packages/ui/src/career-pages.tsx
 #: packages/ui/src/home.tsx
 #: packages/ui/src/knowledge.tsx
@@ -2731,17 +2729,12 @@ msgstr "L’ajout d’éléments de parcours est indisponible"
 msgid "Career evidence:"
 msgstr "Éléments de parcours :"
 
-#: packages/ui/src/career-flow.tsx
-msgid "Career flow"
-msgstr "Parcours"
-
 #: apps/web/src/career-interview.tsx
 #: packages/ui/src/career-interview-panel.tsx
 msgid "Career interview"
 msgstr "Entretien de parcours"
 
 #: packages/ui/src/app-menu.tsx
-#: packages/ui/src/career-flow.tsx
 #: packages/ui/src/career-pages.tsx
 #: packages/ui/src/career-signposts.tsx
 #: packages/ui/src/home.tsx
@@ -5095,7 +5088,6 @@ msgstr "Générez un profil à partir de vos éléments de parcours. Vous le rel
 
 #: packages/ui/src/home-model.ts
 #: packages/ui/src/profile-status-view.tsx
-#: packages/ui/src/profile-status.ts
 msgid "Generate profile"
 msgstr "Générer le profil"
 
@@ -5316,10 +5308,6 @@ msgstr "Guidez-moi pas à pas"
 #: apps/web/src/application-material.tsx
 msgid "Guide this draft (optional)"
 msgstr "Orienter ce brouillon (facultatif)"
-
-#: packages/ui/src/display-preference.tsx
-msgid "Guided"
-msgstr "Guidé"
 
 #: packages/ui/src/project-card-facts.tsx
 msgid "Has automated tests"
@@ -9774,10 +9762,6 @@ msgstr "Relire les faits"
 msgid "Review in progress · nothing to do yet"
 msgstr "Relecture en cours · rien à faire pour l’instant"
 
-#: packages/ui/src/profile-status.ts
-msgid "Review issues"
-msgstr "Relire les problèmes"
-
 #: packages/ui/src/next-step.ts
 msgid "review not started"
 msgstr "relecture pas encore démarrée"
@@ -9800,7 +9784,6 @@ msgid "Review now"
 msgstr "Relire maintenant"
 
 #: packages/ui/src/home-model.ts
-#: packages/ui/src/profile-status.ts
 msgid "Review profile"
 msgstr "Relire le profil"
 
@@ -13509,7 +13492,6 @@ msgstr "Mettre à jour le profil"
 
 #: packages/ui/src/profile-freshness.ts
 #: packages/ui/src/profile-status-view.tsx
-#: packages/ui/src/profile-status.ts
 msgid "Update profile"
 msgstr "Mettre à jour le profil"
 

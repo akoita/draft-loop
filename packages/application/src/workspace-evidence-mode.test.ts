@@ -6,8 +6,6 @@ import { CliUserError } from "./cli-user-error.js";
 import { openRunCandidateRetrieval } from "./run-evidence-retrieval.js";
 import {
   evidenceModeInvalidMessage,
-  parseEvidenceMode,
-  parseMaxEvidenceTokens,
   readWorkspaceEvidenceMode,
   writeWorkspaceEvidenceMode,
 } from "./workspace-evidence-mode.js";
@@ -82,13 +80,6 @@ describe("workspace evidence mode", () => {
     ).rejects.toBeInstanceOf(CliUserError);
   });
 
-  it("parses the CLI cap and refuses anything but a whole number in range", () => {
-    expect(parseMaxEvidenceTokens("50000")).toBe(50_000);
-    for (const value of ["", "5e4", "-1000", "12.5", "999", "1000001", "many"]) {
-      expect(() => parseMaxEvidenceTokens(value)).toThrow(CliUserError);
-    }
-  });
-
   it.each([
     [
       "a cap out of range",
@@ -138,12 +129,6 @@ describe("workspace evidence mode", () => {
     const root = await workspace();
     await mkdir(modePath(root));
     await expect(readWorkspaceEvidenceMode(root)).rejects.toBeInstanceOf(CliUserError);
-  });
-
-  it("parses only the two modes", () => {
-    expect(parseEvidenceMode("full-source")).toBe("full-source");
-    expect(parseEvidenceMode("retrieval")).toBe("retrieval");
-    expect(() => parseEvidenceMode("all")).toThrow(CliUserError);
   });
 
   it("reads the setting every time a run opens its retrieval, and fails closed on a corrupt one", async () => {

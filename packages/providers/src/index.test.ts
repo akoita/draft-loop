@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { hasIndependentReview, type ModelSelection } from "@draft-loop/domain";
+import type { ModelSelection } from "@draft-loop/domain";
 import { canonicalCandidateProfileExtractionProposalJsonSchema } from "@draft-loop/schemas";
 import { describe, expect, it, vi } from "vitest";
 
@@ -13,7 +13,6 @@ import {
   OpenAIAdapter,
   type OpenAIClient,
   ProviderAdapterError,
-  usesDifferentProviders,
 } from "./index.js";
 
 const model: ModelSelection = {
@@ -828,23 +827,5 @@ describe("provider-neutral model adapters", () => {
       elapsedMs: expect.any(Number),
       tokensObserved: 23,
     });
-  });
-
-  it("keeps the provider-company helper separate from independent review", () => {
-    const critic: ModelSelection = {
-      ...model,
-      company: "openai",
-      modelId: "gpt-test-exact",
-      role: "critic",
-      promptTemplateVersion: "critic-v1",
-    };
-    expect(usesDifferentProviders(model, critic)).toBe(true);
-    expect(usesDifferentProviders(model, { ...model, role: "critic" })).toBe(false);
-
-    // Same company, different weights: one provider receives the material, and
-    // the review is still independent. The two questions must not be conflated.
-    const sibling: ModelSelection = { ...model, modelId: "other-exact", role: "critic" };
-    expect(usesDifferentProviders(model, sibling)).toBe(false);
-    expect(hasIndependentReview(model, sibling)).toBe(true);
   });
 });

@@ -3,7 +3,6 @@ import { createHash } from "node:crypto";
 import {
   type CandidateKnowledgeSelectionSnapshot,
   type CanonicalCandidateProfileExtractionIdentity,
-  canonicalCandidateProfileFactCategories,
   maximumCanonicalCandidateProfileIdLength,
   maximumCanonicalCandidateProfileIssueCount,
   maximumCanonicalCandidateProfileIssueSourceReferenceCount,
@@ -770,7 +769,3 @@ export function createCanonicalCandidateProfileDerivationService(
     readCanonicalProfileSources,
   });
 }
-
-/** Categories used by the extraction prompt and deterministic omission checks. */
-export const canonicalCandidateProfileExtractionCategories =
-  canonicalCandidateProfileFactCategories;

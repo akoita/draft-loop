@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   type ApplicationPlan,
   type ApplicationPlanState,
-  applicationPlanGaps,
   applicationPlanJsonSchema,
   applicationPlanJsonSchemaForReferences,
   applicationPlanReviewSchema,
@@ -62,18 +61,6 @@ describe("application plan schema", () => {
       applicationPlanSchema.safeParse(plan({ themes: Array.from({ length: 5 }, () => theme()) }))
         .success,
     ).toBe(true);
-  });
-
-  it("allows a gap theme without evidence and refuses one that cites evidence", () => {
-    const gap = theme({ title: "Kubernetes", evidenceChunkIds: [], gap: true });
-    const withGap = plan({ themes: [theme(), theme(), gap] });
-    expect(applicationPlanSchema.safeParse(withGap).success).toBe(true);
-    expect(applicationPlanGaps(withGap).map(({ title }) => title)).toEqual(["Kubernetes"]);
-    expect(
-      applicationPlanSchema.safeParse(
-        plan({ themes: [theme(), theme(), { ...gap, evidenceChunkIds: ["e1"] }] }),
-      ).success,
-    ).toBe(false);
   });
 
   it("refuses a supported theme without proof", () => {

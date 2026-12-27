@@ -107,8 +107,6 @@ export const planDefinitionSchema = z.strictObject({
   entitlements: entitlementsSchema,
 });
 
-export type PlanDefinition = z.infer<typeof planDefinitionSchema>;
-
 export const creditPackIds = ["pack-1", "pack-5"] as const;
 
 export type CreditPackId = (typeof creditPackIds)[number];

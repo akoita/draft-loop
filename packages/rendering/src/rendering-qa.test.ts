@@ -3,15 +3,7 @@ import { createHash } from "node:crypto";
 import type { DraftArtifact } from "@draft-loop/schemas";
 import { describe, expect, it } from "vitest";
 
-import {
-  buildRenderingQaReport,
-  computeArtifactContentChecksum,
-  defaultLayoutProfileId,
-  extractTextFromRenderedDocument,
-  renderArtifact,
-  renderHtml,
-  renderingLayoutProfiles,
-} from "./index.js";
+import { buildRenderingQaReport, renderArtifact } from "./index.js";
 
 const generatedAt = "2026-08-26T10:00:00.000Z";
 const checksum = (content: Uint8Array): string =>
@@ -167,43 +159,6 @@ function artifact(overrides: Partial<DraftArtifact> = {}): DraftArtifact {
 }
 
 describe("controlled layout profiles and rendering QA", () => {
-  it("uses an immutable standard profile by default and changes presentation by profile", () => {
-    const sample = artifact();
-    const options = { generatedAt, layoutProfile: defaultLayoutProfileId } as const;
-    const standard = renderArtifact(sample, "pdf", options);
-    const compact = renderArtifact(sample, "pdf", {
-      generatedAt,
-      layoutProfile: "compact-one-page",
-    });
-
-    expect(standard.metadata.layoutProfile).toBe("standard-two-page");
-    expect(standard.metadata.sourceContentChecksum).toBe(computeArtifactContentChecksum(sample));
-    expect(standard.metadata.checksum).toBe(
-      renderArtifact(sample, "pdf", options).metadata.checksum,
-    );
-    expect(compact.metadata.layoutProfile).toBe("compact-one-page");
-    expect(compact.metadata.checksum).not.toBe(standard.metadata.checksum);
-    expect(extractTextFromRenderedDocument(compact)).toContain("Built reliable systems.");
-    expect(extractTextFromRenderedDocument(compact)).toBe(
-      extractTextFromRenderedDocument(standard),
-    );
-    expect(renderHtml(sample, { layoutProfile: "compact-one-page" })).not.toBe(
-      renderHtml(sample, { layoutProfile: "standard-two-page" }),
-    );
-    expect(Object.isFrozen(renderingLayoutProfiles)).toBe(true);
-    expect(Object.isFrozen(renderingLayoutProfiles["compact-one-page"])).toBe(true);
-    expect(() =>
-      renderArtifact(sample, "pdf", {
-        layoutProfile: "uncontrolled" as never,
-      }),
-    ).toThrow(/unknown.*layout profile/i);
-    expect(() =>
-      renderArtifact(sample, "pdf", {
-        templateVersion: "uncontrolled",
-      } as never),
-    ).toThrow(/unknown render option/i);
-  });
-
   it("builds a content-free Markdown report with exact integrity signals", () => {
     const sample = artifact();
     const rendered = renderArtifact(sample, "markdown", { generatedAt });

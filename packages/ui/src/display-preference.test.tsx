@@ -7,7 +7,6 @@ import {
   type DisplayMode,
   DisplayPreferenceProvider,
   DisplaySetting,
-  displayModeName,
 } from "./display-preference.js";
 
 function withMode(mode: DisplayMode | null, node: React.ReactNode, choose = () => undefined) {
@@ -80,12 +79,6 @@ describe("the Display setting in Settings", () => {
 
   it("is absent when the host keeps no preference", () => {
     expect(renderToStaticMarkup(<DisplaySetting />)).toBe("");
-  });
-
-  it("calls a person who never chose Simple", () => {
-    expect(displayModeName(null)).toBe("Simple");
-    expect(displayModeName("standard")).toBe("Simple");
-    expect(displayModeName("guided")).toBe("Guided");
   });
 });
 

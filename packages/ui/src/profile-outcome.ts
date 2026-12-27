@@ -191,19 +191,3 @@ export function canSelectReviewedCanonicalCandidateProfile(
     !hasOpenIssues(record.issues)
   );
 }
-
-/** Empty records and open issues must not cross the review boundary, even if a fixture is malformed. */
-export function canReviewCanonicalCandidateProfile(
-  record: CanonicalCandidateProfileRecordResult | null,
-  draftFacts: readonly CanonicalCandidateProfileFactResult[],
-  draftIssues: readonly CanonicalCandidateProfileIssueResult[],
-): boolean {
-  return (
-    record !== null &&
-    record.status === "draft" &&
-    record.facts.length > 0 &&
-    draftFacts.length > 0 &&
-    !hasOpenIssues(record.issues) &&
-    !hasOpenIssues(draftIssues)
-  );
-}

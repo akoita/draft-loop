@@ -7,7 +7,6 @@ import {
   redakloopDecides,
   type SimplePathDecisionKey,
   simplePathDecisions,
-  simplePathPageLength,
   takesSimplePath,
 } from "./simple-path.js";
 
@@ -50,12 +49,6 @@ describe("simple path decisions", () => {
     for (const decision of simplePathDecisions) {
       expect(redakloopDecides("everything", decision.key)).toBe(false);
     }
-  });
-
-  it("picks one page up to ten years of roles and two above", () => {
-    expect(simplePathPageLength(3)).toBe("one-page");
-    expect(simplePathPageLength(10)).toBe("one-page");
-    expect(simplePathPageLength(11)).toBe("two-page");
   });
 });
 

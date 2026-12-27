@@ -17,12 +17,6 @@ export interface WorkspaceRestoreOptions {
   readonly verifyIntegrity?: boolean;
 }
 
-export interface MigrationReport {
-  readonly appliedCount: number;
-  readonly appliedVersions: readonly number[];
-  readonly latestVersion: number;
-}
-
 export type JsonPrimitive = string | number | boolean | null;
 export type JsonValue =
   | JsonPrimitive

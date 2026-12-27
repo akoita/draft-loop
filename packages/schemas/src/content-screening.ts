@@ -16,7 +16,6 @@ import { nonEmptyString, strictTimestampSchema } from "./schema-primitives.js";
  */
 
 export const contentScreeningVerdicts = ["clear", "flagged", "unscreened"] as const;
-export type ContentScreeningVerdict = (typeof contentScreeningVerdicts)[number];
 
 /**
  * What a screener may report. The set is closed: a screener that finds something else maps it to

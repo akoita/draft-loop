@@ -99,5 +99,4 @@ export const researchBriefSchema = z
 export type ResearchTopic = (typeof researchTopics)[number];
 export type ResearchReliability = (typeof researchReliabilities)[number];
 export type ResearchSource = z.infer<typeof researchSourceSchema>;
-export type ResearchFinding = z.infer<typeof researchFindingSchema>;
 export type ResearchBrief = z.infer<typeof researchBriefSchema>;

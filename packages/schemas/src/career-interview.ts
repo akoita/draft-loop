@@ -16,7 +16,6 @@ export const careerInterviewTopicKinds = [
   /** A starting topic offered while the record holds no fact at all (#2732). */
   "career-start",
 ] as const;
-export type CareerInterviewTopicKindName = (typeof careerInterviewTopicKinds)[number];
 
 /** What a role-gap topic's record leaves out of the role (#2418). */
 export const careerInterviewRoleGaps = ["dates", "outcome", "scope"] as const;
@@ -33,10 +32,8 @@ export const careerInterviewTopicStatuses = [
   "summarised",
   "closed",
 ] as const;
-export type CareerInterviewTopicStatus = (typeof careerInterviewTopicStatuses)[number];
 
 export const careerInterviewSessionStatuses = ["open", "paused", "closed"] as const;
-export type CareerInterviewSessionStatus = (typeof careerInterviewSessionStatuses)[number];
 
 export const careerInterviewTurnRoles = ["interviewer", "candidate"] as const;
 
@@ -135,4 +132,3 @@ export const careerInterviewSessionSchema = z
     }
   });
 export type CareerInterviewSession = z.infer<typeof careerInterviewSessionSchema>;
-export type CareerInterviewSessionInput = z.input<typeof careerInterviewSessionSchema>;

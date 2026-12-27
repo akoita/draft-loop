@@ -6,8 +6,6 @@ import type {
 } from "./bridge.js";
 import { canonicalCandidateProfileGenerationCancelledMessage } from "./bridge.js";
 import {
-  canReviewCanonicalCandidateProfile,
-  canSelectReviewedCanonicalCandidateProfile,
   isCanonicalCandidateProfileGenerationCancelled,
   projectCanonicalCandidateProfileOperationResult,
   projectCanonicalCandidateProfileOutcome,
@@ -210,32 +208,6 @@ describe("canonical candidate profile outcome", () => {
         "profile-1",
       ).kind,
     ).toBe("empty");
-  });
-
-  it("keeps review disabled until both saved and draft facts and issues satisfy prerequisites", () => {
-    const saved = profile({ issues: [issue("duplicate", "acknowledged")] });
-    expect(canReviewCanonicalCandidateProfile(saved, [fact], saved.issues)).toBe(true);
-    expect(canReviewCanonicalCandidateProfile(saved, [], saved.issues)).toBe(false);
-    expect(canReviewCanonicalCandidateProfile(profile({ facts: [] }), [fact], [])).toBe(false);
-    expect(canReviewCanonicalCandidateProfile(saved, [fact], [issue("duplicate", "open")])).toBe(
-      false,
-    );
-    expect(
-      canReviewCanonicalCandidateProfile(profile(), [fact], [issue("duplicate", "resolved")]),
-    ).toBe(true);
-    expect(
-      canReviewCanonicalCandidateProfile(
-        profile({ issues: [issue("duplicate", "open")] }),
-        [fact],
-        [],
-      ),
-    ).toBe(false);
-    expect(canSelectReviewedCanonicalCandidateProfile(profile())).toBe(false);
-    expect(
-      canSelectReviewedCanonicalCandidateProfile(
-        profile({ status: "reviewed", reviewedAt: "2026-09-30T10:00:00.000Z", facts: [] }),
-      ),
-    ).toBe(false);
   });
 });
 

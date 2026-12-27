@@ -30,8 +30,6 @@ export type CanonicalCandidateProfileSchemaVersion = typeof canonicalCandidatePr
 
 /** Version of the provider-facing canonical candidate profile extraction proposal. */
 export const canonicalCandidateProfileExtractionSchemaVersion = 1 as const;
-export type CanonicalCandidateProfileExtractionSchemaVersion =
-  typeof canonicalCandidateProfileExtractionSchemaVersion;
 
 export const canonicalCandidateProfileStatuses = ["draft", "reviewed"] as const;
 export type CanonicalCandidateProfileStatus = (typeof canonicalCandidateProfileStatuses)[number];
@@ -127,8 +125,6 @@ export interface CanonicalCandidateProfileProvenanceReference {
   readonly versionId: CandidateKnowledgeSourceVersionId;
   readonly kind: CanonicalCandidateProfileProvenanceKind;
 }
-
-export type CanonicalCandidateProfileSourceReference = CanonicalCandidateProfileProvenanceReference;
 
 /**
  * Only fact provenance may keep the exact grounded source quote for its cited source version; issue

@@ -240,29 +240,3 @@ export function runEnding(facts: RunEndingFacts): RunEnding {
   // A state this version does not know: offer the one action that always works.
   return ending("stopped", NEW_REVIEW, [LEAVE], facts);
 }
-
-/** Actions that reach an approvable or approved CV without new credits. */
-const reachesApproval: ReadonlySet<RunEndingAction> = new Set([
-  "resume",
-  "retry",
-  "return-to-checked",
-  "open-for-approval",
-  "decide-points",
-  "approve",
-  "approve-with-reason",
-  "request-revision",
-  "download",
-]);
-
-/**
- * The no-dead-end rule: an ending that waits on the person offers a main action, and among its
- * choices either a way to an approvable CV or a new review whose price is shown first.
- */
-export function runEndingHasWayOn(value: RunEnding): boolean {
-  if (value.movesOnItsOwn) return true;
-  if (value.main === null) return false;
-  const choices = [value.main, ...value.others];
-  return choices.some(
-    (choice) => reachesApproval.has(choice.action) || choice.action === "new-review",
-  );
-}

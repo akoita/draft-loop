@@ -69,6 +69,5 @@ export {
   type FactUsageLevel,
   type FactUsageSettings,
   factUsageKey,
-  filterFactsForUsage,
   resolveFactUsage,
 } from "@draft-loop/domain/fact-usage";

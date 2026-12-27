@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CareerEvidenceCard } from "./career-evidence-card.js";
 import {
   type CareerFlowStep,
-  CareerFlowStrip,
   careerEvidenceIntro,
   careerEvidenceLockedDuringGeneration,
   careerProfileIntro,
@@ -178,40 +177,6 @@ describe("Career profile page", () => {
 });
 
 describe("career flow", () => {
-  it("lists the steps in order and marks only the current one", () => {
-    for (const [current, label] of [
-      ["evidence", "Career evidence"],
-      ["profile", "Career profile"],
-      ["applications", "Applications"],
-    ] as const) {
-      const html = renderToStaticMarkup(<CareerFlowStrip current={current} />);
-      expect(html).toContain('aria-label="Career flow"');
-      expect(html.indexOf("Career evidence")).toBeLessThan(html.indexOf("Career profile"));
-      expect(html.indexOf("Career profile")).toBeLessThan(html.indexOf("Applications"));
-      expect(html).toContain(`aria-current="step">`);
-      expect(html).toMatch(
-        new RegExp(`aria-current="step">(<span[^>]*>→</span>)?${label}</li>`, "u"),
-      );
-      expect((html.match(/aria-current="step"/gu) ?? []).length).toBe(1);
-      expect((html.match(/aria-hidden="true">→<\/span>/gu) ?? []).length).toBe(2);
-      expect(html).not.toContain("<button");
-    }
-  });
-
-  it("makes every step but the current one a button when it has a page to open", () => {
-    const onOpen = { evidence: vi.fn(), profile: vi.fn(), applications: vi.fn() };
-    const html = renderToStaticMarkup(<CareerFlowStrip current="profile" onOpen={onOpen} />);
-    expect(html).toContain('type="button">Career evidence</button>');
-    expect(html).toContain('type="button">Applications</button>');
-    expect(html).toMatch(/aria-current="step">(<span[^>]*>→<\/span>)?Career profile<\/li>/u);
-    const found = handlers(<CareerFlowStrip current="profile" onOpen={onOpen} />);
-    found.get("Career evidence")?.();
-    found.get("Applications")?.();
-    expect(onOpen.evidence).toHaveBeenCalledTimes(1);
-    expect(onOpen.applications).toHaveBeenCalledTimes(1);
-    expect(onOpen.profile).not.toHaveBeenCalled();
-  });
-
   it("says what each page holds", () => {
     expect(careerEvidenceIntro()).toContain("Your CVs and other documents");
     expect(careerProfileIntro()).toContain("facts Redakloop found in your documents");

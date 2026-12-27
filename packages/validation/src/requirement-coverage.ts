@@ -40,9 +40,6 @@ export function meaningfulRequirementTokenCount(text: string): number {
   return new Set(tokens(text)).size;
 }
 
-export const requirementCoverageHeuristic =
-  "coverage = at least half of meaningful normalized requirement tokens within one artifact block, with at least one match, for at least one permitted alternative branch, with every organisation-maturity qualifier that branch states present in that same block; recognized explicit degree requirements use the strict degree rule";
-
 export interface RequirementCoverageMatch {
   readonly covered: boolean;
   /** `protected-rule` for recognised degree requirements and maturity-qualified branches. */

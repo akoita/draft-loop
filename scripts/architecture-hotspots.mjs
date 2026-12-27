@@ -4,10 +4,10 @@ import process from "node:process";
 import { pathToFileURL } from "node:url";
 
 export const hotspotLineLimits = Object.freeze({
-  "packages/application/src/knowledge-base.ts": 5_783,
-  "packages/application/src/local.ts": 2_455,
-  "packages/domain/src/index.ts": 4_461,
-  "packages/schemas/src/index.ts": 4_308,
+  "packages/application/src/knowledge-base.ts": 5_780,
+  "packages/application/src/local.ts": 2_322,
+  "packages/domain/src/index.ts": 4_121,
+  "packages/schemas/src/index.ts": 3_809,
   "packages/storage/src/index.ts": 12_297,
   "packages/storage/src/knowledge-store.ts": 4_794,
 });

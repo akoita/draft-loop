@@ -5,7 +5,6 @@ import {
   createArtifactVersion,
   type DraftArtifact,
   diffArtifacts,
-  getUnbackedClaims,
   hasRequiredArtifactSection,
   stableSerializeArtifact,
   validateArtifactReferences,
@@ -78,46 +77,6 @@ describe("structured CV artifacts", () => {
     expect(hasRequiredArtifactSection(artifact, "Professional Summary")).toBe(true);
     expect(hasRequiredArtifactSection(artifact, " summary ")).toBe(true);
     expect(hasRequiredArtifactSection(artifact, "Experience")).toBe(false);
-  });
-
-  it("creates a frozen version-one artifact and identifies unsupported claims", () => {
-    const { input, claim, section } = artifactParts();
-    const artifact = createArtifact({
-      ...input,
-      claims: [
-        ...input.claims,
-        {
-          ...claim,
-          id: "claim-unverified",
-          text: "Led a team of 20.",
-          substantive: true,
-          status: "unverified" as const,
-          evidence: [],
-        },
-      ],
-      sections: [
-        {
-          ...section,
-          blocks: [
-            ...section.blocks,
-            {
-              id: "block-summary-2",
-              type: "bullet" as const,
-              text: "Led a team of 20.",
-              claimIds: ["claim-unverified"],
-            },
-          ],
-        },
-      ],
-    });
-
-    expect(artifact.version).toBe(1);
-    expect(artifact.parentVersionId).toBeNull();
-    expect(Object.isFrozen(artifact)).toBe(true);
-    expect(getUnbackedClaims(artifact).map((claim) => claim.id)).toEqual(["claim-unverified"]);
-    expect(validateArtifactReferences(artifact)).toMatchObject([
-      { code: "unbacked-claim", claimId: "claim-unverified" },
-    ]);
   });
 
   it("creates an immutable child version without mutating the parent", () => {

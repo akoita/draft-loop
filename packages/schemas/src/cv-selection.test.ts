@@ -4,7 +4,6 @@ import { maximumAccomplishmentLedgerEntries } from "./accomplishment-ledger.js";
 import {
   type CvSelection,
   cvSelectionSchema,
-  cvSelectionUnknownIds,
   majorProjectEntries,
   maximumCvSelectionEntries,
 } from "./cv-selection.js";
@@ -44,22 +43,6 @@ const selection: CvSelection = {
 };
 
 describe("the CV selection record", () => {
-  it("accepts a selection and finds names the run does not know", () => {
-    expect(cvSelectionSchema.parse(selection)).toEqual(selection);
-    expect(
-      cvSelectionUnknownIds(selection, {
-        entryIds: new Set(["a1", "a2"]),
-        requirementIds: new Set(["r1", "r2"]),
-      }),
-    ).toEqual([]);
-    expect(
-      cvSelectionUnknownIds(selection, {
-        entryIds: new Set(["a1"]),
-        requirementIds: new Set(["r1"]),
-      }),
-    ).toEqual(["a2", "r2"]);
-  });
-
   it("holds a tier for every entry of a full ledger", () => {
     expect(maximumCvSelectionEntries).toBe(maximumAccomplishmentLedgerEntries);
     const cut = (index: number) => ({

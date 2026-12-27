@@ -8,7 +8,6 @@ import { z } from "zod";
  */
 
 export const projectCardRoles = ["sole-author", "lead", "contributor"] as const;
-export type ProjectCardRole = (typeof projectCardRoles)[number];
 
 export const projectCardLimits = Object.freeze({
   purposeMin: 8,
@@ -76,7 +75,6 @@ export const projectCardScaleSchema = z
     automated_tests: z.boolean().optional(),
   })
   .strict();
-export type ProjectCardScale = z.infer<typeof projectCardScaleSchema>;
 
 /** One notable result, citing the file or pull request it was read from. */
 export const projectCardHighlightSchema = z
@@ -85,7 +83,6 @@ export const projectCardHighlightSchema = z
     source: projectCardLine(1, projectCardLimits.highlightSourceMax),
   })
   .strict();
-export type ProjectCardHighlight = z.infer<typeof projectCardHighlightSchema>;
 
 /** The card facts a stored note carries next to its note-shaped content. */
 export const projectCardDetailsSchema = z

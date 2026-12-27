@@ -7,7 +7,6 @@ import { carlitoBold, carlitoRegular } from "./carlito-font-data.js";
 import { blockLines, layoutBlocks, textWidthPt } from "./document-layout.js";
 import {
   buildRenderingQaReport,
-  extractTextFromRenderedDocument,
   inspectControlledDocument,
   pdfUndrawableCharacters,
   type RenderedDocument,
@@ -202,33 +201,6 @@ describe("Carlito in the standard-two-page PDF", () => {
         `${index + 1} 0 obj\n`,
       );
     });
-  });
-
-  it("still passes the inspector and recovers accents, punctuation and bold headings", () => {
-    const observation = inspectControlledDocument(rendered);
-    expect(observation.pageCount).toBe(2);
-    expect(observation.clippedText).toBe(false);
-    expect(observation.orphanSectionIds).toEqual([]);
-
-    const accented = renderArtifact(
-      {
-        ...cv,
-        sections: cv.sections.map((section) =>
-          section.kind === "summary"
-            ? {
-                ...section,
-                blocks: section.blocks.map((block, index) =>
-                  index === 0 ? { ...block, text: "José’s café – 40% (€) • “quoted”" } : block,
-                ),
-              }
-            : section,
-        ),
-      },
-      "pdf",
-      options,
-    );
-    expect(extractTextFromRenderedDocument(accented)).toContain("José’s café – 40% (€) • “quoted”");
-    expect(inspectControlledDocument(accented).recoveredVisibleContentOrder).toBe("preserved");
   });
 
   it("flags a line wider than the content box even when it still fits on the page", () => {

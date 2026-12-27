@@ -1,4 +1,3 @@
-import { resolve } from "node:path";
 import { redactText } from "@draft-loop/security";
 import { CliUserError } from "./cli-user-error.js";
 
@@ -11,8 +10,4 @@ export function safeErrorMessage(error: unknown): string {
       : "The command could not be completed.";
   }
   return "The command could not be completed.";
-}
-
-export function workspaceRoot(value: string | undefined): string {
-  return resolve(value ?? process.cwd());
 }

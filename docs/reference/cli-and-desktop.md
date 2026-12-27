@@ -1112,11 +1112,10 @@ and exact-quote rules are the same for every kind.
 - **Detection.** Other kinds are detected locally from the latest version's
   text, from English and French section headings alike. Nothing is sent to a
   provider, and the result is not stored.
-- **Override.** A user can override the kind per source. The override survives
-  refreshes, and clearing it returns to detection.
+- **Set by a writer.** A kind set when a source is saved, such as an approved
+  work-journal note's, wins over detection.
 - **Recorded.** Each profile version records the kind used for every source
   version.
-- **Service.** The code is `source-evidence-kind-service`.
 
 The source's language is detected locally from its latest version's text, like
 the kind: an ISO 639-1 code such as `fr`, or `unknown` when the text is too

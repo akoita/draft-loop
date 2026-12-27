@@ -401,5 +401,3 @@ export function createFactSuggestionDecisions(dependencies: FactSuggestionDecisi
 
   return { accept, reject };
 }
-
-export type FactSuggestionDecisions = ReturnType<typeof createFactSuggestionDecisions>;

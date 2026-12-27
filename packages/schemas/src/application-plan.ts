@@ -51,7 +51,6 @@ export const applicationPlanThemeSchema = z
       });
     }
   });
-export type ApplicationPlanTheme = z.infer<typeof applicationPlanThemeSchema>;
 
 export const applicationPlanCutActions = ["drop", "compress"] as const;
 
@@ -166,11 +165,6 @@ export function isApplicationPlanComplete(state: ApplicationPlanState | null | u
 /** The plan the author drafts from: the revision when there is one. */
 export function guidingApplicationPlan(state: ApplicationPlanState): ApplicationPlan {
   return state.revisedPlan ?? state.plan;
-}
-
-/** The themes the plan names as gaps, in rank order. */
-export function applicationPlanGaps(plan: ApplicationPlan): readonly ApplicationPlanTheme[] {
-  return plan.themes.filter(({ gap }) => gap);
 }
 
 export type ApplicationPlanIssueCode =

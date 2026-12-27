@@ -6,12 +6,9 @@ import { ReviewWorkspace } from "./review.js";
 import {
   applicationPlanCutKeys,
   applicationPlanThemeKeys,
-  normalizeRunApplicationPlan,
-  type RecordedApplicationPlan,
   type RunApplicationPlanView,
   runApplicationPlanDisplay,
   runApplicationPlanKeys,
-  runApplicationPlanView,
 } from "./run-application-plan.js";
 
 const plan: RunApplicationPlanView = {
@@ -131,45 +128,5 @@ describe("review state application plan over the bridge", () => {
       "title",
     ]);
     expect([...applicationPlanCutKeys].sort()).toEqual(["action", "reason", "target"]);
-  });
-});
-
-describe("run application plan view", () => {
-  const recorded: RecordedApplicationPlan = {
-    plan: {
-      themes: [
-        {
-          title: "Tokenisation",
-          rationale: "The job centres on it.",
-          requirementIds: ["req-1", "req-unknown"],
-          evidenceChunkIds: ["chunk-a", "chunk-b"],
-          gap: false,
-        },
-      ],
-      leads: { summaryAngle: "Lead with it.", coreAreas: [{ text: "Tokenisation" }] },
-      cuts: [],
-    },
-    review: { verdict: "accept", points: [] },
-    revised: false,
-  };
-
-  it("resolves requirement ids to text and never carries evidence ids", () => {
-    const view = runApplicationPlanView(recorded, new Map([["req-1", "Build tokenisation"]]));
-    expect(view?.themes[0]).toEqual({
-      title: "Tokenisation",
-      rationale: "The job centres on it.",
-      requirements: ["Build tokenisation", "req-unknown"],
-      proofCount: 2,
-      gap: false,
-    });
-    expect(view?.review).toBe("accepted");
-    expect(JSON.stringify(view)).not.toContain("chunk-a");
-    expect(normalizeRunApplicationPlan(view)).toEqual(view);
-  });
-
-  it("reports a plan without a review as pending", () => {
-    expect(runApplicationPlanView({ ...recorded, review: null }, new Map())?.review).toBe(
-      "pending",
-    );
   });
 });

@@ -90,10 +90,5 @@ export function redakloopDecides(mode: DisplayMode | null, key: SimplePathDecisi
   return decision?.owner === "redakloop";
 }
 
-/** The page length Redakloop picks: one page up to about ten years of roles, two above. */
-export function simplePathPageLength(yearsOfRoles: number): "one-page" | "two-page" {
-  return yearsOfRoles <= 10 ? "one-page" : "two-page";
-}
-
 /** The export Redakloop picks: the Modern template as a PDF. */
 export const simplePathExport = { template: "modern", format: "pdf" } as const;

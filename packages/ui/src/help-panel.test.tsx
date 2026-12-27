@@ -2,7 +2,7 @@ import { helpGuide, helpSectionIds } from "@draft-loop/user-guide";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { HelpButton, HelpDialog } from "./help-panel.js";
+import { HelpDialog } from "./help-panel.js";
 import { ScreensI18nProvider } from "./i18n.js";
 
 function render(node: ReactNode, locale: "en" | "fr" = "en"): string {
@@ -45,14 +45,6 @@ describe("the user guide's text (#2830)", () => {
 });
 
 describe("the Help button and its guide (#2830)", () => {
-  it("shows a Help button that says it opens a dialog, with no guide until pressed", () => {
-    const html = render(<HelpButton />);
-
-    expect(html).toContain('aria-haspopup="dialog"');
-    expect(html).toContain("Help");
-    expect(html).not.toContain("<dialog");
-  });
-
   it("lists every section as a disclosure, the first one open", () => {
     const html = render(<HelpDialog onClose={() => {}} />);
 

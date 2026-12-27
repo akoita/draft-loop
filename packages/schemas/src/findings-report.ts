@@ -11,7 +11,6 @@ import { cvSelectionAbsences, runRecordFindingDecisions } from "./run-record.js"
  */
 
 export const findingsReportFormats = ["json", "markdown", "csv"] as const;
-export type FindingsReportFormat = (typeof findingsReportFormats)[number];
 
 export const findingsReportVersion = 1;
 

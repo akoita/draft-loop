@@ -21,7 +21,6 @@ import {
   sharedLineageBlocksCreation,
   type WorkspaceSetupDraft,
   WorkspaceSetupForm,
-  workspaceModelSelection,
   workspaceSetupBlocker,
   workspaceSetupFailureMessage,
 } from "./app.js";
@@ -1679,7 +1678,7 @@ describe("desktop workspace setup", () => {
 
     // The filter is not part of the draft, so there is nothing it could send.
     expect(Object.keys(chosen)).not.toContain("filter");
-    expect(workspaceModelSelection(chosen).criticModel).toBe("gpt-5-preview-7");
+    expect(chosen.criticModel).toBe("gpt-5-preview-7");
     // A filter that hides the chosen id and one that shows it render the same
     // selection, and neither reaches the create path.
     expect(filteredCritic(chosen, "o4")).toContain(
@@ -1940,7 +1939,6 @@ describe("desktop workspace setup", () => {
     );
     expect(proceeds).not.toContain("trust-badge-independent");
     expect(proceeds).not.toContain('type="submit" disabled=""');
-    expect(workspaceModelSelection(overridden).independenceOverrideRationale).toBe(rationale);
   });
 
   it("never works the verdict out for itself", () => {

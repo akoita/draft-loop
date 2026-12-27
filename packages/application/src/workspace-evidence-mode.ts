@@ -92,20 +92,3 @@ export async function writeWorkspaceEvidenceMode(
 }
 
 const maxEvidenceTokensMessage = `The evidence token cap must be a whole number from ${minimumMaxEvidenceTokens} through ${maximumMaxEvidenceTokens}.`;
-
-/** Parse the CLI's cap option; the range is the one the settings file accepts. */
-export function parseMaxEvidenceTokens(value: string): number {
-  const tokens = /^\d+$/u.test(value) ? Number(value) : Number.NaN;
-  if (!maxEvidenceTokensSchema.safeParse(tokens).success) {
-    throw new CliUserError(maxEvidenceTokensMessage);
-  }
-  return tokens;
-}
-
-export function parseEvidenceMode(value: string): EvidenceMode {
-  const mode = evidenceModes.find((candidate) => candidate === value);
-  if (mode === undefined) {
-    throw new CliUserError(`The evidence mode must be one of: ${evidenceModes.join(", ")}.`);
-  }
-  return mode;
-}

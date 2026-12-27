@@ -3,7 +3,6 @@ import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 
 import {
-  createOpportunityExtractionProcessor,
   type OpportunityExtractionRequest,
   type OpportunityExtractionSource,
   processOpportunityExtraction,
@@ -189,32 +188,5 @@ describe("opportunity extraction processor", () => {
     expect(extract).not.toHaveBeenCalled();
     expect(result.issues[0]?.code).toBe("extraction-failure");
     expect(result.issues[0]?.sourceIds).toEqual(["extraction-source"]);
-  });
-
-  it("returns a frozen processor object", async () => {
-    const processor = createOpportunityExtractionProcessor({
-      extract: async () => ({
-        schemaVersion: 1,
-        role: null,
-        employer: null,
-        responsibilities: [],
-        requirements: [],
-        priorities: [],
-        contradictions: [],
-      }),
-    });
-
-    expect(Object.isFrozen(processor)).toBe(true);
-    await expect(
-      processor.extract(request({ operationId: "processor-operation" })),
-    ).resolves.toEqual({
-      role: null,
-      employer: null,
-      location: null,
-      responsibilities: [],
-      requirements: [],
-      priorities: [],
-      issues: [],
-    });
   });
 });

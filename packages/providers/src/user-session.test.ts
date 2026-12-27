@@ -14,8 +14,6 @@ import {
   maximumUserSessionTimeoutMs,
   OpenAICodexUserSessionAdapter,
   ProviderAdapterError,
-  probeAnthropicClaudeUserSession,
-  probeOpenAICodexUserSession,
   UserSessionProcessError,
   type UserSessionProcessRunner,
 } from "./index.js";
@@ -1779,51 +1777,5 @@ describe("user-session error normalization and login probes", () => {
         expect((error as Error).message).not.toContain("secret detail");
       }
     }
-  });
-
-  it("returns only availability/authentication booleans from safe probes", async () => {
-    const calls: { readonly command: string; readonly args: readonly string[] }[] = [];
-    const runner: UserSessionProcessRunner = async (command, args, options) => {
-      calls.push({ command, args });
-      expectEnvironmentWithoutNames(options.env, [
-        ...anthropicSecretEnvironmentNames,
-        ...openAISecretEnvironmentNames,
-      ]);
-      return { exitCode: command === "claude-custom" ? 0 : 1, stdout: "identity", stderr: "token" };
-    };
-    await expect(
-      probeAnthropicClaudeUserSession({
-        command: "claude-custom",
-        runner,
-        environment: {
-          anthropic_api_key: "mixed-case-secret",
-          Anthropic_Auth_Token: "mixed-case-secret",
-          aNtHrOpIc_BaSe_Url: "https://mixed-case-override.invalid",
-        },
-      }),
-    ).resolves.toEqual({ available: true, authenticated: true });
-    await expect(
-      probeOpenAICodexUserSession({
-        command: "codex-custom",
-        runner,
-        environment: {
-          openai_api_key: "mixed-case-secret",
-          CoDeX_ApI_KeY: "mixed-case-secret",
-          oPeNaI_bAsE_uRl: "https://mixed-case-override.invalid",
-        },
-      }),
-    ).resolves.toEqual({ available: true, authenticated: false });
-    expect(calls).toEqual([
-      { command: "claude-custom", args: ["auth", "status", "--json"] },
-      { command: "codex-custom", args: ["login", "status"] },
-    ]);
-
-    await expect(
-      probeOpenAICodexUserSession({
-        runner: async () => {
-          throw new UserSessionProcessError("missing-runtime");
-        },
-      }),
-    ).resolves.toEqual({ available: false, authenticated: false });
   });
 });
