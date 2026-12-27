@@ -43,8 +43,6 @@ export type WorkspaceId = Brand<string, "WorkspaceId">;
 export type ContextSnapshotId = Brand<string, "ContextSnapshotId">;
 export type JobRequirementId = Brand<string, "JobRequirementId">;
 export type EvidenceSourceId = Brand<string, "EvidenceSourceId">;
-export type ArtifactId = Brand<string, "ArtifactId">;
-export type AgentReferenceId = Brand<string, "AgentReferenceId">;
 export type ProfileId = Brand<string, "ProfileId">;
 /** Canonical profiles use the existing profile identity brand. */
 export type CanonicalCandidateProfileId = ProfileId;
@@ -71,40 +69,6 @@ export function createWorkspace(id: string): Workspace {
   }
 
   return { id: id as WorkspaceId, state: "collecting" };
-}
-
-/**
- * Legacy canonical-profile prototype retained for context compatibility.
- * Reusable source collections belong to CandidateKnowledgeBase instead.
- */
-export interface CandidateProfile {
-  readonly id: ProfileId;
-  readonly name: string;
-  readonly description: string;
-  readonly createdAt: string;
-  readonly updatedAt: string;
-}
-
-export interface CandidateProfileInput {
-  readonly name: string;
-  readonly description?: string;
-}
-
-export function createProfile(id: string, input: CandidateProfileInput): CandidateProfile {
-  if (id.trim() === "") {
-    throw new Error("A profile id is required.");
-  }
-  if (!input.name || input.name.trim() === "") {
-    throw new Error("A profile name is required.");
-  }
-  const now = new Date().toISOString();
-  return {
-    id: id as ProfileId,
-    name: input.name.trim(),
-    description: (input.description ?? "").trim(),
-    createdAt: now,
-    updatedAt: now,
-  };
 }
 
 export const candidateKnowledgeStoreSchemaVersion = 1 as const;
@@ -150,85 +114,6 @@ export interface CandidateKnowledgeBase {
   readonly archivedAt?: string;
 }
 
-export interface CandidateKnowledgeBaseInput {
-  readonly displayName: string;
-  readonly description?: string;
-  readonly isDefault?: boolean;
-}
-
-function requireCandidateKnowledgeBaseText(value: string, field: "id" | "display name"): string {
-  const normalized = value.trim();
-  if (normalized === "") {
-    throw new Error(`A candidate knowledge base ${field} is required.`);
-  }
-  return normalized;
-}
-
-function requireCandidateKnowledgeBaseTimestamp(value: string, field: string): string {
-  if (
-    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) ||
-    Number.isNaN(Date.parse(value))
-  ) {
-    throw new Error(`Candidate knowledge base ${field} must be a valid ISO timestamp.`);
-  }
-  return value;
-}
-
-export function createCandidateKnowledgeBase(
-  id: string,
-  input: CandidateKnowledgeBaseInput,
-  createdAt = new Date().toISOString(),
-): CandidateKnowledgeBase {
-  const normalizedCreatedAt = requireCandidateKnowledgeBaseTimestamp(createdAt, "createdAt");
-  return {
-    id: requireCandidateKnowledgeBaseText(id, "id") as CandidateKnowledgeBaseId,
-    displayName: requireCandidateKnowledgeBaseText(input.displayName, "display name"),
-    description: (input.description ?? "").trim(),
-    isDefault: input.isDefault ?? false,
-    state: "active",
-    createdAt: normalizedCreatedAt,
-    updatedAt: normalizedCreatedAt,
-  };
-}
-
-export function renameCandidateKnowledgeBase(
-  knowledgeBase: CandidateKnowledgeBase,
-  displayName: string,
-  updatedAt = new Date().toISOString(),
-): CandidateKnowledgeBase {
-  const normalizedUpdatedAt = requireCandidateKnowledgeBaseTimestamp(updatedAt, "updatedAt");
-  if (Date.parse(normalizedUpdatedAt) < Date.parse(knowledgeBase.updatedAt)) {
-    throw new Error("Candidate knowledge base updatedAt must not precede its current updatedAt.");
-  }
-  return {
-    ...knowledgeBase,
-    displayName: requireCandidateKnowledgeBaseText(displayName, "display name"),
-    updatedAt: normalizedUpdatedAt,
-  };
-}
-
-export function archiveCandidateKnowledgeBase(
-  knowledgeBase: CandidateKnowledgeBase,
-  archivedAt = new Date().toISOString(),
-): CandidateKnowledgeBase {
-  if (knowledgeBase.isDefault) {
-    throw new Error("The default candidate knowledge base cannot be archived.");
-  }
-  if (knowledgeBase.state === "archived") {
-    throw new Error("The candidate knowledge base is already archived.");
-  }
-  const normalizedArchivedAt = requireCandidateKnowledgeBaseTimestamp(archivedAt, "archivedAt");
-  if (Date.parse(normalizedArchivedAt) < Date.parse(knowledgeBase.updatedAt)) {
-    throw new Error("Candidate knowledge base archivedAt must not precede its current updatedAt.");
-  }
-  return {
-    ...knowledgeBase,
-    state: "archived",
-    updatedAt: normalizedArchivedAt,
-    archivedAt: normalizedArchivedAt,
-  };
-}
-
 export const candidateKnowledgeSourceKinds = ["file", "url"] as const;
 export type CandidateKnowledgeSourceKind = (typeof candidateKnowledgeSourceKinds)[number];
 
@@ -245,10 +130,6 @@ export interface CandidateKnowledgeSourceInput {
   readonly kind: CandidateKnowledgeSourceKind;
   readonly displayName: string;
 }
-
-export const candidateKnowledgeSourceRetirementReasons = ["user-requested"] as const;
-export type CandidateKnowledgeSourceRetirementReason =
-  (typeof candidateKnowledgeSourceRetirementReasons)[number];
 
 export const candidateKnowledgeRetentionClasses = [
   "raw-sources",
@@ -272,18 +153,6 @@ export const candidateKnowledgeRetentionOverrideKinds = [
 ] as const;
 export type CandidateKnowledgeRetentionOverrideKind =
   (typeof candidateKnowledgeRetentionOverrideKinds)[number];
-
-export interface CandidateKnowledgeSourceRetirement {
-  readonly sourceId: CandidateKnowledgeSourceId;
-  readonly retiredAt: string;
-  readonly reason: CandidateKnowledgeSourceRetirementReason;
-}
-
-export interface CandidateKnowledgeSourceRetirementInput {
-  readonly sourceId: string;
-  readonly retiredAt: string;
-  readonly reason: CandidateKnowledgeSourceRetirementReason;
-}
 
 function requireCandidateKnowledgeSourceText(value: string, field: string): string {
   const normalized = value.trim();
@@ -322,22 +191,6 @@ export function createCandidateKnowledgeSource(
     kind: input.kind,
     displayName: requireCandidateKnowledgeSourceText(input.displayName, "display name"),
     createdAt: requireCandidateKnowledgeSourceTimestamp(createdAt, "createdAt"),
-  };
-}
-
-export function createCandidateKnowledgeSourceRetirement(
-  input: CandidateKnowledgeSourceRetirementInput,
-): CandidateKnowledgeSourceRetirement {
-  if (!candidateKnowledgeSourceRetirementReasons.includes(input.reason)) {
-    throw new Error("Candidate knowledge source retirement reason must be user-requested.");
-  }
-  return {
-    sourceId: requireCandidateKnowledgeSourceText(
-      input.sourceId,
-      "source id",
-    ) as CandidateKnowledgeSourceId,
-    retiredAt: requireCandidateKnowledgeSourceTimestamp(input.retiredAt, "retiredAt"),
-    reason: input.reason,
   };
 }
 
@@ -500,14 +353,11 @@ export type RequirementPriority = (typeof requirementPriorities)[number];
 
 /** Version of the provider-independent opportunity brief contract. */
 export const opportunityBriefSchemaVersion = 1 as const;
-export type OpportunityBriefSchemaVersion = typeof opportunityBriefSchemaVersion;
 
 /** Version of the provider-independent opportunity extraction proposal. */
 export const opportunityExtractionSchemaVersion = 1 as const;
-export type OpportunityExtractionSchemaVersion = typeof opportunityExtractionSchemaVersion;
 
 export const opportunityBriefStatuses = ["draft", "reviewed"] as const;
-export type OpportunityBriefStatus = (typeof opportunityBriefStatuses)[number];
 
 export const opportunityBriefSourceClassifications = [
   "job-posting",
@@ -515,16 +365,6 @@ export const opportunityBriefSourceClassifications = [
   "company-context",
   "candidate-instruction",
 ] as const;
-export type OpportunityBriefSourceClassification =
-  (typeof opportunityBriefSourceClassifications)[number];
-
-export const opportunityBriefProvenanceKinds = [
-  "approved-url",
-  "local-file",
-  "pasted-content",
-  "candidate-input",
-] as const;
-export type OpportunityBriefProvenanceKind = (typeof opportunityBriefProvenanceKinds)[number];
 
 export const opportunityBriefSourceStatuses = [
   "available",
@@ -534,7 +374,6 @@ export const opportunityBriefSourceStatuses = [
   "partial",
   "stale",
 ] as const;
-export type OpportunityBriefSourceStatus = (typeof opportunityBriefSourceStatuses)[number];
 
 export const opportunityBriefIssueCodes = [
   "inaccessible-source",
@@ -546,7 +385,6 @@ export const opportunityBriefIssueCodes = [
   "stale-source",
   "partial-fetch",
 ] as const;
-export type OpportunityBriefIssueCode = (typeof opportunityBriefIssueCodes)[number];
 
 export const opportunityExtractionContradictionFields = [
   "role",
@@ -555,14 +393,10 @@ export const opportunityExtractionContradictionFields = [
   "requirements",
   "priorities",
 ] as const;
-export type OpportunityExtractionContradictionField =
-  (typeof opportunityExtractionContradictionFields)[number];
 
 export const opportunityBriefIssueStatuses = ["open", "acknowledged", "resolved"] as const;
-export type OpportunityBriefIssueStatus = (typeof opportunityBriefIssueStatuses)[number];
 
 export const opportunityBriefIssueSeverities = ["error", "warning"] as const;
-export type OpportunityBriefIssueSeverity = (typeof opportunityBriefIssueSeverities)[number];
 
 /** Bounds keep persisted opportunity briefs predictable without limiting normal prose. */
 export const opportunityBriefMaximumIdLength = 120 as const;
@@ -600,12 +434,8 @@ export type ReadinessDimension = (typeof readinessDimensions)[number];
 
 /** Version of the provider-independent independent-readiness report contract. */
 export const independentReadinessReportSchemaVersion = 1 as const;
-export type IndependentReadinessReportSchemaVersion =
-  typeof independentReadinessReportSchemaVersion;
 
 export const independentReadinessReportFindingOrigins = ["deterministic", "critic"] as const;
-export type IndependentReadinessReportFindingOrigin =
-  (typeof independentReadinessReportFindingOrigins)[number];
 
 export const independentReadinessReportTargetKinds = [
   "artifact",
@@ -615,33 +445,21 @@ export const independentReadinessReportTargetKinds = [
   "evidence",
   "rubric",
 ] as const;
-export type IndependentReadinessReportTargetKind =
-  (typeof independentReadinessReportTargetKinds)[number];
 
 export const independentReadinessReportInputAssessmentStatuses = [
   "complete",
   "incomplete",
 ] as const;
-export type IndependentReadinessReportInputAssessmentStatus =
-  (typeof independentReadinessReportInputAssessmentStatuses)[number];
 
 /** Version of the provider-independent author-adjudication plan contract. */
 export const authorAdjudicationPlanSchemaVersion = 1 as const;
-export type AuthorAdjudicationPlanSchemaVersion = typeof authorAdjudicationPlanSchemaVersion;
-
-/** Version of the provider-independent adjudicated-revision trace contract. */
-export const adjudicatedRevisionTraceSchemaVersion = 1 as const;
-export type AdjudicatedRevisionTraceSchemaVersion = typeof adjudicatedRevisionTraceSchemaVersion;
 
 export const authorAdjudicationDispositions = ["accept", "reject", "nuance"] as const;
-export type AuthorAdjudicationDisposition = (typeof authorAdjudicationDispositions)[number];
 
 export const authorAdjudicationEffectRequirements = [
   "revision-required",
   "disagreement-preserved",
 ] as const;
-export type AuthorAdjudicationEffectRequirement =
-  (typeof authorAdjudicationEffectRequirements)[number];
 
 export const adjudicatedRevisionEffectStatuses = [
   "verified",
@@ -649,17 +467,12 @@ export const adjudicatedRevisionEffectStatuses = [
   "missing",
   "disagreement-preserved",
 ] as const;
-export type AdjudicatedRevisionEffectStatus = (typeof adjudicatedRevisionEffectStatuses)[number];
 
 /** Version of the provider-independent application-readiness stopping contract. */
 export const applicationReadinessStoppingDecisionSchemaVersion = 1 as const;
-export type ApplicationReadinessStoppingDecisionSchemaVersion =
-  typeof applicationReadinessStoppingDecisionSchemaVersion;
 
 /** The explicit agreement recorded for each readiness dimension. */
 export const readinessDimensionAgreementStatuses = ["agreed", "disputed"] as const;
-export type ReadinessDimensionAgreementStatus =
-  (typeof readinessDimensionAgreementStatuses)[number];
 
 /** Reasons a bounded author–critic loop may stop. */
 export const applicationReadinessStoppingDecisionStopReasons = [
@@ -673,35 +486,6 @@ export const applicationReadinessStoppingDecisionStopReasons = [
 export type ApplicationReadinessStoppingDecisionStopReason =
   (typeof applicationReadinessStoppingDecisionStopReasons)[number];
 
-/** Finite, content-free reasons that prevent application readiness. */
-export const applicationReadinessStoppingDecisionBlockerCodes = [
-  "incomplete-report-inputs",
-  "independent-review-incomplete",
-  "deterministic-error",
-  "report-error",
-  "unmet-rubric-threshold",
-  "disputed-dimension",
-  "missing-revision-effect",
-] as const;
-export type ApplicationReadinessStoppingDecisionBlockerCode =
-  (typeof applicationReadinessStoppingDecisionBlockerCodes)[number];
-
-/** Finite, content-free limitations that remain visible without blocking. */
-export const applicationReadinessStoppingDecisionLimitationCodes = [
-  "deterministic-warning",
-  "report-warning",
-  "revision-effect-overridden",
-  "disagreement-preserved",
-] as const;
-export type ApplicationReadinessStoppingDecisionLimitationCode =
-  (typeof applicationReadinessStoppingDecisionLimitationCodes)[number];
-
-export interface ReadinessDimensionAgreement {
-  readonly dimension: ReadinessDimension;
-  readonly status: ReadinessDimensionAgreementStatus;
-  readonly rationale: string;
-}
-
 export type ReadinessRubric = Readonly<Record<ReadinessDimension, number>>;
 export type ReadinessRubricInput = Partial<ReadinessRubric>;
 
@@ -710,7 +494,6 @@ export type OutputFormat = (typeof outputFormats)[number];
 
 /** Version of the provider-independent rendering QA report contract. */
 export const renderingQaReportSchemaVersion = 1 as const;
-export type RenderingQaReportSchemaVersion = typeof renderingQaReportSchemaVersion;
 
 /** The only layout profiles accepted by the controlled renderer. */
 export const renderingLayoutProfileIds = ["compact-one-page", "standard-two-page"] as const;
@@ -718,8 +501,6 @@ export type RenderingLayoutProfileId = (typeof renderingLayoutProfileIds)[number
 
 /** Signals recorded by an independent viewer when it extracts a rendering. */
 export const renderingQaVisibleContentOrderSignals = ["preserved", "mismatch"] as const;
-export type RenderingQaVisibleContentOrderSignal =
-  (typeof renderingQaVisibleContentOrderSignals)[number];
 
 /** Finite content-free active-content signatures recognized by local QA. */
 export const renderingQaActiveContentSignatures = [
@@ -736,7 +517,6 @@ export const renderingQaActiveContentSignatures = [
   "pdf-launch-action",
   "pdf-open-action",
 ] as const;
-export type RenderingQaActiveContentSignature = (typeof renderingQaActiveContentSignatures)[number];
 
 /** Canonical, content-free rendering limitations. */
 export const renderingQaLimitationCodes = [
@@ -940,12 +720,6 @@ export interface CandidateKnowledgeLexicalHit extends CandidateKnowledgeLexicalC
   readonly bm25Rank: number;
 }
 
-/** Provider projection: only this opaque chunk id may be cited by model output. */
-export interface CandidateKnowledgeLexicalProviderHit {
-  readonly chunkId: CandidateKnowledgeRetrievalChunkId;
-  readonly text: string;
-}
-
 export interface CandidateKnowledgeLexicalIndexIdentityInput {
   readonly schemaVersion?: number;
   readonly indexerId: string;
@@ -998,12 +772,6 @@ export interface CandidateKnowledgeLexicalRetrievalResult {
   readonly selectedChunkCount: number;
   readonly selectedSourceCount: number;
   readonly hits: readonly CandidateKnowledgeLexicalHit[];
-}
-
-export interface CandidateKnowledgeLexicalRetrievalPort {
-  readonly queryCandidateKnowledge: (
-    request: CandidateKnowledgeLexicalRetrievalRequestInput,
-  ) => Promise<CandidateKnowledgeLexicalRetrievalResult>;
 }
 
 export interface CandidateKnowledgeRetrievalTraceChunkInput {
@@ -1192,10 +960,6 @@ export const writingPolicySchemaVersion = 1 as const;
 export type WritingPolicySchemaVersion = typeof writingPolicySchemaVersion;
 
 export const maximumWritingPolicyRules = 64;
-export const writingPolicyRuleIdPrefix = "writing-policy-";
-export const maximumWritingPolicyRuleIdHexLength = 24;
-export const maximumWritingPolicyRuleIdLength =
-  writingPolicyRuleIdPrefix.length + maximumWritingPolicyRuleIdHexLength;
 export const writingPolicyRuleIdPattern = /^writing-policy-[a-f0-9]{24}$/u;
 export const maximumWritingPolicyTermLength = 200;
 export const maximumWritingPolicyCharactersLength = 32;
@@ -1212,11 +976,6 @@ export type WritingPolicyPageTarget = (typeof writingPolicyPageTargets)[number];
 export const maximumWritingPolicyPreferenceListEntries = 16;
 /** Maximum number of Unicode characters accepted for one named preference. */
 export const maximumWritingPolicyPreferenceNameLength = 120;
-/** Stable aliases kept explicit for callers that name each preference list. */
-export const maximumWritingPolicySectionOrderEntries = maximumWritingPolicyPreferenceListEntries;
-export const maximumWritingPolicyEmphasisAreaEntries = maximumWritingPolicyPreferenceListEntries;
-export const maximumWritingPolicySectionNameLength = maximumWritingPolicyPreferenceNameLength;
-export const maximumWritingPolicyEmphasisAreaLength = maximumWritingPolicyPreferenceNameLength;
 
 /**
  * The deterministic section-order check has no provider-generated rule id. Its
@@ -1349,12 +1108,6 @@ export interface ContextSnapshotInput {
   readonly profileId?: string;
 }
 
-export interface AgentContextReference {
-  readonly contextSnapshotId: ContextSnapshotId;
-  readonly role: AgentRole;
-  readonly model: ModelSelection;
-}
-
 export type SemanticValidationCode =
   | "invalid-input"
   | "missing-required-input"
@@ -1410,7 +1163,6 @@ const candidateKnowledgeLexicalHitKeys = new Set([
   ...candidateKnowledgeLexicalChunkKeys,
   "bm25Rank",
 ]);
-const candidateKnowledgeLexicalProviderHitKeys = new Set(["chunkId", "text"]);
 const candidateKnowledgeLexicalIndexIdentityKeys = new Set([
   "schemaVersion",
   "indexerId",
@@ -1773,37 +1525,6 @@ function validateCandidateKnowledgeLexicalHitShape(
       `must be a finite number from -${maximumCandidateKnowledgeRetrievalBm25Rank} through ${maximumCandidateKnowledgeRetrievalBm25Rank}.`,
     );
   }
-  return true;
-}
-
-function validateCandidateKnowledgeLexicalProviderHitShape(
-  value: unknown,
-  field: string,
-  issues: SemanticValidationIssue[],
-): value is CandidateKnowledgeLexicalProviderHit {
-  if (!isRecord(value)) {
-    candidateKnowledgeRetrievalIssue(issues, field, "must be an object.");
-    return false;
-  }
-  validateCandidateKnowledgeRetrievalKeys(
-    value,
-    candidateKnowledgeLexicalProviderHitKeys,
-    field,
-    issues,
-  );
-  validateCandidateKnowledgeRetrievalIdentifier(
-    value.chunkId,
-    `${field}.chunkId`,
-    issues,
-    maximumCandidateKnowledgeRetrievalChunkIdLength,
-  );
-  validateCandidateKnowledgeRetrievalBoundedText(
-    value.text,
-    `${field}.text`,
-    issues,
-    maximumCandidateKnowledgeRetrievalChunkTextLength,
-    true,
-  );
   return true;
 }
 
@@ -2397,12 +2118,6 @@ export function validateCandidateKnowledgeRetrievalSourceVersionReference(
   return { valid: issues.length === 0, issues };
 }
 
-export function validateCandidateKnowledgeRetrievalScope(value: unknown): SemanticValidationResult {
-  const issues: SemanticValidationIssue[] = [];
-  validateCandidateKnowledgeRetrievalScopeShape(value, "retrievalScope", issues, true);
-  return { valid: issues.length === 0, issues };
-}
-
 export function validateCandidateKnowledgeLexicalChunkMetadata(
   value: unknown,
 ): SemanticValidationResult {
@@ -2423,33 +2138,11 @@ export function validateCandidateKnowledgeLexicalHit(value: unknown): SemanticVa
   return { valid: issues.length === 0, issues };
 }
 
-export function validateCandidateKnowledgeLexicalIndexIdentity(
-  value: unknown,
-): SemanticValidationResult {
-  const issues: SemanticValidationIssue[] = [];
-  validateCandidateKnowledgeLexicalIndexIdentityShape(value, "lexicalIndexIdentity", issues);
-  return { valid: issues.length === 0, issues };
-}
-
 export function validateCandidateKnowledgeLexicalRetrievalRequest(
   value: unknown,
 ): SemanticValidationResult {
   const issues: SemanticValidationIssue[] = [];
   validateCandidateKnowledgeLexicalRetrievalRequestShape(value, issues);
-  return { valid: issues.length === 0, issues };
-}
-
-export function validateCandidateKnowledgeLexicalRetrievalResult(
-  value: unknown,
-): SemanticValidationResult {
-  const issues: SemanticValidationIssue[] = [];
-  validateCandidateKnowledgeLexicalRetrievalResultShape(value, issues, true);
-  return { valid: issues.length === 0, issues };
-}
-
-export function validateCandidateKnowledgeRetrievalTrace(value: unknown): SemanticValidationResult {
-  const issues: SemanticValidationIssue[] = [];
-  validateCandidateKnowledgeRetrievalTraceShape(value, issues, true);
   return { valid: issues.length === 0, issues };
 }
 
@@ -2549,18 +2242,6 @@ export function createCandidateKnowledgeLexicalHit(
   return cloneAndFreeze({
     ...normalizeCandidateKnowledgeLexicalChunk(input),
     bm25Rank: input.bm25Rank,
-  });
-}
-
-export function createCandidateKnowledgeLexicalProviderHit(
-  input: CandidateKnowledgeLexicalProviderHit,
-): CandidateKnowledgeLexicalProviderHit {
-  const issues: SemanticValidationIssue[] = [];
-  validateCandidateKnowledgeLexicalProviderHitShape(input, "providerHit", issues);
-  if (issues.length > 0) throw new SemanticValidationError(issues);
-  return cloneAndFreeze({
-    chunkId: input.chunkId.trim() as CandidateKnowledgeRetrievalChunkId,
-    text: input.text.trim(),
   });
 }
 
@@ -4437,25 +4118,4 @@ export function createContextSnapshot(input: ContextSnapshotInput): ContextSnaps
   };
 
   return cloneAndFreeze(snapshot);
-}
-
-export function createAgentContextReference(
-  snapshot: ContextSnapshot,
-  selection: ModelSelection,
-): AgentContextReference {
-  if (selection.role !== "author" && selection.role !== "critic") {
-    throw new SemanticValidationError([
-      {
-        code: "invalid-value",
-        field: "selection.role",
-        message: "an agent context reference requires an author or critic role.",
-      },
-    ]);
-  }
-
-  return cloneAndFreeze({
-    contextSnapshotId: snapshot.id,
-    role: selection.role,
-    model: selection,
-  });
 }

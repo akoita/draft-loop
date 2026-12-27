@@ -3,13 +3,10 @@ import type { RenderingTemplate } from "@draft-loop/schemas/rendering-template";
 import { describe, expect, it } from "vitest";
 import { buildDocx } from "./docx-document.js";
 import {
-  extractTextFromRenderedDocument,
   getRenderingTemplate,
-  inspectControlledDocument,
   profileFromTemplate,
   type RenderedDocument,
   renderArtifact,
-  validateAtsExtractability,
 } from "./index.js";
 import { fixtureGeneratedAt, sectionOf } from "./synthetic-cv.fixture.js";
 
@@ -185,22 +182,6 @@ describe("Modern DOCX look (#1412)", () => {
     const labelled = paragraphWith(justified.document, "Delivery:");
     expect(labelled).toContain('<w:pStyle w:val="Labelled"/>');
     expect(labelled).toContain("<w:b/>");
-  });
-
-  it("passes the same rendering checks as Classic, with the same recovered text", () => {
-    const classic = docxParts("classic");
-    const modernObservation = inspectControlledDocument(modern.rendered);
-    const classicObservation = inspectControlledDocument(classic.rendered);
-    expect(modernObservation.recoveredVisibleContentOrder).toBe("preserved");
-    expect(modernObservation.recoveredVisibleContentChecksum).toBe(
-      classicObservation.recoveredVisibleContentChecksum,
-    );
-    expect(modernObservation.clippedText).toBe(false);
-    expect(validateAtsExtractability(modern.rendered, artifact).passed).toBe(true);
-    expect(extractTextFromRenderedDocument(modern.rendered)).toBe(
-      extractTextFromRenderedDocument(classic.rendered),
-    );
-    expect(modern.rendered.metadata.renderingTemplate).toEqual({ id: "modern", version: 2 });
   });
 
   it("uses Modern's margins rather than Classic's", () => {

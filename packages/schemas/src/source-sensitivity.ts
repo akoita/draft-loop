@@ -1,4 +1,3 @@
-import type { SourceSensitivityRule } from "@draft-loop/domain/source-sensitivity";
 import { sourceSensitivityTiers } from "@draft-loop/domain/source-sensitivity";
 import { z } from "zod";
 
@@ -41,7 +40,3 @@ export const sourceSensitivityRuleListSchema = z
       }),
   })
   .strict();
-
-export type SourceSensitivityRuleList = { readonly rules: readonly SourceSensitivityRule[] };
-
-export type ParsedSourceSensitivityRuleList = z.infer<typeof sourceSensitivityRuleListSchema>;

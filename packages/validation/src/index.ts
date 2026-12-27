@@ -49,7 +49,6 @@ export { requiredMaturityQualifiers } from "./maturity-coverage.js";
 export {
   isRequirementCoveredByBlock,
   meaningfulRequirementTokenCount,
-  requirementCoverageHeuristic,
 } from "./requirement-coverage.js";
 export type {
   RequirementCoverageAssessment,
@@ -76,30 +75,6 @@ export const validationCategories = [
 
 export type ValidationCategory = (typeof validationCategories)[number];
 
-/**
- * Stable codes emitted by the deterministic checks in this package.
- * Consumers should use the code and affected ids rather than parsing messages.
- */
-export type DeterministicValidationCode =
-  | "missing-required-section"
-  | "max-words-exceeded"
-  | "max-characters-exceeded"
-  | "max-length-exceeded"
-  | "duplicate-content"
-  | "repeated-fact"
-  | "missing-cv-header"
-  | "unlabelled-skills-line"
-  | "unsupported-claim"
-  | "unsupported-quantification"
-  | "inconsistent-date"
-  | "writing-policy-ascii-punctuation"
-  | "writing-policy-forbidden-character"
-  | "writing-policy-forbidden-term"
-  | "writing-policy-section-order"
-  | "uncovered-requirement"
-  | "explicit-gap"
-  | "wrong-language";
-
 export interface ValidationIssue {
   readonly code: string;
   readonly severity: ValidationSeverity;
@@ -118,8 +93,6 @@ export interface ValidationIssue {
     readonly column: number;
   };
 }
-
-export type ValidationFinding = ValidationIssue;
 
 export interface ValidationResult {
   readonly issues: readonly ValidationIssue[];
@@ -735,9 +708,6 @@ export function validateDraftArtifact(
 
   return freezeResult(issues);
 }
-
-export const validateArtifact = validateDraftArtifact;
-export const runDeterministicValidation = validateDraftArtifact;
 
 export {
   parseRoleDateRange,

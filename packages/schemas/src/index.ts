@@ -6,9 +6,6 @@ import type {
 } from "@draft-loop/domain";
 import {
   adjudicatedRevisionEffectStatuses,
-  adjudicatedRevisionTraceSchemaVersion,
-  applicationReadinessStoppingDecisionBlockerCodes,
-  applicationReadinessStoppingDecisionLimitationCodes,
   applicationReadinessStoppingDecisionSchemaVersion,
   applicationReadinessStoppingDecisionStopReasons,
   authorAdjudicationDispositions,
@@ -18,14 +15,12 @@ import {
   candidateKnowledgeLexicalIndexSchemaVersion,
   candidateKnowledgeRetentionClasses,
   candidateKnowledgeRetentionOverrideKinds,
-  candidateKnowledgeRetentionRules,
   candidateKnowledgeRetrievalPurposes,
   candidateKnowledgeRetrievalSchemaVersion,
   candidateKnowledgeRetrievalStatuses,
   candidateKnowledgeRetrievalTraceSchemaVersion,
   candidateKnowledgeSelectionSnapshotSchemaVersion,
   candidateKnowledgeSourceKinds,
-  candidateKnowledgeSourceRetirementReasons,
   candidateKnowledgeStoreSchemaVersion,
   canonicalCandidateProfileExtractionSchemaVersion,
   canonicalCandidateProfileFactCategories,
@@ -40,7 +35,6 @@ import {
   createCandidateKnowledgeLexicalChunkMetadata,
   createCandidateKnowledgeLexicalHit,
   createCandidateKnowledgeLexicalIndexIdentity,
-  createCandidateKnowledgeLexicalProviderHit,
   createCandidateKnowledgeLexicalRetrievalRequest,
   createCandidateKnowledgeLexicalRetrievalResult,
   createCandidateKnowledgeRetrievalScope,
@@ -81,7 +75,6 @@ import {
   opportunityBriefMaximumSourceCount,
   opportunityBriefMaximumSourceIds,
   opportunityBriefMaximumTextLength,
-  opportunityBriefProvenanceKinds,
   opportunityBriefSchemaVersion,
   opportunityBriefSourceClassifications,
   opportunityBriefSourceStatuses,
@@ -97,7 +90,6 @@ import {
   requirementPriorities,
   writingPolicyPageTargets,
   writingPolicyRuleIdPattern,
-  writingPolicyRuleKinds,
   writingPolicySchemaVersion,
   writingPolicySpellingLocalePattern,
   writingPolicyTones,
@@ -160,7 +152,6 @@ export { artifactBlockTypes } from "./author-proposal-block.js";
 export * from "./author-revision-patch.js";
 export * from "./canonical-candidate-profile.js";
 export * from "./finding-attribution.js";
-export type { ModelSelection } from "./model-selection.js";
 export { modelSelectionSchema } from "./model-selection.js";
 export * from "./opportunity-brief-entries.js";
 
@@ -212,29 +203,10 @@ export const jobRequirementSchema = z.object({
 
 export type JobRequirement = z.infer<typeof jobRequirementSchema>;
 
-export const jobRequirementInputSchema = z
-  .object({
-    id: nonEmptyString,
-    text: nonEmptyString.optional(),
-    description: nonEmptyString.optional(),
-    priority: z.enum(requirementPriorities),
-  })
-  .refine((value) => value.text !== undefined || value.description !== undefined, {
-    message: "text or description is required",
-    path: ["text"],
-  })
-  .transform(({ description, text, ...requirement }) => ({
-    ...requirement,
-    text: text ?? description ?? "",
-  }));
-
-export type JobRequirementInput = z.input<typeof jobRequirementInputSchema>;
-
 export const opportunityBriefStatusSchema = z.enum(opportunityBriefStatuses);
 export const opportunityBriefSourceClassificationSchema = z.enum(
   opportunityBriefSourceClassificationValues,
 );
-export const opportunityBriefProvenanceKindSchema = z.enum(opportunityBriefProvenanceKinds);
 export const opportunityBriefSourceStatusSchema = z.enum(opportunityBriefSourceStatuses);
 export const opportunityBriefSourceSchema = z
   .strictObject({
@@ -530,8 +502,6 @@ const writingPolicyForbiddenCharactersRuleSchema = z.strictObject({
   characters: writingPolicyForbiddenCharactersSchema,
 });
 
-export const writingPolicyRuleKindSchema = z.enum(writingPolicyRuleKinds);
-
 export const writingPolicyRuleSchema = z.discriminatedUnion("kind", [
   writingPolicyForbiddenTermRuleSchema,
   writingPolicyForbiddenCharactersRuleSchema,
@@ -692,19 +662,8 @@ export const writingPolicySchema = z
   });
 
 export type WritingPolicyRule = z.infer<typeof writingPolicyRuleSchema>;
-export type WritingPolicyPreferences = z.infer<typeof writingPolicyPreferencesSchema>;
 export type WritingPolicy = z.infer<typeof writingPolicySchema>;
 export type WritingPolicyInput = z.input<typeof writingPolicySchema>;
-
-export const candidateProfileSchema = z.object({
-  id: nonEmptyString,
-  name: nonEmptyString,
-  description: z.string().default(""),
-  createdAt: timestampSchema,
-  updatedAt: timestampSchema,
-});
-
-export type CandidateProfile = z.infer<typeof candidateProfileSchema>;
 
 export const candidateKnowledgeStoreSchema = z.object({
   schemaVersion: z.literal(candidateKnowledgeStoreSchemaVersion),
@@ -719,97 +678,11 @@ export const candidateKnowledgeStoreSchema = z.object({
     ),
 });
 
-export type CandidateKnowledgeStore = z.infer<typeof candidateKnowledgeStoreSchema>;
-
 export const candidateKnowledgeBaseStateSchema = z.enum(candidateKnowledgeBaseStates);
-export type CandidateKnowledgeBaseState = z.infer<typeof candidateKnowledgeBaseStateSchema>;
-
-export const candidateKnowledgeBaseSchema = z
-  .object({
-    id: nonEmptyString,
-    displayName: nonEmptyString,
-    description: z.string().trim().default(""),
-    isDefault: z.boolean().default(false),
-    state: candidateKnowledgeBaseStateSchema.default("active"),
-    createdAt: timestampSchema,
-    updatedAt: timestampSchema,
-    archivedAt: timestampSchema.optional(),
-  })
-  .superRefine((knowledgeBase, context) => {
-    if (Date.parse(knowledgeBase.updatedAt) < Date.parse(knowledgeBase.createdAt)) {
-      context.addIssue({
-        code: "custom",
-        path: ["updatedAt"],
-        message: "updatedAt must not precede createdAt",
-      });
-    }
-    if (knowledgeBase.state === "active" && knowledgeBase.archivedAt !== undefined) {
-      context.addIssue({
-        code: "custom",
-        path: ["archivedAt"],
-        message: "active candidate knowledge bases must not have archivedAt",
-      });
-    }
-    if (knowledgeBase.state === "archived" && knowledgeBase.archivedAt === undefined) {
-      context.addIssue({
-        code: "custom",
-        path: ["archivedAt"],
-        message: "archived candidate knowledge bases require archivedAt",
-      });
-    }
-    if (knowledgeBase.isDefault && knowledgeBase.state !== "active") {
-      context.addIssue({
-        code: "custom",
-        path: ["state"],
-        message: "the default candidate knowledge base must remain active",
-      });
-    }
-    if (
-      knowledgeBase.archivedAt !== undefined &&
-      (Date.parse(knowledgeBase.archivedAt) < Date.parse(knowledgeBase.createdAt) ||
-        Date.parse(knowledgeBase.archivedAt) > Date.parse(knowledgeBase.updatedAt))
-    ) {
-      context.addIssue({
-        code: "custom",
-        path: ["archivedAt"],
-        message: "archivedAt must not precede createdAt or follow updatedAt",
-      });
-    }
-  });
-
-export type CandidateKnowledgeBase = z.infer<typeof candidateKnowledgeBaseSchema>;
 
 export const candidateKnowledgeSourceKindSchema = z.enum(candidateKnowledgeSourceKinds);
-export type CandidateKnowledgeSourceKind = z.infer<typeof candidateKnowledgeSourceKindSchema>;
-
-export const candidateKnowledgeSourceSchema = z.object({
-  id: nonEmptyString,
-  knowledgeBaseId: nonEmptyString,
-  kind: candidateKnowledgeSourceKindSchema,
-  displayName: nonEmptyString,
-  createdAt: strictTimestampSchema,
-});
-
-export type CandidateKnowledgeSource = z.infer<typeof candidateKnowledgeSourceSchema>;
-
-export const candidateKnowledgeSourceRetirementReasonSchema = z.enum(
-  candidateKnowledgeSourceRetirementReasons,
-);
-export type CandidateKnowledgeSourceRetirementReason = z.infer<
-  typeof candidateKnowledgeSourceRetirementReasonSchema
->;
-
-export const candidateKnowledgeSourceRetirementSchema = z.object({
-  sourceId: nonEmptyString,
-  retiredAt: strictTimestampSchema,
-  reason: candidateKnowledgeSourceRetirementReasonSchema,
-});
-export type CandidateKnowledgeSourceRetirement = z.infer<
-  typeof candidateKnowledgeSourceRetirementSchema
->;
 
 export const candidateKnowledgeRetentionClassSchema = z.enum(candidateKnowledgeRetentionClasses);
-export const candidateKnowledgeRetentionRuleSchema = z.enum(candidateKnowledgeRetentionRules);
 export const candidateKnowledgeRetentionOverrideKindSchema = z.enum(
   candidateKnowledgeRetentionOverrideKinds,
 );
@@ -865,46 +738,6 @@ export const candidateKnowledgeRetentionOverrideInputSchema = z
   })
   .strict();
 
-export type CandidateKnowledgeRetentionClassPolicy = z.infer<
-  typeof candidateKnowledgeRetentionClassPolicySchema
->;
-export type CandidateKnowledgeRetentionPolicyUpdate = z.infer<
-  typeof candidateKnowledgeRetentionPolicyUpdateSchema
->;
-export type CandidateKnowledgeRetentionOverrideInput = z.infer<
-  typeof candidateKnowledgeRetentionOverrideInputSchema
->;
-
-export const candidateKnowledgeSourceVersionSchema = z
-  .object({
-    id: nonEmptyString,
-    sourceId: nonEmptyString,
-    version: z.number().finite().int().positive(),
-    parentVersionId: nonEmptyString.optional(),
-    mediaType: nonEmptyString,
-    checksum: sha256ChecksumSchema,
-    sizeBytes: z.number().finite().int().nonnegative(),
-    createdAt: strictTimestampSchema,
-  })
-  .superRefine((sourceVersion, context) => {
-    if (sourceVersion.version === 1 && sourceVersion.parentVersionId !== undefined) {
-      context.addIssue({
-        code: "custom",
-        path: ["parentVersionId"],
-        message: "candidate knowledge source version 1 must not have a parent version",
-      });
-    }
-    if (sourceVersion.version > 1 && sourceVersion.parentVersionId === undefined) {
-      context.addIssue({
-        code: "custom",
-        path: ["parentVersionId"],
-        message: "candidate knowledge source versions after version 1 require a parent version",
-      });
-    }
-  });
-
-export type CandidateKnowledgeSourceVersion = z.infer<typeof candidateKnowledgeSourceVersionSchema>;
-
 const candidateKnowledgeRetrievalIdentifierPattern =
   /^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/u;
 const candidateKnowledgeRetrievalIdentifierSchema = nonEmptyString
@@ -933,9 +766,6 @@ const candidateKnowledgeRetrievalChunkTextSchema = z
   .trim()
   .min(1, "must not be empty")
   .max(maximumCandidateKnowledgeRetrievalChunkTextLength);
-const candidateKnowledgeRetrievalSha256ChecksumJsonSchema = z
-  .string()
-  .regex(/^[a-f0-9]{64}$/iu, "must be a SHA-256 checksum");
 const candidateKnowledgeRetrievalSafeNonNegativeIntegerSchema = z
   .number()
   .finite()
@@ -955,9 +785,6 @@ const candidateKnowledgeRetrievalBm25RankSchema = z
   .max(maximumCandidateKnowledgeRetrievalBm25Rank);
 
 export const candidateKnowledgeRetrievalPurposeSchema = z.enum(candidateKnowledgeRetrievalPurposes);
-export type CandidateKnowledgeRetrievalPurpose = z.infer<
-  typeof candidateKnowledgeRetrievalPurposeSchema
->;
 
 export const candidateKnowledgeRetrievalStatusSchema = z.enum(candidateKnowledgeRetrievalStatuses);
 export type CandidateKnowledgeRetrievalStatus = z.infer<
@@ -1029,10 +856,6 @@ export const candidateKnowledgeRetrievalScopeSchema = z
   })
   .transform((scope) => createCandidateKnowledgeRetrievalScope(scope));
 
-export type CandidateKnowledgeRetrievalScope = z.output<
-  typeof candidateKnowledgeRetrievalScopeSchema
->;
-
 export const candidateKnowledgeLexicalChunkMetadataSchema = z
   .strictObject({
     careerEntity: candidateKnowledgeRetrievalBoundedTextSchema.optional(),
@@ -1048,10 +871,6 @@ export const candidateKnowledgeLexicalChunkMetadataSchema = z
       metadata as unknown as Parameters<typeof createCandidateKnowledgeLexicalChunkMetadata>[0],
     ),
   );
-
-export type CandidateKnowledgeLexicalChunkMetadata = z.output<
-  typeof candidateKnowledgeLexicalChunkMetadataSchema
->;
 
 const candidateKnowledgeLexicalChunkFields = {
   chunkId: candidateKnowledgeRetrievalChunkIdSchema,
@@ -1075,8 +894,6 @@ export const candidateKnowledgeLexicalChunkSchema = z
   })
   .transform((chunk) => createCandidateKnowledgeLexicalChunk(chunk));
 
-export type CandidateKnowledgeLexicalChunk = z.output<typeof candidateKnowledgeLexicalChunkSchema>;
-
 export const candidateKnowledgeLexicalHitSchema = z
   .strictObject({
     ...candidateKnowledgeLexicalChunkFields,
@@ -1095,21 +912,6 @@ export const candidateKnowledgeLexicalHitSchema = z
 
 export type CandidateKnowledgeLexicalHit = z.output<typeof candidateKnowledgeLexicalHitSchema>;
 
-export const candidateKnowledgeLexicalProviderHitSchema = z
-  .strictObject({
-    chunkId: candidateKnowledgeRetrievalChunkIdSchema,
-    text: candidateKnowledgeRetrievalChunkTextSchema,
-  })
-  .transform((hit) =>
-    createCandidateKnowledgeLexicalProviderHit(
-      hit as unknown as Parameters<typeof createCandidateKnowledgeLexicalProviderHit>[0],
-    ),
-  );
-
-export type CandidateKnowledgeLexicalProviderHit = z.output<
-  typeof candidateKnowledgeLexicalProviderHitSchema
->;
-
 export const candidateKnowledgeLexicalIndexIdentitySchema = z
   .strictObject({
     schemaVersion: z.literal(candidateKnowledgeLexicalIndexSchemaVersion).optional(),
@@ -1121,10 +923,6 @@ export const candidateKnowledgeLexicalIndexIdentitySchema = z
       identity as unknown as Parameters<typeof createCandidateKnowledgeLexicalIndexIdentity>[0],
     ),
   );
-
-export type CandidateKnowledgeLexicalIndexIdentity = z.output<
-  typeof candidateKnowledgeLexicalIndexIdentitySchema
->;
 
 export const candidateKnowledgeLexicalRetrievalRequestSchema = z
   .strictObject({
@@ -1141,10 +939,6 @@ export const candidateKnowledgeLexicalRetrievalRequestSchema = z
       request as unknown as Parameters<typeof createCandidateKnowledgeLexicalRetrievalRequest>[0],
     ),
   );
-
-export type CandidateKnowledgeLexicalRetrievalRequest = z.output<
-  typeof candidateKnowledgeLexicalRetrievalRequestSchema
->;
 
 function lexicalRetrievalHitPrecedes(
   left: CandidateKnowledgeLexicalHit,
@@ -1287,18 +1081,10 @@ export const candidateKnowledgeLexicalRetrievalResultSchema = z
     ),
   );
 
-export type CandidateKnowledgeLexicalRetrievalResult = z.output<
-  typeof candidateKnowledgeLexicalRetrievalResultSchema
->;
-
 export const candidateKnowledgeRetrievalTraceChunkSchema = z.strictObject({
   chunkId: candidateKnowledgeRetrievalChunkIdSchema,
   bm25Rank: candidateKnowledgeRetrievalBm25RankSchema,
 });
-
-export type CandidateKnowledgeRetrievalTraceChunk = z.infer<
-  typeof candidateKnowledgeRetrievalTraceChunkSchema
->;
 
 export const candidateKnowledgeRetrievalTraceSchema = z
   .strictObject({
@@ -1421,152 +1207,6 @@ export const candidateKnowledgeRetrievalTraceSchema = z
       trace as unknown as Parameters<typeof createCandidateKnowledgeRetrievalTrace>[0],
     ),
   );
-
-export type CandidateKnowledgeRetrievalTrace = z.output<
-  typeof candidateKnowledgeRetrievalTraceSchema
->;
-
-function draft7JsonSchema(schema: z.ZodType): Record<string, unknown> {
-  const value = z.toJSONSchema(schema, { target: "draft-7" });
-  const { $schema: _schema, ...withoutMetadata } = value;
-  return withoutMetadata;
-}
-
-/*
- * JSON Schema describes the exchanged shape, while the Zod schemas above
- * additionally transform values through the immutable domain constructors.
- * Keep a transform-free mirror here so schema generation remains strict and
- * does not degrade transformed fields to `any`.
- */
-const candidateKnowledgeRetrievalScopeJsonSchemaSource = z.strictObject({
-  sources: z
-    .array(candidateKnowledgeRetrievalSourceVersionReferenceSchema)
-    .min(1)
-    .max(maximumCandidateKnowledgeRetrievalScopeSourceCount),
-});
-const candidateKnowledgeLexicalProviderHitJsonSchemaSource = z.strictObject({
-  chunkId: candidateKnowledgeRetrievalChunkIdSchema,
-  text: candidateKnowledgeRetrievalChunkTextSchema,
-});
-const candidateKnowledgeLexicalChunkMetadataJsonSchemaSource = z.strictObject({
-  careerEntity: candidateKnowledgeRetrievalBoundedTextSchema.optional(),
-  date: candidateKnowledgeRetrievalBoundedTextSchema.optional(),
-  section: candidateKnowledgeRetrievalBoundedTextSchema.optional(),
-  technology: candidateKnowledgeRetrievalBoundedTextSchema.optional(),
-  project: candidateKnowledgeRetrievalBoundedTextSchema.optional(),
-  credential: candidateKnowledgeRetrievalBoundedTextSchema.optional(),
-  provenance: candidateKnowledgeRetrievalSourceVersionReferenceSchema,
-});
-const candidateKnowledgeLexicalChunkJsonSchemaSource = z.strictObject({
-  chunkId: candidateKnowledgeRetrievalChunkIdSchema,
-  ordinal: candidateKnowledgeRetrievalSafeNonNegativeIntegerSchema,
-  lineStart: candidateKnowledgeRetrievalSafeNonNegativeIntegerSchema,
-  lineEnd: candidateKnowledgeRetrievalSafeNonNegativeIntegerSchema,
-  text: candidateKnowledgeRetrievalChunkTextSchema,
-  metadata: candidateKnowledgeLexicalChunkMetadataJsonSchemaSource,
-});
-const candidateKnowledgeLexicalHitJsonSchemaSource = z.strictObject({
-  ...candidateKnowledgeLexicalChunkJsonSchemaSource.shape,
-  bm25Rank: candidateKnowledgeRetrievalBm25RankSchema,
-});
-const candidateKnowledgeLexicalIndexIdentityJsonSchemaSource = z.strictObject({
-  schemaVersion: z.literal(candidateKnowledgeLexicalIndexSchemaVersion).optional(),
-  indexerId: candidateKnowledgeRetrievalIndexerIdSchema,
-  manifestChecksum: candidateKnowledgeRetrievalSha256ChecksumJsonSchema,
-});
-const candidateKnowledgeLexicalRetrievalRequestJsonSchemaSource = z.strictObject({
-  schemaVersion: z.literal(candidateKnowledgeRetrievalSchemaVersion).optional(),
-  purpose: candidateKnowledgeRetrievalPurposeSchema,
-  query: candidateKnowledgeRetrievalQuerySchema,
-  scope: candidateKnowledgeRetrievalScopeJsonSchemaSource,
-  limit: candidateKnowledgeRetrievalSafePositiveIntegerSchema
-    .max(maximumCandidateKnowledgeRetrievalChunkCount)
-    .optional(),
-});
-const candidateKnowledgeLexicalRetrievalResultJsonSchemaSource = z.strictObject({
-  schemaVersion: z.literal(candidateKnowledgeRetrievalSchemaVersion).optional(),
-  purpose: candidateKnowledgeRetrievalPurposeSchema,
-  status: candidateKnowledgeRetrievalStatusSchema,
-  scope: candidateKnowledgeRetrievalScopeJsonSchemaSource,
-  index: candidateKnowledgeLexicalIndexIdentityJsonSchemaSource.nullable(),
-  indexedChunkCount: candidateKnowledgeRetrievalSafeNonNegativeIntegerSchema.max(
-    maximumCandidateKnowledgeRetrievalIndexedChunkCount,
-  ),
-  selectedChunkCount: candidateKnowledgeRetrievalSafeNonNegativeIntegerSchema.max(
-    maximumCandidateKnowledgeRetrievalChunkCount,
-  ),
-  selectedSourceCount: candidateKnowledgeRetrievalSafeNonNegativeIntegerSchema.max(
-    maximumCandidateKnowledgeRetrievalScopeSourceCount,
-  ),
-  hits: z
-    .array(candidateKnowledgeLexicalHitJsonSchemaSource)
-    .max(maximumCandidateKnowledgeRetrievalChunkCount),
-});
-const candidateKnowledgeRetrievalTraceChunkJsonSchemaSource = z.strictObject({
-  chunkId: candidateKnowledgeRetrievalChunkIdSchema,
-  bm25Rank: candidateKnowledgeRetrievalBm25RankSchema,
-});
-const candidateKnowledgeRetrievalTraceJsonSchemaSource = z.strictObject({
-  schemaVersion: z.literal(candidateKnowledgeRetrievalTraceSchemaVersion).optional(),
-  id: candidateKnowledgeRetrievalIdentifierSchema,
-  workspaceId: candidateKnowledgeRetrievalIdentifierSchema,
-  operationId: candidateKnowledgeRetrievalOperationIdSchema,
-  purpose: candidateKnowledgeRetrievalPurposeSchema,
-  queryChecksum: candidateKnowledgeRetrievalSha256ChecksumJsonSchema,
-  scope: candidateKnowledgeRetrievalScopeJsonSchemaSource,
-  index: candidateKnowledgeLexicalIndexIdentityJsonSchemaSource.nullable(),
-  status: candidateKnowledgeRetrievalStatusSchema,
-  indexedChunkCount: candidateKnowledgeRetrievalSafeNonNegativeIntegerSchema.max(
-    maximumCandidateKnowledgeRetrievalIndexedChunkCount,
-  ),
-  selectedChunkCount: candidateKnowledgeRetrievalSafeNonNegativeIntegerSchema.max(
-    maximumCandidateKnowledgeRetrievalChunkCount,
-  ),
-  selectedSourceCount: candidateKnowledgeRetrievalSafeNonNegativeIntegerSchema.max(
-    maximumCandidateKnowledgeRetrievalScopeSourceCount,
-  ),
-  latencyMs: candidateKnowledgeRetrievalSafeNonNegativeIntegerSchema.max(
-    maximumCandidateKnowledgeRetrievalLatencyMs,
-  ),
-  selectedChunks: z
-    .array(candidateKnowledgeRetrievalTraceChunkJsonSchemaSource)
-    .max(maximumCandidateKnowledgeRetrievalChunkCount),
-  createdAt: strictTimestampSchema,
-});
-
-export const candidateKnowledgeRetrievalSourceVersionReferenceJsonSchema = draft7JsonSchema(
-  candidateKnowledgeRetrievalSourceVersionReferenceSchema,
-);
-export const candidateKnowledgeRetrievalScopeJsonSchema = draft7JsonSchema(
-  candidateKnowledgeRetrievalScopeJsonSchemaSource,
-);
-export const candidateKnowledgeLexicalChunkMetadataJsonSchema = draft7JsonSchema(
-  candidateKnowledgeLexicalChunkMetadataJsonSchemaSource,
-);
-export const candidateKnowledgeLexicalChunkJsonSchema = draft7JsonSchema(
-  candidateKnowledgeLexicalChunkJsonSchemaSource,
-);
-export const candidateKnowledgeLexicalHitJsonSchema = draft7JsonSchema(
-  candidateKnowledgeLexicalHitJsonSchemaSource,
-);
-export const candidateKnowledgeLexicalProviderHitJsonSchema = draft7JsonSchema(
-  candidateKnowledgeLexicalProviderHitJsonSchemaSource,
-);
-export const candidateKnowledgeLexicalIndexIdentityJsonSchema = draft7JsonSchema(
-  candidateKnowledgeLexicalIndexIdentityJsonSchemaSource,
-);
-export const candidateKnowledgeLexicalRetrievalRequestJsonSchema = draft7JsonSchema(
-  candidateKnowledgeLexicalRetrievalRequestJsonSchemaSource,
-);
-export const candidateKnowledgeLexicalRetrievalResultJsonSchema = draft7JsonSchema(
-  candidateKnowledgeLexicalRetrievalResultJsonSchemaSource,
-);
-export const candidateKnowledgeRetrievalTraceChunkJsonSchema = draft7JsonSchema(
-  candidateKnowledgeRetrievalTraceChunkSchema,
-);
-export const candidateKnowledgeRetrievalTraceJsonSchema = draft7JsonSchema(
-  candidateKnowledgeRetrievalTraceJsonSchemaSource,
-);
 
 export const candidateKnowledgePortableBackupFormat =
   "draft-loop-candidate-knowledge-backup" as const;
@@ -2105,21 +1745,11 @@ export type CandidateKnowledgePortableBackupInspection = z.infer<
   typeof candidateKnowledgePortableBackupInspectionSchema
 >;
 
-export const candidateKnowledgePortableBackupRestoreCollisionModes = [
-  "fail-if-destination-exists",
-] as const;
-export type CandidateKnowledgePortableBackupRestoreCollisionMode =
-  (typeof candidateKnowledgePortableBackupRestoreCollisionModes)[number];
-
 export const candidateKnowledgePortableBackupRestoreOptionsSchema = z
   .object({
     collision: z.literal("fail-if-destination-exists").default("fail-if-destination-exists"),
   })
   .strict();
-
-export type CandidateKnowledgePortableBackupRestoreOptions = z.input<
-  typeof candidateKnowledgePortableBackupRestoreOptionsSchema
->;
 
 export const candidateKnowledgePortableBackupRestoreResultSchema = z
   .object({
@@ -2164,13 +1794,6 @@ export const candidateKnowledgeSelectionSnapshotSchema = z
       snapshot as unknown as CandidateKnowledgeSelectionSnapshotInput,
     ),
   );
-
-export type CandidateKnowledgeSelectionSnapshotSchemaInput = z.input<
-  typeof candidateKnowledgeSelectionSnapshotSchema
->;
-export type CandidateKnowledgeSelectionSnapshotSchemaOutput = z.output<
-  typeof candidateKnowledgeSelectionSnapshotSchema
->;
 
 export const outputConstraintsSchema = z.object({
   format: z.enum(outputFormats).default("markdown"),
@@ -2234,10 +1857,6 @@ export const independentReadinessReportTargetSchema = z.discriminatedUnion("kind
     id: z.enum(readinessDimensions),
   }),
 ]);
-
-export type IndependentReadinessReportTarget = z.infer<
-  typeof independentReadinessReportTargetSchema
->;
 
 const independentReadinessReportFindingCategorySchema = z.enum([
   "format",
@@ -2583,8 +2202,6 @@ export const authorAdjudicationDecisionSchema = z.discriminatedUnion("dispositio
   }),
 ]);
 
-export type AuthorAdjudicationDecision = z.infer<typeof authorAdjudicationDecisionSchema>;
-
 const authorAdjudicationSourceReportSchema = z.strictObject({
   schemaVersion: z.literal(independentReadinessReportSchemaVersion),
   createdAt: strictTimestampSchema,
@@ -2661,8 +2278,6 @@ export const adjudicatedRevisionEffectSchema = z.discriminatedUnion("status", [
     status: z.literal(adjudicatedRevisionEffectStatuses[3]),
   }),
 ]);
-
-export type AdjudicatedRevisionEffect = z.infer<typeof adjudicatedRevisionEffectSchema>;
 
 export const adjudicatedRevisionEffectOverrideSchema = z.strictObject({
   findingId: independentReadinessReportNonEmptyString,
@@ -3103,10 +2718,6 @@ export const applicationReadinessStoppingDecisionArtifactSchema = z
     }
   });
 
-export type ApplicationReadinessStoppingDecisionArtifact = z.infer<
-  typeof applicationReadinessStoppingDecisionArtifactSchema
->;
-
 function expectedStoppingDecisionBlockers(
   report: IndependentReadinessReport,
   deterministicChecks: readonly ApplicationReadinessDeterministicCheck[],
@@ -3434,26 +3045,6 @@ export const modelConfigurationSchema = z
     }
   });
 
-export type ModelConfiguration = z.infer<typeof modelConfigurationSchema>;
-
-export const agentContextReferenceSchema = z
-  .object({
-    contextSnapshotId: nonEmptyString,
-    role: z.enum(["author", "critic"]),
-    model: modelSelectionSchema,
-  })
-  .superRefine((reference, context) => {
-    if (reference.role !== reference.model.role) {
-      context.addIssue({
-        code: "custom",
-        path: ["model", "role"],
-        message: "the referenced model role must match the agent role",
-      });
-    }
-  });
-
-export type AgentContextReference = z.infer<typeof agentContextReferenceSchema>;
-
 function duplicateIndices(values: readonly { id: string }[]): number[] {
   const seen = new Set<string>();
   const duplicates: number[] = [];
@@ -3483,9 +3074,6 @@ export const opportunityBriefReferenceSchema = z.strictObject({
   checksum: opportunityBriefReferenceChecksumSchema,
 });
 
-export type OpportunityBriefReference = z.infer<typeof opportunityBriefReferenceSchema>;
-export type OpportunityBriefReferenceInput = z.input<typeof opportunityBriefReferenceSchema>;
-
 /** The exact reviewed canonical candidate-profile version bound to a run. */
 const canonicalCandidateProfileReferenceChecksumSchema = opportunityBriefReferenceChecksumSchema;
 
@@ -3499,13 +3087,6 @@ export const canonicalCandidateProfileReferenceSchema = z.strictObject({
     .refine(Number.isSafeInteger, "must be a safe integer"),
   checksum: canonicalCandidateProfileReferenceChecksumSchema,
 });
-
-export type CanonicalCandidateProfileReference = z.infer<
-  typeof canonicalCandidateProfileReferenceSchema
->;
-export type CanonicalCandidateProfileReferenceInput = z.input<
-  typeof canonicalCandidateProfileReferenceSchema
->;
 
 const contextSnapshotShape = z.object({
   schemaVersion: z.literal(contextSchemaVersion),
@@ -3546,83 +3127,10 @@ export const contextSnapshotSchema = contextSnapshotShape.superRefine((snapshot,
   }
 });
 
-export type ContextSnapshotSchemaInput = z.input<typeof contextSnapshotSchema>;
-export type ContextSnapshotSchemaOutput = z.output<typeof contextSnapshotSchema>;
-
-const contextSnapshotInputShape = z.object({
-  schemaVersion: z.literal(contextSchemaVersion).optional(),
-  id: nonEmptyString,
-  workspaceId: nonEmptyString,
-  createdAt: timestampSchema,
-  jobDescription: nonEmptyString,
-  requirements: z.array(jobRequirementInputSchema).min(1),
-  candidateInstructions: z.string().default(""),
-  language: nonEmptyString,
-  outputConstraints: outputConstraintsSchema.default({
-    format: "markdown",
-    requiredSections: [],
-  }),
-  truthfulnessPolicy: nonEmptyString.default("Do not add unsupported claims."),
-  writingPolicy: writingPolicySchema.optional(),
-  readinessRubric: readinessRubricSchema,
-  evidenceManifest: z.array(evidenceSourceSchema).min(1),
-  modelConfiguration: modelConfigurationSchema,
-  candidateKnowledgeSelection: candidateKnowledgeSelectionSnapshotSchema.optional(),
-  opportunityBriefReference: opportunityBriefReferenceSchema.optional(),
-  scoredRequirementIds: z.array(nonEmptyString).optional(),
-  candidateProfileReference: canonicalCandidateProfileReferenceSchema.optional(),
-  profileId: nonEmptyString.optional(),
-});
-
-export const contextSnapshotInputSchema = contextSnapshotInputShape.superRefine(
-  (snapshot, context) => {
-    for (const index of duplicateIndices(snapshot.requirements)) {
-      context.addIssue({
-        code: "custom",
-        path: ["requirements", index, "id"],
-        message: "requirement ids must be unique",
-      });
-    }
-    for (const index of duplicateIndices(snapshot.evidenceManifest)) {
-      context.addIssue({
-        code: "custom",
-        path: ["evidenceManifest", index, "id"],
-        message: "evidence source ids must be unique",
-      });
-    }
-  },
-);
-
-export type ContextSnapshotInput = z.input<typeof contextSnapshotInputSchema>;
-export type ContextSnapshot = z.output<typeof contextSnapshotInputSchema>;
-
-/**
- * Serialize a validated snapshot at the persistence boundary. The schema parse
- * is intentional: callers cannot persist a structurally compatible object that
- * bypasses the canonical context contract.
- */
-export function serializeContextSnapshot(snapshot: unknown): string {
-  return JSON.stringify(contextSnapshotSchema.parse(snapshot));
-}
-
-/**
- * Reload a snapshot from local persistence while preserving provenance,
- * constraints, rubric, and model identity through schema validation.
- */
-export function parseContextSnapshot(serialized: string): ContextSnapshot {
-  return contextSnapshotSchema.parse(JSON.parse(serialized));
-}
-
-export const contextSnapshotSchemaVersion = contextSchemaVersion;
-export const checksumPattern = checksumSchema;
-
 // Keep the dimensions exported alongside the schemas so consumers do not have
 // to duplicate the rubric's canonical keys.
 export {
   adjudicatedRevisionEffectStatuses,
-  adjudicatedRevisionTraceSchemaVersion,
-  applicationReadinessStoppingDecisionBlockerCodes,
-  applicationReadinessStoppingDecisionLimitationCodes,
   applicationReadinessStoppingDecisionSchemaVersion,
   applicationReadinessStoppingDecisionStopReasons,
   authorAdjudicationDispositions,
@@ -3649,7 +3157,6 @@ export {
   opportunityBriefMaximumSourceCount,
   opportunityBriefMaximumSourceIds,
   opportunityBriefMaximumTextLength,
-  opportunityBriefProvenanceKinds,
   opportunityBriefSchemaVersion,
   opportunityBriefSourceClassifications,
   opportunityBriefSourceStatuses,
@@ -3797,7 +3304,6 @@ export const artifactBlockSchema = z.object({
     .array(nonEmptyString)
     .refine(uniqueStrings, "claim ids must be unique within a block"),
 });
-export type ArtifactBlock = z.infer<typeof artifactBlockSchema>;
 
 export const artifactSectionSchema = z.object({
   id: nonEmptyString,
@@ -3926,8 +3432,6 @@ export const draftArtifactSchema = artifactVersionShape.superRefine((artifact, c
     }
   }
 });
-
-export type DraftArtifactInput = z.input<typeof draftArtifactSchema>;
 export type DraftArtifact = z.output<typeof draftArtifactSchema>;
 
 /*
@@ -3939,7 +3443,6 @@ export const renderingLayoutProfileSchema = z.enum(renderingLayoutProfileIds);
 
 export const renderingQaOutputFormats = ["markdown", "pdf", "docx"] as const;
 export const renderingQaOutputFormatSchema = z.enum(renderingQaOutputFormats);
-export type RenderingQaOutputFormat = z.infer<typeof renderingQaOutputFormatSchema>;
 
 const nonNegativeSafeIntegerSchema = z
   .number()
@@ -4094,7 +3597,6 @@ export const renderingQaContentIntegritySchema = z
       });
     }
   });
-export type RenderingQaContentIntegrity = z.infer<typeof renderingQaContentIntegritySchema>;
 
 /** Local active-content scan output, represented only by finite signatures. */
 export const renderingQaActiveContentSchema = z
@@ -4115,7 +3617,6 @@ export const renderingQaActiveContentSchema = z
       });
     }
   });
-export type RenderingQaActiveContent = z.infer<typeof renderingQaActiveContentSchema>;
 
 const renderingQaLimitationsSchema = z
   .array(z.enum(renderingQaLimitationCodes))

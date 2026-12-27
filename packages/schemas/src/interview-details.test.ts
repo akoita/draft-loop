@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { interviewDetailsSchema, suggestedInterviewGuideDepth } from "./interview-details.js";
+import { interviewDetailsSchema } from "./interview-details.js";
 
 describe("interview details", () => {
   it("needs only the stage and depth, and keeps every optional field", () => {
@@ -30,15 +30,5 @@ describe("interview details", () => {
     expect(refused({ scheduled_at: "next Tuesday" })).toBe(false);
     expect(refused({ stage: "coffee" })).toBe(false);
     expect(refused({ interviewer_name: "Someone" })).toBe(false);
-  });
-
-  it("suggests essential for short screens and extensive for long or final rounds", () => {
-    expect(suggestedInterviewGuideDepth({ stage: "screen" })).toBe("essential");
-    expect(suggestedInterviewGuideDepth({ stage: "technical", length_minutes: 15 })).toBe(
-      "essential",
-    );
-    expect(suggestedInterviewGuideDepth({ stage: "screen", length_minutes: 60 })).toBe("extensive");
-    expect(suggestedInterviewGuideDepth({ stage: "final", length_minutes: 20 })).toBe("extensive");
-    expect(suggestedInterviewGuideDepth({ stage: "technical" })).toBe("extensive");
   });
 });

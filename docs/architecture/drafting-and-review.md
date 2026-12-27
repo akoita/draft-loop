@@ -1115,9 +1115,7 @@ deletion.
 
 - **Proposal captures hold sensitive candidate material and paths,** so keep
   them outside shared repositories. Replay one by passing its
-  `validationInputs` to `buildAuthorArtifact`, or summarize a folder with the
-  content-free `capture-report` command in the
-  [pilot protocol](../evaluation/pilot-protocol.md). Transport errors and
+  `validationInputs` to `buildAuthorArtifact`. Transport errors and
   token-budget rejections happen earlier and are not captured.
 - **Category captures exclude everything else:** stop reasons, provider prose,
   prompts, outputs, session and usage data, paths, URLs, credentials and

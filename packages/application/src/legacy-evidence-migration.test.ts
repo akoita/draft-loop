@@ -1,15 +1,10 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { announceRunEvidence } from "./full-source-evidence.js";
-import {
-  declineLegacyEvidenceMigration,
-  legacyEvidenceMigrationInvalidMessage,
-  legacyEvidencePreflightLine,
-  readLegacyEvidenceMigration,
-} from "./legacy-evidence-migration.js";
+import { legacyEvidencePreflightLine } from "./legacy-evidence-migration.js";
 import { defaultCandidateKnowledgeStoreRoot, defaultDraftLoopDataRoot } from "./user-data-root.js";
 
 let root: string;
@@ -18,34 +13,6 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   await rm(root, { recursive: true, force: true });
-});
-
-describe("legacy evidence migration decision", () => {
-  it("is undecided until the person declines, then stays declined", async () => {
-    await expect(readLegacyEvidenceMigration(root)).resolves.toEqual({ declined: false });
-    const declined = await declineLegacyEvidenceMigration(
-      root,
-      () => new Date("2026-10-07T10:00:00Z"),
-    );
-    expect(declined).toEqual({ declined: true, decidedAt: "2026-10-07T10:00:00.000Z" });
-    await expect(readLegacyEvidenceMigration(root)).resolves.toEqual(declined);
-    const saved = JSON.parse(
-      await readFile(join(root, ".draft-loop", "legacy-evidence-migration.json"), "utf8"),
-    ) as unknown;
-    expect(saved).toEqual({
-      schemaVersion: 1,
-      decision: "declined",
-      decidedAt: "2026-10-07T10:00:00.000Z",
-    });
-  });
-
-  it("fails closed on an unrecognized file", async () => {
-    await mkdir(join(root, ".draft-loop"), { recursive: true });
-    await writeFile(join(root, ".draft-loop", "legacy-evidence-migration.json"), "{}", "utf8");
-    await expect(readLegacyEvidenceMigration(root)).rejects.toThrow(
-      legacyEvidenceMigrationInvalidMessage,
-    );
-  });
 });
 
 describe("run preflight for the legacy evidence path", () => {

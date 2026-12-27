@@ -372,21 +372,7 @@ export type {
   TransmissionGrantResult,
 } from "./transmission-grant-contract.js";
 
-export const supportedFileExtensions = [
-  ".docx",
-  ".htm",
-  ".html",
-  ".markdown",
-  ".md",
-  ".pdf",
-  ".text",
-  ".txt",
-] as const;
-
-export type SupportedFileExtension = (typeof supportedFileExtensions)[number];
-
 export const exportFormats = ["docx", "markdown", "pdf"] as const;
-export type ExportFormat = (typeof exportFormats)[number];
 
 /**
  * The provider companies a workspace can be configured to use.
@@ -455,15 +441,6 @@ function inputKeys<Input extends object>() {
  */
 const resultKeys = inputKeys;
 
-export interface KnowledgeStoreCreateInput {
-  /** The native host owns the folder picker; no filesystem path crosses this API. */
-  readonly selection?: "native-dialog";
-  /** A new folder name beneath the directory selected by the native host. */
-  readonly name: string;
-  readonly displayName?: string;
-  readonly description?: string;
-}
-
 export interface KnowledgeStoreListInput {
   readonly storeId: string;
 }
@@ -507,13 +484,6 @@ const knowledgeTextImportKeys = inputKeys<KnowledgeTextImportInput>()([
   "text",
 ]);
 
-export interface KnowledgeWorkspaceSourcesImportInput {
-  readonly workspaceId: string;
-  readonly storeId: string;
-  readonly knowledgeBaseId: string;
-  readonly approved: true;
-}
-
 export interface KnowledgeSelectionEntry {
   readonly storeId: string;
   readonly knowledgeBaseId: string;
@@ -535,15 +505,6 @@ const knowledgeSelectionInputKeys = inputKeys<KnowledgeSelectionInput>()([
   "entries",
   "combinationApproved",
 ]);
-
-export interface WorkspaceCompactHistoryResult {
-  readonly workspaceId: string;
-  readonly beforeBytes: number;
-  readonly afterBytes: number;
-  /** The backup's file name inside the workspace's history folder; never a path. */
-  readonly backupFileName: string;
-  readonly runsVerified: number;
-}
 
 /**
  * The models an already-created workspace should use from its next run.
@@ -714,9 +675,6 @@ const reviewDispatchKeys = inputKeys<ReviewDispatchInput>()([
   "applicationId",
 ]);
 
-/** The most Markdown one save writes, in UTF-8 bytes. */
-export const maximumMarkdownFileSaveBytes = 2_000_000;
-
 export interface ModelsListInput {
   readonly provider: ModelDiscoveryProvider;
   /**
@@ -768,11 +726,6 @@ const modelsPreviewIndependenceKeys = inputKeys<ModelsPreviewIndependenceInput>(
   "author",
   "critic",
 ]);
-
-export interface WorkspaceSummary {
-  readonly id: string;
-  readonly name: string;
-}
 
 export interface KnowledgeBaseSummary {
   readonly id: string;
@@ -827,36 +780,6 @@ export interface KnowledgeFileImportResult {
   readonly created: boolean;
   /** Absent from hosts that predate duplicate detection; `created` then tells new from reused. */
   readonly outcome?: KnowledgeFileIntakeOutcome;
-}
-
-export interface KnowledgeDirectoryImportSourceResult {
-  readonly sourceId: string;
-  readonly versionId: string;
-  readonly version: number;
-  readonly created: boolean;
-}
-
-export interface KnowledgeDirectoryImportResult {
-  readonly storeId: string;
-  readonly knowledgeBaseId: string;
-  readonly status: "complete" | "partial";
-  readonly directoryId?: string;
-  readonly scannedEntryCount: number;
-  readonly discoveredFileCount: number;
-  readonly skippedEntryCount: number;
-  readonly sourceCount: number;
-  readonly sources: readonly KnowledgeDirectoryImportSourceResult[];
-  readonly sourcesTruncated: boolean;
-}
-
-export interface KnowledgeUrlImportResult {
-  readonly storeId: string;
-  readonly knowledgeBaseId: string;
-  readonly sourceId: string;
-  readonly kind: "url";
-  readonly versionId: string;
-  readonly version: number;
-  readonly created: boolean;
 }
 
 export interface KnowledgeSelectionResult {
@@ -1130,12 +1053,6 @@ function normalizeReviewFindings(value: unknown): readonly unknown[] {
 
 export type ReviewStateResult = ReviewScreenState;
 
-/** Whether the file was saved, and the name the person gave it; no folder crosses back. */
-export interface MarkdownFileSaveResult {
-  readonly saved: boolean;
-  readonly fileName: string | null;
-}
-
 /**
  * Renderer-facing opportunity intake descriptors.
  *
@@ -1279,10 +1196,6 @@ const opportunityCreateKeys = inputKeys<OpportunityCreateInput>()([
   "providerTransmissionApproved",
   "applicationId",
 ]);
-
-export interface OpportunityCancelResult {
-  readonly cancelled: boolean;
-}
 
 /** The fixed message a cancelled extraction reports; the renderer shows it as a status, not a failure. */
 export const opportunityExtractionCancelledMessage = () =>

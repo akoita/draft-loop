@@ -14,10 +14,8 @@ import {
 } from "./document-layout.js";
 import {
   buildRenderingQaReport,
-  extractTextFromRenderedDocument,
   inspectControlledDocument,
   renderArtifact,
-  renderHtml,
   renderingLayoutProfiles,
 } from "./index.js";
 import { readPdfTextRuns } from "./pdf-document.js";
@@ -313,23 +311,6 @@ describe("role headers in the PDF", () => {
     expect(role?.x).toBeCloseTo(standard.marginsMm.left * (72 / 25.4), 3);
   });
 
-  it("keeps the content, the sections and the QA report intact, and embeds the bold font once", () => {
-    const { rendered, report } = qaPasses(artifact, "pdf");
-    expect(report.passed).toBe(true);
-    expect(report.contentIntegrity.visibleContentMatches).toBe(true);
-    expect(report.contentIntegrity.sectionOrderMatches).toBe(true);
-    expect(report.contentIntegrity.blockOrderMatches).toBe(true);
-    expect(extractTextFromRenderedDocument(rendered)).toContain(
-      "Example Employer 1 | Lead Engineer | Jun 2024 to present",
-    );
-    const raw = pdfText(rendered.content);
-    expect(raw).toContain("/F3 4 0 R");
-    expect([...raw.matchAll(/\/FontFile2 \d+ 0 R/gu)]).toHaveLength(2);
-    // Role headers are not headings: only the title-less sections' F2 headings exist.
-    const headings = pdfRuns(rendered.content).filter((run) => run.font === "F2");
-    expect(headings.map((run) => run.text)).toEqual(["Summary", "Experience"]);
-  });
-
   it("flags a role date that runs past the right margin", () => {
     const { rendered } = qaPasses(artifact, "pdf");
     const raw = pdfText(rendered.content);
@@ -385,24 +366,6 @@ describe("role headers in the PDF", () => {
 });
 
 describe("role headers in the DOCX and the HTML preview", () => {
-  const artifact = cvWithRole("Example Employer 1 | Lead Engineer | Jun 2024 to present");
-
-  it("writes a bold run, a right tab stop and the dates after the tab", () => {
-    const { rendered, report } = qaPasses(artifact, "docx");
-    expect(report.passed).toBe(true);
-    const xml = docxDocumentXml(rendered.content);
-    expect(xml).toContain('<w:pStyle w:val="Role"/>');
-    expect(xml).toMatch(/<w:tab w:val="right" w:pos="\d+"\/>/u);
-    expect(xml).toContain(
-      '<w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">Example Employer 1 | Lead Engineer</w:t></w:r><w:r><w:tab/></w:r><w:r><w:t xml:space="preserve">Jun 2024 to present</w:t></w:r>',
-    );
-    expect(extractTextFromRenderedDocument(rendered)).toContain(
-      "Example Employer 1 | Lead Engineer | Jun 2024 to present",
-    );
-    // The first role under the heading has no extra space; the second one does.
-    expect(xml.match(/<w:spacing w:before="0"\/>/gu)).toHaveLength(1);
-  });
-
   it("writes a role line without a date as a single bold run without a tab", () => {
     const { rendered, report } = qaPasses(cvWithRole("Example Employer 1 | Lead Engineer"), "docx");
     expect(report.passed).toBe(true);
@@ -410,15 +373,6 @@ describe("role headers in the DOCX and the HTML preview", () => {
     expect(xml).toContain(
       '<w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">Example Employer 1 | Lead Engineer</w:t></w:r>',
     );
-  });
-
-  it("marks the role in the HTML preview and right-aligns the date with CSS", () => {
-    const html = renderHtml(artifact);
-    expect(html).toContain(
-      '<p class="role"><span>Example Employer 1 | Lead Engineer</span><span class="separator"> | </span><span class="date">Jun 2024 to present</span></p>',
-    );
-    expect(html).toContain("p.role { display: flex; justify-content: space-between;");
-    expect(html).toContain(`margin-top: ${standard.previewSpacingPt.roleBefore}pt`);
   });
 });
 

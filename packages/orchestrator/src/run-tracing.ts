@@ -20,9 +20,6 @@ import {
   runSpanNames,
 } from "@draft-loop/domain/run-span";
 
-/** The OpenTelemetry GenAI semantic-convention version these attribute names follow. */
-export const genAiSemanticConventionsVersion = "1.37.0";
-
 export {
   type RunSpanAttributeName,
   type RunSpanAttributes,

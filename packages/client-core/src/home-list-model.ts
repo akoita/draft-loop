@@ -82,12 +82,6 @@ export function isApplicationSortOrder(value: unknown): value is ApplicationSort
   return typeof value === "string" && (applicationSortOrders as readonly string[]).includes(value);
 }
 
-export function isApplicationStatusFilter(value: unknown): value is ApplicationStatusFilter {
-  return (
-    typeof value === "string" && (applicationStatusFilters as readonly string[]).includes(value)
-  );
-}
-
 /** Lower case without accents, so "societe" finds "Société". */
 function folded(text: string): string {
   return text

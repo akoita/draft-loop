@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { ScoredEvidenceChunk } from "@draft-loop/domain";
 import type { AuditTrailStoragePort } from "@draft-loop/storage";
-import { z } from "zod";
 
 /**
  * Which evidence one model call of a run was sent, recorded in run history as a
@@ -102,32 +101,6 @@ export async function recordRunCallEvidence(
     payload: JSON.parse(JSON.stringify(request.summary)),
     createdAt: new Date().toISOString(),
   });
-}
-
-const count = z.number().int().nonnegative();
-const sourceSchema = z.union([
-  z.strictObject({ sourceId: z.string(), version: z.string(), itemIds: z.array(z.string()) }),
-  z.strictObject({
-    sourceId: z.string(),
-    version: z.string(),
-    whole: z.literal(true),
-    itemCount: count,
-  }),
-]);
-const runCallEvidencePayloadSchema = z.strictObject({
-  call: z.enum(runCallEvidenceCalls),
-  role: z.enum(["author", "critic"]),
-  round: count.optional(),
-  itemCount: count,
-  sources: z.array(sourceSchema),
-});
-
-/** The parsed payload, or `undefined` when it does not have the recorded shape. */
-export function parseRunCallEvidencePayload(payload: unknown): RunCallEvidence | undefined {
-  const parsed = runCallEvidencePayloadSchema.safeParse(payload);
-  if (!parsed.success) return undefined;
-  const { round, ...required } = parsed.data;
-  return { ...required, ...(round === undefined ? {} : { round }) };
 }
 
 /** The part of a run's candidate retrieval that says whether whole sources are sent. */

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, stat, writeFile } from "node:fs/promises";
+import { stat } from "node:fs/promises";
 import { basename, isAbsolute, join, relative, resolve } from "node:path";
 import {
   type ContextSnapshot,
@@ -260,26 +260,6 @@ export interface WorkspaceConfig {
   readonly candidateKnowledgeSelection?: WorkspaceKnowledgeSelectionBinding;
 }
 export type CliIo = ApplicationIo;
-
-export interface PilotReport {
-  readonly schemaVersion: 1;
-  readonly status: "passed" | "failed";
-  readonly generatedAt: string;
-  readonly workspaceId: string;
-  readonly runId: string;
-  readonly authorProvider: string;
-  readonly criticProvider: string;
-  readonly initialArtifactVersion: number;
-  readonly revisedArtifactVersion: number;
-  readonly initialFindingCount: number;
-  readonly initialErrorCount: number;
-  readonly finalFindingCount: number;
-  readonly rounds: number;
-  readonly userEditCount: number;
-  readonly auditEventCount: number;
-  readonly exportFormat: "markdown";
-  readonly nextDecision: string;
-}
 
 function safeSourceBasename(sourcePath: string): string {
   const name = [...basename(sourcePath)]
@@ -2333,123 +2313,10 @@ export function createLocalApplicationDriver(
   return withRunHistoryReaders(withWorkspaceApplications(driver, { readWorkspace }), options);
 }
 
-function pilotReportMarkdown(report: PilotReport): string {
-  return `# Redakloop Phase-0 Pilot Report
-
-## Result
-
-- Status: **${report.status}**
-- Generated: ${report.generatedAt}
-- Workspace: ${report.workspaceId}
-- Run: ${report.runId}
-- Fixture data: deterministic synthetic inputs only
-
-## Workflow metrics
-
-| Metric | Result |
-| --- | --- |
-| Author provider | ${report.authorProvider} |
-| Critic provider | ${report.criticProvider} |
-| Initial artifact version | ${report.initialArtifactVersion} |
-| Revised artifact version | ${report.revisedArtifactVersion} |
-| Initial critique findings | ${report.initialFindingCount} (${report.initialErrorCount} errors) |
-| Final critique findings | ${report.finalFindingCount} |
-| Bounded rounds | ${report.rounds} |
-| User edits | ${report.userEditCount} |
-| Local audit events | ${report.auditEventCount} |
-| Export | ${report.exportFormat} |
-
-## Validation result
-
-The offline phase-0 workflow completed ingestion, authoring, independent
-critique, one bounded revision, explicit approval, local export, and local
-audit recording. The report intentionally contains counts and identifiers
-only; it does not copy source material, prompts, provider responses, or hidden
-reasoning.
-
-## Next decision
-
-${report.nextDecision}
-`;
-}
-
-export async function runPilot(
-  rootInput: string,
-  io: CliIo = defaultIo,
-): Promise<{ readonly report: PilotReport; readonly reportPath: string }> {
-  const root = resolve(rootInput);
-  const sourceDirectory = join(root, "evidence");
-  await mkdir(sourceDirectory, { recursive: true });
-  await writeFile(
-    join(root, "job.md"),
-    "TypeScript systems engineer\nKubernetes operations\n",
-    "utf8",
-  );
-  await writeFile(
-    join(sourceDirectory, "resume.md"),
-    "Synthetic candidate evidence for TypeScript systems engineering and Kubernetes operations.",
-    "utf8",
-  );
-  const config = await initWorkspace(
-    {
-      root,
-      jobDescription: "job.md",
-      sources: "evidence",
-      fixtureMode: true,
-      maxRounds: 2,
-    },
-    io,
-  );
-  const started = await startRun(root, {}, io);
-  const revisionRequested = await lifecycleRun(root, "revision", started.runId, io);
-  const revised = await resumeRun(root, { runId: started.runId }, io);
-  const approved = await lifecycleRun(root, "approve", started.runId, io);
-  await exportRun(root, started.runId, undefined, io, "markdown");
-  const storage = await openStorage(root);
-  let auditEventCount: number;
-  try {
-    auditEventCount = (await storage.listAuditEvents(config.id)).length;
-  } finally {
-    await storage.close();
-  }
-  const report: PilotReport = {
-    schemaVersion: 1,
-    status:
-      started.state === "awaiting-approval" &&
-      revisionRequested.state === "revising" &&
-      revised.state === "awaiting-approval" &&
-      approved.state === "approved" &&
-      revised.artifact?.version === 2 &&
-      revised.findings.length === 0
-        ? "passed"
-        : "failed",
-    generatedAt: timestamp(),
-    workspaceId: config.id,
-    runId: started.runId,
-    authorProvider: `${config.authorCompany}/${config.authorModel}`,
-    criticProvider: `${config.criticCompany}/${config.criticModel}`,
-    initialArtifactVersion: started.artifact?.version ?? 0,
-    revisedArtifactVersion: revised.artifact?.version ?? 0,
-    initialFindingCount: started.findings.length,
-    initialErrorCount: started.findings.filter((finding) => finding.severity === "error").length,
-    finalFindingCount: revised.findings.length,
-    rounds: revised.round,
-    userEditCount: 0,
-    auditEventCount,
-    exportFormat: "markdown",
-    nextDecision:
-      "Mechanics are ready for a small, consented pilot using sanitized real applications. Measure useful findings, unsupported claims, time saved, rounds, and user edits before expanding scope.",
-  };
-  const reportPath = join(root, "pilot-report.md");
-  await writeFile(reportPath, pilotReportMarkdown(report), "utf8");
-  io.write(`Pilot ${report.status}: report written to ${reportPath}`);
-  return { report, reportPath };
-}
-
 export {
   createProviderCanonicalCandidateProfileExtractionPort,
   createProviderOpportunityExtractionPort,
   type ProviderCanonicalCandidateProfileExtractionOptions,
   type ProviderOpportunityExtractionOptions,
 } from "./local-extraction-ports.js";
-export { safeErrorMessage, workspaceRoot } from "./workspace-process.js";
+export { safeErrorMessage } from "./workspace-process.js";

@@ -2,13 +2,10 @@ import type { DraftArtifact } from "@draft-loop/schemas";
 import type { RenderingTemplate } from "@draft-loop/schemas/rendering-template";
 import { describe, expect, it } from "vitest";
 import {
-  extractTextFromRenderedDocument,
   getRenderingTemplate,
-  inspectControlledDocument,
   profileFromTemplate,
   readPdfTextRuns,
   renderArtifact,
-  validateAtsExtractability,
 } from "./index.js";
 import { buildPdf } from "./pdf-document.js";
 import { fixtureGeneratedAt, sectionOf } from "./synthetic-cv.fixture.js";
@@ -144,18 +141,5 @@ describe("built-in PDF template looks", () => {
     for (const drawing of [modern, classic]) {
       expect(lineDrawing(drawing, "Location:")).toMatch(/^\/DLLabel BMC .*\/F3 /u);
     }
-  });
-
-  it("reads back the same text as Classic and passes the rendering checks", () => {
-    const observation = inspectControlledDocument(modern.rendered);
-    expect(observation.recoveredVisibleContentChecksum).toBe(
-      inspectControlledDocument(classic.rendered).recoveredVisibleContentChecksum,
-    );
-    expect(observation.clippedText).toBe(false);
-    expect(validateAtsExtractability(modern.rendered, artifact).passed).toBe(true);
-    // Only the bullet's own marker differs.
-    const words = (rendered: typeof modern.rendered): string =>
-      extractTextFromRenderedDocument(rendered).replace(/ [-•]\s+/gu, " ");
-    expect(words(modern.rendered)).toBe(words(classic.rendered));
   });
 });

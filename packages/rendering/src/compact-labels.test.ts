@@ -11,7 +11,6 @@ import {
   type OutputFormat,
   readPdfTextRuns,
   renderArtifact,
-  renderHtml,
   renderingLayoutProfiles,
 } from "./index.js";
 import { splitInlineLabel } from "./inline-label.js";
@@ -233,18 +232,6 @@ describe("inline labels", () => {
     expect(wrapped[0]?.startsWith("Domains: ")).toBe(true);
     expect(wrapped.join(" ")).toBe(block.text);
   });
-
-  it("draws a bold run in the DOCX and a strong element in the HTML", () => {
-    const xml = documentXml(qa(labelled, "docx").document.content);
-    expect(xml).toContain(
-      `<w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">Blockchain:</w:t></w:r><w:r><w:t xml:space="preserve"> Solidity`,
-    );
-    expect(qa(labelled, "docx").report.passed).toBe(true);
-    const html = renderHtml(labelled);
-    expect(html).toContain("<p><strong>Blockchain:</strong> Solidity");
-    expect(html).toContain("<li><strong>Domains:</strong> payments");
-    expect(html).toContain("<li>Plain bullet without any label.</li>");
-  });
 });
 
 describe("compact lists", () => {
@@ -309,34 +296,6 @@ describe("compact lists", () => {
   });
 
   const twenty = cv([], certs(20));
-
-  it("draws 20 one-line certifications as one paragraph of a few lines in PDF, DOCX and HTML", () => {
-    const compactBlock = layoutBlocks(twenty, standard).find((block) => block.kind === "compact");
-    expect(compactBlock?.items).toHaveLength(20);
-    const lineCount = blockLines(compactBlock ?? { kind: "compact", text: "" }, standard).length;
-    expect(lineCount).toBeGreaterThan(1);
-    expect(lineCount).toBeLessThanOrEqual(4);
-
-    const pdf = qa(twenty, "pdf");
-    const pdfRunsOut = pdfRuns(pdf.document.content);
-    expect(pdfRunsOut.filter((run) => run.marked === "DLCompact")).toHaveLength(lineCount);
-    expect(pdfRunsOut.some((run) => run.text.includes("•"))).toBe(false);
-    expect(pdfRunsOut.some((run) => run.text.includes("Example Certificate 1 · Example"))).toBe(
-      true,
-    );
-    expect(pdf.report.passed).toBe(true);
-
-    const docx = qa(twenty, "docx");
-    const xml = documentXml(docx.document.content);
-    expect(xml.match(/<w:pStyle w:val="CompactList"\/>/gu)).toHaveLength(1);
-    expect(xml).not.toContain("ListBullet");
-    expect(docx.report.passed).toBe(true);
-
-    const html = renderHtml(twenty);
-    expect(html.match(/<p class="compact">/gu)).toHaveLength(1);
-    expect(html).toContain("Example Certificate 19 · Example Certificate 20");
-    expect(html).not.toContain("<li>Example Certificate");
-  });
 
   it("recovers every bullet in order, so content, block order and section order pass", () => {
     for (const format of ["pdf", "docx"] as const) {

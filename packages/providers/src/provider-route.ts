@@ -20,12 +20,6 @@ export type ProviderRoute = (typeof providerRoutes)[number];
 /** The routes an Anthropic client can reach: the Claude API itself, or Claude on Vertex AI. */
 export type AnthropicRoute = Extract<ProviderRoute, "anthropic-api" | "vertex-ai">;
 
-const known: ReadonlySet<string> = new Set(providerRoutes);
-
-export function isProviderRoute(value: unknown): value is ProviderRoute {
-  return typeof value === "string" && known.has(value);
-}
-
 /**
  * Why a call left its primary route: the model is not offered there, or the route refused after
  * the adapter's own retries. Content errors, policy refusals and budgets never cause a fallback.

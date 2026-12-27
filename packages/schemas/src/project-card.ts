@@ -26,7 +26,6 @@ export * from "./project-card-details.js";
  */
 
 export const projectCardVisibilities = ["public", "private"] as const;
-export type ProjectCardVisibility = (typeof projectCardVisibilities)[number];
 
 /** Content-free refusal codes; a refusal names what is wrong, never the refused text. */
 export const projectCardRefusalCodes = [

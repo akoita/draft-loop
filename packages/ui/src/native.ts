@@ -32,7 +32,6 @@ import {
   type KnowledgeSelectionEntry,
   type KnowledgeSelectionResult,
   type ModelCandidate,
-  type ModelCompany,
   type ModelDiscoveryProvider,
   type ModelProfileSupportResult,
   type ModelsListResult,
@@ -85,24 +84,6 @@ import { createRunTraceCapabilities, type RunTraceCapabilities } from "./run-tra
 export type { NativeBridge } from "./bridge.js";
 
 import type { TransmissionGrantResult } from "./transmission-grant-contract.js";
-
-/**
- * What a person chose for a workspace before it existed.
- *
- * A subset of `WorkspaceCreateInput`, holding only the fields the setup form
- * collects. Every field is optional and an omitted one keeps the workspace
- * default, so a caller that names nothing still creates the workspace the
- * single create button always created.
- */
-export interface WorkspaceModelSelection {
-  readonly authorCompany?: ModelCompany;
-  readonly authorModel?: string;
-  readonly criticCompany?: ModelCompany;
-  readonly criticModel?: string;
-  readonly localEndpoint?: string;
-  readonly independenceOverrideRationale?: string;
-  readonly maxRounds?: number;
-}
 
 /**
  * The setup form's own view of a port: choosing models, and asking about them.
@@ -1050,16 +1031,6 @@ function isNativeBridge(value: unknown): value is NativeBridge {
   return candidate.capabilities.every((capability) =>
     (bridgeCapabilities as readonly string[]).includes(capability as string),
   );
-}
-
-/**
- * Resolves an optional host-injected bridge, falling back to browser mode.
- * The Electron preload installs a NativeBridge at this key after the host has
- * applied its permission, filesystem-scope, and user-gesture checks.
- */
-export function getNativeBridge(): NativeBridge {
-  const candidate = getNativeBridgeCandidate();
-  return isNativeBridge(candidate) ? candidate : createBrowserNativeBridge();
 }
 
 function getNativeBridgeCandidate(): unknown {

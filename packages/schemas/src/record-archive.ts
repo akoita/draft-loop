@@ -162,5 +162,3 @@ export const recordArchiveTableFileSchema = z
     message: "rows never carry the tenant column",
     path: ["rows"],
   });
-
-export type RecordArchiveTableFile = z.infer<typeof recordArchiveTableFileSchema>;

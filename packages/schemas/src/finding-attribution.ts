@@ -17,7 +17,6 @@ const attributionIdSchema = nonEmptyString.max(300);
 export const findingIdentitySchema = attributionIdSchema;
 
 export const revisionBlockChanges = ["added", "changed", "removed"] as const;
-export type RevisionBlockChange = (typeof revisionBlockChanges)[number];
 
 export const revisionFindingSeverities = ["error", "warning"] as const;
 
@@ -119,7 +118,6 @@ export function checkRevisionAttribution(trace: AttributedTraceShape, context: z
 }
 
 export const findingClassificationStatuses = ["resolved", "persisting", "new"] as const;
-export type FindingClassificationStatus = (typeof findingClassificationStatuses)[number];
 
 /** Version of the content-free finding classification stored on a critic execution. */
 export const revisionFindingClassificationSchemaVersion = 1 as const;

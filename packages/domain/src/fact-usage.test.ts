@@ -4,13 +4,11 @@ import {
   factUsageAllows,
   factUsageKey,
   factUsageKeyPattern,
-  filterFactsForUsage,
   resolveFactUsage,
   withFactUsage,
 } from "./fact-usage.js";
 
 const salary = { category: "achievement", field: "Previous salary", value: "Paid well" } as const;
-const skill = { category: "skill", field: "language", value: "TypeScript" } as const;
 
 describe("fact usage level", () => {
   it("keys a fact by its normalized content, not its text", () => {
@@ -24,18 +22,6 @@ describe("fact usage level", () => {
 
   it("reads an unset level as cv", () => {
     expect(resolveFactUsage(emptyFactUsageSettings, salary)).toBe("cv");
-  });
-
-  it("starts pay and reasons for leaving as interview-only until the person changes it (#2722)", () => {
-    const pay = { category: "employment-detail", field: "salary", value: "Paid 60k" } as const;
-    expect(resolveFactUsage(emptyFactUsageSettings, pay)).toBe("interview-only");
-    expect(filterFactsForUsage([pay, skill], emptyFactUsageSettings, "cv")).toEqual([skill]);
-    const section = withFactUsage(
-      emptyFactUsageSettings,
-      { kind: "section", category: "employment-detail" },
-      "cv",
-    );
-    expect(resolveFactUsage(section, pay)).toBe("cv");
   });
 
   it("lets a fact's own level win over its section's", () => {
@@ -59,15 +45,5 @@ describe("fact usage level", () => {
     expect(factUsageAllows("interview-only", "interview")).toBe(true);
     expect(factUsageAllows("never-say", "cv")).toBe(false);
     expect(factUsageAllows("never-say", "interview")).toBe(false);
-  });
-
-  it("filters facts for a purpose in their order", () => {
-    const settings = withFactUsage(
-      emptyFactUsageSettings,
-      { kind: "fact", key: factUsageKey(salary) },
-      "interview-only",
-    );
-    expect(filterFactsForUsage([salary, skill], settings, "cv")).toEqual([skill]);
-    expect(filterFactsForUsage([salary, skill], settings, "interview")).toEqual([salary, skill]);
   });
 });

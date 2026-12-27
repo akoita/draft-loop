@@ -44,14 +44,6 @@ export const runInputsKeys = exactKeys<RunInputsView>()(["brief", "profile", "au
 export const runBriefKeys = exactKeys<RunBriefView>()(["briefId", "version"]);
 export const runProfileKeys = exactKeys<RunProfileView>()(["profileId", "version"]);
 
-/** The review state with the run's recorded inputs, when it has any. */
-export function withRunInputs<State extends object>(
-  state: State,
-  runInputs: RunInputsView | null,
-): State {
-  return runInputs === null ? state : { ...state, runInputs };
-}
-
 const maximumIdentifierLength = 200;
 
 function record(value: unknown, keys: readonly string[]): Record<string, unknown> | undefined {

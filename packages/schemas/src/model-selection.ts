@@ -41,5 +41,3 @@ export const modelSelectionSchema = z
       });
     }
   });
-
-export type ModelSelection = z.infer<typeof modelSelectionSchema>;

@@ -1124,12 +1124,7 @@ export type {
 } from "./canonical-profile-extraction-progress.js";
 export * from "./chosen-run.js";
 export * from "./content-screening.js";
-export {
-  activateDefaultWritingPolicy,
-  activateWritingPolicyContent,
-  defaultWritingPolicyContent,
-  withDefaultWritingPolicy,
-} from "./default-writing-policy.js";
+export { defaultWritingPolicyContent } from "./default-writing-policy.js";
 export * from "./deployment-auth-mode.js";
 export * from "./embedding-model-install.js";
 export {
@@ -1156,7 +1151,6 @@ export * from "./hosted-knowledge-source-file.js";
 export * from "./hosted-sensitivity-rules.js";
 export * from "./job-description-file.js";
 export * from "./knowledge-base.js";
-export * from "./knowledge-source-dedupe.js";
 export type { KnowledgeStoreOpener } from "./knowledge-store-opener.js";
 export * from "./legacy-evidence-migration.js";
 export { RunHistoryNotReadyError } from "./lifecycle-decision.js";
@@ -1169,7 +1163,6 @@ export * from "./opportunity-brief.js";
 export * from "./opportunity-extraction.js";
 export * from "./opportunity-intake.js";
 export * from "./opportunity-persistence.js";
-export { providerAuthModesFromEnvironment } from "./provider-auth-environment.js";
 export { catalogModelPricing } from "./provider-model-pricing.js";
 export * from "./pull-request-sensitivity.js";
 export * from "./rejected-author-capture-summary.js";
@@ -1269,16 +1262,11 @@ export { runUsage, summarizeUsage, type UsageLine, type UsageSummary } from "./r
 export * from "./semantic-candidate-knowledge-retrieval.js";
 export * from "./semantic-coverage-candidates.js";
 export * from "./sensitive-knowledge-consent.js";
-export * from "./sensitive-knowledge-consent-service.js";
-export * from "./source-evidence-kind-service.js";
 export * from "./source-sensitivity-service.js";
 export { unprofiledModelPricing } from "./unprofiled-model-pricing.js";
 export * from "./user-data-root.js";
 export * from "./workspace-applications.js";
 export * from "./workspace-evidence-mode.js";
-export * from "./workspace-evidence-mode-service.js";
 export * from "./workspace-model-profile-selection.js";
-export * from "./workspace-model-profile-selection-service.js";
 export * from "./workspace-retrieval-mode.js";
-export * from "./workspace-retrieval-mode-service.js";
 export { maximumWritingPolicyBytes } from "./writing-policy-file.js";

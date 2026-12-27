@@ -41,11 +41,6 @@ export function openLocalHistory(path: string): WorkspaceHistoryStorage {
   return openSqliteStorage(path);
 }
 
-/** Opens an existing history file without writing to it. */
-export function openLocalHistoryReadOnly(path: string): WorkspaceHistoryStorage {
-  return openSqliteStorageReadOnly(path);
-}
-
 export const localStorageFactory: StorageFactory = {
   open: async (root) => {
     const path = localHistoryPath(root);

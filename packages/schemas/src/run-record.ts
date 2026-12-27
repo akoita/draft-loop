@@ -153,7 +153,6 @@ export const runRecordSchema = z.strictObject({
 });
 
 export type RunRecordFinding = z.infer<typeof runRecordFindingSchema>;
-export type RunRecordRound = z.infer<typeof runRecordRoundSchema>;
 export type RunRecordWriterCall = z.infer<typeof runRecordWriterCallSchema>;
 export type RunRecordInputFingerprint = z.infer<typeof runRecordInputFingerprintSchema>;
 export type RunRecord = z.infer<typeof runRecordSchema>;

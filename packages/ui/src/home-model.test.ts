@@ -10,20 +10,12 @@ import {
   applicationRunText,
   applicationStatusLabel,
   applicationsByActivity,
-  applicationView,
   evidencePresentation,
-  evidenceView,
   homeActionsBlockedReason,
   homeApplications,
-  homeView,
-  isHomeView,
-  loadHomeProfileStatus,
   onlyDefaultApplication,
   profileStatusPresentation,
-  profileView,
-  workspaceEntryView,
 } from "./home-model.js";
-import type { HostProfileCapabilities } from "./native.js";
 
 function application(overrides: Partial<ApplicationSummaryView> = {}): ApplicationSummaryView {
   return {
@@ -45,30 +37,6 @@ function application(overrides: Partial<ApplicationSummaryView> = {}): Applicati
     ...overrides,
   };
 }
-
-describe("workspace navigation", () => {
-  it("lands on Home when a workspace is opened", () => {
-    expect(workspaceEntryView()).toEqual(homeView);
-    expect(isHomeView(workspaceEntryView())).toBe(true);
-  });
-
-  it("opens an application or the profile screen as another view", () => {
-    expect(applicationView("app-1", "Acme")).toEqual({
-      kind: "application",
-      applicationId: "app-1",
-      name: "Acme",
-    });
-    expect(isHomeView(applicationView("app-1", "Acme"))).toBe(false);
-    expect(isHomeView(profileView)).toBe(false);
-  });
-
-  it("keeps Career evidence and Career profile as two separate views", () => {
-    expect(evidenceView).toEqual({ kind: "evidence" });
-    expect(profileView).toEqual({ kind: "profile" });
-    expect(evidenceView).not.toEqual(profileView);
-    expect(isHomeView(evidenceView)).toBe(false);
-  });
-});
 
 describe("career profile status", () => {
   it("words each status and names the next action", () => {
@@ -92,75 +60,6 @@ describe("career profile status", () => {
     expect(profileStatusPresentation({ kind: "loading" }).chip).toBe("Checking");
     expect(profileStatusPresentation({ kind: "unavailable" }).tone).toBe("error");
     expect(profileStatusPresentation({ kind: "unsupported" }).chip).toBe("Unavailable");
-  });
-
-  const record = (facts: number, issues: readonly unknown[] = []) =>
-    ({
-      workspaceId: "workspace-1",
-      profileId: "profile-1",
-      version: 1,
-      status: "draft",
-      facts: Array.from({ length: facts }, (_, index) => ({ id: `fact-${index}` })),
-      issues,
-    }) as never;
-
-  const capabilities = (
-    summaries: unknown,
-    read?: HostProfileCapabilities["getCanonicalCandidateProfile"],
-  ): HostProfileCapabilities => ({
-    listCanonicalCandidateProfileSummaries: async () => {
-      if (summaries instanceof Error) throw summaries;
-      return summaries as never;
-    },
-    ...(read === undefined ? {} : { getCanonicalCandidateProfile: read }),
-  });
-
-  it("reads none, reviewed, draft and failed from the saved profiles", async () => {
-    await expect(loadHomeProfileStatus({}, "workspace-1")).resolves.toEqual({
-      kind: "unsupported",
-    });
-    await expect(loadHomeProfileStatus(capabilities([]), "workspace-1")).resolves.toEqual({
-      kind: "none",
-    });
-    await expect(
-      loadHomeProfileStatus(
-        capabilities([
-          { profileId: "profile-1", latestVersion: 3, status: "reviewed", updatedAt: "x" },
-        ]),
-        "workspace-1",
-      ),
-    ).resolves.toEqual({ kind: "reviewed", version: 3 });
-    const draft = [{ profileId: "profile-1", latestVersion: 1, status: "draft", updatedAt: "x" }];
-    await expect(
-      loadHomeProfileStatus(
-        capabilities(draft, async () => record(2)),
-        "workspace-1",
-      ),
-    ).resolves.toEqual({ kind: "draft", version: 1 });
-    await expect(
-      loadHomeProfileStatus(
-        capabilities(draft, async () =>
-          record(0, [
-            {
-              id: "issue-1",
-              code: "omission",
-              severity: "error",
-              status: "open",
-              message: "No facts were saved.",
-              factIds: [],
-              sourceRefs: [],
-            },
-          ]),
-        ),
-        "workspace-1",
-      ),
-    ).resolves.toEqual({ kind: "failed", version: 1 });
-  });
-
-  it("reports an unreadable catalog as unavailable", async () => {
-    await expect(
-      loadHomeProfileStatus(capabilities(new Error("boom")), "workspace-1"),
-    ).resolves.toEqual({ kind: "unavailable" });
   });
 });
 

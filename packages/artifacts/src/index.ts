@@ -21,7 +21,6 @@ import {
 export type {
   AdjudicatedRevisionEffectOverride,
   AdjudicatedRevisionTrace,
-  ArtifactBlock,
   ArtifactClaim,
   ArtifactDecision,
   ArtifactDiff,
@@ -95,12 +94,6 @@ export function createArtifactVersion(
     parentVersionId: parsedParent.id,
   });
 }
-
-export function getUnbackedClaims(artifact: DraftArtifact): readonly ArtifactClaim[] {
-  return artifact.claims.filter((claim) => claim.substantive && claim.evidence.length === 0);
-}
-
-export const findUnsupportedClaims = getUnbackedClaims;
 
 function normalizeSectionIdentity(value: string): string {
   return value.normalize("NFKC").toLowerCase().replace(/\s+/gu, "");

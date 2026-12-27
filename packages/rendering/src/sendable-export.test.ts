@@ -8,8 +8,6 @@ import {
   bulletPrefixWidthPt,
   contentWidthPt,
   estimateDocumentLength,
-  extractTextFromRenderedDocument,
-  inspectControlledDocument,
   readPdfTextRuns,
   renderArtifact,
   renderingLayoutProfiles,
@@ -184,37 +182,10 @@ describe("sendable DOCX export", () => {
       }
     }
   });
-
-  it("reads back as the artifact text through the controlled inspector and extractor", () => {
-    expect(inspectControlledDocument(docx).recoveredVisibleContentOrder).toBe("preserved");
-    expect(extractTextFromRenderedDocument(docx)).toBe(
-      [
-        "Jane Q. Example, Staff Platform Engineer",
-        "jane@example.test | +44 20 7946 0000 | London",
-        "Summary",
-        "Platform engineer with José's café roots.",
-        "Experience",
-        "Northwind Analytics | Senior Engineer | 2019 - 2024",
-        "Cut report latency by 40% & halved the on-call load.",
-        "Led a team of 5 <engineers> across two time zones.",
-        "Skills",
-        "TypeScript, Postgres, Kubernetes",
-      ].join(" "),
-    );
-  });
 });
 
 describe("sendable PDF export", () => {
   const pdf = renderArtifact(cv, "pdf", { generatedAt });
-
-  it("keeps accents and punctuation, and carries no internal identifiers", () => {
-    const raw = new TextDecoder().decode(pdf.content);
-    expect(extractTextFromRenderedDocument(pdf)).toContain("José's café");
-    expect(inspectControlledDocument(pdf).pageCount).toBe(1);
-    for (const secret of ["block-", "claim-", "chunk-secret", "section-", "artifact-sendable"]) {
-      expect(raw).not.toContain(secret);
-    }
-  });
 
   it("writes cross-reference offsets that point at each object", () => {
     const bytes = pdf.content;

@@ -23,7 +23,6 @@ import {
 import { isTitleBlockSection } from "./document-layout.js";
 import { buildDocx } from "./docx-document.js";
 import { candidateName, headerLines } from "./header-lines.js";
-import { sectionBodyHtml } from "./html-blocks.js";
 import { typesetArtifact } from "./language-conventions.js";
 import {
   layoutProfileIdForTemplate,
@@ -76,68 +75,6 @@ function getRenderingLayoutProfile(profileId: string | undefined): RenderingLayo
   return profile;
 }
 
-export const supportedLanguages = ["en", "fr", "de", "es", "ja"] as const;
-export type SupportedLanguage = (typeof supportedLanguages)[number];
-
-export const localizedSectionHeadings: Readonly<Record<string, Readonly<Record<string, string>>>> =
-  {
-    en: {
-      summary: "Professional Summary",
-      experience: "Work Experience",
-      education: "Education",
-      skills: "Technical Skills",
-      projects: "Key Projects",
-      salutation: "Salutation",
-      hook: "Introduction",
-      alignment: "Core Alignment",
-      closing: "Closing",
-    },
-    fr: {
-      summary: "Résumé professionnel",
-      experience: "Expérience professionnelle",
-      education: "Formation",
-      skills: "Compétences techniques",
-      projects: "Projets clés",
-      salutation: "Salutation",
-      hook: "Introduction",
-      alignment: "Adéquation au poste",
-      closing: "Conclusion",
-    },
-    de: {
-      summary: "Beruflicher Werdegang",
-      experience: "Berufserfahrung",
-      education: "Ausbildung",
-      skills: "Fachkenntnisse",
-      projects: "Wichtige Projekte",
-      salutation: "Anrede",
-      hook: "Einleitung",
-      alignment: "Qualifikationsabgleich",
-      closing: "Schlussformel",
-    },
-    es: {
-      summary: "Resumen profesional",
-      experience: "Experiencia laboral",
-      education: "Educación",
-      skills: "Habilidades técnicas",
-      projects: "Proyectos destacados",
-      salutation: "Saludo",
-      hook: "Introducción",
-      alignment: "Alineación con el puesto",
-      closing: "Cierre",
-    },
-    ja: {
-      summary: "職務要約",
-      experience: "職務経歴",
-      education: "学歴",
-      skills: "スキル・専門知識",
-      projects: "主なプロジェクト",
-      salutation: "頭語",
-      hook: "志望動機",
-      alignment: "適性・実績",
-      closing: "結語",
-    },
-  };
-
 export const localizedDocumentTitles: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   en: {
     cv: "Redakloop Tailored CV",
@@ -165,19 +102,6 @@ export const localizedDocumentTitles: Readonly<Record<string, Readonly<Record<st
     "application-qa": "Redakloop 応募質問回答",
   },
 };
-
-export function getLocalizedSectionTitle(
-  kind: string,
-  language = "en",
-  customTitle?: string,
-): string {
-  const langKey = language.toLowerCase().slice(0, 2);
-  const langTable = localizedSectionHeadings[langKey] ?? localizedSectionHeadings.en;
-  if (customTitle && customTitle.trim() !== "") {
-    return customTitle;
-  }
-  return langTable?.[kind] ?? customTitle ?? kind;
-}
 
 export function getLocalizedDocumentTitle(artifactKind = "cv", language = "en"): string {
   const langKey = language.toLowerCase().slice(0, 2);
@@ -248,16 +172,6 @@ export interface RenderedDocument {
   readonly extension: OutputExtension;
   readonly mimeType: string;
   readonly metadata: RenderMetadata;
-}
-
-export interface AtsValidationReport {
-  readonly format: OutputFormat;
-  readonly recoveredText: string;
-  readonly expectedWordCount: number;
-  readonly recoveredWordCount: number;
-  readonly tokenRecoveryRate: number;
-  readonly missingSections: readonly string[];
-  readonly passed: boolean;
 }
 
 export class ArtifactExportValidationError extends Error {
@@ -411,51 +325,6 @@ export function renderMarkdown(artifact: DraftArtifact, options: RenderOptions =
     .join("\n\n")}\n`;
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
-export function renderHtml(artifact: DraftArtifact, options: RenderOptions = {}): string {
-  assertCanonicalOptionKeys(options);
-  const profile = resolveRenderingProfile(options);
-  const sections = orderedSections(artifact)
-    .map((section) => {
-      const list = sectionBodyHtml(section, profile, escapeHtml);
-      return `<section><h2>${escapeHtml(section.title)}</h2>${list}</section>`;
-    })
-    .join("");
-  const documentTitle = documentTitleOf(artifact);
-  return `<!doctype html><html lang="${escapeHtml(artifact.language)}"><head><meta charset="utf-8"><title>${escapeHtml(documentTitle)}</title><style>${controlledCss(profile)}</style></head><body><main>${sections}</main></body></html>`;
-}
-
-function controlledCss(profile: RenderingLayoutProfile): string {
-  const {
-    top: topMargin,
-    right: rightMargin,
-    bottom: bottomMargin,
-    left: leftMargin,
-  } = profile.marginsMm;
-  const contentWidth = profile.pageWidthMm - leftMargin - rightMargin;
-  const spacing = profile.previewSpacingPt;
-  return `
-@page { size: A4; margin: ${topMargin}mm ${rightMargin}mm ${bottomMargin}mm ${leftMargin}mm; }
-body { color: #1e2932; font-family: ${profile.typography.fontFamily}; font-size: ${profile.typography.bodyFontSizePt}pt; line-height: ${profile.typography.lineHeight}; }
-main { max-width: ${contentWidth}mm; margin: 0 auto; }
-h2 { margin: ${spacing.headingBefore}pt 0 ${spacing.headingAfter}pt; border-bottom: 1px solid #94a3ad; padding-bottom: 3pt; font-size: ${profile.typography.headingFontSizePt}pt; }
-p, li { margin: 0 0 ${spacing.blockAfter}pt; }
-p.role { display: flex; justify-content: space-between; gap: 12pt; margin-top: ${spacing.roleBefore}pt; font-weight: bold; }
-p.role .date { flex: none; font-weight: normal; }
-p.role .separator { display: none; }
-section > h2 + p.role, section > h2 + ul > p.role:first-child { margin-top: 0; }
-ul { margin: 0 0 ${spacing.blockAfter}pt; padding-left: ${spacing.listIndent}pt; }
-`;
-}
-
 function bytesForFormat(
   source: DraftArtifact,
   format: OutputFormat,
@@ -589,73 +458,6 @@ function extractVisibleTextUnits(rendered: RenderedDocument): readonly VisibleTe
     return extractDocxUnits(raw);
   }
   return [];
-}
-
-export function extractTextFromRenderedDocument(rendered: RenderedDocument): string {
-  if (rendered.metadata.format === "markdown") {
-    return new TextDecoder().decode(rendered.content);
-  }
-  return extractVisibleTextUnits(rendered)
-    .map((unit) => unit.text)
-    .join(" ");
-}
-
-export function validateAtsExtractability(
-  rendered: RenderedDocument,
-  artifact: DraftArtifact,
-): AtsValidationReport {
-  const extracted = extractTextFromRenderedDocument(rendered);
-  const normalizeText = (text: string) =>
-    text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
-  const normalizedExtracted = normalizeText(extracted);
-
-  const expectedText = artifactText(artifact);
-  const expectedWords = wordCount(expectedText);
-  const recoveredWords = wordCount(extracted);
-
-  const missingSections: string[] = [];
-  for (const section of artifact.sections) {
-    const isHeaderlessLetterSection =
-      artifact.kind === "cover-letter" &&
-      (section.kind === "salutation" || section.kind === "closing");
-    if (isHeaderlessLetterSection) {
-      const firstBlockWord = normalizeText(
-        section.blocks[0]?.text.toLowerCase().trim().split(/\s+/u)[0] ?? "",
-      );
-      if (firstBlockWord !== "" && !normalizedExtracted.includes(firstBlockWord)) {
-        missingSections.push(section.title);
-      }
-    } else if (
-      // A header section is drawn as the headline and contact lines, without a section heading.
-      !(rendered.metadata.format !== "markdown" && isTitleBlockSection(section)) &&
-      !normalizedExtracted.includes(normalizeText(section.title))
-    ) {
-      missingSections.push(section.title);
-    }
-  }
-
-  const expectedTokens = [...normalizeText(expectedText).matchAll(/[\p{L}\p{N}]+/gu)].map(
-    (m) => m[0],
-  );
-  let matched = 0;
-  for (const token of expectedTokens) {
-    if (normalizedExtracted.includes(token)) {
-      matched++;
-    }
-  }
-  const tokenRecoveryRate = expectedTokens.length > 0 ? matched / expectedTokens.length : 1.0;
-
-  const passed = tokenRecoveryRate >= 0.85 && missingSections.length === 0;
-
-  return {
-    format: rendered.metadata.format,
-    recoveredText: extracted,
-    expectedWordCount: expectedWords,
-    recoveredWordCount: recoveredWords,
-    tokenRecoveryRate: Number(tokenRecoveryRate.toFixed(4)),
-    missingSections,
-    passed,
-  };
 }
 
 function normalizeVisibleText(text: string): string {

@@ -108,5 +108,4 @@ decision introduces it rather than wiring up an earlier implementation.
   override rationale in the desktop approval view and in CLI status output.
 - Decide whether known hosted models should ship with curated lineage defaults,
   which would catch two vendors serving one base model without user input.
-- Revisit whether `usesDifferentProviders` in `packages/providers` still has a
-  caller, or is now redundant with the lineage comparison.
+- Done 2026-12-27: `usesDifferentProviders` had no caller left and was removed.

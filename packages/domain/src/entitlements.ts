@@ -52,26 +52,3 @@ export interface Entitlements {
 export const allEntitlementModelTiers: readonly ModelProfileTier[] = Object.freeze([
   ...modelProfileTiers,
 ]);
-
-/** Whether the entitlements let a run use a model of this tier. */
-export function allowsModelTier(entitlements: Entitlements, tier: ModelProfileTier): boolean {
-  return entitlements.modelTiers.includes(tier);
-}
-
-/** Whether a feature is switched on. */
-export function hasEntitlementFeature(
-  entitlements: Entitlements,
-  feature: EntitlementFeature,
-): boolean {
-  return entitlements.features[feature] === true;
-}
-
-/** Whether a count stays within a limit; `null` is unlimited. Pass the count after the change. */
-export function limitAllows(limit: EntitlementLimit, count: number): boolean {
-  return limit === null || count <= limit;
-}
-
-/** Whether one more item fits when `current` already exist; `null` is unlimited. */
-export function limitHasRoom(limit: EntitlementLimit, current: number): boolean {
-  return limitAllows(limit, current + 1);
-}

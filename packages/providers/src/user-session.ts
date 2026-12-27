@@ -205,19 +205,6 @@ export interface AnthropicClaudeUserSessionAdapterOptions extends UserSessionAda
   readonly effort?: ClaudeEffortLevel;
 }
 
-export interface UserSessionLoginStatus {
-  readonly available: boolean;
-  readonly authenticated: boolean;
-}
-
-export interface UserSessionProbeOptions {
-  readonly runner?: UserSessionProcessRunner;
-  readonly command?: string;
-  readonly timeoutMs?: number;
-  readonly maxOutputBytes?: number;
-  readonly environment?: Readonly<Record<string, string | undefined>>;
-}
-
 function sanitizedEnvironment(
   environment: Readonly<Record<string, string | undefined>>,
   names: readonly string[],
@@ -1262,47 +1249,4 @@ export class OpenAICodexUserSessionAdapter<
       throw normalizeProcessError(this.provider, error);
     }
   }
-}
-
-async function probeUserSession(
-  args: readonly string[],
-  secretNames: readonly string[],
-  defaults: { readonly command: string; readonly options: UserSessionProbeOptions },
-): Promise<UserSessionLoginStatus> {
-  const runner = defaults.options.runner ?? runUserSessionProcess;
-  try {
-    return await withPrivateTemporaryDirectory(async (directory) => {
-      const result = await runner(defaults.options.command ?? defaults.command, args, {
-        cwd: directory,
-        env: sanitizedEnvironment(defaults.options.environment ?? process.env, secretNames),
-        stdin: "",
-        timeoutMs: defaults.options.timeoutMs ?? 10_000,
-        maxOutputBytes: defaults.options.maxOutputBytes ?? 65_536,
-      });
-      return { available: true, authenticated: result.exitCode === 0 };
-    });
-  } catch (error) {
-    if (error instanceof UserSessionProcessError && error.reason === "missing-runtime") {
-      return { available: false, authenticated: false };
-    }
-    return { available: true, authenticated: false };
-  }
-}
-
-export function probeAnthropicClaudeUserSession(
-  options: UserSessionProbeOptions = {},
-): Promise<UserSessionLoginStatus> {
-  return probeUserSession(["auth", "status", "--json"], anthropicSecretEnvironmentNames, {
-    command: "claude",
-    options,
-  });
-}
-
-export function probeOpenAICodexUserSession(
-  options: UserSessionProbeOptions = {},
-): Promise<UserSessionLoginStatus> {
-  return probeUserSession(["login", "status"], openAISecretEnvironmentNames, {
-    command: "codex",
-    options,
-  });
 }

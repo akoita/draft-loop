@@ -211,7 +211,6 @@ export type { RevisionRequirementCoverage } from "./revision-coverage.js";
 export {
   contentFreeSpanAttributes,
   createMemoryRunTracer,
-  genAiSemanticConventionsVersion,
   noopRunTracer,
   type RecordedRunSpan,
   type RunSpan,

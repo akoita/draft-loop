@@ -82,11 +82,3 @@ export async function writeWorkspaceRetrievalMode(
   );
   return { mode, modelTier, updatedAt };
 }
-
-export function parseRetrievalMode(value: string): RetrievalMode {
-  const mode = retrievalModes.find((candidate) => candidate === value);
-  if (mode === undefined) {
-    throw new CliUserError(`The retrieval mode must be one of: ${retrievalModes.join(", ")}.`);
-  }
-  return mode;
-}

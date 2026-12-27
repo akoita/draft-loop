@@ -77,12 +77,6 @@ export function displayChoices(wording: "settings" | "first-run" = "settings"): 
   ];
 }
 
-export function displayModeName(mode: DisplayMode | null): string {
-  if (mode === "guided") return t`Guided`;
-  if (mode === "everything") return t`Show everything`;
-  return t`Simple`;
-}
-
 /**
  * The two-choice card (#2789, #2790): one button per way of working, each with its one-sentence
  * effect, and a quiet way back to the simple view. Never a bare checkbox.

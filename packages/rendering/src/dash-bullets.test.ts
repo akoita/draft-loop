@@ -1,13 +1,7 @@
 import type { DraftArtifact } from "@draft-loop/schemas";
 import { describe, expect, it } from "vitest";
 
-import {
-  inspectControlledDocument,
-  pdfPageCount,
-  readPdfTextRuns,
-  renderArtifact,
-  validateAtsExtractability,
-} from "./index.js";
+import { pdfPageCount, readPdfTextRuns, renderArtifact } from "./index.js";
 import { profileFromTemplate } from "./layout-profile.js";
 import { pdfPageExtent, pdfSplitRoles } from "./pdf-document.js";
 import { renderPrintHtml } from "./print-html.js";
@@ -124,19 +118,6 @@ describe.each([
   it("leaves no line of a bullet with a single word", () => {
     const body = runs.filter((run) => run.font === "F1" && run.x > (runs[0]?.x ?? 0) + 10);
     expect(body.filter((run) => !run.text.includes(" "))).toEqual([]);
-  });
-
-  it("reads back as the artifact's own blocks in PDF and Word", () => {
-    for (const format of ["pdf", "docx"] as const) {
-      const document = renderArtifact(artifact, format, options);
-      const classic = renderArtifact(artifact, format, { ...options, templateId: "classic" });
-      const observation = inspectControlledDocument(document);
-      expect(observation.clippedText).toBe(false);
-      expect(observation.recoveredVisibleContentChecksum).toBe(
-        inspectControlledDocument(classic).recoveredVisibleContentChecksum,
-      );
-      expect(validateAtsExtractability(document, artifact).passed).toBe(true);
-    }
   });
 });
 

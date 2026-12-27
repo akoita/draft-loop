@@ -66,14 +66,6 @@ function scenarioInput(
   };
 }
 
-export function modelProfileScenarioInputFromText(
-  references: ModelProfileReferences,
-  authModes: RunProviderAuthModeConfiguration | undefined,
-  values: ModelProfileScenarioTextPair,
-): ModelProfileApiScenarioInput {
-  return scenarioInput(references, authModes, values);
-}
-
 function catalogEntry(
   reference: { readonly id: string; readonly version: number },
   role: "author" | "critic",

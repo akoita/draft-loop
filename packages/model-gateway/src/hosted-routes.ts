@@ -36,11 +36,6 @@ export const openAiGlobalBaseUrl = "https://api.openai.com/v1";
  */
 export type OpenAiEndpoint = "eu" | "global";
 
-/** The critic's OpenAI client on the EU endpoint; retries stay with the adapter. */
-export function createOpenAiEuClient(apiKey: string): OpenAI {
-  return createOpenAiClient(apiKey, "eu");
-}
-
 /** The critic's OpenAI client on the chosen endpoint; retries stay with the adapter. */
 export function createOpenAiClient(apiKey: string, endpoint: OpenAiEndpoint): OpenAI {
   const baseURL = endpoint === "eu" ? openAiEuBaseUrl : openAiGlobalBaseUrl;

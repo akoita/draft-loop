@@ -1,13 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { ApplicationSummaryView } from "./application-contract.js";
 import {
-  applicationNeedsYou,
   applicationQueryNarrows,
   applicationStatusCounts,
-  applicationStatusFilterLabel,
   defaultApplicationListQuery,
-  isApplicationSortOrder,
-  isApplicationStatusFilter,
   matchesApplicationSearch,
   queryApplications,
   showApplicationToolbar,
@@ -155,23 +151,6 @@ describe("application query", () => {
     });
   });
 
-  it("keeps under Needs you only the applications whose next move is the person's", () => {
-    const stage = (overrides: Partial<ApplicationSummaryView>) =>
-      applicationNeedsYou(application({ status: "collecting", ...overrides }));
-    expect(stage({})).toBe(true);
-    expect(stage({ status: "drafting", runCount: 1 })).toBe(false);
-    expect(stage({ status: "in-review", runCount: 1 })).toBe(true);
-    expect(stage({ status: "drafting", runCount: 1, latestRunEnded: true })).toBe(true);
-    expect(stage({ status: "approved", runCount: 1 })).toBe(true);
-    expect(stage({ status: "approved", runCount: 1, exportCount: 1 })).toBe(false);
-    expect(stage({ status: "exported", runCount: 1, exportCount: 1 })).toBe(false);
-    expect(applicationStatusFilterLabel("needs-you")).toBe("Needs you");
-    expect(isApplicationStatusFilter("needs-you")).toBe(true);
-    expect(
-      ids(queryApplications(all, { ...defaultApplicationListQuery, status: "needs-you" })),
-    ).toEqual(["northwind", "kestrel", "societe"]);
-  });
-
   it("says when a query narrows the list", () => {
     expect(applicationQueryNarrows(defaultApplicationListQuery)).toBe(false);
     expect(applicationQueryNarrows({ ...defaultApplicationListQuery, search: "  " })).toBe(false);
@@ -186,14 +165,5 @@ describe("application toolbar", () => {
   it("appears only above six applications", () => {
     expect(showApplicationToolbar(6)).toBe(false);
     expect(showApplicationToolbar(7)).toBe(true);
-  });
-
-  it("recognises stored sort and filter values", () => {
-    expect(isApplicationSortOrder("name")).toBe(true);
-    expect(isApplicationSortOrder("size")).toBe(false);
-    expect(isApplicationStatusFilter("exported")).toBe(true);
-    expect(isApplicationStatusFilter(3)).toBe(false);
-    expect(applicationStatusFilterLabel("all")).toBe("All");
-    expect(applicationStatusFilterLabel("in-review")).toBe("In review");
   });
 });

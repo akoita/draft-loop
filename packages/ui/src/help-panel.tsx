@@ -137,28 +137,4 @@ export function HelpIcon() {
     </svg>
   );
 }
-
-/** The header's Help button (#2830): opens the guide on every screen. */
-export function HelpButton({
-  support,
-  fullGuide,
-}: Pick<HelpDialogProps, "support" | "fullGuide"> = {}) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button
-        type="button"
-        className="button button-toolbar help-button"
-        aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
-      >
-        <HelpIcon />
-        {t`Help`}
-      </button>
-      {open ? (
-        <HelpDialog onClose={() => setOpen(false)} support={support} fullGuide={fullGuide} />
-      ) : null}
-    </>
-  );
-}
 export type { HelpAskReply, HelpSupport, HelpTranscriptTurn } from "./help-ask-model.js";

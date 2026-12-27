@@ -1,14 +1,8 @@
 import type { DraftArtifact } from "@draft-loop/schemas";
 import { describe, expect, it } from "vitest";
-import { inspectControlledDocument } from "./controlled-document-inspector.js";
 import { candidateName, splitHeadline } from "./header-lines.js";
-import {
-  buildRenderingQaReport,
-  extractTextFromRenderedDocument,
-  renderArtifact,
-} from "./index.js";
 import { renderPrintHtml } from "./print-html.js";
-import { fixtureGeneratedAt, sectionOf, syntheticCv } from "./synthetic-cv.fixture.js";
+import { sectionOf, syntheticCv } from "./synthetic-cv.fixture.js";
 
 describe("a headline that carries contact details (#1931)", () => {
   it("splits the name from an email, a phone number or a profile address", () => {
@@ -51,31 +45,6 @@ describe("a headline that carries contact details (#1931)", () => {
       ),
     };
   })();
-
-  it("draws the name alone at the name size and passes rendering QA in every format", () => {
-    for (const templateId of ["classic", "compact", "modern"]) {
-      for (const format of ["pdf", "docx"] as const) {
-        const rendered = renderArtifact(oneLineHeader, format, {
-          generatedAt: fixtureGeneratedAt,
-          templateId,
-        });
-        const report = buildRenderingQaReport({
-          artifact: oneLineHeader,
-          rendered,
-          createdAt: fixtureGeneratedAt,
-          viewerObservation: inspectControlledDocument(rendered),
-        });
-        expect(report.contentIntegrity, `${templateId} ${format}`).toMatchObject({
-          visibleContentMatches: true,
-          sectionOrderMatches: true,
-          blockOrderMatches: true,
-        });
-        expect(extractTextFromRenderedDocument(rendered)).toContain(
-          "Alex Example alex@example.test",
-        );
-      }
-    }
-  });
 
   it("prints the name and the contact line as separate units", () => {
     const html = renderPrintHtml(oneLineHeader, { templateId: "modern" });

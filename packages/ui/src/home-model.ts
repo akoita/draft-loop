@@ -40,15 +40,6 @@ export function applicationView(applicationId: string, name: string): WorkspaceV
   return { kind: "application", applicationId, name };
 }
 
-/** Opening or creating a workspace never resumes the last review: it lands on Home. */
-export function workspaceEntryView(): WorkspaceView {
-  return homeView;
-}
-
-export function isHomeView(view: WorkspaceView): boolean {
-  return view.kind === "home";
-}
-
 // -- Career profile --------------------------------------------------------------------------
 
 /** The latest saved profile version of the workspace, as Home reports it. */
@@ -189,13 +180,6 @@ export async function readHomeProfile(
   } catch {
     return { status: { kind: "unavailable" } };
   }
-}
-
-export async function loadHomeProfileStatus(
-  capabilities: HostProfileCapabilities,
-  workspaceId: string,
-): Promise<HomeProfileStatus> {
-  return (await readHomeProfile(capabilities, workspaceId)).status;
 }
 
 // -- Career evidence -------------------------------------------------------------------------

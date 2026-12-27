@@ -22,7 +22,6 @@ export const jobReadingSentenceClasses = [
   "context",
   "not-a-requirement",
 ] as const;
-export type JobReadingSentenceClass = (typeof jobReadingSentenceClasses)[number];
 
 export const jobReadingSentenceSchema = z.strictObject({
   id: opportunityBriefIdSchema,

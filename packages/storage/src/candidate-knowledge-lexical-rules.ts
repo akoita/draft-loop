@@ -427,17 +427,6 @@ export function expectedLexicalIndex(
   return input === undefined ? undefined : validatedCandidateKnowledgeLexicalIndexIdentity(input);
 }
 
-/** A stored chunk as a query reads it back, with the rank its matcher gave it. */
-export interface LexicalHitRow {
-  readonly chunk_id: unknown;
-  readonly ordinal: unknown;
-  readonly line_start: unknown;
-  readonly line_end: unknown;
-  readonly text: unknown;
-  readonly metadata_json: unknown;
-  readonly bm25_rank: unknown;
-}
-
 /** Shapes a query's result from the inspection and the selected rows, in their order. */
 export function lexicalRetrievalResult(
   request: CandidateKnowledgeLexicalRetrievalRequestInput,

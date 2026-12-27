@@ -293,7 +293,6 @@ export const canonicalCandidateProfileProvenanceReferenceSchema = z.strictObject
 export type CanonicalCandidateProfileProvenanceReference = z.infer<
   typeof canonicalCandidateProfileProvenanceReferenceSchema
 >;
-export type CanonicalCandidateProfileSourceReference = CanonicalCandidateProfileProvenanceReference;
 
 /** Fact provenance may also keep the exact grounded source quote; issue references never do. */
 export const canonicalCandidateProfileFactProvenanceReferenceSchema =
@@ -399,9 +398,6 @@ export const canonicalCandidateProfileExtractionIdentitySchema = z.strictObject(
   sensitivity: canonicalCandidateProfileSensitivityIdentitySchema.optional(),
   evidenceKinds: canonicalCandidateProfileEvidenceKindsSchema.optional(),
 });
-export type CanonicalCandidateProfileExtractionIdentity = z.infer<
-  typeof canonicalCandidateProfileExtractionIdentitySchema
->;
 
 const canonicalCandidateProfileVersionSchema = z
   .number()

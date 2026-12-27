@@ -4,7 +4,6 @@ import {
   normalizeApplicationFolderName,
 } from "@draft-loop/domain/application-folder";
 import { z } from "zod";
-import { strictTimestampSchema } from "./schema-primitives.js";
 
 export const applicationFolderIdSchema = z
   .string()
@@ -17,17 +16,6 @@ export const applicationFolderNameSchema = z
   .min(1)
   .max(applicationFolderNameMaxLength)
   .transform((name) => normalizeApplicationFolderName(name));
-
-/** One named section of a workspace's applications (#2280). It holds no candidate material. */
-export const applicationFolderSchema = z
-  .object({
-    id: applicationFolderIdSchema,
-    name: z.string().min(1).max(applicationFolderNameMaxLength),
-    createdAt: strictTimestampSchema,
-    updatedAt: strictTimestampSchema,
-  })
-  .strict();
-export type ApplicationFolder = z.infer<typeof applicationFolderSchema>;
 
 /** Where an application sits: a folder's id, or `null` for "No folder". */
 export const applicationFolderPlacementSchema = applicationFolderIdSchema.nullable();

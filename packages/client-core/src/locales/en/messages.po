@@ -2118,7 +2118,6 @@ msgstr "Application: {applicationName}"
 
 #: apps/mobile/src/applications-screen.tsx
 #: packages/ui/src/app-menu.tsx
-#: packages/ui/src/career-flow.tsx
 #: packages/ui/src/home.tsx
 #: packages/ui/src/page-navigation.ts
 msgid "Applications"
@@ -2716,7 +2715,6 @@ msgstr "Career"
 
 #: packages/ui/src/app-menu.tsx
 #: packages/ui/src/career-evidence.ts
-#: packages/ui/src/career-flow.tsx
 #: packages/ui/src/career-pages.tsx
 #: packages/ui/src/home.tsx
 #: packages/ui/src/knowledge.tsx
@@ -2737,17 +2735,12 @@ msgstr "Career evidence intake is unavailable"
 msgid "Career evidence:"
 msgstr "Career evidence:"
 
-#: packages/ui/src/career-flow.tsx
-msgid "Career flow"
-msgstr "Career flow"
-
 #: apps/web/src/career-interview.tsx
 #: packages/ui/src/career-interview-panel.tsx
 msgid "Career interview"
 msgstr "Career interview"
 
 #: packages/ui/src/app-menu.tsx
-#: packages/ui/src/career-flow.tsx
 #: packages/ui/src/career-pages.tsx
 #: packages/ui/src/career-signposts.tsx
 #: packages/ui/src/home.tsx
@@ -5101,7 +5094,6 @@ msgstr "Generate a profile from your career evidence. You review it once before 
 
 #: packages/ui/src/home-model.ts
 #: packages/ui/src/profile-status-view.tsx
-#: packages/ui/src/profile-status.ts
 msgid "Generate profile"
 msgstr "Generate profile"
 
@@ -5322,10 +5314,6 @@ msgstr "Guide me step by step"
 #: apps/web/src/application-material.tsx
 msgid "Guide this draft (optional)"
 msgstr "Guide this draft (optional)"
-
-#: packages/ui/src/display-preference.tsx
-msgid "Guided"
-msgstr "Guided"
 
 #: packages/ui/src/project-card-facts.tsx
 msgid "Has automated tests"
@@ -9780,10 +9768,6 @@ msgstr "Review facts"
 msgid "Review in progress · nothing to do yet"
 msgstr "Review in progress · nothing to do yet"
 
-#: packages/ui/src/profile-status.ts
-msgid "Review issues"
-msgstr "Review issues"
-
 #: packages/ui/src/next-step.ts
 msgid "review not started"
 msgstr "review not started"
@@ -9806,7 +9790,6 @@ msgid "Review now"
 msgstr "Review now"
 
 #: packages/ui/src/home-model.ts
-#: packages/ui/src/profile-status.ts
 msgid "Review profile"
 msgstr "Review profile"
 
@@ -13515,7 +13498,6 @@ msgstr "Update in Career profile"
 
 #: packages/ui/src/profile-freshness.ts
 #: packages/ui/src/profile-status-view.tsx
-#: packages/ui/src/profile-status.ts
 msgid "Update profile"
 msgstr "Update profile"
 

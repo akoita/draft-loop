@@ -1,6 +1,5 @@
 import { canonicalCandidateProfileFactCategories } from "@draft-loop/domain";
 import {
-  type FactSuggestion,
   factSuggestionDeciderRoles,
   factSuggestionDedupeKey,
   factSuggestionDedupeKeyPattern,
@@ -165,10 +164,3 @@ export const factSuggestionSchema = z
       });
     }
   });
-
-export type FactSuggestionRecord = z.infer<typeof factSuggestionSchema>;
-
-/** Compile-time check that the schema and the domain model describe the same shape. */
-export const factSuggestionSchemaMatchesDomain: (record: FactSuggestionRecord) => FactSuggestion = (
-  record,
-) => record;

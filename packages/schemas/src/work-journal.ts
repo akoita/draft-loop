@@ -24,7 +24,6 @@ export const workJournalCategories = [
   "design",
   "other",
 ] as const;
-export type WorkJournalCategory = (typeof workJournalCategories)[number];
 
 export const workJournalCandidateRoles = [
   "designed",
@@ -45,7 +44,6 @@ export const workJournalLinkKinds = [
   /** A project card's live site or demo (#2894). */
   "website",
 ] as const;
-export type WorkJournalLinkKind = (typeof workJournalLinkKinds)[number];
 
 /**
  * What the work came to (#3450). `shipped` is merged or released work, and a note without an
@@ -63,7 +61,6 @@ export const workJournalOutcomes = [
 export type WorkJournalOutcome = (typeof workJournalOutcomes)[number];
 
 export const workJournalProjectVisibilities = ["public", "private", "unknown"] as const;
-export type WorkJournalProjectVisibility = (typeof workJournalProjectVisibilities)[number];
 
 export const workJournalNoteStatuses = ["pending", "approved", "merged", "discarded"] as const;
 export type WorkJournalNoteStatus = (typeof workJournalNoteStatuses)[number];
@@ -240,7 +237,6 @@ export const workJournalApprovalSchema = z
     approved_at: z.iso.datetime({ offset: true }),
   })
   .strict();
-export type WorkJournalApproval = z.infer<typeof workJournalApprovalSchema>;
 
 /** An agent token's id, as the API issues it: never its secret. */
 export const workJournalAgentTokenIdSchema = z.string().regex(/^dlat_[A-Za-z0-9_-]{8,64}$/u);

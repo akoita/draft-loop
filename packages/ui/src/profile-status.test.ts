@@ -5,11 +5,7 @@ import type {
 } from "./bridge.js";
 import type { ProfileFreshnessResult } from "./profile-freshness-contract.js";
 import { projectCanonicalCandidateProfileOutcome } from "./profile-outcome.js";
-import {
-  profileApprovalText,
-  profilePrimaryActionLabel,
-  projectProfileStatus,
-} from "./profile-status.js";
+import { profileApprovalText, projectProfileStatus } from "./profile-status.js";
 
 const at = "2026-09-01T10:00:00.000Z";
 const reference = {
@@ -92,20 +88,6 @@ function freshness(state: ProfileFreshnessResult["state"]): ProfileFreshnessResu
 }
 
 describe("career profile status", () => {
-  it("offers Generate profile when there is no profile yet", () => {
-    const status = statusOf(null);
-    expect(status).toMatchObject({ kind: "none", issueCount: 0, primaryAction: "generate" });
-    expect(status.label).toBe("No profile yet");
-    expect(profilePrimaryActionLabel(status)).toBe("Generate profile");
-
-    const unloaded = projectProfileStatus({
-      outcome: projectCanonicalCandidateProfileOutcome(null, "", null),
-      draftIssues: [],
-      version: null,
-    });
-    expect(unloaded.kind).toBe("none");
-  });
-
   it("treats a failed or empty generation as no usable profile", () => {
     const failed = statusOf({
       ...record("draft", [{ ...issue("failure", "open"), code: "omission", severity: "error" }]),
@@ -116,44 +98,6 @@ describe("career profile status", () => {
 
     const empty = statusOf(record("draft", [], 0));
     expect(empty).toMatchObject({ kind: "none", primaryAction: "generate" });
-  });
-
-  it("counts open issues on a draft and offers Review issues", () => {
-    const status = statusOf(
-      record("draft", [issue("a", "open"), issue("b", "open"), issue("c", "resolved")]),
-    );
-    expect(status).toMatchObject({ kind: "needs-review", issueCount: 2, primaryAction: "review" });
-    expect(status.label).toBe("Needs review: 2 issues");
-    expect(profilePrimaryActionLabel(status)).toBe("Review issues");
-
-    const one = statusOf(record("draft", [issue("a", "open")]));
-    expect(one.label).toBe("Needs review: 1 issue");
-  });
-
-  it("asks for a review of a draft with no open issues", () => {
-    const status = statusOf(record("draft", [issue("a", "acknowledged")]));
-    expect(status).toMatchObject({ kind: "needs-review", issueCount: 0, primaryAction: "review" });
-    expect(profilePrimaryActionLabel(status)).toBe("Review profile");
-  });
-
-  it("reports a reviewed profile as ready unless the evidence changed", () => {
-    for (const answer of [undefined, freshness("up-to-date"), freshness("unavailable")]) {
-      const status = statusOf(record("reviewed"), answer);
-      expect(status).toMatchObject({ kind: "ready", issueCount: 0, primaryAction: null });
-      expect(status.label).toBe("Ready");
-      expect(status.detail).toBe("Reviewed version 3 is used for new applications.");
-      expect(profilePrimaryActionLabel(status)).toBeNull();
-    }
-  });
-
-  it("reports out of date with the changed source counts and offers Update profile", () => {
-    const status = statusOf(record("reviewed"), freshness("update-available"));
-    expect(status).toMatchObject({ kind: "out-of-date", primaryAction: "update" });
-    expect(status.label).toBe("Out of date with your evidence");
-    expect(status.detail).toBe(
-      "Your career evidence changed since this profile was reviewed: 2 new, 1 updated source.",
-    );
-    expect(profilePrimaryActionLabel(status)).toBe("Update profile");
   });
 
   it("keeps primary status text free of internal jargon", () => {

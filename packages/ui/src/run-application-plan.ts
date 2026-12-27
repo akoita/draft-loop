@@ -155,68 +155,6 @@ export function normalizeRunApplicationPlan(value: unknown): RunApplicationPlanV
   return { themes, summaryAngle, coreAreas, cuts, review, reviewPoints };
 }
 
-/** What the application layer records of a run's plan, as the host reads it. */
-export interface RecordedApplicationPlan {
-  readonly plan: {
-    readonly themes: readonly {
-      readonly title: string;
-      readonly rationale: string;
-      readonly requirementIds: readonly string[];
-      readonly evidenceChunkIds: readonly string[];
-      readonly gap: boolean;
-    }[];
-    readonly leads: {
-      readonly summaryAngle: string;
-      readonly coreAreas: readonly { readonly text: string }[];
-    };
-    readonly cuts: readonly ApplicationPlanCutView[];
-  };
-  readonly review: {
-    readonly verdict: "accept" | "revise";
-    readonly points: readonly { readonly text: string }[];
-  } | null;
-  readonly revised: boolean;
-}
-
-/** The ids of the requirements a recorded plan answers, so the host can resolve their text. */
-export function applicationPlanRequirementIds(plan: RecordedApplicationPlan): readonly string[] {
-  return [...new Set(plan.plan.themes.flatMap(({ requirementIds }) => requirementIds))];
-}
-
-/** The view the host sends: requirement ids resolved to text (the id when unknown). */
-export function runApplicationPlanView(
-  recorded: RecordedApplicationPlan,
-  requirementTexts: ReadonlyMap<string, string>,
-): RunApplicationPlanView | undefined {
-  const { plan, review } = recorded;
-  return normalizeRunApplicationPlan({
-    themes: plan.themes.map((theme) => ({
-      title: theme.title,
-      rationale: theme.rationale,
-      requirements: [
-        ...new Set(
-          theme.requirementIds.map((id) => (requirementTexts.get(id) ?? id).slice(0, maximumText)),
-        ),
-      ].slice(0, maximumItems),
-      proofCount: theme.evidenceChunkIds.length,
-      gap: theme.gap,
-    })),
-    summaryAngle: plan.leads.summaryAngle,
-    coreAreas: plan.leads.coreAreas.map(({ text: item }) => item),
-    cuts: plan.cuts.map(({ action, target, reason }) => ({ action, target, reason })),
-    review: review === null ? "pending" : review.verdict === "accept" ? "accepted" : "revised",
-    reviewPoints: review?.verdict === "revise" ? review.points.map(({ text: item }) => item) : [],
-  });
-}
-
-/** The review state with the run's application plan, when it made one. */
-export function withRunApplicationPlan<State extends object>(
-  state: State,
-  applicationPlan: RunApplicationPlanView | null,
-): State {
-  return applicationPlan === null ? state : { ...state, applicationPlan };
-}
-
 /** What Run details shows: the supported themes, the lead, the cuts, and the gaps. */
 export interface RunApplicationPlanDisplay {
   readonly themes: readonly ApplicationPlanThemeView[];

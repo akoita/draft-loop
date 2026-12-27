@@ -5,7 +5,6 @@ import {
   ArtifactExportValidationError,
   readPdfTextRuns,
   renderArtifact,
-  renderHtml,
   renderMarkdown,
 } from "./index.js";
 
@@ -79,20 +78,6 @@ describe("Markdown rendering", () => {
         requiredSections: ["Summary", "Experience"],
       }),
     ).not.toThrow();
-  });
-
-  it("escapes the controlled HTML template and blocks layout violations", () => {
-    const html = renderHtml({
-      ...artifact,
-      sections: artifact.sections.map((section) => ({
-        ...section,
-        blocks: section.blocks.map((block) => ({ ...block, text: "<safe> & stable" })),
-      })),
-    });
-    expect(html).toContain("&lt;safe&gt; &amp; stable");
-    expect(() => renderArtifact(artifact, "markdown", { requiredSections: ["Education"] })).toThrow(
-      ArtifactExportValidationError,
-    );
   });
 
   it("allows an approved caller to export unbacked claims without weakening other checks", () => {

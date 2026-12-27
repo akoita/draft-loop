@@ -17,7 +17,6 @@ export type {
   ContentScreenerIdentity,
   ContentScreeningResult,
   ContentScreeningSignal,
-  ContentScreeningVerdict,
 } from "@draft-loop/schemas/content-screening";
 
 /** What the text is, so a screener can tune its rules. */

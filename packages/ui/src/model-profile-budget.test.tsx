@@ -1,15 +1,10 @@
-import { estimateModelProfileApiScenario } from "@draft-loop/application/model-profile-budget";
 import type {
   ModelProfileReferences,
   RunProviderAuthModeConfiguration,
 } from "@draft-loop/application/model-profile-selection";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import {
-  ModelProfileBudget,
-  type ModelProfileScenarioTextPair,
-  modelProfileScenarioInputFromText,
-} from "./model-profile-budget.js";
+import { ModelProfileBudget } from "./model-profile-budget.js";
 
 const standard: ModelProfileReferences = {
   author: { id: "standard-anthropic-author", version: 2 },
@@ -130,17 +125,5 @@ describe("desktop model profile API budget scenario", () => {
     expect(unknownHtml).toContain("configured authentication route is not known");
     expect(unknownHtml).toContain("Public rates remain reference information only");
     expect(unknownHtml).not.toContain("Combined scenario estimate");
-  });
-
-  it("keeps empty text invalid instead of coercing it to a zero-token scenario", () => {
-    const values: ModelProfileScenarioTextPair = {
-      author: { inputTokens: "", outputTokens: "1000", calls: "2" },
-      critic: { inputTokens: "10000", outputTokens: "1000", calls: "1" },
-    };
-    expect(
-      estimateModelProfileApiScenario(
-        modelProfileScenarioInputFromText(standard, apiKeyModes, values),
-      ),
-    ).toEqual({ status: "unavailable", reason: "invalid-scenario" });
   });
 });

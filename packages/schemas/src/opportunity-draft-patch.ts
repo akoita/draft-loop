@@ -39,5 +39,3 @@ export const opportunityDraftPatchSchema = z
   .refine((patch) => patch.employer === undefined || patch.candidateEmployer === undefined, {
     message: "enter the employer or edit it, not both",
   });
-
-export type OpportunityDraftPatchInput = z.infer<typeof opportunityDraftPatchSchema>;

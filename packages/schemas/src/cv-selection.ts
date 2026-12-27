@@ -100,32 +100,3 @@ export const cvSelectionSchema = z
     });
   });
 export type CvSelection = z.infer<typeof cvSelectionSchema>;
-
-export interface CvSelectionContext {
-  readonly entryIds: ReadonlySet<string>;
-  readonly requirementIds: ReadonlySet<string>;
-}
-
-/**
- * Names in the selection that the run does not know: entries outside the ledger version it read,
- * and requirements outside the run's brief. Empty when the selection fits the run.
- */
-export function cvSelectionUnknownIds(
-  selection: CvSelection,
-  context: CvSelectionContext,
-): readonly string[] {
-  const unknown = new Set<string>();
-  for (const item of selection.items) {
-    if (!context.entryIds.has(item.entryId)) unknown.add(item.entryId);
-    for (const { requirementId } of item.answers) {
-      if (!context.requirementIds.has(requirementId)) unknown.add(requirementId);
-    }
-  }
-  for (const id of selection.unansweredRequirementIds) {
-    if (!context.requirementIds.has(id)) unknown.add(id);
-  }
-  for (const id of selection.uncheckedEntryIds ?? []) {
-    if (!context.entryIds.has(id)) unknown.add(id);
-  }
-  return [...unknown];
-}

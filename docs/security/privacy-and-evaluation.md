@@ -261,37 +261,20 @@ Provider failures keep only generic safe explanations. Evidence excerpts and
 user-visible rationale are product data under the retention and provider rules
 above.
 
-## Evaluation harness
+## Evaluation
 
-`packages/evaluations` scores three variants with the same deterministic
-readiness rubric: `first-draft`, `revised-draft` after the author–critic loop,
-and `manual-baseline`. It reports each dimension, readiness status, user-effort
-deltas and revised-versus-baseline comparisons. The CI gate is first to
-revised: a revised draft must not regress any dimension beyond the configured
-tolerance. The manual baseline is a reference, not automatic truth.
+| Check | What it compares |
+| --- | --- |
+| `pnpm eval:scores`, in the CI gate | The recorded scores of the current prompts against the last accepted ones |
+| `pnpm eval:case-pack` | One run's drafts against a pack of facts a person expects |
+| `pnpm cv:test` | Nothing by itself: it writes a CV on your own files, to compare by hand ([guide](../evaluation/cv-test.md)) |
 
-A consented real-application outcome needs a private v1 comparison gate,
-declared after consent and no later than the first draft:
-
-- **Private record:** recall, coverage and revised-effort thresholds, plus
-  factual-invariant, section-preservation, chronology and recall measurements.
-- **Zero tolerance:** factual-invariant violations and unsupported claims added
-  by a model.
-- **Sanitized report:** the overall gate status and `pass`, `fail` or
-  `indeterminate` per named dimension. It copies no timestamps, thresholds,
-  measurements, identifiers, content or paths.
-- **Allowed aggregates:** approval and export completion, round count, provider
-  cost, user confidence, misleading-evidence and prompt-injection
-  observations, critical-requirement coverage and unsupported-claim counts.
-
-A synthetic fixture or incomplete outcome is indeterminate evidence. The
-provider-free [synthetic scenario preflight](../evaluation/synthetic-scenario-preflight.md)
-cannot replace the [consented outcome pilot protocol](../evaluation/pilot-protocol.md).
+A result on synthetic data is not evidence about real applications. A real
+case needs the candidate's consent, and its files, drafts and scores stay
+outside the repository and CI.
 
 Fixtures must be synthetic: no real candidate documents, provider responses,
-credentials, employer secrets or hidden reasoning. A quality regression raises
-`EvaluationRegressionError`, so it fails tests deterministically. Scores are
-signals, not fact verification. Source references, deterministic validation,
+credentials, employer secrets or hidden reasoning. Scores are signals, not fact verification. Source references, deterministic validation,
 explicit disagreements and human approval remain required.
 
 ## Approval boundary

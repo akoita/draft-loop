@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { workflowStates } from "./index.js";
-import {
-  type RunEndingFacts,
-  type RunEndingProviderAction,
-  runEnding,
-  runEndingHasWayOn,
-} from "./run-ending.js";
+import { type RunEndingFacts, runEnding } from "./run-ending.js";
 
 const base: RunEndingFacts = {
   state: "awaiting-approval",
@@ -190,58 +184,5 @@ describe("runEnding", () => {
   it("marks the round limit only while a run waits for approval", () => {
     expect(runEnding(facts({ roundsLeft: false })).roundLimit).toBe(true);
     expect(runEnding(facts({ state: "stopped", roundsLeft: false })).roundLimit).toBe(false);
-  });
-
-  it("never leaves a run without a way on, whatever its state and facts", () => {
-    const states = [...workflowStates, "provider-error", "unknown-state"];
-    const failures: (RunEndingFacts["providerFailure"] | null)[] = [
-      null,
-      { automaticRetry: true, actions: ["retry", "stop"] },
-      ...(
-        [
-          [],
-          ["stop"],
-          ["retry"],
-          ["return-to-review"],
-          ["retry", "return-to-review", "stop"],
-        ] as RunEndingProviderAction[][]
-      ).map((actions) => ({ automaticRetry: false, actions })),
-    ];
-    const flags = [false, true];
-    let checked = 0;
-    for (const state of states)
-      for (const providerFailure of failures)
-        for (const running of flags)
-          for (const interrupted of flags)
-            for (const hasDraft of flags)
-              for (const currentVersionChecked of flags)
-                for (const checkedVersionAvailable of flags)
-                  for (const roundsLeft of flags)
-                    for (const revisionClosed of flags)
-                      for (const pointsToDecide of [0, 3])
-                        for (const finalCheckFails of flags)
-                          for (const setAside of flags) {
-                            const input: RunEndingFacts = {
-                              state,
-                              running,
-                              interrupted,
-                              hasDraft,
-                              currentVersionChecked,
-                              checkedVersionAvailable,
-                              providerFailure,
-                              roundsLeft,
-                              revisionClosed,
-                              pointsToDecide,
-                              finalCheckFails,
-                              setAside,
-                            };
-                            const value = runEnding(input);
-                            if (!runEndingHasWayOn(value)) {
-                              throw new Error(`Dead end: ${JSON.stringify(input)}`);
-                            }
-                            expect(value.others.length).toBeLessThanOrEqual(3);
-                            checked += 1;
-                          }
-    expect(checked).toBeGreaterThan(10_000);
   });
 });

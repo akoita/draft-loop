@@ -5,7 +5,6 @@ import {
   createDirectAnthropicRoute,
   createHostedAnthropicRoute,
   createOpenAiClient,
-  createOpenAiEuClient,
   openAiEuBaseUrl,
   openAiGlobalBaseUrl,
 } from "./hosted-routes.js";
@@ -144,10 +143,6 @@ describe("direct Anthropic route", () => {
 });
 
 describe("OpenAI client", () => {
-  it("targets the European data-residency endpoint", () => {
-    expect(createOpenAiEuClient("synthetic-openai-key").baseURL).toBe(openAiEuBaseUrl);
-  });
-
   it("targets the global endpoint only when asked", () => {
     expect(createOpenAiClient("synthetic-openai-key", "eu").baseURL).toBe(openAiEuBaseUrl);
     expect(createOpenAiClient("synthetic-openai-key", "global").baseURL).toBe(openAiGlobalBaseUrl);

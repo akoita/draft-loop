@@ -175,9 +175,6 @@ export interface CreateKnowledgeSelectionSnapshotCommand {
   readonly selections: readonly CreateKnowledgeSelectionSnapshotSelection[];
   readonly combinationApproved?: boolean;
 }
-
-export type CreateCandidateKnowledgeSelectionSnapshotCommand =
-  CreateKnowledgeSelectionSnapshotCommand;
 export type KnowledgeSelectionSnapshot = CandidateKnowledgeSelectionSnapshot;
 
 /** Rebuild the exact, replaceable lexical projection for each selected CKB. */

@@ -35,9 +35,6 @@ export const maximumInterviewTopicCharacters = 200;
 export const maximumInterviewNotesCharacters = 1_000;
 export const maximumInterviewNeverSay = 10;
 
-export type InterviewStage = (typeof interviewStages)[number];
-export type InterviewGuideDepth = (typeof interviewGuideDepths)[number];
-
 export const interviewDetailsSchema = z
   .strictObject({
     stage: z.enum(interviewStages),
@@ -84,18 +81,3 @@ export const interviewDetailsSchema = z
   .meta({ id: "InterviewDetails" });
 
 export type InterviewDetails = z.infer<typeof interviewDetailsSchema>;
-
-/**
- * The depth a guide is suggested at: essential for a screen or an interview of 30 minutes or
- * less, extensive for a combined or final round or an hour or more. The candidate can switch.
- */
-export function suggestedInterviewGuideDepth(
-  details: Pick<InterviewDetails, "stage" | "length_minutes">,
-): InterviewGuideDepth {
-  if (details.stage === "combined" || details.stage === "final") return "extensive";
-  if (details.length_minutes !== undefined) {
-    if (details.length_minutes <= 30) return "essential";
-    if (details.length_minutes >= 60) return "extensive";
-  }
-  return details.stage === "screen" ? "essential" : "extensive";
-}

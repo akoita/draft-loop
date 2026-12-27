@@ -51,15 +51,6 @@ export function careerInterviewSourceHeading(
   return `${phrases.evidence.title} ${session.id} ${phrases.evidence.topic.toLowerCase()} ${topicIndex + 1}`;
 }
 
-/** How a marked candidate turn reads in the transcript evidence. */
-export const careerInterviewMarkLabels = {
-  skipped: careerInterviewPhrases("en").evidence.skipped,
-  unknown: careerInterviewPhrases("en").evidence.unknown,
-} as const satisfies Record<
-  NonNullable<CareerInterviewSessionTopic["turns"][number]["mark"]>,
-  string
->;
-
 export function renderCareerInterviewMarkdown(
   session: Pick<CareerInterviewSession, "id">,
   topicIndex: number,

@@ -72,33 +72,6 @@ export async function readSensitiveKnowledgeConsent(
   }
 }
 
-/** Write the consent atomically in an existing workspace. */
-export async function setSensitiveKnowledgeConsent(
-  rootInput: string,
-  allowSensitive: boolean,
-  now: () => string = () => new Date().toISOString(),
-): Promise<SensitiveKnowledgeConsent> {
-  if (typeof allowSensitive !== "boolean") {
-    throw new CliUserError("Sensitive-knowledge consent must be explicitly allowed or denied.");
-  }
-  const settings = workspaceSettings();
-  if ((await settings.read(rootInput, "workspace.json").catch(() => undefined)) === undefined) {
-    throw new CliUserError(`No Redakloop workspace found at ${rootInput}.`);
-  }
-  const consent: SensitiveKnowledgeConsent = { allowSensitive, updatedAt: now() };
-  parseConsent(JSON.stringify({ schemaVersion: 1, ...consent }));
-  try {
-    await settings.write(
-      rootInput,
-      sensitiveKnowledgeConsentFilename,
-      `${JSON.stringify({ schemaVersion: 1, ...consent }, null, 2)}\n`,
-    );
-  } catch {
-    throw new CliUserError("The sensitive-knowledge consent could not be saved.");
-  }
-  return consent;
-}
-
 /** The tiers to withhold for a workspace; throws before any send when the consent is invalid. */
 export async function excludedSensitivityTiersForWorkspace(
   rootInput: string,

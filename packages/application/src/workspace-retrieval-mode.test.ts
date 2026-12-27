@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import { CliUserError } from "./cli-user-error.js";
 import {
   defaultRetrievalMode,
-  parseRetrievalMode,
   readWorkspaceRetrievalMode,
   retrievalModeInvalidMessage,
   writeWorkspaceRetrievalMode,
@@ -103,12 +102,5 @@ describe("workspace retrieval mode", () => {
     const root = await workspace();
     await mkdir(modePath(root));
     await expect(readWorkspaceRetrievalMode(root)).rejects.toThrow(retrievalModeInvalidMessage);
-  });
-
-  it("parses only the three modes", () => {
-    expect(parseRetrievalMode("lexical")).toBe("lexical");
-    expect(parseRetrievalMode("semantic")).toBe("semantic");
-    expect(parseRetrievalMode("hybrid")).toBe("hybrid");
-    expect(() => parseRetrievalMode("dense")).toThrow(CliUserError);
   });
 });
