@@ -4,6 +4,7 @@ import type { BilledUsage, JsonObject, ModelRequest } from "@draft-loop/provider
 import type { DraftArtifact } from "@draft-loop/schemas";
 
 import { createAuthorEvidenceAliases } from "../author-evidence-aliases.js";
+import { measurePrintSize } from "../author-page-fit.js";
 import { guardCallCost } from "../call-cost-guard.js";
 import { coverageJudgementInstructions } from "../critic-adjudication.js";
 import {
@@ -169,6 +170,7 @@ export function recruiterReviewCall(input: RecruiterReviewInput) {
       ? "coverageJudgements is empty."
       : `${coverageJudgementInstructions} The blocks are the CV's lines: cite their ids.`;
   const model = context.modelConfiguration.critic;
+  const print = measurePrintSize(artifact, context.writingPolicy?.preferences?.pageTarget);
   const earlier =
     input.earlierReviews === undefined ? undefined : reviewMemory(input.earlierReviews, lines);
   const call: ModelRequest<JsonObject> = {
@@ -193,6 +195,11 @@ export function recruiterReviewCall(input: RecruiterReviewInput) {
       ),
       ...toJson({
         printedPages: input.pages,
+        print: {
+          textPoints: print.bodyPt,
+          jobsCutByAPageBreak: print.splitJobs,
+          linesTooMany: print.linesToTake,
+        },
         lines: lines.map(({ id, section, type, text }) => ({
           id,
           section,

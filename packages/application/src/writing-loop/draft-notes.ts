@@ -4,7 +4,7 @@ import type { DraftArtifact } from "@draft-loop/schemas";
 import { validateDraftArtifact } from "@draft-loop/validation";
 
 import { restoreMissingContact } from "../author-contact-restore.js";
-import { measurePageFit, measurePrintSize } from "../author-page-fit.js";
+import { measurePageFit, measurePrintSize, wantedBodyPt } from "../author-page-fit.js";
 import { missingRoleFindings } from "../author-role-presence.js";
 import type { RoleFrame } from "../role-frame.js";
 import type { CvDraft } from "./line-format.js";
@@ -42,15 +42,15 @@ export interface DraftNotesInput {
   readonly nameOf: (artifactId: string) => string | undefined;
 }
 
-/** What to take out so the CV prints at a size that reads with ease; nothing when it does. */
+/** What to take out so the CV reads with ease on paper; nothing when it does. */
 export function printSizeNote(
   artifact: DraftArtifact,
   pageTarget: Parameters<typeof measurePrintSize>[1],
 ): string | undefined {
-  const { bodyPt, linesToTake } = measurePrintSize(artifact, pageTarget);
-  return linesToTake === 0
-    ? undefined
-    : `The CV fits its pages only at ${bodyPt} points, too small to read with ease: take out or shorten about ${linesToTake} printed lines, starting with what proves least for this job. Keep the best proof of each thing the job turns on.`;
+  const { bodyPt, linesToTake, splitJobs } = measurePrintSize(artifact, pageTarget);
+  if (linesToTake === 0) return undefined;
+  const split = splitJobs === 0 ? "" : ", and a page break cuts a job in two";
+  return `The CV fits its pages only at ${bodyPt} points${split}: a reader in a hurry skips it. Take out or shorten about ${linesToTake} printed lines, so that it prints at ${wantedBodyPt} points: first what is said twice, second-rank details and long lists, then what proves least for this job. Keep the best proof of each thing the job turns on.`;
 }
 
 /** The contact details the profile states and the CV's header does not show. */

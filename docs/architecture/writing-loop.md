@@ -43,8 +43,9 @@ flowchart TD
 4. **Code notes what is wrong with the whole CV** (`draft-notes.ts`): the printed
    page count, a missing job or section, missing contact details, more than four
    bullets in a row, small print, and the [quality warnings](drafting-and-review.md#deterministic-quality-warnings).
-   Small print means the CV fits its pages only under 9.5 points. The note says how
-   many lines to take out, and is given at most twice, since each turn costs.
+   Small print means the CV fits its pages only under 9.5 points, or a page break
+   cuts a job in two. The note says how many lines to take out to print at 10 points,
+   and is given at most twice a round, since each turn costs.
 5. **The writer gets the refused lines, the reasons and the notes**, then answers
    with new edits.
 
@@ -82,6 +83,9 @@ Two calls to the critic's model read each finished draft:
 
 The first reading has no evidence, so it cannot credit the CV with a fact the
 pages do not say. If it fails, the review goes on without it.
+
+The review also gets the text size, the jobs a page break cuts and the lines too
+many, so it can ask for a shorter CV.
 
 The review first names three to five needs the job turns on, and the best proof of
 each in the evidence. This makes it compare the CV with what the candidate could
