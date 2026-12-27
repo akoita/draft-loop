@@ -33,7 +33,8 @@ flowchart LR
   host["Host: web, desktop client"] -->|locale| provider
 ```
 
-The `pseudo` locale accents every message. A development web build shows it
+The `pseudo` locale accents every English message when it is asked for, so it
+has no catalog. A development web build shows it
 with `?locale=pseudo`, so an untranslated string stands out.
 
 ## Why Lingui

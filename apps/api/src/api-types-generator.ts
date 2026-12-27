@@ -1,10 +1,8 @@
-import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
-/** The API's committed OpenAPI document, the contract the web screen is typed by (ADR 0011, D10). */
-export const openApiDocumentPath = fileURLToPath(
-  new URL("../../api/openapi.json", import.meta.url),
-);
+import { generateOpenApiDocument } from "./openapi-document.js";
+
+/** The clients' types: the committed record of the API's contract (ADR 0011, D10). */
 export const apiTypesPath = fileURLToPath(
   new URL("../../../packages/client-core/src/api-types.generated.ts", import.meta.url),
 );
@@ -160,7 +158,7 @@ function operationType(operation: Operation, refs: Set<string>): string {
 
 /** Generates `api-types.generated.ts` from the API's OpenAPI document. */
 export async function generateApiTypes(): Promise<string> {
-  const document = JSON.parse(await readFile(openApiDocumentPath, "utf8")) as OpenApiDocument;
+  const document = JSON.parse(await generateOpenApiDocument()) as OpenApiDocument;
   // Every refusal has the one error shape, which the operations' success types never name.
   const refs = new Set<string>(["ApiError"]);
   const operations: string[] = [];
@@ -184,7 +182,7 @@ export async function generateApiTypes(): Promise<string> {
   }
   schemas.sort();
   return [
-    "// Generated from apps/api/openapi.json by `pnpm --filter @draft-loop/web api-types`. Do not edit.",
+    "// Generated from the API's route schemas by `pnpm --filter @draft-loop/api api-types`. Do not edit.",
     "",
     "export interface ApiSchemas {",
     ...schemas,

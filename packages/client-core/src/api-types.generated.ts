@@ -1,4 +1,4 @@
-// Generated from apps/api/openapi.json by `pnpm --filter @draft-loop/web api-types`. Do not edit.
+// Generated from the API's route schemas by `pnpm --filter @draft-loop/api api-types`. Do not edit.
 
 export interface ApiSchemas {
   "AccomplishmentLedgerView": {

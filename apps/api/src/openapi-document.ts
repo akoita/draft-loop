@@ -28,9 +28,6 @@ import type { PaymentEventsPort } from "./payment-checkout.js";
 import type { TenantErasure } from "./record-erasure-routes.js";
 import { readSupportSettings } from "./support-config.js";
 
-/** The committed OpenAPI document, which the drift test keeps equal to the generated one. */
-export const openApiDocumentPath = new URL("../openapi.json", import.meta.url);
-
 /**
  * Generates the OpenAPI document of every route. Routes are registered but never called, so the
  * tenant's application and record access are stand-ins.

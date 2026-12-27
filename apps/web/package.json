@@ -12,8 +12,7 @@
   "scripts": {
     "build": "vite build --configLoader runner && node scripts/precompress.mjs dist",
     "dev": "vite --configLoader runner",
-    "typecheck": "tsc -p tsconfig.json",
-    "api-types": "tsx src/write-api-types.ts"
+    "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "@draft-loop/client-core": "workspace:*",
@@ -27,7 +26,6 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "6.3.1",
-    "tsx": "4.23.15",
     "vite": "8.4.2"
   }
 }

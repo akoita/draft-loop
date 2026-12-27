@@ -11,8 +11,7 @@ both reach a capability only through a route.
 flowchart LR
   schema["packages/schemas<br/>Zod contract"] --> service["packages/application<br/>ApplicationService method"]
   service --> route["apps/api/src/FEATURE-routes.ts<br/>Fastify route"]
-  route --> openapi["apps/api/openapi.json"]
-  openapi --> web["packages/client-core api-types.generated.ts"]
+  route --> web["packages/client-core api-types.generated.ts"]
   route --> mcp["apps/mcp tool (optional)"]
 ```
 
@@ -42,11 +41,10 @@ flowchart LR
    handler runs. A route that uploads or sends material goes in the matching
    set in `consent-enforcement.ts`. An agent token reaches only the routes
    `request-auth.ts` allows it.
-7. **Contract files.** Regenerate and commit both:
+7. **Client types.** Regenerate and commit them:
 
    ```sh
-   pnpm --filter @draft-loop/api openapi
-   pnpm --filter @draft-loop/web api-types
+   pnpm --filter @draft-loop/api api-types
    ```
 
 8. **Agent tool (optional).** If a coding agent should use the capability,
@@ -61,8 +59,7 @@ flowchart LR
   each refusal.
 - Postgres behavior, such as tenant isolation, goes in
   `apps/api/src/postgres-<feature>.test.ts`, run by `pnpm test:postgres`.
-- `apps/api/src/openapi-document.test.ts` and `apps/web/src/api-types.test.ts`
-  fail when you forget step 7.
+- `apps/api/src/api-types.test.ts` fails when you forget step 7.
 
 Run the focused suite while you work:
 
