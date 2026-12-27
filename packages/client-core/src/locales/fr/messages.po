@@ -1442,8 +1442,8 @@ msgid "A pay range is given only from a dated source research finds; otherwise t
 msgstr "Une fourchette de salaire n’est donnée qu’à partir d’une source datée trouvée par la recherche ; sinon le guide indique quoi vérifier."
 
 #: apps/web/src/certifications-model.ts
-msgid "A PDF cannot be read here. Add it to your documents above instead."
-msgstr "Un PDF ne peut pas être lu ici. Ajoutez-le plutôt à vos documents ci-dessus."
+msgid "A PDF certificate holds no badge data. Download the badge as an image (PNG) instead, for example from its page on Credly."
+msgstr "Un certificat PDF ne contient pas les données du badge. Téléchargez plutôt le badge en image (PNG), par exemple depuis sa page sur Credly."
 
 #: packages/ui/src/new-application-form.tsx
 msgid "A PDF, DOCX, Markdown or plain text file. Only its text is kept, as if pasted."

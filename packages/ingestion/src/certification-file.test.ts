@@ -63,6 +63,45 @@ describe("certification files (#4228)", () => {
     });
   });
 
+  it("keeps the certificate number of a credential, and no address that only a program reads", () => {
+    const credential = (id: string) => ({
+      id,
+      type: ["VerifiableCredential", "OpenBadgeCredential"],
+      issuer: { type: ["Profile"], name: "Example Cloud" },
+      validFrom: "2025-05-18T00:00:00.000Z",
+      validUntil: "2028-05-18T00:00:00.000Z",
+      name: "Harbour Engineer Certification",
+      credentialSubject: {
+        type: ["AchievementSubject"],
+        achievement: { achievementType: "Badge", name: "Harbour Engineer Certification" },
+      },
+      evidence: [
+        { name: "Certified As", genre: "PlainTextEvidence", description: "Ada Example" },
+        { name: "Certification ID", genre: "IdEvidence", description: "0123abcd" },
+      ],
+    });
+    const found = {
+      kind: "certification",
+      name: "Harbour Engineer Certification",
+      issuer: "Example Cloud",
+      issuedOn: "2025-05-18",
+      expiresOn: "2028-05-18",
+      credentialId: "0123abcd",
+    };
+    const read = (id: string) => {
+      const text = `openbadgecredential\0\0\0\0\0${JSON.stringify(credential(id))}`;
+      return readCertificationFile(png([["iTXt", Buffer.from(text, "utf8")]]));
+    };
+    expect(read("https://badges.example/api/v1/credentials/1")).toEqual({
+      origin: "badge",
+      certifications: [found],
+      skipped: 0,
+    });
+    expect(read("https://badges.example/badges/1")).toMatchObject({
+      certifications: [{ ...found, url: "https://badges.example/badges/1" }],
+    });
+  });
+
   it("reads LinkedIn's list, with other separators and encodings too", () => {
     const csv = [
       "Name,Url,Authority,Started On,Finished On,License Number",

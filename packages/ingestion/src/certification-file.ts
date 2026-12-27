@@ -23,7 +23,7 @@ export interface FoundCertification {
 }
 
 export type CertificationFileProblem =
-  /** A PDF belongs with the documents, whose text the profile is built from. */
+  /** A certificate in PDF holds no badge data, and its text does not say reliably what is what. */
   | "pdf"
   /** An image without badge data, such as a screenshot. */
   | "image-without-badge"
@@ -166,6 +166,18 @@ function certification(input: {
   };
 }
 
+/** The address of a page about the badge: one under `/api/` answers a program, not a reader. */
+function page(value: unknown): string | undefined {
+  const found = address(value);
+  return found === undefined || /\/api\//u.test(new URL(found).pathname) ? undefined : found;
+}
+
+/** The certificate number an Open Badges 3 credential gives as a piece of evidence (#4250). */
+function numberIn(evidence: unknown): unknown {
+  const entries = Array.isArray(evidence) ? evidence : [evidence];
+  return entries.filter(isRecord).find(({ genre }) => genre === "IdEvidence")?.description;
+}
+
 const nameOf = (value: unknown) => (isRecord(value) ? value.name : undefined);
 const first = (value: unknown) => (Array.isArray(value) ? value[0] : value);
 
@@ -182,7 +194,8 @@ function badge(value: unknown): FoundCertification | CertificationFileProblem {
       issuer: nameOf(value.issuer) ?? nameOf(held.creator),
       issued: value.validFrom ?? value.issuanceDate ?? value.awardedDate,
       expires: value.validUntil ?? value.expirationDate,
-      url: value.id,
+      url: page(value.id),
+      credentialId: numberIn(value.evidence),
       type: text(held.achievementType),
     });
     return (
@@ -198,7 +211,7 @@ function badge(value: unknown): FoundCertification | CertificationFileProblem {
       issuer: nameOf(isRecord(value.badge) ? value.badge.issuer : undefined),
       issued: value.issuedOn,
       expires: value.expires,
-      url: [value.evidence, value.id, verify].find((entry) => address(entry) !== undefined),
+      url: [value.evidence, value.id, verify].find((entry) => page(entry) !== undefined),
     }) ?? "unreadable"
   );
 }

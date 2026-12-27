@@ -88,7 +88,7 @@ describe("the certifications part of the Career evidence page", () => {
     );
     expect(importText(noCounts)).toBe("The file lists no certification.");
     const refusal = (code: string, status = 422) => new ApiRequestError(status, code, "English");
-    expect(certificationsProblem(refusal("file_pdf"))).toContain("documents above");
+    expect(certificationsProblem(refusal("file_pdf"))).toContain("PNG");
     expect(certificationsProblem(refusal("file_archive"))).toContain("Certifications.csv");
     expect(certificationsProblem(refusal("payload_too_large", 413))).toContain("5 MB");
     expect(certificationsProblem(refusal("storage_consent_required", 409))).toContain("permission");
