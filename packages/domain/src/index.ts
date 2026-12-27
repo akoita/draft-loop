@@ -1,4 +1,3 @@
-import { maximumCanonicalCandidateProfileIdLength } from "./canonical-candidate-profile.js";
 import { contextSnapshotReferences } from "./context-snapshot-references.js";
 import type { ModelSelection, ModelSelectionInput } from "./model-selection.js";
 import {
@@ -13,7 +12,6 @@ import {
   isIsoTimestamp,
   isNonEmptyString,
   isRecord,
-  isSafePositiveInteger,
 } from "./semantic-validation-helpers.js";
 
 export * from "./canonical-candidate-profile.js";
@@ -284,11 +282,9 @@ export interface JobRequirement {
 }
 
 export interface JobRequirementInput {
-  readonly id?: string;
-  readonly text?: string;
-  /** Accepted as an input alias; snapshots always use the normalized `text` field. */
-  readonly description?: string;
-  readonly priority?: RequirementPriority;
+  readonly id: string;
+  readonly text: string;
+  readonly priority: RequirementPriority;
 }
 
 export const readinessDimensions = [
@@ -358,7 +354,6 @@ export type ApplicationReadinessStoppingDecisionStopReason =
   (typeof applicationReadinessStoppingDecisionStopReasons)[number];
 
 export type ReadinessRubric = Readonly<Record<ReadinessDimension, number>>;
-export type ReadinessRubricInput = Partial<ReadinessRubric>;
 
 export const outputFormats = ["markdown", "plain-text", "json", "pdf", "docx"] as const;
 export type OutputFormat = (typeof outputFormats)[number];
@@ -425,10 +420,10 @@ export interface EvidenceSource {
 }
 
 export interface EvidenceSourceInput {
-  readonly id?: string;
-  readonly path?: string;
-  readonly mediaType?: string;
-  readonly checksum?: string;
+  readonly id: string;
+  readonly path: string;
+  readonly mediaType: string;
+  readonly checksum: string;
   readonly profileId?: string;
 }
 
@@ -588,10 +583,6 @@ export interface ContextSnapshot {
   readonly profileId?: ProfileId;
 }
 
-/** Structured rule kinds compiled from a candidate-approved writing policy. */
-export const writingPolicyRuleKinds = ["forbidden-term", "forbidden-characters"] as const;
-export type WritingPolicyRuleKind = (typeof writingPolicyRuleKinds)[number];
-
 /** Version of the structured writing-policy contract. */
 export const writingPolicySchemaVersion = 1 as const;
 export type WritingPolicySchemaVersion = typeof writingPolicySchemaVersion;
@@ -643,15 +634,6 @@ export const defaultAntiFormulaicTerms = Object.freeze([
 export const writingPolicySpellingLocalePattern =
   /^[A-Za-z]{2,8}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|[0-9]{3}))?$/u;
 export const maximumWritingPolicySpellingLocaleLength = 16;
-const writingPolicyPreferenceKeys = [
-  "tone",
-  "spellingLocale",
-  "verbosity",
-  "pageTarget",
-  "sectionOrder",
-  "emphasisAreas",
-] as const;
-
 export interface WritingPolicyForbiddenTermRule {
   readonly id: string;
   readonly kind: "forbidden-term";
@@ -719,23 +701,19 @@ export interface WritingPolicy {
 
 export interface ContextSnapshotInput {
   readonly schemaVersion?: number;
-  readonly id?: string;
-  readonly workspaceId?: string;
-  readonly createdAt?: string;
-  readonly jobDescription?: string;
-  readonly requirements?: readonly JobRequirementInput[];
-  /** Accepted for callers migrating from the original workspace input contract. */
-  readonly normalizedRequirements?: readonly JobRequirementInput[];
+  readonly id: string;
+  readonly workspaceId: string;
+  readonly createdAt: string;
+  readonly jobDescription: string;
+  readonly requirements: readonly JobRequirementInput[];
   readonly candidateInstructions?: string;
-  /** Accepted for callers migrating from the original workspace input contract. */
-  readonly instructions?: string;
-  readonly language?: string;
+  readonly language: string;
   readonly outputConstraints?: OutputConstraintsInput;
   readonly truthfulnessPolicy?: string;
   readonly writingPolicy?: WritingPolicy;
-  readonly readinessRubric?: ReadinessRubricInput;
-  readonly evidenceManifest?: readonly EvidenceSourceInput[];
-  readonly modelConfiguration?: ModelConfigurationInput;
+  readonly readinessRubric: ReadinessRubric;
+  readonly evidenceManifest: readonly EvidenceSourceInput[];
+  readonly modelConfiguration: ModelConfigurationInput;
   readonly candidateKnowledgeSelection?: CandidateKnowledgeSelectionSnapshotInput;
   /** Optional exact reviewed opportunity brief version to bind to this run. */
   readonly opportunityBriefReference?: OpportunityBriefReferenceInput;
@@ -865,217 +843,18 @@ function selectionRuleIssues(
   return issues;
 }
 
-const opportunityBriefReferenceKeys = new Set(["briefId", "version", "checksum"]);
-
-function validateOpportunityBriefReference(
-  value: unknown,
-  issues: SemanticValidationIssue[],
-): value is OpportunityBriefReferenceInput {
-  const field = "opportunityBriefReference";
-  if (!isRecord(value)) {
-    addIssue(issues, "invalid-value", field, "must be an object when provided.");
-    return false;
-  }
-  for (const key of Object.keys(value)) {
-    if (!opportunityBriefReferenceKeys.has(key)) {
-      addIssue(issues, "invalid-value", `${field}.${key}`, "is not supported.");
-    }
-  }
-  const reference = value as Partial<OpportunityBriefReferenceInput>;
-  if (!isNonEmptyString(reference.briefId)) {
-    addIssue(issues, "invalid-value", `${field}.briefId`, "must be a non-empty id.");
-  } else if (reference.briefId.trim().length > opportunityBriefMaximumIdLength) {
-    addIssue(
-      issues,
-      "invalid-value",
-      `${field}.briefId`,
-      `must be at most ${opportunityBriefMaximumIdLength} characters.`,
-    );
-  }
-  if (!isSafePositiveInteger(reference.version)) {
-    addIssue(issues, "invalid-value", `${field}.version`, "must be a positive safe integer.");
-  }
-  if (typeof reference.checksum !== "string" || !/^[a-f0-9]{64}$/u.test(reference.checksum)) {
-    addIssue(issues, "invalid-value", `${field}.checksum`, "must be a SHA-256 checksum.");
-  }
-  return true;
-}
-
-const canonicalCandidateProfileReferenceKeys = new Set(["profileId", "version", "checksum"]);
-
-function validateCanonicalCandidateProfileReference(
-  value: unknown,
-  issues: SemanticValidationIssue[],
-): value is CanonicalCandidateProfileReferenceInput {
-  const field = "candidateProfileReference";
-  if (!isRecord(value)) {
-    addIssue(issues, "invalid-value", field, "must be an object when provided.");
-    return false;
-  }
-  for (const key of Object.keys(value)) {
-    if (!canonicalCandidateProfileReferenceKeys.has(key)) {
-      addIssue(issues, "invalid-value", `${field}.${key}`, "is not supported.");
-    }
-  }
-  const reference = value as Partial<CanonicalCandidateProfileReferenceInput>;
-  if (!isNonEmptyString(reference.profileId)) {
-    addIssue(issues, "invalid-value", `${field}.profileId`, "must be a non-empty id.");
-  } else if (reference.profileId.trim().length > maximumCanonicalCandidateProfileIdLength) {
-    addIssue(
-      issues,
-      "invalid-value",
-      `${field}.profileId`,
-      `must be at most ${maximumCanonicalCandidateProfileIdLength} characters.`,
-    );
-  }
-  if (!isSafePositiveInteger(reference.version)) {
-    addIssue(issues, "invalid-value", `${field}.version`, "must be a positive safe integer.");
-  }
-  if (typeof reference.checksum !== "string" || !/^[a-f0-9]{64}$/u.test(reference.checksum)) {
-    addIssue(issues, "invalid-value", `${field}.checksum`, "must be a SHA-256 checksum.");
-  }
-  return true;
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value);
-}
-
-function validateOptionalString(
-  value: unknown,
+function validateUniqueIds(
+  items: readonly { readonly id: string }[],
   field: string,
-  issues: SemanticValidationIssue[],
-  requireNonEmpty = false,
-): void {
-  if (value === undefined) {
-    return;
-  }
-  if (typeof value !== "string") {
-    addIssue(issues, "invalid-value", field, "must be a string.");
-    return;
-  }
-  if (requireNonEmpty && value.trim() === "") {
-    addIssue(issues, "invalid-value", field, "must not be empty.");
-  }
-}
-
-function validateRequirements(
-  input: ContextSnapshotInput,
+  message: string,
   issues: SemanticValidationIssue[],
 ): void {
-  const requirements = input.requirements ?? input.normalizedRequirements;
-  if (!Array.isArray(requirements) || requirements.length === 0) {
-    addIssue(
-      issues,
-      "missing-required-input",
-      "requirements",
-      "at least one normalized job requirement is required.",
-    );
-    return;
+  const seen = new Set<string>();
+  for (const [index, item] of items.entries()) {
+    const id = item.id.trim();
+    if (seen.has(id)) addIssue(issues, "invalid-value", `${field}[${index}].id`, message);
+    seen.add(id);
   }
-
-  const requirementIds = new Set<string>();
-  requirements.forEach((requirement, index) => {
-    const field = `requirements[${index}]`;
-    if (!isRecord(requirement)) {
-      addIssue(issues, "invalid-value", field, "must be an object.");
-      return;
-    }
-
-    if (!isNonEmptyString(requirement.id)) {
-      addIssue(
-        issues,
-        "invalid-value",
-        `${field}.id`,
-        "a non-empty stable requirement id is required.",
-      );
-    } else if (requirementIds.has(requirement.id.trim())) {
-      addIssue(issues, "invalid-value", `${field}.id`, "requirement ids must be unique.");
-    } else {
-      requirementIds.add(requirement.id.trim());
-    }
-    const text = requirement.text ?? requirement.description;
-    if (!isNonEmptyString(text)) {
-      addIssue(
-        issues,
-        "invalid-value",
-        `${field}.text`,
-        "a non-empty normalized requirement is required.",
-      );
-    }
-    if (!requirementPriorities.includes(requirement.priority as RequirementPriority)) {
-      addIssue(
-        issues,
-        "invalid-value",
-        `${field}.priority`,
-        `must be one of: ${requirementPriorities.join(", ")}.`,
-      );
-    }
-  });
-}
-
-function isValidChecksum(value: unknown): value is string {
-  return (
-    typeof value === "string" &&
-    /^(?:[a-f0-9]{40}|[a-f0-9]{64}|[a-f0-9]{128}|sha1:[a-f0-9]{40}|sha256:[a-f0-9]{64}|sha512:[a-f0-9]{128})$/i.test(
-      value,
-    )
-  );
-}
-
-function validateEvidenceManifest(
-  input: ContextSnapshotInput,
-  issues: SemanticValidationIssue[],
-): void {
-  if (!Array.isArray(input.evidenceManifest) || input.evidenceManifest.length === 0) {
-    addIssue(
-      issues,
-      "missing-required-input",
-      "evidenceManifest",
-      "at least one evidence source is required.",
-    );
-    return;
-  }
-
-  const sourceIds = new Set<string>();
-  input.evidenceManifest.forEach((source, index) => {
-    const field = `evidenceManifest[${index}]`;
-    if (!isRecord(source)) {
-      addIssue(issues, "invalid-value", field, "must be an object.");
-      return;
-    }
-    if (!isNonEmptyString(source.id)) {
-      addIssue(issues, "invalid-value", `${field}.id`, "a non-empty stable source id is required.");
-    } else if (sourceIds.has(source.id.trim())) {
-      addIssue(issues, "invalid-value", `${field}.id`, "evidence source ids must be unique.");
-    } else {
-      sourceIds.add(source.id.trim());
-    }
-    if (!isNonEmptyString(source.path)) {
-      addIssue(
-        issues,
-        "invalid-value",
-        `${field}.path`,
-        "a non-empty local source path is required.",
-      );
-    }
-    if (!isNonEmptyString(source.mediaType)) {
-      addIssue(
-        issues,
-        "invalid-value",
-        `${field}.mediaType`,
-        "a non-empty media type is required.",
-      );
-    }
-    if (!isValidChecksum(source.checksum)) {
-      addIssue(
-        issues,
-        "invalid-value",
-        `${field}.checksum`,
-        "must be a SHA-1, SHA-256, or SHA-512 checksum.",
-      );
-    }
-  });
 }
 
 function validateModelConfiguration(
@@ -1143,157 +922,6 @@ function validateModelConfiguration(
   addIssue(issues, "provider-diversity-required", "modelConfiguration", sharedLineageMessage);
 }
 
-function validateRubric(input: ContextSnapshotInput, issues: SemanticValidationIssue[]): void {
-  if (!isRecord(input.readinessRubric)) {
-    addIssue(
-      issues,
-      "missing-required-input",
-      "readinessRubric",
-      "a readiness rubric is required.",
-    );
-    return;
-  }
-  for (const dimension of readinessDimensions) {
-    const score = input.readinessRubric[dimension];
-    if (!isFiniteNumber(score) || score < 0 || score > 1) {
-      addIssue(
-        issues,
-        "invalid-value",
-        `readinessRubric.${dimension}`,
-        "must be a finite number between 0 and 1.",
-      );
-    }
-  }
-}
-
-function validateOutputConstraints(
-  input: ContextSnapshotInput,
-  issues: SemanticValidationIssue[],
-): void {
-  if (input.outputConstraints === undefined) {
-    return;
-  }
-  if (!isRecord(input.outputConstraints)) {
-    addIssue(issues, "invalid-value", "outputConstraints", "must be an object.");
-    return;
-  }
-  const constraints = input.outputConstraints as OutputConstraintsInput;
-  validateOptionalString(constraints.tone, "outputConstraints.tone", issues, true);
-  if (
-    constraints.format !== undefined &&
-    !outputFormats.includes(constraints.format as OutputFormat)
-  ) {
-    addIssue(
-      issues,
-      "invalid-value",
-      "outputConstraints.format",
-      `must be one of: ${outputFormats.join(", ")}.`,
-    );
-  }
-  for (const key of ["maxWords", "maxCharacters", "maxLength"] as const) {
-    const value = constraints[key];
-    if (value !== undefined && (!isFiniteNumber(value) || value <= 0)) {
-      addIssue(
-        issues,
-        "invalid-value",
-        `outputConstraints.${key}`,
-        "must be a positive finite number.",
-      );
-    }
-  }
-  if (constraints.requiredSections !== undefined) {
-    if (!Array.isArray(constraints.requiredSections)) {
-      addIssue(issues, "invalid-value", "outputConstraints.requiredSections", "must be an array.");
-    } else if (constraints.requiredSections.some((section) => !isNonEmptyString(section))) {
-      addIssue(
-        issues,
-        "invalid-value",
-        "outputConstraints.requiredSections",
-        "must contain only non-empty section names.",
-      );
-    }
-  }
-}
-
-function isForbiddenWritingPolicyCharacter(value: string): boolean {
-  return !/[\p{L}\p{N}\s]/u.test(value);
-}
-
-function isWritingPolicyTone(value: unknown): value is WritingPolicyTone {
-  return (
-    typeof value === "string" &&
-    writingPolicyTones.includes(value.trim().toLowerCase() as WritingPolicyTone)
-  );
-}
-
-function isWritingPolicyVerbosity(value: unknown): value is WritingPolicyVerbosity {
-  return (
-    typeof value === "string" &&
-    writingPolicyVerbosityLevels.includes(value.trim().toLowerCase() as WritingPolicyVerbosity)
-  );
-}
-
-function isWritingPolicySpellingLocale(value: unknown): value is string {
-  return (
-    isNonEmptyString(value) &&
-    [...value.trim()].length <= maximumWritingPolicySpellingLocaleLength &&
-    writingPolicySpellingLocalePattern.test(value.trim())
-  );
-}
-
-function normalizeWritingPolicyPreferenceName(value: string): string {
-  return value.trim().replace(/\s+/gu, " ");
-}
-
-function writingPolicyPreferenceIdentity(value: string): string {
-  return normalizeWritingPolicyPreferenceName(value).normalize("NFKC").toLowerCase();
-}
-
-function validateWritingPolicyPreferenceNames(
-  value: unknown,
-  field: string,
-  issues: SemanticValidationIssue[],
-  label: string,
-): value is readonly string[] {
-  if (!Array.isArray(value)) {
-    addIssue(issues, "invalid-value", field, `must be an array of ${label}.`);
-    return false;
-  }
-  if (value.length === 0) {
-    addIssue(issues, "invalid-value", field, `must contain at least one ${label}.`);
-  }
-  if (value.length > maximumWritingPolicyPreferenceListEntries) {
-    addIssue(
-      issues,
-      "invalid-value",
-      field,
-      `must contain at most ${maximumWritingPolicyPreferenceListEntries} entries.`,
-    );
-  }
-  const identities = new Set<string>();
-  value.forEach((entry, index) => {
-    const entryField = `${field}[${index}]`;
-    if (!isNonEmptyString(entry)) {
-      addIssue(issues, "invalid-value", entryField, `${label} must not be empty.`);
-      return;
-    }
-    if ([...entry.trim()].length > maximumWritingPolicyPreferenceNameLength) {
-      addIssue(
-        issues,
-        "invalid-value",
-        entryField,
-        `${label} must be at most ${maximumWritingPolicyPreferenceNameLength} characters.`,
-      );
-    }
-    const identity = writingPolicyPreferenceIdentity(entry);
-    if (identities.has(identity)) {
-      addIssue(issues, "invalid-value", entryField, `${label} must be unique.`);
-    }
-    identities.add(identity);
-  });
-  return true;
-}
-
 /** Normalize the conservative locale syntax without consulting a registry. */
 export function normalizeWritingPolicySpellingLocale(value: string): string {
   return value
@@ -1310,444 +938,57 @@ export function normalizeWritingPolicySpellingLocale(value: string): string {
     .join("-");
 }
 
-function validateWritingPolicyIdentity(
-  value: unknown,
-  field: string,
-  issues: SemanticValidationIssue[],
-): value is WritingPolicyIdentity {
-  if (!isRecord(value)) {
-    addIssue(issues, "invalid-value", field, "must be a writing policy identity object.");
-    return false;
-  }
-  const identity = value as Partial<WritingPolicyIdentity>;
-  let valid = true;
-  if (!isNonEmptyString(identity.version)) {
-    addIssue(issues, "invalid-value", `${field}.version`, "must not be empty.");
-    valid = false;
-  }
-  if (!isNonEmptyString(identity.checksum) || !/^[a-f0-9]{64}$/iu.test(identity.checksum)) {
-    addIssue(issues, "invalid-value", `${field}.checksum`, "must be a SHA-256 checksum.");
-    valid = false;
-  }
-  for (const key of Object.keys(identity)) {
-    if (key !== "version" && key !== "checksum") {
-      addIssue(issues, "invalid-value", `${field}.${key}`, "is not supported.");
-      valid = false;
-    }
-  }
-  return valid;
-}
+const requiredContextFields = {
+  id: "a caller-provided context snapshot id is required.",
+  workspaceId: "a workspace id is required.",
+  jobDescription: "a non-empty job description is required.",
+  language: "a non-empty output language is required.",
+} as const;
 
-function validateWritingPolicyLineage(
-  value: unknown,
-  field: string,
-  policy: Partial<WritingPolicy>,
-  issues: SemanticValidationIssue[],
-): value is WritingPolicyLineage {
-  if (!isRecord(value)) {
-    addIssue(issues, "invalid-value", field, "must be a writing policy lineage object.");
-    return false;
-  }
-  if (value.kind === "workspace") {
-    for (const key of Object.keys(value)) {
-      if (key !== "kind") {
-        addIssue(issues, "invalid-value", `${field}.${key}`, "is not supported.");
-      }
-    }
-    return true;
-  }
-  if (value.kind !== "opportunity-override") {
-    addIssue(
-      issues,
-      "invalid-value",
-      `${field}.kind`,
-      "must be workspace or opportunity-override.",
-    );
-    return false;
-  }
-  for (const key of Object.keys(value)) {
-    if (key !== "kind" && key !== "base" && key !== "override") {
-      addIssue(issues, "invalid-value", `${field}.${key}`, "is not supported.");
-    }
-  }
-  const hasBase = validateWritingPolicyIdentity(value.base, `${field}.base`, issues);
-  const hasOverride = validateWritingPolicyIdentity(value.override, `${field}.override`, issues);
-  if (hasBase && hasOverride) {
-    const base = value.base as WritingPolicyIdentity;
-    const override = value.override as WritingPolicyIdentity;
-    if (base.checksum.trim().toLowerCase() === override.checksum.trim().toLowerCase()) {
-      addIssue(
-        issues,
-        "invalid-value",
-        `${field}.override.checksum`,
-        "must differ from the immutable base policy checksum.",
-      );
-    }
-    if (isNonEmptyString(policy.version) && override.version.trim() !== policy.version.trim()) {
-      addIssue(
-        issues,
-        "invalid-value",
-        `${field}.override.version`,
-        "must match the current policy version.",
-      );
-    }
-    if (
-      isNonEmptyString(policy.checksum) &&
-      override.checksum.trim().toLowerCase() !== policy.checksum.trim().toLowerCase()
-    ) {
-      addIssue(
-        issues,
-        "invalid-value",
-        `${field}.override.checksum`,
-        "must match the current policy checksum.",
-      );
-    }
-  }
-  return true;
-}
-
-function validateWritingPolicyPreferences(
-  value: unknown,
-  field: string,
-  issues: SemanticValidationIssue[],
-): value is WritingPolicyPreferences {
-  if (!isRecord(value)) {
-    addIssue(issues, "invalid-value", field, "must be a writing policy preferences object.");
-    return false;
-  }
-  const preferences = value as Partial<WritingPolicyPreferences>;
-  for (const key of Object.keys(preferences)) {
-    if (
-      !writingPolicyPreferenceKeys.includes(key as (typeof writingPolicyPreferenceKeys)[number])
-    ) {
-      addIssue(issues, "invalid-value", `${field}.${key}`, "is not a supported preference.");
-    }
-  }
-  if (preferences.tone !== undefined && !isWritingPolicyTone(preferences.tone)) {
-    addIssue(issues, "invalid-value", `${field}.tone`, "must be a supported writing policy tone.");
-  }
-  if (
-    preferences.spellingLocale !== undefined &&
-    !isWritingPolicySpellingLocale(preferences.spellingLocale)
-  ) {
-    addIssue(
-      issues,
-      "invalid-value",
-      `${field}.spellingLocale`,
-      "must be a bounded BCP-47-shaped spelling locale.",
-    );
-  }
-  if (preferences.verbosity !== undefined && !isWritingPolicyVerbosity(preferences.verbosity)) {
-    addIssue(
-      issues,
-      "invalid-value",
-      `${field}.verbosity`,
-      "must be a supported writing policy verbosity.",
-    );
-  }
-  if (
-    preferences.pageTarget !== undefined &&
-    (typeof preferences.pageTarget !== "string" ||
-      !writingPolicyPageTargets.includes(
-        preferences.pageTarget.trim().toLowerCase() as WritingPolicyPageTarget,
-      ))
-  ) {
-    addIssue(issues, "invalid-value", `${field}.pageTarget`, "must be one-page or two-page.");
-  }
-  if (preferences.sectionOrder !== undefined) {
-    validateWritingPolicyPreferenceNames(
-      preferences.sectionOrder,
-      `${field}.sectionOrder`,
-      issues,
-      "section names",
-    );
-  }
-  if (preferences.emphasisAreas !== undefined) {
-    validateWritingPolicyPreferenceNames(
-      preferences.emphasisAreas,
-      `${field}.emphasisAreas`,
-      issues,
-      "emphasis areas",
-    );
-  }
-  return true;
-}
-
-function validateWritingPolicy(
-  value: unknown,
-  field: string,
-  issues: SemanticValidationIssue[],
-): value is WritingPolicy {
-  if (!isRecord(value)) {
-    addIssue(issues, "invalid-value", field, "must be a writing policy object.");
-    return false;
-  }
-  const policy = value as Partial<WritingPolicy>;
-  for (const key of Object.keys(policy)) {
-    if (
-      key !== "schemaVersion" &&
-      key !== "content" &&
-      key !== "checksum" &&
-      key !== "version" &&
-      key !== "rules" &&
-      key !== "preferences" &&
-      key !== "lineage"
-    ) {
-      addIssue(issues, "invalid-value", `${field}.${key}`, "is not supported.");
-    }
-  }
-  if (policy.schemaVersion !== undefined && policy.schemaVersion !== writingPolicySchemaVersion) {
-    addIssue(
-      issues,
-      "invalid-value",
-      `${field}.schemaVersion`,
-      `only writing policy schema version ${writingPolicySchemaVersion} is supported.`,
-    );
-  }
-  if (!isNonEmptyString(policy.content)) {
-    addIssue(issues, "invalid-value", `${field}.content`, "must not be empty.");
-  }
-  if (!isNonEmptyString(policy.checksum) || !/^[a-f0-9]{64}$/iu.test(policy.checksum)) {
-    addIssue(issues, "invalid-value", `${field}.checksum`, "must be a SHA-256 checksum.");
-  }
-  if (!isNonEmptyString(policy.version)) {
-    addIssue(issues, "invalid-value", `${field}.version`, "must not be empty.");
-  }
-  if (policy.lineage !== undefined) {
-    validateWritingPolicyLineage(policy.lineage, `${field}.lineage`, policy, issues);
-  }
-  if (policy.preferences !== undefined) {
-    validateWritingPolicyPreferences(policy.preferences, `${field}.preferences`, issues);
-  }
-  if (policy.rules === undefined) return true;
-  if (!Array.isArray(policy.rules)) {
-    addIssue(issues, "invalid-value", `${field}.rules`, "must be an array when provided.");
-    return true;
-  }
-  if (policy.rules.length > maximumWritingPolicyRules) {
-    addIssue(
-      issues,
-      "invalid-value",
-      `${field}.rules`,
-      `must contain at most ${maximumWritingPolicyRules} rules.`,
-    );
-  }
-  const ruleIds = new Set<string>();
-  for (const [index, value] of policy.rules.entries()) {
-    const ruleField = `${field}.rules[${index}]`;
-    if (!isRecord(value)) {
-      addIssue(issues, "invalid-value", ruleField, "must be a rule object.");
-      continue;
-    }
-    const rule = value as Partial<WritingPolicyRule>;
-    if (!isNonEmptyString(rule.id)) {
-      addIssue(issues, "invalid-value", `${ruleField}.id`, "must not be empty.");
-    } else {
-      if (!writingPolicyRuleIdPattern.test(rule.id.trim())) {
-        addIssue(issues, "invalid-value", `${ruleField}.id`, "must be an opaque compiler rule id.");
-      }
-      const normalizedId = rule.id.trim();
-      if (ruleIds.has(normalizedId)) {
-        addIssue(issues, "invalid-value", `${ruleField}.id`, "rule ids must be unique.");
-      }
-      ruleIds.add(normalizedId);
-    }
-    if (!writingPolicyRuleKinds.includes(rule.kind as WritingPolicyRuleKind)) {
-      addIssue(issues, "invalid-value", `${ruleField}.kind`, "must be a recognized rule kind.");
-      continue;
-    }
-    if (rule.kind === "forbidden-term") {
-      if (!isNonEmptyString(rule.term)) {
-        addIssue(issues, "invalid-value", `${ruleField}.term`, "must not be empty.");
-      } else if (rule.term.trim().length > maximumWritingPolicyTermLength) {
-        addIssue(
-          issues,
-          "invalid-value",
-          `${ruleField}.term`,
-          `must be at most ${maximumWritingPolicyTermLength} characters.`,
-        );
-      }
-      if (typeof rule.caseSensitive !== "boolean") {
-        addIssue(issues, "invalid-value", `${ruleField}.caseSensitive`, "must be a boolean.");
-      }
-      if (typeof rule.wholeWord !== "boolean") {
-        addIssue(issues, "invalid-value", `${ruleField}.wholeWord`, "must be a boolean.");
-      }
-    } else if (rule.kind === "forbidden-characters") {
-      if (typeof rule.characters !== "string" || rule.characters.length === 0) {
-        addIssue(issues, "invalid-value", `${ruleField}.characters`, "must not be empty.");
-        continue;
-      }
-      const characters = [...rule.characters];
-      if (characters.length > maximumWritingPolicyCharactersLength) {
-        addIssue(
-          issues,
-          "invalid-value",
-          `${ruleField}.characters`,
-          `must contain at most ${maximumWritingPolicyCharactersLength} characters.`,
-        );
-      }
-      if (new Set(characters).size !== characters.length) {
-        addIssue(
-          issues,
-          "invalid-value",
-          `${ruleField}.characters`,
-          "must contain unique characters.",
-        );
-      }
-      if (characters.some((character) => !isForbiddenWritingPolicyCharacter(character))) {
-        addIssue(
-          issues,
-          "invalid-value",
-          `${ruleField}.characters`,
-          "must contain only non-alphanumeric, non-whitespace characters.",
-        );
-      }
-    }
-  }
-  return true;
-}
-
-/** Validate one policy without requiring callers to construct a full context. */
-export function validateWritingPolicyInput(value: unknown): SemanticValidationResult {
+/**
+ * Checks that a run's context is complete and its parts agree. The shape of each field is the
+ * schemas' to check, where the workspace's settings and records are read.
+ */
+export function validateContextSnapshotInput(
+  input: ContextSnapshotInput,
+): SemanticValidationResult {
   const issues: SemanticValidationIssue[] = [];
-  validateWritingPolicy(value, "writingPolicy", issues);
-  return { valid: issues.length === 0, issues };
-}
-
-export function validateContextSnapshotInput(input: unknown): SemanticValidationResult {
-  const issues: SemanticValidationIssue[] = [];
-  if (!isRecord(input)) {
-    return {
-      valid: false,
-      issues: [
-        {
-          code: "invalid-input",
-          field: "input",
-          message: "a context snapshot input object is required.",
-        },
-      ],
-    };
+  for (const [field, message] of Object.entries(requiredContextFields)) {
+    if (!isNonEmptyString(input[field as keyof typeof requiredContextFields])) {
+      addIssue(issues, "missing-required-input", field, message);
+    }
   }
-
-  const candidate = input as ContextSnapshotInput;
-  if (candidate.schemaVersion !== undefined && candidate.schemaVersion !== contextSchemaVersion) {
-    addIssue(issues, "invalid-value", "schemaVersion", "only schema version 1 is supported.");
-  }
-  if (!isNonEmptyString(candidate.id)) {
-    addIssue(
-      issues,
-      "missing-required-input",
-      "id",
-      "a caller-provided context snapshot id is required.",
-    );
-  }
-  if (!isNonEmptyString(candidate.workspaceId)) {
-    addIssue(issues, "missing-required-input", "workspaceId", "a workspace id is required.");
-  }
-  if (!isIsoTimestamp(candidate.createdAt)) {
+  if (!isIsoTimestamp(input.createdAt)) {
     addIssue(issues, "invalid-value", "createdAt", "a valid creation timestamp is required.");
   }
-  if (!isNonEmptyString(candidate.jobDescription)) {
+  if (input.requirements.length === 0) {
     addIssue(
       issues,
       "missing-required-input",
-      "jobDescription",
-      "a non-empty job description is required.",
+      "requirements",
+      "at least one normalized job requirement is required.",
     );
   }
-  if (!isNonEmptyString(candidate.language)) {
+  validateUniqueIds(input.requirements, "requirements", "requirement ids must be unique.", issues);
+  if (input.evidenceManifest.length === 0) {
     addIssue(
       issues,
       "missing-required-input",
-      "language",
-      "a non-empty output language is required.",
+      "evidenceManifest",
+      "at least one evidence source is required.",
     );
   }
-  validateOptionalString(candidate.candidateInstructions, "candidateInstructions", issues);
-  validateOptionalString(candidate.instructions, "instructions", issues);
-  validateOptionalString(candidate.truthfulnessPolicy, "truthfulnessPolicy", issues, true);
-  if (candidate.writingPolicy !== undefined) {
-    validateWritingPolicy(candidate.writingPolicy, "writingPolicy", issues);
+  validateUniqueIds(
+    input.evidenceManifest,
+    "evidenceManifest",
+    "evidence source ids must be unique.",
+    issues,
+  );
+  validateModelConfiguration(input, issues);
+  if (input.candidateKnowledgeSelection !== undefined) {
+    issues.push(...selectionRuleIssues(input.candidateKnowledgeSelection));
   }
-  validateRequirements(candidate, issues);
-  validateEvidenceManifest(candidate, issues);
-  validateModelConfiguration(candidate, issues);
-  validateRubric(candidate, issues);
-  validateOutputConstraints(candidate, issues);
-  if (candidate.candidateKnowledgeSelection !== undefined) {
-    issues.push(...selectionRuleIssues(candidate.candidateKnowledgeSelection));
-  }
-  if (candidate.opportunityBriefReference !== undefined) {
-    validateOpportunityBriefReference(candidate.opportunityBriefReference, issues);
-  }
-  if (candidate.candidateProfileReference !== undefined) {
-    validateCanonicalCandidateProfileReference(candidate.candidateProfileReference, issues);
-  }
-
   return { valid: issues.length === 0, issues };
-}
-
-function normalizeWritingPolicyRule(rule: WritingPolicyRule): WritingPolicyRule {
-  if (rule.kind === "forbidden-term") {
-    return {
-      id: rule.id.trim(),
-      kind: rule.kind,
-      term: rule.term.trim(),
-      caseSensitive: rule.caseSensitive,
-      wholeWord: rule.wholeWord,
-    };
-  }
-  return {
-    id: rule.id.trim(),
-    kind: rule.kind,
-    characters: rule.characters,
-  };
-}
-
-function normalizeWritingPolicyPreferences(
-  preferences: WritingPolicyPreferences,
-): WritingPolicyPreferences {
-  return {
-    ...(preferences.tone === undefined
-      ? {}
-      : { tone: preferences.tone.trim().toLowerCase() as WritingPolicyTone }),
-    ...(preferences.spellingLocale === undefined
-      ? {}
-      : { spellingLocale: normalizeWritingPolicySpellingLocale(preferences.spellingLocale) }),
-    ...(preferences.verbosity === undefined
-      ? {}
-      : { verbosity: preferences.verbosity.trim().toLowerCase() as WritingPolicyVerbosity }),
-    ...(preferences.pageTarget === undefined
-      ? {}
-      : { pageTarget: preferences.pageTarget.trim().toLowerCase() as WritingPolicyPageTarget }),
-    ...(preferences.sectionOrder === undefined
-      ? {}
-      : {
-          sectionOrder: preferences.sectionOrder.map(normalizeWritingPolicyPreferenceName),
-        }),
-    ...(preferences.emphasisAreas === undefined
-      ? {}
-      : {
-          emphasisAreas: preferences.emphasisAreas.map(normalizeWritingPolicyPreferenceName),
-        }),
-  };
-}
-
-function normalizeWritingPolicyIdentity(identity: WritingPolicyIdentity): WritingPolicyIdentity {
-  return {
-    version: identity.version.trim(),
-    checksum: identity.checksum.trim().toLowerCase(),
-  };
-}
-
-function normalizeWritingPolicyLineage(lineage: WritingPolicyLineage): WritingPolicyLineage {
-  if (lineage.kind === "workspace") return { kind: "workspace" };
-  return {
-    kind: "opportunity-override",
-    base: normalizeWritingPolicyIdentity(lineage.base),
-    override: normalizeWritingPolicyIdentity(lineage.override),
-  };
 }
 
 function compareStrings(left: string, right: string): number {
@@ -1783,18 +1024,18 @@ export function createCandidateKnowledgeSelectionSnapshot(
 
 function normalizeRequirement(requirement: JobRequirementInput): JobRequirement {
   return {
-    id: requirement.id?.trim() as JobRequirementId,
-    text: (requirement.text ?? requirement.description)?.trim() as string,
-    priority: requirement.priority as RequirementPriority,
+    id: requirement.id.trim() as JobRequirementId,
+    text: requirement.text.trim(),
+    priority: requirement.priority,
   };
 }
 
 function normalizeEvidenceSource(source: EvidenceSourceInput): EvidenceSource {
   return {
-    id: source.id?.trim() as EvidenceSourceId,
-    path: source.path?.trim() as string,
-    mediaType: source.mediaType?.trim() as string,
-    checksum: source.checksum as string,
+    id: source.id.trim() as EvidenceSourceId,
+    path: source.path.trim(),
+    mediaType: source.mediaType.trim(),
+    checksum: source.checksum,
     ...(source.profileId ? { profileId: source.profileId.trim() as ProfileId } : {}),
   };
 }
@@ -2128,18 +1369,16 @@ export function createContextSnapshot(input: ContextSnapshotInput): ContextSnaps
     throw new SemanticValidationError(validation.issues);
   }
 
-  const requirements = input.requirements ?? input.normalizedRequirements ?? [];
-  const modelConfiguration = input.modelConfiguration as ModelConfigurationInput;
   const outputConstraints = input.outputConstraints ?? {};
   const snapshot: ContextSnapshot = {
     schemaVersion: contextSchemaVersion,
-    id: input.id?.trim() as ContextSnapshotId,
-    workspaceId: input.workspaceId?.trim() as WorkspaceId,
-    createdAt: input.createdAt?.trim() as string,
-    jobDescription: input.jobDescription?.trim() as string,
-    requirements: requirements.map(normalizeRequirement),
-    candidateInstructions: (input.candidateInstructions ?? input.instructions ?? "").trim(),
-    language: input.language?.trim() as string,
+    id: input.id.trim() as ContextSnapshotId,
+    workspaceId: input.workspaceId.trim() as WorkspaceId,
+    createdAt: input.createdAt.trim(),
+    jobDescription: input.jobDescription.trim(),
+    requirements: input.requirements.map(normalizeRequirement),
+    candidateInstructions: (input.candidateInstructions ?? "").trim(),
+    language: input.language.trim(),
     outputConstraints: {
       format: outputConstraints.format ?? "markdown",
       ...(outputConstraints.maxWords === undefined ? {} : { maxWords: outputConstraints.maxWords }),
@@ -2157,35 +1396,14 @@ export function createContextSnapshot(input: ContextSnapshotInput): ContextSnaps
       ? {}
       : {
           writingPolicy: {
+            ...input.writingPolicy,
             schemaVersion: writingPolicySchemaVersion,
-            content: input.writingPolicy.content.trim(),
-            checksum: input.writingPolicy.checksum.toLowerCase(),
-            version: input.writingPolicy.version.trim(),
-            ...(input.writingPolicy.rules === undefined
-              ? {}
-              : { rules: input.writingPolicy.rules.map(normalizeWritingPolicyRule) }),
-            ...(input.writingPolicy.preferences === undefined
-              ? {}
-              : {
-                  preferences: normalizeWritingPolicyPreferences(input.writingPolicy.preferences),
-                }),
-            lineage:
-              input.writingPolicy.lineage === undefined
-                ? { kind: "workspace" }
-                : normalizeWritingPolicyLineage(input.writingPolicy.lineage),
+            lineage: input.writingPolicy.lineage ?? { kind: "workspace" },
           },
         }),
-    readinessRubric: {
-      relevance: input.readinessRubric?.relevance as number,
-      evidence: input.readinessRubric?.evidence as number,
-      accuracy: input.readinessRubric?.accuracy as number,
-      differentiation: input.readinessRubric?.differentiation as number,
-      clarity: input.readinessRubric?.clarity as number,
-      format: input.readinessRubric?.format as number,
-      credibility: input.readinessRubric?.credibility as number,
-    },
-    evidenceManifest: (input.evidenceManifest ?? []).map(normalizeEvidenceSource),
-    modelConfiguration: normalizeModelConfiguration(modelConfiguration),
+    readinessRubric: input.readinessRubric,
+    evidenceManifest: input.evidenceManifest.map(normalizeEvidenceSource),
+    modelConfiguration: normalizeModelConfiguration(input.modelConfiguration),
     ...(input.candidateKnowledgeSelection === undefined
       ? {}
       : {

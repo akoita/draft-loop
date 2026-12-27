@@ -275,14 +275,14 @@ describe("domain workspace and context snapshots", () => {
     const snapshot = createContextSnapshot(
       validInput({
         writingPolicy: {
-          content: "  Use ASCII punctuation.  ",
-          checksum: "B".repeat(64),
-          version: " sha256:bbbbbbbbbbbb ",
+          content: "Use ASCII punctuation.",
+          checksum: "b".repeat(64),
+          version: "sha256:bbbbbbbbbbbb",
           rules: [
             {
-              id: `  ${writingPolicyTermRuleId}  `,
+              id: writingPolicyTermRuleId,
               kind: "forbidden-term" as const,
-              term: "  secret sauce  ",
+              term: "secret sauce",
               caseSensitive: false,
               wholeWord: true,
             },
@@ -320,99 +320,9 @@ describe("domain workspace and context snapshots", () => {
     expect(snapshot.evidenceManifest).toHaveLength(1);
     expect(Object.isFrozen(snapshot.writingPolicy?.rules)).toBe(true);
     expect(Object.isFrozen(snapshot.writingPolicy?.rules?.[0])).toBe(true);
-    expect(() =>
-      createContextSnapshot(
-        validInput({
-          writingPolicy: { content: "Rules", checksum: "invalid", version: "v1" },
-        }),
-      ),
-    ).toThrow(/writingPolicy\.checksum/i);
   });
 
-  it("normalizes, validates, and freezes optional writing policy preferences", () => {
-    const baseWritingPolicy = {
-      content: "Preferences",
-      checksum,
-      version: "sha256:aaaaaaaaaaaa",
-    };
-    const preferences = {
-      tone: " WARM ",
-      spellingLocale: "EN-latn-us",
-      verbosity: " DETAILED ",
-    };
-    const snapshot = createContextSnapshot(
-      validInput({
-        writingPolicy: { ...baseWritingPolicy, preferences } as never,
-      }),
-    );
-
-    expect(snapshot.writingPolicy?.preferences).toEqual({
-      tone: "warm",
-      spellingLocale: "en-Latn-US",
-      verbosity: "detailed",
-    });
-    expect(Object.isFrozen(snapshot.writingPolicy?.preferences)).toBe(true);
-    preferences.tone = "direct";
-    expect(snapshot.writingPolicy?.preferences?.tone).toBe("warm");
-
-    const legacy = createContextSnapshot(validInput({ writingPolicy: baseWritingPolicy }));
-    expect(legacy.writingPolicy).toEqual({
-      ...baseWritingPolicy,
-      schemaVersion: 1,
-      lineage: { kind: "workspace" },
-    });
-    expect(legacy.writingPolicy).not.toHaveProperty("preferences");
-
-    for (const invalidPreferences of [
-      { tone: "formal" },
-      { spellingLocale: "en_US" },
-      { spellingLocale: "a".repeat(17) },
-      { verbosity: "verbose" },
-      { tone: "warm", unknown: "value" },
-    ]) {
-      expect(() =>
-        createContextSnapshot(
-          validInput({
-            writingPolicy: { ...baseWritingPolicy, preferences: invalidPreferences } as never,
-          }),
-        ),
-      ).toThrow(/writingPolicy\.preferences/i);
-    }
-  });
-
-  it("normalizes bounded page, section-order, and emphasis preferences", () => {
-    const policy = {
-      content: "Preferences",
-      checksum,
-      version: "sha256:aaaaaaaaaaaa",
-      preferences: {
-        pageTarget: " TWO-PAGE ",
-        sectionOrder: ["  Summary  ", "Work   Experience"],
-        emphasisAreas: ["  Distributed   systems  ", "Mentoring"],
-      },
-    };
-    const snapshot = createContextSnapshot(validInput({ writingPolicy: policy as never }));
-    expect(snapshot.writingPolicy?.preferences).toEqual({
-      pageTarget: "two-page",
-      sectionOrder: ["Summary", "Work Experience"],
-      emphasisAreas: ["Distributed systems", "Mentoring"],
-    });
-
-    for (const preferences of [
-      { pageTarget: "three-page" },
-      { sectionOrder: [] },
-      { sectionOrder: ["Summary", " summary "] },
-      { emphasisAreas: [] },
-      { emphasisAreas: ["Area", " area "] },
-      { sectionOrder: Array.from({ length: 17 }, (_, index) => `Section ${index}`) },
-    ]) {
-      expect(() =>
-        createContextSnapshot(validInput({ writingPolicy: { ...policy, preferences } as never })),
-      ).toThrow(/writingPolicy\.preferences/i);
-    }
-  });
-
-  it("records workspace and opportunity-override policy lineage without mutating the base", () => {
+  it("records the workspace as a policy's lineage when it names none", () => {
     const base = {
       content: "Base policy",
       checksum,
@@ -420,63 +330,6 @@ describe("domain workspace and context snapshots", () => {
     };
     const baseSnapshot = createContextSnapshot(validInput({ writingPolicy: base }));
     expect(baseSnapshot.writingPolicy?.lineage).toEqual({ kind: "workspace" });
-
-    const overrideChecksum = "b".repeat(64);
-    const override = createContextSnapshot(
-      validInput({
-        writingPolicy: {
-          content: "Override policy",
-          checksum: overrideChecksum,
-          version: "sha256:bbbbbbbbbbbb",
-          lineage: {
-            kind: "opportunity-override",
-            base: { version: " sha256:AAAAAAAAAAAA ", checksum: checksum.toUpperCase() },
-            override: {
-              version: " sha256:bbbbbbbbbbbb ",
-              checksum: overrideChecksum.toUpperCase(),
-            },
-          },
-        },
-      }),
-    );
-    expect(override.writingPolicy?.lineage).toEqual({
-      kind: "opportunity-override",
-      base: { version: "sha256:AAAAAAAAAAAA", checksum },
-      override: { version: "sha256:bbbbbbbbbbbb", checksum: overrideChecksum },
-    });
-    expect(baseSnapshot.writingPolicy?.checksum).toBe(checksum);
-    expect(() =>
-      createContextSnapshot(
-        validInput({
-          writingPolicy: {
-            content: "Override policy",
-            checksum: overrideChecksum,
-            version: "sha256:bbbbbbbbbbbb",
-            lineage: {
-              kind: "opportunity-override",
-              base: { version: "base", checksum },
-              override: { version: "other", checksum: overrideChecksum },
-            },
-          },
-        }),
-      ),
-    ).toThrow(/lineage/i);
-    expect(() =>
-      createContextSnapshot(
-        validInput({
-          writingPolicy: {
-            content: "Override policy",
-            checksum: overrideChecksum,
-            version: "sha256:bbbbbbbbbbbb",
-            lineage: {
-              kind: "opportunity-override",
-              base: { version: "base", checksum },
-              override: { version: "sha256:bbbbbbbbbbbb" },
-            },
-          } as never,
-        }),
-      ),
-    ).toThrow(/lineage/i);
   });
 
   it("exports only finite, human-visible anti-formulaic terms", async () => {
@@ -485,78 +338,6 @@ describe("domain workspace and context snapshots", () => {
     expect(defaultAntiFormulaicTerms.length).toBeLessThanOrEqual(16);
     expect(defaultAntiFormulaicTerms.every((term) => term.trim() !== "")).toBe(true);
     expect(Object.isFrozen(defaultAntiFormulaicTerms)).toBe(true);
-  });
-
-  it("validates structured writing policy rule ids, kinds, and bounds", () => {
-    const basePolicy = {
-      content: "Rules",
-      checksum,
-      version: "sha256:aaaaaaaaaaaa",
-      rules: [
-        {
-          id: `writing-policy-${"c".repeat(24)}`,
-          kind: "forbidden-term" as const,
-          term: "secret",
-          caseSensitive: false,
-          wholeWord: true,
-        },
-      ],
-    };
-    const baseRule = basePolicy.rules[0];
-    if (baseRule === undefined) throw new Error("the policy fixture is incomplete");
-    expect(() => createContextSnapshot(validInput({ writingPolicy: basePolicy }))).not.toThrow();
-    expect(() =>
-      createContextSnapshot(
-        validInput({
-          writingPolicy: {
-            ...basePolicy,
-            rules: [{ ...baseRule, id: "rule-readable" }],
-          },
-        }),
-      ),
-    ).toThrow(/opaque compiler rule id/i);
-    expect(() =>
-      createContextSnapshot(
-        validInput({
-          writingPolicy: {
-            ...basePolicy,
-            rules: [baseRule, { ...baseRule }],
-          },
-        }),
-      ),
-    ).toThrow(/writingPolicy\.rules\[1\]\.id/i);
-    expect(() =>
-      createContextSnapshot(
-        validInput({
-          writingPolicy: {
-            ...basePolicy,
-            rules: [
-              {
-                id: `writing-policy-${"d".repeat(24)}`,
-                kind: "forbidden-characters",
-                characters: "a",
-              },
-            ],
-          },
-        }),
-      ),
-    ).toThrow(/writingPolicy\.rules\[0\]\.characters/i);
-    expect(() =>
-      createContextSnapshot(
-        validInput({
-          writingPolicy: {
-            ...basePolicy,
-            rules: Array.from({ length: 65 }, (_, index) => ({
-              id: `writing-policy-${index.toString(16).padStart(24, "0")}`,
-              kind: "forbidden-term" as const,
-              term: "secret",
-              caseSensitive: false,
-              wholeWord: true,
-            })),
-          },
-        }),
-      ),
-    ).toThrow(/writingPolicy\.rules/i);
   });
 
   it("deeply freezes the snapshot and does not mutate from input changes", () => {
@@ -586,7 +367,7 @@ describe("domain workspace and context snapshots", () => {
     expect(Object.isFrozen(snapshot.candidateKnowledgeSelection?.entries[0])).toBe(true);
   });
 
-  it("normalizes, validates, and freezes an optional opportunity brief reference", () => {
+  it("normalizes and freezes an optional opportunity brief reference", () => {
     const reference = {
       briefId: "  brief-reviewed  ",
       version: 2,
@@ -607,25 +388,6 @@ describe("domain workspace and context snapshots", () => {
       version: 2,
       checksum: "a".repeat(64),
     });
-
-    for (const opportunityBriefReference of [
-      null,
-      {},
-      { briefId: " ", version: 1, checksum },
-      { briefId: "brief-1", version: 0, checksum },
-      { briefId: "brief-1", version: 1.5, checksum },
-      { briefId: "brief-1", version: Number.MAX_SAFE_INTEGER + 1, checksum },
-      { briefId: "brief-1", version: 1, checksum: "a".repeat(63) },
-      { briefId: "brief-1", version: 1, checksum: "g".repeat(64) },
-      { briefId: "brief-1", version: 1, checksum: "A".repeat(64) },
-      { briefId: "brief-1", version: 1, checksum, path: "/private/brief" },
-    ]) {
-      expect(() =>
-        createContextSnapshot(
-          validInput({ opportunityBriefReference: opportunityBriefReference as never }),
-        ),
-      ).toThrow(/opportunityBriefReference/i);
-    }
   });
 
   it("keeps schema-v1 context snapshots compatible without an opportunity reference", () => {
@@ -634,7 +396,7 @@ describe("domain workspace and context snapshots", () => {
     expect(snapshot).not.toHaveProperty("opportunityBriefReference");
   });
 
-  it("normalizes, validates, and freezes an optional candidate profile reference", () => {
+  it("normalizes and freezes an optional candidate profile reference", () => {
     const reference = {
       profileId: "  profile-reviewed  ",
       version: 2,
@@ -655,29 +417,6 @@ describe("domain workspace and context snapshots", () => {
       version: 2,
       checksum: "a".repeat(64),
     });
-
-    for (const candidateProfileReference of [
-      null,
-      {},
-      { profileId: " ", version: 1, checksum: reference.checksum },
-      { profileId: "profile-1", version: 0, checksum: reference.checksum },
-      { profileId: "profile-1", version: 1.5, checksum: reference.checksum },
-      {
-        profileId: "profile-1",
-        version: Number.MAX_SAFE_INTEGER + 1,
-        checksum: reference.checksum,
-      },
-      { profileId: "profile-1", version: 1, checksum: "a".repeat(63) },
-      { profileId: "profile-1", version: 1, checksum: "g".repeat(64) },
-      { profileId: "profile-1", version: 1, checksum: "A".repeat(64) },
-      { profileId: "profile-1", version: 1, checksum: "a".repeat(64), path: "/private/profile" },
-    ]) {
-      expect(() =>
-        createContextSnapshot(
-          validInput({ candidateProfileReference: candidateProfileReference as never }),
-        ),
-      ).toThrow(/candidateProfileReference/i);
-    }
   });
 
   it("derives a lineage from company and model id when none is declared", () => {
@@ -869,25 +608,6 @@ describe("domain workspace and context snapshots", () => {
       ],
     });
     expect(() => createContextSnapshot(sourceInput)).toThrow(/evidence source ids must be unique/i);
-  });
-
-  it("rejects non-string text fields before normalization", () => {
-    expect(() =>
-      createContextSnapshot(validInput({ candidateInstructions: 42 as unknown as string })),
-    ).toThrow(/candidateInstructions: must be a string/i);
-    expect(() =>
-      createContextSnapshot(validInput({ truthfulnessPolicy: 42 as unknown as string })),
-    ).toThrow(/truthfulnessPolicy: must be a string/i);
-    expect(() =>
-      createContextSnapshot(
-        validInput({
-          outputConstraints: {
-            ...validInput().outputConstraints,
-            tone: 42 as unknown as string,
-          },
-        }),
-      ),
-    ).toThrow(/outputConstraints\.tone: must be a string/i);
   });
 
   it("uses the same strict ISO timestamp rule as the schemas", () => {

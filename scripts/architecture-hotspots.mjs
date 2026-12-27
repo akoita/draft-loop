@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 
 export const hotspotLineLimits = Object.freeze({
   "packages/application/src/local.ts": 2_128,
-  "packages/domain/src/index.ts": 2_201,
+  "packages/domain/src/index.ts": 1_419,
   "packages/schemas/src/index.ts": 2_673,
 });
 

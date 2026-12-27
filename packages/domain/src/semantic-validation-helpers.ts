@@ -1,9 +1,5 @@
 import type { SemanticValidationCode, SemanticValidationIssue } from "./index.js";
 
-export function isSafePositiveInteger(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
-}
-
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
