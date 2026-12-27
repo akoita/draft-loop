@@ -14,11 +14,6 @@ export const profileFreshnessStates = [
 ] as const;
 export type ProfileFreshnessState = (typeof profileFreshnessStates)[number];
 
-export interface ProfileFreshnessInput {
-  readonly workspaceId: string;
-  readonly profileId: string;
-}
-
 /**
  * - `not-generated`: no version exists.
  * - `up-to-date`: the newest version is reviewed and matches the career evidence.

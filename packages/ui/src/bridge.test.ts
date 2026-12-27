@@ -289,33 +289,4 @@ describe("the capability port", () => {
     expect(reduceReviewState(state, { type: "recover-to-review" }).providerFailure).toBeNull();
     expect(reduceReviewState(state, { type: "stop" }).providerFailure).toBeNull();
   });
-
-  it("validates bounded candidate-knowledge readiness summaries", async () => {
-    const port = createCapabilityPort(
-      bridge(
-        async () => ({
-          ok: true,
-          value: {
-            storeId: "store-1",
-            knowledgeBaseId: "kb-1",
-            state: "active",
-            sourceCount: 2,
-            readyCount: 1,
-            blockedCount: 1,
-            blockerReasons: ["refresh-changed"],
-          },
-        }),
-        ["knowledge.readiness"],
-      ),
-    );
-    await expect(
-      port.execute({
-        type: "knowledge.readiness",
-        input: { storeId: "store-1", knowledgeBaseId: "kb-1" },
-      }),
-    ).resolves.toMatchObject({
-      ok: true,
-      value: { sourceCount: 2, readyCount: 1, blockedCount: 1 },
-    });
-  });
 });

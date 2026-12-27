@@ -2747,7 +2747,7 @@ msgstr "Profil professionnel"
 msgid "Career profile version"
 msgstr "Version du profil professionnel"
 
-#: apps/web/src/profile-bridge.ts
+#: apps/web/src/profile-host.ts
 msgid "Career profile: send career evidence to build the profile"
 msgstr "Profil de carrière : envoyer les éléments de carrière pour construire le profil"
 
@@ -11513,7 +11513,7 @@ msgstr "Cette invitation est destinée à une autre adresse e-mail. Déconnectez
 msgid "That invite was withdrawn. Ask for a new invite."
 msgstr "Cette invitation a été retirée. Demandez une nouvelle invitation."
 
-#: apps/web/src/knowledge-bridge.ts
+#: apps/web/src/knowledge-host.ts
 msgid "That knowledge store is not on this service."
 msgstr "Ce stockage de connaissances n’est pas sur ce service."
 
@@ -11656,7 +11656,7 @@ msgstr "Le candidat n’a pas accepté d’envoyer ses éléments aux fournisseu
 msgid "The candidate knowledge operation could not be completed."
 msgstr "L’opération sur les connaissances candidat n’a pas pu aboutir."
 
-#: apps/web/src/profile-bridge.ts
+#: apps/web/src/profile-host.ts
 msgid "The candidate's consent does not cover sending this evidence to the workspace's providers."
 msgstr "Le consentement du candidat ne couvre pas l’envoi de ces éléments aux fournisseurs de l’espace de travail."
 
@@ -11678,11 +11678,11 @@ msgstr "Le service de profil candidat canonique a renvoyé un enregistrement non
 msgid "The cap is reached."
 msgstr "Le plafond est atteint."
 
-#: apps/web/src/profile-bridge.ts
+#: apps/web/src/profile-host.ts
 msgid "The career profile could not be derived."
 msgstr "Le profil professionnel n’a pas pu être établi."
 
-#: apps/web/src/profile-bridge.ts
+#: apps/web/src/profile-host.ts
 msgid "The career profile could not be derived. Try again."
 msgstr "Le profil professionnel n’a pas pu être établi. Réessayez."
 
@@ -12770,7 +12770,7 @@ msgstr "Ce brief ne contient aucune responsabilité."
 msgid "This browser blocks notifications from Redakloop. Allow them in the browser's site settings, then turn this on."
 msgstr "Ce navigateur bloque les notifications de Redakloop. Autorisez-les dans les paramètres du site du navigateur, puis activez ce réglage."
 
-#: apps/web/src/profile-bridge.ts
+#: apps/web/src/profile-host.ts
 msgid "This candidate's data was erased."
 msgstr "Les données de ce candidat ont été effacées."
 

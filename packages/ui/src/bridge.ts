@@ -36,10 +36,6 @@ import type {
 } from "./application-job-contract.js";
 import { bridgeCapabilities } from "./bridge-capabilities.js";
 import type {
-  KnowledgeEnsureDefaultInput,
-  KnowledgeEnsureDefaultResult,
-} from "./career-evidence-contract.js";
-import type {
   OpportunityBriefSelection,
   PendingWritingPolicyOverride,
   ReviewAction,
@@ -54,23 +50,7 @@ import type {
   ModelProfileSupportResult,
 } from "./model-profile-bridge.js";
 import type { JobReadingResult } from "./opportunity-job-reading.js";
-import type {
-  ReviewedCanonicalCandidateProfileCatalogInput,
-  ReviewedCanonicalCandidateProfileCatalogResult,
-} from "./profile-catalog.js";
-import type {
-  ProfileDerivationEstimateInput,
-  ProfileDerivationEstimateResult,
-} from "./profile-derivation-estimate-contract.js";
 import type { ProfileDerivationUsage } from "./profile-derivation-usage.js";
-import type {
-  ProfileFreshnessInput,
-  ProfileFreshnessResult,
-} from "./profile-freshness-contract.js";
-import type {
-  TransmissionGrantInput,
-  TransmissionGrantResult,
-} from "./transmission-grant-contract.js";
 
 // Re-export the safe policy vocabulary from the bridge so consumers that only
 // depend on renderer contracts do not need to import the model module.
@@ -133,7 +113,6 @@ export type {
   ModelProfileSupportResult,
 } from "./model-profile-bridge.js";
 export type {
-  ReviewedCanonicalCandidateProfileCatalogInput,
   ReviewedCanonicalCandidateProfileCatalogResult,
   SavedCanonicalCandidateProfileSummary,
 } from "./profile-catalog.js";
@@ -142,17 +121,13 @@ export type {
   ProfileDerivationEstimateResult,
 } from "./profile-derivation-estimate-contract.js";
 export type {
-  ProfileFreshnessInput,
   ProfileFreshnessResult,
   ProfileFreshnessState,
 } from "./profile-freshness-contract.js";
 export type { RunRequirementEvidenceView } from "./run-requirement-evidence-contract.js";
 export type { RunTraceResult, RunTraceSpanView } from "./run-trace-contract.js";
 export type { TakenOutClaim, TakenOutResult } from "./taken-out-contract.js";
-export type {
-  TransmissionGrantInput,
-  TransmissionGrantResult,
-} from "./transmission-grant-contract.js";
+export type { TransmissionGrantResult } from "./transmission-grant-contract.js";
 
 /**
  * The provider companies a workspace can be configured to use.
@@ -193,41 +168,9 @@ export const runStates = [
 export type BridgeRunState = (typeof runStates)[number];
 export type RunApproval = "pending" | "approved" | "rejected";
 
-export interface KnowledgeStoreListInput {
-  readonly storeId: string;
-}
-
-export interface KnowledgeCurrentInput {
-  readonly workspaceId: string;
-}
-
-export interface KnowledgeReadinessInput extends KnowledgeStoreListInput {
-  readonly knowledgeBaseId: string;
-}
-
-export interface KnowledgeFileImportInput extends KnowledgeReadinessInput {
-  /** The native host owns the file picker; no filesystem path crosses this API. */
-  readonly selection: "native-dialog";
-  readonly displayName?: string;
-}
-
-/** Text the person typed or pasted, saved as one plain-text source (#2417). */
-export interface KnowledgeTextImportInput extends KnowledgeReadinessInput {
-  /** A file-name-safe title; the host adds `.txt`. */
-  readonly title: string;
-  readonly text: string;
-}
-
 export interface KnowledgeSelectionEntry {
   readonly storeId: string;
   readonly knowledgeBaseId: string;
-}
-
-export interface KnowledgeSelectionInput {
-  readonly workspaceId: string;
-  readonly entries: readonly KnowledgeSelectionEntry[];
-  /** Explicit approval required when more than one CKB is selected. */
-  readonly combinationApproved?: boolean;
 }
 
 /**
@@ -795,16 +738,6 @@ export interface CanonicalCandidateProfileDeriveInput {
   readonly fullExtraction?: boolean;
 }
 
-export interface CanonicalCandidateProfileProgressInput {
-  readonly workspaceId: string;
-  readonly profileId: string;
-}
-
-export interface CanonicalCandidateProfileCancelInput {
-  readonly workspaceId: string;
-  readonly profileId: string;
-}
-
 /** The fixed message a cancelled generation reports; the renderer shows it as a status, not a failure. */
 export const canonicalCandidateProfileGenerationCancelledMessage = () =>
   t`Profile generation was cancelled. No facts were saved.`;
@@ -820,18 +753,6 @@ export interface CanonicalCandidateProfileProgressResult {
 
 export interface CanonicalCandidateProfileCancelResult {
   readonly cancelled: boolean;
-}
-
-export interface CanonicalCandidateProfileGetInput {
-  readonly workspaceId: string;
-  readonly profileId: string;
-  /** Omit to reload the latest durable version. */
-  readonly version?: number;
-}
-
-export interface CanonicalCandidateProfileListInput {
-  readonly workspaceId: string;
-  readonly profileId: string;
 }
 
 export interface CanonicalCandidateProfileProvenanceReferenceInput {
@@ -878,13 +799,6 @@ export interface CanonicalCandidateProfileEditInput {
   /** The latest version the editor read; stale writes are rejected by the app. */
   readonly expectedVersion: number;
   readonly patch: CanonicalCandidateProfileEditPatchInput;
-}
-
-export interface CanonicalCandidateProfileReviewInput {
-  readonly workspaceId: string;
-  readonly profileId: string;
-  /** The latest draft version the reviewer read; stale reviews are rejected by the app. */
-  readonly expectedVersion: number;
 }
 
 export interface CanonicalCandidateProfileProvenanceReferenceResult {
@@ -996,29 +910,12 @@ export interface BridgeCommandInputMap {
   "application.set-models": ApplicationSetModelsInput;
   "application.set-language": ApplicationSetLanguageInput;
   "application.choose-run": ApplicationChooseRunInput;
-  "consent.transmission-grant": TransmissionGrantInput;
-  "knowledge.current": KnowledgeCurrentInput;
-  "knowledge.readiness": KnowledgeReadinessInput;
-  "knowledge.import-file": KnowledgeFileImportInput;
-  "knowledge.import-text": KnowledgeTextImportInput;
-  "knowledge.ensure-default": KnowledgeEnsureDefaultInput;
-  "knowledge.select": KnowledgeSelectionInput;
   "opportunity.create": OpportunityCreateInput;
   "opportunity.get": OpportunityGetInput;
   "opportunity.list": OpportunityListInput;
   "opportunity.latest": OpportunityLatestInput;
   "opportunity.edit": OpportunityEditInput;
   "opportunity.review": OpportunityReviewInput;
-  "profile.derive": CanonicalCandidateProfileDeriveInput;
-  "profile.progress": CanonicalCandidateProfileProgressInput;
-  "profile.cancel": CanonicalCandidateProfileCancelInput;
-  "profile.get": CanonicalCandidateProfileGetInput;
-  "profile.list": CanonicalCandidateProfileListInput;
-  "profile.freshness": ProfileFreshnessInput;
-  "profile.estimate": ProfileDerivationEstimateInput;
-  "profile.edit": CanonicalCandidateProfileEditInput;
-  "profile.review": CanonicalCandidateProfileReviewInput;
-  "profile.catalog": ReviewedCanonicalCandidateProfileCatalogInput;
   "run.status": RunStatusInput;
   "run.start": RunStartInput;
   "run.pause": RunLifecycleInput;
@@ -1046,29 +943,12 @@ export interface BridgeCommandOutputMap {
   "application.set-models": ApplicationRecordResult;
   "application.set-language": ApplicationRecordResult;
   "application.choose-run": ApplicationRecordResult;
-  "consent.transmission-grant": TransmissionGrantResult;
-  "knowledge.current": KnowledgeCurrentResult;
-  "knowledge.readiness": KnowledgeReadinessResult;
-  "knowledge.import-file": KnowledgeFileImportResult;
-  "knowledge.import-text": KnowledgeFileImportResult;
-  "knowledge.ensure-default": KnowledgeEnsureDefaultResult;
-  "knowledge.select": KnowledgeSelectionResult;
   "opportunity.create": OpportunityRecordResult;
   "opportunity.get": OpportunityRecordResult;
   "opportunity.list": OpportunityListResult;
   "opportunity.latest": OpportunityLatestResult;
   "opportunity.edit": OpportunityRecordResult;
   "opportunity.review": OpportunityRecordResult;
-  "profile.derive": CanonicalCandidateProfileRecordResult;
-  "profile.progress": CanonicalCandidateProfileProgressResult;
-  "profile.cancel": CanonicalCandidateProfileCancelResult;
-  "profile.get": CanonicalCandidateProfileRecordResult;
-  "profile.list": CanonicalCandidateProfileListResult;
-  "profile.freshness": ProfileFreshnessResult;
-  "profile.estimate": ProfileDerivationEstimateResult;
-  "profile.edit": CanonicalCandidateProfileRecordResult;
-  "profile.review": CanonicalCandidateProfileRecordResult;
-  "profile.catalog": ReviewedCanonicalCandidateProfileCatalogResult;
   "run.status": RunStatus;
   "run.start": RunStatus;
   "run.pause": RunStatus;

@@ -1,14 +1,10 @@
-import {
-  type ApiClient,
-  ApiRequestError,
-  type ApiSchemas,
-} from "@draft-loop/client-core/api-client";
-import { createCapabilityPort } from "@draft-loop/ui/bridge";
+import { ApiRequestError, type ApiSchemas } from "@draft-loop/client-core/api-client";
 import { activateScreenLocale } from "@draft-loop/ui/i18n";
 import { isKnowledgeOperationCancelled } from "@draft-loop/ui/knowledge-cancel";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createHttpBridge } from "./http-bridge.js";
-import { hostedKnowledgeStoreId, type PickFile } from "./knowledge-bridge.js";
+import { createHostCall } from "./host-call.js";
+import { hostOver } from "./host-test-support.js";
+import { createKnowledge, hostedKnowledgeStoreId, type PickFile } from "./knowledge-host.js";
 
 const workspaceId = "record-a";
 const storeId = hostedKnowledgeStoreId;
@@ -38,23 +34,14 @@ const source = (id: string, versionId: string): ApiSchemas["KnowledgeSource"] =>
 const workspace = (knowledgeBaseIds: string[]) =>
   ({ id: workspaceId, knowledgeBaseIds }) as unknown as ApiSchemas["Workspace"];
 
-type Handler = (input: Record<string, unknown>) => unknown;
-
-function portOver(handlers: Readonly<Record<string, Handler>>, pickFile?: PickFile) {
-  const calls: { operation: string; input: Record<string, unknown> }[] = [];
-  const client: ApiClient = {
-    call: async (operation, input) => {
-      calls.push({ operation, input: input as Record<string, unknown> });
-      const handler = handlers[operation];
-      if (handler === undefined) throw new Error(`unexpected call: ${operation}`);
-      return (await handler(input as Record<string, unknown>)) as never;
-    },
-  };
+function knowledgeOver(handlers: Parameters<typeof hostOver>[0], pickFile?: PickFile) {
+  const { client, calls } = hostOver(handlers);
   const onRefusal = vi.fn();
-  const port = createCapabilityPort(
-    createHttpBridge({ client, onRefusal, ...(pickFile === undefined ? {} : { pickFile }) }),
-  );
-  return { port, calls, onRefusal };
+  return {
+    knowledge: createKnowledge(client, createHostCall({ onRefusal }), pickFile),
+    calls,
+    onRefusal,
+  };
 }
 
 const markdown = (name: string, text = "# Example CV\n\nBuilt TypeScript services.\n") =>
@@ -62,16 +49,15 @@ const markdown = (name: string, text = "# Example CV\n\nBuilt TypeScript service
 
 describe("career evidence over HTTP", () => {
   it("lists only the bases the workspace owns, with its selection, in one store", async () => {
-    const { port, calls } = portOver({
+    const { knowledge, calls } = knowledgeOver({
       "GET /v1/workspaces/{workspaceId}": () => workspace(["kb-a", "kb-other"]),
       // The API lists by the record in sign-in mode, so another record's base never arrives.
       "GET /v1/knowledge-bases": () => ({ knowledgeBases: [base("kb-a", "Career evidence")] }),
     });
 
-    const result = await port.execute({ type: "knowledge.current", input: { workspaceId } });
+    const result = await knowledge.getCurrentCandidateKnowledge(workspaceId);
 
-    if (!result.ok) throw new Error(result.error.message);
-    expect(result.value).toEqual({
+    expect(result).toEqual({
       store: {
         storeId,
         knowledgeBases: [
@@ -92,22 +78,21 @@ describe("career evidence over HTTP", () => {
   });
 
   it("answers no store for a workspace without bases, so the first add creates one", async () => {
-    const { port, calls } = portOver({
+    const { knowledge, calls } = knowledgeOver({
       "GET /v1/workspaces/{workspaceId}": () => workspace([]),
       "GET /v1/knowledge-bases": () => ({ knowledgeBases: [] }),
       "POST /v1/knowledge-bases": () => base("kb-new", "Career evidence"),
     });
 
-    const current = await port.execute({ type: "knowledge.current", input: { workspaceId } });
-    const ensured = await port.execute({
-      type: "knowledge.ensure-default",
-      input: { workspaceId },
-    });
+    const current = await knowledge.getCurrentCandidateKnowledge(workspaceId);
+    const ensured = await knowledge.ensureDefaultCandidateKnowledgeBase(workspaceId);
 
-    expect(current).toEqual({ ok: true, value: { store: null, selectedKnowledgeBaseIds: [] } });
+    expect(current).toEqual({ store: null, selectedKnowledgeBaseIds: [] });
     expect(ensured).toEqual({
-      ok: true,
-      value: { storeId, knowledgeBaseId: "kb-new", displayName: "Career evidence", created: true },
+      storeId,
+      knowledgeBaseId: "kb-new",
+      displayName: "Career evidence",
+      created: true,
     });
     expect(calls.at(-1)?.input).toEqual({
       body: { displayName: "Career evidence", workspaceId },
@@ -115,19 +100,16 @@ describe("career evidence over HTTP", () => {
   });
 
   it("reuses the selected base instead of creating another", async () => {
-    const { port, calls } = portOver({
+    const { knowledge, calls } = knowledgeOver({
       "GET /v1/workspaces/{workspaceId}": () => workspace(["kb-b"]),
       "GET /v1/knowledge-bases": () => ({
         knowledgeBases: [base("kb-a", "Career evidence"), base("kb-b", "Portfolio")],
       }),
     });
 
-    const ensured = await port.execute({
-      type: "knowledge.ensure-default",
-      input: { workspaceId },
-    });
+    const ensured = await knowledge.ensureDefaultCandidateKnowledgeBase(workspaceId);
 
-    expect(ensured).toMatchObject({ ok: true, value: { knowledgeBaseId: "kb-b", created: false } });
+    expect(ensured).toMatchObject({ knowledgeBaseId: "kb-b", created: false });
     expect(calls.some(({ operation }) => operation === "POST /v1/knowledge-bases")).toBe(false);
   });
 
@@ -136,7 +118,7 @@ describe("career evidence over HTTP", () => {
       { ...base("kb-old", "Career evidence"), createdAt: "2026-10-24T00:00:00.000Z" },
       { ...base("kb-portfolio", "Portfolio"), createdAt: "2026-10-25T00:00:00.000Z" },
     ];
-    const { port, calls } = portOver({
+    const { knowledge, calls } = knowledgeOver({
       "GET /v1/workspaces/{workspaceId}": () => workspace([]),
       "GET /v1/knowledge-bases": () => ({ knowledgeBases: owned }),
       "POST /v1/knowledge-bases": (input) => {
@@ -146,22 +128,18 @@ describe("career evidence over HTTP", () => {
       },
     });
     const ensure = (displayName?: string) =>
-      port.execute({
-        type: "knowledge.ensure-default",
-        input: displayName === undefined ? { workspaceId } : { workspaceId, displayName },
-      });
+      knowledge.ensureDefaultCandidateKnowledgeBase(workspaceId, displayName);
 
-    expect(await ensure()).toMatchObject({
-      ok: true,
-      value: { knowledgeBaseId: "kb-portfolio", created: false },
-    });
+    expect(await ensure()).toMatchObject({ knowledgeBaseId: "kb-portfolio", created: false });
     expect(await ensure("Portfolio")).toMatchObject({
-      ok: true,
-      value: { knowledgeBaseId: "kb-portfolio", created: false },
+      knowledgeBaseId: "kb-portfolio",
+      created: false,
     });
     expect(await ensure("Project notes")).toEqual({
-      ok: true,
-      value: { storeId, knowledgeBaseId: "kb-notes", displayName: "Project notes", created: true },
+      storeId,
+      knowledgeBaseId: "kb-notes",
+      displayName: "Project notes",
+      created: true,
     });
     expect(calls.filter(({ operation }) => operation === "POST /v1/knowledge-bases")).toEqual([
       {
@@ -170,12 +148,12 @@ describe("career evidence over HTTP", () => {
       },
     ]);
     // The base just named is the newest, so the first source goes there.
-    expect(await ensure()).toMatchObject({ ok: true, value: { knowledgeBaseId: "kb-notes" } });
+    expect(await ensure()).toMatchObject({ knowledgeBaseId: "kb-notes" });
   });
 
   it("uploads the file the person picks, and tells a new source from one already held", async () => {
     let held: ApiSchemas["KnowledgeSource"][] = [];
-    const { port, calls } = portOver(
+    const { knowledge, calls } = knowledgeOver(
       {
         "GET /v1/knowledge-bases/{knowledgeBaseId}/sources": () => ({ sources: held }),
         "POST /v1/knowledge-bases/{knowledgeBaseId}/sources": () => {
@@ -186,28 +164,21 @@ describe("career evidence over HTTP", () => {
       },
       async () => markdown("example-cv.md"),
     );
-    const input = { storeId, knowledgeBaseId: "kb-a", selection: "native-dialog" } as const;
 
-    const first = await port.execute({ type: "knowledge.import-file", input });
-    const again = await port.execute({ type: "knowledge.import-file", input });
+    const first = await knowledge.importCandidateKnowledgeFile(storeId, "kb-a");
+    const again = await knowledge.importCandidateKnowledgeFile(storeId, "kb-a");
 
     expect(first).toEqual({
-      ok: true,
-      value: {
-        storeId,
-        knowledgeBaseId: "kb-a",
-        sourceId: "src-1",
-        kind: "file",
-        versionId: "ver-1",
-        version: 1,
-        created: true,
-        outcome: "added",
-      },
+      storeId,
+      knowledgeBaseId: "kb-a",
+      sourceId: "src-1",
+      kind: "file",
+      versionId: "ver-1",
+      version: 1,
+      created: true,
+      outcome: "added",
     });
-    expect(again).toMatchObject({
-      ok: true,
-      value: { created: false, outcome: "already-present" },
-    });
+    expect(again).toMatchObject({ created: false, outcome: "already-present" });
     const upload = calls.find(({ operation }) => operation.startsWith("POST"));
     expect(upload?.input).toMatchObject({
       path: { knowledgeBaseId: "kb-a" },
@@ -218,7 +189,7 @@ describe("career evidence over HTTP", () => {
 
   it("uploads pasted text as a plain-text file named after its title, without a picker", async () => {
     const pickFile = vi.fn<PickFile>();
-    const { port, calls } = portOver(
+    const { knowledge, calls } = knowledgeOver(
       {
         "GET /v1/knowledge-bases/{knowledgeBaseId}/sources": () => ({ sources: [] }),
         "POST /v1/knowledge-bases/{knowledgeBaseId}/sources": () => source("src-2", "ver-2"),
@@ -227,14 +198,16 @@ describe("career evidence over HTTP", () => {
     );
     const text = "Led the billing migration.\n- Cut deploy time to 10 minutes.";
 
-    const result = await port.execute({
-      type: "knowledge.import-text",
-      input: { storeId, knowledgeBaseId: "kb-a", title: "Migration notes", text },
+    const result = await knowledge.importCandidateKnowledgeText(storeId, "kb-a", {
+      title: "Migration notes",
+      text,
     });
 
     expect(result).toMatchObject({
-      ok: true,
-      value: { sourceId: "src-2", kind: "file", created: true, outcome: "added" },
+      sourceId: "src-2",
+      kind: "file",
+      created: true,
+      outcome: "added",
     });
     expect(pickFile).not.toHaveBeenCalled();
     const upload = calls.find(({ operation }) => operation.startsWith("POST"));
@@ -247,21 +220,18 @@ describe("career evidence over HTTP", () => {
   });
 
   it("reads a closed picker as a cancelled import, and an unsupported file before any request", async () => {
-    const cancelled = portOver({}, async () => undefined);
-    const unsupported = portOver({}, async () => new File(["x"], "photo.png"));
-    const input = { storeId, knowledgeBaseId: "kb-a", selection: "native-dialog" } as const;
+    const cancelled = knowledgeOver({}, async () => undefined);
+    const unsupported = knowledgeOver({}, async () => new File(["x"], "photo.png"));
 
-    expect(await cancelled.port.execute({ type: "knowledge.import-file", input })).toMatchObject({
-      ok: false,
-      error: {
-        code: "permission-denied",
-        message: "Candidate knowledge file import was cancelled.",
-      },
+    await expect(
+      cancelled.knowledge.importCandidateKnowledgeFile(storeId, "kb-a"),
+    ).rejects.toMatchObject({
+      code: "permission-denied",
+      message: "Candidate knowledge file import was cancelled.",
     });
-    expect(await unsupported.port.execute({ type: "knowledge.import-file", input })).toMatchObject({
-      ok: false,
-      error: { code: "operation-failed", message: expect.stringContaining("PDF") },
-    });
+    await expect(
+      unsupported.knowledge.importCandidateKnowledgeFile(storeId, "kb-a"),
+    ).rejects.toMatchObject({ code: "operation-failed", message: expect.stringContaining("PDF") });
     expect([...cancelled.calls, ...unsupported.calls]).toEqual([]);
   });
 
@@ -270,11 +240,11 @@ describe("career evidence over HTTP", () => {
 
     it("still answers a closed picker with the cancel the screen recognizes", async () => {
       activateScreenLocale("fr");
-      const cancelled = portOver({}, async () => undefined);
-      const input = { storeId, knowledgeBaseId: "kb-a", selection: "native-dialog" } as const;
-      const result = await cancelled.port.execute({ type: "knowledge.import-file", input });
-      expect(result.ok).toBe(false);
-      expect(isKnowledgeOperationCancelled(result.ok ? undefined : result.error)).toBe(true);
+      const cancelled = knowledgeOver({}, async () => undefined);
+      const error = await cancelled.knowledge
+        .importCandidateKnowledgeFile(storeId, "kb-a")
+        .catch((reason: unknown) => reason);
+      expect(isKnowledgeOperationCancelled(error)).toBe(true);
     });
   });
 
@@ -285,7 +255,7 @@ describe("career evidence over HTTP", () => {
       "example-cv.md: Redakloop takes PDF, DOCX, Markdown and text files, and pull request lists as JSON or CSV.",
     ],
   ])("explains a %i refusal of the upload in the person's words", async (status, message) => {
-    const { port, onRefusal } = portOver(
+    const { knowledge, onRefusal } = knowledgeOver(
       {
         "GET /v1/knowledge-bases/{knowledgeBaseId}/sources": () => ({ sources: [] }),
         "POST /v1/knowledge-bases/{knowledgeBaseId}/sources": () => {
@@ -295,67 +265,54 @@ describe("career evidence over HTTP", () => {
       async () => markdown("example-cv.md"),
     );
 
-    const result = await port.execute({
-      type: "knowledge.import-file",
-      input: { storeId, knowledgeBaseId: "kb-a", selection: "native-dialog" },
-    });
-
-    expect(result).toMatchObject({
-      ok: false,
-      error: { code: "operation-failed", message: expect.stringContaining(message) },
+    await expect(knowledge.importCandidateKnowledgeFile(storeId, "kb-a")).rejects.toMatchObject({
+      code: "operation-failed",
+      message: expect.stringContaining(message),
     });
     expect(onRefusal).not.toHaveBeenCalled();
   });
 
   it("selects a base for the workspace's runs, and refuses another store's base", async () => {
-    const { port, calls } = portOver({
+    const { knowledge, calls } = knowledgeOver({
       "PUT /v1/workspaces/{workspaceId}/knowledge-selection": () => workspace(["kb-a"]),
     });
 
-    const selected = await port.execute({
-      type: "knowledge.select",
-      input: { workspaceId, entries: [{ storeId, knowledgeBaseId: "kb-a" }] },
+    const selected = await knowledge.selectCandidateKnowledgeBase(workspaceId, {
+      storeId,
+      knowledgeBaseId: "kb-a",
     });
-    const foreign = await port.execute({
-      type: "knowledge.select",
-      input: { workspaceId, entries: [{ storeId: "desktop-store", knowledgeBaseId: "kb-a" }] },
-    });
+    await expect(
+      knowledge.selectCandidateKnowledgeBase(workspaceId, {
+        storeId: "desktop-store",
+        knowledgeBaseId: "kb-a",
+      }),
+    ).rejects.toMatchObject({ code: "operation-failed" });
 
-    expect(selected).toEqual({
-      ok: true,
-      value: { workspaceId, entries: [{ storeId, knowledgeBaseId: "kb-a" }] },
-    });
+    expect(selected).toEqual({ workspaceId, entries: [{ storeId, knowledgeBaseId: "kb-a" }] });
     expect(calls).toHaveLength(1);
     expect(calls[0]?.input).toEqual({
       path: { workspaceId },
       body: { knowledgeBaseIds: ["kb-a"] },
     });
-    expect(foreign).toMatchObject({ ok: false, error: { code: "operation-failed" } });
   });
 
   it("counts a base's sources as ready", async () => {
-    const { port } = portOver({
+    const { knowledge } = knowledgeOver({
       "GET /v1/knowledge-bases/{knowledgeBaseId}/sources": () => ({
         sources: [source("src-1", "ver-1"), source("src-2", "ver-2")],
       }),
     });
 
-    const result = await port.execute({
-      type: "knowledge.readiness",
-      input: { storeId, knowledgeBaseId: "kb-a" },
-    });
+    const result = await knowledge.getCandidateKnowledgeReadiness(storeId, "kb-a");
 
     expect(result).toEqual({
-      ok: true,
-      value: {
-        storeId,
-        knowledgeBaseId: "kb-a",
-        state: "active",
-        sourceCount: 2,
-        readyCount: 2,
-        blockedCount: 0,
-        blockerReasons: [],
-      },
+      storeId,
+      knowledgeBaseId: "kb-a",
+      state: "active",
+      sourceCount: 2,
+      readyCount: 2,
+      blockedCount: 0,
+      blockerReasons: [],
     });
   });
 });

@@ -3,11 +3,12 @@ import {
   ApiRequestError,
   type ApiSchemas,
 } from "@draft-loop/client-core/api-client";
-import type { BridgeCommand } from "@draft-loop/ui/bridge";
 import { knowledgeFileImportCancelledMessage } from "@draft-loop/ui/knowledge-cancel";
+import type { HostKnowledgeCapabilities } from "@draft-loop/ui/native";
 import { t } from "@lingui/core/macro";
 import { Refusal, refuse } from "./bridge-refusal.js";
 import { pastedSourceSuffix } from "./evidence-file-model.js";
+import type { HostCall } from "./host-call.js";
 import {
   acceptedSourceFiles,
   type EvidenceMediaType,
@@ -15,22 +16,6 @@ import {
   sourceFileProblem,
   uploadErrorMessage,
 } from "./sources-model.js";
-
-/**
- * The knowledge commands the hosted service serves, in the port's order. Folders, URLs, store
- * switching, backups and refreshes stay hidden by capability.
- */
-export const hostedKnowledgeCapabilities = [
-  "knowledge.current",
-  "knowledge.readiness",
-  "knowledge.import-file",
-  "knowledge.import-text",
-  "knowledge.ensure-default",
-  "knowledge.select",
-] as const;
-
-type KnowledgeCommandType = (typeof hostedKnowledgeCapabilities)[number];
-export type KnowledgeCommand = Extract<BridgeCommand, { type: KnowledgeCommandType }>;
 
 /**
  * The tenant's one store, as the screens name it. The server never tells a client its store or
@@ -57,18 +42,18 @@ export const browserFilePicker: PickFile = (accept) =>
     input.click();
   });
 
-export function isKnowledgeCommand(command: BridgeCommand): command is KnowledgeCommand {
-  return (hostedKnowledgeCapabilities as readonly string[]).includes(command.type);
-}
-
 type KnowledgeBase = ApiSchemas["KnowledgeBase"];
 
 /**
- * Answers the career evidence commands over the knowledge routes (ADR 0011, D9 and D11). The
+ * The career evidence screens over the knowledge routes (ADR 0011, D9 and D11). The
  * screens see only the bases the workspace owns, which the API filters by `workspaceId` in
  * sign-in mode, and the bases it selects.
  */
-export function createKnowledgeAnswers(client: ApiClient, pickFile: PickFile = browserFilePicker) {
+export function createKnowledge(
+  client: ApiClient,
+  call: HostCall,
+  pickFile: PickFile = browserFilePicker,
+): Required<HostKnowledgeCapabilities> {
   const workspace = (workspaceId: string) =>
     client.call("GET /v1/workspaces/{workspaceId}", { path: { workspaceId } });
   const bases = async (workspaceId: string) =>
@@ -133,10 +118,9 @@ export function createKnowledgeAnswers(client: ApiClient, pickFile: PickFile = b
     }
   };
 
-  return async function answerKnowledge(command: KnowledgeCommand): Promise<unknown> {
-    switch (command.type) {
-      case "knowledge.current": {
-        const { workspaceId } = command.input;
+  return {
+    getCurrentCandidateKnowledge: (workspaceId) =>
+      call("knowledge.current", async () => {
         const [{ knowledgeBaseIds }, owned] = await Promise.all([
           workspace(workspaceId),
           bases(workspaceId),
@@ -150,9 +134,9 @@ export function createKnowledgeAnswers(client: ApiClient, pickFile: PickFile = b
             owned.some((base) => base.id === id),
           ),
         };
-      }
-      case "knowledge.readiness": {
-        const { storeId, knowledgeBaseId } = command.input;
+      }),
+    getCandidateKnowledgeReadiness: (storeId, knowledgeBaseId) =>
+      call("knowledge.readiness", async () => {
         inStore(storeId);
         const { sources } = await client.call("GET /v1/knowledge-bases/{knowledgeBaseId}/sources", {
           path: { knowledgeBaseId },
@@ -167,9 +151,9 @@ export function createKnowledgeAnswers(client: ApiClient, pickFile: PickFile = b
           blockedCount: 0,
           blockerReasons: [],
         };
-      }
-      case "knowledge.import-file": {
-        const { storeId, knowledgeBaseId } = command.input;
+      }),
+    importCandidateKnowledgeFile: (storeId, knowledgeBaseId) =>
+      call("knowledge.import-file", async () => {
         inStore(storeId);
         const file = await pickFile(acceptedSourceFiles);
         if (file === undefined) {
@@ -180,16 +164,16 @@ export function createKnowledgeAnswers(client: ApiClient, pickFile: PickFile = b
         const problem = sourceFileProblem(file);
         if (problem !== undefined || contentType === undefined) return refuse(problem ?? file.name);
         return upload(storeId, knowledgeBaseId, file.name, file, contentType);
-      }
-      case "knowledge.import-text": {
-        // Pasted text goes up as a plain-text file, so the server screens and stores it the same.
-        const { storeId, knowledgeBaseId, title, text } = command.input;
+      }),
+    // Pasted text goes up as a plain-text file, so the server screens and stores it the same.
+    importCandidateKnowledgeText: (storeId, knowledgeBaseId, { title, text }) =>
+      call("knowledge.import-text", async () => {
         inStore(storeId);
         const name = `${title}${pastedSourceSuffix}`;
         return upload(storeId, knowledgeBaseId, name, new Blob([text]), "text/plain");
-      }
-      case "knowledge.ensure-default": {
-        const { workspaceId, displayName } = command.input;
+      }),
+    ensureDefaultCandidateKnowledgeBase: (workspaceId, displayName) =>
+      call("knowledge.ensure-default", async () => {
         const [{ knowledgeBaseIds }, owned] = await Promise.all([
           workspace(workspaceId),
           bases(workspaceId),
@@ -207,16 +191,13 @@ export function createKnowledgeAnswers(client: ApiClient, pickFile: PickFile = b
           body: { displayName: displayName ?? defaultHostedKnowledgeBaseName, workspaceId },
         });
         return target(created, true);
-      }
-      case "knowledge.select": {
-        const { workspaceId, entries, combinationApproved } = command.input;
-        for (const entry of entries) inStore(entry.storeId);
+      }),
+    selectCandidateKnowledgeBase: (workspaceId, entry) =>
+      call("knowledge.select", async () => {
+        inStore(entry.storeId);
         const selected = await client.call("PUT /v1/workspaces/{workspaceId}/knowledge-selection", {
           path: { workspaceId },
-          body: {
-            knowledgeBaseIds: entries.map(({ knowledgeBaseId }) => knowledgeBaseId),
-            ...(combinationApproved === true ? { combinationApproved } : {}),
-          },
+          body: { knowledgeBaseIds: [entry.knowledgeBaseId] },
         });
         return {
           workspaceId,
@@ -225,7 +206,6 @@ export function createKnowledgeAnswers(client: ApiClient, pickFile: PickFile = b
             knowledgeBaseId,
           })),
         };
-      }
-    }
+      }),
   };
 }

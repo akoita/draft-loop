@@ -2753,7 +2753,7 @@ msgstr "Career profile"
 msgid "Career profile version"
 msgstr "Career profile version"
 
-#: apps/web/src/profile-bridge.ts
+#: apps/web/src/profile-host.ts
 msgid "Career profile: send career evidence to build the profile"
 msgstr "Career profile: send career evidence to build the profile"
 
@@ -11519,7 +11519,7 @@ msgstr "That invite is for another email address. Sign out and sign in with the 
 msgid "That invite was withdrawn. Ask for a new invite."
 msgstr "That invite was withdrawn. Ask for a new invite."
 
-#: apps/web/src/knowledge-bridge.ts
+#: apps/web/src/knowledge-host.ts
 msgid "That knowledge store is not on this service."
 msgstr "That knowledge store is not on this service."
 
@@ -11662,7 +11662,7 @@ msgstr "The candidate has not agreed to send their material to the model provide
 msgid "The candidate knowledge operation could not be completed."
 msgstr "The candidate knowledge operation could not be completed."
 
-#: apps/web/src/profile-bridge.ts
+#: apps/web/src/profile-host.ts
 msgid "The candidate's consent does not cover sending this evidence to the workspace's providers."
 msgstr "The candidate's consent does not cover sending this evidence to the workspace's providers."
 
@@ -11684,11 +11684,11 @@ msgstr "The canonical candidate profile service returned an invalid record."
 msgid "The cap is reached."
 msgstr "The cap is reached."
 
-#: apps/web/src/profile-bridge.ts
+#: apps/web/src/profile-host.ts
 msgid "The career profile could not be derived."
 msgstr "The career profile could not be derived."
 
-#: apps/web/src/profile-bridge.ts
+#: apps/web/src/profile-host.ts
 msgid "The career profile could not be derived. Try again."
 msgstr "The career profile could not be derived. Try again."
 
@@ -12776,7 +12776,7 @@ msgstr "This brief has no responsibilities."
 msgid "This browser blocks notifications from Redakloop. Allow them in the browser's site settings, then turn this on."
 msgstr "This browser blocks notifications from Redakloop. Allow them in the browser's site settings, then turn this on."
 
-#: apps/web/src/profile-bridge.ts
+#: apps/web/src/profile-host.ts
 msgid "This candidate's data was erased."
 msgstr "This candidate's data was erased."
 
