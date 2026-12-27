@@ -2256,7 +2256,7 @@ export const independentReadinessReportFindingSchema = z.strictObject({
   code: independentReadinessReportNonEmptyString,
   category: independentReadinessReportFindingCategorySchema,
   severity: independentReadinessReportFindingSeveritySchema,
-  rationale: independentReadinessReportNonEmptyString.max(400),
+  rationale: independentReadinessReportNonEmptyString.max(2_000),
   target: independentReadinessReportTargetSchema,
   recommendedAction: independentReadinessReportNonEmptyString.max(400),
   confidence: z.number().finite().min(0).max(1),

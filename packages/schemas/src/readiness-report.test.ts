@@ -219,9 +219,14 @@ describe("independent readiness report schemas", () => {
 
   it("enforces finding bounds and strict nested objects", () => {
     expect(
-      independentReadinessReportFindingSchema.safeParse(finding({ rationale: "x".repeat(401) }))
+      independentReadinessReportFindingSchema.safeParse(finding({ rationale: "x".repeat(2_001) }))
         .success,
     ).toBe(false);
+    // A finding may quote a line of the CV or of the evidence in full.
+    expect(
+      independentReadinessReportFindingSchema.safeParse(finding({ rationale: "x".repeat(900) }))
+        .success,
+    ).toBe(true);
     expect(
       independentReadinessReportFindingSchema.safeParse(finding({ confidence: 1.1 })).success,
     ).toBe(false);

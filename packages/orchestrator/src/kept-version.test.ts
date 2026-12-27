@@ -5,13 +5,20 @@ import { describe, expect, it } from "vitest";
 import {
   type AgentExecution,
   type AuthorRequest,
+  type CheckedVersion,
   type Critique,
   createOrchestrationEngine,
   InMemoryRunStore,
   type RunBudget,
   revisionRefusal,
 } from "./index.js";
-import { keptVersion, passedOverSnapshot, roundBefore, roundsUsed } from "./kept-version.js";
+import {
+  earlierBestVersion,
+  keptVersion,
+  passedOverSnapshot,
+  roundBefore,
+  roundsUsed,
+} from "./kept-version.js";
 
 const checksum = "a".repeat(64);
 const now = "2026-08-12T10:00:00.000Z";
@@ -183,6 +190,34 @@ describe("a review ends on its best checked version", () => {
     const result = await review(blocking).start({ maxRounds: 2 });
     expect(result).toMatchObject({ round: 2, artifact: { id: "draft-2" }, passedOver: null });
     expect(keptVersion(result)).toBeNull();
+  });
+
+  it("does not go back to a version that holds the same wrong fact", () => {
+    const checked = (round: number, line: string, wrong: boolean): CheckedVersion => {
+      const cv = draft(`draft-${round}`, null);
+      const sections = cv.sections.map((section) => ({
+        ...section,
+        blocks: section.blocks.map((block) => ({ ...block, text: line })),
+      }));
+      const fault = {
+        code: "wrong-fact",
+        category: "factuality",
+        severity: "error",
+        message: "The team built it.",
+        claimId: "claim",
+      } as const;
+      return {
+        round,
+        artifact: { ...cv, sections },
+        findings: wrong ? [fault] : [],
+        latestEvaluation: null,
+        scoreHistory: [],
+      };
+    };
+    const first = checked(1, "Built the parcel map.", false);
+    const best = (later: CheckedVersion) => earlierBestVersion({ checkedVersion: first }, later);
+    expect(best(checked(2, "Built the parcel map.", true))).toBeNull();
+    expect(best(checked(2, "Built every map.", true))).toBe(first);
   });
 
   it("compares every round, not only the last two", async () => {
