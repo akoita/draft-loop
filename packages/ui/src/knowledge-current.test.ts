@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   isNewStoreFormRequest,
-  knowledgeStoreFormPresentation,
   reloadedKnowledgeAction,
   reloadStillValid,
   shouldApplyReloadedKnowledge,
@@ -110,18 +109,9 @@ describe("reloading a workspace bound to the shared store", () => {
   });
 
   it("does not point to card 02 when a saved selection could not be read", () => {
-    expect(
-      showAutoCreateHint({ hasStore: false, autoCreateSupported: true, savedUnavailable: false }),
-    ).toBe(true);
-    expect(
-      showAutoCreateHint({ hasStore: false, autoCreateSupported: true, savedUnavailable: true }),
-    ).toBe(false);
-    expect(
-      showAutoCreateHint({ hasStore: true, autoCreateSupported: true, savedUnavailable: false }),
-    ).toBe(false);
-    expect(
-      showAutoCreateHint({ hasStore: false, autoCreateSupported: false, savedUnavailable: false }),
-    ).toBe(false);
+    expect(showAutoCreateHint({ hasStore: false, savedUnavailable: false })).toBe(true);
+    expect(showAutoCreateHint({ hasStore: false, savedUnavailable: true })).toBe(false);
+    expect(showAutoCreateHint({ hasStore: true, savedUnavailable: false })).toBe(false);
   });
 });
 
@@ -131,46 +121,5 @@ describe("card 02 asking the panel to show its store form", () => {
     expect(isNewStoreFormRequest(0, 1)).toBe(true);
     expect(isNewStoreFormRequest(1, 2)).toBe(true);
     expect(isNewStoreFormRequest(2, 2)).toBe(false);
-  });
-});
-
-describe("how the create or open form is offered", () => {
-  it("collapses it whenever a store exists", () => {
-    for (const autoCreateSupported of [true, false]) {
-      expect(
-        knowledgeStoreFormPresentation({
-          hasStore: true,
-          autoCreateSupported,
-          savedUnavailable: false,
-        }),
-      ).toBe("collapsed");
-    }
-  });
-
-  it("shows it directly only without a store and without automatic creation", () => {
-    expect(
-      knowledgeStoreFormPresentation({
-        hasStore: false,
-        autoCreateSupported: false,
-        savedUnavailable: false,
-      }),
-    ).toBe("form");
-    expect(
-      knowledgeStoreFormPresentation({
-        hasStore: false,
-        autoCreateSupported: true,
-        savedUnavailable: false,
-      }),
-    ).toBe("collapsed");
-  });
-
-  it("opens the disclosure when the saved store cannot be opened", () => {
-    expect(
-      knowledgeStoreFormPresentation({
-        hasStore: false,
-        autoCreateSupported: true,
-        savedUnavailable: true,
-      }),
-    ).toBe("open");
   });
 });

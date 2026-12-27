@@ -39,16 +39,6 @@ export interface KnowledgeEnsureDefaultResult {
   readonly created: boolean;
 }
 
-export interface WorkspaceEvidenceMigrationInput {
-  readonly workspaceId: string;
-}
-
-export interface WorkspaceEvidenceMigrationResult {
-  readonly workspaceId: string;
-  /** True once the person chose to keep using legacy workspace evidence. */
-  readonly declined: boolean;
-}
-
 export const knowledgeEnsureDefaultKeys = exactKeys<KnowledgeEnsureDefaultInput>()([
   "workspaceId",
   "displayName",
@@ -58,11 +48,4 @@ export const knowledgeEnsureDefaultResultKeys = exactKeys<KnowledgeEnsureDefault
   "knowledgeBaseId",
   "displayName",
   "created",
-]);
-export const workspaceEvidenceMigrationKeys = exactKeys<WorkspaceEvidenceMigrationInput>()([
-  "workspaceId",
-]);
-export const workspaceEvidenceMigrationResultKeys = exactKeys<WorkspaceEvidenceMigrationResult>()([
-  "workspaceId",
-  "declined",
 ]);

@@ -8,11 +8,7 @@ import {
 } from "./bridge.js";
 import { createBridgeReviewPort } from "./native.js";
 
-const commands = [
-  "knowledge.ensure-default",
-  "workspace.evidence-migration.get",
-  "workspace.evidence-migration.decline",
-] as const;
+const commands = ["knowledge.ensure-default"] as const;
 
 function bridge(invoke: NativeBridge["invoke"]): NativeBridge {
   return { capabilities: bridgeCapabilities, invoke };
@@ -83,20 +79,6 @@ describe("career evidence bridge commands", () => {
     ).resolves.toMatchObject({ ok: false, error: { code: "operation-failed" } });
   });
 
-  it("accepts the real result of the migration decision commands", async () => {
-    const value = { workspaceId: "workspace-1", declined: true };
-    for (const type of [
-      "workspace.evidence-migration.get",
-      "workspace.evidence-migration.decline",
-    ]) {
-      const command = { type, input: { workspaceId: "workspace-1" } } as BridgeCommand;
-      await expect(respond(command, value)).resolves.toEqual({ ok: true, value });
-      await expect(respond(command, { ...value, path: "/private" })).resolves.toMatchObject({
-        ok: false,
-      });
-    }
-  });
-
   it("exposes the commands to the renderer only when the host advertises them", async () => {
     const calls: BridgeCommand[] = [];
     const port = createBridgeReviewPort(
@@ -125,7 +107,5 @@ describe("career evidence bridge commands", () => {
       }),
     );
     expect(without.ensureDefaultCandidateKnowledgeBase).toBeUndefined();
-    expect(without.getLegacyEvidenceMigration).toBeUndefined();
-    expect(without.declineLegacyEvidenceMigration).toBeUndefined();
   });
 });

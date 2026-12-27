@@ -83,8 +83,6 @@ export function isNewStoreFormRequest(handled: number, requested: number): boole
   return requested !== handled;
 }
 
-export const differentStoreDisclosureLabel = () => t`Use a different knowledge store…`;
-
 export const autoCreateHint = () =>
   t`Add career evidence from the Career evidence card above to create your knowledge base.`;
 
@@ -98,23 +96,7 @@ export const embeddedAutoCreateHint = () =>
  */
 export function showAutoCreateHint(input: {
   readonly hasStore: boolean;
-  readonly autoCreateSupported: boolean;
   readonly savedUnavailable: boolean;
 }): boolean {
-  return !input.hasStore && input.autoCreateSupported && !input.savedUnavailable;
-}
-
-/**
- * How the create-or-open form is offered.
- *
- * - `form`: shown directly, because the host cannot create a base itself and none exists yet.
- * - `open` / `collapsed`: behind the disclosure; open only when a saved store could not be opened.
- */
-export function knowledgeStoreFormPresentation(input: {
-  readonly hasStore: boolean;
-  readonly autoCreateSupported: boolean;
-  readonly savedUnavailable: boolean;
-}): "form" | "open" | "collapsed" {
-  if (!input.hasStore && !input.autoCreateSupported) return "form";
-  return !input.hasStore && input.savedUnavailable ? "open" : "collapsed";
+  return !input.hasStore && !input.savedUnavailable;
 }

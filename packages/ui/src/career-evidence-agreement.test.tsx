@@ -39,14 +39,8 @@ function evidencePage(legacyEvidenceSourceCount: number): string {
       disabled={false}
       message={null}
       error={null}
-      url=""
-      onUrlChange={() => undefined}
       onAddFile={() => undefined}
-      onAddUrl={() => undefined}
       onChooseKnowledgeBase={() => undefined}
-      canAddFile
-      canAddUrl
-      automatic
     />,
   );
 }

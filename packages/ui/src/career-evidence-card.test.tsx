@@ -9,7 +9,6 @@ import {
   focusKnowledgeStore,
   knowledgeStoreFocusTargetId,
   legacyRetrievalText,
-  parseSourceUrls,
 } from "./career-evidence-card.js";
 import { DisplayPreferenceProvider } from "./display-preference.js";
 
@@ -41,13 +40,8 @@ function render(
       disabled={false}
       message={null}
       error={null}
-      url=""
-      onUrlChange={() => undefined}
       onAddFile={() => undefined}
-      onAddUrl={() => undefined}
       onChooseKnowledgeBase={() => undefined}
-      canAddFile
-      canAddUrl
       {...overrides}
     />,
   );
@@ -58,7 +52,6 @@ describe("Career evidence setup card", () => {
     const html = render(selected, {
       setup: { ...setup, evidenceSourceCount: 9 },
     });
-    expect(html).toContain("Career evidence");
     expect(html).not.toContain("Candidate source material");
     expect(html).toContain("Engineering · 3 documents");
     expect(html).toContain("Ready");
@@ -66,7 +59,6 @@ describe("Career evidence setup card", () => {
     expect(html).not.toContain("legacy");
     expect(html).toContain("setup-card-ready");
     expect(html).toContain(">Add documents<");
-    expect(html).toContain(">Review and fetch source URL<");
     expect(html).not.toContain("Semantic search");
   });
 
@@ -80,13 +72,8 @@ describe("Career evidence setup card", () => {
 
   it("keeps the Knowledge base section folded under Advanced options, last in the card", () => {
     const section = <section id="candidate-knowledge-heading">Knowledge base</section>;
-    const html = render(
-      { ...selected, displayName: "Career evidence" },
-      { knowledgeBase: section },
-    );
-    expect(html).toMatch(
-      /Review and fetch source URL<\/button><details class="advanced-options"><summary>Advanced options<\/summary>/,
-    );
+    const html = render({ kind: "none" }, { knowledgeBase: section });
+    expect(html).toMatch(/<details class="advanced-options"><summary>Advanced options<\/summary>/);
     expect(html).toMatch(/<section[^>]*>Knowledge base<\/section><\/div><\/details><\/article>$/);
     expect(render({ kind: "unsupported" }, { knowledgeBase: section })).not.toContain(
       "Advanced options",
@@ -123,10 +110,7 @@ describe("Career evidence setup card", () => {
     const section = <section>Knowledge base</section>;
     const open = '<details class="advanced-options" open="">';
     expect(render({ kind: "unavailable" }, { knowledgeBase: section })).toContain(open);
-    expect(render({ kind: "none" }, { knowledgeBase: section })).toContain(open);
-    expect(render({ kind: "none" }, { knowledgeBase: section, automatic: true })).not.toContain(
-      open,
-    );
+    expect(render({ kind: "none" }, { knowledgeBase: section })).not.toContain(open);
     expect(render(selected, { knowledgeBase: section, advancedOpen: true })).toContain(open);
   });
 
@@ -148,13 +132,8 @@ describe("Career evidence setup card", () => {
             disabled={false}
             message={null}
             error={null}
-            url=""
-            onUrlChange={() => undefined}
             onAddFile={() => undefined}
-            onAddUrl={() => undefined}
             onChooseKnowledgeBase={() => undefined}
-            canAddFile
-            canAddUrl
             knowledgeBase={section}
             {...overrides}
           />
@@ -173,8 +152,7 @@ describe("Career evidence setup card", () => {
     // The box opens on the person's click, so nothing to type in until then.
     expect(render(selected, withText)).not.toContain("Save to career evidence");
     expect(render(selected)).not.toContain(">Paste text<");
-    expect(render({ kind: "none" }, withText)).not.toContain(">Paste text<");
-    expect(render({ kind: "none" }, { ...withText, automatic: true })).toContain(">Paste text<");
+    expect(render({ kind: "none" }, { ...withText })).toContain(">Paste text<");
     expect(render(selected, { ...withText, pending: true })).toMatch(
       /<button[^>]*disabled=""[^>]*>Paste text</,
     );
@@ -190,20 +168,6 @@ describe("Career evidence setup card", () => {
   it("offers a conversation beside the documents when the host has the interview", () => {
     expect(render(selected)).not.toContain("Tell it in a conversation");
     expect(render(selected, { conversationOffered: true })).toContain("Tell it in a conversation");
-  });
-
-  it("hides the URL box when the host fetches no URL, keeping Add documents", () => {
-    const html = render(selected, { urlsOffered: false });
-    expect(html).toContain(">Add documents<");
-    expect(html).not.toContain("Or provide public URLs");
-    expect(html).not.toContain("Review and fetch source URL");
-  });
-
-  it("splits typed URLs on lines and spaces, dropping blanks and repeats", () => {
-    expect(parseSourceUrls("")).toEqual([]);
-    expect(
-      parseSourceUrls("  https://a.example \n\n https://b.example https://a.example\t"),
-    ).toEqual(["https://a.example", "https://b.example"]);
   });
 
   it("shows the already-in-Career-evidence notice after an identical file is added again", () => {
@@ -246,52 +210,35 @@ describe("Career evidence setup card", () => {
     expect(html).not.toContain("4 source");
   });
 
-  it("states plainly that no base is selected and keeps only legacy add buttons", () => {
-    const html = render({ kind: "none" }, { setup: { ...setup, evidenceSourceCount: 2 } });
-    expect(html).toContain("No knowledge base selected — runs will use legacy workspace evidence");
-    expect(html).toContain("(2 sources)");
-    expect(html).toContain("Create or choose a knowledge base");
-    expect(html).toContain(">Add to legacy workspace evidence<");
-    expect(html).toContain("Ready");
-    expect(render({ kind: "none" })).toContain("Required");
-  });
-
   it("offers no add actions while the saved base cannot be opened", () => {
     const html = render({ kind: "unavailable" });
     expect(html).toContain("could not be opened");
     expect(html).not.toContain("Add documents");
-    expect(html).not.toContain("Review and fetch");
   });
 
-  it("keeps the previous copy and actions in a host without knowledge selection", () => {
+  it("says what a workspace without a knowledge base has, and takes no source, in a host without knowledge selection", () => {
     const html = render(
       { kind: "unsupported" },
       { setup: { ...setup, evidenceSourceCount: 1, retrievalStatus: "matched" } },
     );
     expect(html).toContain("1 source ready");
-    expect(html).toContain("Add source files");
-    expect(html).toContain("Review and fetch source URL");
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Add documents</);
     expect(html).not.toContain("No knowledge base selected");
   });
 
-  it("disables the add actions while loading, busy, or without a URL", () => {
+  it("disables the add actions while loading or busy", () => {
     expect(render({ kind: "loading" })).toContain("Checking your documents…");
-    const busy = render(selected, { disabled: true, url: "https://example.com" });
-    expect(busy.match(/disabled=""/gu)?.length).toBe(2);
-    const idle = render(selected);
-    expect(idle.match(/disabled=""/gu)?.length).toBe(1);
+    const busy = render(selected, { disabled: true });
+    expect(busy.match(/disabled=""/gu)?.length).toBe(1);
+    expect(render(selected)).not.toContain('disabled=""');
   });
 
   it("renders the legacy card without a knowledge binding", () => {
     const html = renderToStaticMarkup(
-      <CareerEvidenceCard
-        setup={{ ...setup, evidenceSourceCount: 1 }}
-        onSelectLegacyFiles={() => undefined}
-        onAddLegacyUrl={() => undefined}
-      />,
+      <CareerEvidenceCard setup={{ ...setup, evidenceSourceCount: 1 }} />,
     );
     expect(html).toContain("<h2>Add documents</h2>");
-    expect(html).toContain("Add source files");
+    expect(html).toContain("1 source ready");
   });
 
   it("explains the legacy retrieval status", () => {

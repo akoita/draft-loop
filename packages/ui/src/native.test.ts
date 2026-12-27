@@ -302,42 +302,21 @@ describe("desktop native profile capabilities", () => {
     });
   });
 
-  it("binds candidate knowledge operations to native dialogs and one explicit workspace selection", async () => {
-    const storeResult = {
-      storeId: "store-1",
-      knowledgeBases: [
-        {
-          id: "knowledge-1",
-          displayName: "Candidate facts",
-          description: "Reusable candidate knowledge",
-          state: "active" as const,
-          isDefault: true,
-        },
-      ],
-    };
-    const invoke = vi.fn<NativeBridge["invoke"]>(async (command) => {
-      if (command.type === "knowledge.select") {
-        return {
-          ok: true,
-          value: {
-            workspaceId: "workspace-1",
-            entries: [{ storeId: "store-1", knowledgeBaseId: "knowledge-1" }],
-          },
-        };
-      }
-      return { ok: true, value: storeResult };
-    });
+  it("binds the knowledge selection to one explicit workspace", async () => {
+    const invoke = vi.fn<NativeBridge["invoke"]>(async () => ({
+      ok: true,
+      value: {
+        workspaceId: "workspace-1",
+        entries: [{ storeId: "store-1", knowledgeBaseId: "knowledge-1" }],
+      },
+    }));
     const port = createBridgeReviewPort(
       createNativeCapabilityPort({
-        capabilities: ["knowledge.create", "knowledge.open", "knowledge.select"],
+        capabilities: ["knowledge.select"],
         invoke,
       }),
     );
 
-    await expect(
-      port.createCandidateKnowledgeStore?.({ name: "candidate-facts" }),
-    ).resolves.toEqual(storeResult);
-    await expect(port.openCandidateKnowledgeStore?.()).resolves.toEqual(storeResult);
     await expect(
       port.selectCandidateKnowledgeBase?.("workspace-1", {
         storeId: "store-1",
@@ -348,11 +327,6 @@ describe("desktop native profile capabilities", () => {
       entries: [{ storeId: "store-1", knowledgeBaseId: "knowledge-1" }],
     });
     expect(invoke.mock.calls.map(([command]) => command)).toEqual([
-      {
-        type: "knowledge.create",
-        input: { selection: "native-dialog", name: "candidate-facts" },
-      },
-      { type: "knowledge.open", input: { selection: "native-dialog" } },
       {
         type: "knowledge.select",
         input: {
@@ -375,22 +349,9 @@ describe("desktop native profile capabilities", () => {
     ]);
 
     const without = createBridgeReviewPort(
-      createNativeCapabilityPort({ capabilities: ["knowledge.open"], invoke }),
+      createNativeCapabilityPort({ capabilities: ["knowledge.select"], invoke }),
     );
     expect(without.getCurrentCandidateKnowledge).toBeUndefined();
-  });
-
-  it("gates each candidate knowledge method on its own host capability", () => {
-    const port = createBridgeReviewPort(
-      createNativeCapabilityPort({
-        capabilities: ["knowledge.create", "knowledge.open"],
-        invoke: async () => ({ ok: true, value: { storeId: "store-1", knowledgeBases: [] } }),
-      }),
-    );
-
-    expect(port.createCandidateKnowledgeStore).toBeDefined();
-    expect(port.openCandidateKnowledgeStore).toBeDefined();
-    expect(port.selectCandidateKnowledgeBase).toBeUndefined();
   });
 
   it("uses native dialogs for local intake and returns readiness without paths", async () => {
@@ -443,41 +404,6 @@ describe("desktop native profile capabilities", () => {
     expect(JSON.stringify(invoke.mock.calls)).not.toMatch(/(?:[A-Z]:\\|\/home\/|file:\/\/)/u);
   });
 
-  it("imports a URL into a base only with an approved request through the existing command", async () => {
-    const urlResult = {
-      storeId: "store-1",
-      knowledgeBaseId: "knowledge-1",
-      sourceId: "source-1",
-      kind: "url" as const,
-      versionId: "version-1",
-      version: 1,
-      created: true,
-    };
-    const invoke = vi.fn<NativeBridge["invoke"]>(async () => ({ ok: true, value: urlResult }));
-    const port = createBridgeReviewPort(
-      createNativeCapabilityPort({ capabilities: ["knowledge.import-url"], invoke }),
-    );
-
-    await expect(
-      port.importCandidateKnowledgeUrl?.("store-1", "knowledge-1", "https://example.com/cv"),
-    ).resolves.toEqual(urlResult);
-    expect(invoke.mock.calls.map(([command]) => command)).toEqual([
-      {
-        type: "knowledge.import-url",
-        input: {
-          storeId: "store-1",
-          knowledgeBaseId: "knowledge-1",
-          url: "https://example.com/cv",
-          approved: true,
-        },
-      },
-    ]);
-    const withoutCapability = createBridgeReviewPort(
-      createNativeCapabilityPort({ capabilities: [], invoke }),
-    );
-    expect(withoutCapability.importCandidateKnowledgeUrl).toBeUndefined();
-  });
-
   it("returns native file-picker cancellation as an error rather than an import result", async () => {
     const port = createBridgeReviewPort(
       createNativeCapabilityPort({
@@ -492,73 +418,6 @@ describe("desktop native profile capabilities", () => {
     await expect(
       port.importCandidateKnowledgeFile?.("store-1", "knowledge-1"),
     ).rejects.toMatchObject({ code: "operation-failed" });
-  });
-
-  it("binds workspace-source intake to an explicitly approved workspace and base", async () => {
-    const directoryResult = {
-      storeId: "store-1",
-      knowledgeBaseId: "knowledge-1",
-      status: "partial" as const,
-      scannedEntryCount: 2,
-      discoveredFileCount: 1,
-      skippedEntryCount: 1,
-      sourceCount: 1,
-      sources: [],
-      sourcesTruncated: true,
-    };
-    const invoke = vi.fn<NativeBridge["invoke"]>(async () => ({
-      ok: true,
-      value: directoryResult,
-    }));
-    const port = createBridgeReviewPort(
-      createNativeCapabilityPort({
-        capabilities: ["knowledge.import-workspace-sources"],
-        invoke,
-      }),
-    );
-
-    await expect(
-      port.importWorkspaceCandidateSources?.({
-        workspaceId: "workspace-1",
-        storeId: "store-1",
-        knowledgeBaseId: "knowledge-1",
-        approved: true,
-      }),
-    ).resolves.toEqual(directoryResult);
-    expect(invoke).toHaveBeenCalledWith({
-      type: "knowledge.import-workspace-sources",
-      input: {
-        workspaceId: "workspace-1",
-        storeId: "store-1",
-        knowledgeBaseId: "knowledge-1",
-        approved: true,
-      },
-    });
-    expect(JSON.stringify(invoke.mock.calls)).not.toMatch(/(?:[A-Z]:\\|\/home\/|file:\/\/)/u);
-  });
-
-  it("does not upgrade an unapproved workspace-source intake request", async () => {
-    const invoke = vi.fn<NativeBridge["invoke"]>(async () => ({
-      ok: true,
-      value: {},
-    }));
-    const port = createBridgeReviewPort(
-      createNativeCapabilityPort({
-        capabilities: ["knowledge.import-workspace-sources"],
-        invoke,
-      }),
-    );
-    const unapproved = {
-      workspaceId: "workspace-1",
-      storeId: "store-1",
-      knowledgeBaseId: "knowledge-1",
-      approved: false,
-    } as unknown as Parameters<NonNullable<typeof port.importWorkspaceCandidateSources>>[0];
-
-    await expect(port.importWorkspaceCandidateSources?.(unapproved)).rejects.toMatchObject({
-      code: "invalid-input",
-    });
-    expect(invoke).not.toHaveBeenCalled();
   });
 });
 

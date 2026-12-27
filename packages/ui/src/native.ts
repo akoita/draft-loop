@@ -34,8 +34,6 @@ import {
   type KnowledgeSelectionResult,
   type KnowledgeStoreCreateInput,
   type KnowledgeStoreResult,
-  type KnowledgeUrlImportResult,
-  type KnowledgeWorkspaceSourcesImportInput,
   type ModelCandidate,
   type ModelCompany,
   type ModelDiscoveryProvider,
@@ -53,16 +51,10 @@ import {
   type ProfileFreshnessResult,
   type ReviewedCanonicalCandidateProfileCatalogResult,
   type SavedCanonicalCandidateProfileSummary,
-  type SourceEvidenceKindSetInput,
-  type SourceEvidenceKindSetResult,
-  type SourceEvidenceKindsResult,
   type WorkspaceConfigureModelsInput,
   type WritingPolicyReadResult,
 } from "./bridge.js";
-import type {
-  KnowledgeEnsureDefaultResult,
-  WorkspaceEvidenceMigrationResult,
-} from "./career-evidence-contract.js";
+import type { KnowledgeEnsureDefaultResult } from "./career-evidence-contract.js";
 import {
   type CoverLetterKitCapabilities,
   createCoverLetterKitCapabilities,
@@ -221,10 +213,6 @@ export interface HostProfileCapabilities {
 }
 
 export interface HostKnowledgeCapabilities {
-  readonly createCandidateKnowledgeStore?: (
-    input: Omit<KnowledgeStoreCreateInput, "selection">,
-  ) => Promise<KnowledgeStoreResult>;
-  readonly openCandidateKnowledgeStore?: () => Promise<KnowledgeStoreResult>;
   readonly getCurrentCandidateKnowledge?: (workspaceId: string) => Promise<KnowledgeCurrentResult>;
   readonly selectCandidateKnowledgeBase?: (
     workspaceId: string,
@@ -240,28 +228,10 @@ export interface HostKnowledgeCapabilities {
     knowledgeBaseId: string,
     pasted: { readonly title: string; readonly text: string },
   ) => Promise<KnowledgeFileImportResult>;
-  /** Fetches one public URL into the base; the call is the person's explicit approval. */
-  readonly importCandidateKnowledgeUrl?: (
-    storeId: string,
-    knowledgeBaseId: string,
-    url: string,
-  ) => Promise<KnowledgeUrlImportResult>;
   readonly getCandidateKnowledgeReadiness?: (
     storeId: string,
     knowledgeBaseId: string,
   ) => Promise<KnowledgeReadinessResult>;
-  /** Each current source's evidence kind, detected or set by the person. */
-  readonly listSourceEvidenceKinds?: (
-    storeId: string,
-    knowledgeBaseId: string,
-  ) => Promise<SourceEvidenceKindsResult>;
-  /** Sets one source's evidence kind, or clears the override with null. */
-  readonly setSourceEvidenceKind?: (
-    input: SourceEvidenceKindSetInput,
-  ) => Promise<SourceEvidenceKindSetResult>;
-  readonly importWorkspaceCandidateSources?: (
-    input: KnowledgeWorkspaceSourcesImportInput,
-  ) => Promise<KnowledgeDirectoryImportResult>;
   /**
    * Creates the default store and base in Redakloop application data when absent; no dialog. A
    * host without store folders also takes a name the person typed, and makes or reuses that base.
@@ -270,13 +240,6 @@ export interface HostKnowledgeCapabilities {
     workspaceId: string,
     displayName?: string,
   ) => Promise<KnowledgeEnsureDefaultResult>;
-  /** Whether the person chose to keep using legacy workspace evidence for this workspace. */
-  readonly getLegacyEvidenceMigration?: (
-    workspaceId: string,
-  ) => Promise<WorkspaceEvidenceMigrationResult>;
-  readonly declineLegacyEvidenceMigration?: (
-    workspaceId: string,
-  ) => Promise<WorkspaceEvidenceMigrationResult>;
 }
 
 export type HostSetupPort = ReviewScreenPort &
@@ -678,30 +641,6 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
             ),
         }
       : {}),
-    ...(capabilityPort.hasCapability("knowledge.create")
-      ? {
-          createCandidateKnowledgeStore: async (
-            input: Omit<KnowledgeStoreCreateInput, "selection">,
-          ) =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "knowledge.create",
-                input: { selection: "native-dialog", ...input },
-              }),
-            ),
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("knowledge.open")
-      ? {
-          openCandidateKnowledgeStore: async () =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "knowledge.open",
-                input: { selection: "native-dialog" },
-              }),
-            ),
-        }
-      : {}),
     ...(capabilityPort.hasCapability("knowledge.current")
       ? {
           getCurrentCandidateKnowledge: async (workspaceId: string) =>
@@ -753,21 +692,6 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
             ),
         }
       : {}),
-    ...(capabilityPort.hasCapability("knowledge.import-url")
-      ? {
-          importCandidateKnowledgeUrl: async (
-            storeId: string,
-            knowledgeBaseId: string,
-            url: string,
-          ) =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "knowledge.import-url",
-                input: { storeId, knowledgeBaseId, url, approved: true },
-              }),
-            ),
-        }
-      : {}),
     ...(capabilityPort.hasCapability("knowledge.readiness")
       ? {
           getCandidateKnowledgeReadiness: async (storeId: string, knowledgeBaseId: string) =>
@@ -779,36 +703,6 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
             ),
         }
       : {}),
-    ...(capabilityPort.hasCapability("knowledge.source-evidence-kinds")
-      ? {
-          listSourceEvidenceKinds: async (storeId: string, knowledgeBaseId: string) =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "knowledge.source-evidence-kinds",
-                input: { storeId, knowledgeBaseId },
-              }),
-            ),
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("knowledge.source-evidence-kind.set")
-      ? {
-          setSourceEvidenceKind: async (input: SourceEvidenceKindSetInput) =>
-            unwrap(
-              await capabilityPort.execute({ type: "knowledge.source-evidence-kind.set", input }),
-            ),
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("knowledge.import-workspace-sources")
-      ? {
-          importWorkspaceCandidateSources: async (input: KnowledgeWorkspaceSourcesImportInput) =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "knowledge.import-workspace-sources",
-                input,
-              }),
-            ),
-        }
-      : {}),
     ...(capabilityPort.hasCapability("knowledge.ensure-default")
       ? {
           ensureDefaultCandidateKnowledgeBase: async (workspaceId: string, displayName?: string) =>
@@ -816,28 +710,6 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
               await capabilityPort.execute({
                 type: "knowledge.ensure-default",
                 input: displayName === undefined ? { workspaceId } : { workspaceId, displayName },
-              }),
-            ),
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("workspace.evidence-migration.get")
-      ? {
-          getLegacyEvidenceMigration: async (workspaceId: string) =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "workspace.evidence-migration.get",
-                input: { workspaceId },
-              }),
-            ),
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("workspace.evidence-migration.decline")
-      ? {
-          declineLegacyEvidenceMigration: async (workspaceId: string) =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "workspace.evidence-migration.decline",
-                input: { workspaceId },
               }),
             ),
         }
