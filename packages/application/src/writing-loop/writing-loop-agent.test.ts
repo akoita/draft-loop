@@ -311,6 +311,54 @@ describe("the writing loop as the run's author", () => {
     expect(revision.requests.map(({ outputName }) => outputName)).toEqual(["cv_edits"]);
   });
 
+  it("has a revision's own mistakes corrected before it is finished, and nothing else", async () => {
+    const first = await agent([
+      edits([line("a", "Migration de facturation.", ["E1"]), line("b", "Service Kotlin.", ["E2"])]),
+    ]).author.execute(request());
+    const point = (kind: string, problem: string, blocking: boolean) => ({
+      kind,
+      line: "L2",
+      problem,
+      action: "Correct it.",
+      proof: "",
+      source: "",
+      makeRoom: "",
+      addsWeakness: false,
+      blocking,
+    });
+    const { author, requests } = agent(
+      [
+        edits([line("L2", "Service de tarification en Kotlin, sans aucune erreur.", ["E2"])], []),
+        edits([], []),
+        edits([line("L2", "Service de tarification en Kotlin, en pilote.", ["E2"])], []),
+      ],
+      [
+        stands,
+        stands,
+        {
+          needs: [],
+          points: [
+            point("wrong-fact", "Promises no error.", false),
+            point("opening", "Not aimed at the job.", true),
+            point("weak-line", "Proves little.", false),
+          ],
+          coverageJudgements: [],
+        },
+      ],
+    );
+    const { output } = await author.execute(
+      request({ executionId: "execution-2", round: 2, currentArtifact: first.output }),
+    );
+
+    expect(texts(output)).toContain("Service de tarification en Kotlin, en pilote.");
+    const names = requests.map(({ outputName }) => outputName);
+    expect(names.filter((name) => name === "recruiter_review")).toHaveLength(1);
+    const answer = JSON.stringify(requests[names.indexOf("recruiter_review") + 1]?.input.notes);
+    expect(answer).toContain("Promises no error.");
+    expect(answer).toContain("Not aimed at the job.");
+    expect(answer).not.toContain("Proves little.");
+  });
+
   it("tells the writer what the plan leads with, not what it would cut", async () => {
     const { author, requests } = agent([
       edits([line("L1", "Migration de la facturation chez Northwind.", ["E1"])]),

@@ -43,7 +43,10 @@ export function printSize(
   return { bodyPt, linesOver: Math.max(0, Math.ceil(overPt / profile.lineMetricsPt.body)) };
 }
 
-/** The body size a document may give up to keep its jobs whole. */
+/** The smallest body size that reads with ease on paper. */
+export const comfortableBodyPt = 9.5;
+
+/** The body size a document may give up to keep its jobs whole, never below the size above. */
 const wholeRolesPt = 0.5;
 
 /** The template at the first smaller size, down to `leastPt`, that splits no job; else as it is. */
@@ -63,7 +66,8 @@ function withWholeRoles(
 /**
  * The template at the largest body size that adds no page to this document, from `maxBodyPt` down
  * to `bodyPt`. The headings grow with the body. A template without `maxBodyPt` keeps its size.
- * Up to half a point of that size is given up when it keeps every job whole on a page.
+ * Up to half a point of that size is given up when it keeps every job whole on a page and the
+ * text still reads with ease.
  */
 export function fitTemplateToPages(
   artifact: DraftArtifact,
@@ -80,7 +84,12 @@ export function fitTemplateToPages(
     const fits = freePt >= spareLines * profile.lineMetricsPt.body;
     if (pages < smallest.pages || (pages === smallest.pages && fits)) {
       return wholeRoles
-        ? withWholeRoles(artifact, candidate, Math.max(bodyPt, size - wholeRolesPt), stepPt)
+        ? withWholeRoles(
+            artifact,
+            candidate,
+            Math.max(Math.min(size, comfortableBodyPt), size - wholeRolesPt),
+            stepPt,
+          )
         : candidate;
     }
   }

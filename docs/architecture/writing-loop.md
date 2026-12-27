@@ -23,8 +23,8 @@ flowchart TD
   cv --> notes["Notes on the whole CV<br/>pages, missing jobs, contact, bullets"]
   refused --> writer
   notes --> writer
-  writer -->|would sign a first draft| early["Early review<br/>same two readings, once"]
-  early -->|at most 8 points| writer
+  writer -->|would sign| early["Early review<br/>same two readings, once a round"]
+  early -->|at most 8 points, a revision's mistakes only| writer
   early -->|no point| done
   notes -->|nothing open after<br/>a clean reading| done["Finished draft"]
   done --> stranger["First reading<br/>job and printed pages only"]
@@ -74,12 +74,16 @@ asks again. If it is never read, the review says so (`line-not-compared`).
 
 ## The recruiter's review
 
-The same reviewer reads a first draft twice. The first time is inside the
+The same reviewer reads a draft twice. The first time is inside the
 writer's step, once, when the writer would sign it: its points come back as notes
 while turns are left to answer them. So what a review finds late still has a
 rewrite, and the number of rounds does not change. If that early review fails or
-no turn is left, the draft goes on without it. A revision has none, since it
-already answers a review.
+no turn is left, the draft goes on without it.
+
+A changed revision is read early too, because no rewrite may follow the last
+review. It already answers a review, so its writer hears only what must not
+stand: a wrong fact, or a point that decides against the candidate. That reading
+is skipped when the person turned down one of the review's points.
 
 Two calls to the critic's model read each finished draft:
 
@@ -140,8 +144,8 @@ provider's prompt cache and each turn reads it. Only the current lines, reasons
 and notes are new input. The bill of every turn and reading is recorded on the
 author step.
 
-The early review adds two calls to the reviewer's model and at least one writer
-turn to each run. The run's own review sends the same prefix, so it can read the
+The early review adds two calls to the reviewer's model to each round that changes
+the CV, and a writer turn when it has a point. The run's own review sends the same prefix, so it can read the
 reviewer's passages from the provider's cache.
 
 ## Where the code is
