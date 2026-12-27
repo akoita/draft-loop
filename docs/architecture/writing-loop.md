@@ -43,7 +43,7 @@ flowchart TD
 4. **Code notes what is wrong with the whole CV** (`draft-notes.ts`): the printed
    page count, a missing job or section, a job heading with nothing under it, missing
    contact details, more than four bullets in a row, small print, and the [quality warnings](drafting-and-review.md#deterministic-quality-warnings).
-   Small print means the CV fits its pages only under 9.5 points, or a page break
+   Small print means the CV fits its pages only under 10 points, or a page break
    cuts a job in two. The note says how many lines to take out to print at 10 points,
    and is given at most twice a round, since each turn costs.
    When the last page ends on eight empty lines or more, a note tells the writer once,

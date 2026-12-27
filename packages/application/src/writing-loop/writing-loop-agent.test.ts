@@ -406,6 +406,8 @@ describe("the size a CV prints at", () => {
     expect(notes[0]?.note).toBeUndefined();
     const last = notes.filter(({ fits }) => fits).at(-1);
     expect(last?.note).toMatch(/only at 9(\.25)? points.*about \d+ printed lines.*at 10 points/u);
+    // Half a point under the wanted size is already a page more crowded than it needs to be.
+    expect(notes.some(({ note }) => /only at 9\.(5|75) points/u.test(note ?? ""))).toBe(true);
     // A CV past its pages is told how many lines to remove instead.
     expect(notes.at(-1)).toMatchObject({ fits: false, note: undefined, room: undefined });
 
