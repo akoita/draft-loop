@@ -37,6 +37,7 @@ import {
 import { notBefore } from "./causal-timestamp.js";
 import type { CritiqueFinding, RunBudget } from "./index.js";
 import { omissionEvidenceId } from "./omission-finding-target.js";
+import { type ReviewVerdict, rubricAfterVerdict } from "./review-agreement.js";
 
 /**
  * A person's explicit decision to approve past failing final CV checks. It is
@@ -96,6 +97,8 @@ export interface BuildApplicationReadinessDecisionInput {
    * Requirements judged satisfied no longer block as lexically uncovered.
    */
   readonly coverageAssessments?: readonly RequirementCoverageAssessment[];
+  /** What the latest critic would do with this artifact, when it gives a verdict. */
+  readonly verdict?: ReviewVerdict;
   readonly round: number;
   readonly budget: RunBudget;
   readonly priorScoreHistory: ReadonlyArray<ReadinessEvaluation["scoreVector"]>;
@@ -300,7 +303,7 @@ function readinessEvaluation(
         ...context.outputConstraints,
         requiredSections: [...context.outputConstraints.requiredSections],
       },
-      readinessRubric: context.readinessRubric,
+      readinessRubric: rubricAfterVerdict(context.readinessRubric, input.verdict),
     },
     {
       round: input.round,
