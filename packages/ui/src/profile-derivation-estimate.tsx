@@ -5,9 +5,8 @@ import { plural, t } from "@lingui/core/macro";
  * is a few cents, and on a host that cannot estimate.
  */
 import { useEffect, useState } from "react";
-
+import type { ProfileDerivationEstimateResult } from "./bridge.js";
 import type { HostProfileCapabilities } from "./native.js";
-import type { ProfileDerivationEstimateResult } from "./profile-derivation-estimate-contract.js";
 
 /** Above this, an update reads a large source: the planner splits it into several calls. */
 const largeExtractionCharacters = 65_536;

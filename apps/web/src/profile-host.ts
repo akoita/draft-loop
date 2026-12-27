@@ -1,13 +1,11 @@
 import {
   type ApiClient,
-  type ApiInput,
   ApiRequestError,
   type ApiSchemas,
 } from "@draft-loop/client-core/api-client";
 import { canonicalCandidateProfileGenerationCancelledMessage } from "@draft-loop/ui/bridge";
 import type { HostProfileCapabilities } from "@draft-loop/ui/native";
-import { projectReviewedCanonicalCandidateProfileCatalog } from "@draft-loop/ui/profile-catalog-projection";
-import { projectProfileFreshness } from "@draft-loop/ui/profile-freshness-projection";
+import { reviewedProfileCatalog, savedProfileSummaries } from "@draft-loop/ui/profile-catalog";
 import { projectCanonicalCandidateProfileRecord } from "@draft-loop/ui/profile-projection";
 import { t } from "@lingui/core/macro";
 import { refuse } from "./bridge-refusal.js";
@@ -64,8 +62,6 @@ export function createProfile(
 ): ProfileHost {
   const sleep = options.sleep ?? wait;
   const pollMs = options.pollMs ?? defaultPollMs;
-  const project = (record: unknown, profileId?: string, workspace = workspaceId) =>
-    projectCanonicalCandidateProfileRecord(workspace, record, refuse, profileId);
   const profilePath = (profileId: string) => ({ path: { workspaceId, profileId } });
   const derivation = async (profileId: string) => {
     try {
@@ -78,18 +74,12 @@ export function createProfile(
       throw error;
     }
   };
-  const catalog = (workspace: string, includeDrafts: boolean) =>
-    call("profile.catalog", async () => {
-      const { versions } = await client.call("GET /v1/workspaces/{workspaceId}/profiles", {
-        path: { workspaceId: workspace },
-      });
-      return projectReviewedCanonicalCandidateProfileCatalog(
-        workspace,
-        versions,
-        (record) => project(record, undefined, workspace),
-        { includeDrafts },
-      );
+  const savedVersions = async (workspace: string) => {
+    const { versions } = await client.call("GET /v1/workspaces/{workspaceId}/profiles", {
+      path: { workspaceId: workspace },
     });
+    return versions;
+  };
 
   return {
     deriveCanonicalCandidateProfile: ({
@@ -136,20 +126,16 @@ export function createProfile(
               { ...profilePath(profileId), query: { version: state.version } },
             );
             // The worker's totals for this derivation ride on the version it saved (#2815).
-            return project(
-              {
-                ...record,
-                ...(state.reusedSourceCount === undefined ||
-                state.extractedSourceCount === undefined
-                  ? {}
-                  : {
-                      reusedSourceCount: state.reusedSourceCount,
-                      extractedSourceCount: state.extractedSourceCount,
-                    }),
-                ...(state.usage === undefined ? {} : { derivationUsage: state.usage }),
-              },
-              profileId,
-            );
+            return {
+              ...projectCanonicalCandidateProfileRecord(record),
+              ...(state.reusedSourceCount === undefined || state.extractedSourceCount === undefined
+                ? {}
+                : {
+                    reusedSourceCount: state.reusedSourceCount,
+                    extractedSourceCount: state.extractedSourceCount,
+                  }),
+              ...(state.usage === undefined ? {} : { derivationUsage: state.usage }),
+            };
           }
           if (state === undefined || state.status !== "pending") {
             return derivationFailure(state ?? { status: "failed", reason: "failed" });
@@ -178,12 +164,11 @@ export function createProfile(
       ),
     getCanonicalCandidateProfile: (profileId, version) =>
       call("profile.get", async () =>
-        project(
+        projectCanonicalCandidateProfileRecord(
           await client.call("GET /v1/workspaces/{workspaceId}/profiles/{profileId}", {
             ...profilePath(profileId),
             ...(version === undefined ? {} : { query: { version } }),
           }),
-          profileId,
         ),
       ),
     listCanonicalCandidateProfileVersions: (profileId) =>
@@ -195,18 +180,14 @@ export function createProfile(
         return {
           workspaceId,
           profileId,
-          versions: versions.map((record) => project(record, profileId)),
+          versions: versions.map(projectCanonicalCandidateProfileRecord),
         };
       }),
     getCandidateProfileFreshness: (workspace, profileId) =>
-      call("profile.freshness", async () =>
-        projectProfileFreshness(
-          workspace,
-          profileId,
-          await client.call("GET /v1/workspaces/{workspaceId}/profiles/{profileId}/freshness", {
-            path: { workspaceId: workspace, profileId },
-          }),
-        ),
+      call("profile.freshness", () =>
+        client.call("GET /v1/workspaces/{workspaceId}/profiles/{profileId}/freshness", {
+          path: { workspaceId: workspace, profileId },
+        }),
       ),
     estimateCanonicalCandidateProfileDerivation: ({ profileId, fullExtraction }) =>
       call("profile.estimate", () =>
@@ -217,25 +198,22 @@ export function createProfile(
       ),
     editCanonicalCandidateProfile: ({ profileId, expectedVersion, patch }) =>
       call("profile.edit", async () => {
-        type Body = ApiInput<"PATCH /v1/workspaces/{workspaceId}/profiles/{profileId}">["body"];
         const record = await client.call(
           "PATCH /v1/workspaces/{workspaceId}/profiles/{profileId}",
           {
             ...profilePath(profileId),
-            // The screens' patch is the API's: facts and issues, which the service validates.
-            body: { expectedVersion, patch: patch as Body["patch"] },
+            body: { expectedVersion, patch },
           },
         );
-        return project(record, profileId);
+        return projectCanonicalCandidateProfileRecord(record);
       }),
     reviewCanonicalCandidateProfile: (profileId, expectedVersion) =>
       call("profile.review", async () =>
-        project(
+        projectCanonicalCandidateProfileRecord(
           await client.call("POST /v1/workspaces/{workspaceId}/profiles/{profileId}/review", {
             ...profilePath(profileId),
             body: { expectedVersion },
           }),
-          profileId,
         ),
       ),
     // The simple path rebuilds the profile on its own only for a company already agreed to.
@@ -250,8 +228,12 @@ export function createProfile(
             current?.action === "granted" ? current.providers.filter(isConsentProvider) : [],
         };
       }),
-    listReviewedCanonicalCandidateProfiles: (workspace) => catalog(workspace, false),
-    listCanonicalCandidateProfileSummaries: async (workspace) =>
-      (await catalog(workspace, true)).summaries ?? [],
+    listReviewedCanonicalCandidateProfiles: (workspace) =>
+      call("profile.catalog", async () => ({
+        workspaceId: workspace,
+        profiles: reviewedProfileCatalog(await savedVersions(workspace)),
+      })),
+    listCanonicalCandidateProfileSummaries: (workspace) =>
+      call("profile.catalog", async () => savedProfileSummaries(await savedVersions(workspace))),
   };
 }

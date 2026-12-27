@@ -1,5 +1,6 @@
-import { maximumCanonicalCandidateProfileIdLength } from "@draft-loop/domain";
-import { t } from "@lingui/core/macro";
+import type { ApiSchemas } from "@draft-loop/client-core/api-client";
+
+type ProfileVersion = ApiSchemas["CareerProfile"]["profile"];
 
 export interface ReviewedCanonicalCandidateProfileSummary {
   readonly profileId: string;
@@ -20,8 +21,6 @@ export interface SavedCanonicalCandidateProfileSummary {
 export interface ReviewedCanonicalCandidateProfileCatalogResult {
   readonly workspaceId: string;
   readonly profiles: readonly ReviewedCanonicalCandidateProfileSummary[];
-  /** Present only when the input asked for `includeDrafts`. */
-  readonly summaries?: readonly SavedCanonicalCandidateProfileSummary[];
 }
 
 export function reviewedCanonicalCandidateProfileChoice(
@@ -36,130 +35,6 @@ export function findReviewedCanonicalCandidateProfileChoice(
   profiles: readonly ReviewedCanonicalCandidateProfileSummary[],
 ): ReviewedCanonicalCandidateProfileSummary | undefined {
   return profiles.find((profile) => reviewedCanonicalCandidateProfileChoice(profile) === choice);
-}
-
-export class ProfileCatalogValidationError extends Error {
-  readonly code = "invalid-input" as const;
-
-  constructor() {
-    super(t`The reviewed profile catalog payload is invalid.`);
-    this.name = "ProfileCatalogValidationError";
-  }
-}
-
-const maximumCatalogEntries = 256;
-const profileIdentifierPattern = /^[A-Za-z0-9][A-Za-z0-9._-]*$/u;
-
-function invalid(): never {
-  throw new ProfileCatalogValidationError();
-}
-
-function object(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
-
-function exactObject(value: unknown, keys: readonly string[]): Record<string, unknown> {
-  const parsed = object(value);
-  if (parsed === undefined || Object.keys(parsed).some((key) => !keys.includes(key))) {
-    return invalid();
-  }
-  return parsed;
-}
-
-function workspaceIdentifier(value: unknown): string {
-  if (
-    typeof value !== "string" ||
-    value.length === 0 ||
-    value.length > 128 ||
-    value.trim() !== value ||
-    [...value].some((character) => {
-      const code = character.codePointAt(0) ?? 0;
-      return code < 0x20 || code === 0x7f || (code >= 0x80 && code <= 0x9f);
-    })
-  ) {
-    return invalid();
-  }
-  return value;
-}
-
-function profileIdentifier(value: unknown): string {
-  if (
-    typeof value !== "string" ||
-    value.length === 0 ||
-    value.length > maximumCanonicalCandidateProfileIdLength ||
-    !profileIdentifierPattern.test(value)
-  ) {
-    return invalid();
-  }
-  return value;
-}
-
-function version(value: unknown): number {
-  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 1) {
-    return invalid();
-  }
-  return value;
-}
-
-function timestamp(value: unknown): string {
-  if (
-    typeof value !== "string" ||
-    value.length === 0 ||
-    value.length > 64 ||
-    Number.isNaN(Date.parse(value))
-  ) {
-    return invalid();
-  }
-  return value;
-}
-
-function parseSavedProfileSummaries(
-  value: unknown,
-): readonly SavedCanonicalCandidateProfileSummary[] {
-  if (!Array.isArray(value) || value.length > maximumCatalogEntries) return invalid();
-  const seen = new Set<string>();
-  let previous: { readonly updatedAt: number; readonly profileId: string } | undefined;
-  return value.map((entry) => {
-    const summary = exactObject(entry, [
-      "profileId",
-      "latestVersion",
-      "status",
-      "updatedAt",
-      "reviewedVersion",
-    ]);
-    const profileId = profileIdentifier(summary.profileId);
-    const latestVersion = version(summary.latestVersion);
-    if (summary.status !== "draft" && summary.status !== "reviewed") return invalid();
-    const updatedAt = timestamp(summary.updatedAt);
-    const reviewedVersion =
-      "reviewedVersion" in summary ? version(summary.reviewedVersion) : undefined;
-    if (
-      seen.has(profileId) ||
-      (reviewedVersion !== undefined && reviewedVersion > latestVersion) ||
-      (summary.status === "reviewed" && reviewedVersion !== latestVersion)
-    ) {
-      return invalid();
-    }
-    seen.add(profileId);
-    const time = Date.parse(updatedAt);
-    if (
-      previous !== undefined &&
-      (time > previous.updatedAt ||
-        (time === previous.updatedAt && profileId <= previous.profileId))
-    ) {
-      return invalid();
-    }
-    previous = { updatedAt: time, profileId };
-    return {
-      profileId,
-      latestVersion,
-      status: summary.status,
-      updatedAt,
-      ...(reviewedVersion === undefined ? {} : { reviewedVersion }),
-    };
-  });
 }
 
 /** Label for the saved-profile picker. */
@@ -183,33 +58,65 @@ export function defaultProfileToAutoload(
   return summaries[0];
 }
 
-export function parseReviewedCanonicalCandidateProfileCatalogResult(
-  value: unknown,
-  expectedWorkspaceId?: string,
-): ReviewedCanonicalCandidateProfileCatalogResult {
-  const result = exactObject(value, ["workspaceId", "profiles", "summaries"]);
-  const workspaceId = workspaceIdentifier(result.workspaceId);
-  if (expectedWorkspaceId !== undefined && workspaceId !== expectedWorkspaceId) return invalid();
-  if (!Array.isArray(result.profiles) || result.profiles.length > maximumCatalogEntries) {
-    return invalid();
+/** Each saved profile's versions, oldest first. */
+function profileHistories(
+  records: readonly ApiSchemas["CareerProfile"][],
+): readonly (readonly ProfileVersion[])[] {
+  const histories = new Map<string, ProfileVersion[]>();
+  for (const { profile } of records) {
+    histories.set(profile.id, [...(histories.get(profile.id) ?? []), profile]);
   }
+  return [...histories.values()].map((history) =>
+    history.sort((left, right) => left.version - right.version),
+  );
+}
 
-  const seen = new Set<string>();
-  let previousId: string | undefined;
-  const profiles = result.profiles.map((value) => {
-    const profile = exactObject(value, ["profileId", "version", "reviewedAt"]);
-    const profileId = profileIdentifier(profile.profileId);
-    const profileVersion = version(profile.version);
-    const reviewedAt = timestamp(profile.reviewedAt);
-    if (seen.has(profileId) || (previousId !== undefined && profileId <= previousId)) {
-      return invalid();
-    }
-    seen.add(profileId);
-    previousId = profileId;
-    return { profileId, version: profileVersion, reviewedAt };
-  });
+const byText = (left: string, right: string) => (left < right ? -1 : left > right ? 1 : 0);
 
-  return "summaries" in result
-    ? { workspaceId, profiles, summaries: parseSavedProfileSummaries(result.summaries) }
-    : { workspaceId, profiles };
+/**
+ * The latest version of each saved profile an application can use: reviewed, with facts and no
+ * open issue. Ordered by name.
+ */
+export function reviewedProfileCatalog(
+  records: readonly ApiSchemas["CareerProfile"][],
+): readonly ReviewedCanonicalCandidateProfileSummary[] {
+  return profileHistories(records)
+    .flatMap((history) => {
+      const usable = history.findLast(
+        ({ status, facts, issues }) =>
+          status === "reviewed" &&
+          facts.length > 0 &&
+          issues.every((issue) => issue.status !== "open"),
+      );
+      return usable?.reviewedAt === undefined
+        ? []
+        : [{ profileId: usable.id, version: usable.version, reviewedAt: usable.reviewedAt }];
+    })
+    .sort((left, right) => byText(left.profileId, right.profileId));
+}
+
+/** Every saved profile, draft or reviewed, at its latest version, most recently changed first. */
+export function savedProfileSummaries(
+  records: readonly ApiSchemas["CareerProfile"][],
+): readonly SavedCanonicalCandidateProfileSummary[] {
+  return profileHistories(records)
+    .flatMap((history) => {
+      const latest = history.at(-1);
+      if (latest === undefined) return [];
+      const reviewed = history.findLast(({ status }) => status === "reviewed");
+      return [
+        {
+          profileId: latest.id,
+          latestVersion: latest.version,
+          status: latest.status,
+          updatedAt: latest.updatedAt,
+          ...(reviewed === undefined ? {} : { reviewedVersion: reviewed.version }),
+        },
+      ];
+    })
+    .sort(
+      (left, right) =>
+        Date.parse(right.updatedAt) - Date.parse(left.updatedAt) ||
+        byText(left.profileId, right.profileId),
+    );
 }

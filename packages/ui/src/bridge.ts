@@ -8,14 +8,7 @@ import { t } from "@lingui/core/macro";
  * projections.
  */
 
-import type {
-  CanonicalCandidateProfileFactCategory,
-  CanonicalCandidateProfileIssueCode,
-  CanonicalCandidateProfileIssueSeverity,
-  CanonicalCandidateProfileIssueStatus,
-  CanonicalCandidateProfileProvenanceKind,
-  CanonicalCandidateProfileStatus,
-} from "@draft-loop/domain";
+import type { ApiInput, ApiSchemas } from "@draft-loop/client-core/api-client";
 import type {
   OpportunityBriefSelection,
   PendingWritingPolicyOverride,
@@ -24,7 +17,6 @@ import type {
   WritingPolicyLineage,
   WritingPolicyVersionMetadata,
 } from "./model.js";
-import type { JobReadingResult } from "./opportunity-job-reading.js";
 import type { ProfileDerivationUsage } from "./profile-derivation-usage.js";
 
 export type {
@@ -60,14 +52,6 @@ export type {
   ReviewedCanonicalCandidateProfileCatalogResult,
   SavedCanonicalCandidateProfileSummary,
 } from "./profile-catalog.js";
-export type {
-  ProfileDerivationEstimateInput,
-  ProfileDerivationEstimateResult,
-} from "./profile-derivation-estimate-contract.js";
-export type {
-  ProfileFreshnessResult,
-  ProfileFreshnessState,
-} from "./profile-freshness-contract.js";
 export type { RunRequirementEvidenceView } from "./run-requirement-evidence-contract.js";
 export type { RunTraceSpanView } from "./run-trace-contract.js";
 export type { TakenOutClaim, TakenOutResult } from "./taken-out-contract.js";
@@ -224,12 +208,6 @@ export interface KnowledgeSelectionResult {
   readonly entries: readonly KnowledgeSelectionEntry[];
 }
 
-export type OpportunitySourceKind =
-  | "approved-url"
-  | "local-file"
-  | "pasted-content"
-  | "candidate-input";
-
 export type OpportunitySourceClassification =
   | "job-posting"
   | "social-announcement"
@@ -285,74 +263,11 @@ export interface OpportunityCreateInput {
 export const opportunityExtractionCancelledMessage = () =>
   t`Extraction cancelled. No brief was saved.`;
 
-export interface OpportunitySourcedTextInput {
-  readonly value: string;
-  readonly sourceIds: readonly string[];
-}
+type OpportunityBriefView = ApiSchemas["Opportunity"]["brief"];
 
-export interface OpportunityResponsibilityInput {
-  readonly id: string;
-  readonly text: string;
-  readonly sourceIds: readonly string[];
-  /** Verbatim job-text quotation the entry came from; kept when a reviewer edits the entry. */
-  readonly excerpt?: string;
-}
-
-export interface OpportunityRequirementInput {
-  readonly id: string;
-  readonly text: string;
-  readonly sourceIds: readonly string[];
-  readonly priority: "critical" | "high" | "medium" | "low";
-  /** Verbatim job-text quotation the entry came from; kept when a reviewer edits the entry. */
-  readonly excerpt?: string;
-}
-
-export interface OpportunityPriorityInput {
-  readonly id: string;
-  readonly text: string;
-  readonly sourceIds: readonly string[];
-}
-
-export interface OpportunityCandidateInstructionsPatch {
-  readonly tone: OpportunitySourcedTextInput | null;
-  readonly applicationGoal: OpportunitySourcedTextInput | null;
-  readonly forbiddenLanguage: readonly OpportunitySourcedTextInput[];
-  readonly focusAreas: readonly OpportunitySourcedTextInput[];
-}
-
-export interface OpportunityIssueInput {
-  readonly id: string;
-  readonly code:
-    | "inaccessible-source"
-    | "unsupported-source"
-    | "fetch-failure"
-    | "extraction-failure"
-    | "duplicate-source"
-    | "contradiction"
-    | "stale-source"
-    | "partial-fetch";
-  readonly status: "open" | "acknowledged" | "resolved";
-  readonly severity: "error" | "warning";
-  readonly message: string;
-  readonly sourceIds: readonly string[];
-}
-
-export interface OpportunityEditPatch {
-  /**
-   * An employer the candidate typed in for a brief that names none. The application records it as
-   * a candidate-provided fact, never as something the job posting says.
-   */
-  readonly candidateEmployer?: string;
-  readonly role?: OpportunitySourcedTextInput | null;
-  readonly employer?: OpportunitySourcedTextInput | null;
-  readonly responsibilities?: readonly OpportunityResponsibilityInput[];
-  readonly requirements?: readonly OpportunityRequirementInput[];
-  readonly priorities?: readonly OpportunityPriorityInput[];
-  readonly candidateInstructions?: OpportunityCandidateInstructionsPatch;
-  readonly issues?: readonly OpportunityIssueInput[];
-  /** The brief's job reading with the person's corrections, such as a sentence's class. */
-  readonly jobReading?: JobReadingResult;
-}
+/** The brief fields a person may replace, as the API takes them. */
+export type OpportunityEditPatch =
+  ApiInput<"PATCH /v1/workspaces/{workspaceId}/opportunities/{briefId}">["body"]["patch"];
 
 export interface OpportunityEditInput {
   readonly workspaceId: string;
@@ -362,86 +277,42 @@ export interface OpportunityEditInput {
   readonly patch: OpportunityEditPatch;
 }
 
-export interface OpportunitySourceResult {
-  readonly id: string;
-  readonly kind: OpportunitySourceKind;
-  readonly classification:
-    | OpportunitySourceClassification
-    | "candidate-instruction"
-    | "candidate-provided-fact";
-  readonly status: "available" | "inaccessible" | "unsupported" | "failed" | "partial" | "stale";
+type OpportunitySourceView = OpportunityBriefView["sources"][number];
+
+export interface OpportunitySourceResult
+  extends Pick<OpportunitySourceView, "id" | "classification" | "status"> {
+  readonly kind: OpportunitySourceView["provenance"]["kind"];
   readonly checksum: string | null;
   readonly capturedAt: string;
   /** Set when the job text was read from the page's JobPosting data, not its visible text. */
   readonly textOrigin?: "job-posting-json-ld";
 }
+export type OpportunityRequirementResult = OpportunityBriefView["requirements"][number];
+export type OpportunityIssueResult = OpportunityBriefView["issues"][number];
 
-export interface OpportunitySourcedTextResult {
-  readonly value: string;
-  readonly sourceIds: readonly string[];
-}
-
-export interface OpportunityResponsibilityResult {
-  readonly id: string;
-  readonly text: string;
-  readonly sourceIds: readonly string[];
-  /** Verbatim job-text quotation verified against the cited sources, when one was found. */
-  readonly excerpt?: string;
-}
-
-export interface OpportunityRequirementResult {
-  readonly id: string;
-  readonly text: string;
-  readonly sourceIds: readonly string[];
-  readonly priority: "critical" | "high" | "medium" | "low";
-  /** Verbatim job-text quotation verified against the cited sources, when one was found. */
-  readonly excerpt?: string;
-}
-
-export interface OpportunityPriorityResult {
-  readonly id: string;
-  readonly text: string;
-  readonly sourceIds: readonly string[];
-}
-
-export interface OpportunityCandidateInstructionsResult {
-  readonly tone: OpportunitySourcedTextResult | null;
-  readonly applicationGoal: OpportunitySourcedTextResult | null;
-  readonly forbiddenLanguage: readonly OpportunitySourcedTextResult[];
-  readonly focusAreas: readonly OpportunitySourcedTextResult[];
-}
-
-export interface OpportunityIssueResult {
-  readonly id: string;
-  readonly code: OpportunityIssueInput["code"];
-  readonly status: OpportunityIssueInput["status"];
-  readonly severity: OpportunityIssueInput["severity"];
-  readonly message: string;
-  readonly sourceIds: readonly string[];
-}
-
-export interface OpportunityRecordResult {
-  readonly workspaceId: string;
+/** A saved brief version as the screens hold it: the API's brief with its sources flattened. */
+export interface OpportunityRecordResult
+  extends Pick<
+      OpportunityBriefView,
+      | "version"
+      | "priorVersion"
+      | "status"
+      | "createdAt"
+      | "reviewedAt"
+      | "role"
+      | "employer"
+      | "responsibilities"
+      | "requirements"
+      | "priorities"
+      | "candidateInstructions"
+      | "issues"
+      | "jobReading"
+    >,
+    Pick<ApiSchemas["Opportunity"], "workspaceId" | "extraction"> {
   readonly briefId: string;
-  readonly version: number;
-  readonly priorVersion: number | null;
-  readonly status: "draft" | "reviewed";
-  readonly createdAt: string;
-  readonly reviewedAt: string | null;
-  /** Durable record checksum; source checksums live on each safe source entry. */
+  /** Durable record checksum; source checksums live on each source entry. */
   readonly checksum: string | null;
   readonly sources: readonly OpportunitySourceResult[];
-  readonly role: OpportunitySourcedTextResult | null;
-  readonly employer: OpportunitySourcedTextResult | null;
-  readonly responsibilities: readonly OpportunityResponsibilityResult[];
-  readonly requirements: readonly OpportunityRequirementResult[];
-  readonly priorities: readonly OpportunityPriorityResult[];
-  readonly candidateInstructions: OpportunityCandidateInstructionsResult;
-  readonly issues: readonly OpportunityIssueResult[];
-  /** The service's own extraction of this version, as on `OpportunityLatestBrief`. */
-  readonly extraction?: "pending" | "failed" | "limited";
-  /** How the brief read the whole posting; absent from a brief without a reading. */
-  readonly jobReading?: JobReadingResult;
 }
 
 export interface OpportunityListResult {
@@ -499,43 +370,17 @@ export interface CanonicalCandidateProfileCancelResult {
   readonly cancelled: boolean;
 }
 
-export interface CanonicalCandidateProfileProvenanceReferenceInput {
-  readonly storeId: string;
-  readonly knowledgeBaseId: string;
-  readonly sourceId: string;
-  readonly versionId: string;
-  readonly kind: CanonicalCandidateProfileProvenanceKind;
-}
+type CareerProfileView = ApiSchemas["CareerProfile"]["profile"];
 
-/** Fact provenance also carries the exact source quote; issue references never do. */
-export interface CanonicalCandidateProfileFactProvenanceReferenceInput
-  extends CanonicalCandidateProfileProvenanceReferenceInput {
-  readonly quote?: string;
-}
+/** Whether the reviewed career profile is current with the career evidence: a state and counts. */
+export type ProfileFreshnessResult = ApiSchemas["CareerProfileFreshness"];
 
-export interface CanonicalCandidateProfileFactInput {
-  readonly id: string;
-  readonly category: CanonicalCandidateProfileFactCategory;
-  readonly subjectId?: string;
-  readonly field: string;
-  readonly value: string;
-  readonly provenance: readonly CanonicalCandidateProfileFactProvenanceReferenceInput[];
-}
+/** What a derivation would send and roughly cost, before the person starts it (#3183). */
+export type ProfileDerivationEstimateResult = ApiSchemas["CareerProfileDerivationEstimate"];
 
-export interface CanonicalCandidateProfileIssuePatchInput {
-  readonly id: string;
-  readonly code: CanonicalCandidateProfileIssueCode;
-  readonly severity: CanonicalCandidateProfileIssueSeverity;
-  readonly status: CanonicalCandidateProfileIssueStatus;
-  readonly message: string;
-  readonly factIds?: readonly string[];
-  readonly sourceRefs?: readonly CanonicalCandidateProfileProvenanceReferenceInput[];
-}
-
-export interface CanonicalCandidateProfileEditPatchInput {
-  readonly facts?: readonly CanonicalCandidateProfileFactInput[];
-  readonly issues?: readonly CanonicalCandidateProfileIssuePatchInput[];
-}
+/** The facts and issues that replace the latest version's, as the API takes them. */
+export type CanonicalCandidateProfileEditPatchInput =
+  ApiInput<"PATCH /v1/workspaces/{workspaceId}/profiles/{profileId}">["body"]["patch"];
 
 export interface CanonicalCandidateProfileEditInput {
   readonly workspaceId: string;
@@ -545,51 +390,20 @@ export interface CanonicalCandidateProfileEditInput {
   readonly patch: CanonicalCandidateProfileEditPatchInput;
 }
 
-export interface CanonicalCandidateProfileProvenanceReferenceResult {
-  readonly storeId: string;
-  readonly knowledgeBaseId: string;
-  readonly sourceId: string;
-  readonly versionId: string;
-  readonly kind: CanonicalCandidateProfileProvenanceKind;
-}
+export type CanonicalCandidateProfileFactResult = CareerProfileView["facts"][number];
+export type CanonicalCandidateProfileIssueResult = CareerProfileView["issues"][number];
+export type CanonicalCandidateProfileProvenanceReferenceResult =
+  CanonicalCandidateProfileIssueResult["sourceRefs"][number];
 
-/** Fact provenance also carries the exact source quote; issue references never do. */
-export interface CanonicalCandidateProfileFactProvenanceReferenceResult
-  extends CanonicalCandidateProfileProvenanceReferenceResult {
-  readonly quote?: string;
-}
-
-export interface CanonicalCandidateProfileFactResult {
-  readonly id: string;
-  readonly category: CanonicalCandidateProfileFactCategory;
-  readonly subjectId?: string;
-  readonly field: string;
-  readonly value: string;
-  readonly provenance: readonly CanonicalCandidateProfileFactProvenanceReferenceResult[];
-}
-
-export interface CanonicalCandidateProfileIssueResult {
-  readonly id: string;
-  readonly code: CanonicalCandidateProfileIssueCode;
-  readonly severity: CanonicalCandidateProfileIssueSeverity;
-  readonly status: CanonicalCandidateProfileIssueStatus;
-  readonly message: string;
-  readonly factIds: readonly string[];
-  readonly sourceRefs: readonly CanonicalCandidateProfileProvenanceReferenceResult[];
-}
-
-export interface CanonicalCandidateProfileRecordResult {
-  readonly workspaceId: string;
+/** A saved career profile version as the screens hold it: the API's profile, named by its ids. */
+export interface CanonicalCandidateProfileRecordResult
+  extends Pick<
+      CareerProfileView,
+      "version" | "parentVersion" | "status" | "createdAt" | "updatedAt" | "facts" | "issues"
+    >,
+    Pick<ApiSchemas["CareerProfile"], "workspaceId" | "checksum"> {
   readonly profileId: string;
-  readonly version: number;
-  readonly parentVersion: number | null;
-  readonly status: CanonicalCandidateProfileStatus;
-  readonly createdAt: string;
-  readonly updatedAt: string;
   readonly reviewedAt: string | null;
-  readonly checksum: string;
-  readonly facts: readonly CanonicalCandidateProfileFactResult[];
-  readonly issues: readonly CanonicalCandidateProfileIssueResult[];
   /** Present on a freshly derived version: source versions whose facts were reused. */
   readonly reusedSourceCount?: number;
   /** Present on a freshly derived version: source versions sent for extraction. */

@@ -25,7 +25,6 @@ import type {
   OpportunityLatestResult,
   OpportunityListResult,
   OpportunityRecordResult,
-  ProfileDerivationEstimateInput,
   ProfileDerivationEstimateResult,
   ProfileFreshnessResult,
   ReviewedCanonicalCandidateProfileCatalogResult,
@@ -151,9 +150,10 @@ export interface HostProfileCapabilities {
     profileId: string,
   ) => Promise<ProfileFreshnessResult>;
   /** What an update would send and roughly cost, before it starts (#3183). */
-  readonly estimateCanonicalCandidateProfileDerivation?: (
-    input: Omit<ProfileDerivationEstimateInput, "workspaceId">,
-  ) => Promise<ProfileDerivationEstimateResult>;
+  readonly estimateCanonicalCandidateProfileDerivation?: (input: {
+    readonly profileId: string;
+    readonly fullExtraction?: true;
+  }) => Promise<ProfileDerivationEstimateResult>;
   /** Where each fact may be used (#2259); absent on a host without usage levels. */
   readonly factUsage?: FactUsageCapabilities;
   /** Suggested profile updates (#3069); absent on a host without them. */

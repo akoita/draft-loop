@@ -4112,7 +4112,7 @@ msgstr "Draft v{0}"
 msgid "Draft v{0}, not approved. Run {runId}, copied at {madeAt}."
 msgstr "Draft v{0}, not approved. Run {runId}, copied at {madeAt}."
 
-#. placeholder {0}: freshness.version ?? profile.version
+#. placeholder {0}: freshness.version
 #: packages/ui/src/profile-freshness.ts
 msgid "Draft version {0} awaiting your review"
 msgstr "Draft version {0} awaiting your review"
@@ -11664,10 +11664,6 @@ msgstr "The candidate's consent does not name {0}. Record it again for {1} in th
 msgid "The candidate's material cannot be stored yet. Record the permission to store it on the Career evidence page, then upload again."
 msgstr "The candidate's material cannot be stored yet. Record the permission to store it on the Career evidence page, then upload again."
 
-#: packages/ui/src/profile-projection.ts
-msgid "The canonical candidate profile service returned an invalid record."
-msgstr "The canonical candidate profile service returned an invalid record."
-
 #: apps/web/src/operator.tsx
 msgid "The cap is reached."
 msgstr "The cap is reached."
@@ -12183,38 +12179,6 @@ msgstr "The operation did not complete. No new profile version was confirmed."
 msgid "The operator set this cap. Change it with pnpm beta:cap; no redeploy is needed."
 msgstr "The operator set this cap. Change it with pnpm beta:cap; no redeploy is needed."
 
-#: packages/ui/src/opportunity-projection.ts
-msgid "The opportunity service returned an invalid fact."
-msgstr "The opportunity service returned an invalid fact."
-
-#: packages/ui/src/opportunity-projection.ts
-msgid "The opportunity service returned an invalid job reading."
-msgstr "The opportunity service returned an invalid job reading."
-
-#: packages/ui/src/opportunity-projection.ts
-msgid "The opportunity service returned an invalid record."
-msgstr "The opportunity service returned an invalid record."
-
-#: packages/ui/src/opportunity-projection.ts
-msgid "The opportunity service returned an invalid source."
-msgstr "The opportunity service returned an invalid source."
-
-#: packages/ui/src/opportunity-projection.ts
-msgid "The opportunity service returned invalid facts."
-msgstr "The opportunity service returned invalid facts."
-
-#: packages/ui/src/opportunity-projection.ts
-msgid "The opportunity service returned invalid instructions."
-msgstr "The opportunity service returned invalid instructions."
-
-#: packages/ui/src/opportunity-projection.ts
-msgid "The opportunity service returned invalid issues."
-msgstr "The opportunity service returned invalid issues."
-
-#: packages/ui/src/opportunity-projection.ts
-msgid "The opportunity service returned invalid sources."
-msgstr "The opportunity service returned invalid sources."
-
 #: packages/ui/src/work-journal-panel.tsx
 msgid "The other note's"
 msgstr "The other note's"
@@ -12405,10 +12369,6 @@ msgstr "The review workspace could not load."
 #: packages/ui/src/application-setup-summary.tsx
 msgid "The reviewed career profiles could not be read. Open Career profile to try again."
 msgstr "The reviewed career profiles could not be read. Open Career profile to try again."
-
-#: packages/ui/src/profile-catalog.ts
-msgid "The reviewed profile catalog payload is invalid."
-msgstr "The reviewed profile catalog payload is invalid."
 
 #: packages/ui/src/review.tsx
 msgid "The reviewed version failed the final CV checks. Approving makes a new version with your edits and checks it again; a check that still fails then needs a recorded reason."

@@ -1,4 +1,5 @@
 import { plural, t } from "@lingui/core/macro";
+
 /**
  * Pure model for the profile freshness line on the Home Career profile card (ADR 0010).
  *
@@ -8,9 +9,9 @@ import { plural, t } from "@lingui/core/macro";
  * starts generation.
  */
 
+import type { ProfileFreshnessResult } from "./bridge.js";
 import type { HomeProfileStatus, HomeTone } from "./home-model.js";
 import type { HostProfileCapabilities } from "./native.js";
-import type { ProfileFreshnessResult } from "./profile-freshness-contract.js";
 
 export interface ProfileFreshnessPresentation {
   readonly tone: HomeTone;
@@ -22,10 +23,7 @@ export interface ProfileFreshnessPresentation {
 
 /** "2 new, 1 updated source": each kind of change in the order a person scans for it. */
 export function profileFreshnessChangeText(
-  result: Pick<
-    ProfileFreshnessResult,
-    "newSourceCount" | "changedSourceCount" | "removedSourceCount"
-  >,
+  result: Extract<ProfileFreshnessResult, { readonly state: "update-available" }>,
 ): string {
   // The last part carries the noun: "2 new, 1 updated source".
   const parts = [
@@ -74,7 +72,7 @@ export function profileFreshnessPresentation(
     case "review-pending":
       return {
         tone: "attention",
-        text: t`Draft version ${freshness.version ?? profile.version} awaiting your review`,
+        text: t`Draft version ${freshness.version} awaiting your review`,
         action: t`Review`,
       };
     default:

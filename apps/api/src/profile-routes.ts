@@ -3,7 +3,7 @@ import type { ProfileDerivationState } from "@draft-loop/run-queue";
 import {
   canonicalCandidateProfileFactSchema,
   canonicalCandidateProfileIssueSchema,
-  canonicalCandidateProfileSchema,
+  canonicalCandidateProfileShapeSchema,
 } from "@draft-loop/schemas";
 import type { CanonicalCandidateProfileVersionRecord } from "@draft-loop/storage";
 import type { FastifyInstance } from "fastify";
@@ -93,7 +93,7 @@ export const profileViewSchema = z
   .object({
     workspaceId: z.string(),
     checksum: z.string(),
-    profile: canonicalCandidateProfileSchema,
+    profile: canonicalCandidateProfileShapeSchema,
   })
   .meta({ id: "CareerProfile" });
 
@@ -102,7 +102,9 @@ function profileView(
   workspaceId: string,
   record: CanonicalCandidateProfileVersionRecord,
 ): z.infer<typeof profileViewSchema> {
-  return { workspaceId, checksum: record.checksum, profile: record.profile };
+  // The stored profile is the same shape, deeply read-only.
+  type Profile = z.infer<typeof canonicalCandidateProfileShapeSchema>;
+  return { workspaceId, checksum: record.checksum, profile: record.profile as unknown as Profile };
 }
 
 const profileVersionsSchema = z

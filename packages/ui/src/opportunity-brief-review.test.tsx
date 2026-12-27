@@ -700,33 +700,45 @@ describe("the job reading", () => {
   });
 
   it("projects the brief's reading and leaves it out when the brief has none", () => {
-    const fail = (message: string): never => {
-      throw new Error(message);
-    };
-    const { workspaceId: _workspace, briefId, checksum: _checksum, ...rest } = record();
+    const { briefId, checksum: _checksum, sources: _sources, ...rest } = record();
+    const { workspaceId, extraction: _extraction, jobReading: _reading, ...fields } = rest;
     const brief = {
-      ...rest,
+      ...fields,
+      schemaVersion: 1,
       id: briefId,
       sources: [
         {
-          id: "workspace-job-description",
-          kind: "pasted-content",
+          id: "job-page",
           classification: "job-posting",
           status: "available",
           provenance: {
-            kind: "pasted-content",
-            checksum: "a".repeat(64),
+            kind: "approved-url",
+            originalUrl: "https://jobs.example.test/1",
+            contentChecksum: "a".repeat(64),
             capturedAt: rest.createdAt,
           },
         },
       ],
-    };
-    expect(
-      projectOpportunityRecord("workspace-1", { brief: { ...brief, jobReading: reading } }, fail)
-        .jobReading,
-    ).toEqual(reading);
-    expect(
-      projectOpportunityRecord("workspace-1", { brief: { ...brief, jobReading: null } }, fail),
-    ).not.toHaveProperty("jobReading");
+    } as const;
+    const checksum = "b".repeat(64);
+    const projected = projectOpportunityRecord({
+      workspaceId,
+      checksum,
+      brief: { ...brief, jobReading: reading },
+    });
+    expect(projected.jobReading).toEqual(reading);
+    expect(projected.sources).toEqual([
+      {
+        id: "job-page",
+        kind: "approved-url",
+        classification: "job-posting",
+        status: "available",
+        checksum: "a".repeat(64),
+        capturedAt: rest.createdAt,
+      },
+    ]);
+    expect(projectOpportunityRecord({ workspaceId, checksum, brief })).not.toHaveProperty(
+      "jobReading",
+    );
   });
 });

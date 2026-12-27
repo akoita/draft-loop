@@ -5,11 +5,10 @@ import { t } from "@lingui/core/macro";
  */
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import type { CanonicalCandidateProfileRecordResult } from "./bridge.js";
+import type { CanonicalCandidateProfileRecordResult, ProfileFreshnessResult } from "./bridge.js";
 import { type CareerEvidenceCapabilities, loadCareerEvidenceStatus } from "./career-evidence.js";
 import type { HostProfileCapabilities } from "./native.js";
 import { loadProfileFreshness } from "./profile-freshness.js";
-import type { ProfileFreshnessResult } from "./profile-freshness-contract.js";
 import type { CanonicalCandidateProfileOutcome } from "./profile-outcome.js";
 import { type ProfileStatus, profileApprovalText } from "./profile-status.js";
 
@@ -227,9 +226,7 @@ export function useProfileFreshness(
     if (key === null || profileId === null) return;
     let active = true;
     void loadProfileFreshness(capabilitiesRef.current, workspaceId, profileId).then((value) => {
-      if (!active) return;
-      const matches = value?.workspaceId === workspaceId && value.profileId === profileId;
-      setAnswer({ key, value: matches ? value : undefined });
+      if (active) setAnswer({ key, value });
     });
     return () => {
       active = false;

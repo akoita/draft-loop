@@ -21,7 +21,6 @@ import type { HostProfileCapabilities } from "./native.js";
 import {
   defaultProfileToAutoload,
   findReviewedCanonicalCandidateProfileChoice,
-  parseReviewedCanonicalCandidateProfileCatalogResult,
   type ReviewedCanonicalCandidateProfileSummary,
   reviewedCanonicalCandidateProfileChoice,
   type SavedCanonicalCandidateProfileSummary,
@@ -914,7 +913,6 @@ export function ProfileWorkspace({
     setCatalogError(null);
     setCatalogWorkspaceId(null);
     void listCatalog(workspaceId)
-      .then((value) => parseReviewedCanonicalCandidateProfileCatalogResult(value, workspaceId))
       .then((catalog) => {
         if (!active || request !== catalogRequestRef.current || epoch !== catalogEpochRef.current)
           return;
