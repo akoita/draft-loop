@@ -9,7 +9,7 @@ import type {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as lexicalSync from "./candidate-knowledge-lexical-sync.js";
 import { candidateKnowledgeRuntimeRetrieval } from "./candidate-knowledge-retrieval.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { createTestKnowledge } from "./embedded-test-support.js";
 
 vi.mock("./candidate-knowledge-lexical-sync.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./candidate-knowledge-lexical-sync.js")>();
@@ -66,7 +66,7 @@ describe("candidate knowledge query batches", () => {
       "extra-source",
       "extra-version",
     ];
-    const service = createCandidateKnowledgeStoreService({
+    const service = createTestKnowledge({
       generateId: () => ids.shift() ?? "unexpected-id",
     });
     await service.initializeStore({ storeRoot });

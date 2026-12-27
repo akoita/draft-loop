@@ -314,5 +314,8 @@
     "@draft-loop/validation": "workspace:*",
     "openai": "7.72.0",
     "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@draft-loop/storage-postgres": "workspace:*"
   }
 }

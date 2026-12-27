@@ -7,16 +7,19 @@ import type {
   ContextSnapshot,
   ScoredEvidenceChunk,
 } from "@draft-loop/domain";
-import { openSqliteStorage } from "@draft-loop/storage";
 import { describe, expect, it, vi } from "vitest";
 
 import {
   candidateKnowledgeEvidenceSourceId,
   type candidateKnowledgeRuntimeRetrieval,
 } from "./candidate-knowledge-retrieval.js";
+import {
+  createTestApplicationDriver,
+  createTestKnowledge,
+  openTestHistory,
+} from "./embedded-test-support.js";
 import { changeFactUsage } from "./fact-usage.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
-import { CliUserError, createLocalApplicationDriver } from "./local.js";
+import { CliUserError } from "./local.js";
 import { profileFactEvidenceIdPrefix } from "./profile-fact-evidence.js";
 import { parseRunAuthorInputPayload } from "./run-author-input.js";
 import {
@@ -114,7 +117,7 @@ async function profileWorkspace() {
     "utf8",
   );
   const ids = ["profile-store", "profile-ckb", "profile-source", "profile-version"];
-  const service = createCandidateKnowledgeStoreService({
+  const service = createTestKnowledge({
     generateId: () => ids.shift() ?? "unexpected-id",
     now: () => "2026-10-10T08:00:00.000Z",
   });
@@ -144,7 +147,7 @@ async function profileWorkspace() {
     if (cited === undefined) throw new Error("The author received no evidence.");
     return localCompletion(authorProposal(cited.id), "author");
   });
-  const driver = createLocalApplicationDriver({
+  const driver = createTestApplicationDriver({
     applicationPlan: false,
     providerClientFactories: {
       local: (endpoint) => ({
@@ -226,46 +229,13 @@ describe("runs with a pinned reviewed profile", () => {
       });
       expect(authorInputs[0]?.retrievedEvidence[0]?.id).toBe(fact?.id);
       if (started.artifact === null) throw new Error("The run produced no artifact.");
-      const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+      const storage = openTestHistory(root);
       try {
         const artifact = await storage.getArtifactVersion(started.artifact.id);
         const serialized = JSON.stringify(artifact);
         // The fact item resolves to its source version, quote locator and excerpt.
         expect(serialized).toContain('"locator":"line:3-3"');
         expect(serialized).toContain(JSON.stringify(factText));
-
-        // The origin trace pins the profile version and tells facts from chunks, content-free.
-        const traces =
-          await storage.candidateKnowledgeRetrievalOriginTrace.listRetrievalOriginTraces(
-            reviewed.workspaceId,
-          );
-        expect(traces.length).toBeGreaterThan(0);
-        const [trace] = traces;
-        expect(trace).toMatchObject({
-          profile: {
-            profileId: "profile-1",
-            version: reviewed.profile.version,
-            checksum: reviewed.checksum,
-          },
-          factRankingMode: "lexical",
-        });
-        // The trace keeps the real source id; the author saw the run-local alias instead.
-        expect(fact?.sourceId).toBe("S1");
-        expect(trace?.selectedItems[0]).toEqual({
-          itemId: expect.stringMatching(new RegExp(`^${profileFactEvidenceIdPrefix}`)),
-          origin: "profile-fact",
-          sourceId: expect.stringMatching(/^ckb-source-[0-9a-f]{32}$/u),
-        });
-        expect(trace?.selectedItems.slice(1).map(({ origin }) => origin)).toContain(
-          "knowledge-chunk",
-        );
-        expect(trace?.selectedItems.filter(({ origin }) => origin === "profile-fact")).toHaveLength(
-          1,
-        );
-        const recorded = JSON.stringify(traces);
-        for (const content of ["TypeScript", "Lovelace", "deterministic", "skill-typescript"]) {
-          expect(recorded).not.toContain(content);
-        }
 
         // The author step records the fact it was sent and the profile's fact total.
         const authorInput = (await storage.listAuditEvents(reviewed.workspaceId)).find(

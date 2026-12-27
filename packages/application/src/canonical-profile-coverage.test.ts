@@ -10,11 +10,8 @@ import type { AnthropicClient } from "@draft-loop/providers";
 import { describe, expect, it } from "vitest";
 
 import { processCanonicalCandidateProfileExtraction } from "./candidate-profile-extraction.js";
-import {
-  createLocalApplicationDriver,
-  createProviderCanonicalCandidateProfileExtractionPort,
-  readWorkspace,
-} from "./local.js";
+import { createTestApplicationDriver } from "./embedded-test-support.js";
+import { createProviderCanonicalCandidateProfileExtractionPort, readWorkspace } from "./local.js";
 
 const employerSourceText = "At Acme, I worked as Staff Engineer from 2020 to 2023.";
 const skillsSourceText = "A project used TypeScript and React; PostgreSQL is listed as a skill.";
@@ -137,7 +134,7 @@ describe("canonical candidate profile extraction coverage", () => {
     try {
       await mkdir(join(root, "evidence"), { recursive: true });
       await writeFile(join(root, "job.md"), "Software engineering role.\n", "utf8");
-      const driver = createLocalApplicationDriver();
+      const driver = createTestApplicationDriver();
       await driver.initialize(
         {
           root,

@@ -9,14 +9,11 @@ import type {
 } from "@draft-loop/domain";
 import type { EmbeddingRole, TextEmbedder } from "@draft-loop/embeddings";
 import { SqliteStorage } from "@draft-loop/storage";
-import {
-  type CandidateKnowledgeStoreHandle,
-  openCandidateKnowledgeStore,
-} from "@draft-loop/storage/knowledge-store";
+import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { candidateContactEvidenceQuery } from "./candidate-contact-evidence.js";
+import { createTestKnowledge, openTestKnowledgeStore } from "./embedded-test-support.js";
 import { announceRunEvidence } from "./full-source-evidence.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
 import { openRunCandidateRetrieval } from "./run-evidence-retrieval.js";
 import { resetRunEmbedderCacheForTests } from "./run-semantic-retrieval.js";
 import { createSourceSensitivityService } from "./source-sensitivity-service.js";
@@ -119,7 +116,7 @@ const checksumOf = (text: string): string =>
 describe("run semantic retrieval", () => {
   const directories: string[] = [];
   const storages: SqliteStorage[] = [];
-  const knowledge = createCandidateKnowledgeStoreService();
+  const knowledge = createTestKnowledge();
   const sensitivity = createSourceSensitivityService();
 
   afterEach(async () => {
@@ -412,7 +409,7 @@ describe("run semantic retrieval", () => {
     const baseline = await (await openRun(fixture, "lexical")).runtime.inspect(paraphrase);
     const run = await openRun(fixture, "hybrid", {
       open: async (storeRoot) => {
-        const handle = await openCandidateKnowledgeStore(storeRoot);
+        const handle = await openTestKnowledgeStore(storeRoot);
         return {
           ...handle,
           inspectCandidateKnowledgeVectorIndex: async () => ({
@@ -505,12 +502,10 @@ describe("run semantic retrieval", () => {
       sourceId: fixture.sourceId,
       sourcePath: newer,
     });
-    const view = await knowledge.createKnowledgeBase({
+    const { id: otherKnowledgeBaseId } = await knowledge.createKnowledgeBase({
       storeRoot: fixture.storeRoot,
       displayName: "Unselected",
     });
-    const otherKnowledgeBaseId =
-      view.knowledgeBases.find(({ id }) => id !== fixture.knowledgeBaseId)?.id ?? "";
     const otherPath = join(fixture.directory, "other.md");
     await writeFile(otherPath, "# Other\nOperated kubernetes clusters elsewhere.\n", "utf8");
     await knowledge.importKnowledgeSourceFile({

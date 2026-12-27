@@ -19,7 +19,7 @@ import {
   sensitivityRequestRefusedMessage,
 } from "./candidate-knowledge-sensitivity-exclusion.js";
 import { CliUserError } from "./cli-user-error.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { createTestKnowledge } from "./embedded-test-support.js";
 import { createSourceSensitivityService } from "./source-sensitivity-service.js";
 
 const neverShareMarker = "alpha7731";
@@ -67,7 +67,7 @@ interface Fixture {
 
 describe("candidate knowledge sensitivity exclusion", () => {
   const directories: string[] = [];
-  const knowledge = createCandidateKnowledgeStoreService();
+  const knowledge = createTestKnowledge();
   const sensitivity = createSourceSensitivityService();
 
   afterEach(async () => {

@@ -8,10 +8,8 @@ import {
   createOrchestrationEngine,
   createStorageRunStore,
 } from "@draft-loop/orchestrator";
-import { openSqliteStorage } from "@draft-loop/storage";
 import { describe, expect, it, vi } from "vitest";
-
-import { createLocalApplicationDriver } from "./local.js";
+import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 import { roundCritiqued, saveTypedHistory } from "./local-typed-history.js";
 
 const silent = { write: () => undefined };
@@ -39,7 +37,7 @@ async function fixture(roundTwoErrors = 0) {
   await mkdir(join(root, "evidence"));
   await writeFile(join(root, "job.md"), "TypeScript engineer");
   await writeFile(join(root, "evidence", "resume.md"), "Built TypeScript tools.");
-  const driver = createLocalApplicationDriver();
+  const driver = createTestApplicationDriver();
   await driver.initialize(
     { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true, maxRounds: 3 },
     silent,
@@ -47,7 +45,7 @@ async function fixture(roundTwoErrors = 0) {
   const seed = await driver.start({ root, allowProviderData: false }, silent);
   if (seed.artifact === null) throw new Error("Missing fixture artifact");
   const base = seed.artifact;
-  const storage = await openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+  const storage = await openTestHistory(root);
   const store = createStorageRunStore(storage);
   const context = (await storage.getContextSnapshot(seed.contextSnapshotId))
     ?.payload as unknown as ContextSnapshot;

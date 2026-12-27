@@ -7,10 +7,8 @@ import type {
   OpenAIClient,
   UserSessionProcessRunner,
 } from "@draft-loop/providers";
-import { openSqliteStorage } from "@draft-loop/storage";
 import { describe, expect, it, vi } from "vitest";
-
-import { createLocalApplicationDriver } from "./local.js";
+import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 
 const silent = { write: () => undefined };
 
@@ -27,7 +25,7 @@ async function initializeWorkspace(
   authorCompany: "anthropic" | "openai",
   criticCompany: "anthropic" | "openai",
 ): Promise<void> {
-  await createLocalApplicationDriver().initialize(
+  await createTestApplicationDriver().initialize(
     {
       root,
       jobDescription: "job.md",
@@ -76,7 +74,7 @@ describe("local Claude category capture routing", () => {
     const runner = claudeUnknownCategoryRunner(subtype, terminalReason);
     const output: string[] = [];
     const io = { write: (line: string) => output.push(line) };
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       localClaudeCategoryCaptureParent: captureParent,
       providerAuthModeConfiguration: { anthropic: "user-session", openai: "api-key" },
       userSessionRunners: { anthropic: runner },
@@ -111,7 +109,7 @@ describe("local Claude category capture routing", () => {
       const captureText = await readFile(join(captureDirectory, "categories.json"), "utf8");
       expect(JSON.parse(captureText)).toEqual({ subtype, terminal_reason: terminalReason });
 
-      const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+      const storage = openTestHistory(root);
       try {
         const history = {
           run: await storage.getRun(snapshot.runId),
@@ -152,7 +150,7 @@ describe("local Claude category capture routing", () => {
 
     try {
       await initializeWorkspace(root, "anthropic", "openai");
-      const snapshot = await createLocalApplicationDriver({
+      const snapshot = await createTestApplicationDriver({
         providerAuthModeConfiguration: { anthropic: "user-session", openai: "api-key" },
         userSessionRunners: { anthropic: runner },
       }).start({ root, allowProviderData: true }, { write: (line) => output.push(line) });
@@ -190,7 +188,7 @@ describe("local Claude category capture routing", () => {
       throw new Error("synthetic Anthropic API-key failure");
     });
     const credentials = vi.fn(async () => "synthetic-anthropic-api-key");
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       localClaudeCategoryCaptureParent: captureParent,
       providerAuthModeConfiguration: { anthropic: "api-key", openai: "api-key" },
       resolveCredential: credentials,
@@ -227,7 +225,7 @@ describe("local Claude category capture routing", () => {
       const root = await providerWorkspace(`draft-loop-app-openai-capture-${authMode}-`);
       const captureParent = await mkdtemp(join(tmpdir(), "draft-loop-app-openai-capture-parent-"));
       const output: string[] = [];
-      const driver = createLocalApplicationDriver({
+      const driver = createTestApplicationDriver({
         localClaudeCategoryCaptureParent: captureParent,
         providerAuthModeConfiguration: { anthropic: "api-key", openai: authMode },
         resolveCredential: async () => "synthetic-openai-api-key",

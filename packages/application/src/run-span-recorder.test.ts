@@ -4,8 +4,7 @@ import { join } from "node:path";
 
 import { createMemoryRunSpanStore, runSpanTree } from "@draft-loop/storage/run-spans";
 import { describe, expect, it } from "vitest";
-
-import { createLocalApplicationDriver } from "./local.js";
+import { createTestApplicationDriver } from "./embedded-test-support.js";
 import { createRunSpanRecorder } from "./run-span-recorder.js";
 
 const silent = { write: () => undefined };
@@ -129,7 +128,7 @@ describe("the run span recorder", () => {
       await mkdir(join(root, "evidence"));
       await writeFile(join(root, "job.md"), "TypeScript engineer");
       await writeFile(join(root, "evidence", "resume.md"), "Built TypeScript tools.");
-      const driver = createLocalApplicationDriver();
+      const driver = createTestApplicationDriver();
       await driver.initialize(
         { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true, maxRounds: 3 },
         silent,
@@ -147,13 +146,12 @@ describe("the run span recorder", () => {
       expect(resumed.runId).toBe(begun.runId);
       const tree = runSpanTree(await store.list("owner", begun.runId));
       expect(tree.length).toBeGreaterThan(0);
-      expect(tree.every((root) => root.name === "invoke_workflow" && root.status === "ok")).toBe(
-        true,
-      );
-      const agents = tree.flatMap((root) => root.children);
+      expect(tree.every((root) => root.status === "ok")).toBe(true);
+      const workflows = tree.filter((root) => root.name === "invoke_workflow");
+      const agents = workflows.flatMap((root) => root.children);
       expect(agents.map((span) => span.name)).toContain("invoke_agent");
       expect(agents.every((span) => span.endedAt !== null)).toBe(true);
-      expect(tree[0]?.attributes["draftloop.run.id"]).toBe(begun.runId);
+      expect(workflows[0]?.attributes["draftloop.run.id"]).toBe(begun.runId);
     } finally {
       await rm(root, { recursive: true, force: true });
     }

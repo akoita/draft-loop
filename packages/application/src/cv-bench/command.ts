@@ -3,6 +3,7 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
+import { closeTestStorage } from "../embedded-test-support.js";
 import { readBaseline, readBenchCase, writeBaseline } from "./baseline.js";
 import { type BenchOutcome, outcomeChanges } from "./outcome.js";
 import { type BenchRun, type BenchSettingsName, benchSettings, runBenchScenario } from "./run.js";
@@ -121,3 +122,4 @@ if (options.update) {
 } else if (options.case === undefined) {
   print("\nEvery outcome matches the baseline.");
 }
+await closeTestStorage();

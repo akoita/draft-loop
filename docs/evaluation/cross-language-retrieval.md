@@ -7,7 +7,7 @@ model provider.
 
 ## Result
 
-- **Lexical retrieval does not cross languages.** It finds 40% of the right
+- **Lexical retrieval does not cross languages.** It finds half of the right
   evidence across a language boundary, against 100% in the same language. The
   hits come only from words both languages share, such as "cloud" or
   "migration".
@@ -52,8 +52,8 @@ x86-64 Linux (WSL2), CPU only, at about 10 ms per query.
 | --- | --- | --- | --- |
 | English evidence, English job | 1.00 | 1.00 | 1.00 |
 | French evidence, French job | 1.00 | 1.00 | 1.00 |
-| French evidence, English job | 0.40 | 1.00 | 1.00 |
-| English evidence, French job | 0.40 | 1.00 | 1.00 |
+| French evidence, English job | 0.50 | 1.00 | 1.00 |
+| English evidence, French job | 0.50 | 1.00 | 1.00 |
 
 ## Precision
 
@@ -61,10 +61,14 @@ Citation accuracy is the share of returned chunks that are right evidence.
 
 | Pair | Lexical (BM25) | Semantic, 311M | Hybrid, 311M |
 | --- | --- | --- | --- |
-| English evidence, English job | 0.88 | 1.00 | 0.88 |
-| French evidence, French job | 0.55 | 0.88 | 0.53 |
-| French evidence, English job | 0.33 | 0.72 | 0.53 |
-| English evidence, French job | 0.33 | 0.82 | 0.53 |
+| English evidence, English job | 0.83 | 1.00 | 0.88 |
+| French evidence, French job | 0.33 | 0.88 | 0.53 |
+| French evidence, English job | 0.37 | 0.72 | 0.53 |
+| English evidence, French job | 0.37 | 0.82 | 0.53 |
+
+The lexical column is the server's keyword search, measured on 2026-12-27. The
+other two date from November 2026, when hybrid still fused the desktop's
+keyword search.
 
 No mode left a claim unsupported. The benchmark's requirement coverage counts
 shared words between a requirement and the returned chunks, so it cannot score

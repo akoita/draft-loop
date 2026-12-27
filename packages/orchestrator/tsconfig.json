@@ -12,6 +12,7 @@
     { "path": "../schemas" },
     { "path": "../evaluations" },
     { "path": "../storage" },
+    { "path": "../storage-postgres" },
     { "path": "../validation" }
   ]
 }

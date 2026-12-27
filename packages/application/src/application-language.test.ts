@@ -1,11 +1,10 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { openSqliteStorage } from "@draft-loop/storage";
 import { afterEach, describe, expect, it } from "vitest";
 import { CliUserError } from "./cli-user-error.js";
+import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 import { type ApplicationService, createApplicationService } from "./index.js";
-import { createLocalApplicationDriver } from "./local.js";
 
 type Service = ApplicationService & Required<Pick<ApplicationService, "setApplicationLanguage">>;
 
@@ -29,7 +28,7 @@ describe("application document language", () => {
       join(root, "evidence", "resume.md"),
       "Built local-first TypeScript tools with deterministic testing.\n",
     );
-    const service = createApplicationService(createLocalApplicationDriver()) as Service;
+    const service = createApplicationService(createTestApplicationDriver()) as Service;
     await service.initialize(
       { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
       silent,
@@ -38,7 +37,7 @@ describe("application document language", () => {
   }
 
   async function languageOfRun(root: string, runId: string): Promise<string> {
-    const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+    const storage = openTestHistory(root);
     try {
       const run = await storage.getRun(runId);
       const context = await storage.getContextSnapshot(run?.contextSnapshotId ?? "");

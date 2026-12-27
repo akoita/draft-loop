@@ -10,16 +10,15 @@ import {
   mistral5NanoModelId,
   ProviderAdapterError,
 } from "@draft-loop/providers";
-import { openSqliteStorage } from "@draft-loop/storage";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { canonicalExtractionProfileFor } from "./canonical-extraction-profile.js";
+import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 import {
   environmentCredentialResolver,
   opportunityExtractionMaxOutputTokens,
   providerDataPolicy,
 } from "./glm-provider-routing.js";
 import {
-  createLocalApplicationDriver,
   createProviderCanonicalCandidateProfileExtractionPort,
   createProviderOpportunityExtractionPort,
   readWorkspace,
@@ -80,7 +79,7 @@ function mistralClient(output: JsonObject) {
 }
 
 async function contextForRun(root: string, contextSnapshotId: string): Promise<ContextSnapshot> {
-  const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+  const storage = openTestHistory(root);
   try {
     const record = await storage.getContextSnapshot(contextSnapshotId);
     if (record === undefined) throw new Error("Missing persisted Mistral profile context");
@@ -272,7 +271,7 @@ describe("Mistral application route", () => {
       issues: [],
     };
     const { client, stream } = mistralClient(proposal);
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
     const resolveCredential = vi.fn<ProviderCredentialResolver>(async (provider) =>
       provider === "mistral" ? "synthetic-mistral-key" : undefined,
     );
@@ -331,7 +330,7 @@ describe("Mistral application route", () => {
       contradictions: [],
     };
     const { client, stream } = mistralClient(proposal);
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
     try {
       await mkdir(join(root, "evidence"), { recursive: true });
       await writeFile(join(root, "job.md"), "Software engineering role.");
@@ -380,7 +379,7 @@ describe("Mistral application route", () => {
     const root = await mkdtemp(join(tmpdir(), "mistral-profile-resume-"));
     const author = defaultModelProfileRegistry.resolve("dev-mistral-author", 2, "author");
     const critic = defaultModelProfileRegistry.resolve("economy-openai-critic", 1, "critic");
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       await mkdir(join(root, "evidence"), { recursive: true });
@@ -433,7 +432,7 @@ describe("Mistral application route", () => {
         }),
         list: vi.fn(() => []),
       };
-      const restarted = createLocalApplicationDriver({ modelProfileRegistry: throwingRegistry });
+      const restarted = createTestApplicationDriver({ modelProfileRegistry: throwingRegistry });
       const resumed = await restarted.resume({ root, runId: begun.runId }, silent);
 
       expect(throwingRegistry.resolve).not.toHaveBeenCalled();

@@ -17,7 +17,7 @@ import {
 } from "./candidate-contact-evidence.js";
 import { candidateKnowledgeChronologyProviderByteLimit } from "./candidate-knowledge-chronology.js";
 import { candidateKnowledgeRuntimeRetrieval } from "./candidate-knowledge-retrieval.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { createTestKnowledge } from "./embedded-test-support.js";
 
 const createdAt = "2026-09-27T09:00:00.000Z";
 
@@ -156,7 +156,7 @@ describe("candidate contact evidence", () => {
     );
 
     const ids = ["contact-store", "contact-ckb", "contact-source", "contact-version"];
-    const service = createCandidateKnowledgeStoreService({
+    const service = createTestKnowledge({
       generateId: () => ids.shift() ?? "unexpected-id",
       now: () => createdAt,
     });

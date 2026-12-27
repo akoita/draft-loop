@@ -8,10 +8,10 @@ candidate and no model provider.
 ## Result
 
 **Go.** Semantic and hybrid retrieval both find 97% of each requirement's
-evidence, against 56% for today's fallback and 53% for BM25. Both pass the
+evidence, against 56% for today's fallback and for BM25. Both pass the
 0.85 gate, so the requirement-evidence map (#2981) goes ahead.
 
-- **Keywords miss reworded and French evidence.** BM25 finds 17% of the
+- **Keywords miss reworded and French evidence.** BM25 finds 33% of the
   evidence that is partly in French and half of the reworded evidence.
 - **The local model closes both gaps.** Granite 311M with the pinned floor
   finds every French and synonym match, and it skips the "machine learning"
@@ -25,7 +25,7 @@ evidence, against 56% for today's fallback and 53% for BM25. Both pass the
 | Arm                               | Recall | Mean reciprocal rank | Requirements with a hit |
 | --------------------------------- | ------ | -------------------- | ----------------------- |
 | Today's picks (shared rare words) | 0.56   | 0.35                 | 12 of 16                |
-| BM25                              | 0.53   | 0.38                 | 10 of 16                |
+| BM25                              | 0.56   | 0.38                 | 10 of 16                |
 | Semantic, Granite 311M with floor | 0.97   | 0.90                 | 16 of 16                |
 | Hybrid, BM25 plus semantic (RRF)  | 0.97   | 0.70                 | 16 of 16                |
 
@@ -35,11 +35,12 @@ Recall by kind of requirement:
 | ------------------------- | ------------ | ------------- | ---- | -------- | ------ |
 | Paraphrase                | 8            | 0.50          | 0.50 | 0.94     | 0.94   |
 | Synonym or abbreviation   | 2            | 0.75          | 1.00 | 1.00     | 1.00   |
-| Evidence partly in French | 3            | 0.50          | 0.17 | 1.00     | 1.00   |
+| Evidence partly in French | 3            | 0.50          | 0.33 | 1.00     | 1.00   |
 | Exact terms               | 2            | 1.00          | 1.00 | 1.00     | 1.00   |
 | Keyword trap              | 1            | 0             | 0    | 1.00     | 1.00   |
 
-The model numbers come from the
+The BM25 numbers were measured again on the server's Postgres search on
+2026-12-27. The model numbers come from the
 [Retrieval model evaluation](../../.github/workflows/retrieval-model-eval.yml)
 workflow on PR #2991, which also reproduced the cross-language result:
 keywords 40% across languages, semantic and hybrid 100%.

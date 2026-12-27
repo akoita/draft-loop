@@ -2,10 +2,10 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createStorageRunStore } from "@draft-loop/orchestrator";
-import { openSqliteStorage, SqliteStorage } from "@draft-loop/storage";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 import { createApplicationService } from "./index.js";
-import { createLocalApplicationDriver } from "./local.js";
+import { storageFactory, withStorageFactory } from "./local-storage-factory.js";
 import { readRunInputs } from "./run-inputs-read.js";
 
 describe("run inputs reader", () => {
@@ -21,7 +21,7 @@ describe("run inputs reader", () => {
     await mkdir(join(root, "evidence"), { recursive: true });
     await writeFile(join(root, "job.md"), "Deliver synthetic platform work.\n", "utf8");
     await writeFile(join(root, "evidence", "resume.md"), "Delivered synthetic work.\n", "utf8");
-    await createLocalApplicationDriver().initialize(
+    await createTestApplicationDriver().initialize(
       { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
       { write: () => undefined },
     );
@@ -38,7 +38,7 @@ describe("run inputs reader", () => {
       ...references
     }: Record<string, unknown> & { authorPromptVersion?: string },
   ): Promise<void> {
-    const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+    const storage = openTestHistory(root);
     try {
       const store = createStorageRunStore(storage);
       const snapshot = await store.loadRun(runId);
@@ -83,7 +83,7 @@ describe("run inputs reader", () => {
 
   it("reads the brief and profile a run was bound to, for the latest run and for a run by id", async () => {
     const root = await workspace();
-    const service = createApplicationService(createLocalApplicationDriver());
+    const service = createApplicationService(createTestApplicationDriver());
     const raw = await service.start({ root }, { write: () => undefined });
     await bindCopy(root, raw.runId, "run-bound", {
       opportunityBriefReference: { briefId: "target-role", version: 3, checksum },
@@ -114,7 +114,7 @@ describe("run inputs reader", () => {
 
   it("says whether the run's recorded author prompt can take directions", async () => {
     const root = await workspace();
-    const raw = await createApplicationService(createLocalApplicationDriver()).start(
+    const raw = await createApplicationService(createTestApplicationDriver()).start(
       { root },
       { write: () => undefined },
     );
@@ -134,7 +134,7 @@ describe("run inputs reader", () => {
 
   it("reads null for a run started from raw job text", async () => {
     const root = await workspace();
-    const service = createApplicationService(createLocalApplicationDriver());
+    const service = createApplicationService(createTestApplicationDriver());
     const raw = await service.start({ root }, { write: () => undefined });
     await expect(readRunInputs({ root, runId: raw.runId })).resolves.toEqual({
       brief: null,
@@ -156,14 +156,13 @@ describe("run inputs reader", () => {
 
   it("does not list the audit trail", async () => {
     const root = await workspace();
-    const service = createApplicationService(createLocalApplicationDriver());
+    const service = createApplicationService(createTestApplicationDriver());
     const raw = await service.start({ root }, { write: () => undefined });
-    const listing = vi.spyOn(SqliteStorage.prototype, "listAuditEvents");
-    try {
+    const listing = vi.fn();
+    const history = { ...openTestHistory(root), listAuditEvents: listing };
+    await withStorageFactory({ ...storageFactory(), open: async () => history }, async () => {
       await readRunInputs({ root, runId: raw.runId });
       expect(listing).not.toHaveBeenCalled();
-    } finally {
-      listing.mockRestore();
-    }
+    });
   });
 });

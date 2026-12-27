@@ -4,9 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { renderArtifact } from "@draft-loop/rendering";
-import { openSqliteStorage } from "@draft-loop/storage";
 import { describe, expect, it } from "vitest";
-
+import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 import {
   assertExportRenderingQa,
   buildExportRenderingQa,
@@ -14,7 +13,6 @@ import {
   exportRenderingQaDecision,
   failedRenderingQaChecks,
 } from "./export-qa.js";
-import { createLocalApplicationDriver } from "./local.js";
 
 const generatedAt = "2026-08-30T10:00:00.000Z";
 
@@ -170,7 +168,7 @@ describe("application export rendering QA", () => {
       await writeFile(join(root, "evidence", "resume.md"), "Synthetic evidence\n", "utf8");
       const lines: string[] = [];
       const io = { write: (line: string) => void lines.push(line) };
-      const driver = createLocalApplicationDriver();
+      const driver = createTestApplicationDriver();
       await driver.initialize(
         { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
         io,
@@ -196,7 +194,7 @@ describe("application export rendering QA", () => {
         /^Length warning: The PDF runs to \d+ pages; the standard layout targets 2 pages\.$/u,
       );
 
-      const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+      const storage = openTestHistory(root);
       try {
         const [record] = await storage.listExports(started.runId);
         expect(record?.payload).toMatchObject({
@@ -218,7 +216,7 @@ describe("application export rendering QA", () => {
       await writeFile(join(root, "job.md"), "TypeScript systems engineer\n", "utf8");
       await writeFile(join(root, "evidence", "resume.md"), "Synthetic evidence\n", "utf8");
       const io = { write: () => undefined };
-      const driver = createLocalApplicationDriver();
+      const driver = createTestApplicationDriver();
       const workspace = await driver.initialize(
         { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
         io,
@@ -245,7 +243,7 @@ describe("application export rendering QA", () => {
         driver.latestExportPath({ root, runId: started.runId, format: "docx" }),
       ).resolves.toBe(docxPath);
 
-      const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+      const storage = openTestHistory(root);
       try {
         const exports = await storage.listExports(started.runId);
         expect(exports).toHaveLength(2);
@@ -302,7 +300,7 @@ describe("application export rendering QA", () => {
       await writeFile(join(root, "job.md"), "TypeScript systems engineer\n", "utf8");
       await writeFile(join(root, "evidence", "resume.md"), "Synthetic evidence\n", "utf8");
       const quiet = { write: () => undefined };
-      const driver = createLocalApplicationDriver();
+      const driver = createTestApplicationDriver();
       await driver.initialize(
         { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
         quiet,

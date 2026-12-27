@@ -9,14 +9,13 @@ import {
   independentReadinessReportSchema,
 } from "@draft-loop/schemas";
 import { describe, expect, it, vi } from "vitest";
-
+import { createTestApplicationDriver, createTestKnowledge } from "./embedded-test-support.js";
 import {
   type ApplicationDriver,
   createApplicationService,
   type RequestAdjudicatedRevisionCommand,
 } from "./index.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
-import { createLocalApplicationDriver, type ProviderClientFactories } from "./local.js";
+import type { ProviderClientFactories } from "./local.js";
 
 const silent = { write: () => undefined };
 
@@ -32,7 +31,7 @@ function stage(
 
 async function fixtureRun(
   prefix: string,
-  options?: Parameters<typeof createLocalApplicationDriver>[0],
+  options?: Parameters<typeof createTestApplicationDriver>[0],
 ): Promise<{
   readonly root: string;
   readonly driver: ApplicationDriver;
@@ -50,7 +49,7 @@ async function fixtureRun(
     "Built local-first TypeScript tools with deterministic testing.\n",
     "utf8",
   );
-  const driver = createLocalApplicationDriver(options);
+  const driver = createTestApplicationDriver(options);
   await driver.initialize(
     { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true, maxRounds: 3 },
     silent,
@@ -174,7 +173,7 @@ async function configuredSelectionRun(prefix: string): Promise<{
   await writeFile(sourcePath, "Built TypeScript systems.\n", "utf8");
 
   const ids = ["store-selection", "ckb-selection", "source-selection", "version-selection"];
-  const service = createCandidateKnowledgeStoreService({
+  const service = createTestKnowledge({
     generateId: () => ids.shift() ?? "unexpected-id",
     now: () => "2026-09-01T10:00:00.000Z",
   });
@@ -185,7 +184,7 @@ async function configuredSelectionRun(prefix: string): Promise<{
     sourcePath,
   });
 
-  const driver = createLocalApplicationDriver();
+  const driver = createTestApplicationDriver();
   await driver.initialize(
     { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true, maxRounds: 3 },
     silent,
@@ -234,7 +233,7 @@ describe("local adjudicated revision staging", () => {
     const { root, driver, started } = await fixtureRun("draft-loop-adjudication-restart-");
     try {
       const staged = await stage(driver, commandFor(root, started));
-      const restarted = createLocalApplicationDriver();
+      const restarted = createTestApplicationDriver();
       const reloaded = await restarted.status({ root, runId: started.runId }, silent);
 
       expect(reloaded).toEqual(staged);
@@ -287,7 +286,7 @@ describe("local adjudicated revision staging", () => {
       await mkdir(join(root, "evidence"), { recursive: true });
       await writeFile(join(root, "job.md"), "TypeScript systems engineer\n", "utf8");
       await writeFile(join(root, "evidence", "resume.md"), "Built TypeScript systems.\n", "utf8");
-      const driver = createLocalApplicationDriver();
+      const driver = createTestApplicationDriver();
       await driver.initialize(
         { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
         silent,

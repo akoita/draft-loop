@@ -3,21 +3,21 @@ import { access, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { RunTransitionError } from "@draft-loop/orchestrator";
-import { type BlobStoragePort, openSqliteStorage } from "@draft-loop/storage";
-import {
-  type CandidateKnowledgeStoreHandle,
-  openCandidateKnowledgeStore,
-} from "@draft-loop/storage/knowledge-store";
+import type { BlobStoragePort } from "@draft-loop/storage";
+import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
 import {
   type CandidateKnowledgeRunStore,
   candidateKnowledgeRunOperations,
   runOnlyCandidateKnowledgeStore,
 } from "@draft-loop/storage/run-knowledge-store";
 import { afterEach, describe, expect, it } from "vitest";
-
+import {
+  createTestKnowledge,
+  openTestHistory,
+  openTestKnowledgeStore,
+} from "./embedded-test-support.js";
 import { createHostedApplicationDriver } from "./hosted-driver.js";
 import { type ApplicationService, createApplicationService } from "./index.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
 import type { StorageFactory } from "./local-storage-factory.js";
 import type { WorkspaceSettingName, WorkspaceSettingsPort } from "./workspace-settings.js";
 
@@ -64,7 +64,7 @@ const memoryBlobs: BlobStoragePort = {
 function scratchHistory(directory: string): StorageFactory {
   return {
     open: async (reference) =>
-      openSqliteStorage(join(directory, `${sha256(Buffer.from(reference))}.sqlite`)),
+      openTestHistory(join(directory, `${sha256(Buffer.from(reference))}.sqlite`)),
     exportBlobs: memoryBlobs,
   };
 }
@@ -85,7 +85,7 @@ async function knowledgeStore(directory: string): Promise<string> {
     "# Experience\n\n## Platform Engineer, Example Ledger (2020-2024)\n\nBuilt TypeScript services with deterministic testing.\n",
   );
   const ids = ["hosted-store", "hosted-ckb", "hosted-source", "hosted-version"];
-  const service = createCandidateKnowledgeStoreService({
+  const service = createTestKnowledge({
     generateId: () => ids.shift() ?? "unexpected-id",
     now: () => "2026-10-21T10:00:00.000Z",
   });
@@ -133,7 +133,7 @@ async function begunRun(prepare?: (service: ApplicationService) => Promise<void>
         opened.push(reference);
         if (reference !== storeReference) throw new Error(`unknown store ${reference}`);
         return runOnlyCandidateKnowledgeStore(
-          runOperationsOf(await openCandidateKnowledgeStore(storeRoot)),
+          runOperationsOf(await openTestKnowledgeStore(storeRoot)),
         );
       },
     }),

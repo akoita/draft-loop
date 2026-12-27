@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { CliUserError } from "./cli-user-error.js";
+import { createTestApplicationDriver } from "./embedded-test-support.js";
 import { type ApplicationService, createApplicationService } from "./index.js";
-import { createLocalApplicationDriver } from "./local.js";
 
 const silent = { write: () => undefined };
 
@@ -35,7 +35,7 @@ describe("application folders", () => {
     await mkdir(join(root, "evidence"), { recursive: true });
     await writeFile(join(root, "job.md"), "# Synthetic Platform Engineer\n\nBuild tools.\n");
     await writeFile(join(root, "evidence", "resume.md"), "Built synthetic TypeScript tools.\n");
-    const service = createApplicationService(createLocalApplicationDriver()) as ApplicationService &
+    const service = createApplicationService(createTestApplicationDriver()) as ApplicationService &
       Folders;
     await service.initialize(
       { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },

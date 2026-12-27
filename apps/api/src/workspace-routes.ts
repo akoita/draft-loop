@@ -247,7 +247,7 @@ export function registerWorkspaceRoutes(
       schema: {
         summary: "Change a workspace's author and critic models",
         description:
-          "Applies from the next run; recorded runs keep the pair they ran with. Anthropic and OpenAI models are routed, and local models only where the deployment lists them (else 422 model_not_offered). A pair from one lineage answers 422 unless a reason is given, and a change while a run is executing answers 422.",
+          "Applies from the next run; recorded runs keep the pair they ran with. Anthropic and OpenAI models are routed, and local models only where the deployment lists them (else 422 model_not_offered). A pair from one lineage answers 422 unless a reason is given.",
         params: workspaceParams,
         body: changeModelsBody,
         response: {

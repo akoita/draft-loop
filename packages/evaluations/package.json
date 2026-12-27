@@ -24,6 +24,6 @@
     "@draft-loop/validation": "workspace:*"
   },
   "devDependencies": {
-    "@draft-loop/storage": "workspace:*"
+    "@draft-loop/storage-postgres": "workspace:*"
   }
 }

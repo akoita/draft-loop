@@ -8,7 +8,6 @@ import {
   createCandidateKnowledgeSelectionSnapshot,
 } from "@draft-loop/domain";
 import type { SourceSensitivityRule } from "@draft-loop/domain/source-sensitivity";
-import { openSqliteStorage } from "@draft-loop/storage";
 import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -20,6 +19,7 @@ import {
   planIncrementalCanonicalProfileExtraction,
 } from "./candidate-profile-incremental.js";
 import { createCanonicalCandidateProfilePersistenceService } from "./candidate-profile-persistence.js";
+import { openTestHistory } from "./embedded-test-support.js";
 
 const createdAt = "2026-08-28T08:00:00.000Z";
 const route: CanonicalCandidateProfileExtractionIdentity = {
@@ -207,13 +207,13 @@ describe("derivation records and reuses sensitivity filtering", () => {
     },
   ];
   let directory: string;
-  let storage: ReturnType<typeof openSqliteStorage>;
+  let storage: ReturnType<typeof openTestHistory>;
   let rulesRecord: { version: number; checksum: string; createdAt: string; rules: typeof rules };
   let extractCalls: number;
 
   beforeEach(async () => {
     directory = await mkdtemp(join(tmpdir(), "draft-loop-sensitivity-reuse-"));
-    storage = openSqliteStorage(join(directory, "workspace.sqlite"));
+    storage = openTestHistory(join(directory, "workspace.sqlite"));
     await storage.saveWorkspace({
       id: "workspace-1",
       state: "collecting",

@@ -2,10 +2,9 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-
+import { createTestApplicationDriver, createTestKnowledge } from "./embedded-test-support.js";
 import { createApplicationService } from "./index.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
-import { createLocalApplicationDriver, type LocalApplicationDriverOptions } from "./local.js";
+import type { LocalApplicationDriverOptions } from "./local.js";
 import { createModelProfileRegistry } from "./model-profiles.js";
 import { writeWorkspaceEvidenceMode } from "./workspace-evidence-mode.js";
 
@@ -71,10 +70,9 @@ describe("evidence-mode preview", () => {
   ) {
     const root = await mkdtemp(join(tmpdir(), "draft-loop-evidence-preview-"));
     roots.push(root);
-    await mkdir(join(root, "evidence"), { recursive: true });
+    await mkdir(join(root, "evidence"));
     await writeFile(join(root, "job.md"), "Deliver synthetic platform work.\n", "utf8");
-    await writeFile(join(root, "evidence", "resume.md"), "Delivered synthetic work.\n", "utf8");
-    const driver = createLocalApplicationDriver(options.driver);
+    const driver = createTestApplicationDriver(options.driver);
     await driver.initialize(
       { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
       silent,
@@ -84,7 +82,7 @@ describe("evidence-mode preview", () => {
       const candidatePath = join(root, "candidate.md");
       await writeFile(candidatePath, candidateMarkdown, "utf8");
       const ids = ["ep-store", "ep-ckb", "ep-source", "ep-version"];
-      const knowledge = createCandidateKnowledgeStoreService({
+      const knowledge = createTestKnowledge({
         generateId: () => ids.shift() ?? "unexpected-id",
         now: () => "2026-08-23T10:00:00.000Z",
       });

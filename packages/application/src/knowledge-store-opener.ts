@@ -7,6 +7,13 @@ import {
 /** Opens the candidate knowledge store a workspace's selection names by its store reference. */
 export type KnowledgeStoreOpener = (storeRoot: string) => Promise<CandidateKnowledgeStoreHandle>;
 
+let defaultOpener: KnowledgeStoreOpener = openCandidateKnowledgeStore;
+
+/** Sets the knowledge store of a process that serves one place only, such as a test. */
+export function setDefaultKnowledgeStoreOpener(opener: KnowledgeStoreOpener): void {
+  defaultOpener = opener;
+}
+
 const activeOpener = new AsyncLocalStorage<KnowledgeStoreOpener>();
 
 /**
@@ -15,7 +22,7 @@ const activeOpener = new AsyncLocalStorage<KnowledgeStoreOpener>();
  * for settings, and the run's selection, retrieval and sensitivity reads all go through it.
  */
 export function openKnowledgeStore(storeRoot: string): Promise<CandidateKnowledgeStoreHandle> {
-  return (activeOpener.getStore() ?? openCandidateKnowledgeStore)(storeRoot);
+  return (activeOpener.getStore() ?? defaultOpener)(storeRoot);
 }
 
 export function withKnowledgeStoreOpener<Result>(

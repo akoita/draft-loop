@@ -12,6 +12,7 @@
     { "path": "../ingestion" },
     { "path": "../providers" },
     { "path": "../schemas" },
+    { "path": "../storage-postgres" },
     { "path": "../validation" }
   ]
 }

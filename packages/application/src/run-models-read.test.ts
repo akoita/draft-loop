@@ -2,8 +2,8 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { createTestApplicationDriver } from "./embedded-test-support.js";
 import { createApplicationService } from "./index.js";
-import { createLocalApplicationDriver } from "./local.js";
 import { readRunModels } from "./run-models-read.js";
 
 describe("run models reader", () => {
@@ -19,7 +19,7 @@ describe("run models reader", () => {
     await mkdir(join(root, "evidence"), { recursive: true });
     await writeFile(join(root, "job.md"), "Deliver synthetic platform work.\n", "utf8");
     await writeFile(join(root, "evidence", "resume.md"), "Delivered synthetic work.\n", "utf8");
-    await createLocalApplicationDriver().initialize(
+    await createTestApplicationDriver().initialize(
       { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
       { write: () => undefined },
     );
@@ -28,7 +28,7 @@ describe("run models reader", () => {
 
   it("reads the author and critic models a run was configured with", async () => {
     const root = await workspace();
-    const service = createApplicationService(createLocalApplicationDriver());
+    const service = createApplicationService(createTestApplicationDriver());
     const snapshot = await service.start({ root }, { write: () => undefined });
     const models = await service.readRunModels?.({ root, runId: snapshot.runId });
     expect(models).toBeDefined();
@@ -42,7 +42,7 @@ describe("run models reader", () => {
 
   it("reads the reasoning level each role ran at when the run used profiles", async () => {
     const root = await workspace();
-    const service = createApplicationService(createLocalApplicationDriver());
+    const service = createApplicationService(createTestApplicationDriver());
     const snapshot = await service.start(
       {
         root,

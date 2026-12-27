@@ -9,7 +9,7 @@ import {
   semanticRelevanceFloorForIdentity,
   type TextEmbedder,
 } from "@draft-loop/embeddings";
-import { openSqliteStorage } from "@draft-loop/storage";
+import { openEmbeddedKeywordSearch } from "@draft-loop/storage-postgres/embedded-keyword-search";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -62,51 +62,24 @@ interface PairBench {
 }
 
 async function withPairBench<T>(pair: LanguagePair, run: (bench: PairBench) => Promise<T>) {
-  const workspaceId = `fictional-${pair.id}`;
-  const sourceId = `fictional-${pair.id}-source`;
-  const storage = openSqliteStorage(":memory:");
+  const corpus: readonly ScoredEvidenceChunk[] = languagePairCorpus(fixture, pair).map((entry) => ({
+    ...entry,
+    workspaceId: `fictional-${pair.id}`,
+    sourceId: `fictional-${pair.id}-source`,
+    lineStart: entry.ordinal + 1,
+    lineEnd: entry.ordinal + 1,
+    checksum,
+    createdAt: timestamp,
+    rank: 0,
+  }));
+  const cases = languagePairCases(fixture, pair).map((entry) => ({ ...entry, corpus }));
+  const search = await openEmbeddedKeywordSearch(corpus);
   try {
-    await storage.saveWorkspace({
-      id: workspaceId,
-      state: "collecting",
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    });
-    await storage.saveEvidenceSource({
-      id: sourceId,
-      workspaceId,
-      path: `fixture://fictional/${pair.evidence}-evidence`,
-      mediaType: "text/markdown",
-      checksum,
-      createdAt: timestamp,
-    });
-    const records = languagePairCorpus(fixture, pair).map((entry) => ({
-      ...entry,
-      workspaceId,
-      sourceId,
-      lineStart: entry.ordinal + 1,
-      lineEnd: entry.ordinal + 1,
-      checksum,
-      createdAt: timestamp,
-    }));
-    for (const record of records) {
-      await storage.saveEvidenceChunk(record);
-    }
-    const corpus: readonly ScoredEvidenceChunk[] = records.map((record) => ({
-      ...record,
-      rank: 0,
-    }));
-    const cases = languagePairCases(fixture, pair).map((benchmarkCase) => ({
-      ...benchmarkCase,
-      corpus,
-    }));
-    const lexical = {
-      queryEvidence: (query: string, options?: { readonly limit?: number }) =>
-        storage.queryEvidence(query, { workspaceId, limit: options?.limit ?? limit }),
-    };
-    return await run({ cases, lexical });
+    const queryEvidence = (query: string, options?: { readonly limit?: number }) =>
+      search.query(query, options?.limit ?? limit);
+    return await run({ cases, lexical: { queryEvidence } });
   } finally {
-    await storage.close();
+    await search.close();
   }
 }
 
@@ -223,6 +196,6 @@ describe.skipIf(modelDirectory === undefined || modelDirectory === "")(
 const LEXICAL_RECALL = {
   "en-evidence-en-job": 1,
   "fr-evidence-fr-job": 1,
-  "fr-evidence-en-job": 0.4,
-  "en-evidence-fr-job": 0.4,
+  "fr-evidence-en-job": 0.5,
+  "en-evidence-fr-job": 0.5,
 };

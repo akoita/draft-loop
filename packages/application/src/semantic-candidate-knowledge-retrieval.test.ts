@@ -8,17 +8,12 @@ import {
   type TextEmbedder,
 } from "@draft-loop/embeddings";
 import { ingestBytes } from "@draft-loop/ingestion";
-import {
-  type CandidateKnowledgeStoreHandle,
-  openCandidateKnowledgeStore,
-} from "@draft-loop/storage/knowledge-store";
+import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
 import { afterEach, describe, expect, it } from "vitest";
 import { synchronizeCandidateKnowledgeLexicalSelection } from "./candidate-knowledge-lexical-sync.js";
+import { createTestKnowledge, openTestKnowledgeStore } from "./embedded-test-support.js";
 import type { EmbeddingModelState } from "./embedding-model-install.js";
-import {
-  createCandidateKnowledgeStoreService,
-  type KnowledgeSelectionSnapshot,
-} from "./knowledge-base.js";
+import type { KnowledgeSelectionSnapshot } from "./knowledge-base.js";
 import {
   embeddingStorageIdentity,
   openLocalTextEmbedder,
@@ -143,7 +138,7 @@ describe("semantic candidate knowledge retrieval", () => {
     const storeRoot = join(parent, "candidate-knowledge");
     const queuedIds = ["store-a", "ckb-a"];
     let generated = 0;
-    const service = createCandidateKnowledgeStoreService({
+    const service = createTestKnowledge({
       generateId: () => {
         generated += 1;
         return queuedIds.shift() ?? `generated-${generated}`;
@@ -165,7 +160,7 @@ describe("semantic candidate knowledge retrieval", () => {
         sourcePath: await writeSource(text),
       });
     }
-    const handle = await openCandidateKnowledgeStore(storeRoot);
+    const handle = await openTestKnowledgeStore(storeRoot);
     handles.push(handle);
     const prepare = async (
       knowledgeBaseId = "ckb-a",

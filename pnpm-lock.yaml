@@ -418,6 +418,10 @@ importers:
       zod:
         specifier: 4.6.7
         version: 4.6.7
+    devDependencies:
+      '@draft-loop/storage-postgres':
+        specifier: workspace:*
+        version: link:../storage-postgres
 
   packages/artifacts:
     dependencies:
@@ -472,9 +476,9 @@ importers:
         specifier: workspace:*
         version: link:../validation
     devDependencies:
-      '@draft-loop/storage':
+      '@draft-loop/storage-postgres':
         specifier: workspace:*
-        version: link:../storage
+        version: link:../storage-postgres
 
   packages/evidence:
     dependencies:
@@ -556,6 +560,10 @@ importers:
       '@draft-loop/validation':
         specifier: workspace:*
         version: link:../validation
+    devDependencies:
+      '@draft-loop/storage-postgres':
+        specifier: workspace:*
+        version: link:../storage-postgres
 
   packages/providers:
     dependencies:

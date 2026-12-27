@@ -6,7 +6,7 @@ import type {
   CanonicalCandidateProfileFact,
   CanonicalCandidateProfileIssue,
 } from "@draft-loop/schemas";
-import { openSqliteStorage, type WorkspaceRecord } from "@draft-loop/storage";
+import type { WorkspaceRecord } from "@draft-loop/storage";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { buildCanonicalCandidateProfile } from "./candidate-profile.js";
@@ -17,7 +17,7 @@ import {
   isPairedProfileIssueCode,
 } from "./candidate-profile-paired-issues.js";
 import { createCanonicalCandidateProfilePersistenceService } from "./candidate-profile-persistence.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { createTestKnowledge, openTestHistory } from "./embedded-test-support.js";
 
 const createdAt = "2026-08-28T08:00:00.000Z";
 
@@ -137,11 +137,11 @@ describe("reconciling facts that merge into one", () => {
 
 describe("deriving a profile from a proposal with unpaired conflicts", () => {
   let directory: string;
-  let storage: ReturnType<typeof openSqliteStorage>;
+  let storage: ReturnType<typeof openTestHistory>;
 
   beforeEach(async () => {
     directory = await mkdtemp(join(tmpdir(), "draft-loop-profile-paired-"));
-    storage = openSqliteStorage(join(directory, "workspace.sqlite"));
+    storage = openTestHistory(join(directory, "workspace.sqlite"));
   });
 
   afterEach(async () => {
@@ -157,7 +157,7 @@ describe("deriving a profile from a proposal with unpaired conflicts", () => {
       updatedAt: createdAt,
     };
     await storage.saveWorkspace(workspace);
-    const knowledge = createCandidateKnowledgeStoreService({ now: () => createdAt });
+    const knowledge = createTestKnowledge({ now: () => createdAt });
     const storeRoot = join(directory, "knowledge-store");
     const initialized = await knowledge.initializeStore({ storeRoot, displayName: "Career" });
     const knowledgeBaseId = initialized.knowledgeBases[0]?.id;

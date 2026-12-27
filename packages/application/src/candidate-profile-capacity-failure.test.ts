@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { CanonicalCandidateProfileExtractionIdentity } from "@draft-loop/domain";
-import { openSqliteStorage, type WorkspaceRecord } from "@draft-loop/storage";
+import type { WorkspaceRecord } from "@draft-loop/storage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -13,7 +13,7 @@ import { createCanonicalCandidateProfileDerivationService } from "./candidate-pr
 import * as extraction from "./candidate-profile-extraction.js";
 import { createCanonicalCandidateProfilePersistenceService } from "./candidate-profile-persistence.js";
 import { CandidateProfileProposalValidationError } from "./candidate-profile-proposal-validation.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { createTestKnowledge, openTestHistory } from "./embedded-test-support.js";
 
 vi.mock("./candidate-profile-extraction.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./candidate-profile-extraction.js")>();
@@ -37,8 +37,8 @@ describe("canonical profile capacity failures", () => {
   let directory: string;
   let storeRoot: string;
   let knowledgeBaseId: string;
-  let storage: ReturnType<typeof openSqliteStorage>;
-  const knowledge = createCandidateKnowledgeStoreService({ now: () => createdAt });
+  let storage: ReturnType<typeof openTestHistory>;
+  const knowledge = createTestKnowledge({ now: () => createdAt });
   const workspace: WorkspaceRecord = {
     id: "workspace-1",
     state: "collecting",
@@ -49,7 +49,7 @@ describe("canonical profile capacity failures", () => {
   beforeEach(async () => {
     directory = await mkdtemp(join(tmpdir(), "draft-loop-profile-capacity-"));
     storeRoot = join(directory, "knowledge-store");
-    storage = openSqliteStorage(join(directory, "workspace.sqlite"));
+    storage = openTestHistory(join(directory, "workspace.sqlite"));
     await storage.saveWorkspace(workspace);
     const initialized = await knowledge.initializeStore({ storeRoot, displayName: "Career" });
     const id = initialized.knowledgeBases[0]?.id;

@@ -11,7 +11,6 @@ import type {
   CanonicalCandidateProfileVersionRecord,
   WorkspaceRecord,
 } from "@draft-loop/storage";
-import { openSqliteStorage } from "@draft-loop/storage";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -27,6 +26,7 @@ import {
   canonicalCandidateProfileVersionStaleErrorMessage,
   createCanonicalCandidateProfilePersistenceService,
 } from "./candidate-profile-persistence.js";
+import { openTestHistory } from "./embedded-test-support.js";
 
 const createdAt = "2026-08-27T10:00:00.000Z";
 const editedAt = "2026-08-27T10:05:00.000Z";
@@ -198,7 +198,7 @@ describe("canonical candidate profile persistence service", () => {
       createdAt,
       updatedAt: createdAt,
     };
-    const first = openSqliteStorage(filename);
+    const first = openTestHistory(filename);
 
     try {
       await first.saveWorkspace(workspace);
@@ -211,7 +211,7 @@ describe("canonical candidate profile persistence service", () => {
       ).resolves.toMatchObject({ checksum: canonicalCandidateProfileChecksum(saved.profile) });
 
       await first.close();
-      const reopened = openSqliteStorage(filename);
+      const reopened = openTestHistory(filename);
       try {
         const restarted = createCanonicalCandidateProfilePersistenceService(reopened);
         await expect(

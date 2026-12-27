@@ -7,9 +7,8 @@ import {
   opportunityExtractionProposalSchema,
 } from "@draft-loop/schemas";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
-import { createLocalApplicationDriver, type WorkspaceConfig } from "./local.js";
+import { createTestApplicationDriver, createTestKnowledge } from "./embedded-test-support.js";
+import type { WorkspaceConfig } from "./local.js";
 import {
   canonicalProfileExtractionPortFor,
   opportunityExtractionPortFor,
@@ -181,7 +180,7 @@ describe("demo workspace extraction through the local driver", () => {
   it("generates a profile and requirements offline from the demo's own text", async () => {
     const storeRoot = join(root, "candidate-store");
     const ids = ["demo-store", "demo-ckb", "demo-source", "demo-version"];
-    const store = createCandidateKnowledgeStoreService({
+    const store = createTestKnowledge({
       generateId: () => ids.shift() ?? "unexpected-id",
       now: () => "2026-10-15T10:00:00.000Z",
     });
@@ -191,7 +190,7 @@ describe("demo workspace extraction through the local driver", () => {
       knowledgeBaseId: "demo-ckb",
       sourcePath: join(root, "evidence", "resume.md"),
     });
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       resolveCredential: async () => {
         throw new Error("A demo workspace must not resolve provider credentials.");
       },

@@ -1,10 +1,13 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { openSqliteStorage } from "@draft-loop/storage";
 import { describe, expect, it } from "vitest";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
-import { CliUserError, createLocalApplicationDriver } from "./local.js";
+import {
+  createTestApplicationDriver,
+  createTestKnowledge,
+  openTestHistory,
+} from "./embedded-test-support.js";
+import { CliUserError } from "./local.js";
 
 const silent = { write: () => undefined };
 
@@ -21,7 +24,7 @@ async function knowledgeOnlyWorkspace(): Promise<{ root: string; storeRoot: stri
   const sourcePath = join(root, "candidate-resume.md");
   await writeFile(sourcePath, "Built local-first TypeScript tools with deterministic testing.\n");
   const ids = ["only-store", "only-ckb", "only-source", "only-version"];
-  const service = createCandidateKnowledgeStoreService({
+  const service = createTestKnowledge({
     generateId: () => ids.shift() ?? "unexpected-id",
     now: () => "2026-08-23T10:00:00.000Z",
   });
@@ -37,7 +40,7 @@ async function knowledgeOnlyWorkspace(): Promise<{ root: string; storeRoot: stri
 describe("a run whose career evidence comes only from a knowledge base", () => {
   it("starts and resumes a fixture round with an empty local evidence folder", async () => {
     const { root, storeRoot } = await knowledgeOnlyWorkspace();
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
     try {
       await driver.initialize(
         { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
@@ -52,7 +55,7 @@ describe("a run whose career evidence comes only from a knowledge base", () => {
       );
 
       const begun = await driver.begin({ root, allowProviderData: false }, silent);
-      const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+      const storage = openTestHistory(root);
       try {
         const record = await storage.getContextSnapshot(begun.contextSnapshotId);
         const payload = record?.payload as {
@@ -80,7 +83,7 @@ describe("a run whose career evidence comes only from a knowledge base", () => {
 
   it("completes a fixture round through start and reports its status", async () => {
     const { root, storeRoot } = await knowledgeOnlyWorkspace();
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
     try {
       await driver.initialize(
         { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
@@ -103,7 +106,7 @@ describe("a run whose career evidence comes only from a knowledge base", () => {
 
   it("still refuses to start without local files or a knowledge selection", async () => {
     const { root } = await knowledgeOnlyWorkspace();
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
     try {
       await driver.initialize(
         { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },

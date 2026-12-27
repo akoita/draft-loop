@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { economyDefaultModelPair } from "./default-model-selection.js";
-import { createLocalApplicationDriver } from "./local.js";
+import { createTestApplicationDriver } from "./embedded-test-support.js";
 
 const roots: string[] = [];
 const io = { write: () => undefined };
@@ -24,7 +24,7 @@ afterEach(async () => {
 describe("economy defaults for new workspaces", () => {
   it("keeps the built-in defaults equal to the economy preset", async () => {
     const root = await newWorkspaceRoot();
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
     const workspace = await driver.initialize(
       { root, jobDescription: "job.md", sources: "evidence" },
       io,

@@ -3,9 +3,9 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type IngestionResult, ingestUrl } from "@draft-loop/ingestion";
-import { type BlobStoragePort, openSqliteStorage } from "@draft-loop/storage";
+import type { BlobStoragePort } from "@draft-loop/storage";
 import { afterEach, describe, expect, it, vi } from "vitest";
-
+import { openTestHistory } from "./embedded-test-support.js";
 import { createHostedApplicationDriver } from "./hosted-driver.js";
 import { type ApplicationService, createApplicationService } from "./index.js";
 import type { WorkspaceSettingName, WorkspaceSettingsPort } from "./workspace-settings.js";
@@ -90,7 +90,7 @@ async function liveBrief(options: { readonly kept?: string; readonly pasted?: st
       settings: memorySettings(),
       storage: {
         open: async (reference) =>
-          openSqliteStorage(
+          openTestHistory(
             join(directory, `${createHash("sha256").update(reference).digest("hex")}.sqlite`),
           ),
         exportBlobs: noExports,

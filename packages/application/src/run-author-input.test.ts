@@ -4,11 +4,14 @@ import { join } from "node:path";
 
 import type { ContextSnapshot, ScoredEvidenceChunk } from "@draft-loop/domain";
 import type { JsonObject, ModelResponse } from "@draft-loop/providers";
-import { type AuditEvent, type AuditEventInput, openSqliteStorage } from "@draft-loop/storage";
+import type { AuditEvent, AuditEventInput } from "@draft-loop/storage";
 import { afterEach, describe, expect, it, vi } from "vitest";
-
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
-import { createLocalApplicationDriver, readWorkspace } from "./local.js";
+import {
+  createTestApplicationDriver,
+  createTestKnowledge,
+  openTestHistory,
+} from "./embedded-test-support.js";
+import { readWorkspace } from "./local.js";
 import { profileFactEvidenceIdPrefix } from "./profile-fact-evidence.js";
 import { type AuthorInputRecord, createProviderAuthorAgent } from "./provider-author-agent.js";
 import {
@@ -312,7 +315,7 @@ describe("author input in a local run", { timeout: 60_000 }, () => {
       "utf8",
     );
     const ids = ["ai-store", "ai-ckb", "ai-source", "ai-version"];
-    const service = createCandidateKnowledgeStoreService({
+    const service = createTestKnowledge({
       generateId: () => ids.shift() ?? "unexpected-id",
       now: () => "2026-10-10T08:00:00.000Z",
     });
@@ -343,7 +346,7 @@ describe("author input in a local run", { timeout: 60_000 }, () => {
       if (cited === undefined) throw new Error("The author received no evidence.");
       return completion(authorProposal(cited.id), "author");
     });
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       providerClientFactories: {
         local: (endpoint) => ({
@@ -373,7 +376,7 @@ describe("author input in a local run", { timeout: 60_000 }, () => {
   }
 
   async function authorInputEvents(root: string) {
-    const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+    const storage = openTestHistory(root);
     try {
       const config = await readWorkspace(root);
       const events = (await storage.listAuditEvents(config.id)).filter(

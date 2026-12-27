@@ -18,7 +18,7 @@ import {
   candidatePriorityEvidenceTextLimit,
   selectCandidatePriorityEvidence,
 } from "./candidate-priority-evidence.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { createTestKnowledge } from "./embedded-test-support.js";
 
 const createdAt = "2026-09-26T10:00:00.000Z";
 const candidateInstructions =
@@ -101,7 +101,7 @@ async function createRuntimeFixture(
     "utf8",
   );
   const ids = ["priority-store", "priority-ckb", "priority-source", "priority-version"];
-  const service = createCandidateKnowledgeStoreService({
+  const service = createTestKnowledge({
     generateId: () => ids.shift() ?? "unexpected-id",
     now: () => createdAt,
   });

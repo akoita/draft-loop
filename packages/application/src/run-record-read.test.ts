@@ -4,8 +4,9 @@ import { join } from "node:path";
 import { runRecordSchema } from "@draft-loop/schemas/run-record";
 import type { DecisionRecord } from "@draft-loop/storage";
 import { afterEach, describe, expect, it } from "vitest";
+import { createTestApplicationDriver } from "./embedded-test-support.js";
 import { createApplicationService } from "./index.js";
-import { createLocalApplicationDriver, readWorkspace } from "./local.js";
+import { readWorkspace } from "./local.js";
 import { storageFactory } from "./local-storage-factory.js";
 import { cvSelectionEventType } from "./run-cv-selection.js";
 import { readRunCvSelection } from "./run-cv-selection-read.js";
@@ -165,7 +166,7 @@ describe("run record reader", () => {
     await mkdir(join(root, "evidence"), { recursive: true });
     await writeFile(join(root, "job.md"), "Deliver synthetic platform work.\n", "utf8");
     await writeFile(join(root, "evidence", "resume.md"), "Delivered synthetic work.\n", "utf8");
-    await createLocalApplicationDriver().initialize(
+    await createTestApplicationDriver().initialize(
       { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
       { write: () => undefined },
     );
@@ -174,7 +175,7 @@ describe("run record reader", () => {
 
   it("reads a run's rounds, findings and prompt versions in the exchanged shape", async () => {
     const root = await workspace();
-    const service = createApplicationService(createLocalApplicationDriver());
+    const service = createApplicationService(createTestApplicationDriver());
     const snapshot = await service.start({ root }, { write: () => undefined });
     const record = await service.readRunRecord?.({ root, runId: snapshot.runId });
     expect(() => runRecordSchema.parse(record)).not.toThrow();
@@ -195,7 +196,7 @@ describe("run record reader", () => {
 
   it("reads the run's latest CV selection record, and none when it has none (#3544)", async () => {
     const root = await workspace();
-    const service = createApplicationService(createLocalApplicationDriver());
+    const service = createApplicationService(createTestApplicationDriver());
     const snapshot = await service.start({ root }, { write: () => undefined });
     const before = await service.readRunRecord?.({ root, runId: snapshot.runId });
     expect(before?.cvSelection).toBeUndefined();
@@ -221,7 +222,7 @@ describe("run record reader", () => {
 
   it("reads a run's selection for Run details with role labels (#3546)", async () => {
     const root = await workspace();
-    const service = createApplicationService(createLocalApplicationDriver());
+    const service = createApplicationService(createTestApplicationDriver());
     const snapshot = await service.start({ root }, { write: () => undefined });
     await expect(service.readRunCvSelection?.({ root, runId: snapshot.runId })).resolves.toBe(
       undefined,
@@ -283,7 +284,7 @@ describe("run record reader", () => {
     const empty = await workspace();
     await expect(readRunRecord({ root: empty, runId: "run-1" })).resolves.toBeUndefined();
     const root = await workspace();
-    const service = createApplicationService(createLocalApplicationDriver());
+    const service = createApplicationService(createTestApplicationDriver());
     const snapshot = await service.start({ root }, { write: () => undefined });
     await expect(readRunRecord({ root, runId: "run-does-not-exist" })).resolves.toBeUndefined();
     // A run id is never enough: the other workspace's history does not hold this run.

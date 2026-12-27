@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { authorRevisionInstructions } from "./author-adjudication.js";
 import { resetAuthorRevisionMemoryForTests } from "./author-revision-memory.js";
-import { createLocalApplicationDriver } from "./local.js";
+import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 import { authorEvidenceReferenceTableInstructions } from "./provider-artifact-input.js";
 import { createProviderAuthorAgent } from "./provider-author-agent.js";
 import { buildRoleFrame } from "./role-frame.js";
@@ -603,14 +603,15 @@ describe("local driver author revision", () => {
     await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
   });
 
-  async function workspaceFiles(directory: string): Promise<string> {
-    const entries = await readdir(directory, { recursive: true, withFileTypes: true });
-    const contents = await Promise.all(
-      entries
-        .filter((entry) => entry.isFile())
-        .map((entry) => readFile(join(entry.parentPath, entry.name), "latin1")),
-    );
-    return contents.join("\n");
+  /** Everything the run saved, as text. */
+  async function savedHistory(root: string, runId: string): Promise<string> {
+    const storage = openTestHistory(root);
+    const workspaceId = (await storage.getRun(runId))?.workspaceId ?? "";
+    return JSON.stringify([
+      await storage.listRunSnapshots(runId),
+      await storage.listExecutions(runId),
+      await storage.listAuditEvents(workspaceId),
+    ]);
   }
 
   async function run(options: { readonly restartBeforeRetry: boolean }) {
@@ -673,7 +674,7 @@ describe("local driver author revision", () => {
         ].join("\n"),
       };
     });
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       providerAuthModeConfiguration: { anthropic: "user-session", openai: "user-session" },
       userSessionRunners: { anthropic: author, openai: critic },
@@ -732,7 +733,7 @@ describe("local driver author revision", () => {
       expect(JSON.stringify(snapshot)).not.toContain("Built 999");
       expect(JSON.stringify(snapshot)).not.toContain("is not stated in cited evidence");
     }
-    const persisted = await workspaceFiles(join(root, ".draft-loop"));
+    const persisted = await savedHistory(root, recovered.runId);
     // The scan sees stored content: the accepted artifact text is persisted.
     expect(persisted).toContain("Built local-first TypeScript tools");
     expect(persisted).not.toContain("Built 999");

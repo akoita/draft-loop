@@ -8,16 +8,12 @@ import {
   deepInfraGLMModelId,
   type JsonObject,
 } from "@draft-loop/providers";
-import { openSqliteStorage } from "@draft-loop/storage";
 import type { ChatCompletion } from "openai/resources/chat/completions";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 import { createDeepInfraGLMAuthorProfile } from "./glm-development-profile.js";
 import { providerDataPolicy } from "./glm-provider-routing.js";
-import {
-  createLocalApplicationDriver,
-  createProviderCanonicalCandidateProfileExtractionPort,
-  readWorkspace,
-} from "./local.js";
+import { createProviderCanonicalCandidateProfileExtractionPort, readWorkspace } from "./local.js";
 import {
   createProviderAdapter,
   type ProviderClientFactories,
@@ -70,7 +66,7 @@ function glmClient(output: JsonObject) {
 }
 
 async function contextForRun(root: string, contextSnapshotId: string): Promise<ContextSnapshot> {
-  const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+  const storage = openTestHistory(root);
   try {
     const record = await storage.getContextSnapshot(contextSnapshotId);
     if (record === undefined) throw new Error("Missing persisted GLM profile context");
@@ -258,7 +254,7 @@ describe("DeepInfra GLM application route", () => {
       issues: [],
     };
     const { client, create } = glmClient(proposal);
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       await mkdir(join(root, "evidence"), { recursive: true });
@@ -306,7 +302,7 @@ describe("DeepInfra GLM application route", () => {
     const author = defaultModelProfileRegistry.resolve("dev-deepinfra-glm-author", 1, "author");
     const critic = defaultModelProfileRegistry.resolve("economy-openai-critic", 1, "critic");
     const resolve = vi.fn(defaultModelProfileRegistry.resolve);
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       modelProfileRegistry: { resolve, list: defaultModelProfileRegistry.list },
     });
 
@@ -353,7 +349,7 @@ describe("DeepInfra GLM application route", () => {
         }),
         list: vi.fn(() => []),
       };
-      const restarted = createLocalApplicationDriver({ modelProfileRegistry: throwingRegistry });
+      const restarted = createTestApplicationDriver({ modelProfileRegistry: throwingRegistry });
       const resumed = await restarted.resume({ root, runId: begun.runId }, silent);
 
       expect(throwingRegistry.resolve).not.toHaveBeenCalled();

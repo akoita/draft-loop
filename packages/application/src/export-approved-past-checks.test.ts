@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { CliUserError } from "./cli-user-error.js";
+import { createTestApplicationDriver } from "./embedded-test-support.js";
 import { previewRunExport } from "./export-preview.js";
-import { createLocalApplicationDriver } from "./local.js";
 
 const silent = { write: () => undefined };
 
@@ -16,7 +16,7 @@ async function workspaceMissingASection(): Promise<string> {
   await mkdir(join(root, "evidence"));
   await writeFile(join(root, "job.md"), "TypeScript engineer");
   await writeFile(join(root, "evidence", "resume.md"), "Built TypeScript tools.");
-  await createLocalApplicationDriver().initialize(
+  await createTestApplicationDriver().initialize(
     { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true, maxRounds: 3 },
     silent,
   );
@@ -33,7 +33,7 @@ describe("exporting a draft approved past the final CV checks", () => {
   it("renders the approved draft although it lacks a required section", async () => {
     const root = await workspaceMissingASection();
     try {
-      const driver = createLocalApplicationDriver();
+      const driver = createTestApplicationDriver();
       const started = await driver.start({ root, allowProviderData: false }, silent);
       const approved = await driver.lifecycle(
         {
@@ -58,7 +58,7 @@ describe("exporting a draft approved past the final CV checks", () => {
   it("refuses, as the person's refusal, a draft approved without passing the export checks", async () => {
     const root = await workspaceMissingASection();
     try {
-      const driver = createLocalApplicationDriver();
+      const driver = createTestApplicationDriver();
       const started = await driver.start({ root, allowProviderData: false }, silent);
       await driver.lifecycle(
         { root, runId: started.runId, action: "approve", readinessOverrideRationale: "Fixture." },

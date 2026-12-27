@@ -13,7 +13,6 @@ import {
   createCandidateKnowledgeLexicalHit,
   createCandidateKnowledgeRetrievalSourceVersionReference,
 } from "@draft-loop/domain";
-import * as knowledgeStore from "@draft-loop/storage/knowledge-store";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createPinnedCandidateKnowledgeSourceReferenceChunkLoader } from "./candidate-experience-body-evidence.js";
 import {
@@ -23,12 +22,13 @@ import {
   selectCandidateKnowledgeChronologySourceChunks,
 } from "./candidate-knowledge-chronology.js";
 import { candidateKnowledgeRuntimeRetrieval } from "./candidate-knowledge-retrieval.js";
+import { createTestKnowledge, openTestKnowledgeStore } from "./embedded-test-support.js";
 import type {
   CandidateKnowledgeRetrievalResult,
   QueryCandidateKnowledgeCommand,
 } from "./knowledge-base.js";
 import * as knowledgeBase from "./knowledge-base.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { type KnowledgeStoreOpener, withKnowledgeStoreOpener } from "./knowledge-store-opener.js";
 
 const createdAt = "2026-09-26T10:00:00.000Z";
 const saturationQuery = candidateKnowledgeChronologyQueries[0];
@@ -84,7 +84,7 @@ describe("saturated chronology local source scan", () => {
     const sourcePath = join(parent, "fictional-candidate.md");
     await writeFile(sourcePath, sourceText, "utf8");
     const ids = [`${prefix}-store`, `${prefix}-ckb`, `${prefix}-source`, `${prefix}-version`];
-    const service = createCandidateKnowledgeStoreService({
+    const service = createTestKnowledge({
       generateId: () => ids.shift() ?? "unexpected-id",
       now: () => createdAt,
     });
@@ -113,7 +113,7 @@ describe("saturated chronology local source scan", () => {
   }
 
   function installQueryFixture(
-    service: ReturnType<typeof createCandidateKnowledgeStoreService>,
+    service: ReturnType<typeof createTestKnowledge>,
     provenance: CandidateKnowledgeLexicalHit["metadata"]["provenance"],
     saturated: boolean,
   ) {
@@ -144,11 +144,14 @@ describe("saturated chronology local source scan", () => {
     vi.spyOn(knowledgeBase, "createCandidateKnowledgeStoreService").mockReturnValue({
       ...service,
       queryCandidateKnowledge,
-      createCandidateKnowledgeQueryBatch: (selection) => ({
-        query: (query) => queryCandidateKnowledge({ ...selection, ...query }),
+      createCandidateKnowledgeQueryBatch: (selection: {
+        selections: readonly { storeRoot: string; knowledgeBaseId: string }[];
+      }) => ({
+        query: (query: { purpose: "achievement-recall"; query: string }) =>
+          queryCandidateKnowledge({ ...selection, ...query }),
         verify: async () => undefined,
       }),
-    });
+    } as unknown as knowledgeBase.CandidateKnowledgeStoreService);
     return queryCandidateKnowledge;
   }
 
@@ -231,9 +234,8 @@ describe("saturated chronology local source scan", () => {
       "checksum",
     );
     const reference = onlyReference(selection);
-    const openOriginal = knowledgeStore.openCandidateKnowledgeStore;
-    vi.spyOn(knowledgeStore, "openCandidateKnowledgeStore").mockImplementation(async (root) => {
-      const handle = await openOriginal(root);
+    const openTampered: KnowledgeStoreOpener = async (root) => {
+      const handle = await openTestKnowledgeStore(root);
       return {
         ...handle,
         readManagedCandidateKnowledgeSourceVersion: async (...args) => {
@@ -244,13 +246,13 @@ describe("saturated chronology local source scan", () => {
           return { ...content, bytes };
         },
       };
-    });
+    };
     const load = createPinnedCandidateKnowledgeSourceReferenceChunkLoader(
       [{ storeRoot, knowledgeBaseId: reference.knowledgeBaseId }],
       selection,
     );
 
-    await expect(load([reference])).rejects.toThrow(
+    await expect(withKnowledgeStoreOpener(openTampered, () => load([reference]))).rejects.toThrow(
       "Pinned candidate knowledge evidence could not be verified.",
     );
   });

@@ -2,11 +2,10 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { openSqliteStorage } from "@draft-loop/storage";
 import { describe, expect, it } from "vitest";
 
 import { CliUserError } from "./cli-user-error.js";
-import { createLocalApplicationDriver } from "./local.js";
+import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 
 const silent = { write: () => undefined };
 
@@ -15,7 +14,7 @@ async function workspace(): Promise<string> {
   await mkdir(join(root, "evidence"));
   await writeFile(join(root, "job.md"), "TypeScript engineer");
   await writeFile(join(root, "evidence", "resume.md"), "Built TypeScript tools.");
-  await createLocalApplicationDriver().initialize(
+  await createTestApplicationDriver().initialize(
     { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true, maxRounds: 3 },
     silent,
   );
@@ -26,7 +25,7 @@ describe("Request revision with directions for the author", () => {
   it("stores the direction on the run and records it as a decision for the round", async () => {
     const root = await workspace();
     try {
-      const driver = createLocalApplicationDriver();
+      const driver = createTestApplicationDriver();
       const started = await driver.start({ root, allowProviderData: false }, silent);
       const revising = await driver.lifecycle(
         {
@@ -42,7 +41,7 @@ describe("Request revision with directions for the author", () => {
         text: "Lead with tokenisation.",
       });
 
-      const storage = await openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+      const storage = await openTestHistory(root);
       try {
         const decision = (await storage.listDecisions(started.runId)).find((record) =>
           JSON.stringify(record.payload).includes('"action":"revision"'),
@@ -63,7 +62,7 @@ describe("Request revision with directions for the author", () => {
   it("changes nothing without directions and refuses an oversized direction", async () => {
     const root = await workspace();
     try {
-      const driver = createLocalApplicationDriver();
+      const driver = createTestApplicationDriver();
       const started = await driver.start({ root, allowProviderData: false }, silent);
       await expect(
         driver.lifecycle(

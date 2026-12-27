@@ -11,6 +11,7 @@ import type {
 import type { SourceSensitivityRule } from "@draft-loop/domain/source-sensitivity";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { candidateKnowledgeRuntimeRetrieval } from "./candidate-knowledge-retrieval.js";
+import { createTestKnowledge } from "./embedded-test-support.js";
 import {
   announceRunEvidence,
   decideFullSourceEvidence,
@@ -19,7 +20,6 @@ import {
   evidenceModePreflightLine,
   fullSourceBudgetCharacters,
 } from "./full-source-evidence.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
 import { withRequirementPickedEvidence } from "./requirement-picked-evidence.js";
 import { createSourceSensitivityService } from "./source-sensitivity-service.js";
 import type { EvidenceMode } from "./workspace-evidence-mode.js";
@@ -66,7 +66,7 @@ function contextWith(fixture: Fixture, contextWindowTokens?: number): ContextSna
 
 describe("full-source evidence", () => {
   const directories: string[] = [];
-  const knowledge = createCandidateKnowledgeStoreService();
+  const knowledge = createTestKnowledge();
   const sensitivity = createSourceSensitivityService();
 
   afterEach(async () => {

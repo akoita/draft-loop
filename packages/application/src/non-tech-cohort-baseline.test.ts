@@ -6,9 +6,8 @@ import {
   requirementEvidenceCorpus,
   runRequirementEvidenceComparison,
 } from "@draft-loop/evaluations";
-import { openSqliteStorage } from "@draft-loop/storage";
+import { openEmbeddedKeywordSearch } from "@draft-loop/storage-postgres/embedded-keyword-search";
 import { describe, expect, it } from "vitest";
-
 import { replayRejectedAuthorCapture } from "./rejected-author-replay.js";
 import { matchesRequiredSectionEvidence } from "./required-section-evidence.js";
 import { pickRequirementEvidence } from "./requirement-picked-evidence.js";
@@ -159,45 +158,21 @@ async function retrievalResults(): Promise<Baseline["retrieval"]> {
       requirements: [requirement],
       budgetCharacters: Number.MAX_SAFE_INTEGER,
     }).slice(0, limit);
-  const storage = openSqliteStorage(":memory:");
-  try {
-    await storage.saveWorkspace({
-      id: workspaceId,
-      state: "collecting",
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    });
-    await storage.saveEvidenceSource({
-      id: sourceId,
-      workspaceId,
-      path: "fixture://fictional/non-tech-cohort",
-      mediaType: "text/markdown",
-      checksum,
-      createdAt: timestamp,
-    });
-    for (const chunk of corpus) {
-      const { rank: _rank, ...record } = chunk;
-      await storage.saveEvidenceChunk({ ...record, createdAt: timestamp });
-    }
-    const lexical: RequirementEvidenceArm = (requirement, limit) =>
-      storage.queryEvidence(requirement, { workspaceId, limit });
-    const report = await runRequirementEvidenceComparison({
-      fixture: retrievalFixture,
-      corpus,
-      picks,
-      lexical,
-    });
-    const missed = (cases: typeof report.arms.picks.cases) =>
-      new Set(cases.filter(({ found }) => found === 0).map(({ id }) => id));
-    const picksMissed = missed(report.arms.picks.cases);
-    return {
-      picksRecall: round(report.arms.picks.metrics.recall),
-      bm25Recall: round(report.arms.bm25.metrics.recall),
-      missedByBoth: [...missed(report.arms.bm25.cases)].filter((id) => picksMissed.has(id)).sort(),
-    };
-  } finally {
-    await storage.close();
-  }
+  const { query: lexical } = await openEmbeddedKeywordSearch(corpus);
+  const report = await runRequirementEvidenceComparison({
+    fixture: retrievalFixture,
+    corpus,
+    picks,
+    lexical,
+  });
+  const missed = (cases: typeof report.arms.picks.cases) =>
+    new Set(cases.filter(({ found }) => found === 0).map(({ id }) => id));
+  const picksMissed = missed(report.arms.picks.cases);
+  return {
+    picksRecall: round(report.arms.picks.metrics.recall),
+    bm25Recall: round(report.arms.bm25.metrics.recall),
+    missedByBoth: [...missed(report.arms.bm25.cases)].filter((id) => picksMissed.has(id)).sort(),
+  };
 }
 
 async function observe(): Promise<Baseline> {

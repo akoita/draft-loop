@@ -57,6 +57,13 @@ export const localStorageFactory: StorageFactory = {
   },
 };
 
+let defaultFactory: StorageFactory = localStorageFactory;
+
+/** Sets the storage of a process that serves one place only, such as a test. */
+export function setDefaultStorageFactory(factory: StorageFactory): void {
+  defaultFactory = factory;
+}
+
 const activeFactory = new AsyncLocalStorage<StorageFactory>();
 
 /**
@@ -64,7 +71,7 @@ const activeFactory = new AsyncLocalStorage<StorageFactory>();
  * history elsewhere wraps its calls in `withStorageFactory`, as it does for settings.
  */
 export function storageFactory(): StorageFactory {
-  return activeFactory.getStore() ?? localStorageFactory;
+  return activeFactory.getStore() ?? defaultFactory;
 }
 
 export function withStorageFactory<Result>(
