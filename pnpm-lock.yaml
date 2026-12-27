@@ -182,6 +182,9 @@ importers:
       '@draft-loop/application':
         specifier: workspace:*
         version: link:../../packages/application
+      '@draft-loop/schemas':
+        specifier: workspace:*
+        version: link:../../packages/schemas
       commander:
         specifier: 15.1.0
         version: 15.1.0
