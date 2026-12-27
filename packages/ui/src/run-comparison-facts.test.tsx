@@ -10,11 +10,6 @@ import {
   type RunWritingPolicyProjection,
 } from "./model.js";
 import { RunComparisonFactsTable, RunComparisonView } from "./run-comparison.js";
-import {
-  maximumComparisonMarkdownBytes,
-  runComparisonFileName,
-  runComparisonMarkdown,
-} from "./run-comparison-export.js";
 import { notRecorded, runComparisonFacts } from "./run-comparison-facts.js";
 import { runComparisonReducer } from "./run-comparison-model.js";
 import type { RunInputsView } from "./run-inputs.js";
@@ -426,7 +421,7 @@ describe("the comparison table on screen", () => {
     expect(html).toContain("not directly comparable: judged under different coverage instructions");
   });
 
-  it("sits above both drafts once the other run is read, with Export comparison", () => {
+  it("sits above both drafts once the other run is read", () => {
     const chosen = runComparisonReducer(null, {
       type: "choose",
       workspaceId: newRun.workspaceId,
@@ -441,16 +436,14 @@ describe("the comparison table on screen", () => {
         state={newRun}
         onSwap={() => undefined}
         onClose={() => undefined}
-        onSaveMarkdown={async () => ({ saved: true, fileName: "comparison.md" })}
       />,
     );
     const table = view.indexOf("run-comparison-table");
     expect(table).toBeGreaterThan(-1);
     expect(table).toBeLessThan(view.indexOf("run-comparison-grid"));
-    expect(view).toContain("Export comparison");
     expect(view).toContain("claude-opus-4-1");
 
-    // While the other run is still being read, there is no table and nothing to export.
+    // While the other run is still being read, there is no table.
     if (chosen === null) throw new Error("Expected a comparison.");
     const reading = renderToStaticMarkup(
       <RunComparisonView
@@ -458,112 +451,8 @@ describe("the comparison table on screen", () => {
         state={newRun}
         onSwap={() => undefined}
         onClose={() => undefined}
-        onSaveMarkdown={async () => ({ saved: true, fileName: "comparison.md" })}
       />,
     );
     expect(reading).not.toContain("run-comparison-table");
-    expect(reading).toMatch(/<button[^>]*disabled=""[^>]*>Export comparison/u);
-    const withoutSave = renderToStaticMarkup(
-      <RunComparisonView
-        comparison={loaded}
-        state={newRun}
-        onSwap={() => undefined}
-        onClose={() => undefined}
-      />,
-    );
-    expect(withoutSave).not.toContain("Export comparison");
-  });
-});
-
-describe("the exported comparison file", () => {
-  const markdown = runComparisonMarkdown({ facts, left: oldRun.artifact, right: newRun.artifact });
-
-  it("holds the table, the input differences and both drafts' text", () => {
-    expect(markdown).toBe(
-      [
-        "# Run comparison: Run 1 and Run 2",
-        "",
-        "Each value is what that run recorded.",
-        "",
-        "|  | Run 1 | Run 2 |",
-        "| --- | --- | --- |",
-        "| Author model | claude-opus-4-1 | claude-opus-5-5 |",
-        "| Critic model | gpt-5 | gpt-6.1 |",
-        "| Rounds | 3 | 2 |",
-        "| Mean readiness score (not directly comparable: judged under different coverage instructions) | 0.60 | 0.85 |",
-        "| Requirements covered (judged) (not directly comparable: judged under different coverage instructions) | 1 of 3 covered | 2 of 3 covered |",
-        "| Blocking findings left | 2 | 0 |",
-        "| Cost | $0.457 | $1.200 |",
-        "",
-        "## Input differences",
-        "",
-        "- Requirements brief not recorded for either run, so it cannot be compared.",
-        "- Career profile version not recorded for either run, so it cannot be compared.",
-        "- Different evidence: retrieval, 12 chunks vs full source, 282 chunks from 9 sources.",
-        "- Different writing policy: v3 (aaaaaaaaaaaa…) vs v5 (bbbbbbbbbbbb…).",
-        "- Different coverage-judgement instructions: coverage-v1 vs coverage-v2; coverage and readiness are not directly comparable.",
-        "",
-        "## Run 1 draft",
-        "",
-        "Draft version 4.",
-        "",
-        "### Summary",
-        "",
-        "An earlier opening line.",
-        "",
-        "### Experience",
-        "",
-        "- Led a | piped team",
-        "",
-        "## Run 2 draft",
-        "",
-        "Draft version 4.",
-        "",
-        "### Summary",
-        "",
-        "A sharper opening line.",
-        "",
-        "### Experience",
-        "",
-        "- Led a | piped team",
-        "",
-      ].join("\n"),
-    );
-  });
-
-  it("carries no internal ids, critic rationale or finding text", () => {
-    for (const hidden of [
-      "run-old",
-      "run-new",
-      "artifact-old",
-      "artifact-new",
-      "block-1",
-      "requirement-0",
-      "finding-1",
-      fixture.workspaceId,
-      "internal critic rationale",
-      "hidden finding text",
-    ]) {
-      expect(markdown).not.toContain(hidden);
-    }
-    expect(new TextEncoder().encode(markdown).length).toBeLessThan(maximumComparisonMarkdownBytes);
-  });
-
-  it("escapes a table cell that would break the row", () => {
-    const piped = runComparisonMarkdown({
-      facts: {
-        ...facts,
-        facts: [{ key: "author-model", label: "Author model", left: "a|b", right: "c\nd" }],
-      },
-      left: null,
-      right: null,
-    });
-    expect(piped).toContain("| Author model | a\\|b | c d |");
-    expect(piped).toContain("## Run 1 draft\n\nThe draft could not be read.");
-  });
-
-  it("suggests a file name from the run numbers", () => {
-    expect(runComparisonFileName("Run 1", "Run 2")).toBe("run-1-vs-run-2-comparison.md");
-    expect(runComparisonFileName("", "Run")).toBe("run-vs-run-comparison.md");
   });
 });

@@ -548,11 +548,6 @@ export const exportFormatExtensions: Readonly<Record<ExportFormat, string>> = {
 export interface ReviewScreenPort {
   readonly load: () => Promise<ReviewScreenState>;
   readonly dispatch: (state: ReviewScreenState, action: ReviewAction) => Promise<ReviewScreenState>;
-  /**
-   * True when the host has no file to write an export to, as on the hosted service: an export is
-   * downloaded by the browser instead of saved through a Save As dialog.
-   */
-  readonly exportsDownload?: boolean;
   readonly addUrl?: (
     target: "evidence" | "job-description",
     url: string,

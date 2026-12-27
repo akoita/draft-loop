@@ -32,7 +32,6 @@ import {
   approvalSetAsideFormId,
 } from "./approval-set-aside.js";
 import type { ApprovalSetAside } from "./approval-set-aside-model.js";
-import { countedNouns } from "./counted-nouns.js";
 import { relevanceScope } from "./coverage-kinds.js";
 import { DisplayFold } from "./display-fold.js";
 import { useDisplayPreference } from "./display-preference.js";
@@ -415,8 +414,6 @@ export interface ReviewFooterProps {
     readonly onTemplateChange: (template: ExportTemplate) => void;
     /** An estimated-length warning from the export just made, or null. */
     readonly note: string | null;
-    /** The browser downloads the export instead of a Save As dialog writing it (hosted). */
-    readonly downloads?: boolean;
     readonly onExport: () => void;
     /** Opens the preview of the file Export would save; absent when the host cannot preview. */
     readonly onPreview?: () => void;
@@ -559,9 +556,7 @@ export function ReviewFooter({
       ref={barRef}
       data-collapsed={collapsed && !inline ? "" : undefined}
     >
-      {exportStage && exportAction.downloads === true ? (
-        <h2 className="gate-download-title">{t`Download your CV`}</h2>
-      ) : null}
+      {exportStage ? <h2 className="gate-download-title">{t`Download your CV`}</h2> : null}
       {/* Docked on a narrow screen, the toggle folds the footer to this one line so the draft
           above keeps the screen; the two-column desk hides the toggle and ignores the fold. */}
       <div className="gate-bar-head">
@@ -776,11 +771,7 @@ export function ReviewFooter({
                     t`Exporting ${exportFormatLabels[exportAction.format]}…`
                   ) : (
                     <>
-                      {exportAction.downloads === true
-                        ? t`Download ${formatLabel}`
-                        : exportAction.again
-                          ? t`Export again…`
-                          : t`Export…`}
+                      {t`Download ${formatLabel}`}
                       <kbd>Alt+E</kbd>
                     </>
                   )}
@@ -800,15 +791,13 @@ export function ReviewFooter({
                 <p className="pending-action-status" role="status" aria-live="polite">
                   {t`Exporting`} {exportFormatLabels[exportAction.format]}
                   {t`… Elapsed`} {formatElapsedDuration(exportAction.pendingSeconds * 1_000)}.{" "}
-                  {exportAction.downloads === true
-                    ? t`The file downloads when it is ready.`
-                    : t`Choose a destination in the Save As dialog; the approved artifact will be written after you confirm.`}
+                  {t`The file downloads when it is ready.`}
                 </p>
               )}
             </>
           ) : takesSimplePath(mode) ? null : (
             <p className="export-later">
-              <strong>{exportAction.downloads === true ? t`Export` : t`Export locally`}</strong>
+              <strong>{t`Export`}</strong>
               <span>{exportAction.pathLabel}</span>
             </p>
           )}

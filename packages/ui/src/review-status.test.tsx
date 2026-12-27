@@ -12,7 +12,7 @@ const filters = [{ id: "needs-action" }, { id: "blocking" }, { id: "resolved" }]
 function render(state: ReviewScreenState, mode: "standard" | "everything"): string {
   return renderToStaticMarkup(
     <DisplayPreferenceProvider value={{ preference: { mode, guideHidden: false } }}>
-      <ReviewWorkspace state={state} exportsDownload onAction={() => undefined} />
+      <ReviewWorkspace state={state} onAction={() => undefined} />
     </DisplayPreferenceProvider>,
   );
 }

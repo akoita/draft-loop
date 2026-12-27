@@ -1,7 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import {
-  bridgeCapabilities,
   type OpportunityCreateInput,
   opportunityExtractionCancelledMessage,
   validateBridgeCommand,
@@ -55,11 +54,7 @@ function record(overrides: Record<string, unknown> = {}) {
   } as never;
 }
 
-function render(
-  phase: JobRequirementsPhase,
-  disabled = false,
-  onCancelExtraction?: () => void,
-): string {
+function render(phase: JobRequirementsPhase, disabled = false): string {
   return renderToStaticMarkup(
     <JobRequirementsExtractionView
       phase={phase}
@@ -68,7 +63,6 @@ function render(
       onOpen={() => undefined}
       onConfirm={() => undefined}
       onCancel={() => undefined}
-      {...(onCancelExtraction === undefined ? {} : { onCancelExtraction })}
     />,
   );
 }
@@ -141,30 +135,11 @@ describe("Extract requirements card states", () => {
     expect(html).toContain("career evidence is not sent");
   });
 
-  it("shows progress with an enabled Cancel extraction button", () => {
-    const html = render({ kind: "running" }, false, () => undefined);
+  it("shows progress without a Cancel, since the request cannot be stopped", () => {
+    const html = render({ kind: "running" });
     expect(html).toContain("Extracting requirements…");
-    expect(html).not.toContain("cannot be cancelled");
-    expect(html).toMatch(
-      /<button(?![^>]*disabled)[^>]*aria-label="Cancel extraction"[^>]*>Cancel</u,
-    );
-  });
-
-  it("disables Cancel while the cancellation is in flight", () => {
-    expect(render({ kind: "running", cancelling: true }, false, () => undefined)).toMatch(
-      /<button[^>]*aria-label="Cancel extraction"[^>]*disabled=""[^>]*>Cancel</u,
-    );
-  });
-
-  it("hides Cancel when the host cannot cancel, and outside a running extraction", () => {
-    expect(render({ kind: "running" })).not.toContain("Cancel extraction");
     // Nor does the note promise a Cancel that is not there (#1832).
-    expect(render({ kind: "running" })).not.toContain("Cancel to stop");
-    expect(render({ kind: "running" }, false, () => undefined)).toContain("Cancel to stop");
-    expect(render({ kind: "idle" }, false, () => undefined)).not.toContain("Cancel extraction");
-    expect(render({ kind: "done", summary: summarizeJobRequirements(record()) })).not.toContain(
-      "Cancel extraction",
-    );
+    expect(html).not.toContain("Cancel");
   });
 
   it("shows the calm cancelled notice on the idle card", () => {
@@ -295,7 +270,6 @@ describe("runJobRequirementsExtraction", () => {
         onOpen={() => undefined}
         onConfirm={() => undefined}
         onCancel={() => undefined}
-        onCancelExtraction={() => undefined}
       />,
     );
     expect(html).toContain("Reading this job&#x27;s requirements");
@@ -375,24 +349,6 @@ describe("workspace-job-description bridge drift", () => {
         }),
       ).toThrow("invalid");
     }
-  });
-});
-
-describe("opportunity.cancel bridge drift", () => {
-  it("accepts exactly the payload the native API sends", () => {
-    expect(
-      validateBridgeCommand({ type: "opportunity.cancel", input: { workspaceId: "workspace-1" } }),
-    ).toEqual({ type: "opportunity.cancel", input: { workspaceId: "workspace-1" } });
-  });
-
-  it("stays strict about extra keys and a missing workspace", () => {
-    for (const input of [{}, { workspaceId: "workspace-1", briefId: "brief-1" }]) {
-      expect(() => validateBridgeCommand({ type: "opportunity.cancel", input })).toThrow("invalid");
-    }
-  });
-
-  it("is a known capability", () => {
-    expect(bridgeCapabilities).toContain("opportunity.cancel");
   });
 });
 

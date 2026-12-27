@@ -17,7 +17,6 @@ import { ThemeSetting } from "./theme-setting.js";
 // English is active before the first render; a host may switch it with ScreensI18nProvider.
 import "./i18n.js";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AdvancedOption, AdvancedOptions } from "./advanced-options.js";
 import type {
   ApplicationModelProfilesView,
   ApplicationSummaryView,
@@ -39,13 +38,8 @@ import {
   modelCompanies,
 } from "./bridge.js";
 import { CareerEvidenceCard } from "./career-evidence-card.js";
-import {
-  type CareerFlowStep,
-  CareerFlowStrip,
-  careerEvidenceLockedDuringGeneration,
-} from "./career-flow.js";
+import { type CareerFlowStep, careerEvidenceLockedDuringGeneration } from "./career-flow.js";
 import { CareerEvidencePage, CareerProfilePage } from "./career-pages.js";
-import { CompactHistoryAction } from "./compact-history.js";
 import { countedNouns } from "./counted-nouns.js";
 import { DisplaySetting, useShowEverything } from "./display-preference.js";
 import { HomeScreen, type HomeSection, WorkspaceBackButton } from "./home.js";
@@ -2526,9 +2520,6 @@ export function App({
     ...(activePort.createOpportunity === undefined
       ? {}
       : { createOpportunity: activePort.createOpportunity }),
-    ...(activePort.cancelOpportunityExtraction === undefined
-      ? {}
-      : { cancelOpportunityExtraction: activePort.cancelOpportunityExtraction }),
     ...(activePort.getOpportunity === undefined
       ? {}
       : { getOpportunity: activePort.getOpportunity }),
@@ -2629,10 +2620,6 @@ export function App({
       {...(activePort.loadRunForComparison === undefined
         ? {}
         : { onLoadRunForComparison: activePort.loadRunForComparison })}
-      {...(activePort.saveMarkdownFile === undefined
-        ? {}
-        : { onSaveMarkdownFile: activePort.saveMarkdownFile })}
-      exportsDownload={activePort.exportsDownload === true}
       onBulkFindingDecision={onBulkFindingDecision}
       onMarkKnownGaps={(findingIds) =>
         onBulkFindingDecision(findingIds, "overridden", KNOWN_GAP_RATIONALE())
@@ -2899,22 +2886,6 @@ export function App({
                         >
                           {writingPolicyNode}
                         </SettingsRow>
-                      )}
-                      {activePort.compactHistory === undefined ? null : (
-                        <AdvancedOptions>
-                          <AdvancedOption
-                            title={t`Compact run history`}
-                            effect={t`Rewrites this workspace's saved run history so it takes less space. It asks first and keeps a backup.`}
-                          >
-                            <CompactHistoryAction
-                              key={state.workspaceId}
-                              workspaceId={state.workspaceId}
-                              compactHistory={activePort.compactHistory}
-                              disabled={modelSettingsDisabled || reviewRunning}
-                              disabledReason={modelSettingsDisabledReason}
-                            />
-                          </AdvancedOption>
-                        </AdvancedOptions>
                       )}
                     </>
                   ),

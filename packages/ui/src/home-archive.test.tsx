@@ -3,12 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   applicationActionErrorNotice,
   applicationActionSuccessNotice,
-  applicationDeleteExplanation,
-  canDeleteApplication,
   partitionApplications,
 } from "./application-archive-model.js";
 import type { ApplicationSummaryView } from "./application-contract.js";
-import { ApplicationCard, HomeView, type HomeViewProps } from "./home.js";
+import { HomeView, type HomeViewProps } from "./home.js";
 
 const now = new Date("2026-10-09T12:00:00.000Z");
 
@@ -55,9 +53,7 @@ function render(
       legacyEvidenceSourceCount={0}
       applications={{ status: "ready", applications }}
       now={now}
-      {...(withActions
-        ? { onArchiveApplication: () => undefined, onDeleteApplication: () => undefined }
-        : {})}
+      {...(withActions ? { onArchiveApplication: () => undefined } : {})}
       onOpenApplication={() => undefined}
       onOpenApplications={() => undefined}
       onManageProfile={() => undefined}
@@ -68,14 +64,6 @@ function render(
 }
 
 describe("application archive rules", () => {
-  it("deletes only created applications that hold nothing", () => {
-    expect(canDeleteApplication(application())).toBe(true);
-    expect(canDeleteApplication(defaultApplication)).toBe(false);
-    expect(canDeleteApplication(application({ runCount: 1 }))).toBe(false);
-    expect(canDeleteApplication(application({ briefCount: 1 }))).toBe(false);
-    expect(canDeleteApplication(application({ exportCount: 1 }))).toBe(false);
-  });
-
   it("splits active from archived applications, keeping their order", () => {
     const archived = application({ id: "app-2", archivedAt: "2026-10-09T10:00:00.000Z" });
     expect(partitionApplications([defaultApplication, archived, application()])).toEqual({
@@ -91,15 +79,9 @@ describe("application archive rules", () => {
     expect(applicationActionSuccessNotice("HCcompany", "restore").message).toBe(
       'Restored "HCcompany".',
     );
-    expect(applicationActionSuccessNotice("HCcompany", "delete").message).toBe(
-      'Deleted "HCcompany".',
-    );
     expect(
-      applicationActionErrorNotice(
-        new Error("This application has runs, briefs or exports, so it can only be archived."),
-        "delete",
-      ).message,
-    ).toBe("This application has runs, briefs or exports, so it can only be archived.");
+      applicationActionErrorNotice(new Error("The application was not found."), "archive").message,
+    ).toBe("The application was not found.");
     expect(applicationActionErrorNotice("boom", "archive")).toEqual({
       kind: "error",
       message: "The application could not be archived. Try again.",
@@ -107,8 +89,8 @@ describe("application archive rules", () => {
   });
 });
 
-describe("Home: archiving and deleting applications", () => {
-  it("offers Archive on every card and Delete only where it is allowed", () => {
+describe("Home: archiving applications", () => {
+  it("offers Archive on every card", () => {
     const html = render([
       defaultApplication,
       application(),
@@ -117,17 +99,13 @@ describe("Home: archiving and deleting applications", () => {
     expect(html).toContain('aria-label="Archive Default application"');
     expect(html).toContain('aria-label="Archive HCcompany"');
     expect(html).toContain('aria-label="Archive Ran"');
-    expect(html).toContain('aria-label="Delete HCcompany"');
-    expect(html).not.toContain('aria-label="Delete Default application"');
-    expect(html).not.toContain('aria-label="Delete Ran"');
   });
 
-  it("offers only Open when the host cannot archive or delete", () => {
+  it("offers only Open when the host cannot archive", () => {
     const html = render([application()], {}, false);
     const actions = html.slice(html.indexOf('class="application-card-actions"'));
     expect(actions).toContain(">Open</button>");
     expect(actions).not.toContain("Archive");
-    expect(actions).not.toContain("Delete");
   });
 
   it("hides archived applications behind a toggle with their count", () => {
@@ -142,8 +120,6 @@ describe("Home: archiving and deleting applications", () => {
     expect(shown).toContain("Hide archived");
     expect(shown).toContain('aria-label="Archived applications"');
     expect(shown).toContain('aria-label="Restore Old job"');
-    expect(shown).toContain('aria-label="Delete Old job"');
-    expect(shown).toContain(applicationDeleteExplanation());
   });
 
   it("says so when every application is archived", () => {
@@ -158,43 +134,20 @@ describe("Home: archiving and deleting applications", () => {
       /<button[^>]*disabled=""[^>]*aria-label="Archive HCcompany"/u,
     );
     expect(render([application()], { disabled: true })).toMatch(
-      /<button[^>]*disabled=""[^>]*aria-label="Delete HCcompany"/u,
+      /<button[^>]*disabled=""[^>]*aria-label="Archive HCcompany"/u,
     );
   });
 
   it("announces the outcome as a status or an alert", () => {
     expect(
       render([application()], {
-        applicationNotice: applicationActionSuccessNotice("Old job", "delete"),
+        applicationNotice: applicationActionSuccessNotice("Old job", "restore"),
       }),
-    ).toContain('role="status">Deleted &quot;Old job&quot;.</p>');
+    ).toContain('role="status">Restored &quot;Old job&quot;.</p>');
     expect(
       render([application()], {
-        applicationNotice: { kind: "error", message: "The application could not be deleted." },
+        applicationNotice: { kind: "error", message: "The application could not be archived." },
       }),
-    ).toContain('role="alert"><p>The application could not be deleted.</p>');
-  });
-
-  it("asks before deleting, naming the application", () => {
-    const html = renderToStaticMarkup(
-      <ul>
-        <ApplicationCard
-          application={application()}
-          now={now}
-          onOpen={() => undefined}
-          actions={{
-            confirmingDelete: true,
-            onArchive: () => undefined,
-            onRequestDelete: () => undefined,
-            onConfirmDelete: () => undefined,
-            onCancelDelete: () => undefined,
-          }}
-        />
-      </ul>,
-    );
-    expect(html).toContain("<legend>Delete &quot;HCcompany&quot;? This cannot be undone.</legend>");
-    expect(html).toMatch(/<button class="button button-danger" type="button">Delete<\/button>/u);
-    expect(html).toContain(">Cancel</button>");
-    expect(html).not.toContain('aria-label="Archive HCcompany"');
+    ).toContain('role="alert"><p>The application could not be archived.</p>');
   });
 });

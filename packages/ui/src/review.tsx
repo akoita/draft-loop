@@ -199,7 +199,6 @@ import {
   type ChooseRunDraft,
   type LoadRunForComparison,
   RunComparisonView,
-  type SaveMarkdownFile,
   useRunComparison,
 } from "./run-comparison.js";
 import { comparingRunsBlocker, type RunComparisonState } from "./run-comparison-model.js";
@@ -275,10 +274,6 @@ interface ReviewWorkspaceProps {
   readonly onOpenRun?: (runId: string | null) => void;
   /** Reads another run for the run comparison without opening it; absent offers no comparison. */
   readonly onLoadRunForComparison?: LoadRunForComparison;
-  /** Saves an exported run comparison where the reviewer picks; absent offers no export. */
-  readonly onSaveMarkdownFile?: SaveMarkdownFile;
-  /** The host downloads exports in the browser instead of writing them to a chosen file. */
-  readonly exportsDownload?: boolean;
   /**
    * Uses a run's draft for approval and export, with an optional reason, and opens that run;
    * absent offers no choice in the run comparison.
@@ -994,8 +989,6 @@ export function ReviewWorkspace({
   onAction: dispatchReviewAction,
   onOpenRun,
   onLoadRunForComparison,
-  onSaveMarkdownFile,
-  exportsDownload = false,
   onChooseRun,
   initialRunComparison = null,
   onBulkFindingDecision,
@@ -1282,12 +1275,10 @@ export function ReviewWorkspace({
                       : t`No unresolved findings`;
   const [jobUrl, setJobUrl] = useState("");
   const [chosenExportFormat, setExportFormat] = useState<ExportFormat | null>(null);
-  // The simple path downloads the PDF an application asks for; other hosts keep Markdown first.
+  // The simple path downloads the PDF an application asks for.
   const exportFormat =
     chosenExportFormat ??
-    (exportsDownload && redakloopDecides(displayPreference.mode, "export-format")
-      ? "pdf"
-      : "markdown");
+    (redakloopDecides(displayPreference.mode, "export-format") ? "pdf" : "markdown");
   const [exportTemplate, setExportTemplate] = useExportTemplate(
     exportTemplateApplicationKey(state),
   );
@@ -3587,7 +3578,6 @@ export function ReviewWorkspace({
         template: exportTemplate,
         onTemplateChange: setExportTemplate,
         note: state.exportNote ?? null,
-        downloads: exportsDownload,
         onExport: () => onAction(exportReviewAction(exportFormat, exportTemplate)),
         ...(loadExportPreview === undefined ? {} : { onPreview: () => setExportPreviewOpen(true) }),
       }}
@@ -3909,7 +3899,6 @@ export function ReviewWorkspace({
               state={state}
               onSwap={runComparison.swap}
               onClose={runComparison.close}
-              {...(onSaveMarkdownFile === undefined ? {} : { onSaveMarkdown: onSaveMarkdownFile })}
               {...(onChooseRun === undefined ? {} : { onChooseRun })}
             />
           )}

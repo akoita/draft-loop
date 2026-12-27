@@ -8,7 +8,7 @@ import {
   type ActivityFeedCapabilities,
   createActivityFeedCapabilities,
 } from "./activity-feed-capabilities.js";
-import type { ApplicationImportResult, ApplicationSummaryView } from "./application-contract.js";
+import type { ApplicationSummaryView } from "./application-contract.js";
 import {
   type ApplicationFolderCapabilities,
   createApplicationFolderCapabilities,
@@ -37,7 +37,6 @@ import {
   type KnowledgeStoreResult,
   type KnowledgeUrlImportResult,
   type KnowledgeWorkspaceSourcesImportInput,
-  type MarkdownFileSaveResult,
   type ModelCandidate,
   type ModelCompany,
   type ModelDiscoveryProvider,
@@ -45,7 +44,6 @@ import {
   type ModelsListResult,
   type ModelsPreviewIndependenceResult,
   type NativeBridge,
-  type OpportunityCancelResult,
   type OpportunityCreateInput,
   type OpportunityEditInput,
   type OpportunityLatestResult,
@@ -60,7 +58,6 @@ import {
   type SourceEvidenceKindSetInput,
   type SourceEvidenceKindSetResult,
   type SourceEvidenceKindsResult,
-  type WorkspaceCompactHistoryResult,
   type WorkspaceConfigureModelsInput,
   type WritingPolicyReadResult,
 } from "./bridge.js";
@@ -170,8 +167,6 @@ export interface HostOpportunityCapabilities {
   readonly createOpportunity?: (
     input: Omit<OpportunityCreateInput, "workspaceId">,
   ) => Promise<OpportunityRecordResult>;
-  /** Aborts the workspace's in-flight extraction before it saves anything. */
-  readonly cancelOpportunityExtraction?: () => Promise<OpportunityCancelResult>;
   readonly getOpportunity?: (briefId: string, version?: number) => Promise<OpportunityRecordResult>;
   readonly listOpportunityVersions?: (briefId: string) => Promise<OpportunityListResult>;
   /** The workspace's most recent opportunity brief (draft or reviewed), or `null` when none. */
@@ -306,13 +301,8 @@ export type HostSetupPort = ReviewScreenPort &
   WorkspaceSetupCapabilities &
   HostOpportunityCapabilities &
   HostProfileCapabilities &
-  HostKnowledgeCapabilities & {
-    /**
-     * Shrinks the workspace's run history behind a verified backup the host keeps beside it.
-     * Resolves with the sizes and the backup's file name; refuses while a run is working.
-     */
-    readonly compactHistory?: (workspaceId: string) => Promise<WorkspaceCompactHistoryResult>;
-  } & HostApplicationCapabilities;
+  HostKnowledgeCapabilities &
+  HostApplicationCapabilities;
 
 /** Job applications inside the open workspace (ADR 0010), present when the host offers them. */
 export interface HostApplicationCapabilities {
@@ -332,13 +322,6 @@ export interface HostApplicationCapabilities {
     name: string,
     job: NewApplicationJob,
   ) => Promise<ApplicationSummaryView>;
-  /**
-   * Imports another workspace as an application. The host shows the native folder picker, so the
-   * renderer never sends or receives a path; a cancelled picker rejects with `permission-denied`.
-   */
-  readonly importApplication?: (
-    workspaceId: string,
-  ) => Promise<Pick<ApplicationImportResult, "application" | "imported">>;
   /** Archives (`true`) or restores (`false`) an application and resolves with its summary. */
   readonly archiveApplication?: (
     workspaceId: string,
@@ -351,8 +334,6 @@ export interface HostApplicationCapabilities {
     applicationId: string,
     name: string,
   ) => Promise<ApplicationSummaryView>;
-  /** Deletes a created application that holds no run, brief or export. */
-  readonly deleteApplication?: (workspaceId: string, applicationId: string) => Promise<void>;
   /** Folders that group applications on Home; absent on a host without them. */
   readonly applicationFolders?: ApplicationFolderCapabilities;
   /** Reads a run's trace for Run details; absent on a host that records none. */
@@ -403,14 +384,6 @@ export interface HostApplicationCapabilities {
     runId: string,
     reason: string | null,
   ) => Promise<ReviewScreenState>;
-  /**
-   * Saves Markdown the renderer prepared, such as a run comparison, where the person picks in a
-   * save dialog. Resolves with whether it was saved and the file's name.
-   */
-  readonly saveMarkdownFile?: (
-    suggestedName: string,
-    content: string,
-  ) => Promise<MarkdownFileSaveResult>;
 }
 
 /**
@@ -482,18 +455,6 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
   const coverLetterKit = createCoverLetterKitCapabilities(capabilityPort, unwrap);
   return {
     load,
-    ...(capabilityPort.hasCapability("export.write") ? {} : { exportsDownload: true }),
-    ...(capabilityPort.hasCapability("file.save-markdown")
-      ? {
-          saveMarkdownFile: async (suggestedName: string, content: string) =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "file.save-markdown",
-                input: { suggestedName, content },
-              }),
-            ),
-        }
-      : {}),
     ...(capabilityPort.hasCapability("application.list")
       ? {
           selectApplication: (selected: string | null, openRunId?: string) => {
@@ -572,19 +533,6 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
             ).application,
         }
       : {}),
-    ...(capabilityPort.hasCapability("application.import")
-      ? {
-          importApplication: async (workspaceId: string) => {
-            const { application, imported } = unwrap(
-              await capabilityPort.execute({
-                type: "application.import",
-                input: { workspaceId, selection: "native-dialog" },
-              }),
-            );
-            return { application, imported };
-          },
-        }
-      : {}),
     ...(capabilityPort.hasCapability("application.archive")
       ? {
           archiveApplication: async (
@@ -650,18 +598,6 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
     ...(activityFeed === undefined ? {} : { activityFeed }),
     ...(runRequirementEvidence === undefined ? {} : { runRequirementEvidence }),
     ...(coverLetterKit === undefined ? {} : { coverLetterKit }),
-    ...(capabilityPort.hasCapability("application.delete")
-      ? {
-          deleteApplication: async (workspaceId: string, applicationId: string) => {
-            unwrap(
-              await capabilityPort.execute({
-                type: "application.delete",
-                input: { workspaceId, applicationId },
-              }),
-            );
-          },
-        }
-      : {}),
     ...(capabilityPort.hasCapability("workspace.configure-models")
       ? {
           configureModels: async (
@@ -700,17 +636,6 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
             );
             return refresh();
           },
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("workspace.compact-history")
-      ? {
-          compactHistory: async (workspaceId: string) =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "workspace.compact-history",
-                input: { workspaceId },
-              }),
-            ),
         }
       : {}),
     ...(capabilityPort.hasCapability("source.add-url")
@@ -990,19 +915,6 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
                   ...input,
                   ...(applicationId === undefined ? {} : { applicationId }),
                 },
-              }),
-            );
-          },
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("opportunity.cancel")
-      ? {
-          cancelOpportunityExtraction: async () => {
-            const state = await load();
-            return unwrap(
-              await capabilityPort.execute({
-                type: "opportunity.cancel",
-                input: { workspaceId: state.workspaceId },
               }),
             );
           },

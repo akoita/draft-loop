@@ -31,11 +31,6 @@ msgstr " et "
 msgid " and you have {0} left"
 msgstr " et il vous en reste {0}"
 
-#. placeholder {0}: status.fileName
-#: packages/ui/src/run-comparison.tsx
-msgid " as {0}"
-msgstr " sous le nom {0}"
-
 #. placeholder {0}: creditCount(credits.grantsRemaining)
 #: apps/web/src/credits-model.ts
 msgid " That includes {0} granted to you."
@@ -249,11 +244,6 @@ msgstr "{0, plural, one {# constat bloquant attend encore une décision.} other 
 msgid "{0, plural, one {# blocking finding to resolve} other {# blocking findings to resolve}}"
 msgstr "{0, plural, one {# constat bloquant à résoudre} other {# constats bloquants à résoudre}}"
 
-#. placeholder {0}: counts.briefVersions
-#: packages/ui/src/application-import-model.ts
-msgid "{0, plural, one {# brief version} other {# brief versions}}"
-msgstr "{0, plural, one {# version du brief} other {# versions du brief}}"
-
 #. placeholder {0}: claims.length
 #: packages/ui/src/simple-path-taken-out.tsx
 msgid "{0, plural, one {# claim taken out because no document shows it} other {# claims taken out because no document shows them}}"
@@ -268,11 +258,6 @@ msgstr "{0, plural, one {# téléchargée} other {# téléchargées}}"
 #: packages/ui/src/next-for-you.tsx
 msgid "{0, plural, one {# draft being written} other {# drafts being written}}"
 msgstr "{0, plural, one {# brouillon en cours d’écriture} other {# brouillons en cours d’écriture}}"
-
-#. placeholder {0}: counts.exports
-#: packages/ui/src/application-import-model.ts
-msgid "{0, plural, one {# export} other {# exports}}"
-msgstr "{0, plural, one {# export} other {# exports}}"
 
 #. placeholder {0}: content.links.length
 #: packages/ui/src/work-journal-panel.tsx
@@ -431,11 +416,6 @@ msgstr "{0} bloquants · {1}"
 #: packages/ui/src/knowledge.tsx
 msgid "{0} Choose Add a document and use it to fill it and switch to it."
 msgstr "{0} Choisissez Ajouter un document et l’utiliser pour la remplir et passer dessus."
-
-#. placeholder {0}: counts.skippedExports
-#: packages/ui/src/application-import-model.ts
-msgid "{0} exports were not imported because their files were missing."
-msgstr "{0} exports n’ont pas été importés car leurs fichiers manquaient."
 
 #. placeholder {0}: creditCount(pack.credits)
 #: apps/web/src/credits-model.ts
@@ -1351,10 +1331,6 @@ msgstr "Un fait que vous n’avez pas encore confirmé"
 #: packages/ui/src/review-end-box.ts
 msgid "A final check on the draft still fails. If you have read the draft and want it as it is, approve it with a short reason."
 msgstr "Une vérification finale du brouillon échoue encore. Si vous l’avez relu et le voulez tel quel, approuvez-le avec une courte raison."
-
-#: packages/ui/src/compact-history.tsx
-msgid "A full backup of the current history is kept beside it, so the old history is not lost. The backup needs as much disk space as the history does now; delete it once you are satisfied. Compacting can take a minute on a large history and refuses while a run is working. Nothing is sent anywhere."
-msgstr "Une sauvegarde complète de l’historique actuel est conservée à côté, l’ancien historique n’est donc pas perdu. La sauvegarde occupe autant d’espace disque que l’historique actuel ; supprimez-la une fois satisfait. Le compactage peut prendre une minute sur un gros historique et est refusé pendant qu’une exécution travaille. Rien n’est envoyé nulle part."
 
 #: apps/web/src/interview-guide-model.ts
 msgid "A gap in my career"
@@ -2711,12 +2687,9 @@ msgstr "Impossible de commencer pour l’instant : {0}"
 #: apps/web/src/research-brief.tsx
 #: apps/web/src/screening.tsx
 #: packages/ui/src/app.tsx
-#: packages/ui/src/compact-history.tsx
 #: packages/ui/src/connected-agents.tsx
 #: packages/ui/src/help-ask.tsx
-#: packages/ui/src/home-applications-view.tsx
 #: packages/ui/src/home-folders.tsx
-#: packages/ui/src/home.tsx
 #: packages/ui/src/job-description-panel.tsx
 #: packages/ui/src/job-requirements-extraction.tsx
 #: packages/ui/src/model-profile-picker.tsx
@@ -2735,10 +2708,6 @@ msgstr "Annuler"
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Cancel editing"
 msgstr "Annuler la modification"
-
-#: packages/ui/src/job-requirements-extraction.tsx
-msgid "Cancel extraction"
-msgstr "Annuler l’extraction"
 
 #: packages/ui/src/profile-generation-progress.tsx
 msgid "Cancel generation"
@@ -2993,10 +2962,6 @@ msgstr "Somme de contrôle"
 #: packages/ui/src/app.tsx
 msgid "Choose “Other model…” to type one that is not listed."
 msgstr "Choisissez « Autre modèle… » pour en saisir un qui n’est pas listé."
-
-#: packages/ui/src/review-footer.tsx
-msgid "Choose a destination in the Save As dialog; the approved artifact will be written after you confirm."
-msgstr "Choisissez un emplacement dans la boîte Enregistrer sous ; le document approuvé sera écrit après votre confirmation."
 
 #: packages/ui/src/app.tsx
 msgid "Choose a maximum round count between 1 and 20."
@@ -3253,19 +3218,6 @@ msgid "Compact"
 msgstr "Compact"
 
 #: packages/ui/src/app.tsx
-#: packages/ui/src/compact-history.tsx
-msgid "Compact run history"
-msgstr "Compacter l’historique des exécutions"
-
-#: packages/ui/src/compact-history.tsx
-msgid "Compact run history?"
-msgstr "Compacter l’historique des exécutions ?"
-
-#: packages/ui/src/compact-history.tsx
-msgid "Compacting…"
-msgstr "Compactage…"
-
-#: packages/ui/src/app.tsx
 msgid "Company"
 msgstr "Entreprise"
 
@@ -3305,10 +3257,6 @@ msgstr "Comparaison d’exécutions — lecture seule"
 #: packages/ui/src/run-comparison.tsx
 msgid "Comparing runs · read-only"
 msgstr "Comparaison d’exécutions · lecture seule"
-
-#: packages/ui/src/run-comparison.tsx
-msgid "Comparison saved"
-msgstr "Comparaison enregistrée"
 
 #: packages/ui/src/run-details.tsx
 msgid "Compress"
@@ -3859,25 +3807,13 @@ msgstr "Reporté"
 msgid "Degrees, courses and certificates."
 msgstr "Diplômes, formations et certifications."
 
-#: packages/ui/src/home-applications-view.tsx
 #: packages/ui/src/home-folders.tsx
-#: packages/ui/src/home.tsx
 msgid "Delete"
 msgstr "Supprimer"
 
 #: apps/web/src/record-actions-model.ts
 msgid "DELETE"
 msgstr "SUPPRIMER"
-
-#: packages/ui/src/application-archive-model.ts
-msgid "Delete \"{name}\"? This cannot be undone."
-msgstr "Supprimer « {name} » ? Cette action est irréversible."
-
-#. placeholder {0}: application.name
-#: packages/ui/src/home-applications-view.tsx
-#: packages/ui/src/home.tsx
-msgid "Delete {0}"
-msgstr "Supprimer {0}"
 
 #: apps/web/src/credits-model.ts
 msgid "Delete a candidate you no longer need, or ask the owner for a bigger plan, before creating another."
@@ -3928,10 +3864,6 @@ msgstr "Supprimer cette version"
 #: apps/web/src/application-material.tsx
 msgid "Delete this version for good?"
 msgstr "Supprimer définitivement cette version ?"
-
-#: packages/ui/src/application-archive-model.ts
-msgid "Deleted \"{name}\"."
-msgstr "« {name} » supprimé."
 
 #: apps/web/src/account-deletion.tsx
 msgid "Deleting your account removes all your documents, applications and drafts, your sign-in and your beta place, for good. It cannot be undone. Download everything first if you need a copy."
@@ -4250,11 +4182,6 @@ msgstr "Brouillon v{0}, non approuvé. Exécution {runId}, copiée le {madeAt}."
 msgid "Draft version {0} awaiting your review"
 msgstr "Version brouillon {0} en attente de votre relecture"
 
-#. placeholder {0}: artifact.version
-#: packages/ui/src/run-comparison-export.ts
-msgid "Draft version {0}."
-msgstr "Version brouillon {0}."
-
 #. placeholder {0}: record.version
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Draft version {0}. Each save creates the next draft. Mark it reviewed before a run uses it."
@@ -4344,7 +4271,6 @@ msgstr "Chaque exécution compte pour la limite de coût par exécution de votre
 msgid "Each screen shows the basic path. Technical choices stay folded under Advanced options."
 msgstr "Chaque écran montre l’essentiel. Les choix techniques restent repliés sous Options avancées."
 
-#: packages/ui/src/run-comparison-export.ts
 #: packages/ui/src/run-comparison.tsx
 msgid "Each value is what that run recorded."
 msgstr "Chaque valeur est celle enregistrée par cette exécution."
@@ -4662,10 +4588,6 @@ msgstr "expirée : {until}"
 msgid "Export"
 msgstr "Exporter"
 
-#: packages/ui/src/review-footer.tsx
-msgid "Export again…"
-msgstr "Exporter à nouveau…"
-
 #. placeholder {0}: exportFormatLabels[exportAction.format]
 #: packages/ui/src/review-footer.tsx
 msgid "Export as {0} (Alt+E)"
@@ -4676,14 +4598,6 @@ msgstr "Exporter en {0} (Alt+E)"
 msgid "Export as {0} again (Alt+E)"
 msgstr "Exporter à nouveau en {0} (Alt+E)"
 
-#: packages/ui/src/run-comparison.tsx
-msgid "Export cancelled; nothing was saved."
-msgstr "Export annulé ; rien n’a été enregistré."
-
-#: packages/ui/src/run-comparison.tsx
-msgid "Export comparison"
-msgstr "Exporter la comparaison"
-
 #: packages/ui/src/export-preview.tsx
 #: packages/ui/src/review-footer.tsx
 msgid "Export format"
@@ -4693,17 +4607,9 @@ msgstr "Format d’export"
 msgid "Export is unavailable right now."
 msgstr "L’export n’est pas disponible pour le moment."
 
-#: packages/ui/src/review-footer.tsx
-msgid "Export locally"
-msgstr "Exporter en local"
-
 #: packages/ui/src/export-preview.tsx
 msgid "Export this file…"
 msgstr "Exporter ce fichier…"
-
-#: packages/ui/src/review-footer.tsx
-msgid "Export…"
-msgstr "Exporter…"
 
 #: apps/web/src/operator-funnel.tsx
 #: packages/client-core/src/application-list-model.ts
@@ -5732,24 +5638,10 @@ msgstr "Importez une version de politique pour cette offre relue sans modifier l
 msgid "Import a policy version for this reviewed opportunity without changing the global policy."
 msgstr "Importez une version de politique pour cette opportunité relue sans modifier la politique globale."
 
-#: packages/ui/src/home.tsx
-msgid "Import from another workspace"
-msgstr "Importer depuis un autre espace de travail"
-
 #: packages/ui/src/review.tsx
 #: packages/ui/src/start-advanced-options.tsx
 msgid "Import opportunity override"
 msgstr "Importer une politique propre"
-
-#. placeholder {0}: applicationImportCountsText(counts)
-#: packages/ui/src/application-import-model.ts
-msgid "Imported \"{name}\" as an application. {0}"
-msgstr "« {name} » importé comme candidature. {0}"
-
-#. placeholder {0}: parts.join(", ")
-#: packages/ui/src/application-import-model.ts
-msgid "Imported {0}."
-msgstr "Importé : {0}."
 
 #: packages/ui/src/career-evidence.ts
 msgid "Imported source result did not match the selected knowledge base"
@@ -5758,10 +5650,6 @@ msgstr "La source importée ne correspond pas à la base de connaissances choisi
 #: packages/ui/src/review.tsx
 msgid "Importing an opportunity override does not change the global policy."
 msgstr "Importer une politique propre à l’opportunité ne modifie pas la politique globale."
-
-#: packages/ui/src/home.tsx
-msgid "Importing…"
-msgstr "Import…"
 
 #: packages/ui/src/writing-progress-model.ts
 msgid "Improve the draft"
@@ -8122,10 +8010,6 @@ msgstr "Une page avec une police plus petite et un interligne plus serré, pour 
 msgid "One project or result, told as a story."
 msgstr "Un projet ou un résultat, raconté comme une histoire."
 
-#: packages/ui/src/application-archive-model.ts
-msgid "Only applications without runs, briefs or exports can be deleted. Archiving keeps everything and can be undone."
-msgstr "Seules les candidatures sans exécution, brief ni export peuvent être supprimées. L’archivage conserve tout et peut être annulé."
-
 #: packages/ui/src/profile-rebuild-card.tsx
 msgid "Only changed files"
 msgstr "Seulement les fichiers modifiés"
@@ -10308,10 +10192,6 @@ msgstr "Révoquée"
 msgid "Revoked {0}"
 msgstr "Révoquée le {0}"
 
-#: packages/ui/src/app.tsx
-msgid "Rewrites this workspace's saved run history so it takes less space. It asks first and keeps a backup."
-msgstr "Réécrit l’historique des exécutions de cet espace de travail pour qu’il prenne moins de place. Une confirmation est demandée et une sauvegarde est conservée."
-
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Role"
 msgstr "Poste"
@@ -10439,14 +10319,6 @@ msgstr "historique des exécutions"
 #: packages/ui/src/run-details.tsx
 msgid "Run history"
 msgstr "Historique des exécutions"
-
-#. placeholder {0}: formatHistorySize(result.beforeBytes)
-#. placeholder {1}: formatHistorySize(result.afterBytes)
-#. placeholder {2}: result.backupFileName
-#. placeholder {3}: result.runsVerified
-#: packages/ui/src/compact-history.tsx
-msgid "Run history compacted: {0} before, {1} after. The previous history is kept as {2}. {3} runs were checked to read back the same."
-msgstr "Historique des exécutions compacté : {0} avant, {1} après. L’ancien historique est conservé sous {2}. {3} exécutions ont été vérifiées pour relire la même chose."
 
 #: apps/web/src/operator-trace.tsx
 msgid "Run id"
@@ -10680,10 +10552,6 @@ msgstr "Enregistrement"
 #: packages/ui/src/writing-policy-editor.tsx
 msgid "Saving creates a new version and applies it to future runs."
 msgstr "L’enregistrement crée une nouvelle version et l’applique aux prochaines exécutions."
-
-#: packages/ui/src/run-comparison.tsx
-msgid "Saving the comparison…"
-msgstr "Enregistrement de la comparaison…"
 
 #: packages/ui/src/application-model-pair.tsx
 msgid "Saving the model pair…"
@@ -11961,10 +11829,6 @@ msgstr "La candidature n’a pas pu être archivée. Réessayez."
 msgid "The application could not be created."
 msgstr "La candidature n’a pas pu être créée."
 
-#: packages/ui/src/application-archive-model.ts
-msgid "The application could not be deleted. Try again, or archive it instead."
-msgstr "La candidature n’a pas pu être supprimée. Réessayez, ou archivez-la plutôt."
-
 #: packages/ui/src/home.tsx
 msgid "The application could not be moved. Try again."
 msgstr "La candidature n’a pas pu être déplacée. Réessayez."
@@ -12108,10 +11972,6 @@ msgstr "l’entreprise"
 #: apps/web/src/interview-guide-model.ts
 msgid "The company"
 msgstr "L’entreprise"
-
-#: packages/ui/src/run-comparison.tsx
-msgid "The comparison could not be saved:"
-msgstr "La comparaison n’a pas pu être enregistrée :"
 
 #: packages/ui/src/model-profile-picker-state.ts
 msgid "The configured authentication route does not support one or both selected profiles."
@@ -12266,10 +12126,6 @@ msgstr "Le brouillon contient déjà une ligne proche de celle-ci : « {similar}
 msgid "The draft cited something your record does not support, so it was refused. Try again, or add the missing facts to your record."
 msgstr "L’ébauche citait quelque chose que votre dossier ne justifie pas, elle a donc été refusée. Réessayez, ou ajoutez les faits manquants à votre dossier."
 
-#: packages/ui/src/run-comparison-export.ts
-msgid "The draft could not be read."
-msgstr "L’ébauche n’a pas pu être lue."
-
 #: packages/ui/src/review-footer.tsx
 msgid "The draft is approved, so this run takes no more revisions."
 msgstr "L’ébauche est approuvée, cette exécution n’accepte donc plus de révision."
@@ -12305,10 +12161,6 @@ msgstr "Le critique de secours vient de la même entreprise que l’auteur : cet
 #: apps/web/src/interview-guide-model.ts
 msgid "the field"
 msgstr "le domaine"
-
-#: packages/ui/src/run-comparison.tsx
-msgid "The file could not be written."
-msgstr "Le fichier n’a pas pu être écrit."
 
 #: packages/ui/src/review-footer.tsx
 msgid "The file downloads when it is ready."
@@ -12909,10 +12761,6 @@ msgstr "L’exécution n’a pas pu être ouverte."
 msgid "The run could not be read."
 msgstr "L’exécution n’a pas pu être lue."
 
-#: packages/ui/src/compact-history.tsx
-msgid "The run history could not be compacted. It was not changed."
-msgstr "L’historique des exécutions n’a pas pu être compacté. Il n’a pas été modifié."
-
 #. placeholder {0}: stateLabel(state.state)
 #: packages/ui/src/review.tsx
 msgid "The run is {0}, not awaiting approval."
@@ -13078,10 +12926,6 @@ msgstr "Le journal de travail n’a pas pu être lu. {0}"
 #: packages/ui/src/app.tsx
 msgid "The workspace could not be created."
 msgstr "L’espace de travail n’a pas pu être créé."
-
-#: packages/ui/src/application-import-model.ts
-msgid "The workspace could not be imported. Try again, or choose a different workspace."
-msgstr "L’espace de travail n’a pas pu être importé. Réessayez, ou choisissez un autre espace de travail."
 
 #: packages/ui/src/workspace-title.tsx
 msgid "The workspace could not be renamed."
@@ -13510,10 +13354,6 @@ msgstr "Cette relecture coûtera probablement de {0} à {1} chez vos fournisseur
 #: packages/ui/src/profile-status.ts
 msgid "This reviewed profile is used for new applications."
 msgstr "Ce profil relu est utilisé pour les nouvelles candidatures."
-
-#: packages/ui/src/compact-history.tsx
-msgid "This rewrites the run history stored with this workspace so it takes less space. Each draft and step is stored once instead of being copied again for every step of a run. Your runs, drafts and audit trail read back the same, and the audit chain is rebuilt and checked."
-msgstr "Ceci réécrit l’historique des exécutions de cet espace de travail pour qu’il prenne moins de place. Chaque ébauche et chaque étape sont enregistrées une seule fois au lieu d’être recopiées à chaque étape d’une exécution. Vos exécutions, ébauches et journal d’audit se relisent à l’identique, et la chaîne d’audit est reconstruite et vérifiée."
 
 #: packages/ui/src/run-requirement-evidence.tsx
 msgid "This run did not grade the sources."
@@ -14110,10 +13950,6 @@ msgstr "Modèles de l’espace"
 msgid "Used for applications"
 msgstr "Utilisé pour les candidatures"
 
-#: packages/ui/src/application-import-model.ts
-msgid "Used one workspace per job? Choose the folder of that workspace, not an application, to import its job, briefs, runs and exports as a new application here. The other workspace is not changed, and profiles are not merged."
-msgstr "Vous utilisiez un espace de travail par offre ? Choisissez le dossier de cet espace de travail, pas une candidature, pour importer son offre, ses briefs, ses exécutions et ses exports comme nouvelle candidature ici. L’autre espace de travail n’est pas modifié, et les profils ne sont pas fusionnés."
-
 #: apps/web/src/help-menu.tsx
 #: apps/web/src/landing.tsx
 msgid "User guide"
@@ -14319,10 +14155,6 @@ msgstr "Attendez la fin de l’opération en cours sur l’espace de travail ava
 #: packages/ui/src/start-advanced-options.tsx
 msgid "Wait for the reviewed requirements"
 msgstr "Attendre les exigences relues"
-
-#: packages/ui/src/job-requirements-extraction.tsx
-msgid "Waiting for {providerName} ({modelName}). Cancel to stop the request; nothing is saved unless extraction finishes."
-msgstr "En attente de {providerName} ({modelName}). Annulez pour arrêter la requête ; rien n’est enregistré tant que l’extraction n’est pas terminée."
 
 #: packages/ui/src/job-requirements-extraction.tsx
 msgid "Waiting for {providerName} ({modelName}). This can take a minute."

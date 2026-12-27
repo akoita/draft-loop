@@ -415,7 +415,7 @@ describe("desktop trust-centered review", () => {
     expect(html).toContain("Resolve or override 1 blocking finding before approval.");
     expect(html).toContain('disabled=""');
     // Export waits in one line until the draft is approved.
-    expect(html).toContain('<p class="export-later"><strong>Export locally</strong>');
+    expect(html).toContain('<p class="export-later"><strong>Export</strong>');
     expect(html).not.toContain("Export as Markdown");
     expect(html).toContain("source linked");
     expect(html).toContain("not linked to candidate materials");
@@ -505,7 +505,7 @@ describe("desktop trust-centered review", () => {
     expect(html).not.toContain("Final CV checks block approval");
     expect(html).not.toContain("Approve with override");
     expect(html).toContain("Final CV checks overridden with a recorded reason");
-    expect(html).toMatch(/title="Export as Markdown \(Alt\+E\)"(?! disabled)/u);
+    expect(html).toMatch(/title="Export as PDF \(Alt\+E\)"(?! disabled)/u);
   });
 
   it("ignores readiness projected for an older artifact version", () => {
@@ -973,7 +973,7 @@ describe("desktop trust-centered review", () => {
       findings: [],
     };
     const exportAgainButton =
-      /aria-keyshortcuts="Alt\+E" title="Export as Markdown again \(Alt\+E\)">Export again…<kbd>/u;
+      /aria-keyshortcuts="Alt\+E" title="Export as (Markdown|PDF) again \(Alt\+E\)">Download \1<kbd>/u;
 
     const readable = { ...exported, exportPath: "exports/run-demo-1.md" };
     expect(canExportReview(readable, null)).toBe(true);
@@ -1077,7 +1077,7 @@ describe("desktop trust-centered review", () => {
     expect(html).toContain("Unavailable until independent critique completes");
     expect(html).not.toContain("Available now");
     expect(html).not.toContain("All findings have a recorded decision.");
-    expect(html).toContain("Export as Markdown");
+    expect(html).toContain("Export as PDF");
     expect(html).toMatch(/aria-keyshortcuts="Alt\+E"[^>]*disabled=""/u);
   });
 
@@ -1156,7 +1156,7 @@ describe("desktop trust-centered review", () => {
     expect(reduceReviewState(approved, { type: "export" }).state).toBe("exported");
   });
 
-  it("makes an in-flight Markdown export visible and prevents duplicate actions", () => {
+  it("makes an in-flight PDF export visible and prevents duplicate actions", () => {
     const initial = createFixtureReviewState();
     const approved = {
       ...initial,
@@ -1173,16 +1173,14 @@ describe("desktop trust-centered review", () => {
         state={approved}
         onAction={() => undefined}
         pendingReviewAction={{ action: "export", elapsedSeconds: 3 }}
-        errorMessage="The Markdown file could not be written."
+        errorMessage="The PDF file could not be written."
       />,
     );
 
-    expect(html).toContain("Exporting Markdown…");
+    expect(html).toContain("Exporting PDF…");
     expect(html).toContain("Elapsed 3 s.");
-    expect(html).toContain("Choose a destination in the Save As dialog");
-    expect(html).toContain("the approved artifact will be written after you confirm.");
-    expect(html).not.toContain("while the approved artifact is written");
-    expect(html).toContain("The Markdown file could not be written.");
+    expect(html).toContain("The file downloads when it is ready.");
+    expect(html).toContain("The PDF file could not be written.");
     expect(html).toContain('class="error-banner approval-action-error" role="alert"');
     expect(html).toContain('disabled=""');
     expect(html).toContain('role="status"');
