@@ -23,6 +23,9 @@ flowchart TD
   cv --> notes["Notes on the whole CV<br/>pages, missing jobs, contact, bullets"]
   refused --> writer
   notes --> writer
+  writer -->|would sign a first draft| early["Early review<br/>same reviewer, once"]
+  early -->|at most 5 points| writer
+  early -->|no point| done
   notes -->|nothing open after<br/>a clean reading| done["Finished draft"]
   done --> review["Recruiter's review<br/>printed pages, at most 5 points"]
   review -->|a revision| writer
@@ -68,6 +71,13 @@ asks again. If it is never read, the review says so (`line-not-compared`).
 
 ## The recruiter's review
 
+The same reviewer reads a first draft twice. The first time is inside the
+writer's step, once, when the writer would sign it: its points come back as notes
+while turns are left to answer them. So what a review finds late still has a
+rewrite, and the number of rounds does not change. If that early review fails or
+no turn is left, the draft goes on without it. A revision has none, since it
+already answers a review.
+
 One call to the critic's model reads each finished draft. It sees the text of
 the pages as they print, the lines, the job and all the evidence.
 
@@ -110,6 +120,10 @@ passages. The plan step sends that prefix too, so its first call writes the
 provider's prompt cache and each turn reads it. Only the current lines, reasons
 and notes are new input. The bill of every turn and reading is recorded on the
 author step.
+
+The early review adds one call to the reviewer's model and at least one writer
+turn to each run. The run's own review sends the same prefix, so it can read the
+reviewer's passages from the provider's cache.
 
 ## Where the code is
 

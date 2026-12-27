@@ -52,9 +52,11 @@ const line = (id: string, text: string, sources: readonly string[]) => ({
 });
 const edits = (lines: readonly JsonObject[], sections: readonly JsonObject[] = [section]) =>
   ({ sections: [...sections], lines: [...lines], remove: [] }) as JsonObject;
-const stands = (request: ModelRequest<JsonObject>): JsonObject => ({
-  lines: (request.input.lines as { id: string }[]).map(({ id }) => ({ id, problems: [] })),
-});
+/** The critic's model with nothing to say: every line stands and the review has no point. */
+const stands = (request: ModelRequest<JsonObject>): JsonObject =>
+  request.outputName === "recruiter_review"
+    ? { points: [], coverageJudgements: [] }
+    : { lines: (request.input.lines as { id: string }[]).map(({ id }) => ({ id, problems: [] })) };
 type Answer = JsonObject | ((request: ModelRequest<JsonObject>) => JsonObject);
 
 function agent(writer: Answer[], reader: Answer[] = [], cost = 0.1) {
@@ -144,10 +146,11 @@ describe("the writing loop as the run's author", () => {
       "cv_edits",
       "line_reading",
       "cv_edits",
+      "recruiter_review",
     ]);
     expect(JSON.stringify(requests[2]?.input.refused)).toContain("900");
-    expect(execution).toMatchObject({ provider: "anthropic", modelId: "writer", inputTokens: 50 });
-    expect(execution.estimatedUsd).toBeCloseTo(0.5);
+    expect(execution).toMatchObject({ provider: "anthropic", modelId: "writer", inputTokens: 60 });
+    expect(execution.estimatedUsd).toBeCloseTo(0.6);
     expect(execution.outputFindings).toBeUndefined();
   });
 
@@ -244,6 +247,52 @@ describe("the writing loop as the run's author", () => {
       .filter(({ outputName }) => outputName === "cv_edits")
       .map(({ input }) => JSON.stringify(input.notes).includes('L1: \\"Migration de facturation.'));
     expect(notes).toEqual([false, true, false]);
+  });
+
+  it("has a first draft reviewed once while the writer can still answer", async () => {
+    const { author, requests } = agent(
+      [
+        edits([line("a", "Migration de facturation.", ["E1"])]),
+        edits([], []),
+        edits([line("b", "Service de tarification en Kotlin, en pilote.", ["E2"])], []),
+      ],
+      [
+        stands,
+        {
+          points: [
+            {
+              kind: "missing-proof",
+              line: "a",
+              problem: "The pricing service is missing.",
+              action: "Add it.",
+              proof: "piloted by two analysts",
+              source: "E2",
+              makeRoom: "",
+              blocking: true,
+            },
+          ],
+          coverageJudgements: [],
+        },
+      ],
+    );
+    const { output } = await author.execute(request());
+
+    expect(texts(output)).toEqual([
+      "Migration de facturation.",
+      "Service de tarification en Kotlin, en pilote.",
+    ]);
+    const reviews = requests.filter(({ outputName }) => outputName === "recruiter_review");
+    expect(reviews.map(({ input }) => input.lines)).toMatchObject([[{ id: "a" }]]);
+    const answer = requests[requests.indexOf(reviews[0] as (typeof requests)[number]) + 1];
+    expect(JSON.stringify(answer?.input.notes)).toMatch(
+      /about a: The pricing service is missing.*piloted by two analysts/u,
+    );
+
+    const revision = agent([edits([], [])]);
+    await revision.author.execute(
+      request({ executionId: "execution-2", round: 2, currentArtifact: output }),
+    );
+    expect(revision.requests.map(({ outputName }) => outputName)).toEqual(["cv_edits"]);
   });
 
   it("tells the writer what the plan leads with, not what it would cut", async () => {

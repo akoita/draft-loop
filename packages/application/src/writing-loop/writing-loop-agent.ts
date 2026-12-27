@@ -32,6 +32,7 @@ import {
   lineReaderPrompt,
   readLineReading,
 } from "./line-reader.js";
+import { recruiterReviewCall, reviewedLines } from "./recruiter-review-agent.js";
 import {
   writerOutputName,
   writerRunOutputSchemas,
@@ -138,6 +139,10 @@ const draftForWriter = (draft: CvDraft) => ({
   ),
 });
 
+/** One point of the early review, as a note on the CV. */
+const secondReadingNote = (message: string, line: string | undefined) =>
+  `A recruiter who read this CV${line === undefined ? "" : `, about ${line}`}: ${message} Correct a wrong fact; take any other point when it makes the CV stronger for this job.`;
+
 /** An unusable writer answer; its bill is added with the rest of the step's. */
 const unusable = ({ provider }: ModelResponse<JsonObject>) =>
   new ProviderAdapterError(provider, "invalid-response", "The writer returned no usable CV.", {
@@ -210,12 +215,8 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
       return response;
     };
 
-    const prefix = writerRunPrefix(
-      context,
-      deps.promptContext,
-      retrievedEvidence,
-      await deps.preferredEvidence?.(),
-    );
+    const preferred = await deps.preferredEvidence?.();
+    const prefix = writerRunPrefix(context, deps.promptContext, retrievedEvidence, preferred);
     const stableInput = aliases.toModel(toJson(prefix.input));
     const callInstructions = withDocumentLanguage(writerTurnInstructions, context.language);
     const common = {
@@ -223,6 +224,30 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
       ...(signal === undefined ? {} : { signal }),
     };
     const writerResponses: ModelResponse<JsonObject>[] = [];
+
+    /** The review that follows, asked early: the points of a first draft while it can change. */
+    const secondReading = async (draft: CvDraft): Promise<readonly string[]> => {
+      const { artifact, names } = evidence.build(draft);
+      const lines = reviewedLines(artifact).map((line) => ({
+        ...line,
+        id: names.get(line.blockId) ?? line.id,
+      }));
+      const { call, findingsOf } = recruiterReviewCall({
+        context,
+        promptContext: deps.promptContext,
+        dataPolicy: deps.dataPolicy,
+        company: readerModel.company,
+        artifact,
+        lines,
+        retrievedEvidence,
+        preferredEvidence: preferred,
+        candidateDirection: request.candidateDirection,
+        signal,
+      });
+      return findingsOf((await send(call)).output).map(({ message, claimId }) =>
+        secondReadingNote(message, lines.find((line) => line.claimId === claimId)?.id),
+      );
+    };
 
     // A revision hears once about the lines it took out: a second telling would only cost a turn.
     let removalsTold = false;
@@ -299,6 +324,8 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
           return readLineReading(response.output);
         },
         review,
+        // A revision already answers a review, and another one follows it.
+        ...(currentArtifact === null ? { secondReading } : {}),
         keepAfter: (error) => {
           if (signal?.aborted === true) return false;
           // The loop goes on without this call, so its bill joins the step's here.

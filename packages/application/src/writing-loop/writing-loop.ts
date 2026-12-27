@@ -47,6 +47,11 @@ export interface WritingLoopPorts {
   ) => Promise<ReadonlyMap<string, readonly LineReason[]>>;
   /** What is wrong with the CV as a whole, in words the writer can act on. */
   readonly review: (draft: CvDraft) => readonly string[];
+  /**
+   * What someone else would change in a CV the writer would sign, in words the writer can act on.
+   * Asked once, when a turn is left to answer it.
+   */
+  readonly secondReading?: (draft: CvDraft) => Promise<readonly string[]>;
   /** Whether a failed turn ends the loop with the CV written so far, or fails the step. */
   readonly keepAfter: (error: unknown) => boolean;
 }
@@ -62,6 +67,8 @@ export interface WritingLoopResult {
 
 const refusedLines = (draft: CvDraft): readonly RefusedLine[] =>
   draft.slots.flatMap(({ refused }) => (refused === undefined ? [] : [refused]));
+
+const hasLine = ({ slots }: CvDraft): boolean => slots.some(({ line }) => line !== undefined);
 
 const isEmpty = ({ sections, lines, remove }: WriterEdits): boolean =>
   sections.length === 0 && lines.length === 0 && remove.length === 0;
@@ -89,17 +96,36 @@ export async function runWritingLoop(
     stopped,
   });
 
+  let askSecondReading = input.secondReading;
+  /** Whether the writer has points to answer before the CV is finished. */
+  const reopened = async (turn: number): Promise<boolean> => {
+    const ask = askSecondReading;
+    if (ask === undefined || turn >= maxTurns || !hasLine(draft)) return false;
+    askSecondReading = undefined;
+    try {
+      const points = await ask(draft);
+      notes = [...notes, ...points];
+      return points.length > 0;
+    } catch (error) {
+      // The CV is finished without a second reading; the run's own review still follows.
+      if (!input.keepAfter(error)) throw error;
+      return false;
+    }
+  };
+
   for (let turn = 1; turn <= maxTurns; turn += 1) {
     const nothingOpen = turn > 1 && notes.length === 0 && refusedLines(draft).length === 0;
     let edits: WriterEdits;
     try {
       edits = await input.write({ turn, turnsLeft: maxTurns - turn, draft, notes });
     } catch (error) {
-      const written = draft.slots.some(({ line }) => line !== undefined);
-      if (!written || turn === 1 || !input.keepAfter(error)) throw error;
+      if (!hasLine(draft) || turn === 1 || !input.keepAfter(error)) throw error;
       return result("interrupted", turn - 1);
     }
-    if (isEmpty(edits)) return result("writer-done", turn);
+    if (isEmpty(edits)) {
+      if (await reopened(turn)) continue;
+      return result("writer-done", turn);
+    }
 
     draft = withoutLines(withSections(draft, edits.sections), edits.remove);
     for (const id of edits.remove) unread.delete(id);
@@ -161,6 +187,7 @@ export async function runWritingLoop(
     notes = input.review(draft);
     // The writer has read a CV with nothing open once; what it changed then stands too.
     if (nothingOpen && notes.length === 0 && refusedLines(draft).length === 0) {
+      if (await reopened(turn)) continue;
       return result("settled", turn);
     }
   }
