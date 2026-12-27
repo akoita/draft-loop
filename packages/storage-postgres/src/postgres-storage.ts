@@ -48,6 +48,7 @@ import {
   requireTenantId,
   type SqlClientOptions,
   type SqlExecutor,
+  type SqlPool,
   type SqlSession,
 } from "./sql-client.js";
 import { tenantDirectoryGrant } from "./tenant-directory-migration.js";
@@ -89,28 +90,37 @@ export async function grantPostgresStorageAccess(
   options: PostgresSchemaOptions,
   role: string,
 ): Promise<void> {
-  if (!rolePattern.test(role)) throw new Error(`Invalid Postgres role name: ${role}`);
-  const schema = requireSchemaName(options.schema ?? "public");
   const client = createSqlClient(options);
   try {
-    await client.transaction(async (executor) => {
-      await executor.query(`GRANT USAGE ON SCHEMA ${schema} TO ${role}`);
-      await executor.query(
-        `GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA ${schema} TO ${role}`,
-      );
-      await executor.query(`GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA ${schema} TO ${role}`);
-      await executor.query(tenantDirectoryGrant(schema, role));
-      await executor.query(consentLedgerGrant(schema, role));
-      for (const grant of contentScreeningGrants(schema, role)) await executor.query(grant);
-      for (const grant of organisationPlanGrants(schema, role)) await executor.query(grant);
-      for (const grant of creditLedgerGrants(schema, role)) await executor.query(grant);
-      for (const grant of recordErasureGrants(schema, role)) await executor.query(grant);
-      await executor.query(organisationErasureGrant(schema, role));
-      for (const grant of reviewShareGrants(schema, role)) await executor.query(grant);
-    });
+    await grantStorageAccess(client, options.schema ?? "public", role);
   } finally {
     await client.close();
   }
+}
+
+/** The runtime role's grants, over an open client that owns the schema. */
+export async function grantStorageAccess(
+  client: SqlSession,
+  schemaName: string,
+  role: string,
+): Promise<void> {
+  if (!rolePattern.test(role)) throw new Error(`Invalid Postgres role name: ${role}`);
+  const schema = requireSchemaName(schemaName);
+  await client.transaction(async (executor) => {
+    await executor.query(`GRANT USAGE ON SCHEMA ${schema} TO ${role}`);
+    await executor.query(
+      `GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA ${schema} TO ${role}`,
+    );
+    await executor.query(`GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA ${schema} TO ${role}`);
+    await executor.query(tenantDirectoryGrant(schema, role));
+    await executor.query(consentLedgerGrant(schema, role));
+    for (const grant of contentScreeningGrants(schema, role)) await executor.query(grant);
+    for (const grant of organisationPlanGrants(schema, role)) await executor.query(grant);
+    for (const grant of creditLedgerGrants(schema, role)) await executor.query(grant);
+    for (const grant of recordErasureGrants(schema, role)) await executor.query(grant);
+    await executor.query(organisationErasureGrant(schema, role));
+    for (const grant of reviewShareGrants(schema, role)) await executor.query(grant);
+  });
 }
 
 /**
@@ -206,11 +216,17 @@ export interface PostgresTenancy {
 export async function openPostgresTenancy(
   options: PostgresSchemaOptions,
 ): Promise<PostgresTenancy> {
-  const pool = createSqlPool({
-    connectionString: options.connectionString,
-    ...(options.schema === undefined ? {} : { schema: options.schema }),
-    ...(options.maxConnections === undefined ? {} : { maxConnections: options.maxConnections }),
-  });
+  return tenancyOver(
+    createSqlPool({
+      connectionString: options.connectionString,
+      ...(options.schema === undefined ? {} : { schema: options.schema }),
+      ...(options.maxConnections === undefined ? {} : { maxConnections: options.maxConnections }),
+    }),
+  );
+}
+
+/** The tenancy over an open pool, which it closes, also when the connection is refused. */
+export async function tenancyOver(pool: SqlPool): Promise<PostgresTenancy> {
   try {
     await requireTenantSafeConnection(pool);
   } catch (error) {

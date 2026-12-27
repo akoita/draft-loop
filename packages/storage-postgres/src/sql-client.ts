@@ -106,20 +106,16 @@ export function createSqlPool(options: SqlPoolOptions): SqlPool {
     options: `-c search_path=${schema}`,
   });
   keepConnectionErrorsFromCrashing(pool);
-  const transactionFor =
-    (tenantId: string | undefined): SqlSession["transaction"] =>
-    async (work, transactionOptions = {}) => {
+  return poolOver({
+    query: executorFor(pool).query,
+    transaction: async (work, options = {}) => {
       const connection = await pool.connect();
       try {
         await connection.query(
-          transactionOptions.readOnlySnapshot === true
+          options.readOnlySnapshot === true
             ? "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY"
             : "BEGIN",
         );
-        // Transaction-local, so a connection returns to the pool without any tenant set.
-        if (tenantId !== undefined) {
-          await connection.query("SELECT set_config('draft_loop.tenant_id', $1, true)", [tenantId]);
-        }
         const result = await work(executorFor(connection));
         await connection.query("COMMIT");
         return result;
@@ -129,18 +125,28 @@ export function createSqlPool(options: SqlPoolOptions): SqlPool {
       } finally {
         connection.release();
       }
-    };
+    },
+    close: () => pool.end(),
+  });
+}
+
+/** Shares a client among tenants: each tenant's statement runs in a transaction that sets it. */
+export function poolOver(client: SqlClient): SqlPool {
   return {
-    query: executorFor(pool).query,
-    transaction: transactionFor(undefined),
+    ...client,
     forTenant: (tenantId) => {
-      const transaction = transactionFor(requireTenantId(tenantId));
+      requireTenantId(tenantId);
+      const transaction: SqlSession["transaction"] = (work, options) =>
+        client.transaction(async (executor) => {
+          // Transaction-local, so a connection returns to the pool without any tenant set.
+          await executor.query("SELECT set_config('draft_loop.tenant_id', $1, true)", [tenantId]);
+          return work(executor);
+        }, options);
       return {
         query: (text, parameters) => transaction((executor) => executor.query(text, parameters)),
         transaction,
       };
     },
-    close: () => pool.end(),
   };
 }
 

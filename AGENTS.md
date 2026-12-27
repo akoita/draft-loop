@@ -122,7 +122,9 @@ The full guide is the agent-toolkit `document-software` skill
   `storage`, and `evaluations` each own the narrow concern named by the
   package. Keep dependencies flowing toward domain contracts.
 - `packages/storage-postgres` implements the storage ports on Postgres for the
-  hosted service. The desktop and the CLI never depend on it.
+  hosted service. The desktop and the CLI never depend on it. Its `./embedded`
+  entry opens the same storage in-process for tests and `pnpm cv:test`; a
+  service never imports it.
 - `packages/storage-gcs` implements the blob storage port on Cloud Storage for
   the hosted service. The desktop and the CLI never depend on it.
 - `packages/model-gateway` owns the server's model routes: Claude on Vertex AI
