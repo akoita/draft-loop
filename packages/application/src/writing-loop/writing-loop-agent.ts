@@ -115,11 +115,14 @@ function roundFindings(
         action: recommendedAction,
       }));
   }
-  return findings.map(({ severity, message, claimId, blockId, sectionId }) => ({
-    severity,
-    about: named(claimId) ?? named(blockId) ?? named(sectionId) ?? "the CV",
-    problem: message,
-  }));
+  // Coverage by word matching is no advice to a writer; the reviewer says what proof is missing.
+  return findings
+    .filter(({ code }) => code !== "uncovered-requirement")
+    .map(({ severity, message, claimId, blockId, sectionId }) => ({
+      severity,
+      about: named(claimId) ?? named(blockId) ?? named(sectionId) ?? "the CV",
+      problem: message,
+    }));
 }
 
 const draftForWriter = (draft: CvDraft) => ({

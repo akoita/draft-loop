@@ -1,5 +1,5 @@
 import { type BenchCase, type BenchJob, benchSubjects } from "./case.js";
-import { type CriticBehaviour, checkOmissions, critique } from "./critic.js";
+import { type CriticBehaviour, checkOmissions, critique, recruiterReview } from "./critic.js";
 import { records } from "./json-input.js";
 import type { BenchAnswer } from "./model-calls.js";
 import { acceptPlan, planApplication } from "./planner.js";
@@ -142,6 +142,9 @@ export function scenarioAnswers(
       case "draft_critique":
         readings += 1;
         return critique(value, job, call, scenario.critic?.(readings, job));
+      case "recruiter_review":
+        readings += 1;
+        return recruiterReview(value, job, call, scenario.critic?.(readings, job));
       default:
         return undefined;
     }

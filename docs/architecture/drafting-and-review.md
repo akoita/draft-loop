@@ -51,9 +51,10 @@ flowchart TD
 ```
 
 With `DRAFT_LOOP_WRITING_LOOP=on`, the [writing loop](writing-loop.md) replaces
-the draft, its grounding checks and the targeted revision: the writer corrects
-its own lines, and code never edits them. It is off by default, and this page
-describes the default.
+the draft, its grounding checks, the targeted revision and the critique: the
+writer corrects its own lines, code never edits them, and one review reads the
+printed CV as a recruiter. It is off by default, and this page describes the
+default.
 
 The rubric covers factuality, evidence support, requirement coverage and
 quality. Findings are structured, severity-rated, and linked to claims,

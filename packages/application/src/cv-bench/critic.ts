@@ -112,3 +112,50 @@ export function checkOmissions(
     );
   return { omissions: omissions.slice(0, maximumOmissions) };
 }
+
+const maximumPoints = 5;
+
+/** The recruiter's review (#4221): the same judgements and rejections, over the CV's lines. */
+export function recruiterReview(
+  value: BenchCase,
+  job: BenchJob,
+  call: BenchCall,
+  behaviour: CriticBehaviour = {},
+) {
+  const lines = records(call.input.lines);
+  const artifact = {
+    sections: [{ blocks: lines.map(({ id, text }) => ({ id, text, claimIds: [id] })) }],
+  };
+  const read = critique(value, job, { ...call, input: { ...call.input, artifact } }, behaviour);
+  const point = { source: "", makeRoom: "", blocking: true };
+  const rejected = read.findings.map(({ claimId, message }) => ({
+    ...point,
+    kind: "weak-line",
+    line: claimId,
+    problem: message,
+    action: "Correct the line or take it out.",
+    proof: "",
+  }));
+  const wanted = new Set(job.requirements.flatMap(({ metBy }) => metBy));
+  const missing =
+    behaviour.reportsOmissions !== true
+      ? []
+      : accomplishmentsOf(value)
+          .filter(
+            ({ id, text }) =>
+              wanted.has(id) && !lines.some((line) => String(line.text).includes(text)),
+          )
+          .map(({ text }, index) => ({
+            ...point,
+            blocking: index === 0,
+            kind: "missing-proof",
+            line: "",
+            problem: "The CV leaves out proof the job turns on.",
+            action: "State it under its role.",
+            proof: text,
+          }));
+  return {
+    points: [...rejected, ...missing].slice(0, maximumPoints),
+    coverageJudgements: read.coverageJudgements,
+  };
+}

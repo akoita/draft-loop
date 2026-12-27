@@ -25,12 +25,12 @@ detail.
 One set of packages runs in four ways, which differ only at their adapters
 ([ADR 0011](../adr/0011-client-server-version.md), D15):
 
-| Way to run | Status | Clients | Storage and keys | Model routes |
-| --- | --- | --- | --- | --- |
-| Self-hosted server ([guide](../operations/self-hosted.md)) | Main local option | The web screen in a browser, the CLI's `server import`, agents through `redakloop-mcp` ([agent channel](../reference/agent-channel.md)) | Postgres with pgvector and files in Docker volumes; keys from local files | `direct` Claude and OpenAI routes, or an OpenAI-compatible local model |
-| Desktop client ([guide](../reference/cli-and-desktop.md#desktop-client)) | Alpha (v0.12.0) | An Electron window over the web screen of a self-hosted server or the hosted service | None of its own: the server's storage and keys; the owner token is remembered in the system keychain | The server's |
-| CLI | Source only | Terminal commands | A local SQLite workspace store and portable CKB | Anthropic and OpenAI SDK adapters, plus opt-in development authors |
-| Hosted service ([architecture](hosted-service.md)) | Invite-only beta in production | The web screen, agents through `redakloop-mcp` | Cloud SQL Postgres and Cloud Storage in the EU, per-tenant encryption | Claude on Vertex AI in the EU and the OpenAI critic through the model gateway, each route recorded |
+| Way to run                                                               | Status                         | Clients                                                                                                                                 | Storage and keys                                                                                     | Model routes                                                                                       |
+| ------------------------------------------------------------------------ | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Self-hosted server ([guide](../operations/self-hosted.md))               | Main local option              | The web screen in a browser, the CLI's `server import`, agents through `redakloop-mcp` ([agent channel](../reference/agent-channel.md)) | Postgres with pgvector and files in Docker volumes; keys from local files                            | `direct` Claude and OpenAI routes, or an OpenAI-compatible local model                             |
+| Desktop client ([guide](../reference/cli-and-desktop.md#desktop-client)) | Alpha (v0.12.0)                | An Electron window over the web screen of a self-hosted server or the hosted service                                                    | None of its own: the server's storage and keys; the owner token is remembered in the system keychain | The server's                                                                                       |
+| CLI                                                                      | Source only                    | Terminal commands                                                                                                                       | A local SQLite workspace store and portable CKB                                                      | Anthropic and OpenAI SDK adapters, plus opt-in development authors                                 |
+| Hosted service ([architecture](hosted-service.md))                       | Invite-only beta in production | The web screen, agents through `redakloop-mcp`                                                                                          | Cloud SQL Postgres and Cloud Storage in the EU, per-tenant encryption                                | Claude on Vertex AI in the EU and the OpenAI critic through the model gateway, each route recorded |
 
 ![Ways to run Redakloop: on your machine, the self-hosted server (web screen and API, worker, page fetcher, Postgres and files on disk), the Electron desktop client over the server's web screen, and the source-only CLI over the same shared packages; only approved context crosses to the model routes, Claude as author and OpenAI or another Claude model as critic, or a local model; the hosted service, an invite-only beta, runs the same server images in the EU.](../assets/ways-to-run.svg)
 
@@ -211,26 +211,26 @@ flowchart TB
   adapters --> core
 ```
 
-| Package | Owns |
-| --- | --- |
-| `domain`, `schemas` | Framework-free concepts and workflow states; Zod schemas for persisted and exchanged data |
-| `security` | Data classifications, retention policies and redaction rules |
-| `application` | Adapter-neutral use cases (`ApplicationService`) and the local and hosted drivers |
-| `orchestrator` | Author–critic sequencing, budgets, pause, stop and recovery, through ports only |
-| `ingestion`, `evidence` | Approved file and URL intake, extraction, provenance and source references |
-| `validation`, `evaluations` | Deterministic checks, rubric findings and structured critique records |
-| `artifacts`, `rendering` | Approved structured output and Markdown, DOCX and PDF rendering |
-| `providers` | Provider identity, SDK translation, data-policy enforcement and model calls |
-| `model-gateway` | The server's model routes: Claude on Vertex AI in the EU, the opt-in Claude API fallback, the critic's routes, the self-hosted `direct` routes, provider keys and the injection screener |
-| `storage` | Storage ports, the SQLite workspace store and the portable candidate knowledge base (CKB) |
-| `storage-postgres`, `storage-gcs` | The server's implementations of those ports on Postgres and Cloud Storage |
-| `run-queue` | The durable run, brief and profile queues on Postgres (pg-boss), with ids-only payloads |
-| `embeddings` | Local text-embedding and cross-encoder runtimes and their pinned model manifests |
-| `mail` | The transactional email port, its Brevo adapter and the sender settings |
-| `support` | The support assistant: its answering loop over a model port, its read tools, limits and golden set |
-| `user-guide` | The user guide's text in each language, its word search and its Markdown form |
-| `ui` | The screens the desktop and the web share, and the capability port they reach their host through |
-| `review-state` | The host-side projection of a run into the shared screens' review state |
+| Package                           | Owns                                                                                                                                                                                     |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `domain`, `schemas`               | Framework-free concepts and workflow states; Zod schemas for persisted and exchanged data                                                                                                |
+| `security`                        | Data classifications, retention policies and redaction rules                                                                                                                             |
+| `application`                     | Adapter-neutral use cases (`ApplicationService`) and the local and hosted drivers                                                                                                        |
+| `orchestrator`                    | Author–critic sequencing, budgets, pause, stop and recovery, through ports only                                                                                                          |
+| `ingestion`, `evidence`           | Approved file and URL intake, extraction, provenance and source references                                                                                                               |
+| `validation`, `evaluations`       | Deterministic checks, rubric findings and structured critique records                                                                                                                    |
+| `artifacts`, `rendering`          | Approved structured output and Markdown, DOCX and PDF rendering                                                                                                                          |
+| `providers`                       | Provider identity, SDK translation, data-policy enforcement and model calls                                                                                                              |
+| `model-gateway`                   | The server's model routes: Claude on Vertex AI in the EU, the opt-in Claude API fallback, the critic's routes, the self-hosted `direct` routes, provider keys and the injection screener |
+| `storage`                         | Storage ports, the SQLite workspace store and the portable candidate knowledge base (CKB)                                                                                                |
+| `storage-postgres`, `storage-gcs` | The server's implementations of those ports on Postgres and Cloud Storage                                                                                                                |
+| `run-queue`                       | The durable run, brief and profile queues on Postgres (pg-boss), with ids-only payloads                                                                                                  |
+| `embeddings`                      | Local text-embedding and cross-encoder runtimes and their pinned model manifests                                                                                                         |
+| `mail`                            | The transactional email port, its Brevo adapter and the sender settings                                                                                                                  |
+| `support`                         | The support assistant: its answering loop over a model port, its read tools, limits and golden set                                                                                       |
+| `user-guide`                      | The user guide's text in each language, its word search and its Markdown form                                                                                                            |
+| `ui`                              | The screens the desktop and the web share, and the capability port they reach their host through                                                                                         |
+| `review-state`                    | The host-side projection of a run into the shared screens' review state                                                                                                                  |
 
 The apps are described in [The system at a glance](#the-system-at-a-glance).
 The rules each package follows, such as which ones the desktop never depends
@@ -287,18 +287,18 @@ the [threat model](../security/threat-model.md) and
 
 ## Where to read more
 
-| Page | Read it for |
-| --- | --- |
-| [Hosted service](hosted-service.md) | The run queue, model routes, run limits, the `/v1` API from setup to export, organisations and plans, intake screening |
-| [Storage and tenancy](storage-and-tenancy.md) | Storage ports, local and hosted drivers, tenant isolation, blobs and run history |
-| [Candidate evidence](candidate-evidence.md) | Job briefs, writing policy, the portable CKB, career profiles and retrieval in runs |
-| [Drafting and review](drafting-and-review.md) | The evaluator–optimizer loop, grounding checks, critique, stopping decisions and rendering |
-| [The writing loop](writing-loop.md) | Optional, off by default: one writer over several turns, with checks that refuse a line and never edit it |
-| [Memory model](memory.md) | Every kind of memory a run uses, who writes and reads it, and the rules they follow |
-| [Runtime and trust](runtime-and-trust.md) | The author–critic loop, model profiles, workflow states, provider and export controls |
-| [Outer loop](outer-loop.md) | How production runs are digested daily into quality patterns and proposed fixes |
-| [Writing authenticity watch](writing-authenticity-watch.md) | How new writing and detection research is reviewed for the cover letter help |
-| [Client-server delivery plan](client-server-delivery-plan.md) | How the hosted service is being delivered |
+| Page                                                          | Read it for                                                                                                                         |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| [Hosted service](hosted-service.md)                           | The run queue, model routes, run limits, the `/v1` API from setup to export, organisations and plans, intake screening              |
+| [Storage and tenancy](storage-and-tenancy.md)                 | Storage ports, local and hosted drivers, tenant isolation, blobs and run history                                                    |
+| [Candidate evidence](candidate-evidence.md)                   | Job briefs, writing policy, the portable CKB, career profiles and retrieval in runs                                                 |
+| [Drafting and review](drafting-and-review.md)                 | The evaluator–optimizer loop, grounding checks, critique, stopping decisions and rendering                                          |
+| [The writing loop](writing-loop.md)                           | Optional, off by default: one writer over several turns, with checks that refuse a line and never edit it, and a recruiter's review |
+| [Memory model](memory.md)                                     | Every kind of memory a run uses, who writes and reads it, and the rules they follow                                                 |
+| [Runtime and trust](runtime-and-trust.md)                     | The author–critic loop, model profiles, workflow states, provider and export controls                                               |
+| [Outer loop](outer-loop.md)                                   | How production runs are digested daily into quality patterns and proposed fixes                                                     |
+| [Writing authenticity watch](writing-authenticity-watch.md)   | How new writing and detection research is reviewed for the cover letter help                                                        |
+| [Client-server delivery plan](client-server-delivery-plan.md) | How the hosted service is being delivered                                                                                           |
 
 ## Current limitations
 
