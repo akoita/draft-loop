@@ -1,13 +1,7 @@
-import type { ApiClient } from "@draft-loop/client-core/api-client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { unusedClient } from "./shared.test-support.js";
 import { webHostPanels } from "./web-host-panels.js";
-
-const unusedClient: ApiClient = {
-  call: async () => {
-    throw new Error("not called while rendering");
-  },
-};
 
 describe("the web's host panels", () => {
   it("adds the storage permission and the start dialog's panel in sign-in mode", () => {

@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { buildApi } from "./app.js";
+import { scriptedService } from "./shared.test-support.js";
 
 const ownerToken = "owner-token-for-tests-0123456789abcdef";
 const authorization = `Bearer ${ownerToken}`;
@@ -49,16 +50,6 @@ const record = {
     },
   ],
 };
-
-function scriptedService(methods: Partial<ApplicationService>): ApplicationService {
-  return new Proxy(methods, {
-    get: (target, name) =>
-      (target as Record<string | symbol, unknown>)[name] ??
-      (() => {
-        throw new Error(`unexpected service call: ${String(name)}`);
-      }),
-  }) as ApplicationService;
-}
 
 let app: FastifyInstance;
 

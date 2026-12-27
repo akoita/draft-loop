@@ -14,13 +14,7 @@ import {
   selectCandidateNameEvidence,
 } from "./candidate-name-evidence.js";
 import { createTestKnowledge } from "./embedded-test-support.js";
-
-const provenance = {
-  storeId: "store-a",
-  knowledgeBaseId: "knowledge-a",
-  sourceId: "source-a",
-  versionId: "version-a",
-};
+import { provenance } from "./shared.test-support.js";
 
 function chunk(chunkId: string, ordinal: number, text: string) {
   return {

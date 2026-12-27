@@ -17,13 +17,8 @@ import {
 } from "./canonical-profile-extraction-fallback.js";
 import { planCanonicalProfileExtractionCalls } from "./canonical-profile-extraction-plan.js";
 import { planCanonicalProfileExtractionTextWindows } from "./canonical-profile-extraction-sections.js";
+import { dataPolicy } from "./shared.test-support.js";
 
-const dataPolicy = {
-  allowTransmission: true,
-  allowedCompanies: ["anthropic"],
-  sensitiveData: true,
-  sensitiveDataAcknowledged: true,
-} as const;
 const model: ModelRequest<JsonObject>["model"] = {
   company: "anthropic",
   modelId: "claude-sonnet-5-5",

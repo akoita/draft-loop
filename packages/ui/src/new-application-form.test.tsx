@@ -1,23 +1,13 @@
-import type { ReactNode } from "react";
 import { renderToStaticMarkup as renderPlain } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { ApplicationSummaryView } from "./application-contract.js";
-import { DisplayPreferenceProvider } from "./display-preference.js";
 import {
   type CreateApplication,
   NewApplicationFormView,
   submitNewApplication,
 } from "./new-application-form.js";
 import { emptyNewApplicationDraft, replaceJobDraft } from "./new-application-model.js";
-
-/** The form as Show everything shows it; the simple path's own tests render it plainly. */
-function renderToStaticMarkup(node: ReactNode): string {
-  return renderPlain(
-    <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
-      {node}
-    </DisplayPreferenceProvider>,
-  );
-}
+import { renderToStaticMarkup } from "./shared.test-support.js";
 
 const application: ApplicationSummaryView = {
   id: "app-1",

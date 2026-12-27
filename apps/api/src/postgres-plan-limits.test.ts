@@ -19,11 +19,10 @@ import {
   hostedEntitlementsFor,
   hostedKnowledgeLocation,
 } from "./hosted-application.js";
+import { runtimeRole, runtimeUrl } from "./shared.test-support.js";
 
 /** Set by the CI `Server storage` job and by developers with a local server; skipped otherwise. */
 const connectionString = process.env.DRAFT_LOOP_TEST_POSTGRES_URL;
-
-const runtimeRole = "draft_loop_test_app";
 const issuer = "https://id.example.test/realms/draft-loop";
 const audience = "draft-loop-api";
 const budgetCeiling = { maxRounds: 3, maxCostUsd: 3, maxDurationMs: 1_800_000 };
@@ -32,13 +31,6 @@ const budgetCeiling = { maxRounds: 3, maxCostUsd: 3, maxDurationMs: 1_800_000 };
 const organisations = { "org-small": "small-owner", "org-bare": "bare-owner" } as const;
 type OrganisationId = keyof typeof organisations;
 type Method = "GET" | "POST" | "PUT" | "DELETE";
-
-function runtimeUrl(url: string): string {
-  const parsed = new URL(url);
-  parsed.username = runtimeRole;
-  parsed.password = runtimeRole;
-  return parsed.toString();
-}
 
 describe.runIf(connectionString !== undefined)(
   "seats and candidate records against the plan",

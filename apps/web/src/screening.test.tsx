@@ -1,4 +1,4 @@
-import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
+import { ApiRequestError } from "@draft-loop/client-core/api-client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
@@ -14,12 +14,7 @@ import {
   quarantineRefusal,
   type ScreeningStatus,
 } from "./screening-model.js";
-
-const unusedClient: ApiClient = {
-  call: async () => {
-    throw new Error("not called while rendering");
-  },
-};
+import { unusedClient } from "./shared.test-support.js";
 
 const flagged: ScreeningStatus = {
   kind: "job-source",

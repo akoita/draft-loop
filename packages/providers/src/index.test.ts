@@ -14,26 +14,13 @@ import {
   type OpenAIClient,
   ProviderAdapterError,
 } from "./index.js";
-
-const model: ModelSelection = {
-  company: "anthropic",
-  modelId: "claude-test-exact",
-  role: "author",
-  promptTemplateVersion: "author-v1",
-};
+import { model, schema } from "./shared.test-support.js";
 
 const policy = {
   allowTransmission: true,
   allowedCompanies: ["anthropic", "openai"],
   sensitiveData: false,
   sensitiveDataAcknowledged: false,
-} as const;
-
-const schema = {
-  type: "object",
-  properties: { answer: { type: "string" } },
-  required: ["answer"],
-  additionalProperties: false,
 } as const;
 
 function request(overrides: Partial<ModelRequest> = {}): ModelRequest {

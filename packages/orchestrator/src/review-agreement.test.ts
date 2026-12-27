@@ -11,10 +11,9 @@ import {
   type PointReply,
 } from "./index.js";
 import { reviewAgreement, rubricAfterVerdict } from "./review-agreement.js";
+import { checksum, text } from "./shared.test-support.js";
 
-const checksum = "a".repeat(64);
 const now = "2026-08-12T10:00:00.000Z";
-const text = "TypeScript experience and clear technical communication.";
 
 const contextWith = (priority: "critical" | "medium") =>
   createContextSnapshot({

@@ -18,13 +18,7 @@ import {
 import { candidateKnowledgeChronologyProviderByteLimit } from "./candidate-knowledge-chronology.js";
 import { candidateKnowledgeRuntimeRetrieval } from "./candidate-knowledge-retrieval.js";
 import { createTestKnowledge } from "./embedded-test-support.js";
-
-const provenance = {
-  storeId: "store-a",
-  knowledgeBaseId: "knowledge-a",
-  sourceId: "source-a",
-  versionId: "version-a",
-};
+import { provenance } from "./shared.test-support.js";
 
 function sourceChunk(
   chunkId: string,

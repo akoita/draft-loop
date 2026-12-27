@@ -9,9 +9,9 @@ import {
   createOrchestrationEngine,
   InMemoryRunStore,
 } from "./index.js";
+import { checksum } from "./shared.test-support.js";
 
 const timestamp = "2026-08-12T10:00:00.000Z";
-const checksum = "a".repeat(64);
 const excerpt = "Clear technical communication.";
 const coveringText = "Shipped statically typed web services for years.";
 

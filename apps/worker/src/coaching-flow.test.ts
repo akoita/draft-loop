@@ -46,6 +46,7 @@ import {
 } from "./hosted-test-support.js";
 import { readModelGatewayConfig, workerProviderOptions } from "./model-routes.js";
 import { createRunJobHandler, type RunJobOutcome } from "./run-job-handler.js";
+import { gatewayEnv } from "./shared.test-support.js";
 import { tenantRunConsent, tenantServices } from "./tenant-services.js";
 
 /** Set by the CI `Server storage` job and by developers with a local server; skipped otherwise. */
@@ -56,12 +57,6 @@ const issuer = "https://id.example.test/realms/draft-loop";
 const audience = "draft-loop-api";
 const budgetCeiling = { maxRounds: 5, maxCostUsd: 3, maxDurationMs: 1_800_000 };
 const organisationId = "org-cedar";
-const gatewayEnv = {
-  DRAFT_LOOP_VERTEX_PROJECT_ID: "synthetic-project",
-  DRAFT_LOOP_VERTEX_LOCATION: "eu",
-  DRAFT_LOOP_VERTEX_PRICE_FACTOR: "1.1",
-  DRAFT_LOOP_OPENAI_KEY_SECRET: "projects/synthetic/secrets/openai-key/versions/1",
-};
 
 /** A fictional coaching firm: its owner and two coaches the owner invites. */
 const people = {

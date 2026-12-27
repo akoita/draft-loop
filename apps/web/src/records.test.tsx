@@ -1,14 +1,9 @@
-import type { ApiClient, ApiSchemas } from "@draft-loop/client-core/api-client";
+import type { ApiSchemas } from "@draft-loop/client-core/api-client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { JobSearchDeleted, MemberList, MembersPanel, RecordPicker, Records } from "./records.js";
 import { createRecordMemory } from "./records-model.js";
-
-const unusedClient: ApiClient = {
-  call: async () => {
-    throw new Error("not called while rendering");
-  },
-};
+import { unusedClient } from "./shared.test-support.js";
 
 const assigned: ApiSchemas["RecordMember"][] = [
   {

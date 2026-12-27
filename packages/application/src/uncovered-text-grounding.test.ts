@@ -3,21 +3,8 @@ import { type AuthorArtifactProposal, authorArtifactProposalSchema } from "@draf
 import { describe, expect, it } from "vitest";
 
 import { completeCvProposalIssues } from "./complete-cv.js";
+import { chunk } from "./shared.test-support.js";
 import { hasUnsupportedDateRange } from "./uncovered-text-grounding.js";
-
-function chunk(id: string, text: string, rank = 0): ScoredEvidenceChunk {
-  return {
-    id,
-    workspaceId: "workspace-1",
-    sourceId: "source-1",
-    ordinal: rank,
-    lineStart: rank + 1,
-    lineEnd: rank + 1,
-    checksum: "a".repeat(64),
-    text,
-    rank,
-  };
-}
 
 const cited = chunk("cited", "Reduced processing time by 25 percent at Northwind Freight in 2021.");
 const claim = "Reduced processing time by 25 percent";

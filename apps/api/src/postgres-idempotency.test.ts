@@ -11,18 +11,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { IdempotencyInProgressError } from "./idempotency.js";
 import { describeIdempotencyStoreContract } from "./idempotency-contract.js";
 import { createPostgresIdempotencyStore } from "./postgres-idempotency.js";
+import { runtimeRole, runtimeUrl } from "./shared.test-support.js";
 
 /** Set by the CI `Server storage` job and by developers with a local server; skipped otherwise. */
 const connectionString = process.env.DRAFT_LOOP_TEST_POSTGRES_URL;
-
-const runtimeRole = "draft_loop_test_app";
-
-function runtimeUrl(url: string): string {
-  const parsed = new URL(url);
-  parsed.username = runtimeRole;
-  parsed.password = runtimeRole;
-  return parsed.toString();
-}
 
 describe.runIf(connectionString !== undefined)("Postgres idempotency store", () => {
   const url = connectionString ?? "";

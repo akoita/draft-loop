@@ -1,14 +1,8 @@
-import type { ApiClient } from "@draft-loop/client-core/api-client";
 import { workspaceSetupPresets } from "@draft-loop/ui/workspace-setup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { unusedClient } from "./shared.test-support.js";
 import { WorkspaceStep, WorkspaceStepView, type WorkspaceStepViewProps } from "./workspace.js";
-
-const unusedClient: ApiClient = {
-  call: async () => {
-    throw new Error("not called while rendering");
-  },
-};
 
 const view = (overrides: Partial<WorkspaceStepViewProps>) =>
   renderToStaticMarkup(

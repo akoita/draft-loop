@@ -7,18 +7,9 @@ import {
   type ApplicationSetupSummaryViewProps,
   WorkspaceSettingsLinks,
 } from "./application-setup-summary.js";
-import { DisplayPreferenceProvider } from "./display-preference.js";
 import { createFixtureReviewState } from "./model.js";
 import { ReviewWorkspace } from "./review.js";
-
-/** The screen as Show everything shows it; the simple path's own tests render it plainly. */
-function renderToStaticMarkup(node: ReactNode): string {
-  return renderPlain(
-    <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
-      {node}
-    </DisplayPreferenceProvider>,
-  );
-}
+import { renderToStaticMarkup } from "./shared.test-support.js";
 
 const fixture = createFixtureReviewState();
 

@@ -1,60 +1,15 @@
-import { createContextSnapshot, createWorkspace } from "@draft-loop/domain";
+import { createWorkspace } from "@draft-loop/domain";
 import type { DraftArtifact } from "@draft-loop/schemas";
 import { describe, expect, it } from "vitest";
 
 import {
-  type AgentExecution,
   type Critique,
   type CritiqueFinding,
   createOrchestrationEngine,
   InMemoryRunStore,
 } from "./index.js";
 import { blockingOmissions, withCarriedOmissionBlocking } from "./omission-carry.js";
-
-const checksum = "a".repeat(64);
-const text = "TypeScript experience and clear technical communication.";
-
-const context = createContextSnapshot({
-  id: "context-1",
-  workspaceId: "workspace-1",
-  createdAt: "2026-08-12T09:00:00.000Z",
-  jobDescription: "Build reliable local-first software.",
-  requirements: [
-    { id: "requirement-1", text: "TypeScript experience", priority: "critical" },
-    { id: "requirement-2", text: "Clear technical communication", priority: "high" },
-  ],
-  candidateInstructions: "Use concise, evidence-backed language.",
-  language: "en",
-  outputConstraints: { format: "markdown", maxWords: 800, requiredSections: ["Summary"] },
-  truthfulnessPolicy: "Do not add unsupported claims.",
-  readinessRubric: {
-    relevance: 0.8,
-    evidence: 0.8,
-    accuracy: 0.8,
-    differentiation: 0.8,
-    clarity: 0.8,
-    format: 0.8,
-    credibility: 0.8,
-  },
-  evidenceManifest: [
-    { id: "source-1", path: "/local/candidate/resume.md", mediaType: "text/markdown", checksum },
-  ],
-  modelConfiguration: {
-    author: {
-      company: "anthropic",
-      modelId: "author-test",
-      role: "author",
-      promptTemplateVersion: "author-v1",
-    },
-    critic: {
-      company: "openai",
-      modelId: "critic-test",
-      role: "critic",
-      promptTemplateVersion: "critic-v1",
-    },
-    requireProviderDiversity: true,
-  },
-});
+import { checksum, context, execution, text } from "./shared.test-support.js";
 
 function artifact(createdAt: string, version = 1): DraftArtifact {
   return {
@@ -87,21 +42,6 @@ function artifact(createdAt: string, version = 1): DraftArtifact {
       },
     ],
     decisions: [],
-  };
-}
-
-function execution<T>(output: T, provider: string, modelId: string): AgentExecution<T> {
-  return {
-    output,
-    provider,
-    modelId,
-    providerRequestId: `${provider}-request-1`,
-    outputChecksum: checksum,
-    inputTokens: 10,
-    outputTokens: 20,
-    totalTokens: 30,
-    estimatedUsd: 0.01,
-    completedAt: new Date().toISOString(),
   };
 }
 

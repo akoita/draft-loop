@@ -19,10 +19,9 @@ import {
   roundBefore,
   roundsUsed,
 } from "./kept-version.js";
+import { checksum, text } from "./shared.test-support.js";
 
-const checksum = "a".repeat(64);
 const now = "2026-08-12T10:00:00.000Z";
-const text = "TypeScript experience and clear technical communication.";
 
 const context = createContextSnapshot({
   id: "context-1",

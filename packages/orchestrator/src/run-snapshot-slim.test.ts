@@ -1,12 +1,8 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-
 import type { DraftArtifact } from "@draft-loop/schemas";
 import type { JsonValue } from "@draft-loop/storage";
 import type { PostgresTenantStorage } from "@draft-loop/storage-postgres";
 import { openEmbeddedTenancy } from "@draft-loop/storage-postgres/embedded";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   artifactStorageKey,
@@ -16,11 +12,11 @@ import {
   RunSnapshotReferenceError,
   resolveSnapshotPayload,
 } from "./index.js";
+import { checksum } from "./shared.test-support.js";
 
 const workspaceId = "workspace-1";
 const runId = "run-1";
 const at = "2026-10-15T10:00:00.000Z";
-const checksum = "a".repeat(64);
 
 function artifact(version: number, claims = 120): DraftArtifact {
   return {

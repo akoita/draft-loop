@@ -20,12 +20,11 @@ import {
   hostedEntitlementsFor,
   hostedKnowledgeLocation,
 } from "./hosted-application.js";
+import { runtimeRole, runtimeUrl } from "./shared.test-support.js";
 import { assignInternalPlan } from "./test-plan.js";
 
 /** Set by the CI `Server storage` job and by developers with a local server; skipped otherwise. */
 const connectionString = process.env.DRAFT_LOOP_TEST_POSTGRES_URL;
-
-const runtimeRole = "draft_loop_test_app";
 const ownerToken = "owner-token-for-tests-0123456789abcdef";
 const issuer = "https://id.example.test/realms/draft-loop";
 const audience = "draft-loop-api";
@@ -52,13 +51,6 @@ const tenantWideTables = new Set([
   "organisation_members",
   "candidate_knowledge_stores",
 ]);
-
-function runtimeUrl(url: string): string {
-  const parsed = new URL(url);
-  parsed.username = runtimeRole;
-  parsed.password = runtimeRole;
-  return parsed.toString();
-}
 
 /** Objects by key, as a bucket keeps them, with erasure's unconditional removal. */
 function memoryBucket() {

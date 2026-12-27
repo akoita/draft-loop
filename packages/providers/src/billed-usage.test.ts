@@ -1,4 +1,3 @@
-import type { ModelSelection } from "@draft-loop/domain";
 import { describe, expect, it } from "vitest";
 
 import { addBilledUsage } from "./billed-usage.js";
@@ -11,22 +10,9 @@ import {
   ProviderAdapterError,
   withBilledUsage,
 } from "./index.js";
-
-const model: ModelSelection = {
-  company: "anthropic",
-  modelId: "claude-test-exact",
-  role: "author",
-  promptTemplateVersion: "author-v1",
-};
+import { model, schema } from "./shared.test-support.js";
 
 const pricing = { inputUsdPerMillionTokens: 1, outputUsdPerMillionTokens: 2 };
-
-const schema = {
-  type: "object",
-  properties: { answer: { type: "string" } },
-  required: ["answer"],
-  additionalProperties: false,
-} as const;
 
 function request(overrides: Partial<ModelRequest> = {}): ModelRequest {
   return {

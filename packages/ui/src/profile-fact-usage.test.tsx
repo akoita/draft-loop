@@ -8,14 +8,8 @@ import type {
 import { DisplayPreferenceProvider } from "./display-preference.js";
 import { ProfileDetails } from "./profile.js";
 import type { ProfileFactUsageControls } from "./profile-fact-usage.js";
+import { provenance } from "./shared.test-support.js";
 
-const provenance = {
-  storeId: "store-1",
-  knowledgeBaseId: "ckb-1",
-  sourceId: "source-1",
-  versionId: "version-1",
-  kind: "candidate-provided" as const,
-};
 const role: CanonicalCandidateProfileFactResult = {
   id: "fact-role",
   category: "role",

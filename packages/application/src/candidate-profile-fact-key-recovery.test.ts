@@ -16,6 +16,7 @@ import {
   type CanonicalProfileExtractionExecutor,
   executeCanonicalProfileExtractionWithFallback,
 } from "./canonical-profile-extraction-fallback.js";
+import { dataPolicy } from "./shared.test-support.js";
 
 function fact(key: string, value = "TypeScript", quote = value, subjectKey = "project-a") {
   return {
@@ -57,13 +58,6 @@ function expectValidationFailure(input: unknown, code: string): void {
   expect(caught).toBeInstanceOf(CandidateProfileProposalValidationError);
   expect(caught).toMatchObject({ diagnosticCounts: expect.arrayContaining([{ code, count: 1 }]) });
 }
-
-const dataPolicy = {
-  allowTransmission: true,
-  allowedCompanies: ["anthropic"],
-  sensitiveData: true,
-  sensitiveDataAcknowledged: true,
-} as const;
 const controls = {
   model: {
     company: "anthropic",
