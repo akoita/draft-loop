@@ -403,9 +403,6 @@ importers:
       '@draft-loop/schemas':
         specifier: workspace:*
         version: link:../schemas
-      '@draft-loop/security':
-        specifier: workspace:*
-        version: link:../security
       '@draft-loop/storage':
         specifier: workspace:*
         version: link:../storage
@@ -425,9 +422,6 @@ importers:
 
   packages/artifacts:
     dependencies:
-      '@draft-loop/evidence':
-        specifier: workspace:*
-        version: link:../evidence
       '@draft-loop/schemas':
         specifier: workspace:*
         version: link:../schemas
@@ -479,15 +473,6 @@ importers:
       '@draft-loop/storage-postgres':
         specifier: workspace:*
         version: link:../storage-postgres
-
-  packages/evidence:
-    dependencies:
-      '@draft-loop/domain':
-        specifier: workspace:*
-        version: link:../domain
-      '@draft-loop/ingestion':
-        specifier: workspace:*
-        version: link:../ingestion
 
   packages/ingestion:
     dependencies:
@@ -643,8 +628,6 @@ importers:
       zod:
         specifier: 4.6.7
         version: 4.6.7
-
-  packages/security: {}
 
   packages/storage:
     dependencies:

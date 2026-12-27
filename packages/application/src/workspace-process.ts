@@ -1,5 +1,5 @@
-import { redactText } from "@draft-loop/security";
 import { CliUserError } from "./cli-user-error.js";
+import { redactText } from "./redaction.js";
 
 export function safeErrorMessage(error: unknown): string {
   if (error instanceof CliUserError) return error.message;

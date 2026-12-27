@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { redactText } from "./index.js";
+import { redactText } from "./redaction.js";
 
 describe("privacy guardrails", () => {
   it("redacts credential-shaped text without returning the original secret", () => {

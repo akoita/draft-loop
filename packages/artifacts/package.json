@@ -15,7 +15,6 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@draft-loop/evidence": "workspace:*",
     "@draft-loop/schemas": "workspace:*"
   }
 }

@@ -50,7 +50,7 @@ endpoint, scope, budgets and requested retention are visible in the run
 context. An ephemeral preference is a user choice, not proof of a provider's
 retention behaviour.
 
-The default retention object exported by `@draft-loop/security` is:
+By default, retention is:
 
 ```text
 local source: until deleted
@@ -201,7 +201,7 @@ outside Redakloop, such as downloads, stay with the person who made them.
 
 ## Redaction and logging
 
-`packages/security/src/index.ts` redacts credential-shaped values with
+`packages/application/src/redaction.ts` redacts credential-shaped values with
 deterministic rules: private keys, bearer tokens, provider key prefixes and
 credential assignments. Confidential employer terms are not reliably
 detectable, so users or deployments must supply explicit rules for them.
