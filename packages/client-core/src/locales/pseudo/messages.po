@@ -6103,10 +6103,6 @@ msgstr ""
 msgid "Keep it"
 msgstr ""
 
-#: apps/web/src/certifications.tsx
-msgid "Keep it in new CVs"
-msgstr ""
-
 #: apps/web/src/landing.tsx
 msgid "Keep my email address to invite me to the Redakloop beta. It is deleted once I am invited, or after six months."
 msgstr ""
@@ -7086,11 +7082,7 @@ msgid "New applications, imports and archiving are available again once the curr
 msgstr ""
 
 #: apps/web/src/certifications.tsx
-msgid "New CVs leave it out, because it has expired."
-msgstr ""
-
-#: apps/web/src/certifications.tsx
-msgid "New CVs may name it and say when it expired."
+msgid "New CVs still mention it, and say that it has expired."
 msgstr ""
 
 #: packages/ui/src/home-folders.tsx

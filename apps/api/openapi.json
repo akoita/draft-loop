@@ -6232,10 +6232,6 @@
                   "type": "boolean",
                   "description": "Whether the profile gives another year than the file. Nothing was changed then."
                 },
-                "keepExpired": {
-                  "type": "boolean",
-                  "description": "Whether new CVs may still name it after it expired, with its dates."
-                },
                 "inProfile": {
                   "type": "boolean",
                   "description": "Whether the career profile holds it now."
@@ -6253,7 +6249,6 @@
                 "importedAt",
                 "held",
                 "disagrees",
-                "keepExpired",
                 "inProfile",
                 "expired"
               ],
@@ -6337,10 +6332,6 @@
                   "type": "boolean",
                   "description": "Whether the profile gives another year than the file. Nothing was changed then."
                 },
-                "keepExpired": {
-                  "type": "boolean",
-                  "description": "Whether new CVs may still name it after it expired, with its dates."
-                },
                 "inProfile": {
                   "type": "boolean",
                   "description": "Whether the career profile holds it now."
@@ -6358,7 +6349,6 @@
                 "importedAt",
                 "held",
                 "disagrees",
-                "keepExpired",
                 "inProfile",
                 "expired"
               ],
@@ -22807,10 +22797,6 @@
                   "type": "boolean",
                   "description": "Whether the profile gives another year than the file. Nothing was changed then."
                 },
-                "keepExpired": {
-                  "type": "boolean",
-                  "description": "Whether new CVs may still name it after it expired, with its dates."
-                },
                 "inProfile": {
                   "type": "boolean",
                   "description": "Whether the career profile holds it now."
@@ -22828,7 +22814,6 @@
                 "importedAt",
                 "held",
                 "disagrees",
-                "keepExpired",
                 "inProfile",
                 "expired"
               ],
@@ -22913,10 +22898,6 @@
                   "type": "boolean",
                   "description": "Whether the profile gives another year than the file. Nothing was changed then."
                 },
-                "keepExpired": {
-                  "type": "boolean",
-                  "description": "Whether new CVs may still name it after it expired, with its dates."
-                },
                 "inProfile": {
                   "type": "boolean",
                   "description": "Whether the career profile holds it now."
@@ -22934,7 +22915,6 @@
                 "importedAt",
                 "held",
                 "disagrees",
-                "keepExpired",
                 "inProfile",
                 "expired"
               ],
@@ -35304,49 +35284,28 @@
         }
       },
       "put": {
-        "summary": "Take an imported certification out of the profile, or keep an expired one in CVs",
-        "description": "included changes the career profile as one new version. Taking one out removes only what the import added, and importing it again does not put it back. keepExpired lets new CVs name a certification after it expired, with its dates; without it they leave it out. Answers with the whole list. Only people may call it.",
+        "summary": "Take an imported certification out of the profile, or put it back",
+        "description": "Changes the career profile as one new version. Taking one out removes only what the import added, and importing it again does not put it back. Answers with the whole list. Only people may call it.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "pattern": "^certification-[0-9a-f]{16}$"
-                      },
-                      "included": {
-                        "type": "boolean"
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "included"
-                    ],
-                    "additionalProperties": false
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^certification-[0-9a-f]{16}$"
                   },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "pattern": "^certification-[0-9a-f]{16}$"
-                      },
-                      "keepExpired": {
-                        "type": "boolean"
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "keepExpired"
-                    ],
-                    "additionalProperties": false
+                  "included": {
+                    "type": "boolean"
                   }
-                ]
+                },
+                "required": [
+                  "id",
+                  "included"
+                ],
+                "additionalProperties": false
               }
             }
           }

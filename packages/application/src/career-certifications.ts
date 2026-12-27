@@ -103,8 +103,6 @@ export interface CareerCertificationsService {
   readonly importFile: (root: string, bytes: Uint8Array) => Promise<CertificationImportSummary>;
   /** Takes one certification out of the profile, or puts it back. */
   readonly include: (root: string, id: string, included: boolean) => Promise<void>;
-  /** Keeps a certification in new CVs after it expired, with its dates, or leaves it out again. */
-  readonly keepExpired: (root: string, id: string, keep: boolean) => Promise<void>;
 }
 
 export interface CareerCertificationsDependencies {
@@ -526,15 +524,6 @@ export function createCareerCertifications(
         unchanged: read.certifications.length - added - completed,
         skipped: read.skipped,
       };
-    },
-    keepExpired: async (root, id, keep) => {
-      const { certifications, held } = await one(root, id);
-      const { keepExpired: _, ...rest } = held;
-      const next = keep ? { ...rest, keepExpired: true } : rest;
-      await write(
-        root,
-        certifications.map((entry) => (entry === held ? next : entry)),
-      );
     },
     include: async (root, id, included) => {
       const { certifications, held } = await one(root, id);

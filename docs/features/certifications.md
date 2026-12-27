@@ -9,8 +9,8 @@ certification to the career profile, with its dates and source. This page is for
 an operator switching the feature on and for a developer changing it.
 
 **Status.** Importing, taking out and the expiry mark work on the Career
-evidence page, in English and French. A CV leaves expired
-ones out. The feature is off unless the API sets
+evidence page, in English and French. A CV mentions expired
+ones with their dates. The feature is off unless the API sets
 `DRAFT_LOOP_CERTIFICATIONS=on`.
 
 ## How it works
@@ -62,16 +62,19 @@ two certifications.
 A certification has expired when the last day its date can mean has passed: a
 month counts until its end. A file without an end date never expires.
 
-Every draft and revision of a CV is compared with the expired ones, by code:
+A CV still mentions an expired certification, because earning it is an
+accomplishment, and says that it has expired. Its value today is the employer's
+to judge. Code compares every draft and revision with the expired ones:
 
-| Where the CV names it | What happens |
+| In the draft | What happens |
 | --- | --- |
-| On its own line or list entry | It is left out, and a finding says so |
-| In a comma list with others | It stays, followed by "(expired May 2022)" |
-| In a sentence, such as the summary | A warning names the line; nothing is rewritten |
-| Alone in a section the application requires | It stays, with the same note |
+| Named in a list, without its end date | "(issued May 2019, expired May 2022)" follows the name |
+| "valid until May 2022" | Becomes "expired May 2022" |
+| Named in a sentence, such as the summary, without saying so | A warning names the line; nothing is rewritten |
+| Not mentioned | A warning asks for it |
 
-- **Keeping one:** "Keep it in new CVs" leaves it in, always with its end date.
+- **Not asked for:** a course, one the person took out, and one whose fact is
+  not marked for CVs.
 - **Another year in the profile:** the check leaves that certification alone.
 - **Not covered:** a certification that no imported file gave an end date.
 
@@ -92,7 +95,7 @@ The API routes are at `/v1/workspaces/{id}/career-certifications`.
 | Web | Career evidence, "Certifications" | Takes one or more files, says what each import did, and lists the certifications with a switch to take each one out |
 | API | `GET` | Lists the imported certifications and whether each has expired |
 | API | `POST` | Imports one file, sent as the request body |
-| API | `PUT` | Takes one out of the profile or puts it back, or keeps an expired one in CVs |
+| API | `PUT` | Takes one out of the profile, or puts it back |
 
 Agent tokens cannot call these routes. In sign-in mode an import needs the
 record's material storage consent.

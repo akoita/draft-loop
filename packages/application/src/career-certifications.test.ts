@@ -141,12 +141,6 @@ describe("career certifications (#4229)", () => {
     expect(await only()).toMatchObject({ expired: false });
     state.today = "2027-08-01";
     expect(await only()).toMatchObject({ expired: true });
-    const { id = "" } = (await only()) ?? {};
-    await service.keepExpired(root, id, true);
-    expect(await only()).toMatchObject({ keepExpired: true });
-    await service.keepExpired(root, id, false);
-    expect((await only())?.keepExpired).toBeUndefined();
-    await expect(service.keepExpired(root, "none", true)).rejects.toThrow("No such");
     await service.importFile(root, csv(engineer.replace("Jul 2025,Jul 2027", "Aug 2027,Aug 2029")));
     expect(values()).toEqual([
       "Sailor",

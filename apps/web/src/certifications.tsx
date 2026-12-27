@@ -1,4 +1,4 @@
-import type { ApiClient, ApiInput } from "@draft-loop/client-core/api-client";
+import type { ApiClient } from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
@@ -27,19 +27,16 @@ export interface CertificationsPanelProps {
   readonly problems: readonly string[];
   readonly onImport: (files: readonly File[]) => void;
   readonly onInclude: (id: string, included: boolean) => void;
-  readonly onKeepExpired: (id: string, keep: boolean) => void;
 }
 
 function CertificationRow({
   entry,
   busy,
   onInclude,
-  onKeepExpired,
 }: {
   readonly entry: CareerCertification;
   readonly busy: boolean;
   readonly onInclude: CertificationsPanelProps["onInclude"];
-  readonly onKeepExpired: CertificationsPanelProps["onKeepExpired"];
 }) {
   const id = useId();
   const standing = certificationStanding(entry);
@@ -60,6 +57,9 @@ function CertificationRow({
           <div id={`${id}-about`}>
             {details === "" ? null : <p className="muted">{details}</p>}
             {standing === undefined ? null : <p>{standing}</p>}
+            {entry.expired ? (
+              <p>{t`New CVs still mention it, and say that it has expired.`}</p>
+            ) : null}
           </div>
         </div>
         {/* Nothing was added for a listed one, so there is nothing to take out. */}
@@ -73,25 +73,6 @@ function CertificationRow({
           />
         )}
       </div>
-      {entry.expired ? (
-        <div className="repository-row-head">
-          <div>
-            <span id={`${id}-keep`}>{t`Keep it in new CVs`}</span>
-            <p id={`${id}-keep-effect`} className="muted">
-              {entry.keepExpired
-                ? t`New CVs may name it and say when it expired.`
-                : t`New CVs leave it out, because it has expired.`}
-            </p>
-          </div>
-          <SettingSwitch
-            labelledBy={`${id}-keep ${id}-name`}
-            describedBy={`${id}-keep-effect`}
-            on={entry.keepExpired}
-            disabled={busy}
-            onChange={(keep) => onKeepExpired(entry.id, keep)}
-          />
-        </div>
-      ) : null}
     </li>
   );
 }
@@ -104,7 +85,6 @@ export function CertificationsPanel({
   problems,
   onImport,
   onInclude,
-  onKeepExpired,
 }: CertificationsPanelProps) {
   const id = useId();
   const { certifications } = view;
@@ -154,13 +134,7 @@ export function CertificationsPanel({
       {certifications.length === 0 ? null : (
         <ul className="repository-list">
           {certifications.map((entry) => (
-            <CertificationRow
-              key={entry.id}
-              entry={entry}
-              busy={busy}
-              onInclude={onInclude}
-              onKeepExpired={onKeepExpired}
-            />
+            <CertificationRow key={entry.id} entry={entry} busy={busy} onInclude={onInclude} />
           ))}
         </ul>
       )}
@@ -246,10 +220,10 @@ export function CertificationsSection({ client, revision, onChanged }: Certifica
       setProblems(refused);
     });
 
-  const change = (body: ApiInput<`PUT ${typeof route}`>["body"]) =>
+  const include = (id: string, included: boolean) =>
     act(async () => {
       try {
-        take(await client.call(`PUT ${route}`, { path: { workspaceId }, body }));
+        take(await client.call(`PUT ${route}`, { path: { workspaceId }, body: { id, included } }));
       } catch (error) {
         setProblems([certificationsProblem(error)]);
       }
@@ -270,8 +244,7 @@ export function CertificationsSection({ client, revision, onChanged }: Certifica
       result={result}
       problems={problems}
       onImport={(files) => void importFiles(files)}
-      onInclude={(id, included) => void change({ id, included })}
-      onKeepExpired={(id, keepExpired) => void change({ id, keepExpired })}
+      onInclude={(id, included) => void include(id, included)}
     />
   );
 }

@@ -28,7 +28,6 @@ const certification = (extra: Partial<CareerCertification> = {}): CareerCertific
   disagrees: false,
   inProfile: true,
   expired: false,
-  keepExpired: false,
   ...extra,
 });
 const render = (
@@ -42,7 +41,6 @@ const render = (
       problems={[]}
       onImport={() => undefined}
       onInclude={() => undefined}
-      onKeepExpired={() => undefined}
       {...extra}
     />,
   );
@@ -72,11 +70,8 @@ describe("the certifications part of the Career evidence page", () => {
     expect(html).toContain("Course");
     expect(html).toContain("Expired");
     expect(html).toContain("expired 2024");
-    expect(html).toContain("New CVs leave it out");
-    expect(render([certification({ expired: true, keepExpired: true })])).toContain(
-      "say when it expired",
-    );
-    expect(render([certification()])).not.toContain("Keep it in new CVs");
+    expect(html).toContain("New CVs still mention it");
+    expect(render([certification()])).not.toContain("New CVs still mention it");
     expect(certificationDetails(certification({ expiresOn: undefined as never }))).toBe(
       "Example Cloud · issued Jul 2025",
     );
