@@ -22,6 +22,20 @@ export type ProfileRuntimeControls =
       };
     };
 
+/** The least effort one call of a run may ask for. */
+export type CallEffort = Extract<ModelProfileEffort, "low" | "medium" | "high">;
+
+const effortOrder: readonly ModelProfileEffort[] = ["low", "medium", "high"];
+
+/** The profile's effort, raised to what the call needs; a level above those three stays. */
+function atLeast(effort: ModelProfileEffort, minimum: CallEffort | undefined): ModelProfileEffort {
+  if (minimum === undefined) return effort;
+  const own = effortOrder.indexOf(effort);
+  const belowMinimum =
+    effort === "provider-default" || (own !== -1 && own < effortOrder.indexOf(minimum));
+  return belowMinimum ? minimum : effort;
+}
+
 type InvalidRequestFactory = () => Error;
 
 /**
@@ -57,6 +71,7 @@ export function resolveProfileRuntimeControls(
   requestedSelection: ModelSelection,
   requestedMaxOutputTokens: number | undefined,
   invalidRequest: InvalidRequestFactory,
+  minimumEffort?: CallEffort,
 ): ProfileRuntimeControls | undefined {
   const configuredHasProfile = configuredSelection.profile !== undefined;
   const requestHasProfile = requestedSelection.profile !== undefined;
@@ -80,15 +95,24 @@ export function resolveProfileRuntimeControls(
 
   const profile = requested.data.profile;
   if (profile === undefined) return fail();
+  // A call that asks for more thought than the profile gives also names the room it needs.
+  const raised = minimumEffort !== undefined && requestedMaxOutputTokens !== undefined;
   if (
     requestedMaxOutputTokens !== undefined &&
-    requestedMaxOutputTokens !== profile.runtime.maxOutputTokens
+    (raised
+      ? requestedMaxOutputTokens > profile.knownLimits.maxOutputTokens
+      : requestedMaxOutputTokens !== profile.runtime.maxOutputTokens)
   ) {
     return fail();
   }
+  const maxOutputTokens = Math.max(
+    profile.runtime.maxOutputTokens,
+    raised ? requestedMaxOutputTokens : 0,
+  );
+  const profileEffort = atLeast(profile.runtime.effort, minimumEffort);
 
   if (provider === "anthropic") {
-    let effort = profile.runtime.effort;
+    let effort = profileEffort;
     let thinking: AnthropicProfileThinking | undefined;
 
     if (profile.runtime.thinking.mode === "disabled") {
@@ -103,7 +127,7 @@ export function resolveProfileRuntimeControls(
 
     return {
       provider: "anthropic",
-      maxOutputTokens: profile.runtime.maxOutputTokens,
+      maxOutputTokens,
       ...(effort === "provider-default" ? {} : { effort }),
       ...(thinking === undefined ? {} : { thinking }),
     };
@@ -111,10 +135,10 @@ export function resolveProfileRuntimeControls(
 
   if (provider === "openai") {
     if (profile.runtime.thinking.mode !== "provider-default") return fail();
-    const effort = profile.runtime.effort;
+    const effort = profileEffort;
     return {
       provider: "openai",
-      maxOutputTokens: profile.runtime.maxOutputTokens,
+      maxOutputTokens,
       ...(effort === "provider-default" ? {} : { reasoning: { effort } }),
     };
   }

@@ -22,7 +22,8 @@ import { billedUsageOf, responseExecution, withEarlierBill } from "../response-e
 import { reportCallEvidence } from "../run-call-evidence.js";
 import { criticOutputBudget } from "../run-model-profiles.js";
 import { type DraftEvidence, draftEvidence } from "./draft-artifact.js";
-import { draftNotes, missingContactNote, removedLinesNote } from "./draft-notes.js";
+import { draftNotes, missingContactNote, printSizeNote, removedLinesNote } from "./draft-notes.js";
+import { readAsStranger } from "./first-reading.js";
 import type { LineReason } from "./line-check.js";
 import { type CvDraft, readWriterEdits, shownSections } from "./line-format.js";
 import {
@@ -32,6 +33,7 @@ import {
   lineReaderPrompt,
   readLineReading,
 } from "./line-reader.js";
+import { printedPages } from "./printed-pages.js";
 import { recruiterReviewCall, reviewedLines } from "./recruiter-review-agent.js";
 import {
   writerOutputName,
@@ -54,6 +56,9 @@ export const missingContactCode = "contact-details-missing";
 
 /** The part of a round's budget the loop may spend, so the review after it still fits. */
 const loopBudgetShare = 0.75;
+
+/** How often the writer hears that the print is small: past that, a turn costs more than it wins. */
+const maximumPrintSizeTellings = 2;
 
 /** The output budget of a writer without a model profile. */
 const defaultWriterOutputTokens = 32_000;
@@ -232,6 +237,18 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
         ...line,
         id: names.get(line.blockId) ?? line.id,
       }));
+      const pages = printedPages(artifact, context.writingPolicy?.preferences?.pageTarget);
+      const firstReading = await readAsStranger({
+        context,
+        promptContext: deps.promptContext,
+        pages,
+        dataPolicy: deps.dataPolicy(readerModel.company),
+        signal,
+        send,
+        failed: (error) => {
+          billed = addBilledUsage(billed, billedUsageOf(error));
+        },
+      });
       const { call, findingsOf } = recruiterReviewCall({
         context,
         promptContext: deps.promptContext,
@@ -240,6 +257,8 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
         artifact,
         lines,
         retrievedEvidence,
+        pages,
+        firstReading,
         preferredEvidence: preferred,
         candidateDirection: request.candidateDirection,
         signal,
@@ -251,13 +270,22 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
 
     // A revision hears once about the lines it took out: a second telling would only cost a turn.
     let removalsTold = false;
+    let printSizeTellings = maximumPrintSizeTellings;
     const review = (draft: CvDraft): readonly string[] => {
       if (shownSections(draft).length === 0) return ["The CV has no line yet."];
       const { artifact, names } = evidence.build(draft);
       const removed = removalsTold ? undefined : removedLinesNote(evidence.draft, draft);
       if (removed !== undefined) removalsTold = true;
+      const notes = draftNotes({ artifact, context, frame, nameOf: (id) => names.get(id) });
+      // A CV past its pages is told so above; its size matters once it fits.
+      const small =
+        printSizeTellings === 0
+          ? undefined
+          : printSizeNote(artifact, context.writingPolicy?.preferences?.pageTarget);
+      if (small !== undefined) printSizeTellings -= 1;
       return [
-        ...draftNotes({ artifact, context, frame, nameOf: (id) => names.get(id) }),
+        ...notes,
+        ...(small === undefined ? [] : [small]),
         ...(removed === undefined ? [] : [removed]),
       ];
     };

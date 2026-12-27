@@ -30,8 +30,9 @@ Add a [writing loop](../architecture/writing-loop.md) behind
 3. Code settles only figures, dates and addresses. A reader from the critic's
    company settles meaning.
 4. A line still refused at the end is left out and shown to the person.
-5. One review reads the printed CV as a recruiter and gives at most five points,
-   in place of the critique and its omission checks.
+5. A first reading sees only the job and the printed CV. One review then reads the
+   CV as a recruiter, with all the evidence, and gives at most eight points, in
+   place of the critique and its omission checks.
 
 The author–critic loop of ADR 0003 stays around it.
 

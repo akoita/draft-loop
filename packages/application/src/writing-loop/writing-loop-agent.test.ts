@@ -5,8 +5,9 @@ import type { DraftArtifact } from "@draft-loop/schemas";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createProviderApplicationPlanner } from "../application-plan-agent.js";
+import { measurePageFit } from "../author-page-fit.js";
 import { createRecordedAuthorAgent } from "../run-author-input.js";
-import { draftNotes } from "./draft-notes.js";
+import { draftNotes, printSizeNote } from "./draft-notes.js";
 import { writingLoopEnabled, writingLoopSetting } from "./setting.js";
 
 // An invented career.
@@ -52,11 +53,23 @@ const line = (id: string, text: string, sources: readonly string[]) => ({
 });
 const edits = (lines: readonly JsonObject[], sections: readonly JsonObject[] = [section]) =>
   ({ sections: [...sections], lines: [...lines], remove: [] }) as JsonObject;
+const firstReading: JsonObject = {
+  remembered: ["Moved a billing system."],
+  targets: "Backend work.",
+  unproven: ["Kotlin"],
+  hardToRead: [],
+  wouldCall: "maybe",
+  why: "One strong line.",
+};
 /** The critic's model with nothing to say: every line stands and the review has no point. */
 const stands = (request: ModelRequest<JsonObject>): JsonObject =>
   request.outputName === "recruiter_review"
-    ? { points: [], coverageJudgements: [] }
-    : { lines: (request.input.lines as { id: string }[]).map(({ id }) => ({ id, problems: [] })) };
+    ? { needs: [], points: [], coverageJudgements: [] }
+    : request.outputName === "first_reading"
+      ? firstReading
+      : {
+          lines: (request.input.lines as { id: string }[]).map(({ id }) => ({ id, problems: [] })),
+        };
 type Answer = JsonObject | ((request: ModelRequest<JsonObject>) => JsonObject);
 
 function agent(writer: Answer[], reader: Answer[] = [], cost = 0.1) {
@@ -146,11 +159,12 @@ describe("the writing loop as the run's author", () => {
       "cv_edits",
       "line_reading",
       "cv_edits",
+      "first_reading",
       "recruiter_review",
     ]);
     expect(JSON.stringify(requests[2]?.input.refused)).toContain("900");
-    expect(execution).toMatchObject({ provider: "anthropic", modelId: "writer", inputTokens: 60 });
-    expect(execution.estimatedUsd).toBeCloseTo(0.6);
+    expect(execution).toMatchObject({ provider: "anthropic", modelId: "writer", inputTokens: 70 });
+    expect(execution.estimatedUsd).toBeCloseTo(0.7);
     expect(execution.outputFindings).toBeUndefined();
   });
 
@@ -258,6 +272,7 @@ describe("the writing loop as the run's author", () => {
       ],
       [
         stands,
+        stands,
         {
           points: [
             {
@@ -346,6 +361,44 @@ describe("the writing loop as the run's author", () => {
       input: Object.entries(sent?.input ?? {}).slice(0, sent?.promptCache?.stableInputMembers),
     });
     expect(prefix(plan)).toEqual(prefix(turn));
+  });
+});
+
+describe("the size a CV prints at", () => {
+  const cvOf = (count: number): DraftArtifact => {
+    const text = "Rebuilt an invented parcel map so that depot staff could plan a day of rounds. ";
+    return {
+      schemaVersion: 1,
+      id: "artifact",
+      language: "en",
+      sections: [
+        {
+          id: "work",
+          title: "Experience",
+          kind: "experience",
+          order: 0,
+          blocks: Array.from({ length: count }, (_, index) => ({
+            id: `block-${index}`,
+            type: "bullet",
+            text: text.repeat(2).trim(),
+          })),
+        },
+      ],
+      claims: [],
+    } as unknown as DraftArtifact;
+  };
+
+  it("asks for cuts when two pages fit only in small print, and not otherwise", () => {
+    const notes = Array.from({ length: 90 }, (_, index) => {
+      const artifact = cvOf(index + 1);
+      const { pages, targetPages } = measurePageFit(artifact, "two-page");
+      return { fits: pages <= targetPages, note: printSizeNote(artifact, "two-page") };
+    });
+    expect(notes[0]?.note).toBeUndefined();
+    const last = notes.filter(({ fits }) => fits).at(-1);
+    expect(last?.note).toMatch(/only at 9(\.25)? points.*about \d+ printed lines/u);
+    // A CV past its pages is told how many lines to remove instead.
+    expect(notes.at(-1)).toEqual({ fits: false, note: undefined });
   });
 });
 

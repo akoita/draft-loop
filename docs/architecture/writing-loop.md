@@ -23,11 +23,12 @@ flowchart TD
   cv --> notes["Notes on the whole CV<br/>pages, missing jobs, contact, bullets"]
   refused --> writer
   notes --> writer
-  writer -->|would sign a first draft| early["Early review<br/>same reviewer, once"]
-  early -->|at most 5 points| writer
+  writer -->|would sign a first draft| early["Early review<br/>same two readings, once"]
+  early -->|at most 8 points| writer
   early -->|no point| done
   notes -->|nothing open after<br/>a clean reading| done["Finished draft"]
-  done --> review["Recruiter's review<br/>printed pages, at most 5 points"]
+  done --> stranger["First reading<br/>job and printed pages only"]
+  stranger -->|what was remembered,<br/>what was not proven| review["Recruiter's review<br/>all the evidence, at most 8 points"]
   review -->|a revision| writer
 ```
 
@@ -42,7 +43,9 @@ flowchart TD
    put under the wrong job.
 4. **Code notes what is wrong with the whole CV** (`draft-notes.ts`): the printed
    page count, a missing job or section, missing contact details, more than four
-   bullets in a row, and the [quality warnings](drafting-and-review.md#deterministic-quality-warnings).
+   bullets in a row, small print, and the [quality warnings](drafting-and-review.md#deterministic-quality-warnings).
+   Small print means the CV fits its pages only under 9.5 points. The note says how
+   many lines to take out, and is given at most twice, since each turn costs.
 5. **The writer gets the refused lines, the reasons and the notes**, then answers
    with new edits.
 
@@ -78,17 +81,27 @@ rewrite, and the number of rounds does not change. If that early review fails or
 no turn is left, the draft goes on without it. A revision has none, since it
 already answers a review.
 
-One call to the critic's model reads each finished draft. It sees the text of
-the pages as they print, the lines, the job and all the evidence.
+Two calls to the critic's model read each finished draft:
 
-It gives at most five points, the most decisive first:
+| Call                               | Sees                                                        | Answers                                                                                       |
+| ---------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| First reading (`first-reading.ts`) | The job and the printed pages                               | What it remembers, what it was not convinced of, what was hard to read, whether it would call |
+| Review (`recruiter-review.ts`)     | The same, the lines, all the evidence and the first reading | The job's needs, then the points                                                              |
+
+The first reading has no evidence, so it cannot credit the CV with a fact the
+pages do not say. If it fails, the review goes on without it.
+
+The review first names three to five needs the job turns on, and the best proof of
+each in the evidence. This makes it compare the CV with what the candidate could
+have shown. It then gives at most eight points, the most decisive first:
 
 | Point           | What it says                                                       |
 | --------------- | ------------------------------------------------------------------ |
 | `missing-proof` | The evidence proves something the job turns on and the CV hides it |
 | `weak-line`     | A line takes room and proves little for this job                   |
+| `unclear-line`  | A line proves something and a reader misses it                     |
 | `opening`       | The headline or summary does not make the case                     |
-| `wrong-fact`    | A line contradicts its evidence                                    |
+| `wrong-fact`    | A line contradicts its evidence, or claims the whole for a part    |
 | `form`          | Something in the pages makes a reader stumble                      |
 
 - **A point that adds text** names the line that can make room for it.
@@ -100,6 +113,10 @@ It gives at most five points, the most decisive first:
 - **A blocking point** could change whether the candidate is called. On
   Autopilot it starts the revision.
 - **Coverage verdicts** come in the same answer, in the usual format.
+
+The review is the only critic call that weighs the whole career against the job, so
+it runs at high effort at least, with room for 48,000 output tokens. The fact
+reader and the first reading keep the effort of the critic's profile.
 
 The reviewer reads text, not an image, so it cannot judge fonts or colours.
 
@@ -123,7 +140,7 @@ provider's prompt cache and each turn reads it. Only the current lines, reasons
 and notes are new input. The bill of every turn and reading is recorded on the
 author step.
 
-The early review adds one call to the reviewer's model and at least one writer
+The early review adds two calls to the reviewer's model and at least one writer
 turn to each run. The run's own review sends the same prefix, so it can read the
 reviewer's passages from the provider's cache.
 
@@ -141,6 +158,7 @@ Everything is in `packages/application/src/writing-loop/`:
 | `writing-loop.ts`           | The turns and the stop rules, with no provider code             |
 | `draft-artifact.ts`         | Between the CV under way and the run's artifact                 |
 | `writing-loop-agent.ts`     | The author agent that calls the models                          |
+| `first-reading.ts`          | What a stranger keeps from the printed pages                    |
 | `recruiter-review.ts`       | The reviewer's prompt, points and findings                      |
 | `recruiter-review-agent.ts` | The critic agent that calls the reviewer                        |
 | `printed-pages.ts`          | The text of each page as it prints                              |

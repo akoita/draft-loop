@@ -113,6 +113,16 @@ export const benchScenarios: readonly BenchScenario[] = [
   },
 ];
 
+/** A stranger with nothing to object to. */
+const firstReading = {
+  remembered: ["The work of the last job."],
+  targets: "The job.",
+  unproven: [],
+  hardToRead: [],
+  wouldCall: "yes",
+  why: "The CV shows the job's main needs.",
+};
+
 /** The writer's and critic's answers for one scenario. */
 export function scenarioAnswers(
   scenario: BenchScenario,
@@ -142,6 +152,8 @@ export function scenarioAnswers(
       case "draft_critique":
         readings += 1;
         return critique(value, job, call, scenario.critic?.(readings, job));
+      case "first_reading":
+        return firstReading;
       case "recruiter_review":
         // The early review inside the writer's step asks for no verdicts and ends no round.
         if (call.input.coverageJudgementRequests === undefined) {

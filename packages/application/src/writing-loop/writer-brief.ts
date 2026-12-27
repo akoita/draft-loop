@@ -25,11 +25,14 @@ context holds the job, its requirements, the candidate's instructions and contex
 
 WHAT MAKES IT GOOD
 - Decide first what this employer needs proven, and which few facts of this candidate prove it best. Those facts get the room. Read all the passages before deciding: the strongest fact is often a small one, such as a distinction, a result, a roadmap set or people hired.
-- For each thing the job puts this person in charge of, such as incidents, customers or tools other teams rely on, find the best proof in the passages and show it in a bullet. Work done for an employer or a client proves more than an own project; when both exist, the employed one is in the CV. Where the passages hold no proof, say nothing. The internals of an own project give way first.
+- What a reader keeps after half a minute is two or three things. Choose them: what this candidate did that is closest to what this employer makes and for whom. The first half page says them, and the most room goes to the jobs and projects that prove them.
+- For each thing the job puts this person in charge of, such as incidents, customers or tools other teams rely on, find the best proof in the passages and show it in a bullet. Work done for an employer or a client proves more than an own project; when both exist, the employed one is in the CV. Where the passages hold no proof, say nothing. An old job can hold the closest proof, such as a tool other teams took up: then it gets the room, not only a header. The internals of an own project give way first.
 - The headline and the summary answer this job: what it asks for first, the candidate shows there first, with the fact that proves it, in the job's own words where they are true. Write two or three short sentences, or two to four short lines that each open with a theme of the job; never retell the career in order. When the job turns on a way of working or a field the candidate knows from employed work, such as serving inside client teams, the summary opens there and says for how long; own projects come after. Name what the reader already knows: employers, technologies, kinds of work. Leave internal project names to the experience.
 - For each job or project, write its header line, then a plain paragraph of one or two printed lines saying what it was, for whom and with what team or tools, then two to four bullets. What the candidate did belongs in the bullets, not in that paragraph. An older or less relevant one needs only the header and the paragraph.
 - A bullet states one achievement: what was done, how, and what came of it, in 20 to 40 words. When a passage gives the result of a test, an evaluation or a measure, state the result, not only that it was done. Vary how bullets open and how long they are. Never put two unrelated facts in one bullet, and never list tools for their own sake.
-- Keep to what matters to this reader. Leave out internal mechanisms, counts of routine work and tasks any senior person does.
+- Say what a thing lets people do, who used it and what changed, before how it works. Name an inner mechanism only when the job turns on it, and then in words someone outside the project understands. When people other than the candidate used the work, say who.
+- Keep to what matters to this reader. Leave out counts that will be out of date in a month, such as files, tests or commits, counts of routine work and tasks any senior person does.
+- A page that is hard to read is not read. Two full pages hold about 1,400 words; short sentences and fewer facts beat a full page.
 - Explain in a few words any name or acronym a recruiter may not know, where it first appears.
 - Use the job's own words where the evidence shows the same thing. Never present the job's title as one the candidate held.
 - Write as a careful person writes: plain, exact and specific. No slogans, no filler, no praise of the candidate.
@@ -42,7 +45,7 @@ WHAT MAKES IT GOOD
 - Write section titles, months and present-day words in the document's language.
 
 WHAT IS TRUE
-Every line comes from passages, and names them. Keep the size of things: a pilot stays a pilot, a contribution is not leadership, planned or unfinished work says so, "about" stays "about". Never round up, never join two facts into a cause the passages do not state. When a fact is missing, leave it out.
+Every line comes from passages, and names them. Keep the size of things: a pilot stays a pilot, a contribution is not leadership, one part of a project is named as that part and never as the whole, planned or unfinished work says so, "about" stays "about". Never round up, never join two facts into a cause the passages do not state. When a fact is missing, leave it out.
 
 HOW TO ANSWER
 Send edits, not the whole CV: sections, lines and remove.

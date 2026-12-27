@@ -24,6 +24,25 @@ const maxQuote = 60;
 const statusCaveat =
   /(?<![\p{L}\p{N}])(?:staging|pre-?production|prototype|proof of concept|not (?:yet )?(?:in |on )?production|never (?:shipped|launched|released)|unreleased|internal (?:only|use only)|préproduction|pré-production|pas (?:encore )?en production|jamais (?:livré|lancé|mis en production))(?![\p{L}\p{N}])/iu;
 
+/** The most words of a sentence that only names a project's stage, such as "Alpha, in staging." */
+const maximumStageWords = 4;
+
+/**
+ * Whether the caveat stands alone in a short sentence. Naming the stage once where the project is
+ * introduced is what an honest CV does, so only a caveat woven into the description is reported.
+ */
+function namesStageOnly(text: string, start: number): boolean {
+  const before = Math.max(...[".", "!", "?"].map((mark) => text.lastIndexOf(mark, start)));
+  const after = text.slice(start).search(/[.!?](?:\s|$)/u);
+  const sentence = text.slice(before + 1, after === -1 ? undefined : start + after);
+  const words = sentence.trim().split(/\s+/u);
+  return (
+    before !== -1 &&
+    words.length <= maximumStageWords &&
+    !/\b(?:not|never|pas|jamais)\b/iu.test(sentence)
+  );
+}
+
 function locationOf(text: string, start: number, end: number) {
   const lineStart = text.lastIndexOf("\n", start - 1) + 1;
   return {
@@ -101,7 +120,8 @@ export function findCvWritingIssues(artifact: Pick<DraftArtifact, "sections">): 
       for (const index of contextLineIndexes(section.blocks)) {
         const block = section.blocks[index];
         const match = block === undefined ? null : statusCaveat.exec(block.text);
-        if (block === undefined || match === null) continue;
+        if (block === undefined || match === null || namesStageOnly(block.text, match.index))
+          continue;
         issues.push({
           code: "editorial-negative-aside",
           message: `a role's context line adds a status caveat the job did not ask about: "${quote(block.text, match.index)}"`,
