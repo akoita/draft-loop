@@ -108,7 +108,7 @@ flowchart LR
   hosted service. The API holds a narrow admin client that may only prepare an
   invited person's account and delete a person's own account.
 - **The API** is a Fastify adapter over the application contracts, with
-  Zod-typed `/v1` routes and a committed OpenAPI document. It saves a run and
+  Zod-typed `/v1` routes and an OpenAPI document generated from them. It saves a run and
   queues only its ids.
 - **The worker** claims queued runs and resumes each from its last saved step,
   so a crash or a usage limit does not lose work.
@@ -148,7 +148,7 @@ sequenceDiagram
   K->>Q: Claim job
   K->>O: Resume run from its last saved step
   loop Until ready or a budget ends
-    O->>M: Author drafts with evidence citations
+    O->>M: Author plans once, then drafts with evidence citations
     O->>O: Grounding checks
     O->>M: Critic returns structured findings
   end
@@ -186,8 +186,9 @@ Any active state can also pause, stop, or move to `provider-error` for an
 explicit retry. A run never claims readiness while a high-severity factuality
 finding is unresolved.
 
-Detail: [Runtime and trust](runtime-and-trust.md) for the loop and its states,
-and [Drafting and review](drafting-and-review.md) for grounding, critique and
+Detail: [The harness](harness.md) for what surrounds each model call,
+[Runtime and trust](runtime-and-trust.md) for the loop and its states, and
+[Drafting and review](drafting-and-review.md) for grounding, critique and
 rendering. An optional way to draft is in
 [The writing loop](writing-loop.md).
 
@@ -292,6 +293,7 @@ the [threat model](../security/threat-model.md) and
 
 | Page | Read it for |
 | --- | --- |
+| [The harness](harness.md) | What surrounds each model call: context, checks, limits, recovery, and where each part's code is |
 | [Hosted service](hosted-service.md) | The run queue, model routes, run limits, the `/v1` API from setup to export, organisations and plans, intake screening |
 | [Storage and tenancy](storage-and-tenancy.md) | Storage ports, local and hosted drivers, tenant isolation, blobs and run history |
 | [Candidate evidence](candidate-evidence.md) | Job briefs, writing policy, the portable CKB, career profiles and retrieval in runs |

@@ -48,6 +48,27 @@ records Redakloop's adaptation and controls.
 
 [![How Redakloop works: sources and job requirements pass a visible transmission approval, a grounded Anthropic author and an independent OpenAI critic iterate in bounded rounds, and the candidate reviews every claim before export, on their own server or the hosted service in the EU.](docs/assets/how-draftloop-works.svg)](https://raw.githubusercontent.com/akoita/draft-loop/main/docs/assets/how-draftloop-works.svg)
 
+### The harness around the models
+
+A model only writes text. The harness is the code around it, and Redakloop's is
+its own, without an agent framework. It decides what each model reads, checks
+every answer against your evidence, and keeps the run within its limits.
+
+[![Redakloop's harness: a step picks the context, prices the call, calls the model, checks the answer and saves the result; a rejected answer goes back with its reasons. Around every step sit the independent critic, the run's limits, retries and resume, your approval, and traces and tests.](docs/assets/harness.svg)](https://raw.githubusercontent.com/akoita/draft-loop/main/docs/assets/harness.svg)
+
+- **Every answer is checked.** Code compares figures, dates and names with your
+  evidence, and a refused answer goes back to the model with the reasons.
+- **Every call has a price limit.** A call that could pass the run's cost limit
+  is never sent.
+- **Every step is saved.** A run resumes from its last saved step after a crash
+  or a provider's usage limit.
+- **Every loop ends.** Rounds, cost and time are bounded, and the last decision
+  is yours.
+
+[The harness](docs/architecture/harness.md) explains each part, where its code
+is, and the [writing loop](docs/architecture/writing-loop.md), a newer way to
+write the CV that is switched off by default.
+
 The loop is an assistant, not an authority. Redakloop does not independently
 verify a career, contact past employers, replace interviews, or turn a
 candidate's source material into permission to invent facts.
@@ -89,8 +110,7 @@ On Windows, download `draft-loop-server.ps1` from the same
 [`deploy/local/bin`](deploy/local/bin) folder and run
 `.\draft-loop-server.ps1 install` in PowerShell; the other commands are the
 same. The [self-hosted server](docs/operations/self-hosted.md) guide covers
-settings, upgrades, backup and restore, privacy, and moving a desktop
-workspace to the server.
+settings, upgrades, backup and restore, and privacy.
 
 With an account at redakloop.com, connect Claude Code with one line, then sign
 in from `/mcp`:
@@ -234,6 +254,7 @@ pnpm validate
 The [architecture overview](docs/architecture/overview.md) is the entry point:
 it maps the ways to run, the components and a run's path in diagrams, then
 links the detailed views of the
+[harness](docs/architecture/harness.md),
 [hosted service](docs/architecture/hosted-service.md),
 [storage and tenancy](docs/architecture/storage-and-tenancy.md),
 [candidate evidence](docs/architecture/candidate-evidence.md),
@@ -273,7 +294,7 @@ Runs read only the source versions a workspace selects; see
 ## Documentation
 
 - [Documentation map](docs/README.md) · [Roadmap and current status](docs/roadmap.md) · [Release history](https://github.com/akoita/draft-loop/releases)
-- [Architecture overview](docs/architecture/overview.md) · [Candidate evidence](docs/architecture/candidate-evidence.md) · [Drafting and review](docs/architecture/drafting-and-review.md)
+- [Architecture overview](docs/architecture/overview.md) · [The harness](docs/architecture/harness.md) · [Candidate evidence](docs/architecture/candidate-evidence.md) · [Drafting and review](docs/architecture/drafting-and-review.md)
 - [Runtime and trust](docs/architecture/runtime-and-trust.md) · [Hosted service](docs/architecture/hosted-service.md) · [Storage and tenancy](docs/architecture/storage-and-tenancy.md) · [Architecture decision records](docs/adr/) · [CLI and desktop operations reference](docs/reference/cli-and-desktop.md) · [Languages](docs/reference/languages.md)
 - [Privacy and evaluation](docs/security/privacy-and-evaluation.md) · [Threat model](docs/security/threat-model.md) · [Server threat model](docs/security/server-threat-model.md)
 - [Self-hosted server](docs/operations/self-hosted.md) · [Local server stack](docs/operations/local-server-stack.md) · [Client-server version (ADR 0011)](docs/adr/0011-client-server-version.md) · [Client-server delivery plan](docs/architecture/client-server-delivery-plan.md)
