@@ -13,7 +13,10 @@ import {
 } from "../critic-critique-contract.js";
 import { modelFacingRunEvidence } from "../model-facing-evidence.js";
 import type { ProviderCriticAgentDependencies } from "../provider-critic-agent.js";
-import { createRequirementAchievementPlan } from "../requirement-achievement-plan.js";
+import {
+  createRequirementAchievementPlan,
+  type PreferredRequirementEvidence,
+} from "../requirement-achievement-plan.js";
 import { responseExecution } from "../response-execution.js";
 import { reportCallEvidence } from "../run-call-evidence.js";
 import { criticOutputBudget } from "../run-model-profiles.js";
@@ -73,10 +76,105 @@ function withBlockIds(output: JsonObject, lines: readonly ReviewedLine[]): JsonO
   };
 }
 
+/** What a review is made from, whoever asks for it. */
+export interface RecruiterReviewInput
+  extends Pick<ProviderCriticAgentDependencies, "context" | "promptContext" | "dataPolicy"> {
+  readonly company: string;
+  readonly artifact: DraftArtifact;
+  readonly lines: readonly ReviewedLine[];
+  readonly retrievedEvidence: NonNullable<CriticRequest["retrievedEvidence"]>;
+  readonly preferredEvidence: PreferredRequirementEvidence | undefined;
+  readonly candidateDirection?: CriticRequest["candidateDirection"];
+  readonly coverageJudgementRequests?: CriticRequest["coverageJudgementRequests"];
+  readonly signal?: AbortSignal | undefined;
+}
+
+/** The review's one call, and how to read its points. */
+export function recruiterReviewCall(input: RecruiterReviewInput) {
+  const { context, artifact, lines, retrievedEvidence, candidateDirection, signal } = input;
+  const evidence = modelFacingRunEvidence(
+    retrievedEvidence,
+    createRequirementAchievementPlan(
+      context.requirements,
+      retrievedEvidence,
+      input.preferredEvidence,
+    ),
+  );
+  const aliases = createAuthorEvidenceAliases(retrievedEvidence.map(({ id }) => id));
+  const lineOf = new Map(lines.map(({ id, blockId }) => [blockId, id]));
+  const judgement = criticCoverageJudgementParts(
+    input.coverageJudgementRequests,
+    context,
+    artifact,
+  );
+  const requests = judgement.input.coverageJudgementRequests as
+    | readonly (JsonObject & { readonly candidates: readonly JsonObject[] })[]
+    | undefined;
+  const callInstructions =
+    judgement.instructionsVersion === undefined
+      ? "coverageJudgements is empty."
+      : `${coverageJudgementInstructions} The blocks are the CV's lines: cite their ids.`;
+  const model = context.modelConfiguration.critic;
+  const call: ModelRequest<JsonObject> = {
+    contextSnapshotId: context.id,
+    model,
+    systemPrompt: `${recruiterReviewPrompt}\n\n${callInstructions}`,
+    // The prompt, the context and the passages repeat in every review of a run, so the later ones
+    // read them from the provider's cache.
+    promptCache: {
+      systemPrompt: recruiterReviewPrompt,
+      callInstructions,
+      stableInputMembers,
+      outputSchemas: { [recruiterReviewOutputName]: recruiterReviewJsonSchema },
+    },
+    input: {
+      ...aliases.toModel(
+        toJson({
+          context: input.promptContext,
+          retrievedEvidence: evidence.retrievedEvidence,
+          achievementPlan: evidence.achievementPlan,
+        }),
+      ),
+      ...toJson({
+        printedPages: printedPages(artifact, context.writingPolicy?.preferences?.pageTarget),
+        lines: lines.map(({ id, section, type, text }) => ({ id, section, type, text })),
+        ...(candidateDirection === undefined
+          ? {}
+          : { candidateDirection: candidateDirection.text }),
+        ...(requests === undefined
+          ? {}
+          : {
+              coverageJudgementRequests: requests.map(({ candidates, ...asked }) => ({
+                ...asked,
+                candidates: candidates.map(({ blockId, text }) => ({
+                  blockId: lineOf.get(String(blockId)) ?? blockId,
+                  text,
+                })),
+              })),
+            }),
+      }),
+    },
+    outputSchema: recruiterReviewJsonSchema,
+    outputName: recruiterReviewOutputName,
+    maxOutputTokens: criticOutputBudget(model),
+    dataPolicy: input.dataPolicy(input.company),
+    ...(signal === undefined ? {} : { signal }),
+  };
+  const passages = retrievedEvidence.map(({ id, text }) => ({
+    id: aliases.toModel([id])[0] as string,
+    text,
+  }));
+  return {
+    call,
+    instructionsVersion: judgement.instructionsVersion,
+    findingsOf: (output: unknown) => reviewFindings(output, lines, passages),
+  };
+}
+
 export function createRecruiterReviewAgent(deps: ProviderCriticAgentDependencies): CriticAgent {
   const { context } = deps;
   const execute = async (request: CriticRequest) => {
-    const { runId, round, artifact, retrievedEvidence = [], candidateDirection, signal } = request;
+    const { runId, round, artifact, retrievedEvidence = [] } = request;
     if (retrievedEvidence.length === 0) {
       throw deps.userError("Critique requires retrieved candidate evidence.");
     }
@@ -87,90 +185,32 @@ export function createRecruiterReviewAgent(deps: ProviderCriticAgentDependencies
       round,
       retrievedEvidence,
     });
-    const evidence = modelFacingRunEvidence(
-      retrievedEvidence,
-      createRequirementAchievementPlan(
-        context.requirements,
-        retrievedEvidence,
-        await deps.mapEvidence?.(),
-      ),
-    );
-    const aliases = createAuthorEvidenceAliases(retrievedEvidence.map(({ id }) => id));
     const lines = reviewedLines(artifact);
-    const lineOf = new Map(lines.map(({ id, blockId }) => [blockId, id]));
-    const judgement = criticCoverageJudgementParts(
-      request.coverageJudgementRequests,
+    const { call, instructionsVersion, findingsOf } = recruiterReviewCall({
       context,
+      promptContext: deps.promptContext,
+      dataPolicy: deps.dataPolicy,
+      company: deps.criticCompany,
       artifact,
-    );
-    const judges = judgement.instructionsVersion !== undefined;
-    const requests = judgement.input.coverageJudgementRequests as
-      | readonly (JsonObject & { readonly candidates: readonly JsonObject[] })[]
-      | undefined;
-    const callInstructions = judges
-      ? `${coverageJudgementInstructions} The blocks are the CV's lines: cite their ids.`
-      : "coverageJudgements is empty.";
+      lines,
+      retrievedEvidence,
+      preferredEvidence: await deps.mapEvidence?.(),
+      candidateDirection: request.candidateDirection,
+      coverageJudgementRequests: request.coverageJudgementRequests,
+      signal: request.signal,
+    });
     const adapter = guardCallCost(
       await deps.createAdapter(deps.criticCompany, deps.criticModel, "critic"),
       request.remainingCostUsd,
     );
-    const model = context.modelConfiguration.critic;
-    const call: ModelRequest<JsonObject> = {
-      contextSnapshotId: context.id,
-      model,
-      systemPrompt: `${recruiterReviewPrompt}\n\n${callInstructions}`,
-      // The prompt, the context and the passages repeat every round, so later rounds read them
-      // from the provider's cache.
-      promptCache: {
-        systemPrompt: recruiterReviewPrompt,
-        callInstructions,
-        stableInputMembers,
-        outputSchemas: { [recruiterReviewOutputName]: recruiterReviewJsonSchema },
-      },
-      input: {
-        ...aliases.toModel(
-          toJson({
-            context: deps.promptContext,
-            retrievedEvidence: evidence.retrievedEvidence,
-            achievementPlan: evidence.achievementPlan,
-          }),
-        ),
-        ...toJson({
-          printedPages: printedPages(artifact, context.writingPolicy?.preferences?.pageTarget),
-          lines: lines.map(({ id, section, type, text }) => ({ id, section, type, text })),
-          ...(candidateDirection === undefined
-            ? {}
-            : { candidateDirection: candidateDirection.text }),
-          ...(requests === undefined
-            ? {}
-            : {
-                coverageJudgementRequests: requests.map(({ candidates, ...asked }) => ({
-                  ...asked,
-                  candidates: candidates.map(({ blockId, text }) => ({
-                    blockId: lineOf.get(String(blockId)) ?? blockId,
-                    text,
-                  })),
-                })),
-              }),
-        }),
-      },
-      outputSchema: recruiterReviewJsonSchema,
-      outputName: recruiterReviewOutputName,
-      maxOutputTokens: criticOutputBudget(model),
-      dataPolicy: deps.dataPolicy(deps.criticCompany),
-      ...(signal === undefined ? {} : { signal }),
-    };
     const response = await adapter.execute(call);
     try {
-      const passages = retrievedEvidence.map(({ id, text }) => ({
-        id: aliases.toModel([id])[0] as string,
-        text,
-      }));
-      const findings = reviewFindings(response.output, lines, passages);
-      const verdicts = judges ? withBlockIds(response.output, lines) : {};
+      const findings = findingsOf(response.output);
+      const verdicts =
+        instructionsVersion === undefined ? {} : withBlockIds(response.output, lines);
       const critique = withResolvableFindingTargets(
         {
-          ...parseCritique(toJson({ findings: [], ...verdicts }), judgement.instructionsVersion),
+          ...parseCritique(toJson({ findings: [], ...verdicts }), instructionsVersion),
           findings,
         },
         artifact,

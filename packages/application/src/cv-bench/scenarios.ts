@@ -143,6 +143,10 @@ export function scenarioAnswers(
         readings += 1;
         return critique(value, job, call, scenario.critic?.(readings, job));
       case "recruiter_review":
+        // The early review inside the writer's step asks for no verdicts and ends no round.
+        if (call.input.coverageJudgementRequests === undefined) {
+          return recruiterReview(value, job, call, scenario.critic?.(readings + 1, job));
+        }
         readings += 1;
         return recruiterReview(value, job, call, scenario.critic?.(readings, job));
       default:
