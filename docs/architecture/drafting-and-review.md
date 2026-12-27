@@ -1088,34 +1088,11 @@ problems, such as unsupported values or a date range beside the ranges the
 evidence states.
 
 The report quotes candidate content, so it goes only to the author provider
-and stays in bounded process memory. Run history, diagnostics, retry feedback
-and captures stay content-free. After a restart, retries use the content-free
+and stays in bounded process memory. Run history, diagnostics and retry feedback
+stay content-free. After a restart, retries use the content-free
 retry feedback alone.
 
-### Diagnostic captures
-
-Two local captures help investigate failures. Both are off by default, have no
-CLI flag or screen control, need a caller-chosen parent directory that already
-exists, and never trigger a provider call or change retry behaviour. On POSIX,
-directories are mode `0700` and files `0600`; the caller owns retention and
-deletion.
-
-| Capture                       | Option                             | What it writes                                                                                                                                                                                  |
-| ----------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rejected author proposal      | `authorProposalCaptureDirectory`   | A new private folder with `replay.json`: the proposal, the exact `buildAuthorArtifact` inputs, provider and model identity, and sanitized diagnostics. Existing captures are never overwritten. |
-| Unknown Claude error category | `localClaudeCategoryCaptureParent` | A `categories.json` file in an unpredictable private folder, holding only an unrecognized `subtype` or `terminal_reason` string (at most 128 bytes, or nothing).                                |
-
-- **Proposal captures hold sensitive candidate material and paths,** so keep
-  them outside shared repositories. Replay one by passing its
-  `validationInputs` to `buildAuthorArtifact`. Transport errors and
-  token-budget rejections happen earlier and are not captured.
-- **Category captures exclude everything else:** stop reasons, provider prose,
-  prompts, outputs, session and usage data, paths, URLs, credentials and
-  environment values. They apply only to Anthropic user-session adapters built
-  for run execution.
-- **Only a fixed success or failure code** joins the normal diagnostics. The
-  original error code, message, status, retryability and failure stage are
-  never changed.
+### Claude session error categories
 
 The category allowlist knows Claude's `api_error` terminal reason and the
 `success` subtype, including a result still marked `is_error: true`. A

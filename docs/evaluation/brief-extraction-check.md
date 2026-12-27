@@ -8,7 +8,7 @@ responsibility a job posting lists (#3387).
 makes the v4 brief, then a second call reads the whole posting (#3489). On the
 long case it kept all nine responsibilities in 9 of 9 briefs, and gave a full
 reading (45 of 45 sentences classed) in 8 of 9; the other brief was kept without
-a reading. v4 kept nine in 6 of 6, v3 in 4 of 6. Each v5 line also reports the
+a reading. Each line also reports the
 reading, or why it was dropped or failed.
 
 ## Run it
@@ -23,11 +23,10 @@ pnpm eval:brief-extraction --case long --repetitions 6 --cap-usd 0.15 \
 
 - **Needs:** `ANTHROPIC_API_KEY` for the default model, the Economy writer.
   `--company` and `--model` pick another one.
-- **Expect:** one line per call and exit code 0. A v5 brief costs about two
+- **Expect:** one line per call and exit code 0. A brief costs about two
   cents: the brief and the reading are two calls.
-- **Compare two prompts:** add
-  `--prompt-versions opportunity-extraction-v3,opportunity-extraction-v4`.
-  Each version runs `--repetitions` times.
+- **Compare two prompts:** run the same command on the commit before the prompt
+  change, then on yours.
 - **Cap:** the command refuses to start when the calls could cost more than
   `--cap-usd` at the model's catalog price and full output budget.
 
@@ -45,7 +44,7 @@ flowchart TD
 | Output | Meaning | What to do |
 | --- | --- | --- |
 | `left out: none` | Every listed line has an entry | Nothing |
-| `left out: <ids>` | The brief dropped those lines | Fix the prompt, then compare versions |
+| `left out: <ids>` | The brief dropped those lines | Fix the prompt, then compare the two commits |
 | `by quote only` above 0 | An entry merged or reworded a line | Read the saved brief in `--out` |
 | `not in the posting` above 0 | An entry states a responsibility the posting lacks | Read the saved brief in `--out` |
 | `the extraction failed (...)` | The call or its answer failed; the reason follows | Fix the key or the request, then rerun |
@@ -79,8 +78,8 @@ and the lines that resemble another one.
 
 ## When you change the prompt
 
-1. Add the new text to `opportunityExtractionPrompts` in
-   `packages/application/src/local-extraction-ports.ts` under a new version.
+1. Change `opportunityExtractionSystemPrompt` in
+   `packages/application/src/local-extraction-ports.ts` and bump
+   `opportunityExtractionPromptVersion`.
 2. Run the comparison above with the owner's go.
-3. Point `opportunityExtractionPromptVersion` at the new version and update
-   the results table.
+3. Update the results table.

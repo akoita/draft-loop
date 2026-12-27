@@ -59,8 +59,6 @@ export interface RunOptions {
   readonly userSessionRunners?: ProviderUserSessionRunners;
   readonly userSessionTimeoutMs?: number;
   readonly signal?: AbortSignal;
-  readonly authorProposalCaptureDirectory?: string;
-  readonly localClaudeCategoryCaptureParent?: string;
   /**
    * Plan the application before the first draft (#1304). On unless `false`; tests
    * that script provider calls turn it off.

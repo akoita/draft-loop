@@ -27,8 +27,6 @@ export type RunEngineTail = readonly [
   userSessionRunners: RunOptions["userSessionRunners"],
   userSessionTimeoutMs: RunOptions["userSessionTimeoutMs"],
   retrieval: RetrievalPort | undefined,
-  authorProposalCaptureDirectory: string | undefined,
-  localClaudeCategoryCaptureParent: string | undefined,
   withheld: CandidateKnowledgeSensitivityExclusions | undefined,
   coverageJudgement: CoverageJudgementPlanner,
   recorders: RunRecorders,
@@ -58,8 +56,6 @@ export function runEngineTail(
     options.userSessionRunners,
     options.userSessionTimeoutMs,
     retrieval?.port,
-    options.authorProposalCaptureDirectory,
-    options.localClaudeCategoryCaptureParent,
     withheld,
     timedCoveragePlanner(createRunCoverageJudgementPlanner(), tracer),
     withEvidenceGrade(

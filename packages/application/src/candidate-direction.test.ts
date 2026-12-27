@@ -104,7 +104,6 @@ function agent(outputs: JsonObject[], version: string, recorded: AuthorInputReco
     }),
     authorCompany: "anthropic",
     authorModel: "test-model",
-    authorProposalCaptureDirectory: undefined,
     userError: (message) => new Error(message),
     recordAuthorInput: async (input) => {
       recorded.push(input);

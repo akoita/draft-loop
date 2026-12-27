@@ -89,7 +89,6 @@ describe("author run prefix", () => {
       createAdapter: recordingAdapter(draftRequests),
       authorCompany: "anthropic",
       authorModel: "a",
-      authorProposalCaptureDirectory: undefined,
       userError: (message) => new Error(message),
     });
     await expect(

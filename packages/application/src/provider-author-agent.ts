@@ -85,12 +85,12 @@ import {
 } from "./cv-selection-fill.js";
 import { entriesCarriedByDraft } from "./cv-selection-presence.js";
 import { withDocumentLanguage } from "./document-language-instruction.js";
+import { groundedAuthorResponse } from "./grounded-author-response.js";
 import { modelFacingRunEvidence } from "./model-facing-evidence.js";
 import {
   authorEvidenceReferenceTableInstructions,
   modelFacingArtifactWithCompactEvidenceTable,
 } from "./provider-artifact-input.js";
-import { buildAuthorArtifactWithCapture } from "./rejected-author-capture.js";
 import {
   createRequirementAchievementPlan,
   type PreferredRequirementEvidence,
@@ -124,7 +124,6 @@ export interface ProviderAuthorAgentDependencies {
   }>;
   readonly authorCompany: string;
   readonly authorModel: string;
-  readonly authorProposalCaptureDirectory: string | undefined;
   /** Build the user-facing error raised when no candidate evidence was retrieved. */
   readonly userError: (message: string) => Error;
   /** Records the step's input in run history; a failure is dropped and never fails the run. */
@@ -572,7 +571,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         patchResponse,
       );
       const frame = await deps.roleFrame?.();
-      const grounded = await buildAuthorArtifactWithCapture(
+      const grounded = groundedAuthorResponse(
         response,
         {
           executionId,
@@ -586,7 +585,6 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
             ? { keepWithoutEmptiedSections: true }
             : {}),
         },
-        deps.authorProposalCaptureDirectory,
         (validationInputs, error) =>
           rememberAuthorRevision(revisionKey, {
             rejectedProposal: authorRevisionProposal(validationInputs),

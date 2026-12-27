@@ -156,7 +156,6 @@ function agent(
     }),
     authorCompany: "anthropic",
     authorModel: "test-model",
-    authorProposalCaptureDirectory: undefined,
     userError: (message) => new Error(message),
   });
   return { author, requests };

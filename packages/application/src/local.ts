@@ -1079,8 +1079,6 @@ function providerAgents(
   },
   userSessionRunners?: ProviderUserSessionRunners,
   userSessionTimeoutMs?: number,
-  authorProposalCaptureDirectory?: string,
-  localClaudeCategoryCaptureParent?: string,
   withheld?: CandidateKnowledgeSensitivityExclusions,
   recorders?: RunRecorders,
 ): RunAgents {
@@ -1105,7 +1103,6 @@ function providerAgents(
       providerAuthModeConfiguration,
       userSessionRunners,
       userSessionTimeoutMs,
-      localClaudeCategoryCaptureParent,
     );
     return refuseWithheldText(recorders?.tracer?.traceCalls(adapter, company, modelId) ?? adapter);
   }
@@ -1114,7 +1111,6 @@ function providerAgents(
     promptContext,
     dataPolicy,
     createAdapter,
-    authorProposalCaptureDirectory,
     ...agentRecorderDependencies(recorders).author,
   });
   const critic = createRecordedCriticAgent(context, criticIdentity, recorders, {
@@ -1146,8 +1142,6 @@ function engine(
   userSessionRunners?: ProviderUserSessionRunners,
   userSessionTimeoutMs?: number,
   retrieval?: RetrievalPort,
-  authorProposalCaptureDirectory?: string,
-  localClaudeCategoryCaptureParent?: string,
   withheld?: CandidateKnowledgeSensitivityExclusions,
   coverageJudgement?: CoverageJudgementPlanner,
   recorders?: RunRecorders,
@@ -1164,8 +1158,6 @@ function engine(
           providerAuthModeConfiguration,
           userSessionRunners,
           userSessionTimeoutMs,
-          authorProposalCaptureDirectory,
-          localClaudeCategoryCaptureParent,
           withheld,
           recorders,
         )
@@ -1821,8 +1813,6 @@ export interface LocalApplicationDriverOptions {
   readonly modelProfileRegistry?: ModelProfileRegistry;
   readonly userSessionRunners?: ProviderUserSessionRunners;
   readonly userSessionTimeoutMs?: number;
-  readonly authorProposalCaptureDirectory?: string;
-  readonly localClaudeCategoryCaptureParent?: string;
   /** Plan before the first draft; on unless `false`. Tests that script provider calls turn it off. */
   readonly applicationPlan?: boolean;
 }
@@ -1839,9 +1829,6 @@ export function createLocalApplicationDriver(
       ? {}
       : { providerClientFactories: options.providerClientFactories };
   const authOptions = {
-    ...(options?.authorProposalCaptureDirectory === undefined
-      ? {}
-      : { authorProposalCaptureDirectory: options.authorProposalCaptureDirectory }),
     providerAuthModeConfiguration:
       options?.providerAuthModeConfiguration ?? resolveProviderAuthModes(options?.providerAuthMode),
     ...(options?.userSessionRunners === undefined
@@ -1862,9 +1849,6 @@ export function createLocalApplicationDriver(
     ...(options?.modelProfileRegistry === undefined
       ? {}
       : { modelProfileRegistry: options.modelProfileRegistry }),
-    ...(options?.localClaudeCategoryCaptureParent === undefined
-      ? {}
-      : { localClaudeCategoryCaptureParent: options.localClaudeCategoryCaptureParent }),
   };
   const settingDeps = { readWorkspace, saveWorkspaceConfig };
   const profileDerivationDeps = {

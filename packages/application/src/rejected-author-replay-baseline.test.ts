@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { replayRejectedAuthorCapture } from "./rejected-author-replay.js";
-import { summarizeRejectedAuthorReplays } from "./rejected-author-replay-summary.js";
 
 const fixtureText = readFileSync(
   new URL("../fixtures/rejected-author-replay/baseline.json", import.meta.url),
@@ -96,79 +95,6 @@ describe("sanitized rejected-author replay baseline", () => {
           : [],
         expectation.executionId,
       ).toEqual([...expectation.diagnosticCodes].sort());
-    }
-  });
-
-  it("records the deterministic aggregate without disclosing fixture content or identity", () => {
-    const result = summarizeRejectedAuthorReplays(captures);
-
-    expect(result).toEqual({
-      total: 64,
-      accepted: 30,
-      rejected: 34,
-      failureStages: [
-        { value: "artifact-schema-validation", count: 1 },
-        { value: "factual-invariant-rejection", count: 33 },
-      ],
-      diagnosticCodes: [
-        { value: "custom", count: 1 },
-        { value: "factual_invariant_violation", count: 21 },
-        { value: "substantive_text_uncovered", count: 9 },
-        { value: "unsupported_claim", count: 4 },
-      ],
-    });
-
-    const serialized = JSON.stringify(result);
-    for (const privateFixtureValue of [
-      "999",
-      "regulated industries",
-      "fixture://sanitized",
-      "sanitized-workspace",
-      "sanitized-accepted-case",
-      "sanitized-inflated-case",
-      "sanitized-coverage-case",
-      "25 percent",
-      "25%",
-      "delivery team",
-      "sanitized-supported-paraphrase-case",
-      "sanitized-unsupported-evidence-case",
-      "sanitized-mixed-coverage-case",
-      "local",
-      "sanitized-fixture",
-      "sanitized-h461",
-      "Brightfield Logistics",
-      "Harbor Lane Software",
-      "PostgreSQL",
-      "sanitized-h466",
-      "Kafka",
-      "Globex",
-      "Berlin",
-      "sanitized-h469",
-      "Redis",
-      "deployment dashboard",
-      "sanitized-h470",
-      "logistics software",
-      "migration projects",
-      "on-call rotations",
-      "sanitized-h471",
-      "Statistics",
-      "go live",
-      "sanitized-h480",
-      "Platform migrations",
-      "Northwind Freight",
-      "Pulsar",
-      "billing platform",
-      "employer of record",
-      "sanitized-h481",
-      "Ada Example",
-      "ada@example.com",
-      "Lisbon",
-      "Porto",
-      "Tooling",
-      "12,000",
-      "2019 – 2023",
-    ]) {
-      expect(serialized).not.toContain(privateFixtureValue);
     }
   });
 

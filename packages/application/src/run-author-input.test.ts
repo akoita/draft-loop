@@ -211,7 +211,6 @@ describe("the provider author agent", () => {
       }),
       authorCompany: "anthropic",
       authorModel: "test-model",
-      authorProposalCaptureDirectory: undefined,
       userError: (message) => new Error(message),
       recordAuthorInput: async (input) => {
         calls.push("record");

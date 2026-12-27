@@ -72,10 +72,8 @@ later fix targets author guidance rather than the validator.
   where rejections cluster, not why.
 - The underlying text was not available locally and was never read, so no class
   is confirmed as a false rejection.
-- The local driver already supports opt-in capture of rejected proposals
-  (`authorProposalCaptureDirectory`), but the #456 run scripts did not enable
-  it. Recovering the true failures needs another authorized observation with
-  capture enabled; the pilot protocol now requires it.
+- The #456 run scripts captured no rejected proposal, so recovering the true
+  failures needs another authorized observation.
 
 ## Replay baseline for the hypotheses
 
