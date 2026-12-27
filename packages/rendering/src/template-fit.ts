@@ -24,19 +24,30 @@ const atBodySize = (template: RenderingTemplate, size: number): RenderingTemplat
 /**
  * The body size a document prints at, how many jobs run over a page break there, and how many
  * lines pass its target pages at `wantedPt`. No line passes when it prints at that size already, or
- * when its template has only one size.
+ * when its template has only one size. `linesFree` are the empty lines at the end of its target pages.
  */
 export function printSize(
   artifact: DraftArtifact,
   template: RenderingTemplate,
   wantedPt: number,
-): { readonly bodyPt: number; readonly linesOver: number; readonly splitRoles: number } {
+): {
+  readonly bodyPt: number;
+  readonly linesOver: number;
+  readonly splitRoles: number;
+  readonly linesFree: number;
+} {
   const printed = fitTemplateToPages(artifact, template);
   const { bodyPt } = printed.fonts;
-  const splitRoles = pdfSplitRoles(artifact, profileFromTemplate(printed));
+  const printedProfile = profileFromTemplate(printed);
+  const splitRoles = pdfSplitRoles(artifact, printedProfile);
+  const extent = pdfPageExtent(artifact, printedProfile);
+  const linesFree =
+    extent.pages === template.page.targetPages
+      ? Math.max(0, Math.floor(extent.freePt / printedProfile.lineMetricsPt.body))
+      : 0;
   const { maxBodyPt } = template.fonts;
   if (maxBodyPt === undefined || bodyPt >= Math.min(wantedPt, maxBodyPt)) {
-    return { bodyPt, linesOver: 0, splitRoles };
+    return { bodyPt, linesOver: 0, splitRoles, linesFree };
   }
   const profile = profileFromTemplate(atBodySize(template, Math.min(wantedPt, maxBodyPt)));
   const { pages, freePt } = pdfPageExtent(artifact, profile);
@@ -44,7 +55,7 @@ export function printSize(
   const pagePt = ((profile.pageHeightMm - top - bottom) * 72) / 25.4;
   const overPt = (pages - template.page.targetPages) * pagePt - freePt;
   const linesOver = Math.max(0, Math.ceil(overPt / profile.lineMetricsPt.body));
-  return { bodyPt, linesOver, splitRoles };
+  return { bodyPt, linesOver, splitRoles, linesFree };
 }
 
 /** The smallest body size that reads with ease on paper. */

@@ -113,20 +113,27 @@ export const wantedBodyPt = 10;
 /**
  * How a draft reads on paper: its text size, the jobs a page break cuts in two, and the lines to
  * take out so it prints at the wanted size. No line is counted for a draft that already reads with
- * ease, or for one past its pages, which has its own count of lines to remove.
+ * ease, or for one past its pages, which has its own count of lines to remove. `linesFree` are the
+ * empty lines its last page ends on.
  */
 export function measurePrintSize(
   artifact: DraftArtifact,
   pageTarget: LengthPageTarget | undefined,
-): { readonly bodyPt: number; readonly linesToTake: number; readonly splitJobs: number } {
+): {
+  readonly bodyPt: number;
+  readonly linesToTake: number;
+  readonly splitJobs: number;
+  readonly linesFree: number;
+} {
   const template = getRenderingTemplate(defaultExportTemplateId(pageTarget));
   const { pages, targetPages } = measurePageFit(artifact, pageTarget);
-  const { bodyPt, linesOver, splitRoles } = printSize(artifact, template, wantedBodyPt);
+  const { bodyPt, linesOver, splitRoles, linesFree } = printSize(artifact, template, wantedBodyPt);
   const reads = bodyPt >= comfortableBodyPt && splitRoles === 0;
   return {
     bodyPt,
     linesToTake: pages > targetPages || reads ? 0 : linesOver,
     splitJobs: splitRoles,
+    linesFree,
   };
 }
 

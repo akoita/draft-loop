@@ -22,7 +22,13 @@ import { billedUsageOf, responseExecution, withEarlierBill } from "../response-e
 import { reportCallEvidence } from "../run-call-evidence.js";
 import { criticOutputBudget } from "../run-model-profiles.js";
 import { type DraftEvidence, draftEvidence } from "./draft-artifact.js";
-import { draftNotes, missingContactNote, printSizeNote, removedLinesNote } from "./draft-notes.js";
+import {
+  draftNotes,
+  freeRoomNote,
+  missingContactNote,
+  printSizeNote,
+  removedLinesNote,
+} from "./draft-notes.js";
 import type { LineReason } from "./line-check.js";
 import { type CvDraft, type PointAnswer, readWriterEdits, shownSections } from "./line-format.js";
 import {
@@ -271,6 +277,7 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
     // A revision hears once about the lines it took out: a second telling would only cost a turn.
     let removalsTold = false;
     let printSizeTellings = maximumPrintSizeTellings;
+    let freeRoomTold = false;
     const review = (draft: CvDraft): readonly string[] => {
       if (shownSections(draft).length === 0) return ["The CV has no line yet."];
       const { artifact, names } = evidence.build(draft);
@@ -283,9 +290,14 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
           ? undefined
           : printSizeNote(artifact, context.writingPolicy?.preferences?.pageTarget);
       if (small !== undefined) printSizeTellings -= 1;
+      const room = freeRoomTold
+        ? undefined
+        : freeRoomNote(artifact, context.writingPolicy?.preferences?.pageTarget);
+      if (room !== undefined) freeRoomTold = true;
       return [
         ...notes,
         ...(small === undefined ? [] : [small]),
+        ...(room === undefined ? [] : [room]),
         ...(removed === undefined ? [] : [removed]),
       ];
     };

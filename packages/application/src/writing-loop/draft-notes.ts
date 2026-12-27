@@ -53,6 +53,19 @@ export function printSizeNote(
   return `The CV fits its pages only at ${bodyPt} points${split}: a reader in a hurry skips it. Take out or shorten about ${linesToTake} printed lines, so that it prints at ${wantedBodyPt} points: first what is said twice, second-rank details and long lists, then what proves least for this job. Keep the best proof of each thing the job turns on.`;
 }
 
+/** Empty lines at the end of the last page worth a second look; fewer are a margin. */
+const roomWorthUsing = 8;
+
+/** What the empty end of the last page could hold; nothing when the CV has no room to spare. */
+export function freeRoomNote(
+  artifact: DraftArtifact,
+  pageTarget: Parameters<typeof measurePrintSize>[1],
+): string | undefined {
+  const { linesFree, linesToTake } = measurePrintSize(artifact, pageTarget);
+  if (linesToTake > 0 || linesFree < roomWorthUsing) return undefined;
+  return `The last page ends on about ${linesFree} empty lines. Before you sign the CV, look in the passages for employed work it leaves out and this job asks for, such as an incident settled, people taught, a study that settled a technical choice, a document others used or a practice a team took up. Add the one or two that prove most, and keep some of the room. Add nothing when the CV already holds the best proof: empty space is better than filler.`;
+}
+
 /** The contact details the profile states and the CV's header does not show. */
 export function missingContactNote(
   artifact: DraftArtifact,
