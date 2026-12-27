@@ -29,6 +29,7 @@ export function addIssue(
   issues.push({ code, field, message });
 }
 
+/** A deeply frozen copy, without the fields whose value is undefined. */
 export function cloneAndFreeze<T>(value: T): T {
   if (Array.isArray(value)) {
     const clone = value.map((item) => cloneAndFreeze(item));
@@ -37,7 +38,7 @@ export function cloneAndFreeze<T>(value: T): T {
   if (isRecord(value)) {
     const clone: Record<string, unknown> = {};
     for (const [key, item] of Object.entries(value)) {
-      clone[key] = cloneAndFreeze(item);
+      if (item !== undefined) clone[key] = cloneAndFreeze(item);
     }
     return Object.freeze(clone) as T;
   }

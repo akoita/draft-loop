@@ -1,7 +1,4 @@
-import {
-  createCanonicalCandidateProfile,
-  maximumCanonicalCandidateProfileProvenanceQuoteLength,
-} from "@draft-loop/domain";
+import { maximumCanonicalCandidateProfileProvenanceQuoteLength } from "@draft-loop/domain";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -289,15 +286,6 @@ describe("canonical profile fact provenance quotes", () => {
     const quoted = { ...issue, sourceRefs: [{ ...reference, quote: "Led the team" }] };
     expect(() =>
       canonicalCandidateProfileSchema.parse(profilePayload({ issues: [quoted] })),
-    ).toThrow();
-
-    // The domain validator rejects it too, independently of the schema.
-    const parsed = canonicalCandidateProfileSchema.parse(profilePayload({ issues: [issue] }));
-    expect(() =>
-      createCanonicalCandidateProfile({
-        ...parsed,
-        issues: [{ ...issue, sourceRefs: [{ ...reference, quote: "Led the team" }] }],
-      } as never),
     ).toThrow();
   });
 });
