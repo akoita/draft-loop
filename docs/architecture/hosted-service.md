@@ -79,8 +79,7 @@ the identity provider (authorization code with PKCE), and is kept in the tab.
 | Header                                                          | Carries a service status dot, the credit balance (sign-in mode), and Sign out. A red strip shows when the service cannot be reached.                                                                                                                                              |
 | Records (`oidc` mode)                                           | Lists the caller's candidate records and switches between them. Owners and admins assign members, export a record's archive and delete a record. Each record opens on the shared Home and New application screens (`shared-screens.tsx`).                                         |
 | Start dialog (`start-panels.tsx`, sign-in mode)                 | Shows the run's credit estimate and asks for consent to send material to the workspace's providers, holding Start until it is recorded. It explains a plan refusal in plain words.                                                                                                |
-| `http-bridge.ts`                                                | Answers the shared screens' workspace model, writing policy, application, brief, run, review-load and model catalog commands over the API. It advertises nothing else.                                                                                                            |
-| `host-port.ts` and the `*-host.ts` files | Gives the shared screens their smaller features as typed API calls: folders, fact usage and suggestions, the ledger, run trace, findings report, activity, requirement evidence and the cover letter kit. |
+| `host-port.ts` and the `*-host.ts` files | Gives the shared screens everything they can do as typed API calls, one file per subject. `review-host.ts` also keeps which application and run is open. |
 | `profile-host.ts`                                               | Derives the career profile on the worker, with progress and cancel, then reads, edits and reviews it, so a run binds a reviewed version.                                                                                                                                          |
 | `review-actions.ts`                                             | Starts a run from the reviewed brief and an optional reviewed profile. It then decides findings, edits blocks, approves, asks for a revision, pauses, resumes, stops and exports, reading the review state again after each. Autopilot and provider recovery are refused for now. |
 | `knowledge-host.ts`                                             | Uploads a file from the browser's picker, lists only the bases the record owns, and selects one, in one store per tenant. Folders, URLs and store switching stay hidden.                                                                                                          |
@@ -640,8 +639,7 @@ address.
 
 `GET /v1/workspaces/:id/review-state` (`review-state-routes.ts`) projects a run
 for the shared screens, with the same `packages/review-state` code as other
-hosts. The web bridge answers `review.load` from it, and the port passes it to the
-screens unchanged.
+hosts. The web app's `review-host.ts` hands it to the screens unchanged.
 
 - **What it returns.** The run on screen, with its draft, findings, decisions
   and edits, and the workspace's readiness for the next run.

@@ -1311,7 +1311,6 @@ export function HomeScreen({
             .catch(() => created);
         }}
         languageChoice={setApplicationLanguage !== undefined}
-        jobPagesAllowed={applicationCapabilities.jobPagesAllowed !== false}
         {...(folders === undefined ? {} : { folders })}
         onCreated={(application) => {
           // Home lists the new application when the person comes back to it.

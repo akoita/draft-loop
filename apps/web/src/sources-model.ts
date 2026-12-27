@@ -1,5 +1,6 @@
 import { ApiRequestError, type ApiSchemas } from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
+import { refuse } from "./bridge-refusal.js";
 import { describeActionError } from "./consent-model.js";
 
 /** The media types the API takes for a candidate source, by file extension. */
@@ -95,4 +96,11 @@ export function activeBases(
   bases: readonly ApiSchemas["KnowledgeBase"][],
 ): ApiSchemas["KnowledgeBase"][] {
   return bases.filter((base) => base.archivedAt === null);
+}
+
+/** An attached job description as the API takes it: its raw bytes and their type. */
+export function jobFileBody(file: { readonly name: string; readonly bytes: Uint8Array }) {
+  const contentType =
+    sourceMediaType(file.name) ?? refuse(t`Attach a PDF, DOCX, Markdown or plain text file.`);
+  return { body: new Blob([new Uint8Array(file.bytes)], { type: contentType }), contentType };
 }

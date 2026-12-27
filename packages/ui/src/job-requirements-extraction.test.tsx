@@ -248,7 +248,6 @@ describe("runJobRequirementsExtraction", () => {
           classification: "job-posting",
         },
       ],
-      providerTransmissionApproved: true,
     });
   });
 

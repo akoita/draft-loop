@@ -13,7 +13,6 @@ import {
   type FactSuggestionStore,
 } from "@draft-loop/storage/fact-suggestions";
 import { fixtureFactSuggestion } from "@draft-loop/storage/fact-suggestions-conformance";
-import { createCapabilityPort } from "@draft-loop/ui/bridge";
 import Fastify, { type FastifyInstance } from "fastify";
 import { serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -198,15 +197,6 @@ const baseMethods: Partial<ApplicationService> = {
   readRunCvSelection: async () => undefined,
 };
 
-/** What the shared screens make of a response: the port validates every field it reads. */
-async function throughPort(body: unknown) {
-  const port = createCapabilityPort({
-    capabilities: ["review.load"],
-    invoke: async () => ({ ok: true, value: body }),
-  });
-  return port.execute({ type: "review.load", input: {} });
-}
-
 let app: FastifyInstance;
 
 async function build(
@@ -271,9 +261,8 @@ describe("review state", () => {
     expect(sources).toHaveBeenCalledWith(root);
     const history = response.json().setup.writingPolicyHistory;
     expect(history).toEqual([written, { ...suggested, suggestedFromRunCount: 3 }]);
-    // Only the count leaves the server, and the shared screens accept it.
+    // Only the count leaves the server.
     expect(JSON.stringify(response.json())).not.toContain("run-a");
-    expect(await throughPort(response.json())).toMatchObject({ ok: true });
   });
 
   it("opens an application without a run on its start state, ready from its job and sources", async () => {
@@ -311,10 +300,6 @@ describe("review state", () => {
     });
     // The tenant's reference for the workspace never reaches the screen.
     expect(response.body).not.toContain("/tenants/");
-    await expect(throughPort(state)).resolves.toMatchObject({
-      ok: true,
-      value: { runId: "pending" },
-    });
   });
 
   it("names what is missing before a workspace without a job or sources can start", async () => {
@@ -409,10 +394,6 @@ describe("review state", () => {
       ],
       providerExposure: { independentReview: { lineagesDistinct: true } },
     });
-    await expect(throughPort(state)).resolves.toMatchObject({
-      ok: true,
-      value: { runId: "run-1" },
-    });
   });
 
   it("lists the application's runs with their models, and the run's recorded evidence mode", async () => {
@@ -472,7 +453,6 @@ describe("review state", () => {
       effectiveMode: "retrieval",
       fallbackReason: "budget-exceeded",
     });
-    await expect(throughPort(state)).resolves.toMatchObject({ ok: true });
   });
 
   it("shows the writing policy the run used, as metadata only (#1968)", async () => {
@@ -504,7 +484,6 @@ describe("review state", () => {
       base: effective,
     });
     expect(response.body).not.toContain("never shown");
-    await expect(throughPort(state)).resolves.toMatchObject({ ok: true });
   });
 
   it("shows the run's CV selection with requirement texts (#3546)", async () => {
@@ -538,7 +517,6 @@ describe("review state", () => {
       items: [expect.objectContaining({ supports: ["Fictional requirement"] })],
       unanswered: [],
     });
-    await expect(throughPort(state)).resolves.toMatchObject({ ok: true });
   });
 
   it("counts the profile suggestions an approved run's edits filed (#3168)", async () => {
@@ -564,7 +542,6 @@ describe("review state", () => {
     expect(response.statusCode).toBe(200);
     expect(response.json().profileSuggestions).toEqual({ pending: 1 });
     expect(JSON.stringify(response.json())).not.toContain("team of 8");
-    expect(await throughPort(response.json())).toMatchObject({ ok: true });
   });
 
   it("names an exported run's newest download instead of a path on this machine", async () => {
@@ -653,7 +630,6 @@ describe("review state", () => {
         automaticRetry,
         availableActions: ["stop"],
       });
-      await expect(throughPort(state)).resolves.toMatchObject({ ok: true });
     },
   );
 
@@ -691,7 +667,6 @@ describe("review state", () => {
       });
       const response = await app.inject({ method: "GET", url: `${url}?runId=run-1` });
       expect(response.statusCode, response.body).toBe(200);
-      await expect(throughPort(response.json())).resolves.toMatchObject({ ok: true });
       await app.close();
       return response.json().providerFailure;
     };

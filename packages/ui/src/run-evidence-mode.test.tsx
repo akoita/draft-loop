@@ -1,6 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { createCapabilityPort, type NativeBridge } from "./bridge.js";
 import { DisplayPreferenceProvider } from "./display-preference.js";
 import { createFixtureReviewState, type ReviewScreenState } from "./model.js";
 import { ReviewWorkspace } from "./review.js";
@@ -120,35 +119,5 @@ describe("run evidence mode in the review", () => {
       stripStatus: "1 chunk from 3 sources",
       panelValue: "1 chunk",
     });
-  });
-});
-
-function loadReview(value: unknown) {
-  const fixture = createFixtureReviewState();
-  const bridge: NativeBridge = {
-    capabilities: ["review.load"],
-    invoke: async () => ({ ok: true, value }) as never,
-  };
-  return createCapabilityPort(bridge).execute({
-    type: "review.load",
-    input: { workspaceId: fixture.workspaceId },
-  });
-}
-
-/*
- * Drift proof: a real payload goes through the real review-state validator, so a field added to
- * the interface but not to the runtime allowlist fails here instead of in the app.
- */
-describe("run evidence mode over the bridge", () => {
-  it("accepts a real full-source and fallback payload unchanged", async () => {
-    for (const evidenceMode of [
-      fullSource,
-      { ...fullSource, effectiveMode: "retrieval", fallbackReason: "budget-exceeded" } as const,
-      { ...fullSource, effectiveMode: "retrieval", fallbackReason: "cost-cap-exceeded" } as const,
-      null,
-    ]) {
-      const state = { ...createFixtureReviewState(), evidenceMode };
-      await expect(loadReview(state)).resolves.toEqual({ ok: true, value: state });
-    }
   });
 });

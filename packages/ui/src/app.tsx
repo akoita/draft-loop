@@ -88,7 +88,7 @@ import {
   workspaceModelsForProfileReferences,
 } from "./model-profile-picker-state.js";
 import { hasFallbackModelSuggestions, ModelSuggestionDatalist } from "./model-suggestions.js";
-import { createReviewScreenPort, HostBridgeError, type HostSetupPort } from "./native.js";
+import { HostBridgeError, type HostSetupPort } from "./native.js";
 import type { NewApplicationJob } from "./new-application-model.js";
 import {
   backTarget,
@@ -930,12 +930,12 @@ export function WorkspaceSetupForm({
 }
 
 export function App({
-  port,
+  port: activePort,
   hostActions,
   startView,
   findStartReview,
 }: {
-  readonly port?: HostSetupPort;
+  readonly port: HostSetupPort;
   /** The page the first workspace opens on, such as Career evidence from a shared link. */
   readonly startView?: WorkspaceView;
   /**
@@ -951,7 +951,6 @@ export function App({
    */
   readonly hostActions?: ReactNode;
 }) {
-  const activePort = useMemo(() => port ?? createReviewScreenPort(), [port]);
   const [state, setState] = useState<ReviewScreenState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ledgerNearText, setLedgerNearText] = useState<string | null>(null);

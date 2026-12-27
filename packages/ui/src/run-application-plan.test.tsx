@@ -1,6 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { createCapabilityPort, type NativeBridge } from "./bridge.js";
 import { createFixtureReviewState, type ReviewScreenState } from "./model.js";
 import { ReviewWorkspace } from "./review.js";
 import { type RunApplicationPlanView, runApplicationPlanDisplay } from "./run-application-plan.js";
@@ -37,17 +36,6 @@ function render(applicationPlan?: RunApplicationPlanView | null): string {
   return renderToStaticMarkup(<ReviewWorkspace state={state} onAction={() => undefined} />);
 }
 
-function loadReview(value: unknown) {
-  const bridge: NativeBridge = {
-    capabilities: ["review.load"],
-    invoke: async () => ({ ok: true, value }) as never,
-  };
-  return createCapabilityPort(bridge).execute({
-    type: "review.load",
-    input: { workspaceId: createFixtureReviewState().workspaceId },
-  });
-}
-
 describe("Application plan in Run details", () => {
   it("shows themes, what leads, what is cut and the gaps", () => {
     const html = render(plan);
@@ -72,17 +60,5 @@ describe("Application plan in Run details", () => {
     const display = runApplicationPlanDisplay(plan);
     expect(display?.themes.map(({ title }) => title)).toEqual(["Tokenisation"]);
     expect(display?.gaps.map(({ title }) => title)).toEqual(["Kubernetes"]);
-  });
-});
-
-describe("review state application plan over the bridge", () => {
-  it("accepts a real plan payload unchanged, and null or absent", async () => {
-    const fixture = createFixtureReviewState();
-    const state = { ...fixture, applicationPlan: plan };
-    await expect(loadReview(state)).resolves.toEqual({ ok: true, value: state });
-    await expect(loadReview({ ...fixture, applicationPlan: null })).resolves.toMatchObject({
-      ok: true,
-    });
-    await expect(loadReview(fixture)).resolves.toEqual({ ok: true, value: fixture });
   });
 });

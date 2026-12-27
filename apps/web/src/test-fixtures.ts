@@ -137,3 +137,54 @@ export const syntheticEstimate: ApiSchemas["RunEstimate"] = {
   plan: { allowed: true, code: null },
   balance: { unlimited: false, remaining: 38, sufficient: true },
 };
+
+/** Fictional applications in the API's shape; no real candidate or employer. */
+export const defaultApplication: ApiSchemas["Application"] = {
+  id: "default",
+  name: "Default application",
+  nameChosen: false,
+  status: "drafting",
+  isDefault: true,
+  jobMissing: false,
+  archivedAt: null,
+  folderId: null,
+  createdAt: "2026-10-23T00:00:00.000Z",
+  updatedAt: "2026-10-23T00:00:00.000Z",
+  briefs: [],
+  runs: [],
+  chosenRunId: null,
+  jobSourceKind: "pasted-text",
+  suggestedName: null,
+  exportCount: 0,
+  nextStage: "start-review",
+  modelProfiles: null,
+  language: null,
+};
+
+export const ledgerApplication: ApiSchemas["Application"] = {
+  ...defaultApplication,
+  id: "app-ledger",
+  name: "Example Ledger platform engineer",
+  nameChosen: true,
+  isDefault: false,
+  briefs: [
+    { briefId: "brief-old", latestVersion: 1, status: "draft", createdAt: "2026-10-23T00:00:00Z" },
+    { briefId: "brief-1", latestVersion: 2, status: "draft", createdAt: "2026-10-23T02:00:00Z" },
+  ],
+  runs: [
+    {
+      id: "run-2",
+      state: "drafting",
+      startedAt: "2026-10-23T03:00:00Z",
+      updatedAt: "2026-10-23T03:00:00Z",
+    },
+    {
+      id: "run-1",
+      state: "awaiting-approval",
+      startedAt: "2026-10-23T01:00:00Z",
+      updatedAt: "2026-10-23T01:00:00Z",
+    },
+  ],
+  chosenRunId: "run-1",
+  exportCount: 1,
+};

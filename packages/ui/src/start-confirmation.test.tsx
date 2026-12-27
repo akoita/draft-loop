@@ -3,7 +3,6 @@ import { createRef } from "react";
 import { renderToStaticMarkup as renderPlain } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { ApplicationRunRowView } from "./application-run-list.js";
-import { createCapabilityPort, type NativeBridge } from "./bridge.js";
 import { DisplayPreferenceProvider } from "./display-preference.js";
 import { HostPanelsContext } from "./host-panels.js";
 import { localWriterWarning } from "./local-writer-warning.js";
@@ -541,37 +540,6 @@ describe("start confirmation handlers", () => {
     startConfirmationHandlers(start, dispatch, close).onCancel();
     expect(close).toHaveBeenCalledOnce();
     expect(dispatch).not.toHaveBeenCalled();
-  });
-});
-
-/*
- * A real payload goes through the real review-state validator, so the routes the host sends reach
- * the renderer unchanged; this fails when "providerRoutes" is missing from the bridge allowlist.
- */
-describe("provider routes over the bridge", () => {
-  const load = (state: unknown) => {
-    const bridge: NativeBridge = {
-      capabilities: ["review.load"],
-      invoke: async () => ({ ok: true, value: state }) as never,
-    };
-    return createCapabilityPort(bridge).execute({
-      type: "review.load",
-      input: { workspaceId: "workspace-demo" },
-    });
-  };
-
-  it("accepts a real payload with the routes unchanged", async () => {
-    const result = await load(liveState({ providerRoutes: { ...sessions, openai: "api-key" } }));
-    expect(result).toMatchObject({
-      ok: true,
-      value: {
-        providerRoutes: {
-          anthropic: "user-session",
-          openai: "api-key",
-          sessionCallLimitMs: 600_000,
-        },
-      },
-    });
   });
 });
 

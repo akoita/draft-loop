@@ -33,9 +33,6 @@ flowchart LR
    tells the shell about it. `application-folder-host.ts` is the model, and
    `hostOver` in `host-test-support.ts` tests it. The desktop client shows the
    server's web screen, so it needs no change.
-
-   Applications, opportunities, models and the review still go through named commands in `bridge.ts` and
-   `http-bridge.ts`. Add no new command there.
 5. **Run review.** A view model for the run review screens belongs in
    `packages/review-state`, which fills it on the server side for the
    hosted API.
@@ -149,12 +146,12 @@ and [Languages](../reference/languages.md).
 
 - Model logic: `packages/ui/src/<feature>-model.test.ts`.
 - Rendering: `<feature>.test.tsx` with `renderToStaticMarkup` from
-  `react-dom/server`, including the host that offers no commands.
-- Web host: `apps/web/src/<feature>-bridge.test.ts` checks each request's
+  `react-dom/server`, including a host without the capability.
+- Web host: `apps/web/src/<feature>-host.test.ts` checks each request's
   method, path and body.
 
 ```sh
-pnpm vitest run packages/ui/src/<feature> apps/web/src/<feature>-bridge.test.ts
+pnpm vitest run packages/ui/src/<feature> apps/web/src/<feature>-host.test.ts
 ```
 
 ## Related

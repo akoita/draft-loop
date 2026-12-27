@@ -6,7 +6,6 @@ export * from "./brief-model.js";
 export * from "./consent-model.js";
 export * from "./credits-model.js";
 export * from "./host-port.js";
-export * from "./http-bridge.js";
 export * from "./record-actions-model.js";
 export * from "./records-model.js";
 export * from "./run-model.js";

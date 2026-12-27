@@ -32,8 +32,6 @@ export interface NewApplicationFormViewProps {
   /** Why the host refused to create the application, shown in the form. */
   readonly errorMessage: string | null;
   readonly dialogRef?: RefObject<HTMLDivElement | null>;
-  /** False hides the job page address, leaving pasted text or a file. */
-  readonly jobPagesAllowed?: boolean;
   readonly onDraftChange: (draft: NewApplicationDraft) => void;
   readonly onSubmit: () => void;
   readonly onCancel: () => void;
@@ -61,7 +59,6 @@ export function NewApplicationFormView({
   busy,
   errorMessage,
   dialogRef,
-  jobPagesAllowed = true,
   onDraftChange,
   onSubmit,
   onCancel,
@@ -224,7 +221,7 @@ export function NewApplicationFormView({
             <legend className={simple ? "sr-only" : undefined}>{t`Job posting`}</legend>
             <div className="view-toggle">
               {kindButton("text", t`Paste text`)}
-              {jobPagesAllowed ? kindButton("url", t`Job page address`) : null}
+              {kindButton("url", t`Job page address`)}
               {kindButton("file", t`Attach file`)}
             </div>
           </fieldset>
@@ -394,8 +391,6 @@ export interface NewApplicationDialogProps {
   /** Opens the created application; the dialog closes itself first. */
   readonly onCreated: (application: ApplicationSummaryView) => void;
   readonly onClose: () => void;
-  /** False offers pasted text or a file, for a host that fetches no job page. */
-  readonly jobPagesAllowed?: boolean;
   /** The workspace's folders, offered as an optional folder for the new application. */
   readonly folders?: readonly ApplicationFolderView[];
   /** True offers the document language; the host can then set it. */
@@ -407,7 +402,6 @@ export function NewApplicationDialog({
   createApplication,
   onCreated,
   onClose,
-  jobPagesAllowed = true,
   folders = [],
   languageChoice = false,
 }: NewApplicationDialogProps) {
@@ -448,7 +442,6 @@ export function NewApplicationDialog({
       busy={creating}
       errorMessage={error}
       dialogRef={dialogRef}
-      jobPagesAllowed={jobPagesAllowed}
       onDraftChange={setDraft}
       onSubmit={() => void create()}
       onCancel={close}

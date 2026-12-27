@@ -91,8 +91,8 @@ function issueLabel(issue: OpportunityIssueResult): string {
 }
 
 /**
- * Sends the one approved request: the workspace job description, with provider transmission
- * approved because the person just confirmed it. The host resolves the document; no path is sent.
+ * Asks for the requirements of the application's own job, which the person just confirmed. The
+ * host finds the job; nothing of it is sent from here.
  */
 export async function runJobRequirementsExtraction(
   createOpportunity: NonNullable<JobRequirementsExtractionBinding["createOpportunity"]>,
@@ -106,7 +106,6 @@ export async function runJobRequirementsExtraction(
           classification: "job-posting",
         },
       ],
-      providerTransmissionApproved: true,
     });
     // The service extracts it in the background: the setup card follows the saved brief until then.
     if (record.extraction === "pending") return { kind: "running", background: true };
