@@ -185,11 +185,11 @@ pnpm --filter @draft-loop/desktop-client start
 The CLI reviews agents' work notes on your server and counts a repository's
 facts; see the [CLI and desktop reference](docs/reference/cli-and-desktop.md).
 
-To write a CV from files in a terminal, offline and free, run the CV test
-runner on made-up data:
+To write a CV from your files in a terminal, offline and free, run the CV test
+runner:
 
 ```sh
-pnpm cv:test --help
+pnpm cv:test --out ../cv-try --job job.md --sources career.md --fixture
 ```
 
 Its [guide](docs/evaluation/cv-test.md) covers fixtures and paid runs. Keep real

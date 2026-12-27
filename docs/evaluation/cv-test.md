@@ -39,9 +39,10 @@ does. That one small call comes before the run and is not in its cost limit.
 
 | File | Content |
 | --- | --- |
-| `draft.md` | The latest draft |
+| `draft.md`, `draft.pdf` | The latest draft, and its pages in the Modern template |
+| `drafts/` | Every version of the draft, as text and PDF |
 | `record.json` | Models, prompt versions, rounds and findings |
-| `result.json` | State, cost, models, draft and findings, for a script |
+| `result.json` | For a script: state, models, draft and findings; each step's round, cost, tokens and review; and how long each part took |
 | `run.json` | The run's id, for `--resume` |
 | `database/`, `files/` | The run's storage |
 
