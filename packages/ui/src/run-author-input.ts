@@ -4,11 +4,7 @@
  * The host reads the run's recorded `run.author-input` event and resolves each unmatched
  * requirement id to its text, falling back to the id, so only counts and requirement texts cross
  * the bridge. Runs that recorded no author input keep the review exactly as before.
- *
- * The runtime key list is bound to the interface, so adding a field to one without the other is
- * a compile error rather than a validator that silently rejects real payloads.
  */
-import { maximumRevisionDirectionLength } from "./revision-direction.js";
 
 export interface RunAuthorInputView {
   readonly sentChunkCount: number;
@@ -29,92 +25,8 @@ export interface RunAuthorInputDirectionView {
   readonly createdAt: string;
 }
 
-function exactKeys<Shape extends object>() {
-  return <const Keys extends readonly (keyof Shape & string)[]>(
-    keys: Keys & {
-      readonly [Key in Exclude<keyof Shape, Keys[number]>]: "add this key to the runtime key list";
-    },
-  ): Keys => keys;
-}
-
-export const runAuthorInputKeys = exactKeys<RunAuthorInputView>()([
-  "sentChunkCount",
-  "sentFactCount",
-  "knowledgeChunkCount",
-  "knowledgeFactCount",
-  "unmatchedRequirements",
-  "candidateDirection",
-]);
-
-const maximumCount = 1_000_000;
-/** The most unmatched requirements the host sends and the bridge accepts. */
-export const maximumUnmatchedRequirements = 50;
-const maximumRequirementLength = 2_000;
-
-function directionView(value: unknown): RunAuthorInputDirectionView | undefined {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
-  const raw = value as Record<string, unknown>;
-  if (!Object.keys(raw).every((key) => key === "text" || key === "createdAt")) return undefined;
-  const { text, createdAt } = raw;
-  return typeof text === "string" &&
-    text.length > 0 &&
-    text.length <= maximumRevisionDirectionLength &&
-    typeof createdAt === "string" &&
-    createdAt.length <= 64
-    ? { text, createdAt }
-    : undefined;
-}
-
-function count(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= maximumCount
-    ? value
-    : undefined;
-}
-
-function requirementTexts(value: unknown): readonly string[] | undefined {
-  if (!Array.isArray(value) || value.length > maximumUnmatchedRequirements) return undefined;
-  return value.every(
-    (text): text is string => typeof text === "string" && text.length <= maximumRequirementLength,
-  )
-    ? [...value]
-    : undefined;
-}
-
-/** The view with only its known fields, or `undefined` when the value does not have its shape. */
-export function normalizeRunAuthorInput(value: unknown): RunAuthorInputView | undefined {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
-  const raw = value as Record<string, unknown>;
-  if (!Object.keys(raw).every((key) => (runAuthorInputKeys as readonly string[]).includes(key))) {
-    return undefined;
-  }
-  const sentChunkCount = count(raw.sentChunkCount);
-  const sentFactCount = count(raw.sentFactCount);
-  const knowledgeChunkCount =
-    raw.knowledgeChunkCount === undefined ? undefined : count(raw.knowledgeChunkCount);
-  const knowledgeFactCount =
-    raw.knowledgeFactCount === undefined ? undefined : count(raw.knowledgeFactCount);
-  const unmatchedRequirements = requirementTexts(raw.unmatchedRequirements);
-  const candidateDirection =
-    raw.candidateDirection === undefined ? undefined : directionView(raw.candidateDirection);
-  if (
-    sentChunkCount === undefined ||
-    sentFactCount === undefined ||
-    (raw.knowledgeChunkCount !== undefined && knowledgeChunkCount === undefined) ||
-    (raw.knowledgeFactCount !== undefined && knowledgeFactCount === undefined) ||
-    (raw.candidateDirection !== undefined && candidateDirection === undefined) ||
-    unmatchedRequirements === undefined
-  ) {
-    return undefined;
-  }
-  return {
-    sentChunkCount,
-    sentFactCount,
-    ...(knowledgeChunkCount === undefined ? {} : { knowledgeChunkCount }),
-    ...(knowledgeFactCount === undefined ? {} : { knowledgeFactCount }),
-    unmatchedRequirements,
-    ...(candidateDirection === undefined ? {} : { candidateDirection }),
-  };
-}
+/** The most unmatched requirements the review lists. */
+const maximumUnmatchedRequirements = 50;
 
 /**
  * The view the host sends for a recorded author input: unmatched ids resolved to requirement
@@ -130,8 +42,8 @@ export function runAuthorInputView(
     readonly candidateDirection?: RunAuthorInputDirectionView;
   },
   requirementTexts: ReadonlyMap<string, string>,
-): RunAuthorInputView | undefined {
-  return normalizeRunAuthorInput({
+): RunAuthorInputView {
+  return {
     sentChunkCount: input.sentChunkCount,
     sentFactCount: input.sentFactCount,
     ...(input.knowledgeChunkCount === undefined
@@ -145,11 +57,7 @@ export function runAuthorInputView(
       : { candidateDirection: input.candidateDirection }),
     // Identical texts read as one requirement, and the renderer keys list items by text.
     unmatchedRequirements: [
-      ...new Set(
-        input.unmatchedRequirementIds.map((id) =>
-          (requirementTexts.get(id) ?? id).slice(0, maximumRequirementLength),
-        ),
-      ),
+      ...new Set(input.unmatchedRequirementIds.map((id) => requirementTexts.get(id) ?? id)),
     ].slice(0, maximumUnmatchedRequirements),
-  });
+  };
 }

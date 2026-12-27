@@ -69,7 +69,6 @@ import type {
   ReviewScreenState,
 } from "./model.js";
 import { ModelEditorSummary } from "./model-editor-summary.js";
-import { parseModelProfileSupportResult } from "./model-profile-bridge.js";
 import { ModelProfilePicker } from "./model-profile-picker.js";
 import {
   type AppliedModelProfileSelection,
@@ -1206,8 +1205,7 @@ export function App({
           !isCurrentWorkspaceContext(workspaceId, generation)
         )
           return;
-        const validated = parseModelProfileSupportResult(result, workspaceId);
-        setModelProfileSupport({ status: "ready", workspaceId, generation, result: validated });
+        setModelProfileSupport({ status: "ready", workspaceId, generation, result });
       })
       .catch(() => {
         if (

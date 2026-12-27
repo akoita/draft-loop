@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  type ApprovalReadinessBlocker,
-  normalizeApprovalReadiness,
-  projectApprovalReadiness,
-} from "./approval-readiness.js";
+import type { ApprovalReadinessBlocker } from "./approval-readiness.js";
 import { findingProgressLine, NOT_CRITIQUED_PROGRESS } from "./finding-progress.js";
 import { formatReadinessBlockers, groupReadinessBlockers } from "./readiness-blocker-groups.js";
 import { compactReadinessBlockers } from "./review-footer.js";
@@ -62,34 +58,6 @@ describe("grouped readiness blockers", () => {
       "Validation check failed: claim without evidence",
       "2 readiness report findings on evidence block readiness",
       "A deterministic validation check blocks readiness",
-    ]);
-  });
-
-  it("carries a known check code across the bridge and refuses others", () => {
-    const valid = readiness([wordMatch]);
-    expect(normalizeApprovalReadiness(valid)).toEqual(valid);
-    expect(
-      normalizeApprovalReadiness(readiness([{ ...wordMatch, check: "private-text" } as never])),
-    ).toBeNull();
-    expect(
-      normalizeApprovalReadiness(
-        readiness([{ code: "report-error", check: "uncovered-requirement" }]),
-      ),
-    ).toBeNull();
-  });
-
-  it("projects a recorded check code, and drops an unknown one", () => {
-    const artifact = { id: "artifact-1", version: 2 };
-    const decision = (checkCode: string) => ({
-      artifact,
-      applicationReady: false,
-      blockers: [{ code: "deterministic-error", checkCode, requirementId: "req-1" }],
-    });
-    expect(projectApprovalReadiness(decision("uncovered-requirement"), artifact)?.blockers).toEqual(
-      [wordMatch],
-    );
-    expect(projectApprovalReadiness(decision("future-check"), artifact)?.blockers).toEqual([
-      { code: "deterministic-error" },
     ]);
   });
 });

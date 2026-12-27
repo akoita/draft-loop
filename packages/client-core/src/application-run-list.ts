@@ -1,13 +1,10 @@
 /**
  * The runs of the reviewed application, as the review screen lists them.
  *
- * The host reads each run's snapshot and recorded models; only display fields cross the bridge.
- * The list is read-only: it shows how each model pair did on the same job.
- *
- * The runtime key list is bound to the interface, so adding a field to one without the other is
- * a compile error rather than a validator that silently rejects real payloads.
+ * The API reads each run's snapshot and recorded models. The list is read-only: it shows how each
+ * model pair did on the same job.
  */
-import { type ModelProfileEffort, modelProfileEfforts } from "@draft-loop/domain/model-profile";
+import type { ModelProfileEffort } from "@draft-loop/domain/model-profile";
 
 export interface ApplicationRunRowView {
   readonly runId: string;
@@ -29,124 +26,8 @@ export interface ApplicationRunRowView {
   readonly chosen?: boolean;
 }
 
-function exactKeys<Shape extends object>() {
-  return <const Keys extends readonly (keyof Shape & string)[]>(
-    keys: Keys & {
-      readonly [Key in Exclude<keyof Shape, Keys[number]>]: "add this key to the runtime key list";
-    },
-  ): Keys => keys;
-}
-
-export const applicationRunRowKeys = exactKeys<ApplicationRunRowView>()([
-  "runId",
-  "startedAt",
-  "authorModel",
-  "criticModel",
-  "authorEffort",
-  "criticEffort",
-  "round",
-  "state",
-  "score",
-  "latest",
-  "chosen",
-]);
-
-/** The most runs the host sends and the bridge accepts. */
+/** The most runs the list shows. */
 export const maximumApplicationRuns = 50;
-const maximumTextLength = 200;
-const maximumCount = 1_000_000;
-
-function text(value: unknown, allowEmpty = false): string | undefined {
-  return typeof value === "string" &&
-    value.length <= maximumTextLength &&
-    (allowEmpty || value.length > 0)
-    ? value
-    : undefined;
-}
-
-function count(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= maximumCount
-    ? value
-    : undefined;
-}
-
-function score(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1
-    ? value
-    : undefined;
-}
-
-function effort(value: unknown): ModelProfileEffort | undefined {
-  return modelProfileEfforts.find((level) => level === value);
-}
-
-function normalizeRow(value: unknown): ApplicationRunRowView | undefined {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
-  const raw = value as Record<string, unknown>;
-  if (
-    !Object.keys(raw).every((key) => (applicationRunRowKeys as readonly string[]).includes(key))
-  ) {
-    return undefined;
-  }
-  const runId = text(raw.runId);
-  const startedAt = text(raw.startedAt);
-  const authorModel = text(raw.authorModel, true);
-  const criticModel = text(raw.criticModel, true);
-  const round = count(raw.round);
-  const state = text(raw.state);
-  const rowScore = raw.score === undefined ? undefined : score(raw.score);
-  const authorEffort = effort(raw.authorEffort);
-  const criticEffort = effort(raw.criticEffort);
-  if (
-    runId === undefined ||
-    startedAt === undefined ||
-    authorModel === undefined ||
-    criticModel === undefined ||
-    round === undefined ||
-    state === undefined ||
-    (raw.score !== undefined && rowScore === undefined) ||
-    (raw.authorEffort !== undefined && authorEffort === undefined) ||
-    (raw.criticEffort !== undefined && criticEffort === undefined) ||
-    typeof raw.latest !== "boolean" ||
-    (raw.chosen !== undefined && typeof raw.chosen !== "boolean")
-  ) {
-    return undefined;
-  }
-  return {
-    runId,
-    startedAt,
-    authorModel,
-    criticModel,
-    ...(authorEffort === undefined ? {} : { authorEffort }),
-    ...(criticEffort === undefined ? {} : { criticEffort }),
-    round,
-    state,
-    ...(rowScore === undefined ? {} : { score: rowScore }),
-    latest: raw.latest,
-    ...(raw.chosen === true ? { chosen: true } : {}),
-  };
-}
-
-/**
- * The rows with only their known fields, or `undefined` when the value is not a list of at most
- * {@link maximumApplicationRuns} rows with at most one marked latest.
- */
-export function normalizeApplicationRuns(
-  value: unknown,
-): readonly ApplicationRunRowView[] | undefined {
-  if (!Array.isArray(value) || value.length > maximumApplicationRuns) return undefined;
-  const rows: ApplicationRunRowView[] = [];
-  for (const item of value) {
-    const row = normalizeRow(item);
-    if (row === undefined) return undefined;
-    rows.push(row);
-  }
-  return rows.filter((row) => row.latest).length > 1 ||
-    rows.filter((row) => row.chosen === true).length > 1
-    ? undefined
-    : rows;
-}
-
 /** One run before ordering: everything but the latest and chosen markers. */
 export type ApplicationRunInput = Omit<ApplicationRunRowView, "latest" | "chosen">;
 

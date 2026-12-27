@@ -5,80 +5,15 @@
  * full source recorded a different decision. The host reads that recorded decision per run and
  * sends only modes, counts and the fallback reason across the bridge. Retrieval-mode runs record
  * nothing, so the review keeps its readiness-based display for them.
- *
- * The runtime key list is bound to the interface, so adding a field to one without the other is
- * a compile error rather than a validator that silently rejects real payloads.
  */
 
-const evidenceModes = ["retrieval", "full-source"] as const;
-const fallbackReasons = ["budget-exceeded", "cost-cap-exceeded", "no-eligible-chunks"] as const;
+type EvidenceMode = "retrieval" | "full-source";
 
 export interface RunEvidenceModeView {
-  readonly requestedMode: (typeof evidenceModes)[number];
-  readonly effectiveMode: (typeof evidenceModes)[number];
+  readonly requestedMode: EvidenceMode;
+  readonly effectiveMode: EvidenceMode;
   readonly chunkCount: number;
   /** Absent for runs recorded before the source count was kept. */
   readonly sourceCount?: number;
-  readonly fallbackReason?: (typeof fallbackReasons)[number];
-}
-
-function exactKeys<Shape extends object>() {
-  return <const Keys extends readonly (keyof Shape & string)[]>(
-    keys: Keys & {
-      readonly [Key in Exclude<keyof Shape, Keys[number]>]: "add this key to the runtime key list";
-    },
-  ): Keys => keys;
-}
-
-export const runEvidenceModeKeys = exactKeys<RunEvidenceModeView>()([
-  "requestedMode",
-  "effectiveMode",
-  "chunkCount",
-  "sourceCount",
-  "fallbackReason",
-]);
-
-const maximumCount = 1_000_000;
-
-function count(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= maximumCount
-    ? value
-    : undefined;
-}
-
-function member<Value extends string>(value: unknown, values: readonly Value[]): Value | undefined {
-  return typeof value === "string" && (values as readonly string[]).includes(value)
-    ? (value as Value)
-    : undefined;
-}
-
-/** The view with only its known fields, or `undefined` when the value does not have its shape. */
-export function normalizeRunEvidenceMode(value: unknown): RunEvidenceModeView | undefined {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
-  const raw = value as Record<string, unknown>;
-  if (!Object.keys(raw).every((key) => (runEvidenceModeKeys as readonly string[]).includes(key))) {
-    return undefined;
-  }
-  const requestedMode = member(raw.requestedMode, evidenceModes);
-  const effectiveMode = member(raw.effectiveMode, evidenceModes);
-  const chunkCount = count(raw.chunkCount);
-  const sourceCount = raw.sourceCount === undefined ? undefined : count(raw.sourceCount);
-  const fallbackReason =
-    raw.fallbackReason === undefined ? undefined : member(raw.fallbackReason, fallbackReasons);
-  if (
-    requestedMode === undefined ||
-    effectiveMode === undefined ||
-    chunkCount === undefined ||
-    (raw.sourceCount !== undefined && sourceCount === undefined) ||
-    (raw.fallbackReason !== undefined && fallbackReason === undefined)
-  ) {
-    return undefined;
-  }
-  return {
-    requestedMode,
-    effectiveMode,
-    chunkCount,
-    ...(sourceCount === undefined ? {} : { sourceCount }),
-    ...(fallbackReason === undefined ? {} : { fallbackReason }),
-  };
+  readonly fallbackReason?: "budget-exceeded" | "cost-cap-exceeded" | "no-eligible-chunks";
 }

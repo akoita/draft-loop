@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { takenOutClaims } from "./taken-out-contract.js";
 
-const finding = (round: number, code: string, message: string, extra: object = {}) => ({
+type Finding = Parameters<typeof takenOutClaims>[0]["findings"][number];
+
+const finding = (
+  round: number,
+  code: string,
+  message: string,
+  extra: Partial<Finding> = {},
+): Finding => ({
   round,
   id: `f-${round}-${message}`,
   severity: "error",
@@ -13,7 +20,7 @@ const finding = (round: number, code: string, message: string, extra: object = {
   ...extra,
 });
 
-const report = (rounds: number[], findings: object[]) => ({
+const report = (rounds: number[], findings: Finding[]) => ({
   version: 1,
   rounds: rounds.map((number) => ({ number, state: "done", findings: 0, blocking: 0, gone: 0 })),
   findings,
@@ -51,10 +58,5 @@ describe("claims the simple path took out (#3620)", () => {
         report([1, 2], [finding(1, "unsupported-claim", "Kept", { decision: "rejected" })]),
       ),
     ).toEqual([]);
-  });
-
-  it("reads nothing from a report it does not understand", () => {
-    expect(takenOutClaims(null)).toEqual([]);
-    expect(takenOutClaims({ rounds: [], findings: [] })).toEqual([]);
   });
 });

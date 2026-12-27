@@ -1,3 +1,5 @@
+import type { ApiSchemas } from "@draft-loop/client-core/api-client";
+
 /**
  * What the simple path took out of a CV (#3620): the claims an earlier round found no document
  * for, which the revisions then dropped. The host reads the run's findings report; only the
@@ -17,68 +19,33 @@ export interface TakenOutResult {
 }
 
 /** The findings that say a claim has no document behind it. */
-export const takenOutCodes = ["unsupported-claim", "unsupported-quantification"] as const;
+const takenOutCodes = new Set(["unsupported-claim", "unsupported-quantification"]);
 
 /** Decisions that kept the claim: the person said it stands, so it was not taken out. */
 const keptDecisions = new Set(["rejected", "overridden"]);
 
-type Raw = Readonly<Record<string, unknown>>;
 const maxClaims = 50;
-const maxMessageLength = 2_000;
 
-function record(value: unknown): Raw | undefined {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Raw)
-    : undefined;
-}
-
-function roundNumber(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
-}
-
-function message(value: unknown): string | undefined {
-  return typeof value === "string" && value.trim() !== "" && value.length <= maxMessageLength
-    ? value
-    : undefined;
-}
+type Report = Pick<ApiSchemas["FindingsReport"], "rounds" | "findings">;
+type Finding = Report["findings"][number];
 
 /**
- * Reads the claims taken out from a findings report (version 1, JSON). A claim counts when an
- * earlier round found no document for it, the person did not keep it, and the latest round no
- * longer raises it. A report it cannot read gives an empty list, never an error.
+ * The claims taken out, from a findings report. A claim counts when an earlier round found no
+ * document for it, the person did not keep it, and the latest round no longer raises it.
  */
-export function takenOutClaims(report: unknown): readonly TakenOutClaim[] {
-  const raw = record(report);
-  if (raw === undefined || !Array.isArray(raw.rounds) || !Array.isArray(raw.findings)) return [];
-  const latest = Math.max(
-    -1,
-    ...raw.rounds.map((round) => roundNumber(record(round)?.number) ?? -1),
-  );
-  if (latest < 0) return [];
-  const keyOf = (finding: Raw): string =>
-    `${String(finding.code)}:${typeof finding.claimId === "string" ? finding.claimId : String(finding.message)}`;
-  const findings = raw.findings
-    .map(record)
-    .filter(
-      (finding): finding is Raw =>
-        finding !== undefined &&
-        (takenOutCodes as readonly unknown[]).includes(finding.code) &&
-        roundNumber(finding.round) !== undefined &&
-        message(finding.message) !== undefined,
-    );
-  const stillRaised = new Set(
-    findings.filter((finding) => finding.round === latest).map((finding) => keyOf(finding)),
-  );
-  const kept = new Set(
-    findings
-      .filter((finding) => keptDecisions.has(String(finding.decision)))
-      .map((finding) => keyOf(finding)),
+export function takenOutClaims({ rounds, findings }: Report): readonly TakenOutClaim[] {
+  const latest = Math.max(...rounds.map(({ number }) => number));
+  const keyOf = ({ code, claimId, message }: Finding) => `${code}:${claimId ?? message}`;
+  const unsupported = findings.filter(({ code }) => takenOutCodes.has(code));
+  const standing = new Set(
+    unsupported
+      .filter(({ round, decision }) => round === latest || keptDecisions.has(decision))
+      .map(keyOf),
   );
   const taken = new Map<string, TakenOutClaim>();
-  for (const finding of findings) {
+  for (const finding of unsupported) {
     const key = keyOf(finding);
-    if (finding.round === latest || stillRaised.has(key) || kept.has(key)) continue;
-    taken.set(key, { round: finding.round as number, message: finding.message as string });
+    if (!standing.has(key)) taken.set(key, { round: finding.round, message: finding.message });
   }
   return [...taken.values()].slice(0, maxClaims);
 }

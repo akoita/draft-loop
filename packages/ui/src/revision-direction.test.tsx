@@ -9,25 +9,19 @@ import {
   revisionDirectionsUnavailableNote,
   sendRevisionRequest,
 } from "./revision-direction.js";
-import { normalizeRunAuthorInput } from "./run-author-input.js";
 import { runAuthorInputDisplay } from "./run-author-input-display.js";
 
 const noop = (): void => undefined;
 
 describe("the recorded direction", () => {
-  it("is shown with the run's author input, and an empty one is refused", () => {
+  it("is shown with the run's author input", () => {
     const authorInput = {
       sentChunkCount: 3,
       sentFactCount: 1,
       unmatchedRequirements: [],
       candidateDirection: { text: "Drop certification dates.", createdAt: "2026-10-15T10:00:00Z" },
     };
-    expect(normalizeRunAuthorInput({ ...authorInput, candidateDirection: { text: "" } })).toBe(
-      undefined,
-    );
-    expect(runAuthorInputDisplay(normalizeRunAuthorInput(authorInput))?.direction).toEqual(
-      authorInput.candidateDirection,
-    );
+    expect(runAuthorInputDisplay(authorInput)?.direction).toEqual(authorInput.candidateDirection);
   });
 });
 

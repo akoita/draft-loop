@@ -1,7 +1,6 @@
 import type { ModelProfileReferences } from "@draft-loop/application/model-profile-selection";
 import { describe, expect, it } from "vitest";
 import { createFixtureReviewState } from "./model.js";
-import { projectModelProfileSupport } from "./model-profile-bridge.js";
 import {
   modelProfileCatalog,
   modelProfileEntryForReference,
@@ -14,6 +13,7 @@ import {
   reviewActionWithModelProfiles,
   workspaceModelsForProfileReferences,
 } from "./model-profile-picker-state.js";
+import { modelProfileSupport } from "./model-profile-support.test-support.js";
 
 const economyPreset = modelProfilePresets.find((preset) => preset.id === "economy");
 if (economyPreset === undefined) throw new Error("The economy preset must be registered.");
@@ -23,8 +23,8 @@ if (economy === null) throw new Error("The economy preset must resolve to regist
 function supportFor(
   supported: boolean,
   workspaceId = "workspace-1",
-): ReturnType<typeof projectModelProfileSupport> {
-  const result = projectModelProfileSupport(workspaceId, {
+): ReturnType<typeof modelProfileSupport> {
+  const result = modelProfileSupport(workspaceId, {
     anthropic: "api-key",
     openai: "api-key",
   });
