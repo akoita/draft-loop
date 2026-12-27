@@ -1,8 +1,8 @@
 # The writing loop
 
 With `DRAFT_LOOP_WRITING_LOOP=on`, one writer writes the CV over several turns
-and checks answer with reasons. The setting is off by default, and no paid
-comparison has judged its CVs yet. This page is for contributors who change how
+and checks answer with reasons. The setting is off by default: a few single
+tries on real jobs have judged its CVs, not a repeated comparison. This page is for contributors who change how
 a CV is written. [ADR 0013](../adr/0013-writing-loop.md) records why it exists.
 
 It replaces three boxes of [a run at a glance](drafting-and-review.md#a-run-at-a-glance):
@@ -43,6 +43,10 @@ flowchart TD
 5. **The writer gets the refused lines, the reasons and the notes**, then answers
    with new edits.
 
+The writer also gets the run's plan, as advice on what to lead with. The plan's
+cuts are left out: they name whole jobs before a line is written, so they could
+cut the best proof one of them holds.
+
 ## What never happens
 
 Code never writes, shortens or repairs a line. The finished CV holds the
@@ -79,7 +83,8 @@ It gives at most five points, the most decisive first:
 
 - **A point that adds text** names the line that can make room for it.
 - **A quote** is shown only when a passage holds those words. A contradicted
-  fact without one is a doubt and does not block.
+  fact without one is a doubt and does not block. The quoted passage has to be
+  about the same thing as the line.
 - **A blocking point** could change whether the candidate is called. On
   Autopilot it starts the revision.
 - **Coverage verdicts** come in the same answer, in the usual format.

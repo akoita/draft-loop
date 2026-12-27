@@ -246,6 +246,25 @@ describe("the writing loop as the run's author", () => {
     expect(notes).toEqual([false, true, false]);
   });
 
+  it("tells the writer what the plan leads with, not what it would cut", async () => {
+    const { author, requests } = agent([
+      edits([line("L1", "Migration de la facturation chez Northwind.", ["E1"])]),
+    ]);
+    await author.execute(
+      request({
+        applicationPlan: {
+          themes: [],
+          leads: { summaryAngle: "Billing at scale", coreAreas: [] },
+          cuts: [{ target: "Northwind", action: "compress", reason: "An older job." }],
+        } as unknown as NonNullable<AuthorRequest["applicationPlan"]>,
+      }),
+    );
+    expect(requests[0]?.input.applicationPlan).toEqual({
+      themes: [],
+      leads: { summaryAngle: "Billing at scale", coreAreas: [] },
+    });
+  });
+
   it("fails with its bill when the first answer cannot be used", async () => {
     const { author } = agent([{ sections: "none" }]);
     await expect(author.execute(request())).rejects.toMatchObject({

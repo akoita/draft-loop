@@ -40,7 +40,7 @@ points: at most ${maximumReviewPoints}, the one that would most change your deci
 - missing-proof: a passage proves something the job turns on, and the CV leaves it out or hides it. Quote the passage in proof.
 - weak-line: a line takes room and proves little for this job.
 - opening: the headline or the summary does not make the case for this job.
-- wrong-fact: a line says something its passages contradict. Quote the passage in proof.
+- wrong-fact: a line says something its passages contradict. Quote the passage in proof. That passage speaks of the same thing as the line: one about another feature, person or time contradicts nothing.
 - form: something in the printed pages would make a reader stumble, such as the same idea twice, a block too dense to scan or a break in a bad place.
 Do not report a gap no passage can fill, a difference of taste, a tool or keyword for its own sake, or a detail of an own project when employed work already proves the same thing.
 
