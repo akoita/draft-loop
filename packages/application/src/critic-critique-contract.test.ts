@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { CliUserError } from "./cli-user-error.js";
 import {
   coverageJudgementInstructionsVersion,
-  createCriticAdjudicationPrompt,
+  criticSystemPrompt,
   maximumCritiqueFindings,
   maximumCritiqueMessageCharacters,
 } from "./critic-adjudication.js";
@@ -13,39 +13,11 @@ import {
   CritiqueRejection,
   coverageJudgementPromptRequests,
   criticCoverageJudgementParts,
-  critiqueOutputSchema,
   critiqueOutputSchemaWithCoverageJudgements,
   invalidCritiqueError,
   maximumCoverageJudgementCandidateBlocks,
   parseCritique,
 } from "./critic-critique-contract.js";
-
-/** The critique schema exactly as it was recorded before coverage judgements existed. */
-const recordedCritiqueSchema = {
-  type: "object",
-  additionalProperties: false,
-  properties: {
-    findings: {
-      type: "array",
-      items: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          id: { type: "string" },
-          code: { type: "string" },
-          category: {
-            type: "string",
-            enum: ["format", "factuality", "coverage", "evidence", "quality"],
-          },
-          severity: { type: "string", enum: ["error", "warning"] },
-          message: { type: "string" },
-        },
-        required: ["id", "code", "category", "severity", "message"],
-      },
-    },
-  },
-  required: ["findings"],
-};
 
 const context = {
   requirements: [
@@ -85,11 +57,7 @@ const judgement = {
 };
 
 describe("critique schema", () => {
-  it("keeps the recorded schema unchanged", () => {
-    expect(JSON.stringify(critiqueOutputSchema)).toBe(JSON.stringify(recordedCritiqueSchema));
-  });
-
-  it("builds a strict-mode variant that lists every property as required", () => {
+  it("lists every property as required", () => {
     const schema = critiqueOutputSchemaWithCoverageJudgements as {
       properties: Record<string, { items?: Record<string, unknown>; maxItems?: number }>;
       required: string[];
@@ -99,7 +67,9 @@ describe("critique schema", () => {
     expect(schema.additionalProperties).toBe(false);
     expect(Object.keys(schema.properties)).toEqual(["findings", "coverageJudgements"]);
     expect(schema.required).toEqual(["findings", "coverageJudgements"]);
-    expect(schema.properties.findings).toEqual(recordedCritiqueSchema.properties.findings);
+    const finding = schema.properties.findings?.items as Record<string, unknown>;
+    expect(finding.additionalProperties).toBe(false);
+    expect(finding.required).toEqual(Object.keys(finding.properties as object));
     const judgements = schema.properties.coverageJudgements;
     expect(judgements?.maxItems).toBe(maximumCoverageJudgementRequests);
     expect(judgements?.items).toMatchObject({
@@ -115,25 +85,23 @@ describe("critique schema", () => {
       type: "array",
       maxItems: maximumCoverageJudgementCandidateBlocks,
     });
-    expect(critiqueOutputSchema).toEqual(recordedCritiqueSchema);
   });
 });
 
 describe("coverage judgement request rendering", () => {
-  it("leaves prompt, input, and schema untouched without requests", () => {
-    const base = createCriticAdjudicationPrompt("cli-critic-v3");
+  it("leaves prompt and input untouched without requests", () => {
+    const base = criticSystemPrompt;
     for (const requests of [undefined, []]) {
       const parts = criticCoverageJudgementParts(requests, context, artifact);
 
       expect(parts.systemPrompt(base)).toBe(base);
       expect(parts.input).toEqual({});
-      expect(parts.outputSchema).toBe(critiqueOutputSchema);
       expect(parts.instructionsVersion).toBeUndefined();
     }
   });
 
-  it("renders resolved requirement and block texts and switches schema and prompt", () => {
-    const base = createCriticAdjudicationPrompt("cli-critic-v3");
+  it("renders resolved requirement and block texts and adds the instructions", () => {
+    const base = criticSystemPrompt;
     const parts = criticCoverageJudgementParts(
       [{ requirementId: "req-1", candidateBlockIds: ["b1", "b6"] }],
       context,
@@ -153,7 +121,6 @@ describe("coverage judgement request rendering", () => {
         },
       ],
     });
-    expect(parts.outputSchema).toBe(critiqueOutputSchemaWithCoverageJudgements);
     expect(parts.instructionsVersion).toBe(coverageJudgementInstructionsVersion);
   });
 
@@ -191,7 +158,7 @@ describe("coverage judgement request rendering", () => {
   });
 
   it("sends a zero-candidate request with the current instructions", () => {
-    const base = createCriticAdjudicationPrompt("cli-critic-v3");
+    const base = criticSystemPrompt;
     const parts = criticCoverageJudgementParts(
       [{ requirementId: "req-1", candidateBlockIds: [] }],
       context,
@@ -207,7 +174,6 @@ describe("coverage judgement request rendering", () => {
     expect(parts.systemPrompt(base)).toContain(
       "Coverage judgement (coverage-judgement-v3): the input includes coverageJudgementRequests. For each item, decide whether the whole draft artifact in the input shows that the requirement is met",
     );
-    expect(parts.outputSchema).toBe(critiqueOutputSchemaWithCoverageJudgements);
   });
 
   it("falls back to the unchanged critic call when nothing resolves", () => {
@@ -217,7 +183,6 @@ describe("coverage judgement request rendering", () => {
       artifact,
     );
 
-    expect(parts.outputSchema).toBe(critiqueOutputSchema);
     expect(parts.input).toEqual({});
     expect(parts.instructionsVersion).toBeUndefined();
   });

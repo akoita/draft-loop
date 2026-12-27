@@ -256,7 +256,7 @@ versions and judge. It is manual and paid, and never runs in hosted CI.
 | --- | --- |
 | Free dry run | `pnpm eval:live --out ~/draft-loop-eval/dry --fixture` |
 | Paid run, recorded | `pnpm eval:live --out ~/draft-loop-eval/<label> --label <label> --total-cap-usd 1 --record` |
-| Before run on earlier prompts | Prefix the paid run with `DRAFT_LOOP_EVAL_AUTHOR_PROMPT_VERSION=cli-author-v20 DRAFT_LOOP_EVAL_CRITIC_PROMPT_VERSION=cli-critic-v11` |
+| Before run on earlier prompts | Check out the commit before the prompt change and run the same command there |
 
 - **Needs:** `ANTHROPIC_API_KEY` for the writer, `OPENAI_API_KEY` for the
   critic and the judge, and a fresh `--out` outside the repository per run.
@@ -265,8 +265,6 @@ versions and judge. It is manual and paid, and never runs in hosted CI.
 - **Records:** `packages/evaluations/fixtures/eval-live/results.json` holds
   only counts, rates, models, prompt versions, commit and cost. Run
   `pnpm format` before committing it.
-- **Pins:** only the current and the previous prompt version of each role
-  can be pinned; any other value stops the run.
 - **Gate:** a new prompt version or default model needs its result in the
   prompt score manifest; see [Prompt score gate](prompt-score-gate.md).
 

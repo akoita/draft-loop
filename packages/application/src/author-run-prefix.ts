@@ -41,14 +41,10 @@ export function authorRunPrefix(
   preferred?: PreferredRequirementEvidence,
 ) {
   const groundingGuide = createAuthorGroundingGuide(retrievedEvidence);
-  const { systemPrompt, providerInput } = createAuthorAdjudicationPrompt(
-    context.modelConfiguration.author.promptTemplateVersion,
-    undefined,
-    undefined,
+  const { systemPrompt, providerInput } = createAuthorAdjudicationPrompt({
     groundingGuide,
-    undefined,
-    context.modelConfiguration.author.profile?.runtime.maxOutputTokens,
-  );
+    maxOutputTokens: context.modelConfiguration.author.profile?.runtime.maxOutputTokens,
+  });
   const evidence = modelFacingRunEvidence(
     retrievedEvidence,
     createRequirementAchievementPlan(context.requirements, retrievedEvidence, preferred),

@@ -9,10 +9,6 @@ import type { ReviewAction } from "./model.js";
  */
 export const maximumRevisionDirectionLength = 1_000;
 
-/** Shown in place of the usual note when the run's recorded author prompt cannot take directions. */
-export const revisionDirectionsUnavailableNote =
-  "Directions need a review started with the current author prompt. Start a new review to use them.";
-
 /**
  * The `request-revision` action for the typed text: no direction field when it is blank, and the
  * extra round only when the person chose the button that names its price (#3649).

@@ -9,8 +9,6 @@ import {
 
 import {
   type AuthorAdjudicationPrompt,
-  authorPromptFitsPageTarget,
-  authorPromptSupportsTargetedRevision,
   createAuthorAdjudicationPrompt,
 } from "./author-adjudication.js";
 import { contactRestoredFindings, restoreMissingContact } from "./author-contact-restore.js";
@@ -37,7 +35,7 @@ import {
   automaticFollowUpPlan,
   followUpRevisionPatches,
 } from "./author-revision-follow-up.js";
-import { authorDraftLength } from "./author-revision-length-prompts.js";
+import { authorDraftLength } from "./author-revision-length.js";
 import {
   authorRevisionKey,
   forgetAuthorRevision,
@@ -354,11 +352,9 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         retrievedEvidence,
       });
       const revisionKey = authorRevisionKey(runId, round);
-      const promptVersion = context.modelConfiguration.author.promptTemplateVersion;
       const maxOutputTokens = context.modelConfiguration.author.profile?.runtime.maxOutputTokens;
       const groundingGuide = createAuthorGroundingGuide(retrievedEvidence);
       const pageTarget = context.writingPolicy?.preferences?.pageTarget;
-      const fitsPageTarget = authorPromptFitsPageTarget(promptVersion);
       const modelEvidence = modelFacingRunEvidence(retrievedEvidence, achievementPlan);
       const evidenceAliases = createAuthorEvidenceAliases(retrievedEvidence.map(({ id }) => id));
       const adapter = guardCallCost(
@@ -433,8 +429,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
         return { ...modelResponse, output: evidenceAliases.fromModel(modelResponse.output) };
       };
 
-      // A revision of an existing draft asks for block-level edits when the recorded prompt version
-      // states them. A patch that cannot be used falls back to the full-proposal revision below,
+      // A revision of an existing draft asks for block-level edits. A patch that cannot be used falls back to the full-proposal revision below,
       // within this same attempt; a retry after a rejection always revises the full proposal, and
       // so does a revision of a draft that misses most of what it should hold (#3417).
       let patchResponse: ModelResponse<JsonObject> | undefined;
@@ -442,7 +437,6 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
       if (
         currentArtifact !== null &&
         retryFeedback === undefined &&
-        authorPromptSupportsTargetedRevision(promptVersion) &&
         !revisionNeedsFullRewrite({
           findings,
           requirementCoverage,
@@ -457,21 +451,18 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
           pageFit?: AuthorPageFit,
         ) =>
           callAuthor(
-            createAuthorAdjudicationPrompt(
-              promptVersion,
-              adjudication,
-              undefined,
+            createAuthorAdjudicationPrompt({
+              pendingAdjudication: adjudication,
               groundingGuide,
-              undefined,
               maxOutputTokens,
               requirementCoverage,
               candidateDirection,
-              "patch",
+              revisionMode: "patch",
               applicationPlan,
-              deps.cvSelection?.(runId),
-              authorDraftLength(revisedArtifact, pageTarget),
+              cvSelection: deps.cvSelection?.(runId),
+              draftLength: authorDraftLength(revisedArtifact, pageTarget),
               pageFit,
-            ),
+            }),
             authorRevisionPatchJsonSchemaForEvidence(evidenceAliases.aliases) as JsonObject,
             "author_revision_patch",
             revisedArtifact,
@@ -505,30 +496,27 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
             remainingCostUsd,
           });
           // A revised draft measured past its page target is shortened by its own request (#3772).
-          const frame = fitsPageTarget && fillSelection ? await deps.roleFrame?.() : undefined;
+          const frame = fillSelection ? await deps.roleFrame?.() : undefined;
           const mustAdd = (deps.selectionFills?.(runId) ?? []).filter(
             ({ tier }) => tier !== "should-include",
           );
-          const fitted = fitsPageTarget
-            ? await fitRevisionToPageTarget({
-                response: followed.response,
-                artifact: followed.artifact,
-                before: currentArtifact,
-                pageTarget,
-                // The lines the app will add take room too (#4004).
-                ...(fillSelection
-                  ? {
-                      complete: (artifact: DraftArtifact) =>
-                        completed(artifact, frame, mustAdd, settled).artifact,
-                    }
-                  : {}),
-                ask: (pageFit, revisedArtifact) =>
-                  askForPatch(undefined, revisedArtifact, [], pageFit),
-                patchInputs: { executionId, context, retrievedEvidence },
-                remainingCostUsd,
-                firstCostUsd: patchResponse.cost.estimatedUsd,
-              })
-            : undefined;
+          const fitted = await fitRevisionToPageTarget({
+            response: followed.response,
+            artifact: followed.artifact,
+            before: currentArtifact,
+            pageTarget,
+            // The lines the app will add take room too (#4004).
+            ...(fillSelection
+              ? {
+                  complete: (artifact: DraftArtifact) =>
+                    completed(artifact, frame, mustAdd, settled).artifact,
+                }
+              : {}),
+            ask: (pageFit, revisedArtifact) => askForPatch(undefined, revisedArtifact, [], pageFit),
+            patchInputs: { executionId, context, retrievedEvidence },
+            remainingCostUsd,
+            firstCostUsd: patchResponse.cost.estimatedUsd,
+          });
           const revised = fitted ?? { ...followed, cuts: 0 };
           const presence = await roleFindings(revised.artifact, runId, submittedArtifact, settled);
           const droppedEditFindings = [
@@ -543,7 +531,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
               ),
             ),
             ...presence.findings,
-            ...(fitted === undefined ? [] : pageTargetFindings(presence.pageMeasure)),
+            ...pageTargetFindings(presence.pageMeasure),
           ];
           return {
             // One version per round, whatever number of patches made it (#3953).
@@ -566,8 +554,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
       const revision = retryFeedback === undefined ? undefined : takeAuthorRevision(revisionKey);
       const response = withAddedUsage(
         await callAuthor(
-          createAuthorAdjudicationPrompt(
-            promptVersion,
+          createAuthorAdjudicationPrompt({
             pendingAdjudication,
             retryFeedback,
             groundingGuide,
@@ -575,11 +562,10 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
             maxOutputTokens,
             requirementCoverage,
             candidateDirection,
-            undefined,
             applicationPlan,
-            deps.cvSelection?.(runId),
-            authorDraftLength(currentArtifact, pageTarget),
-          ),
+            cvSelection: deps.cvSelection?.(runId),
+            draftLength: authorDraftLength(currentArtifact, pageTarget),
+          }),
           authorArtifactProposalJsonSchemaForEvidence(evidenceAliases.aliases) as JsonObject,
           "author_artifact_proposal",
         ),
@@ -630,7 +616,7 @@ export function createProviderAuthorAgent(deps: ProviderAuthorAgentDependencies)
           ? []
           : thinRetryFindings(revision.rejectedProposal, grounded.artifact)),
         ...presence.findings,
-        ...(fitsPageTarget ? pageTargetFindings(presence.pageMeasure) : []),
+        ...pageTargetFindings(presence.pageMeasure),
       ]);
       return {
         ...responseExecution(response, presence.artifact),

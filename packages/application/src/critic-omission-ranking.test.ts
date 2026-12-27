@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { OmissionCheckOmission } from "./critic-omission-check.js";
-import { criticRanksOmissions, rankOmissionChecks } from "./critic-omission-ranking.js";
+import { rankOmissionChecks } from "./critic-omission-ranking.js";
 
 const omission = (chunkId: string, themeId = "theme-1"): OmissionCheckOmission => ({
   chunkId,
@@ -72,10 +72,5 @@ describe("rankOmissionChecks", () => {
       ),
     ).toEqual(["a", "b"]);
     expect(rankOmissionChecks([], [])).toEqual([]);
-  });
-
-  it("applies to the critic version that blocks on three", () => {
-    expect(criticRanksOmissions("cli-critic-v13")).toBe(true);
-    expect(criticRanksOmissions("cli-critic-v12")).toBe(false);
   });
 });

@@ -1482,7 +1482,7 @@ export async function lifecycleRun(
   try {
     const context = await runContext(storage, action, runId);
     if (action === "revision") {
-      assertRevisionDirection(context, options.candidateDirection);
+      assertRevisionDirection(options.candidateDirection);
       await assertCandidateKnowledgeSelectionStable(root, context.candidateKnowledgeSelection);
     }
     const runEngine = engine(storage, config, context, false, false, environmentCredentialResolver);

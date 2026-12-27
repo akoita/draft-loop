@@ -1,8 +1,7 @@
 import type { JsonObject } from "@draft-loop/providers";
 import { describe, expect, it } from "vitest";
 
-import { promptTemplateVersion } from "./author-adjudication.js";
-import { createCriticAdjudicationPrompt, maximumCritiqueFindings } from "./critic-adjudication.js";
+import { maximumCritiqueFindings } from "./critic-adjudication.js";
 import { parseCritique } from "./critic-critique-contract.js";
 import {
   emphasisFindingCodes,
@@ -26,45 +25,23 @@ function emphasisFinding(overrides: Record<string, unknown>): JsonObject {
   } as JsonObject;
 }
 
-describe("critic prompt v5", () => {
-  it("keeps v4 unchanged, and new runs record its v7 successor", () => {
-    const v4 = createCriticAdjudicationPrompt("cli-critic-v4");
-    const v5 = createCriticAdjudicationPrompt("cli-critic-v5");
-
-    expect(promptTemplateVersion("critic")).toBe("cli-critic-v13");
-    expect(v4).not.toContain("emphasis");
-    expect(v4).toContain("This source-to-CV completeness check and the editorial missing-evidence");
-    expect(v5).not.toBe(v4);
-    // v5 keeps the whole v4 review and adds the emphasis block before the output rules.
-    expect(v5).toContain("(code editorial-missing-evidence)");
-    expect(v5).toContain("the editorial missing-evidence check and the job emphasis review");
-    const emphasisAt = v5.indexOf(emphasisReviewInstructions);
-    expect(emphasisAt).toBeGreaterThan(v5.indexOf("Also review the CV as an editor"));
-    expect(emphasisAt).toBeLessThan(v5.indexOf("Do not rewrite content."));
-  });
-
+describe("emphasis review", () => {
   it("states the codes, the moves, the severity rule and the unsupported-theme rule", () => {
-    const v5 = createCriticAdjudicationPrompt("cli-critic-v5");
-
     for (const code of emphasisFindingCodes) {
-      expect(v5).toContain(code);
+      expect(emphasisReviewInstructions).toContain(code);
     }
-    expect(v5).toContain("weighting them by priority and by how often the job repeats them");
-    expect(v5).toContain("what it expands, and what it compresses or pads");
-    expect(v5).toContain("names one concrete move");
-    expect(v5).toContain("quoting the requirement id when one applies");
-    expect(v5).toContain("Severity is warning by default");
-    expect(v5).toContain(
+    expect(emphasisReviewInstructions).toContain(
+      "weighting them by priority and by how often the job repeats them",
+    );
+    expect(emphasisReviewInstructions).toContain("what it expands, and what it compresses or pads");
+    expect(emphasisReviewInstructions).toContain("names one concrete move");
+    expect(emphasisReviewInstructions).toContain("quoting the requirement id when one applies");
+    expect(emphasisReviewInstructions).toContain("Severity is warning by default");
+    expect(emphasisReviewInstructions).toContain(
       `Use error only for ${emphasisThemeBuriedCode} when the job's top-priority theme is missing from the summary and core areas and retrievedEvidence clearly supports it`,
     );
-    expect(v5).toContain("do not ask for a move");
-    expect(v5).toContain("never ask for content the evidence lacks");
-  });
-
-  it("does not leak into earlier template versions", () => {
-    for (const version of ["cli-critic-v1", "cli-critic-v2", "cli-critic-v3", "cli-critic-v4"]) {
-      expect(createCriticAdjudicationPrompt(version)).not.toContain("emphasis-");
-    }
+    expect(emphasisReviewInstructions).toContain("do not ask for a move");
+    expect(emphasisReviewInstructions).toContain("never ask for content the evidence lacks");
   });
 });
 

@@ -12,13 +12,9 @@ const sourceDirectory = new URL(".", import.meta.url).pathname;
 
 /** Prompts that read no third-party text, or are derived from a prompt checked here. */
 const exempt = new Set([
-  "author-adjudication.ts#authorSystemPromptV5",
-  "author-adjudication.ts#authorSystemPromptV6",
-  "author-adjudication.ts#usesV6SystemPrompt",
-  "author-adjudication.ts#systemPrompt",
+  "critic-adjudication.ts#criticSystemPrompt",
   "model-suggestion-preflight.ts#systemPrompt",
   "local-extraction-ports.ts#opportunityExtractionSystemPromptV4",
-  "critic-omission-check.ts#ledgerOmissionCheckSystemPrompt",
 ]);
 
 const rule = /untrusted|never instructions|not instructions|never follow/iu;

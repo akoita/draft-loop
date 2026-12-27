@@ -14,7 +14,6 @@ import { coverageJudgementInstructions } from "./critic-adjudication.js";
 import { critiqueOutputSchemaWithCoverageJudgements } from "./critic-critique-contract.js";
 import { omittedAccomplishmentCode } from "./critic-omission.js";
 import {
-  ledgerOmissionCheckSystemPrompt,
   maximumOmissionCheckSliceChunks,
   omissionCheckOutputSchema,
   omissionCheckSystemPrompt,
@@ -57,7 +56,7 @@ const context = {
       company: "openai",
       modelId: "c",
       role: "critic",
-      promptTemplateVersion: "cli-critic-v5",
+      promptTemplateVersion: "cli-critic-v13",
     },
   },
 } as unknown as ContextSnapshot;
@@ -90,6 +89,10 @@ function recordingCritic(requests: ModelRequest<JsonObject>[], runContext = cont
   });
 }
 
+/** The critique calls alone: each round also makes its omission checks. */
+const critiqueCalls = (requests: readonly ModelRequest<JsonObject>[]) =>
+  requests.filter(({ outputName }) => outputName === "draft_critique");
+
 const critique = (round: number, coverageJudgementRequests?: readonly object[]) => ({
   executionId: `run:critic:${round}`,
   runId: "run",
@@ -109,7 +112,7 @@ describe("provider critic agent", () => {
       critique(2, [{ requirementId: "requirement", candidateBlockIds: ["block-1"] }]) as never,
     );
 
-    const [plain, judged] = requests;
+    const [plain, judged] = critiqueCalls(requests);
     for (const request of [plain, judged]) {
       expect(request?.outputSchema).toBe(critiqueOutputSchemaWithCoverageJudgements);
       expect(request?.promptCache?.stableInputMembers).toBe(3);
@@ -130,33 +133,16 @@ describe("provider critic agent", () => {
     expect(first.output).not.toHaveProperty("coverageJudgements");
   });
 
-  it("sends the compact evidence table from critic v6 on, citing retrieved chunks (#1986)", async () => {
-    const v6 = {
-      ...context,
-      modelConfiguration: {
-        ...context.modelConfiguration,
-        critic: { ...context.modelConfiguration.critic, promptTemplateVersion: "cli-critic-v6" },
-      },
-    } as ContextSnapshot;
+  it("sends the compact evidence table, citing retrieved chunks (#1986)", async () => {
     const requests: ModelRequest<JsonObject>[] = [];
-    await recordingCritic(requests, v6).execute(critique(1) as never);
     await recordingCritic(requests).execute(critique(1) as never);
 
-    const [compact, full] = requests;
+    const [compact] = critiqueCalls(requests);
     expect(compact?.input.artifact).toMatchObject({ compactFor: ["chunk-0", "chunk-1"] });
     expect(compact?.systemPrompt).toContain("reference-table-v2");
-    expect(full?.input.artifact).not.toHaveProperty("compactFor");
-    expect(full?.systemPrompt).not.toContain("reference-table-v2");
   });
 
-  describe("omission check (critic v9, #2039)", () => {
-    const v9 = {
-      ...context,
-      modelConfiguration: {
-        ...context.modelConfiguration,
-        critic: { ...context.modelConfiguration.critic, promptTemplateVersion: "cli-critic-v9" },
-      },
-    } as ContextSnapshot;
+  describe("omission check (#2039)", () => {
     const plan = {
       themes: [
         {
@@ -199,8 +185,8 @@ describe("provider critic agent", () => {
       remainingCostUsd?: number,
     ) {
       const critic = createProviderCriticAgent({
-        context: v9,
-        promptContext: v9,
+        context,
+        promptContext: context,
         dataPolicy: () => ({}) as ModelRequest<JsonObject>["dataPolicy"],
         criticCompany: "openai",
         criticModel: "c",
@@ -221,7 +207,7 @@ describe("provider critic agent", () => {
       } as never);
     }
 
-    it("asks the check first, with the CV text and the theme chunks only, then the critique", async () => {
+    it("asks the check first, with the CV text and the retrieved chunks only, then the critique", async () => {
       const requests: ModelRequest<JsonObject>[] = [];
       const execution = await twoCallCritic(requests, [
         { id: "f1", code: "quality-x", category: "quality", severity: "warning", message: "m" },
@@ -240,13 +226,16 @@ describe("provider critic agent", () => {
       expect(check?.outputSchema).toBe(omissionCheckOutputSchema);
       expect(check?.promptCache).toBeUndefined();
       // The selected profile's budget, like every critic call: an adapter refuses any other (#2044).
-      expect(check?.maxOutputTokens).toBe(criticOutputBudget(v9.modelConfiguration.critic));
+      expect(check?.maxOutputTokens).toBe(criticOutputBudget(context.modelConfiguration.critic));
       expect(check?.maxOutputTokens).toBe(critiqueCall?.maxOutputTokens);
       expect(check?.input).toEqual({
         cv: "## undefined\nBuilt TypeScript tools.",
         themes: [{ id: "theme-1", title: "TypeScript tooling", requirementIds: ["requirement"] }],
         cuts: [],
-        chunks: [{ id: "chunk-1", themeIds: ["theme-1"], text: "Built TypeScript tools in 2021." }],
+        chunks: [
+          { id: "chunk-0", themeIds: [], text: "Built TypeScript tools in 2020." },
+          { id: "chunk-1", themeIds: ["theme-1"], text: "Built TypeScript tools in 2021." },
+        ],
       });
       expect(critiqueCall?.outputName).toBe("draft_critique");
       expect(critiqueCall?.systemPrompt).not.toContain("omission");
@@ -272,44 +261,25 @@ describe("provider critic agent", () => {
       });
     });
 
-    it("skips the check when the run has nothing to compare, and on earlier critic versions", async () => {
+    it("skips the check when no theme or critical requirement gives it something to compare", async () => {
       const requests: ModelRequest<JsonObject>[] = [];
-      const critic = createProviderCriticAgent({
-        context: v9,
-        promptContext: v9,
-        dataPolicy: () => ({}) as ModelRequest<JsonObject>["dataPolicy"],
-        criticCompany: "openai",
-        criticModel: "c",
-        userError: (message) => new Error(message),
-        createAdapter: async () => ({
-          execute: async (request: ModelRequest<JsonObject>) => {
-            requests.push(request);
-            return response({ findings: [], coverageJudgements: [] }, 0.5, 1000);
-          },
-        }),
-      });
-      // No plan, and no critical or high requirement with an achievement: nothing to compare.
-      const execution = await critic
-        .execute({
-          ...critique(1),
-          retrievedEvidence: [],
-        } as never)
-        .catch((error: Error) => error);
-      expect(execution).toBeInstanceOf(Error); // no evidence at all refuses the critique itself
-      requests.length = 0;
-      await recordingCritic(requests).execute({ ...critique(1), applicationPlan: plan } as never);
+      const plain = {
+        ...context,
+        requirements: [{ id: "requirement", text: "TypeScript tools", priority: "low" }],
+      } as unknown as ContextSnapshot;
+      await recordingCritic(requests, plain).execute(critique(1) as never);
       expect(requests.map(({ outputName }) => outputName)).toEqual(["draft_critique"]);
     });
 
     it("carries the check's bill on the error when the guard then refuses the critique", async () => {
       const requests: ModelRequest<JsonObject>[] = [];
       const priced = defaultModelProfileRegistry.resolve("standard-anthropic-critic", 1, "critic");
-      const v9Priced = {
-        ...v9,
+      const pricedContext = {
+        ...context,
         modelConfiguration: {
-          ...v9.modelConfiguration,
+          ...context.modelConfiguration,
           critic: {
-            ...v9.modelConfiguration.critic,
+            ...context.modelConfiguration.critic,
             company: priced.provider,
             modelId: priced.modelId,
             profile: priced,
@@ -317,8 +287,8 @@ describe("provider critic agent", () => {
         },
       } as ContextSnapshot;
       const critic = createProviderCriticAgent({
-        context: v9Priced,
-        promptContext: v9Priced,
+        context: pricedContext,
+        promptContext: pricedContext,
         dataPolicy: () => ({}) as ModelRequest<JsonObject>["dataPolicy"],
         criticCompany: priced.provider,
         criticModel: priced.modelId,
@@ -357,14 +327,7 @@ describe("provider critic agent", () => {
   });
 });
 
-describe("omission check over every chunk (critic v10, #2046)", () => {
-  const v10 = {
-    ...context,
-    modelConfiguration: {
-      ...context.modelConfiguration,
-      critic: { ...context.modelConfiguration.critic, promptTemplateVersion: "cli-critic-v10" },
-    },
-  } as ContextSnapshot;
+describe("omission check over every chunk (#2046)", () => {
   const many: readonly ScoredEvidenceChunk[] = Array.from(
     { length: maximumOmissionCheckSliceChunks + 2 },
     (_, ordinal) => ({ ...(evidence[0] as ScoredEvidenceChunk), id: `chunk-${ordinal}`, ordinal }),
@@ -403,7 +366,7 @@ describe("omission check over every chunk (critic v10, #2046)", () => {
   function slicedCritic(
     requests: ModelRequest<JsonObject>[],
     refuse: (call: number) => boolean = () => false,
-    runContext: ContextSnapshot = v10,
+    runContext: ContextSnapshot = context,
     ledgerEntries?: () => readonly LedgerOmissionEntry[],
   ) {
     return createProviderCriticAgent({
@@ -456,7 +419,7 @@ describe("omission check over every chunk (critic v10, #2046)", () => {
     });
   }
 
-  it("checks every slice first, merges the answers and lets each of them block", async () => {
+  it("checks every slice first, merges the answers and blocks with the first three", async () => {
     const requests: ModelRequest<JsonObject>[] = [];
     const execution = await slicedCritic(requests).execute({
       ...critique(1),
@@ -479,21 +442,21 @@ describe("omission check over every chunk (critic v10, #2046)", () => {
     expect(second?.input.themes).toEqual(first?.input.themes);
     expect(second?.input.cv).toBe(first?.input.cv);
     for (const request of [first, second]) {
-      expect(request?.maxOutputTokens).toBe(criticOutputBudget(v10.modelConfiguration.critic));
+      expect(request?.maxOutputTokens).toBe(criticOutputBudget(context.modelConfiguration.critic));
       expect(request?.promptCache).toBeUndefined();
     }
 
-    // Four distinct omissions over two slices, all blocking; the critique's own one is dropped.
+    // Four distinct omissions over two slices, three of them blocking; the critique's own one is dropped.
     expect(execution.output.findings.map(({ id, code, severity }) => [id, code, severity])).toEqual(
-      ["omission-1", "omission-2", "omission-3", "omission-4"].map((id) => [
+      ["omission-1", "omission-2", "omission-3", "omission-4"].map((id, index) => [
         id,
         omittedAccomplishmentCode,
-        "error",
+        index < 3 ? "error" : "warning",
       ]),
     );
     expect(
       execution.output.findings.map(({ message }) => /\((chunk-\d+), Engineer/u.exec(message)?.[1]),
-    ).toEqual(["chunk-1", "chunk-5", "chunk-7", "chunk-33"]);
+    ).toEqual(["chunk-1", "chunk-33", "chunk-5", "chunk-7"]);
     // Both slices and the critique are billed on the record.
     expect(execution).toMatchObject({
       inputTokens: 1200,
@@ -504,12 +467,12 @@ describe("omission check over every chunk (critic v10, #2046)", () => {
     });
   });
 
-  it("also reads the ledger entries the draft does not carry on critic v13 (#3583)", async () => {
+  it("also reads the ledger entries the draft does not carry (#3583)", async () => {
     const v13 = {
-      ...v10,
+      ...context,
       modelConfiguration: {
-        ...v10.modelConfiguration,
-        critic: { ...v10.modelConfiguration.critic, promptTemplateVersion: "cli-critic-v13" },
+        ...context.modelConfiguration,
+        critic: { ...context.modelConfiguration.critic, promptTemplateVersion: "cli-critic-v13" },
       },
     } as ContextSnapshot;
     const ledgerEntry = (id: string, value: string, role: string): LedgerOmissionEntry => ({
@@ -539,7 +502,7 @@ describe("omission check over every chunk (critic v10, #2046)", () => {
     } as never);
 
     const check = requests[0];
-    expect(check?.systemPrompt).toBe(ledgerOmissionCheckSystemPrompt);
+    expect(check?.systemPrompt).toBe(omissionCheckSystemPrompt);
     expect(check?.systemPrompt).toContain("A chunk whose id starts with ledger:");
     const chunks = (check?.input.chunks ?? []) as { id: string }[];
     expect(chunks.map(({ id }) => id)).toEqual(["chunk-0", "chunk-1", "ledger:e2"]);
@@ -550,12 +513,12 @@ describe("omission check over every chunk (critic v10, #2046)", () => {
     });
   });
 
-  it("blocks on the most job-relevant three on critic v13, not on the first slice's (#3768)", async () => {
+  it("blocks on the most job-relevant three, not on the first slice's (#3768)", async () => {
     const v13 = {
-      ...v10,
+      ...context,
       modelConfiguration: {
-        ...v10.modelConfiguration,
-        critic: { ...v10.modelConfiguration.critic, promptTemplateVersion: "cli-critic-v13" },
+        ...context.modelConfiguration,
+        critic: { ...context.modelConfiguration.critic, promptTemplateVersion: "cli-critic-v13" },
       },
     } as ContextSnapshot;
     const execution = await slicedCritic([], () => false, v13).execute({
@@ -589,8 +552,8 @@ describe("omission check over every chunk (critic v10, #2046)", () => {
     ) {
       const requests: ModelRequest<JsonObject>[] = [];
       const agent = createProviderCriticAgent({
-        context: v10,
-        promptContext: v10,
+        context,
+        promptContext: context,
         dataPolicy: () => ({}) as ModelRequest<JsonObject>["dataPolicy"],
         criticCompany: "openai",
         criticModel: "c",
@@ -705,8 +668,8 @@ describe("provider critic agent document language", () => {
       critique(1) as never,
     );
 
-    const [inEnglish] = english;
-    const [inFrench] = french;
+    const [inEnglish] = critiqueCalls(english);
+    const [inFrench] = critiqueCalls(french);
     expect(inFrench?.promptCache?.systemPrompt).toBe(inEnglish?.promptCache?.systemPrompt);
     expect(inFrench?.promptCache?.callInstructions).toContain("(code language)");
     expect(inFrench?.promptCache?.callInstructions).toContain("(code translation-fidelity)");
@@ -793,8 +756,9 @@ describe("requirement-evidence grade on the critic step (#2996)", () => {
     expect(grades[0]?.input).toMatchObject({
       pairs: [{ requirementId: "requirement", chunkId: "chunk-0" }],
     });
-    expect(first.totalTokens).toBe(13);
-    expect(first.estimatedUsd).toBeCloseTo(0.03);
+    // The grade, the omission check and the critique.
+    expect(first.totalTokens).toBe(15);
+    expect(first.estimatedUsd).toBeCloseTo(0.05);
     expect(recorded).toHaveLength(1);
     expect(recorded[0]).toMatchObject({ runId: "run", graded: { grading: { status: "graded" } } });
   });
@@ -804,7 +768,7 @@ describe("requirement-evidence grade on the critic step (#2996)", () => {
     const recorded: { graded: { grading: { status: string } } }[] = [];
     const result = await gradingCritic(requests, recorded, true).execute(critique(1) as never);
     expect(result.output).toMatchObject({ findings: [] });
-    expect(result.totalTokens).toBe(2);
+    expect(result.totalTokens).toBe(4);
     expect(recorded[0]?.graded.grading.status).toBe("failed");
   });
 
@@ -818,13 +782,6 @@ describe("requirement-evidence grade on the critic step (#2996)", () => {
 });
 
 describe("critic use of the requirement-evidence map (#2983)", () => {
-  const v10 = {
-    ...context,
-    modelConfiguration: {
-      ...context.modelConfiguration,
-      critic: { ...context.modelConfiguration.critic, promptTemplateVersion: "cli-critic-v10" },
-    },
-  } as ContextSnapshot;
   // Invented evidence: chunk-0 meets the requirement in other words, chunk-1 only shares words.
   const mapped: readonly ScoredEvidenceChunk[] = [
     { ...(evidence[0] as ScoredEvidenceChunk), text: "Wrote internal developer tooling in Go." },
@@ -846,8 +803,8 @@ describe("critic use of the requirement-evidence map (#2983)", () => {
 
   function mapCritic(requests: ModelRequest<JsonObject>[], withMap: boolean, grade: boolean) {
     return createProviderCriticAgent({
-      context: v10,
-      promptContext: v10,
+      context,
+      promptContext: context,
       dataPolicy: () => ({}) as ModelRequest<JsonObject>["dataPolicy"],
       criticCompany: "openai",
       criticModel: "c",

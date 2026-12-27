@@ -1,8 +1,6 @@
 // Owns memory kind `candidate-direction`: see packages/domain/src/memory-model.ts and docs/architecture/memory.md.
-import type { ContextSnapshot } from "@draft-loop/domain";
 import { type CandidateDirection, normalizeCandidateDirectionText } from "@draft-loop/orchestrator";
 
-import { authorPromptSupportsCandidateDirection } from "./author-adjudication.js";
 import { CliUserError } from "./cli-user-error.js";
 import type { CriticCoverageJudgementParts } from "./critic-critique-contract.js";
 
@@ -30,26 +28,11 @@ export function withCandidateDirection(
   };
 }
 
-/**
- * Check a revision's direction before the run changes: too long a direction, or one for a run
- * whose recorded author prompt cannot state it, is refused. A run keeps the prompt version it
- * started on, so the direction would otherwise be dropped without a word.
- */
-export function assertRevisionDirection(
-  context: Pick<ContextSnapshot, "modelConfiguration">,
-  direction: string | undefined,
-): void {
-  const authorPromptTemplateVersion = context.modelConfiguration.author.promptTemplateVersion;
-  let text: string | undefined;
+/** Refuse a revision's direction that is too long, before the run changes. */
+export function assertRevisionDirection(direction: string | undefined): void {
   try {
-    text = normalizeCandidateDirectionText(direction);
+    normalizeCandidateDirectionText(direction);
   } catch (error) {
     throw new CliUserError(error instanceof Error ? error.message : String(error));
   }
-  if (text === undefined || authorPromptSupportsCandidateDirection(authorPromptTemplateVersion)) {
-    return;
-  }
-  throw new CliUserError(
-    `This run started on author prompt ${authorPromptTemplateVersion}, which cannot take directions for the author. Start a new run to use them, or request the revision without directions.`,
-  );
 }

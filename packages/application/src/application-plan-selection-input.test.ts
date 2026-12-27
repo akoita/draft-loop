@@ -280,7 +280,7 @@ describe("the plan request (#3792)", () => {
     return sent;
   }
 
-  it("sends the plan view under evidence aliases, with its instructions, on v28", async () => {
+  it("sends the plan view under evidence aliases, with its instructions", async () => {
     const sent = await planRequest("cli-author-v28", hook(true));
     const input = sent.input as { selectionPlan?: { requirements: { preferred: unknown }[] } };
     expect(sent.systemPrompt).toContain(planSelectionInstructions);
@@ -292,11 +292,10 @@ describe("the plan request (#3792)", () => {
     expect(sent.model).toMatchObject({ company: "anthropic", modelId: "a" });
   });
 
-  it("keeps the old request on an earlier version and for a run without a selection", async () => {
-    const earlier = await planRequest("cli-author-v27", hook(true));
+  it("keeps the old request for a run without a selection", async () => {
     const without = await planRequest("cli-author-v28", hook(false));
     const none = await planRequest("cli-author-v28");
-    for (const sent of [earlier, without, none]) {
+    for (const sent of [without, none]) {
       expect(sent.systemPrompt).not.toContain(planSelectionInstructions);
       expect((sent.input as JsonObject).selectionPlan).toBeUndefined();
     }

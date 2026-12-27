@@ -6,7 +6,6 @@ import { ReviewFooter, type ReviewFooterProps } from "./review-footer.js";
 import {
   maximumRevisionDirectionLength,
   requestRevisionAction,
-  revisionDirectionsUnavailableNote,
   sendRevisionRequest,
 } from "./revision-direction.js";
 import { runAuthorInputDisplay } from "./run-author-input-display.js";
@@ -109,82 +108,5 @@ describe("sending the directions", () => {
     sendRevisionRequest("", send, clear);
     expect(send).toHaveBeenCalledWith({ type: "request-revision" });
     expect(clear).toHaveBeenCalledOnce();
-  });
-});
-
-describe("directions for a run on an older author prompt", () => {
-  const textarea = /<textarea class="revision-direction-input"[^>]*>/u;
-  const footer = (unavailable: boolean | undefined) =>
-    renderToStaticMarkup(
-      <ReviewFooter
-        {...({
-          blocker: { tone: "safe", text: "Ready" },
-          readOnly: false,
-          errorMessage: null,
-          statusLine: "",
-          detail: null,
-          conditions: [],
-          editNote: null,
-          detailsOpen: false,
-          onDetailsOpenChange: noop,
-          recovery: null,
-          approve: { disabled: true, onApprove: noop },
-          override: null,
-          revision: {
-            disabled: false,
-            onRequest: noop,
-            direction: "",
-            onDirectionChange: noop,
-            ...(unavailable === undefined ? {} : { directionsUnavailable: unavailable }),
-          },
-          exportAction: {
-            disabled: true,
-            pathLabel: "",
-            again: false,
-            pendingSeconds: null,
-            onExport: noop,
-          },
-        } as unknown as ReviewFooterProps)}
-      />,
-    );
-
-  it("disables the field with the note when the prompt cannot take directions", () => {
-    const html = footer(true);
-    expect(html.match(textarea)?.[0]).toContain('disabled=""');
-    expect(html).toContain(revisionDirectionsUnavailableNote);
-    expect(revisionDirectionsUnavailableNote).toBe(
-      "Directions need a review started with the current author prompt. Start a new review to use them.",
-    );
-  });
-
-  it("keeps the field enabled when the prompt can take directions or the host did not say", () => {
-    for (const unavailable of [false, undefined]) {
-      const html = footer(unavailable);
-      expect(html.match(textarea)?.[0]).not.toContain("disabled");
-      expect(html).not.toContain(revisionDirectionsUnavailableNote);
-    }
-  });
-
-  const review = (authorDirections: boolean) =>
-    renderToStaticMarkup(
-      <ReviewWorkspace
-        state={{
-          ...createFixtureReviewState(),
-          state: "awaiting-approval",
-          round: 1,
-          findings: [],
-          runInputs: { brief: null, profile: null, authorDirections },
-        }}
-        onAction={noop}
-      />,
-    );
-
-  it("wires the run's recorded prompt support into the review", () => {
-    const v8 = review(false);
-    expect(v8.match(textarea)?.[0]).toContain('disabled=""');
-    expect(v8).toContain(revisionDirectionsUnavailableNote);
-    const v9 = review(true);
-    expect(v9.match(textarea)?.[0]).not.toContain("disabled");
-    expect(v9).not.toContain(revisionDirectionsUnavailableNote);
   });
 });

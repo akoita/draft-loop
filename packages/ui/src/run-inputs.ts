@@ -22,9 +22,4 @@ export interface RunInputsView {
   readonly brief: RunBriefView | null;
   /** The reviewed career profile version the run used; null when it recorded none. */
   readonly profile: RunProfileView | null;
-  /**
-   * Whether the run's author prompt can take directions with Request revision; absent when the
-   * host did not say, which leaves the field offered (the application still refuses).
-   */
-  readonly authorDirections?: boolean;
 }

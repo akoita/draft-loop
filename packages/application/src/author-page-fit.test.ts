@@ -15,7 +15,7 @@ import {
   pageTargetFindings,
   usablePageFitEdits,
 } from "./author-page-fit.js";
-import { pageFitInstructions } from "./author-page-fit-prompts.js";
+import { pageFitInstructions } from "./author-prompt-text.js";
 
 const manifest = [{ id: "source", path: "/private/resume.md", checksum: "a".repeat(64) }];
 
@@ -349,37 +349,18 @@ describe("fitRevisionToPageTarget", () => {
   });
 });
 
-describe("author prompt cli-author-v27", () => {
+describe("a shortening request", () => {
   const pageFit: AuthorPageFit = { targetPages: 2, pages: 3, linesOver: 9, blocks: [] };
-  const prompt = (version: string, mode: "patch" | undefined, fit: AuthorPageFit | undefined) =>
-    createAuthorAdjudicationPrompt(
-      version,
-      undefined,
-      undefined,
-      [],
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      mode,
-      undefined,
-      undefined,
-      { words: 1_900, room: 1_700 },
-      fit,
-    );
-
-  it("keeps v26's prompt for every request that is not a shortening request", () => {
-    expect(prompt("cli-author-v27", undefined, undefined)).toEqual(
-      prompt("cli-author-v26", undefined, undefined),
-    );
-    expect(prompt("cli-author-v27", "patch", undefined)).toEqual(
-      prompt("cli-author-v26", "patch", undefined),
-    );
-  });
+  const prompt = (mode: "patch" | undefined, fit: AuthorPageFit | undefined) =>
+    createAuthorAdjudicationPrompt({
+      revisionMode: mode,
+      draftLength: { words: 1_900, room: 1_700 },
+      pageFit: fit,
+    });
 
   it("ends a shortening request with its instructions and sends the measure, not a word count", () => {
-    const patch = prompt("cli-author-v27", "patch", undefined);
-    const shortening = prompt("cli-author-v27", "patch", pageFit);
+    const patch = prompt("patch", undefined);
+    const shortening = prompt("patch", pageFit);
     expect(shortening.systemPrompt).toBe(`${patch.systemPrompt}${pageFitInstructions}`);
     expect(shortening.callInstructions).toBe(`${patch.callInstructions}${pageFitInstructions}`);
     expect(shortening.providerInput.pageFit).toEqual(pageFit);
@@ -387,13 +368,8 @@ describe("author prompt cli-author-v27", () => {
     expect(patch.providerInput.draftLength).toEqual({ words: 1_900, room: 1_700 });
   });
 
-  it("makes no shortening request on an earlier version or outside a patch", () => {
-    expect(prompt("cli-author-v26", "patch", pageFit)).toEqual(
-      prompt("cli-author-v26", "patch", undefined),
-    );
-    expect(prompt("cli-author-v27", undefined, pageFit)).toEqual(
-      prompt("cli-author-v27", undefined, undefined),
-    );
+  it("is made only as a patch", () => {
+    expect(prompt(undefined, pageFit)).toEqual(prompt(undefined, undefined));
   });
 
   it("says what stays and that the request adds nothing", () => {

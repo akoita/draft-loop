@@ -166,7 +166,7 @@ async function recordedCritiques(
       } as never),
     ).rejects.toThrow("recorded");
   }
-  return requests;
+  return requests.filter(({ outputName }) => outputName === "draft_critique");
 }
 
 describe("critic run prefix", () => {
@@ -262,7 +262,9 @@ describe("critic run prefix", () => {
       } as never),
     ).rejects.toThrow("recorded");
     const [planned] = await recordedCritiques([{ round: 1 }]);
-    expect(requests[0]?.promptCache?.systemPrompt).not.toContain("input.applicationPlan.themes");
+    const plain = requests.find(({ outputName }) => outputName === "draft_critique");
+    expect(plain?.promptCache?.systemPrompt).toBeDefined();
+    expect(plain?.promptCache?.systemPrompt).not.toContain("input.applicationPlan.themes");
     expect(planned?.promptCache?.systemPrompt).toContain("input.applicationPlan.themes");
     expect(planned?.systemPrompt).toBe(planned?.promptCache?.systemPrompt);
   });

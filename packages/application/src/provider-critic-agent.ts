@@ -1,10 +1,5 @@
 import type { ContextSnapshot } from "@draft-loop/domain";
-import {
-  type AgentExecution,
-  CallCostBudgetError,
-  type CriticAgent,
-  type Critique,
-} from "@draft-loop/orchestrator";
+import type { CriticAgent, Critique } from "@draft-loop/orchestrator";
 import {
   addBilledUsage,
   type BilledUsage,
@@ -15,12 +10,12 @@ import {
 
 import { guardCallCost } from "./call-cost-guard.js";
 import { withCandidateDirection } from "./candidate-direction.js";
-import * as criticPrompt from "./critic-adjudication.js";
+import { criticSystemPrompt } from "./critic-adjudication.js";
 import { withApplicationPlan } from "./critic-application-plan.js";
 import { criticCallsTogether } from "./critic-calls-together.js";
 import {
   criticCoverageJudgementParts,
-  critiqueOutputSchemaFor,
+  critiqueOutputSchemaWithCoverageJudgements,
   invalidCritiqueError,
   parseCritique,
   withResolvableFindingTargets,
@@ -28,19 +23,16 @@ import {
 import { withCriticLanguageReview } from "./critic-document-language.js";
 import { capBlockingOmissions, isOmissionFindingCode } from "./critic-omission.js";
 import {
-  blockingOmissionCheckFindings,
   ledgerChunkPrefix,
   mergeOmissionChecks,
   type OmissionCheckOmission,
   omissionCheckFindings,
   omissionCheckInputs,
   omissionCheckOutputSchema,
-  omissionCheckReadsLedger,
-  omissionCheckScope,
-  omissionCheckSystemPromptFor,
+  omissionCheckSystemPrompt,
   parseOmissionCheck,
 } from "./critic-omission-check.js";
-import { criticRanksOmissions, rankOmissionChecks } from "./critic-omission-ranking.js";
+import { rankOmissionChecks } from "./critic-omission-ranking.js";
 import { omissionsTheCvLacks } from "./critic-omission-stated.js";
 import {
   criticCallInstructions,
@@ -101,7 +93,6 @@ export interface ProviderCriticAgentDependencies {
 /** The provider-backed critic: independent review of one draft against the retrieved evidence. */
 export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies): CriticAgent {
   const { context } = deps;
-  const promptVersion = context.modelConfiguration.critic.promptTemplateVersion;
   // The run's graded map, kept in process memory once the first round grades it, so later rounds'
   // omission checks also leave out the pairs the grade rejected. A resumed run starts ungraded.
   let graded: GradedRequirementEvidenceMap | undefined;
@@ -136,11 +127,9 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
             candidateDirection,
           ),
           applicationPlan,
-          promptVersion,
         );
       const judgement = judgementFor(coverageJudgementRequests);
       const judgesCoverage = judgement.instructionsVersion !== undefined;
-      const basePrompt = criticPrompt.create(promptVersion);
       const mapEvidence = await deps.mapEvidence?.();
       const prefix = criticRunPrefix(
         context,
@@ -163,7 +152,7 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
         contextSnapshotId: context.id,
         model: context.modelConfiguration.critic,
         systemPrompt: withCriticLanguageReview(
-          judgement.systemPrompt(basePrompt),
+          judgement.systemPrompt(criticSystemPrompt),
           context.language,
         ),
         // Every critic call of a run, the plan review included, sends the same instructions,
@@ -178,7 +167,7 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
             context.language,
           ),
           stableInputMembers: criticStableInputMembers,
-          outputSchemas: criticRunOutputSchemas(promptVersion),
+          outputSchemas: criticRunOutputSchemas(),
         },
         input: JSON.parse(
           JSON.stringify({
@@ -186,18 +175,16 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
             runId,
             round,
             executionId,
-            artifact: criticPrompt.criticReadsCompactEvidenceTable(promptVersion)
-              ? providerArtifactInput.modelFacingArtifactWithCompactEvidenceTable(
-                  artifact,
-                  context,
-                  retrievedEvidence,
-                )
-              : providerArtifactInput.modelFacingArtifactWithEvidenceTable(artifact, context),
+            artifact: providerArtifactInput.modelFacingArtifactWithCompactEvidenceTable(
+              artifact,
+              context,
+              retrievedEvidence,
+            ),
             deterministicFindings,
             ...judgement.input,
           }),
         ) as JsonObject,
-        outputSchema: critiqueOutputSchemaFor(promptVersion),
+        outputSchema: critiqueOutputSchemaWithCoverageJudgements,
         outputName: "draft_critique",
         maxOutputTokens: criticOutputBudget(context.modelConfiguration.critic),
         dataPolicy: deps.dataPolicy(deps.criticCompany),
@@ -212,8 +199,8 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
       // carries the others' bill so the run's record still counts it. The check carries the
       // critic's own output budget: a provider adapter refuses a request whose budget differs from the
       // selected profile's, which is how the 2026-11-01 r10 run of reference G lost its
-      // critique before the check was sent (#2044). A v10 run makes one call per slice of the
-      // retrieved evidence (#2046); a refusal mid-way carries what the earlier slices billed.
+      // critique before the check was sent (#2044). There is one call per slice of
+      // the retrieved evidence (#2046); a refusal mid-way carries what the earlier slices billed.
       let billed: BilledUsage | undefined;
       // Every terminal error carries what the earlier calls billed plus what the failing call
       // billed itself, once (#3788): an invalid critique used to carry its own response only.
@@ -245,14 +232,10 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
         }
       }
       // The slices follow the grade, so a chunk it rejected for a requirement is not cited for it.
-      const scope = omissionCheckScope(promptVersion);
       await deps.restoreCvSelection?.(runId);
       const entries = deps.ledgerEntries?.(runId);
-      // A v13 check also reads the ledger entries the draft does not carry (#3583).
-      const carried =
-        entries === undefined || !omissionCheckReadsLedger(promptVersion)
-          ? undefined
-          : entriesCarriedByDraft(entries, artifact);
+      // The check also reads the ledger entries the draft does not carry (#3583).
+      const carried = entries === undefined ? undefined : entriesCarriedByDraft(entries, artifact);
       const ledgerChunks =
         entries === undefined || carried === undefined
           ? []
@@ -263,21 +246,15 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
                 themeIds: [],
                 text: role === "" ? text : `${role}: ${text}`,
               }));
-      const slices =
-        scope === undefined
-          ? []
-          : omissionCheckInputs(
-              artifact,
-              retrievedEvidence,
-              applicationPlan,
-              context.requirements,
-              prefix.input.achievementPlan,
-              scope,
-              mapEvidence === undefined
-                ? undefined
-                : withoutUnsupportedEvidence(mapEvidence, graded),
-              ledgerChunks,
-            );
+      const slices = omissionCheckInputs(
+        artifact,
+        retrievedEvidence,
+        applicationPlan,
+        context.requirements,
+        prefix.input.achievementPlan,
+        mapEvidence === undefined ? undefined : withoutUnsupportedEvidence(mapEvidence, graded),
+        ledgerChunks,
+      );
       let checked: (readonly OmissionCheckOmission[])[];
       let response: ModelResponse<JsonObject>;
       try {
@@ -288,7 +265,7 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
             const checkResponse = await adapter.execute({
               contextSnapshotId: context.id,
               model: context.modelConfiguration.critic,
-              systemPrompt: omissionCheckSystemPromptFor(promptVersion),
+              systemPrompt: omissionCheckSystemPrompt,
               input: JSON.parse(JSON.stringify(slice)) as JsonObject,
               outputSchema: omissionCheckOutputSchema,
               outputName: "omission_check",
@@ -328,11 +305,7 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
       // The check owns the omission review of a run that makes it: its findings replace any the
       // critique still reports with that code, and the blocking cap applies to the merged list.
       const omissions = omissionCheckFindings(
-        mergeOmissionChecks(
-          criticRanksOmissions(promptVersion)
-            ? [rankOmissionChecks(slices, checked, context.requirements ?? [])]
-            : checked,
-        ),
+        mergeOmissionChecks([rankOmissionChecks(slices, checked, context.requirements ?? [])]),
         first.themes,
         entries === undefined ? undefined : (text) => entryStatedBy(text, entries),
         entries === undefined
@@ -341,10 +314,10 @@ export function createProviderCriticAgent(deps: ProviderCriticAgentDependencies)
       );
       const merged: Critique = {
         ...critique,
-        findings: capBlockingOmissions(
-          [...critique.findings.filter(({ code }) => !isOmissionFindingCode(code)), ...omissions],
-          blockingOmissionCheckFindings(promptVersion),
-        ),
+        findings: capBlockingOmissions([
+          ...critique.findings.filter(({ code }) => !isOmissionFindingCode(code)),
+          ...omissions,
+        ]),
       };
       return withBilledCall(responseExecution(response, merged), billed);
     },

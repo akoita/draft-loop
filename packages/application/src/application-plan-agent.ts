@@ -35,10 +35,6 @@ import {
   planReviewDiagnostics,
 } from "./application-plan-review-output.js";
 import { planCvSelection, planSelectionInstructions } from "./application-plan-selection-input.js";
-import {
-  authorPromptPlansFromSelection,
-  authorPromptSupportsApplicationPlan,
-} from "./author-adjudication.js";
 import { createAuthorEvidenceAliases } from "./author-evidence-aliases.js";
 import {
   authorPromptCacheLifetime,
@@ -95,17 +91,6 @@ export interface ProviderApplicationPlannerDependencies {
   readonly cvSelection?: RunCvSelectionHook | undefined;
   /** Receives the run's cost forecast before its first paid call (#4138); absent makes none. */
   readonly recordCostForecast?: ((forecast: RunCostForecast) => void) | undefined;
-}
-
-/** Whether runs recorded on this author prompt version plan; unknown versions do not. */
-export function runPlansApplication(context: Pick<ContextSnapshot, "modelConfiguration">): boolean {
-  try {
-    return authorPromptSupportsApplicationPlan(
-      context.modelConfiguration.author.promptTemplateVersion,
-    );
-  } catch {
-    return false;
-  }
 }
 
 function invalidPlan(
@@ -182,9 +167,7 @@ export function createProviderApplicationPlanner(
         outputSchemas:
           role === "author"
             ? authorRunOutputSchemas(request.context, aliasNames)
-            : criticRunOutputSchemas(
-                request.context.modelConfiguration.critic.promptTemplateVersion,
-              ),
+            : criticRunOutputSchemas(),
         ...(role === "author" ? { lifetime: authorPromptCacheLifetime } : {}),
       },
       input: toModel({ ...prefix.input, ...callInput }),
@@ -347,18 +330,10 @@ export function createProviderApplicationPlanner(
 
   /**
    * The selection as the plan calls read it (#3792), with the instructions that state it; nothing
-   * on an author version that does not state it, or for a run without a selection.
+   * for a run without a selection.
    */
   const selectionPlan = (request: ApplicationPlanRequest) => {
-    let stated = false;
-    try {
-      stated = authorPromptPlansFromSelection(
-        request.context.modelConfiguration.author.promptTemplateVersion,
-      );
-    } catch {
-      stated = false;
-    }
-    const source = stated ? deps.cvSelection?.forPlan?.(request.runId) : undefined;
+    const source = deps.cvSelection?.forPlan?.(request.runId);
     const view =
       source === undefined
         ? undefined
@@ -438,7 +413,7 @@ export function createProviderApplicationPlanner(
 
   return {
     // The writing loop's writer reads every passage itself, so its runs have no plan step.
-    applies: (context) => !writingLoopEnabled() && runPlansApplication(context),
+    applies: () => !writingLoopEnabled(),
     plan: async (request) => {
       checkFirstDraftFits(request);
       await select(request);

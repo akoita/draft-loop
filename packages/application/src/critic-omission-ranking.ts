@@ -8,11 +8,6 @@ import type { OmissionCheckInput, OmissionCheckOmission } from "./critic-omissio
  * packaging task while a more job-relevant accomplishment stayed a warning.
  */
 
-/** Whether a critic prompt version orders its check's answers: the one that blocks on three. */
-export function criticRanksOmissions(templateVersion: string): boolean {
-  return templateVersion === "cli-critic-v13";
-}
-
 const priorityOrder = ["critical", "high", "medium", "low"];
 
 type Requirement = { readonly id: string; readonly priority?: string | undefined };

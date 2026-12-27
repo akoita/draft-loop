@@ -62,8 +62,8 @@ export interface RunOptions {
   readonly authorProposalCaptureDirectory?: string;
   readonly localClaudeCategoryCaptureParent?: string;
   /**
-   * Plan the application before the first draft (#1304). On unless `false`; only runs on author
-   * prompt `cli-author-v11` or later plan, and tests that script provider calls turn it off.
+   * Plan the application before the first draft (#1304). On unless `false`; tests
+   * that script provider calls turn it off.
    */
   readonly applicationPlan?: boolean;
   /** Receives the run's content-free spans (#2686); absent records none. */
