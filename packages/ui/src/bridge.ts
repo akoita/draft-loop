@@ -120,10 +120,6 @@ import {
   type KnowledgeEnsureDefaultResult,
   knowledgeEnsureDefaultKeys,
   knowledgeEnsureDefaultResultKeys,
-  type WorkspaceEvidenceMigrationInput,
-  type WorkspaceEvidenceMigrationResult,
-  workspaceEvidenceMigrationKeys,
-  workspaceEvidenceMigrationResultKeys,
 } from "./career-evidence-contract.js";
 import {
   type AnnotatedDraftLoadResult,
@@ -263,16 +259,6 @@ import {
   validateRunTraceInput,
 } from "./run-trace-contract.js";
 import {
-  normalizeSourceEvidenceKindSetResult,
-  normalizeSourceEvidenceKindsResult,
-  parseSourceEvidenceKindSetInput,
-  parseSourceEvidenceKindsInput,
-  type SourceEvidenceKindSetInput,
-  type SourceEvidenceKindSetResult,
-  type SourceEvidenceKindsInput,
-  type SourceEvidenceKindsResult,
-} from "./source-evidence-kind-contract.js";
-import {
   normalizeTakenOutResult,
   type TakenOutInput,
   type TakenOutResult,
@@ -380,13 +366,6 @@ export type {
   RunRequirementEvidenceView,
 } from "./run-requirement-evidence-contract.js";
 export type { RunTraceInput, RunTraceResult, RunTraceSpanView } from "./run-trace-contract.js";
-export type {
-  SourceEvidenceKindSetInput,
-  SourceEvidenceKindSetResult,
-  SourceEvidenceKindSummary,
-  SourceEvidenceKindsInput,
-  SourceEvidenceKindsResult,
-} from "./source-evidence-kind-contract.js";
 export type { TakenOutClaim, TakenOutInput, TakenOutResult } from "./taken-out-contract.js";
 export type {
   TransmissionGrantInput,
@@ -486,13 +465,6 @@ function inputKeys<Input extends object>() {
  */
 const resultKeys = inputKeys;
 
-export interface WorkspaceOpenInput {
-  /** The native host owns the folder picker; no filesystem path crosses this API. */
-  readonly selection?: "native-dialog";
-}
-
-const workspaceOpenKeys = inputKeys<WorkspaceOpenInput>()(["selection"]);
-
 export interface KnowledgeStoreCreateInput {
   /** The native host owns the folder picker; no filesystem path crosses this API. */
   readonly selection?: "native-dialog";
@@ -501,16 +473,6 @@ export interface KnowledgeStoreCreateInput {
   readonly displayName?: string;
   readonly description?: string;
 }
-
-const knowledgeStoreCreateKeys = inputKeys<KnowledgeStoreCreateInput>()([
-  "selection",
-  "name",
-  "displayName",
-  "description",
-]);
-
-export type KnowledgeStoreOpenInput = WorkspaceOpenInput;
-const knowledgeStoreOpenKeys = workspaceOpenKeys;
 
 export interface KnowledgeStoreListInput {
   readonly storeId: string;
@@ -561,28 +523,6 @@ export interface KnowledgeWorkspaceSourcesImportInput {
   readonly knowledgeBaseId: string;
   readonly approved: true;
 }
-
-const knowledgeWorkspaceSourcesImportKeys = inputKeys<KnowledgeWorkspaceSourcesImportInput>()([
-  "workspaceId",
-  "storeId",
-  "knowledgeBaseId",
-  "approved",
-]);
-
-export interface KnowledgeUrlImportInput extends KnowledgeReadinessInput {
-  readonly url: string;
-  /** The renderer can only request a network fetch after the user confirms it. */
-  readonly approved: boolean;
-  readonly displayName?: string;
-}
-
-const knowledgeUrlImportKeys = inputKeys<KnowledgeUrlImportInput>()([
-  "storeId",
-  "knowledgeBaseId",
-  "url",
-  "approved",
-  "displayName",
-]);
 
 export interface KnowledgeSelectionEntry {
   readonly storeId: string;
@@ -971,21 +911,6 @@ const knowledgeReadinessResultKeys = resultKeys<KnowledgeReadinessResult>()([
   "blockedCount",
   "blockerReasons",
 ]);
-const knowledgeDirectoryImportSourceResultKeys = resultKeys<KnowledgeDirectoryImportSourceResult>()(
-  ["sourceId", "versionId", "version", "created"],
-);
-const knowledgeDirectoryImportResultKeys = resultKeys<KnowledgeDirectoryImportResult>()([
-  "storeId",
-  "knowledgeBaseId",
-  "status",
-  "directoryId",
-  "scannedEntryCount",
-  "discoveredFileCount",
-  "skippedEntryCount",
-  "sourceCount",
-  "sources",
-  "sourcesTruncated",
-]);
 const knowledgeFileWriteResultKeys = resultKeys<KnowledgeFileImportResult>()([
   "storeId",
   "knowledgeBaseId",
@@ -995,15 +920,6 @@ const knowledgeFileWriteResultKeys = resultKeys<KnowledgeFileImportResult>()([
   "version",
   "created",
   "outcome",
-]);
-const knowledgeUrlImportResultKeys = resultKeys<KnowledgeUrlImportResult>()([
-  "storeId",
-  "knowledgeBaseId",
-  "sourceId",
-  "kind",
-  "versionId",
-  "version",
-  "created",
 ]);
 const knowledgeSelectionResultKeys = resultKeys<KnowledgeSelectionResult>()([
   "workspaceId",
@@ -2169,17 +2085,11 @@ export interface BridgeCommandInputMap {
   "cover-letter-kit.download-letter": OwnCoverLetterDownloadInput;
   "cover-letter-kit.load-draft": CoverLetterKitScopeInput;
   "cover-letter-kit.prepare-draft": CoverLetterKitScopeInput;
-  "knowledge.create": KnowledgeStoreCreateInput;
-  "knowledge.open": KnowledgeStoreOpenInput;
   "knowledge.current": KnowledgeCurrentInput;
   "knowledge.readiness": KnowledgeReadinessInput;
-  "knowledge.source-evidence-kinds": SourceEvidenceKindsInput;
-  "knowledge.source-evidence-kind.set": SourceEvidenceKindSetInput;
   "knowledge.import-file": KnowledgeFileImportInput;
   "knowledge.import-text": KnowledgeTextImportInput;
-  "knowledge.import-workspace-sources": KnowledgeWorkspaceSourcesImportInput;
   "knowledge.ensure-default": KnowledgeEnsureDefaultInput;
-  "knowledge.import-url": KnowledgeUrlImportInput;
   "knowledge.select": KnowledgeSelectionInput;
   "opportunity.create": OpportunityCreateInput;
   "opportunity.get": OpportunityGetInput;
@@ -2208,8 +2118,6 @@ export interface BridgeCommandInputMap {
   "models.list": ModelsListInput;
   "models.preview-independence": ModelsPreviewIndependenceInput;
   "models.profile-support": ModelProfileSupportInput;
-  "workspace.evidence-migration.get": WorkspaceEvidenceMigrationInput;
-  "workspace.evidence-migration.decline": WorkspaceEvidenceMigrationInput;
 }
 
 export interface BridgeCommandOutputMap {
@@ -2256,17 +2164,11 @@ export interface BridgeCommandOutputMap {
   "cover-letter-kit.download-letter": OwnCoverLetterDownloadResult;
   "cover-letter-kit.load-draft": AnnotatedDraftLoadResult;
   "cover-letter-kit.prepare-draft": AnnotatedDraftPrepareResult;
-  "knowledge.create": KnowledgeStoreResult;
-  "knowledge.open": KnowledgeStoreResult;
   "knowledge.current": KnowledgeCurrentResult;
   "knowledge.readiness": KnowledgeReadinessResult;
-  "knowledge.source-evidence-kinds": SourceEvidenceKindsResult;
-  "knowledge.source-evidence-kind.set": SourceEvidenceKindSetResult;
   "knowledge.import-file": KnowledgeFileImportResult;
   "knowledge.import-text": KnowledgeFileImportResult;
-  "knowledge.import-workspace-sources": KnowledgeDirectoryImportResult;
   "knowledge.ensure-default": KnowledgeEnsureDefaultResult;
-  "knowledge.import-url": KnowledgeUrlImportResult;
   "knowledge.select": KnowledgeSelectionResult;
   "opportunity.create": OpportunityRecordResult;
   "opportunity.get": OpportunityRecordResult;
@@ -2295,8 +2197,6 @@ export interface BridgeCommandOutputMap {
   "models.list": ModelsListResult;
   "models.preview-independence": ModelsPreviewIndependenceResult;
   "models.profile-support": ModelProfileSupportResult;
-  "workspace.evidence-migration.get": WorkspaceEvidenceMigrationResult;
-  "workspace.evidence-migration.decline": WorkspaceEvidenceMigrationResult;
 }
 
 export type BridgeCommandName = keyof BridgeCommandInputMap;
@@ -2600,41 +2500,8 @@ function requireRecord(value: unknown): Record<string, unknown> {
   return value;
 }
 
-function nativeDialogSelection(value: unknown): "native-dialog" | undefined {
-  if (value !== undefined && value !== "native-dialog") return invalidInput();
-  return value;
-}
-
 function optionalDisplayName(value: unknown): string | undefined {
   return value === undefined ? undefined : displayName(value);
-}
-
-function optionalDescription(value: unknown): string | undefined {
-  if (value === undefined) return undefined;
-  const result = stringValue(value, 500).trim();
-  if (result === "") return invalidInput();
-  return result;
-}
-
-function validateKnowledgeStoreCreateInput(value: unknown): KnowledgeStoreCreateInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, knowledgeStoreCreateKeys)) return invalidInput();
-  const selection = nativeDialogSelection(input.selection);
-  const selectedDisplayName = optionalDisplayName(input.displayName);
-  const description = optionalDescription(input.description);
-  return {
-    name: workspaceName(input.name),
-    ...(selection === undefined ? {} : { selection }),
-    ...(selectedDisplayName === undefined ? {} : { displayName: selectedDisplayName }),
-    ...(description === undefined ? {} : { description }),
-  };
-}
-
-function validateKnowledgeStoreOpenInput(value: unknown): KnowledgeStoreOpenInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, knowledgeStoreOpenKeys)) return invalidInput();
-  const selection = nativeDialogSelection(input.selection);
-  return selection === undefined ? {} : { selection };
 }
 
 function validateKnowledgeCurrentInput(value: unknown): KnowledgeCurrentInput {
@@ -2676,36 +2543,6 @@ function validateKnowledgeTextImportInput(value: unknown): KnowledgeTextImportIn
     knowledgeBaseId: identifier(input.knowledgeBaseId),
     title: displayName(input.title),
     text: input.text,
-  };
-}
-
-function validateKnowledgeWorkspaceSourcesImportInput(
-  value: unknown,
-): KnowledgeWorkspaceSourcesImportInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, knowledgeWorkspaceSourcesImportKeys) || input.approved !== true) {
-    return invalidInput();
-  }
-  return {
-    workspaceId: identifier(input.workspaceId),
-    storeId: identifier(input.storeId),
-    knowledgeBaseId: identifier(input.knowledgeBaseId),
-    approved: true,
-  };
-}
-
-function validateKnowledgeUrlImportInput(value: unknown): KnowledgeUrlImportInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, knowledgeUrlImportKeys) || input.approved !== true) {
-    return invalidInput();
-  }
-  const selectedDisplayName = optionalDisplayName(input.displayName);
-  return {
-    storeId: identifier(input.storeId),
-    knowledgeBaseId: identifier(input.knowledgeBaseId),
-    url: urlValue(input.url),
-    approved: true,
-    ...(selectedDisplayName === undefined ? {} : { displayName: selectedDisplayName }),
   };
 }
 
@@ -3975,12 +3812,6 @@ function validateKnowledgeEnsureDefaultInput(value: unknown): KnowledgeEnsureDef
   return { workspaceId, displayName: name };
 }
 
-function validateWorkspaceEvidenceMigrationInput(value: unknown): WorkspaceEvidenceMigrationInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, workspaceEvidenceMigrationKeys)) return invalidInput();
-  return { workspaceId: identifier(input.workspaceId) };
-}
-
 function normalizeKnowledgeEnsureDefaultResult(value: unknown): KnowledgeEnsureDefaultResult {
   const result = requireRecord(value);
   if (!hasOnlyKeys(result, knowledgeEnsureDefaultResultKeys)) return invalidInput();
@@ -3989,17 +3820,6 @@ function normalizeKnowledgeEnsureDefaultResult(value: unknown): KnowledgeEnsureD
     knowledgeBaseId: identifier(result.knowledgeBaseId),
     displayName: displayName(result.displayName),
     created: booleanValue(result.created),
-  };
-}
-
-function normalizeWorkspaceEvidenceMigrationResult(
-  value: unknown,
-): WorkspaceEvidenceMigrationResult {
-  const result = requireRecord(value);
-  if (!hasOnlyKeys(result, workspaceEvidenceMigrationResultKeys)) return invalidInput();
-  return {
-    workspaceId: identifier(result.workspaceId),
-    declined: booleanValue(result.declined),
   };
 }
 
@@ -4201,24 +4021,10 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
         type: "cover-letter-kit.prepare-draft",
         input: validateCoverLetterKitScopeInput(command.input) ?? invalidInput(),
       };
-    case "knowledge.create":
-      return { type: "knowledge.create", input: validateKnowledgeStoreCreateInput(command.input) };
-    case "knowledge.open":
-      return { type: "knowledge.open", input: validateKnowledgeStoreOpenInput(command.input) };
     case "knowledge.current":
       return { type: "knowledge.current", input: validateKnowledgeCurrentInput(command.input) };
     case "knowledge.readiness":
       return { type: "knowledge.readiness", input: validateKnowledgeReadinessInput(command.input) };
-    case "knowledge.source-evidence-kinds":
-      return {
-        type: "knowledge.source-evidence-kinds",
-        input: parseSourceEvidenceKindsInput(command.input) ?? invalidInput(),
-      };
-    case "knowledge.source-evidence-kind.set":
-      return {
-        type: "knowledge.source-evidence-kind.set",
-        input: parseSourceEvidenceKindSetInput(command.input) ?? invalidInput(),
-      };
     case "knowledge.import-file":
       return {
         type: "knowledge.import-file",
@@ -4229,20 +4035,10 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
         type: "knowledge.import-text",
         input: validateKnowledgeTextImportInput(command.input),
       };
-    case "knowledge.import-workspace-sources":
-      return {
-        type: "knowledge.import-workspace-sources",
-        input: validateKnowledgeWorkspaceSourcesImportInput(command.input),
-      };
     case "knowledge.ensure-default":
       return {
         type: "knowledge.ensure-default",
         input: validateKnowledgeEnsureDefaultInput(command.input),
-      };
-    case "knowledge.import-url":
-      return {
-        type: "knowledge.import-url",
-        input: validateKnowledgeUrlImportInput(command.input),
       };
     case "knowledge.select":
       return { type: "knowledge.select", input: validateKnowledgeSelectionInput(command.input) };
@@ -4341,16 +4137,6 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
       return {
         type: "models.profile-support",
         input: parseModelProfileSupportInput(command.input),
-      };
-    case "workspace.evidence-migration.get":
-      return {
-        type: "workspace.evidence-migration.get",
-        input: validateWorkspaceEvidenceMigrationInput(command.input),
-      };
-    case "workspace.evidence-migration.decline":
-      return {
-        type: "workspace.evidence-migration.decline",
-        input: validateWorkspaceEvidenceMigrationInput(command.input),
       };
   }
 }
@@ -4471,7 +4257,6 @@ const knowledgeBlockerReasons = [
   "refresh-inaccessible",
   "refresh-unbound",
 ] as const;
-const maximumKnowledgeInspectionEntries = 256;
 
 function normalizeKnowledgeStoreResult(value: unknown): KnowledgeStoreResult {
   const result = requireRecord(value);
@@ -4569,79 +4354,6 @@ function normalizeKnowledgeFileWriteResult(value: unknown): KnowledgeFileImportR
     version,
     created,
     ...(outcome === undefined ? {} : { outcome }),
-  };
-}
-
-function normalizeKnowledgeDirectoryImportResult(value: unknown): KnowledgeDirectoryImportResult {
-  const result = requireRecord(value);
-  if (
-    !hasOnlyKeys(result, knowledgeDirectoryImportResultKeys) ||
-    !Array.isArray(result.sources) ||
-    result.sources.length > maximumKnowledgeInspectionEntries
-  ) {
-    return invalidInput();
-  }
-  const status = enumValue(result.status, ["complete", "partial"] as const);
-  const directoryId = optionalIdentifier(result.directoryId);
-  if (
-    (status === "complete") !== (directoryId !== undefined) ||
-    (status === "partial" && Object.hasOwn(result, "directoryId"))
-  ) {
-    return invalidInput();
-  }
-  const scannedEntryCount = finiteInteger(result.scannedEntryCount, 1_000_000);
-  const discoveredFileCount = finiteInteger(result.discoveredFileCount, scannedEntryCount);
-  const skippedEntryCount = finiteInteger(result.skippedEntryCount, scannedEntryCount);
-  const sourceCount = finiteInteger(result.sourceCount, discoveredFileCount);
-  const sources = result.sources.map((value) => {
-    const source = requireRecord(value);
-    if (!hasOnlyKeys(source, knowledgeDirectoryImportSourceResultKeys)) return invalidInput();
-    const version = finiteInteger(source.version, 1_000_000);
-    if (version === 0) return invalidInput();
-    return {
-      sourceId: identifier(source.sourceId),
-      versionId: identifier(source.versionId),
-      version,
-      created: booleanValue(source.created),
-    } satisfies KnowledgeDirectoryImportSourceResult;
-  });
-  const sourcesTruncated = booleanValue(result.sourcesTruncated);
-  if (
-    discoveredFileCount + skippedEntryCount > scannedEntryCount ||
-    sourceCount < sources.length ||
-    (status === "complete" && sourceCount !== discoveredFileCount) ||
-    sourcesTruncated !== sourceCount > sources.length ||
-    new Set(sources.map((source) => source.sourceId)).size !== sources.length
-  ) {
-    return invalidInput();
-  }
-  return {
-    storeId: identifier(result.storeId),
-    knowledgeBaseId: identifier(result.knowledgeBaseId),
-    status,
-    ...(directoryId === undefined ? {} : { directoryId }),
-    scannedEntryCount,
-    discoveredFileCount,
-    skippedEntryCount,
-    sourceCount,
-    sources,
-    sourcesTruncated,
-  };
-}
-
-function normalizeKnowledgeUrlImportResult(value: unknown): KnowledgeUrlImportResult {
-  const result = requireRecord(value);
-  if (!hasOnlyKeys(result, knowledgeUrlImportResultKeys)) return invalidInput();
-  const version = finiteInteger(result.version, 1_000_000);
-  if (version === 0) return invalidInput();
-  return {
-    storeId: identifier(result.storeId),
-    knowledgeBaseId: identifier(result.knowledgeBaseId),
-    sourceId: identifier(result.sourceId),
-    kind: enumValue(result.kind, ["url"] as const),
-    versionId: identifier(result.versionId),
-    version,
-    created: booleanValue(result.created),
   };
 }
 
@@ -5811,9 +5523,6 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
       return normalizeWritingPolicySaveResult(value);
     case "knowledge.current":
       return normalizeKnowledgeCurrentResult(value);
-    case "knowledge.create":
-    case "knowledge.open":
-      return normalizeKnowledgeStoreResult(value);
     case "opportunity.create":
     case "opportunity.get":
     case "opportunity.edit":
@@ -5846,19 +5555,11 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
       return parseReviewedCanonicalCandidateProfileCatalogResult(value, command.input.workspaceId);
     case "knowledge.readiness":
       return normalizeKnowledgeReadinessResult(value);
-    case "knowledge.source-evidence-kinds":
-      return normalizeSourceEvidenceKindsResult(value) ?? invalidInput();
-    case "knowledge.source-evidence-kind.set":
-      return normalizeSourceEvidenceKindSetResult(value) ?? invalidInput();
     case "knowledge.import-file":
     case "knowledge.import-text":
       return normalizeKnowledgeFileWriteResult(value);
-    case "knowledge.import-workspace-sources":
-      return normalizeKnowledgeDirectoryImportResult(value);
     case "knowledge.ensure-default":
       return normalizeKnowledgeEnsureDefaultResult(value);
-    case "knowledge.import-url":
-      return normalizeKnowledgeUrlImportResult(value);
     case "knowledge.select":
       return normalizeKnowledgeSelectionResult(value);
     case "run.status":
@@ -5878,9 +5579,6 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
       return normalizeModelsPreviewIndependenceResult(value);
     case "models.profile-support":
       return parseModelProfileSupportResult(value, command.input.workspaceId);
-    case "workspace.evidence-migration.get":
-    case "workspace.evidence-migration.decline":
-      return normalizeWorkspaceEvidenceMigrationResult(value);
   }
 }
 

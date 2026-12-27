@@ -3,7 +3,11 @@ import {
   ApiRequestError,
   type ApiSchemas,
 } from "@draft-loop/client-core/api-client";
-import { createCapabilityPort } from "@draft-loop/ui/bridge";
+import {
+  type BridgeCapability,
+  type BridgeCommand,
+  createCapabilityPort,
+} from "@draft-loop/ui/bridge";
 import { describe, expect, it, vi } from "vitest";
 import { createHttpBridge, hostedBridgeCapabilities } from "./http-bridge.js";
 import { syntheticBrief, syntheticRun } from "./test-fixtures.js";
@@ -156,13 +160,12 @@ describe("the shared screens' commands over HTTP", () => {
     const { port, calls } = portOver({});
 
     expect(port.capabilities).toEqual([...hostedBridgeCapabilities]);
-    expect(port.hasCapability("knowledge.open")).toBe(false);
-    const result = await port.execute({
-      type: "knowledge.open",
-      input: { selection: "native-dialog" },
-    });
+    // A command only an older screen would send.
+    const retired = "knowledge.open" as BridgeCapability;
+    expect(port.hasCapability(retired)).toBe(false);
+    const result = await port.execute({ type: retired, input: {} } as BridgeCommand);
 
-    expect(result).toMatchObject({ ok: false, error: { code: "capability-unavailable" } });
+    expect(result).toMatchObject({ ok: false, error: { code: "invalid-command" } });
     expect(calls).toEqual([]);
   });
 

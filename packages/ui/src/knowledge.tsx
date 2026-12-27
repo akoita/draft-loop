@@ -2,14 +2,11 @@ import { t } from "@lingui/core/macro";
 import { useEffect, useRef, useState } from "react";
 import type { KnowledgeBaseSummary, KnowledgeStoreResult } from "./bridge.js";
 import { knowledgeBaseDisplayName } from "./career-evidence.js";
-import { supportsAutomaticKnowledgeBase } from "./career-evidence-setup.js";
 import { isKnowledgeOperationCancelled } from "./knowledge-cancel.js";
 import {
   autoCreateHint,
-  differentStoreDisclosureLabel,
   embeddedAutoCreateHint,
   isNewStoreFormRequest,
-  knowledgeStoreFormPresentation,
   reloadedKnowledgeAction,
   reloadStillValid,
   showAutoCreateHint,
@@ -23,31 +20,18 @@ export interface KnowledgeWorkspaceProps {
   readonly disabled: boolean;
   /** Bumped whenever the workspace's knowledge may have changed elsewhere, such as card 02. */
   readonly revision?: number;
-  /** Bumped when the person asks, from card 02, to create or choose a store: open and focus the form. */
+  /** Bumped when the person asks, from card 02, to create or choose a base: open and focus the form. */
   readonly storeFormRequest?: number;
   readonly onPendingChange: (workspaceId: string, pending: boolean) => void;
   readonly onSelectionSaved: (workspaceId: string) => Promise<boolean>;
   /**
    * Renders as the Knowledge base section inside the Career evidence card, which owns adding
-   * evidence: the section only chooses the base, imports legacy evidence and switches the store.
+   * evidence: the section only chooses the base.
    */
   readonly embedded?: boolean;
 }
 
-export function hasDesktopKnowledgeCapabilities(
-  capabilities: HostKnowledgeCapabilities,
-): capabilities is Required<HostKnowledgeCapabilities> {
-  return (
-    capabilities.createCandidateKnowledgeStore !== undefined &&
-    capabilities.openCandidateKnowledgeStore !== undefined &&
-    capabilities.selectCandidateKnowledgeBase !== undefined
-  );
-}
-
-/**
- * Whether the section can choose a base for the workspace. A host without store folders, such as
- * the hosted service with its one store per tenant, chooses among its bases but switches no store.
- */
+/** Whether the section can choose a base for the workspace. */
 export function hasKnowledgeSelection(
   capabilities: HostKnowledgeCapabilities,
 ): capabilities is HostKnowledgeCapabilities &
@@ -207,7 +191,7 @@ export function KnowledgeInUseSummary({
 }
 
 export const savedKnowledgeUnavailableMessage = () =>
-  t`The saved knowledge store could not be opened from its saved location. Open it again to continue.`;
+  t`Your saved documents could not be opened. Reload the page to try again.`;
 
 export function SavedKnowledgeStatus({
   loading,
@@ -240,9 +224,7 @@ export function KnowledgeWorkspace({
   embedded = false,
 }: KnowledgeWorkspaceProps) {
   const supported = hasKnowledgeSelection(capabilities);
-  const storesSwitchable = hasDesktopKnowledgeCapabilities(capabilities);
   const [store, setStore] = useState<KnowledgeStoreResult | null>(null);
-  const [name, setName] = useState("candidate-knowledge");
   const [baseName, setBaseName] = useState("");
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -252,8 +234,6 @@ export function KnowledgeWorkspace({
   } | null>(null);
   const [loadingSaved, setLoadingSaved] = useState(false);
   const [savedUnavailable, setSavedUnavailable] = useState(false);
-  const [formToggled, setFormToggled] = useState<boolean | null>(null);
-  // The new-base form opens only when asked, never because the store form was.
   const [baseFormToggled, setBaseFormToggled] = useState(false);
   // An embedded section with a base in use folds to one line until the person asks to change it.
   const [changeOpen, setChangeOpen] = useState(false);
@@ -362,7 +342,6 @@ export function KnowledgeWorkspace({
     if (!isNewStoreFormRequest(handledStoreFormRequest.current, storeFormRequest)) return;
     handledStoreFormRequest.current = storeFormRequest;
     focusNameWhenShown.current = true;
-    setFormToggled(true);
     setBaseFormToggled(true);
     setChangeOpen(true);
   }, [storeFormRequest]);
@@ -374,7 +353,7 @@ export function KnowledgeWorkspace({
     if (input === null) return;
     focusNameWhenShown.current = false;
     input.focus();
-  }, [storeFormRequest, formToggled, store]);
+  }, [storeFormRequest, baseFormToggled, store]);
 
   const perform = async (operation: (generation: number) => Promise<void>) => {
     if (pendingLatch.current || disabled || !supported) return;
@@ -398,32 +377,7 @@ export function KnowledgeWorkspace({
     }
   };
 
-  const readStore = async (result: KnowledgeStoreResult, generation: number) => {
-    if (result.storeId.trim() === "") throw new Error("Invalid store result");
-    if (operationGeneration.current === generation) {
-      userTouched.current = true;
-      setStore(result);
-      setSavedUnavailable(false);
-    }
-  };
-
-  const createStore = () => {
-    if (!storesSwitchable) return;
-    const trimmedName = name.trim();
-    if (trimmedName === "" || /[\\/]/u.test(trimmedName)) {
-      setMessage(t`Enter a folder name without path separators.`);
-      return;
-    }
-    void perform(async (generation) => {
-      const result = await capabilities.createCandidateKnowledgeStore({ name: trimmedName });
-      await readStore(result, generation);
-    });
-  };
-
-  // A host with one store for every workspace, such as the hosted service, names bases instead.
-  const ensureNamedBase = storesSwitchable
-    ? undefined
-    : capabilities.ensureDefaultCandidateKnowledgeBase;
+  const ensureNamedBase = capabilities.ensureDefaultCandidateKnowledgeBase;
 
   const createKnowledgeBase = () => {
     if (ensureNamedBase === undefined) return;
@@ -445,18 +399,10 @@ export function KnowledgeWorkspace({
         setSavedUnavailable(false);
       }
       setBaseName("");
-      setFormToggled(false);
       const shown = safeKnowledgeBaseDisplayName(made.displayName);
       setMessage(
         t`${made.created ? t`Created knowledge base “${shown}”.` : t`Knowledge base “${shown}” already exists.`} Choose Add a document and use it to fill it and switch to it.`,
       );
-    });
-  };
-
-  const openStore = () => {
-    if (!storesSwitchable) return;
-    void perform(async (generation) => {
-      await readStore(await capabilities.openCandidateKnowledgeStore(), generation);
     });
   };
 
@@ -515,52 +461,13 @@ export function KnowledgeWorkspace({
     return (
       <section className="panel" aria-labelledby="candidate-knowledge-heading">
         <h2 id="candidate-knowledge-heading" tabIndex={-1}>{t`Career evidence`}</h2>
-        <p>{t`Knowledge-store selection is unavailable in this desktop host.`}</p>
+        <p>{t`Knowledge-store selection is unavailable here.`}</p>
       </section>
     );
   }
 
   const knowledgeBases = store === null ? [] : activeKnowledgeBases(store);
   const controlsDisabled = disabled || pending;
-  const autoCreateSupported = supportsAutomaticKnowledgeBase(capabilities);
-  const formPresentation = knowledgeStoreFormPresentation({
-    hasStore: store !== null,
-    autoCreateSupported,
-    savedUnavailable,
-  });
-  const formOpen = formPresentation === "form" || (formToggled ?? formPresentation === "open");
-
-  const storeForm = (
-    <div className="knowledge-store-row">
-      <label className="setup-field" htmlFor="candidate-knowledge-name">
-        <span>{t`New store folder name`}</span>
-        <input
-          id="candidate-knowledge-name"
-          type="text"
-          value={name}
-          onChange={(event) => setName(event.currentTarget.value)}
-          onKeyDown={submitOnEnter(() => {
-            if (!controlsDisabled) createStore();
-          })}
-          disabled={controlsDisabled}
-        />
-      </label>
-      <div className="knowledge-store-actions">
-        <button
-          type="button"
-          className="button button-primary"
-          disabled={controlsDisabled}
-          onClick={createStore}
-        >{t`Create knowledge store`}</button>
-        <button
-          type="button"
-          className="button button-outline"
-          disabled={controlsDisabled}
-          onClick={openStore}
-        >{t`Open knowledge store`}</button>
-      </div>
-    </div>
-  );
 
   const baseForm = (
     <div className="knowledge-store-row">
@@ -628,11 +535,7 @@ export function KnowledgeWorkspace({
               ? t`Where your evidence is kept. Most people need only one; choosing a different base replaces the one this workspace uses.`
               : t`Reusable career evidence, kept separate from application material. Choosing a base replaces this workspace’s current knowledge selection.`}
           </p>
-          {showAutoCreateHint({
-            hasStore: store !== null,
-            autoCreateSupported,
-            savedUnavailable,
-          }) ? (
+          {showAutoCreateHint({ hasStore: store !== null, savedUnavailable }) ? (
             <p className="knowledge-hint">
               {embedded ? embeddedAutoCreateHint() : autoCreateHint()}
             </p>
@@ -666,24 +569,6 @@ export function KnowledgeWorkspace({
               >{t`New knowledge base`}</button>
               <div id="candidate-knowledge-base-form" hidden={!baseFormOpen}>
                 {baseFormOpen ? baseForm : null}
-              </div>
-            </div>
-          )}
-          {!storesSwitchable ? null : formPresentation === "form" ? (
-            storeForm
-          ) : (
-            <div className="knowledge-store-disclosure">
-              <button
-                type="button"
-                className="button button-quiet"
-                aria-expanded={formOpen}
-                aria-controls="candidate-knowledge-store-form"
-                onClick={() => setFormToggled(!formOpen)}
-              >
-                {differentStoreDisclosureLabel()}
-              </button>
-              <div id="candidate-knowledge-store-form" hidden={!formOpen}>
-                {formOpen ? storeForm : null}
               </div>
             </div>
           )}

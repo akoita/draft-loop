@@ -6,25 +6,6 @@ import {
   type CareerEvidenceSource,
 } from "./career-evidence.js";
 
-/**
- * What the Career evidence card does while the workspace has no knowledge base selected.
- *
- * - `first-add`: the first add creates and selects a base.
- * - `legacy`: the host cannot create a base, so adds go to legacy workspace evidence.
- */
-export type NoSelectionMode = "first-add" | "legacy";
-
-export function supportsAutomaticKnowledgeBase(capabilities: CareerEvidenceCapabilities): boolean {
-  return (
-    capabilities.ensureDefaultCandidateKnowledgeBase !== undefined &&
-    capabilities.selectCandidateKnowledgeBase !== undefined
-  );
-}
-
-export function noSelectionMode(automatic: boolean): NoSelectionMode {
-  return automatic ? "first-add" : "legacy";
-}
-
 function requireAutomatic(capabilities: CareerEvidenceCapabilities) {
   const ensure = capabilities.ensureDefaultCandidateKnowledgeBase;
   const select = capabilities.selectCandidateKnowledgeBase;

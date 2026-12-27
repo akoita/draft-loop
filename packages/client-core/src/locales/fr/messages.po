@@ -1750,10 +1750,6 @@ msgstr "Ajouter ou gérer des documents"
 msgid "Add rule"
 msgstr "Ajouter une règle"
 
-#: packages/ui/src/career-evidence-card.tsx
-msgid "Add source files"
-msgstr "Ajouter des fichiers sources"
-
 #: packages/ui/src/review.tsx
 msgid "Add the career evidence Redakloop is allowed to use. Your files stay in this workspace. Redakloop will not invent missing experience or start an agent run until the target job and career evidence are present."
 msgstr "Ajoutez les éléments de parcours que Redakloop peut utiliser. Vos fichiers restent dans cet espace de travail. Redakloop n’invente pas d’expérience manquante et ne lance aucune exécution tant que l’offre visée et vos éléments de parcours ne sont pas présents."
@@ -1783,17 +1779,9 @@ msgstr "Ajoutez l’offre d’emploi visée."
 msgid "Add this to the CV"
 msgstr "Ajouter au CV"
 
-#: packages/ui/src/career-evidence-card.tsx
-msgid "Add to legacy workspace evidence"
-msgstr "Ajouter aux éléments hérités de l’espace de travail"
-
 #: packages/ui/src/preference-suggestions-panel.tsx
 msgid "Add to policy"
 msgstr "Ajouter à la politique"
-
-#: packages/ui/src/career-evidence-card.tsx
-msgid "Add URL to legacy evidence"
-msgstr "Ajouter l’URL aux éléments hérités"
 
 #: apps/web/src/certifications.tsx
 msgid "Add your badge files, or the certifications list from your LinkedIn data. Redakloop adds each certification to your profile with its dates and source."
@@ -2765,10 +2753,6 @@ msgstr "Éléments de parcours modifiés : {0}"
 msgid "Career evidence intake is unavailable"
 msgstr "L’ajout d’éléments de parcours est indisponible"
 
-#: packages/ui/src/career-evidence-card.tsx
-msgid "Career evidence URLs"
-msgstr "URL des éléments de parcours"
-
 #: packages/ui/src/application-setup-summary.tsx
 msgid "Career evidence:"
 msgstr "Éléments de parcours :"
@@ -3192,7 +3176,6 @@ msgid "Closest approved fact:"
 msgstr "Fait approuvé le plus proche :"
 
 #: packages/ui/src/project-card-facts.tsx
-#: packages/ui/src/source-evidence-kind-contract.ts
 msgid "Code project"
 msgstr "Projet de code"
 
@@ -3534,10 +3517,6 @@ msgstr "Créer le dossier"
 #: packages/ui/src/knowledge.tsx
 msgid "Create knowledge base"
 msgstr "Créer une base de connaissances"
-
-#: packages/ui/src/knowledge.tsx
-msgid "Create knowledge store"
-msgstr "Créer un stockage de connaissances"
 
 #: apps/web/src/review-share.tsx
 msgid "Create link"
@@ -4426,10 +4405,6 @@ msgid "End this run without losing its history"
 msgstr "Terminer cette exécution sans perdre son historique"
 
 #: packages/ui/src/knowledge.tsx
-msgid "Enter a folder name without path separators."
-msgstr "Saisissez un nom de dossier sans séparateur de chemin."
-
-#: packages/ui/src/knowledge.tsx
 msgid "Enter a name for the knowledge base."
 msgstr "Saisissez un nom pour la base de connaissances."
 
@@ -4531,11 +4506,6 @@ msgstr "Éléments"
 #: packages/ui/src/run-requirement-evidence.tsx
 msgid "Evidence for each requirement"
 msgstr "Preuves pour chaque exigence"
-
-#. placeholder {0}: source.displayName
-#: packages/ui/src/source-evidence-kinds.tsx
-msgid "Evidence kind of {0}"
-msgstr "Type d’élément de {0}"
 
 #: packages/ui/src/run-comparison-facts.ts
 msgid "Evidence mode and size"
@@ -5519,12 +5489,6 @@ msgstr "https://"
 msgid "https://…"
 msgstr "https://…"
 
-#: packages/ui/src/career-evidence-card.tsx
-msgid "https://www.linkedin.com/in/…\n"
-"https://your-portfolio.example/…"
-msgstr "https://www.linkedin.com/in/…\n"
-"https://your-portfolio.example/…"
-
 #: apps/web/src/cover-letter-risk.tsx
 msgid "I accept the risk, draft it"
 msgstr "J’accepte le risque, rédiger"
@@ -6069,8 +6033,8 @@ msgid "Knowledge base: {0}"
 msgstr "Base de connaissances : {0}"
 
 #: packages/ui/src/knowledge.tsx
-msgid "Knowledge-store selection is unavailable in this desktop host."
-msgstr "Le choix du stockage de connaissances est indisponible dans cet hôte de bureau."
+msgid "Knowledge-store selection is unavailable here."
+msgstr "Le choix d’une base de connaissances n’est pas disponible ici."
 
 #: packages/ui/src/known-gaps.ts
 msgid "Known gap: the approved evidence does not support this requirement"
@@ -6169,14 +6133,6 @@ msgstr "Retiré de la lettre"
 msgid "Left out ({count})"
 msgstr "Écartées ({count})"
 
-#: packages/ui/src/career-evidence-card.tsx
-msgid "Legacy evidence takes one URL at a time"
-msgstr "Les éléments hérités n’acceptent qu’une URL à la fois"
-
-#: packages/ui/src/career-evidence-card.tsx
-msgid "Legacy workspace evidence URLs"
-msgstr "URL d’éléments de l’ancien espace de travail"
-
 #: apps/web/src/landing.tsx
 msgid "Legal notice"
 msgstr "Mentions légales"
@@ -6253,10 +6209,6 @@ msgstr "Affirmation liée :"
 #: apps/web/src/operator-model.ts
 msgid "Linked to an issue"
 msgstr "Liées à un ticket"
-
-#: packages/ui/src/source-evidence-kind-contract.ts
-msgid "LinkedIn export"
-msgstr "Export LinkedIn"
 
 #: packages/ui/src/profile-presentation.ts
 msgid "Links"
@@ -6976,10 +6928,6 @@ msgstr "Les nouvelles exécutions utilisent les modèles actuels de l’espace d
 msgid "New runs use:"
 msgstr "Les nouvelles exécutions utilisent :"
 
-#: packages/ui/src/knowledge.tsx
-msgid "New store folder name"
-msgstr "Nom du dossier du nouveau stockage"
-
 #: apps/web/src/repository-facts-model.ts
 msgid "New work found. It will be read at the next daily check"
 msgstr "Du nouveau a été trouvé. Il sera lu à la prochaine vérification quotidienne"
@@ -7345,10 +7293,6 @@ msgstr "Pas d’invitation ? La bêta est pour l’instant sur invitation unique
 #: packages/ui/src/profile.tsx
 msgid "No issues are recorded in this version."
 msgstr "Aucun problème n’est enregistré dans cette version."
-
-#: packages/ui/src/career-evidence-card.tsx
-msgid "No knowledge base selected — runs will use legacy workspace evidence"
-msgstr "Aucune base de connaissances choisie — les exécutions utiliseront les éléments de l’ancien espace de travail"
 
 #: packages/ui/src/connected-agents.tsx
 msgid "No limit yet, so it starts no run or draft"
@@ -7766,10 +7710,6 @@ msgstr "Note"
 msgid "Note (optional)"
 msgstr "Note (facultatif)"
 
-#: packages/ui/src/source-evidence-kind-contract.ts
-msgid "Notes"
-msgstr "Notes"
-
 #: packages/ui/src/work-without-pull-request-setting.tsx
 msgid "Notes about work without a pull request"
 msgstr "Notes sur le travail sans pull request"
@@ -8009,10 +7949,6 @@ msgstr "Seulement le travail livré"
 msgid "Only that page's text is sent. Your career evidence is not sent. Nothing is fetched or sent until you choose Extract."
 msgstr "Seul le texte de cette page est envoyé. Vos éléments de parcours ne le sont pas. Rien n’est récupéré ni envoyé avant que vous ne choisissiez Extraire."
 
-#: packages/ui/src/source-evidence-kinds.tsx
-msgid "Only the first sources are listed."
-msgstr "Seules les premières sources sont listées."
-
 #: packages/ui/src/job-requirements-extraction.tsx
 msgid "Only the job description is sent. Your career evidence is not sent. Nothing is sent until you choose Extract."
 msgstr "Seule l’offre d’emploi est envoyée. Vos éléments de parcours ne le sont pas. Rien n’est envoyé avant que vous ne choisissiez Extraire."
@@ -8088,10 +8024,6 @@ msgstr "Problèmes ouverts ("
 #: packages/ui/src/review-end-box.ts
 msgid "Open it for approval"
 msgstr "L’ouvrir pour approbation"
-
-#: packages/ui/src/knowledge.tsx
-msgid "Open knowledge store"
-msgstr "Ouvrir le stockage de connaissances"
 
 #: packages/ui/src/earlier-run-view.tsx
 msgid "Open latest run"
@@ -8218,10 +8150,6 @@ msgstr "Ou décidez-les une par une ci-dessous."
 msgid "Or provide a public URL"
 msgstr "Ou indiquez une URL publique"
 
-#: packages/ui/src/career-evidence-card.tsx
-msgid "Or provide public URLs, one per line"
-msgstr "Ou indiquez des URL publiques, une par ligne"
-
 #: packages/ui/src/career-interview-panel.tsx
 msgid "Or something else you would like to talk about"
 msgstr "Ou un autre sujet dont vous aimeriez parler"
@@ -8250,10 +8178,6 @@ msgstr "Organisations connectées pour la première fois ces 8 dernières semain
 #: packages/ui/src/home.tsx
 msgid "Original workspace job"
 msgstr "Offre d’origine de l’espace de travail"
-
-#: packages/ui/src/source-evidence-kind-contract.ts
-msgid "Other"
-msgstr "Autre"
 
 #: packages/ui/src/application-model-pair.tsx
 msgid "Other applications keep your default pair. A run records the pair it used, so changing it later does not change past reviews."
@@ -8516,10 +8440,6 @@ msgstr "Paiement reçu. Les nouveaux crédits apparaissent dans votre solde en m
 #: packages/ui/src/review.tsx
 msgid "Pending"
 msgstr "En attente"
-
-#: packages/ui/src/source-evidence-kind-contract.ts
-msgid "Performance review"
-msgstr "Entretien d’évaluation"
 
 #: apps/web/src/consent.tsx
 msgid "Permission to send material to model providers"
@@ -9070,10 +8990,6 @@ msgstr "Lecture du journal de travail…"
 #: packages/ui/src/start-requirements-model.ts
 msgid "Reading this job's requirements. This takes about a minute; the page updates when they are ready."
 msgstr "Lecture des exigences de cette offre. Cela prend environ une minute ; la page se met à jour quand elles sont prêtes."
-
-#: packages/ui/src/source-evidence-kinds.tsx
-msgid "Reading what each source is…"
-msgstr "Identification de chaque source…"
 
 #: apps/web/src/records.tsx
 msgid "Reading who can open it…"
@@ -9939,17 +9855,9 @@ msgstr "Relecture"
 msgid "Review an opportunity before importing an override."
 msgstr "Relisez une opportunité avant d’importer une politique propre."
 
-#: packages/ui/src/career-evidence-card.tsx
-msgid "Review and fetch {urlCount} source URLs"
-msgstr "Vérifier et récupérer {urlCount} URL sources"
-
 #: packages/ui/src/application-steps.tsx
 msgid "Review and fetch job URL"
 msgstr "Vérifier et récupérer l’URL de l’offre"
-
-#: packages/ui/src/career-evidence-card.tsx
-msgid "Review and fetch source URL"
-msgstr "Vérifier et récupérer l’URL source"
 
 #: packages/ui/src/profile.tsx
 msgid "Review blockers"
@@ -10527,10 +10435,6 @@ msgstr "Enregistrement de la paire de modèles…"
 #: packages/ui/src/draft-edit-buffer.ts
 msgid "Saving your edits…"
 msgstr "Enregistrement de vos modifications…"
-
-#: packages/ui/src/source-evidence-kinds.tsx
-msgid "saving…"
-msgstr "enregistrement…"
 
 #: packages/ui/src/career-interview-panel.tsx
 #: packages/ui/src/cover-letter-annotated-screen.tsx
@@ -12109,10 +12013,6 @@ msgstr "La modification nomme une adresse, un hôte ou une ressource cloud inter
 msgid "The employer can be at most {maximumRequirementTextLength} characters."
 msgstr "L’employeur compte au plus {maximumRequirementTextLength} caractères."
 
-#: packages/ui/src/source-evidence-kinds.tsx
-msgid "The evidence kind could not be saved."
-msgstr "Le type d’élément n’a pas pu être enregistré."
-
 #: packages/ui/src/cover-letter-help.tsx
 msgid "The facts and notes to write from. You write the letter."
 msgstr "Les faits et les notes pour écrire. Vous écrivez la lettre."
@@ -12747,10 +12647,6 @@ msgstr "Le même travail raconté de deux façons"
 #: packages/ui/src/home-model.ts
 msgid "The saved career profile could not be read. Open it to try again."
 msgstr "Le profil professionnel enregistré n’a pas pu être lu. Ouvrez-le pour réessayer."
-
-#: packages/ui/src/knowledge.tsx
-msgid "The saved knowledge store could not be opened from its saved location. Open it again to continue."
-msgstr "La base de connaissances enregistrée n’a pas pu être ouverte depuis son emplacement enregistré. Ouvrez-la de nouveau pour continuer."
 
 #: apps/web/src/screening-model.ts
 msgid "The screener could not read it. Run is refused until it is released or replaced."
@@ -13573,10 +13469,6 @@ msgstr "Sujets que vous avez demandés"
 msgid "Traceability"
 msgstr "Traçabilité"
 
-#: packages/ui/src/source-evidence-kind-contract.ts
-msgid "Transcript"
-msgstr "Transcription"
-
 #: packages/ui/src/run-details.tsx
 msgid "Transmission approved"
 msgstr "Envoi approuvé"
@@ -13830,10 +13722,6 @@ msgstr "Utiliser « {0} »"
 msgid "Use {label}'s draft"
 msgstr "Utiliser l’ébauche de {label}"
 
-#: packages/ui/src/knowledge-current.ts
-msgid "Use a different knowledge store…"
-msgstr "Utiliser une autre base de connaissances…"
-
 #: packages/ui/src/application-model-pair.tsx
 msgid "Use a different model pair for this application"
 msgstr "Utiliser une autre paire de modèles pour cette candidature"
@@ -13845,10 +13733,6 @@ msgstr "Utilisez l’adresse d’un serveur local sur cette machine, comme http:
 #: packages/ui/src/application-setup-summary.tsx
 msgid "Use another version"
 msgstr "Utiliser une autre version"
-
-#: packages/ui/src/source-evidence-kinds.tsx
-msgid "use detected"
-msgstr "utiliser la valeur détectée"
 
 #: packages/ui/src/model-profile-budget.tsx
 msgid "Use nonnegative whole-token counts and planned call counts, with no more than 1,000 calls per role."
@@ -14222,14 +14106,6 @@ msgstr "Effet de chaque décision"
 msgid "What each run recorded"
 msgstr "Ce que chaque exécution a enregistré"
 
-#: packages/ui/src/source-evidence-kinds.tsx
-msgid "What each source is ("
-msgstr "Nature de chaque source ("
-
-#: packages/ui/src/source-evidence-kinds.tsx
-msgid "What each source is could not be read."
-msgstr "La nature de chaque source n’a pas pu être lue."
-
 #: apps/web/src/feedback.tsx
 msgid "What happened? What did you expect?"
 msgstr "Que s’est-il passé ? À quoi vous attendiez-vous ?"
@@ -14444,7 +14320,6 @@ msgid "Words it asks for:"
 msgstr "Mots demandés :"
 
 #: packages/ui/src/agent-setup-model.ts
-#: packages/ui/src/source-evidence-kind-contract.ts
 #: packages/ui/src/work-journal-panel.tsx
 msgid "Work journal"
 msgstr "Journal de travail"
@@ -14967,10 +14842,6 @@ msgstr "Vos documents sont enregistrés. Redakloop les lit et liste les faits tr
 msgid "Your documents changed after this profile was built. Open More options below and choose Rebuild, then finish the review."
 msgstr "Vos documents ont changé depuis la création de ce profil. Ouvrez Plus d’options ci-dessous et choisissez Reconstruire, puis terminez la relecture."
 
-#: packages/ui/src/career-evidence-card.tsx
-msgid "Your documents could not be opened. Open their store under Advanced options below."
-msgstr "Vos documents n’ont pas pu être ouverts. Ouvrez leur stockage dans Options avancées ci-dessous."
-
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "Your documents do not say what these projects are called. Nothing changed."
 msgstr "Vos documents ne disent pas comment ces projets s'appellent. Rien n'a changé."
@@ -15208,6 +15079,11 @@ msgstr "Vos réponses"
 #: packages/ui/src/review-accomplishments.tsx
 msgid "Your reviewed career profile has no accomplishment list yet."
 msgstr "Votre profil de carrière revu n’a pas encore de liste de réalisations."
+
+#: packages/ui/src/career-evidence-card.tsx
+#: packages/ui/src/knowledge.tsx
+msgid "Your saved documents could not be opened. Reload the page to try again."
+msgstr "Vos documents enregistrés n’ont pas pu être ouverts. Rechargez la page pour réessayer."
 
 #: packages/client-core/src/oidc-session.ts
 msgid "Your sign-in has expired. Sign in again."

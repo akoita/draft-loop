@@ -4,12 +4,8 @@ import type {
   KnowledgeFileImportResult,
   KnowledgeReadinessResult,
 } from "./bridge.js";
-import { type CareerEvidenceCapabilities, loadCareerEvidenceStatus } from "./career-evidence.js";
-import {
-  addFirstCareerEvidence,
-  noSelectionMode,
-  supportsAutomaticKnowledgeBase,
-} from "./career-evidence-setup.js";
+import type { CareerEvidenceCapabilities } from "./career-evidence.js";
+import { addFirstCareerEvidence } from "./career-evidence-setup.js";
 
 const target = { storeId: "store-1", knowledgeBaseId: "base-1" };
 const ensured = { ...target, displayName: "Career evidence", created: true };
@@ -58,37 +54,6 @@ const context = {
   safeName: (name: string) => name,
   isCurrent: () => true,
 };
-
-describe("no-selection mode", () => {
-  it("creates the base on the first add, and keeps legacy evidence only for an old host", () => {
-    expect(noSelectionMode(true)).toBe("first-add");
-    expect(noSelectionMode(false)).toBe("legacy");
-  });
-
-  it("needs the create and select capabilities, not the legacy migration ones", () => {
-    // The helper offers no legacy migration capabilities.
-    expect(supportsAutomaticKnowledgeBase(capabilities())).toBe(true);
-    for (const missing of [
-      "ensureDefaultCandidateKnowledgeBase",
-      "selectCandidateKnowledgeBase",
-    ] as const) {
-      expect(supportsAutomaticKnowledgeBase(capabilities({ [missing]: undefined }))).toBe(false);
-    }
-  });
-});
-
-describe("loading the no-selection status", () => {
-  it("reports no selection without reading a legacy decision", async () => {
-    const getLegacyEvidenceMigration = vi.fn(async (workspaceId: string) => ({
-      workspaceId,
-      declined: true,
-    }));
-    await expect(
-      loadCareerEvidenceStatus(capabilities({ getLegacyEvidenceMigration }), "workspace-1", String),
-    ).resolves.toEqual({ kind: "none" });
-    expect(getLegacyEvidenceMigration).not.toHaveBeenCalled();
-  });
-});
 
 describe("first career evidence", () => {
   it("creates the base, imports into it, then selects it, and says where it lives", async () => {

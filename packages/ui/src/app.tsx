@@ -2863,7 +2863,6 @@ export function App({
                 onPendingChange: (workspaceId, pending) =>
                   onKnowledgePendingChange(workspaceId, workspaceGeneration, pending),
               }}
-              onAddLegacyUrl={addUrl === undefined ? undefined : (url) => addUrl("evidence", url)}
               knowledgeBase={knowledgePanelFor(true)}
               onOpenProfile={flowStepHandlers.profile}
             />

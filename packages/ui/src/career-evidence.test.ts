@@ -217,41 +217,6 @@ describe("adding career evidence", () => {
     });
   });
 
-  it("imports a URL into the selected base only through the knowledge port", async () => {
-    const importCandidateKnowledgeUrl = vi.fn(async () => ({
-      ...target,
-      sourceId: "source-2",
-      kind: "url" as const,
-      versionId: "version-1",
-      version: 1,
-      created: false,
-    }));
-    const importCandidateKnowledgeFile = vi.fn();
-    const outcome = await addCareerEvidence({
-      capabilities: {
-        importCandidateKnowledgeUrl,
-        importCandidateKnowledgeFile,
-        getCandidateKnowledgeReadiness: async () => readiness({ sourceCount: 1, readyCount: 1 }),
-      },
-      workspaceId: "workspace-1",
-      target,
-      displayName: "Engineering",
-      source: { kind: "url", url: "https://example.com/cv" },
-      isCurrent: () => true,
-      onChanged: async () => true,
-    });
-    expect(importCandidateKnowledgeUrl).toHaveBeenCalledWith(
-      "store-1",
-      "base-1",
-      "https://example.com/cv",
-    );
-    expect(importCandidateKnowledgeFile).not.toHaveBeenCalled();
-    expect(outcome).toEqual({
-      status: "added",
-      message: "Already in Engineering. 1 document, 1 ready.",
-    });
-  });
-
   it("saves pasted text into the selected base through the knowledge port", async () => {
     const importCandidateKnowledgeText = vi.fn(async () => ({
       ...target,

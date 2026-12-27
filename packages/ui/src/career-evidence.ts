@@ -1,9 +1,5 @@
 import { t } from "@lingui/core/macro";
-import type {
-  KnowledgeFileImportResult,
-  KnowledgeReadinessResult,
-  KnowledgeUrlImportResult,
-} from "./bridge.js";
+import type { KnowledgeFileImportResult, KnowledgeReadinessResult } from "./bridge.js";
 import { countedNouns } from "./counted-nouns.js";
 import type { HostKnowledgeCapabilities } from "./native.js";
 
@@ -106,16 +102,12 @@ export function careerEvidenceReadinessText(
 
 export type CareerEvidenceSource =
   | { readonly kind: "file" }
-  | { readonly kind: "url"; readonly url: string }
   /** Typed or pasted text, saved as one plain-text source (#2417). */
   | { readonly kind: "text"; readonly title: string; readonly text: string };
 
 /** Says what adding the source did: new source, new version of one, or already there. */
-function careerEvidenceAddLead(
-  result: KnowledgeFileImportResult | KnowledgeUrlImportResult,
-  displayName: string,
-): string {
-  const outcome = "outcome" in result ? result.outcome : undefined;
+function careerEvidenceAddLead(result: KnowledgeFileImportResult, displayName: string): string {
+  const { outcome } = result;
   if (outcome === "new-version") return t`Added a new version of that file to ${displayName}.`;
   const created =
     outcome !== undefined ? outcome === "added" : !("created" in result) || result.created;
@@ -129,8 +121,8 @@ export type CareerEvidenceAddOutcome =
 /**
  * Imports one source into the selected knowledge base, then refreshes the workspace.
  *
- * The host call is the person's explicit approval: files come from the native picker and a URL
- * is fetched only after they press its button. The result must name the selected base.
+ * The host call is the person's explicit approval: they picked the file or pasted
+ * the text. The result must name the selected base.
  */
 export async function addCareerEvidence(input: {
   readonly capabilities: CareerEvidenceCapabilities;
@@ -145,21 +137,17 @@ export async function addCareerEvidence(input: {
 }): Promise<CareerEvidenceAddOutcome> {
   const { capabilities, target } = input;
   const importFile = capabilities.importCandidateKnowledgeFile;
-  const importUrl = capabilities.importCandidateKnowledgeUrl;
   const importText = capabilities.importCandidateKnowledgeText;
   const readReadiness = capabilities.getCandidateKnowledgeReadiness;
   if (readReadiness === undefined) throw new Error(t`Career evidence intake is unavailable`);
-  let result: KnowledgeFileImportResult | KnowledgeUrlImportResult;
+  let result: KnowledgeFileImportResult;
   if (input.source.kind === "file") {
     if (importFile === undefined) throw new Error(t`Career evidence intake is unavailable`);
     result = await importFile(target.storeId, target.knowledgeBaseId);
-  } else if (input.source.kind === "text") {
+  } else {
     if (importText === undefined) throw new Error(t`Career evidence intake is unavailable`);
     const { title, text } = input.source;
     result = await importText(target.storeId, target.knowledgeBaseId, { title, text });
-  } else {
-    if (importUrl === undefined) throw new Error(t`Career evidence intake is unavailable`);
-    result = await importUrl(target.storeId, target.knowledgeBaseId, input.source.url);
   }
   if (result.storeId !== target.storeId || result.knowledgeBaseId !== target.knowledgeBaseId) {
     throw new Error(t`Imported source result did not match the selected knowledge base`);

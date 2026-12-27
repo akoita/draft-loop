@@ -12,11 +12,7 @@ import {
   savedKnowledgeUnavailableMessage,
   selectCandidateKnowledgeBaseAndRefresh,
 } from "./knowledge.js";
-import {
-  autoCreateHint,
-  differentStoreDisclosureLabel,
-  embeddedAutoCreateHint,
-} from "./knowledge-current.js";
+import { autoCreateHint, embeddedAutoCreateHint } from "./knowledge-current.js";
 
 const store: KnowledgeStoreResult = {
   storeId: "store-1",
@@ -34,8 +30,6 @@ const store: KnowledgeStoreResult = {
 
 const noop = () => undefined;
 const workspaceCapabilities = {
-  createCandidateKnowledgeStore: async () => store,
-  openCandidateKnowledgeStore: async () => store,
   selectCandidateKnowledgeBase: async () => ({ workspaceId: "workspace-1", entries: [] }),
 };
 
@@ -56,47 +50,8 @@ function renderList(options: {
   );
 }
 
-describe("desktop candidate knowledge workspace", () => {
-  it("renders a header like the sibling stage panels and styled store controls", () => {
-    const html = renderToStaticMarkup(
-      <KnowledgeWorkspace
-        workspaceId="workspace-1"
-        capabilities={workspaceCapabilities}
-        disabled={false}
-        onPendingChange={noop}
-        onSelectionSaved={async () => true}
-      />,
-    );
-
-    expect(html).toContain('<p class="eyebrow">Career evidence</p>');
-    expect(html).toContain('<h2 id="candidate-knowledge-heading" tabindex="-1">');
-    expect(html).toContain("Manage career evidence");
-    expect(html).not.toContain("Knowledge store</h2>");
-    expect(html).toContain("Reusable career evidence, kept separate from application material.");
-    expect(html).toContain('class="knowledge-store-row"');
-    expect(html).toContain('id="candidate-knowledge-name"');
-    expect(html).toMatch(/class="button button-primary"[^>]*>Create knowledge store</);
-    expect(html).toMatch(/class="button button-outline"[^>]*>Open knowledge store</);
-    expect(html).not.toContain("form-row");
-    expect(html).not.toContain("button-row");
-  });
-
-  it("shows the create and open form directly when the host cannot create a base itself", () => {
-    const html = renderToStaticMarkup(
-      <KnowledgeWorkspace
-        workspaceId="workspace-1"
-        capabilities={workspaceCapabilities}
-        disabled={false}
-        onPendingChange={noop}
-        onSelectionSaved={async () => true}
-      />,
-    );
-    expect(html).not.toContain(differentStoreDisclosureLabel());
-    expect(html).not.toContain(autoCreateHint());
-    expect(html).toContain('id="candidate-knowledge-name"');
-  });
-
-  it("points to the Career evidence card and collapses the form when the host creates the base", () => {
+describe("candidate knowledge workspace", () => {
+  it("points to the Career evidence card and names no store folder", () => {
     const html = renderToStaticMarkup(
       <KnowledgeWorkspace
         workspaceId="workspace-1"
@@ -108,11 +63,6 @@ describe("desktop candidate knowledge workspace", () => {
             displayName: "Career evidence",
             created: true,
           }),
-          getLegacyEvidenceMigration: async () => ({ workspaceId: "workspace-1", declined: false }),
-          declineLegacyEvidenceMigration: async () => ({
-            workspaceId: "workspace-1",
-            declined: true,
-          }),
         }}
         disabled={false}
         revision={3}
@@ -121,9 +71,6 @@ describe("desktop candidate knowledge workspace", () => {
       />,
     );
     expect(html).toContain(autoCreateHint());
-    expect(html).toMatch(
-      /<button[^>]*aria-expanded="false"[^>]*>Use a different knowledge store…</,
-    );
     expect(html).not.toContain("Create knowledge store");
     expect(html).not.toContain("Open knowledge store");
   });
@@ -146,9 +93,8 @@ describe("desktop candidate knowledge workspace", () => {
     expect(html).not.toContain("Manage career evidence");
     expect(html).not.toContain("eyebrow");
     expect(html).toContain("Where your evidence is kept.");
-    expect(html).toContain('id="candidate-knowledge-name"');
+    expect(html).toContain(embeddedAutoCreateHint());
     expect(html).not.toContain(autoCreateHint());
-    expect(html).not.toContain(embeddedAutoCreateHint());
   });
 
   it("renders nothing embedded when the host lacks the knowledge capabilities", () => {
@@ -166,27 +112,7 @@ describe("desktop candidate knowledge workspace", () => {
     ).toBe("");
   });
 
-  it("chooses among a host's bases without offering store folders the host does not have", () => {
-    const html = renderToStaticMarkup(
-      <KnowledgeWorkspace
-        workspaceId="workspace-1"
-        capabilities={{
-          selectCandidateKnowledgeBase: workspaceCapabilities.selectCandidateKnowledgeBase,
-        }}
-        disabled={false}
-        embedded
-        onPendingChange={noop}
-        onSelectionSaved={async () => true}
-      />,
-    );
-
-    expect(html).toContain("Knowledge base");
-    expect(html).not.toContain("Create knowledge store");
-    expect(html).not.toContain("Open knowledge store");
-    expect(html).not.toContain(differentStoreDisclosureLabel());
-  });
-
-  it("lets a host with one store name a new base, and keeps store folders to the desktop", () => {
+  it("lets the person name a new base", () => {
     const ensureDefaultCandidateKnowledgeBase = async () => ({
       storeId: "hosted-store",
       knowledgeBaseId: "kb-new",
@@ -212,11 +138,6 @@ describe("desktop candidate knowledge workspace", () => {
     expect(hosted).toContain("New knowledge base name");
     expect(hosted).toContain('id="candidate-knowledge-name"');
     expect(hosted).toMatch(/class="button button-primary"[^>]*>Create knowledge base</);
-    expect(hosted).not.toContain("Create knowledge store");
-
-    const desktop = render({ ...workspaceCapabilities, ensureDefaultCandidateKnowledgeBase });
-    expect(desktop).not.toContain("New knowledge base name");
-    expect(desktop).not.toContain("Create knowledge base<");
   });
 
   it("renders each knowledge base as a card with a Default chip and styled actions", () => {
@@ -310,7 +231,7 @@ describe("desktop candidate knowledge workspace", () => {
       savedKnowledgeUnavailableMessage(),
     );
     expect(savedKnowledgeUnavailableMessage()).toBe(
-      "The saved knowledge store could not be opened from its saved location. Open it again to continue.",
+      "Your saved documents could not be opened. Reload the page to try again.",
     );
     expect(renderToStaticMarkup(<SavedKnowledgeStatus loading unavailable />)).toContain(
       "Loading saved knowledge…",

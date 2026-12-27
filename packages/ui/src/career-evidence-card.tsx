@@ -16,12 +16,7 @@ import {
   supportsCareerEvidence,
 } from "./career-evidence.js";
 import { defaultKnowledgeStoreDestinationLabel } from "./career-evidence-contract.js";
-import {
-  addFirstCareerEvidence,
-  type NoSelectionMode,
-  noSelectionMode,
-  supportsAutomaticKnowledgeBase,
-} from "./career-evidence-setup.js";
+import { addFirstCareerEvidence } from "./career-evidence-setup.js";
 import { carriesFiles } from "./career-signposts.js";
 import { ChosenForYou } from "./chosen-for-you.js";
 import { countedNouns } from "./counted-nouns.js";
@@ -33,11 +28,6 @@ import type { WorkspaceReadiness } from "./model.js";
 import { pastedSourceTitle } from "./pasted-evidence.js";
 import { PastedEvidenceForm } from "./pasted-evidence-form.js";
 import { redakloopDecides } from "./simple-path.js";
-import {
-  SourceEvidenceKindList,
-  type SourceEvidenceKindListProps,
-  useSourceEvidenceKinds,
-} from "./source-evidence-kinds.js";
 
 /** The host connection that lets the card follow, and add to, the workspace's knowledge base. */
 export interface CareerEvidenceBinding {
@@ -47,7 +37,7 @@ export interface CareerEvidenceBinding {
   readonly revision: number;
   readonly disabled: boolean;
   readonly onChanged: (workspaceId: string) => Promise<boolean>;
-  /** Asks the Knowledge base section to open its create-or-open form and focus it. */
+  /** Asks the Knowledge base section to open its new-base form and focus it. */
   readonly onRequestStoreForm?: () => void;
   readonly onPendingChange: (workspaceId: string, pending: boolean) => void;
 }
@@ -88,9 +78,9 @@ export function legacyRetrievalText(
   }
 }
 
-/** The URLs typed in the card, one per line or separated by spaces, without blanks or repeats. */
-export function parseSourceUrls(text: string): readonly string[] {
-  return [...new Set(text.split(/\s+/u).filter((value) => value !== ""))];
+/** Whether adds go to a knowledge base: the one in use, or the one the first add makes. */
+function isInKnowledgeBase(status: CareerEvidenceStatus): boolean {
+  return status.kind !== "unsupported" && status.kind !== "unavailable";
 }
 
 export interface CareerEvidenceCardViewProps {
@@ -106,28 +96,13 @@ export interface CareerEvidenceCardViewProps {
   readonly disabled: boolean;
   readonly message: string | null;
   readonly error: string | null;
-  readonly url: string;
-  readonly onUrlChange: (url: string) => void;
   readonly onAddFile: () => void;
-  readonly onAddUrl: () => void;
   readonly onChooseKnowledgeBase: () => void;
-  /** False when the host offers no way to add files or a URL in the current mode. */
-  readonly canAddFile: boolean;
-  readonly canAddUrl: boolean;
-  /** False when the host fetches no URL at all, such as the hosted service: the URL box is hidden. */
-  readonly urlsOffered?: boolean;
   /**
-   * The Knowledge base section: which base the workspace uses, the legacy import and the store.
+   * The Knowledge base section: which base the workspace uses.
    * It sits inside the card so the page has one place for career evidence.
    */
   readonly knowledgeBase?: ReactNode;
-  /**
-   * True when the host can create and select a knowledge base itself, so the first add creates
-   * one instead of going to legacy workspace evidence.
-   */
-  readonly automatic?: boolean;
-  /** Each source's evidence kind, when the host reports them for the selected base. */
-  readonly evidenceKinds?: Omit<SourceEvidenceKindListProps, "disabled">;
   /** Opens Career profile, the next step once a document is ready; absent without a profile. */
   readonly onOpenProfile?: () => void;
   /** Saves pasted text as a source; absent when the host takes no text or no base is in use. */
@@ -171,17 +146,9 @@ export function CareerEvidenceCardView({
   disabled,
   message,
   error,
-  url,
-  onUrlChange,
   onAddFile,
-  onAddUrl,
   onChooseKnowledgeBase,
-  canAddFile,
-  canAddUrl,
-  urlsOffered = true,
-  automatic = false,
   knowledgeBase = null,
-  evidenceKinds,
   onOpenProfile,
   onAddText,
   conversationOffered = false,
@@ -193,47 +160,27 @@ export function CareerEvidenceCardView({
 }: CareerEvidenceCardViewProps) {
   const [dragging, setDragging] = useState(false);
   const legacyCount = setup.evidenceSourceCount;
-  const mode: NoSelectionMode | null = status.kind === "none" ? noSelectionMode(automatic) : null;
   // Runs read the workspace evidence files while no base is selected, so they count as ready.
   const ready = careerEvidenceReady(status, legacyCount);
-  const intoKnowledgeBase = status.kind === "selected" || status.kind === "loading";
-  const inKnowledgeBase = intoKnowledgeBase || mode === "first-add";
+  const inKnowledgeBase = isInKnowledgeBase(status);
   const showAdd = status.kind !== "unavailable";
   const blocked = disabled || pending;
-  const addDisabled = blocked || status.kind === "loading";
-  const fileLabel =
-    mode === "legacy"
-      ? t`Add to legacy workspace evidence`
-      : status.kind === "unsupported"
-        ? t`Add source files`
-        : t`Add documents`;
+  const addDisabled = blocked || status.kind === "loading" || !inKnowledgeBase;
   // An empty record with an interview on the page: the two ways to start carry Add documents.
-  const startChoice = conversationOffered && mode === "first-add" && legacyCount === 0;
-  const urlCount = parseSourceUrls(url).length;
-  // Legacy workspace evidence imports one URL per request; only a knowledge base takes several.
-  const tooManyForLegacy = !inKnowledgeBase && urlCount > 1;
-  const urlLabel = tooManyForLegacy
-    ? t`Legacy evidence takes one URL at a time`
-    : mode === "legacy"
-      ? t`Add URL to legacy evidence`
-      : urlCount > 1
-        ? t`Review and fetch ${urlCount} source URLs`
-        : t`Review and fetch source URL`;
+  const startChoice = conversationOffered && status.kind === "none" && legacyCount === 0;
   // Nothing added yet and the host makes the base itself: the card is the person's first step.
-  const firstDocument = mode === "first-add" && legacyCount === 0;
-  const showKinds = status.kind === "selected" && evidenceKinds !== undefined;
+  const firstDocument = status.kind === "none" && legacyCount === 0;
   const hasKnowledgeBase =
     knowledgeBase !== null && knowledgeBase !== undefined && status.kind !== "unsupported";
   const hasExtra = advancedExtra !== null && advancedExtra !== undefined;
-  const showAdvanced = showKinds || hasKnowledgeBase || hasExtra;
-  // The next step is inside the section when the base cannot be opened or none can be made here.
-  const advancedNeeded = status.kind === "unavailable" || mode === "legacy";
+  const showAdvanced = hasKnowledgeBase || hasExtra;
+  const advancedNeeded = status.kind === "unavailable";
   // Show everything (#2789) opens the section too, until the person folds it.
   const everything = useShowEverything();
   // On the simple path (#3598) Redakloop keeps the documents in the base it makes itself, so the
   // card never asks the person to create or choose one; Change still opens the section.
   const { preference } = useDisplayPreference();
-  const baseDecided = automatic && redakloopDecides(preference.mode, "knowledge-base");
+  const baseDecided = redakloopDecides(preference.mode, "knowledge-base");
   // A base the person named themselves is a choice away from the default, so the fold says so.
   const baseNote =
     status.kind === "selected" && status.displayName !== defaultCareerEvidenceName
@@ -293,8 +240,8 @@ export function CareerEvidenceCardView({
           )}
         </>
       ) : status.kind === "unavailable" ? (
-        <span role="status">{t`Your documents could not be opened. Open their store under Advanced options below.`}</span>
-      ) : status.kind === "none" && mode === "first-add" && legacyCount > 0 ? (
+        <span role="status">{t`Your saved documents could not be opened. Reload the page to try again.`}</span>
+      ) : status.kind === "none" && legacyCount > 0 ? (
         <>
           <span>{t`Workspace evidence files: ${countedNouns.file(legacyCount)}`}</span>
           <span className="setup-retrieval-status setup-card-line" role="status">
@@ -317,33 +264,20 @@ export function CareerEvidenceCardView({
             >{t`Create or choose a knowledge base`}</button>
           )}
         </>
-      ) : status.kind === "none" && mode === "first-add" ? (
+      ) : status.kind === "none" ? (
         <>
           {startChoice ? (
             <>
               <span role="status">{t`No career evidence yet`}</span>
               <CareerStartChoice
                 onAddDocuments={onAddFile}
-                addDisabled={addDisabled || !canAddFile}
+                addDisabled={addDisabled}
                 disabled={blocked}
               />
             </>
           ) : (
             <span role="status">{t`No career evidence yet. Your CV is enough to start, and you can add more at any time.`}</span>
           )}
-        </>
-      ) : status.kind === "none" ? (
-        <>
-          <span role="status">
-            {t`No knowledge base selected — runs will use legacy workspace evidence`}
-            {legacyCount > 0 ? ` (${countedNouns.source(legacyCount)})` : ""}.
-          </span>
-          <button
-            className="button button-primary"
-            type="button"
-            disabled={blocked}
-            onClick={onChooseKnowledgeBase}
-          >{t`Create or choose a knowledge base`}</button>
         </>
       ) : (
         <>
@@ -380,10 +314,10 @@ export function CareerEvidenceCardView({
                 <button
                   className={`button ${ready ? "button-outline" : "button-primary"}`}
                   type="button"
-                  disabled={addDisabled || !canAddFile}
+                  disabled={addDisabled}
                   onClick={onAddFile}
                 >
-                  {fileLabel}
+                  {t`Add documents`}
                 </button>
               </>
             )}
@@ -401,32 +335,6 @@ export function CareerEvidenceCardView({
               ) : null}
             </div>
           </div>
-          {urlsOffered ? (
-            <>
-              <label className="url-input-label">
-                <span>{t`Or provide public URLs, one per line`}</span>
-                <textarea
-                  className="url-input"
-                  rows={3}
-                  placeholder={t`https://www.linkedin.com/in/…
-https://your-portfolio.example/…`}
-                  value={url}
-                  onChange={(event) => onUrlChange(event.target.value)}
-                  aria-label={
-                    inKnowledgeBase ? t`Career evidence URLs` : t`Legacy workspace evidence URLs`
-                  }
-                />
-              </label>
-              <button
-                className="button button-outline"
-                type="button"
-                disabled={addDisabled || !canAddUrl || urlCount === 0 || tooManyForLegacy}
-                onClick={onAddUrl}
-              >
-                {urlLabel}
-              </button>
-            </>
-          ) : null}
         </>
       ) : null}
       {ready && !pending && onOpenProfile !== undefined ? (
@@ -438,7 +346,6 @@ https://your-portfolio.example/…`}
           note={advancedNote}
           {...(onAdvancedToggle === undefined ? {} : { onToggle: onAdvancedToggle })}
         >
-          {showKinds ? <SourceEvidenceKindList {...evidenceKinds} disabled={blocked} /> : null}
           {baseDecided && status.kind === "selected" && hasKnowledgeBase ? (
             <ChosenForYou choices={[t`All your documents are kept together`]}>
               {knowledgeBase}
@@ -453,7 +360,7 @@ https://your-portfolio.example/…`}
   );
 }
 
-/** What the card shows after files or URLs were added one by one: the last answer and any failure. */
+/** What the card shows after files were added one by one: the last answer and any failure. */
 function addedTogether(
   added: number,
   total: number,
@@ -467,8 +374,6 @@ function addedTogether(
 export interface CareerEvidenceCardProps {
   readonly setup: CareerEvidenceCardViewProps["setup"];
   readonly knowledge?: CareerEvidenceBinding | undefined;
-  readonly onSelectLegacyFiles?: (() => void) | undefined;
-  readonly onAddLegacyUrl?: ((url: string) => void) | undefined;
   /** The Knowledge base section shown at the bottom of the card. */
   readonly knowledgeBase?: ReactNode;
   /** Opens Career profile, the next step once a document is ready. */
@@ -487,8 +392,6 @@ function failureText(reason: unknown): string {
 export function CareerEvidenceCard({
   setup,
   knowledge,
-  onSelectLegacyFiles,
-  onAddLegacyUrl,
   knowledgeBase,
   onOpenProfile,
   advanced = null,
@@ -498,13 +401,11 @@ export function CareerEvidenceCard({
   const capabilities = knowledge?.capabilities;
   const supported = capabilities !== undefined && supportsCareerEvidence(capabilities);
   const conversationOffered = useCareerConversationOffered();
-  const automatic = supported && supportsAutomaticKnowledgeBase(capabilities);
   const workspaceId = knowledge?.workspaceId;
   const revision = knowledge?.revision;
   const [status, setStatus] = useState<CareerEvidenceStatus>(
     supported ? { kind: "loading" } : { kind: "unsupported" },
   );
-  const [url, setUrl] = useState("");
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -570,7 +471,6 @@ export function CareerEvidenceCard({
    */
   const runOperation = (
     work: (isCurrent: () => boolean) => Promise<string | null>,
-    options: { readonly progress?: string; readonly failureFallback?: string } = {},
   ): Promise<boolean> => {
     if (knowledge === undefined || pendingLatch.current || knowledge.disabled) {
       return Promise.resolve(false);
@@ -580,7 +480,7 @@ export function CareerEvidenceCard({
     pendingLatch.current = true;
     setPending(true);
     knowledge.onPendingChange(operationWorkspaceId, true);
-    setMessage(options.progress ?? null);
+    setMessage(null);
     setError(null);
     return work(() => operationGeneration.current === generation)
       .then((text) => {
@@ -635,50 +535,7 @@ export function CareerEvidenceCard({
   const addToKnowledgeBase = (source: CareerEvidenceSource): Promise<boolean> => {
     if (knowledge === undefined) return Promise.resolve(false);
     if (status.kind !== "none" && status.kind !== "selected") return Promise.resolve(false);
-    return runOperation((isCurrent) => addOne(knowledge, source, isCurrent)).then((added) => {
-      if (added && source.kind === "url") setUrl("");
-      return added;
-    });
-  };
-
-  /**
-   * Fetches several URLs one after another. A URL that fails does not stop the others; the
-   * failed ones stay in the box so the person can fix or retry them.
-   */
-  const addUrlsToKnowledgeBase = (urls: readonly string[]) => {
-    if (knowledge === undefined) return;
-    if (status.kind !== "none" && status.kind !== "selected") return;
-    void runOperation(
-      async (isCurrent) => {
-        const failed: string[] = [];
-        const reasons: string[] = [];
-        let added = 0;
-        let last: string | null = null;
-        for (const [index, value] of urls.entries()) {
-          if (!isCurrent()) return null;
-          setMessage(`Fetching URL ${index + 1} of ${urls.length}…`);
-          try {
-            const text = await addOne(knowledge, { kind: "url", url: value }, isCurrent);
-            if (text === null) return null;
-            added += 1;
-            last = text;
-          } catch (reason: unknown) {
-            if (isKnowledgeOperationCancelled(reason)) throw reason;
-            failed.push(value);
-            reasons.push(`${value}: ${failureText(reason)}`);
-          }
-        }
-        if (!isCurrent()) return null;
-        setUrl(failed.join("\n"));
-        if (failed.length > 0) setError(`Not added: ${reasons.join(" ")}`);
-        if (added === 0) {
-          setMessage(null);
-          return null;
-        }
-        return `Added ${added} of ${urls.length} URLs. ${last ?? ""}`.trim();
-      },
-      { progress: `Fetching URL 1 of ${urls.length}…` },
-    );
+    return runOperation((isCurrent) => addOne(knowledge, source, isCurrent));
   };
 
   /** Adds the dropped files one after another; one that fails does not stop the others. */
@@ -718,16 +575,7 @@ export function CareerEvidenceCard({
     });
   };
 
-  const mode: NoSelectionMode | null = status.kind === "none" ? noSelectionMode(automatic) : null;
-  const inKnowledgeBase =
-    status.kind === "selected" || status.kind === "loading" || mode === "first-add";
-  const evidenceKinds = useSourceEvidenceKinds(
-    capabilities,
-    status.kind === "selected"
-      ? { storeId: status.storeId, knowledgeBaseId: status.knowledgeBaseId }
-      : null,
-    revision,
-  );
+  const inKnowledgeBase = isInKnowledgeBase(status);
 
   return (
     <CareerEvidenceCardView
@@ -737,12 +585,7 @@ export function CareerEvidenceCard({
       disabled={knowledge?.disabled ?? false}
       message={message}
       error={error}
-      url={url}
-      onUrlChange={setUrl}
-      automatic={automatic}
       conversationOffered={conversationOffered}
-      canAddFile={inKnowledgeBase || onSelectLegacyFiles !== undefined}
-      canAddUrl={inKnowledgeBase || onAddLegacyUrl !== undefined}
       advancedOpen={advancedOpen}
       onAdvancedToggle={setAdvancedOpen}
       advancedExtra={
@@ -759,9 +602,6 @@ export function CareerEvidenceCard({
         knowledge?.onRequestStoreForm?.();
         setChooseRequest((current) => current + 1);
       }}
-      {...(inKnowledgeBase && capabilities?.importCandidateKnowledgeUrl === undefined
-        ? { urlsOffered: false }
-        : {})}
       {...(inKnowledgeBase && capabilities?.importCandidateKnowledgeText !== undefined
         ? {
             onAddText: ({ title, text }: { readonly title: string; readonly text: string }) =>
@@ -775,25 +615,7 @@ export function CareerEvidenceCard({
       knowledgeBase={knowledgeBase}
       onDropFiles={offerDroppedFile !== undefined && inKnowledgeBase ? addDroppedFiles : undefined}
       {...(onOpenProfile === undefined ? {} : { onOpenProfile })}
-      {...(evidenceKinds.state === null
-        ? {}
-        : { evidenceKinds: { state: evidenceKinds.state, onChange: evidenceKinds.change } })}
-      onAddFile={() => {
-        if (inKnowledgeBase) void addToKnowledgeBase({ kind: "file" });
-        else onSelectLegacyFiles?.();
-      }}
-      onAddUrl={() => {
-        const urls = parseSourceUrls(url);
-        const [first] = urls;
-        if (first === undefined) return;
-        if (inKnowledgeBase) {
-          if (urls.length === 1) void addToKnowledgeBase({ kind: "url", url: first });
-          else addUrlsToKnowledgeBase(urls);
-        } else if (onAddLegacyUrl !== undefined && urls.length === 1) {
-          onAddLegacyUrl(first);
-          setUrl("");
-        }
-      }}
+      onAddFile={() => void addToKnowledgeBase({ kind: "file" })}
     />
   );
 }
