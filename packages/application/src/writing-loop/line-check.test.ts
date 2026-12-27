@@ -58,6 +58,17 @@ describe("line check", () => {
     expect(refused.map(({ kind }) => kind)).toEqual(expect.arrayContaining(["address", "date"]));
   });
 
+  it("reads an address without its scheme, its last slash or the punctuation after it", () => {
+    const linked = createLineCheck([{ id: "p1", text: "Code: github.com/northwind/parcel-map" }]);
+    const refusedIn = (text: string) =>
+      linked({ text, sources: ["p1"] }).refused.map(({ value }) => value);
+    expect(refusedIn("Parcel map, github.com/northwind/parcel-map.")).toEqual([]);
+    expect(refusedIn("Parcel map: https://github.com/northwind/parcel-map/")).toEqual([]);
+    expect(refusedIn("Parcel map, github.com/northwind/other.")).toEqual([
+      "github.com/northwind/other",
+    ]);
+  });
+
   it("asks when a figure stands in a passage the line does not cite", () => {
     const { refused, questions } = check({
       text: "Priced 1,250,000 invoices.",

@@ -69,11 +69,14 @@ const numberPattern =
   /(?<![\p{L}\p{N}])\d{1,3}(?:[ \u00a0\u202f,.]\d{3})+(?![\p{L}\p{N}])|\d+(?:[.,]\d+)*/gu;
 const groupedPattern = /^\d{1,3}(?:[ \u00a0\u202f,.]\d{3})+$/u;
 const addressPattern =
-  /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.\p{L}{2,}|(?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:com|org|net|io|dev|fr|eu|xyz|app|ai)(?:\/[^\s|),;]*)?/giu;
+  /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.\p{L}{2,}|(?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:com|org|net|io|dev|fr|eu|xyz|app|ai)(?:\/(?:[^\s|),;]*[^\s|),;.:!?'’"”»\]])?)?/giu;
 const wordPattern = /\p{L}[\p{L}\p{N}]*(?:['’.+#-][\p{L}\p{N}]+)*/gu;
 
 const plain = (text: string): string => text.normalize("NFKC").toLocaleLowerCase("en-US");
 const unaccented = (text: string): string => plain(text.normalize("NFD").replace(/\p{M}/gu, ""));
+
+/** An address as the evidence may write it: with or without its scheme and its last slash. */
+const bareAddress = (address: string): string => plain(address).replace(/^https?:\/\/|\/$/gu, "");
 
 function canonicalNumber(value: string): string {
   return groupedPattern.test(value)
@@ -171,7 +174,7 @@ export function createLineCheck(
     const addresses = text.match(addressPattern) ?? [];
     const rest = text.replace(addressPattern, " ");
     for (const address of addresses) {
-      settle("address", address, (facts) => facts.text.includes(plain(address)));
+      settle("address", address, (facts) => facts.text.includes(bareAddress(address)));
     }
     for (const { value, canonical } of monthsOf(rest)) {
       settle("date", value, (facts) => facts.months.has(canonical));
