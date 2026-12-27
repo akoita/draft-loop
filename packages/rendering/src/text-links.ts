@@ -13,21 +13,27 @@ export interface TextLink {
   readonly url: string;
 }
 
-const domain = String.raw`(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24}`;
+const domain = String.raw`(?:[a-z0-9-]+\.)+[a-z]{2,24}`;
 const addressPattern = new RegExp(
-  String.raw`(?<![\w@./-])(?:https?:\/\/[^\s<>"|]+|[\w.+-]+@${domain}|${domain}(?:\/[^\s<>"|]*)?)(?![\w@])`,
+  String.raw`(?<![\w@./+-])(?:https?:\/\/[^\s<>"|]+|[\w.+-]+@${domain}|${domain}(?:\/[^\s<>"|]*)?)(?![\w@])`,
   "giu",
 );
 // A bare name must end like a web address: "Node.js" and "ASP.NET" are technologies.
 const siteEnding = /\.(?:com|org|io|dev|app|ai|eu|fr|co|me|xyz|test)$/iu;
 
+const sentenceMarks = new Set(".,;:!?'’”»");
+
 /** An address without the punctuation of the sentence around it. */
 function trimmed(address: string): string {
-  let text = address.replace(/[.,;:!?'’”»]+$/u, "");
-  while (text.endsWith(")") && text.split(")").length > text.split("(").length) {
-    text = text.slice(0, -1).replace(/[.,;:!?'’”»]+$/u, "");
+  // A bracket closed in the address belongs to it; one more closes the sentence's own.
+  let unopened = address.split(")").length - address.split("(").length;
+  let end = address.length;
+  for (; end > 0; end -= 1) {
+    const last = address.charAt(end - 1);
+    if (last === ")" && unopened > 0) unopened -= 1;
+    else if (!sentenceMarks.has(last)) break;
   }
-  return text;
+  return address.slice(0, end);
 }
 
 function urlOf(address: string, bareNames: boolean): string | null {

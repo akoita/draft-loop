@@ -25,6 +25,15 @@ describe("the addresses of a text", () => {
     expect(urls("Node.js | ASP.NET | v2.5 | and/or", true)).toEqual([]);
   });
 
+  it("reads a long run of repeated characters without slowing down", () => {
+    const started = performance.now();
+    for (const part of ["!", ")", "a-", "a+", "a.", "-"]) {
+      textLinks(`https://example.com/${part.repeat(50_000)}x`);
+      textLinks(part.repeat(50_000));
+    }
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
+
   it("writes an address in ASCII", () => {
     expect(urls("https://example.com/é")).toEqual(["https://example.com/%C3%A9"]);
   });
