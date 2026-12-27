@@ -1,6 +1,5 @@
 import { saveAcceptedProfileChanges } from "./accepted-profile-changes.js";
 import { extractApplicationBrief } from "./application-brief-extraction.js";
-import { importApplicationBundle } from "./application-bundle-import.js";
 import { recordApplicationJobPage, replaceApplicationJob } from "./application-job-page.js";
 import { CliUserError } from "./cli-user-error.js";
 import { previewRunExport } from "./export-preview.js";
@@ -198,7 +197,5 @@ export function createHostedApplicationDriver(
     // Changes a person accepted on Career profile, with the source holding what was said.
     saveAcceptedProfileChanges: (command) =>
       inHostedContext(() => saveAcceptedProfileChanges(command)),
-    // A desktop workspace's application, sent by the CLI's import (ADR 0011, D12).
-    importApplicationBundle: (command) => inHostedContext(() => importApplicationBundle(command)),
   } satisfies ApplicationDriver);
 }

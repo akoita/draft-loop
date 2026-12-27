@@ -280,7 +280,7 @@ jobs:
             `Validation: https://github.com/${repository}/actions/runs/${process.env.GITHUB_RUN_ID}`,
             `Stage issue: https://github.com/${repository}/issues/${process.env.RELEASE_STAGE_ISSUE}`,
             "SBOM: CycloneDX JSON is attached to the release.",
-            "Desktop client: an Electron window over a Redakloop server's own web screen, for your self-hosted server and the invite-only hosted service. It holds no engine, storage or provider keys, so its screens update with the server. Workspaces of the retired v0.8 desktop move to a self-hosted server with `draft-loop server import`.",
+            "Desktop client: an Electron window over a Redakloop server's own web screen, for your self-hosted server and the invite-only hosted service. It holds no engine, storage or provider keys, so its screens update with the server.",
             ...(process.env.ATTEST_PROVENANCE === "true"
               ? ["Provenance: GitHub artifact attestations were requested for packaged artifacts."]
               : ["Provenance: not requested for this run."]),

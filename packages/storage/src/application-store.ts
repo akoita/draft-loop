@@ -12,10 +12,6 @@ import {
   applicationFolderMigration,
   createApplicationFolderStorage,
 } from "./application-folder-store.js";
-import {
-  type ApplicationImportReadsPort,
-  createApplicationImportReads,
-} from "./application-import-reads.js";
 import { insertAuditEventRow } from "./audit-event-write.js";
 import type { AuditEventInput } from "./ports/history.js";
 import { StorageConflictError, StorageValidationError } from "./storage-errors.js";
@@ -216,9 +212,7 @@ export interface ApplicationChosenRunRecord {
 /** The longest reason a person can give for choosing a run. */
 export const maximumChosenRunReasonLength = 500;
 
-export interface ApplicationStoragePort
-  extends ApplicationImportReadsPort,
-    ApplicationFolderStoragePort {
+export interface ApplicationStoragePort extends ApplicationFolderStoragePort {
   /** A second application with the same id is a conflict; the default id is reserved. */
   readonly insertApplication: (input: ApplicationStoreInput) => Promise<ApplicationStoreRecord>;
   readonly getApplication: (
@@ -463,7 +457,6 @@ export function createApplicationStorage(
   };
 
   return {
-    ...createApplicationImportReads(database, ensureOpen),
     ...createApplicationFolderStorage(database, ensureOpen),
     insertApplication: async (input) => {
       ensureOpen();

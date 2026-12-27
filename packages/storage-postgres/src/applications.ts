@@ -434,26 +434,5 @@ export function createApplications(client: SqlSession): ApplicationStoragePort {
         }
       });
     },
-    // On Postgres the binding tables always exist, so no pre-application fallback is needed.
-    listDefaultRunIds: async (workspaceId) =>
-      (
-        await client.query(
-          `SELECT r.id FROM runs r
-           LEFT JOIN application_run_bindings b ON b.workspace_id = r.workspace_id AND b.run_id = r.id
-           WHERE r.workspace_id = $1 AND ${boundOwner} = '${defaultApplicationId}'
-           ORDER BY r.updated_at COLLATE "C", r.id COLLATE "C"`,
-          [workspaceId],
-        )
-      ).map((row) => text(row, "id")),
-    listDefaultBriefIds: async (workspaceId) =>
-      (
-        await client.query(
-          `SELECT v.brief_id FROM opportunity_brief_versions v
-           LEFT JOIN application_brief_bindings b ON b.workspace_id = v.workspace_id AND b.brief_id = v.brief_id
-           WHERE v.workspace_id = $1 AND ${boundOwner} = '${defaultApplicationId}'
-           GROUP BY v.brief_id ORDER BY MIN(v.created_at COLLATE "C"), v.brief_id COLLATE "C"`,
-          [workspaceId],
-        )
-      ).map((row) => text(row, "brief_id")),
   };
 }

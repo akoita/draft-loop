@@ -94,7 +94,7 @@ function cli(server: ReturnType<typeof journal>, environment: Record<string, str
   const lines: string[] = [];
   const program = createCli({
     io: { write: (line: string) => lines.push(line) },
-    serverImport: {
+    server: {
       fetch: server.fetch,
       environment: {
         DRAFT_LOOP_SERVER_TOKEN: "fixture-token",

@@ -101,38 +101,6 @@ export function registerApplicationCommands(
     });
 
   application
-    .command("import")
-    .description(
-      "Import another workspace as an application: its job, briefs, runs and exports. The source is not changed and profiles are not merged",
-    )
-    .argument("[workspace]", "workspace directory that receives the application", ".")
-    .requiredOption("--from <path>", "the workspace directory to import")
-    .option("--name <name>", "display name; defaults to the job heading, then the folder name")
-    .option("--json", "print machine-readable JSON")
-    .action(async (workspace: string, options: ImportOptions) => {
-      const imported = await requireApplicationApi(service.importApplication)({
-        root: workspaceRoot(workspace),
-        sourceRoot: workspaceRoot(options.from),
-        ...(options.name === undefined ? {} : { name: options.name }),
-      });
-      if (options.json === true) {
-        io.write(JSON.stringify(imported));
-        return;
-      }
-      const { counts } = imported;
-      io.write("application imported:");
-      writeApplication(io, imported.application);
-      io.write(
-        `Copied ${counts.runs} runs, ${counts.briefVersions} brief versions and ${counts.exports} exports; the source workspace was not changed.`,
-      );
-      if (counts.skippedExports > 0) {
-        io.write(
-          `${counts.skippedExports} completed exports were not imported because their files were missing.`,
-        );
-      }
-    });
-
-  application
     .command("rename")
     .description("Rename an application, including the default one")
     .argument("<application>", "application id, or default")

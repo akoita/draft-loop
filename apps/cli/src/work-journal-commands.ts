@@ -1,12 +1,14 @@
 import type { Command } from "commander";
 
-import { ownerServerWorkspace } from "./server-application-import.js";
-import { ServerAnswerError, type ServerConnection, serverRequest } from "./server-client.js";
 import {
   defaultServerUrl,
+  ownerServerWorkspace,
   readServerToken,
-  type ServerImportDependencies,
-} from "./server-import-commands.js";
+  ServerAnswerError,
+  type ServerConnection,
+  type ServerDependencies,
+  serverRequest,
+} from "./server-client.js";
 import { type ApplicationIo, CliUserError } from "./workflow.js";
 import {
   defaultWorkprintUrl,
@@ -85,7 +87,7 @@ function noteLines(note: WorkJournalStoredNote): string[] {
 export function registerWorkJournalCommands(
   root: Command,
   io: ApplicationIo,
-  dependencies: ServerImportDependencies = {},
+  dependencies: ServerDependencies = {},
 ): void {
   const environment = dependencies.environment ?? process.env;
   const journal = root

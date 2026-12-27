@@ -29,10 +29,6 @@ import type {
   ExtractApplicationBriefCommand,
 } from "./application-brief-extraction.js";
 import type {
-  ImportApplicationBundleCommand,
-  ImportApplicationBundleResult,
-} from "./application-bundle-import.js";
-import type {
   ApplicationFolderView,
   CreateApplicationFolderCommand,
   DeleteApplicationFolderCommand,
@@ -84,14 +80,12 @@ import type { RunModels } from "./run-models-read.js";
 import type { ReleasePauseCommand } from "./run-pause-release.js";
 import type { RunRecordCommand } from "./run-record-read.js";
 import type { RunReview, RunReviewCommand } from "./run-review.js";
-import type { ImportApplicationCommand } from "./workspace-application-import.js";
 import type {
   ApplicationView,
   ArchiveApplicationCommand,
   CreateApplicationCommand,
   DeleteApplicationCommand,
   GetApplicationCommand,
-  ImportedApplicationView,
   ListApplicationsCommand,
   RenameApplicationCommand,
   SetApplicationLanguageCommand,
@@ -708,13 +702,6 @@ export interface ApplicationDriver {
     command: SaveAcceptedProfileChangesCommand,
   ) => Promise<CanonicalCandidateProfileVersionRecord>;
   /**
-   * Writes one application bundle from a desktop workspace into this workspace (ADR 0011, D12).
-   * The hosted driver offers it.
-   */
-  readonly importApplicationBundle?: (
-    command: ImportApplicationBundleCommand,
-  ) => Promise<ImportApplicationBundleResult>;
-  /**
    * Lifts the person's pause without executing, for a service whose workers resume runs in the
    * background; `resume` lifts it and executes in one call. The hosted driver offers it.
    */
@@ -758,10 +745,6 @@ export interface ApplicationDriver {
   readonly getApplication?: (
     command: GetApplicationCommand,
   ) => Promise<ApplicationView | undefined>;
-  /** Imports another workspace as an application of this one; the source is left untouched. */
-  readonly importApplication?: (
-    command: ImportApplicationCommand,
-  ) => Promise<ImportedApplicationView>;
   /** Hides an application from the main list, or restores it; nothing it holds changes. */
   readonly archiveApplication?: (command: ArchiveApplicationCommand) => Promise<ApplicationView>;
   /** Renames an application, including the default one, and records the name as chosen. */
@@ -1037,11 +1020,6 @@ export function createApplicationService(driver: ApplicationDriver): Application
         throw new CliUserError("This application driver does not accept suggested changes.");
       return driver.saveAcceptedProfileChanges({ ...command, root: requireRoot(command.root) });
     },
-    importApplicationBundle: async (command) => {
-      if (driver.importApplicationBundle === undefined)
-        throw new CliUserError("This application driver does not import application bundles.");
-      return driver.importApplicationBundle({ ...command, root: requireRoot(command.root) });
-    },
     previewEvidenceMode: async (command) =>
       driver.previewEvidenceMode === undefined
         ? undefined
@@ -1058,11 +1036,6 @@ export function createApplicationService(driver: ApplicationDriver): Application
       }),
     getApplication: async (command) =>
       requireApplicationApi(driver.getApplication)({ ...command, root: requireRoot(command.root) }),
-    importApplication: async (command) =>
-      requireApplicationApi(driver.importApplication)({
-        ...command,
-        root: requireRoot(command.root),
-      }),
     archiveApplication: async (command) =>
       requireApplicationApi(driver.archiveApplication)({
         ...command,
@@ -1131,8 +1104,6 @@ export {
   type ExtractApplicationBriefCommand,
   extractApplicationBrief,
 } from "./application-brief-extraction.js";
-export * from "./application-bundle.js";
-export * from "./application-bundle-import.js";
 export * from "./application-folders.js";
 export {
   type RecordApplicationJobPageCommand,
@@ -1160,7 +1131,6 @@ export {
   withDefaultWritingPolicy,
 } from "./default-writing-policy.js";
 export * from "./deployment-auth-mode.js";
-export * from "./desktop-workspace-bundles.js";
 export * from "./embedding-model-install.js";
 export {
   type EvidenceModePreview,
@@ -1300,12 +1270,10 @@ export * from "./semantic-candidate-knowledge-retrieval.js";
 export * from "./semantic-coverage-candidates.js";
 export * from "./sensitive-knowledge-consent.js";
 export * from "./sensitive-knowledge-consent-service.js";
-export * from "./server-import-backup.js";
 export * from "./source-evidence-kind-service.js";
 export * from "./source-sensitivity-service.js";
 export { unprofiledModelPricing } from "./unprofiled-model-pricing.js";
 export * from "./user-data-root.js";
-export * from "./workspace-application-import.js";
 export * from "./workspace-applications.js";
 export * from "./workspace-evidence-mode.js";
 export * from "./workspace-evidence-mode-service.js";

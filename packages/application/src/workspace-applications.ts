@@ -48,11 +48,6 @@ import { compactWorkspaceHistory } from "./history-compaction.js";
 import type { ApplicationDriver, CreateOpportunityCommand, StartRunCommand } from "./index.js";
 import { applyModelProfileEffort } from "./model-profile-efforts.js";
 import { defaultModelProfileRegistry, type ModelProfileRegistry } from "./model-profiles.js";
-import {
-  type ImportApplicationCommand,
-  type ImportApplicationCounts,
-  importApplicationFromWorkspace,
-} from "./workspace-application-import.js";
 import { workspaceFiles } from "./workspace-files.js";
 
 const historyDirectory = ".draft-loop";
@@ -83,12 +78,6 @@ export interface ApplicationView extends Application {
   readonly folderId: string | null;
   /** The language its documents are written in instead of the workspace's; null uses that. */
   readonly language: string | null;
-}
-
-/** An application created by importing another workspace, with what the import copied. */
-export interface ImportedApplicationView {
-  readonly application: ApplicationView;
-  readonly counts: ImportApplicationCounts;
 }
 
 export type ApplicationJobSourceInput =
@@ -832,16 +821,6 @@ export function withWorkspaceApplications(
     deleteApplicationFolder: async (command) => folders.deleteFolder(command),
     moveApplication: async (command) =>
       moveApplicationToFolder(dependencies, (query) => service.get(query), command),
-    importApplication: async (command: ImportApplicationCommand) => {
-      const imported = await importApplicationFromWorkspace(command, dependencies);
-      const application = await service.get({
-        root: command.root,
-        applicationId: imported.applicationId,
-      });
-      if (application === undefined)
-        throw new CliUserError("The application could not be read back.");
-      return { application, counts: imported.counts };
-    },
     createOpportunity: async (command: CreateOpportunityCommand) => {
       const { applicationId } = command;
       if (applicationId === undefined || applicationId === defaultApplicationId) {

@@ -101,7 +101,7 @@ Most commands accept `--json` for machine-readable output.
 | `approve`, `revise`, `pause`, `stop`, `recover` | Act on a run: approve (optionally with an override), ask for a revision, pause, stop, or return to review after a provider failure | [Review and approval](#review-and-approval)                                          |
 | `status`, `evidence-usage`                      | Show a run's coverage and evidence use                                                                                             | [Requirement coverage](#requirement-coverage-in-run-output)                          |
 | `autopilot`                                     | Switch autopilot on or off                                                                                                         | [Autopilot](#autopilot)                                                              |
-| `application`                                   | List, create, import, rename, archive, restore or delete applications                                                              | [Applications](#applications)                                                        |
+| `application`                                   | List, create, rename, archive, restore or delete applications                                                              | [Applications](#applications)                                                        |
 | `workspace compact`                             | Shrink an old run history                                                                                                          | [Compacting run history](#compacting-run-history)                                    |
 | `opportunity`                                   | Create, edit and review job briefs                                                                                                 | [Opportunity briefs](#opportunity-briefs)                                            |
 | `profile`                                       | Derive, edit and review candidate profiles                                                                                         | [Candidate profiles](#candidate-profiles)                                            |
@@ -505,33 +505,6 @@ letter and interview questions in its own language (`set-language`, or
 and the default application always does. New application proposes the pasted
 job's own language when a small offline guess is confident. The choice is the
 `application-languages.json` workspace setting.
-
-### Importing a workspace
-
-Before applications existed, one workspace held one job.
-`application import` brings such a workspace into the current one as a new
-application:
-
-```sh
-pnpm --filter @draft-loop/cli start application import ./home-workspace \
-  --from ./hc4 --name "Hc4, Platform Engineer"
-```
-
-| Topic          | Rule                                                                                                                                                                                                                                     |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| What to choose | The other workspace's folder.                                                                                                                                                                                                            |
-| Name           | Defaults to the job's first Markdown heading, then to the folder name.                                                                                                                                                                   |
-| What is copied | The job description, every brief version, and every run with its rounds, executions, findings, decisions, artifact versions, snapshots and event log. Each completed export is copied with its file, to `exports/<application id>/`.     |
-| Not copied     | Profiles (this workspace's own profile is reused), evidence sources and chunks, writing policy versions, and review overrides. A completed export whose file is missing is skipped and counted.                                          |
-| Ids            | Run, brief, export, artifact and context ids are kept exactly. Runs take this workspace's id, so they read as its own. Pinned profile and brief references inside a run stay as history.                                                 |
-| Collisions     | An id that already exists here refuses the import before anything is written. Ids embed a timestamp or a UUID, so this only happens with a copied workspace folder.                                                                      |
-| Source         | Opened read-only. Only its default application is imported.                                                                                                                                                                              |
-| Repeats        | The application id derives from the source workspace id, and the import is recorded as an `application.imported` event. Importing the same source again is refused ("already imported"). Running an interrupted import again resumes it. |
-| Refusals       | A folder that is not a workspace, the current workspace, and a workspace without a job description. The message names no path.                                                                                                           |
-
-The `draft-loop server import` command, which moves v0.8 desktop workspaces to
-a server, is a different command. It is covered in the
-[self-hosted guide](../operations/self-hosted.md#coming-from-the-v08-desktop-alpha).
 
 ### Renaming
 

@@ -1,6 +1,8 @@
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { CliUserError } from "./workflow.js";
 
-/** The `fetch` the server import calls; replaced in tests. */
+/** The `fetch` the server commands call; replaced in tests. */
 export type ServerFetch = (input: string, init: RequestInit) => Promise<Response>;
 
 export interface ServerConnection {
@@ -89,4 +91,33 @@ export async function serverRequest<Body>(
   }
   if (!response.ok) throw serverError(response.status, parsed);
   return { status: response.status, body: parsed as Body };
+}
+
+/** The workspace the owner token works in on a self-hosted server. */
+export const ownerServerWorkspace = "owner";
+
+export const defaultServerUrl = "http://127.0.0.1:8080";
+
+export interface ServerDependencies {
+  readonly fetch?: ServerFetch;
+  readonly environment?: Readonly<Record<string, string | undefined>>;
+}
+
+export async function readServerToken(
+  options: { readonly tokenFile?: string | undefined },
+  environment: Readonly<Record<string, string | undefined>>,
+): Promise<string> {
+  const token =
+    options.tokenFile === undefined
+      ? environment.DRAFT_LOOP_SERVER_TOKEN
+      : await readFile(resolve(options.tokenFile), "utf8").catch(() => {
+          throw new CliUserError(`The token file ${options.tokenFile} could not be read.`);
+        });
+  const trimmed = token?.trim() ?? "";
+  if (trimmed.length === 0) {
+    throw new CliUserError(
+      "No server token. Pass --token-file, or set DRAFT_LOOP_SERVER_TOKEN; `draft-loop-server token` prints the owner token.",
+    );
+  }
+  return trimmed;
 }

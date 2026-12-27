@@ -27,7 +27,7 @@ candidate decides what to approve and export.
 | Way to run                                       | Status           | What it is                                                                                                                                                                                       |
 | ------------------------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [Self-hosted server](#quick-install-with-docker) | Recommended      | The web screen, API, worker and database on your own machine with Docker. Your files stay on your disk.                                                                                          |
-| [Desktop app](#desktop-app)                      | Alpha (v0.12.0)  | Redakloop's desktop version beside the web screen, for your self-hosted server and the invite-only hosted service. Workspaces from the retired v0.8 alpha move to the server with one command. |
+| [Desktop app](#desktop-app)                      | Alpha (v0.12.0)  | Redakloop's desktop version beside the web screen, for your self-hosted server and the invite-only hosted service. |
 | [CLI](#developer-quick-start)                    | Source only      | Every workflow step from a terminal, over the same packages.                                                                                                                                     |
 | Hosted service                                   | Invite-only beta | The same server in the EU with sign-in and consent ([architecture](docs/architecture/hosted-service.md)). It opens by invitation, with a waitlist.                                               |
 
@@ -135,9 +135,8 @@ self-hosted server or at the invite-only hosted service. It ships from v0.9.0
 server at 0.14.0 or later to remember your sign-in.
 
 The v0.8 alpha with its own local engine is retired: its code left the
-repository after v0.9.0. To keep a v0.8 workspace, send its applications and
-career evidence to a self-hosted server with `draft-loop server import`; see
-[Coming from the v0.8 desktop alpha](docs/operations/self-hosted.md#coming-from-the-v08-desktop-alpha).
+repository after v0.9.0, and its workspaces can no longer be imported into a
+server. An installed copy keeps its files on disk.
 
 ### Installing
 
