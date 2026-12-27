@@ -1229,5 +1229,6 @@ export {
 export * from "./pdf-coverage.js";
 export { type PdfTextRunRead, readPdfTextRuns } from "./pdf-document.js";
 export * from "./print-html.js";
+export { splitRoleHeader } from "./role-header.js";
 export { comfortableBodyPt, printSize } from "./template-fit.js";
 export * from "./templates.js";
