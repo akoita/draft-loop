@@ -15,7 +15,6 @@ import { nonEmptyString } from "./schema-primitives.js";
  */
 
 export const authorRevisionEditOperations = ["replace", "insert", "delete"] as const;
-export type AuthorRevisionEditOperation = (typeof authorRevisionEditOperations)[number];
 
 /** The most edits one revision patch may carry. */
 export const maximumAuthorRevisionEdits = 64;
@@ -57,8 +56,6 @@ export type AuthorRevisionEdit = z.infer<typeof authorRevisionEditSchema>;
 export const authorRevisionPatchSchema = z.strictObject({
   edits: z.array(authorRevisionEditSchema).min(1).max(maximumAuthorRevisionEdits),
 });
-
-export type AuthorRevisionPatch = z.infer<typeof authorRevisionPatchSchema>;
 
 const { $schema: _authorRevisionPatchSchemaMetadata, ...authorRevisionPatchJsonSchemaValue } =
   z.toJSONSchema(authorRevisionPatchSchema, { target: "draft-7" });
