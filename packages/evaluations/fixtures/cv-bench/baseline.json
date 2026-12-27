@@ -1091,8 +1091,6 @@
       "words": 361,
       "calls": {
         "accomplishment_ledger": 11,
-        "application_plan": 1,
-        "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 2,
         "first_reading": 1,
@@ -1145,8 +1143,6 @@
       "words": 251,
       "calls": {
         "accomplishment_ledger": 11,
-        "application_plan": 1,
-        "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
         "first_reading": 2,
@@ -1201,8 +1197,6 @@
       "words": 248,
       "calls": {
         "accomplishment_ledger": 11,
-        "application_plan": 1,
-        "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
         "first_reading": 2,
@@ -1250,8 +1244,6 @@
       "words": 323,
       "calls": {
         "accomplishment_ledger": 11,
-        "application_plan": 1,
-        "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
         "first_reading": 2,
@@ -1295,8 +1287,6 @@
       "words": 340,
       "calls": {
         "accomplishment_ledger": 11,
-        "application_plan": 1,
-        "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 4,
         "first_reading": 2,
@@ -1339,8 +1329,6 @@
       "words": 344,
       "calls": {
         "accomplishment_ledger": 11,
-        "application_plan": 1,
-        "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
         "first_reading": 1,
@@ -1391,8 +1379,6 @@
       "words": 251,
       "calls": {
         "accomplishment_ledger": 11,
-        "application_plan": 1,
-        "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
         "first_reading": 2,
@@ -1443,8 +1429,6 @@
       "words": 251,
       "calls": {
         "accomplishment_ledger": 11,
-        "application_plan": 1,
-        "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
         "first_reading": 2,
@@ -1489,8 +1473,6 @@
       "words": 361,
       "calls": {
         "accomplishment_ledger": 11,
-        "application_plan": 1,
-        "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
         "first_reading": 2,
@@ -1533,8 +1515,6 @@
       "words": 361,
       "calls": {
         "accomplishment_ledger": 11,
-        "application_plan": 1,
-        "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 2,
         "first_reading": 1,
@@ -1575,8 +1555,6 @@
       "words": 361,
       "calls": {
         "accomplishment_ledger": 11,
-        "application_plan": 1,
-        "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 2,
         "first_reading": 1,

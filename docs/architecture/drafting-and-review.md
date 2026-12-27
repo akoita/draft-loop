@@ -51,7 +51,7 @@ flowchart TD
 ```
 
 With `DRAFT_LOOP_WRITING_LOOP=on`, the [writing loop](writing-loop.md) replaces
-the draft, its grounding checks, the targeted revision and the critique: the
+the plan, the draft, its grounding checks, the targeted revision and the critique: the
 writer corrects its own lines, code never edits them, and one review reads the
 printed CV as a recruiter. It is off by default, and this page describes the
 default.

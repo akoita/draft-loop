@@ -36,6 +36,8 @@ Add a [writing loop](../architecture/writing-loop.md) behind
 6. The two models discuss: the writer answers each point, the reviewer reads the
    answers and says whether it would send the CV. The rounds end when it would, or
    at the round limit, with what is left for the person to decide.
+7. The writer works in few turns, three for a draft and two for a revision, and there
+   is no plan step: it reads every passage before it writes.
 
 The author–critic loop of ADR 0003 stays around it.
 

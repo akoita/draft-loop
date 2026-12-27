@@ -7,7 +7,6 @@ import {
   type ModelResponse,
   ProviderAdapterError,
 } from "@draft-loop/providers";
-import type { ApplicationPlan } from "@draft-loop/schemas/application-plan";
 import type { ValidationIssue } from "@draft-loop/validation";
 
 import { createAuthorEvidenceAliases } from "../author-evidence-aliases.js";
@@ -30,7 +29,13 @@ import {
   removedLinesNote,
 } from "./draft-notes.js";
 import type { LineReason } from "./line-check.js";
-import { type CvDraft, type PointAnswer, readWriterEdits, shownSections } from "./line-format.js";
+import {
+  type CvDraft,
+  type PointAnswer,
+  readWriterEdits,
+  shownSections,
+  writerEditsJsonSchema,
+} from "./line-format.js";
 import {
   lineReaderInput,
   lineReaderJsonSchema,
@@ -40,12 +45,16 @@ import {
 } from "./line-reader.js";
 import {
   writerOutputName,
-  writerRunOutputSchemas,
   writerRunPrefix,
   writerStableInputMembers,
   writerTurnInstructions,
 } from "./writer-brief.js";
-import { runWritingLoop, type WritingLoopResult } from "./writing-loop.js";
+import {
+  maximumRevisionTurns,
+  maximumWritingTurns,
+  runWritingLoop,
+  type WritingLoopResult,
+} from "./writing-loop.js";
 
 /*
  * The author agent of a run that writes with the loop (#4188). It answers the same request as the
@@ -59,9 +68,6 @@ export const missingContactCode = "contact-details-missing";
 
 /** The part of a round's budget the loop may spend, so the review after it still fits. */
 const loopBudgetShare = 0.75;
-
-/** How often the writer hears that the print is small: past that, a turn costs more than it wins. */
-const maximumPrintSizeTellings = 2;
 
 /** The output budget of a writer without a model profile. */
 const defaultWriterOutputTokens = 32_000;
@@ -197,12 +203,6 @@ const unusable = ({ provider }: ModelResponse<JsonObject>) =>
 
 const toJson = (value: unknown) => JSON.parse(JSON.stringify(value)) as JsonObject;
 
-/**
- * The plan's advice on what to lead with. Its cuts stay out: they name whole jobs and projects
- * before a line is written, so they can cut the best proof one of them holds.
- */
-const planForWriter = ({ cuts: _cuts, ...plan }: ApplicationPlan): JsonObject => toJson(plan);
-
 export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies): AuthorAgent {
   const { context } = deps;
   const execute = async (request: AuthorRequest) => {
@@ -269,42 +269,28 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
       contextSnapshotId: context.id,
       ...(signal === undefined ? {} : { signal }),
     };
+    const outputSchema = writerEditsJsonSchema();
     const writerResponses: ModelResponse<JsonObject>[] = [];
 
     const findings = roundFindings(request, evidence.names);
     const answers = new Map<string, PointAnswer>();
 
-    // A revision hears once about the lines it took out: a second telling would only cost a turn.
-    let removalsTold = false;
-    let printSizeTellings = maximumPrintSizeTellings;
-    let freeRoomTold = false;
+    const pageTarget = context.writingPolicy?.preferences?.pageTarget;
     const review = (draft: CvDraft): readonly string[] => {
       if (shownSections(draft).length === 0) return ["The CV has no line yet."];
       const { artifact, names } = evidence.build(draft);
-      const removed = removalsTold ? undefined : removedLinesNote(evidence.draft, draft);
-      if (removed !== undefined) removalsTold = true;
-      const notes = draftNotes({ artifact, context, frame, nameOf: (id) => names.get(id) });
-      // A CV past its pages is told so above; its size matters once it fits.
-      const small =
-        printSizeTellings === 0
-          ? undefined
-          : printSizeNote(artifact, context.writingPolicy?.preferences?.pageTarget);
-      if (small !== undefined) printSizeTellings -= 1;
-      const room = freeRoomTold
-        ? undefined
-        : freeRoomNote(artifact, context.writingPolicy?.preferences?.pageTarget);
-      if (room !== undefined) freeRoomTold = true;
       return [
-        ...notes,
-        ...(small === undefined ? [] : [small]),
-        ...(room === undefined ? [] : [room]),
-        ...(removed === undefined ? [] : [removed]),
-      ];
+        ...draftNotes({ artifact, context, frame, nameOf: (id) => names.get(id) }),
+        printSizeNote(artifact, pageTarget),
+        freeRoomNote(artifact, pageTarget),
+        removedLinesNote(evidence.draft, draft),
+      ].filter((note) => note !== undefined);
     };
 
     try {
       const result = await runWritingLoop({
         evidence: evidence.passages,
+        maxTurns: evidence.draft === undefined ? maximumWritingTurns : maximumRevisionTurns,
         ...(evidence.draft === undefined ? {} : { draft: evidence.draft }),
         write: async ({ turn, turnsLeft, draft, notes }) => {
           const response = await send({
@@ -315,7 +301,7 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
               systemPrompt: prefix.systemPrompt,
               callInstructions,
               stableInputMembers: writerStableInputMembers,
-              outputSchemas: writerRunOutputSchemas(context, aliases.aliases),
+              outputSchemas: { [writerOutputName]: outputSchema },
               lifetime: authorPromptCacheLifetime,
             },
             input: {
@@ -330,14 +316,9 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
                 ...(request.candidateDirection === undefined
                   ? {}
                   : { candidateDirection: request.candidateDirection.text }),
-                ...(request.applicationPlan === undefined
-                  ? {}
-                  : { applicationPlan: aliases.toModel(planForWriter(request.applicationPlan)) }),
               }),
             },
-            outputSchema: writerRunOutputSchemas(context, aliases.aliases)[
-              writerOutputName
-            ] as JsonObject,
+            outputSchema,
             outputName: writerOutputName,
             maxOutputTokens:
               writerModel.profile?.runtime.maxOutputTokens ?? defaultWriterOutputTokens,
@@ -396,9 +377,7 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
                 message: contact,
               },
             ]),
-        ...pageTargetFindings(
-          measurePageFit(artifact, context.writingPolicy?.preferences?.pageTarget),
-        ),
+        ...pageTargetFindings(measurePageFit(artifact, pageTarget)),
       ];
       const replies = pointReplies(request, findings, answers);
       return {

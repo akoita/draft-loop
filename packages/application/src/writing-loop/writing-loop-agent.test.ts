@@ -59,10 +59,10 @@ const stands = (request: ModelRequest<JsonObject>): JsonObject => ({
 });
 type Answer = JsonObject | ((request: ModelRequest<JsonObject>) => JsonObject);
 
-function agent(writer: Answer[], reader: Answer[] = [], cost = 0.1) {
+function agent(writer: Answer[], reader: Answer[] = [], cost = 0.1, used = context) {
   const requests: ModelRequest<JsonObject>[] = [];
   const deps = {
-    promptContext: context,
+    promptContext: used,
     dataPolicy: (company: string) => ({
       allowTransmission: true as const,
       allowedCompanies: [company],
@@ -92,7 +92,7 @@ function agent(writer: Answer[], reader: Answer[] = [], cost = 0.1) {
     authorProposalCaptureDirectory: undefined,
   } as unknown as Parameters<typeof createRecordedAuthorAgent>[2];
   const author = createRecordedAuthorAgent(
-    context,
+    used,
     { company: "anthropic", modelId: "writer" },
     deps,
     true,
@@ -231,7 +231,7 @@ describe("the writing loop as the run's author", () => {
     expect(revisionMode).toBe("full");
   });
 
-  it("asks a revision once to weigh the lines it took out", async () => {
+  it("asks a revision to weigh the lines it took out", async () => {
     const first = await agent([
       edits([line("a", "Migration de facturation.", ["E1"]), line("b", "Service Kotlin.", ["E2"])]),
     ]).author.execute(request());
@@ -245,7 +245,7 @@ describe("the writing loop as the run's author", () => {
     const notes = requests
       .filter(({ outputName }) => outputName === "cv_edits")
       .map(({ input }) => JSON.stringify(input.notes).includes('L1: \\"Migration de facturation.'));
-    expect(notes).toEqual([false, true, false]);
+    expect(notes).toEqual([false, true]);
   });
 
   it("hands on what the writer answered to the review, and what the person turned down", async () => {
@@ -315,25 +315,6 @@ describe("the writing loop as the run's author", () => {
     ]);
   });
 
-  it("tells the writer what the plan leads with, not what it would cut", async () => {
-    const { author, requests } = agent([
-      edits([line("L1", "Migration de la facturation chez Northwind.", ["E1"])]),
-    ]);
-    await author.execute(
-      request({
-        applicationPlan: {
-          themes: [],
-          leads: { summaryAngle: "Billing at scale", coreAreas: [] },
-          cuts: [{ target: "Northwind", action: "compress", reason: "An older job." }],
-        } as unknown as NonNullable<AuthorRequest["applicationPlan"]>,
-      }),
-    );
-    expect(requests[0]?.input.applicationPlan).toEqual({
-      themes: [],
-      leads: { summaryAngle: "Billing at scale", coreAreas: [] },
-    });
-  });
-
   it("fails with its bill when the first answer cannot be used", async () => {
     const { author } = agent([{ sections: "none" }]);
     await expect(author.execute(request())).rejects.toMatchObject({
@@ -343,28 +324,57 @@ describe("the writing loop as the run's author", () => {
     });
   });
 
-  it("shares the plan step's cached prefix", async () => {
+  it("reads one cached prefix on every turn of a run, and plans nothing first", async () => {
     vi.stubEnv(writingLoopSetting, "on");
-    const { author, requests, deps } = agent([edits([line("a", "Migration.", ["E1"])])]);
+    const { author, requests, deps } = agent([
+      edits([line("a", "Migration de facturation.", ["E1"])]),
+      edits([line("b", "Service Kotlin.", ["E2"])], []),
+    ]);
     await author.execute(request());
+    const prefixes = requests
+      .filter(({ outputName }) => outputName === "cv_edits")
+      .map(({ promptCache, input }) => ({
+        system: promptCache?.systemPrompt,
+        schemas: promptCache?.outputSchemas,
+        input: Object.entries(input).slice(0, promptCache?.stableInputMembers),
+      }));
+    expect(prefixes.length).toBeGreaterThan(1);
+    expect(prefixes.at(-1)).toEqual(prefixes[0]);
+
     const planner = createProviderApplicationPlanner({
       ...deps,
       author: { company: "anthropic", modelId: "writer" },
       critic: { company: "openai", modelId: "reader" },
       userError: (message: string) => new Error(message),
     } as unknown as Parameters<typeof createProviderApplicationPlanner>[0]);
-    // The scripted answer is no plan; only what was sent matters here.
-    await planner
-      .plan(request() as unknown as Parameters<typeof planner.plan>[0])
-      .catch(() => undefined);
-    const [turn, plan] = [requests[0], requests.at(-1)];
-    expect(plan?.outputName).toBe("application_plan");
-    const prefix = (sent: typeof turn) => ({
-      system: sent?.promptCache?.systemPrompt,
-      schemas: sent?.promptCache?.outputSchemas,
-      input: Object.entries(sent?.input ?? {}).slice(0, sent?.promptCache?.stableInputMembers),
-    });
-    expect(prefix(plan)).toEqual(prefix(turn));
+    expect(planner.applies(context)).toBe(false);
+    vi.stubEnv(writingLoopSetting, "off");
+    expect(planner.applies(context)).toBe(true);
+  });
+
+  it("stops after three turns on a draft and two on a revision", async () => {
+    const restless = (id: string): Answer[] =>
+      ["un", "deux", "trois", "quatre"].map((word) =>
+        edits([line(id, `Service Kotlin, essai ${word}.`, ["E2"])]),
+      );
+    const turns = (requests: readonly ModelRequest<JsonObject>[]) =>
+      requests
+        .filter(({ outputName }) => outputName === "cv_edits")
+        .map(({ input }) => input.turnsLeft);
+    const noisy = {
+      ...context,
+      outputConstraints: { format: "pdf", requiredSections: ["skills"] },
+    };
+    const deps = { context: noisy } as unknown as Partial<AuthorRequest>;
+    const first = agent(restless("a"), [], 0.1, noisy as unknown as ContextSnapshot);
+    const { output } = await first.author.execute(request(deps));
+    expect(turns(first.requests)).toEqual([2, 1, 0]);
+
+    const second = agent(restless("L1"), [], 0.1, noisy as unknown as ContextSnapshot);
+    await second.author.execute(
+      request({ ...deps, executionId: "execution-2", round: 2, currentArtifact: output }),
+    );
+    expect(turns(second.requests)).toEqual([1, 0]);
   });
 });
 

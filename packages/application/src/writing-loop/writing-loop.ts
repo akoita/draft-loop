@@ -17,7 +17,11 @@ import {
  * and a line still refused at the end is reported to the person.
  */
 
-export const maximumWritingTurns = 8;
+/** Write, correct, read once more. More turns rewrote good lines and cost most of a run's time. */
+export const maximumWritingTurns = 3;
+
+/** Answer the review, then correct what was refused or dropped. */
+export const maximumRevisionTurns = 2;
 
 /** What the writer sees before each turn. */
 export interface WriterTurn {
