@@ -1,11 +1,13 @@
 import type {
-  CandidateKnowledgeLexicalChunkInput,
-  CandidateKnowledgeRetrievalSourceVersionReference,
   CanonicalCandidateProfile,
   CanonicalCandidateProfileFact,
   ScoredEvidenceChunk,
 } from "@draft-loop/domain";
 import type { EmbeddingModelIdentity, TextEmbedder } from "@draft-loop/embeddings";
+import type {
+  CandidateKnowledgeLexicalChunkInput,
+  CandidateKnowledgeRetrievalSourceVersionReference,
+} from "@draft-loop/schemas";
 import { describe, expect, it, vi } from "vitest";
 
 import {

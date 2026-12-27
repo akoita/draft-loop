@@ -1,3 +1,4 @@
+import type { ingestBytes } from "@draft-loop/ingestion";
 import {
   type CandidateKnowledgeLexicalHit,
   type CandidateKnowledgeLexicalRetrievalResult,
@@ -7,8 +8,7 @@ import {
   candidateKnowledgeRetrievalPurposes,
   maximumCandidateKnowledgeRetrievalChunkCount,
   maximumCandidateKnowledgeRetrievalQueryLength,
-} from "@draft-loop/domain";
-import type { ingestBytes } from "@draft-loop/ingestion";
+} from "@draft-loop/schemas";
 import {
   type PreparedCandidateKnowledgeLexicalSelection,
   synchronizeCandidateKnowledgeLexicalSelection,

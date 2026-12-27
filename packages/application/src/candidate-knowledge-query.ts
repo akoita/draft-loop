@@ -1,4 +1,4 @@
-import { maximumCandidateKnowledgeRetrievalQueryLength } from "@draft-loop/domain";
+import { maximumCandidateKnowledgeRetrievalQueryLength } from "@draft-loop/schemas";
 import { evidenceQueryTerms } from "@draft-loop/storage/evidence-retrieval-precision";
 
 const candidateKnowledgeSearchBoundsMessage =

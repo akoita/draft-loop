@@ -1,8 +1,8 @@
 import {
   type CandidateKnowledgeLexicalChunkInput,
   type CandidateKnowledgeLexicalHit,
-  createCandidateKnowledgeLexicalHit,
-} from "@draft-loop/domain";
+  candidateKnowledgeLexicalHitSchema,
+} from "@draft-loop/schemas";
 import { describe, expect, it } from "vitest";
 import { composeCandidateRequiredSectionBodyEvidence } from "./candidate-required-section-body-evidence.js";
 
@@ -31,7 +31,7 @@ function chunk(
 }
 
 function hit(value: CandidateKnowledgeLexicalChunkInput): CandidateKnowledgeLexicalHit {
-  return createCandidateKnowledgeLexicalHit({ ...value, bm25Rank: 0 });
+  return candidateKnowledgeLexicalHitSchema.parse({ ...value, bm25Rank: 0 });
 }
 
 describe("candidate required-section body evidence", () => {

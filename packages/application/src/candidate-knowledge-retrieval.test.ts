@@ -1,12 +1,12 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { ContextSnapshot } from "@draft-loop/domain";
 import type {
   CandidateKnowledgeRetrievalTrace,
   CandidateKnowledgeRetrievalTraceInput,
-  ContextSnapshot,
-} from "@draft-loop/domain";
-import { createCandidateKnowledgeLexicalHit } from "@draft-loop/domain";
+} from "@draft-loop/schemas";
+import { candidateKnowledgeLexicalHitSchema } from "@draft-loop/schemas";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as experienceBodyEvidence from "./candidate-experience-body-evidence.js";
 import { candidateKnowledgeChronologyProviderByteLimit } from "./candidate-knowledge-chronology.js";
@@ -193,7 +193,7 @@ describe("candidate knowledge retrieval with requested independent projects", ()
     expect(result.hits.every(({ chunkId }) => selectedIds.has(chunkId))).toBe(true);
 
     const overflowCandidates = Array.from({ length: 4 }, (_, index) =>
-      createCandidateKnowledgeLexicalHit({
+      candidateKnowledgeLexicalHitSchema.parse({
         chunkId: `over-capacity-project-${index}`,
         ordinal: independent.ordinal,
         lineStart: independent.lineEnd + index + 1,

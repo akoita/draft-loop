@@ -1,14 +1,13 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { ContextSnapshot, ScoredEvidenceChunk } from "@draft-loop/domain";
 import {
   type CandidateKnowledgeLexicalHit,
   type CandidateKnowledgeRetrievalTrace,
   type CandidateKnowledgeRetrievalTraceInput,
-  type ContextSnapshot,
-  createCandidateKnowledgeLexicalHit,
-  type ScoredEvidenceChunk,
-} from "@draft-loop/domain";
+  candidateKnowledgeLexicalHitSchema,
+} from "@draft-loop/schemas";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   assertCandidateKnowledgeProviderBounds,
@@ -31,7 +30,7 @@ function lexicalHit(
     readonly ordinal?: number;
   } = {},
 ): CandidateKnowledgeLexicalHit {
-  return createCandidateKnowledgeLexicalHit({
+  return candidateKnowledgeLexicalHitSchema.parse({
     chunkId,
     ordinal: options.ordinal ?? 0,
     lineStart: (options.ordinal ?? 0) + 1,

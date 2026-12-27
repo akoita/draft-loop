@@ -1,9 +1,9 @@
+import type { ScoredEvidenceChunk } from "@draft-loop/domain";
 import type {
   CandidateKnowledgeLexicalChunkInput,
   CandidateKnowledgeLexicalHit,
   CandidateKnowledgeRetrievalStatus,
-  ScoredEvidenceChunk,
-} from "@draft-loop/domain";
+} from "@draft-loop/schemas";
 import { parseLeadingMarkdownHeading } from "./candidate-knowledge-heading.js";
 
 export const candidateKnowledgeChronologyQueryLimit = 100;

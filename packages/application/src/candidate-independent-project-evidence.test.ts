@@ -1,8 +1,8 @@
 import type {
   CandidateKnowledgeLexicalChunkInput,
   CandidateKnowledgeLexicalHit,
-} from "@draft-loop/domain";
-import { createCandidateKnowledgeLexicalHit } from "@draft-loop/domain";
+} from "@draft-loop/schemas";
+import { candidateKnowledgeLexicalHitSchema } from "@draft-loop/schemas";
 import { describe, expect, it } from "vitest";
 import { selectCandidateIndependentProjectEvidence } from "./candidate-independent-project-evidence.js";
 
@@ -31,7 +31,7 @@ function source(
 }
 
 function headingHit(chunk: CandidateKnowledgeLexicalChunkInput): CandidateKnowledgeLexicalHit {
-  return createCandidateKnowledgeLexicalHit({ ...chunk, bm25Rank: 0 });
+  return candidateKnowledgeLexicalHitSchema.parse({ ...chunk, bm25Rank: 0 });
 }
 
 describe("candidate independent project evidence", () => {

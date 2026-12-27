@@ -1,13 +1,13 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { ContextSnapshot } from "@draft-loop/domain";
 import {
   type CandidateKnowledgeLexicalHit,
   type CandidateKnowledgeRetrievalTrace,
   type CandidateKnowledgeRetrievalTraceInput,
-  type ContextSnapshot,
-  createCandidateKnowledgeLexicalHit,
-} from "@draft-loop/domain";
+  candidateKnowledgeLexicalHitSchema,
+} from "@draft-loop/schemas";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { candidateKnowledgeRuntimeRetrieval } from "./candidate-knowledge-retrieval.js";
@@ -25,7 +25,7 @@ const candidateInstructions =
   "Preserve experience, education, certifications, and language evidence exactly as sourced. Prioritize Java contributions.";
 
 function lexicalHit(chunkId: string, text: string, bm25Rank = 0): CandidateKnowledgeLexicalHit {
-  return createCandidateKnowledgeLexicalHit({
+  return candidateKnowledgeLexicalHitSchema.parse({
     chunkId,
     ordinal: bm25Rank,
     lineStart: bm25Rank + 1,

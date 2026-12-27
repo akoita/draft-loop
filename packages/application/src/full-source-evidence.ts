@@ -1,10 +1,7 @@
 import { randomUUID } from "node:crypto";
 
-import type {
-  CandidateKnowledgeLexicalHit,
-  ContextSnapshot,
-  ScoredEvidenceChunk,
-} from "@draft-loop/domain";
+import type { ContextSnapshot, ScoredEvidenceChunk } from "@draft-loop/domain";
+import type { CandidateKnowledgeLexicalHit } from "@draft-loop/schemas";
 import type { AuditTrailStoragePort } from "@draft-loop/storage";
 
 import type { CandidateKnowledgeRetrievalResult } from "./knowledge-base.js";

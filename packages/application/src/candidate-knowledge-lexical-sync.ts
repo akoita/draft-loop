@@ -1,5 +1,5 @@
-import type { CandidateKnowledgeRetrievalScopeInput } from "@draft-loop/domain";
 import type { ingestBytes } from "@draft-loop/ingestion";
+import type { CandidateKnowledgeRetrievalScopeInput } from "@draft-loop/schemas";
 import type { CandidateKnowledgeLexicalIndexRecord } from "@draft-loop/storage";
 import { computeCandidateKnowledgeLexicalManifestChecksum } from "@draft-loop/storage";
 import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
@@ -52,7 +52,7 @@ export async function synchronizeCandidateKnowledgeLexicalSelection(
   if (entry === undefined) throw request.selectionChangedFailure();
   const scope = request.scopeForEntry(entry);
   const indexIdentity = {
-    schemaVersion: 1,
+    schemaVersion: 1 as const,
     indexerId: candidateKnowledgeLexicalIndexerId,
     manifestChecksum: computeCandidateKnowledgeLexicalManifestChecksum(scope),
   };

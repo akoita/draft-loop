@@ -1,7 +1,7 @@
 import type {
   CandidateKnowledgeLexicalHit,
   CandidateKnowledgeRetrievalStatus,
-} from "@draft-loop/domain";
+} from "@draft-loop/schemas";
 import { isLeadingMarkdownHeadingOnly } from "./candidate-knowledge-heading.js";
 
 export const candidatePriorityEvidenceQueryLimit = 20;

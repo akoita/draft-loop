@@ -1,12 +1,12 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { ContextSnapshot } from "@draft-loop/domain";
 import type {
   CandidateKnowledgeRetrievalTrace,
   CandidateKnowledgeRetrievalTraceInput,
-  ContextSnapshot,
-} from "@draft-loop/domain";
-import { createCandidateKnowledgeLexicalHit } from "@draft-loop/domain";
+} from "@draft-loop/schemas";
+import { candidateKnowledgeLexicalHitSchema } from "@draft-loop/schemas";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { candidateKnowledgeRuntimeRetrieval } from "./candidate-knowledge-retrieval.js";
 import {
@@ -55,7 +55,7 @@ describe("candidate name evidence (#3296)", () => {
   });
 
   it("selects only the contact source's first chunk, and only when it names a person", () => {
-    const contact = createCandidateKnowledgeLexicalHit({
+    const contact = candidateKnowledgeLexicalHitSchema.parse({
       ...chunk("contact", 1, "**Contact**: `f.okoro@profile.test` · Leeds"),
       bm25Rank: -3,
     });

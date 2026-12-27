@@ -1,7 +1,7 @@
 import type {
   CandidateKnowledgeLexicalChunk,
   CandidateKnowledgeRetrievalTrace,
-} from "@draft-loop/domain";
+} from "@draft-loop/schemas";
 import type {
   CandidateKnowledgeLexicalIndexRecord,
   CandidateKnowledgeLexicalStoragePort,

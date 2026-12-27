@@ -8,8 +8,8 @@
 import type {
   CandidateKnowledgeLexicalChunkInput,
   CandidateKnowledgeLexicalHit,
-} from "@draft-loop/domain";
-import { createCandidateKnowledgeLexicalHit } from "@draft-loop/domain";
+} from "@draft-loop/schemas";
+import { candidateKnowledgeLexicalHitSchema } from "@draft-loop/schemas";
 
 import {
   isLeadingMarkdownHeadingOnly,
@@ -88,5 +88,5 @@ export function selectCandidateNameEvidence(
   ) {
     return undefined;
   }
-  return createCandidateKnowledgeLexicalHit({ ...first, bm25Rank: 0 });
+  return candidateKnowledgeLexicalHitSchema.parse({ ...first, bm25Rank: 0 });
 }

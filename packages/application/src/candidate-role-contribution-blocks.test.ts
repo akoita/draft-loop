@@ -1,7 +1,7 @@
 import {
   type CandidateKnowledgeLexicalChunkInput,
-  createCandidateKnowledgeLexicalHit,
-} from "@draft-loop/domain";
+  candidateKnowledgeLexicalHitSchema,
+} from "@draft-loop/schemas";
 import { describe, expect, it } from "vitest";
 
 import { selectCandidateRoleContributionBlocks } from "./candidate-role-contribution-blocks.js";
@@ -37,7 +37,7 @@ describe("candidate role contribution blocks", () => {
       1,
       "## Juniper Systems — Application Engineer — January 2021 to present",
     );
-    const heading = createCandidateKnowledgeLexicalHit({ ...headingChunk, bm25Rank: 1 });
+    const heading = candidateKnowledgeLexicalHitSchema.parse({ ...headingChunk, bm25Rank: 1 });
     const introduction = chunk(
       "introduction",
       1,
@@ -87,7 +87,7 @@ describe("candidate role contribution blocks", () => {
       1,
       "## Juniper Systems — Engineer — January 2021 to present",
     );
-    const heading = createCandidateKnowledgeLexicalHit({ ...headingChunk, bm25Rank: 1 });
+    const heading = candidateKnowledgeLexicalHitSchema.parse({ ...headingChunk, bm25Rank: 1 });
     const body = chunk("role-body", 1, 3, "Maintained the inherited scheduling service.");
 
     expect(
@@ -102,7 +102,7 @@ describe("candidate role contribution blocks", () => {
       1,
       "## Juniper Systems — Engineer — January 2021 to present",
     );
-    const heading = createCandidateKnowledgeLexicalHit({ ...headingChunk, bm25Rank: 1 });
+    const heading = candidateKnowledgeLexicalHitSchema.parse({ ...headingChunk, bm25Rank: 1 });
     const body = chunk(
       "role-body",
       1,
@@ -135,7 +135,7 @@ describe("candidate role contribution blocks", () => {
       1,
       "## Juniper Systems — Engineer — January 2021 to present",
     );
-    const heading = createCandidateKnowledgeLexicalHit({ ...headingChunk, bm25Rank: 1 });
+    const heading = candidateKnowledgeLexicalHitSchema.parse({ ...headingChunk, bm25Rank: 1 });
     const body = chunk(
       "role-body",
       1,
@@ -167,7 +167,7 @@ describe("candidate role contribution blocks", () => {
       1,
       "## Juniper Systems — Engineer — January 2021 to present",
     );
-    const heading = createCandidateKnowledgeLexicalHit({ ...headingChunk, bm25Rank: 1 });
+    const heading = candidateKnowledgeLexicalHitSchema.parse({ ...headingChunk, bm25Rank: 1 });
     const contributionText = "### Contributions\n- Built async event replay.";
     const caveatStart = "  Caveat: retries remained manual";
     const caveatEnd = " in staging.";
@@ -207,7 +207,7 @@ describe("candidate role contribution blocks", () => {
       1,
       "## Juniper Systems — Engineer — January 2021 to present",
     );
-    const heading = createCandidateKnowledgeLexicalHit({ ...headingChunk, bm25Rank: 1 });
+    const heading = candidateKnowledgeLexicalHitSchema.parse({ ...headingChunk, bm25Rank: 1 });
     const bodyText = [
       "### CV-usable facts",
       `- Distributed processing ${"detail ".repeat(60)}`,

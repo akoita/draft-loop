@@ -2,13 +2,12 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import type { ContextSnapshot, ScoredEvidenceChunk } from "@draft-loop/domain";
 import type {
+  AuthorArtifactProposal,
   CandidateKnowledgeRetrievalTrace,
   CandidateKnowledgeRetrievalTraceInput,
-  ContextSnapshot,
-  ScoredEvidenceChunk,
-} from "@draft-loop/domain";
-import type { AuthorArtifactProposal } from "@draft-loop/schemas";
+} from "@draft-loop/schemas";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildAuthorArtifact } from "./author-output.js";
 import { candidateKnowledgeRuntimeRetrieval } from "./candidate-knowledge-retrieval.js";

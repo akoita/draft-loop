@@ -1,16 +1,14 @@
 // Owns memory kind `evidence-retrieval`: see packages/domain/src/memory-model.ts and docs/architecture/memory.md.
 import { createHash, randomUUID } from "node:crypto";
 
+import type { ContextSnapshot, RetrievalPort, ScoredEvidenceChunk } from "@draft-loop/domain";
 import type {
   CandidateKnowledgeLexicalChunkInput,
   CandidateKnowledgeLexicalHit,
   CandidateKnowledgeRetrievalSourceVersionReference,
   CandidateKnowledgeRetrievalStatus,
-  ContextSnapshot,
-  RetrievalPort,
-  ScoredEvidenceChunk,
-} from "@draft-loop/domain";
-import { createCandidateKnowledgeLexicalHit } from "@draft-loop/domain";
+} from "@draft-loop/schemas";
+import { candidateKnowledgeLexicalHitSchema } from "@draft-loop/schemas";
 import type { CandidateKnowledgeLexicalStoragePort } from "@draft-loop/storage";
 import {
   candidateContactEvidenceQuery,
@@ -392,7 +390,7 @@ export function candidateKnowledgeRuntimeRetrieval(
         );
         chronologyHits = selectCandidateKnowledgeChronologySourceChunks(sourceChunks, limit).map(
           (chunk) =>
-            createCandidateKnowledgeLexicalHit({
+            candidateKnowledgeLexicalHitSchema.parse({
               ...chunk,
               bm25Rank: 0,
             }),
@@ -715,7 +713,7 @@ export function candidateKnowledgeRuntimeRetrieval(
       }
       const chunks = await loadPinnedSourceReferences(pinnedSourceReferences());
       const hits = chunks.map((chunk) =>
-        createCandidateKnowledgeLexicalHit({ ...chunk, bm25Rank: 0 }),
+        candidateKnowledgeLexicalHitSchema.parse({ ...chunk, bm25Rank: 0 }),
       );
       const evidence = hits.map((hit) => toScoredEvidenceChunk(hit, config.id));
       const decision = decideFullSourceEvidence(

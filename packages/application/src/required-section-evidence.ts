@@ -1,5 +1,8 @@
-import type { CandidateKnowledgeRetrievalStatus, ScoredEvidenceChunk } from "@draft-loop/domain";
-import type { AuthorArtifactProposal } from "@draft-loop/schemas";
+import type { ScoredEvidenceChunk } from "@draft-loop/domain";
+import type {
+  AuthorArtifactProposal,
+  CandidateKnowledgeRetrievalStatus,
+} from "@draft-loop/schemas";
 import {
   isCandidateEvidenceIdCommentLine,
   parseLeadingMarkdownHeading,

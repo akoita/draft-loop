@@ -1,7 +1,7 @@
 import type {
   CandidateKnowledgeLexicalHit,
   CandidateKnowledgeRetrievalStatus,
-} from "@draft-loop/domain";
+} from "@draft-loop/schemas";
 
 export const candidateProductionSkillsEvidenceQuery = "production experience";
 export const candidateProductionSkillsEvidenceQueryLimit = 20;

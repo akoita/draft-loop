@@ -1,14 +1,11 @@
 import { createHash } from "node:crypto";
-
-import type {
-  CandidateKnowledgeLexicalChunkInput,
-  CandidateKnowledgeSelectionSnapshotEntry,
-} from "@draft-loop/domain";
+import type { CandidateKnowledgeSelectionSnapshotEntry } from "@draft-loop/domain";
+import { ingestBytes as defaultIngestBytes } from "@draft-loop/ingestion";
+import type { CandidateKnowledgeLexicalChunkInput } from "@draft-loop/schemas";
 import {
   maximumCandidateKnowledgeRetrievalChunkTextLength,
   maximumCandidateKnowledgeRetrievalIndexedChunkCount,
-} from "@draft-loop/domain";
-import { ingestBytes as defaultIngestBytes } from "@draft-loop/ingestion";
+} from "@draft-loop/schemas";
 import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
 
 /** Stable digest used by the pinned-source lexical projection. */

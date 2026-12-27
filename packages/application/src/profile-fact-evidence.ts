@@ -1,13 +1,14 @@
 import { createHash } from "node:crypto";
 
 import type {
-  CandidateKnowledgeLexicalChunkInput,
-  CandidateKnowledgeRetrievalSourceVersionReference,
-  CandidateKnowledgeRetrievalSourceVersionReferenceInput,
   CanonicalCandidateProfile,
   CanonicalCandidateProfileFactProvenanceReference,
   ScoredEvidenceChunk,
 } from "@draft-loop/domain";
+import type {
+  CandidateKnowledgeLexicalChunkInput,
+  CandidateKnowledgeRetrievalSourceVersionReference,
+} from "@draft-loop/schemas";
 import { evidenceQueryTerms } from "@draft-loop/storage/evidence-retrieval-precision";
 
 import {
@@ -54,7 +55,7 @@ export interface ProfileFactEvidenceCandidatesRequest {
   ) => Promise<readonly CandidateKnowledgeLexicalChunkInput[]>;
 }
 
-function referenceKey(reference: CandidateKnowledgeRetrievalSourceVersionReferenceInput): string {
+function referenceKey(reference: CandidateKnowledgeRetrievalSourceVersionReference): string {
   return JSON.stringify([
     reference.storeId,
     reference.knowledgeBaseId,
