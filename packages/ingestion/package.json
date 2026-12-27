@@ -23,6 +23,10 @@
       "types": "./src/pull-request-list.ts",
       "import": "./src/pull-request-list.ts"
     },
+    "./certification-file": {
+      "types": "./src/certification-file.ts",
+      "import": "./src/certification-file.ts"
+    },
     "./planted-instructions": {
       "types": "./src/planted-instructions.ts",
       "import": "./src/planted-instructions.ts"
