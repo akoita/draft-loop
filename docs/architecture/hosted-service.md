@@ -639,8 +639,8 @@ address.
 
 `GET /v1/workspaces/:id/review-state` (`review-state-routes.ts`) projects a run
 for the shared screens, with the same `packages/review-state` code as other
-hosts. The web bridge answers `review.load` from it, and the port validates every
-field.
+hosts. The web bridge answers `review.load` from it, and the port passes it to the
+screens unchanged.
 
 - **What it returns.** The run on screen, with its draft, findings, decisions
   and edits, and the workspace's readiness for the next run.

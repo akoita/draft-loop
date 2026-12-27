@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createCapabilityPort, type NativeBridge } from "./bridge.js";
-import { findingRequirement, normalizeFindingRequirement } from "./finding-requirement.js";
+import { findingRequirement } from "./finding-requirement.js";
 import { findingTitle } from "./finding-title.js";
 import { createFixtureReviewState, type ReviewFinding, type ReviewScreenState } from "./model.js";
 import { ReviewWorkspace } from "./review.js";
@@ -108,23 +108,5 @@ describe("finding requirements over the bridge", () => {
     ]) {
       await expect(loadReview(state)).resolves.toEqual({ ok: true, value: state });
     }
-  });
-
-  it("rejects an unexpected key or a malformed requirement", async () => {
-    for (const finding of [
-      { ...coverageFinding(), requirementId: "req-1" },
-      coverageFinding({ requirement: { ...requirement, round: 1 } as never }),
-      coverageFinding({ requirement: { ...requirement, text: "x".repeat(301) } }),
-      coverageFinding({ requirement: { ...requirement, id: "" } }),
-      coverageFinding({ requirement: { ...requirement, id: "x".repeat(201) } }),
-      coverageFinding({ requirement: { id: "req-1" } as never }),
-      coverageFinding({ requirement: "Lead synthetic platform migrations" as never }),
-    ]) {
-      await expect(loadReview(stateWith([finding]))).resolves.toMatchObject({ ok: false });
-    }
-    await expect(
-      loadReview({ ...createFixtureReviewState(), findings: "none" }),
-    ).resolves.toMatchObject({ ok: false });
-    expect(normalizeFindingRequirement(requirement)).toEqual(requirement);
   });
 });

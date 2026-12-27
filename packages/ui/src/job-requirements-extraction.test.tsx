@@ -1,10 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import {
-  type OpportunityCreateInput,
-  opportunityExtractionCancelledMessage,
-  validateBridgeCommand,
-} from "./bridge.js";
+import { type OpportunityCreateInput, opportunityExtractionCancelledMessage } from "./bridge.js";
 import { OpenJobReplacement } from "./job-replacement.js";
 import {
   JobRequirementsExtractionView,
@@ -304,51 +300,6 @@ describe("runJobRequirementsExtraction", () => {
       kind: "failed",
       message: "Requirements could not be extracted. Nothing was saved.",
     });
-  });
-});
-
-describe("workspace-job-description bridge drift", () => {
-  it("accepts the exact payload the renderer sends", async () => {
-    const createOpportunity = vi.fn(async (_input: Omit<OpportunityCreateInput, "workspaceId">) =>
-      record(),
-    );
-    await runJobRequirementsExtraction(createOpportunity);
-    const sent = createOpportunity.mock.calls[0]?.[0];
-    const command = validateBridgeCommand({
-      type: "opportunity.create",
-      input: { workspaceId: "workspace-1", ...sent },
-    });
-    expect(command).toEqual({
-      type: "opportunity.create",
-      input: {
-        workspaceId: "workspace-1",
-        providerTransmissionApproved: true,
-        sources: [
-          {
-            id: "workspace-job-description",
-            kind: "workspace-job-description",
-            classification: "job-posting",
-          },
-        ],
-      },
-    });
-  });
-
-  it("stays strict: no path, no other classification, no extra keys", () => {
-    const base = { id: "job", kind: "workspace-job-description", classification: "job-posting" };
-    for (const source of [
-      { ...base, path: "/private/job.md" },
-      { ...base, classification: "company-context" },
-      { ...base, content: "inline" },
-      { ...base, selection: "native-dialog" },
-    ]) {
-      expect(() =>
-        validateBridgeCommand({
-          type: "opportunity.create",
-          input: { workspaceId: "workspace-1", sources: [source] },
-        }),
-      ).toThrow("invalid");
-    }
   });
 });
 

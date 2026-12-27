@@ -1,10 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { RequirementEvidenceList } from "./run-requirement-evidence.js";
-import {
-  normalizeRunRequirementEvidenceResult,
-  type RunRequirementEvidenceView,
-} from "./run-requirement-evidence-contract.js";
+import type { RunRequirementEvidenceView } from "./run-requirement-evidence-contract.js";
 import { requirementEvidenceDisplay } from "./run-requirement-evidence-model.js";
 
 const view: RunRequirementEvidenceView = {
@@ -82,28 +79,5 @@ describe("RequirementEvidenceList", () => {
     expect(
       renderToStaticMarkup(<RequirementEvidenceList view={{ ...view, requirements: [] }} />),
     ).toBe("");
-  });
-});
-
-describe("normalizeRunRequirementEvidenceResult", () => {
-  it("keeps a valid map and a missing one", () => {
-    expect(
-      normalizeRunRequirementEvidenceResult({ workspaceId: "w", runId: "run-1", evidence: view }),
-    ).toEqual({ workspaceId: "w", runId: "run-1", evidence: view });
-    expect(
-      normalizeRunRequirementEvidenceResult({ workspaceId: "w", runId: "run-1", evidence: null }),
-    ).toEqual({ workspaceId: "w", runId: "run-1", evidence: null });
-  });
-
-  it("refuses a candidate that carries more than the contract", () => {
-    const quoted = {
-      ...view,
-      requirements: [
-        { requirementId: "r", candidates: [{ chunkId: "c", origin: "both", text: "quoted" }] },
-      ],
-    };
-    expect(
-      normalizeRunRequirementEvidenceResult({ workspaceId: "w", runId: "run-1", evidence: quoted }),
-    ).toBeUndefined();
   });
 });

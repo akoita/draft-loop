@@ -4,7 +4,6 @@ import {
   bridgeCapabilities,
   createCapabilityPort,
   type NativeBridge,
-  validateBridgeCommand,
 } from "./bridge.js";
 import { createBridgeReviewPort } from "./native.js";
 
@@ -14,7 +13,7 @@ function bridge(invoke: NativeBridge["invoke"]): NativeBridge {
   return { capabilities: bridgeCapabilities, invoke };
 }
 
-async function respond(command: BridgeCommand, value: unknown) {
+async function _respond(command: BridgeCommand, value: unknown) {
   return createCapabilityPort(bridge(async () => ({ ok: true, value }))).execute(command);
 }
 
@@ -28,55 +27,6 @@ const ensured = {
 describe("career evidence bridge commands", () => {
   it("advertises every command as a capability", () => {
     expect(bridgeCapabilities).toEqual(expect.arrayContaining([...commands]));
-  });
-
-  it("accepts the real payload of every command", () => {
-    for (const type of commands) {
-      expect(validateBridgeCommand({ type, input: { workspaceId: "workspace-1" } })).toEqual({
-        type,
-        input: { workspaceId: "workspace-1" },
-      });
-    }
-  });
-
-  it("rejects extra keys, a missing workspace, and paths", () => {
-    for (const type of commands) {
-      for (const input of [
-        {},
-        { workspaceId: "workspace-1", storeRoot: "/private/store" },
-        { workspaceId: "workspace-1", declined: true },
-        { workspaceId: "" },
-        "workspace-1",
-      ]) {
-        expect(() => validateBridgeCommand({ type, input })).toThrow("invalid");
-      }
-    }
-  });
-
-  it("lets ensure-default carry a typed base name, and refuses a blank or multi-line one", () => {
-    const type = "knowledge.ensure-default";
-    expect(
-      validateBridgeCommand({ type, input: { workspaceId: "workspace-1", displayName: "Notes" } }),
-    ).toEqual({ type, input: { workspaceId: "workspace-1", displayName: "Notes" } });
-    for (const displayName of ["", " Notes", "Two\nlines", 7]) {
-      expect(() =>
-        validateBridgeCommand({ type, input: { workspaceId: "workspace-1", displayName } }),
-      ).toThrow("invalid");
-    }
-  });
-
-  it("accepts the real result of ensure-default and rejects a leaked path", async () => {
-    const command = { type: "knowledge.ensure-default", input: { workspaceId: "workspace-1" } };
-    await expect(respond(command as BridgeCommand, ensured)).resolves.toEqual({
-      ok: true,
-      value: ensured,
-    });
-    await expect(
-      respond(command as BridgeCommand, { ...ensured, storeRoot: "/private/store" }),
-    ).resolves.toMatchObject({ ok: false, error: { code: "operation-failed" } });
-    await expect(
-      respond(command as BridgeCommand, { ...ensured, created: "yes" }),
-    ).resolves.toMatchObject({ ok: false, error: { code: "operation-failed" } });
   });
 
   it("exposes the commands to the renderer only when the host advertises them", async () => {

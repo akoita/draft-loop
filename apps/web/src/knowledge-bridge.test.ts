@@ -246,18 +246,6 @@ describe("career evidence over HTTP", () => {
     expect(await (upload?.input.body as Blob | undefined)?.text()).toBe(text);
   });
 
-  it("refuses blank pasted text before any request", async () => {
-    const { port, calls } = portOver({});
-
-    const result = await port.execute({
-      type: "knowledge.import-text",
-      input: { storeId, knowledgeBaseId: "kb-a", title: "Notes", text: "  \n " },
-    });
-
-    expect(result).toMatchObject({ ok: false });
-    expect(calls).toEqual([]);
-  });
-
   it("reads a closed picker as a cancelled import, and an unsupported file before any request", async () => {
     const cancelled = portOver({}, async () => undefined);
     const unsupported = portOver({}, async () => new File(["x"], "photo.png"));

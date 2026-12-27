@@ -3,13 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createCapabilityPort, type NativeBridge } from "./bridge.js";
 import { createFixtureReviewState, type ReviewScreenState } from "./model.js";
 import { ReviewWorkspace } from "./review.js";
-import {
-  applicationPlanCutKeys,
-  applicationPlanThemeKeys,
-  type RunApplicationPlanView,
-  runApplicationPlanDisplay,
-  runApplicationPlanKeys,
-} from "./run-application-plan.js";
+import { type RunApplicationPlanView, runApplicationPlanDisplay } from "./run-application-plan.js";
 
 const plan: RunApplicationPlanView = {
   themes: [
@@ -90,43 +84,5 @@ describe("review state application plan over the bridge", () => {
       ok: true,
     });
     await expect(loadReview(fixture)).resolves.toEqual({ ok: true, value: fixture });
-  });
-
-  it("rejects unexpected keys, bad review states and oversized lists", async () => {
-    const fixture = createFixtureReviewState();
-    const theme = plan.themes[0];
-    const malformed: readonly unknown[] = [
-      { ...plan, evidenceChunkIds: ["a".repeat(64)] },
-      { ...plan, review: "maybe" },
-      { ...plan, themes: [{ ...theme, evidenceChunkIds: ["a"] }] },
-      { ...plan, themes: [{ ...theme, proofCount: -1 }] },
-      { ...plan, cuts: [{ ...plan.cuts[0], action: "delete" }] },
-      { ...plan, themes: Array.from({ length: 6 }, () => theme) },
-      "plan",
-    ];
-    for (const candidate of malformed) {
-      await expect(loadReview({ ...fixture, applicationPlan: candidate })).resolves.toMatchObject({
-        ok: false,
-      });
-    }
-  });
-
-  it("names exactly the interface's keys", () => {
-    expect([...runApplicationPlanKeys].sort()).toEqual([
-      "coreAreas",
-      "cuts",
-      "review",
-      "reviewPoints",
-      "summaryAngle",
-      "themes",
-    ]);
-    expect([...applicationPlanThemeKeys].sort()).toEqual([
-      "gap",
-      "proofCount",
-      "rationale",
-      "requirements",
-      "title",
-    ]);
-    expect([...applicationPlanCutKeys].sort()).toEqual(["action", "reason", "target"]);
   });
 });

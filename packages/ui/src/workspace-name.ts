@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 /**
- * Workspace display names, shared by the renderer, the bridge validator and
+ * Workspace display names, shared by the renderer, the host and
  * the native host so one rule decides what a person may call a workspace.
  */
 export const maximumWorkspaceNameLength = 80;

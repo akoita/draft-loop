@@ -11834,10 +11834,6 @@ msgid "The desktop command input is invalid."
 msgstr "The desktop command input is invalid."
 
 #: packages/ui/src/bridge.ts
-msgid "The desktop command is not supported."
-msgstr "The desktop command is not supported."
-
-#: packages/ui/src/bridge.ts
 msgid "The desktop host denied this operation."
 msgstr "The desktop host denied this operation."
 

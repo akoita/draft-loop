@@ -22,7 +22,9 @@ flowchart LR
    `packages/ui/src/<feature>-contract.ts`.
 2. **Commands.** Add the command names to `bridgeCapabilities` in
    `packages/ui/src/bridge-capabilities.ts` and their inputs to the command
-   map in `bridge.ts`. Keep `bridge.ts` to thin wiring.
+   map in `bridge.ts`. Keep `bridge.ts` to thin wiring. The port passes inputs
+   and answers through: check what a person types in the screen, and everything
+   else in the API route.
 3. **Capabilities.** Build a small `<feature>-capabilities.ts` that returns
    typed functions only when the host offers every command, and `undefined`
    otherwise. A host without them shows no controls;

@@ -1,10 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import {
-  createCapabilityPort,
-  type OpportunityRecordResult,
-  validateBridgeCommand,
-} from "./bridge.js";
+import { createCapabilityPort, type OpportunityRecordResult } from "./bridge.js";
 import { bridgeCapabilities } from "./bridge-capabilities.js";
 import { briefDialogClosesAfter, OpportunityBriefReviewView } from "./opportunity-brief-review.js";
 import {
@@ -271,7 +267,7 @@ describe("job-text excerpts", () => {
     expect(view(plain, createBriefEditState(plain))).not.toContain("From the job text");
   });
 
-  it("keeps the excerpt through a wording edit and a bridge round-trip", () => {
+  it("keeps the excerpt through a wording edit", () => {
     const state = editRequirementText(
       createBriefEditState(withExcerpts),
       "req-1",
@@ -283,12 +279,6 @@ describe("job-text excerpts", () => {
       excerpt,
     });
     expect(patch.requirements?.[1]).not.toHaveProperty("excerpt");
-    expect(
-      validateBridgeCommand({
-        type: "opportunity.edit",
-        input: { workspaceId: "workspace-1", briefId: "brief-abc", expectedVersion: 1, patch },
-      }),
-    ).toMatchObject({ input: { patch: { requirements: [{ excerpt }, {}] } } });
   });
 });
 
@@ -311,38 +301,6 @@ describe("job text read from the page's JobPosting data", () => {
     expect(view(fromJobPosting, null)).toContain("Read from the page&#x27;s job posting data.");
     const plain = record();
     expect(view(plain, null)).not.toContain("job posting data");
-  });
-
-  it("keeps the origin through the bridge result allowlist", async () => {
-    const port = createCapabilityPort({
-      capabilities: [...bridgeCapabilities],
-      invoke: async () => ({ ok: true, value: fromJobPosting }) as never,
-    });
-    const result = await port.execute({
-      type: "opportunity.get",
-      input: { workspaceId: "workspace-1", briefId: "brief-abc" },
-    });
-    expect(result).toMatchObject({
-      ok: true,
-      value: { sources: [{ textOrigin: "job-posting-json-ld" }] },
-    });
-
-    const unknown = createCapabilityPort({
-      capabilities: [...bridgeCapabilities],
-      invoke: async () =>
-        ({
-          ok: true,
-          value: record({
-            sources: [{ ...fromJobPosting.sources[0], textOrigin: "visible-page" } as never],
-          }),
-        }) as never,
-    });
-    expect(
-      await unknown.execute({
-        type: "opportunity.get",
-        input: { workspaceId: "workspace-1", briefId: "brief-abc" },
-      }),
-    ).toMatchObject({ ok: false });
   });
 });
 
@@ -404,7 +362,7 @@ describe("staging edits", () => {
     });
   });
 
-  it("builds a patch the bridge accepts (allowlist drift proof)", () => {
+  it("builds a patch with the changed requirements and issues", () => {
     const withIssue = record({ issues: [openIssue] });
     const state = acknowledgeIssue(
       setRequirementPriority(
@@ -415,16 +373,9 @@ describe("staging edits", () => {
       "issue-1",
     );
     const patch = buildBriefEditPatch(withIssue, state);
-    expect(
-      validateBridgeCommand({
-        type: "opportunity.edit",
-        input: { workspaceId: "workspace-1", briefId: "brief-abc", expectedVersion: 1, patch },
-      }),
-    ).toMatchObject({
-      type: "opportunity.edit",
-      input: {
-        patch: { requirements: [{ text: "Rewritten" }, { priority: "low" }], issues: [{}] },
-      },
+    expect(patch).toMatchObject({
+      requirements: [{ text: "Rewritten" }, { priority: "low" }],
+      issues: [{}],
     });
   });
 });
@@ -615,12 +566,6 @@ describe("an employer the candidate enters", () => {
     const patch = buildBriefEditPatch(unnamed, state);
     expect(patch).toEqual({ candidateEmployer: "Example Systems" });
     expect(patch).not.toHaveProperty("employer");
-    expect(
-      validateBridgeCommand({
-        type: "opportunity.edit",
-        input: { workspaceId: "workspace-1", briefId: "brief-abc", expectedVersion: 1, patch },
-      }),
-    ).toMatchObject({ input: { patch: { candidateEmployer: "Example Systems" } } });
   });
 
   it("sends nothing for an empty entry, or when the brief already names an employer", () => {
@@ -739,24 +684,7 @@ describe("the job reading", () => {
     expect(plain).not.toContain("How Redakloop read the job");
   });
 
-  it("keeps the reading through the bridge result check and refuses a malformed one", async () => {
-    const port = (value: unknown) =>
-      createCapabilityPort({
-        capabilities: [...bridgeCapabilities],
-        invoke: async () => ({ ok: true, value }) as never,
-      }).execute({
-        type: "opportunity.get",
-        input: { workspaceId: "workspace-1", briefId: "brief-abc" },
-      });
-    expect(await port(record({ jobReading: reading }))).toMatchObject({
-      ok: true,
-      value: { jobReading: { mission: { basis: "quoted" } } },
-    });
-    const broken = { ...reading, sentences: [{ ...reading.sentences[0], class: "wish" }] };
-    expect(await port(record({ jobReading: broken as never }))).toMatchObject({ ok: false });
-  });
-
-  it("stages a sentence's new kind and sends the corrected reading through the bridge", () => {
+  it("stages a sentence's new kind and sends the corrected reading", () => {
     const rec = record({ jobReading: reading });
     const state = setSentenceClass(
       rec,
@@ -772,12 +700,7 @@ describe("the job reading", () => {
       "must-have",
       "not-a-requirement",
     ]);
-    expect(
-      validateBridgeCommand({
-        type: "opportunity.edit",
-        input: { workspaceId: "workspace-1", briefId: "brief-abc", expectedVersion: 1, patch },
-      }),
-    ).toMatchObject({ input: { patch: { jobReading: { mission: { basis: "quoted" } } } } });
+    expect(patch).toMatchObject({ jobReading: { mission: { basis: "quoted" } } });
 
     const back = setSentenceClass(rec, state, "reading-sentence-3", "context");
     expect(hasUnsavedBriefChanges(rec, back)).toBe(false);

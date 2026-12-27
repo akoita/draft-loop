@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { autoRebuildKey } from "./simple-path-profile.js";
-import {
-  normalizeTransmissionGrantResult,
-  validateTransmissionGrantInput,
-} from "./transmission-grant-contract.js";
 
 const base = {
   enabled: true,
@@ -55,16 +51,5 @@ describe("rebuilding the profile on the simple path (#3599)", () => {
     expect(autoRebuildKey({ ...base, estimatedHighUsd: null })).toBeNull();
     expect(autoRebuildKey({ ...base, estimatedHighUsd: undefined })).toBeNull();
     expect(autoRebuildKey({ ...base, fullExtraction: true })).toBeNull();
-  });
-
-  it("checks the grant that crosses the bridge", () => {
-    expect(validateTransmissionGrantInput({ workspaceId: "owner" })).toEqual({
-      workspaceId: "owner",
-    });
-    expect(validateTransmissionGrantInput({ workspaceId: "owner", extra: 1 })).toBeUndefined();
-    expect(normalizeTransmissionGrantResult({ providers: ["anthropic", "openai"] })).toEqual({
-      providers: ["anthropic", "openai"],
-    });
-    expect(normalizeTransmissionGrantResult({ providers: ["Anthropic Inc"] })).toBeUndefined();
   });
 });

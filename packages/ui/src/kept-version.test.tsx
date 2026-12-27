@@ -2,7 +2,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { changeMarksUnavailable, KeptVersionNote } from "./kept-version.js";
-import { isKeptVersionInput } from "./kept-version-contract.js";
 import { approvalEditNote } from "./review.js";
 
 const kept = {
@@ -29,14 +28,6 @@ describe("the note on a kept version (#4007)", () => {
     expect(changeMarksUnavailable(true, null)).toBeNull();
     expect(changeMarksUnavailable(false, null)).toContain("no previous version");
     expect(changeMarksUnavailable(true, kept)).toContain("Choose Compare with v2");
-  });
-
-  it("accepts only the view's own fields from a host", () => {
-    expect(isKeptVersionInput(kept)).toBe(true);
-    expect(isKeptVersionInput(null)).toBe(true);
-    expect(isKeptVersionInput({ ...kept, version: -1 })).toBe(false);
-    expect(isKeptVersionInput({ ...kept, extra: 1 })).toBe(false);
-    expect(isKeptVersionInput("1")).toBe(false);
   });
 
   it("numbers an edited draft above the version set aside", () => {

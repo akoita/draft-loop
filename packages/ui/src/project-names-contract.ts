@@ -33,77 +33,6 @@ export interface ProjectNameAnswerResult {
 /** The longest name the server takes. */
 export const maximumProjectNameLength = 80;
 
-type Raw = Readonly<Record<string, unknown>>;
-
-const identifierPattern = /^[A-Za-z0-9][A-Za-z0-9._:/+@-]{0,127}$/u;
-
-const record = (value: unknown): Raw | undefined =>
-  typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Raw) : undefined;
-
-const identifier = (value: unknown): string | undefined =>
-  typeof value === "string" && identifierPattern.test(value) ? value : undefined;
-
-const count = (value: unknown): number | undefined =>
-  typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
-
-export function validateProjectNamesInput(value: unknown): ProjectNamesInput | undefined {
-  const raw = record(value);
-  if (
-    raw === undefined ||
-    Object.keys(raw).some((key) => !["workspaceId", "profileId"].includes(key))
-  ) {
-    return undefined;
-  }
-  const workspaceId = identifier(raw.workspaceId);
-  const profileId = identifier(raw.profileId);
-  return workspaceId === undefined || profileId === undefined
-    ? undefined
-    : { workspaceId, profileId };
-}
-
-export function normalizeProjectNamesResult(value: unknown): ProjectNamesResult | undefined {
-  const raw = record(value);
-  const unnamedProjects = count(raw?.unnamedProjects);
-  const suggested = count(raw?.suggested);
-  const alreadySuggested = count(raw?.alreadySuggested);
-  return unnamedProjects === undefined || suggested === undefined || alreadySuggested === undefined
-    ? undefined
-    : { unnamedProjects, suggested, alreadySuggested };
-}
-
-export function validateProjectNameAnswerInput(value: unknown): ProjectNameAnswerInput | undefined {
-  const raw = record(value);
-  if (
-    raw === undefined ||
-    Object.keys(raw).some((key) => !["workspaceId", "profileId", "subjectId", "name"].includes(key))
-  ) {
-    return undefined;
-  }
-  const workspaceId = identifier(raw.workspaceId);
-  const profileId = identifier(raw.profileId);
-  const subjectId =
-    typeof raw.subjectId === "string" && raw.subjectId !== "" && raw.subjectId.length <= 200
-      ? raw.subjectId
-      : undefined;
-  const name = typeof raw.name === "string" ? raw.name.trim() : "";
-  return workspaceId === undefined ||
-    profileId === undefined ||
-    subjectId === undefined ||
-    name === "" ||
-    name.length > maximumProjectNameLength
-    ? undefined
-    : { workspaceId, profileId, subjectId, name };
-}
-
-export function normalizeProjectNameAnswerResult(
-  value: unknown,
-): ProjectNameAnswerResult | undefined {
-  const suggestionId = record(value)?.suggestionId;
-  return typeof suggestionId === "string" && /^fsg_[A-Za-z0-9_-]{8,64}$/u.test(suggestionId)
-    ? { suggestionId }
-    : undefined;
-}
-
 /** The part of a profile fact the functions below read. */
 interface NamingFact {
   readonly category: string;
@@ -150,9 +79,4 @@ export function unnamedProjectsOf(facts: readonly NamingFact[]): UnnamedProjectV
       description:
         text.length > descriptionLength ? `${text.slice(0, descriptionLength - 1)}…` : text,
     }));
-}
-
-/** How many projects of a profile have no name. */
-export function unnamedProjectCount(facts: readonly NamingFact[]): number {
-  return unnamedProjectsOf(facts).length;
 }

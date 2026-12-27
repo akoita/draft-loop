@@ -10,15 +10,6 @@ import { t } from "@lingui/core/macro";
 /** How the created-base notice names the store's location, instead of a local path. */
 export const defaultKnowledgeStoreDestinationLabel = () => t`Redakloop application data`;
 
-/** Binds a runtime key list to its interface so a missing or extra key is a compile error. */
-function exactKeys<Shape extends object>() {
-  return <const Keys extends readonly (keyof Shape & string)[]>(
-    keys: Keys & {
-      readonly [Key in Exclude<keyof Shape, Keys[number]>]: "add this key to the runtime key list";
-    },
-  ): Keys => keys;
-}
-
 export interface KnowledgeEnsureDefaultInput {
   readonly workspaceId: string;
   /**
@@ -38,14 +29,3 @@ export interface KnowledgeEnsureDefaultResult {
   readonly displayName: string;
   readonly created: boolean;
 }
-
-export const knowledgeEnsureDefaultKeys = exactKeys<KnowledgeEnsureDefaultInput>()([
-  "workspaceId",
-  "displayName",
-]);
-export const knowledgeEnsureDefaultResultKeys = exactKeys<KnowledgeEnsureDefaultResult>()([
-  "storeId",
-  "knowledgeBaseId",
-  "displayName",
-  "created",
-]);

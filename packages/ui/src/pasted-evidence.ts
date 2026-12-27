@@ -11,16 +11,6 @@ export const pastedTextMaxLength = 200_000;
 /** The longest title kept; the host adds `.txt` to make the source's file name. */
 export const pastedTitleMaxLength = 120;
 
-/** Text the host accepts: something besides blanks, within the limit, with no NUL character. */
-export function isPastedText(value: unknown): value is string {
-  return (
-    typeof value === "string" &&
-    value.trim() !== "" &&
-    value.length <= pastedTextMaxLength &&
-    !value.includes("\u0000")
-  );
-}
-
 /** Why the pasted text cannot be saved yet, or undefined when it can. */
 export function pastedTextProblem(text: string): string | undefined {
   if (text.trim() === "") return t`Paste or type some text first.`;

@@ -1,11 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import {
-  normalizeWorkspaceActivityReadResult,
-  validateWorkspaceActivityReadInput,
-  type WorkspaceActivityEvent,
-} from "./activity-feed-contract.js";
+import type { WorkspaceActivityEvent } from "./activity-feed-contract.js";
 import { ActivityNotices } from "./activity-notices.js";
 import {
   activityNotices,
@@ -145,29 +141,5 @@ describe("activity notices (#3560)", () => {
     expect(
       renderToStaticMarkup(<ActivityNotices notices={[]} onDismiss={() => undefined} />),
     ).not.toContain("Notifications");
-  });
-});
-
-describe("activity feed contract (#3560)", () => {
-  it("checks the read input and keeps only known events", () => {
-    expect(validateWorkspaceActivityReadInput({ workspaceId: "w-1", after: null })).toEqual({
-      workspaceId: "w-1",
-      after: null,
-    });
-    expect(validateWorkspaceActivityReadInput({ workspaceId: "w-1", after: -1 })).toBeUndefined();
-    expect(validateWorkspaceActivityReadInput({ workspaceId: "w 1", after: 0 })).toBeUndefined();
-    const result = normalizeWorkspaceActivityReadResult({
-      cursor: 4,
-      events: [
-        event({}),
-        { ...event({}), kind: "future_kind" },
-        { nonsense: true },
-        event({ sequence: 2, actor: { kind: "person" } }),
-        { ...event({ sequence: 3 }), actor: { kind: "someone" } },
-      ],
-    });
-    expect(result?.cursor).toBe(4);
-    expect(result?.events).toEqual([event({}), event({ sequence: 2, actor: { kind: "person" } })]);
-    expect(normalizeWorkspaceActivityReadResult({ events: [] })).toBeUndefined();
   });
 });

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ApplicationRunRowView } from "./application-run-list.js";
 import { createCapabilityPort, type NativeBridge } from "./bridge.js";
 import { bridgeCapabilities } from "./bridge-capabilities.js";
-import { earlierRunAllowsAction, normalizeEarlierRun } from "./earlier-run.js";
+import { earlierRunAllowsAction } from "./earlier-run.js";
 import { createFixtureReviewState, type ReviewScreenState } from "./model.js";
 import { createBridgeReviewPort, createNativeCapabilityPort } from "./native.js";
 import { ReviewWorkspace } from "./review.js";
@@ -28,22 +28,6 @@ const earlier: ApplicationRunRowView = {
 };
 
 describe("the earlier-run marker", () => {
-  it("keeps a well-formed marker and rejects anything else", () => {
-    expect(normalizeEarlierRun({ latestRunId: "run-b" })).toEqual({ latestRunId: "run-b" });
-    for (const value of [
-      null,
-      [],
-      "run-b",
-      {},
-      { latestRunId: "" },
-      { latestRunId: 4 },
-      { latestRunId: "x".repeat(201) },
-      { latestRunId: "run-b", extra: true },
-    ]) {
-      expect(normalizeEarlierRun(value)).toBeUndefined();
-    }
-  });
-
   it("allows only the actions that change no run", () => {
     expect(earlierRunAllowsAction("start")).toBe(true);
     expect(earlierRunAllowsAction("set-autopilot")).toBe(true);
@@ -81,14 +65,6 @@ describe("the earlier-run marker over the bridge", () => {
     for (const earlierRun of [{ latestRunId: "run-b" }, null]) {
       const state = { ...createFixtureReviewState(), earlierRun };
       await expect(loadReview(state)).resolves.toEqual({ ok: true, value: state });
-    }
-  });
-
-  it("rejects a malformed marker", async () => {
-    for (const earlierRun of [{ latestRunId: "" }, "run-b", { latestRunId: "run-b", x: 1 }]) {
-      await expect(
-        loadReview({ ...createFixtureReviewState(), earlierRun }),
-      ).resolves.toMatchObject({ ok: false });
     }
   });
 });

@@ -12,16 +12,6 @@ export interface FindingRequirement {
   readonly text: string;
 }
 
-function exactKeys<Shape extends object>() {
-  return <const Keys extends readonly (keyof Shape & string)[]>(
-    keys: Keys & {
-      readonly [Key in Exclude<keyof Shape, Keys[number]>]: "add this key to the runtime key list";
-    },
-  ): Keys => keys;
-}
-
-export const findingRequirementKeys = exactKeys<FindingRequirement>()(["id", "text"]);
-
 export const maximumFindingRequirementIdLength = 200;
 export const maximumFindingRequirementTextLength = 300;
 
@@ -47,26 +37,4 @@ export function findingRequirement(
     .trim()
     .slice(0, maximumFindingRequirementTextLength);
   return oneLine === "" ? undefined : { id: requirementId, text: oneLine };
-}
-
-/** The requirement with only its known fields, or `undefined` when the value does not have its shape. */
-export function normalizeFindingRequirement(value: unknown): FindingRequirement | undefined {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
-  const raw = value as Record<string, unknown>;
-  if (
-    !Object.keys(raw).every((key) => (findingRequirementKeys as readonly string[]).includes(key))
-  ) {
-    return undefined;
-  }
-  const { id, text } = raw;
-  if (
-    typeof id !== "string" ||
-    id.length === 0 ||
-    id.length > maximumFindingRequirementIdLength ||
-    typeof text !== "string" ||
-    text.length > maximumFindingRequirementTextLength
-  ) {
-    return undefined;
-  }
-  return { id, text };
 }

@@ -2,9 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createLedgerCapabilities } from "./accomplishment-ledger-capabilities.js";
 import type { LedgerEntryView } from "./accomplishment-ledger-contract.js";
-import { validateLedgerContradictionsInput } from "./accomplishment-ledger-contract.js";
 import type { CapabilityPort } from "./bridge.js";
-import { normalizeLedgerContradictionsResult } from "./ledger-contradictions-contract.js";
 import {
   LedgerContradictionCheck,
   LedgerEntryCheck,
@@ -141,31 +139,6 @@ describe("the contradiction check's contract", () => {
     checkedEntries: 3,
     contradictions,
   };
-
-  it("keeps a well-formed answer and refuses a malformed one", () => {
-    expect(normalizeLedgerContradictionsResult(result)).toEqual(result);
-    expect(
-      normalizeLedgerContradictionsResult({
-        ...result,
-        contradictions: [{ entryIds: ["e1"], kinds: [], question: "?" }],
-      }),
-    ).toBe(undefined);
-    expect(normalizeLedgerContradictionsResult({ ...result, ledgerVersion: "4" })).toBe(undefined);
-  });
-
-  it("validates the groups already asked", () => {
-    const input = { workspaceId: "w", profileId: "p", asked: [["e1", "e2"]] };
-    expect(validateLedgerContradictionsInput(input)).toEqual(input);
-    expect(validateLedgerContradictionsInput({ workspaceId: "w", profileId: "p" })).toEqual({
-      workspaceId: "w",
-      profileId: "p",
-    });
-    expect(validateLedgerContradictionsInput({ ...input, asked: [["e1"]] })).toBe(undefined);
-    expect(validateLedgerContradictionsInput({ ...input, asked: "e1" })).toBe(undefined);
-    const focused = { workspaceId: "w", profileId: "p", focus: "e1" };
-    expect(validateLedgerContradictionsInput(focused)).toEqual(focused);
-    expect(validateLedgerContradictionsInput({ ...focused, focus: "" })).toBe(undefined);
-  });
 
   it("is offered only where the host has the command", async () => {
     const executed: unknown[] = [];

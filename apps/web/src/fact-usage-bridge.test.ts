@@ -43,14 +43,4 @@ describe("fact usage over HTTP", () => {
       input: { path: { workspaceId }, body: { kind: "fact", key, level: "never-say" } },
     });
   });
-
-  it("refuses fact text in place of a key before calling the server", async () => {
-    const { port, calls } = portOver({});
-    const result = await port.execute({
-      type: "fact-usage.set",
-      input: { workspaceId, change: { kind: "fact", key: "my salary", level: "cv" } },
-    } as never);
-    expect(result.ok).toBe(false);
-    expect(calls).toEqual([]);
-  });
 });

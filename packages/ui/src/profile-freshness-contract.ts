@@ -2,9 +2,7 @@
  * Bridge contract for career profile freshness (ADR 0010).
  *
  * Freshness says whether the reviewed career profile is current with the career evidence. It
- * crosses the bridge as a state and counts only: no source names, ids, text or paths. The runtime
- * key lists are bound to the interfaces, so adding a field to one without the other is a compile
- * error rather than a validator that silently rejects real payloads.
+ * crosses the bridge as a state and counts only: no source names, ids, text or paths.
  */
 
 export const profileFreshnessStates = [
@@ -40,106 +38,4 @@ export interface ProfileFreshnessResult {
   readonly newSourceCount: number;
   readonly changedSourceCount: number;
   readonly removedSourceCount: number;
-}
-
-function exactKeys<Shape extends object>() {
-  return <const Keys extends readonly (keyof Shape & string)[]>(
-    keys: Keys & {
-      readonly [Key in Exclude<keyof Shape, Keys[number]>]: "add this key to the runtime key list";
-    },
-  ): Keys => keys;
-}
-
-export const profileFreshnessInputKeys = exactKeys<ProfileFreshnessInput>()([
-  "workspaceId",
-  "profileId",
-]);
-const resultKeys = exactKeys<ProfileFreshnessResult>()([
-  "workspaceId",
-  "profileId",
-  "state",
-  "version",
-  "reviewedVersion",
-  "newSourceCount",
-  "changedSourceCount",
-  "removedSourceCount",
-]);
-
-const maximumCount = 1_000_000;
-const identifierPattern = /^[A-Za-z0-9][A-Za-z0-9._:/+@-]{0,127}$/u;
-
-type Raw = Readonly<Record<string, unknown>>;
-
-function record(value: unknown): Raw | undefined {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Raw)
-    : undefined;
-}
-
-function identifier(value: unknown): string | undefined {
-  return typeof value === "string" && identifierPattern.test(value) ? value : undefined;
-}
-
-function count(value: unknown): number | undefined {
-  return typeof value === "number" &&
-    Number.isSafeInteger(value) &&
-    value >= 0 &&
-    value <= maximumCount
-    ? value
-    : undefined;
-}
-
-function optionalVersion(value: unknown): number | null | undefined {
-  if (value === null) return null;
-  const parsed = count(value);
-  return parsed === undefined || parsed < 1 ? undefined : parsed;
-}
-
-/** Validates a freshness answer from the host; `undefined` means the host answered wrongly. */
-export function normalizeProfileFreshnessResult(
-  value: unknown,
-): ProfileFreshnessResult | undefined {
-  const raw = record(value);
-  if (raw === undefined || !Object.keys(raw).every((key) => resultKeys.includes(key as never))) {
-    return undefined;
-  }
-  const workspaceId = identifier(raw.workspaceId);
-  const profileId = identifier(raw.profileId);
-  const state = profileFreshnessStates.find((candidate) => candidate === raw.state);
-  const version = optionalVersion(raw.version);
-  const reviewedVersion = optionalVersion(raw.reviewedVersion);
-  const newSourceCount = count(raw.newSourceCount);
-  const changedSourceCount = count(raw.changedSourceCount);
-  const removedSourceCount = count(raw.removedSourceCount);
-  if (
-    workspaceId === undefined ||
-    profileId === undefined ||
-    state === undefined ||
-    version === undefined ||
-    reviewedVersion === undefined ||
-    newSourceCount === undefined ||
-    changedSourceCount === undefined ||
-    removedSourceCount === undefined
-  ) {
-    return undefined;
-  }
-  const changes = newSourceCount + changedSourceCount + removedSourceCount;
-  // Each state carries only the fields that mean something for it.
-  if (state === "not-generated" && version !== null) return undefined;
-  if (state !== "not-generated" && state !== "unavailable" && version === null) return undefined;
-  if (reviewedVersion !== null && (state !== "review-pending" || version === null)) {
-    return undefined;
-  }
-  if (reviewedVersion !== null && version !== null && reviewedVersion >= version) return undefined;
-  if (state === "update-available" ? changes === 0 : changes !== 0) return undefined;
-  return {
-    workspaceId,
-    profileId,
-    state,
-    version,
-    reviewedVersion,
-    newSourceCount,
-    changedSourceCount,
-    removedSourceCount,
-  };
 }

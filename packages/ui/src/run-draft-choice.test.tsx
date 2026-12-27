@@ -1,10 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { normalizeApplicationSummary } from "./application-contract.js";
-import { type ApplicationRunRowView, normalizeApplicationRuns } from "./application-run-list.js";
+import type { ApplicationRunRowView } from "./application-run-list.js";
 import type { NativeBridge } from "./bridge.js";
 import { bridgeCapabilities } from "./bridge-capabilities.js";
-import { chosenRunAllowsAction, normalizeEarlierRun } from "./earlier-run.js";
+import { chosenRunAllowsAction } from "./earlier-run.js";
 import { EarlierRunNotice } from "./earlier-run-view.js";
 import { applicationChosenRunText, applicationRunToOpen } from "./home-model.js";
 import { createFixtureReviewState, type ReviewScreenState } from "./model.js";
@@ -251,47 +250,6 @@ describe("the chosen run's marks", () => {
     );
     expect(html).toContain("Using this earlier run&#x27;s draft.");
     expect(html).toContain("Approve and export it here");
-  });
-
-  it("crosses the bridge with the chosen marks and refuses malformed ones", () => {
-    expect(normalizeEarlierRun({ latestRunId: "run-3", chosen: true })).toEqual({
-      latestRunId: "run-3",
-      chosen: true,
-    });
-    expect(normalizeEarlierRun({ latestRunId: "run-3", chosen: false })).toEqual({
-      latestRunId: "run-3",
-    });
-    expect(normalizeEarlierRun({ latestRunId: "run-3", chosen: "yes" })).toBeUndefined();
-    expect(normalizeApplicationRuns([row("run-a", { chosen: true })])).toEqual([
-      row("run-a", { chosen: true }),
-    ]);
-    expect(
-      normalizeApplicationRuns([row("run-a", { chosen: true }), row("run-b", { chosen: true })]),
-    ).toBeUndefined();
-    const summary = {
-      id: "default",
-      name: "Default",
-      jobSourceKind: "local-file",
-      status: "in-review",
-      isDefault: true,
-      createdAt: "2026-10-08T10:00:00.000Z",
-      updatedAt: "2026-10-08T10:00:00.000Z",
-      runCount: 2,
-      briefCount: 0,
-      exportCount: 0,
-      latestRunId: "run-2",
-      archivedAt: null,
-      modelProfiles: null,
-      nameChosen: true,
-      suggestedName: null,
-    };
-    expect(normalizeApplicationSummary(summary)).not.toHaveProperty("chosenRun");
-    expect(
-      normalizeApplicationSummary({ ...summary, chosenRun: { runId: "run-1", runNumber: 1 } }),
-    ).toMatchObject({ chosenRun: { runId: "run-1", runNumber: 1 } });
-    for (const chosenRun of [null, { runId: "run-1" }, { runId: "run-1", runNumber: 0 }]) {
-      expect(normalizeApplicationSummary({ ...summary, chosenRun })).toBeUndefined();
-    }
   });
 
   it("lets the chosen run take approval, export and finding decisions only", () => {

@@ -14,10 +14,8 @@ import {
 } from "./application-folder-capabilities.js";
 import {
   type ApplicationJobResult,
-  type BridgeCommand,
   type BridgeResult,
   bridgeCapabilities,
-  bridgeError,
   type CanonicalCandidateProfileCancelResult,
   type CanonicalCandidateProfileDeriveInput,
   type CanonicalCandidateProfileEditInput,
@@ -309,27 +307,8 @@ export interface HostApplicationCapabilities {
   ) => Promise<ReviewScreenState>;
 }
 
-/**
- * Browser mode is intentionally capability-empty. It does not emulate a file
- * picker with browser filesystem APIs and it never accepts arbitrary paths.
- */
-export function createBrowserNativeBridge(): NativeBridge {
-  return Object.freeze({
-    capabilities: Object.freeze([]),
-    invoke: async (command: BridgeCommand): Promise<BridgeResult<unknown>> => ({
-      ok: false,
-      error: bridgeError("capability-unavailable", command.type),
-    }),
-  });
-}
-
 export function createNativeCapabilityPort(nativeBridge: NativeBridge): CapabilityPort {
   return createCapabilityPort(nativeBridge);
-}
-
-/** A deterministic, capability-empty port for the Vite/browser shell. */
-export function createBrowserCapabilityPort(): CapabilityPort {
-  return createCapabilityPort(createBrowserNativeBridge());
 }
 
 export class HostBridgeError extends Error {

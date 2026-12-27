@@ -1,12 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { createCapabilityPort, type NativeBridge, validateBridgeCommand } from "./bridge.js";
+import { createCapabilityPort, type NativeBridge } from "./bridge.js";
 import { bridgeCapabilities } from "./bridge-capabilities.js";
 import { CoverLetterCheckPanel } from "./cover-letter-check-panel.js";
 import { CoverLetterHelpChoice } from "./cover-letter-help.js";
 import { createCoverLetterKitCapabilities } from "./cover-letter-kit-capabilities.js";
-import { normalizeCoverLetterKitLoadResult } from "./cover-letter-kit-contract.js";
 import { fixtureKit } from "./cover-letter-kit-fixture.test-support.js";
 import { CoverLetterKitPanel, type CoverLetterKitPanelProps } from "./cover-letter-kit-screen.js";
 
@@ -134,36 +133,6 @@ describe("the kit commands", () => {
         createCapabilityPort(bridge(["cover-letter-kit.load", "cover-letter-kit.prepare"])),
         (r) => (r.ok ? r.value : undefined) as never,
       ),
-    ).toBeUndefined();
-  });
-
-  it("validate their inputs and refuse a letter with no paragraph", () => {
-    const scope = { workspaceId: "owner", applicationId: "app_fixture0001" };
-    expect(validateBridgeCommand({ type: "cover-letter-kit.load", input: scope })).toEqual({
-      type: "cover-letter-kit.load",
-      input: scope,
-    });
-    expect(() =>
-      validateBridgeCommand({
-        type: "cover-letter-kit.save-letter",
-        input: { ...scope, basedOn: "amd_fixturekit01", paragraphs: [] },
-      }),
-    ).toThrow();
-    expect(() =>
-      validateBridgeCommand({
-        type: "cover-letter-kit.download-letter",
-        input: { ...scope, letterId: "amd_x", format: "odt", template: "modern" },
-      }),
-    ).toThrow();
-  });
-
-  it("read a kit and a letter back, and drop a malformed one", () => {
-    expect(normalizeCoverLetterKitLoadResult({ kit: fixtureKit, letter: null })).toEqual({
-      kit: fixtureKit,
-      letter: null,
-    });
-    expect(
-      normalizeCoverLetterKitLoadResult({ kit: { ...fixtureKit, extra: true }, letter: null }),
     ).toBeUndefined();
   });
 });

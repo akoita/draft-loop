@@ -11828,10 +11828,6 @@ msgid "The desktop command input is invalid."
 msgstr "La commande de bureau est invalide."
 
 #: packages/ui/src/bridge.ts
-msgid "The desktop command is not supported."
-msgstr "La commande de bureau n’est pas prise en charge."
-
-#: packages/ui/src/bridge.ts
 msgid "The desktop host denied this operation."
 msgstr "L’hôte de bureau a refusé cette opération."
 
