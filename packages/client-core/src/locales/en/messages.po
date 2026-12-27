@@ -206,10 +206,6 @@ msgstr "(writer) and"
 msgid "(you)"
 msgstr "(you)"
 
-#: packages/ui/src/review.tsx
-msgid ") bound to brief"
-msgstr ") bound to brief"
-
 #. placeholder {0}: usage.failedCalls
 #: packages/ui/src/profile-derivation-usage.ts
 msgid "{0, plural, one {(# failed)} other {(# failed)}}"
@@ -1642,7 +1638,6 @@ msgid "Actions"
 msgstr "Actions"
 
 #: apps/web/src/operator-funnel.tsx
-#: packages/ui/src/review.tsx
 #: packages/ui/src/start-confirmation.tsx
 #: packages/ui/src/writing-policy-history.tsx
 msgid "Active"
@@ -1727,10 +1722,6 @@ msgstr "Add career evidence from the Career evidence card above to create your k
 msgid "Add documents"
 msgstr "Add documents"
 
-#: packages/ui/src/review.tsx
-msgid "Add explicit rules for both author and critic"
-msgstr "Add explicit rules for both author and critic"
-
 #: packages/ui/src/agent-setup-model.ts
 msgid "Add it to ~/.codex/config.toml."
 msgstr "Add it to ~/.codex/config.toml."
@@ -1755,10 +1746,6 @@ msgstr "Add or manage documents"
 #: apps/web/src/private-sections.tsx
 msgid "Add rule"
 msgstr "Add rule"
-
-#: packages/ui/src/review.tsx
-msgid "Add the career evidence Redakloop is allowed to use. Your files stay in this workspace. Redakloop will not invent missing experience or start an agent run until the target job and career evidence are present."
-msgstr "Add the career evidence Redakloop is allowed to use. Your files stay in this workspace. Redakloop will not invent missing experience or start an agent run until the target job and career evidence are present."
 
 #: apps/web/src/review-share.tsx
 msgid "Add the email of at least one person."
@@ -2136,11 +2123,6 @@ msgstr "Application: {applicationName}"
 #: packages/ui/src/page-navigation.ts
 msgid "Applications"
 msgstr "Applications"
-
-#. placeholder {0}: state.setup.writingPolicy.version
-#: packages/ui/src/review.tsx
-msgid "Applied as {0}"
-msgstr "Applied as {0}"
 
 #: packages/ui/src/model-profile-picker.tsx
 msgid "Applied next-run selection: workspace model settings (legacy path)."
@@ -2550,10 +2532,6 @@ msgstr "Base {base} → override {override}"
 msgid "Basis for storing the material"
 msgstr "Basis for storing the material"
 
-#: packages/ui/src/review.tsx
-msgid "Before the first run"
-msgstr "Before the first run"
-
 #: apps/web/src/interview-guide-model.ts
 msgid "Before the interview"
 msgstr "Before the interview"
@@ -2615,10 +2593,6 @@ msgstr "Bring back the checked version"
 #: packages/ui/src/review-end-box.ts
 msgid "Bring back version {version}"
 msgstr "Bring back version {version}"
-
-#: packages/ui/src/review.tsx
-msgid "Bring your career evidence into the loop"
-msgstr "Bring your career evidence into the loop"
 
 #: apps/web/src/feedback.tsx
 #: apps/web/src/operator.tsx
@@ -3011,10 +2985,6 @@ msgstr "Choose how your CVs are written"
 #: packages/ui/src/app.tsx
 msgid "Choose models for new runs"
 msgstr "Choose models for new runs"
-
-#: packages/ui/src/review.tsx
-msgid "Choose policy file"
-msgstr "Choose policy file"
 
 #: packages/ui/src/start-checklist-model.ts
 msgid "Choose profile"
@@ -3634,10 +3604,6 @@ msgstr "critique findings"
 #: packages/ui/src/findings-report-download.tsx
 msgid "CSV"
 msgstr "CSV"
-
-#: packages/ui/src/review.tsx
-msgid "Current checksum"
-msgstr "Current checksum"
 
 #: packages/ui/src/review.tsx
 msgid "Current draft"
@@ -5437,10 +5403,6 @@ msgstr "History ("
 msgid "History ({0})"
 msgstr "History ({0})"
 
-#: packages/ui/src/review.tsx
-msgid "History:"
-msgstr "History:"
-
 #: packages/ui/src/app-menu.tsx
 #: packages/ui/src/app.tsx
 #: packages/ui/src/page-navigation.ts
@@ -5490,10 +5452,6 @@ msgstr "http://127.0.0.1:11434/v1"
 #: packages/ui/src/new-application-form.tsx
 msgid "https://"
 msgstr "https://"
-
-#: packages/ui/src/application-steps.tsx
-msgid "https://…"
-msgstr "https://…"
 
 #: apps/web/src/cover-letter-risk.tsx
 msgid "I accept the risk, draft it"
@@ -5575,26 +5533,9 @@ msgstr "Implemented"
 msgid "Implied by the job text. Guidance only: they never count as requirements."
 msgstr "Implied by the job text. Guidance only: they never count as requirements."
 
-#: packages/ui/src/start-advanced-options.tsx
-msgid "Import a policy version for this reviewed job without changing the workspace policy."
-msgstr "Import a policy version for this reviewed job without changing the workspace policy."
-
-#: packages/ui/src/review.tsx
-msgid "Import a policy version for this reviewed opportunity without changing the global policy."
-msgstr "Import a policy version for this reviewed opportunity without changing the global policy."
-
-#: packages/ui/src/review.tsx
-#: packages/ui/src/start-advanced-options.tsx
-msgid "Import opportunity override"
-msgstr "Import opportunity override"
-
 #: packages/ui/src/career-evidence.ts
 msgid "Imported source result did not match the selected knowledge base"
 msgstr "Imported source result did not match the selected knowledge base"
-
-#: packages/ui/src/review.tsx
-msgid "Importing an opportunity override does not change the global policy."
-msgstr "Importing an opportunity override does not change the global policy."
 
 #: packages/ui/src/writing-progress-model.ts
 msgid "Improve the draft"
@@ -5859,7 +5800,6 @@ msgstr "Job description file"
 msgid "Job page"
 msgstr "Job page"
 
-#: packages/ui/src/application-steps.tsx
 #: packages/ui/src/new-application-form.tsx
 msgid "Job page address"
 msgstr "Job page address"
@@ -5950,10 +5890,6 @@ msgstr "Keep sharing"
 #: packages/ui/src/career-interview-live.tsx
 msgid "Keep talking to go on, or press Done speaking."
 msgstr "Keep talking to go on, or press Done speaking."
-
-#: packages/ui/src/application-steps.tsx
-msgid "Keep the current job description"
-msgstr "Keep the current job description"
 
 #: packages/ui/src/finding-decision-help.ts
 msgid "keep the draft as is, with a reason; the next revision leaves it alone"
@@ -6599,7 +6535,6 @@ msgstr "Model discovery uses the default local server, not this workspace addres
 msgid "model id"
 msgstr "model id"
 
-#: packages/ui/src/app.tsx
 #: packages/ui/src/application-model-pair.tsx
 msgid "Model pair for this application"
 msgstr "Model pair for this application"
@@ -6816,7 +6751,6 @@ msgid "Needs action"
 msgstr "Needs action"
 
 #: packages/ui/src/home-model.ts
-#: packages/ui/src/review.tsx
 msgid "Needs attention"
 msgstr "Needs attention"
 
@@ -8132,10 +8066,6 @@ msgstr "Operator sections"
 msgid "Operator, {newNotes} new feedback notes"
 msgstr "Operator, {newNotes} new feedback notes"
 
-#: packages/ui/src/review.tsx
-msgid "Optional"
-msgstr "Optional"
-
 #: apps/web/src/application-material.tsx
 msgid "Optional · cover letter or interview guide"
 msgstr "Optional · cover letter or interview guide"
@@ -8151,10 +8081,6 @@ msgstr "Options for this CV"
 #: packages/ui/src/profile-fact-suggestions.tsx
 msgid "Or decide them one by one below."
 msgstr "Or decide them one by one below."
-
-#: packages/ui/src/application-steps.tsx
-msgid "Or provide a public URL"
-msgstr "Or provide a public URL"
 
 #: packages/ui/src/career-interview-panel.tsx
 msgid "Or something else you would like to talk about"
@@ -8508,15 +8434,10 @@ msgid "policy active"
 msgstr "policy active"
 
 #: packages/ui/src/review.tsx
-msgid "Policy content stays local to this workspace and is kept separate from career evidence. Runs record only its version and checksum in ordinary review status."
-msgstr "Policy content stays local to this workspace and is kept separate from career evidence. Runs record only its version and checksum in ordinary review status."
-
-#: packages/ui/src/review.tsx
 msgid "Policy fingerprint"
 msgstr "Policy fingerprint"
 
 #: packages/ui/src/run-details.tsx
-#: packages/ui/src/start-advanced-options.tsx
 msgid "policy override"
 msgstr "policy override"
 
@@ -9036,13 +8957,8 @@ msgstr "Reads every file again. Slower, and uses more model calls."
 #: packages/ui/src/career-evidence.ts
 #: packages/ui/src/home-model.ts
 #: packages/ui/src/profile-status.ts
-#: packages/ui/src/review.tsx
 msgid "Ready"
 msgstr "Ready"
-
-#: packages/ui/src/review.tsx
-msgid "Ready for review"
-msgstr "Ready for review"
 
 #: packages/ui/src/next-step-card.tsx
 msgid "Ready for your next job"
@@ -9475,14 +9391,6 @@ msgid "Replace and extract again"
 msgstr "Replace and extract again"
 
 #: packages/ui/src/application-steps.tsx
-msgid "Replace job description"
-msgstr "Replace job description"
-
-#: packages/ui/src/review.tsx
-msgid "Replace policy"
-msgstr "Replace policy"
-
-#: packages/ui/src/application-steps.tsx
 #: packages/ui/src/new-application-form.tsx
 msgid "Replace the job description"
 msgstr "Replace the job description"
@@ -9533,13 +9441,8 @@ msgstr "Request revision (Alt+R)"
 
 #: packages/ui/src/application-setup-summary.tsx
 #: packages/ui/src/career-evidence-card.tsx
-#: packages/ui/src/review.tsx
 msgid "Required"
 msgstr "Required"
-
-#: packages/ui/src/review.tsx
-msgid "Required input missing"
-msgstr "Required input missing"
 
 #. placeholder {0}: state.setup.requiredSections.join(", ")
 #: packages/ui/src/review.tsx
@@ -9857,14 +9760,6 @@ msgstr "Reusable career evidence, kept separate from application material. Choos
 msgid "Review"
 msgstr "Review"
 
-#: packages/ui/src/review.tsx
-msgid "Review an opportunity before importing an override."
-msgstr "Review an opportunity before importing an override."
-
-#: packages/ui/src/application-steps.tsx
-msgid "Review and fetch job URL"
-msgstr "Review and fetch job URL"
-
 #: packages/ui/src/profile.tsx
 msgid "Review blockers"
 msgstr "Review blockers"
@@ -9941,10 +9836,6 @@ msgstr "Review suggested updates"
 #: apps/web/src/run-model.ts
 msgid "Review the job requirements first."
 msgstr "Review the job requirements first."
-
-#: packages/ui/src/start-advanced-options.tsx
-msgid "Review the requirements before importing an override."
-msgstr "Review the requirements before importing an override."
 
 #: apps/web/src/http-bridge.ts
 msgid "Review this application's requirements first."
@@ -10593,10 +10484,6 @@ msgstr "Selected"
 #: apps/web/src/review-share.tsx
 msgid "Selected accounts"
 msgstr "Selected accounts"
-
-#: packages/ui/src/review.tsx
-msgid "Selected override"
-msgstr "Selected override"
 
 #: packages/ui/src/run-cv-selection-view.tsx
 msgid "Selecting accomplishments failed. The run went on without a selection."
@@ -11558,14 +11445,6 @@ msgstr "Talking live sends your voice to {listener} to turn it into words and to
 msgid "Talking now"
 msgstr "Talking now"
 
-#: packages/ui/src/review.tsx
-msgid "Target job description"
-msgstr "Target job description"
-
-#: packages/ui/src/application-steps.tsx
-msgid "Target job description URL"
-msgstr "Target job description URL"
-
 #: apps/web/src/credits.tsx
 msgid "Tax included. You pay on Stripe's page, in test mode: no real money moves."
 msgstr "Tax included. You pay on Stripe's page, in test mode: no real money moves."
@@ -11857,10 +11736,6 @@ msgstr "The configured authentication route does not support one or both selecte
 #: packages/ui/src/model-profile-budget.tsx
 msgid "The configured authentication route is not known. Public rates remain reference information only."
 msgstr "The configured authentication route is not known. Public rates remain reference information only."
-
-#: packages/ui/src/review.tsx
-msgid "The configured policy cannot be read; replace it before starting"
-msgstr "The configured policy cannot be read; replace it before starting"
 
 #: packages/ui/src/profile-status.ts
 msgid "the configured provider"
@@ -12756,10 +12631,6 @@ msgstr "The trace could not be read. Try again."
 #: packages/ui/src/app.tsx
 msgid "The updated models require a new provider-transmission acknowledgement. Reload the workspace and try again."
 msgstr "The updated models require a new provider-transmission acknowledgement. Reload the workspace and try again."
-
-#: packages/ui/src/app.tsx
-msgid "The URL could not be imported."
-msgstr "The URL could not be imported."
 
 #: apps/web/src/operator-funnel.tsx
 msgid "The usage funnel could not be read. Try Refresh."
@@ -14515,7 +14386,6 @@ msgid "Writing kit"
 msgstr "Writing kit"
 
 #: packages/ui/src/app.tsx
-#: packages/ui/src/review.tsx
 #: packages/ui/src/run-comparison-facts.ts
 #: packages/ui/src/run-details.tsx
 #: packages/ui/src/start-confirmation.tsx
@@ -14525,10 +14395,6 @@ msgstr "Writing policy"
 #: packages/ui/src/application-setup-summary.tsx
 msgid "Writing policy needs attention: it cannot be read."
 msgstr "Writing policy needs attention: it cannot be read."
-
-#: packages/ui/src/start-advanced-options.tsx
-msgid "Writing policy override for this job"
-msgstr "Writing policy override for this job"
 
 #: packages/ui/src/writing-policy-history.tsx
 msgid "Writing policy versions"

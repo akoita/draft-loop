@@ -7,7 +7,6 @@ import {
 } from "@draft-loop/client-core/api-client";
 import { applicationSummary } from "@draft-loop/client-core/application-summary";
 import { deriveModelLineage } from "@draft-loop/domain";
-import type { ApplicationSummaryView } from "@draft-loop/ui/application-contract";
 import { maximumApplicationJobTextLength } from "@draft-loop/ui/application-job-contract";
 import { newestApplicationRunId } from "@draft-loop/ui/application-run-order";
 import type {

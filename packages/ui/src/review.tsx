@@ -13,11 +13,7 @@ import {
 } from "react";
 import type { LedgerEntryView } from "./accomplishment-ledger-contract.js";
 import type { ApplicationJobResult } from "./application-job-contract.js";
-import {
-  ApplicationJobStep,
-  ApplicationStepsView,
-  JobDescriptionInputs,
-} from "./application-steps.js";
+import { ApplicationJobStep, ApplicationStepsView } from "./application-steps.js";
 import { applicationStepStates, jobStepOffersExtraction } from "./application-steps-model.js";
 import { approvalAttemptNeedsGate, useApprovalGateFocus } from "./approval-gate-focus.js";
 import { approvalReadinessForArtifact, approvalReadinessGuidance } from "./approval-readiness.js";
@@ -93,7 +89,7 @@ import {
   useExportPreview,
   useHasApplicationPanel,
 } from "./host-panels.js";
-import { JobCopyActions, JobDescriptionPanel } from "./job-description-panel.js";
+import { JobDescriptionPanel } from "./job-description-panel.js";
 import {
   briefOperationsOf,
   JobRequirementsExtraction,
@@ -205,7 +201,6 @@ import { comparingRunsBlocker, type RunComparisonState } from "./run-comparison-
 import { runCostLabel } from "./run-cost.js";
 import {
   nextStepOpensRunDetails,
-  policyChecksumLabel,
   RunDetailsButton,
   RunDetailsDrawer,
   RunTrustWarning,
@@ -287,10 +282,6 @@ interface ReviewWorkspaceProps {
   readonly onMarkKnownGaps?: (findingIds: readonly string[]) => void;
   readonly pendingBulkFindingCount?: number | null;
   readonly pendingReviewAction?: PendingReviewAction | null;
-  readonly onSelectFiles?: (
-    target: "evidence" | "job-description" | "writing-policy" | "writing-policy-override",
-  ) => void;
-  readonly onAddUrl?: (target: "evidence" | "job-description", url: string) => void;
   /** Lets the Target job description card extract requirements into a draft opportunity brief. */
   readonly jobRequirements?: JobRequirementsExtractionBinding;
   /** Reads the application's job description back for the Job tab; without it there is no tab. */
@@ -298,8 +289,8 @@ interface ReviewWorkspaceProps {
   /** Saves a copy of a job page that has none: read once more, or the pasted text (#2593). */
   readonly onSaveJobCopy?: (text?: string) => Promise<ApplicationJobResult>;
   /**
-   * Replaces the application's job: new text, an approved job page or a file. With it, Replace
-   * the job description opens a dialog filled with the current one instead of the inline inputs.
+   * Replaces the application's job: new text, an approved job page or a file, in a dialog filled
+   * with the current one.
    */
   readonly onReplaceJob?: (job: NewApplicationJob) => Promise<void>;
   /** Reads a run's trace for the Steps section of Run details; without it there is none. */
@@ -327,10 +318,6 @@ interface ReviewWorkspaceProps {
   readonly workspaceTitle?: ReactNode;
   /** Optional workspace navigation shown in the workspace header. */
   readonly workspaceNavigationAction?: ReactNode;
-  /** Profile controls rendered in the collecting/setup workspace. */
-  readonly profilePanel?: ReactNode;
-  /** The "Edit policy" action for the Writing policy setup card. */
-  readonly writingPolicyAction?: ReactNode;
   /** Opens Home, where workspace-level setup (provider authentication) lives. */
   readonly onOpenHome?: () => void;
   /** Opens the Settings page, where provider sign-in is. */
@@ -344,9 +331,8 @@ interface ReviewWorkspaceProps {
   /** The run pair's provider sign-in as the host's status reads report it, for the checklist. */
   readonly providerSignInReadiness?: ProviderSignInReadiness;
   /**
-   * Compact cards for the inputs that have their own screens (career evidence, career profile,
-   * workspace settings). When set, the setup screen shows them in place of the full panels and
-   * keeps only what starting a review needs.
+   * Compact cards for the inputs that have their own screens: career evidence, career profile
+   * and workspace settings.
    */
   readonly setupSummary?: ReactNode;
   /**
@@ -991,8 +977,6 @@ export function ReviewWorkspace({
   onMarkKnownGaps,
   pendingBulkFindingCount = null,
   pendingReviewAction = null,
-  onSelectFiles,
-  onAddUrl,
   jobRequirements,
   onReadJob,
   onSaveJobCopy,
@@ -1010,8 +994,6 @@ export function ReviewWorkspace({
   workspaceNavigationAction,
   applicationNaming,
   workspaceTitle,
-  profilePanel,
-  writingPolicyAction,
   onOpenHome,
   onOpenSettings = onOpenHome,
   onOpenProfile,
@@ -1268,7 +1250,6 @@ export function ReviewWorkspace({
                           other: "# unresolved warnings",
                         })
                       : t`No unresolved findings`;
-  const [jobUrl, setJobUrl] = useState("");
   const [chosenExportFormat, setExportFormat] = useState<ExportFormat | null>(null);
   // The simple path downloads the PDF an application asks for.
   const exportFormat =
@@ -1911,13 +1892,6 @@ export function ReviewWorkspace({
   const sidePanelId = `${useId()}-side-panel`;
   const openRunDetails = useCallback(() => setRunDetailsOpen(true), []);
   const closeRunDetails = useCallback(() => setRunDetailsOpen(false), []);
-
-  const submitUrl = (target: "job-description"): void => {
-    const value = jobUrl.trim();
-    if (value === "" || onAddUrl === undefined) return;
-    onAddUrl(target, value);
-    setJobUrl("");
-  };
 
   // The margin and the queue are two views of one set of objects, so every route into a
   // finding runs through the same three calls and lands the reviewer in the same place.
@@ -2979,36 +2953,9 @@ export function ReviewWorkspace({
         .getElementById(jobRequirementsExtractionId)
         ?.scrollIntoView?.({ block: "center", behavior: "smooth" });
     };
-    const compact = setupSummary !== undefined;
     // The simple path shows the three steps with one button, and every option as a closed line
     // under them (#4038).
-    const plainSetup = compact && calm;
-    // A job page the service could not read is replaced by the person's paste, kept as the
-    // page's copy; extraction then reads that copy instead of the page.
-    const jobPastedCopy =
-      jobSource === "approved-page" && onSaveJobCopy !== undefined ? (
-        <JobCopyActions
-          initialPasting
-          save={async (text) => {
-            await onSaveJobCopy(text);
-            extractRequirements();
-          }}
-        />
-      ) : null;
-    const jobDescriptionInputs = (
-      <>
-        {jobPastedCopy}
-        <JobDescriptionInputs
-          ready={jobStepOffersExtraction(jobSource, state.setup.jobDescriptionReady)}
-          url={jobUrl}
-          onUrlChange={setJobUrl}
-          {...(onSelectFiles === undefined
-            ? {}
-            : { onChooseFile: () => onSelectFiles("job-description") })}
-          {...(onAddUrl === undefined ? {} : { onFetchUrl: () => submitUrl("job-description") })}
-        />
-      </>
-    );
+    const plainSetup = calm;
     const requirementsControls = (
       <>
         {latestBrief != null && requirementsBinding !== undefined ? (
@@ -3150,7 +3097,6 @@ export function ReviewWorkspace({
         ) : null}
       </>
     );
-    const pendingOverride = state.setup.pendingWritingPolicyOverride;
     const jobReady = state.setup.jobDescriptionReady;
     const optionsLocked = readOnly || pendingStart !== null || pendingReviewAction !== null;
     const languageOption = documentLanguageChoice?.(optionsLocked);
@@ -3161,21 +3107,7 @@ export function ReviewWorkspace({
         {plainSetup ? null : languageOption}
         {renderProviderTransmissionPreflight(true)}
         {requirementsSource}
-        <StartAdvancedOptions
-          rawJobDescription={rawJobDescriptionOption}
-          policyOverride={{
-            reviewed: state.setup.reviewedOpportunity != null,
-            pending:
-              pendingOverride == null
-                ? null
-                : {
-                    version: pendingOverride.version,
-                    checksumLabel: policyChecksumLabel(pendingOverride.checksum),
-                  },
-            disabled: onSelectFiles === undefined,
-            onImport: () => onSelectFiles?.("writing-policy-override"),
-          }}
-        />
+        <StartAdvancedOptions rawJobDescription={rawJobDescriptionOption} />
       </>
     );
     return (
@@ -3205,167 +3137,57 @@ export function ReviewWorkspace({
               className={`panel onboarding-panel${plainSetup ? " onboarding-plain" : ""}`}
               aria-labelledby="onboarding-title"
             >
-              {compact ? (
-                <>
-                  {plainSetup ? (
-                    <h2 id="onboarding-title" className="sr-only">{t`Get ready to write`}</h2>
-                  ) : (
-                    <>
-                      <p className="eyebrow">{t`Before the review`}</p>
-                      <h2 id="onboarding-title">{t`Start the review`}</h2>
-                      <p className="onboarding-copy">{t`Finish the three steps in order.`}</p>
-                    </>
-                  )}
-                  <ApplicationStepsView
-                    steps={applicationStepStates(startConditions)}
-                    {...(applicationName === undefined ? {} : { applicationName })}
-                    content={{
-                      job: (
-                        <>
-                          <ApplicationJobStep
-                            id={startJobCardId}
-                            ready={jobReady}
-                            source={jobSource}
-                            {...(openJobReplacementDialog === undefined || readOnly
-                              ? {}
-                              : { onReplace: openJobReplacementDialog })}
-                          >
-                            {jobDescriptionInputs}
-                            {requirementsControls}
-                          </ApplicationJobStep>
-                          {replacementDraft === null || onReplaceJob === undefined ? null : (
-                            <ReplaceJobDialog
-                              initialDraft={replacementDraft}
-                              replaceJob={onReplaceJob}
-                              onReplaced={extractReplacedJob}
-                              onClose={() => setReplacementDraft(null)}
-                            />
-                          )}
-                        </>
-                      ),
-                      profile: setupSummary,
-                      review: plainSetup ? (
-                        startControls
-                      ) : (
-                        <>
-                          {setupOptions}
-                          {startControls}
-                        </>
-                      ),
-                    }}
-                  />
-                  {plainSetup ? (
-                    <section className="setup-options" aria-label={t`Options for this CV`}>
-                      {setupOptions}
-                    </section>
-                  ) : null}
-                </>
+              {plainSetup ? (
+                <h2 id="onboarding-title" className="sr-only">{t`Get ready to write`}</h2>
               ) : (
                 <>
-                  <p className="eyebrow">{t`Before the first run`}</p>
-                  <h2 id="onboarding-title">{t`Bring your career evidence into the loop`}</h2>
-                  <p className="onboarding-copy">{t`Add the career evidence Redakloop is allowed to use. Your files stay in this workspace. Redakloop will not invent missing experience or start an agent run until the target job and career evidence are present.`}</p>
-                  <div className="setup-grid">
-                    <article
-                      id={startJobCardId}
-                      className={`setup-card${jobReady ? " setup-card-ready" : ""}`}
-                    >
-                      <div className="setup-card-head">
-                        <span className={`setup-state${jobReady ? " setup-state-ready" : ""}`}>
-                          {jobReady ? t`Ready` : t`Required`}
-                        </span>
-                      </div>
-                      <strong>{t`Target job description`}</strong>
-                      <span>{jobReady ? t`Ready for review` : t`Required input missing`}</span>
-                      {jobDescriptionInputs}
-                      {requirementsControls}
-                    </article>
-                    <article
-                      className={`setup-card${state.setup.writingPolicyStatus === "active" ? " setup-card-ready" : ""}`}
-                    >
-                      <div className="setup-card-head">
-                        <span
-                          className={`setup-state${state.setup.writingPolicyStatus === "active" ? " setup-state-ready" : ""}`}
-                        >
-                          {state.setup.writingPolicyStatus === "active"
-                            ? t`Active`
-                            : state.setup.writingPolicyStatus === "unavailable"
-                              ? t`Needs attention`
-                              : t`Optional`}
-                        </span>
-                      </div>
-                      <strong>{t`Writing policy`}</strong>
-                      <span>
-                        {state.setup.writingPolicyStatus === "unavailable"
-                          ? t`The configured policy cannot be read; replace it before starting`
-                          : state.setup.writingPolicy === null
-                            ? t`Add explicit rules for both author and critic`
-                            : t`Applied as ${state.setup.writingPolicy.version}`}
-                      </span>
-                      <span className="setup-note">{t`Policy content stays local to this workspace and is kept separate from career evidence. Runs record only its version and checksum in ordinary review status.`}</span>
-                      {state.setup.writingPolicy === null ? null : (
-                        <span className="setup-retrieval-status" role="status">
-                          {t`Current checksum`}{" "}
-                          {policyChecksumLabel(state.setup.writingPolicy.checksum)}
-                        </span>
-                      )}
-                      {(state.setup.writingPolicyHistory?.length ?? 0) > 0 ? (
-                        <span className="setup-retrieval-status" role="status">
-                          {t`History:`}{" "}
-                          {state.setup.writingPolicyHistory
-                            ?.map(
-                              (policy) =>
-                                `${policy.version} (${policyChecksumLabel(policy.checksum)})`,
-                            )
-                            .join(" · ")}
-                        </span>
-                      ) : null}
-                      <button
-                        className="button button-quiet"
-                        type="button"
-                        disabled={onSelectFiles === undefined}
-                        onClick={() => onSelectFiles?.("writing-policy")}
-                      >
-                        {state.setup.writingPolicyStatus === "none"
-                          ? t`Choose policy file`
-                          : t`Replace policy`}
-                      </button>
-                      {writingPolicyAction}
-                      <button
-                        className="button button-outline"
-                        type="button"
-                        disabled={
-                          onSelectFiles === undefined || state.setup.reviewedOpportunity == null
-                        }
-                        title={
-                          state.setup.reviewedOpportunity == null
-                            ? t`Review an opportunity before importing an override.`
-                            : t`Import a policy version for this reviewed opportunity without changing the global policy.`
-                        }
-                        onClick={() => onSelectFiles?.("writing-policy-override")}
-                      >{t`Import opportunity override`}</button>
-                      {state.setup.reviewedOpportunity == null ? (
-                        <span className="setup-retrieval-status">{t`Review an opportunity before importing an override.`}</span>
-                      ) : null}
-                      {state.setup.pendingWritingPolicyOverride == null ? null : (
-                        <span className="setup-retrieval-status" role="status">
-                          {t`Selected override`} {state.setup.pendingWritingPolicyOverride.version}{" "}
-                          ({policyChecksumLabel(state.setup.pendingWritingPolicyOverride.checksum)}
-                          {t`) bound to brief`}{" "}
-                          {state.setup.pendingWritingPolicyOverride.opportunityBrief.briefId} {t`v`}
-                          {state.setup.pendingWritingPolicyOverride.opportunityBrief.version}.
-                        </span>
-                      )}
-                      <span className="setup-note">{t`Importing an opportunity override does not change the global policy.`}</span>
-                    </article>
-                  </div>
-                  {renderProviderTransmissionPreflight()}
-                  {profilePanel}
-                  {requirementsSource}
-                  <StartAdvancedOptions rawJobDescription={rawJobDescriptionOption} />
-                  {startControls}
+                  <p className="eyebrow">{t`Before the review`}</p>
+                  <h2 id="onboarding-title">{t`Start the review`}</h2>
+                  <p className="onboarding-copy">{t`Finish the three steps in order.`}</p>
                 </>
               )}
+              <ApplicationStepsView
+                steps={applicationStepStates(startConditions)}
+                {...(applicationName === undefined ? {} : { applicationName })}
+                content={{
+                  job: (
+                    <>
+                      <ApplicationJobStep
+                        id={startJobCardId}
+                        ready={jobReady}
+                        source={jobSource}
+                        {...(openJobReplacementDialog === undefined || readOnly
+                          ? {}
+                          : { onReplace: openJobReplacementDialog })}
+                      >
+                        {requirementsControls}
+                      </ApplicationJobStep>
+                      {replacementDraft === null || onReplaceJob === undefined ? null : (
+                        <ReplaceJobDialog
+                          initialDraft={replacementDraft}
+                          replaceJob={onReplaceJob}
+                          onReplaced={extractReplacedJob}
+                          onClose={() => setReplacementDraft(null)}
+                        />
+                      )}
+                    </>
+                  ),
+                  profile: setupSummary,
+                  review: plainSetup ? (
+                    startControls
+                  ) : (
+                    <>
+                      {setupOptions}
+                      {startControls}
+                    </>
+                  ),
+                }}
+              />
+              {plainSetup ? (
+                <section className="setup-options" aria-label={t`Options for this CV`}>
+                  {setupOptions}
+                </section>
+              ) : null}
             </section>
             {afterReview}
           </div>
@@ -3705,7 +3527,7 @@ export function ReviewWorkspace({
             onBackToLatest={onOpenRun === undefined ? undefined : () => onOpenRun(null)}
           />
 
-          {state.state === "stopped" && !readOnly ? (setupSummary ?? profilePanel) : null}
+          {state.state === "stopped" && !readOnly ? setupSummary : null}
 
           {errorMessage && !approvalExportErrorVisible ? (
             <div className="error-banner" role="alert">

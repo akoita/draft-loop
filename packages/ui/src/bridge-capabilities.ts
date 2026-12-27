@@ -72,7 +72,6 @@ export const bridgeCapabilities = [
   "cover-letter-kit.prepare-draft",
   "review.load",
   "review.dispatch",
-  "source.add-url",
   "models.list",
   "models.preview-independence",
   "models.profile-support",

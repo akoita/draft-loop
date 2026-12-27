@@ -224,9 +224,6 @@ describe("ReviewWorkspace with setup summary", () => {
       <ReviewWorkspace
         state={collectingState()}
         onAction={() => undefined}
-        onSelectFiles={() => undefined}
-        onAddUrl={() => undefined}
-        profilePanel={<div>FULL PROFILE PANEL</div>}
         setupSummary={<div>SETUP SUMMARY</div>}
       />,
     );
@@ -234,17 +231,12 @@ describe("ReviewWorkspace with setup summary", () => {
     expect(html).toContain("Start the review");
     expect(html).toContain("Job &amp; requirements");
     expect(html).toContain("SETUP SUMMARY");
-    expect(html).not.toContain("FULL PROFILE PANEL");
     // Workspace-level writing policy controls live in Settings.
     expect(html).not.toContain("Replace policy");
     expect(html).not.toContain("Provider sign-in is under Settings");
-    // The job can still be replaced, behind a disclosure.
-    expect(html).toContain("<summary>Replace the job description</summary>");
     // The data-sent detail is folded; the acknowledgement needed to start stays visible.
     expect(html).toContain("<summary>See exactly what is sent</summary>");
     expect(html).toContain("Acknowledge provider transmission");
-    expect(html).toContain("<summary>Advanced options</summary>");
-    expect(html).toContain("Writing policy override for this job");
     expect(html).toContain("Start review · review the data sent first");
   });
 
@@ -262,8 +254,6 @@ describe("ReviewWorkspace with setup summary", () => {
             },
           }}
           onAction={() => undefined}
-          onSelectFiles={() => undefined}
-          onAddUrl={() => undefined}
           setupSummary={<div>SETUP SUMMARY</div>}
         />,
       );
@@ -271,25 +261,9 @@ describe("ReviewWorkspace with setup summary", () => {
     for (const title of ["The job", "Your profile", "Write my CV", "What is sent"]) {
       expect(html).toContain(title);
     }
-    expect(html).toContain("<summary>Advanced options</summary>");
     expect(html).not.toContain("Job &amp; requirements");
     // Every option sits in a closed fold.
     expect(html).toContain('<details class="setup-option">');
     expect(html).not.toMatch(/<details[^>]*class="setup-option"[^>]* open/u);
-  });
-
-  it("keeps the full setup when no summary is given", () => {
-    const html = renderToStaticMarkup(
-      <ReviewWorkspace
-        state={collectingState()}
-        onAction={() => undefined}
-        profilePanel={<div>FULL PROFILE PANEL</div>}
-      />,
-    );
-
-    expect(html).toContain("Bring your career evidence into the loop");
-    expect(html).toContain("FULL PROFILE PANEL");
-    expect(html).toContain("Replace policy");
-    expect(html).not.toContain("See exactly what is sent");
   });
 });

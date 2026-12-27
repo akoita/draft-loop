@@ -385,16 +385,6 @@ export const supportedFileExtensions = [
 
 export type SupportedFileExtension = (typeof supportedFileExtensions)[number];
 
-export const supportedMediaTypes = [
-  "application/pdf",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  "text/html",
-  "text/markdown",
-  "text/plain",
-] as const;
-
-export type SupportedMediaType = (typeof supportedMediaTypes)[number];
-
 export const exportFormats = ["docx", "markdown", "pdf"] as const;
 export type ExportFormat = (typeof exportFormats)[number];
 
@@ -726,21 +716,6 @@ const reviewDispatchKeys = inputKeys<ReviewDispatchInput>()([
 
 /** The most Markdown one save writes, in UTF-8 bytes. */
 export const maximumMarkdownFileSaveBytes = 2_000_000;
-
-export interface SourceAddUrlInput {
-  readonly workspaceId: string;
-  readonly url: string;
-  readonly target: "evidence" | "job-description";
-  /** The renderer can only request a fetch after the user confirms it. */
-  readonly approved: boolean;
-}
-
-const sourceAddUrlKeys = inputKeys<SourceAddUrlInput>()([
-  "workspaceId",
-  "url",
-  "target",
-  "approved",
-]);
 
 export interface ModelsListInput {
   readonly provider: ModelDiscoveryProvider;
@@ -1160,24 +1135,6 @@ export interface MarkdownFileSaveResult {
   readonly saved: boolean;
   readonly fileName: string | null;
 }
-
-export interface SourceAddUrlResult {
-  readonly sourcePath: string;
-  readonly originalUrl: string;
-  readonly finalUrl: string;
-  readonly kind: string;
-  readonly extractionStatus: "extracted" | "generic-fallback";
-  readonly mediaType: SupportedMediaType;
-}
-
-const sourceAddUrlResultKeys = resultKeys<SourceAddUrlResult>()([
-  "sourcePath",
-  "originalUrl",
-  "finalUrl",
-  "kind",
-  "extractionStatus",
-  "mediaType",
-]);
 
 /**
  * Renderer-facing opportunity intake descriptors.
@@ -2114,7 +2071,6 @@ export interface BridgeCommandInputMap {
   "run.stop": RunLifecycleInput;
   "review.load": ReviewLoadInput;
   "review.dispatch": ReviewDispatchInput;
-  "source.add-url": SourceAddUrlInput;
   "models.list": ModelsListInput;
   "models.preview-independence": ModelsPreviewIndependenceInput;
   "models.profile-support": ModelProfileSupportInput;
@@ -2193,7 +2149,6 @@ export interface BridgeCommandOutputMap {
   "run.stop": RunStatus;
   "review.load": ReviewStateResult;
   "review.dispatch": ReviewStateResult;
-  "source.add-url": SourceAddUrlResult;
   "models.list": ModelsListResult;
   "models.preview-independence": ModelsPreviewIndependenceResult;
   "models.profile-support": ModelProfileSupportResult;
@@ -2366,33 +2321,6 @@ function modelId(value: unknown): string {
   // cannot be mistaken for a traversal keeps that true if it is ever placed
   // somewhere that resolves one.
   if (result.includes("..") || result.includes("//") || result.endsWith("/")) {
-    return invalidInput();
-  }
-  return result;
-}
-
-function workspaceName(value: unknown): string {
-  const result = stringValue(value, 120);
-  if (
-    result.trim() !== result ||
-    result === "." ||
-    result === ".." ||
-    result.includes("/") ||
-    result.includes("\\")
-  ) {
-    return invalidInput();
-  }
-  return result;
-}
-
-function relativePath(value: unknown): string {
-  const result = stringValue(value, 512);
-  if (
-    result.startsWith("/") ||
-    result.includes("\\") ||
-    /^[A-Za-z]:/u.test(result) ||
-    result.split("/").some((part) => part === "" || part === "." || part === "..")
-  ) {
     return invalidInput();
   }
   return result;
@@ -3081,18 +3009,6 @@ function normalizeApplicationList(value: unknown): ApplicationListResult {
 
 function normalizeApplicationRecord(value: unknown): ApplicationRecordResult {
   return normalizeApplicationRecordResult(value) ?? invalidInput();
-}
-
-function validateSourceAddUrlInput(value: unknown): SourceAddUrlInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, sourceAddUrlKeys)) return invalidInput();
-  if (input.approved !== true) return invalidInput();
-  return {
-    workspaceId: identifier(input.workspaceId),
-    url: urlValue(input.url),
-    target: enumValue(input.target, ["evidence", "job-description"] as const),
-    approved: true,
-  };
 }
 
 const maximumOpportunitySourceCount = 128;
@@ -4124,8 +4040,6 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
       return { type: "review.load", input: validateReviewLoadInput(command.input) };
     case "review.dispatch":
       return { type: "review.dispatch", input: validateReviewDispatchInput(command.input) };
-    case "source.add-url":
-      return { type: "source.add-url", input: validateSourceAddUrlInput(command.input) };
     case "models.list":
       return { type: "models.list", input: validateModelsListInput(command.input) };
     case "models.preview-independence":
@@ -4867,21 +4781,6 @@ function normalizeReviewState(value: unknown): ReviewStateResult {
   } as unknown as ReviewScreenState;
 }
 
-function normalizeSourceAddUrlResult(value: unknown): SourceAddUrlResult {
-  const result = requireRecord(value);
-  if (!hasOnlyKeys(result, sourceAddUrlResultKeys)) {
-    return invalidInput();
-  }
-  return {
-    sourcePath: relativePath(result.sourcePath),
-    originalUrl: urlValue(result.originalUrl),
-    finalUrl: urlValue(result.finalUrl),
-    kind: stringValue(result.kind, 64),
-    extractionStatus: enumValue(result.extractionStatus, ["extracted", "generic-fallback"]),
-    mediaType: enumValue(result.mediaType, supportedMediaTypes),
-  };
-}
-
 function normalizeOpportunitySourcedTextResult(value: unknown): OpportunitySourcedTextResult {
   const result = requireRecord(value);
   if (!hasOnlyKeys(result, opportunitySourcedTextResultKeys)) return invalidInput();
@@ -5571,8 +5470,6 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
     case "review.load":
     case "review.dispatch":
       return normalizeReviewState(value);
-    case "source.add-url":
-      return normalizeSourceAddUrlResult(value);
     case "models.list":
       return normalizeModelsListResult(value);
     case "models.preview-independence":

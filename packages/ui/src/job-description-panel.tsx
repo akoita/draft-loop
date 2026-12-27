@@ -10,7 +10,6 @@ import { t } from "@lingui/core/macro";
 import { type JSX, useEffect, useRef, useState } from "react";
 import type { ApplicationJobResult } from "./application-job-contract.js";
 import { JobAdInstructionsNotice } from "./job-ad-instructions-notice.js";
-import { useCloseJobReplacement } from "./job-replacement.js";
 import { formatDate } from "./locale-format.js";
 import type { ReviewWorkPanelProps } from "./review-work-tabs.js";
 
@@ -52,8 +51,6 @@ export function JobCopyActions({
   readonly initialPasting?: boolean;
 }): JSX.Element {
   const [pasting, setPasting] = useState(initialPasting);
-  // In the job step's replacement inputs, Cancel closes them and keeps the current description.
-  const closeReplacement = useCloseJobReplacement();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -98,14 +95,7 @@ export function JobCopyActions({
               className="button button-outline"
               type="button"
               disabled={busy}
-              onClick={() => {
-                if (closeReplacement === null) {
-                  setPasting(false);
-                } else {
-                  setText("");
-                  closeReplacement();
-                }
-              }}
+              onClick={() => setPasting(false)}
             >{t`Cancel`}</button>
           </div>
         </>
