@@ -437,4 +437,42 @@ describe("the notes on the whole CV", () => {
     expect(notes).toContain("The CV has no Education section, and one is required.");
     expect(notes).toContain("L1: 5 bullets in a row; keep the 4 strongest or merge.");
   });
+
+  it("names a job heading with nothing under it, and no heading that opens something", async () => {
+    const { output } = await agent([edits([line("a", "Migration.", ["E1"])])]).author.execute(
+      request(),
+    );
+    const texts = [
+      "Northwind | Engineer | Jun 2022 to Jun 2024, Lyon",
+      "Moved the billing service.",
+      "Independent | Study and prototypes | Jun 2020 to May 2022, Lyon",
+      "Own products | Jan 2018 to May 2020",
+      "Parcel map | example.com/map | from March 2018",
+      "Depot planner.",
+      "Contoso | Developer | 2014 to 2017",
+    ];
+    const [section] = output.sections;
+    const notes = draftNotes({
+      artifact: {
+        ...output,
+        sections: [
+          {
+            ...section,
+            kind: "experience",
+            blocks: texts.map((text, index) => ({
+              id: `b${index}`,
+              type: "paragraph",
+              text,
+              claimIds: [],
+            })),
+          },
+        ],
+      } as unknown as DraftArtifact,
+      context,
+      nameOf: (id) => id,
+    });
+    expect(
+      notes.filter((note) => note.includes("nothing under it")).map((note) => note.split(":")[0]),
+    ).toEqual(["b2", "b6"]);
+  });
 });

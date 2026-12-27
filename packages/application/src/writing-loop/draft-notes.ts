@@ -1,5 +1,6 @@
 import { hasRequiredArtifactSection } from "@draft-loop/artifacts";
 import type { ContextSnapshot } from "@draft-loop/domain";
+import { splitRoleHeader } from "@draft-loop/rendering";
 import type { DraftArtifact } from "@draft-loop/schemas";
 import { validateDraftArtifact } from "@draft-loop/validation";
 
@@ -11,7 +12,7 @@ import type { CvDraft } from "./line-format.js";
 
 /*
  * What is wrong with the CV as a whole after a turn (#4188): pages, a missing job, missing contact
- * details, too many bullets in a row and the draft checks every review runs. Each becomes a note to
+ * details, a job with no text, too many bullets in a row and the draft checks every review runs. Each becomes a note to
  * the writer. Code changes nothing: what the writer leaves open is found again by the review.
  */
 
@@ -108,6 +109,22 @@ export function draftNotes({ artifact, context, frame, nameOf }: DraftNotesInput
     }),
   );
 
+  // A dated job line followed by another one, or by nothing, prints as a stray line of text.
+  const bare = artifact.sections.flatMap(({ kind, blocks }) =>
+    kind !== "experience"
+      ? []
+      : blocks.flatMap(({ id, type, text }, index) => {
+          const next = blocks[index + 1];
+          const opensAJob = type !== "bullet" && splitRoleHeader(text) !== null;
+          const alone = next === undefined || splitRoleHeader(next.text) !== null;
+          return opensAJob && alone
+            ? [
+                `${at(id)}this job is a heading with nothing under it. Say under it, in one short line, what the passages state about that period.`,
+              ]
+            : [];
+        }),
+  );
+
   const { requirements, outputConstraints, writingPolicy } = context;
   const checks = validateDraftArtifact(artifact, {
     requirements,
@@ -148,5 +165,5 @@ export function draftNotes({ artifact, context, frame, nameOf }: DraftNotesInput
     .filter((section) => !hasRequiredArtifactSection(artifact, section))
     .map((section) => `The CV has no ${section} section, and one is required.`);
 
-  return [...new Set([...length, ...missing, ...details, ...roles, ...runs, ...checks])];
+  return [...new Set([...length, ...missing, ...details, ...roles, ...bare, ...runs, ...checks])];
 }
