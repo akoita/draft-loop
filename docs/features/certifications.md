@@ -39,9 +39,11 @@ flowchart TD
 - **No request is made.** An address in a file is kept, never opened. Badge
   platforms forbid automatic reading of their pages, so the person brings the
   file.
+- **An address under `/api/` is dropped,** because it answers a program with
+  raw data. A badge's certificate number is kept.
 - **Nothing is verified.** The saved source says that the issuer was not asked.
-- **Other files are refused with a reason:** a certificate in PDF belongs with
-  the documents, a ZIP has to be opened first, and a picture holds no badge.
+- **Other files are refused with a reason:** a certificate in PDF holds no badge
+  data (the badge's PNG does), a ZIP has to be opened first, and a picture holds no badge.
 
 ### How certifications enter the profile
 

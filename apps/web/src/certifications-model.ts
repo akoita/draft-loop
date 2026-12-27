@@ -33,7 +33,7 @@ export function certificationsProblem(error: unknown): string {
       case "source_held_back":
         return t`The safety check held this file's text back, so nothing was added.`;
       case "file_pdf":
-        return t`A PDF cannot be read here. Add it to your documents above instead.`;
+        return t`A PDF certificate holds no badge data. Download the badge as an image (PNG) instead, for example from its page on Credly.`;
       case "file_image_without_badge":
         return t`This picture holds no badge data. Download the badge itself from the site that issued it.`;
       case "file_badge_details_elsewhere":

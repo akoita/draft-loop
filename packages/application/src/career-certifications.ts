@@ -71,7 +71,10 @@ export class CareerCertificationsError extends Error {
 const problems: Readonly<
   Record<CertificationFileProblem, readonly [CareerCertificationsErrorCode, string]>
 > = {
-  pdf: ["file_pdf", "Add a certificate in PDF to the documents instead."],
+  pdf: [
+    "file_pdf",
+    "A certificate in PDF holds no badge data. Download the badge as a PNG or JSON instead.",
+  ],
   "image-without-badge": ["file_image_without_badge", "This image holds no badge data."],
   "badge-details-elsewhere": [
     "file_badge_details_elsewhere",
