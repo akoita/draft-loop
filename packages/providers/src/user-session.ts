@@ -11,7 +11,6 @@ import {
   claudeApiErrorCauseDiagnostics,
   claudeOAuthRefreshContentionDiagnosticCode,
 } from "./claude-api-error-cause.js";
-import { captureUnknownClaudeCategories } from "./claude-category-capture.js";
 import { codexSessionModelUnsupportedError } from "./codex-session-model-error.js";
 import {
   assertDataExposureAllowed,
@@ -197,7 +196,6 @@ export const claudeEffortLevels = ["low", "medium", "high", "xhigh", "max"] as c
 export type ClaudeEffortLevel = (typeof claudeEffortLevels)[number];
 
 export interface AnthropicClaudeUserSessionAdapterOptions extends UserSessionAdapterOptions {
-  readonly localClaudeCategoryCaptureParent?: string;
   /**
    * Optional Claude CLI effort level, passed as `--effort <level>`. When
    * absent, the CLI arguments and environment are unchanged.
@@ -569,11 +567,6 @@ const claudeTerminalReasonDiagnosticCodes = new Map([
   ["structured_output_retry_exhausted", "claude_terminal_reason_structured_output_retry_exhausted"],
 ]);
 
-const claudeCategoryCaptureKnownSubtypes = new Set(claudeErrorSubtypeDiagnosticCodes.keys());
-const claudeCategoryCaptureKnownTerminalReasons = new Set(
-  claudeTerminalReasonDiagnosticCodes.keys(),
-);
-
 const claudeStopReasonDiagnosticCodes = new Map([
   ["end_turn", "claude_stop_reason_end_turn"],
   ["max_tokens", "claude_stop_reason_max_tokens"],
@@ -730,42 +723,6 @@ function mapClaudeStructuredError(response: ClaudeJsonResult): ProviderAdapterEr
   );
 }
 
-async function mapClaudeStructuredErrorWithLocalCapture(
-  response: ClaudeJsonResult,
-  captureParent: string | undefined,
-): Promise<ProviderAdapterError> {
-  const error = mapClaudeStructuredError(response);
-  if (captureParent === undefined) return error;
-
-  const outcome = await captureUnknownClaudeCategories({
-    captureParent,
-    subtype: response.subtype,
-    terminalReason: response.terminal_reason,
-    knownSubtypes: claudeCategoryCaptureKnownSubtypes,
-    knownTerminalReasons: claudeCategoryCaptureKnownTerminalReasons,
-  });
-  if (outcome === "not-needed") return error;
-
-  return new ProviderAdapterError(error.provider, error.code, error.message, {
-    retryable: error.retryable,
-    ...(error.status === null ? {} : { status: error.status }),
-    ...(error.requestId === null ? {} : { requestId: error.requestId }),
-    ...(error.retryAfterMs === null ? {} : { retryAfterMs: error.retryAfterMs }),
-    ...(error.usageLimitResetsAt === null ? {} : { usageLimitResetsAt: error.usageLimitResetsAt }),
-    ...(error.failureStage === null ? {} : { failureStage: error.failureStage }),
-    diagnostics: [
-      ...error.diagnostics,
-      {
-        code:
-          outcome === "saved"
-            ? "local_claude_category_capture_saved"
-            : "local_claude_category_capture_failed",
-        path: "local_claude_category_capture",
-      },
-    ],
-  });
-}
-
 function parseClaudeStructuredError(text: string): ClaudeJsonResult | undefined {
   let parsed: unknown;
   try {
@@ -779,14 +736,13 @@ function parseClaudeStructuredError(text: string): ClaudeJsonResult | undefined 
   return response;
 }
 
-async function parseClaudeResult<Output extends JsonValue>(
+function parseClaudeResult<Output extends JsonValue>(
   text: string,
-  captureParent: string | undefined,
-): Promise<{
+): {
   readonly output: Output;
   readonly usage: ModelUsage;
   readonly sessionId: string;
-}> {
+} {
   const response = parseJson<JsonValue>("anthropic", text, "stdout") as ClaudeJsonResult;
   const usage = response.usage as
     | { readonly input_tokens?: unknown; readonly output_tokens?: unknown }
@@ -808,7 +764,7 @@ async function parseClaudeResult<Output extends JsonValue>(
     );
   }
   if (response.is_error === true) {
-    throw await mapClaudeStructuredErrorWithLocalCapture(response, captureParent);
+    throw mapClaudeStructuredError(response);
   }
   if (
     response.type !== "result" ||
@@ -847,7 +803,7 @@ export class AnthropicClaudeUserSessionAdapter<
     Pick<UserSessionAdapterOptions, "command" | "maxOutputBytes" | "runner" | "timeoutMs">
   > &
     Pick<UserSessionAdapterOptions, "configuredModel" | "environment"> &
-    Pick<AnthropicClaudeUserSessionAdapterOptions, "effort" | "localClaudeCategoryCaptureParent">;
+    Pick<AnthropicClaudeUserSessionAdapterOptions, "effort">;
 
   constructor(options: AnthropicClaudeUserSessionAdapterOptions) {
     const effort = resolveClaudeEffort(options.effort);
@@ -955,17 +911,11 @@ export class AnthropicClaudeUserSessionAdapter<
         if (result.exitCode !== 0) {
           const structuredError = parseClaudeStructuredError(result.stdout);
           if (structuredError !== undefined) {
-            throw await mapClaudeStructuredErrorWithLocalCapture(
-              structuredError,
-              this.options.localClaudeCategoryCaptureParent,
-            );
+            throw mapClaudeStructuredError(structuredError);
           }
         }
         resultOrError(this.provider, result);
-        const parsed = await parseClaudeResult<Output>(
-          result.stdout,
-          this.options.localClaudeCategoryCaptureParent,
-        );
+        const parsed = parseClaudeResult<Output>(result.stdout);
         request.onProgress?.({
           stage: "completed",
           elapsedMs: Date.now() - startTime,

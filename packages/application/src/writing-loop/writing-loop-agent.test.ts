@@ -89,7 +89,6 @@ function agent(writer: Answer[], reader: Answer[] = [], cost = 0.1, used = conte
         } as unknown as ModelResponse<JsonObject>;
       },
     }),
-    authorProposalCaptureDirectory: undefined,
   } as unknown as Parameters<typeof createRecordedAuthorAgent>[2];
   const author = createRecordedAuthorAgent(
     used,

@@ -147,7 +147,6 @@ export async function createProviderAdapter(
   },
   userSessionRunners?: ProviderUserSessionRunners,
   userSessionTimeoutMs?: number,
-  localClaudeCategoryCaptureParent?: string,
 ) {
   const provider = providerId(model);
   if (!allowProviderData) {
@@ -238,9 +237,6 @@ export async function createProviderAdapter(
           ? {}
           : { runner: userSessionRunners.anthropic }),
         ...(userSessionTimeoutMs === undefined ? {} : { timeoutMs: userSessionTimeoutMs }),
-        ...(localClaudeCategoryCaptureParent === undefined
-          ? {}
-          : { localClaudeCategoryCaptureParent }),
       });
     }
     if (providerClientFactories?.anthropicRoute !== undefined) {

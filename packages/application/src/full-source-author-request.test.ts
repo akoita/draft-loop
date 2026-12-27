@@ -83,7 +83,6 @@ describe("author request over full-source evidence", () => {
       }),
       authorCompany: "anthropic",
       authorModel: "test-model",
-      authorProposalCaptureDirectory: undefined,
       userError: (message) => new Error(message),
     });
 
