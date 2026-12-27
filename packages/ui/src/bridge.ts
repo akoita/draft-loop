@@ -539,8 +539,6 @@ export interface KnowledgeStoreListInput {
   readonly storeId: string;
 }
 
-const knowledgeStoreListKeys = inputKeys<KnowledgeStoreListInput>()(["storeId"]);
-
 export interface KnowledgeCurrentInput {
   readonly workspaceId: string;
 }
@@ -552,15 +550,6 @@ export interface KnowledgeReadinessInput extends KnowledgeStoreListInput {
 }
 
 const knowledgeReadinessKeys = inputKeys<KnowledgeReadinessInput>()(["storeId", "knowledgeBaseId"]);
-
-export type KnowledgeSourcesInput = KnowledgeReadinessInput;
-const knowledgeSourcesKeys = knowledgeReadinessKeys;
-
-export type KnowledgeDuplicatesInput = KnowledgeReadinessInput;
-const knowledgeDuplicatesKeys = knowledgeReadinessKeys;
-
-export type KnowledgeInventoryInput = KnowledgeStoreListInput;
-const knowledgeInventoryKeys = knowledgeStoreListKeys;
 
 export interface KnowledgeFileImportInput extends KnowledgeReadinessInput {
   /** The native host owns the file picker; no filesystem path crosses this API. */
@@ -618,70 +607,6 @@ const knowledgeUrlImportKeys = inputKeys<KnowledgeUrlImportInput>()([
   "displayName",
 ]);
 
-export interface KnowledgeFileVersionAppendInput extends KnowledgeReadinessInput {
-  readonly sourceId: string;
-  /** The native host owns the file picker; no filesystem path crosses this API. */
-  readonly selection: "native-dialog";
-}
-
-const knowledgeFileVersionAppendKeys = inputKeys<KnowledgeFileVersionAppendInput>()([
-  "storeId",
-  "knowledgeBaseId",
-  "sourceId",
-  "selection",
-]);
-
-export interface KnowledgeSourceInput extends KnowledgeReadinessInput {
-  readonly sourceId: string;
-}
-
-const knowledgeSourceKeys = inputKeys<KnowledgeSourceInput>()([
-  "storeId",
-  "knowledgeBaseId",
-  "sourceId",
-]);
-
-export type KnowledgeSourceOriginStatusInput = KnowledgeSourceInput;
-export type KnowledgeSourceRefreshStateInput = KnowledgeSourceInput;
-export type KnowledgeSourceFileRefreshInput = KnowledgeSourceInput;
-export type KnowledgeSourceRetirementStateInput = KnowledgeSourceInput;
-
-export interface KnowledgeSourceFileRebindInput extends KnowledgeSourceInput {
-  /** The native host owns the file picker; no filesystem path crosses this API. */
-  readonly selection: "native-dialog";
-}
-
-const knowledgeSourceFileRebindKeys = inputKeys<KnowledgeSourceFileRebindInput>()([
-  "storeId",
-  "knowledgeBaseId",
-  "sourceId",
-  "selection",
-]);
-
-export interface KnowledgeSourceRetireInput extends KnowledgeSourceInput {
-  /** Logical retirement blocks later mutation and therefore requires confirmation. */
-  readonly confirmed: boolean;
-}
-
-const knowledgeSourceRetireKeys = inputKeys<KnowledgeSourceRetireInput>()([
-  "storeId",
-  "knowledgeBaseId",
-  "sourceId",
-  "confirmed",
-]);
-
-export interface KnowledgeSourceUrlRefreshInput extends KnowledgeSourceInput {
-  /** The renderer can only request a network refresh after the user confirms it. */
-  readonly approved: boolean;
-}
-
-const knowledgeSourceUrlRefreshKeys = inputKeys<KnowledgeSourceUrlRefreshInput>()([
-  "storeId",
-  "knowledgeBaseId",
-  "sourceId",
-  "approved",
-]);
-
 export interface KnowledgeSelectionEntry {
   readonly storeId: string;
   readonly knowledgeBaseId: string;
@@ -702,54 +627,6 @@ const knowledgeSelectionInputKeys = inputKeys<KnowledgeSelectionInput>()([
   "workspaceId",
   "entries",
   "combinationApproved",
-]);
-
-export interface KnowledgeBaseCreateInput extends KnowledgeStoreListInput {
-  readonly displayName: string;
-  readonly description?: string;
-}
-
-export interface KnowledgeBaseRenameInput extends KnowledgeReadinessInput {
-  readonly displayName: string;
-}
-
-export interface KnowledgeBaseArchiveInput extends KnowledgeReadinessInput {
-  /** Archival has no inverse in the current contract and must be visibly confirmed. */
-  readonly confirmed: boolean;
-}
-
-export interface KnowledgeBaseDeletionPreviewInput extends KnowledgeReadinessInput {}
-
-export interface KnowledgeBaseDeletionInput extends KnowledgeBaseDeletionPreviewInput {
-  readonly confirmationToken: string;
-  /** Destructive deletion must be visibly confirmed by the renderer. */
-  readonly confirmed: boolean;
-}
-
-const knowledgeBaseCreateKeys = inputKeys<KnowledgeBaseCreateInput>()([
-  "storeId",
-  "displayName",
-  "description",
-]);
-const knowledgeBaseRenameKeys = inputKeys<KnowledgeBaseRenameInput>()([
-  "storeId",
-  "knowledgeBaseId",
-  "displayName",
-]);
-const knowledgeBaseArchiveKeys = inputKeys<KnowledgeBaseArchiveInput>()([
-  "storeId",
-  "knowledgeBaseId",
-  "confirmed",
-]);
-const knowledgeBaseDeletionPreviewKeys = inputKeys<KnowledgeBaseDeletionPreviewInput>()([
-  "storeId",
-  "knowledgeBaseId",
-]);
-const knowledgeBaseDeletionKeys = inputKeys<KnowledgeBaseDeletionInput>()([
-  "storeId",
-  "knowledgeBaseId",
-  "confirmationToken",
-  "confirmed",
 ]);
 
 /**
@@ -1086,58 +963,6 @@ export interface KnowledgeReadinessResult {
   readonly blockerReasons: readonly string[];
 }
 
-export interface KnowledgeSourceSummary {
-  readonly sourceId: string;
-  readonly kind: "file" | "url";
-  readonly latestVersionId: string | null;
-  readonly versionCount: number;
-}
-
-export interface KnowledgeSourcesResult {
-  readonly storeId: string;
-  readonly knowledgeBaseId: string;
-  readonly sourceCount: number;
-  readonly sources: readonly KnowledgeSourceSummary[];
-  readonly truncated: boolean;
-}
-
-export interface KnowledgeDuplicateMember {
-  readonly sourceId: string;
-  readonly versionId: string;
-}
-
-export interface KnowledgeDuplicateGroupSummary {
-  readonly memberCount: number;
-  readonly members: readonly KnowledgeDuplicateMember[];
-  readonly truncated: boolean;
-}
-
-export interface KnowledgeDuplicatesResult {
-  readonly storeId: string;
-  readonly knowledgeBaseId: string;
-  readonly groupCount: number;
-  readonly groups: readonly KnowledgeDuplicateGroupSummary[];
-  readonly truncated: boolean;
-}
-
-export interface KnowledgeInventoryUnknownEntries {
-  readonly intakeShapedFilesAtSourcesRoot: number;
-  readonly opaqueEntriesAtSourcesRoot: number;
-  readonly entriesInsideManagedSourceDirectories: number;
-  readonly symbolicLinks: number;
-  readonly otherEntries: number;
-}
-
-export interface KnowledgeInventoryResult {
-  readonly storeId: string;
-  readonly schemaVersion: 1;
-  readonly verifiedManagedFileCount: number;
-  readonly scannedEntryCount: number;
-  readonly unknownEntries: KnowledgeInventoryUnknownEntries;
-  readonly complete: boolean;
-  readonly scanLimitReached: boolean;
-}
-
 /**
  * What adding a file did to the knowledge base: made a new source, appended a new version to the
  * source the file came from, or found the same content already held and wrote nothing.
@@ -1187,163 +1012,9 @@ export interface KnowledgeUrlImportResult {
   readonly created: boolean;
 }
 
-export type KnowledgeFileVersionAppendResult = KnowledgeFileImportResult;
-
-export const knowledgeSourceOriginStatuses = [
-  "unbound",
-  "current",
-  "changed",
-  "missing",
-  "inaccessible",
-] as const;
-export type KnowledgeSourceOriginStatus = (typeof knowledgeSourceOriginStatuses)[number];
-
-export interface KnowledgeSourceOriginStatusResult {
-  readonly storeId: string;
-  readonly knowledgeBaseId: string;
-  readonly sourceId: string;
-  readonly checkedAt: string;
-  readonly status: KnowledgeSourceOriginStatus;
-}
-
-export const knowledgeSourceRefreshStatuses = [
-  "unbound",
-  "current",
-  "refreshed",
-  "missing",
-  "inaccessible",
-] as const;
-export type KnowledgeSourceRefreshStatus = (typeof knowledgeSourceRefreshStatuses)[number];
-
-export interface KnowledgeSourceRefreshResult {
-  readonly storeId: string;
-  readonly knowledgeBaseId: string;
-  readonly sourceId: string;
-  readonly checkedAt: string;
-  readonly status: KnowledgeSourceRefreshStatus;
-  readonly versionId?: string;
-}
-
-export const knowledgeSourceRefreshStateStatuses = [
-  "unobserved",
-  "stale",
-  "current",
-  "changed",
-  "missing",
-  "inaccessible",
-  "unbound",
-] as const;
-export type KnowledgeSourceRefreshStateStatus =
-  (typeof knowledgeSourceRefreshStateStatuses)[number];
-
-export interface KnowledgeSourceRefreshStateResult {
-  readonly storeId: string;
-  readonly knowledgeBaseId: string;
-  readonly sourceId: string;
-  readonly status: KnowledgeSourceRefreshStateStatus;
-  readonly checkedAt?: string;
-  readonly observedVersionId?: string;
-  readonly lastRefreshedAt?: string;
-  readonly lastRefreshedVersionId?: string;
-}
-
-export interface KnowledgeSourceOriginRebindResult {
-  readonly storeId: string;
-  readonly knowledgeBaseId: string;
-  readonly sourceId: string;
-  readonly status: "current" | "rebound";
-  readonly boundAt: string;
-}
-
-export interface KnowledgeSourceRetirementResult {
-  readonly storeId: string;
-  readonly knowledgeBaseId: string;
-  readonly sourceId: string;
-  readonly status: "active" | "retired";
-  readonly retiredAt?: string;
-  readonly reason?: "user-requested";
-}
-
 export interface KnowledgeSelectionResult {
   readonly workspaceId: string;
   readonly entries: readonly KnowledgeSelectionEntry[];
-}
-
-export type KnowledgeDeletionBlockerCode =
-  | "legal-hold"
-  | "manual-preservation"
-  | "unmanaged-database-records"
-  | "pending-managed-write"
-  | "managed-artifact-missing"
-  | "managed-artifact-integrity"
-  | "unknown-deletion-state";
-
-export interface KnowledgeDeletionBlocker {
-  readonly code: KnowledgeDeletionBlockerCode;
-  readonly count: number;
-}
-
-export type KnowledgeRetentionClass =
-  | "raw-sources"
-  | "normalized-facts"
-  | "indexes"
-  | "run-snapshots"
-  | "exports"
-  | "backups";
-
-export interface KnowledgeDeletionPlanClass {
-  readonly class: KnowledgeRetentionClass;
-  readonly rule: "retain-until-deletion" | "expire-after-days";
-  readonly expireAfterDays: number | null;
-  readonly status: "delete" | "blocked" | "not-materialized";
-  readonly ownershipStatus: "owned" | "preserved" | "not-materialized";
-  readonly managedCount: number;
-  readonly eligibleCount: number;
-  readonly preservedCount: number;
-  readonly unmanagedCount: number;
-  readonly unknownCount: number;
-  readonly countCapped: boolean;
-  readonly preservationReasons: readonly (
-    | "override"
-    | "unmanaged"
-    | "unknown"
-    | "not-materialized"
-    | "blocked"
-  )[];
-}
-
-export interface KnowledgeBaseDeletionPlanResult {
-  readonly schemaVersion: 1;
-  readonly knowledgeBaseId: string;
-  readonly archivedAt: string;
-  readonly status: "ready" | "blocked";
-  readonly policyRevision: number;
-  readonly overrideRevision: number;
-  readonly sourceCount: number;
-  readonly versionCount: number;
-  readonly managedArtifactCount: number;
-  readonly managedArtifactBytes: number;
-  readonly preservedUnknownCount: number;
-  readonly preservedUnmanagedCount: number;
-  readonly countCapped: boolean;
-  readonly blockers: readonly KnowledgeDeletionBlocker[];
-  readonly classes: readonly KnowledgeDeletionPlanClass[];
-  readonly confirmationToken: string;
-}
-
-export interface KnowledgeBaseDeletionResult {
-  readonly schemaVersion: 1;
-  readonly status: "deleted";
-  readonly knowledgeBaseId: string;
-  readonly operationId: string;
-  readonly auditId: string;
-  readonly confirmationToken: string;
-  readonly completedAt: string;
-  readonly managedArtifactCount: number;
-  readonly managedArtifactBytes: number;
-  readonly preservedUnknownCount: number;
-  readonly preservedUnmanagedCount: number;
-  readonly countCapped: boolean;
 }
 
 const knowledgeBaseSummaryKeys = resultKeys<KnowledgeBaseSummary>()([
@@ -1367,98 +1038,6 @@ const knowledgeReadinessResultKeys = resultKeys<KnowledgeReadinessResult>()([
   "readyCount",
   "blockedCount",
   "blockerReasons",
-]);
-const knowledgeDeletionBlockerKeys = resultKeys<KnowledgeDeletionBlocker>()(["code", "count"]);
-const knowledgeDeletionPlanClassKeys = resultKeys<KnowledgeDeletionPlanClass>()([
-  "class",
-  "rule",
-  "expireAfterDays",
-  "status",
-  "ownershipStatus",
-  "managedCount",
-  "eligibleCount",
-  "preservedCount",
-  "unmanagedCount",
-  "unknownCount",
-  "countCapped",
-  "preservationReasons",
-]);
-const knowledgeBaseDeletionPlanResultKeys = resultKeys<KnowledgeBaseDeletionPlanResult>()([
-  "schemaVersion",
-  "knowledgeBaseId",
-  "archivedAt",
-  "status",
-  "policyRevision",
-  "overrideRevision",
-  "sourceCount",
-  "versionCount",
-  "managedArtifactCount",
-  "managedArtifactBytes",
-  "preservedUnknownCount",
-  "preservedUnmanagedCount",
-  "countCapped",
-  "blockers",
-  "classes",
-  "confirmationToken",
-]);
-const knowledgeBaseDeletionResultKeys = resultKeys<KnowledgeBaseDeletionResult>()([
-  "schemaVersion",
-  "status",
-  "knowledgeBaseId",
-  "operationId",
-  "auditId",
-  "confirmationToken",
-  "completedAt",
-  "managedArtifactCount",
-  "managedArtifactBytes",
-  "preservedUnknownCount",
-  "preservedUnmanagedCount",
-  "countCapped",
-]);
-const knowledgeSourceSummaryKeys = resultKeys<KnowledgeSourceSummary>()([
-  "sourceId",
-  "kind",
-  "latestVersionId",
-  "versionCount",
-]);
-const knowledgeSourcesResultKeys = resultKeys<KnowledgeSourcesResult>()([
-  "storeId",
-  "knowledgeBaseId",
-  "sourceCount",
-  "sources",
-  "truncated",
-]);
-const knowledgeDuplicateMemberKeys = resultKeys<KnowledgeDuplicateMember>()([
-  "sourceId",
-  "versionId",
-]);
-const knowledgeDuplicateGroupSummaryKeys = resultKeys<KnowledgeDuplicateGroupSummary>()([
-  "memberCount",
-  "members",
-  "truncated",
-]);
-const knowledgeDuplicatesResultKeys = resultKeys<KnowledgeDuplicatesResult>()([
-  "storeId",
-  "knowledgeBaseId",
-  "groupCount",
-  "groups",
-  "truncated",
-]);
-const knowledgeInventoryUnknownEntriesKeys = resultKeys<KnowledgeInventoryUnknownEntries>()([
-  "intakeShapedFilesAtSourcesRoot",
-  "opaqueEntriesAtSourcesRoot",
-  "entriesInsideManagedSourceDirectories",
-  "symbolicLinks",
-  "otherEntries",
-]);
-const knowledgeInventoryResultKeys = resultKeys<KnowledgeInventoryResult>()([
-  "storeId",
-  "schemaVersion",
-  "verifiedManagedFileCount",
-  "scannedEntryCount",
-  "unknownEntries",
-  "complete",
-  "scanLimitReached",
 ]);
 const knowledgeDirectoryImportSourceResultKeys = resultKeys<KnowledgeDirectoryImportSourceResult>()(
   ["sourceId", "versionId", "version", "created"],
@@ -1493,46 +1072,6 @@ const knowledgeUrlImportResultKeys = resultKeys<KnowledgeUrlImportResult>()([
   "versionId",
   "version",
   "created",
-]);
-const knowledgeSourceOriginStatusResultKeys = resultKeys<KnowledgeSourceOriginStatusResult>()([
-  "storeId",
-  "knowledgeBaseId",
-  "sourceId",
-  "checkedAt",
-  "status",
-]);
-const knowledgeSourceRefreshResultKeys = resultKeys<KnowledgeSourceRefreshResult>()([
-  "storeId",
-  "knowledgeBaseId",
-  "sourceId",
-  "checkedAt",
-  "status",
-  "versionId",
-]);
-const knowledgeSourceRefreshStateResultKeys = resultKeys<KnowledgeSourceRefreshStateResult>()([
-  "storeId",
-  "knowledgeBaseId",
-  "sourceId",
-  "status",
-  "checkedAt",
-  "observedVersionId",
-  "lastRefreshedAt",
-  "lastRefreshedVersionId",
-]);
-const knowledgeSourceOriginRebindResultKeys = resultKeys<KnowledgeSourceOriginRebindResult>()([
-  "storeId",
-  "knowledgeBaseId",
-  "sourceId",
-  "status",
-  "boundAt",
-]);
-const knowledgeSourceRetirementResultKeys = resultKeys<KnowledgeSourceRetirementResult>()([
-  "storeId",
-  "knowledgeBaseId",
-  "sourceId",
-  "status",
-  "retiredAt",
-  "reason",
 ]);
 const knowledgeSelectionResultKeys = resultKeys<KnowledgeSelectionResult>()([
   "workspaceId",
@@ -2729,33 +2268,16 @@ export interface BridgeCommandInputMap {
   "cover-letter-kit.prepare-draft": CoverLetterKitScopeInput;
   "knowledge.create": KnowledgeStoreCreateInput;
   "knowledge.open": KnowledgeStoreOpenInput;
-  "knowledge.list": KnowledgeStoreListInput;
   "knowledge.current": KnowledgeCurrentInput;
   "knowledge.readiness": KnowledgeReadinessInput;
-  "knowledge.sources": KnowledgeSourcesInput;
   "knowledge.source-evidence-kinds": SourceEvidenceKindsInput;
   "knowledge.source-evidence-kind.set": SourceEvidenceKindSetInput;
-  "knowledge.duplicates": KnowledgeDuplicatesInput;
-  "knowledge.inventory": KnowledgeInventoryInput;
   "knowledge.import-file": KnowledgeFileImportInput;
   "knowledge.import-text": KnowledgeTextImportInput;
   "knowledge.import-workspace-sources": KnowledgeWorkspaceSourcesImportInput;
   "knowledge.ensure-default": KnowledgeEnsureDefaultInput;
   "knowledge.import-url": KnowledgeUrlImportInput;
-  "knowledge.append-file-version": KnowledgeFileVersionAppendInput;
-  "knowledge.source-origin-status": KnowledgeSourceOriginStatusInput;
-  "knowledge.source-refresh-state": KnowledgeSourceRefreshStateInput;
-  "knowledge.refresh-file": KnowledgeSourceFileRefreshInput;
-  "knowledge.refresh-url": KnowledgeSourceUrlRefreshInput;
-  "knowledge.rebind-file": KnowledgeSourceFileRebindInput;
-  "knowledge.source-retirement-state": KnowledgeSourceRetirementStateInput;
-  "knowledge.retire-source": KnowledgeSourceRetireInput;
   "knowledge.select": KnowledgeSelectionInput;
-  "knowledge.create-base": KnowledgeBaseCreateInput;
-  "knowledge.rename-base": KnowledgeBaseRenameInput;
-  "knowledge.archive-base": KnowledgeBaseArchiveInput;
-  "knowledge.delete-base-preview": KnowledgeBaseDeletionPreviewInput;
-  "knowledge.delete-base": KnowledgeBaseDeletionInput;
   "opportunity.create": OpportunityCreateInput;
   "opportunity.cancel": OpportunityCancelInput;
   "opportunity.get": OpportunityGetInput;
@@ -2842,33 +2364,16 @@ export interface BridgeCommandOutputMap {
   "cover-letter-kit.prepare-draft": AnnotatedDraftPrepareResult;
   "knowledge.create": KnowledgeStoreResult;
   "knowledge.open": KnowledgeStoreResult;
-  "knowledge.list": KnowledgeStoreResult;
   "knowledge.current": KnowledgeCurrentResult;
   "knowledge.readiness": KnowledgeReadinessResult;
-  "knowledge.sources": KnowledgeSourcesResult;
   "knowledge.source-evidence-kinds": SourceEvidenceKindsResult;
   "knowledge.source-evidence-kind.set": SourceEvidenceKindSetResult;
-  "knowledge.duplicates": KnowledgeDuplicatesResult;
-  "knowledge.inventory": KnowledgeInventoryResult;
   "knowledge.import-file": KnowledgeFileImportResult;
   "knowledge.import-text": KnowledgeFileImportResult;
   "knowledge.import-workspace-sources": KnowledgeDirectoryImportResult;
   "knowledge.ensure-default": KnowledgeEnsureDefaultResult;
   "knowledge.import-url": KnowledgeUrlImportResult;
-  "knowledge.append-file-version": KnowledgeFileVersionAppendResult;
-  "knowledge.source-origin-status": KnowledgeSourceOriginStatusResult;
-  "knowledge.source-refresh-state": KnowledgeSourceRefreshStateResult;
-  "knowledge.refresh-file": KnowledgeSourceRefreshResult;
-  "knowledge.refresh-url": KnowledgeSourceRefreshResult;
-  "knowledge.rebind-file": KnowledgeSourceOriginRebindResult;
-  "knowledge.source-retirement-state": KnowledgeSourceRetirementResult;
-  "knowledge.retire-source": KnowledgeSourceRetirementResult;
   "knowledge.select": KnowledgeSelectionResult;
-  "knowledge.create-base": KnowledgeStoreResult;
-  "knowledge.rename-base": KnowledgeStoreResult;
-  "knowledge.archive-base": KnowledgeStoreResult;
-  "knowledge.delete-base-preview": KnowledgeBaseDeletionPlanResult;
-  "knowledge.delete-base": KnowledgeBaseDeletionResult;
   "opportunity.create": OpportunityRecordResult;
   "opportunity.cancel": OpportunityCancelResult;
   "opportunity.get": OpportunityRecordResult;
@@ -3160,10 +2665,6 @@ function writingPolicyChecksumValue(value: unknown): string {
   return checksum;
 }
 
-function optionalTimestampValue(value: unknown): string | undefined {
-  return value === undefined ? undefined : timestampValue(value);
-}
-
 /**
  * A lineage label an operator declared, bounded the way the domain bounds one.
  *
@@ -3272,12 +2773,6 @@ function validateKnowledgeStoreOpenInput(value: unknown): KnowledgeStoreOpenInpu
   return selection === undefined ? {} : { selection };
 }
 
-function validateKnowledgeStoreListInput(value: unknown): KnowledgeStoreListInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, knowledgeStoreListKeys)) return invalidInput();
-  return { storeId: identifier(input.storeId) };
-}
-
 function validateKnowledgeCurrentInput(value: unknown): KnowledgeCurrentInput {
   const input = requireRecord(value);
   if (!hasOnlyKeys(input, knowledgeCurrentKeys)) return invalidInput();
@@ -3291,30 +2786,6 @@ function validateKnowledgeReadinessInput(value: unknown): KnowledgeReadinessInpu
     storeId: identifier(input.storeId),
     knowledgeBaseId: identifier(input.knowledgeBaseId),
   };
-}
-
-function validateKnowledgeSourcesInput(value: unknown): KnowledgeSourcesInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, knowledgeSourcesKeys)) return invalidInput();
-  return {
-    storeId: identifier(input.storeId),
-    knowledgeBaseId: identifier(input.knowledgeBaseId),
-  };
-}
-
-function validateKnowledgeDuplicatesInput(value: unknown): KnowledgeDuplicatesInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, knowledgeDuplicatesKeys)) return invalidInput();
-  return {
-    storeId: identifier(input.storeId),
-    knowledgeBaseId: identifier(input.knowledgeBaseId),
-  };
-}
-
-function validateKnowledgeInventoryInput(value: unknown): KnowledgeInventoryInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, knowledgeInventoryKeys)) return invalidInput();
-  return { storeId: identifier(input.storeId) };
 }
 
 function validateKnowledgeFileImportInput(value: unknown): KnowledgeFileImportInput {
@@ -3374,66 +2845,6 @@ function validateKnowledgeUrlImportInput(value: unknown): KnowledgeUrlImportInpu
   };
 }
 
-function validateKnowledgeFileVersionAppendInput(value: unknown): KnowledgeFileVersionAppendInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, knowledgeFileVersionAppendKeys) || input.selection !== "native-dialog") {
-    return invalidInput();
-  }
-  return {
-    storeId: identifier(input.storeId),
-    knowledgeBaseId: identifier(input.knowledgeBaseId),
-    sourceId: identifier(input.sourceId),
-    selection: "native-dialog",
-  };
-}
-
-function validateKnowledgeSourceInput(value: unknown): KnowledgeSourceInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, knowledgeSourceKeys)) return invalidInput();
-  return {
-    storeId: identifier(input.storeId),
-    knowledgeBaseId: identifier(input.knowledgeBaseId),
-    sourceId: identifier(input.sourceId),
-  };
-}
-
-function validateKnowledgeSourceFileRebindInput(value: unknown): KnowledgeSourceFileRebindInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, knowledgeSourceFileRebindKeys) || input.selection !== "native-dialog") {
-    return invalidInput();
-  }
-  return {
-    storeId: identifier(input.storeId),
-    knowledgeBaseId: identifier(input.knowledgeBaseId),
-    sourceId: identifier(input.sourceId),
-    selection: "native-dialog",
-  };
-}
-
-function validateKnowledgeSourceRetireInput(value: unknown): KnowledgeSourceRetireInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, knowledgeSourceRetireKeys)) return invalidInput();
-  return {
-    storeId: identifier(input.storeId),
-    knowledgeBaseId: identifier(input.knowledgeBaseId),
-    sourceId: identifier(input.sourceId),
-    confirmed: booleanValue(input.confirmed),
-  };
-}
-
-function validateKnowledgeSourceUrlRefreshInput(value: unknown): KnowledgeSourceUrlRefreshInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, knowledgeSourceUrlRefreshKeys) || input.approved !== true) {
-    return invalidInput();
-  }
-  return {
-    storeId: identifier(input.storeId),
-    knowledgeBaseId: identifier(input.knowledgeBaseId),
-    sourceId: identifier(input.sourceId),
-    approved: true,
-  };
-}
-
 const maximumKnowledgeSelections = 32;
 
 function validateKnowledgeSelectionEntry(value: unknown): KnowledgeSelectionEntry {
@@ -3463,65 +2874,6 @@ function validateKnowledgeSelectionInput(value: unknown): KnowledgeSelectionInpu
     workspaceId: identifier(input.workspaceId),
     entries,
     ...(combinationApproved === undefined ? {} : { combinationApproved }),
-  };
-}
-
-function validateKnowledgeBaseCreateInput(value: unknown): KnowledgeBaseCreateInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, knowledgeBaseCreateKeys)) return invalidInput();
-  const description = optionalDescription(input.description);
-  return {
-    storeId: identifier(input.storeId),
-    displayName: displayName(input.displayName),
-    ...(description === undefined ? {} : { description }),
-  };
-}
-
-function validateKnowledgeBaseRenameInput(value: unknown): KnowledgeBaseRenameInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, knowledgeBaseRenameKeys)) return invalidInput();
-  return {
-    storeId: identifier(input.storeId),
-    knowledgeBaseId: identifier(input.knowledgeBaseId),
-    displayName: displayName(input.displayName),
-  };
-}
-
-function validateKnowledgeBaseArchiveInput(value: unknown): KnowledgeBaseArchiveInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, knowledgeBaseArchiveKeys)) return invalidInput();
-  return {
-    storeId: identifier(input.storeId),
-    knowledgeBaseId: identifier(input.knowledgeBaseId),
-    confirmed: booleanValue(input.confirmed),
-  };
-}
-
-function confirmationToken(value: unknown): string {
-  const token = stringValue(value, 64);
-  if (!/^[a-f0-9]{64}$/u.test(token)) return invalidInput();
-  return token;
-}
-
-function validateKnowledgeBaseDeletionPreviewInput(
-  value: unknown,
-): KnowledgeBaseDeletionPreviewInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, knowledgeBaseDeletionPreviewKeys)) return invalidInput();
-  return {
-    storeId: identifier(input.storeId),
-    knowledgeBaseId: identifier(input.knowledgeBaseId),
-  };
-}
-
-function validateKnowledgeBaseDeletionInput(value: unknown): KnowledgeBaseDeletionInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, knowledgeBaseDeletionKeys)) return invalidInput();
-  return {
-    storeId: identifier(input.storeId),
-    knowledgeBaseId: identifier(input.knowledgeBaseId),
-    confirmationToken: confirmationToken(input.confirmationToken),
-    confirmed: booleanValue(input.confirmed),
   };
 }
 
@@ -5116,14 +4468,10 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
       return { type: "knowledge.create", input: validateKnowledgeStoreCreateInput(command.input) };
     case "knowledge.open":
       return { type: "knowledge.open", input: validateKnowledgeStoreOpenInput(command.input) };
-    case "knowledge.list":
-      return { type: "knowledge.list", input: validateKnowledgeStoreListInput(command.input) };
     case "knowledge.current":
       return { type: "knowledge.current", input: validateKnowledgeCurrentInput(command.input) };
     case "knowledge.readiness":
       return { type: "knowledge.readiness", input: validateKnowledgeReadinessInput(command.input) };
-    case "knowledge.sources":
-      return { type: "knowledge.sources", input: validateKnowledgeSourcesInput(command.input) };
     case "knowledge.source-evidence-kinds":
       return {
         type: "knowledge.source-evidence-kinds",
@@ -5133,16 +4481,6 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
       return {
         type: "knowledge.source-evidence-kind.set",
         input: parseSourceEvidenceKindSetInput(command.input) ?? invalidInput(),
-      };
-    case "knowledge.duplicates":
-      return {
-        type: "knowledge.duplicates",
-        input: validateKnowledgeDuplicatesInput(command.input),
-      };
-    case "knowledge.inventory":
-      return {
-        type: "knowledge.inventory",
-        input: validateKnowledgeInventoryInput(command.input),
       };
     case "knowledge.import-file":
       return {
@@ -5169,73 +4507,8 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
         type: "knowledge.import-url",
         input: validateKnowledgeUrlImportInput(command.input),
       };
-    case "knowledge.append-file-version":
-      return {
-        type: "knowledge.append-file-version",
-        input: validateKnowledgeFileVersionAppendInput(command.input),
-      };
-    case "knowledge.source-origin-status":
-      return {
-        type: "knowledge.source-origin-status",
-        input: validateKnowledgeSourceInput(command.input),
-      };
-    case "knowledge.source-refresh-state":
-      return {
-        type: "knowledge.source-refresh-state",
-        input: validateKnowledgeSourceInput(command.input),
-      };
-    case "knowledge.refresh-file":
-      return {
-        type: "knowledge.refresh-file",
-        input: validateKnowledgeSourceInput(command.input),
-      };
-    case "knowledge.refresh-url":
-      return {
-        type: "knowledge.refresh-url",
-        input: validateKnowledgeSourceUrlRefreshInput(command.input),
-      };
-    case "knowledge.rebind-file":
-      return {
-        type: "knowledge.rebind-file",
-        input: validateKnowledgeSourceFileRebindInput(command.input),
-      };
-    case "knowledge.source-retirement-state":
-      return {
-        type: "knowledge.source-retirement-state",
-        input: validateKnowledgeSourceInput(command.input),
-      };
-    case "knowledge.retire-source":
-      return {
-        type: "knowledge.retire-source",
-        input: validateKnowledgeSourceRetireInput(command.input),
-      };
     case "knowledge.select":
       return { type: "knowledge.select", input: validateKnowledgeSelectionInput(command.input) };
-    case "knowledge.create-base":
-      return {
-        type: "knowledge.create-base",
-        input: validateKnowledgeBaseCreateInput(command.input),
-      };
-    case "knowledge.rename-base":
-      return {
-        type: "knowledge.rename-base",
-        input: validateKnowledgeBaseRenameInput(command.input),
-      };
-    case "knowledge.archive-base":
-      return {
-        type: "knowledge.archive-base",
-        input: validateKnowledgeBaseArchiveInput(command.input),
-      };
-    case "knowledge.delete-base-preview":
-      return {
-        type: "knowledge.delete-base-preview",
-        input: validateKnowledgeBaseDeletionPreviewInput(command.input),
-      };
-    case "knowledge.delete-base":
-      return {
-        type: "knowledge.delete-base",
-        input: validateKnowledgeBaseDeletionInput(command.input),
-      };
     case "opportunity.create":
       return {
         type: "opportunity.create",
@@ -5562,263 +4835,6 @@ function normalizeKnowledgeReadinessResult(value: unknown): KnowledgeReadinessRe
   };
 }
 
-const knowledgeRetentionClasses = [
-  "raw-sources",
-  "normalized-facts",
-  "indexes",
-  "run-snapshots",
-  "exports",
-  "backups",
-] as const;
-const knowledgeDeletionBlockerCodes = [
-  "legal-hold",
-  "manual-preservation",
-  "unmanaged-database-records",
-  "pending-managed-write",
-  "managed-artifact-missing",
-  "managed-artifact-integrity",
-  "unknown-deletion-state",
-] as const;
-const knowledgePreservationReasons = [
-  "override",
-  "unmanaged",
-  "unknown",
-  "not-materialized",
-  "blocked",
-] as const;
-const maximumDeletionCount = 1_000_000;
-const maximumDeletionBytes = 32 * 1024 * 1024 * 1024;
-
-function normalizeKnowledgeBaseDeletionPlanResult(value: unknown): KnowledgeBaseDeletionPlanResult {
-  const result = requireRecord(value);
-  if (
-    !hasOnlyKeys(result, knowledgeBaseDeletionPlanResultKeys) ||
-    !Array.isArray(result.blockers) ||
-    !Array.isArray(result.classes) ||
-    result.schemaVersion !== 1 ||
-    result.blockers.length > knowledgeDeletionBlockerCodes.length ||
-    result.classes.length !== knowledgeRetentionClasses.length
-  ) {
-    return invalidInput();
-  }
-  const blockers = result.blockers.map((value) => {
-    const blocker = requireRecord(value);
-    if (!hasOnlyKeys(blocker, knowledgeDeletionBlockerKeys)) return invalidInput();
-    return {
-      code: enumValue(blocker.code, knowledgeDeletionBlockerCodes),
-      count: finiteInteger(blocker.count, maximumDeletionCount),
-    } satisfies KnowledgeDeletionBlocker;
-  });
-  const classes = result.classes.map((value) => {
-    const entry = requireRecord(value);
-    if (
-      !hasOnlyKeys(entry, knowledgeDeletionPlanClassKeys) ||
-      !Array.isArray(entry.preservationReasons) ||
-      entry.preservationReasons.length > knowledgePreservationReasons.length
-    ) {
-      return invalidInput();
-    }
-    const preservationReasons = entry.preservationReasons.map((reason) =>
-      enumValue(reason, knowledgePreservationReasons),
-    );
-    if (new Set(preservationReasons).size !== preservationReasons.length) return invalidInput();
-    const rule = enumValue(entry.rule, ["retain-until-deletion", "expire-after-days"] as const);
-    const expireAfterDays =
-      entry.expireAfterDays === null
-        ? null
-        : finiteInteger(entry.expireAfterDays, maximumDeletionCount);
-    if ((rule === "retain-until-deletion") !== (expireAfterDays === null)) return invalidInput();
-    return {
-      class: enumValue(entry.class, knowledgeRetentionClasses),
-      rule,
-      expireAfterDays,
-      status: enumValue(entry.status, ["delete", "blocked", "not-materialized"] as const),
-      ownershipStatus: enumValue(entry.ownershipStatus, [
-        "owned",
-        "preserved",
-        "not-materialized",
-      ] as const),
-      managedCount: finiteInteger(entry.managedCount, maximumDeletionCount),
-      eligibleCount: finiteInteger(entry.eligibleCount, maximumDeletionCount),
-      preservedCount: finiteInteger(entry.preservedCount, maximumDeletionCount),
-      unmanagedCount: finiteInteger(entry.unmanagedCount, maximumDeletionCount),
-      unknownCount: finiteInteger(entry.unknownCount, maximumDeletionCount),
-      countCapped: booleanValue(entry.countCapped),
-      preservationReasons,
-    } satisfies KnowledgeDeletionPlanClass;
-  });
-  if (
-    new Set(blockers.map((blocker) => blocker.code)).size !== blockers.length ||
-    new Set(classes.map((entry) => entry.class)).size !== knowledgeRetentionClasses.length
-  ) {
-    return invalidInput();
-  }
-  return {
-    schemaVersion: 1,
-    knowledgeBaseId: identifier(result.knowledgeBaseId),
-    archivedAt: timestampValue(result.archivedAt),
-    status: enumValue(result.status, ["ready", "blocked"] as const),
-    policyRevision: finiteInteger(result.policyRevision, maximumDeletionCount),
-    overrideRevision: finiteInteger(result.overrideRevision, maximumDeletionCount),
-    sourceCount: finiteInteger(result.sourceCount, maximumDeletionCount),
-    versionCount: finiteInteger(result.versionCount, maximumDeletionCount),
-    managedArtifactCount: finiteInteger(result.managedArtifactCount, maximumDeletionCount),
-    managedArtifactBytes: finiteInteger(result.managedArtifactBytes, maximumDeletionBytes),
-    preservedUnknownCount: finiteInteger(result.preservedUnknownCount, maximumDeletionCount),
-    preservedUnmanagedCount: finiteInteger(result.preservedUnmanagedCount, maximumDeletionCount),
-    countCapped: booleanValue(result.countCapped),
-    blockers,
-    classes,
-    confirmationToken: confirmationToken(result.confirmationToken),
-  };
-}
-
-function normalizeKnowledgeBaseDeletionResult(value: unknown): KnowledgeBaseDeletionResult {
-  const result = requireRecord(value);
-  if (
-    !hasOnlyKeys(result, knowledgeBaseDeletionResultKeys) ||
-    result.schemaVersion !== 1 ||
-    result.status !== "deleted"
-  ) {
-    return invalidInput();
-  }
-  return {
-    schemaVersion: 1,
-    status: "deleted",
-    knowledgeBaseId: identifier(result.knowledgeBaseId),
-    operationId: identifier(result.operationId),
-    auditId: identifier(result.auditId),
-    confirmationToken: confirmationToken(result.confirmationToken),
-    completedAt: timestampValue(result.completedAt),
-    managedArtifactCount: finiteInteger(result.managedArtifactCount, maximumDeletionCount),
-    managedArtifactBytes: finiteInteger(result.managedArtifactBytes, maximumDeletionBytes),
-    preservedUnknownCount: finiteInteger(result.preservedUnknownCount, maximumDeletionCount),
-    preservedUnmanagedCount: finiteInteger(result.preservedUnmanagedCount, maximumDeletionCount),
-    countCapped: booleanValue(result.countCapped),
-  };
-}
-
-function normalizeKnowledgeSourcesResult(value: unknown): KnowledgeSourcesResult {
-  const result = requireRecord(value);
-  if (!hasOnlyKeys(result, knowledgeSourcesResultKeys) || !Array.isArray(result.sources)) {
-    return invalidInput();
-  }
-  if (result.sources.length > maximumKnowledgeInspectionEntries) return invalidInput();
-  const sourceCount = finiteInteger(result.sourceCount, 1_000_000);
-  const sources = result.sources.map((value) => {
-    const source = requireRecord(value);
-    if (!hasOnlyKeys(source, knowledgeSourceSummaryKeys)) return invalidInput();
-    return {
-      sourceId: identifier(source.sourceId),
-      kind: enumValue(source.kind, ["file", "url"] as const),
-      latestVersionId: source.latestVersionId === null ? null : identifier(source.latestVersionId),
-      versionCount: finiteInteger(source.versionCount, 1_000_000),
-    } satisfies KnowledgeSourceSummary;
-  });
-  if (
-    sourceCount < sources.length ||
-    booleanValue(result.truncated) !== sourceCount > sources.length ||
-    sources.some((source) => (source.versionCount === 0) !== (source.latestVersionId === null)) ||
-    new Set(sources.map((source) => source.sourceId)).size !== sources.length
-  ) {
-    return invalidInput();
-  }
-  return {
-    storeId: identifier(result.storeId),
-    knowledgeBaseId: identifier(result.knowledgeBaseId),
-    sourceCount,
-    sources,
-    truncated: booleanValue(result.truncated),
-  };
-}
-
-function normalizeKnowledgeDuplicatesResult(value: unknown): KnowledgeDuplicatesResult {
-  const result = requireRecord(value);
-  if (!hasOnlyKeys(result, knowledgeDuplicatesResultKeys) || !Array.isArray(result.groups)) {
-    return invalidInput();
-  }
-  if (result.groups.length > maximumKnowledgeInspectionEntries) return invalidInput();
-  const groupCount = finiteInteger(result.groupCount, 1_000_000);
-  const groups = result.groups.map((value) => {
-    const group = requireRecord(value);
-    if (!hasOnlyKeys(group, knowledgeDuplicateGroupSummaryKeys) || !Array.isArray(group.members)) {
-      return invalidInput();
-    }
-    if (group.members.length < 2 || group.members.length > maximumKnowledgeInspectionEntries) {
-      return invalidInput();
-    }
-    const memberCount = finiteInteger(group.memberCount, 1_000_000);
-    const members = group.members.map((value) => {
-      const member = requireRecord(value);
-      if (!hasOnlyKeys(member, knowledgeDuplicateMemberKeys)) return invalidInput();
-      return {
-        sourceId: identifier(member.sourceId),
-        versionId: identifier(member.versionId),
-      } satisfies KnowledgeDuplicateMember;
-    });
-    const truncated = booleanValue(group.truncated);
-    if (
-      memberCount < members.length ||
-      truncated !== memberCount > members.length ||
-      new Set(members.map((member) => member.sourceId)).size !== members.length
-    ) {
-      return invalidInput();
-    }
-    return {
-      memberCount,
-      members,
-      truncated,
-    } satisfies KnowledgeDuplicateGroupSummary;
-  });
-  const sourceIds = groups.flatMap((group) => group.members.map((member) => member.sourceId));
-  const truncated = booleanValue(result.truncated);
-  if (
-    groupCount < groups.length ||
-    truncated !== (groupCount > groups.length || groups.some((group) => group.truncated)) ||
-    new Set(sourceIds).size !== sourceIds.length
-  ) {
-    return invalidInput();
-  }
-  return {
-    storeId: identifier(result.storeId),
-    knowledgeBaseId: identifier(result.knowledgeBaseId),
-    groupCount,
-    groups,
-    truncated,
-  };
-}
-
-function normalizeKnowledgeInventoryResult(value: unknown): KnowledgeInventoryResult {
-  const result = requireRecord(value);
-  if (!hasOnlyKeys(result, knowledgeInventoryResultKeys)) return invalidInput();
-  const unknown = requireRecord(result.unknownEntries);
-  if (!hasOnlyKeys(unknown, knowledgeInventoryUnknownEntriesKeys)) return invalidInput();
-  const complete = booleanValue(result.complete);
-  const scanLimitReached = booleanValue(result.scanLimitReached);
-  if (complete === scanLimitReached || result.schemaVersion !== 1) return invalidInput();
-  return {
-    storeId: identifier(result.storeId),
-    schemaVersion: 1,
-    verifiedManagedFileCount: finiteInteger(result.verifiedManagedFileCount, 1_000_000),
-    scannedEntryCount: finiteInteger(result.scannedEntryCount, 1_000_000),
-    unknownEntries: {
-      intakeShapedFilesAtSourcesRoot: finiteInteger(
-        unknown.intakeShapedFilesAtSourcesRoot,
-        1_000_000,
-      ),
-      opaqueEntriesAtSourcesRoot: finiteInteger(unknown.opaqueEntriesAtSourcesRoot, 1_000_000),
-      entriesInsideManagedSourceDirectories: finiteInteger(
-        unknown.entriesInsideManagedSourceDirectories,
-        1_000_000,
-      ),
-      symbolicLinks: finiteInteger(unknown.symbolicLinks, 1_000_000),
-      otherEntries: finiteInteger(unknown.otherEntries, 1_000_000),
-    },
-    complete,
-    scanLimitReached,
-  };
-}
-
 function normalizeKnowledgeFileWriteResult(value: unknown): KnowledgeFileImportResult {
   const result = requireRecord(value);
   if (!hasOnlyKeys(result, knowledgeFileWriteResultKeys)) return invalidInput();
@@ -5913,107 +4929,6 @@ function normalizeKnowledgeUrlImportResult(value: unknown): KnowledgeUrlImportRe
     versionId: identifier(result.versionId),
     version,
     created: booleanValue(result.created),
-  };
-}
-
-function normalizeKnowledgeSourceOriginStatusResult(
-  value: unknown,
-): KnowledgeSourceOriginStatusResult {
-  const result = requireRecord(value);
-  if (!hasOnlyKeys(result, knowledgeSourceOriginStatusResultKeys)) return invalidInput();
-  return {
-    storeId: identifier(result.storeId),
-    knowledgeBaseId: identifier(result.knowledgeBaseId),
-    sourceId: identifier(result.sourceId),
-    checkedAt: timestampValue(result.checkedAt),
-    status: enumValue(result.status, knowledgeSourceOriginStatuses),
-  };
-}
-
-function normalizeKnowledgeSourceRefreshResult(value: unknown): KnowledgeSourceRefreshResult {
-  const result = requireRecord(value);
-  if (!hasOnlyKeys(result, knowledgeSourceRefreshResultKeys)) return invalidInput();
-  const status = enumValue(result.status, knowledgeSourceRefreshStatuses);
-  const versionId = optionalIdentifier(result.versionId);
-  if ((status === "refreshed") !== (versionId !== undefined)) return invalidInput();
-  return {
-    storeId: identifier(result.storeId),
-    knowledgeBaseId: identifier(result.knowledgeBaseId),
-    sourceId: identifier(result.sourceId),
-    checkedAt: timestampValue(result.checkedAt),
-    status,
-    ...(versionId === undefined ? {} : { versionId }),
-  };
-}
-
-function normalizeKnowledgeSourceRefreshStateResult(
-  value: unknown,
-): KnowledgeSourceRefreshStateResult {
-  const result = requireRecord(value);
-  if (!hasOnlyKeys(result, knowledgeSourceRefreshStateResultKeys)) return invalidInput();
-  const status = enumValue(result.status, knowledgeSourceRefreshStateStatuses);
-  const checkedAt = optionalTimestampValue(result.checkedAt);
-  const observedVersionId = optionalIdentifier(result.observedVersionId);
-  const lastRefreshedAt = optionalTimestampValue(result.lastRefreshedAt);
-  const lastRefreshedVersionId = optionalIdentifier(result.lastRefreshedVersionId);
-  if (
-    (checkedAt === undefined) !== (observedVersionId === undefined) ||
-    (status === "unobserved") !== (checkedAt === undefined) ||
-    (lastRefreshedAt === undefined) !== (lastRefreshedVersionId === undefined) ||
-    (status === "unobserved" && lastRefreshedAt !== undefined) ||
-    (checkedAt !== undefined &&
-      lastRefreshedAt !== undefined &&
-      Date.parse(lastRefreshedAt) > Date.parse(checkedAt))
-  ) {
-    return invalidInput();
-  }
-  return {
-    storeId: identifier(result.storeId),
-    knowledgeBaseId: identifier(result.knowledgeBaseId),
-    sourceId: identifier(result.sourceId),
-    status,
-    ...(checkedAt === undefined ? {} : { checkedAt }),
-    ...(observedVersionId === undefined ? {} : { observedVersionId }),
-    ...(lastRefreshedAt === undefined ? {} : { lastRefreshedAt }),
-    ...(lastRefreshedVersionId === undefined ? {} : { lastRefreshedVersionId }),
-  };
-}
-
-function normalizeKnowledgeSourceOriginRebindResult(
-  value: unknown,
-): KnowledgeSourceOriginRebindResult {
-  const result = requireRecord(value);
-  if (!hasOnlyKeys(result, knowledgeSourceOriginRebindResultKeys)) return invalidInput();
-  return {
-    storeId: identifier(result.storeId),
-    knowledgeBaseId: identifier(result.knowledgeBaseId),
-    sourceId: identifier(result.sourceId),
-    status: enumValue(result.status, ["current", "rebound"] as const),
-    boundAt: timestampValue(result.boundAt),
-  };
-}
-
-function normalizeKnowledgeSourceRetirementResult(value: unknown): KnowledgeSourceRetirementResult {
-  const result = requireRecord(value);
-  if (!hasOnlyKeys(result, knowledgeSourceRetirementResultKeys)) return invalidInput();
-  const status = enumValue(result.status, ["active", "retired"] as const);
-  const retiredAt = result.retiredAt === undefined ? undefined : timestampValue(result.retiredAt);
-  const reason =
-    result.reason === undefined ? undefined : enumValue(result.reason, ["user-requested"] as const);
-  if (
-    (status === "retired") !== (retiredAt !== undefined) ||
-    (status === "retired") !== (reason !== undefined) ||
-    (status === "active" && (Object.hasOwn(result, "retiredAt") || Object.hasOwn(result, "reason")))
-  ) {
-    return invalidInput();
-  }
-  return {
-    storeId: identifier(result.storeId),
-    knowledgeBaseId: identifier(result.knowledgeBaseId),
-    sourceId: identifier(result.sourceId),
-    status,
-    ...(retiredAt === undefined ? {} : { retiredAt }),
-    ...(reason === undefined ? {} : { reason }),
   };
 }
 
@@ -7227,15 +6142,7 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
       return normalizeKnowledgeCurrentResult(value);
     case "knowledge.create":
     case "knowledge.open":
-    case "knowledge.list":
-    case "knowledge.create-base":
-    case "knowledge.rename-base":
-    case "knowledge.archive-base":
       return normalizeKnowledgeStoreResult(value);
-    case "knowledge.delete-base-preview":
-      return normalizeKnowledgeBaseDeletionPlanResult(value);
-    case "knowledge.delete-base":
-      return normalizeKnowledgeBaseDeletionResult(value);
     case "opportunity.create":
     case "opportunity.get":
     case "opportunity.edit":
@@ -7270,19 +6177,12 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
       return parseReviewedCanonicalCandidateProfileCatalogResult(value, command.input.workspaceId);
     case "knowledge.readiness":
       return normalizeKnowledgeReadinessResult(value);
-    case "knowledge.sources":
-      return normalizeKnowledgeSourcesResult(value);
     case "knowledge.source-evidence-kinds":
       return normalizeSourceEvidenceKindsResult(value) ?? invalidInput();
     case "knowledge.source-evidence-kind.set":
       return normalizeSourceEvidenceKindSetResult(value) ?? invalidInput();
-    case "knowledge.duplicates":
-      return normalizeKnowledgeDuplicatesResult(value);
-    case "knowledge.inventory":
-      return normalizeKnowledgeInventoryResult(value);
     case "knowledge.import-file":
     case "knowledge.import-text":
-    case "knowledge.append-file-version":
       return normalizeKnowledgeFileWriteResult(value);
     case "knowledge.import-workspace-sources":
       return normalizeKnowledgeDirectoryImportResult(value);
@@ -7290,18 +6190,6 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
       return normalizeKnowledgeEnsureDefaultResult(value);
     case "knowledge.import-url":
       return normalizeKnowledgeUrlImportResult(value);
-    case "knowledge.source-origin-status":
-      return normalizeKnowledgeSourceOriginStatusResult(value);
-    case "knowledge.source-refresh-state":
-      return normalizeKnowledgeSourceRefreshStateResult(value);
-    case "knowledge.refresh-file":
-    case "knowledge.refresh-url":
-      return normalizeKnowledgeSourceRefreshResult(value);
-    case "knowledge.rebind-file":
-      return normalizeKnowledgeSourceOriginRebindResult(value);
-    case "knowledge.source-retirement-state":
-    case "knowledge.retire-source":
-      return normalizeKnowledgeSourceRetirementResult(value);
     case "knowledge.select":
       return normalizeKnowledgeSelectionResult(value);
     case "run.status":
