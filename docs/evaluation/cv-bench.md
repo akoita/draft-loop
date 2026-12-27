@@ -3,7 +3,8 @@
 `pnpm eval:bench` runs full CV reviews on your machine with scripted model
 answers and compares each result with an accepted baseline. Use it to check a
 change to the CV pipeline before any paid or hosted run. It needs no key,
-network or server, and takes under a minute.
+network or server, and takes under a minute. To write a real draft with paid
+models, use the [CV test run](cv-test.md).
 
 ```sh
 pnpm eval:bench                                        # every scenario
