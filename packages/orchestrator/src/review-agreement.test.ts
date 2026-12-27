@@ -135,7 +135,9 @@ async function discussion(
           "anthropic",
           "author-test",
         ),
-        ...(round === 1 || options.reply === undefined ? {} : { pointReplies: [options.reply] }),
+        ...(round === 1 || options.reply === undefined
+          ? {}
+          : { pointReplies: [{ ...options.reply, reason: `${options.reply.reason} (${round})` }] }),
       }),
     },
     critic: {
@@ -236,7 +238,8 @@ describe("reviews that lead to an agreement", () => {
       done: false,
       reason: "The evidence does not say.",
     } as const;
-    const { seen } = await discussion([[blocking("Say who used it.")], []], { reply });
+    const asked = [blocking("Say who used it.")];
+    const { seen } = await discussion([asked, asked, []], { reply });
     expect(seen[0]?.earlierReviews).toBeUndefined();
     expect(seen[1]?.earlierReviews).toMatchObject({
       artifact: { id: "draft-1" },

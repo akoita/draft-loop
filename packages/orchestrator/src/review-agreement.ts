@@ -71,7 +71,8 @@ export function earlierReviews(snapshot: History): EarlierReviews | undefined {
       const replies = new Map(pointReplies?.map((reply) => [reply.point, reply]));
       for (const [index, point] of points.entries()) {
         const reply = replies.get(point.problem);
-        if (reply !== undefined) points[index] = { ...point, reply };
+        // A point made again in the same words keeps the answer each round gave it.
+        if (reply !== undefined && point.reply === undefined) points[index] = { ...point, reply };
       }
       continue;
     }
