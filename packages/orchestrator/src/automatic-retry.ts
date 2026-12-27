@@ -25,6 +25,16 @@ export function retriesAutomatically(snapshot: RunSnapshot): boolean {
   );
 }
 
+/**
+ * Whether a person's resume may try the failed step again. An account out of credit fails every
+ * attempt until someone tops it up, so nothing retries it alone, but the run keeps its draft.
+ */
+export function canResumeFailedStep(
+  failure: RunSnapshot["lastError"],
+): failure is NonNullable<RunSnapshot["lastError"]> {
+  return failure !== null && (failure.retryable || failure.code === "quota-exhausted");
+}
+
 /** How long a host waits before it retries a failed step without the person. */
 export interface AutomaticRetryDelays {
   /** The least wait after a rate limit, which can outlast the provider's hint. */
