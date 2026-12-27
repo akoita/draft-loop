@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useRef } from "react";
 
 import {
   type ApplicationJobSource,
@@ -11,7 +11,7 @@ import {
   plainStepTitles,
 } from "./application-steps-model.js";
 import { useShowEverything } from "./display-preference.js";
-import { CloseJobReplacement, OpenJobReplacement } from "./job-replacement.js";
+import { OpenJobReplacement } from "./job-replacement.js";
 
 export interface ApplicationStepsViewProps {
   readonly steps: readonly ApplicationStepState[];
@@ -106,140 +106,49 @@ export function ApplicationStepsView({
   );
 }
 
-export interface JobDescriptionInputsProps {
-  readonly ready: boolean;
-  readonly url: string;
-  readonly onUrlChange: (url: string) => void;
-  /** Opens the file picker; absent when the host cannot add files, which hides its button. */
-  readonly onChooseFile?: () => void;
-  /** Fetches the URL after review; absent when the host cannot add URLs. */
-  readonly onFetchUrl?: () => void;
-}
-
-/** The ways to give the job description: a file, or a public URL fetched after review. */
-export function JobDescriptionInputs({
-  ready,
-  url,
-  onUrlChange,
-  onChooseFile,
-  onFetchUrl,
-}: JobDescriptionInputsProps) {
-  return (
-    <>
-      {onChooseFile === undefined ? null : (
-        <button className="button button-quiet" type="button" onClick={onChooseFile}>
-          {ready ? t`Replace job description` : t`Add job description`}
-        </button>
-      )}
-      <label className="url-input-label">
-        <span>{onChooseFile === undefined ? t`Job page address` : t`Or provide a public URL`}</span>
-        <input
-          className="url-input"
-          type="url"
-          placeholder={t`https://…`}
-          value={url}
-          onChange={(event) => onUrlChange(event.target.value)}
-          aria-label={t`Target job description URL`}
-        />
-      </label>
-      <button
-        className="button button-outline"
-        type="button"
-        disabled={onFetchUrl === undefined || url.trim() === ""}
-        onClick={() => onFetchUrl?.()}
-      >{t`Review and fetch job URL`}</button>
-    </>
-  );
-}
-
 export interface ApplicationJobStepProps {
   /** DOM id the start checklist scrolls to. */
   readonly id: string;
   readonly ready: boolean;
-  /** An approved job page is already the source: the inputs then only replace it. */
+  /** An approved job page is already the source: it can only be replaced. */
   readonly source?: ApplicationJobSource;
-  /** The job description inputs, folded once the job description is added. */
-  readonly children: readonly [ReactNode, ReactNode];
-  /**
-   * Opens the replacement dialog, filled with the current job. With it, a set job is replaced
-   * there and the folded inputs are not shown.
-   */
+  /** The requirements brief and its review. */
+  readonly children: ReactNode;
+  /** Opens the dialog that adds or replaces the job; absent when the job cannot change here. */
   readonly onReplace?: () => void;
 }
 
 /**
- * The job step: the job description inputs, then the requirements brief and its review. Once the
- * job description is set, the requirements come first and replacing the job folds below them, so
- * the step's next action is the first thing in it.
+ * The job step: the requirements brief and its review, then the button that adds or replaces the
+ * job description. The requirements come first once the job is set, so the step's next action is
+ * the first thing in it.
  */
 export function ApplicationJobStep({
   id,
   ready,
   source = "document",
-  children: [inputs, requirements],
+  children,
   onReplace,
 }: ApplicationJobStepProps) {
   const plain = !useShowEverything();
   const sourceSet = ready || source === "approved-page";
-  const [replacing, setReplacing] = useState(false);
-  const replacement = useRef<HTMLDetailsElement>(null);
-  const openReplacement = useCallback(() => {
-    setReplacing(true);
-    // After the inputs show, bring them into view and put the focus on their summary.
-    requestAnimationFrame(() => {
-      const summary = replacement.current?.querySelector("summary");
-      summary?.scrollIntoView({ block: "nearest" });
-      summary?.focus();
-    });
-  }, []);
-  const closeReplacement = useCallback(() => {
-    setReplacing(false);
-    replacement.current?.querySelector("summary")?.focus();
-  }, []);
   return (
     <div id={id} className="application-step-job">
       {/* On the simple path the requirements found say that the job is in. */}
       {plain && ready ? null : (
         <p className="setup-note">{applicationJobStepNote(source, ready)}</p>
       )}
-      {sourceSet && onReplace !== undefined ? (
-        <>
-          <OpenJobReplacement.Provider value={onReplace}>
-            {requirements}
-          </OpenJobReplacement.Provider>
-          <button
-            className={`button ${plain ? "button-quiet" : "button-outline"} job-replace-button`}
-            type="button"
-            onClick={onReplace}
-          >
-            {t`Replace the job description`}
-          </button>
-        </>
-      ) : sourceSet ? (
-        <>
-          <OpenJobReplacement.Provider value={openReplacement}>
-            {requirements}
-          </OpenJobReplacement.Provider>
-          <details
-            ref={replacement}
-            className="setup-details"
-            open={replacing}
-            onToggle={(event) => setReplacing(event.currentTarget.open)}
-          >
-            <summary>{t`Replace the job description`}</summary>
-            <CloseJobReplacement.Provider value={closeReplacement}>
-              {inputs}
-            </CloseJobReplacement.Provider>
-            <button className="button button-quiet" type="button" onClick={closeReplacement}>
-              {t`Keep the current job description`}
-            </button>
-          </details>
-        </>
-      ) : (
-        <>
-          <div className="application-job-inputs">{inputs}</div>
-          {requirements}
-        </>
+      <OpenJobReplacement.Provider value={onReplace ?? null}>
+        {children}
+      </OpenJobReplacement.Provider>
+      {onReplace === undefined ? null : (
+        <button
+          className={`button ${!sourceSet ? "button-primary" : plain ? "button-quiet" : "button-outline"} job-replace-button`}
+          type="button"
+          onClick={onReplace}
+        >
+          {sourceSet ? t`Replace the job description` : t`Add job description`}
+        </button>
       )}
     </div>
   );

@@ -548,10 +548,6 @@ export const exportFormatExtensions: Readonly<Record<ExportFormat, string>> = {
 export interface ReviewScreenPort {
   readonly load: () => Promise<ReviewScreenState>;
   readonly dispatch: (state: ReviewScreenState, action: ReviewAction) => Promise<ReviewScreenState>;
-  readonly addUrl?: (
-    target: "evidence" | "job-description",
-    url: string,
-  ) => Promise<ReviewScreenState>;
 }
 
 export type ReviewValidationStatus = "blocked" | "warnings" | "clear";

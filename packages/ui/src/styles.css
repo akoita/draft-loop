@@ -5185,12 +5185,6 @@ input[type="text"].workspace-title-input {
   line-height: 1.65;
 }
 
-.setup-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
-}
-
 .setup-card {
   display: grid;
   align-content: start;
@@ -5259,17 +5253,6 @@ input[type="text"].workspace-title-input {
 
 .setup-card > span.setup-card-line.setup-card-line {
   min-height: 0;
-}
-
-.url-input-label {
-  display: grid;
-  gap: var(--space-1);
-  margin-top: var(--space-1);
-  color: var(--text-4);
-  font-size: var(--text-micro);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .url-input {
@@ -7789,10 +7772,6 @@ input[type="text"].workspace-title-input {
     scroll-padding-bottom: max(calc(var(--gate-bar-height, 12rem) + var(--space-3)), 50vh + 1rem);
   }
 
-  .setup-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .doc-grid-compare {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -7926,7 +7905,6 @@ input[type="text"].workspace-title-input {
     margin-left: 0;
   }
 
-  .setup-grid,
   .preflight-policy-grid,
   .preflight-scope,
   .trust-strip,
@@ -9577,8 +9555,7 @@ input[type="text"].application-card-name-input {
   margin-top: 0;
 }
 
-.application-step-job,
-.application-job-inputs {
+.application-step-job {
   display: grid;
   gap: var(--space-2);
   min-width: 0;
@@ -15190,7 +15167,7 @@ body:has(.app-tab-bar) .unsaved-bar {
 }
 
 /* The step's secondary actions read as links beside its one line, so one button stays filled. */
-.application-steps-plain .application-step .button:not(.button-primary, .url-input-label + *) {
+.application-steps-plain .application-step .button:not(.button-primary) {
   min-height: 0;
   margin-inline: calc(-1 * var(--space-2)) 0;
   border-color: transparent;
@@ -15199,9 +15176,7 @@ body:has(.app-tab-bar) .unsaved-bar {
   background: none;
 }
 
-.application-steps-plain
-  .application-step
-  .button:not(.button-primary, .url-input-label + *, :disabled):hover {
+.application-steps-plain .application-step .button:not(.button-primary, :disabled):hover {
   background: var(--teal-wash);
 }
 

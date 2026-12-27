@@ -1,4 +1,5 @@
 import type { BridgeCommand, CapabilityPort } from "@draft-loop/ui/bridge";
+import { bridgeCapabilities } from "@draft-loop/ui/bridge";
 import { createBridgeReviewPort } from "@draft-loop/ui/native";
 import { describe, expect, it } from "vitest";
 
@@ -35,13 +36,7 @@ describe("the shared screens over the hosted bridge", () => {
     expect([...sent].filter((type) => !declared.has(type))).toEqual([]);
   });
 
-  it("offer no URL source", () => {
-    const declared = new Set<string>(hostedBridgeCapabilities);
-    const review = createBridgeReviewPort({
-      capabilities: hostedBridgeCapabilities,
-      hasCapability: (capability) => declared.has(capability),
-      execute: (async () => ({ ok: false })) as unknown as CapabilityPort["execute"],
-    });
-    expect(review.addUrl).toBeUndefined();
+  it("find every shared command served by this host", () => {
+    expect([...hostedBridgeCapabilities].sort()).toEqual([...bridgeCapabilities].sort());
   });
 });

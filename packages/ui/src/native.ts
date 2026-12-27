@@ -27,13 +27,10 @@ import {
   type CapabilityPort,
   createCapabilityPort,
   type KnowledgeCurrentResult,
-  type KnowledgeDirectoryImportResult,
   type KnowledgeFileImportResult,
   type KnowledgeReadinessResult,
   type KnowledgeSelectionEntry,
   type KnowledgeSelectionResult,
-  type KnowledgeStoreCreateInput,
-  type KnowledgeStoreResult,
   type ModelCandidate,
   type ModelCompany,
   type ModelDiscoveryProvider,
@@ -577,20 +574,6 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
               await capabilityPort.execute({
                 type: "writing-policy.save",
                 input: { workspaceId, content },
-              }),
-            );
-            return refresh();
-          },
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("source.add-url")
-      ? {
-          addUrl: async (target, url) => {
-            const state = await load();
-            unwrap(
-              await capabilityPort.execute({
-                type: "source.add-url",
-                input: { workspaceId: state.workspaceId, target, url, approved: true },
               }),
             );
             return refresh();

@@ -12,7 +12,6 @@ import {
   agentHostLabel,
   agentHosts,
   agentScopeLabel,
-  agentScopeName,
   agentScopes,
   agentSetupGuideUrl,
   defaultAgentMonthlyCapUsd,

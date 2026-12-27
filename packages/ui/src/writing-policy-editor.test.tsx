@@ -1,8 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { maximumWritingPolicyContentBytes } from "./bridge.js";
-import { createFixtureReviewState } from "./model.js";
-import { ReviewWorkspace } from "./review.js";
 import {
   WritingPolicyEditAction,
   WritingPolicyEditor,
@@ -173,33 +171,5 @@ describe("Edit policy entry point", () => {
     expect(renderToStaticMarkup(<WritingPolicyEditAction {...props} disabled />)).toMatch(
       /<button[^>]*disabled=""[^>]*>Edit policy/u,
     );
-  });
-
-  it("sits on the Writing policy setup card beside the file import", () => {
-    const state = {
-      ...createFixtureReviewState(),
-      state: "collecting" as const,
-      runId: "pending",
-    };
-    const html = renderToStaticMarkup(
-      <ReviewWorkspace
-        state={state}
-        onAction={() => undefined}
-        onSelectFiles={() => undefined}
-        writingPolicyAction={<WritingPolicyEditAction {...props} />}
-      />,
-    );
-    const card = html.slice(html.indexOf("<strong>Writing policy</strong>"));
-    expect(card.indexOf("Edit policy")).toBeGreaterThan(-1);
-    expect(card.indexOf("Edit policy")).toBeLessThan(card.indexOf("Import opportunity override"));
-    expect(html).toMatch(/Choose policy file|Replace policy/u);
-  });
-
-  it("omits the button when the host cannot edit policies", () => {
-    const state = { ...createFixtureReviewState(), state: "collecting" as const, runId: "pending" };
-    const html = renderToStaticMarkup(
-      <ReviewWorkspace state={state} onAction={() => undefined} onSelectFiles={() => undefined} />,
-    );
-    expect(html).not.toContain("Edit policy");
   });
 });

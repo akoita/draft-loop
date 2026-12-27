@@ -107,9 +107,7 @@ describe("Career evidence page", () => {
       page.indexOf("candidate-knowledge-heading"),
     );
 
-    const application = renderToStaticMarkup(
-      <ReviewWorkspace state={state} onAction={noop} onSelectFiles={noop} onAddUrl={noop} />,
-    );
+    const application = renderToStaticMarkup(<ReviewWorkspace state={state} onAction={noop} />);
     expect(application).not.toContain("<h2>Add documents</h2>");
   });
 

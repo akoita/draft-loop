@@ -60,6 +60,14 @@ const collectingState = () => ({
   },
 });
 
+/** Renders with Show everything on, so the steps carry every line. */
+const renderEverything = (screen: ReactNode) =>
+  renderToStaticMarkup(
+    <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
+      {screen}
+    </DisplayPreferenceProvider>,
+  );
+
 describe("desktop trust-centered review", () => {
   it("shows live execution details and a stop control", () => {
     const state = {
@@ -237,21 +245,15 @@ describe("desktop trust-centered review", () => {
         },
       },
     };
-    const html = renderToStaticMarkup(
+    const html = renderEverything(
       <ReviewWorkspace
         state={state}
         onAction={() => undefined}
-        onSelectFiles={() => undefined}
-        onAddUrl={() => undefined}
+        onReplaceJob={async () => undefined}
       />,
     );
 
-    expect(html).toContain("Bring your career evidence into the loop");
     expect(html).toContain("Add job description");
-    expect(html).toContain("Review and fetch job URL");
-    expect(html).toContain("Writing policy");
-    expect(html).toContain("Choose policy file");
-    expect(html).toContain("kept separate from career evidence");
     // The disabled button names the first unmet condition; the checklist under it says the rest.
     expect(html).toContain("Start review · add the job description first");
     expect(html).toContain('aria-describedby="start-checklist"');
@@ -271,36 +273,6 @@ describe("desktop trust-centered review", () => {
     expect(html).toContain("https://api.anthropic.com/v1/messages");
     expect(html).toContain("Acknowledge provider transmission");
     expect(html.match(/disabled=""/gu)?.length).toBeGreaterThanOrEqual(2);
-  });
-
-  it("separates opportunity policy overrides and enables them only for a reviewed brief", () => {
-    const base = createFixtureReviewState();
-    const render = (reviewedOpportunity: { briefId: string; version: number } | null) =>
-      renderToStaticMarkup(
-        <ReviewWorkspace
-          state={{
-            ...base,
-            state: "collecting",
-            runId: "pending",
-            setup: { ...base.setup, reviewedOpportunity },
-          }}
-          onAction={() => undefined}
-          onSelectFiles={() => undefined}
-        />,
-      );
-    const withoutReview = render(null);
-    const withReview = render({ briefId: "brief-1", version: 2 });
-    expect(withoutReview).toContain("Import opportunity override");
-    expect(withoutReview).toContain(
-      "Importing an opportunity override does not change the global policy.",
-    );
-    expect(withoutReview).toMatch(
-      /<button class="button button-outline" type="button" disabled="" title="Review an opportunity before importing an override\."[^>]*>Import opportunity override/s,
-    );
-    expect(withReview).toContain(
-      'title="Import a policy version for this reviewed opportunity without changing the global policy."',
-    );
-    expect(withReview).toContain("Import opportunity override");
   });
 
   it("keeps the retrieval fallback wording on the run, not on a setup card", () => {
@@ -346,7 +318,7 @@ describe("desktop trust-centered review", () => {
 
   it("keeps workspace-level setup off the application screen", () => {
     const base = collectingState();
-    const html = renderToStaticMarkup(
+    const html = renderEverything(
       <ReviewWorkspace
         state={{
           ...base,
@@ -358,9 +330,9 @@ describe("desktop trust-centered review", () => {
       />,
     );
 
-    // Application-level setup stays: the target job and the writing policy.
-    expect(html).toContain("Target job description");
-    expect(html).toContain("Writing policy");
+    // Application-level setup stays: the job.
+    expect(html).toContain("Job &amp; requirements");
+    expect(html).not.toContain("Writing policy");
     // Workspace-level setup moved to Home: no provider card, no Career evidence card, no key editor.
     expect(html).not.toContain("Manage provider authentication");
     expect(html).not.toContain("Provider API key");
@@ -375,7 +347,7 @@ describe("desktop trust-centered review", () => {
 
   it("does not offer a Home button when the host has no Home", () => {
     const base = collectingState();
-    const html = renderToStaticMarkup(
+    const html = renderEverything(
       <ReviewWorkspace
         state={{
           ...base,

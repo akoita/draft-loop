@@ -283,8 +283,7 @@ describe("ReviewWorkspace as three steps", () => {
       <ReviewWorkspace
         state={state}
         onAction={() => undefined}
-        onSelectFiles={() => undefined}
-        onAddUrl={() => undefined}
+        onReplaceJob={async () => undefined}
         startCandidateProfile={startCandidateProfile}
         startDisabledReason={
           startCandidateProfile === null ? candidateProfileStartBlockerMessage() : null
@@ -298,41 +297,21 @@ describe("ReviewWorkspace as three steps", () => {
     return html.slice(start, html.indexOf("</li>", start));
   };
 
-  it("replaces a set job in the dialog filled with it, not in folded inputs", () => {
-    const html = renderToStaticMarkup(
-      <ReviewWorkspace
-        state={collecting()}
-        onAction={() => undefined}
-        onReplaceJob={async () => undefined}
-        onOpenHome={() => undefined}
-        setupSummary={<div id="summary">SETUP SUMMARY</div>}
-      />,
-    );
-    const job = stepHtml(html, "job");
-    expect(job).toMatch(
-      /<button[^>]*job-replace-button[^>]*>Replace the job description<\/button>/u,
-    );
-    expect(job).not.toContain("<summary>Replace the job description</summary>");
-    expect(job).not.toContain('aria-label="Target job description URL"');
-    // The dialog opens only when asked.
-    expect(html).not.toContain('data-purpose="replace-job"');
-  });
-
   it("puts the job, the profile and the review in their steps", () => {
     const html = render();
     const job = stepHtml(html, "job");
     const profile = stepHtml(html, "profile");
     const review = html.slice(html.indexOf('<li id="application-step-review"'));
     expect(job).toContain('id="start-job-card"');
-    expect(job).toContain("<summary>Replace the job description</summary>");
+    expect(job).toMatch(
+      /<button[^>]*job-replace-button[^>]*>Replace the job description<\/button>/u,
+    );
+    // The dialog opens only when asked.
+    expect(html).not.toContain('data-purpose="replace-job"');
     expect(profile).toContain("SETUP SUMMARY");
     expect(review).toContain('aria-labelledby="provider-preflight-title"');
-    expect(review).toContain("Writing policy override for this job");
     expect(review).toContain('id="start-checklist"');
     expect(review.indexOf("provider-preflight-title")).toBeLessThan(
-      review.indexOf("Writing policy override for this job"),
-    );
-    expect(review.indexOf("Writing policy override for this job")).toBeLessThan(
       review.indexOf('id="start-checklist"'),
     );
     // No setup-card numbering and no workspace-level controls.
@@ -410,7 +389,7 @@ describe("ReviewWorkspace as three steps", () => {
       disabled: false,
       ...(jobFromUrl ? { jobFromUrl: true } : {}),
     });
-    const renderScreen = (jobFromUrl: boolean, host: "files" | "paste-copy" = "files") =>
+    const renderScreen = (jobFromUrl: boolean) =>
       renderToStaticMarkup(
         <ReviewWorkspace
           state={collecting({
@@ -420,10 +399,7 @@ describe("ReviewWorkspace as three steps", () => {
             nextSteps: [jobDescriptionSteps()[jobFromUrl ? 1 : 0] ?? ""],
           })}
           onAction={() => undefined}
-          {...(host === "files"
-            ? { onSelectFiles: () => undefined }
-            : { onSaveJobCopy: vi.fn(async () => ({}) as never) })}
-          onAddUrl={() => undefined}
+          onReplaceJob={async () => undefined}
           startCandidateProfile={{ version: 2 }}
           startDisabledReason={null}
           onOpenHome={() => undefined}
@@ -462,46 +438,20 @@ describe("ReviewWorkspace as three steps", () => {
       expect(job.replace(/placeholder="[^"]*"/gu, "")).not.toMatch(/https?:/u);
       expect(job.match(/button-primary/gu)?.length).toBe(1);
       expect(job).toMatch(/class="button button-primary"[^>]*>Extract requirements</u);
-      // The next step is said plainly and comes before the fold that replaces the job.
+      // The next step is said plainly and comes before the button that replaces the job.
       expect(job).toContain("Next: extract the job&#x27;s requirements");
       expect(job.indexOf("Extract requirements<")).toBeLessThan(
-        job.indexOf("<summary>Replace the job description</summary>"),
+        job.indexOf(">Replace the job description<"),
       );
     });
 
-    it("keeps replacing the source under the disclosure", () => {
-      const job = renderJob(true);
-      const disclosure = job.slice(job.indexOf("<summary>Replace the job description</summary>"));
-      // Folded until asked: the address was given when the application was created (#1832).
-      expect(job).toContain('<details class="setup-details"><summary>Replace the job description');
-      expect(disclosure).toContain("Replace job description");
-      expect(disclosure).toContain('aria-label="Target job description URL"');
-      // The fold sits below the next action, extracting the requirements.
-      expect(job.indexOf("Extract requirements<")).toBeLessThan(
-        job.indexOf("<summary>Replace the job description</summary>"),
-      );
-    });
-
-    it("offers a paste box for an unread job page where the host cannot pick files", () => {
-      const job = stepHtml(renderScreen(true, "paste-copy"), "job");
-      const disclosure = job.slice(job.indexOf("<summary>Replace the job description</summary>"));
-      expect(disclosure).toContain("Paste the job description, as the page showed it");
-      expect(disclosure).toContain("Save the description");
-      // No file button that could never open a picker.
-      expect(disclosure).not.toContain("Replace job description<");
-      // The person can close the inputs and keep the description already extracted.
-      expect(disclosure).toMatch(/<button[^>]*>Keep the current job description<\/button>/u);
-    });
-
-    it("leaves a pasted-text or file application's step 1 as it was", () => {
+    it("asks an application without a job for one, in the replacement dialog", () => {
       const job = renderJob(false);
       expect(job).toContain(
         "Add the job description from a file or a public URL, then extract and review its requirements.",
       );
-      expect(job).not.toContain("<summary>Replace the job description</summary>");
-      expect(job).toContain('class="application-job-inputs"');
       expect(job).not.toContain("Extract requirements");
-      expect(job).not.toContain("button-primary");
+      expect(job).toMatch(/class="button button-primary[^>]*>Add job description<\/button>/u);
     });
   });
 });

@@ -14,6 +14,7 @@ import type { FindingsReportFormat } from "./findings-report-contract.js";
 import { modelDisplayName } from "./model-profile-presentation.js";
 import { SettingsPage, SettingsRow } from "./settings-page.js";
 import { ThemeSetting } from "./theme-setting.js";
+import { WorkspaceModelSummary } from "./workspace-model-summary.js";
 // English is active before the first render; a host may switch it with ScreensI18nProvider.
 import "./i18n.js";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -129,7 +130,6 @@ import {
   workspaceModelSettingsInput,
   workspaceModelSettingsNeedsFreshAcknowledgement,
 } from "./workspace-model-settings.js";
-import { WorkspaceModelSummary } from "./workspace-model-summary.js";
 import {
   isWorkspaceContextCurrent,
   isWorkspaceContextLost,
@@ -1876,19 +1876,6 @@ export function App({
   };
 
   /** The pair the next run uses: the loaded application's own, or the workspace's. */
-  const runPairSummary = (current: ReviewScreenState) => (
-    <WorkspaceModelSummary
-      title={
-        loadedApplicationPair === null
-          ? t`Configured model pair`
-          : t`Model pair for this application`
-      }
-      author={current.providerTransmissionPreflight.author}
-      critic={current.providerTransmissionPreflight.critic}
-      appliedProfiles={runModelProfiles?.refs ?? null}
-    />
-  );
-
   const prepareModelEditorDraft = (workspace: ReviewScreenState) => {
     const settings = workspaceModelSettingsDraft(workspace);
     setDraft((current) => workspaceModelEditorDraftFromState(current, workspace));
@@ -2371,14 +2358,14 @@ export function App({
   const workspaceNavigationNode =
     activePort.listApplications === undefined ? hostActions : undefined;
 
-  const knowledgePanelFor = (embedded: boolean) => (
+  const knowledgePanel = (
     <KnowledgeWorkspace
       key={state.workspaceId}
       workspaceId={state.workspaceId}
       capabilities={activePort}
       revision={knowledgeRevision}
       storeFormRequest={storeFormRequest}
-      embedded={embedded}
+      embedded
       disabled={
         busy ||
         profilePendingForActiveWorkspace ||
@@ -2393,7 +2380,6 @@ export function App({
       }
     />
   );
-  const knowledgePanel = knowledgePanelFor(false);
 
   const profilePanel =
     profileCapabilities === null ? null : (
@@ -2422,15 +2408,6 @@ export function App({
         </LedgerNearContext.Provider>
       </fieldset>
     );
-
-  // The application screen keeps the combined panels, with the model pair between them.
-  const profileAndEvidencePanels = (
-    <>
-      {knowledgePanel}
-      {runPairSummary(state)}
-      {profilePanel}
-    </>
-  );
 
   const homeAvailable = activePort.listApplications !== undefined;
 
@@ -2481,33 +2458,6 @@ export function App({
       pendingReviewAction !== null ||
       state.execution.status === "running",
   };
-
-  // URL intake is shared by the application screen and the Career evidence card.
-  const addUrl =
-    activePort.addUrl === undefined
-      ? undefined
-      : (target: "evidence" | "job-description", url: string) => {
-          const workspaceId = state.workspaceId;
-          if (!isCurrentWorkspaceContext(workspaceId, workspaceGeneration)) return;
-          setImportError(null);
-          void activePort
-            .addUrl?.(target, url)
-            .then((loaded) => {
-              if (
-                isCurrentWorkspaceContext(workspaceId, workspaceGeneration) &&
-                loaded.workspaceId === workspaceId
-              ) {
-                setState(loaded);
-              }
-            })
-            .catch((reason: unknown) => {
-              if (enterWorkspaceRecovery(workspaceId, workspaceGeneration, reason)) return;
-              if (!isCurrentWorkspaceContext(workspaceId, workspaceGeneration)) return;
-              setImportError(
-                reason instanceof Error ? reason.message : t`The URL could not be imported.`,
-              );
-            });
-        };
 
   // Provider authentication is workspace-level, so it is offered on Home. Changing the OpenAI mode
   // also invalidates the model-profile support read, as it did when the application screen owned it.
@@ -2637,14 +2587,7 @@ export function App({
       {...(modelSettingsButton === undefined || activePort.getModelProfileSupport === undefined
         ? {}
         : { applyModelPreset: applyModelPresetById })}
-      {...(writingPolicyNode === undefined ? {} : { writingPolicyAction: writingPolicyNode })}
       workspaceNavigationAction={workspaceNavigationNode}
-      profilePanel={
-        state.state === "collecting" || state.state === "stopped"
-          ? profileAndEvidencePanels
-          : undefined
-      }
-      {...(addUrl === undefined ? {} : { onAddUrl: addUrl })}
       jobRequirements={jobRequirementsBinding}
       {...(activePort.getApplicationJob === undefined
         ? {}
@@ -2863,7 +2806,7 @@ export function App({
                 onPendingChange: (workspaceId, pending) =>
                   onKnowledgePendingChange(workspaceId, workspaceGeneration, pending),
               }}
-              knowledgeBase={knowledgePanelFor(true)}
+              knowledgeBase={knowledgePanel}
               onOpenProfile={flowStepHandlers.profile}
             />
           }

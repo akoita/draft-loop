@@ -7,7 +7,6 @@ import { t } from "@lingui/core/macro";
  * and lists the applications inside it. This module holds the navigation state and the wording
  * for each state, so the components stay thin and the states are testable without a DOM.
  */
-import type { ApplicationStatus, ApplicationSummaryView } from "./application-contract.js";
 import {
   type CareerEvidenceStatus,
   careerEvidenceReadinessText,
