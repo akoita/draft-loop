@@ -131,6 +131,8 @@ with you here.
    A web or email address written in the CV is clickable in both files; the
    text is unchanged. An export stops if a Word file would link to an address
    the CV does not show.
+   A `modern` PDF keeps each job whole on one page when that adds no page and
+   leaves no large gap, and gives up to half a point of text size for it.
    Every DOCX and PDF says in its metadata that it was generated with AI:
    keyword `AI-generated`, plus a one-line statement in the DOCX description
    and the PDF subject. The page content is unchanged.

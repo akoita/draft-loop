@@ -9,7 +9,7 @@ import {
   validateAtsExtractability,
 } from "./index.js";
 import { profileFromTemplate } from "./layout-profile.js";
-import { pdfPageExtent } from "./pdf-document.js";
+import { pdfPageExtent, pdfSplitRoles } from "./pdf-document.js";
 import { renderPrintHtml } from "./print-html.js";
 import { splitRoleLinks } from "./role-header.js";
 import { fixtureGeneratedAt, sectionOf } from "./synthetic-cv.fixture.js";
@@ -194,6 +194,26 @@ describe("fitting the body size to the pages", () => {
       expect(headingPt - bodyPt).toBe(modern.fonts.headingPt - modern.fonts.bodyPt);
       expect(pages(artifact)).toBe(pdfPageExtent(artifact, profileFromTemplate(modern)).pages);
     }
+  });
+
+  it("gives up to half a point to keep a job whole, and never a page", () => {
+    let rescued = 0;
+    for (let jobs = 3; jobs <= 12; jobs += 1) {
+      for (const repeat of [1, 2, 3]) {
+        const artifact = cv(jobs, repeat);
+        const largest = fitTemplateToPages(artifact, modern, { wholeRoles: false });
+        const chosen = fitTemplateToPages(artifact, modern);
+        const [before, after] = [largest, chosen].map((template) =>
+          pdfSplitRoles(artifact, profileFromTemplate(template)),
+        );
+        expect(largest.fonts.bodyPt - chosen.fonts.bodyPt).toBeLessThanOrEqual(0.5);
+        // A size is given up only when it leaves no job split.
+        if (chosen.fonts.bodyPt < largest.fonts.bodyPt) expect(after).toBe(0);
+        if ((before ?? 0) > 0 && after === 0) rescued += 1;
+        expect(pages(artifact)).toBe(pdfPageExtent(artifact, profileFromTemplate(largest)).pages);
+      }
+    }
+    expect(rescued).toBeGreaterThan(0);
   });
 
   it("keeps Classic and Compact at their own size", () => {

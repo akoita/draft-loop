@@ -257,11 +257,31 @@ function roleOpeningHeightPt(
   return height;
 }
 
+/** The most of a page that may stay empty so that a job starts on the next one. */
+const maximumPageGap = 0.2;
+
+/** The height of a role with all its lines, up to the next role or heading. */
+function roleHeightPt(
+  blocks: readonly LayoutBlock[],
+  roleIndex: number,
+  profile: RenderingLayoutProfile,
+): number {
+  let height = 0;
+  for (let index = roleIndex; index < blocks.length; index += 1) {
+    const block = blocks[index];
+    if (block === undefined || block.kind === "heading") break;
+    if (block.kind === "role" && index > roleIndex) break;
+    height += blockHeightPt(block, profile, blocks[index - 1]);
+  }
+  return height;
+}
+
 function pageCommands(
   profile: RenderingLayoutProfile,
   blocks: readonly LayoutBlock[],
   look: PdfLook = pdfLook(undefined),
   faces: PdfGlyphFaces | null = null,
+  wholeRoles = false,
 ) {
   const metrics = layoutMetrics(profile);
   const pageWidth = toPoints(profile.pageWidthMm);
@@ -282,8 +302,12 @@ function pageCommands(
   /** The addresses of the block being drawn; a line holds one only when it holds it whole. */
   let blockLinks: readonly TextLink[] = [];
   let y = top;
+  /** The page the current role started on, and how many roles run over a page break. */
+  let rolePage: number | undefined;
+  let splitRoles = 0;
   const atPageTop = (): boolean => y === top;
   const startPage = (): void => {
+    if (rolePage === pages.length) splitRoles += 1;
     pages.push([]);
     pageLinks.push([]);
     y = top;
@@ -434,6 +458,7 @@ function pageCommands(
         headingLine +
         metrics.headingAfterPt +
         (next === undefined ? 0 : bodyLine);
+      rolePage = undefined;
       if (y - needed < bottom && !atPageTop()) startPage();
       if (!atPageTop()) y -= metrics.headingBeforePt;
       const heading = profile.typography.headingFontSizePt;
@@ -461,7 +486,13 @@ function pageCommands(
       // Keep a role header with the first line of its bullets rather than ending a page on it.
       const opening = dash ? roleOpeningHeightPt(blocks, index, profile) : bodyLine;
       const needed = before + lines.length * bodyLine + metrics.blockAfterPt + opening;
-      if (y - needed < bottom && !atPageTop()) startPage();
+      const wholePt = wholeRoles ? roleHeightPt(blocks, index, profile) : 0;
+      const movesWhole =
+        y - wholePt < bottom &&
+        wholePt <= top - bottom &&
+        y - bottom <= maximumPageGap * (top - bottom);
+      rolePage = undefined;
+      if ((y - needed < bottom || movesWhole) && !atPageTop()) startPage();
       else y -= before;
       const titleColor = date === null ? look.nameColor : look.accentColor;
       const color = look.coloredRoles ? titleColor : null;
@@ -488,6 +519,7 @@ function pageCommands(
         y -= bodyLine;
       });
       y -= metrics.blockAfterPt;
+      rolePage = pages.length;
       return;
     }
     if (block.kind === "compact") {
@@ -556,7 +588,22 @@ function pageCommands(
     });
     y -= metrics.blockAfterPt;
   });
-  return { pages, pageLinks, freePt: y - bottom };
+  return { pages, pageLinks, splitRoles, freePt: y - bottom };
+}
+
+/** The pages with each role whole where that adds no page, else with roles split as they fall. */
+function pagesOf(...[profile, blocks, look, faces]: Parameters<typeof pageCommands>) {
+  const plain = pageCommands(profile, blocks, look, faces);
+  if (plain.splitRoles === 0 || layoutMetrics(profile).bulletMarker !== "dash") return plain;
+  const whole = pageCommands(profile, blocks, look, faces, true);
+  return whole.pages.length <= plain.pages.length && whole.splitRoles < plain.splitRoles
+    ? whole
+    : plain;
+}
+
+/** How many roles run over a page break when the document is drawn. */
+export function pdfSplitRoles(artifact: DraftArtifact, profile: RenderingLayoutProfile): number {
+  return pagesOf(profile, layoutBlocks(artifact, profile)).splitRoles;
 }
 
 /** How many pages a layout fills and the height left on its last page, in points. */
@@ -647,7 +694,7 @@ export function buildPdf(input: PdfRenderInput): Uint8Array {
           bold: createPdfGlyphEncoder(embedded.bold),
           fonts: embedded,
         };
-  const { pages, pageLinks } = pageCommands(
+  const { pages, pageLinks } = pagesOf(
     profile,
     layoutBlocks(artifact, profile),
     pdfLook(input.template),

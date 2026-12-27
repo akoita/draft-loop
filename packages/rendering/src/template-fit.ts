@@ -2,13 +2,15 @@ import type { DraftArtifact } from "@draft-loop/schemas";
 import type { RenderingTemplate } from "@draft-loop/schemas/rendering-template";
 
 import { profileFromTemplate } from "./layout-profile.js";
-import { pdfPageExtent } from "./pdf-document.js";
+import { pdfPageExtent, pdfSplitRoles } from "./pdf-document.js";
 
 export interface TemplateFitOptions {
   /** Steps between the body sizes tried, in points; Word stores only half points. */
   readonly stepPt?: number;
   /** Lines that must stay free on the last page, for a viewer that wraps text itself. */
   readonly spareLines?: number;
+  /** False where another program breaks the pages, so a size given up for them buys nothing. */
+  readonly wholeRoles?: boolean;
 }
 
 const atBodySize = (template: RenderingTemplate, size: number): RenderingTemplate => {
@@ -41,14 +43,32 @@ export function printSize(
   return { bodyPt, linesOver: Math.max(0, Math.ceil(overPt / profile.lineMetricsPt.body)) };
 }
 
+/** The body size a document may give up to keep its jobs whole. */
+const wholeRolesPt = 0.5;
+
+/** The template at the first smaller size, down to `leastPt`, that splits no job; else as it is. */
+function withWholeRoles(
+  artifact: DraftArtifact,
+  template: RenderingTemplate,
+  leastPt: number,
+  stepPt: number,
+): RenderingTemplate {
+  for (let size = template.fonts.bodyPt; size >= leastPt; size -= stepPt) {
+    const candidate = atBodySize(template, size);
+    if (pdfSplitRoles(artifact, profileFromTemplate(candidate)) === 0) return candidate;
+  }
+  return template;
+}
+
 /**
  * The template at the largest body size that adds no page to this document, from `maxBodyPt` down
  * to `bodyPt`. The headings grow with the body. A template without `maxBodyPt` keeps its size.
+ * Up to half a point of that size is given up when it keeps every job whole on a page.
  */
 export function fitTemplateToPages(
   artifact: DraftArtifact,
   template: RenderingTemplate,
-  { stepPt = 0.25, spareLines = 0 }: TemplateFitOptions = {},
+  { stepPt = 0.25, spareLines = 0, wholeRoles = true }: TemplateFitOptions = {},
 ): RenderingTemplate {
   const { bodyPt, maxBodyPt } = template.fonts;
   if (maxBodyPt === undefined) return template;
@@ -58,7 +78,11 @@ export function fitTemplateToPages(
     const profile = profileFromTemplate(candidate);
     const { pages, freePt } = pdfPageExtent(artifact, profile);
     const fits = freePt >= spareLines * profile.lineMetricsPt.body;
-    if (pages < smallest.pages || (pages === smallest.pages && fits)) return candidate;
+    if (pages < smallest.pages || (pages === smallest.pages && fits)) {
+      return wholeRoles
+        ? withWholeRoles(artifact, candidate, Math.max(bodyPt, size - wholeRolesPt), stepPt)
+        : candidate;
+    }
   }
   return template;
 }
