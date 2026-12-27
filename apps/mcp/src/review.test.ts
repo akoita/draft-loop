@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { describe, expect, it } from "vitest";
@@ -185,7 +183,7 @@ describe("get_review", () => {
  * fixture cannot drift from the real body again (the tool once read `run.id`; the API sends
  * `run.runId`, and get_review failed its output schema on every run).
  */
-describe("the review fixture matches the API's OpenAPI document", () => {
+describe("the review fixture matches the API's OpenAPI document", async () => {
   type Schema = {
     $ref?: string;
     type?: string;
@@ -193,9 +191,13 @@ describe("the review fixture matches the API's OpenAPI document", () => {
     properties?: Record<string, Schema>;
     items?: Schema;
   };
-  const document = JSON.parse(
-    readFileSync(new URL("../../api/openapi.json", import.meta.url), "utf8"),
-  ) as { components: { schemas: Record<string, Schema> } };
+  // Loaded by address: this package depends on the API only over HTTP, never as a module.
+  const api = (await import(
+    new URL("../../api/src/openapi-document.ts", import.meta.url).href
+  )) as { generateOpenApiDocument: () => Promise<string> };
+  const document = JSON.parse(await api.generateOpenApiDocument()) as {
+    components: { schemas: Record<string, Schema> };
+  };
 
   const resolve = (schema: Schema): Schema => {
     if (schema.$ref !== undefined) {

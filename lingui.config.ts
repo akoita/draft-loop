@@ -2,13 +2,12 @@ import { defineConfig } from "@lingui/cli";
 import { formatter } from "@lingui/format-po";
 
 /**
- * The shared screens' message catalogs (#2321, ADR 0012). English is the source; `pseudo` is a
- * development locale that shows which strings still bypass the catalog.
+ * The shared screens' message catalogs (#2321, ADR 0012). English is the source.
+ * The development pseudo-locale is worked out from it (`client-core/src/pseudo-locale.ts`).
  */
 export default defineConfig({
   sourceLocale: "en",
-  locales: ["en", "fr", "pseudo"],
-  pseudoLocale: "pseudo",
+  locales: ["en", "fr"],
   fallbackLocales: { default: "en" },
   catalogs: [
     {

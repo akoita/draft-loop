@@ -9,16 +9,16 @@
 import { i18n, type Messages } from "@lingui/core";
 import { messages as englishMessages } from "./locales/en/messages.js";
 import { messages as frenchMessages } from "./locales/fr/messages.js";
-import { messages as pseudoMessages } from "./locales/pseudo/messages.js";
+import { pseudoMessages } from "./pseudo-locale.js";
 
 /** The locales the screens can show; `pseudo` is for development only. */
 export const screenLocales = ["en", "fr", "pseudo"] as const;
 export type ScreenLocale = (typeof screenLocales)[number];
 
-const catalogs: Readonly<Record<ScreenLocale, Messages>> = {
-  en: englishMessages,
-  fr: frenchMessages,
-  pseudo: pseudoMessages,
+const catalogs: Readonly<Record<ScreenLocale, () => Messages>> = {
+  en: () => englishMessages,
+  fr: () => frenchMessages,
+  pseudo: () => pseudoMessages(englishMessages),
 };
 
 export function isScreenLocale(value: string): value is ScreenLocale {
@@ -41,7 +41,7 @@ export function currentScreenLanguage(): ScreenLanguage {
 /** Makes a locale the active one for every screen string. */
 export function activateScreenLocale(locale: ScreenLocale): void {
   if (i18n.locale === locale) return;
-  i18n.loadAndActivate({ locale, messages: catalogs[locale] });
+  i18n.loadAndActivate({ locale, messages: catalogs[locale]() });
 }
 
 activateScreenLocale("en");

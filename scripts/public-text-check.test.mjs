@@ -37,7 +37,7 @@ describe("public text check", () => {
       "Co-Authored-By: Claude <noreply@anthropic.com>",
       "Signed-off-by: dependabot[bot] <support@github.com>",
       "candidate@example.test, Example Ledger, ops@northwind.example",
-      "pnpm --filter @draft-loop/api openapi; mermaid@11.4.1; actions/checkout@v7",
+      "pnpm --filter @draft-loop/api api-types; mermaid@11.4.1; actions/checkout@v7",
       "listen on 127.0.0.1:55432 or 10.0.0.4; docs range 192.0.2.10",
       "nil id 00000000-0000-0000-0000-000000000000",
       "Chrome 120.0.6099.109 and 1,240 tests",
