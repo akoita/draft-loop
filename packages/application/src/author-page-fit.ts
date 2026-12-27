@@ -107,16 +107,27 @@ export function measurePageFit(
   return { pages, targetPages, layoutName: template.displayName, heightPt, linesOver };
 }
 
-/** The size a draft prints at, and the lines to take out so it prints at a comfortable one: none
- * for a draft past its pages, which has its own count of lines to remove. */
+/** The size a brief CV prints at; a page of dense small print goes unread. */
+export const wantedBodyPt = 10;
+
+/**
+ * How a draft reads on paper: its text size, the jobs a page break cuts in two, and the lines to
+ * take out so it prints at the wanted size. No line is counted for a draft that already reads with
+ * ease, or for one past its pages, which has its own count of lines to remove.
+ */
 export function measurePrintSize(
   artifact: DraftArtifact,
   pageTarget: LengthPageTarget | undefined,
-): { readonly bodyPt: number; readonly linesToTake: number } {
+): { readonly bodyPt: number; readonly linesToTake: number; readonly splitJobs: number } {
   const template = getRenderingTemplate(defaultExportTemplateId(pageTarget));
   const { pages, targetPages } = measurePageFit(artifact, pageTarget);
-  const { bodyPt, linesOver } = printSize(artifact, template, comfortableBodyPt);
-  return { bodyPt, linesToTake: pages > targetPages ? 0 : linesOver };
+  const { bodyPt, linesOver, splitRoles } = printSize(artifact, template, wantedBodyPt);
+  const reads = bodyPt >= comfortableBodyPt && splitRoles === 0;
+  return {
+    bodyPt,
+    linesToTake: pages > targetPages || reads ? 0 : linesOver,
+    splitJobs: splitRoles,
+  };
 }
 
 /** What a shortening request is told: the overflow, and each block's lines and whether it stays. */

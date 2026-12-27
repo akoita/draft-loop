@@ -22,25 +22,29 @@ const atBodySize = (template: RenderingTemplate, size: number): RenderingTemplat
 };
 
 /**
- * The body size a document prints at, and how many lines pass its target pages at `wantedPt`. No
- * line passes when it prints at that size already, or when its template has only one size.
+ * The body size a document prints at, how many jobs run over a page break there, and how many
+ * lines pass its target pages at `wantedPt`. No line passes when it prints at that size already, or
+ * when its template has only one size.
  */
 export function printSize(
   artifact: DraftArtifact,
   template: RenderingTemplate,
   wantedPt: number,
-): { readonly bodyPt: number; readonly linesOver: number } {
-  const { bodyPt } = fitTemplateToPages(artifact, template).fonts;
+): { readonly bodyPt: number; readonly linesOver: number; readonly splitRoles: number } {
+  const printed = fitTemplateToPages(artifact, template);
+  const { bodyPt } = printed.fonts;
+  const splitRoles = pdfSplitRoles(artifact, profileFromTemplate(printed));
   const { maxBodyPt } = template.fonts;
   if (maxBodyPt === undefined || bodyPt >= Math.min(wantedPt, maxBodyPt)) {
-    return { bodyPt, linesOver: 0 };
+    return { bodyPt, linesOver: 0, splitRoles };
   }
   const profile = profileFromTemplate(atBodySize(template, Math.min(wantedPt, maxBodyPt)));
   const { pages, freePt } = pdfPageExtent(artifact, profile);
   const { top, bottom } = profile.marginsMm;
   const pagePt = ((profile.pageHeightMm - top - bottom) * 72) / 25.4;
   const overPt = (pages - template.page.targetPages) * pagePt - freePt;
-  return { bodyPt, linesOver: Math.max(0, Math.ceil(overPt / profile.lineMetricsPt.body)) };
+  const linesOver = Math.max(0, Math.ceil(overPt / profile.lineMetricsPt.body));
+  return { bodyPt, linesOver, splitRoles };
 }
 
 /** The smallest body size that reads with ease on paper. */

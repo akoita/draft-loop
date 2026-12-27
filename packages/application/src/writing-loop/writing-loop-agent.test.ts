@@ -400,7 +400,7 @@ describe("the size a CV prints at", () => {
     });
     expect(notes[0]?.note).toBeUndefined();
     const last = notes.filter(({ fits }) => fits).at(-1);
-    expect(last?.note).toMatch(/only at 9(\.25)? points.*about \d+ printed lines/u);
+    expect(last?.note).toMatch(/only at 9(\.25)? points.*about \d+ printed lines.*at 10 points/u);
     // A CV past its pages is told how many lines to remove instead.
     expect(notes.at(-1)).toEqual({ fits: false, note: undefined });
   });
