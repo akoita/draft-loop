@@ -28,13 +28,12 @@ candidate decides what to approve and export.
 | ------------------------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [Self-hosted server](#quick-install-with-docker) | Recommended      | The web screen, API, worker and database on your own machine with Docker. Your files stay on your disk.                                                                                          |
 | [Desktop app](#desktop-app)                      | Alpha (v0.12.0)  | Redakloop's desktop version beside the web screen, for your self-hosted server and the invite-only hosted service. |
-| [CLI](#developer-quick-start)                    | Source only      | Every workflow step from a terminal, over the same packages.                                                                                                                                     |
+| [CLI](#developer-quick-start)                    | Source only      | Reviewing agents' work notes on your server, and counting a repository's facts. |
 | Hosted service                                   | Invite-only beta | The same server in the EU with sign-in and consent ([architecture](docs/architecture/hosted-service.md)). It opens by invitation, with a waitlist.                                               |
 
-All of them run the same packages and the same author–critic loop, and differ
-only at their adapters; see the [architecture overview](docs/architecture/overview.md#ways-to-run).
+The self-hosted and hosted servers run the same packages and the same author–critic loop, and differ only at their adapters; see the [architecture overview](docs/architecture/overview.md#ways-to-run).
 
-[![Ways to run Redakloop: on your machine, the self-hosted server (web screen and API, worker, page fetcher, Postgres and files on disk), the Electron desktop client over the server's web screen, and the source-only CLI over the same shared packages; only approved context crosses to the model routes, Claude as author and OpenAI or another Claude model as critic, or a local model; the hosted service, an invite-only beta, runs the same server images in the EU.](docs/assets/ways-to-run.svg)](https://raw.githubusercontent.com/akoita/draft-loop/main/docs/assets/ways-to-run.svg)
+[![Ways to run Redakloop: on your machine, the self-hosted server (web screen and API, worker, page fetcher, Postgres and files on disk), the Electron desktop client over the server's web screen, and the source-only CLI, a client of your server; only approved context crosses to the model routes, Claude as author and OpenAI or another Claude model as critic, or a local model; the hosted service, an invite-only beta, runs the same server images in the EU.](docs/assets/ways-to-run.svg)](https://raw.githubusercontent.com/akoita/draft-loop/main/docs/assets/ways-to-run.svg)
 
 ## How Redakloop works
 
@@ -183,16 +182,18 @@ pnpm --filter @draft-loop/cli start --help
 pnpm --filter @draft-loop/desktop-client start
 ```
 
-Every CLI command group, from opportunity briefs to candidate knowledge bases,
-is documented with runnable examples in the
-[CLI and desktop operations reference](docs/reference/cli-and-desktop.md).
-Live use requires an explicit provider-transmission approval and configured
-provider credentials, and may incur provider cost. Keep real candidate
-material out of the repository.
+The CLI reviews agents' work notes on your server and counts a repository's
+facts; see the [CLI and desktop reference](docs/reference/cli-and-desktop.md).
 
-List each job requirement as its own bullet line in `job.md`. A run started
-without a reviewed opportunity brief refuses long unbulleted paragraphs, such as
-a pasted web page, before any provider call.
+To write a CV from your files in a terminal, offline and free, run the CV test
+runner:
+
+```sh
+pnpm cv:test --out ../cv-try --job job.md --sources career.md --fixture
+```
+
+Its [guide](docs/evaluation/cv-test.md) covers fixtures and paid runs. Keep real
+candidate material out of the repository.
 
 The server has two Compose stacks in a clone:
 
@@ -216,42 +217,6 @@ pnpm typecheck
 pnpm test
 pnpm validate
 ```
-
-### Local semantic retrieval model (optional)
-
-Redakloop can use a pinned, local embedding model (Apache-2.0; Granite, about
-313 MB for the default `311m` tier and 98 MB for `97m`, or the experimental
-EmbeddingGemma 2 `eg2-text` tier at about 175 MB). It runs on your machine
-and is never downloaded implicitly. The files are fetched only when you run
-`install` with `--confirm`; without it, the command prints what would be
-downloaded and exits.
-
-```sh
-pnpm --filter @draft-loop/cli start embeddings status [--tier 311m|97m|eg2-text] [--verify]
-pnpm --filter @draft-loop/cli start embeddings install [--tier 311m|97m|eg2-text] [--from <dir>] --confirm
-pnpm --filter @draft-loop/cli start embeddings remove [--tier 311m|97m|eg2-text]
-```
-
-Use `--from <dir>` to import the files offline from a directory that mirrors the
-model repository layout. Every file is checked against its pinned SHA-256
-checksum before the model becomes available. The default location is your
-per-user data directory; set `DRAFT_LOOP_EMBEDDING_MODEL_ROOT` (or pass
-`--model-dir`) to choose another.
-
-Choose how a workspace searches its knowledge with `retrieval mode`
-(`lexical`, the default, `semantic`, or `hybrid`). Runs fall back visibly to
-lexical retrieval when the local model or index is unavailable; see the
-[CLI reference](docs/reference/cli-and-desktop.md#retrieval-mode).
-
-```sh
-pnpm --filter @draft-loop/cli start retrieval mode ./workspace [lexical|semantic|hybrid] [--tier 311m|97m|eg2-text] [--json]
-```
-
-When the critic judges requirement coverage, run output prints a
-`Coverage judgement:` summary and `status` lists each requirement's assessment;
-see [Requirement coverage in run output](docs/reference/cli-and-desktop.md#requirement-coverage-in-run-output).
-`evidence-usage` shows, for each author call of a saved run, how many retrieved
-chunks it was sent and how many its draft cites, as counts and ranks only.
 
 ## Technology and architecture
 
@@ -282,7 +247,7 @@ Runs read only the source versions a workspace selects; see
 
 ## Trust boundary
 
-- On your machine (self-hosted server, desktop, or CLI), career evidence, run
+- On your machine (self-hosted server or desktop), career evidence, run
   history, and exports stay on your disk. A provider receives only context
   covered by an explicit approval, and the workspace shows the provider, model,
   transmission scope, and retention choice. A local model keeps everything on
@@ -294,7 +259,7 @@ Runs read only the source versions a workspace selects; see
   standard (Claude Opus 5.5 with GPT-6.1 Sol), plus Anthropic-only pairs with
   a different Claude critic and opt-in development authors. The economy and
   development pairs are for testing only. Their CV quality is
-  unvalidated; see [CLI model profiles](docs/reference/cli-and-desktop.md#cli-model-profiles)
+  unvalidated; see [model profiles](docs/reference/cli-and-desktop.md#model-profiles)
   and the [model strategy](docs/roadmap.md#model-strategy).
 - The hosted service is designed to store material only with recorded
   consent, in the EU with per-tenant encryption, and to send providers only

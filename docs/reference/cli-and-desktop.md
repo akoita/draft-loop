@@ -1,35 +1,28 @@
 # CLI and desktop reference
 
 This page is the reference for two clients. The first is the **desktop client**, a
-window over a Redakloop server. The second is the source-only **CLI**, which
-runs a local workspace. It is for a developer or power user who needs the exact
-command, the setting file it writes, and what the screen shows for the same
-action.
+window over a Redakloop server. The second is the source-only **CLI**, a few
+terminal commands for a server's owner. It is for a developer or power user, and
+it also explains the settings and rules behind the screens.
 
-To install and run the fixture demo, start from the
+To install from a clone, start from the
 [developer quick start](../../README.md#developer-quick-start). Run every
 command below from the repository root, using Node.js 24.22.1 and pnpm 10.18.3.
-
-> **Before a live run.** A live run needs three things: an explicit
-> provider-transmission approval in the workspace, provider keys (see
-> [Provider credentials](#provider-credentials)), and a budget, because it costs
-> provider money. Keep real candidate material out of the repository.
 
 ## Contents
 
 - [Desktop client](#desktop-client)
 - [Command groups at a glance](#command-groups-at-a-glance)
-- [CLI model profiles](#cli-model-profiles)
+- [Model profiles](#model-profiles)
 - [Provider credentials](#provider-credentials)
 - [Autopilot](#autopilot)
 - [Applications](#applications)
-- [Compacting run history](#compacting-run-history)
 - [Opportunity briefs](#opportunity-briefs)
 - [Review and approval](#review-and-approval)
 - [Candidate profiles](#candidate-profiles)
 - [Writing policies](#writing-policies)
 - [Candidate knowledge bases](#candidate-knowledge-bases)
-- [Requirement coverage in run output](#requirement-coverage-in-run-output)
+- [Requirement coverage](#requirement-coverage)
 
 Notes marked **On screen** describe the shared screens (`packages/ui`). The
 server's web screen shows them, and the desktop client shows that same web
@@ -91,43 +84,24 @@ sequenceDiagram
 
 ## Command groups at a glance
 
-Every command runs as `pnpm --filter @draft-loop/cli start <command> ...`.
-Most commands accept `--json` for machine-readable output.
+Every command runs as `pnpm --filter @draft-loop/cli start <command> ...`. The
+CLI holds no workspace and calls no model: it talks to a self-hosted server, or
+reads a local git repository.
 
-| Command                                         | What it does                                                                                                                       | Section                                                                              |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `model-profiles`                                | List, apply or clear model pairs                                                                                                   | [CLI model profiles](#cli-model-profiles)                                            |
-| `start`                                         | Start a run, optionally with a pair, brief, profile or policy override                                                             | [CLI model profiles](#cli-model-profiles), [Opportunity briefs](#opportunity-briefs) |
-| `approve`, `revise`, `pause`, `stop`, `recover` | Act on a run: approve (optionally with an override), ask for a revision, pause, stop, or return to review after a provider failure | [Review and approval](#review-and-approval)                                          |
-| `status`, `evidence-usage`                      | Show a run's coverage and evidence use                                                                                             | [Requirement coverage](#requirement-coverage-in-run-output)                          |
-| `autopilot`                                     | Switch autopilot on or off                                                                                                         | [Autopilot](#autopilot)                                                              |
-| `application`                                   | List, create, rename, archive, restore or delete applications                                                              | [Applications](#applications)                                                        |
-| `workspace compact`                             | Shrink an old run history                                                                                                          | [Compacting run history](#compacting-run-history)                                    |
-| `opportunity`                                   | Create, edit and review job briefs                                                                                                 | [Opportunity briefs](#opportunity-briefs)                                            |
-| `profile`                                       | Derive, edit and review candidate profiles                                                                                         | [Candidate profiles](#candidate-profiles)                                            |
-| `policy`                                        | Import and activate writing policies                                                                                               | [Writing policies](#writing-policies)                                                |
-| `preferences`                                   | List, accept or dismiss writing preferences suggested from your review choices                                                     | [Suggested preferences](#suggested-preferences)                                      |
-| `knowledge`                                     | Manage stores, knowledge bases, sources and sensitivity                                                                            | [Candidate knowledge bases](#candidate-knowledge-bases)                              |
-| `evidence mode`, `retrieval mode`, `embeddings` | Choose what a run receives and how it searches                                                                                     | [Evidence mode](#evidence-mode), [Retrieval mode](#retrieval-mode)                   |
-| `evidence add-repo`                             | Print a project card's counted fields for a local git repository as JSON, with no model call                                       | [Agent channel](agent-channel.md#code-projects-as-evidence)                          |
+| Command | What it does | Section |
+| --- | --- | --- |
+| `work-journal` | Review the notes agents filed on your server, with the owner token | [Agent channel](agent-channel.md) |
+| `evidence add-repo` | Print a project card's counted fields for a local git repository as JSON | [Agent channel](agent-channel.md#code-projects-as-evidence) |
 
-## CLI model profiles
+To write a CV from files in a terminal, use the
+[CV test runner](../evaluation/cv-test.md) (`pnpm cv:test`). It runs the
+server's own engine and storage.
+
+## Model profiles
 
 A run uses a **pair**: an author profile and a critic profile, each an exact
-`profile-id@version`. Choose one with a preset, or name both profiles.
-
-```sh
-pnpm --filter @draft-loop/cli start model-profiles
-pnpm --filter @draft-loop/cli start start ./workspace --model-preset balanced
-pnpm --filter @draft-loop/cli start start ./workspace \
-  --author-profile standard-anthropic-author@2 \
-  --critic-profile standard-openai-critic@2
-pnpm --filter @draft-loop/cli start start ./workspace --model-preset balanced --author-effort high
-```
-
-`model-profiles` prints the catalog and presets as JSON. The output includes
-exact versions, roles, the bounded pricing scope, and separate quality and
-availability statuses. Listing it calls no provider and sends no content.
+`profile-id@version`. Choose one with a preset, or pick both
+profiles under **Custom**. The CV test runner takes a preset with `--preset`.
 
 ### Presets
 
@@ -156,7 +130,7 @@ and account or provider availability is unchecked.
   Claude Sonnet 5.5 at high reasoning with a 64,000-token output budget. A pair
   saved on version 1 or 3 starts its new runs on version 6.
 - **The two Anthropic-only pairs** suit a deployment without an OpenAI budget.
-- **The two Google writer pairs** run in the CLI with
+- **The two Google writer pairs** run in the CV test runner with
   your own Gemini key. A Redakloop server does not route Gemini yet
   ([#2704](https://github.com/akoita/draft-loop/issues/2704)).
   A different Claude model reviews each draft, so author and critic still
@@ -167,46 +141,14 @@ and account or provider availability is unchecked.
 
 ### How a pair applies to a run
 
-- **Recorded per run.** A pair passed to `start` applies to that run only. It
-  does not change workspace models, transmission approval or credentials.
+- **Recorded per run.** A pair chosen when a run starts is recorded with that run. It
+  does not change transmission approval or credentials.
 - **Resume** reuses the pair recorded in the run history.
-- **Reasoning level.** `--author-effort` and `--critic-effort` take one of the
-  `effortLevels` that the profile lists in `model-profiles`. They need a preset
-  or both profile options. A role without one uses its profile's own level.
+- **Reasoning level.** Each role takes one of the levels its profile lists. A
+  role without one uses its profile's own level.
 - **Cost of effort.** A higher level usually costs more output tokens, and can
   improve the draft or the review. On the hosted service, `high`, `xhigh` or
   `max` doubles a run's credits, like a premium model.
-
-### Applied profile pair
-
-A workspace can keep an **applied pair**, so new runs still have profiles after
-a restart. A workspace created by `init` without an explicit model choice gets
-the economy pair already applied (`economy-anthropic-author@5` and
-`economy-openai-critic@1`). An explicit model or pair wins, and existing
-workspaces keep their stored models.
-
-```sh
-pnpm --filter @draft-loop/cli start model-profiles apply ./workspace --model-preset development-gemini
-pnpm --filter @draft-loop/cli start model-profiles apply ./workspace \
-  --author-profile standard-anthropic-author@2 \
-  --critic-profile standard-openai-critic@2
-pnpm --filter @draft-loop/cli start model-profiles applied ./workspace
-pnpm --filter @draft-loop/cli start model-profiles clear ./workspace
-```
-
-The pair is stored in `.draft-loop/model-profile-selection.json` as exact ids
-and versions, with the time it was applied. Each role may also store an
-`effort`. Each run records the level it actually used in its profile snapshot.
-
-| Situation                                                                                                                  | What happens                                                                                                     |
-| -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `apply` with a pair not registered for its roles, or whose company and model differ from the workspace's author and critic | Refused                                                                                                          |
-| `start` without profile options                                                                                            | Uses the applied pair when it still matches the workspace models                                                 |
-| `start` with profile options                                                                                               | The options always win                                                                                           |
-| The saved pair no longer matches                                                                                           | Ignored, and the run preflight says why                                                                          |
-| No applied pair                                                                                                            | The preflight says no profiles are attached. The run uses provider-default controls and unknown context windows. |
-| A corrupt selection file                                                                                                   | `start` stops before any provider work. Fix it with `apply` or `clear`.                                          |
-| Resume                                                                                                                     | Never reads the applied pair. It reuses the profiles recorded in the run.                                        |
 
 ### Gemini Helium and Gemini 4 authors
 
@@ -215,9 +157,9 @@ Three authors are opt-in, and their quality is unvalidated. All use
 
 | Author            | Select it with                                                                   | Thinking level              |
 | ----------------- | -------------------------------------------------------------------------------- | --------------------------- |
-| Gemini Helium     | `--model-preset balanced-google`, or `--author-profile balanced-google-author@2` | `high`, the model default   |
-| Gemini 4 Carbon   | `--model-preset standard-google`, or `--author-profile standard-google-author@1` | `medium`, the model default |
-| Gemini 4 Argon    | `--author-profile standard-google-argon-author@1` with an exact critic profile   | `medium`, the model default |
+| Gemini Helium     | Preset `balanced-google`, or profile `balanced-google-author@2` | `high`, the model default   |
+| Gemini 4 Carbon   | Preset `standard-google`, or profile `standard-google-author@1` | `medium`, the model default |
+| Gemini 4 Argon    | Profile `standard-google-argon-author@1` with an exact critic profile   | `medium`, the model default |
 
 Argon has no preset: it costs the same as Carbon and more than Helium. Each
 profile keeps one fixed thinking level. Helium replaced Gemini 4 Hydrogen;
@@ -229,10 +171,10 @@ The four development authors are opt-in, and their quality is unvalidated.
 
 | Author           | Select it with                                                                                              | Notes                                                                                                                                                                                                                                                                                            |
 | ---------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Gemini 3.8 Flash | `--author-profile dev-google-gemini-author@2`, or `--author-company google --author-model gemini-3.8-flash` | The key must come from a paid-tier Gemini API project, because free-tier terms let Google use submitted content. Profile `@1` (Gemini 3.7 Flash) stays accepted so old runs resume.                                                                                                              |
-| Mistral 5 Flash  | `--author-profile dev-mistral-author@2`, or `--author-company mistral --author-model mistral-5-flash`       | Sends material to `https://api.mistral.ai/v1/chat/completions` with its own `MISTRAL_API_KEY`. The profile uses `high` reasoning, the model default, with a 32,768-token answer budget. Profile `@1` (Mistral Large 4) stays accepted so old runs resume; their new calls have no cost estimate. |
-| Mistral 5 Nano   | `--author-profile dev-mistral-nano-author@1`, or `--author-company mistral --author-model mistral-5-nano`   | The smaller, cheaper model, with the same key, endpoint and settings as Flash.                                                                                                                                                                                                                   |
-| GLM-5.3-Flash    | `--model-preset development-glm`                                                                            | Through DeepInfra with `DEEPINFRA_API_KEY`. The normal author profile uses `low` reasoning.                                                                                                                                                                                                      |
+| Gemini 3.8 Flash | Preset `development-gemini`, or profile `dev-google-gemini-author@2` | The key must come from a paid-tier Gemini API project, because free-tier terms let Google use submitted content. Profile `@1` (Gemini 3.7 Flash) stays accepted so old runs resume.                                                                                                              |
+| Mistral 5 Flash  | Preset `development-mistral`, or profile `dev-mistral-author@2`       | Sends material to `https://api.mistral.ai/v1/chat/completions` with its own `MISTRAL_API_KEY`. The profile uses `high` reasoning, the model default, with a 32,768-token answer budget. Profile `@1` (Mistral Large 4) stays accepted so old runs resume; their new calls have no cost estimate. |
+| Mistral 5 Nano   | Preset `development-mistral-nano`, or profile `dev-mistral-nano-author@1`   | The smaller, cheaper model, with the same key, endpoint and settings as Flash.                                                                                                                                                                                                                   |
+| GLM-5.3-Flash    | Preset `development-glm`                                                                            | Through DeepInfra with `DEEPINFRA_API_KEY`. The normal author profile uses `low` reasoning.                                                                                                                                                                                                      |
 
 Pair a development author named by profile with an exact critic profile, such as
 `economy-openai-critic@1`. Model discovery for Gemini and Mistral is manual,
@@ -253,7 +195,7 @@ The roadmap's [model strategy](../roadmap.md#model-strategy) summarizes them.
 - **A supported route is required.** Profile selection needs a supported
   authentication route. OpenAI Codex user-session routes and local routes
   reject profile selections.
-- **No automatic switching.** The CLI never switches authentication modes on
+- **No automatic switching.** Redakloop never switches authentication modes on
   its own. When a Codex ChatGPT session rejects a selected model, the
   diagnosis suggests a supported model, or switching OpenAI to an API key
   yourself.
@@ -305,7 +247,7 @@ preset does not add its provider to release checks.
   candidate material.
 - **Unsupported routes** block profile-backed starts. Codex user-session
   routes support no profiles.
-- **The applied pair** is the same one the CLI saves. After a restart, the
+- **The applied pair** is kept. After a restart, the
   summary line names it. Saving custom models clears it, and a saved pair that
   no longer matches is not used. The editor says why.
 - **No profiles.** The configured-models card warns "No model profiles:
@@ -344,7 +286,7 @@ User-session routes show public rates only.
 | Gemini Helium             | $1.50 / $7.50                     | Reviewed 2026-12-23; flat across the 1M-token context                                                       |
 | Gemini 4 Carbon and Argon | $4 / $20                          | Reviewed 2026-11-12; the list rate from 2026-12-01, so an upper bound during the $2 / $10 introductory rate |
 
-Claude and OpenAI rates are in the catalog (`model-profiles`).
+Claude and OpenAI rates are in the model catalog, shown on the preset cards.
 
 - **Standard text API only.** Prices cover up to 200,000 input tokens by
   default.
@@ -395,8 +337,10 @@ the DeepInfra [GLM-5.3-Flash API page] and [model announcement],
 
 ## Provider credentials
 
-The CLI reads provider keys from the environment. Each key is sent only to its
-own provider.
+The [CV test runner](../evaluation/cv-test.md) reads provider keys from the
+environment. A self-hosted server takes them from its own
+[settings](../operations/self-hosted.md). Each key is sent only to its own
+provider.
 
 | Variable            | Provider  | Needed for                                                            |
 | ------------------- | --------- | --------------------------------------------------------------------- |
@@ -411,15 +355,9 @@ own provider.
 By default, a review pauses whenever the critic reports a blocking finding, so
 you decide each finding before the next revision. With **autopilot**, the
 author revises from every finding, blocking or warning, and the loop runs to
-the workspace's maximum rounds. Autopilot is off by default in a CLI workspace,
-and on for a new hosted workspace.
+the workspace's maximum rounds. Autopilot is on for a new workspace.
 
-```sh
-pnpm --filter @draft-loop/cli start autopilot on ./workspace
-pnpm --filter @draft-loop/cli start autopilot off ./workspace
-```
-
-You can also pass `--autopilot` to `init`. The setting applies from the next
+The setting applies from the next
 run action, including **Request revision** on a run that is awaiting approval.
 **On screen**, the **Autopilot** checkbox is in an application's Review step and
 in **Run progress**, or in **Run details** once the run stops.
@@ -440,7 +378,7 @@ found a conflict only you can settle".
 ### Stop and pause reasons
 
 **Run details** and the review footer say why the loop stopped or paused. The
-CLI run output shows the raw reason after `stop=`.
+API returns the raw reason.
 
 | Reason                | Shown as                                                                           | Meaning                                                                                                                                                                                                                                                                                              |
 | --------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -466,22 +404,12 @@ A review in progress on the newest run comes first. An approved or exported
 application shows `drafting` or `in-review` while a new review runs, and returns
 to its earlier status if that review stops without an approval.
 
-```sh
-pnpm --filter @draft-loop/cli start application list ./workspace
-pnpm --filter @draft-loop/cli start application create ./workspace \
-  --name "Acme, Staff Engineer" --job-file ./acme.md
-pnpm --filter @draft-loop/cli start application create ./workspace \
-  --name "Beta, Designer" --job-text "Paste the job description here"
-pnpm --filter @draft-loop/cli start start ./workspace --application app-0123456789ab
-```
-
 | Topic      | Rule                                                                                                                                                                                                                            |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Name       | Trimmed, 1 to 120 characters.                                                                                                                                                                                                   |
-| Job file   | `--job-file` is referenced, not copied. `--job-text` is stored at `.draft-loop/applications/<id>/job.md`.                                                                                                                       |
 | URL source | The application service also accepts an approved URL as a job source. A URL application starts a run only with a reviewed brief.                                                                                                |
-| Runs       | `start --application <id>` reads that application's job and binds the run to it. Without the option, the run belongs to the default application.                                                                                |
-| Briefs     | `opportunity create --application <id>` binds the brief. Each application keeps its own latest and reviewed brief, and editing or reviewing another application's brief is refused.                                             |
+| Runs       | A run reads its application's job and belongs to it. A run with no application belongs to the default one.                                                                                |
+| Briefs     | Each application keeps its own latest and reviewed brief, and editing or reviewing another application's brief is refused.                                             |
 | Model pair | A created application can hold its own pair from two different companies. Its new runs use and record that pair, even when a start names the workspace's applied profiles. Switching to it asks for transmission consent again. |
 
 **The default application.** An existing workspace reads as one application
@@ -508,11 +436,7 @@ job's own language when a small offline guess is confident. The choice is the
 
 ### Renaming
 
-Any application can be renamed, including the default one:
-
-```sh
-pnpm --filter @draft-loop/cli start application rename default "Acme, Staff Engineer" ./workspace
-```
+Any application can be renamed, including the default one.
 
 - **Name rules** are the same as for creating one.
 - **The default application's name** comes from `job.md`, so a chosen name is
@@ -527,15 +451,8 @@ pnpm --filter @draft-loop/cli start application rename default "Acme, Staff Engi
 
 ### Archiving and deleting
 
-```sh
-pnpm --filter @draft-loop/cli start application archive app-0123456789ab ./workspace
-pnpm --filter @draft-loop/cli start application restore app-0123456789ab ./workspace
-pnpm --filter @draft-loop/cli start application delete app-0123456789ab ./workspace
-```
-
 - **Archive** takes any application off the main list, including the default
-  one. Nothing it holds changes. `application list` marks it `(archived)`, and
-  it can still be opened or restored.
+  one. Nothing it holds changes. It can still be opened or restored.
 - **Delete** only works on a created application with no runs, briefs or
   exports. It removes the stored job text, but leaves a referenced job file in
   place. An application that holds history is refused with "can only be
@@ -566,8 +483,7 @@ With more than six applications, Home shows a toolbar above the list:
 
 ### Folders on Home
 
-On the client-server version, folders group applications into sections. The
-CLI has no folders.
+Folders group applications into sections.
 
 | Control                       | What it does                                                                      |
 | ----------------------------- | --------------------------------------------------------------------------------- |
@@ -585,62 +501,16 @@ CLI has no folders.
   Restoring one puts it back in its section.
 - **Search and filters** narrow every section; a section with no match hides.
 
-## Compacting run history
-
-Workspaces created before slim run snapshots keep a full copy of each run's
-draft in every snapshot and audit event. Their history file can grow to
-gigabytes. Compaction rewrites it to the slim shape:
-
-```sh
-pnpm --filter @draft-loop/cli start workspace compact ./workspace --yes
-```
-
-1. **Backup.** The command refuses without `--yes`. It copies
-   `.draft-loop/history.sqlite` to `history.sqlite.pre-compaction-<UTC time>`
-   and checks the copy. The backup needs as much disk space as the history.
-2. **Rewrite and check.** It rewrites a working copy, never the live file.
-   The copy's audit chain must verify, and every run and snapshot must read back
-   equal to the original.
-3. **Swap.** Only then does the copy replace the history file. A
-   `workspace.history-compacted` event records the old chain's head checksum,
-   the backup's name and the sizes.
-4. **Output.** It prints the sizes before and after.
-
-It refuses while a run is working, when the audit chain does not verify, or
-when the disk cannot hold the backup and the copy. Any failure leaves the
-history as it was. Delete the backup yourself once you are satisfied.
-
 ## Opportunity briefs
 
 A **brief** is the reviewed version of a job post: its role, requirements,
-priorities and responsibilities, each citing its source. The `opportunity`
-group creates one brief, lists its immutable versions, and creates edited or
-reviewed successors.
+priorities and responsibilities, each citing its source. Its versions are
+immutable: an edit or a review creates a successor.
 
-```sh
-pnpm --filter @draft-loop/cli start opportunity create ./workspace \
-  --input ./opportunity.json --allow-provider-data
-pnpm --filter @draft-loop/cli start opportunity create ./workspace \
-  --input ./opportunity.json --application app-0123456789ab
-pnpm --filter @draft-loop/cli start opportunity get ./workspace \
-  --brief-id target-role
-pnpm --filter @draft-loop/cli start opportunity edit ./workspace \
-  --brief-id target-role --expected-version 1 --patch ./opportunity-patch.json
-pnpm --filter @draft-loop/cli start opportunity review ./workspace \
-  --brief-id target-role --expected-version 2
-pnpm --filter @draft-loop/cli start start ./workspace \
-  --opportunity-brief-id target-role --opportunity-version 3 \
-  --candidate-profile-id default-profile --candidate-profile-version 3 \
-  --allow-provider-data
-```
-
-- **Input.** `create` reads a JSON manifest with an `id` and ordered `sources`.
-  Local file paths exist only in that input.
-- **Provider data.** Add `--allow-provider-data` only when the source text may
-  go to the configured author model for structured extraction.
+- **Provider data.** The source text goes to the configured author model only
+  after you approve it.
 - **Fixture workspaces** always extract with their local fixture extractor.
-  This reaches no provider and needs no flag, and the hosted service's fixture
-  workspaces do the same.
+  This reaches no provider.
 
 ### Extracting requirements
 
@@ -694,8 +564,8 @@ When the latest brief is reviewed, the step shows "Using reviewed requirements:
 brief vN · R requirements · C critical · P responsibilities". The run starts with
 that exact version.
 
-- **Exact versions.** `start` takes each brief or profile id and version only as
-  a pair, and both must be reviewed. Redakloop pins the versions and their
+- **Exact versions.** A run takes a brief or a profile as an id with a version, and
+  both must be reviewed. Redakloop pins the versions and their
   checksums in the run, so later edits do not change it.
 - **Profile check.** A pinned profile's checksum is checked again at start and
   resume. Its grounded facts lead the evidence
@@ -791,11 +661,7 @@ exports that version. The critic has not reviewed your wording.
 ### Approving with an override
 
 Once blocking findings are resolved, you can approve a draft whose final checks
-fail. Type a reason and choose **Approve with override**, or run:
-
-```sh
-pnpm --filter @draft-loop/cli start approve ./workspace --override-final-checks "Checked by hand"
-```
+fail. Type a reason and choose **Approve with override**.
 
 The reason and the blocker codes it covers are bound to that exact artifact and
 recorded in the run history. Export accepts only that recorded override. This
@@ -805,32 +671,16 @@ unavailable.
 ## Candidate profiles
 
 A **candidate profile** is a reviewed set of facts derived from the workspace's
-selected knowledge bases, each fact citing an exact quote. The `profile` group
-derives a profile, reloads versions, and creates immutable edited or reviewed
-successors.
+selected knowledge bases, each fact citing an exact quote. Its versions are
+immutable: an edit or a review creates a successor.
 
-```sh
-pnpm --filter @draft-loop/cli start profile derive ./workspace \
-  --profile-id default-profile --allow-provider-data
-pnpm --filter @draft-loop/cli start profile derive ./workspace \
-  --profile-id default-profile --allow-provider-data --full-extraction
-pnpm --filter @draft-loop/cli start profile get ./workspace \
-  --profile-id default-profile
-pnpm --filter @draft-loop/cli start profile edit ./workspace \
-  --profile-id default-profile --expected-version 1 --patch ./profile-patch.json
-pnpm --filter @draft-loop/cli start profile review ./workspace \
-  --profile-id default-profile --expected-version 2
-```
-
-- **Provider data.** Only `derive` calls a provider, and it needs
-  `--allow-provider-data`. The other commands work on local history and never
-  take a store root.
+- **Provider data.** Only building the facts calls a provider, and it needs your
+  approval. Reading, editing and reviewing do not.
 - **Selection must match.** A draft can become reviewed, and a reviewed version
   can enter a new run, only while its exact CKB selection still matches the
   workspace's current ready selection. Old versions and run records stay
   available for audit.
-- **Listing all histories.** Leaving out `profileId` lists every profile
-  history in the workspace, ordered by name and version. The list is capped at
+- **Listing all histories.** The list shows every profile history in the workspace, ordered by name and version. The list is capped at
   256 names, and a longer list fails closed.
 - **Limits.** One profile holds at most 2,048 facts and 1,024 review issues.
   Going over a limit saves nothing. An incremental derivation over a limit is
@@ -943,7 +793,7 @@ reviewed version for the next run.
   issues are kept as they are when you finish; with Show everything, each
   open issue needs an answer first, and a severity group with several issues
   has one control that sets them all.
-- **Rebuild… → All files again** does what `--full-extraction` does.
+- **Rebuild… → All files again** extracts every source again.
 
 A reviewed profile is a human-reviewed record. It is not a claim about
 application readiness or quality.
@@ -1019,7 +869,6 @@ source chunk it was quoted from, so the writer never sees either.
 - **A fact's own level wins.** "Like section" follows the section's level.
 - **Kept by content.** A level follows the fact's text, so it survives a source
   refresh. Editing a fact's value starts it again from its section's level.
-- **Web only.** The CLI shows no usage controls.
 
 ### Incremental derivation
 
@@ -1039,7 +888,7 @@ when all of these hold:
 
 A fact is kept only when every source it cites is unchanged. When nothing
 changed, derivation calls no provider and still saves a new version. The result
-reports `reusedSourceCount` and `extractedSourceCount`. `--full-extraction`
+reports `reusedSourceCount` and `extractedSourceCount`.  **All files again** under **Rebuild…**
 extracts every source again.
 
 ### Output ceilings and reasoning
@@ -1125,18 +974,7 @@ with a default policy, which asks for:
 
 Existing workspaces and fixture workspaces are not changed.
 
-```sh
-pnpm --filter @draft-loop/cli start policy activate ./writing-policy.md ./workspace
-pnpm --filter @draft-loop/cli start policy import ./opportunity-policy.md ./workspace
-pnpm --filter @draft-loop/cli start policy current ./workspace
-pnpm --filter @draft-loop/cli start policy list ./workspace
-pnpm --filter @draft-loop/cli start policy show <checksum> ./workspace --content
-```
-
 - **Versions.** Policies are local, immutable versions.
-- **`activate`** imports a file and makes it the default for future runs.
-- **`import`** adds a version without changing the default.
-- **Reading.** Reads show metadata only, unless you pass `--content`.
 - **Directives.** A policy may hold `Tone`, `Spelling locale`, `Verbosity`,
   `Page target`, `Section order`, `Emphasis areas` and
   `Anti-formulaic defaults` directives in `Name: value` form. It can also hold
@@ -1148,26 +986,17 @@ pnpm --filter @draft-loop/cli start policy show <checksum> ./workspace --content
 policy as text, or the default when there is none. Selectors for tone,
 verbosity, page target and spelling locale rewrite the matching lines. The
 spelling locale field suggests `en-GB`, `en-US`, `fr-FR` and `fr-CA`. Saving
-creates a new version for future runs, as `policy activate` does, and rejected
-text saves nothing.
+creates a new version for future runs, and rejected text saves nothing.
 
 **History** in the same dialog lists the saved versions, newest first, with
 the active one marked. Pick a version to read its text, with the lines that
 differ from the active version marked. **Restore as new version** puts that
 text in the editor; saving it makes a new version, and nothing is deleted.
-`policy list` and `policy show <checksum> --content` do the same from the CLI.
 
 ### Suggested preferences
 
 Redakloop suggests a writing preference when your review choices repeat, and
 you decide. Nothing changes until you accept one, and no model is called.
-
-```sh
-pnpm --filter @draft-loop/cli start preferences list ./workspace
-pnpm --filter @draft-loop/cli start preferences accept ./workspace preference-0123456789abcdef
-pnpm --filter @draft-loop/cli start preferences dismiss ./workspace preference-0123456789abcdef
-pnpm --filter @draft-loop/cli start preferences sources ./workspace
-```
 
 - **What is suggested.** A word you removed from at least 3 drafts across at
   least 2 applications becomes a forbidden term. A section order you approved
@@ -1175,7 +1004,7 @@ pnpm --filter @draft-loop/cli start preferences sources ./workspace
 - **Why.** Each suggestion shows the pattern it comes from and the runs that
   showed it, so you can check it.
 - **Sources.** Accepting records the new policy version with those run ids,
-  never their content. `preferences sources` lists them; rules you wrote by
+  never their content. Rules you wrote by
   hand have no source. On the server's screens, the policy's **History** tab
   marks such a version "Suggested from N runs".
 - **Accept** adds the preference to the policy as a new version for future runs.
@@ -1188,112 +1017,13 @@ pnpm --filter @draft-loop/cli start preferences sources ./workspace
   `GET /v1/workspaces/{workspaceId}/preference-suggestions`, with `accept` and
   `dismiss` routes beside them.
 
-An imported version can override the policy for one reviewed brief. The
-workspace policy is unchanged, and the run records both versions:
-
-```sh
-pnpm --filter @draft-loop/cli start start ./workspace \
-  --opportunity-brief-id target-role --opportunity-version 3 \
-  --writing-policy-override <checksum> --allow-provider-data
-```
-
 ## Candidate knowledge bases
 
-A **store** holds one or more **knowledge bases** of career sources (the
-portable CKB, [ADR 0007](../adr/0007-portable-candidate-knowledge-store.md)).
-A workspace selects one or more ready knowledge bases, and combining them needs
-`--approve-combination`. Every listing is path-free.
-
-| Task                          | Command                                                                                |
-| ----------------------------- | -------------------------------------------------------------------------------------- |
-| Create, list or count a store | `knowledge store init`, `list`, `inventory`                                            |
-| Back up and restore           | `knowledge store backup`, `inspect-backup`, `restore`                                  |
-| Manage knowledge bases        | `knowledge base create`, `archive`, `delete-preview`, `delete`                         |
-| Import material               | `knowledge source import` (file), `import-directory`, `import-url --approve`           |
-| Update a file source          | `knowledge source append-file-version`, `origin-status`, `refresh-file`, `rebind-file` |
-| Update a URL source           | `knowledge source refresh-url --approve`                                               |
-| Retire a source               | `knowledge source retirement-state`, `retire --confirm`                                |
-| Manage a directory source     | `knowledge source directory-*` (see below)                                             |
-| Inspect sources               | `knowledge source list`, `duplicates`, `kind`                                          |
-| Select for a workspace        | `knowledge select`                                                                     |
-
-```sh
-pnpm --filter @draft-loop/cli start knowledge store init ./candidate-knowledge
-pnpm --filter @draft-loop/cli start knowledge store list ./candidate-knowledge
-pnpm --filter @draft-loop/cli start knowledge store inventory ./candidate-knowledge
-pnpm --filter @draft-loop/cli start knowledge store backup \
-  ./candidate-knowledge ./candidate-knowledge-backup --yes
-pnpm --filter @draft-loop/cli start knowledge store inspect-backup \
-  ./candidate-knowledge-backup
-pnpm --filter @draft-loop/cli start knowledge store restore \
-  ./candidate-knowledge-backup ./restored-candidate-knowledge \
-  --collision fail-if-destination-exists --yes
-pnpm --filter @draft-loop/cli start knowledge base create ./candidate-knowledge "Public projects"
-pnpm --filter @draft-loop/cli start knowledge base archive \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID --confirm
-pnpm --filter @draft-loop/cli start knowledge base delete-preview \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID
-pnpm --filter @draft-loop/cli start knowledge base delete \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID \
-  --confirmation-token TOKEN_FROM_PREVIEW --yes
-pnpm --filter @draft-loop/cli start knowledge source import \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID ./career-history.md
-pnpm --filter @draft-loop/cli start knowledge source import-directory \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID ./career-material
-pnpm --filter @draft-loop/cli start knowledge source import-url \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID https://example.com/profile --approve
-pnpm --filter @draft-loop/cli start knowledge source append-file-version \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID SOURCE_ID ./updated-career-history.md
-pnpm --filter @draft-loop/cli start knowledge source origin-status \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID SOURCE_ID
-pnpm --filter @draft-loop/cli start knowledge source refresh-file \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID SOURCE_ID
-pnpm --filter @draft-loop/cli start knowledge source refresh-url \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID SOURCE_ID --approve
-pnpm --filter @draft-loop/cli start knowledge source rebind-file \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID SOURCE_ID ./relocated-career-history.md
-pnpm --filter @draft-loop/cli start knowledge source retirement-state \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID SOURCE_ID
-pnpm --filter @draft-loop/cli start knowledge source retire \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID SOURCE_ID --confirm
-pnpm --filter @draft-loop/cli start knowledge source list \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID
-pnpm --filter @draft-loop/cli start knowledge source duplicates \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID
-pnpm --filter @draft-loop/cli start knowledge select ./workspace \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID
-```
-
-`append-file-version` adds a later version of a file source and keeps its
-remembered origin.
-
-### Directory sources
-
-An imported directory keeps its members together. Rebinding, refreshing and
-reconciling each have a `-preview` command that writes nothing, and an `-apply`
-command that needs `--confirm`.
-
-```sh
-pnpm --filter @draft-loop/cli start knowledge source directory-rebind-preview \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID DIRECTORY_ID ./relocated-career-material
-pnpm --filter @draft-loop/cli start knowledge source directory-rebind-apply \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID DIRECTORY_ID ./relocated-career-material --confirm
-pnpm --filter @draft-loop/cli start knowledge source directory-refresh-preview \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID DIRECTORY_ID
-pnpm --filter @draft-loop/cli start knowledge source directory-refresh-apply \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID DIRECTORY_ID --confirm
-pnpm --filter @draft-loop/cli start knowledge source directory-moved-candidates \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID DIRECTORY_ID
-pnpm --filter @draft-loop/cli start knowledge source directory-member-move \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID DIRECTORY_ID SOURCE_ID --confirm
-pnpm --filter @draft-loop/cli start knowledge source directory-reconciliation-preview \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID DIRECTORY_ID
-pnpm --filter @draft-loop/cli start knowledge source directory-reconciliation-apply \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID DIRECTORY_ID \
-  --approved-retirement-source-id SOURCE_ID --confirm
-pnpm --filter @draft-loop/cli start knowledge source directory-add-members \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID DIRECTORY_ID --confirm
-```
+A workspace reads its career evidence from one or more **knowledge bases**, each
+a set of versioned sources
+([ADR 0007](../adr/0007-portable-candidate-knowledge-store.md)). Add and update
+sources on the **Career evidence** page; see
+[career evidence sources](../features/career-evidence-sources.md).
 
 ### Source sensitivity
 
@@ -1336,8 +1066,8 @@ flowchart LR
 **How rules classify a source.**
 
 - **Heading matching.** A rule matches a section's own heading or an
-  ancestor's. It matches by text (`--heading-contains`, ignoring case, accents
-  and emphasis) or by an exact path from the top level (`--heading-path`).
+  ancestor's. It matches by text, ignoring case, accents and emphasis,
+  or by an exact path from the top level.
   Rules use no offsets, so they survive a refresh.
 - **Strictest wins.** `never-share` beats `sensitive`, and `sensitive` beats
   `normal`.
@@ -1345,61 +1075,23 @@ flowchart LR
   under its own heading cannot be tiered separately, so add a heading. Setext
   headings and `#` lines in code fences do not count.
 - **Markdown only.** Plain-text, HTML, PDF and DOCX sources are not split, so
-  `preview` shows one root section that no rule can match.
-- **Suggestions are never applied silently.** `suggestions` lists defaults, such
-  as compensation and contact headings, and `adopt ... --confirm` adds the ones
-  you name.
-
-```sh
-pnpm --filter @draft-loop/cli start knowledge sensitivity list \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID
-pnpm --filter @draft-loop/cli start knowledge sensitivity add \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID --tier never-share \
-  --heading-contains "Salary expectations"
-pnpm --filter @draft-loop/cli start knowledge sensitivity add \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID --tier sensitive \
-  --heading-path "Experience" "Acme" --id acme-details
-pnpm --filter @draft-loop/cli start knowledge sensitivity remove \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID acme-details
-pnpm --filter @draft-loop/cli start knowledge sensitivity suggestions
-pnpm --filter @draft-loop/cli start knowledge sensitivity adopt \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID suggest-compensation --confirm
-pnpm --filter @draft-loop/cli start knowledge sensitivity preview \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID SOURCE_ID
-```
-
-- **`add`** takes exactly one of `--heading-contains <text>` or
-  `--heading-path <heading...>`, with one argument per heading. `--id` is
-  optional, and a duplicate id or an equivalent rule is refused.
-- **`preview`** prints each section's heading path, tier, matching rule ids and
-  character count, for the latest version (`--version` picks another). It
-  prints section text only with `--text`.
+  each is one section that no rule can match.
+- **Suggestions are never applied silently.** Redakloop suggests rules, such as
+  compensation and contact headings, and adds only the ones you accept.
 
 #### Sensitive-section consent
 
-A workspace can allow `sensitive` sections to be sent, for example contact
-details for a CV header. Consent is off by default, and is stored in
-`.draft-loop/sensitive-knowledge-consent.json`.
-
-```sh
-pnpm --filter @draft-loop/cli start knowledge sensitivity consent ./workspace
-pnpm --filter @draft-loop/cli start knowledge sensitivity consent ./workspace --allow
-pnpm --filter @draft-loop/cli start knowledge sensitivity consent ./workspace --deny
-```
+A workspace can hold a consent that lets `sensitive` sections be sent, for
+example contact details for a CV header. It is off by default, and no screen
+turns it on yet ([#897](https://github.com/akoita/draft-loop/issues/897)), so
+`sensitive` sections stay withheld.
 
 - **`never-share` is unaffected.** It is never sent, whatever the consent.
-- **One reading per send.** Derivation reads consent once. A run reads it at
-  start and at resume, and uses it for both retrieval and the outgoing check.
-- **Fails closed.** A missing file means off. A corrupt file stops the
-  derivation or run before anything is sent, and the message says to reset it
-  with `--deny`.
-- **Counts only.** Without a flag the command prints the state, with section
-  and character counts now and under the opposite setting. It never prints
-  headings or text.
-
-`--allow` and `--deny` cannot be combined. The screens have no control for
-this setting yet ([#897](https://github.com/akoita/draft-loop/issues/897)), so
-use the CLI.
+- **One reading per send.** Building a profile reads the consent once. A run
+  reads it at start and at resume, and uses it for both retrieval and the
+  outgoing check.
+- **Fails closed.** A missing setting means off. A corrupt one stops the work
+  before anything is sent.
 
 ### Source evidence kind
 
@@ -1426,52 +1118,30 @@ and exact-quote rules are the same for every kind.
   version.
 - **Service.** The code is `source-evidence-kind-service`.
 
-`knowledge source list` shows each source's `evidenceKind`,
-`evidenceKindOrigin` (`detected` or `user`) and `language`. The language is
-detected locally from the latest version's text each time, like the kind: an
-ISO 639-1 code such as `fr`, or `unknown` when the text is too short or mixed.
-`knowledge source kind` prints it too.
-
-```sh
-pnpm --filter @draft-loop/cli start knowledge source kind \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID SOURCE_ID
-pnpm --filter @draft-loop/cli start knowledge source kind \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID SOURCE_ID performance-review
-pnpm --filter @draft-loop/cli start knowledge source kind \
-  ./candidate-knowledge KNOWLEDGE_BASE_ID SOURCE_ID --clear
-```
+The source's language is detected locally from its latest version's text, like
+the kind: an ISO 639-1 code such as `fr`, or `unknown` when the text is too
+short or mixed.
 
 ### Evidence mode
 
 The **evidence mode** chooses what candidate material a run's author and critic
-receive. It is stored in `.draft-loop/evidence-mode.json` and read each time a
-run starts or resumes.
+receive. It is a workspace setting, read each time a run starts or resumes. No
+screen or command changes it, so a workspace uses `full-source`.
 
 | Mode                    | What is sent                                                                                            |
 | ----------------------- | ------------------------------------------------------------------------------------------------------- |
 | `full-source` (default) | Every eligible chunk of the selected sources, in selection, source and chunk order                      |
 | `retrieval`             | The top composed excerpts, at most twenty chunks, plus up to eight facts from a pinned reviewed profile |
 
-```sh
-pnpm --filter @draft-loop/cli start evidence mode ./workspace
-pnpm --filter @draft-loop/cli start evidence mode ./workspace full-source
-pnpm --filter @draft-loop/cli start evidence mode ./workspace retrieval --json
-pnpm --filter @draft-loop/cli start evidence mode ./workspace full-source --max-evidence-tokens 50000
-```
-
-The workspace argument is required. Without a mode, the command shows the
-current one. It never starts a run.
-
 - **Why full source is the default.** In two real comparisons, the twenty-chunk
   limit gave the author 20 of 282 chunks, mostly role headings, so it missed
-  what the reference CVs used. Choose `retrieval` for a smaller request.
+  what the reference CVs used.
 - **Size budget.** The evidence must fit half the smaller known context window
   of the two profiles, at four characters per token, or 240,000 characters when
   a window is unknown. Serialized chunks and their ids count.
-- **Cost cap.** `--max-evidence-tokens` (1,000 to 1,000,000) lowers that budget
-  to about this many tokens, so a large collection uses retrieval instead of a
-  costly prompt. It never raises the budget. There is no cap by default, and
-  saving a mode without the option clears a saved cap.
+- **Cost cap.** The setting can also hold a token cap (1,000 to 1,000,000) that
+  lowers that budget, so a large collection uses retrieval instead of a costly
+  prompt. It never raises the budget, and there is none by default.
 - **Fallback.** When the evidence does not fit, or no chunk is eligible, the run
   uses retrieval. The recorded reason is `budget-exceeded` when the evidence is
   too large for the models, `cost-cap-exceeded` when only the cost cap refused
@@ -1500,8 +1170,9 @@ retrieval was used. **Run details** also shows the latest "Author input".
 ### Local embedding model
 
 Semantic retrieval ([ADR 0009](../adr/0009-local-semantic-retrieval.md)) uses a
-pinned local embedding model. It is optional, and is never downloaded without
-your approval.
+pinned local embedding model. It is
+optional. The worker image carries the model; see the
+[embedding settings](../operations/local-server-stack.md#configuration).
 
 | Tier                      | Model                              | Dimensions | Size         |
 | ------------------------- | ---------------------------------- | ---------- | ------------ |
@@ -1513,61 +1184,30 @@ your approval.
 [evaluation fixtures](../evaluation/semantic-retrieval-comparison.md#embeddinggemma-2),
 but embeds about three times slower than `311m`.
 
-```sh
-pnpm --filter @draft-loop/cli start embeddings status --tier 311m --verify
-pnpm --filter @draft-loop/cli start embeddings install --tier 311m
-pnpm --filter @draft-loop/cli start embeddings install --tier 311m --confirm
-pnpm --filter @draft-loop/cli start embeddings install --tier 97m --from ./model-files --confirm
-pnpm --filter @draft-loop/cli start embeddings remove --tier 97m
-```
+Every file is checked against its pinned SHA-256 checksum before use. Outside a
+server, the evaluation commands look for models in one per-user folder. Set
+`DRAFT_LOOP_EMBEDDING_MODEL_ROOT` to use another.
 
-| Command             | Behaviour                                                                                                                                                                                                   |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `status`            | Reports `absent`, `installing`, `ready`, `corrupt` or `unsupported-platform`. `--verify` also checks SHA-256 checksums. No network calls.                                                                   |
-| `install`           | Prints the approval details and downloads nothing: the Hugging Face source at the pinned revision, file sizes, the license and the destination.                                                             |
-| `install --confirm` | Downloads into a staging folder, checks every size and checksum, then moves it into place in one rename. A failed install leaves nothing behind. `--from <dir>` imports the same files from a local folder. |
-| `remove`            | Deletes only that tier's files.                                                                                                                                                                             |
-
-Models live in one per-user folder, outside every knowledge base, workspace and
-backup:
-
-| System  | Folder                                                                    |
-| ------- | ------------------------------------------------------------------------- |
-| Windows | `%LOCALAPPDATA%\DraftLoop\models`                                         |
-| macOS   | `~/Library/Application Support/DraftLoop/models`                          |
+| System  | Folder                                                                   |
+| ------- | ------------------------------------------------------------------------ |
+| Windows | `%LOCALAPPDATA%\DraftLoop\models`                                        |
+| macOS   | `~/Library/Application Support/DraftLoop/models`                         |
 | Linux   | `$XDG_DATA_HOME/draft-loop/models`, or `~/.local/share/draft-loop/models` |
 
-Set `DRAFT_LOOP_EMBEDDING_MODEL_ROOT`, or pass `--model-dir`, to use another
-folder. The runtime supports Linux x64 and arm64, Windows x64 and arm64, and
-macOS on Apple silicon.
+The runtime supports Linux x64 and arm64, Windows x64 and arm64, and macOS on
+Apple silicon.
 
 ### Retrieval mode
 
 The **retrieval mode** chooses how a workspace's knowledge is searched. It is
-stored in `.draft-loop/retrieval-mode.json` and read when a run starts or
-resumes.
+a workspace setting, read when a run starts or resumes. No screen or command
+changes it, so a workspace uses `lexical`.
 
 | Mode                | Search                                                                                  |
 | ------------------- | --------------------------------------------------------------------------------------- |
 | `lexical` (default) | Keywords only                                                                           |
 | `semantic`          | By meaning, with the [local embedding model](#local-embedding-model) of the chosen tier |
 | `hybrid`            | Keyword and semantic results fused                                                      |
-
-```sh
-pnpm --filter @draft-loop/cli start retrieval mode ./workspace
-pnpm --filter @draft-loop/cli start retrieval mode ./workspace semantic
-pnpm --filter @draft-loop/cli start retrieval mode ./workspace hybrid --tier 97m
-pnpm --filter @draft-loop/cli start retrieval mode ./workspace hybrid --json
-```
-
-- **The command.** The workspace argument is required. Without a mode, it shows
-  the mode and tier.
-- **`--tier`.** It takes `311m`, `97m` or `eg2-text`, and only with a mode. When
-  it is left out, the saved tier is kept, starting from `311m`.
-- **`--model-dir`** works as for `embeddings`.
-- **Model state.** For `semantic` and `hybrid`, the command checks the local
-  model state. When it is not `ready`, it prints the `embeddings install`
-  command. The mode is saved either way, and nothing is downloaded.
 
 In a run:
 
@@ -1585,47 +1225,13 @@ In a run:
 - **Vectors.** Missing vectors are built from the selected source versions when
   a run starts, which takes a moment the first time.
 
-## Requirement coverage in run output
+## Requirement coverage
 
-When the critic judges requirement coverage, the run output prints a count-only
-summary for that step:
-
-```text
-Coverage judgement: 3 requested, 2 satisfied, 1 not satisfied (coverage-judgement-v1)
-```
-
-Invalid and unanswered counts appear only when they are not zero. A run
-without an instructions version shows `unversioned`, and no line is printed when
-no judgement ran.
-
-`status` lists each requirement's assessment from the latest completed critic
-execution of the current round, in requirement order. It never prints
-requirement or block text.
-
-```text
-Requirement coverage (round 1):
-  [covered] req-1 — critic judgement — The block shows production Kubernetes work.
-    evidence: block-a, block-b
-  [uncovered] req-2 — strict rule — Not covered under the strict degree rule.
-```
-
-Each row's basis is one of `matching wording`, `strict rule`,
+Each requirement's assessment comes from the latest completed critic review of
+the current round. Its basis is one of `matching wording`, `strict rule`,
 `semantic candidate (needs judgement)` or `critic judgement`.
 
-`evidence-usage [workspace] [--run-id <id>] [--json]` reads a saved run. For
-each author or revision call that recorded its evidence, it prints:
-
-- the chunks sent
-- the chunks a claim cites
-- the ranks that were not cited
-- the claims outside the retrieved evidence, or without evidence
-
-It prints counts, ranks and ids only. Runs from before retrieved references
-were kept show no calls.
-
-**On screen**, the side panel's **Coverage** tab shows the same assessments
-under **Requirement coverage**, with a summary such as
-`3 judged · 2 satisfied · 1 not satisfied`. Unlike `status`, it names each
-requirement by its recorded text and each block by its section and opening
+**On screen**, the side panel's **Coverage** tab shows the assessments under **Requirement coverage**, with a summary such as
+`3 judged · 2 satisfied · 1 not satisfied`. It names each requirement by its recorded text and each block by its section and opening
 words. A cited block jumps to the draft. Without a recorded judgement there is
 no Coverage tab.

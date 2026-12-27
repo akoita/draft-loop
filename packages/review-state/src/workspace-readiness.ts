@@ -60,7 +60,7 @@ export function workspaceReadinessFrom(facts: WorkspaceReadinessFacts): Workspac
       localJobRequirements(facts.jobDescription);
     } catch (error) {
       if (!(error instanceof JobRequirementUserError)) throw error;
-      rawJobRequirementProblem = error.summary;
+      rawJobRequirementProblem = error.message;
     }
   }
   // Without a reviewed brief, a host that never splits the raw text refuses the start; say so

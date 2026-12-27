@@ -7,7 +7,7 @@ under which approval, and how quality is measured without real data.
 Redakloop treats candidate material and confidential employer information as
 sensitive by default. Two sets of rules apply:
 
-- **Local CLI and the shared engine:** source material, evidence, drafts and
+- **CV test runner:** source material, evidence, drafts and
   run history stay on the user's machine unless the user approves a provider
   transmission.
 - **Server (self-hosted or hosted):** [ADR 0011](../adr/0011-client-server-version.md)
@@ -41,7 +41,7 @@ flowchart LR
 | Candidate writing policy            | Selected workspace file and the immutable run context  | Sent to author and critic only after provider approval                    | Workspace copy and run history until deleted    |
 | Portable CKB metadata and bytes     | User-selected, separate local plaintext store          | Not provider data: paths, URLs, labels, checksums and journals stay local | All six policy classes retained until deletion  |
 | Secrets embedded in candidate files | Never in application content or fixtures               | Prohibited                                                                | Do not retain                                   |
-| Provider credentials (CLI)          | Environment variables or a provider-managed session    | Authenticate an approved request only                                     | Until the user removes them or ends the session |
+| Provider credentials (test runner) | Environment variables | Authenticate an approved request only | Until the user removes them |
 | Provider credentials (server)       | Secret Manager, or local secret files when self-hosted | Authenticate an approved request only                                     | Until the operator rotates or removes them      |
 
 The provider contract requires `allowTransmission`, an allowlisted provider
@@ -67,7 +67,7 @@ candidate corpus never enters the approved context.
 
 | Client                   | How approval is given                                                                                                    |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| CLI                      | `--allow-provider-data` on each command that sends material                                                              |
+| CV test runner | `--allow-provider-data` on the command |
 | Server, owner-token mode | `DRAFT_LOOP_ALLOW_PROVIDER_DATA` alone decides                                                                           |
 | Server, sign-in mode     | The tenant's recorded consent, with `DRAFT_LOOP_ALLOW_PROVIDER_DATA` as a ceiling; a refusal is a 409 with a stable code |
 
@@ -176,7 +176,7 @@ retrieval contracts.
 | Source labels and content checksums                        | Local CKB metadata; never in provider requests or content-free surfaces |
 | Store roots                                                | The sensitive workspace manifest, so new runs can reopen the stores     |
 | Selected excerpts with opaque chunk IDs                    | Provider requests of runs that selected the CKB, after approval         |
-| Opaque IDs, status, timestamps, bounded counts             | CLI output, screen results, diagnostics and audit records               |
+| Opaque IDs, status, timestamps, bounded counts             | Command output, screen results, diagnostics and audit records               |
 
 URL failures never echo query strings. Store roots stay out of workspace
 descriptors, context snapshots, run history, diagnostics and provider

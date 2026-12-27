@@ -394,9 +394,6 @@ describe("run semantic retrieval", () => {
       const { lines, appendAuditEvent } = await announce(run);
       expect(lines).toHaveLength(1);
       expect(lines[0]).toContain(`Retrieval mode: semantic requested; using lexical (${reason}).`);
-      if (reason === "model-absent" || reason === "model-corrupt") {
-        expect(lines[0]).toContain("draft-loop embeddings install --tier 311m");
-      }
       expect(appendAuditEvent.mock.calls[0]?.[0]).toMatchObject({
         eventType: "run.retrieval-mode",
         payload: {

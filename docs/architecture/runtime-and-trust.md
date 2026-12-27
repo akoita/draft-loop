@@ -73,7 +73,7 @@ and declared limits. The framework-free contract is in
   availability or quality.
 
 The current presets and catalog are listed in the
-[CLI reference](../reference/cli-and-desktop.md#cli-model-profiles).
+[CLI reference](../reference/cli-and-desktop.md#model-profiles).
 
 ### Routes that support profiles
 
@@ -445,7 +445,7 @@ nothing.
 - **Recording.** The worker gives each run it resumes a recorder
   (`packages/application/src/run-span-recorder.ts`). It saves a span when it
   starts and when it ends. A failed save is logged once and never changes the
-  run's outcome. The CLI records none.
+  run's outcome.
 - **Reading.** `GET /v1/workspaces/{id}/runs/{runId}/trace` lists a run's
   spans in start order. Whoever can read the run can read its trace; an agent
   token cannot.
@@ -468,7 +468,7 @@ context snapshots and drives orchestration.
 
 | Client                                 | Where paths and files come from                                                    | Boundary                                                                                                                                                                                                          |
 | -------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CLI (`apps/cli`)                       | Intentional, runtime-only file and directory paths, and JSON manifests and patches | Local workspace, CKB store and provider keys from the environment                                                                                                                                                 |
+| CLI (`apps/cli`) | A work note or a git repository on this computer | Holds no engine, storage or provider keys. It calls a self-hosted server with the owner token |
 | Hosted API (`apps/api`)                | Browser uploads and approved URLs only. No path crosses the API.                   | See [Hosted service](hosted-service.md)                                                                                                                                                                           |
 | Web screen (`apps/web`)                | The browser's file picker, through the API                                         | Holds no domain logic or keys                                                                                                                                                                                     |
 | Desktop client (`apps/desktop-client`) | The server's web screen                                                            | Holds no engine, storage or keys. It loads only its server's origin, sends other links to the system browser, and runs the page sandboxed without Node.js ([ADR 0011](../adr/0011-client-server-version.md), D9). |
@@ -510,14 +510,6 @@ outcome-validated by that alone:
 
 The [roadmap](../roadmap.md) records each evidence level.
 
-The `pilot` CLI command runs synthetic fixtures through the whole workflow:
-
-- ingestion
-- authoring
-- independent criticism
-- one bounded revision
-- approval and export
-- typed history and audit events
-
-Its report holds only safe counts and identifiers. It validates the workflow
-mechanics, not the quality of real applications.
+The [CV test runner](../evaluation/cv-test.md) runs the whole workflow over the
+server's engine and storage. With `--fixture` it validates the mechanics, not
+the quality of real applications.

@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -44,6 +44,18 @@ describe("CV test run", () => {
     expect(await readFile(join(out, "draft.md"), "utf8")).toContain("## Experience");
     expect(JSON.parse(await readFile(join(out, "record.json"), "utf8"))).toMatchObject({
       rounds: [{ number: 1 }, { number: 2 }],
+    });
+    expect(await readdir(join(out, "drafts"))).toEqual(["v1.md", "v1.pdf", "v2.md", "v2.pdf"]);
+    expect(JSON.parse(await readFile(join(out, "result.json"), "utf8"))).toMatchObject({
+      steps: [
+        { round: 1, step: "author", review: null },
+        { round: 1, step: "critic", review: { findings: [{ code: "unsupported-claim" }] } },
+        { round: 2, step: "revision", review: null },
+        { round: 2, step: "critic", review: { findings: [] } },
+      ],
+      spans: expect.arrayContaining([
+        expect.objectContaining({ seconds: expect.any(Number), status: "ok" }),
+      ]),
     });
     expect(await resumeCvTest(out, silent)).toEqual(result);
     await expect(startCvTest(start([join(folder, "career.md")]), silent)).rejects.toThrow(

@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { CliUserError } from "./workflow.js";
+import { CliUserError } from "@draft-loop/application";
 
 /** The `fetch` the server commands call; replaced in tests. */
 export type ServerFetch = (input: string, init: RequestInit) => Promise<Response>;

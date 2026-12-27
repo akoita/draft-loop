@@ -88,32 +88,10 @@ gate and comparison measurements remain in the private case file:
 - every limitation that applies, including a single-case sample or an
   unavailable cost, confidence, or adversarial observation.
 
-Assemble the private case-file envelope outside the repository, then run:
-
-```text
-pnpm --filter @draft-loop/cli start pilot-report <private-case-file> [output.md]
-```
-
-The command refuses a case file that sits inside any git repository, because
-that file carries the drafts and the manual baseline. It runs
-`runConsentedPilotHarness(cases, { requireOutcome: true })` and writes only the
-generated Markdown summary; nothing from the case file reaches the output.
-
-Omitting `[output.md]` writes `pilot-report.md` beside the case file, which the
-command has already proven sits outside any repository. An explicit path is
-honoured exactly as given, including one inside the repository.
-
-To measure rejected author proposals captured during a session, run:
-
-```text
-pnpm --filter @draft-loop/cli start capture-report <private-capture-directory>
-```
-
-The command revalidates each `rejected-author-*/replay.json` capture locally
-and prints JSON to stdout, in capture-time order. The output holds only
-content-free counts: accepted and rejected totals, plus issue codes by capture
-and by section kind. It refuses a directory inside any git repository and
-writes no file.
+Assemble the private case-file envelope outside the repository, because it
+carries the drafts and the manual baseline. Then pass its cases to
+`runConsentedPilotHarness(cases, { requireOutcome: true })` in
+`packages/evaluations`. No command wraps it since 2026-12-27.
 
 The harness also computes critical-requirement coverage and deterministic
 unsupported-claim counts for the first draft, revised draft, and manual

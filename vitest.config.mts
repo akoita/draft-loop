@@ -12,7 +12,6 @@ const testExclusions = [
 ];
 
 const loadSensitiveIntegrationFiles = [
-  "apps/cli/src/workflow.test.ts",
   "packages/application/src/adjudicated-revision-validation.test.ts",
 ];
 

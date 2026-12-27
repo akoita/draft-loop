@@ -11,7 +11,7 @@ hosted routes that use this storage are in [Hosted service](hosted-service.md).
 ```mermaid
 flowchart TB
   app["Application contracts<br/>packages/application"] --> ports["Storage ports<br/>packages/storage/src/ports"]
-  ports --> local["Local driver<br/>CLI"]
+  ports --> local["Local driver<br/>tests and benches, being removed"]
   ports --> hosted["Hosted driver<br/>createHostedApplicationDriver"]
   local --> sqlite[("SQLite workspace store<br/>and portable CKB")]
   local --> files[("Files under the workspace")]

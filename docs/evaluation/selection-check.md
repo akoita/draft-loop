@@ -24,8 +24,8 @@ pnpm eval:case-pack pack.json ~/eval/selection/kept.md
 
 - The role frame is the pack's dated roles.
 - Matching covers only entries no call answered for. It uses the local
-  embedder when it is installed (`draft-loop embeddings install`), otherwise
-  words only; the first line says which.
+  embedder when its files are in the
+  [model folder](../reference/cli-and-desktop.md#local-embedding-model), otherwise words only; the first line says which.
 - The command refuses to start when the calls that read the ledger, 72 entries
   each and one more for unread entries, could cost more than `--cap-usd` at the
   model's catalog price.

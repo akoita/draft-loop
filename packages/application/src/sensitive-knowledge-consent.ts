@@ -15,7 +15,7 @@ import { workspaceSettings } from "./workspace-settings.js";
 export const sensitiveKnowledgeConsentFilename = "sensitive-knowledge-consent.json";
 
 export const sensitiveKnowledgeConsentInvalidMessage =
-  "The sensitive-knowledge consent file is unreadable or invalid, so nothing was sent. Run `draft-loop knowledge sensitivity consent <workspace> --deny` to reset it.";
+  "The sensitive-knowledge consent file is unreadable or invalid, so nothing was sent.";
 
 export interface SensitiveKnowledgeConsent {
   /** True only after an explicit allow; absent consent is false. */
@@ -83,9 +83,7 @@ export async function setSensitiveKnowledgeConsent(
   }
   const settings = workspaceSettings();
   if ((await settings.read(rootInput, "workspace.json").catch(() => undefined)) === undefined) {
-    throw new CliUserError(
-      `No Redakloop workspace found at ${rootInput}. Run draft-loop init first.`,
-    );
+    throw new CliUserError(`No Redakloop workspace found at ${rootInput}.`);
   }
   const consent: SensitiveKnowledgeConsent = { allowSensitive, updatedAt: now() };
   parseConsent(JSON.stringify({ schemaVersion: 1, ...consent }));

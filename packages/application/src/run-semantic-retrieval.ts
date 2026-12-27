@@ -152,11 +152,7 @@ export function retrievalModePreflightLine(decision: RetrievalModeDecision): str
     return `Retrieval mode: ${decision.effectiveMode} (${decision.tier}), ${decision.embeddedChunkCount} chunks embedded`;
   }
   const reason = decision.reason ?? "runtime-failed";
-  const remedy =
-    reason === "model-absent" || reason === "model-corrupt"
-      ? ` Run "draft-loop embeddings install --tier ${decision.tier}".`
-      : "";
-  return `Retrieval mode: ${decision.requestedMode} requested; using lexical (${reason}).${remedy}`;
+  return `Retrieval mode: ${decision.requestedMode} requested; using lexical (${reason}).`;
 }
 
 interface Target {

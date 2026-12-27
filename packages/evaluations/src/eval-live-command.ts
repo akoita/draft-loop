@@ -24,7 +24,7 @@ import {
 } from "./eval-live.js";
 
 /*
- * `pnpm eval:live`: runs the Economy pair over cohort cases, one CLI workspace per round, scores
+ * `pnpm eval:live`: runs the Economy pair over cohort cases, one CV test run per round, scores
  * each draft with the deterministic scorer and the model judge, prints content-free fail rates,
  * and exits 1 when a mode's fail rate rose against the last recorded result for the same models
  * and prompt versions. Manual and paid; it never runs in hosted CI. Drafts stay in --out.
