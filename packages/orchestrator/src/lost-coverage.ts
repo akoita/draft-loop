@@ -24,6 +24,8 @@ export function lostCoverageFindings(input: {
   readonly previous: readonly RequirementCoverageAssessment[] | undefined;
   readonly current: readonly RequirementCoverageAssessment[] | undefined;
   readonly findings: readonly ValidationIssue[];
+  /** False when the critic itself weighs what a revision gave up: every loss is then a warning. */
+  readonly blocks?: boolean;
   /** The draft the previous critique judged, and the one this critique judged. */
   readonly previousArtifact?: DraftArtifact | undefined;
   readonly currentArtifact?: DraftArtifact | undefined;
@@ -55,6 +57,7 @@ export function lostCoverageFindings(input: {
     }
     reported.add(requirementId);
     const lostByJudgement =
+      input.blocks !== false &&
       assessment.status === "uncovered" &&
       assessment.basis === "judgement" &&
       !keptVerbatim(coveredBefore.get(requirementId));

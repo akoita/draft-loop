@@ -1113,13 +1113,12 @@
       ],
       "blocking": {
         "missing-required-section": 2,
-        "recruiter-missing-proof": 1,
         "uncovered-requirement": 1
       },
       "warnings": {
         "dense-bullet-series": 5,
         "missing-cv-header": 1,
-        "recruiter-missing-proof": 4,
+        "recruiter-missing-proof": 5,
         "uncovered-requirement": 3
       },
       "accomplishments": "13/19",
@@ -1166,13 +1165,12 @@
         "full"
       ],
       "blocking": {
-        "experience-role-missing": 3,
-        "recruiter-missing-proof": 1
+        "experience-role-missing": 3
       },
       "warnings": {
         "dense-bullet-series": 3,
         "missing-cv-header": 1,
-        "recruiter-missing-proof": 3,
+        "recruiter-missing-proof": 4,
         "uncovered-requirement": 1
       },
       "accomplishments": "12/19",
@@ -1221,12 +1219,11 @@
       "revisions": [
         "full"
       ],
-      "blocking": {
-        "recruiter-missing-proof": 1
-      },
+      "blocking": {},
       "warnings": {
         "dense-bullet-series": 5,
         "missing-cv-header": 1,
+        "recruiter-missing-proof": 1,
         "uncovered-requirement": 1
       },
       "accomplishments": "16/19",
@@ -1458,17 +1455,16 @@
       "state": "awaiting-approval",
       "error": null,
       "rounds": 2,
-      "keptVersion": 1,
+      "keptVersion": null,
       "failedAuthorCalls": [],
       "revisions": [
         "full"
       ],
-      "blocking": {
-        "recruiter-weak-line": 1
-      },
+      "blocking": {},
       "warnings": {
         "dense-bullet-series": 6,
         "missing-cv-header": 1,
+        "recruiter-weak-line": 4,
         "uncovered-requirement": 1
       },
       "accomplishments": "19/19",

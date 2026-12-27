@@ -58,6 +58,16 @@ describe("lostCoverageFindings", () => {
     expect(lostCoverageFindings({ previous: undefined, current, findings: [] })).toEqual([]);
   });
 
+  it("only announces a loss the critic weighs itself (#4252)", () => {
+    const findings = lostCoverageFindings({
+      previous: [assessment("req-1", "covered")],
+      current: [assessment("req-1", "uncovered")],
+      findings: [],
+      blocks: false,
+    });
+    expect(findings.map(({ severity }) => severity)).toEqual(["warning"]);
+  });
+
   it("blocks on a dropped requirement the critique now finds uncovered (#3582)", () => {
     const findings = lostCoverageFindings({
       previous: [assessment("req-1", "covered")],
