@@ -5,9 +5,18 @@ and checks answer with reasons. The setting is off by default: a few single
 tries on real jobs have judged its CVs, not a repeated comparison. This page is for contributors who change how
 a CV is written. [ADR 0013](../adr/0013-writing-loop.md) records why it exists.
 
-It replaces three boxes of [a run at a glance](drafting-and-review.md#a-run-at-a-glance):
-the draft, its grounding checks and the critique. Planning, stop rules, approval
+It replaces four boxes of [a run at a glance](drafting-and-review.md#a-run-at-a-glance):
+the plan, the draft, its grounding checks and the critique. Stop rules, approval
 and export are the same.
+
+A run makes few passes on purpose: three writer turns for a draft, two for a
+revision. In two measured runs, long rewriting took most of the time and removed
+good lines, without a better CV to show for it.
+
+There is no plan step. The writer reads every passage itself, and a plan made
+before a line is written only adds three calls. So a run also makes no accomplishment
+selection and no cost forecast before its first draft; each call is still priced
+against the run's limit before it is sent.
 
 ## One round
 
@@ -45,15 +54,10 @@ flowchart TD
    contact details, more than four bullets in a row, small print, and the [quality warnings](drafting-and-review.md#deterministic-quality-warnings).
    Small print means the CV fits its pages only under 10 points, or a page break
    cuts a job in two. The note says how many lines to take out to print at 10 points,
-   and is given at most twice a round, since each turn costs.
-   When the last page ends on eight empty lines or more, a note tells the writer once,
+   When the last page ends on eight empty lines or more, a note tells the writer,
    so it can add a strong proof from employed work it left out.
 5. **The writer gets the refused lines, the reasons and the notes**, then answers
    with new edits.
-
-The writer also gets the run's plan, as advice on what to lead with. The plan's
-cuts are left out: they name whole jobs before a line is written, so they could
-cut the best proof one of them holds.
 
 ## What never happens
 
@@ -67,7 +71,7 @@ reported with its reasons (`line-left-out`).
 | ---------------------------------------------------------------------- | --------------------------------------------------------- |
 | The writer sends no edit                                               | The CV as it stands                                       |
 | Nothing is open after the writer has read a clean CV once              | The CV with its last changes                              |
-| Eight turns                                                            | The CV as it stands, refused lines reported               |
+| Three turns for a draft, two for a revision                            | The CV as it stands, refused lines reported               |
 | A later turn fails, or three quarters of the remaining budget is spent | The CV written so far                                     |
 | The first turn fails, or no line stands                                | A failed step with its bill, retried like any author step |
 
@@ -178,14 +182,14 @@ word matching never are. A line that
 cites text the run did not retrieve, such as the person's own edit, keeps its
 source.
 
-The first time a revision takes lines out, a note lists them once. The writer
+When a revision takes lines out, a note lists them. The writer
 puts back any line that proves more for the job than one that stayed.
 
 ## Cost
 
 Every writer call sends the same prefix: the brief, the run's context and the
-passages. The plan step sends that prefix too, so its first call writes the
-provider's prompt cache and each turn reads it. Only the current lines, reasons
+passages. The first turn writes the provider's prompt cache and each later turn
+reads it. Only the current lines, reasons
 and notes are new input. The bill of every turn and reading is recorded on the
 author step.
 

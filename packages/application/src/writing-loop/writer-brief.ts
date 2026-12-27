@@ -1,16 +1,10 @@
 import type { ContextSnapshot, ScoredEvidenceChunk } from "@draft-loop/domain";
-import type { JsonObject } from "@draft-loop/providers";
-import {
-  applicationPlanJsonSchema,
-  applicationPlanJsonSchemaForReferences,
-} from "@draft-loop/schemas/application-plan";
 
 import { modelFacingRunEvidence } from "../model-facing-evidence.js";
 import {
   createRequirementAchievementPlan,
   type PreferredRequirementEvidence,
 } from "../requirement-achievement-plan.js";
-import { writerEditsJsonSchema } from "./line-format.js";
 
 /*
  * The writer's brief (#4187). It says what a good CV is and how to answer, and leaves every rule
@@ -56,8 +50,8 @@ Send edits, not the whole CV: sections, lines and remove, and answers to the rev
 - answers: one entry for each entry of findings that has an id, once you have settled it: finding is that id, done is true when you changed the CV for it, and reason says in one sentence what you changed, or why the CV is better without that change. Empty when findings holds nothing new to answer.
 Each line is compared with its sources. A line that states something they do not is refused with the reason and does not enter the CV: correct it, cite the passage that does state it, or remove it.`;
 
-export const writerTurnInstructions = `This is turn \`turn\` of the CV. sections and lines hold the CV as it stands. refused holds lines that did not enter it, with the reasons. notes holds what is wrong with the CV as a whole, such as its length in pages. findings holds what a reviewer found and candidateDirection what the candidate asks for: answer both. The reviewer reads your answers and the changed CV next, and the two of you work until you agree that this CV can be sent. So correct every wrong fact, settle every finding of severity error, and turn one down only for a reason a recruiter would accept, such as a passage that shows otherwise or a stronger proof that would lose its place. A finding of severity warning is advice: take it when it makes the CV stronger for this job, and leave the rest of the CV as it is. A finding about something missing earns its place only when it proves more for this job than the line that makes room for it, and never when it would have the CV state a failure or a limit. When a line has to give way, for a finding or for length, shorten first, and take out own-project detail and what is said twice before a line that proves employed work: a revision never loses proof nobody asked to remove. Keep the headline and the summary at least as pointed at the job as they were. applicationPlan is advice on what to lead with; it is not evidence.
-On the first turn write the complete CV. On later turns settle every refused line and note, sending a corrected line under the id it was refused with, then read the CV from top to bottom as the recruiter will: does the first half page make the case, does each line earn its place, does any idea come twice? Send what you would change, or nothing at all when you would sign it. turnsLeft says how many turns remain after this one.`;
+export const writerTurnInstructions = `This is turn \`turn\` of the CV. sections and lines hold the CV as it stands. refused holds lines that did not enter it, with the reasons. notes holds what is wrong with the CV as a whole, such as its length in pages. findings holds what a reviewer found and candidateDirection what the candidate asks for: answer both. The reviewer reads your answers and the changed CV next, and the two of you work until you agree that this CV can be sent. So correct every wrong fact, settle every finding of severity error, and turn one down only for a reason a recruiter would accept, such as a passage that shows otherwise or a stronger proof that would lose its place. A finding of severity warning is advice: take it when it makes the CV stronger for this job, and leave the rest of the CV as it is. A finding about something missing earns its place only when it proves more for this job than the line that makes room for it, and never when it would have the CV state a failure or a limit. When a line has to give way, for a finding or for length, shorten first, and take out own-project detail and what is said twice before a line that proves employed work: a revision never loses proof nobody asked to remove. Keep the headline and the summary at least as pointed at the job as they were.
+On the first turn write the complete CV. On later turns settle every refused line and note, sending a corrected line under the id it was refused with, then read the CV from top to bottom as the recruiter will: does the first half page make the case, does each line earn its place, does any idea come twice? Send what you would change, or nothing at all when you would sign it. turnsLeft says how many turns remain after this one: there are few, so settle everything you can in each, and on the last send only corrections you are sure of, since a line refused then is left out.`;
 
 /** The members of the input every call of a run repeats: context, passages and the suggestions. */
 export const writerStableInputMembers = 3;
@@ -84,20 +78,3 @@ export function writerRunPrefix(
 }
 
 export const writerOutputName = "cv_edits";
-
-/**
- * Every output a writer-model call of the run asks for. The plan step sends the same set and the
- * same prefix, so the cache its first call writes is read by every turn of the loop.
- */
-export function writerRunOutputSchemas(
-  context: Pick<ContextSnapshot, "requirements">,
-  evidenceAliases: readonly string[],
-): Readonly<Record<string, JsonObject>> {
-  return {
-    application_plan: applicationPlanJsonSchemaForReferences(applicationPlanJsonSchema, {
-      evidenceChunkIds: evidenceAliases,
-      requirementIds: context.requirements.map(({ id }) => id),
-    }) as JsonObject,
-    [writerOutputName]: writerEditsJsonSchema(),
-  };
-}
