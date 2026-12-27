@@ -1,4 +1,4 @@
-import type { ModelProfileReference, ModelProfileReferences } from "./index.js";
+import type { ModelProfileReferences } from "./index.js";
 import { applyModelProfileEffort } from "./model-profile-efforts.js";
 import { defaultModelProfileRegistry, type ModelProfileRegistry } from "./model-profiles.js";
 
@@ -35,14 +35,4 @@ export function describeModelProfileSelectionMismatch(
     }
   }
   return undefined;
-}
-
-function referenceText(reference: ModelProfileReference): string {
-  const level = reference.effort === undefined ? "" : ` (${reference.effort})`;
-  return `${reference.id}@${reference.version}${level}`;
-}
-
-/** Exact `author …; critic …` text for status lines. */
-export function describeModelProfileReferences(references: ModelProfileReferences): string {
-  return `author ${referenceText(references.author)}; critic ${referenceText(references.critic)}`;
 }

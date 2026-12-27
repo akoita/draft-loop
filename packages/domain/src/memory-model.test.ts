@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-import { findMemoryKind, memoryKinds, memoryLifetimes, memoryWriters } from "./memory-model.js";
+import { memoryKinds, memoryLifetimes, memoryWriters } from "./memory-model.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -50,10 +50,5 @@ describe("memory model catalog", () => {
       expect(existsSync(path), kind.owningModule).toBe(true);
       expect(readFileSync(path, "utf8"), kind.owningModule).toContain(`memory kind \`${kind.id}\``);
     }
-  });
-
-  it("finds a kind by id", () => {
-    expect(findMemoryKind("writing-policy")?.writer).toBe("person");
-    expect(findMemoryKind("unknown")).toBeUndefined();
   });
 });

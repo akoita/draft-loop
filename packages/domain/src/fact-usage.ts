@@ -97,10 +97,6 @@ export function factUsageKey(fact: FactUsageSubject): string {
   return `fu1-${fact.category}-${fnv1a64(`${normalizedFactText(fact.field)}\u0000${normalizedFactText(fact.value)}`)}`;
 }
 
-export function isFactUsageLevel(value: unknown): value is FactUsageLevel {
-  return typeof value === "string" && (factUsageLevels as readonly string[]).includes(value);
-}
-
 /** The fact's level: its own, else its section's, else the section's default, else `cv`. */
 export function resolveFactUsage(
   settings: FactUsageSettings,

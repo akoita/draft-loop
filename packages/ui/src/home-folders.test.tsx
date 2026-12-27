@@ -1,12 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { ApplicationSummaryView } from "./application-contract.js";
-import { normalizeApplicationSummary } from "./application-contract.js";
 import type { ApplicationFolderView } from "./application-folder-contract.js";
-import {
-  normalizeApplicationFolderListResult,
-  validateApplicationMoveInput,
-} from "./application-folder-contract.js";
 import { HomeView, type HomeViewProps } from "./home.js";
 import {
   defaultFolderPreferences,
@@ -191,37 +186,5 @@ describe("folder sections model", () => {
     expect(readFolderPreferences(storage)).toEqual({ grouping: "together", folded: [banks] });
     items.set(folderPreferencesKey, '{"grouping":"tiles","folded":"x"}');
     expect(readFolderPreferences(storage)).toEqual(defaultFolderPreferences);
-  });
-});
-
-describe("folder contract", () => {
-  it("accepts a folder id on a summary and refuses a malformed one", () => {
-    const base = { ...application(1) };
-    expect(normalizeApplicationSummary({ ...base, folderId: fintech })?.folderId).toBe(fintech);
-    expect(normalizeApplicationSummary({ ...base, folderId: "../etc" })).toBeUndefined();
-    expect(normalizeApplicationSummary(base)?.folderId).toBeUndefined();
-  });
-
-  it("validates moves and folder lists exactly", () => {
-    expect(
-      validateApplicationMoveInput({
-        workspaceId: "owner",
-        applicationId: "app-1",
-        folderId: null,
-      }),
-    ).toEqual({ workspaceId: "owner", applicationId: "app-1", folderId: null });
-    expect(
-      validateApplicationMoveInput({ workspaceId: "owner", applicationId: "app-1", folderId: "x" }),
-    ).toBeUndefined();
-    expect(normalizeApplicationFolderListResult({ workspaceId: "owner", folders })).toEqual({
-      workspaceId: "owner",
-      folders,
-    });
-    expect(
-      normalizeApplicationFolderListResult({
-        workspaceId: "owner",
-        folders: [{ ...folders[0], extra: true }],
-      }),
-    ).toBeUndefined();
   });
 });

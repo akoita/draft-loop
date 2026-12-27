@@ -9,8 +9,6 @@ import {
   canonicalizeModelId,
   createCandidateKnowledgeSelectionSnapshot,
   createCandidateKnowledgeSource,
-  createCandidateKnowledgeSourceVersion,
-  createCandidateKnowledgeStore,
   createCanonicalCandidateProfile,
   createContextSnapshot,
   createWorkspace,
@@ -1595,127 +1593,6 @@ describe("CandidateKnowledgeSource", () => {
         "2026-08-21",
       ),
     ).toThrow(/valid ISO timestamp/i);
-  });
-});
-
-describe("CandidateKnowledgeSourceVersion", () => {
-  const createdAt = "2026-08-21T09:30:00.000Z";
-
-  it("creates canonical first and child version metadata", () => {
-    expect(
-      createCandidateKnowledgeSourceVersion(
-        "  version-1  ",
-        {
-          sourceId: "  source-1  ",
-          version: 1,
-          mediaType: "  text/markdown  ",
-          checksum: "A".repeat(64),
-          sizeBytes: 0,
-        },
-        createdAt,
-      ),
-    ).toEqual({
-      id: "version-1",
-      sourceId: "source-1",
-      version: 1,
-      mediaType: "text/markdown",
-      checksum: "a".repeat(64),
-      sizeBytes: 0,
-      createdAt,
-    });
-
-    expect(
-      createCandidateKnowledgeSourceVersion(
-        "version-2",
-        {
-          sourceId: "source-1",
-          version: 2,
-          parentVersionId: "  version-1  ",
-          mediaType: "text/markdown",
-          checksum: "b".repeat(64),
-          sizeBytes: 2048,
-        },
-        createdAt,
-      ).parentVersionId,
-    ).toBe("version-1");
-  });
-
-  it("rejects invalid lineage, checksums, sizes, fields, and timestamps", () => {
-    const valid = {
-      sourceId: "source-1",
-      version: 1,
-      mediaType: "text/plain",
-      checksum: "a".repeat(64),
-      sizeBytes: 12,
-    };
-
-    expect(() =>
-      createCandidateKnowledgeSourceVersion("version-1", { ...valid, version: 0 }, createdAt),
-    ).toThrow(/positive integer/i);
-    expect(() =>
-      createCandidateKnowledgeSourceVersion(
-        "version-1",
-        { ...valid, version: 1, parentVersionId: "version-0" },
-        createdAt,
-      ),
-    ).toThrow(/must not have a parent/i);
-    expect(() =>
-      createCandidateKnowledgeSourceVersion("version-2", { ...valid, version: 2 }, createdAt),
-    ).toThrow(/require a parent/i);
-    expect(() =>
-      createCandidateKnowledgeSourceVersion(
-        "version-2",
-        { ...valid, version: 2, parentVersionId: " " },
-        createdAt,
-      ),
-    ).toThrow(/require a parent/i);
-    expect(() =>
-      createCandidateKnowledgeSourceVersion(
-        "version-1",
-        { ...valid, checksum: "a".repeat(40) },
-        createdAt,
-      ),
-    ).toThrow(/SHA-256/i);
-    expect(() =>
-      createCandidateKnowledgeSourceVersion("version-1", { ...valid, sizeBytes: -1 }, createdAt),
-    ).toThrow(/nonnegative integer/i);
-    expect(() =>
-      createCandidateKnowledgeSourceVersion("version-1", { ...valid, sizeBytes: 1.5 }, createdAt),
-    ).toThrow(/nonnegative integer/i);
-    expect(() => createCandidateKnowledgeSourceVersion(" ", valid, createdAt)).toThrow(
-      /version id is required/i,
-    );
-    expect(() =>
-      createCandidateKnowledgeSourceVersion("version-1", { ...valid, sourceId: " " }, createdAt),
-    ).toThrow(/source id is required/i);
-    expect(() =>
-      createCandidateKnowledgeSourceVersion("version-1", { ...valid, mediaType: " " }, createdAt),
-    ).toThrow(/media type is required/i);
-    expect(() => createCandidateKnowledgeSourceVersion("version-1", valid, "not-a-date")).toThrow(
-      /valid ISO timestamp/i,
-    );
-  });
-});
-
-describe("CandidateKnowledgeStore", () => {
-  const createdAt = "2026-08-21T12:30:00.000Z";
-
-  it("creates a canonical versioned portable store identity", () => {
-    expect(createCandidateKnowledgeStore("  portable-store-1  ", createdAt)).toEqual({
-      schemaVersion: 1,
-      id: "portable-store-1",
-      createdAt,
-    });
-  });
-
-  it("rejects blank identifiers and non-ISO timestamps", () => {
-    expect(() => createCandidateKnowledgeStore("  ", createdAt)).toThrow(/store id is required/i);
-    expect(() => createCandidateKnowledgeStore("portable-store-1", "2026-08-21")).toThrow(
-      /valid ISO timestamp/i,
-    );
-    expect(() => createCandidateKnowledgeStore("portable-store-1", ` ${createdAt} `)).toThrow(
-      /valid ISO timestamp/i,
-    );
   });
 });
 

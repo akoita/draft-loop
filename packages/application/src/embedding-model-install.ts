@@ -9,7 +9,6 @@ import {
   type GraniteEmbeddingTier,
   type GraniteModelFile,
   getGraniteEmbeddingModel,
-  graniteEmbeddingModels,
 } from "@draft-loop/embeddings";
 import { CliUserError } from "./cli-user-error.js";
 import { defaultDraftLoopDataRoot } from "./user-data-root.js";
@@ -22,11 +21,6 @@ import { defaultDraftLoopDataRoot } from "./user-data-root.js";
  */
 
 export type EmbeddingModelTier = GraniteEmbeddingTier;
-
-/** The installable model sizes, and the one used when none is chosen. */
-export const embeddingModelTiers: readonly EmbeddingModelTier[] = Object.freeze(
-  Object.keys(graniteEmbeddingModels) as EmbeddingModelTier[],
-);
 export const defaultEmbeddingModelTier: EmbeddingModelTier = defaultGraniteEmbeddingTier;
 
 export type EmbeddingModelState =

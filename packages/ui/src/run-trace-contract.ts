@@ -19,10 +19,3 @@ export interface RunTraceSpanView {
   readonly status: RunSpanStatus | null;
   readonly attributes: RunSpanAttributes;
 }
-
-export interface RunTraceResult {
-  readonly workspaceId: string;
-  readonly runId: string;
-  /** In start order. */
-  readonly spans: readonly RunTraceSpanView[];
-}

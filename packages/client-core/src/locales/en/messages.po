@@ -602,10 +602,6 @@ msgstr "{agent} stopped a CV run"
 msgid "{attemptCount, plural, one {# model call} other {# model calls}}"
 msgstr "{attemptCount, plural, one {# model call} other {# model calls}}"
 
-#: packages/ui/src/app.tsx
-msgid "{base} Check the local model server address: it must be on this machine, such as http://127.0.0.1:11434/v1, and carry no username or password."
-msgstr "{base} Check the local model server address: it must be on this machine, such as http://127.0.0.1:11434/v1, and carry no username or password."
-
 #. placeholder {0}: formatUsd(usage.estimatedUsd)
 #: packages/ui/src/profile-derivation-usage.ts
 msgid "{calls}{failed}, {tokens} tokens, about {0}."
@@ -12591,10 +12587,6 @@ msgstr "The waitlist could not be reached. Try again in a few minutes."
 #: apps/web/src/work-journal.tsx
 msgid "The work journal could not be read. {0}"
 msgstr "The work journal could not be read. {0}"
-
-#: packages/ui/src/app.tsx
-msgid "The workspace could not be created."
-msgstr "The workspace could not be created."
 
 #: packages/ui/src/workspace-title.tsx
 msgid "The workspace could not be renamed."

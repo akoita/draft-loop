@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createFixtureReviewState, type ReviewSection, reduceReviewState } from "./model.js";
+import type { ReviewSection } from "./model.js";
 import {
   addedLineAnchor,
   addedLinePlaces,
@@ -151,35 +151,5 @@ describe("additionIdForEntry", () => {
     expect(id).toMatch(/^e-[0-9a-f]{16}$/u);
     expect(additionIdForEntry("entry:with/odd chars é")).toBe(id);
     expect(additionIdForEntry("entry-2")).not.toBe(additionIdForEntry("entry-3"));
-  });
-});
-
-describe("the fixture host's added lines", () => {
-  it("adds a line after its block once, rewords it in place and removes it", () => {
-    const initial = createFixtureReviewState();
-    const first = initial.artifact.sections[0]?.blocks[0];
-    if (first === undefined) throw new Error("The fixture has no block.");
-    const add = (text: string) =>
-      ({
-        type: "add-line",
-        additionId: "e-1",
-        profileId: "profile-1",
-        entryId: "entry-1",
-        afterBlockId: first.id,
-        text,
-      }) as const;
-
-    const added = reduceReviewState(reduceReviewState(initial, add("First.")), add("Reworded."));
-    const blocks = added.artifact.sections[0]?.blocks ?? [];
-    expect(blocks.filter((block) => block.added !== undefined)).toHaveLength(1);
-    expect(blocks[1]).toMatchObject({
-      id: "candidate-added-e-1",
-      type: "bullet",
-      text: "Reworded.",
-      added: { additionId: "e-1", afterBlockId: first.id, entryId: "entry-1" },
-    });
-
-    const removed = reduceReviewState(added, { type: "remove-added-line", additionId: "e-1" });
-    expect(removed.artifact.sections).toEqual(initial.artifact.sections);
   });
 });

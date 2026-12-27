@@ -71,48 +71,8 @@ export function createWorkspace(id: string): Workspace {
   return { id: id as WorkspaceId, state: "collecting" };
 }
 
-export const candidateKnowledgeStoreSchemaVersion = 1 as const;
-
-export interface CandidateKnowledgeStore {
-  readonly schemaVersion: typeof candidateKnowledgeStoreSchemaVersion;
-  readonly id: CandidateKnowledgeStoreId;
-  readonly createdAt: string;
-}
-
-export function createCandidateKnowledgeStore(
-  id: string,
-  createdAt = new Date().toISOString(),
-): CandidateKnowledgeStore {
-  const normalizedId = id.trim();
-  if (normalizedId === "") {
-    throw new Error("A candidate knowledge store id is required.");
-  }
-  if (
-    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(createdAt) ||
-    Number.isNaN(Date.parse(createdAt))
-  ) {
-    throw new Error("Candidate knowledge store createdAt must be a valid ISO timestamp.");
-  }
-  return {
-    schemaVersion: candidateKnowledgeStoreSchemaVersion,
-    id: normalizedId as CandidateKnowledgeStoreId,
-    createdAt,
-  };
-}
-
 export const candidateKnowledgeBaseStates = ["active", "archived"] as const;
 export type CandidateKnowledgeBaseState = (typeof candidateKnowledgeBaseStates)[number];
-
-export interface CandidateKnowledgeBase {
-  readonly id: CandidateKnowledgeBaseId;
-  readonly displayName: string;
-  readonly description: string;
-  readonly isDefault: boolean;
-  readonly state: CandidateKnowledgeBaseState;
-  readonly createdAt: string;
-  readonly updatedAt: string;
-  readonly archivedAt?: string;
-}
 
 export const candidateKnowledgeSourceKinds = ["file", "url"] as const;
 export type CandidateKnowledgeSourceKind = (typeof candidateKnowledgeSourceKinds)[number];
@@ -130,29 +90,6 @@ export interface CandidateKnowledgeSourceInput {
   readonly kind: CandidateKnowledgeSourceKind;
   readonly displayName: string;
 }
-
-export const candidateKnowledgeRetentionClasses = [
-  "raw-sources",
-  "normalized-facts",
-  "indexes",
-  "run-snapshots",
-  "exports",
-  "backups",
-] as const;
-export type CandidateKnowledgeRetentionClass = (typeof candidateKnowledgeRetentionClasses)[number];
-
-export const candidateKnowledgeRetentionRules = [
-  "retain-until-deletion",
-  "expire-after-days",
-] as const;
-export type CandidateKnowledgeRetentionRule = (typeof candidateKnowledgeRetentionRules)[number];
-
-export const candidateKnowledgeRetentionOverrideKinds = [
-  "legal-hold",
-  "manual-preservation",
-] as const;
-export type CandidateKnowledgeRetentionOverrideKind =
-  (typeof candidateKnowledgeRetentionOverrideKinds)[number];
 
 function requireCandidateKnowledgeSourceText(value: string, field: string): string {
   const normalized = value.trim();
@@ -191,68 +128,6 @@ export function createCandidateKnowledgeSource(
     kind: input.kind,
     displayName: requireCandidateKnowledgeSourceText(input.displayName, "display name"),
     createdAt: requireCandidateKnowledgeSourceTimestamp(createdAt, "createdAt"),
-  };
-}
-
-export interface CandidateKnowledgeSourceVersion {
-  readonly id: CandidateKnowledgeSourceVersionId;
-  readonly sourceId: CandidateKnowledgeSourceId;
-  readonly version: number;
-  readonly parentVersionId?: CandidateKnowledgeSourceVersionId;
-  readonly mediaType: string;
-  readonly checksum: string;
-  readonly sizeBytes: number;
-  readonly createdAt: string;
-}
-
-export interface CandidateKnowledgeSourceVersionInput {
-  readonly sourceId: string;
-  readonly version: number;
-  readonly parentVersionId?: string;
-  readonly mediaType: string;
-  readonly checksum: string;
-  readonly sizeBytes: number;
-}
-
-export function createCandidateKnowledgeSourceVersion(
-  id: string,
-  input: CandidateKnowledgeSourceVersionInput,
-  createdAt = new Date().toISOString(),
-): CandidateKnowledgeSourceVersion {
-  if (!Number.isInteger(input.version) || input.version <= 0) {
-    throw new Error("Candidate knowledge source version must be a positive integer.");
-  }
-  const parentVersionId = input.parentVersionId?.trim();
-  if (input.version === 1 && input.parentVersionId !== undefined) {
-    throw new Error("Candidate knowledge source version 1 must not have a parent version.");
-  }
-  if (input.version > 1 && (parentVersionId === undefined || parentVersionId === "")) {
-    throw new Error(
-      "Candidate knowledge source versions after version 1 require a parent version.",
-    );
-  }
-  if (!/^[a-f0-9]{64}$/iu.test(input.checksum)) {
-    throw new Error("Candidate knowledge source version checksum must be a SHA-256 checksum.");
-  }
-  if (!Number.isInteger(input.sizeBytes) || input.sizeBytes < 0) {
-    throw new Error("Candidate knowledge source version sizeBytes must be a nonnegative integer.");
-  }
-  return {
-    id: requireCandidateKnowledgeSourceText(id, "version id") as CandidateKnowledgeSourceVersionId,
-    sourceId: requireCandidateKnowledgeSourceText(
-      input.sourceId,
-      "source id",
-    ) as CandidateKnowledgeSourceId,
-    version: input.version,
-    ...(parentVersionId
-      ? {
-          parentVersionId: parentVersionId as CandidateKnowledgeSourceVersionId,
-        }
-      : {}),
-    mediaType: requireCandidateKnowledgeSourceText(input.mediaType, "media type"),
-    checksum: input.checksum.toLowerCase(),
-    sizeBytes: input.sizeBytes,
-    createdAt: requireCandidateKnowledgeSourceTimestamp(createdAt, "version createdAt"),
   };
 }
 
@@ -571,16 +446,6 @@ export interface ScoredEvidenceChunk {
   readonly checksum: string;
   readonly text: string;
   readonly rank: number;
-}
-
-export type EvidenceRetrievalStatus = "not-indexed" | "matched" | "fallback" | "no-query";
-
-export interface EvidenceRetrievalInspection {
-  readonly status: EvidenceRetrievalStatus;
-  readonly indexedChunkCount: number;
-  readonly selectedChunkCount: number;
-  readonly selectedSourceCount: number;
-  readonly hits: readonly ScoredEvidenceChunk[];
 }
 
 export interface RetrievalOptions {

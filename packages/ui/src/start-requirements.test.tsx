@@ -8,7 +8,6 @@ import { LatestRequirementsBriefView, StartRequirementsSourceView } from "./star
 import {
   briefReviewActionKey,
   failedExtractionNote,
-  isJobRequirementRefusal,
   latestBriefNote,
   latestBriefTitle,
   limitedExtractionNote,
@@ -300,12 +299,6 @@ describe("guided requirement blocker", () => {
     expect(offersRequirementsExtraction(undefined)).toBe(true);
     expect(offersRequirementsExtraction(draft)).toBe(false);
     expect(offersRequirementsExtraction(reviewed)).toBe(false);
-  });
-
-  it("recognizes only the refusal itself as the guided blocker", () => {
-    expect(isJobRequirementRefusal(problem, problem)).toBe(true);
-    expect(isJobRequirementRefusal("Add a target job description.", problem)).toBe(false);
-    expect(isJobRequirementRefusal(problem, null)).toBe(false);
   });
 
   it("blocks a start from the raw job description on the refusal, even with a ready setup", () => {

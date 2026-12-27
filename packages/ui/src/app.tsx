@@ -88,7 +88,7 @@ import {
   workspaceModelsForProfileReferences,
 } from "./model-profile-picker-state.js";
 import { hasFallbackModelSuggestions, ModelSuggestionDatalist } from "./model-suggestions.js";
-import { HostBridgeError, type HostSetupPort } from "./native.js";
+import type { HostSetupPort } from "./native.js";
 import type { NewApplicationJob } from "./new-application-model.js";
 import {
   backTarget,
@@ -530,23 +530,6 @@ export function workspaceSetupBlocker(
     return t`Record why one lineage on both sides is acceptable before creating the workspace.`;
   }
   return null;
-}
-
-/**
- * A refused creation, said in terms of the field that can be corrected.
- *
- * The boundary refuses a non-loopback local endpoint before any directory is
- * created, and reports it as invalid input like any other refusal. Naming the
- * endpoint here turns a generic refusal back into something to fix; the rule
- * itself is not restated, because the boundary stays the authority on it.
- */
-export function workspaceSetupFailureMessage(reason: unknown, draft: WorkspaceSetupDraft): string {
-  const base = messageOf(reason, t`The workspace could not be created.`);
-  const refusedInput = reason instanceof HostBridgeError && reason.code === "invalid-input";
-  if (refusedInput && requiresLocalEndpoint(draft) && draft.localEndpoint.trim() !== "") {
-    return t`${base} Check the local model server address: it must be on this machine, such as http://127.0.0.1:11434/v1, and carry no username or password.`;
-  }
-  return base;
 }
 
 interface ModelSideFieldsProps {
