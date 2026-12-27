@@ -6103,6 +6103,10 @@ msgstr ""
 msgid "Keep it"
 msgstr ""
 
+#: apps/web/src/certifications.tsx
+msgid "Keep it in new CVs"
+msgstr ""
+
 #: apps/web/src/landing.tsx
 msgid "Keep my email address to invite me to the Redakloop beta. It is deleted once I am invited, or after six months."
 msgstr ""
@@ -7079,6 +7083,14 @@ msgstr ""
 
 #: packages/ui/src/home-model.ts
 msgid "New applications, imports and archiving are available again once the current workspace operation finishes."
+msgstr ""
+
+#: apps/web/src/certifications.tsx
+msgid "New CVs leave it out, because it has expired."
+msgstr ""
+
+#: apps/web/src/certifications.tsx
+msgid "New CVs may name it and say when it expired."
 msgstr ""
 
 #: packages/ui/src/home-folders.tsx

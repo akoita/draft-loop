@@ -931,6 +931,11 @@ A mark counts only as a status, in brackets, after a dash or as what a sentence
 says of its subject. A heading's mark covers the lines under it. A status alone
 on its line speaks of the whole project and labels nothing.
 
+An imported certification that has expired does not read as current (#4231,
+`packages/application/src/expired-certifications.ts`). The check wraps the author
+step, so it covers the drafting step and the writing loop alike. What it does with each
+line is in [Certifications from your files](../features/certifications.md#expiry).
+
 A job header that fails these checks is never just removed, because its lines
 would then stand under the job above
 (`packages/application/src/author-lost-role-headers.ts`, #4083). The first of

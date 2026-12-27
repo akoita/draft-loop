@@ -24,6 +24,7 @@ import {
   type CanonicalCandidateProfilePatch,
   canonicalCandidateProfileVersionStaleErrorMessage,
 } from "./candidate-profile-persistence.js";
+import { sameWords, tellingWords } from "./certification-names.js";
 import { CliUserError } from "./cli-user-error.js";
 import {
   citedKnowledgeBase,
@@ -102,6 +103,8 @@ export interface CareerCertificationsService {
   readonly importFile: (root: string, bytes: Uint8Array) => Promise<CertificationImportSummary>;
   /** Takes one certification out of the profile, or puts it back. */
   readonly include: (root: string, id: string, included: boolean) => Promise<void>;
+  /** Keeps a certification in new CVs after it expired, with its dates, or leaves it out again. */
+  readonly keepExpired: (root: string, id: string, keep: boolean) => Promise<void>;
 }
 
 export interface CareerCertificationsDependencies {
@@ -111,34 +114,12 @@ export interface CareerCertificationsDependencies {
   readonly now?: () => Date;
 }
 
-const words = (text: string) =>
-  text
-    .normalize("NFKD")
-    .replace(/[\p{M}®™©]/gu, "")
-    .toLowerCase()
-    .match(/[\p{L}\p{N}+#]+/gu) ?? [];
-const plainWords = new Set(
-  "a an and at by certificate certificates certification certifications certified course credential de en expires for from in issued of on the to until valid with jan january feb february mar march apr april may jun june jul july aug august sep sept september oct october nov november dec december".split(
-    " ",
-  ),
-);
-const yearWord = /^(?:19|20)\d{2}$/u;
-
-/** The words that tell one certification from another: not its issuer, a date or "certified". */
-function telling(text: string, issuer: string | undefined): ReadonlySet<string> {
-  const left = new Set([...plainWords, ...words(issuer ?? "")]);
-  return new Set(words(text).filter((word) => !left.has(word) && !yearWord.test(word)));
-}
-
-const sameWords = (one: ReadonlySet<string>, other: ReadonlySet<string>) =>
-  one.size > 0 && one.size === other.size && [...one].every((word) => other.has(word));
-
 const sameCertification = (
   one: Pick<FoundCertification, "name" | "issuer">,
   other: Pick<FoundCertification, "name" | "issuer">,
 ) => {
   const issuer = `${one.issuer ?? ""} ${other.issuer ?? ""}`;
-  return sameWords(telling(one.name, issuer), telling(other.name, issuer));
+  return sameWords(tellingWords(one.name, issuer), tellingWords(other.name, issuer));
 };
 
 /** The profile fact that names a certification, and whether it names nothing else. */
@@ -146,15 +127,18 @@ function namedBy(
   facts: readonly ProfileFact[],
   { name, issuer }: Pick<FoundCertification, "name" | "issuer">,
 ): { readonly fact: ProfileFact; readonly alone: boolean } | undefined {
-  const wanted = telling(name, issuer);
+  const wanted = tellingWords(name, issuer);
   let among: ProfileFact | undefined;
   for (const fact of facts) {
     if (fact.category !== "certification" && fact.category !== "education") continue;
-    if (sameWords(telling(fact.value, issuer), wanted)) {
+    if (sameWords(tellingWords(fact.value, issuer), wanted)) {
       return { fact, alone: fact.category === "certification" };
     }
     const parts = fact.value.split(/[;:,()•\n]|\s[-–—]\s/u);
-    if (among === undefined && parts.some((part) => sameWords(telling(part, issuer), wanted))) {
+    if (
+      among === undefined &&
+      parts.some((part) => sameWords(tellingWords(part, issuer), wanted))
+    ) {
       among = fact;
     }
   }
@@ -292,7 +276,7 @@ const imported = (
   origin: CareerCertification["origin"],
   importedAt: string,
 ): CareerCertification => ({
-  id: `certification-${fnv1a64([...telling(found.name, found.issuer)].sort().join(" ") || found.name)}`,
+  id: `certification-${fnv1a64([...tellingWords(found.name, found.issuer)].sort().join(" ") || found.name)}`,
   ...found,
   origin,
   importedAt,
@@ -468,6 +452,15 @@ export function createCareerCertifications(
     }));
   };
 
+  const one = async (root: string, id: string) => {
+    const { certifications } = await readCareerCertifications(settings, root);
+    const held = certifications.find((entry) => entry.id === id);
+    if (held === undefined) {
+      throw new CareerCertificationsError("certification_not_found", "No such certification.");
+    }
+    return { certifications, held };
+  };
+
   return {
     list: async (root) =>
       views(
@@ -534,12 +527,17 @@ export function createCareerCertifications(
         skipped: read.skipped,
       };
     },
+    keepExpired: async (root, id, keep) => {
+      const { certifications, held } = await one(root, id);
+      const { keepExpired: _, ...rest } = held;
+      const next = keep ? { ...rest, keepExpired: true } : rest;
+      await write(
+        root,
+        certifications.map((entry) => (entry === held ? next : entry)),
+      );
+    },
     include: async (root, id, included) => {
-      const { certifications } = await readCareerCertifications(settings, root);
-      const held = certifications.find((entry) => entry.id === id);
-      if (held === undefined) {
-        throw new CareerCertificationsError("certification_not_found", "No such certification.");
-      }
+      const { certifications, held } = await one(root, id);
       // The import added nothing for a certification the profile already lists.
       if (!included && held.factIds.length === 0) return;
       let next: CareerCertification;
