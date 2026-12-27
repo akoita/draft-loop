@@ -1,4 +1,3 @@
-import type { ModelProfileReferences } from "@draft-loop/application/model-profile-selection";
 import { t } from "@lingui/core/macro";
 import {
   createLedgerCapabilities,
@@ -54,7 +53,6 @@ import {
   type ProfileFreshnessResult,
   type ReviewedCanonicalCandidateProfileCatalogResult,
   type SavedCanonicalCandidateProfileSummary,
-  type SavedModelProfilesResult,
   type SourceEvidenceKindSetInput,
   type SourceEvidenceKindSetResult,
   type SourceEvidenceKindsResult,
@@ -89,7 +87,6 @@ import {
 } from "./model.js";
 import { createNativeStartupUnavailablePort, isElectronRendererRuntime } from "./native-startup.js";
 import type { NewApplicationJob } from "./new-application-model.js";
-import type { RunEvidenceModeView } from "./run-evidence-mode.js";
 import {
   createRunRequirementEvidenceCapabilities,
   type RunRequirementEvidenceCapabilities,
@@ -146,21 +143,6 @@ export interface WorkspaceSetupCapabilities {
     critic: ModelCandidate,
   ) => Promise<ModelsPreviewIndependenceResult>;
   readonly getModelProfileSupport?: (workspaceId: string) => Promise<ModelProfileSupportResult>;
-  /** Reads the profile pair saved for the workspace, with why new runs would ignore it. */
-  readonly readSavedModelProfiles?: (workspaceId: string) => Promise<SavedModelProfilesResult>;
-  /** Saves the pair for future runs of the workspace, or clears it when `null`. */
-  readonly saveModelProfiles?: (
-    workspaceId: string,
-    modelProfiles: ModelProfileReferences | null,
-  ) => Promise<SavedModelProfilesResult>;
-  /**
-   * What evidence a start of the scoped application would send with this pair; `null` when there
-   * is no preview. Asked for when the start confirmation opens.
-   */
-  readonly previewStartEvidence?: (
-    workspaceId: string,
-    modelProfiles: ModelProfileReferences | null,
-  ) => Promise<RunEvidenceModeView | null>;
 }
 
 export interface HostOpportunityCapabilities {
@@ -685,24 +667,6 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
             ),
         }
       : {}),
-    ...(capabilityPort.hasCapability("review.preview-evidence")
-      ? {
-          previewStartEvidence: async (
-            workspaceId: string,
-            modelProfiles: ModelProfileReferences | null,
-          ) =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "review.preview-evidence",
-                input: {
-                  workspaceId,
-                  ...(applicationId === undefined ? {} : { applicationId }),
-                  ...(modelProfiles === null ? {} : { modelProfiles }),
-                },
-              }),
-            ).preview,
-        }
-      : {}),
     ...(capabilityPort.hasCapability("models.profile-support")
       ? {
           getModelProfileSupport: async (workspaceId: string) =>
@@ -710,31 +674,6 @@ export function createBridgeReviewPort(capabilityPort: CapabilityPort): HostSetu
               await capabilityPort.execute({
                 type: "models.profile-support",
                 input: { workspaceId },
-              }),
-            ),
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("models.saved-profiles.read")
-      ? {
-          readSavedModelProfiles: async (workspaceId: string) =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "models.saved-profiles.read",
-                input: { workspaceId },
-              }),
-            ),
-        }
-      : {}),
-    ...(capabilityPort.hasCapability("models.saved-profiles.save")
-      ? {
-          saveModelProfiles: async (
-            workspaceId: string,
-            modelProfiles: ModelProfileReferences | null,
-          ) =>
-            unwrap(
-              await capabilityPort.execute({
-                type: "models.saved-profiles.save",
-                input: { workspaceId, modelProfiles },
               }),
             ),
         }
