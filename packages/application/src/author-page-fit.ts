@@ -4,7 +4,6 @@ import type { JsonObject, ModelResponse } from "@draft-loop/providers";
 import {
   blockHeightPt,
   blockLines,
-  comfortableBodyPt,
   getRenderingTemplate,
   isTitleBlockSection,
   type LengthPageTarget,
@@ -128,7 +127,7 @@ export function measurePrintSize(
   const template = getRenderingTemplate(defaultExportTemplateId(pageTarget));
   const { pages, targetPages } = measurePageFit(artifact, pageTarget);
   const { bodyPt, linesOver, splitRoles, linesFree } = printSize(artifact, template, wantedBodyPt);
-  const reads = bodyPt >= comfortableBodyPt && splitRoles === 0;
+  const reads = bodyPt >= wantedBodyPt && splitRoles === 0;
   return {
     bodyPt,
     linesToTake: pages > targetPages || reads ? 0 : linesOver,
