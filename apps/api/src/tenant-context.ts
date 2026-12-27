@@ -15,6 +15,7 @@ import type { CreditPurchases, RecordNames, ReviewShareStore } from "@draft-loop
 import type { FastifyInstance } from "fastify";
 import type { ApiOptions } from "./app.js";
 import { noBriefExtractions } from "./brief-extraction.js";
+import { noCareerCertifications } from "./career-certification-routes.js";
 import { noCareerRepositories } from "./career-repository-routes.js";
 import { noContentScreening } from "./content-screening-service.js";
 import type { TenantEntitlementsFor } from "./entitlement-gate.js";
@@ -54,6 +55,7 @@ export type TenantApplication = Required<
     | "preferenceSuggestions"
     | "factUsage"
     | "careerRepositories"
+    | "careerCertifications"
     | "writingSamples"
     | "factSuggestions"
     | "accomplishmentLedgers"
@@ -77,6 +79,7 @@ export type TenantApplication = Required<
     | "preferenceSuggestions"
     | "factUsage"
     | "careerRepositories"
+    | "careerCertifications"
     | "writingSamples"
     | "factSuggestions"
     | "accomplishmentLedgers"
@@ -345,6 +348,9 @@ export function registerTenantApplications(
       if (factUsage === undefined) throw new TenantContextMissingError();
       return factUsage;
     }),
+    careerCertifications: forwarding(
+      () => current().careerCertifications ?? noCareerCertifications,
+    ),
     careerRepositories: forwarding(() => current().careerRepositories ?? noCareerRepositories),
     factSuggestions: forwarding(() => {
       const suggestions = current().factSuggestions;

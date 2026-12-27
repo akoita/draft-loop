@@ -6160,6 +6160,241 @@
           "deploymentCap"
         ]
       },
+      "CareerCertificationsInput": {
+        "type": "object",
+        "properties": {
+          "certifications": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^certification-[0-9a-f]{16}$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "certification",
+                    "course"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "issuer": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "issuedOn": {
+                  "type": "string",
+                  "pattern": "^(?:19|20)\\d{2}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\\d|3[01]))?)?$"
+                },
+                "expiresOn": {
+                  "type": "string",
+                  "pattern": "^(?:19|20)\\d{2}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\\d|3[01]))?)?$"
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "format": "uri"
+                },
+                "credentialId": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "origin": {
+                  "type": "string",
+                  "enum": [
+                    "badge",
+                    "linkedin"
+                  ]
+                },
+                "importedAt": {
+                  "type": "string"
+                },
+                "held": {
+                  "type": "string",
+                  "enum": [
+                    "added",
+                    "completed",
+                    "listed"
+                  ],
+                  "description": "added: a new fact. completed: a certification the profile had gained its dates. listed: the profile already names it and nothing was added."
+                },
+                "profileText": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "disagrees": {
+                  "type": "boolean",
+                  "description": "Whether the profile gives another year than the file. Nothing was changed then."
+                },
+                "inProfile": {
+                  "type": "boolean",
+                  "description": "Whether the career profile holds it now."
+                },
+                "expired": {
+                  "type": "boolean",
+                  "description": "Whether its last valid day has passed."
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "name",
+                "origin",
+                "importedAt",
+                "held",
+                "disagrees",
+                "inProfile",
+                "expired"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "certifications"
+        ]
+      },
+      "CareerCertificationsImportInput": {
+        "type": "object",
+        "properties": {
+          "certifications": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^certification-[0-9a-f]{16}$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "certification",
+                    "course"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "issuer": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "issuedOn": {
+                  "type": "string",
+                  "pattern": "^(?:19|20)\\d{2}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\\d|3[01]))?)?$"
+                },
+                "expiresOn": {
+                  "type": "string",
+                  "pattern": "^(?:19|20)\\d{2}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\\d|3[01]))?)?$"
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "format": "uri"
+                },
+                "credentialId": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "origin": {
+                  "type": "string",
+                  "enum": [
+                    "badge",
+                    "linkedin"
+                  ]
+                },
+                "importedAt": {
+                  "type": "string"
+                },
+                "held": {
+                  "type": "string",
+                  "enum": [
+                    "added",
+                    "completed",
+                    "listed"
+                  ],
+                  "description": "added: a new fact. completed: a certification the profile had gained its dates. listed: the profile already names it and nothing was added."
+                },
+                "profileText": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "disagrees": {
+                  "type": "boolean",
+                  "description": "Whether the profile gives another year than the file. Nothing was changed then."
+                },
+                "inProfile": {
+                  "type": "boolean",
+                  "description": "Whether the career profile holds it now."
+                },
+                "expired": {
+                  "type": "boolean",
+                  "description": "Whether its last valid day has passed."
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "name",
+                "origin",
+                "importedAt",
+                "held",
+                "disagrees",
+                "inProfile",
+                "expired"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "imported": {
+            "type": "object",
+            "properties": {
+              "added": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "completed": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Already in the profile, and given dates it lacked."
+              },
+              "unchanged": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Already there, with nothing to add."
+              },
+              "skipped": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Lines of the file without a name."
+              }
+            },
+            "required": [
+              "added",
+              "completed",
+              "unchanged",
+              "skipped"
+            ]
+          }
+        },
+        "required": [
+          "certifications",
+          "imported"
+        ]
+      },
       "CareerInterviewActionInput": {
         "oneOf": [
           {
@@ -22490,6 +22725,244 @@
         ],
         "additionalProperties": false
       },
+      "CareerCertifications": {
+        "type": "object",
+        "properties": {
+          "certifications": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^certification-[0-9a-f]{16}$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "certification",
+                    "course"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "issuer": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "issuedOn": {
+                  "type": "string",
+                  "pattern": "^(?:19|20)\\d{2}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\\d|3[01]))?)?$"
+                },
+                "expiresOn": {
+                  "type": "string",
+                  "pattern": "^(?:19|20)\\d{2}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\\d|3[01]))?)?$"
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "format": "uri"
+                },
+                "credentialId": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "origin": {
+                  "type": "string",
+                  "enum": [
+                    "badge",
+                    "linkedin"
+                  ]
+                },
+                "importedAt": {
+                  "type": "string"
+                },
+                "held": {
+                  "type": "string",
+                  "enum": [
+                    "added",
+                    "completed",
+                    "listed"
+                  ],
+                  "description": "added: a new fact. completed: a certification the profile had gained its dates. listed: the profile already names it and nothing was added."
+                },
+                "profileText": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "disagrees": {
+                  "type": "boolean",
+                  "description": "Whether the profile gives another year than the file. Nothing was changed then."
+                },
+                "inProfile": {
+                  "type": "boolean",
+                  "description": "Whether the career profile holds it now."
+                },
+                "expired": {
+                  "type": "boolean",
+                  "description": "Whether its last valid day has passed."
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "name",
+                "origin",
+                "importedAt",
+                "held",
+                "disagrees",
+                "inProfile",
+                "expired"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "certifications"
+        ],
+        "additionalProperties": false
+      },
+      "CareerCertificationsImport": {
+        "type": "object",
+        "properties": {
+          "certifications": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^certification-[0-9a-f]{16}$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "certification",
+                    "course"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "issuer": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "issuedOn": {
+                  "type": "string",
+                  "pattern": "^(?:19|20)\\d{2}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\\d|3[01]))?)?$"
+                },
+                "expiresOn": {
+                  "type": "string",
+                  "pattern": "^(?:19|20)\\d{2}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\\d|3[01]))?)?$"
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "format": "uri"
+                },
+                "credentialId": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "origin": {
+                  "type": "string",
+                  "enum": [
+                    "badge",
+                    "linkedin"
+                  ]
+                },
+                "importedAt": {
+                  "type": "string"
+                },
+                "held": {
+                  "type": "string",
+                  "enum": [
+                    "added",
+                    "completed",
+                    "listed"
+                  ],
+                  "description": "added: a new fact. completed: a certification the profile had gained its dates. listed: the profile already names it and nothing was added."
+                },
+                "profileText": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "disagrees": {
+                  "type": "boolean",
+                  "description": "Whether the profile gives another year than the file. Nothing was changed then."
+                },
+                "inProfile": {
+                  "type": "boolean",
+                  "description": "Whether the career profile holds it now."
+                },
+                "expired": {
+                  "type": "boolean",
+                  "description": "Whether its last valid day has passed."
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "name",
+                "origin",
+                "importedAt",
+                "held",
+                "disagrees",
+                "inProfile",
+                "expired"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "imported": {
+            "type": "object",
+            "properties": {
+              "added": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "completed": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Already in the profile, and given dates it lacked."
+              },
+              "unchanged": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Already there, with nothing to add."
+              },
+              "skipped": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Lines of the file without a name."
+              }
+            },
+            "required": [
+              "added",
+              "completed",
+              "unchanged",
+              "skipped"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "certifications",
+          "imported"
+        ],
+        "additionalProperties": false
+      },
       "CareerInterviewAction": {
         "oneOf": [
           {
@@ -34710,6 +35183,304 @@
             }
           },
           "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspaces/{workspaceId}/career-certifications": {
+      "get": {
+        "summary": "List the certifications imported from the person's files",
+        "description": "Each certification with its issuer, dates and link as the file states them, whether the career profile holds it and whether it has expired. Redakloop does not ask the issuer to confirm it. 404 certifications_off on a server without the feature.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerCertifications"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Take an imported certification out of the profile, or put it back",
+        "description": "Changes the career profile as one new version. Taking one out removes only what the import added, and importing it again does not put it back. Answers with the whole list. Only people may call it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^certification-[0-9a-f]{16}$"
+                  },
+                  "included": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "included"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerCertifications"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Import certifications from a badge file or a LinkedIn list",
+        "description": "Send the file itself as the request body: an Open Badges file (JSON, or a PNG that holds one), or the Certifications.csv of a LinkedIn data export. Its content decides what it is. New certifications enter the newest career profile at once; one the profile already names gains the dates it lacks. No model is called and no address in the file is requested. 422 file_* says why a file cannot be read, 409 no_profile that there is no career profile yet; in sign-in mode, 409 storage_consent_required without the record's material storage consent. Only people may call it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "workspaceId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerCertificationsImport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
             "description": "Default Response",
             "content": {
               "application/json": {

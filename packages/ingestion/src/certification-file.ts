@@ -14,12 +14,12 @@ export type CertificationKind = "certification" | "course";
 export interface FoundCertification {
   readonly kind: CertificationKind;
   readonly name: string;
-  readonly issuer?: string;
+  readonly issuer?: string | undefined;
   /** `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, as exactly as the file says. */
-  readonly issuedOn?: string;
-  readonly expiresOn?: string;
-  readonly url?: string;
-  readonly credentialId?: string;
+  readonly issuedOn?: string | undefined;
+  readonly expiresOn?: string | undefined;
+  readonly url?: string | undefined;
+  readonly credentialId?: string | undefined;
 }
 
 export type CertificationFileProblem =
