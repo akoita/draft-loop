@@ -525,6 +525,24 @@ describe("controlled layout profiles and rendering QA", () => {
     });
     expect(activeDocx.activeContent.signatures).toContain("docx-external-link");
     expect(activeDocx.deterministicPassed).toBe(false);
+
+    // The same file passes once the CV itself shows the address it leads to, and only as a link.
+    const linking = (text: string, type: string) => {
+      const linked = structuredClone(activeDocxArtifact);
+      for (const block of linked.sections[0]?.blocks ?? []) Object.assign(block, { text });
+      const content = storedZip({
+        "[Content_Types].xml": "<Types/>",
+        "word/document.xml": "<w:document/>",
+        "word/_rels/document.xml.rels": `<Relationships><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}" Target="https://example.test/a?b=1&amp;c=2" TargetMode="External"/></Relationships>`,
+      });
+      const base = renderArtifact(linked, "docx", { generatedAt });
+      const rendered = withContent(base, content);
+      return buildRenderingQaReport({ artifact: linked, rendered, createdAt: generatedAt })
+        .activeContent.detected;
+    };
+    expect(linking("See example.test/a?b=1&c=2.", "hyperlink")).toBe(false);
+    expect(linking("See example.test/a.", "hyperlink")).toBe(true);
+    expect(linking("See example.test/a?b=1&c=2.", "image")).toBe(true);
   });
 
   it("reports exact tampering, active content, Unicode loss, and compact overflow", () => {

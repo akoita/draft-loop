@@ -128,6 +128,9 @@ with you here.
    against the template's target; nothing is saved until you export. A
    Word preview shows the same template's PDF pages, since a browser has no
    Word viewer.
+   A web or email address written in the CV is clickable in both files; the
+   text is unchanged. An export stops if a Word file would link to an address
+   the CV does not show.
    Every DOCX and PDF says in its metadata that it was generated with AI:
    keyword `AI-generated`, plus a one-line statement in the DOCX description
    and the PDF subject. The page content is unchanged.
