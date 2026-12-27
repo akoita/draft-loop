@@ -8,6 +8,8 @@
 export interface EvidencePassage {
   readonly id: string;
   readonly text: string;
+  /** The passages that hold the headings above this one in its source, such as its job's. */
+  readonly under?: readonly string[];
 }
 
 export interface LineReason {
@@ -30,6 +32,8 @@ export interface LineCheck {
   readonly refused: readonly LineReason[];
   /** What a reader has to settle; the line itself is not refused. */
   readonly questions: readonly LineReason[];
+  /** Headings above the cited passages that state a part of the line, and which it does not cite. */
+  readonly headings: readonly string[];
 }
 
 const months = new Map(
@@ -142,7 +146,13 @@ export function createLineCheck(
   return ({ text, sources }) => {
     const refused: LineReason[] = [];
     const questions: LineReason[] = [];
-    const cited = factsOf(sources.flatMap((id) => byId.get(id) ?? []));
+    const passages = sources.flatMap((id) => byId.get(id) ?? []);
+    const cited = factsOf(passages);
+    const above = [...new Set(passages.flatMap(({ under = [] }) => under))]
+      .filter((id) => !sources.includes(id))
+      .flatMap((id) => byId.get(id) ?? [])
+      .map((passage) => ({ id: passage.id, facts: factsOf([passage]) }));
+    const headings = new Set<string>();
     if (!sources.some((id) => byId.has(id))) {
       refused.push({
         kind: "no-source",
@@ -159,6 +169,12 @@ export function createLineCheck(
       holds: (facts: EvidenceFacts) => boolean,
     ) => {
       if (holds(cited)) return;
+      // The closest heading that states it.
+      const heading = above.findLast(({ facts }) => holds(facts));
+      if (heading !== undefined) {
+        headings.add(heading.id);
+        return;
+      }
       if (holds(everything)) {
         questions.push({
           kind,
@@ -194,6 +210,6 @@ export function createLineCheck(
         (unaccented(name).match(/[\p{L}\p{N}]+/gu) ?? []).every((part) => facts.words.has(part)),
       );
     }
-    return { refused, questions };
+    return { refused, questions, headings: [...headings] };
   };
 }

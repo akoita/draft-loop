@@ -182,6 +182,8 @@ export function reviewFindings(
   lines: readonly ReviewedLine[],
   passages: readonly { readonly id: string; readonly text: string }[],
   memory?: ReviewMemory,
+  /** Whether the last page has room to spare, so nothing has to give way. */
+  hasRoom = false,
 ): Critique["findings"] {
   const byId = new Map(lines.map((line) => [line.id, line]));
   const { points, verdict } = reviewSchema.parse(output);
@@ -201,7 +203,7 @@ export function reviewFindings(
         [...passages.filter(({ id }) => id === source), ...passages].some(({ text }) =>
           plain(text).includes(words),
         );
-      const room = makeRoom === line ? undefined : byId.get(makeRoom);
+      const room = hasRoom || makeRoom === line ? undefined : byId.get(makeRoom);
       const message = [
         problem.trim(),
         action.trim(),

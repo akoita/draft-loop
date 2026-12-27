@@ -46,7 +46,7 @@ Every line comes from passages, and names them. When two passages say different 
 
 HOW TO ANSWER
 Send edits, not the whole CV: sections, lines and remove, and answers to the reviewer.
-- sections: the whole ordered list of sections, each with an id you choose, its title and its kind; empty when nothing about them changes. Start with a header section holding the candidate's name, the headline and the contact details.
+- sections: the whole ordered list of sections, each with an id you choose, its title and its kind; empty when nothing about them changes. Start with a section titled Header: its title does not print, so the candidate's name is its first line, then the headline and the contact details.
 - lines: each new or changed line, with an id you choose and keep (L1, L2...), its section, its type (paragraph or bullet), its text, and in sources the ids of the retrievedEvidence passages it states. after places it: the id of the line above it, the section's id for the top, or an empty string for the end of the section; for a line that already exists an empty string leaves it in place. A job's header is a paragraph of the form Employer | Title | dates.
 - remove: ids of lines to take out.
 - answers: one entry for each entry of findings that has an id, once you have settled it: finding is that id, done is true when you changed the CV for it, and reason says in one sentence what you changed, or why the CV is better without that change. Empty when findings holds nothing new to answer.

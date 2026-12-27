@@ -72,6 +72,16 @@ const hasLine = ({ slots }: CvDraft): boolean => slots.some(({ line }) => line !
 const isEmpty = ({ sections, lines, remove }: WriterEdits): boolean =>
   sections.length === 0 && lines.length === 0 && remove.length === 0;
 
+/** The cited passages and the headings they stand under, each once. */
+function withHeadings(
+  sources: readonly string[],
+  passages: ReadonlyMap<string, EvidencePassage>,
+): readonly EvidencePassage[] {
+  const cited = sources.flatMap((source) => passages.get(source) ?? []);
+  const ids = new Set(cited.flatMap(({ id, under = [] }) => [...under, id]));
+  return [...ids].flatMap((id) => passages.get(id) ?? []);
+}
+
 export async function runWritingLoop(
   input: WritingLoopPorts & {
     readonly evidence: readonly EvidencePassage[];
@@ -111,8 +121,11 @@ export async function runWritingLoop(
     const sections = new Set(draft.sections.map(({ id }) => id));
     // The last edit of a line wins when one turn sends it twice.
     const lines = [...new Map(edits.lines.map((edit) => [edit.id, edit])).values()];
-    const checked = lines.map((edit) => {
-      const { refused, questions } = check(edit);
+    const checked = lines.map((sent) => {
+      const { refused, questions, headings } = check(sent);
+      // A line cites the heading its employer or dates come from, whether or not the writer did.
+      const edit =
+        headings.length === 0 ? sent : { ...sent, sources: [...sent.sources, ...headings] };
       const place: readonly LineReason[] = sections.has(edit.section)
         ? []
         : [
@@ -132,7 +145,7 @@ export async function runWritingLoop(
       const { id, type, text, sources } = edit;
       toRead.set(id, {
         line: { id, type, text, sources },
-        passages: [...new Set(sources)].flatMap((source) => passages.get(source) ?? []),
+        passages: withHeadings(sources, passages),
         questions,
       });
     }

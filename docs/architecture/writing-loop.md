@@ -49,8 +49,11 @@ flowchart TD
    It uses the critic's model, so another company than the writer's judges. It
    looks for a bigger role, a more advanced status, an invented result and a fact
    put under the wrong job.
+   A source is cut at blank lines, so a job's employer and dates are often a passage
+   apart from its text (`passage-headings.ts`). The check and the reader see the
+   headings above a cited passage, and a line that states one cites it too.
 4. **Code notes what is wrong with the whole CV** (`draft-notes.ts`): the printed
-   page count, a missing job or section, a job heading with nothing under it, missing
+   page count, a name left in the header's title, which does not print, a missing job or section, a job heading with nothing under it, missing
    contact details, more than four bullets in a row, small print, and the [quality warnings](drafting-and-review.md#deterministic-quality-warnings).
    Small print means the CV fits its pages only under 10 points, or a page break
    cuts a job in two. The note says how many lines to take out to print at 10 points.
@@ -106,7 +109,8 @@ have shown. It then gives at most eight points, the most decisive first:
 | `wrong-fact`    | A line contradicts its evidence, or claims the whole for a part    |
 | `form`          | Something in the pages makes a reader stumble                      |
 
-- **A point that adds text** names the line that can make room for it.
+- **A point that adds text** names the line that can make room for it, only when
+  the last page has no room to spare.
 - **A quote** is shown only when a passage holds those words. A contradicted
   fact without one is a doubt and does not block. The quoted passage has to be
   about the same thing as the line.
@@ -210,6 +214,7 @@ Everything is in `packages/application/src/writing-loop/`:
 | `writer-brief.ts`           | The writer's brief, its turn instructions and the cached prefix |
 | `line-format.ts`            | The edits a writer sends and the CV under way                   |
 | `line-check.ts`             | The checks code settles, and the questions it passes on         |
+| `passage-headings.ts`       | The headings each passage stands under in its source            |
 | `line-reader.ts`            | The fact reader's prompt, input and answer                      |
 | `draft-notes.ts`            | The notes on the whole CV                                       |
 | `writing-loop.ts`           | The turns and the stop rules, with no provider code             |

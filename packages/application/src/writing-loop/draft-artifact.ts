@@ -4,6 +4,7 @@ import type { ArtifactEvidenceReference, DraftArtifact } from "@draft-loop/schem
 import { buildArtifactAsWritten } from "../author-output.js";
 import type { EvidencePassage } from "./line-check.js";
 import { type CvDraft, type CvSlot, proposalOfDraft, shownSections } from "./line-format.js";
+import { headingsAbove } from "./passage-headings.js";
 
 /*
  * Between the run's artifact and the CV under way (#4188). The writer sees short ids for lines,
@@ -50,6 +51,7 @@ export function draftEvidence(input: {
 }): DraftEvidence {
   const { context, currentArtifact, aliasOf } = input;
   const chunks = new Map(input.retrievedEvidence.map((chunk) => [aliasOf(chunk.id), chunk]));
+  const above = headingsAbove(input.retrievedEvidence);
   const paths = new Map(context.evidenceManifest.map((source) => [source.id as string, source]));
   const aliasByReference = new Map<string, string>();
   for (const [alias, { sourceId, lineStart, lineEnd, text }] of chunks) {
@@ -127,7 +129,13 @@ export function draftEvidence(input: {
   ];
 
   return {
-    passages: [...[...chunks].map(([id, { text }]) => ({ id, text })), ...kept],
+    passages: [
+      ...[...chunks].map(([alias, { id, text }]) => {
+        const under = above.get(id)?.map(aliasOf) ?? [];
+        return { id: alias, text, ...(under.length === 0 ? {} : { under }) };
+      }),
+      ...kept,
+    ],
     kept,
     ...(draft === undefined ? {} : { draft }),
     names,
