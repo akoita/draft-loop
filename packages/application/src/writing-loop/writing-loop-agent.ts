@@ -7,6 +7,7 @@ import {
   type ModelResponse,
   ProviderAdapterError,
 } from "@draft-loop/providers";
+import type { ApplicationPlan } from "@draft-loop/schemas/application-plan";
 import type { ValidationIssue } from "@draft-loop/validation";
 
 import { createAuthorEvidenceAliases } from "../author-evidence-aliases.js";
@@ -145,6 +146,12 @@ const unusable = ({ provider }: ModelResponse<JsonObject>) =>
 
 const toJson = (value: unknown) => JSON.parse(JSON.stringify(value)) as JsonObject;
 
+/**
+ * The plan's advice on what to lead with. Its cuts stay out: they name whole jobs and projects
+ * before a line is written, so they can cut the best proof one of them holds.
+ */
+const planForWriter = ({ cuts: _cuts, ...plan }: ApplicationPlan): JsonObject => toJson(plan);
+
 export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies): AuthorAgent {
   const { context } = deps;
   const execute = async (request: AuthorRequest) => {
@@ -260,7 +267,7 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
                   : { candidateDirection: request.candidateDirection.text }),
                 ...(request.applicationPlan === undefined
                   ? {}
-                  : { applicationPlan: aliases.toModel(toJson(request.applicationPlan)) }),
+                  : { applicationPlan: aliases.toModel(planForWriter(request.applicationPlan)) }),
               }),
             },
             outputSchema: writerRunOutputSchemas(context, aliases.aliases)[
