@@ -118,7 +118,7 @@ The full guide is the agent-toolkit `document-software` skill
   must not contain provider-specific SDK calls.
 - `packages/providers` owns model-provider adapters and explicit provider
   identity. The default author/critic pair must be Anthropic and OpenAI.
-- `packages/ingestion`, `evidence`, `validation`, `artifacts`, `rendering`,
+- `packages/ingestion`, `validation`, `artifacts`, `rendering`,
   `storage`, and `evaluations` each own the narrow concern named by the
   package. Keep dependencies flowing toward domain contracts.
 - `packages/storage-postgres` implements the storage ports on Postgres for the

@@ -16,7 +16,6 @@
     { "path": "../providers" },
     { "path": "../rendering" },
     { "path": "../schemas" },
-    { "path": "../security" },
     { "path": "../storage" },
     { "path": "../storage-postgres" },
     { "path": "../validation" }

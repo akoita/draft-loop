@@ -1,4 +1,3 @@
-import type { EvidenceReference } from "@draft-loop/evidence";
 import {
   type AdjudicatedRevisionAttribution,
   type AdjudicatedRevisionEffectOverride,
@@ -304,7 +303,7 @@ function stableClaimWithoutEvidence(claim: ArtifactClaim): string {
 }
 
 function stableEvidence(claim: ArtifactClaim): string {
-  const references: readonly EvidenceReference[] = claim.evidence;
+  const references = claim.evidence;
   return JSON.stringify(stableValue(references));
 }
 
