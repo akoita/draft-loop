@@ -38,8 +38,8 @@ databases, credentials, or candidate documents to commits.
 
 Exercise the loop offline. It is the development loop, and it spends nothing:
 
-- **CLI:** `draft-loop init --fixture` creates a workspace that runs the whole
-  workflow against deterministic offline agents.
+- **CV test runner:** `pnpm cv:test --fixture` runs the whole workflow against
+  deterministic offline agents ([guide](docs/evaluation/cv-test.md)).
 - **Server:** `pnpm server:test` starts the
   [local server stack](docs/operations/local-server-stack.md), whose worker uses
   offline fixtures, and runs the server suites and the smoke.

@@ -102,9 +102,10 @@ async function withRun<Result>(
   }
 }
 
-/** Writes what a reader compares: the draft and the run's record of models, cost and findings. */
+/** Writes what a reader or a script compares: the draft, the run's record and its outcome. */
 async function writeResult(
   service: ApplicationService,
+  storage: ReturnType<PostgresTenancy["forTenant"]>,
   out: string,
   runId: string,
 ): Promise<CvTestResult> {
@@ -114,7 +115,19 @@ async function writeResult(
   const record = await service.readRunRecord?.({ root, runId });
   if (record !== undefined)
     await writeFile(join(out, "record.json"), `${JSON.stringify(record, null, 2)}\n`);
-  return { state: run.state, costUsd: run.totalCostUsd, error: run.lastError?.code ?? null };
+  const context = await storage.getContextSnapshot(run.contextSnapshotId);
+  const result = {
+    state: run.state,
+    costUsd: run.totalCostUsd,
+    error: run.lastError?.code ?? null,
+  };
+  const { modelConfiguration } = (context?.payload ?? {}) as { modelConfiguration?: unknown };
+  const { artifact, findings } = run;
+  await writeFile(
+    join(out, "result.json"),
+    `${JSON.stringify({ ...result, models: modelConfiguration ?? null, artifact, findings }, null, 2)}\n`,
+  );
+  return result;
 }
 
 /** Starts a run and drives it until it waits for a person, stops or fails. */
@@ -220,15 +233,15 @@ export async function startCvTest(start: CvTestStart, io: ApplicationIo): Promis
         io,
       )
       .catch((error: unknown) => io.write(error instanceof Error ? error.message : String(error)));
-    return writeResult(service, out, runId);
+    return writeResult(service, storage, out, runId);
   });
 }
 
 /** Continues a run that a provider error or the cost limit stopped, from its last saved step. */
 export async function resumeCvTest(out: string, io: ApplicationIo): Promise<CvTestResult> {
   const { runId } = JSON.parse(await readFile(join(out, runFile), "utf8")) as { runId: string };
-  return withRun(out, async (service) => {
+  return withRun(out, async (service, { storage }) => {
     await service.resume({ root, runId, allowProviderData: true }, io);
-    return writeResult(service, out, runId);
+    return writeResult(service, storage, out, runId);
   });
 }

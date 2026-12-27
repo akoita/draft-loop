@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Runs the fictional full-CV cohorts through ordinary author–critic rounds for failure labelling
-// (#1105). Each round is one CLI workspace with --max-rounds 1. Drafts and findings are written to a
+// (#1105). Each round is one CV test run with --max-rounds 1. Drafts and findings are written to a
 // private directory outside the repository; only labels go back into the repository.
 //
 // Dry run, no provider call:   node scripts/failure-taxonomy-rounds.mjs --out ~/ftx --fixture
@@ -8,22 +8,14 @@
 //   node scripts/failure-taxonomy-rounds.mjs --out ~/ftx --preset economy --total-cap-usd 3
 import { execFileSync } from "node:child_process";
 import console from "node:console";
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import process from "node:process";
-import { DatabaseSync } from "node:sqlite";
 import { parseArgs } from "node:util";
 
 const repository = resolve(import.meta.dirname, "..");
 const fixtures = join(repository, "packages/evaluations/fixtures");
-const cli = join(repository, "apps/cli/bin/draft-loop.mjs");
+const cvTest = join(repository, "apps/worker/src/cv-test-command.ts");
 
 /** Repetitions per case: the non-tech cases get one more so they hold 16 of 40 rounds. */
 const repetitions = { "non-tech-cv-cohort": 4 };
@@ -56,48 +48,35 @@ const cases = readdirSync(fixtures)
   .filter(({ name }) => values.only === undefined || values.only.split(",").includes(name));
 
 const run = (args) =>
-  execFileSync(process.execPath, [cli, ...args], { cwd: repository, encoding: "utf8" });
-
-function collect(workspace) {
-  const database = new DatabaseSync(join(workspace, ".draft-loop/history.sqlite"), {
-    readOnly: true,
+  execFileSync(process.execPath, ["--import", "tsx", cvTest, ...args], {
+    cwd: repository,
+    encoding: "utf8",
   });
-  try {
-    const runRow = database
-      .prepare("select id, state, total_cost_usd, last_error_json from runs limit 1")
-      .get();
-    const artifact = database
-      .prepare("select payload_json from artifact_versions order by version desc limit 1")
-      .get();
-    const snapshot = database.prepare("select payload_json from context_snapshots limit 1").get();
-    const models =
-      snapshot === undefined ? null : JSON.parse(snapshot.payload_json).modelConfiguration;
-    const findings = database
-      .prepare(
-        "select code, category, severity, message, requirement_id from findings order by created_at",
-      )
-      .all();
-    return {
-      run: runRow ?? null,
-      models:
-        models === null || models === undefined
-          ? null
-          : {
-              author: {
-                modelId: models.author?.modelId,
-                promptTemplateVersion: models.author?.promptTemplateVersion,
-              },
-              critic: {
-                modelId: models.critic?.modelId,
-                promptTemplateVersion: models.critic?.promptTemplateVersion,
-              },
-            },
-      artifact: artifact === undefined ? null : JSON.parse(artifact.payload_json),
-      findings,
-    };
-  } finally {
-    database.close();
-  }
+
+/** The members a label or a judge reads, in the shape earlier rounds were saved in. */
+function collect(workspace) {
+  const path = join(workspace, "result.json");
+  if (!existsSync(path)) return { run: null, models: null, artifact: null, findings: [] };
+  const { state, costUsd, error, models, artifact, findings } = JSON.parse(
+    readFileSync(path, "utf8"),
+  );
+  const identity = (side) => ({
+    modelId: side?.modelId,
+    promptTemplateVersion: side?.promptTemplateVersion,
+  });
+  return {
+    run: { state, total_cost_usd: costUsd, last_error: error },
+    models:
+      models === null ? null : { author: identity(models.author), critic: identity(models.critic) },
+    artifact,
+    findings: findings.map(({ code, category, severity, message, requirementId }) => ({
+      code,
+      category,
+      severity,
+      message,
+      requirement_id: requirementId ?? null,
+    })),
+  };
 }
 
 mkdirSync(out, { recursive: true });
@@ -123,37 +102,30 @@ rounds: for (const testCase of cases) {
       console.log(`stop: ${spent.toFixed(4)} spent, next round could pass the ${totalCap} cap`);
       break rounds;
     }
-    const sources = join(roundDirectory, "sources");
     const workspace = join(roundDirectory, "workspace");
-    mkdirSync(sources, { recursive: true });
-    copyFileSync(join(testCase.directory, "candidate-profile.md"), join(sources, "profile.md"));
-    run([
-      "init",
-      workspace,
-      "-j",
-      join(testCase.directory, "job-description.md"),
-      "-s",
-      sources,
-      "--max-rounds",
-      "1",
-      "--max-cost-usd",
-      String(perRunCap),
-      ...(values.fixture ? ["--fixture"] : []),
-    ]);
+    // A round without round.json was interrupted: it starts again.
+    rmSync(roundDirectory, { recursive: true, force: true });
+    mkdirSync(roundDirectory, { recursive: true });
     let status;
     try {
-      run([
-        "start",
+      status = run([
+        "--out",
         workspace,
-        ...(values.fixture ? [] : ["--model-preset", values.preset, "--allow-provider-data"]),
+        "--job",
+        join(testCase.directory, "job-description.md"),
+        "--sources",
+        join(testCase.directory, "candidate-profile.md"),
+        "--preset",
+        values.preset,
+        "--max-rounds",
+        "1",
+        "--max-cost-usd",
+        String(perRunCap),
+        values.fixture ? "--fixture" : "--allow-provider-data",
       ]);
     } catch (error) {
-      console.log(`${id}: start failed: ${String(error.message).split("\n")[0]}`);
-    }
-    try {
-      status = run(["status", workspace]);
-    } catch (error) {
       status = String(error.stdout ?? error.message);
+      console.log(`${id}: run failed: ${String(error.message).split("\n")[0]}`);
     }
     const collected = collect(workspace);
     const cost = Number(collected.run?.total_cost_usd ?? 0);

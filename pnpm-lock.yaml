@@ -182,22 +182,12 @@ importers:
       '@draft-loop/application':
         specifier: workspace:*
         version: link:../../packages/application
-      '@draft-loop/evaluations':
-        specifier: workspace:*
-        version: link:../../packages/evaluations
-      '@draft-loop/schemas':
-        specifier: workspace:*
-        version: link:../../packages/schemas
       commander:
         specifier: 15.1.0
         version: 15.1.0
       tsx:
         specifier: 4.23.15
         version: 4.23.15
-    devDependencies:
-      '@draft-loop/storage':
-        specifier: workspace:*
-        version: link:../../packages/storage
 
   apps/desktop-client:
     devDependencies:

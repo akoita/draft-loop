@@ -71,11 +71,11 @@
     <text x="638" y="212" font-size="13" fill="#9aa7b4">source only · pnpm</text>
     <g font-size="13" fill="#c9d3dc">
       <rect x="634" y="226" width="234" height="30" rx="8" fill="#161a21" stroke="#2e3742"/>
-      <text x="648" y="246">Every workflow step</text>
+      <text x="648" y="246">Terminal commands</text>
       <rect x="634" y="262" width="234" height="30" rx="8" fill="#161a21" stroke="#2e3742"/>
-      <text x="648" y="282">SQLite workspace store</text>
+      <text x="648" y="282">Counts a repository</text>
       <rect x="634" y="298" width="234" height="30" rx="8" fill="#161a21" stroke="#2e3742"/>
-      <text x="648" y="318">Knowledge base backups</text>
+      <text x="648" y="318">No engine or storage</text>
       <rect x="634" y="334" width="234" height="30" rx="8" fill="#05231e" stroke="#0c7261"/>
       <text x="648" y="354" fill="#6ae3cf">work journal → the server</text>
     </g>

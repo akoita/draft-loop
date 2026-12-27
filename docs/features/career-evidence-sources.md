@@ -10,9 +10,7 @@ adding evidence and for a developer changing how it is taken in.
 
 ## Where it runs
 
-On every server: self-hosted, hosted and the desktop client over it. The
-source-only CLI takes files into a local workspace instead
-([CLI and desktop reference](../reference/cli-and-desktop.md)).
+On every server: self-hosted, hosted and the desktop client over it.
 
 ## How to use it
 

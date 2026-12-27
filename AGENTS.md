@@ -159,7 +159,9 @@ The full guide is the agent-toolkit `document-software` skill
 - `packages/review-state` projects a run into the shared screens' review state
   on the server side, for the hosted API. It fills
   `packages/ui`'s view models but never goes into a browser bundle.
-- `apps/cli` is an adapter over package APIs, not a second domain layer.
+- `apps/cli` holds the few terminal commands for a self-hosted server's owner:
+  the work journal and counting a repository's facts. It opens no storage and
+  calls no model.
 - `apps/api` is the hosted service's HTTP adapter over the same application
   contracts: Fastify routes typed by Zod schemas, with no domain logic. The
   desktop and the CLI never depend on it.

@@ -20,16 +20,17 @@ The [roadmap](../roadmap.md) records the current stage.
 ## Scope
 
 Redakloop runs in four ways ([architecture overview](../architecture/overview.md#ways-to-run)).
-This page covers the CLI and the engine every way shares. The server, its model
+This page covers the engine every way shares. The server, its model
 routes, the desktop client, the agent channel and the self-hosted stack are in
 the [server threat model](server-threat-model.md).
 
 | Way to run                | Covered here                                                                                              | Server boundaries                                           |
 | ------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| CLI and the shared engine | Fully: ingestion, the CKB, briefs, policies, profiles, retrieval, provider calls and exports              | none                                                        |
+| The shared engine | Fully: ingestion, the CKB, briefs, policies, profiles, retrieval, provider calls and exports | none |
 | Self-hosted server        | The shared engine, and prompt injection through job posts and uploads                                     | [Server threat model](server-threat-model.md)               |
 | Hosted service (staging)  | The shared engine, and [prompt injection](#hosted-service-prompt-injection-through-job-posts-and-uploads) | [Server threat model](server-threat-model.md)               |
-| Desktop client (alpha)    | The window boundary, in the table below                                                                   | [S-020 to S-022](server-threat-model.md#ranked-abuse-paths) |
+| Desktop client (alpha) | The window boundary, in the table below | [S-020 to S-022](server-threat-model.md#ranked-abuse-paths) |
+| Source-only CLI | Nothing of its own: it calls the server with the owner token, and reads a local git repository | [Server threat model](server-threat-model.md) |
 
 The v0.8 desktop, with its own engine, renderer bridge and credential store, was
 retired on 2026-11-04 (#2117–#2119), and its boundaries are no longer modelled.
@@ -37,11 +38,11 @@ Redakloop has no browser extension and no job submission path.
 
 ## Assumptions
 
-- **Network egress.** The CLI's network boundaries are approved Anthropic and
+- **Network egress.** The engine's network boundaries are approved Anthropic and
   OpenAI requests, the opt-in development providers, approved HTTPS URL intake
   and refresh, and an optional OpenAI-compatible local endpoint. The endpoint and
   its operator are part of the user's trust decision.
-- **Credentials.** The CLI takes keys from SDK environment variables, or uses a
+- **Credentials.** The CV test runner takes keys from SDK environment variables, or uses a
   provider-managed local session. Neither protects against a process that
   controls the same user account.
 - **Untrusted inputs.** Source files, fetched pages, model output, exports,

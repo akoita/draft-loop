@@ -41,6 +41,7 @@ does. That one small call comes before the run and is not in its cost limit.
 | --- | --- |
 | `draft.md` | The latest draft |
 | `record.json` | Models, prompt versions, rounds and findings |
+| `result.json` | State, cost, models, draft and findings, for a script |
 | `run.json` | The run's id, for `--resume` |
 | `database/`, `files/` | The run's storage |
 

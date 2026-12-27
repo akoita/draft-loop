@@ -17,7 +17,7 @@ import { workspaceSettings } from "./workspace-settings.js";
 export const workspaceModelProfileSelectionFilename = "model-profile-selection.json";
 
 export const workspaceModelProfileSelectionInvalidMessage =
-  "The workspace model profile selection file is unreadable or invalid, so no run was started. Apply a pair again with `draft-loop model-profiles apply <workspace>` or remove it with `draft-loop model-profiles clear <workspace>`.";
+  "The workspace model profile selection file is unreadable or invalid, so no run was started. Choose the models again.";
 
 const referenceSchema = z.strictObject({
   id: z.string().min(1),

@@ -1,14 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { CliUserError } from "@draft-loop/application";
 import type { WorkJournalNoteInput } from "@draft-loop/schemas/work-journal";
 import {
   workJournalNoteFromWorkprintUnit,
   workprintUnitSchema,
   workprintUnitsResponseSchema,
 } from "@draft-loop/schemas/workprint-unit";
-
 import type { ServerFetch } from "./server-client.js";
-import { CliUserError } from "./workflow.js";
 
 /**
  * The Workprint pull (#3648): read the kept units a Workprint grant covers from Workprint's local

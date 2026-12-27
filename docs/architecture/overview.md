@@ -29,10 +29,10 @@ One set of packages runs in four ways, which differ only at their adapters
 | --- | --- | --- | --- | --- |
 | Self-hosted server ([guide](../operations/self-hosted.md)) | Main local option | The web screen in a browser, the CLI's [work journal](../operations/self-hosted.md#work-journal), agents through `redakloop-mcp` ([agent channel](../reference/agent-channel.md)) | Postgres with pgvector and files in Docker volumes; keys from local files | `direct` Claude and OpenAI routes, or an OpenAI-compatible local model |
 | Desktop client ([guide](../reference/cli-and-desktop.md#desktop-client)) | Alpha (v0.12.0) | An Electron window over the web screen of a self-hosted server or the hosted service | None of its own: the server's storage and keys; the owner token is remembered in the system keychain | The server's |
-| CLI | Source only | Terminal commands | A local SQLite workspace store and portable CKB | Anthropic and OpenAI SDK adapters, plus opt-in development authors |
+| CLI ([guide](../reference/cli-and-desktop.md#command-groups-at-a-glance)) | Source only | Terminal commands: the work journal, and counting a repository's facts | None of its own: the server's | None |
 | Hosted service ([architecture](hosted-service.md)) | Invite-only beta in production | The web screen, agents through `redakloop-mcp` | Cloud SQL Postgres and Cloud Storage in the EU, per-tenant encryption | Claude on Vertex AI in the EU and the OpenAI critic through the model gateway, each route recorded |
 
-![Ways to run Redakloop: on your machine, the self-hosted server (web screen and API, worker, page fetcher, Postgres and files on disk), the Electron desktop client over the server's web screen, and the source-only CLI over the same shared packages; only approved context crosses to the model routes, Claude as author and OpenAI or another Claude model as critic, or a local model; the hosted service, an invite-only beta, runs the same server images in the EU.](../assets/ways-to-run.svg)
+![Ways to run Redakloop: on your machine, the self-hosted server (web screen and API, worker, page fetcher, Postgres and files on disk), the Electron desktop client over the server's web screen, and the source-only CLI, a client of your server; only approved context crosses to the model routes, Claude as author and OpenAI or another Claude model as critic, or a local model; the hosted service, an invite-only beta, runs the same server images in the EU.](../assets/ways-to-run.svg)
 
 The self-hosted server and the hosted service run the same images. Only their
 adapters differ: keys from local files or Secret Manager, files on disk or
@@ -240,7 +240,7 @@ on, are in the repository's `AGENTS.md`.
 ```mermaid
 flowchart LR
   app["Application contracts"] --> ports["Storage ports"]
-  ports --> local["Local driver<br/>CLI"]
+  ports --> local["Local driver<br/>tests and benches"]
   ports --> hosted["Hosted driver<br/>API and worker"]
   local --> sqlite[("SQLite store, CKB<br/>and files")]
   hosted --> pg[("Postgres<br/>row-level security")]
@@ -255,6 +255,10 @@ conformance suite checks both.
 In the hosted service, every table carries `tenant_id` under forced row-level
 security, every stored object sits under its tenant's prefix, and each request
 is served from its caller's tenant.
+
+The local driver is being removed
+([#4268](https://github.com/akoita/draft-loop/issues/4268)): only tests and the
+offline benches still use it.
 
 Detail: [Storage and tenancy](storage-and-tenancy.md).
 

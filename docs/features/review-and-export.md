@@ -11,9 +11,7 @@ page is for a candidate reviewing a draft and a developer changing review.
 
 ## Where it runs
 
-On every server: self-hosted, hosted and the desktop client over it. The
-source-only CLI has its own review and export commands
-([CLI and desktop reference](../reference/cli-and-desktop.md)).
+On every server: self-hosted, hosted and the desktop client over it.
 
 An agent or assistant you connected with the **Read reviews** scope reads a
 run's review with `get_review`: the draft waiting for approval, its findings
