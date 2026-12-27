@@ -1,6 +1,7 @@
+import type { DraftArtifact } from "@draft-loop/schemas";
 import { describe, expect, it } from "vitest";
 import { inspectControlledDocument } from "./controlled-document-inspector.js";
-import { splitHeadline } from "./header-lines.js";
+import { candidateName, splitHeadline } from "./header-lines.js";
 import {
   buildRenderingQaReport,
   extractTextFromRenderedDocument,
@@ -81,5 +82,18 @@ describe("a headline that carries contact details (#1931)", () => {
     expect(html).toMatch(/<h1[^>]*>Alex Example<\/h1>/u);
     expect(html).toMatch(/<p[^>]*contact[^>]*>alex@example\.test \| /u);
     expect(html).toContain("<title>Alex Example, CV</title>");
+  });
+});
+
+describe("the candidate's name in the document title", () => {
+  const opening = (text: string, kind = "header") =>
+    candidateName({ sections: [{ kind, blocks: [{ text }] }] } as unknown as DraftArtifact);
+
+  it("is what the header opens on, and nothing when that is not a name", () => {
+    expect(opening("Nadia Example | nadia@example.com")).toBe("Nadia Example");
+    expect(opening("Nadia Example | Senior Engineer")).toBe("Nadia Example");
+    expect(opening("nadia@example.com | Lyon")).toBeUndefined();
+    expect(opening("Nadia")).toBeUndefined();
+    expect(opening("Nadia Example", "summary")).toBeUndefined();
   });
 });

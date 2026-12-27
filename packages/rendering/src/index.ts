@@ -22,7 +22,7 @@ import {
 
 import { isTitleBlockSection } from "./document-layout.js";
 import { buildDocx } from "./docx-document.js";
-import { headerLines } from "./header-lines.js";
+import { candidateName, headerLines } from "./header-lines.js";
 import { sectionBodyHtml } from "./html-blocks.js";
 import { typesetArtifact } from "./language-conventions.js";
 import {
@@ -183,6 +183,16 @@ export function getLocalizedDocumentTitle(artifactKind = "cv", language = "en"):
   const langKey = language.toLowerCase().slice(0, 2);
   const langTable = localizedDocumentTitles[langKey] ?? localizedDocumentTitles.en;
   return langTable?.[artifactKind] ?? langTable?.cv ?? "Redakloop CV";
+}
+
+/**
+ * The title a file viewer shows. A CV is a file among a recruiter's many, so it carries the
+ * candidate's name; without a readable name, and for other documents, the general title.
+ */
+function documentTitleOf(artifact: DraftArtifact): string {
+  const kind = artifact.kind ?? "cv";
+  const name = kind === "cv" ? candidateName(artifact) : undefined;
+  return name === undefined ? getLocalizedDocumentTitle(kind, artifact.language) : `${name} - CV`;
 }
 
 export function extensionForFormat(format: OutputFormat): OutputExtension {
@@ -419,7 +429,7 @@ export function renderHtml(artifact: DraftArtifact, options: RenderOptions = {})
       return `<section><h2>${escapeHtml(section.title)}</h2>${list}</section>`;
     })
     .join("");
-  const documentTitle = getLocalizedDocumentTitle(artifact.kind ?? "cv", artifact.language);
+  const documentTitle = documentTitleOf(artifact);
   return `<!doctype html><html lang="${escapeHtml(artifact.language)}"><head><meta charset="utf-8"><title>${escapeHtml(documentTitle)}</title><style>${controlledCss(profile)}</style></head><body><main>${sections}</main></body></html>`;
 }
 
@@ -454,7 +464,7 @@ function bytesForFormat(
   // The document's language's typography; the metadata still describes the source artifact.
   const artifact = typesetArtifact(source);
   if (format === "markdown") return new TextEncoder().encode(renderMarkdown(artifact, options));
-  const documentTitle = getLocalizedDocumentTitle(artifact.kind ?? "cv", artifact.language);
+  const documentTitle = documentTitleOf(artifact);
   if (format === "pdf") {
     // The template's own metrics and look, as the DOCX draws them (#1791).
     const template = fitTemplateToPages(artifact, resolveRenderingTemplate(options));
