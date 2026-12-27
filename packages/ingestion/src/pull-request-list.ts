@@ -10,6 +10,8 @@
  * and sensitivity rules can match a repository's heading.
  */
 
+import { csvRows } from "./csv-rows.js";
+
 export const pullRequestListMediaTypes = ["application/json", "text/csv"] as const;
 export type PullRequestListMediaType = (typeof pullRequestListMediaTypes)[number];
 
@@ -89,41 +91,6 @@ function entries(rows: readonly unknown[]): readonly PullRequestEntry[] | undefi
     parsed.push(item);
   }
   return parsed;
-}
-
-/** RFC 4180 rows: quoted fields may hold commas, quotes (doubled) and line breaks. */
-function csvRows(content: string): string[][] | undefined {
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let field = "";
-  let quoted = false;
-  for (let index = 0; index < content.length; index += 1) {
-    const character = content[index];
-    if (quoted) {
-      if (character === '"') {
-        if (content[index + 1] === '"') {
-          field += '"';
-          index += 1;
-        } else quoted = false;
-      } else field += character;
-    } else if (character === '"' && field === "") quoted = true;
-    else if (character === ",") {
-      row.push(field);
-      field = "";
-    } else if (character === "\n" || character === "\r") {
-      if (character === "\r" && content[index + 1] === "\n") index += 1;
-      row.push(field);
-      rows.push(row);
-      row = [];
-      field = "";
-    } else field += character;
-  }
-  if (quoted) return undefined;
-  if (field !== "" || row.length > 0) {
-    row.push(field);
-    rows.push(row);
-  }
-  return rows.filter((cells) => cells.some((cell) => cell.trim() !== ""));
 }
 
 /** The file's pull requests, or `undefined` when it is not a pull request list. */
