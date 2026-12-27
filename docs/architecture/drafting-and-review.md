@@ -1726,6 +1726,8 @@ the last version is not always the best. The rules are in
 
 - **What compares:** only versions a critique finished on, and only since the
   candidate's last revision request. A revision they asked for is never undone.
+- **A wrong fact both versions hold** does not send the review back: the earlier critic
+  missed it, and going back would hide it.
 - **What the run keeps:** `round`, the artifact and its findings go back to the
   kept version. The later one stays on the snapshot as `passedOver`, with its
   findings, and its round reads `passed-over` in the run record.

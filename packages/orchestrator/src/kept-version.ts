@@ -19,6 +19,27 @@ export function blockingFindingCount(findings: CheckedVersion["findings"]): numb
   return findings.filter(({ severity }) => severity === "error").length;
 }
 
+const lineOf = ({ claims, sections }: DraftArtifact, claimId: string | undefined) => {
+  const blockId = claims.find(({ id }) => id === claimId)?.blockId;
+  return sections.flatMap(({ blocks }) => blocks).find(({ id }) => id === blockId)?.text;
+};
+
+/**
+ * The blocking findings that are new with this version. A wrong fact on a line the earlier version
+ * holds word for word is wrong there too: its critic missed it, so going back would hide it.
+ */
+function blockersPast(before: CheckedVersion, current: CheckedVersion): number {
+  const earlier = new Set(
+    before.artifact.sections.flatMap(({ blocks }) => blocks.map(({ text }) => text)),
+  );
+  return blockingFindingCount(
+    current.findings.filter(({ category, claimId }) => {
+      const line = category === "factuality" ? lineOf(current.artifact, claimId) : undefined;
+      return line === undefined || !earlier.has(line);
+    }),
+  );
+}
+
 type RoundSnapshot = Pick<RunSnapshot, "round" | "passedOver">;
 
 /** The rounds the run has used: more than its current round once it kept an earlier version. */
@@ -64,7 +85,7 @@ export function numberedAfterPassedOver<Output>(
 
 /**
  * The best version checked before this critique, or null when this one is at least as good: fewest
- * blocking findings, the later version on a tie. Only versions since the candidate's last revision
+ * blocking findings, the later version on a tie, without the wrong facts both hold. Only versions since the candidate's last revision
  * request compare, so a revision they asked for is never undone.
  */
 export function earlierBestVersion(
@@ -75,9 +96,7 @@ export function earlierBestVersion(
   if (before === null || current === null) return null;
   if (before.round < (snapshot.comparesFromRound ?? 1) || before.round >= current.round)
     return null;
-  return blockingFindingCount(before.findings) < blockingFindingCount(current.findings)
-    ? before
-    : null;
+  return blockingFindingCount(before.findings) < blockersPast(before, current) ? before : null;
 }
 
 /**
