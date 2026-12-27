@@ -45,6 +45,15 @@ export interface WriterEdits {
   readonly sections: readonly CvSection[];
   readonly lines: readonly LineEdit[];
   readonly remove: readonly string[];
+  /** What the writer answers to the review's points, by the short id of each. */
+  readonly answers: readonly PointAnswer[];
+}
+
+/** One answer to a point: the CV was changed for it, or the reason it was not. */
+export interface PointAnswer {
+  readonly finding: string;
+  readonly done: boolean;
+  readonly reason: string;
 }
 
 export interface RefusedLine {
@@ -86,6 +95,9 @@ const writerEditsSchema = z.strictObject({
     }),
   ),
   remove: z.array(z.string()),
+  answers: z.array(
+    z.strictObject({ finding: z.string().trim(), done: z.boolean(), reason: z.string().trim() }),
+  ),
 });
 
 /**

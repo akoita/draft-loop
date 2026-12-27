@@ -23,13 +23,12 @@ flowchart TD
   cv --> notes["Notes on the whole CV<br/>pages, missing jobs, contact, bullets"]
   refused --> writer
   notes --> writer
-  writer -->|would sign| early["Early review<br/>same two readings, once a round"]
-  early -->|at most 8 points, a revision's mistakes only| writer
-  early -->|no point| done
   notes -->|nothing open after<br/>a clean reading| done["Finished draft"]
   done --> stranger["First reading<br/>job and printed pages only"]
   stranger -->|what was remembered,<br/>what was not proven| review["Recruiter's review<br/>all the evidence, at most 8 points"]
-  review -->|a revision| writer
+  review -->|not yet: the open points| writer
+  review -->|send| person["The person decides"]
+  review -->|round limit,<br/>or a round changed nothing| person
 ```
 
 1. **The writer sends edits, not a CV.** Each line has an id, a section, its
@@ -74,17 +73,6 @@ asks again. If it is never read, the review says so (`line-not-compared`).
 
 ## The recruiter's review
 
-The same reviewer reads a draft twice. The first time is inside the
-writer's step, once, when the writer would sign it: its points come back as notes
-while turns are left to answer them. So what a review finds late still has a
-rewrite, and the number of rounds does not change. If that early review fails or
-no turn is left, the draft goes on without it.
-
-A changed revision is read early too, because no rewrite may follow the last
-review. It already answers a review, so its writer hears only what must not
-stand: a wrong fact, or a point that decides against the candidate. That reading
-is skipped when the person turned down one of the review's points.
-
 Two calls to the critic's model read each finished draft:
 
 | Call                               | Sees                                                        | Answers                                                                                       |
@@ -115,10 +103,11 @@ have shown. It then gives at most eight points, the most decisive first:
 - **A point that would add a weakness**, such as a failure or a limit, is
   dropped. Only a contradicted fact may lower a claim.
 - **A blocking point** could change whether the candidate is called. On
-  Autopilot it starts the revision. From the second review on, only a contradicted
-  fact blocks: a fresh reader always finds one more thing to show, so the other
-  points stay as advice. A requirement the revision gave up is announced the same
-  way.
+  Autopilot it starts the revision. The other points stay as advice.
+- **The verdict** is `send` or `not-yet`. Code derives it from what still blocks,
+  so the two never disagree. A quoted contradicted fact blocks even when the
+  reviewer would send.
+- **A requirement the revision gave up** is announced, not blocking.
 - **The candidate's own notes** in the evidence on how a fact is told, such as an
   exact name or what never to claim, bind the writer and the reviewer. Nothing else
   in a passage is an instruction.
@@ -129,6 +118,38 @@ it runs at high effort at least, with room for 48,000 output tokens. The fact
 reader and the first reading keep the effort of the critic's profile.
 
 The reviewer reads text, not an image, so it cannot judge fonts or colours.
+
+## How the two agree
+
+The writer and the reviewer work on the CV until both would send it, as two people
+would. Each review after the first gets its own earlier points, with the line each
+was about, the writer's answer to it, and the lines changed or removed since.
+
+1. **The writer answers each point:** what it changed, or why the CV is better
+   without that change.
+2. **The reviewer settles its earlier points first.** It lets one go when the CV
+   answers it or the reason is good, and repeats it only when it could still cost
+   the candidate the call.
+3. **A new point blocks only when the changes caused it:** it is about a new or
+   reworded line, or a removed line held a best proof. A contradicted fact always
+   blocks. Anything else new is advice, because a fresh look always finds one more
+   thing to show.
+4. **A point the person turned down is closed**, except a contradicted fact.
+
+| The rounds end when                                       | Stop reason                                  | What the person gets                         |
+| --------------------------------------------------------- | -------------------------------------------- | -------------------------------------------- |
+| The reviewer would send the CV and nothing blocks it      | `consensus-ready`                            | The CV, with the remaining advice            |
+| Only requirements the evidence does not cover are left    | `blocked-findings`                           | The CV, and the gaps to accept               |
+| A round changed no word and the reviewer still would wait | `persisting-findings` or `blocked-findings`  | The CV, and the points the two disagree on   |
+| The run's round limit is reached                          | The same                                     | The version with the fewest blocking points  |
+
+A conflict or a point that comes back does not pause the run on Autopilot, since
+the two may still settle it. These rules apply to any critic that gives a verdict;
+one that gives none keeps the [stop rules of the default process](drafting-and-review.md).
+
+**Give a run room to agree.** The round limit stays the run's own, 2 by default on
+the server, so set 5, for example with `--max-rounds 5`. The server's default is not
+raised here because the credits of a run follow its round limit.
 
 ## A revision
 
@@ -150,9 +171,9 @@ provider's prompt cache and each turn reads it. Only the current lines, reasons
 and notes are new input. The bill of every turn and reading is recorded on the
 author step.
 
-The early review adds two calls to the reviewer's model to each round that changes
-the CV, and a writer turn when it has a point. The run's own review sends the same prefix, so it can read the
-reviewer's passages from the provider's cache.
+Each round adds a revision and two calls to the reviewer's model. Every review sends
+the same prefix, so a later one can read the passages from the provider's cache. Most
+runs should end before the limit; the run's cost limit holds whatever the round.
 
 ## Where the code is
 
@@ -172,6 +193,9 @@ Everything is in `packages/application/src/writing-loop/`:
 | `recruiter-review.ts`       | The reviewer's prompt, points and findings                      |
 | `recruiter-review-agent.ts` | The critic agent that calls the reviewer                        |
 | `printed-pages.ts`          | The text of each page as it prints                              |
+
+What the rounds do with a verdict is in `packages/orchestrator/src/review-agreement.ts`,
+for any critic that gives one.
 
 To check a change without a paid run, use the `writing-loop` settings of the
 [offline CV bench](../evaluation/cv-bench.md).

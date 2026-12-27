@@ -32,9 +32,10 @@ const edits = (lines: readonly LineEdit[], rest: Partial<WriterEdits> = {}): Wri
   sections: experience,
   lines,
   remove: [],
+  answers: [],
   ...rest,
 });
-const nothing: WriterEdits = { sections: [], lines: [], remove: [] };
+const nothing: WriterEdits = { sections: [], lines: [], remove: [], answers: [] };
 const stands = async (lines: readonly LineToRead[]) =>
   new Map(lines.map(({ line: { id } }) => [id, [] as readonly LineReason[]]));
 
@@ -172,35 +173,5 @@ describe("the writing loop", () => {
       { draft },
     );
     expect(texts).toEqual(["Wrote a Kotlin service.", "Led the billing migration."]);
-  });
-
-  it("asks for a second reading once, when the writer would sign, and lets it answer", async () => {
-    let asked = 0;
-    const secondReading = async () => {
-      asked += 1;
-      return ["The pricing service is missing."];
-    };
-    const pricing = line("b", "Wrote the pricing service.", ["p2"], "a");
-    const { result, seen, texts } = await loop([edits([good]), nothing, edits([pricing])], {
-      secondReading,
-    });
-    expect(asked).toBe(1);
-    expect(seen[2]?.notes).toEqual(["The pricing service is missing."]);
-    expect(texts).toHaveLength(2);
-    expect(result).toMatchObject({ stopped: "writer-done", turns: 4 });
-  });
-
-  it("finishes without a second reading that fails or that no turn could answer", async () => {
-    const failed = await loop([edits([good])], {
-      secondReading: async () => {
-        throw new Error("The reviewer is unavailable.");
-      },
-    });
-    expect(failed.result).toMatchObject({ stopped: "writer-done", turns: 2 });
-    const late = await loop([edits([good])], {
-      maxTurns: 2,
-      secondReading: async () => ["Too late."],
-    });
-    expect(late.result).toMatchObject({ stopped: "writer-done", turns: 2 });
   });
 });

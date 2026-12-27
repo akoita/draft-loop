@@ -53,6 +53,20 @@ describe("autopilot decision", () => {
     expect(autopilotDecision({ ...input, round: 3, conflicts: none })).toBe("stop");
   });
 
+  it("lets a writer and a critic with a verdict discuss until a round changes nothing", () => {
+    const input = {
+      stopReason: "blocked-findings",
+      maxRounds: 5,
+      persistingFindings: 1,
+      conflicts: { disputedClaims: 1, factualityErrors: 1 },
+    } as const;
+    const decide = (round: number, unchanged: boolean) =>
+      autopilotDecision({ ...input, round, agreement: { unchanged } });
+    expect(decide(3, false)).toBe("continue");
+    expect(decide(3, true)).toBe("pause-on-persisting");
+    expect(decide(5, false)).toBe("stop");
+  });
+
   it("counts disputed claims and blocking factuality findings only", () => {
     expect(
       autopilotConflicts({ claims: [{ status: "disputed" }, { status: "verified" }] as never }, [

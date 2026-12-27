@@ -55,6 +55,10 @@ export type AutopilotDecision = "continue" | "pause-on-conflict" | "pause-on-per
  * revises to bring the claim back in line with the evidence, and a conflict
  * from the second round on pauses. A persisting finding is the more specific
  * reason.
+ *
+ * With a critic that gives a verdict (#4254), the writer may answer a point with a reason and the
+ * critic may maintain it, so neither pauses the run. It pauses when a round changed no word of the
+ * CV and the critic still would not send it: another round would repeat the same exchange.
  */
 export function autopilotDecision(input: {
   readonly stopReason: ReadinessStopReason;
@@ -63,9 +67,14 @@ export function autopilotDecision(input: {
   readonly conflicts: AutopilotConflicts;
   /** Blocking findings that blocked this round and the one before, matched exactly. */
   readonly persistingFindings?: number;
+  /** Set when the critic ends its reviews with a verdict, so the two agents may discuss. */
+  readonly agreement?: { readonly unchanged: boolean };
 }): AutopilotDecision {
   if (!autopilotContinuableStops.has(input.stopReason) || input.round >= input.maxRounds) {
     return "stop";
+  }
+  if (input.agreement !== undefined) {
+    return input.agreement.unchanged ? "pause-on-persisting" : "continue";
   }
   if ((input.persistingFindings ?? 0) > 0) return "pause-on-persisting";
   return hasAutopilotConflict(input.conflicts) && input.round > firstRound

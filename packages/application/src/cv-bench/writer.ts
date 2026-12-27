@@ -135,7 +135,12 @@ export function writeDraft(
  */
 export function writeEdits(value: BenchCase, call: BenchCall, behaviour: WriterBehaviour = {}) {
   if (call.input.turn !== 1 || records(call.input.lines).length > 0) {
-    return { sections: [], lines: [], remove: records(call.input.refused).map(({ id }) => id) };
+    return {
+      sections: [],
+      lines: [],
+      remove: records(call.input.refused).map(({ id }) => id),
+      answers: [],
+    };
   }
   const { sections } = writeDraft(value, call, behaviour);
   return {
@@ -153,5 +158,6 @@ export function writeEdits(value: BenchCase, call: BenchCall, behaviour: WriterB
       })),
     ),
     remove: [],
+    answers: [],
   };
 }
