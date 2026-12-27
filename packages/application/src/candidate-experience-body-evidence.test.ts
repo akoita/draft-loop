@@ -1,15 +1,14 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { CandidateKnowledgeSelectionSnapshot, ContextSnapshot } from "@draft-loop/domain";
 import {
   type CandidateKnowledgeLexicalChunkInput,
   type CandidateKnowledgeLexicalHit,
   type CandidateKnowledgeRetrievalTrace,
   type CandidateKnowledgeRetrievalTraceInput,
-  type CandidateKnowledgeSelectionSnapshot,
-  type ContextSnapshot,
-  createCandidateKnowledgeLexicalHit,
-} from "@draft-loop/domain";
+  candidateKnowledgeLexicalHitSchema,
+} from "@draft-loop/schemas";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as experienceBodyEvidence from "./candidate-experience-body-evidence.js";
 import {
@@ -46,7 +45,7 @@ function sourceChunk(
 }
 
 function hit(input: CandidateKnowledgeLexicalChunkInput): CandidateKnowledgeLexicalHit {
-  return createCandidateKnowledgeLexicalHit({ ...input, bm25Rank: 0 });
+  return candidateKnowledgeLexicalHitSchema.parse({ ...input, bm25Rank: 0 });
 }
 
 describe("candidate experience body evidence", () => {

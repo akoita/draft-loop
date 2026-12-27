@@ -10,3 +10,8 @@ export const strictTimestampSchema = z
       !Number.isNaN(Date.parse(value)),
     "must be a valid ISO timestamp",
   );
+
+export const sha256ChecksumSchema = z
+  .string()
+  .regex(/^[a-f0-9]{64}$/iu, "must be a SHA-256 checksum")
+  .transform((value) => value.toLowerCase());

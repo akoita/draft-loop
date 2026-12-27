@@ -1,13 +1,15 @@
 import type {
-  CandidateKnowledgeLexicalHit,
-  CandidateKnowledgeRetrievalPurpose,
-  CandidateKnowledgeRetrievalScopeInput,
-  CandidateKnowledgeRetrievalStatus,
   CandidateKnowledgeSelectionSnapshot,
   CandidateKnowledgeSelectionSnapshotEntryInput,
 } from "@draft-loop/domain";
 import { createCandidateKnowledgeSelectionSnapshot } from "@draft-loop/domain";
 import { ingestBytes } from "@draft-loop/ingestion";
+import type {
+  CandidateKnowledgeLexicalHit,
+  CandidateKnowledgeRetrievalPurpose,
+  CandidateKnowledgeRetrievalScopeInput,
+  CandidateKnowledgeRetrievalStatus,
+} from "@draft-loop/schemas";
 import type {
   CandidateKnowledgeBaseLifecycleReadinessRecord,
   CandidateKnowledgeLexicalIndexRecord,

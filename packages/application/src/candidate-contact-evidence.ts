@@ -1,7 +1,7 @@
 import type {
   CandidateKnowledgeLexicalHit,
   CandidateKnowledgeRetrievalStatus,
-} from "@draft-loop/domain";
+} from "@draft-loop/schemas";
 
 export const candidateContactEvidenceQuery =
   "contact identity header email phone telephone linkedin";

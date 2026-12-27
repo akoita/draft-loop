@@ -1,13 +1,13 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { ContextSnapshot } from "@draft-loop/domain";
 import type {
   CandidateKnowledgeLexicalHit,
   CandidateKnowledgeRetrievalTrace,
   CandidateKnowledgeRetrievalTraceInput,
-  ContextSnapshot,
-} from "@draft-loop/domain";
-import { createCandidateKnowledgeLexicalHit } from "@draft-loop/domain";
+} from "@draft-loop/schemas";
+import { candidateKnowledgeLexicalHitSchema } from "@draft-loop/schemas";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   candidateContactEvidenceQuery,
@@ -22,7 +22,7 @@ import { createTestKnowledge } from "./embedded-test-support.js";
 const createdAt = "2026-09-27T09:00:00.000Z";
 
 function lexicalHit(chunkId: string, text: string): CandidateKnowledgeLexicalHit {
-  return createCandidateKnowledgeLexicalHit({
+  return candidateKnowledgeLexicalHitSchema.parse({
     chunkId,
     ordinal: 0,
     lineStart: 1,

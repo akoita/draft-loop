@@ -1,11 +1,11 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { ContextSnapshot } from "@draft-loop/domain";
 import type {
   CandidateKnowledgeRetrievalTrace,
   CandidateKnowledgeRetrievalTraceInput,
-  ContextSnapshot,
-} from "@draft-loop/domain";
+} from "@draft-loop/schemas";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as lexicalSync from "./candidate-knowledge-lexical-sync.js";
 import { candidateKnowledgeRuntimeRetrieval } from "./candidate-knowledge-retrieval.js";

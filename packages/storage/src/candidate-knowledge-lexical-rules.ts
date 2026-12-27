@@ -10,14 +10,13 @@ import type {
   CandidateKnowledgeRetrievalStatus,
   CandidateKnowledgeRetrievalTrace,
   CandidateKnowledgeRetrievalTraceInput,
-} from "@draft-loop/domain";
+} from "@draft-loop/schemas";
 import {
   candidateKnowledgeLexicalChunkSchema,
   candidateKnowledgeLexicalIndexIdentitySchema,
   candidateKnowledgeLexicalRetrievalRequestSchema,
   candidateKnowledgeLexicalRetrievalResultSchema,
   candidateKnowledgeRetrievalScopeSchema,
-  candidateKnowledgeRetrievalSourceVersionReferenceSchema,
   candidateKnowledgeRetrievalTraceSchema,
 } from "@draft-loop/schemas";
 import { checksum, serialize } from "./audit-event-write.js";

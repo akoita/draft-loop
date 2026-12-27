@@ -1,11 +1,11 @@
 import type {
   CandidateKnowledgeLexicalChunkInput,
   CandidateKnowledgeLexicalHit,
-} from "@draft-loop/domain";
+} from "@draft-loop/schemas";
 import {
-  createCandidateKnowledgeLexicalHit,
+  candidateKnowledgeLexicalHitSchema,
   maximumCandidateKnowledgeRetrievalChunkTextLength,
-} from "@draft-loop/domain";
+} from "@draft-loop/schemas";
 import {
   isCandidateEvidenceIdCommentLine,
   isLeadingMarkdownHeadingOnly,
@@ -130,7 +130,7 @@ export function composeCandidateRequiredSectionBodyEvidence(
     throw new Error("Required-section evidence exceeded its bounded record size.");
   }
 
-  const composed = createCandidateKnowledgeLexicalHit({
+  const composed = candidateKnowledgeLexicalHitSchema.parse({
     chunkId: lexicalDigest([
       "candidate-knowledge-required-section-body-v1",
       section.normalize("NFKC").toLocaleLowerCase("en-US"),

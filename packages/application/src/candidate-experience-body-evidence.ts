@@ -1,15 +1,17 @@
 import type {
-  CandidateKnowledgeLexicalChunkInput,
-  CandidateKnowledgeLexicalHit,
-  CandidateKnowledgeRetrievalSourceVersionReferenceInput,
   CandidateKnowledgeSelectionSnapshot,
   CandidateKnowledgeSelectionSnapshotEntry,
 } from "@draft-loop/domain";
-import {
-  createCandidateKnowledgeLexicalHit,
-  maximumCandidateKnowledgeRetrievalChunkTextLength,
-} from "@draft-loop/domain";
 import { ingestBytes } from "@draft-loop/ingestion";
+import type {
+  CandidateKnowledgeLexicalChunkInput,
+  CandidateKnowledgeLexicalHit,
+  CandidateKnowledgeRetrievalSourceVersionReference,
+} from "@draft-loop/schemas";
+import {
+  candidateKnowledgeLexicalHitSchema,
+  maximumCandidateKnowledgeRetrievalChunkTextLength,
+} from "@draft-loop/schemas";
 import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
 import { selectCandidateIndependentProjectEvidence } from "./candidate-independent-project-evidence.js";
 import { parseLeadingMarkdownHeading } from "./candidate-knowledge-heading.js";
@@ -62,13 +64,13 @@ export function createPinnedCandidateKnowledgeSourceReferenceChunkLoader(
   bindings: readonly CandidateKnowledgeStoreBinding[],
   snapshot: CandidateKnowledgeSelectionSnapshot,
 ): (
-  references: readonly CandidateKnowledgeRetrievalSourceVersionReferenceInput[],
+  references: readonly CandidateKnowledgeRetrievalSourceVersionReference[],
   maxSourceTextBytes?: number,
 ) => Promise<readonly CandidateKnowledgeLexicalChunkInput[]> {
   const cache = new Map<string, Promise<readonly CandidateKnowledgeLexicalChunkInput[]>>();
 
   const loadOne = (
-    reference: CandidateKnowledgeRetrievalSourceVersionReferenceInput,
+    reference: CandidateKnowledgeRetrievalSourceVersionReference,
   ): Promise<readonly CandidateKnowledgeLexicalChunkInput[]> => {
     const key = provenanceKey(reference);
     const existing = cache.get(key);
@@ -132,7 +134,7 @@ export function createPinnedCandidateKnowledgeSourceReferenceChunkLoader(
     ) {
       throw new Error(sourceScanBudgetFailureMessage);
     }
-    const unique = new Map<string, CandidateKnowledgeRetrievalSourceVersionReferenceInput>();
+    const unique = new Map<string, CandidateKnowledgeRetrievalSourceVersionReference>();
     for (const reference of references) unique.set(provenanceKey(reference), reference);
     const distinctReferences = [...unique.values()];
     if (maxSourceTextBytes === undefined) {
@@ -251,7 +253,7 @@ export function composeCandidateExperienceBodyEvidence(
       for (const { title, block } of independentSelection.overflowBundles) {
         const provenance = heading.metadata.provenance;
         requestedProjectOverflowHits.push(
-          createCandidateKnowledgeLexicalHit({
+          candidateKnowledgeLexicalHitSchema.parse({
             chunkId: lexicalDigest([
               "candidate-knowledge-independent-project-overflow-v1",
               provenance.storeId,
@@ -289,7 +291,7 @@ export function composeCandidateExperienceBodyEvidence(
         throw new Error("Independent project role record exceeded its bounded evidence size.");
       }
       const provenance = heading.metadata.provenance;
-      return createCandidateKnowledgeLexicalHit({
+      return candidateKnowledgeLexicalHitSchema.parse({
         chunkId: lexicalDigest([
           "candidate-knowledge-independent-project-record-v1",
           provenance.storeId,
@@ -336,7 +338,7 @@ export function composeCandidateExperienceBodyEvidence(
         "\n\n",
       );
       const provenance = heading.metadata.provenance;
-      return createCandidateKnowledgeLexicalHit({
+      return candidateKnowledgeLexicalHitSchema.parse({
         chunkId: lexicalDigest([
           "candidate-knowledge-experience-role-contributions-v1",
           provenance.storeId,
@@ -377,7 +379,7 @@ export function composeCandidateExperienceBodyEvidence(
     if (constituentIds.length === 1 && heading.text === headingLine.text) return heading;
 
     const provenance = heading.metadata.provenance;
-    return createCandidateKnowledgeLexicalHit({
+    return candidateKnowledgeLexicalHitSchema.parse({
       chunkId: lexicalDigest([
         "candidate-knowledge-experience-role-record-v1",
         provenance.storeId,
@@ -405,7 +407,7 @@ export function composeCandidateExperienceBodyEvidence(
       provenanceKey(previous.metadata.provenance) === provenanceKey(hit.metadata.provenance) &&
       text.length <= maximumCandidateKnowledgeRetrievalChunkTextLength
     ) {
-      packedOverflowHits[packedOverflowHits.length - 1] = createCandidateKnowledgeLexicalHit({
+      packedOverflowHits[packedOverflowHits.length - 1] = candidateKnowledgeLexicalHitSchema.parse({
         ...previous,
         chunkId: lexicalDigest([
           "candidate-knowledge-independent-project-overflow-pack-v1",

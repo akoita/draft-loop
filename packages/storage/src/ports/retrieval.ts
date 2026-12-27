@@ -9,7 +9,7 @@ import type {
   CandidateKnowledgeRetrievalStatus,
   CandidateKnowledgeRetrievalTrace,
   CandidateKnowledgeRetrievalTraceInput,
-} from "@draft-loop/domain";
+} from "@draft-loop/schemas";
 
 /** Complete replacement of one CKB's deterministic lexical projection. */
 export interface CandidateKnowledgeLexicalIndexRebuildInput {

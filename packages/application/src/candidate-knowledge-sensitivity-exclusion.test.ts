@@ -1,14 +1,13 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { CandidateKnowledgeSelectionSnapshot, ContextSnapshot } from "@draft-loop/domain";
+import type { SourceSensitivityRule } from "@draft-loop/domain/source-sensitivity";
+import type { JsonObject, ModelRequest, ModelResponse } from "@draft-loop/providers";
 import type {
   CandidateKnowledgeRetrievalTrace,
   CandidateKnowledgeRetrievalTraceInput,
-  CandidateKnowledgeSelectionSnapshot,
-  ContextSnapshot,
-} from "@draft-loop/domain";
-import type { SourceSensitivityRule } from "@draft-loop/domain/source-sensitivity";
-import type { JsonObject, ModelRequest, ModelResponse } from "@draft-loop/providers";
+} from "@draft-loop/schemas";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { candidateKnowledgeRuntimeRetrieval } from "./candidate-knowledge-retrieval.js";
 import {

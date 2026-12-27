@@ -1,7 +1,7 @@
 import type {
   CandidateKnowledgeLexicalChunkInput,
   CandidateKnowledgeLexicalHit,
-} from "@draft-loop/domain";
+} from "@draft-loop/schemas";
 
 import {
   type CandidateRoleContributionBlock,

@@ -1,18 +1,17 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { CandidateKnowledgeSelectionSnapshot, ContextSnapshot } from "@draft-loop/domain";
 import type {
   CandidateKnowledgeLexicalChunkInput,
   CandidateKnowledgeLexicalHit,
   CandidateKnowledgeRetrievalTrace,
   CandidateKnowledgeRetrievalTraceInput,
-  CandidateKnowledgeSelectionSnapshot,
-  ContextSnapshot,
-} from "@draft-loop/domain";
+} from "@draft-loop/schemas";
 import {
-  createCandidateKnowledgeLexicalHit,
-  createCandidateKnowledgeRetrievalSourceVersionReference,
-} from "@draft-loop/domain";
+  candidateKnowledgeLexicalHitSchema,
+  candidateKnowledgeRetrievalSourceVersionReferenceSchema,
+} from "@draft-loop/schemas";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createPinnedCandidateKnowledgeSourceReferenceChunkLoader } from "./candidate-experience-body-evidence.js";
 import {
@@ -38,7 +37,7 @@ function hit(
   text: string,
   provenance: CandidateKnowledgeLexicalHit["metadata"]["provenance"],
 ): CandidateKnowledgeLexicalHit {
-  return createCandidateKnowledgeLexicalHit({
+  return candidateKnowledgeLexicalHitSchema.parse({
     chunkId: `probe-${index}`,
     ordinal: index,
     lineStart: index + 1,
@@ -269,7 +268,7 @@ describe("saturated chronology local source scan", () => {
 
   it("keeps the unsaturated probe selector on its existing bounded path", () => {
     const selected = hit(0, "## Fictional Role — January 2020 to present", {
-      ...createCandidateKnowledgeRetrievalSourceVersionReference({
+      ...candidateKnowledgeRetrievalSourceVersionReferenceSchema.parse({
         storeId: "store-a",
         knowledgeBaseId: "knowledge-a",
         sourceId: "source-a",

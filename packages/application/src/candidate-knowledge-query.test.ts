@@ -2,12 +2,12 @@ import { createHash } from "node:crypto";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { createContextSnapshot } from "@draft-loop/domain";
 import {
   type CandidateKnowledgeRetrievalTrace,
   type CandidateKnowledgeRetrievalTraceInput,
-  createContextSnapshot,
   maximumCandidateKnowledgeRetrievalQueryLength,
-} from "@draft-loop/domain";
+} from "@draft-loop/schemas";
 import { evidenceQueryTerms } from "@draft-loop/storage/evidence-retrieval-precision";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { candidateKnowledgeSearchText } from "./candidate-knowledge-query.js";

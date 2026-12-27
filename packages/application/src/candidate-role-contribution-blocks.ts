@@ -1,7 +1,7 @@
 import type {
   CandidateKnowledgeLexicalChunkInput,
   CandidateKnowledgeLexicalHit,
-} from "@draft-loop/domain";
+} from "@draft-loop/schemas";
 
 const markdownHeadingPattern = /^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/u;
 const datedMarkdownHeadingPattern =
