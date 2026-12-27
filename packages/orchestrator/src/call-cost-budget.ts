@@ -40,3 +40,6 @@ export function remainingCostField(snapshot: Pick<RunSnapshot, "budget" | "total
 export function callCostBudgetReason(error: unknown): string | undefined {
   return error instanceof CallCostBudgetError ? error.message : undefined;
 }
+
+/** What a rewrite costs next to writing the first draft: most of the text and evidence stand. */
+export const rewriteShare = 2 / 3;

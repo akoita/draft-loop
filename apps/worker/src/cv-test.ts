@@ -221,10 +221,24 @@ export async function startCvTest(start: CvTestStart, io: ApplicationIo): Promis
   });
 }
 
-/** Continues a run that a provider error or the cost limit stopped, from its last saved step. */
-export async function resumeCvTest(out: string, io: ApplicationIo): Promise<CvTestResult> {
+/**
+ * Continues a run that a provider error or the cost limit stopped, from its last saved step. With
+ * `revise`, first asks for a correction of a run that waits for approval with a round left. A new
+ * `maxCostUsd` replaces the run's cost limit, which counts everything the run has spent.
+ */
+export async function resumeCvTest(
+  out: string,
+  io: ApplicationIo,
+  options: { readonly revise?: boolean; readonly maxCostUsd?: number | undefined } = {},
+): Promise<CvTestResult> {
   const { runId } = JSON.parse(await readFile(join(out, runFile), "utf8")) as { runId: string };
   return withRun(out, async (service, { storage }) => {
+    const { maxCostUsd } = options;
+    if (maxCostUsd !== undefined) {
+      const { maxRounds } = await service.readWorkspace(root);
+      await service.configureRunBudget?.({ root, maxRounds, maxCostUsd }, io);
+    }
+    if (options.revise === true) await service.lifecycle({ root, runId, action: "revision" }, io);
     await drive(service, storage, runId, io);
     return writeCvTestResult({ service, storage, root, out, runId }, io);
   });

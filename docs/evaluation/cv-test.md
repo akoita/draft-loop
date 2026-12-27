@@ -56,6 +56,23 @@ step:
 pnpm cv:test --out ~/cv/run-1 --resume --allow-provider-data
 ```
 
+## Ask for one more correction
+
+A run that waits for approval with a round and money left can be corrected once
+more, within its own limits. The writer gets the last review's findings:
+
+```sh
+pnpm cv:test --out ~/cv/run-1 --revise --allow-provider-data
+```
+
+A correction made more than a few minutes after the draft pays to read the
+evidence again. When little money is left, the writer may then get one turn
+instead of two. Add `--max-cost-usd` to raise the run's limit; it counts what the
+run already spent, and also works with `--resume`.
+
+The command refuses a run with no round left. A correction you ask for never
+falls back to the version before it.
+
 ## How it works
 
 ```mermaid

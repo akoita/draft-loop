@@ -1,4 +1,4 @@
-import { remainingCostUsd } from "./call-cost-budget.js";
+import { remainingCostUsd, rewriteShare } from "./call-cost-budget.js";
 import { inspectDurationAccounting } from "./duration-accounting.js";
 import type { RunSnapshot } from "./index.js";
 
@@ -20,14 +20,37 @@ export function costliestRoundUsd(snapshot: BudgetSnapshot): number | undefined 
 }
 
 /**
- * Why a revision should not start (#3683): what the run may still spend does not cover a round
- * like its costliest one, a revision and its critique. Starting anyway would leave a version no
- * critique can check, which the person can neither approve nor revise. Undefined when the run has
- * no cost limit or no priced round to go by.
+ * What one revision and its critique probably cost (#4295): a share of what the first draft cost
+ * to write, and a critique like the one it had, or more when a later round did cost more. The first
+ * round itself is no measure, because it pays for planning, reading the evidence and every line.
+ * Undefined before any priced round.
+ */
+export function revisionRoundUsd(snapshot: BudgetSnapshot): number | undefined {
+  const costs = new Map<number, { writing: number; critique: number }>();
+  for (const execution of snapshot.executionHistory) {
+    if (execution.runId !== snapshot.runId || execution.status !== "completed") continue;
+    if (execution.estimatedUsd === null) continue;
+    const cost = costs.get(execution.round) ?? { writing: 0, critique: 0 };
+    cost[execution.step === "critic" ? "critique" : "writing"] += execution.estimatedUsd;
+    costs.set(execution.round, cost);
+  }
+  const [first, ...later] = [...costs.entries()].sort(([a], [b]) => a - b).map(([, cost]) => cost);
+  if (first === undefined) return undefined;
+  const expected = Math.max(
+    first.writing * rewriteShare + first.critique,
+    ...later.map(({ writing, critique }) => writing + critique),
+  );
+  return expected > 0 ? expected : undefined;
+}
+
+/**
+ * Why a revision should not start (#3683): what the run may still spend does not cover a revision
+ * and its critique. Starting anyway would leave a version no critique can check. Undefined when the
+ * run has no cost limit or no priced round to go by.
  */
 export function revisionBudgetReason(snapshot: BudgetSnapshot): string | undefined {
   const remaining = remainingCostUsd(snapshot);
-  const round = costliestRoundUsd(snapshot);
+  const round = revisionRoundUsd(snapshot);
   if (remaining === undefined || round === undefined || remaining >= round) return undefined;
   return `maximum cost budget: a revision and its critique could cost about $${round.toFixed(2)} and $${Math.max(0, remaining).toFixed(2)} remains`;
 }

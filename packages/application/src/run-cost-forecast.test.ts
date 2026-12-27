@@ -72,8 +72,8 @@ describe("the cost forecast of a run (#4138)", () => {
 
     const small = await start(full(40_000), 4);
     expect(small).toMatchObject({ revisionLikely: true });
-    const large = await start(full(900_000), 4);
-    expect(large).toMatchObject({ revisionLikely: false, highUsd: 4 });
+    const large = await start(full(900_000), 3);
+    expect(large).toMatchObject({ revisionLikely: false, highUsd: 3 });
     expect(large?.lowUsd).toBeGreaterThan(small?.lowUsd ?? Number.POSITIVE_INFINITY);
     expect(await start(full(900_000))).toMatchObject({ revisionLikely: true });
     // Picked excerpts have no known size before the run, and a workspace may select nothing.

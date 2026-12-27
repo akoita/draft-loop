@@ -63,6 +63,23 @@ describe("CV test run", () => {
     );
   }, 60_000);
 
+  it("corrects a run that waits for approval with a round left", async () => {
+    const out = join(folder, "run");
+    // The first review has a blocking finding, so two of the three rounds are used.
+    await startCvTest({ ...start([join(folder, "career.md")]), maxRounds: 3 }, silent);
+    const budgets: string[] = [];
+    const io = { write: (line: string) => void budgets.push(line) };
+    await resumeCvTest(out, io, { revise: true, maxCostUsd: 2 });
+
+    expect(JSON.parse(await readFile(join(out, "record.json"), "utf8"))).toMatchObject({
+      rounds: [{ number: 1 }, { number: 2 }, { number: 3 }],
+    });
+    expect(budgets.join("\n")).toContain("3 rounds, US$2");
+    await expect(resumeCvTest(out, silent, { revise: true })).rejects.toThrow(
+      "Maximum round limit reached",
+    );
+  }, 60_000);
+
   it("refuses a folder with no evidence file before it writes anything", async () => {
     const empty = await mkdtemp(join(folder, "empty-"));
     await expect(startCvTest(start([empty]), silent)).rejects.toThrow(

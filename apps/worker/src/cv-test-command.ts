@@ -22,6 +22,7 @@ const { values: options } = parseArgs({
     "max-cost-usd": { type: "string" },
     fixture: { type: "boolean", default: false },
     resume: { type: "boolean", default: false },
+    revise: { type: "boolean", default: false },
     "allow-provider-data": { type: "boolean", default: false },
   },
 });
@@ -41,11 +42,19 @@ if (!options.fixture && !options["allow-provider-data"]) {
 }
 const out = path(options.out);
 
+/** The cost limit the person gave, if any. */
+function costLimit(): number | undefined {
+  const given = options["max-cost-usd"];
+  if (given === undefined) return undefined;
+  const limit = Number(given);
+  return limit > 0 ? limit : fail("--max-cost-usd is an amount above zero.");
+}
+
 async function start() {
   if (options.job === undefined || options.sources === undefined)
     fail("--job <file> and --sources <file or folder> are required.");
-  const maxCostUsd = Number(options["max-cost-usd"] ?? (options.fixture ? "1" : Number.NaN));
-  if (!(maxCostUsd > 0)) fail("--max-cost-usd <amount> is required for a paid run.");
+  const maxCostUsd = costLimit() ?? (options.fixture ? 1 : undefined);
+  if (maxCostUsd === undefined) fail("--max-cost-usd <amount> is required for a paid run.");
   const maxRounds = Number(options["max-rounds"]);
   if (!Number.isInteger(maxRounds) || maxRounds < 1) fail("--max-rounds is a whole number.");
   return startCvTest(
@@ -63,9 +72,11 @@ async function start() {
   );
 }
 
-const result = await (options.resume ? resumeCvTest(out, io) : start()).catch((error: unknown) =>
-  fail(error instanceof Error ? error.message : String(error)),
-);
+const { resume, revise } = options;
+const result = await (resume || revise
+  ? resumeCvTest(out, io, { revise, maxCostUsd: costLimit() })
+  : start()
+).catch((error: unknown) => fail(error instanceof Error ? error.message : String(error)));
 io.write(
   `${result.state}${result.error === null ? "" : ` (${result.error})`}, $${result.costUsd.toFixed(2)}, in ${out}`,
 );
