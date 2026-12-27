@@ -9,6 +9,7 @@ import {
   type LengthPageTarget,
   layoutBlocks,
   pdfPageCount,
+  printSize,
   profileFromTemplate,
   renderArtifact,
 } from "@draft-loop/rendering";
@@ -103,6 +104,21 @@ export function measurePageFit(
           Math.ceil((heightPt - targetPages * pageHeightPt) / profile.lineMetricsPt.body),
         ) + pageFitMarginLines;
   return { pages, targetPages, layoutName: template.displayName, heightPt, linesOver };
+}
+
+/** The body size a two-page CV reads at with ease, in points. */
+const comfortableBodyPt = 9.5;
+
+/** The size a draft prints at, and the lines to take out so it prints at a comfortable one: none
+ * for a draft past its pages, which has its own count of lines to remove. */
+export function measurePrintSize(
+  artifact: DraftArtifact,
+  pageTarget: LengthPageTarget | undefined,
+): { readonly bodyPt: number; readonly linesToTake: number } {
+  const template = getRenderingTemplate(defaultExportTemplateId(pageTarget));
+  const { pages, targetPages } = measurePageFit(artifact, pageTarget);
+  const { bodyPt, linesOver } = printSize(artifact, template, comfortableBodyPt);
+  return { bodyPt, linesToTake: pages > targetPages ? 0 : linesOver };
 }
 
 /** What a shortening request is told: the overflow, and each block's lines and whether it stays. */

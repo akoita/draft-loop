@@ -880,7 +880,8 @@ export class AnthropicClaudeUserSessionAdapter<
     const profileControls = resolveClaudeSessionProfileControls(
       this.options.configuredModel,
       request.model,
-      request.maxOutputTokens,
+      // A session answers at its own effort, so a call that asks for more gets the profile's budget.
+      request.minimumEffort === undefined ? request.maxOutputTokens : undefined,
       this.options.effort,
       () =>
         new ProviderAdapterError(

@@ -30,7 +30,7 @@ import { anthropicUsage } from "./anthropic-usage.js";
 import { addBilledUsage } from "./billed-usage.js";
 import { openAIPromptLayout } from "./openai-prompt-cache.js";
 import { accountOpenAIUsage } from "./openai-usage.js";
-import { resolveProfileRuntimeControls } from "./profile-runtime-controls.js";
+import { type CallEffort, resolveProfileRuntimeControls } from "./profile-runtime-controls.js";
 import {
   isProviderRateLimit,
   type ProviderRateLimit,
@@ -135,6 +135,12 @@ export interface ModelRequest<Input extends JsonValue = JsonValue> {
   readonly outputName: string;
   /** Maximum output tokens for each provider generation; SDK usage may accumulate across steps. */
   readonly maxOutputTokens?: number;
+  /**
+   * The least effort this call needs, for a call that weighs more than its role's others. It raises
+   * the profile's effort, never lowers it, and lets `maxOutputTokens` pass the profile's budget up
+   * to the model's limit. A model without a profile ignores it.
+   */
+  readonly minimumEffort?: CallEffort;
   readonly dataPolicy: DataExposurePolicy;
   readonly onProgress?: StreamingProgressCallback;
   readonly signal?: AbortSignal;
@@ -958,6 +964,7 @@ export class AnthropicAdapter<
           "The selected model profile is invalid for this provider request.",
           { retryable: false },
         ),
+      request.minimumEffort,
     );
     const maxOutputTokens = resolveMaxOutputTokens(
       this.provider,
@@ -1140,6 +1147,7 @@ export class OpenAIAdapter<
           "The selected model profile is invalid for this provider request.",
           { retryable: false },
         ),
+      request.minimumEffort,
     );
     const maxOutputTokens = resolveMaxOutputTokens(
       this.provider,

@@ -64,6 +64,19 @@ describe("CV writing checks (#2908)", () => {
     expect(issues[0]?.message).toContain("staging");
   });
 
+  it("leaves a stage named once in its own short sentence", () => {
+    const stage = (sentence: string) =>
+      codes([
+        section("experience", "experience", [
+          ["Own project | 2021 - 2025", "paragraph"],
+          [`A billing service for small shops. ${sentence}`, "paragraph"],
+          ["Cut nightly reconciliation time with a queue.", "bullet"],
+        ]),
+      ]);
+    expect(stage("Staging deployment.")).toEqual([]);
+    expect(stage("Never released.")).toEqual(["editorial-negative-aside"]);
+  });
+
   it("leaves a caveat word alone in a bullet, where it may be the work itself", () => {
     const experience = section("experience", "experience", [
       ["Platform Engineer | Example Ledger | 2021 - 2025", "paragraph"],

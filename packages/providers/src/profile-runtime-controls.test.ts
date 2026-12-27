@@ -282,6 +282,22 @@ describe("profile runtime controls at provider adapters", () => {
     });
   });
 
+  it("raises one call's effort and room, within the model's limit, and never lowers it", async () => {
+    const sent = async (effort: ModelProfileEffort, maxOutputTokens = 8192) => {
+      const selected = selection(profile("openai", "critic", { effort }));
+      const fixture = openAIFixture();
+      const adapter = new OpenAIAdapter(fixture.client, { configuredModel: selected });
+      await adapter.execute({ ...request(selected, maxOutputTokens), minimumEffort: "high" });
+      return fixture.seen;
+    };
+    expect(await sent("low")).toMatchObject({
+      reasoning: { effort: "high" },
+      max_output_tokens: 8192,
+    });
+    expect(await sent("xhigh")).toMatchObject({ reasoning: { effort: "xhigh" } });
+    await expect(sent("low", 8193)).rejects.toMatchObject({ retryable: false });
+  });
+
   it("omits OpenAI reasoning overrides for provider-default effort", async () => {
     const selected = selection(profile("openai", "critic"));
     const fixture = openAIFixture();

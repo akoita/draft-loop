@@ -11,6 +11,36 @@ export interface TemplateFitOptions {
   readonly spareLines?: number;
 }
 
+const atBodySize = (template: RenderingTemplate, size: number): RenderingTemplate => {
+  const { bodyPt, headingPt } = template.fonts;
+  return {
+    ...template,
+    fonts: { ...template.fonts, bodyPt: size, headingPt: headingPt + size - bodyPt },
+  };
+};
+
+/**
+ * The body size a document prints at, and how many lines pass its target pages at `wantedPt`. No
+ * line passes when it prints at that size already, or when its template has only one size.
+ */
+export function printSize(
+  artifact: DraftArtifact,
+  template: RenderingTemplate,
+  wantedPt: number,
+): { readonly bodyPt: number; readonly linesOver: number } {
+  const { bodyPt } = fitTemplateToPages(artifact, template).fonts;
+  const { maxBodyPt } = template.fonts;
+  if (maxBodyPt === undefined || bodyPt >= Math.min(wantedPt, maxBodyPt)) {
+    return { bodyPt, linesOver: 0 };
+  }
+  const profile = profileFromTemplate(atBodySize(template, Math.min(wantedPt, maxBodyPt)));
+  const { pages, freePt } = pdfPageExtent(artifact, profile);
+  const { top, bottom } = profile.marginsMm;
+  const pagePt = ((profile.pageHeightMm - top - bottom) * 72) / 25.4;
+  const overPt = (pages - template.page.targetPages) * pagePt - freePt;
+  return { bodyPt, linesOver: Math.max(0, Math.ceil(overPt / profile.lineMetricsPt.body)) };
+}
+
 /**
  * The template at the largest body size that adds no page to this document, from `maxBodyPt` down
  * to `bodyPt`. The headings grow with the body. A template without `maxBodyPt` keeps its size.
@@ -20,12 +50,11 @@ export function fitTemplateToPages(
   template: RenderingTemplate,
   { stepPt = 0.25, spareLines = 0 }: TemplateFitOptions = {},
 ): RenderingTemplate {
-  const { bodyPt, headingPt, maxBodyPt } = template.fonts;
+  const { bodyPt, maxBodyPt } = template.fonts;
   if (maxBodyPt === undefined) return template;
   const smallest = pdfPageExtent(artifact, profileFromTemplate(template));
   for (let size = maxBodyPt; size > bodyPt; size -= stepPt) {
-    const fonts = { ...template.fonts, bodyPt: size, headingPt: headingPt + size - bodyPt };
-    const candidate = { ...template, fonts };
+    const candidate = atBodySize(template, size);
     const profile = profileFromTemplate(candidate);
     const { pages, freePt } = pdfPageExtent(artifact, profile);
     const fits = freePt >= spareLines * profile.lineMetricsPt.body;

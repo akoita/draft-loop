@@ -120,8 +120,8 @@ describe("the recruiter's points", () => {
     ]);
   });
 
-  it("keeps the first five points and accepts none", () => {
-    expect(found(...Array.from({ length: 7 }, () => point({})))).toHaveLength(5);
+  it("keeps the first eight points and accepts none", () => {
+    expect(found(...Array.from({ length: 10 }, () => point({})))).toHaveLength(8);
     expect(found()).toEqual([]);
   });
 });
@@ -157,7 +157,15 @@ describe("the recruiter's review as the run's critic", () => {
       critic: { company: "openai", modelId: "reader", promptTemplateVersion: "cli-critic-v12" },
     },
   } as unknown as ContextSnapshot;
-  const review = async (output: JsonObject) => {
+  const kept: JsonObject = {
+    remembered: ["A pricing service."],
+    targets: "Kotlin work.",
+    unproven: ["Incidents"],
+    hardToRead: [],
+    wouldCall: "maybe",
+    why: "One line proves it.",
+  };
+  const review = async (output: JsonObject, first: () => JsonObject = () => kept) => {
     const requests: ModelRequest<JsonObject>[] = [];
     const deps = {
       promptContext: context,
@@ -166,7 +174,7 @@ describe("the recruiter's review as the run's critic", () => {
         execute: async (request: ModelRequest<JsonObject>) => {
           requests.push(request);
           return {
-            output,
+            output: request.outputName === "first_reading" ? first() : output,
             contextSnapshotId: "context",
             provider: "openai",
             company: "openai",
@@ -202,7 +210,7 @@ describe("the recruiter's review as the run's critic", () => {
     return { requests, execution };
   };
 
-  it("reads the printed CV in one call and returns findings and verdicts on the draft's ids", async () => {
+  it("reads the printed CV and returns findings and verdicts on the draft's ids", async () => {
     const { requests, execution } = await review({
       points: [point({ kind: "weak-line", line: "L3" })],
       coverageJudgements: [
@@ -214,23 +222,41 @@ describe("the recruiter's review as the run's critic", () => {
         },
       ],
     });
-    expect(requests).toHaveLength(1);
-    expect(requests[0]?.input).toMatchObject({
+    expect(requests.map(({ outputName }) => outputName)).toEqual([
+      "first_reading",
+      "recruiter_review",
+    ]);
+    // The stranger never sees the evidence; the reviewer sees what the stranger kept.
+    expect(Object.keys(requests[0]?.input ?? {})).toEqual(["job", "printedPages"]);
+    expect(requests[1]).toMatchObject({ minimumEffort: "high" });
+    expect(execution).toMatchObject({ inputTokens: 20 });
+    expect(execution.estimatedUsd).toBeCloseTo(0.2);
+    expect(requests[1]?.input).toMatchObject({
+      firstReading: kept,
       lines: [{ id: "L1" }, { id: "L2", text: texts[1] }, { id: "L3" }],
       coverageJudgementRequests: [{ candidates: [{ blockId: "L2" }] }],
       retrievedEvidence: [{ id: "E1" }, { id: "E2" }],
     });
-    expect(JSON.stringify(requests[0]?.input.printedPages)).toContain("Kotlin");
+    expect(JSON.stringify(requests[1]?.input.printedPages)).toContain("Kotlin");
     expect(execution.output).toMatchObject({
       findings: [{ code: "recruiter-weak-line", claimId: claimIds[2] }],
       coverageJudgements: [{ requirementId: "requirement", citedBlockIds: [blockIds[1]] }],
     });
   });
 
+  it("goes on without a first reading that fails", async () => {
+    const { requests, execution } = await review({ points: [], coverageJudgements: [] }, () => {
+      throw new Error("no answer");
+    });
+    expect(requests).toHaveLength(2);
+    expect(requests[1]?.input).not.toHaveProperty("firstReading");
+    expect(execution.output.findings).toEqual([]);
+  });
+
   it("fails with its bill when the answer cannot be used", async () => {
     await expect(review({ points: "none", coverageJudgements: [] })).rejects.toMatchObject({
       retryable: true,
-      billed: { cost: { estimatedUsd: 0.1 } },
+      billed: { cost: { estimatedUsd: 0.2 } },
     });
   });
 });

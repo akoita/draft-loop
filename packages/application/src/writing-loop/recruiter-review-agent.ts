@@ -1,5 +1,6 @@
+import type { ModelSelection } from "@draft-loop/domain";
 import type { CriticAgent, CriticRequest } from "@draft-loop/orchestrator";
-import type { JsonObject, ModelRequest } from "@draft-loop/providers";
+import type { BilledUsage, JsonObject, ModelRequest } from "@draft-loop/providers";
 import type { DraftArtifact } from "@draft-loop/schemas";
 
 import { createAuthorEvidenceAliases } from "../author-evidence-aliases.js";
@@ -17,9 +18,15 @@ import {
   createRequirementAchievementPlan,
   type PreferredRequirementEvidence,
 } from "../requirement-achievement-plan.js";
-import { responseExecution } from "../response-execution.js";
+import {
+  billedUsageOf,
+  responseExecution,
+  withBilledCall,
+  withEarlierBill,
+} from "../response-execution.js";
 import { reportCallEvidence } from "../run-call-evidence.js";
 import { criticOutputBudget } from "../run-model-profiles.js";
+import { type FirstReading, readAsStranger } from "./first-reading.js";
 import { printedPages } from "./printed-pages.js";
 import {
   type ReviewedLine,
@@ -37,6 +44,15 @@ import {
 
 /** The members every review of a run repeats: context, passages and the suggestions. */
 const stableInputMembers = 3;
+
+/** Room for the reviewer's thinking and its answer, within what the model can write. */
+const reviewOutputTokens = 48_000;
+
+const reviewOutputBudget = (model: ModelSelection): number =>
+  Math.max(
+    criticOutputBudget(model),
+    Math.min(reviewOutputTokens, model.profile?.knownLimits.maxOutputTokens ?? 0),
+  );
 
 /** The CV's lines under short ids, with what a finding on each points at. */
 export function reviewedLines({ sections, claims }: DraftArtifact): readonly ReviewedLine[] {
@@ -84,6 +100,9 @@ export interface RecruiterReviewInput
   readonly lines: readonly ReviewedLine[];
   readonly retrievedEvidence: NonNullable<CriticRequest["retrievedEvidence"]>;
   readonly preferredEvidence: PreferredRequirementEvidence | undefined;
+  /** The CV as it prints, and what a stranger kept from it. */
+  readonly pages: readonly (readonly string[])[];
+  readonly firstReading?: FirstReading | undefined;
   readonly candidateDirection?: CriticRequest["candidateDirection"];
   readonly coverageJudgementRequests?: CriticRequest["coverageJudgementRequests"];
   readonly signal?: AbortSignal | undefined;
@@ -136,8 +155,9 @@ export function recruiterReviewCall(input: RecruiterReviewInput) {
         }),
       ),
       ...toJson({
-        printedPages: printedPages(artifact, context.writingPolicy?.preferences?.pageTarget),
+        printedPages: input.pages,
         lines: lines.map(({ id, section, type, text }) => ({ id, section, type, text })),
+        ...(input.firstReading === undefined ? {} : { firstReading: input.firstReading }),
         ...(candidateDirection === undefined
           ? {}
           : { candidateDirection: candidateDirection.text }),
@@ -156,7 +176,9 @@ export function recruiterReviewCall(input: RecruiterReviewInput) {
     },
     outputSchema: recruiterReviewJsonSchema,
     outputName: recruiterReviewOutputName,
-    maxOutputTokens: criticOutputBudget(model),
+    // The one call of a run that weighs the whole career against the job, so it may think.
+    minimumEffort: "high",
+    maxOutputTokens: reviewOutputBudget(model),
     dataPolicy: input.dataPolicy(input.company),
     ...(signal === undefined ? {} : { signal }),
   };
@@ -186,6 +208,27 @@ export function createRecruiterReviewAgent(deps: ProviderCriticAgentDependencies
       retrievedEvidence,
     });
     const lines = reviewedLines(artifact);
+    const adapter = guardCallCost(
+      await deps.createAdapter(deps.criticCompany, deps.criticModel, "critic"),
+      request.remainingCostUsd,
+    );
+    const pages = printedPages(artifact, context.writingPolicy?.preferences?.pageTarget);
+    let earlier: BilledUsage | undefined;
+    const firstReading = await readAsStranger({
+      context,
+      promptContext: deps.promptContext,
+      pages,
+      dataPolicy: deps.dataPolicy(deps.criticCompany),
+      signal: request.signal,
+      send: async (first) => {
+        const answered = await adapter.execute(first);
+        earlier = { usage: answered.usage, cost: answered.cost };
+        return answered;
+      },
+      failed: (error) => {
+        earlier = billedUsageOf(error);
+      },
+    });
     const { call, instructionsVersion, findingsOf } = recruiterReviewCall({
       context,
       promptContext: deps.promptContext,
@@ -194,16 +237,16 @@ export function createRecruiterReviewAgent(deps: ProviderCriticAgentDependencies
       artifact,
       lines,
       retrievedEvidence,
+      pages,
+      firstReading,
       preferredEvidence: await deps.mapEvidence?.(),
       candidateDirection: request.candidateDirection,
       coverageJudgementRequests: request.coverageJudgementRequests,
       signal: request.signal,
     });
-    const adapter = guardCallCost(
-      await deps.createAdapter(deps.criticCompany, deps.criticModel, "critic"),
-      request.remainingCostUsd,
-    );
-    const response = await adapter.execute(call);
+    const response = await adapter.execute(call).catch((error: unknown) => {
+      throw withEarlierBill(error, earlier);
+    });
     try {
       const findings = findingsOf(response.output);
       const verdicts =
@@ -216,9 +259,10 @@ export function createRecruiterReviewAgent(deps: ProviderCriticAgentDependencies
         artifact,
         context,
       );
-      return responseExecution(response, critique);
+      const execution = responseExecution(response, critique);
+      return earlier === undefined ? execution : withBilledCall(execution, earlier);
     } catch (error) {
-      throw invalidCritiqueError(response, error);
+      throw withEarlierBill(invalidCritiqueError(response, error), earlier);
     }
   };
   return { execute };
