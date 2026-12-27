@@ -499,10 +499,12 @@ export function createCareerCertifications(
           continue;
         }
         const next = merged(held, entry);
-        if (details(next) === details(held)) continue;
+        // The line that named it left the profile since, so it can be added now.
+        const gone = held.held === "listed" && inProfile.get(held.id) === false;
+        if (details(next) === details(held) && !gone) continue;
         list[index] = next;
         // One the person took out keeps the newer dates, and stays out.
-        if (changed.has(held.id) || inProfile.get(held.id) === true) changed.add(held.id);
+        if (gone || changed.has(held.id) || inProfile.get(held.id) === true) changed.add(held.id);
       }
       if (list.length > maximumCareerCertifications) {
         throw new CareerCertificationsError(

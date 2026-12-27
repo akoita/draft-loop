@@ -116,6 +116,12 @@ describe("career certifications (#4229)", () => {
     expect(listed.values()).toEqual([group.value]);
     expect(await listed.only()).toMatchObject({ held: "listed", inProfile: true });
 
+    // Once that line has left the profile, importing the file again adds it.
+    listed.profile().facts.splice(0, 1, { ...held("Sailor"), category: "role" } as never);
+    expect(await listed.only()).toMatchObject({ inProfile: false });
+    expect(await listed.service.importFile(root, csv(engineer))).toMatchObject({ added: 1 });
+    expect(listed.values()).toHaveLength(2);
+
     const other = world([held("Harbour Data Engineer (2021)")]);
     await other.service.importFile(root, csv(engineer));
     expect(other.values()).toHaveLength(1);
