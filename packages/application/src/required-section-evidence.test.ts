@@ -12,8 +12,8 @@ import type { AuthorArtifactProposal } from "@draft-loop/schemas";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildAuthorArtifact } from "./author-output.js";
 import { candidateKnowledgeRuntimeRetrieval } from "./candidate-knowledge-retrieval.js";
+import { createTestKnowledge } from "./embedded-test-support.js";
 import * as knowledgeBase from "./knowledge-base.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
 import {
   matchesRequiredSectionEvidence,
   mergeRequiredSectionEvidence,
@@ -361,7 +361,7 @@ describe("required-section evidence", () => {
       "utf8",
     );
     const ids = ["runtime-store", "runtime-ckb", "runtime-source", "runtime-version"];
-    const service = createCandidateKnowledgeStoreService({
+    const service = createTestKnowledge({
       generateId: () => ids.shift() ?? "unexpected-id",
       now: () => "2026-09-12T10:00:00.000Z",
     });
@@ -429,7 +429,7 @@ describe("required-section evidence", () => {
         }),
         verify: async () => undefined,
       }),
-    });
+    } as unknown as knowledgeBase.CandidateKnowledgeStoreService);
     const saturated = candidateKnowledgeRuntimeRetrieval(
       { appendCandidateKnowledgeRetrievalTrace: appendTrace },
       {
@@ -477,7 +477,7 @@ describe("required-section evidence", () => {
       "section-body-source",
       "section-body-version",
     ];
-    const service = createCandidateKnowledgeStoreService({
+    const service = createTestKnowledge({
       generateId: () => ids.shift() ?? "unexpected-id",
       now: () => "2026-09-28T10:00:00.000Z",
     });

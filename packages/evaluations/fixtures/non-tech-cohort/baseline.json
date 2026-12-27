@@ -108,8 +108,8 @@
   },
   "retrieval": {
     "picksRecall": 0.656,
-    "bm25Recall": 0.719,
-    "missedByBoth": ["rn3", "rs4", "rt2", "rt3"]
+    "bm25Recall": 0.656,
+    "missedByBoth": ["rn3", "rs1", "rs4", "rt2", "rt3"]
   },
   "sections": [
     {

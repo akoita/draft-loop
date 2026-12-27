@@ -7,9 +7,8 @@ import type {
   FindingRecord,
   RunRecord,
 } from "@draft-loop/storage";
-import { openSqliteStorage } from "@draft-loop/storage";
 import { afterEach, describe, expect, it } from "vitest";
-
+import { openTestHistory } from "./embedded-test-support.js";
 import {
   deletedTerms,
   type ReviewSignalsStorage,
@@ -218,7 +217,7 @@ afterEach(() => {
 async function sqliteStorage(runs: FixtureRun[]): Promise<ReviewSignalsStorage> {
   const directory = mkdtempSync(join(tmpdir(), "review-signals-"));
   directories.push(directory);
-  const storage = openSqliteStorage(join(directory, "workspace.sqlite"));
+  const storage = openTestHistory(join(directory, "workspace.sqlite"));
   await storage.saveWorkspace({
     id: workspaceId,
     state: "collecting",

@@ -1,11 +1,14 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { openSqliteStorage } from "@draft-loop/storage";
 import { afterEach, describe, expect, it } from "vitest";
 import { CliUserError } from "./cli-user-error.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
-import { createLocalApplicationDriver, readWorkspace } from "./local.js";
+import {
+  createTestApplicationDriver,
+  createTestKnowledge,
+  openTestHistory,
+} from "./embedded-test-support.js";
+import { readWorkspace } from "./local.js";
 import { writeWorkspaceEvidenceMode } from "./workspace-evidence-mode.js";
 
 const candidateMarkdown = [
@@ -35,7 +38,7 @@ describe("full-source evidence in a run", () => {
     const candidatePath = join(root, "candidate.md");
     await writeFile(candidatePath, candidateMarkdown, "utf8");
     const ids = ["fs-store", "fs-ckb", "fs-source", "fs-version"];
-    const service = createCandidateKnowledgeStoreService({
+    const service = createTestKnowledge({
       generateId: () => ids.shift() ?? "unexpected-id",
       now: () => "2026-08-23T10:00:00.000Z",
     });
@@ -45,7 +48,7 @@ describe("full-source evidence in a run", () => {
       knowledgeBaseId: "fs-ckb",
       sourcePath: candidatePath,
     });
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
     const silent = { write: () => undefined };
     await driver.initialize(
       { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
@@ -59,7 +62,7 @@ describe("full-source evidence in a run", () => {
   }
 
   async function auditEvents(root: string, runId: string) {
-    const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+    const storage = openTestHistory(root);
     try {
       const workspaceId = (await readWorkspace(root)).id;
       return (await storage.listAuditEvents(workspaceId)).filter(

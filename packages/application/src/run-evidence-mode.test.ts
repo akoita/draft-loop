@@ -1,10 +1,12 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type JsonValue, openSqliteStorage, SqliteStorage } from "@draft-loop/storage";
+import type { JsonValue } from "@draft-loop/storage";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 import { createApplicationService } from "./index.js";
-import { createLocalApplicationDriver, readWorkspace } from "./local.js";
+import { readWorkspace } from "./local.js";
+import { storageFactory, withStorageFactory } from "./local-storage-factory.js";
 import { parseRunEvidenceModePayload, readRunEvidenceMode } from "./run-evidence-mode.js";
 
 describe("run evidence mode reader", () => {
@@ -20,7 +22,7 @@ describe("run evidence mode reader", () => {
     await mkdir(join(root, "evidence"), { recursive: true });
     await writeFile(join(root, "job.md"), "Deliver synthetic platform work.\n", "utf8");
     await writeFile(join(root, "evidence", "resume.md"), "Delivered synthetic work.\n", "utf8");
-    await createLocalApplicationDriver().initialize(
+    await createTestApplicationDriver().initialize(
       { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
       { write: () => undefined },
     );
@@ -29,7 +31,7 @@ describe("run evidence mode reader", () => {
 
   let sequence = 0;
   async function record(root: string, runId: string, payload: JsonValue, eventType?: string) {
-    const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+    const storage = openTestHistory(root);
     try {
       sequence += 1;
       const workspaceId = (await readWorkspace(root)).id;
@@ -135,21 +137,20 @@ describe("run evidence mode reader", () => {
     const root = await workspace();
     await record(root, "run-a", fullSource);
     await record(root, "run-a", { snapshot: "synthetic" }, "run-snapshot.appended");
-    const listing = vi.spyOn(SqliteStorage.prototype, "listAuditEvents");
-    try {
+    const listing = vi.fn();
+    const history = { ...openTestHistory(root), listAuditEvents: listing };
+    await withStorageFactory({ ...storageFactory(), open: async () => history }, async () => {
       await expect(readRunEvidenceMode({ root, runId: "run-a" })).resolves.toMatchObject({
         chunkCount: 181,
       });
       expect(listing).not.toHaveBeenCalled();
-    } finally {
-      listing.mockRestore();
-    }
+    });
   });
 
   it("is offered by the local driver through the application service", async () => {
     const root = await workspace();
     await record(root, "run-a", fullSource);
-    const service = createApplicationService(createLocalApplicationDriver());
+    const service = createApplicationService(createTestApplicationDriver());
     await expect(service.readRunEvidenceMode?.({ root, runId: "run-a" })).resolves.toMatchObject({
       effectiveMode: "full-source",
       chunkCount: 181,

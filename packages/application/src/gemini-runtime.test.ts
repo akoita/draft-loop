@@ -8,17 +8,13 @@ import {
   googleGeminiModelId,
   type JsonObject,
 } from "@draft-loop/providers";
-import { openSqliteStorage } from "@draft-loop/storage";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { canonicalExtractionProfileFor } from "./canonical-extraction-profile.js";
+import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 import { createGoogleGeminiAuthorProfile } from "./gemini-development-profile.js";
 import { createGoogleGeminiExtractionProfile } from "./gemini-extraction-profile.js";
 import { environmentCredentialResolver, providerDataPolicy } from "./glm-provider-routing.js";
-import {
-  createLocalApplicationDriver,
-  createProviderCanonicalCandidateProfileExtractionPort,
-  readWorkspace,
-} from "./local.js";
+import { createProviderCanonicalCandidateProfileExtractionPort, readWorkspace } from "./local.js";
 import {
   createProviderAdapter,
   type ProviderClientFactories,
@@ -68,7 +64,7 @@ function geminiClient(output: JsonObject) {
 }
 
 async function contextForRun(root: string, contextSnapshotId: string): Promise<ContextSnapshot> {
-  const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+  const storage = openTestHistory(root);
   try {
     const record = await storage.getContextSnapshot(contextSnapshotId);
     if (record === undefined) throw new Error("Missing persisted Gemini profile context");
@@ -371,7 +367,7 @@ describe("Google Gemini application route", () => {
       issues: [],
     };
     const { client, generate } = geminiClient(proposal);
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
     const resolveCredential = vi.fn<ProviderCredentialResolver>(async (provider) =>
       provider === "google" ? "synthetic-gemini-key" : undefined,
     );
@@ -430,7 +426,7 @@ describe("Google Gemini application route", () => {
       );
       const critic = defaultModelProfileRegistry.resolve("economy-openai-critic", 1, "critic");
       const resolve = vi.fn(defaultModelProfileRegistry.resolve);
-      const driver = createLocalApplicationDriver({
+      const driver = createTestApplicationDriver({
         modelProfileRegistry: { resolve, list: defaultModelProfileRegistry.list },
       });
 
@@ -477,7 +473,7 @@ describe("Google Gemini application route", () => {
           }),
           list: vi.fn(() => []),
         };
-        const restarted = createLocalApplicationDriver({ modelProfileRegistry: throwingRegistry });
+        const restarted = createTestApplicationDriver({ modelProfileRegistry: throwingRegistry });
         const resumed = await restarted.resume({ root, runId: begun.runId }, silent);
 
         expect(throwingRegistry.resolve).not.toHaveBeenCalled();

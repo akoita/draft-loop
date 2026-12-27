@@ -18,7 +18,7 @@ import {
   selectCandidateKnowledgeChronologyHits,
 } from "./candidate-knowledge-chronology.js";
 import { candidateKnowledgeRuntimeRetrieval } from "./candidate-knowledge-retrieval.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { createTestKnowledge } from "./embedded-test-support.js";
 
 const createdAt = "2026-09-26T10:00:00.000Z";
 
@@ -270,7 +270,7 @@ describe("candidate knowledge chronology supplement", () => {
       "utf8",
     );
     const ids = ["runtime-store", "runtime-ckb", "runtime-source", "runtime-version"];
-    const service = createCandidateKnowledgeStoreService({
+    const service = createTestKnowledge({
       generateId: () => ids.shift() ?? "unexpected-id",
       now: () => createdAt,
     });

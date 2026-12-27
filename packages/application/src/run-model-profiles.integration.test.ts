@@ -5,9 +5,9 @@ import { join } from "node:path";
 import { type ContextSnapshot, deriveModelLineage } from "@draft-loop/domain";
 import type { RunSnapshot } from "@draft-loop/orchestrator";
 import type { OpenAIClient, UserSessionProcessRunner } from "@draft-loop/providers";
-import { openSqliteStorage } from "@draft-loop/storage";
 import { expect, it, vi } from "vitest";
-import { createLocalApplicationDriver, type ProviderClientFactories } from "./local.js";
+import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
+import type { ProviderClientFactories } from "./local.js";
 import { createModelProfileRegistry } from "./model-profiles.js";
 
 const silent = { write: (_line: string) => undefined };
@@ -45,7 +45,7 @@ function testProfiles() {
 }
 
 async function contextForRun(root: string, contextSnapshotId: string): Promise<ContextSnapshot> {
-  const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+  const storage = openTestHistory(root);
   try {
     const record = await storage.getContextSnapshot(contextSnapshotId);
     if (record === undefined) throw new Error("Missing persisted profile context");
@@ -59,7 +59,7 @@ it("persists exact profile snapshots before execution and resumes without regist
   const root = await mkdtemp(join(tmpdir(), "recorded-run-profiles-"));
   const { author, critic, registry } = testProfiles();
   const resolve = vi.fn(registry.resolve);
-  const driver = createLocalApplicationDriver({
+  const driver = createTestApplicationDriver({
     applicationPlan: false,
     modelProfileRegistry: { resolve, list: registry.list },
   });
@@ -132,7 +132,7 @@ it("persists exact profile snapshots before execution and resumes without regist
       }),
       list: vi.fn(() => []),
     };
-    const restarted = createLocalApplicationDriver({
+    const restarted = createTestApplicationDriver({
       applicationPlan: false,
       modelProfileRegistry: throwingRegistry,
     });
@@ -152,7 +152,7 @@ it("persists exact profile snapshots before execution and resumes without regist
 it("rejects invalid profile references before persisting run or context records", async () => {
   const root = await mkdtemp(join(tmpdir(), "invalid-run-profiles-"));
   const { author, critic, registry } = testProfiles();
-  const driver = createLocalApplicationDriver({
+  const driver = createTestApplicationDriver({
     applicationPlan: false,
     modelProfileRegistry: registry,
   });
@@ -177,7 +177,7 @@ it("rejects invalid profile references before persisting run or context records"
         silent,
       ),
     ).rejects.toThrow("selected model profiles are invalid or unsupported");
-    const unsupportedRoute = createLocalApplicationDriver({
+    const unsupportedRoute = createTestApplicationDriver({
       applicationPlan: false,
       modelProfileRegistry: registry,
       providerAuthModeConfiguration: { anthropic: "api-key", openai: "user-session" },
@@ -194,7 +194,7 @@ it("rejects invalid profile references before persisting run or context records"
         silent,
       ),
     ).rejects.toThrow("selected model profiles are invalid or unsupported");
-    const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+    const storage = openTestHistory(root);
     try {
       expect(await storage.listRuns(workspace.id)).toEqual([]);
     } finally {
@@ -286,7 +286,7 @@ it.each(["start", "begin-resume"] as const)(
       resolveCredential: async () => "fake-openai-key",
       providerClientFactories: factories,
     };
-    const driver = createLocalApplicationDriver({ ...providerOptions, applicationPlan: false });
+    const driver = createTestApplicationDriver({ ...providerOptions, applicationPlan: false });
     try {
       await mkdir(join(root, "evidence"));
       await writeFile(join(root, "job.md"), "TypeScript tools");
@@ -335,7 +335,7 @@ it.each(["start", "begin-resume"] as const)(
           }),
           list: vi.fn(() => []),
         };
-        const restarted = createLocalApplicationDriver({
+        const restarted = createTestApplicationDriver({
           applicationPlan: false,
           ...providerOptions,
           modelProfileRegistry: throwingRegistry,

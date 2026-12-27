@@ -2,13 +2,12 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { canonicalCandidateProfileFactCategories } from "@draft-loop/domain";
-import { openSqliteStorage } from "@draft-loop/storage";
 import { describe, expect, it, vi } from "vitest";
 
 import { createCanonicalCandidateProfileDerivationService } from "./candidate-profile-derivation.js";
 import { estimateCanonicalProfileExtraction } from "./candidate-profile-derivation-estimate.js";
 import { createCanonicalCandidateProfilePersistenceService } from "./candidate-profile-persistence.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { createTestKnowledge, openTestHistory } from "./embedded-test-support.js";
 
 const createdAt = "2026-08-28T08:00:00.000Z";
 const pricing = { inputUsdPerMillionTokens: 3, outputUsdPerMillionTokens: 15 };
@@ -62,8 +61,8 @@ describe("career profile derivation estimate (#3182)", () => {
     const directory = await mkdtemp(join(tmpdir(), "draft-loop-profile-estimate-"));
     const storeRoot = join(directory, "knowledge-store");
     const sourcePath = join(directory, "career.md");
-    const knowledgeService = createCandidateKnowledgeStoreService({ now: () => createdAt });
-    const storage = openSqliteStorage(join(directory, "workspace.sqlite"));
+    const knowledgeService = createTestKnowledge({ now: () => createdAt });
+    const storage = openTestHistory(join(directory, "workspace.sqlite"));
     const extract = vi.fn(async (request) => ({
       schemaVersion: 1,
       facts: canonicalCandidateProfileFactCategories.map((category, index) => ({

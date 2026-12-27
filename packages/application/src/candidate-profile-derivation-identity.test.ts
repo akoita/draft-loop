@@ -2,12 +2,12 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { canonicalCandidateProfileFactCategories } from "@draft-loop/domain";
-import { openSqliteStorage, type WorkspaceRecord } from "@draft-loop/storage";
+import type { WorkspaceRecord } from "@draft-loop/storage";
 import { describe, expect, it } from "vitest";
 
 import { createCanonicalCandidateProfileDerivationService } from "./candidate-profile-derivation.js";
 import { createCanonicalCandidateProfilePersistenceService } from "./candidate-profile-persistence.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { createTestKnowledge, openTestHistory } from "./embedded-test-support.js";
 
 const createdAt = "2026-08-28T08:00:00.000Z";
 const extraction = {
@@ -22,8 +22,8 @@ describe("canonical profile derivation extraction identity", () => {
     const directory = await mkdtemp(join(tmpdir(), "draft-loop-profile-identity-"));
     const storeRoot = join(directory, "knowledge-store");
     const sourcePath = join(directory, "career.md");
-    const knowledgeService = createCandidateKnowledgeStoreService({ now: () => createdAt });
-    const storage = openSqliteStorage(join(directory, "workspace.sqlite"));
+    const knowledgeService = createTestKnowledge({ now: () => createdAt });
+    const storage = openTestHistory(join(directory, "workspace.sqlite"));
     const workspace: WorkspaceRecord = {
       id: "workspace-1",
       state: "collecting",

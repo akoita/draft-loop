@@ -19,7 +19,7 @@ import {
   isProductionSkillsRecord,
   selectCandidateProductionSkillsEvidence,
 } from "./candidate-production-skills-evidence.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { createTestKnowledge } from "./embedded-test-support.js";
 import {
   isSkillsRequiredSection,
   matchesRequiredSectionEvidence,
@@ -108,7 +108,7 @@ async function createRuntimeFixture(temporaryRoots: string[], includeProductionR
     "production-skills-source",
     "production-skills-version",
   ];
-  const service = createCandidateKnowledgeStoreService({
+  const service = createTestKnowledge({
     generateId: () => ids.shift() ?? "unexpected-id",
     now: () => createdAt,
   });

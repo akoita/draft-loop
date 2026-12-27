@@ -14,10 +14,9 @@ import {
   type UserSessionProcessRunner,
 } from "@draft-loop/providers";
 import { authorArtifactProposalJsonSchemaForEvidence } from "@draft-loop/schemas";
-import { openSqliteStorage } from "@draft-loop/storage";
 import { expect, it, vi } from "vitest";
 import { createAuthorAdjudicationPrompt, promptTemplateVersion } from "./author-adjudication.js";
-import { createLocalApplicationDriver } from "./local.js";
+import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 
 it("keeps provider and orchestrator failure stages identical", () => {
   expect(providerFailureStages).toEqual(runFailureStages);
@@ -208,7 +207,7 @@ it("retains the exact per-generation cap and adjudication through a factuality r
       ].join("\n"),
     };
   });
-  const driver = createLocalApplicationDriver({
+  const driver = createTestApplicationDriver({
     applicationPlan: false,
     providerAuthModeConfiguration: { anthropic: "user-session", openai: "user-session" },
     userSessionRunners: { anthropic: author, openai: critic },
@@ -229,7 +228,7 @@ it("retains the exact per-generation cap and adjudication through a factuality r
     const initial = await driver.start({ root, allowProviderData: true }, silent);
     expect(initial.state, JSON.stringify(initial.lastError)).toBe("awaiting-approval");
     if (!initial.artifact) throw new Error("Missing first artifact");
-    const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+    const storage = openTestHistory(root);
     const context = await storage.getContextSnapshot(initial.contextSnapshotId);
     await storage.close();
     if (!context) throw new Error("Missing context");

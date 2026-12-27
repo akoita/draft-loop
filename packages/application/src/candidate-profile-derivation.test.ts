@@ -8,7 +8,7 @@ import {
   createCandidateKnowledgeSelectionSnapshot,
 } from "@draft-loop/domain";
 import type { CanonicalCandidateProfileExtractionProposal } from "@draft-loop/schemas";
-import { openSqliteStorage, type WorkspaceRecord } from "@draft-loop/storage";
+import type { WorkspaceRecord } from "@draft-loop/storage";
 import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
 import { describe, expect, it, vi } from "vitest";
 
@@ -19,7 +19,7 @@ import {
   createCanonicalCandidateProfileDerivationService,
 } from "./candidate-profile-derivation.js";
 import { createCanonicalCandidateProfilePersistenceService } from "./candidate-profile-persistence.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { createTestKnowledge, openTestHistory } from "./embedded-test-support.js";
 
 const createdAt = "2026-08-28T08:00:00.000Z";
 const checksum = "a".repeat(64);
@@ -81,10 +81,10 @@ describe("canonical candidate profile derivation", () => {
     const storeRoot = join(directory, "knowledge-store");
     const sourcePath = join(directory, "career.md");
     const databasePath = join(directory, "workspace.sqlite");
-    const knowledgeService = createCandidateKnowledgeStoreService({
+    const knowledgeService = createTestKnowledge({
       now: () => createdAt,
     });
-    const storage = openSqliteStorage(databasePath);
+    const storage = openTestHistory(databasePath);
     const workspace: WorkspaceRecord = {
       id: "workspace-1",
       state: "collecting",

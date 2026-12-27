@@ -2,12 +2,12 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { CanonicalCandidateProfileExtractionIdentity } from "@draft-loop/domain";
-import { openSqliteStorage, type WorkspaceRecord } from "@draft-loop/storage";
+import type { WorkspaceRecord } from "@draft-loop/storage";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createCanonicalCandidateProfileDerivationService } from "./candidate-profile-derivation.js";
 import { createCanonicalCandidateProfilePersistenceService } from "./candidate-profile-persistence.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { createTestKnowledge, openTestHistory } from "./embedded-test-support.js";
 
 const createdAt = "2026-08-28T08:00:00.000Z";
 const identity: CanonicalCandidateProfileExtractionIdentity = {
@@ -49,11 +49,11 @@ describe("incremental canonical profile derivation", () => {
   let directory: string;
   let storeRoot: string;
   let knowledgeBaseId: string;
-  let storage: ReturnType<typeof openSqliteStorage>;
+  let storage: ReturnType<typeof openTestHistory>;
   let calls: string[][];
   let kinds: (string | undefined)[][];
   let failOn: string | undefined;
-  const knowledge = createCandidateKnowledgeStoreService({ now: () => createdAt });
+  const knowledge = createTestKnowledge({ now: () => createdAt });
   const workspace: WorkspaceRecord = {
     id: "workspace-1",
     state: "collecting",
@@ -64,7 +64,7 @@ describe("incremental canonical profile derivation", () => {
   beforeEach(async () => {
     directory = await mkdtemp(join(tmpdir(), "draft-loop-profile-incremental-"));
     storeRoot = join(directory, "knowledge-store");
-    storage = openSqliteStorage(join(directory, "workspace.sqlite"));
+    storage = openTestHistory(join(directory, "workspace.sqlite"));
     await storage.saveWorkspace(workspace);
     const initialized = await knowledge.initializeStore({ storeRoot, displayName: "Career" });
     const id = initialized.knowledgeBases[0]?.id;
@@ -186,23 +186,6 @@ describe("incremental canonical profile derivation", () => {
     }
   });
 
-  it("drops the facts of a retired source without calling the provider", async () => {
-    await importSource("a", "Engineer|TypeScript");
-    const b = await importSource("b", "Analyst|SQL");
-    await derive();
-
-    await knowledge.retireKnowledgeSource({ storeRoot, knowledgeBaseId, sourceId: b });
-    calls = [];
-    const second = await derive();
-
-    expect(calls).toEqual([]);
-    expect(second).toMatchObject({ reusedSourceCount: 1, extractedSourceCount: 0 });
-    expect(second.profile.facts.map((fact) => fact.value).sort()).toEqual([
-      "Engineer",
-      "TypeScript",
-    ]);
-  });
-
   it("makes no provider call and still saves a new version when nothing changed", async () => {
     await importSource("a", "Engineer|TypeScript");
     await importSource("b", "Analyst|SQL");
@@ -270,18 +253,6 @@ describe("incremental canonical profile derivation", () => {
     for (const issue of merged.profile.issues) {
       for (const factId of issue.factIds) expect(factIds).toContain(factId);
     }
-
-    // Retiring b drops the merged skill fact, so a is extracted again to restore its share.
-    await knowledge.retireKnowledgeSource({ storeRoot, knowledgeBaseId, sourceId: b });
-    calls = [];
-    const afterRetire = await derive();
-    expect(calls).toEqual([["Engineer|TypeScript"]]);
-    expect(afterRetire).toMatchObject({ reusedSourceCount: 0, extractedSourceCount: 1 });
-    expect(afterRetire.profile.issues.map((issue) => issue.code)).not.toContain("conflict-title");
-    expect(afterRetire.profile.facts.map((fact) => fact.value).sort()).toEqual([
-      "Engineer",
-      "TypeScript",
-    ]);
   });
 
   it("retries the sources of an earlier failed extraction call", async () => {

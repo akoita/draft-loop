@@ -1,12 +1,10 @@
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { openSqliteStorage } from "@draft-loop/storage";
 import { afterEach, describe, expect, it } from "vitest";
 import { CliUserError } from "./cli-user-error.js";
+import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 import { type ApplicationService, createApplicationService } from "./index.js";
-import { createLocalApplicationDriver } from "./local.js";
 
 type Service = ApplicationService &
   Required<
@@ -17,12 +15,6 @@ type Service = ApplicationService &
   >;
 
 const silent = { write: () => undefined };
-const openRaw = createRequire(import.meta.url)("better-sqlite3") as new (
-  path: string,
-) => {
-  readonly exec: (sql: string) => void;
-  readonly close: () => void;
-};
 
 describe("workspace applications", () => {
   const directories: string[] = [];
@@ -47,7 +39,7 @@ describe("workspace applications", () => {
       "Built local-first TypeScript tools with deterministic testing.\n",
       "utf8",
     );
-    const service = createApplicationService(createLocalApplicationDriver()) as Service;
+    const service = createApplicationService(createTestApplicationDriver()) as Service;
     await service.initialize(
       { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
       silent,
@@ -56,7 +48,7 @@ describe("workspace applications", () => {
   }
 
   async function jobDescriptionOfRun(root: string, runId: string): Promise<string> {
-    const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+    const storage = openTestHistory(root);
     try {
       const run = await storage.getRun(runId);
       const context = await storage.getContextSnapshot(run?.contextSnapshotId ?? "");
@@ -66,36 +58,6 @@ describe("workspace applications", () => {
       await storage.close();
     }
   }
-
-  it("reads a legacy workspace as one default application holding its existing runs", async () => {
-    const { root, service } = await workspace();
-    const run = await service.start({ root, allowProviderData: false }, silent);
-
-    // Reproduce a database written before applications existed: no application tables or
-    // migration row, same runs.
-    const legacy = new openRaw(join(root, ".draft-loop", "history.sqlite"));
-    legacy.exec(`
-      DROP TABLE application_run_bindings;
-      DROP TABLE application_brief_bindings;
-      DROP TABLE applications;
-      DELETE FROM schema_migrations WHERE version = 30;
-    `);
-    legacy.close();
-
-    const applications = await service.listApplications({ root });
-    expect(applications).toHaveLength(1);
-    expect(applications[0]).toMatchObject({
-      id: "default",
-      isDefault: true,
-      name: "Synthetic Platform Engineer",
-      jobSource: { kind: "local-file", path: "job.md" },
-    });
-    expect(applications[0]?.runs.map((item) => item.id)).toEqual([run.runId]);
-    expect(applications[0]?.status).toBe("in-review");
-    expect(await service.getApplication({ root, applicationId: "default" })).toMatchObject({
-      id: "default",
-    });
-  });
 
   it("derives the default application on read without creating or changing anything", async () => {
     const { root, service } = await workspace();
@@ -387,7 +349,7 @@ describe("workspace applications", () => {
     root: string,
     runId: string,
   ): Promise<Record<"author" | "critic", Record<string, unknown>>> {
-    const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+    const storage = openTestHistory(root);
     try {
       const run = await storage.getRun(runId);
       const context = await storage.getContextSnapshot(run?.contextSnapshotId ?? "");

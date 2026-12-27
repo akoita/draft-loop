@@ -89,8 +89,8 @@ accepted outcomes are known faults, such as accomplishments listed under
   nothing about how frequent it is with a given model.
 - **Scale:** the case holds 19 accomplishments. A real career can hold hundreds
   of passages, which the model may handle differently.
-- **The hosted stack:** the bench uses the local driver and SQLite. Postgres,
-  the worker, the queue and Cloud Run have their own tests.
+- **The hosted stack:** the bench runs the server's storage on a Postgres inside
+  its own process. The worker, the queue and Cloud Run have their own tests.
 - **Semantic matching:** it matches by words, because the embedding model is
   not installed.
 

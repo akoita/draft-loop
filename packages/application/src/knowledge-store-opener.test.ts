@@ -1,20 +1,19 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  type CandidateKnowledgeStoreHandle,
-  openCandidateKnowledgeStore,
-} from "@draft-loop/storage/knowledge-store";
+import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
 import {
   type CandidateKnowledgeRunStore,
   candidateKnowledgeRunOperations,
   runOnlyCandidateKnowledgeStore,
 } from "@draft-loop/storage/run-knowledge-store";
 import { afterEach, describe, expect, it } from "vitest";
-
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import {
+  createTestApplicationDriver,
+  createTestKnowledge,
+  openTestKnowledgeStore,
+} from "./embedded-test-support.js";
 import { withKnowledgeStoreOpener } from "./knowledge-store-opener.js";
-import { createLocalApplicationDriver } from "./local.js";
 import { writeWorkspaceEvidenceMode } from "./workspace-evidence-mode.js";
 
 const silent = { write: () => undefined };
@@ -37,7 +36,7 @@ async function knowledgeOnlyWorkspace(): Promise<{ root: string; storeRoot: stri
     "# Experience\n\n## Engineer, Example Ledger (2020-2024)\n\nBuilt TypeScript tools with deterministic testing.\n",
   );
   const ids = ["opener-store", "opener-ckb", "opener-source", "opener-version"];
-  const service = createCandidateKnowledgeStoreService({
+  const service = createTestKnowledge({
     generateId: () => ids.shift() ?? "unexpected-id",
     now: () => "2026-10-21T10:00:00.000Z",
   });
@@ -59,7 +58,7 @@ describe("knowledge store opener", () => {
     "runs a %s fixture round on a store that offers only a run's operations",
     async (mode) => {
       const { root, storeRoot } = await knowledgeOnlyWorkspace();
-      const driver = createLocalApplicationDriver();
+      const driver = createTestApplicationDriver();
       await driver.initialize(
         { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
         silent,
@@ -73,7 +72,7 @@ describe("knowledge store opener", () => {
       const opener = async (reference: string) => {
         opened.push(reference);
         return runOnlyCandidateKnowledgeStore(
-          runOperationsOf(await openCandidateKnowledgeStore(reference)),
+          runOperationsOf(await openTestKnowledgeStore(reference)),
         );
       };
 

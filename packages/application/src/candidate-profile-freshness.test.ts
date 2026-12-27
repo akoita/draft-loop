@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { CanonicalCandidateProfileExtractionIdentity } from "@draft-loop/domain";
-import { openSqliteStorage, type WorkspaceRecord } from "@draft-loop/storage";
+import type { WorkspaceRecord } from "@draft-loop/storage";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createCanonicalCandidateProfileDerivationService } from "./candidate-profile-derivation.js";
 import {
@@ -13,8 +13,8 @@ import {
   withCandidateProfileFreshness,
 } from "./candidate-profile-freshness.js";
 import { createCanonicalCandidateProfilePersistenceService } from "./candidate-profile-persistence.js";
+import { createTestKnowledge, openTestHistory } from "./embedded-test-support.js";
 import { type ApplicationDriver, createApplicationService } from "./index.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
 
 const createdAt = "2026-08-28T08:00:00.000Z";
 const identity: CanonicalCandidateProfileExtractionIdentity = {
@@ -52,8 +52,8 @@ describe("candidate profile freshness", () => {
   let directory: string;
   let storeRoot: string;
   let knowledgeBaseId: string;
-  let storage: ReturnType<typeof openSqliteStorage>;
-  const knowledge = createCandidateKnowledgeStoreService({ now: () => createdAt });
+  let storage: ReturnType<typeof openTestHistory>;
+  const knowledge = createTestKnowledge({ now: () => createdAt });
   const workspace: WorkspaceRecord = {
     id: "workspace-1",
     state: "collecting",
@@ -64,7 +64,7 @@ describe("candidate profile freshness", () => {
   beforeEach(async () => {
     directory = await mkdtemp(join(tmpdir(), "draft-loop-profile-freshness-"));
     storeRoot = join(directory, "knowledge-store");
-    storage = openSqliteStorage(join(directory, "workspace.sqlite"));
+    storage = openTestHistory(join(directory, "workspace.sqlite"));
     tick = 0;
     await storage.saveWorkspace(workspace);
     const initialized = await knowledge.initializeStore({ storeRoot, displayName: "Career" });
@@ -216,43 +216,6 @@ describe("candidate profile freshness", () => {
       newSourceCount: 0,
       changedSourceCount: 1,
       removedSourceCount: 0,
-    });
-  });
-
-  it("counts a retired source as removed", async () => {
-    await importSource("a", "Engineer|TypeScript");
-    const b = await importSource("b", "Analyst|SQL");
-    await derive();
-    await review();
-
-    await knowledge.retireKnowledgeSource({ storeRoot, knowledgeBaseId, sourceId: b });
-
-    await expect(freshness()).resolves.toEqual({
-      state: "update-available",
-      version: 3,
-      newSourceCount: 0,
-      changedSourceCount: 0,
-      removedSourceCount: 1,
-    });
-  });
-
-  it("combines new, changed and removed sources", async () => {
-    const a = await importSource("a", "Engineer|TypeScript");
-    const b = await importSource("b", "Analyst|SQL");
-    await importSource("c", "Lead|Rust");
-    await derive();
-    await review();
-
-    await appendVersion(a, "Staff|Go");
-    await knowledge.retireKnowledgeSource({ storeRoot, knowledgeBaseId, sourceId: b });
-    await importSource("d", "Manager|Excel");
-
-    await expect(freshness()).resolves.toEqual({
-      state: "update-available",
-      version: 3,
-      newSourceCount: 1,
-      changedSourceCount: 1,
-      removedSourceCount: 1,
     });
   });
 

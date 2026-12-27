@@ -10,7 +10,7 @@ import {
   parseCanonicalCandidateProfile,
   serializeCanonicalCandidateProfile,
 } from "@draft-loop/schemas";
-import { openSqliteStorage, type WorkspaceRecord } from "@draft-loop/storage";
+import type { WorkspaceRecord } from "@draft-loop/storage";
 import { describe, expect, it } from "vitest";
 
 import { createCanonicalCandidateProfileDerivationService } from "./candidate-profile-derivation.js";
@@ -19,7 +19,7 @@ import type {
   CanonicalCandidateProfileExtractionRequest,
 } from "./candidate-profile-extraction.js";
 import { createCanonicalCandidateProfilePersistenceService } from "./candidate-profile-persistence.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { createTestKnowledge, openTestHistory } from "./embedded-test-support.js";
 
 const createdAt = "2026-08-30T08:00:00.000Z";
 const editedAt = "2026-08-30T08:05:00.000Z";
@@ -251,8 +251,8 @@ type Fixture = {
   readonly storeRoot: string;
   readonly sourcePath: string;
   readonly databasePath: string;
-  readonly storage: ReturnType<typeof openSqliteStorage>;
-  readonly knowledgeService: ReturnType<typeof createCandidateKnowledgeStoreService>;
+  readonly storage: ReturnType<typeof openTestHistory>;
+  readonly knowledgeService: ReturnType<typeof createTestKnowledge>;
   readonly workspace: WorkspaceRecord;
   readonly knowledgeBaseId: string;
 };
@@ -262,8 +262,8 @@ async function createFixture(prefix: string, text: string): Promise<Fixture> {
   const storeRoot = join(directory, "candidate-knowledge");
   const sourcePath = join(directory, "candidate-career.md");
   const databasePath = join(directory, "workspace.sqlite");
-  const storage = openSqliteStorage(databasePath);
-  const knowledgeService = createCandidateKnowledgeStoreService({ now: () => createdAt });
+  const storage = openTestHistory(databasePath);
+  const knowledgeService = createTestKnowledge({ now: () => createdAt });
   const workspace: WorkspaceRecord = {
     id: `workspace-${prefix}`,
     state: "collecting",
@@ -405,7 +405,7 @@ describe("canonical candidate profile representative-career acceptance", () => {
       expect(serializedProfile).toContain("portfolio.example.invalid");
 
       await fixture.storage.close();
-      const reopened = openSqliteStorage(fixture.databasePath);
+      const reopened = openTestHistory(fixture.databasePath);
       try {
         const restartedPersistence = createCanonicalCandidateProfilePersistenceService(reopened);
         const restarted = await restartedPersistence.getLatestCanonicalCandidateProfile(

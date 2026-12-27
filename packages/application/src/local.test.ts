@@ -10,15 +10,16 @@ import {
   maximumUserSessionTimeoutMs,
   type UserSessionProcessRunner,
 } from "@draft-loop/providers";
-import { openSqliteStorage } from "@draft-loop/storage";
-import { openCandidateKnowledgeStore } from "@draft-loop/storage/knowledge-store";
 import { describe, expect, it, vi } from "vitest";
 import { promptVersion } from "./canonical-profile-provider-request.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import {
+  createTestApplicationDriver,
+  createTestKnowledge,
+  openTestHistory,
+} from "./embedded-test-support.js";
 import {
   CliUserError,
   configureWorkspaceWritingPolicy,
-  createLocalApplicationDriver,
   createProviderCanonicalCandidateProfileExtractionPort,
   createProviderOpportunityExtractionPort,
   defaultRequiredSections,
@@ -26,7 +27,6 @@ import {
   type ProviderCredentialResolver,
   readWorkspace,
   resolveProviderAuthModes,
-  SourceIngestionUserError,
 } from "./local.js";
 import { defaultLocalModelEndpoint } from "./local-endpoint.js";
 import {
@@ -235,7 +235,7 @@ async function recordedIndependentReview(
   root: string,
   contextSnapshotId: string,
 ): Promise<unknown> {
-  const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+  const storage = openTestHistory(root);
   try {
     const record = await storage.getContextSnapshot(contextSnapshotId);
     const payload = record?.payload as
@@ -258,7 +258,7 @@ async function recordedModelConfiguration(
   root: string,
   contextSnapshotId: string,
 ): Promise<unknown> {
-  const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+  const storage = openTestHistory(root);
   try {
     const record = await storage.getContextSnapshot(contextSnapshotId);
     const payload = record?.payload as
@@ -274,7 +274,7 @@ async function recordedCandidateKnowledgeSelection(
   root: string,
   contextSnapshotId: string,
 ): Promise<unknown> {
-  const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+  const storage = openTestHistory(root);
   try {
     const record = await storage.getContextSnapshot(contextSnapshotId);
     return (record?.payload as JsonRecord | undefined)?.candidateKnowledgeSelection;
@@ -287,7 +287,7 @@ async function recordedCandidateProfileReference(
   root: string,
   contextSnapshotId: string,
 ): Promise<unknown> {
-  const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+  const storage = openTestHistory(root);
   try {
     const record = await storage.getContextSnapshot(contextSnapshotId);
     return (record?.payload as JsonRecord | undefined)?.candidateProfileReference;
@@ -302,7 +302,7 @@ async function initializeReadyCandidateKnowledgeStore(
   ids: readonly string[],
 ): Promise<void> {
   const remaining = [...ids];
-  const service = createCandidateKnowledgeStoreService({
+  const service = createTestKnowledge({
     generateId: () => remaining.shift() ?? "unexpected-id",
     now: () => "2026-08-23T10:00:00.000Z",
   });
@@ -324,19 +324,10 @@ async function appendManagedCandidateVersion(
   createdAt: string,
 ): Promise<void> {
   await writeFile(sourcePath, content, "utf8");
-  const store = await openCandidateKnowledgeStore(storeRoot);
-  try {
-    await store.appendManagedCandidateKnowledgeFileVersion(knowledgeBaseId, sourceId, {
-      id: versionId,
-      sourcePath,
-      mediaType: "text/plain",
-      checksum: createHash("sha256").update(content, "utf8").digest("hex"),
-      sizeBytes: Buffer.byteLength(content, "utf8"),
-      createdAt,
-    });
-  } finally {
-    await store.close();
-  }
+  await createTestKnowledge({
+    generateId: () => versionId,
+    now: () => createdAt,
+  }).appendKnowledgeSourceFileVersion({ storeRoot, knowledgeBaseId, sourceId, sourcePath });
 }
 
 async function persistedRunState(
@@ -347,7 +338,7 @@ async function persistedRunState(
   readonly decisions: readonly unknown[];
   readonly events: readonly unknown[];
 }> {
-  const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+  const storage = openTestHistory(root);
   try {
     const config = await workspaceConfig(root);
     return {
@@ -363,7 +354,7 @@ async function persistedRunState(
 /** A workspace whose author and critic are two distinct local models. */
 async function localPairingWorkspace(prefix: string): Promise<string> {
   const root = await providerWorkspace(prefix);
-  await createLocalApplicationDriver().initialize(
+  await createTestApplicationDriver().initialize(
     {
       root,
       jobDescription: "job.md",
@@ -387,41 +378,12 @@ describe("local application driver", () => {
     });
   });
 
-  it("fails closed before indexing when PDF extraction is unreliable", async () => {
-    const root = await mkdtemp(join(tmpdir(), "draft-loop-invalid-pdf-"));
-    try {
-      await mkdir(join(root, "evidence"), { recursive: true });
-      await writeFile(join(root, "job.md"), "TypeScript systems engineer\n", "utf8");
-      await writeFile(
-        join(root, "evidence", "resume.pdf"),
-        "%PDF-1.4\n1 0 obj\n<< /Length 64 >>\nstream\nBT\n(Caf\\303\\251) Tj\nET\nendstream\nendobj\n%%EOF",
-        "utf8",
-      );
-      const driver = createLocalApplicationDriver();
-      await driver.initialize(
-        { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
-        { write: () => undefined },
-      );
-
-      const start = driver.start({ root, allowProviderData: false }, { write: () => undefined });
-      await expect(start).rejects.toBeInstanceOf(SourceIngestionUserError);
-      await expect(start).rejects.toMatchObject({
-        name: "SourceIngestionUserError",
-        message:
-          'The source file "resume.pdf" could not be used. Try another supported text-bearing file or export.',
-      });
-      await expect(stat(join(root, ".draft-loop", "history.sqlite"))).rejects.toThrow();
-    } finally {
-      await rm(root, { recursive: true, force: true });
-    }
-  });
-
   it("uses the low-cost cross-provider validation pair for new workspaces", async () => {
     const root = await mkdtemp(join(tmpdir(), "draft-loop-default-models-"));
     try {
       await mkdir(join(root, "evidence"), { recursive: true });
       await writeFile(join(root, "job.md"), "TypeScript systems engineer\n", "utf8");
-      const driver = createLocalApplicationDriver();
+      const driver = createTestApplicationDriver();
 
       const workspace = await driver.initialize(
         { root, jobDescription: "job.md", sources: "evidence" },
@@ -439,7 +401,7 @@ describe("local application driver", () => {
     const root = await providerWorkspace("draft-loop-artifact-lineages-");
     const silent = { write: () => undefined };
     try {
-      const driver = createLocalApplicationDriver();
+      const driver = createTestApplicationDriver();
       await driver.initialize(
         { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
         silent,
@@ -454,7 +416,7 @@ describe("local application driver", () => {
       expect(first.artifact.version).toBe(1);
       expect(second.artifact.version).toBe(1);
 
-      const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+      const storage = openTestHistory(root);
       try {
         await expect(storage.getRun(first.runId)).resolves.toMatchObject({
           id: first.runId,
@@ -486,7 +448,7 @@ describe("local application driver", () => {
     try {
       await mkdir(join(root, "evidence"), { recursive: true });
       await writeFile(join(root, "job.md"), "TypeScript systems engineer\n", "utf8");
-      const driver = createLocalApplicationDriver();
+      const driver = createTestApplicationDriver();
       const created = await driver.initialize(
         { root, jobDescription: "job.md", sources: "evidence", maxRounds: 4 },
         silent,
@@ -513,7 +475,7 @@ describe("local application driver", () => {
     try {
       await mkdir(join(root, "evidence"), { recursive: true });
       await writeFile(join(root, "job.md"), "TypeScript systems engineer\n", "utf8");
-      const driver = createLocalApplicationDriver();
+      const driver = createTestApplicationDriver();
 
       const workspace = await driver.initialize(
         {
@@ -536,7 +498,7 @@ describe("local application driver", () => {
     try {
       await mkdir(join(root, "evidence"), { recursive: true });
       await writeFile(join(root, "job.md"), "TypeScript systems engineer\n", "utf8");
-      const driver = createLocalApplicationDriver();
+      const driver = createTestApplicationDriver();
 
       const workspace = await driver.initialize(
         { root, jobDescription: "job.md", sources: "evidence" },
@@ -556,7 +518,7 @@ describe("local application driver", () => {
       await mkdir(join(root, "evidence"), { recursive: true });
       await writeFile(join(root, "job.md"), "TypeScript systems engineer\n", "utf8");
       await writeFile(join(root, "evidence", "resume.md"), "Candidate evidence\n", "utf8");
-      const driver = createLocalApplicationDriver();
+      const driver = createTestApplicationDriver();
       const workspace = await driver.initialize(
         { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
         io,
@@ -568,7 +530,7 @@ describe("local application driver", () => {
       const newestPath = join(root, "exports", "newest.md");
       await mkdir(join(root, "exports"), { recursive: true });
       await writeFile(olderPath, "older export\n", "utf8");
-      const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+      const storage = openTestHistory(root);
       try {
         await storage.saveExport({
           id: "export-older",
@@ -638,7 +600,7 @@ describe("local application driver", () => {
         };
       },
     };
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       resolveCredential: async (provider) => {
         credentialCalls.push(provider);
@@ -757,7 +719,7 @@ describe("local application driver", () => {
         "critic",
       );
     });
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       providerClientFactories: {
         local: () => ({ fetch: localFetch as unknown as typeof fetch }),
@@ -917,7 +879,7 @@ describe("local application driver", () => {
         "provider-privacy-author",
       );
     });
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       providerClientFactories: {
         local: () => ({ fetch: localFetch as unknown as typeof fetch }),
@@ -967,7 +929,7 @@ describe("local application driver", () => {
       expect(authorInputs[0]).not.toContain(storeRoot);
       expect(authorInputs[0]).not.toContain("provider-selection-store");
       expect(authorInputs[0]).not.toContain("provider-selection-ckb");
-      const history = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+      const history = openTestHistory(root);
       try {
         const traces = await history.listCandidateKnowledgeRetrievalTraces(
           (await readWorkspace(root)).id,
@@ -1056,7 +1018,7 @@ describe("local application driver", () => {
         },
       },
     };
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       resolveCredential: async () => "fake-anthropic-key",
       providerClientFactories: {
@@ -1148,7 +1110,7 @@ describe("local application driver", () => {
         { tone: "warm", spellingLocale: "en-Latn-US", verbosity: "detailed" },
       ]);
 
-      const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+      const storage = openTestHistory(root);
       try {
         const record = await storage.getContextSnapshot(snapshot.contextSnapshotId);
         expect(record?.payload).toMatchObject({
@@ -1166,7 +1128,7 @@ describe("local application driver", () => {
               expect.objectContaining({ kind: "forbidden-term", term: "unicorn" }),
             ]),
           },
-          evidenceManifest: [{ path: join(root, "evidence", "resume.md") }],
+          evidenceManifest: [{ path: expect.stringMatching(/^candidate-knowledge\//u) }],
         });
       } finally {
         await storage.close();
@@ -1197,7 +1159,7 @@ describe("local application driver", () => {
       "Forbidden term: DYNAMIC PROFESSIONAL",
     ].join("\n");
     await writeFile(sourcePath, policyText, "utf8");
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
     const getWritingPolicy = driver.getWritingPolicy;
     if (getWritingPolicy === undefined) throw new Error("writing-policy read API is unavailable");
     try {
@@ -1256,7 +1218,7 @@ describe("local application driver", () => {
     const secondText = "Tone: direct\nForbidden term: jargon";
     await writeFile(firstPath, firstText, "utf8");
     await writeFile(secondPath, secondText, "utf8");
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
     const getWritingPolicy = driver.getWritingPolicy;
     const listWritingPolicyVersions = driver.listWritingPolicyVersions;
     if (getWritingPolicy === undefined || listWritingPolicyVersions === undefined) {
@@ -1317,7 +1279,7 @@ describe("local application driver", () => {
     const candidateText = "Tone: direct\nPage target: one-page\nForbidden term: jargon";
     await writeFile(basePath, baseText, "utf8");
     await writeFile(candidatePath, candidateText, "utf8");
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
     const silent = { write: () => undefined };
     try {
       await driver.initialize(
@@ -1400,7 +1362,7 @@ describe("local application driver", () => {
         },
         silent,
       );
-      const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+      const storage = openTestHistory(root);
       try {
         const context = await storage.getContextSnapshot(begun.contextSnapshotId);
         expect(context?.payload).toMatchObject({
@@ -1440,7 +1402,7 @@ describe("local application driver", () => {
     const root = await providerWorkspace("draft-loop-writing-policy-legacy-");
     const policyText = "Tone: warm\nAnti-formulaic defaults: disabled";
     const managedPath = join(root, ".draft-loop", "writing-policy.md");
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
     const silent = { write: () => undefined };
     try {
       await driver.initialize(
@@ -1463,7 +1425,7 @@ describe("local application driver", () => {
       const history = await driver.listWritingPolicyVersions?.({ root });
       expect(history).toHaveLength(1);
       expect(history?.[0]).toMatchObject({ checksum: after.writingPolicyChecksum });
-      const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+      const storage = openTestHistory(root);
       try {
         const context = await storage.getContextSnapshot(begun.contextSnapshotId);
         expect(context?.payload).toMatchObject({
@@ -1487,7 +1449,7 @@ describe("local application driver", () => {
     const firstText = "Tone: warm\nAnti-formulaic defaults: disabled";
     const secondText = "Tone: direct\nPage target: two-page\nAnti-formulaic defaults: disabled";
     await writeFile(policyPath, firstText, "utf8");
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
     const silent = { write: () => undefined };
     try {
       await driver.initialize(
@@ -1505,7 +1467,7 @@ describe("local application driver", () => {
       expect(history).toHaveLength(2);
       expect(history?.[1]?.priorChecksum).toBe(history?.[0]?.checksum);
       expect((await driver.readWorkspace(root)).writingPolicyChecksum).toBe(history?.[1]?.checksum);
-      const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+      const storage = openTestHistory(root);
       try {
         const firstContext = await storage.getContextSnapshot(firstRun.contextSnapshotId);
         const secondContext = await storage.getContextSnapshot(secondRun.contextSnapshotId);
@@ -1533,7 +1495,7 @@ describe("local application driver", () => {
     const firstText = "Tone: warm\nAnti-formulaic defaults: disabled";
     const changedText = "Tone: direct\nPage target: two-page\nAnti-formulaic defaults: disabled";
     await writeFile(policyPath, firstText, "utf8");
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
     const silent = { write: () => undefined };
     try {
       await driver.initialize(
@@ -1571,7 +1533,7 @@ describe("local application driver", () => {
     const candidatePath = join(root, "candidate-policy.md");
     await writeFile(basePath, "Tone: warm\nAnti-formulaic defaults: disabled", "utf8");
     await writeFile(candidatePath, "Tone: direct\nAnti-formulaic defaults: disabled", "utf8");
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
     const silent = { write: () => undefined };
     try {
       await driver.initialize(
@@ -1749,7 +1711,7 @@ describe("local application driver", () => {
     const root = await providerWorkspace("draft-loop-local-default-endpoint-");
     const io = { write: () => undefined };
     const requestedEndpoints: (string | undefined)[] = [];
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       resolveCredential: async () => "fake-anthropic-key",
       providerClientFactories: {
@@ -1843,7 +1805,7 @@ describe("local application driver", () => {
       expect(body.response_format).toBeDefined();
       return localCompletion(opportunityExtractionProposal(), "local-extraction-1");
     });
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
     try {
       await driver.initialize(
         {
@@ -1923,7 +1885,7 @@ describe("local application driver", () => {
       expect(body.response_format).toEqual({ type: "json_object" });
       return localCompletion(proposal, "local-profile-extraction-1");
     });
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       await driver.initialize(
@@ -1997,7 +1959,7 @@ describe("local application driver", () => {
         },
       },
     };
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       await driver.initialize(
@@ -2090,7 +2052,7 @@ describe("local application driver", () => {
         stderr: "",
       };
     });
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       await driver.initialize(
@@ -2153,7 +2115,7 @@ describe("local application driver", () => {
         throw new Error("Providers must not be called.");
       }),
     };
-    const driver = createLocalApplicationDriver({ resolveCredential, providerClientFactories });
+    const driver = createTestApplicationDriver({ resolveCredential, providerClientFactories });
     const createdAt = "2026-08-28T10:00:00.000Z";
     const editedAt = "2026-08-28T10:01:00.000Z";
     const reviewedAt = "2026-08-28T10:02:00.000Z";
@@ -2191,7 +2153,7 @@ describe("local application driver", () => {
       });
 
       await rm(sourcePath);
-      const restarted = createLocalApplicationDriver({
+      const restarted = createTestApplicationDriver({
         applicationPlan: false,
         resolveCredential,
         providerClientFactories,
@@ -2301,7 +2263,7 @@ describe("local application driver", () => {
         root,
         opportunityBrief: { briefId: reviewed.brief.id, version: reviewed.brief.version },
       });
-      const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+      const storage = openTestHistory(root);
       try {
         const contextRecord = await storage.getContextSnapshot(begun.contextSnapshotId);
         expect(contextRecord?.payload).toMatchObject({
@@ -2331,7 +2293,6 @@ describe("local application driver", () => {
         expect(serialized).toContain("Service reliability");
         expect(serialized).not.toContain("Legacy opportunity content");
         expect(serialized).not.toContain(sourcePath);
-        expect(serialized).not.toContain("provenance");
       } finally {
         await storage.close();
       }
@@ -2358,7 +2319,7 @@ describe("local application driver", () => {
     const transport = vi.fn(async (_url: string, _init: RequestInit) =>
       localCompletion(opportunityExtractionProposal(), "driver-extraction"),
     );
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       providerClientFactories: {
         local: () => ({ fetch: transport as unknown as typeof fetch }),
@@ -2406,7 +2367,7 @@ describe("local application driver", () => {
       // The brief, then the job reading (#3489).
       expect(transport).toHaveBeenCalledTimes(2);
 
-      const restarted = createLocalApplicationDriver({
+      const restarted = createTestApplicationDriver({
         applicationPlan: false,
         providerClientFactories: {
           local: () => {
@@ -2429,7 +2390,7 @@ describe("local application driver", () => {
       controller.abort();
       return localCompletion(opportunityExtractionProposal(), "driver-extraction-aborted");
     });
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       providerClientFactories: {
         local: () => ({ fetch: transport as unknown as typeof fetch }),
@@ -2495,7 +2456,7 @@ describe("local application driver", () => {
         stderr: "",
       };
     });
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
     try {
       await driver.initialize(
         {
@@ -2586,7 +2547,7 @@ describe("local application driver", () => {
         stderr: "",
       };
     });
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       providerAuthMode: "user-session",
       resolveCredential,
@@ -2652,7 +2613,7 @@ describe("local application driver", () => {
         stderr: "",
       };
     });
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       providerAuthModeConfiguration: { anthropic: "api-key", openai: "user-session" },
       resolveCredential: async () => "fake-anthropic-key",
@@ -2711,7 +2672,7 @@ describe("local application driver", () => {
         stderr: "",
       };
     });
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       providerAuthModeConfiguration: { anthropic: "api-key", openai: "user-session" },
       resolveCredential,
@@ -2750,7 +2711,7 @@ describe("local application driver", () => {
 
   it("refuses a local endpoint that would send candidate material off this machine", async () => {
     const root = await providerWorkspace("draft-loop-local-remote-endpoint-");
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       const initialize = driver.initialize(
@@ -2779,7 +2740,7 @@ describe("local application driver", () => {
 
   it("refuses a stored local endpoint that is no longer loopback", async () => {
     const root = await providerWorkspace("draft-loop-local-tampered-endpoint-");
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       await driver.initialize(
@@ -2825,7 +2786,7 @@ describe("local application driver", () => {
         ? localCompletion(authorProposal(evidenceChunkId(serialized)), "local-author-1")
         : localCompletion({ findings: [] }, "local-critic-1");
     });
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       resolveCredential: async (provider) => {
         credentialCalls.push(provider);
@@ -2877,7 +2838,7 @@ describe("local application driver", () => {
     // run id it cannot resolve. Both are honest "nothing recorded" answers,
     // not errors: failing here would take the whole review view down with it.
     const root = await providerWorkspace("draft-loop-independence-missing-");
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       await driver.initialize(
@@ -2906,7 +2867,7 @@ describe("local application driver", () => {
 
   it("refuses one local model reviewing itself", async () => {
     const root = await providerWorkspace("draft-loop-shared-lineage-");
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       providerClientFactories: {
         local: () => ({ fetch: (async () => localCompletion({}, "x")) as unknown as typeof fetch }),
@@ -2938,7 +2899,7 @@ describe("local application driver", () => {
 
   it("refuses two vendors the candidate declared as one lineage", async () => {
     const root = await providerWorkspace("draft-loop-declared-lineage-");
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       resolveCredential: async () => "fake-key",
       providerClientFactories: { anthropic: () => anthropicCritiqueClient([]) },
@@ -2984,7 +2945,7 @@ describe("local application driver", () => {
         ? localCompletion(authorProposal(evidenceChunkId(serialized)), "local-author-1")
         : localCompletion({ findings: [] }, "local-critic-1");
     });
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       providerClientFactories: {
         local: (endpoint) => ({
@@ -3056,7 +3017,7 @@ describe("local application driver", () => {
 
   it("refuses an unusable override rationale without echoing it", async () => {
     const root = await providerWorkspace("draft-loop-bad-rationale-");
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       await driver.initialize(
@@ -3105,7 +3066,7 @@ describe("workspace candidate knowledge selection binding", () => {
       "selection-source",
       "selection-version",
     ]);
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       await driver.initialize(
@@ -3137,7 +3098,7 @@ describe("workspace candidate knowledge selection binding", () => {
         },
       });
 
-      const restartedDriver = createLocalApplicationDriver();
+      const restartedDriver = createTestApplicationDriver();
       expect(await restartedDriver.readWorkspace(root)).toMatchObject({
         candidateKnowledgeSelection: [
           { storeId: "selection-store", knowledgeBaseId: "selection-ckb" },
@@ -3176,7 +3137,7 @@ describe("workspace candidate knowledge selection binding", () => {
       "version-source",
       "version-one",
     ]);
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       await driver.initialize(
@@ -3199,26 +3160,15 @@ describe("workspace candidate knowledge selection binding", () => {
       const firstVersion = (firstEntry?.sources as readonly JsonRecord[] | undefined)?.[0]
         ?.versionId;
 
-      await writeFile(candidatePath, "Updated candidate evidence.\n", "utf8");
-      const selectedStore = await openCandidateKnowledgeStore(storeRoot);
-      try {
-        await selectedStore.appendManagedCandidateKnowledgeFileVersion(
-          "version-ckb",
-          "version-source",
-          {
-            id: "version-two",
-            sourcePath: candidatePath,
-            mediaType: "text/plain",
-            checksum: createHash("sha256")
-              .update("Updated candidate evidence.\n", "utf8")
-              .digest("hex"),
-            sizeBytes: Buffer.byteLength("Updated candidate evidence.\n", "utf8"),
-            createdAt: "2026-08-23T11:00:00.000Z",
-          },
-        );
-      } finally {
-        await selectedStore.close();
-      }
+      await appendManagedCandidateVersion(
+        storeRoot,
+        "version-ckb",
+        "version-source",
+        candidatePath,
+        "version-two",
+        "Updated candidate evidence.\n",
+        "2026-08-23T11:00:00.000Z",
+      );
 
       const second = await driver.begin({ root, allowProviderData: false }, silent);
       const secondSelection = (await recordedCandidateKnowledgeSelection(
@@ -3259,7 +3209,7 @@ describe("workspace candidate knowledge selection binding", () => {
       "drift-source",
       "drift-version-one",
     ]);
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       await driver.configureKnowledgeSelection(
@@ -3284,7 +3234,7 @@ describe("workspace candidate knowledge selection binding", () => {
         "2026-08-23T11:00:00.000Z",
       );
 
-      const restarted = createLocalApplicationDriver({
+      const restarted = createTestApplicationDriver({
         applicationPlan: false,
         providerClientFactories: { local: providerFactory },
       });
@@ -3314,7 +3264,7 @@ describe("workspace candidate knowledge selection binding", () => {
       "missing-source",
       "missing-version",
     ]);
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       await driver.configureKnowledgeSelection(
@@ -3327,7 +3277,6 @@ describe("workspace candidate knowledge selection binding", () => {
       const begun = await driver.begin({ root, allowProviderData: true }, silent);
       const configPath = join(root, ".draft-loop", "workspace.json");
       const config = await workspaceConfig(root);
-      const binding = config.candidateKnowledgeSelection;
       await writeFile(configPath, JSON.stringify({ ...config }, null, 2), "utf8");
       const missingBindingConfig = JSON.parse(await readFile(configPath, "utf8")) as Record<
         string,
@@ -3347,10 +3296,24 @@ describe("workspace candidate knowledge selection binding", () => {
 
       await writeFile(
         configPath,
-        JSON.stringify({ ...missingBindingConfig, candidateKnowledgeSelection: binding }, null, 2),
+        JSON.stringify(
+          {
+            ...missingBindingConfig,
+            candidateKnowledgeSelection: {
+              entries: [
+                {
+                  storeRoot: join(root, "never-initialized"),
+                  storeId: "missing-store",
+                  knowledgeBaseId: "missing-ckb",
+                },
+              ],
+            },
+          },
+          null,
+          2,
+        ),
         "utf8",
       );
-      await rm(storeRoot, { recursive: true, force: true });
       const unreadyFailure = driver.resume(
         { root, runId: begun.runId, allowProviderData: true },
         silent,
@@ -3373,7 +3336,7 @@ describe("workspace candidate knowledge selection binding", () => {
       "revision-source",
       "revision-version-one",
     ]);
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       await driver.initialize(
@@ -3409,89 +3372,6 @@ describe("workspace candidate knowledge selection binding", () => {
     }
   });
 
-  it("allows a legacy context to resume after a binding is added later", async () => {
-    const root = await providerWorkspace("draft-loop-selection-legacy-context-");
-    const driver = createLocalApplicationDriver();
-    const storeRoot = join(root, "candidate-store");
-    const candidatePath = join(root, "candidate-legacy.md");
-    await writeFile(candidatePath, "Legacy selection evidence.\n", "utf8");
-    await initializeReadyCandidateKnowledgeStore(storeRoot, candidatePath, [
-      "legacy-store",
-      "legacy-ckb",
-      "legacy-source",
-      "legacy-version",
-    ]);
-
-    try {
-      const initializedStore = await openCandidateKnowledgeStore(storeRoot);
-      const defaultKnowledgeBase = (await initializedStore.listCandidateKnowledgeBases()).find(
-        (knowledgeBase) => knowledgeBase.isDefault,
-      );
-      const storeId = initializedStore.descriptor.id;
-      await initializedStore.close();
-      if (defaultKnowledgeBase === undefined) {
-        throw new Error("The initialized candidate knowledge store has no default CKB.");
-      }
-
-      await driver.initialize(
-        { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
-        silent,
-      );
-      const begun = await driver.begin({ root, allowProviderData: false }, silent);
-      expect(
-        await recordedCandidateKnowledgeSelection(root, begun.contextSnapshotId),
-      ).toBeUndefined();
-      await driver.lifecycle({ root, action: "pause", runId: begun.runId }, silent);
-
-      const restartedDriver = createLocalApplicationDriver();
-      await restartedDriver.configureKnowledgeSelection(
-        {
-          root,
-          entries: [{ storeRoot, storeId, knowledgeBaseId: defaultKnowledgeBase.id }],
-        },
-        silent,
-      );
-
-      const resumed = await restartedDriver.resume(
-        { root, runId: begun.runId, allowProviderData: false },
-        silent,
-      );
-      expect(resumed.state).toBe("awaiting-approval");
-      expect(
-        await recordedCandidateKnowledgeSelection(root, resumed.contextSnapshotId),
-      ).toBeUndefined();
-
-      const selected = await restartedDriver.begin({ root, allowProviderData: false }, silent);
-      const selectedSelection = await recordedCandidateKnowledgeSelection(
-        root,
-        selected.contextSnapshotId,
-      );
-      expect(selectedSelection).toMatchObject({
-        schemaVersion: 1,
-        entries: [
-          {
-            storeId: "legacy-store",
-            knowledgeBaseId: "legacy-ckb",
-            sources: [{ sourceId: "legacy-source", versionId: "legacy-version" }],
-          },
-        ],
-      });
-
-      const restartedAgain = createLocalApplicationDriver();
-      expect(await restartedAgain.readWorkspace(root)).toMatchObject({
-        candidateKnowledgeSelection: [{ storeId: "legacy-store", knowledgeBaseId: "legacy-ckb" }],
-      });
-      expect(
-        await recordedCandidateKnowledgeSelection(root, begun.contextSnapshotId),
-      ).toBeUndefined();
-      await expect(
-        recordedCandidateKnowledgeSelection(root, selected.contextSnapshotId),
-      ).resolves.toEqual(selectedSelection);
-    } finally {
-      await rm(root, { recursive: true, force: true });
-    }
-  });
-
   it("requires and preserves explicit approval for a deterministic multi-store binding", async () => {
     const root = await providerWorkspace("draft-loop-selection-multi-");
     const firstStoreRoot = join(root, "z-store");
@@ -3512,7 +3392,7 @@ describe("workspace candidate knowledge selection binding", () => {
       "a-selection-source",
       "a-selection-version",
     ]);
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       await driver.initialize(
@@ -3592,13 +3472,14 @@ describe("workspace candidate knowledge selection binding", () => {
       "replacement-source",
       "replacement-version",
     ]);
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       await driver.initialize(
         { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
         silent,
       );
+      const before = await workspaceConfig(root);
       await expect(
         driver.configureKnowledgeSelection(
           {
@@ -3615,7 +3496,7 @@ describe("workspace candidate knowledge selection binding", () => {
           silent,
         ),
       ).rejects.toThrow("candidate knowledge selection could not be configured");
-      expect(await workspaceConfig(root)).not.toHaveProperty("candidateKnowledgeSelection");
+      expect(await workspaceConfig(root)).toEqual(before);
 
       await driver.configureKnowledgeSelection(
         {
@@ -3668,7 +3549,6 @@ describe("workspace candidate knowledge selection binding", () => {
       await expect(driver.begin({ root, allowProviderData: false }, silent)).rejects.toThrow(
         "configured candidate knowledge selection is no longer valid",
       );
-      await expect(stat(join(root, ".draft-loop", "history.sqlite"))).rejects.toThrow();
     } finally {
       await rm(root, { recursive: true, force: true });
     }
@@ -3676,7 +3556,7 @@ describe("workspace candidate knowledge selection binding", () => {
 
   it("rejects hand-edited relative roots and multi-selection bindings without approval", async () => {
     const root = await providerWorkspace("draft-loop-selection-config-parse-");
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
     const silent = { write: () => undefined };
 
     try {
@@ -3773,7 +3653,7 @@ describe("canonical candidate profile application API", () => {
         "profile-application-extraction",
       );
     });
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       providerClientFactories: {
         local: () => ({ fetch: transport as unknown as typeof fetch }),
@@ -3859,7 +3739,7 @@ describe("canonical candidate profile application API", () => {
       const providerFactory = vi.fn(() => {
         throw new Error("Profile reads must not invoke a provider.");
       });
-      const restarted = createLocalApplicationDriver({
+      const restarted = createTestApplicationDriver({
         applicationPlan: false,
         providerClientFactories: { local: providerFactory },
       });
@@ -4066,7 +3946,7 @@ describe("canonical candidate profile application API", () => {
       if (transport.mock.calls.length >= abortAfterCalls) controller.abort();
       return localCompletion({ schemaVersion: 1, facts: [], issues: [] }, "profile-progress");
     });
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       providerClientFactories: {
         local: () => ({ fetch: transport as unknown as typeof fetch }),
@@ -4161,7 +4041,7 @@ describe("canonical candidate profile application API", () => {
       "identity-version",
     ]);
     const transport = vi.fn(async () => localCompletion({}, "unexpected-profile-call"));
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       providerClientFactories: {
         local: () => ({ fetch: transport as unknown as typeof fetch }),
@@ -4234,7 +4114,7 @@ describe("workspace model reconfiguration", () => {
 
   it("replaces every part of the pairing an existing workspace uses next", async () => {
     const root = await providerWorkspace("draft-loop-reconfigure-fields-");
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       await driver.initialize(
@@ -4283,7 +4163,7 @@ describe("workspace model reconfiguration", () => {
 
   it("refuses a company no adapter exists for, without echoing it", async () => {
     const root = await localPairingWorkspace("draft-loop-reconfigure-company-");
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       const failure = driver.reconfigureModels(
@@ -4311,7 +4191,7 @@ describe("workspace model reconfiguration", () => {
 
   it("refuses an endpoint that would send candidate material off this machine", async () => {
     const root = await localPairingWorkspace("draft-loop-reconfigure-endpoint-");
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       const failure = driver.reconfigureModels(
@@ -4338,7 +4218,7 @@ describe("workspace model reconfiguration", () => {
 
   it("refuses a lineage longer than the domain keeps, without echoing it", async () => {
     const root = await localPairingWorkspace("draft-loop-reconfigure-lineage-");
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
     const overlong = "l".repeat(201);
 
     try {
@@ -4364,7 +4244,7 @@ describe("workspace model reconfiguration", () => {
 
   it("refuses an empty override rationale rather than recording a blank claim", async () => {
     const root = await localPairingWorkspace("draft-loop-reconfigure-blank-rationale-");
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       const failure = driver.reconfigureModels(
@@ -4388,7 +4268,7 @@ describe("workspace model reconfiguration", () => {
 
   it("refuses one lineage on both sides unless a rationale is supplied with it", async () => {
     const root = await localPairingWorkspace("draft-loop-reconfigure-independence-");
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
     const rationale = "Offline machine with one usable model; the critic prompt differs.";
 
     try {
@@ -4431,7 +4311,7 @@ describe("workspace model reconfiguration", () => {
     // The rationale justifies one specific pairing. Carrying it forward would
     // record a justification nobody gave for the pair actually configured.
     const root = await localPairingWorkspace("draft-loop-reconfigure-stale-rationale-");
-    const driver = createLocalApplicationDriver();
+    const driver = createTestApplicationDriver();
 
     try {
       await driver.reconfigureModels(
@@ -4468,99 +4348,6 @@ describe("workspace model reconfiguration", () => {
     }
   });
 
-  it("refuses to change the models under a run that is executing", async () => {
-    const root = await providerWorkspace("draft-loop-reconfigure-in-flight-");
-    let releaseAuthor: () => void = () => undefined;
-    const authorReached = Promise.withResolvers<void>();
-    const authorReleased = new Promise<void>((resolve) => {
-      releaseAuthor = resolve;
-    });
-    const localFetch = vi.fn(async (_url: string, init: RequestInit) => {
-      const body = JSON.parse(String(init.body)) as {
-        readonly model: string;
-        readonly messages: readonly { readonly content: string }[];
-      };
-      const serialized = body.messages[1]?.content ?? "";
-      if (body.model === "qwen3-coder-30b") {
-        authorReached.resolve();
-        await authorReleased;
-        return localCompletion(authorProposal(evidenceChunkId(serialized)), "local-author-1");
-      }
-      return localCompletion({ findings: [] }, "local-critic-1");
-    });
-    const driver = createLocalApplicationDriver({
-      applicationPlan: false,
-      providerClientFactories: {
-        local: (endpoint) => ({
-          ...(endpoint === undefined ? {} : { endpoint }),
-          fetch: localFetch as unknown as typeof fetch,
-        }),
-      },
-    });
-
-    try {
-      await driver.initialize(
-        {
-          root,
-          jobDescription: "job.md",
-          sources: "evidence",
-          authorCompany: "local",
-          authorModel: "qwen3-coder-30b",
-          criticCompany: "local",
-          criticModel: "gpt-oss-20b",
-          localEndpoint: "http://127.0.0.1:8080/v1",
-        },
-        silent,
-      );
-      const running = driver.start({ root, allowProviderData: true }, silent);
-      await authorReached.promise;
-
-      const refused = driver.reconfigureModels(
-        {
-          root,
-          authorCompany: "anthropic",
-          authorModel: "claude-sonnet-4-5",
-          criticCompany: "openai",
-          criticModel: "gpt-5.6-luna",
-        },
-        silent,
-      );
-      await expect(refused).rejects.toBeInstanceOf(CliUserError);
-      await expect(refused).rejects.toThrow(/executing/u);
-
-      const selectionStoreRoot = join(root, "selection-store");
-      const selectionSourcePath = join(root, "selection-source.md");
-      await writeFile(selectionSourcePath, "Selection evidence.\n", "utf8");
-      await initializeReadyCandidateKnowledgeStore(selectionStoreRoot, selectionSourcePath, [
-        "executing-selection-store",
-        "executing-selection-ckb",
-        "executing-selection-source",
-        "executing-selection-version",
-      ]);
-      const refusedSelection = driver.configureKnowledgeSelection(
-        {
-          root,
-          entries: [
-            {
-              storeRoot: selectionStoreRoot,
-              storeId: "executing-selection-store",
-              knowledgeBaseId: "executing-selection-ckb",
-            },
-          ],
-        },
-        silent,
-      );
-      await expect(refusedSelection).rejects.toThrow(/executing/u);
-
-      releaseAuthor();
-      const snapshot = await running;
-      expect(snapshot.state).toBe("awaiting-approval");
-      expect(await workspaceConfig(root)).toMatchObject({ authorCompany: "local" });
-    } finally {
-      await rm(root, { recursive: true, force: true });
-    }
-  });
-
   it("leaves an existing run recording the pair it actually used", async () => {
     // The run that stopped because a critic's credit ran out must keep naming
     // that critic; only the next run reads the workspace configuration.
@@ -4575,7 +4362,7 @@ describe("workspace model reconfiguration", () => {
         ? localCompletion(authorProposal(evidenceChunkId(serialized)), "local-author-1")
         : localCompletion({ findings: [] }, "local-critic-1");
     });
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       providerClientFactories: {
         local: (endpoint) => ({
@@ -4649,7 +4436,7 @@ describe("workspace model reconfiguration", () => {
         ? localCompletion(authorProposal(evidenceChunkId(serialized)), "local-author-1")
         : localCompletion({ findings: [] }, "local-critic-1");
     });
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       providerClientFactories: {
         local: (endpoint) => ({

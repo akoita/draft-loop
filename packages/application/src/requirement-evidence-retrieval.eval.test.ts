@@ -15,9 +15,8 @@ import {
   requirementEvidenceCorpus,
   runRequirementEvidenceComparison,
 } from "@draft-loop/evaluations";
-import { openSqliteStorage } from "@draft-loop/storage";
+import { openEmbeddedKeywordSearch } from "@draft-loop/storage-postgres/embedded-keyword-search";
 import { describe, expect, it } from "vitest";
-
 import { pickRequirementEvidence } from "./requirement-picked-evidence.js";
 
 /**
@@ -38,7 +37,6 @@ const tier = (
 ) as GraniteEmbeddingTier;
 const reportPath = process.env.DRAFT_LOOP_RETRIEVAL_REPORT_PATH;
 const rerankerDirectory = process.env.DRAFT_LOOP_RERANKER_MODEL_DIR;
-const timestamp = "2026-11-18T00:30:00.000Z";
 const checksum = "c".repeat(64);
 const workspaceId = "fictional-requirement-evidence";
 const sourceId = "fictional-requirement-evidence-source";
@@ -70,32 +68,8 @@ async function compare(
     "embedder" | "relevanceFloor" | "rerank"
   >,
 ): Promise<RequirementEvidenceComparisonReport> {
-  const storage = openSqliteStorage(":memory:");
-  try {
-    await storage.saveWorkspace({
-      id: workspaceId,
-      state: "collecting",
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    });
-    await storage.saveEvidenceSource({
-      id: sourceId,
-      workspaceId,
-      path: "fixture://fictional/requirement-evidence",
-      mediaType: "text/markdown",
-      checksum,
-      createdAt: timestamp,
-    });
-    for (const chunk of corpus) {
-      const { rank: _rank, ...record } = chunk;
-      await storage.saveEvidenceChunk({ ...record, createdAt: timestamp });
-    }
-    const lexical: RequirementEvidenceArm = (requirement, limit) =>
-      storage.queryEvidence(requirement, { workspaceId, limit });
-    return await runRequirementEvidenceComparison({ fixture, corpus, picks, lexical, ...options });
-  } finally {
-    await storage.close();
-  }
+  const { query: lexical } = await openEmbeddedKeywordSearch(corpus);
+  return await runRequirementEvidenceComparison({ fixture, corpus, picks, lexical, ...options });
 }
 
 describe("requirement-evidence fixture", () => {
@@ -174,4 +148,4 @@ function round(value: number): number {
   return Math.round(value * 1000) / 1000;
 }
 
-const KEYWORD_RECALL = { picks: 0.563, bm25: 0.531 };
+const KEYWORD_RECALL = { picks: 0.563, bm25: 0.563 };

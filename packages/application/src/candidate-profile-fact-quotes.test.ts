@@ -5,7 +5,7 @@ import {
   type CanonicalCandidateProfileExtractionIdentity,
   maximumCanonicalCandidateProfileProvenanceQuoteLength,
 } from "@draft-loop/domain";
-import { openSqliteStorage, type WorkspaceRecord } from "@draft-loop/storage";
+import type { WorkspaceRecord } from "@draft-loop/storage";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createCanonicalCandidateProfileDerivationService } from "./candidate-profile-derivation.js";
 import {
@@ -14,7 +14,7 @@ import {
   processCanonicalCandidateProfileExtraction,
 } from "./candidate-profile-extraction.js";
 import { createCanonicalCandidateProfilePersistenceService } from "./candidate-profile-persistence.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { createTestKnowledge, openTestHistory } from "./embedded-test-support.js";
 
 const checksum = "a".repeat(64);
 
@@ -316,9 +316,9 @@ describe("canonical profile fact quotes across versions", () => {
   let directory: string;
   let storeRoot: string;
   let knowledgeBaseId: string;
-  let storage: ReturnType<typeof openSqliteStorage>;
+  let storage: ReturnType<typeof openTestHistory>;
   let calls: string[][];
-  const knowledge = createCandidateKnowledgeStoreService({ now: () => createdAt });
+  const knowledge = createTestKnowledge({ now: () => createdAt });
   const workspace: WorkspaceRecord = {
     id: "workspace-1",
     state: "collecting",
@@ -329,7 +329,7 @@ describe("canonical profile fact quotes across versions", () => {
   beforeEach(async () => {
     directory = await mkdtemp(join(tmpdir(), "draft-loop-profile-quotes-"));
     storeRoot = join(directory, "knowledge-store");
-    storage = openSqliteStorage(join(directory, "workspace.sqlite"));
+    storage = openTestHistory(join(directory, "workspace.sqlite"));
     await storage.saveWorkspace(workspace);
     const initialized = await knowledge.initializeStore({ storeRoot, displayName: "Career" });
     const id = initialized.knowledgeBases[0]?.id;

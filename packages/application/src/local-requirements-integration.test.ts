@@ -1,14 +1,13 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { openSqliteStorage } from "@draft-loop/storage";
 import { expect, it } from "vitest";
-import { createLocalApplicationDriver } from "./local.js";
+import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 
 it("uses complete units for new contexts and keeps an existing context pinned on resume", async () => {
   const root = await mkdtemp(join(tmpdir(), "requirement-context-"));
   const silent = { write: () => undefined };
-  const driver = createLocalApplicationDriver();
+  const driver = createTestApplicationDriver();
   try {
     await mkdir(join(root, "evidence"));
     await writeFile(join(root, "evidence", "source.md"), "Built reliable Python services.");
@@ -22,7 +21,7 @@ it("uses complete units for new contexts and keeps an existing context pinned on
     );
     const first = await driver.begin({ root }, silent);
     const readContext = async (id: string) => {
-      const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+      const storage = openTestHistory(root);
       try {
         return await storage.getContextSnapshot(id);
       } finally {

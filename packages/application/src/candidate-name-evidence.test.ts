@@ -13,7 +13,7 @@ import {
   candidateNameFromHeading,
   selectCandidateNameEvidence,
 } from "./candidate-name-evidence.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { createTestKnowledge } from "./embedded-test-support.js";
 
 const provenance = {
   storeId: "store-a",
@@ -108,7 +108,7 @@ describe("candidate name evidence (#3296)", () => {
       "utf8",
     );
     const ids = ["name-store", "name-ckb", "name-source", "name-version"];
-    const service = createCandidateKnowledgeStoreService({
+    const service = createTestKnowledge({
       generateId: () => ids.shift() ?? "unexpected-id",
     });
     await service.initializeStore({ storeRoot });

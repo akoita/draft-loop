@@ -10,6 +10,10 @@
     "./embedded": {
       "types": "./src/embedded.ts",
       "import": "./src/embedded.ts"
+    },
+    "./embedded-keyword-search": {
+      "types": "./src/embedded-keyword-search.ts",
+      "import": "./src/embedded-keyword-search.ts"
     }
   },
   "files": [

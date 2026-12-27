@@ -3,8 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { DraftArtifact } from "@draft-loop/schemas";
-import { type JsonValue, openSqliteStorage, type SqliteStorage } from "@draft-loop/storage";
-import { setSqliteCommitSyncSkippedForTests } from "@draft-loop/storage/sqlite-handle";
+import type { JsonValue } from "@draft-loop/storage";
+import type { PostgresTenantStorage } from "@draft-loop/storage-postgres";
+import { openEmbeddedTenancy } from "@draft-loop/storage-postgres/embedded";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import {
@@ -116,31 +117,17 @@ function stepSnapshot(step: number): { snapshot: RunSnapshot; executions: Execut
 }
 
 describe("slim run snapshot rows", () => {
-  const directories: string[] = [];
-  const stores: SqliteStorage[] = [];
-  let commitSyncSkipped = false;
+  let tenancy: Awaited<ReturnType<typeof openEmbeddedTenancy>>;
+  let tenants = 0;
 
-  // These tests save many snapshots and assert shapes and sizes, not durability, so skip the
-  // per-commit disk sync that otherwise made them time out on a busy machine.
-  beforeAll(() => {
-    commitSyncSkipped = setSqliteCommitSyncSkippedForTests(true);
+  beforeAll(async () => {
+    tenancy = await openEmbeddedTenancy();
   });
-  afterAll(() => {
-    setSqliteCommitSyncSkippedForTests(commitSyncSkipped);
-  });
+  afterAll(() => tenancy.close());
 
-  afterEach(async () => {
-    await Promise.all(stores.splice(0).map((storage) => storage.close()));
-    await Promise.all(
-      directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })),
-    );
-  });
-
-  async function open(): Promise<SqliteStorage> {
-    const directory = await mkdtemp(join(tmpdir(), "draft-loop-slim-snapshots-"));
-    directories.push(directory);
-    const storage = openSqliteStorage(join(directory, "workspace.sqlite"));
-    stores.push(storage);
+  async function open(): Promise<PostgresTenantStorage> {
+    tenants += 1;
+    const storage = tenancy.forTenant(`tenant-${tenants}`);
     await storage.saveWorkspace({
       id: workspaceId,
       state: "collecting",
@@ -157,7 +144,7 @@ describe("slim run snapshot rows", () => {
     return storage;
   }
 
-  async function saveSteps(storage: SqliteStorage, slimSnapshots: boolean, steps: number) {
+  async function saveSteps(storage: PostgresTenantStorage, slimSnapshots: boolean, steps: number) {
     const store = createStorageRunStore(storage, { slimSnapshots });
     let last: RunSnapshot | undefined;
     for (let step = 1; step <= steps; step += 1) {
@@ -170,17 +157,17 @@ describe("slim run snapshot rows", () => {
   }
 
   /** A view of the storage where the full run copy is gone, so loadRun must use the snapshot row. */
-  function withoutRunCopy(storage: SqliteStorage, hidden?: (key: string) => boolean) {
+  function withoutRunCopy(storage: PostgresTenantStorage, hidden?: (key: string) => boolean) {
     return {
       get: async (key: string) =>
         key.startsWith("draft-loop:orchestration:run:") || hidden?.(key) === true
           ? undefined
           : storage.get(key),
       set: (key: string, value: string) => storage.set(key, value),
-      appendAuditEvent: (input: Parameters<SqliteStorage["appendAuditEvent"]>[0]) =>
+      appendAuditEvent: (input: Parameters<PostgresTenantStorage["appendAuditEvent"]>[0]) =>
         storage.appendAuditEvent(input),
       listAuditEvents: (id: string) => storage.listAuditEvents(id),
-      saveRunSnapshot: (input: Parameters<SqliteStorage["saveRunSnapshot"]>[0]) =>
+      saveRunSnapshot: (input: Parameters<PostgresTenantStorage["saveRunSnapshot"]>[0]) =>
         storage.saveRunSnapshot(input),
       getLatestRunSnapshot: (id: string) => storage.getLatestRunSnapshot(id),
     };
@@ -215,7 +202,7 @@ describe("slim run snapshot rows", () => {
     await saveSteps(slimStorage, true, steps);
     await saveSteps(legacyStorage, false, steps);
 
-    const size = async (storage: SqliteStorage): Promise<number[]> =>
+    const size = async (storage: PostgresTenantStorage): Promise<number[]> =>
       (await storage.listRunSnapshots(runId)).map((row) => JSON.stringify(row.payload).length);
     const slim = await size(slimStorage);
     const legacy = await size(legacyStorage);

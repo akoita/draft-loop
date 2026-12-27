@@ -1,7 +1,6 @@
 import { mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { openSqliteStorage } from "@draft-loop/storage";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   applicationRunChoiceClearedEventType,
@@ -10,8 +9,8 @@ import {
   normalizeChosenRunReason,
 } from "./chosen-run.js";
 import { CliUserError } from "./cli-user-error.js";
+import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 import { createApplicationService } from "./index.js";
-import { createLocalApplicationDriver } from "./local.js";
 
 const silent = { write: () => undefined };
 
@@ -33,7 +32,7 @@ describe("choosing an application's run", () => {
       join(root, "evidence", "resume.md"),
       "Built local-first TypeScript tools with deterministic testing.\n",
     );
-    const service = createApplicationService(createLocalApplicationDriver());
+    const service = createApplicationService(createTestApplicationDriver());
     await service.initialize(
       { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true },
       silent,
@@ -70,7 +69,7 @@ describe("choosing an application's run", () => {
     expect((await service.status({ root, runId: earlier.runId }))?.state).toBe("exported");
     expect((await service.status({ root, runId: latest.runId }))?.state).toBe(latest.state);
 
-    const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+    const storage = openTestHistory(root);
     try {
       const events = (await storage.listAuditEvents(earlier.workspaceId)).filter(
         (event) => event.eventType === applicationRunChosenEventType,
@@ -109,7 +108,7 @@ describe("choosing an application's run", () => {
     expect(application?.chosenRun).toBeNull();
     expect(application?.runs.map((run) => run.id)).toContain(earlier.runId);
 
-    const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+    const storage = openTestHistory(root);
     try {
       const cleared = (await storage.listAuditEvents(earlier.workspaceId)).filter(
         (event) => event.eventType === applicationRunChoiceClearedEventType,
@@ -127,7 +126,7 @@ describe("choosing an application's run", () => {
 
     // A start with no choice to clear appends nothing.
     await service.start({ root, allowProviderData: false }, silent);
-    const after = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+    const after = openTestHistory(root);
     try {
       expect(
         (await after.listAuditEvents(earlier.workspaceId)).filter(

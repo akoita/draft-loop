@@ -1,11 +1,8 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type BlobStoragePort, openSqliteStorage } from "@draft-loop/storage";
-import {
-  type CandidateKnowledgeStoreHandle,
-  openCandidateKnowledgeStore,
-} from "@draft-loop/storage/knowledge-store";
+import type { BlobStoragePort } from "@draft-loop/storage";
+import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
 import {
   type CandidateKnowledgeRunStore,
   candidateKnowledgeRunOperations,
@@ -15,9 +12,13 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { canonicalCandidateProfileDerivationApprovalErrorMessage } from "./candidate-profile-derivation.js";
 import { writeCareerRepositories } from "./career-repositories.js";
+import {
+  createTestKnowledge,
+  openTestHistory,
+  openTestKnowledgeStore,
+} from "./embedded-test-support.js";
 import { createHostedApplicationDriver } from "./hosted-driver.js";
 import { createApplicationService } from "./index.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
 import { repositoryProfilePorts } from "./repository-fact-ports.js";
 import {
   currentCareerProfile,
@@ -84,7 +85,7 @@ async function hostedWorkspace() {
     "left-behind",
     "left-behind-version",
   ]);
-  const knowledge = createCandidateKnowledgeStoreService({
+  const knowledge = createTestKnowledge({
     generateId: () => ids.shift() ?? "unexpected-id",
     now: () => "2026-10-25T10:00:00.000Z",
   });
@@ -98,10 +99,10 @@ async function hostedWorkspace() {
   const service = createApplicationService(
     createHostedApplicationDriver({
       settings: memorySettings(),
-      storage: { open: async () => openSqliteStorage(history), exportBlobs: noExports },
+      storage: { open: async () => openTestHistory(history), exportBlobs: noExports },
       openKnowledgeStore: async (reference) => {
         if (reference !== storeReference) throw new Error("unknown store");
-        return hostedStore(await openCandidateKnowledgeStore(storeRoot));
+        return hostedStore(await openTestKnowledgeStore(storeRoot));
       },
     }),
   );

@@ -10,11 +10,8 @@ import {
   independentReadinessReportSchema,
   readinessDimensions,
 } from "@draft-loop/schemas";
-import {
-  type JsonValue,
-  openSqliteStorage,
-  type RunSnapshotRecordInput,
-} from "@draft-loop/storage";
+import type { JsonValue, RunSnapshotRecordInput } from "@draft-loop/storage";
+import { openEmbeddedTenancy } from "@draft-loop/storage-postgres/embedded";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -2662,8 +2659,8 @@ describe("uncapped diagnostic counts", () => {
   });
 
   it("lists the finding decisions the review recorded in storage, oldest first", async () => {
-    const root = await mkdtemp(join(tmpdir(), "draft-loop-finding-decisions-"));
-    const storage = openSqliteStorage(join(root, "history.sqlite"));
+    const tenancy = await openEmbeddedTenancy();
+    const storage = tenancy.forTenant("tenant-1");
     try {
       await storage.saveWorkspace({
         id: "workspace-1",
@@ -2728,14 +2725,13 @@ describe("uncapped diagnostic counts", () => {
         { findingId: "run-1:finding:scope:0:weak-claim", decision: "accepted" },
       ]);
     } finally {
-      await storage.close();
-      await rm(root, { recursive: true, force: true });
+      await tenancy.close();
     }
   });
 
   it("persists codes that storage key filters reject because codes are values, not keys", async () => {
-    const root = await mkdtemp(join(tmpdir(), "draft-loop-diagnostic-counts-"));
-    const storage = openSqliteStorage(join(root, "history.sqlite"));
+    const tenancy = await openEmbeddedTenancy();
+    const storage = tenancy.forTenant("tenant-1");
     try {
       await storage.saveWorkspace({
         id: "workspace-1",
@@ -2789,8 +2785,7 @@ describe("uncapped diagnostic counts", () => {
         }),
       ).rejects.toThrow(/x_response/u);
     } finally {
-      await storage.close();
-      await rm(root, { recursive: true, force: true });
+      await tenancy.close();
     }
   });
 });

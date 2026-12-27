@@ -10,13 +10,12 @@ import {
   independentReadinessReportSchema,
 } from "@draft-loop/schemas";
 import { describe, expect, it, vi } from "vitest";
-
+import { createTestApplicationDriver } from "./embedded-test-support.js";
 import {
   type ApplicationDriver,
   createApplicationService,
   type RequestAdjudicatedRevisionCommand,
 } from "./index.js";
-import { createLocalApplicationDriver } from "./local.js";
 
 type JsonRecord = Record<string, unknown>;
 
@@ -230,7 +229,7 @@ async function setupTenFindingRun(
     return localCompletion({ findings: [] }, "critic");
   });
 
-  const driver = createLocalApplicationDriver({
+  const driver = createTestApplicationDriver({
     applicationPlan: false,
     providerClientFactories: {
       local: () => ({ fetch: localFetch as unknown as typeof fetch }),

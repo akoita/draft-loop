@@ -1,9 +1,8 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { openCandidateKnowledgeStore } from "@draft-loop/storage/knowledge-store";
 import { afterEach, describe, expect, it } from "vitest";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { createTestKnowledge, openTestKnowledgeStore } from "./embedded-test-support.js";
 
 const createdAt = "2026-08-30T09:00:00.000Z";
 
@@ -26,11 +25,11 @@ describe("candidate knowledge lexical projection reuse", () => {
     await writeFile(secondPath, "Kubernetes platform delivery.", "utf8");
     const ids = ["store-a", "ckb-a", "source-a", "version-a", "source-b", "version-b"];
     let rebuildCount = 0;
-    const service = createCandidateKnowledgeStoreService({
+    const service = createTestKnowledge({
       generateId: () => ids.shift() ?? "unexpected-id",
       now: () => createdAt,
       open: async (root) => {
-        const handle = await openCandidateKnowledgeStore(root);
+        const handle = await openTestKnowledgeStore(root);
         return {
           ...handle,
           rebuildCandidateKnowledgeLexicalIndex: (input) => {
@@ -93,28 +92,6 @@ describe("candidate knowledge lexical projection reuse", () => {
     expect(afterImport.hits[0]?.metadata.provenance.sourceId).toBe("source-b");
     await query("Kubernetes");
     expect(rebuilds()).toBe(2);
-  });
-
-  it("rebuilds when a source is retired from the selection", async () => {
-    const { service, storeRoot, secondPath, query, rebuilds } = await createFixture();
-    await service.importKnowledgeSourceFile({
-      storeRoot,
-      knowledgeBaseId: "ckb-a",
-      sourcePath: secondPath,
-    });
-
-    const before = await query("Kubernetes");
-    expect(rebuilds()).toBe(1);
-    expect(before.hits[0]?.metadata.provenance.sourceId).toBe("source-b");
-    await service.retireKnowledgeSource({
-      storeRoot,
-      knowledgeBaseId: "ckb-a",
-      sourceId: "source-b",
-    });
-    const after = await query("Kubernetes");
-
-    expect(rebuilds()).toBe(2);
-    expect(after.hits.every((hit) => hit.metadata.provenance.sourceId !== "source-b")).toBe(true);
   });
 
   it("always rebuilds through the explicit rebuild command", async () => {

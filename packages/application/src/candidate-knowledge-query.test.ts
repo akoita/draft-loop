@@ -12,7 +12,7 @@ import { evidenceQueryTerms } from "@draft-loop/storage/evidence-retrieval-preci
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { candidateKnowledgeSearchText } from "./candidate-knowledge-query.js";
 import { candidateKnowledgeRuntimeRetrieval } from "./candidate-knowledge-retrieval.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { createTestKnowledge } from "./embedded-test-support.js";
 
 const createdAt = "2026-09-26T10:00:00.000Z";
 
@@ -63,7 +63,7 @@ describe("candidate knowledge lexical query adaptation", () => {
       "utf8",
     );
     const ids = ["query-store", "query-ckb", "query-source", "query-version"];
-    const service = createCandidateKnowledgeStoreService({
+    const service = createTestKnowledge({
       generateId: () => ids.shift() ?? "unexpected-id",
       now: () => createdAt,
     });

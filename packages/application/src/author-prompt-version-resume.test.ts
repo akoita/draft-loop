@@ -5,7 +5,6 @@ import { join } from "node:path";
 import type { ContextSnapshot } from "@draft-loop/domain";
 import { buildApplicationReadinessStoppingDecision } from "@draft-loop/orchestrator";
 import type { UserSessionProcessRunner } from "@draft-loop/providers";
-import { openSqliteStorage } from "@draft-loop/storage";
 import { expect, it, vi } from "vitest";
 
 import { createAuthorAdjudicationPrompt } from "./author-adjudication.js";
@@ -17,8 +16,8 @@ import {
 import { pageTargetLengthInstructions } from "./author-length-prompts.js";
 import { withoutPrecedence } from "./author-single-limit-prompts.js";
 import { createCriticAdjudicationPrompt } from "./critic-adjudication.js";
+import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 import { namedHeaderStatementInstructions } from "./header-and-summary-prompts.js";
-import { createLocalApplicationDriver } from "./local.js";
 import { authorEvidenceReferenceTableInstructions } from "./provider-artifact-input.js";
 
 // Lets a test record a run exactly as an older build did, then resume it with
@@ -43,7 +42,7 @@ const criticSystemInstructionsPrefix = "System instructions:\n";
 const criticInputSeparator = "\n\nInput JSON:\n";
 
 async function contextModels(root: string, contextSnapshotId: string) {
-  const storage = openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+  const storage = openTestHistory(root);
   try {
     const context = await storage.getContextSnapshot(contextSnapshotId);
     if (!context) throw new Error("Missing context");
@@ -138,7 +137,7 @@ it.each([
         ].join("\n"),
       };
     });
-    const driver = createLocalApplicationDriver({
+    const driver = createTestApplicationDriver({
       applicationPlan: false,
       providerAuthModeConfiguration: { anthropic: "user-session", openai: "user-session" },
       userSessionRunners: { anthropic: author, openai: critic },

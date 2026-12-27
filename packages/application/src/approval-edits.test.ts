@@ -5,8 +5,7 @@ import { join } from "node:path";
 import { CANDIDATE_EDIT_VERSION_SUFFIX } from "@draft-loop/orchestrator";
 import type { DecisionRecord } from "@draft-loop/storage";
 import { describe, expect, it } from "vitest";
-
-import { createLocalApplicationDriver } from "./local.js";
+import { createTestApplicationDriver } from "./embedded-test-support.js";
 import { recordedReviewAdditions, recordedReviewEdits } from "./recorded-review-choices.js";
 import { readRunReview } from "./run-review.js";
 
@@ -97,7 +96,7 @@ describe("approval with review edits", () => {
       await mkdir(join(root, "evidence"));
       await writeFile(join(root, "job.md"), "TypeScript engineer");
       await writeFile(join(root, "evidence", "resume.md"), "Built TypeScript tools.");
-      const driver = createLocalApplicationDriver();
+      const driver = createTestApplicationDriver();
       await driver.initialize(
         { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true, maxRounds: 3 },
         silent,
@@ -163,7 +162,7 @@ describe("approval with review edits", () => {
       await mkdir(join(root, "evidence"));
       await writeFile(join(root, "job.md"), "TypeScript engineer");
       await writeFile(join(root, "evidence", "resume.md"), "Built TypeScript tools.");
-      const driver = createLocalApplicationDriver();
+      const driver = createTestApplicationDriver();
       await driver.initialize(
         { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true, maxRounds: 3 },
         silent,

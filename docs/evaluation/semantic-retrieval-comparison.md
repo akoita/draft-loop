@@ -26,6 +26,10 @@ decision. The model and runtime choice is in
 Each mode returns at most three chunks per query. Citation accuracy and
 irrelevant context measure precision; unsupported claims is the mean per case.
 
+The lexical rows below come from the keyword search of the first version. The
+test now uses the server's, which scores 0.438 recall and 0.281 citation
+accuracy on the semantic fixture, and 1.000 and 0.667 on the lexical-guard one.
+
 ### Semantic fixture
 
 Sixteen invented cases: six paraphrase, four French/English cross-language,

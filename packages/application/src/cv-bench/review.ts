@@ -6,11 +6,14 @@ import type { RunSnapshot } from "@draft-loop/orchestrator";
 import { createMemoryAccomplishmentLedgerStore } from "@draft-loop/storage/accomplishment-ledgers";
 
 import { cvSelectionFillSetting } from "../cv-selection-fill.js";
-import { createCandidateKnowledgeStoreService } from "../knowledge-base.js";
-import { createLocalApplicationDriver } from "../local.js";
 import {
-  localStorageFactory,
+  createTestApplicationDriver,
+  createTestKnowledge,
+  openTestHistory,
+} from "../embedded-test-support.js";
+import {
   type StorageFactory,
+  storageFactory,
   withStorageFactory,
 } from "../local-storage-factory.js";
 import { cvSelectionSetting } from "../run-cv-selection.js";
@@ -20,7 +23,7 @@ import { extractionAnswer } from "./extraction-answers.js";
 import { type BenchAnswer, type BenchCall, benchModels } from "./model-calls.js";
 
 /*
- * One full review through the real local driver: import the evidence, derive and review the
+ * One full review through the real driver on the server's storage, in this process: import the evidence, derive and review the
  * career profile, build the accomplishment list, review the job brief, then run the author and
  * critic rounds on Autopilot. Only the model answers are supplied.
  */
@@ -56,13 +59,12 @@ export interface BenchReviewResult {
 
 const maximumResumes = 3;
 
-/** The local history plus an accomplishment list store, which only the server has. */
+/** The run history plus an accomplishment list store kept in memory. */
 function benchStorage(): StorageFactory {
   const accomplishmentLedgers = createMemoryAccomplishmentLedgerStore();
   return {
-    ...localStorageFactory,
-    open: async (root) =>
-      Object.assign(await localStorageFactory.open(root), { accomplishmentLedgers }),
+    ...storageFactory(),
+    open: async (root) => ({ ...openTestHistory(root), accomplishmentLedgers }),
   };
 }
 
@@ -91,7 +93,7 @@ async function review(root: string, request: BenchReviewRequest): Promise<BenchR
   const models = benchModels(
     (call) => request.answer(call) ?? extractionAnswer(benchCase, job, call) ?? {},
   );
-  const driver = createLocalApplicationDriver({
+  const driver = createTestApplicationDriver({
     providerClientFactories: models.factories,
     resolveCredential: async () => "bench-key-never-sent",
   });
@@ -100,12 +102,11 @@ async function review(root: string, request: BenchReviewRequest): Promise<BenchR
   const storeRoot = join(root, "knowledge");
   const candidatePath = join(root, "career.md");
   await mkdir(join(root, "evidence"));
-  await writeFile(join(root, "evidence", "career.md"), evidence);
   await writeFile(candidatePath, evidence);
   await writeFile(join(root, "job.md"), benchJobPost(job));
   const ids = [store.storeId, store.knowledgeBaseId];
   let generated = 0;
-  const knowledge = createCandidateKnowledgeStoreService({
+  const knowledge = createTestKnowledge({
     generateId: () => {
       generated += 1;
       return ids.shift() ?? `bench-id-${generated}`;

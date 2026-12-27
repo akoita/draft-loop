@@ -169,7 +169,6 @@ export {
 
 const configDirectory = ".draft-loop";
 const configFilename = "workspace.json";
-const databaseFilename = "history.sqlite";
 const writingPolicyFilename = "writing-policy.md";
 const writingPolicyChecksumPattern = /^[a-f0-9]{64}$/u;
 
@@ -285,10 +284,6 @@ export class SourceIngestionUserError extends CliUserError {
 }
 
 const defaultIo: CliIo = { write: (line) => console.log(line) };
-
-function databasePath(root: string): string {
-  return join(root, configDirectory, databaseFilename);
-}
 
 function asJsonObject(value: unknown): JsonObject {
   return JSON.parse(JSON.stringify(value)) as JsonObject;
@@ -896,7 +891,6 @@ export async function configureWorkspaceKnowledgeSelection(
   }
   const root = resolve(command.root);
   const config = await readWorkspace(root);
-  await assertNoRunExecuting(root, config, "the candidate knowledge selection");
   const normalizedBinding = normalizeKnowledgeSelectionEntries(command.entries, {
     resolveRoots: true,
   });
@@ -952,70 +946,6 @@ export interface WorkspaceModelReconfiguration {
 }
 
 /**
- * The run states in which a provider step is in flight.
- *
- * Exactly the states the orchestrator sets while an author, critic, or revision
- * step is running. `provider-error` and `paused` are deliberately absent: a run
- * halted because a critic's credit ran out is the reason changing the models
- * exists at all, and refusing there would leave the workspace with no way out.
- */
-const executingRunStates: ReadonlySet<string> = new Set(["drafting", "reviewing", "revising"]);
-
-/**
- * Every run this workspace has ever begun.
- *
- * Read from the audit trail rather than from `latestRunId` or the `runs`
- * projection, because both are written only once a run has come back: a first
- * run still in flight appears in neither, and that is precisely the run whose
- * models must not be changed underneath it. The orchestrator appends a
- * run-snapshot event on every state change, so a run that has reached a
- * provider step is always here.
- */
-async function begunRunIds(
-  storage: WorkspaceHistoryStorage,
-  workspaceId: string,
-): Promise<readonly string[]> {
-  const runIds = new Set<string>();
-  for (const event of await storage.listAuditEvents(workspaceId)) {
-    if (event.eventType === "run-snapshot.appended") runIds.add(event.entityId);
-  }
-  return [...runIds];
-}
-
-async function assertNoRunExecuting(
-  root: string,
-  config: WorkspaceConfig,
-  changeDescription = "the models",
-): Promise<void> {
-  try {
-    await stat(databasePath(root));
-  } catch {
-    // No history file, so no run has ever been started here, and opening
-    // storage would create a database only to prove it.
-    return;
-  }
-  const storage = await openStorage(root);
-  let executing = false;
-  try {
-    const runStore = createStorageRunStore(storage);
-    for (const runId of await begunRunIds(storage, config.id)) {
-      const snapshot = await runStore.loadRun(runId);
-      if (snapshot !== undefined && executingRunStates.has(snapshot.state)) {
-        executing = true;
-        break;
-      }
-    }
-  } finally {
-    await storage.close();
-  }
-  if (executing) {
-    throw new CliUserError(
-      `A run is executing in this workspace. Pause or stop it before changing ${changeDescription}.`,
-    );
-  }
-}
-
-/**
  * Replace the author and critic an existing workspace will use next.
  *
  * Runs already recorded are untouched: each replays its own persisted context
@@ -1034,7 +964,6 @@ export async function reconfigureWorkspaceModels(
 ): Promise<WorkspaceConfig> {
   const root = resolve(rootInput);
   const config = await readWorkspace(root);
-  await assertNoRunExecuting(root, config);
   // Destructured out rather than overwritten: an optional field left in place
   // by a spread is exactly how a stale rationale would survive a new pairing.
   const {

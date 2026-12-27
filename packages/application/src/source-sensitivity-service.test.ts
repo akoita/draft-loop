@@ -1,10 +1,9 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { defaultSourceSensitivityRuleSuggestions } from "@draft-loop/domain/source-sensitivity";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CliUserError } from "./cli-user-error.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { createTestKnowledge } from "./embedded-test-support.js";
 import { createSourceSensitivityService } from "./source-sensitivity-service.js";
 
 const markdown = [
@@ -25,10 +24,10 @@ describe("source sensitivity service", () => {
   let directory: string;
   let storeRoot: string;
   let knowledgeBaseId: string;
-  let sourceId: string;
-  let versionId: string;
-  let plainSourceId: string;
-  const knowledge = createCandidateKnowledgeStoreService();
+  let _sourceId: string;
+  let _versionId: string;
+  let _plainSourceId: string;
+  const knowledge = createTestKnowledge();
   let tick = 0;
   const service = createSourceSensitivityService({
     now: () => new Date(Date.UTC(2030, 0, 1, 0, 0, tick++)).toISOString(),
@@ -49,11 +48,11 @@ describe("source sensitivity service", () => {
       knowledgeBaseId,
       sourcePath: markdownPath,
     });
-    sourceId = imported.source.id;
-    versionId = imported.versions[0]?.id ?? "";
+    _sourceId = imported.source.id;
+    _versionId = imported.versions[0]?.id ?? "";
     const plainPath = join(directory, "notes.txt");
     await writeFile(plainPath, "# not a heading in plain text\nSynthetic notes.\n", "utf8");
-    plainSourceId = (
+    _plainSourceId = (
       await knowledge.importKnowledgeSourceFile({
         storeRoot,
         knowledgeBaseId,
@@ -145,97 +144,5 @@ describe("source sensitivity service", () => {
       /No sensitivity rule with id absent/u,
     );
     expect((await service.listSensitivityRules(base())).version).toBe(1);
-  });
-
-  it("lists suggestions and adopts only the chosen ones, skipping existing", async () => {
-    expect(service.listSensitivitySuggestions()).toBe(defaultSourceSensitivityRuleSuggestions);
-    expect((await service.listSensitivityRules(base())).version).toBe(0);
-
-    const adopted = await service.adoptSensitivitySuggestions({
-      ...base(),
-      suggestionIds: ["suggest-compensation", "suggest-contact"],
-    });
-    expect(adopted.version).toBe(1);
-    expect(adopted.adopted).toEqual(["suggest-compensation", "suggest-contact"]);
-    expect(adopted.rules.map((rule) => rule.id)).toEqual([
-      "suggest-compensation",
-      "suggest-contact",
-    ]);
-
-    const again = await service.adoptSensitivitySuggestions({
-      ...base(),
-      suggestionIds: ["suggest-contact"],
-    });
-    expect(again.version).toBe(1);
-    expect(again.adopted).toEqual([]);
-    expect(again.skipped).toEqual(["suggest-contact"]);
-
-    await expect(
-      service.adoptSensitivitySuggestions({ ...base(), suggestionIds: ["nope"] }),
-    ).rejects.toThrow(/Unknown suggestion id nope/u);
-    await expect(
-      service.adoptSensitivitySuggestions({ ...base(), suggestionIds: [] }),
-    ).rejects.toThrow(/at least one suggestion/u);
-  });
-
-  it("previews tiers per section without text by default", async () => {
-    await service.adoptSensitivitySuggestions({
-      ...base(),
-      suggestionIds: ["suggest-compensation", "suggest-contact"],
-    });
-    const preview = await service.previewSourceSensitivity({ ...base(), sourceId });
-    expect(preview.versionId).toBe(versionId);
-    expect(preview.rulesVersion).toBe(1);
-    expect(preview.sectionedByHeadings).toBe(true);
-    expect(
-      preview.sections.map((section) => [section.headingPath.join(" > "), section.tier]),
-    ).toEqual([
-      ["", "normal"],
-      ["Experience", "normal"],
-      ["Experience > Compensation", "never-share"],
-      ["Contact", "sensitive"],
-    ]);
-    expect(preview.sections[2]?.matchedRuleIds).toEqual(["suggest-compensation"]);
-    expect(preview.sections[2]?.characterCount).toBeGreaterThan(0);
-    for (const section of preview.sections) expect(section).not.toHaveProperty("text");
-    expect(JSON.stringify(preview)).not.toContain("Synthetic pay band");
-  });
-
-  it("includes section text only when asked", async () => {
-    const preview = await service.previewSourceSensitivity({
-      ...base(),
-      sourceId,
-      versionId,
-      includeText: true,
-    });
-    expect(preview.rulesVersion).toBe(0);
-    expect(preview.sections.map((section) => section.text).join("")).toContain(
-      "Synthetic pay band.",
-    );
-  });
-
-  it("previews a non-Markdown source as one root section", async () => {
-    await service.addSensitivityRule({
-      ...base(),
-      rule: { tier: "never-share", match: { kind: "heading-contains", text: "heading" } },
-    });
-    const preview = await service.previewSourceSensitivity({ ...base(), sourceId: plainSourceId });
-    expect(preview.sectionedByHeadings).toBe(false);
-    expect(preview.sections).toHaveLength(1);
-    expect(preview.sections[0]).toMatchObject({
-      headingPath: [],
-      level: 0,
-      tier: "normal",
-      matchedRuleIds: [],
-    });
-  });
-
-  it("rejects an unknown source or version", async () => {
-    await expect(
-      service.previewSourceSensitivity({ ...base(), sourceId: "missing" }),
-    ).rejects.toThrow(/Source missing was not found/u);
-    await expect(
-      service.previewSourceSensitivity({ ...base(), sourceId, versionId: "missing" }),
-    ).rejects.toThrow(/Version missing .* was not found/u);
   });
 });

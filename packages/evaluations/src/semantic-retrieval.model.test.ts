@@ -10,7 +10,7 @@ import {
   semanticRelevanceFloorForIdentity,
   type TextEmbedder,
 } from "@draft-loop/embeddings";
-import { openSqliteStorage } from "@draft-loop/storage";
+import { openEmbeddedKeywordSearch } from "@draft-loop/storage-postgres/embedded-keyword-search";
 import { describe, expect, it } from "vitest";
 
 import type { RetrievalBenchmarkCase, RetrievalBenchmarkReport } from "./index.js";
@@ -96,59 +96,30 @@ async function compareFixture(
   embedder: TextEmbedder,
   relevanceFloor: SemanticRelevanceFloor | undefined,
 ): Promise<RetrievalModeComparisonReport> {
-  const storage = openSqliteStorage(":memory:");
+  const corpus: readonly ScoredEvidenceChunk[] = fixture.corpus.map((entry) => ({
+    ...entry,
+    workspaceId: fixture.workspaceId,
+    sourceId: fixture.sourceId,
+    lineStart: entry.ordinal + 1,
+    lineEnd: entry.ordinal + 1,
+    checksum,
+    createdAt: timestamp,
+    rank: 0,
+  }));
+  const cases = fixture.cases.map((entry) => ({ ...entry, corpus }));
+  const search = await openEmbeddedKeywordSearch(corpus);
   try {
-    await storage.saveWorkspace({
-      id: fixture.workspaceId,
-      state: "collecting",
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    });
-    await storage.saveEvidenceSource({
-      id: fixture.sourceId,
-      workspaceId: fixture.workspaceId,
-      path: "fixture://sanitized/retrieval-source",
-      mediaType: "text/markdown",
-      checksum,
-      createdAt: timestamp,
-    });
-    const records = fixture.corpus.map((entry) => ({
-      ...entry,
-      workspaceId: fixture.workspaceId,
-      sourceId: fixture.sourceId,
-      lineStart: entry.ordinal + 1,
-      lineEnd: entry.ordinal + 1,
-      checksum,
-      createdAt: timestamp,
-    }));
-    for (const record of records) {
-      await storage.saveEvidenceChunk(record);
-    }
-    const corpus: readonly ScoredEvidenceChunk[] = records.map((record) => ({
-      ...record,
-      rank: 0,
-    }));
-    const cases: readonly RetrievalBenchmarkCase[] = fixture.cases.map((benchmarkCase) => ({
-      ...benchmarkCase,
-      corpus,
-    }));
-    const lexical = {
-      queryEvidence: (query: string, options?: { readonly limit?: number }) =>
-        storage.queryEvidence(query, {
-          workspaceId: fixture.workspaceId,
-          limit: options?.limit ?? limit,
-        }),
-    };
-
     return await runRetrievalModeComparison({
       cases,
-      lexical,
+      lexical: {
+        queryEvidence: (query, options) => search.query(query, options?.limit ?? limit),
+      },
       embedder,
       limit,
       ...(relevanceFloor === undefined ? {} : { relevanceFloor }),
     });
   } finally {
-    await storage.close();
+    await search.close();
   }
 }
 

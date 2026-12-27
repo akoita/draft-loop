@@ -2,10 +2,8 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { openSqliteStorage } from "@draft-loop/storage";
 import { describe, expect, it } from "vitest";
-
-import { createLocalApplicationDriver } from "./local.js";
+import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 
 const silent = { write: () => undefined };
 
@@ -16,7 +14,7 @@ describe("review decisions while the author revises", () => {
       await mkdir(join(root, "evidence"));
       await writeFile(join(root, "job.md"), "TypeScript engineer");
       await writeFile(join(root, "evidence", "resume.md"), "Built TypeScript tools.");
-      const driver = createLocalApplicationDriver();
+      const driver = createTestApplicationDriver();
       await driver.initialize(
         { root, jobDescription: "job.md", sources: "evidence", fixtureMode: true, maxRounds: 3 },
         silent,
@@ -37,7 +35,7 @@ describe("review decisions while the author revises", () => {
         decision: "accepted",
       });
 
-      const storage = await openSqliteStorage(join(root, ".draft-loop", "history.sqlite"));
+      const storage = await openTestHistory(root);
       try {
         const decisions = (await storage.listDecisions(started.runId)).filter(
           (decision) => decision.actor === "user:desktop",

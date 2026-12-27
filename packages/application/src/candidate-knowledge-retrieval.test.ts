@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import * as experienceBodyEvidence from "./candidate-experience-body-evidence.js";
 import { candidateKnowledgeChronologyProviderByteLimit } from "./candidate-knowledge-chronology.js";
 import { candidateKnowledgeRuntimeRetrieval } from "./candidate-knowledge-retrieval.js";
-import { createCandidateKnowledgeStoreService } from "./knowledge-base.js";
+import { createTestKnowledge } from "./embedded-test-support.js";
 
 describe("candidate knowledge retrieval with requested independent projects", () => {
   const temporaryRoots: string[] = [];
@@ -70,7 +70,7 @@ describe("candidate knowledge retrieval with requested independent projects", ()
     await writeFile(sourcePath, sourceText, "utf8");
 
     const ids = ["requested-store", "requested-ckb", "requested-source", "requested-version"];
-    const service = createCandidateKnowledgeStoreService({
+    const service = createTestKnowledge({
       generateId: () => ids.shift() ?? "unexpected-id",
     });
     await service.initializeStore({ storeRoot });

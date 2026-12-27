@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createCandidateKnowledgeSelectionSnapshot } from "@draft-loop/domain";
 import type { JsonObject } from "@draft-loop/providers";
-import { openSqliteStorage } from "@draft-loop/storage";
 import type { CandidateKnowledgeStoreHandle } from "@draft-loop/storage/knowledge-store";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -15,6 +14,7 @@ import {
   clearCanonicalProfileExtractionPartCache,
   executeCanonicalProfileExtractionWithFallback,
 } from "./canonical-profile-extraction-fallback.js";
+import { openTestHistory } from "./embedded-test-support.js";
 
 const createdAt = "2026-08-28T08:00:00.000Z";
 const sharedSkills = ["TypeScript", "PostgreSQL", "Kubernetes", "Terraform"] as const;
@@ -171,7 +171,7 @@ describe("canonical candidate profile derivation at real scale", () => {
     } as unknown as CandidateKnowledgeStoreHandle;
 
     const directory = await mkdtemp(join(tmpdir(), "draft-loop-profile-scale-"));
-    const storage = openSqliteStorage(join(directory, "workspace.sqlite"));
+    const storage = openTestHistory(join(directory, "workspace.sqlite"));
     let partCount = 0;
     try {
       await storage.saveWorkspace({
