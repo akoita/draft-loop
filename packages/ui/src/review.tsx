@@ -211,7 +211,6 @@ import {
   RunTrustWarning,
   runDetailsSummary,
 } from "./run-details.js";
-import type { RunEvidenceModeView } from "./run-evidence-mode.js";
 import { runEvidenceModeDisplay } from "./run-evidence-mode-display.js";
 import type { LoadRunRequirementEvidence } from "./run-requirement-evidence.js";
 import { RunStageTrack } from "./run-stage-track.js";
@@ -245,7 +244,6 @@ import {
   type StartReviewAction,
   startConfirmationHandlers,
   startConfirmationSummary,
-  useStartEvidencePreview,
 } from "./start-confirmation.js";
 import {
   LatestRequirementsBriefView,
@@ -323,8 +321,6 @@ interface ReviewWorkspaceProps {
   readonly startModelProfiles?: StartModelProfiles;
   /** Applies a model preset from the start confirmation, as Settings would (#2864). */
   readonly applyModelPreset?: (presetId: string) => Promise<boolean>;
-  /** What evidence a new run would send, asked for when the start confirmation opens. */
-  readonly previewStartEvidence?: () => Promise<RunEvidenceModeView | null>;
   /** The open application's name, so a job page's site name can give way to the job's title. */
   readonly applicationNaming?: ApplicationNaming | undefined;
   /** Replaces the plain workspace heading, e.g. with one that can be renamed. */
@@ -1011,7 +1007,6 @@ export function ReviewWorkspace({
   startCandidateProfile,
   startModelProfiles,
   applyModelPreset,
-  previewStartEvidence,
   workspaceNavigationAction,
   applicationNaming,
   workspaceTitle,
@@ -1903,7 +1898,6 @@ export function ReviewWorkspace({
   useModalFocusTrap(paletteOpen, paletteDialogRef, closePalette);
   const closeStartConfirmation = useCallback(() => setPendingStart(null), []);
   useModalFocusTrap(pendingStart !== null, startConfirmationRef, closeStartConfirmation);
-  const startEvidence = useStartEvidencePreview(pendingStart !== null, previewStartEvidence);
   const requestStart = useCallback(
     (action: StartReviewAction): void => {
       if (readOnly && !earlierRunAllowsAction(action.type)) return;
@@ -2703,7 +2697,6 @@ export function ReviewWorkspace({
             ? {}
             : { candidateProfile: startCandidateProfile }),
           ...(startModelProfiles === undefined ? {} : { modelProfiles: startModelProfiles }),
-          evidencePreview: startEvidence,
         })}
         dialogRef={startConfirmationRef}
         onStart={onStart}

@@ -78,13 +78,10 @@ export const bridgeCapabilities = [
   "cover-letter-kit.prepare-draft",
   "review.load",
   "review.dispatch",
-  "review.preview-evidence",
   "source.add-url",
   "models.list",
   "models.preview-independence",
   "models.profile-support",
-  "models.saved-profiles.read",
-  "models.saved-profiles.save",
   "workspace.evidence-migration.get",
   "workspace.evidence-migration.decline",
 ] as const;

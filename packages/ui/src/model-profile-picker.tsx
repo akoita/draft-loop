@@ -42,8 +42,6 @@ interface ModelProfilePickerProps {
    */
   readonly signInFixed?: boolean;
   readonly pendingSelectionMessage?: string;
-  /** Why a saved pair is not used, shown while nothing is applied. */
-  readonly savedPairNotice?: string | null;
   readonly support: ModelProfileSupportState;
   readonly disabled: boolean;
   readonly onApply: (references: ModelProfileReferences) => Promise<boolean>;
@@ -118,7 +116,6 @@ export function ModelProfilePicker({
   matching = null,
   signInFixed = false,
   pendingSelectionMessage,
-  savedPairNotice = null,
   support,
   disabled,
   onApply,
@@ -270,11 +267,6 @@ export function ModelProfilePicker({
                 ? t`New runs use the workspace's current models.`
                 : t`Applied next-run selection: workspace model settings (legacy path).`)}
           </p>
-          {savedPairNotice === null ? null : (
-            <p className="model-profile-picker-status" role="status">
-              {savedPairNotice}
-            </p>
-          )}
         </div>
       ) : null}
       <ModelPresetCards

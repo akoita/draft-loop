@@ -2957,7 +2957,6 @@ msgid "Checking your sign-in"
 msgstr "Checking your sign-in"
 
 #: packages/ui/src/cover-letter-check-panel.tsx
-#: packages/ui/src/start-confirmation.tsx
 msgid "Checking…"
 msgstr "Checking…"
 
@@ -4532,7 +4531,6 @@ msgstr "Everything stored for your account was deleted. Your sign-in could not b
 
 #: packages/ui/src/career-page-tabs.tsx
 #: packages/ui/src/run-details.tsx
-#: packages/ui/src/start-confirmation.tsx
 msgid "Evidence"
 msgstr "Evidence"
 
@@ -5106,42 +5104,19 @@ msgstr "full source"
 msgid "Full source"
 msgstr "Full source"
 
-#: packages/ui/src/start-confirmation.tsx
-msgid "Full source · {chunks} (fits)"
-msgstr "Full source · {chunks} (fits)"
-
-#. placeholder {0}: countedNouns.source(sourceCount)
-#: packages/ui/src/start-confirmation.tsx
-msgid "Full source · {chunks} from {0} (fits)"
-msgstr "Full source · {chunks} from {0} (fits)"
-
 #. placeholder {0}: countedNouns.chunk(mode.chunkCount)
 #: packages/ui/src/run-evidence-mode-display.ts
 msgid "Full source did not fit the evidence budget ({0}), so retrieval was used"
 msgstr "Full source did not fit the evidence budget ({0}), so retrieval was used"
 
-#. placeholder {0}: countedNouns.chunk(chunkCount)
-#: packages/ui/src/start-confirmation.tsx
-msgid "Full source does not fit the budget for this pair ({0}); retrieval will be used"
-msgstr "Full source does not fit the budget for this pair ({0}); retrieval will be used"
-
 #: packages/ui/src/run-evidence-mode-display.ts
 msgid "full source from {sources}"
 msgstr "full source from {sources}"
-
-#: packages/ui/src/start-confirmation.tsx
-msgid "Full source has no eligible chunks; retrieval will be used"
-msgstr "Full source has no eligible chunks; retrieval will be used"
 
 #. placeholder {0}: countedNouns.chunk(mode.chunkCount)
 #: packages/ui/src/run-evidence-mode-display.ts
 msgid "Full source passed this workspace's cost cap ({0}), so retrieval was used"
 msgstr "Full source passed this workspace's cost cap ({0}), so retrieval was used"
-
-#. placeholder {0}: countedNouns.chunk(chunkCount)
-#: packages/ui/src/start-confirmation.tsx
-msgid "Full source passes this workspace's cost cap ({0}); retrieval will be used"
-msgstr "Full source passes this workspace's cost cap ({0}); retrieval will be used"
 
 #. placeholder {0}: countedNouns.chunk(mode.chunkCount)
 #: packages/ui/src/run-details.tsx
@@ -7408,10 +7383,6 @@ msgstr "No model id contains “{wanted}”, so only the model you chose is list
 #: packages/ui/src/app.tsx
 msgid "No model id contains “{wanted}”. {wayOut}"
 msgstr "No model id contains “{wanted}”. {wayOut}"
-
-#: packages/ui/src/model-profile-picker-state.ts
-msgid "No model profiles: provider defaults, unknown context windows."
-msgstr "No model profiles: provider defaults, unknown context windows."
 
 #: packages/ui/src/review.tsx
 msgid "No network transmission"
@@ -9873,10 +9844,6 @@ msgstr "Resume the review so the critic can check it. Approval and export need a
 #: packages/ui/src/review.tsx
 msgid "Retention preference"
 msgstr "Retention preference"
-
-#: packages/ui/src/start-confirmation.tsx
-msgid "Retrieval"
-msgstr "Retrieval"
 
 #: packages/ui/src/run-comparison-facts.ts
 msgid "retrieval (full source of {chunks} did not fit)"
@@ -12454,15 +12421,6 @@ msgstr "The model profile bridge payload is invalid."
 msgid "The model's answer could not be used, so nothing was drafted. Try again."
 msgstr "The model's answer could not be used, so nothing was drafted. Try again."
 
-#. placeholder {0}: detail === undefined || detail === "" ? "" : ` ${detail}`
-#: packages/ui/src/model-profile-picker-state.ts
-msgid "The models were configured, but the profile pair could not be saved for future runs.{0} It is not applied."
-msgstr "The models were configured, but the profile pair could not be saved for future runs.{0} It is not applied."
-
-#: packages/ui/src/app.tsx
-msgid "The models were saved, but the previously saved profile pair could not be cleared. Try saving again."
-msgstr "The models were saved, but the previously saved profile pair could not be cleared. Try saving again."
-
 #: packages/ui/src/profile-ledger-questions.tsx
 msgid "The more cautious reading: nothing in your evidence settles it."
 msgstr "The more cautious reading: nothing in your evidence settles it."
@@ -12799,15 +12757,6 @@ msgstr "The saved career profile could not be read. Open it to try again."
 #: packages/ui/src/knowledge.tsx
 msgid "The saved knowledge store could not be opened from its saved location. Open it again to continue."
 msgstr "The saved knowledge store could not be opened from its saved location. Open it again to continue."
-
-#. placeholder {0}: describeReferences(modelProfiles)
-#: packages/ui/src/model-profile-picker-state.ts
-msgid "The saved profile pair ({0}) is not used because {ignoredReason}."
-msgstr "The saved profile pair ({0}) is not used because {ignoredReason}."
-
-#: packages/ui/src/model-profile-picker-state.ts
-msgid "The saved profile pair could not be read, so it is not shown. Apply a pair again or check the workspace."
-msgstr "The saved profile pair could not be read, so it is not shown. Apply a pair again or check the workspace."
 
 #: apps/web/src/screening-model.ts
 msgid "The screener could not read it. Run is refused until it is released or replaced."

@@ -199,13 +199,12 @@ describe("desktop model profile picker rendering", () => {
     expect(html.indexOf(">Cancel</button>")).toBeGreaterThan(html.indexOf("</fieldset>"));
   });
 
-  it("shows why a saved pair is not used while nothing is applied", () => {
+  it("says that new runs use the workspace models while nothing is applied", () => {
     const html = renderToStaticMarkup(
       <ModelProfilePicker
         workspaceId="workspace-1"
         generation={2}
         applied={null}
-        savedPairNotice="The saved profile pair (author a@1; critic b@1) is not used because the critic changed."
         support={supportState(true)}
         disabled={false}
         onApply={async () => true}
@@ -215,7 +214,6 @@ describe("desktop model profile picker rendering", () => {
     );
 
     expect(html).toContain("Applied next-run selection: workspace model settings (legacy path)");
-    expect(html).toContain("is not used because the critic changed.");
   });
 
   it("checks the saved pair's preset after a reopen without the legacy message", () => {

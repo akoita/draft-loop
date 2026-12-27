@@ -208,12 +208,6 @@ import {
   parseModelProfileReferences,
   parseModelProfileSupportInput,
   parseModelProfileSupportResult,
-  parseSavedModelProfilesReadInput,
-  parseSavedModelProfilesResult,
-  parseSavedModelProfilesSaveInput,
-  type SavedModelProfilesReadInput,
-  type SavedModelProfilesResult,
-  type SavedModelProfilesSaveInput,
 } from "./model-profile-bridge.js";
 import { type JobReadingResult, normalizeJobReading } from "./opportunity-job-reading.js";
 import { isPastedText } from "./pasted-evidence.js";
@@ -278,12 +272,6 @@ import {
   type SourceEvidenceKindsInput,
   type SourceEvidenceKindsResult,
 } from "./source-evidence-kind-contract.js";
-import {
-  type ReviewEvidencePreviewInput,
-  type ReviewEvidencePreviewResult,
-  reviewEvidencePreviewKeys,
-  reviewEvidencePreviewResultKeys,
-} from "./start-evidence-preview.js";
 import {
   normalizeTakenOutResult,
   type TakenOutInput,
@@ -371,9 +359,6 @@ export type {
 export type {
   ModelProfileSupportInput,
   ModelProfileSupportResult,
-  SavedModelProfilesReadInput,
-  SavedModelProfilesResult,
-  SavedModelProfilesSaveInput,
 } from "./model-profile-bridge.js";
 export type {
   ReviewedCanonicalCandidateProfileCatalogInput,
@@ -2219,13 +2204,10 @@ export interface BridgeCommandInputMap {
   "run.stop": RunLifecycleInput;
   "review.load": ReviewLoadInput;
   "review.dispatch": ReviewDispatchInput;
-  "review.preview-evidence": ReviewEvidencePreviewInput;
   "source.add-url": SourceAddUrlInput;
   "models.list": ModelsListInput;
   "models.preview-independence": ModelsPreviewIndependenceInput;
   "models.profile-support": ModelProfileSupportInput;
-  "models.saved-profiles.read": SavedModelProfilesReadInput;
-  "models.saved-profiles.save": SavedModelProfilesSaveInput;
   "workspace.evidence-migration.get": WorkspaceEvidenceMigrationInput;
   "workspace.evidence-migration.decline": WorkspaceEvidenceMigrationInput;
 }
@@ -2309,13 +2291,10 @@ export interface BridgeCommandOutputMap {
   "run.stop": RunStatus;
   "review.load": ReviewStateResult;
   "review.dispatch": ReviewStateResult;
-  "review.preview-evidence": ReviewEvidencePreviewResult;
   "source.add-url": SourceAddUrlResult;
   "models.list": ModelsListResult;
   "models.preview-independence": ModelsPreviewIndependenceResult;
   "models.profile-support": ModelProfileSupportResult;
-  "models.saved-profiles.read": SavedModelProfilesResult;
-  "models.saved-profiles.save": SavedModelProfilesResult;
   "workspace.evidence-migration.get": WorkspaceEvidenceMigrationResult;
   "workspace.evidence-migration.decline": WorkspaceEvidenceMigrationResult;
 }
@@ -2906,31 +2885,6 @@ function validateReviewLoadInput(value: unknown): ReviewLoadInput {
     ...(workspaceId === undefined ? {} : { workspaceId }),
     ...(runId === undefined ? {} : { runId }),
     ...(applicationId === undefined ? {} : { applicationId }),
-  };
-}
-
-function validateReviewEvidencePreviewInput(value: unknown): ReviewEvidencePreviewInput {
-  const input = requireRecord(value);
-  if (!hasOnlyKeys(input, reviewEvidencePreviewKeys)) return invalidInput();
-  const applicationId = optionalIdentifier(input.applicationId);
-  return {
-    workspaceId: identifier(input.workspaceId),
-    ...(applicationId === undefined ? {} : { applicationId }),
-    ...(input.modelProfiles === undefined
-      ? {}
-      : { modelProfiles: parseModelProfileReferences(input.modelProfiles) }),
-  };
-}
-
-/** Only the preview's modes and counts cross the bridge; anything else is refused. */
-function normalizeReviewEvidencePreviewResult(value: unknown): ReviewEvidencePreviewResult {
-  const result = requireRecord(value);
-  if (!hasOnlyKeys(result, reviewEvidencePreviewResultKeys) || !("preview" in result)) {
-    return invalidInput();
-  }
-  return {
-    preview:
-      result.preview === null ? null : (normalizeRunEvidenceMode(result.preview) ?? invalidInput()),
   };
 }
 
@@ -4374,11 +4328,6 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
       return { type: "review.load", input: validateReviewLoadInput(command.input) };
     case "review.dispatch":
       return { type: "review.dispatch", input: validateReviewDispatchInput(command.input) };
-    case "review.preview-evidence":
-      return {
-        type: "review.preview-evidence",
-        input: validateReviewEvidencePreviewInput(command.input),
-      };
     case "source.add-url":
       return { type: "source.add-url", input: validateSourceAddUrlInput(command.input) };
     case "models.list":
@@ -4392,16 +4341,6 @@ export function validateBridgeCommand(value: unknown): BridgeCommand {
       return {
         type: "models.profile-support",
         input: parseModelProfileSupportInput(command.input),
-      };
-    case "models.saved-profiles.read":
-      return {
-        type: "models.saved-profiles.read",
-        input: parseSavedModelProfilesReadInput(command.input),
-      };
-    case "models.saved-profiles.save":
-      return {
-        type: "models.saved-profiles.save",
-        input: parseSavedModelProfilesSaveInput(command.input),
       };
     case "workspace.evidence-migration.get":
       return {
@@ -5931,8 +5870,6 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
     case "review.load":
     case "review.dispatch":
       return normalizeReviewState(value);
-    case "review.preview-evidence":
-      return normalizeReviewEvidencePreviewResult(value);
     case "source.add-url":
       return normalizeSourceAddUrlResult(value);
     case "models.list":
@@ -5941,9 +5878,6 @@ function normalizeSuccess(command: BridgeCommand, value: unknown): unknown {
       return normalizeModelsPreviewIndependenceResult(value);
     case "models.profile-support":
       return parseModelProfileSupportResult(value, command.input.workspaceId);
-    case "models.saved-profiles.read":
-    case "models.saved-profiles.save":
-      return parseSavedModelProfilesResult(value, command.input.workspaceId);
     case "workspace.evidence-migration.get":
     case "workspace.evidence-migration.decline":
       return normalizeWorkspaceEvidenceMigrationResult(value);

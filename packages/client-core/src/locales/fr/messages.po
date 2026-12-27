@@ -2951,7 +2951,6 @@ msgid "Checking your sign-in"
 msgstr "Vérification de votre connexion"
 
 #: packages/ui/src/cover-letter-check-panel.tsx
-#: packages/ui/src/start-confirmation.tsx
 msgid "Checking…"
 msgstr "Vérification…"
 
@@ -4526,7 +4525,6 @@ msgstr "Tout ce qui était conservé pour votre compte a été supprimé. Votre 
 
 #: packages/ui/src/career-page-tabs.tsx
 #: packages/ui/src/run-details.tsx
-#: packages/ui/src/start-confirmation.tsx
 msgid "Evidence"
 msgstr "Éléments"
 
@@ -5100,42 +5098,19 @@ msgstr "source complète"
 msgid "Full source"
 msgstr "Source complète"
 
-#: packages/ui/src/start-confirmation.tsx
-msgid "Full source · {chunks} (fits)"
-msgstr "Source complète · {chunks} (tient dans le budget)"
-
-#. placeholder {0}: countedNouns.source(sourceCount)
-#: packages/ui/src/start-confirmation.tsx
-msgid "Full source · {chunks} from {0} (fits)"
-msgstr "Source complète · {chunks} issus de {0} (tient dans le budget)"
-
 #. placeholder {0}: countedNouns.chunk(mode.chunkCount)
 #: packages/ui/src/run-evidence-mode-display.ts
 msgid "Full source did not fit the evidence budget ({0}), so retrieval was used"
 msgstr "La source complète ne tenait pas dans le budget de preuves ({0}) ; la recherche a donc été utilisée"
 
-#. placeholder {0}: countedNouns.chunk(chunkCount)
-#: packages/ui/src/start-confirmation.tsx
-msgid "Full source does not fit the budget for this pair ({0}); retrieval will be used"
-msgstr "La source complète ne tient pas dans le budget de cette paire ({0}) ; la recherche sera utilisée"
-
 #: packages/ui/src/run-evidence-mode-display.ts
 msgid "full source from {sources}"
 msgstr "source complète issue de {sources}"
-
-#: packages/ui/src/start-confirmation.tsx
-msgid "Full source has no eligible chunks; retrieval will be used"
-msgstr "La source complète n’a aucun extrait éligible ; la recherche sera utilisée"
 
 #. placeholder {0}: countedNouns.chunk(mode.chunkCount)
 #: packages/ui/src/run-evidence-mode-display.ts
 msgid "Full source passed this workspace's cost cap ({0}), so retrieval was used"
 msgstr "La source complète dépassait le plafond de coût de cet espace ({0}) ; la recherche a donc été utilisée"
-
-#. placeholder {0}: countedNouns.chunk(chunkCount)
-#: packages/ui/src/start-confirmation.tsx
-msgid "Full source passes this workspace's cost cap ({0}); retrieval will be used"
-msgstr "La source complète dépasse le plafond de coût de cet espace ({0}) ; la recherche sera utilisée"
 
 #. placeholder {0}: countedNouns.chunk(mode.chunkCount)
 #: packages/ui/src/run-details.tsx
@@ -7402,10 +7377,6 @@ msgstr "Aucun identifiant de modèle ne contient « {wanted} », seul le modèle
 #: packages/ui/src/app.tsx
 msgid "No model id contains “{wanted}”. {wayOut}"
 msgstr "Aucun identifiant de modèle ne contient « {wanted} ». {wayOut}"
-
-#: packages/ui/src/model-profile-picker-state.ts
-msgid "No model profiles: provider defaults, unknown context windows."
-msgstr "Aucun profil de modèle : valeurs par défaut du fournisseur, fenêtres de contexte inconnues."
 
 #: packages/ui/src/review.tsx
 msgid "No network transmission"
@@ -9867,10 +9838,6 @@ msgstr "Reprenez la relecture pour que le relecteur puisse la vérifier. L’app
 #: packages/ui/src/review.tsx
 msgid "Retention preference"
 msgstr "Préférence de conservation"
-
-#: packages/ui/src/start-confirmation.tsx
-msgid "Retrieval"
-msgstr "Recherche"
 
 #: packages/ui/src/run-comparison-facts.ts
 msgid "retrieval (full source of {chunks} did not fit)"
@@ -12448,15 +12415,6 @@ msgstr "Les données de profil de modèle transmises sont invalides."
 msgid "The model's answer could not be used, so nothing was drafted. Try again."
 msgstr "La réponse du modèle n'a pas pu être utilisée, rien n'a donc été rédigé. Réessayez."
 
-#. placeholder {0}: detail === undefined || detail === "" ? "" : ` ${detail}`
-#: packages/ui/src/model-profile-picker-state.ts
-msgid "The models were configured, but the profile pair could not be saved for future runs.{0} It is not applied."
-msgstr "Les modèles ont été configurés, mais la paire de profils n’a pas pu être enregistrée pour les prochaines exécutions.{0} Elle n’est pas appliquée."
-
-#: packages/ui/src/app.tsx
-msgid "The models were saved, but the previously saved profile pair could not be cleared. Try saving again."
-msgstr "Les modèles ont été enregistrés, mais la paire de profils enregistrée auparavant n’a pas pu être effacée. Réessayez d’enregistrer."
-
 #: packages/ui/src/profile-ledger-questions.tsx
 msgid "The more cautious reading: nothing in your evidence settles it."
 msgstr "La lecture la plus prudente : rien dans vos justificatifs ne tranche."
@@ -12793,15 +12751,6 @@ msgstr "Le profil professionnel enregistré n’a pas pu être lu. Ouvrez-le pou
 #: packages/ui/src/knowledge.tsx
 msgid "The saved knowledge store could not be opened from its saved location. Open it again to continue."
 msgstr "La base de connaissances enregistrée n’a pas pu être ouverte depuis son emplacement enregistré. Ouvrez-la de nouveau pour continuer."
-
-#. placeholder {0}: describeReferences(modelProfiles)
-#: packages/ui/src/model-profile-picker-state.ts
-msgid "The saved profile pair ({0}) is not used because {ignoredReason}."
-msgstr "La paire de profils enregistrée ({0}) n’est pas utilisée car {ignoredReason}."
-
-#: packages/ui/src/model-profile-picker-state.ts
-msgid "The saved profile pair could not be read, so it is not shown. Apply a pair again or check the workspace."
-msgstr "La paire de profils enregistrée n’a pas pu être lue et n’est donc pas affichée. Appliquez une paire à nouveau ou vérifiez l’espace de travail."
 
 #: apps/web/src/screening-model.ts
 msgid "The screener could not read it. Run is refused until it is released or replaced."

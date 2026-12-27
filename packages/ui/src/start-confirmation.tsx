@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useState } from "react";
 import { ChosenForYou } from "./chosen-for-you.js";
 import { countedNouns } from "./counted-nouns.js";
 import { useDisplayPreference } from "./display-preference.js";
@@ -14,9 +14,7 @@ import {
 } from "./model-profile-picker-state.js";
 import { effortDisplayName, presetDisplayName } from "./model-profile-presentation.js";
 import type { ProviderRoute } from "./provider-routes.js";
-import type { RunEvidenceModeView } from "./run-evidence-mode.js";
 import { redakloopDecides } from "./simple-path.js";
-import type { StartEvidencePreview } from "./start-evidence-preview.js";
 import {
   type ReviewedRequirementsSelection,
   reviewedRequirementsCounts,
@@ -65,8 +63,6 @@ export interface StartConfirmationContext {
   readonly candidateProfile?: StartCandidateProfile | null;
   /** The model profiles the run applies; their ids name the tier. */
   readonly modelProfiles?: StartModelProfiles;
-  /** What evidence the run would send; absent or `null` omits the line. */
-  readonly evidencePreview?: StartEvidencePreview | null;
 }
 
 export type StartCandidateProfile = Pick<CandidateProfileSelection, "version">;
@@ -165,75 +161,6 @@ function requirementsValue(state: ReviewScreenState, context: StartConfirmationC
   return jobTextRequirementsValue();
 }
 
-/** The evidence line: the mode the run would use and how much of the source that is. */
-export function evidencePreviewValue(preview: StartEvidencePreview): string {
-  if (preview.status === "checking") return t`Checking…`;
-  const { requestedMode, effectiveMode, chunkCount, sourceCount, fallbackReason } = preview.preview;
-  if (requestedMode === "retrieval") return t`Retrieval`;
-  if (effectiveMode === "full-source") {
-    const chunks = countedNouns.chunk(chunkCount);
-    return sourceCount === undefined
-      ? t`Full source · ${chunks} (fits)`
-      : t`Full source · ${chunks} from ${countedNouns.source(sourceCount)} (fits)`;
-  }
-  if (fallbackReason === "no-eligible-chunks") {
-    return t`Full source has no eligible chunks; retrieval will be used`;
-  }
-  if (fallbackReason === "cost-cap-exceeded") {
-    return t`Full source passes this workspace's cost cap (${countedNouns.chunk(chunkCount)}); retrieval will be used`;
-  }
-  return t`Full source does not fit the budget for this pair (${countedNouns.chunk(chunkCount)}); retrieval will be used`;
-}
-
-/**
- * Asks for the evidence preview each time the confirmation opens: "checking" until it answers,
- * then the answer, or nothing when there is none or the request fails. Only opening asks again,
- * so a caller may pass a new function on every render.
- */
-export function useStartEvidencePreview(
-  open: boolean,
-  preview: (() => Promise<RunEvidenceModeView | null>) | undefined,
-): StartEvidencePreview | null {
-  const [current, setCurrent] = useState<StartEvidencePreview | null>(null);
-  const latest = useRef(preview);
-  // Declared first, so it runs before the request below in the same commit.
-  useEffect(() => {
-    latest.current = preview;
-  });
-  useEffect(
-    () => requestStartEvidencePreview(open ? latest.current : undefined, setCurrent),
-    [open],
-  );
-  return current;
-}
-
-/**
- * One request for the preview: `checking` at once, then the answer, or `null` when there is no
- * request, no preview or a failure. The returned function drops a late answer.
- */
-export function requestStartEvidencePreview(
-  ask: (() => Promise<RunEvidenceModeView | null>) | undefined,
-  set: (preview: StartEvidencePreview | null) => void,
-): () => void {
-  if (ask === undefined) {
-    set(null);
-    return () => undefined;
-  }
-  let active = true;
-  set({ status: "checking" });
-  ask().then(
-    (result) => {
-      if (active) set(result === null ? null : { status: "ready", preview: result });
-    },
-    () => {
-      if (active) set(null);
-    },
-  );
-  return () => {
-    active = false;
-  };
-}
-
 function writingPolicyValue(state: ReviewScreenState): string {
   if (state.setup.writingPolicyStatus === "unavailable") return t`Unavailable`;
   if (state.setup.writingPolicyStatus === "active") {
@@ -325,9 +252,6 @@ export function startConfirmationSummary(
     });
   }
   inputs.push({ label: t`Writing policy`, value: writingPolicyValue(state) });
-  if (context.evidencePreview !== undefined && context.evidencePreview !== null) {
-    inputs.push({ label: t`Evidence`, value: evidencePreviewValue(context.evidencePreview) });
-  }
   const settings: StartConfirmationLine[] = [];
   if (state.setup.autopilot !== undefined) {
     settings.push({
