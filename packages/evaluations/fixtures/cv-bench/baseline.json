@@ -1095,11 +1095,11 @@
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 2,
-        "first_reading": 2,
+        "first_reading": 1,
         "job_reading": 1,
         "line_reading": 1,
         "opportunity_extraction": 1,
-        "recruiter_review": 2
+        "recruiter_review": 1
       }
     },
     "thin-draft": {
@@ -1113,12 +1113,13 @@
       ],
       "blocking": {
         "missing-required-section": 2,
+        "recruiter-missing-proof": 1,
         "uncovered-requirement": 1
       },
       "warnings": {
         "dense-bullet-series": 5,
         "missing-cv-header": 1,
-        "recruiter-missing-proof": 5,
+        "recruiter-missing-proof": 4,
         "uncovered-requirement": 3
       },
       "accomplishments": "13/19",
@@ -1147,12 +1148,12 @@
         "application_plan": 1,
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
-        "cv_edits": 4,
-        "first_reading": 3,
+        "cv_edits": 3,
+        "first_reading": 2,
         "job_reading": 1,
         "line_reading": 1,
         "opportunity_extraction": 1,
-        "recruiter_review": 3
+        "recruiter_review": 2
       }
     },
     "roles-left-out": {
@@ -1165,12 +1166,13 @@
         "full"
       ],
       "blocking": {
-        "experience-role-missing": 3
+        "experience-role-missing": 3,
+        "recruiter-missing-proof": 1
       },
       "warnings": {
         "dense-bullet-series": 3,
         "missing-cv-header": 1,
-        "recruiter-missing-proof": 4,
+        "recruiter-missing-proof": 3,
         "uncovered-requirement": 1
       },
       "accomplishments": "12/19",
@@ -1202,12 +1204,12 @@
         "application_plan": 1,
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
-        "cv_edits": 4,
-        "first_reading": 3,
+        "cv_edits": 3,
+        "first_reading": 2,
         "job_reading": 1,
         "line_reading": 1,
         "opportunity_extraction": 1,
-        "recruiter_review": 3
+        "recruiter_review": 2
       }
     },
     "projects-left-out": {
@@ -1219,11 +1221,12 @@
       "revisions": [
         "full"
       ],
-      "blocking": {},
+      "blocking": {
+        "recruiter-missing-proof": 1
+      },
       "warnings": {
         "dense-bullet-series": 5,
         "missing-cv-header": 1,
-        "recruiter-missing-proof": 1,
         "uncovered-requirement": 1
       },
       "accomplishments": "16/19",
@@ -1250,12 +1253,12 @@
         "application_plan": 1,
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
-        "cv_edits": 4,
-        "first_reading": 3,
+        "cv_edits": 3,
+        "first_reading": 2,
         "job_reading": 1,
         "line_reading": 1,
         "opportunity_extraction": 1,
-        "recruiter_review": 3
+        "recruiter_review": 2
       }
     },
     "summary-emptied": {
@@ -1296,11 +1299,11 @@
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 4,
-        "first_reading": 3,
+        "first_reading": 2,
         "job_reading": 1,
         "line_reading": 1,
         "opportunity_extraction": 1,
-        "recruiter_review": 3
+        "recruiter_review": 2
       }
     },
     "overstated-figure": {
@@ -1340,11 +1343,11 @@
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
-        "first_reading": 2,
+        "first_reading": 1,
         "job_reading": 1,
         "line_reading": 1,
         "opportunity_extraction": 1,
-        "recruiter_review": 2
+        "recruiter_review": 1
       }
     },
     "app-line-rejected": {
@@ -1392,11 +1395,11 @@
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
-        "first_reading": 3,
+        "first_reading": 2,
         "job_reading": 1,
         "line_reading": 1,
         "opportunity_extraction": 1,
-        "recruiter_review": 3
+        "recruiter_review": 2
       }
     },
     "critic-changes-mind": {
@@ -1443,28 +1446,29 @@
         "application_plan": 1,
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
-        "cv_edits": 4,
-        "first_reading": 3,
+        "cv_edits": 3,
+        "first_reading": 2,
         "job_reading": 1,
         "line_reading": 1,
         "opportunity_extraction": 1,
-        "recruiter_review": 3
+        "recruiter_review": 2
       }
     },
     "second-round-worse": {
       "state": "awaiting-approval",
       "error": null,
       "rounds": 2,
-      "keptVersion": null,
+      "keptVersion": 1,
       "failedAuthorCalls": [],
       "revisions": [
         "full"
       ],
-      "blocking": {},
+      "blocking": {
+        "recruiter-weak-line": 1
+      },
       "warnings": {
         "dense-bullet-series": 6,
         "missing-cv-header": 1,
-        "recruiter-weak-line": 4,
         "uncovered-requirement": 1
       },
       "accomplishments": "19/19",
@@ -1488,23 +1492,21 @@
         "application_plan": 1,
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
-        "cv_edits": 4,
-        "first_reading": 3,
+        "cv_edits": 3,
+        "first_reading": 2,
         "job_reading": 1,
         "line_reading": 1,
         "opportunity_extraction": 1,
-        "recruiter_review": 3
+        "recruiter_review": 2
       }
     },
     "mostly-gaps": {
       "state": "awaiting-approval",
       "error": null,
-      "rounds": 2,
+      "rounds": 1,
       "keptVersion": null,
       "failedAuthorCalls": [],
-      "revisions": [
-        "full"
-      ],
+      "revisions": [],
       "blocking": {
         "uncovered-requirement": 2
       },
@@ -1534,12 +1536,12 @@
         "application_plan": 1,
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
-        "cv_edits": 3,
-        "first_reading": 3,
+        "cv_edits": 2,
+        "first_reading": 1,
         "job_reading": 1,
         "line_reading": 1,
         "opportunity_extraction": 1,
-        "recruiter_review": 3
+        "recruiter_review": 1
       }
     },
     "dates-below-heading": {
@@ -1577,11 +1579,11 @@
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 2,
-        "first_reading": 2,
+        "first_reading": 1,
         "job_reading": 1,
         "line_reading": 1,
         "opportunity_extraction": 1,
-        "recruiter_review": 2
+        "recruiter_review": 1
       }
     }
   }

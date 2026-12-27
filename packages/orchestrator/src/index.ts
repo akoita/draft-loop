@@ -114,6 +114,13 @@ import {
   attributeRevision,
   classifyRevisionFindings,
 } from "./finding-attribution.js";
+import {
+  type EarlierReviews,
+  earlierReviews,
+  type PointReply,
+  type ReviewVerdict,
+  reviewAgreement,
+} from "./review-agreement.js";
 import { revisionBudgetReason, revisionTimeReason } from "./revision-budget.js";
 import { refusalFor, revisionRefusalText, runBudgetReason } from "./revision-refusal.js";
 import {
@@ -238,6 +245,8 @@ export interface Critique {
   readonly coverageJudgements?: readonly CoverageJudgement[];
   /** Which coverage-judgement instructions the critic saw; present only when they were sent. */
   readonly coverageJudgementInstructionsVersion?: string;
+  /** Whether the critic would send the CV as it is; the rounds then last until it would (#4254). */
+  readonly verdict?: ReviewVerdict;
 }
 
 export type { CoverageJudgement, CoverageJudgementRequest };
@@ -319,6 +328,8 @@ export interface AgentExecution<T> {
    * rewriting it. They give the revision trace its attribution directly.
    */
   readonly appliedEdits?: readonly AppliedRevisionEdit[];
+  /** What a revision answers to the points it was given, for the review that follows (#4254). */
+  readonly pointReplies?: readonly PointReply[];
   /** How a revision was produced, recorded on the execution; absent for a first draft. */
   readonly revisionMode?: AuthorRevisionMode;
   /** Why a targeted revision's patch was not used, as a short content-free code (#2855). */
@@ -364,6 +375,8 @@ export interface CriticRequest {
   readonly coverageJudgementRequests?: readonly CoverageJudgementRequest[];
   /** The candidate's direction for this round, so a requested change is not flagged as a defect. */
   readonly candidateDirection?: CandidateDirection;
+  /** The points of the earlier reviews and their answers, when those reviews gave a verdict. */
+  readonly earlierReviews?: EarlierReviews;
   /** The reviewed application plan, the source of the job's central themes for the emphasis review. */
   readonly applicationPlan?: ApplicationPlan;
   readonly retrievedEvidence?: readonly ScoredEvidenceChunk[];
@@ -429,6 +442,8 @@ export interface ExecutionRecord<T = DraftArtifact | Critique> {
   readonly draftSizes?: AuthorDraftSizes;
   /** The findings the step raised on its own output, so a resumed run keeps them (#4005). */
   readonly outputFindings?: readonly ValidationIssue[];
+  /** What a revision answered to the points it was given (#4254). */
+  readonly pointReplies?: readonly PointReply[];
   /**
    * Issue counts of a failed call's rejected response, with the rejected proposal's
    * `proposed_sections` and `proposed_blocks` (#3418); absent on other failures and older runs.
@@ -2323,6 +2338,7 @@ export function createOrchestrationEngine(
       const requirementCoverage =
         step === "revision" ? revisionRequirementCoverage(withRoundBefore(snapshot)) : undefined;
       const candidateDirection = activeCandidateDirection(snapshot);
+      const earlier = step === "critic" ? earlierReviews(snapshot) : undefined;
       const answer =
         step === "critic"
           ? withCarriedOmissionBlocking(
@@ -2333,6 +2349,7 @@ export function createOrchestrationEngine(
                 context,
                 artifact: snapshot.artifact as DraftArtifact,
                 deterministicFindings: snapshot.findings,
+                ...(earlier === undefined ? {} : { earlierReviews: earlier }),
                 ...(candidateDirection === undefined ? {} : { candidateDirection }),
                 ...(applicationPlan === undefined ? {} : { applicationPlan }),
                 ...(coverageRequests === undefined
@@ -2440,6 +2457,7 @@ export function createOrchestrationEngine(
         ...(execution.outputFindings === undefined
           ? {}
           : { outputFindings: execution.outputFindings }),
+        ...(execution.pointReplies === undefined ? {} : { pointReplies: execution.pointReplies }),
       };
       await options.store.saveExecution(record);
       completedExecutionSaved = true;
@@ -2678,18 +2696,23 @@ export function createOrchestrationEngine(
       previousEvaluation: evaluationBefore(snapshot),
       classification: execution.findingClassification,
     });
-    const settledEvaluation = consensus.evaluation;
+    // The rounds stop as before; the findings the person reviews block on a token-match miss
+    // only when the critic also reports the gap (#1789).
+    const reviewFindings = withWordMatchGapsConfirmed(
+      combined,
+      criticReportedGapIds(
+        execution.coverageJudgement?.assessments ?? [],
+        execution.output.findings,
+      ),
+    );
+    const agreement = reviewAgreement(execution.output.verdict, snapshot, reviewFindings);
+    const agreed = agreement?.outcome === "agreed";
+    const settledEvaluation = agreed
+      ? { ...consensus.evaluation, stopReason: "consensus-ready" as const }
+      : consensus.evaluation;
     const critiqued = {
       ...snapshot,
-      // The rounds stop as before; the findings the person reviews block on a token-match miss
-      // only when the critic also reports the gap (#1789).
-      findings: withWordMatchGapsConfirmed(
-        combined,
-        criticReportedGapIds(
-          execution.coverageJudgement?.assessments ?? [],
-          execution.output.findings,
-        ),
-      ),
+      findings: reviewFindings,
       latestEvaluation: settledEvaluation,
       scoreHistory: [...snapshot.scoreHistory, evaluation.scoreVector],
       updatedAt: now,
@@ -2704,7 +2727,7 @@ export function createOrchestrationEngine(
       { ...updated, passedOver: null, state: "awaiting-approval", currentStep: null },
       checkedVersion,
     );
-    if (evaluation.ready)
+    if (evaluation.ready || (agreement !== undefined && agreement.outcome !== "open"))
       return transitionToAwaitingApproval(
         ended,
         settledEvaluation.stopReason,
@@ -2719,6 +2742,7 @@ export function createOrchestrationEngine(
             maxRounds: snapshot.budget.maxRounds,
             conflicts: autopilotConflicts(updated.artifact, combined),
             persistingFindings: consensus.persisting.length,
+            ...(agreement === undefined ? {} : { agreement }),
           })
         : "stop";
     if (evaluation.shouldStop && autopilot !== "continue")
@@ -3561,6 +3585,12 @@ export {
   maximumReadinessOverrideRationaleLength,
   readinessOverrideRationale,
 } from "./readiness.js";
+export type {
+  EarlierPoint,
+  EarlierReviews,
+  PointReply,
+  ReviewVerdict,
+} from "./review-agreement.js";
 export { type RevisionRefusal, revisionRefusal, revisionRefusalText } from "./revision-refusal.js";
 export type {
   SlimArtifactRef,

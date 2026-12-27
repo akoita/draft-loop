@@ -1,4 +1,4 @@
-import type { AuthorAgent, AuthorRequest } from "@draft-loop/orchestrator";
+import type { AuthorAgent, AuthorRequest, PointReply } from "@draft-loop/orchestrator";
 import {
   addBilledUsage,
   type BilledUsage,
@@ -23,9 +23,8 @@ import { reportCallEvidence } from "../run-call-evidence.js";
 import { criticOutputBudget } from "../run-model-profiles.js";
 import { type DraftEvidence, draftEvidence } from "./draft-artifact.js";
 import { draftNotes, missingContactNote, printSizeNote, removedLinesNote } from "./draft-notes.js";
-import { readAsStranger } from "./first-reading.js";
 import type { LineReason } from "./line-check.js";
-import { type CvDraft, readWriterEdits, shownSections } from "./line-format.js";
+import { type CvDraft, type PointAnswer, readWriterEdits, shownSections } from "./line-format.js";
 import {
   lineReaderInput,
   lineReaderJsonSchema,
@@ -33,8 +32,6 @@ import {
   lineReaderPrompt,
   readLineReading,
 } from "./line-reader.js";
-import { printedPages } from "./printed-pages.js";
-import { recruiterReviewCall, reviewedLines } from "./recruiter-review-agent.js";
 import {
   writerOutputName,
   writerRunOutputSchemas,
@@ -105,7 +102,11 @@ function loopFindings(result: WritingLoopResult): ValidationIssue[] {
   ];
 }
 
-/** What the reviewer and the person ask of this round, by the writer's line and section ids. */
+/** The words of each finding the person decided on; a decision holds only the person's reason. */
+const problemsById = ({ report }: NonNullable<AuthorRequest["pendingAdjudication"]>) =>
+  new Map(report.findings.map(({ id, rationale }) => [id, rationale]));
+
+/** What the reviewer and the person ask of this round, by the writer's ids. */
 function roundFindings(
   { findings, pendingAdjudication }: AuthorRequest,
   names: DraftEvidence["names"],
@@ -113,19 +114,23 @@ function roundFindings(
   const named = (id: string | undefined) => (id === undefined ? undefined : names.get(id));
   if (pendingAdjudication !== undefined) {
     // Only what the person accepted; a rejected finding is not mentioned at all.
+    const problemOf = problemsById(pendingAdjudication);
     return pendingAdjudication.plan.decisions
       .filter(({ disposition }) => disposition === "accept")
-      .map(({ severity, target, rationale, recommendedAction }) => ({
+      .map(({ findingId, severity, target, rationale, recommendedAction }, index) => ({
+        id: `F${index + 1}`,
         severity,
         about: named(target.id) ?? "the CV",
-        problem: rationale,
+        problem: problemOf.get(findingId) ?? rationale,
         action: recommendedAction,
+        candidateSays: rationale,
       }));
   }
   // Coverage by word matching is no advice to a writer; the reviewer says what proof is missing.
   return findings
     .filter(({ code }) => code !== "uncovered-requirement")
-    .map(({ severity, message, claimId, blockId, sectionId }) => ({
+    .map(({ severity, message, claimId, blockId, sectionId }, index) => ({
+      id: `F${index + 1}`,
       severity,
       about: named(claimId) ?? named(blockId) ?? named(sectionId) ?? "the CV",
       problem: message,
@@ -144,9 +149,39 @@ const draftForWriter = (draft: CvDraft) => ({
   ),
 });
 
-/** One point of the early review, as a note on the CV. */
-const secondReadingNote = (message: string, line: string | undefined) =>
-  `A recruiter who read this CV${line === undefined ? "" : `, about ${line}`}: ${message} Correct a wrong fact; take any other point when it makes the CV stronger for this job.`;
+/** What the next review hears about this round's points: the writer's answers, the person's no. */
+function pointReplies(
+  { pendingAdjudication }: AuthorRequest,
+  findings: readonly JsonObject[],
+  answers: ReadonlyMap<string, PointAnswer>,
+): readonly PointReply[] {
+  const problemOf =
+    pendingAdjudication === undefined ? undefined : problemsById(pendingAdjudication);
+  const turnedDown = (pendingAdjudication?.plan.decisions ?? []).filter(
+    ({ disposition }) => disposition === "reject",
+  );
+  return [
+    ...findings.flatMap(({ id, problem }) => {
+      const answer = answers.get(String(id));
+      return answer === undefined
+        ? []
+        : [
+            {
+              point: String(problem),
+              from: "writer" as const,
+              done: answer.done,
+              reason: answer.reason,
+            },
+          ];
+    }),
+    ...turnedDown.map(({ findingId, rationale }) => ({
+      point: problemOf?.get(findingId) ?? rationale,
+      from: "candidate" as const,
+      done: false,
+      reason: rationale,
+    })),
+  ];
+}
 
 /** An unusable writer answer; its bill is added with the rest of the step's. */
 const unusable = ({ provider }: ModelResponse<JsonObject>) =>
@@ -230,56 +265,8 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
     };
     const writerResponses: ModelResponse<JsonObject>[] = [];
 
-    /**
-     * The review that follows, asked early, while the CV can still change. A first draft hears
-     * every point. A revision already answers a review, so it hears only what must not stand,
-     * such as a fact its new wording got wrong: no rewrite may follow the last review.
-     */
-    const secondReading = async (draft: CvDraft): Promise<readonly string[]> => {
-      // Nothing new to read, or the person turned a point down: it must not come back here.
-      const decisions = request.pendingAdjudication?.plan.decisions ?? [];
-      const turnedDown = decisions.some(({ disposition }) => disposition !== "accept");
-      if (draft === evidence.draft || turnedDown) return [];
-      const { artifact, names } = evidence.build(draft);
-      const lines = reviewedLines(artifact).map((line) => ({
-        ...line,
-        id: names.get(line.blockId) ?? line.id,
-      }));
-      const pages = printedPages(artifact, context.writingPolicy?.preferences?.pageTarget);
-      const firstReading = await readAsStranger({
-        context,
-        promptContext: deps.promptContext,
-        pages,
-        dataPolicy: deps.dataPolicy(readerModel.company),
-        signal,
-        send,
-        failed: (error) => {
-          billed = addBilledUsage(billed, billedUsageOf(error));
-        },
-      });
-      const { call, findingsOf } = recruiterReviewCall({
-        context,
-        promptContext: deps.promptContext,
-        dataPolicy: deps.dataPolicy,
-        company: readerModel.company,
-        artifact,
-        lines,
-        retrievedEvidence,
-        pages,
-        firstReading,
-        preferredEvidence: preferred,
-        candidateDirection: request.candidateDirection,
-        signal,
-      });
-      return findingsOf((await send(call)).output)
-        .filter(
-          ({ category, severity }) =>
-            currentArtifact === null || category === "factuality" || severity === "error",
-        )
-        .map(({ message, claimId }) =>
-          secondReadingNote(message, lines.find((line) => line.claimId === claimId)?.id),
-        );
-    };
+    const findings = roundFindings(request, evidence.names);
+    const answers = new Map<string, PointAnswer>();
 
     // A revision hears once about the lines it took out: a second telling would only cost a turn.
     let removalsTold = false;
@@ -326,7 +313,7 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
                 turnsLeft,
                 ...draftForWriter(draft),
                 notes,
-                findings: roundFindings(request, evidence.names),
+                findings,
                 ...(evidence.kept.length === 0 ? {} : { morePassages: evidence.kept }),
                 ...(request.candidateDirection === undefined
                   ? {}
@@ -346,7 +333,9 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
           });
           writerResponses.push(response);
           try {
-            return readWriterEdits(response.output);
+            const edits = readWriterEdits(response.output);
+            for (const answer of edits.answers) answers.set(answer.finding, answer);
+            return edits;
           } catch {
             throw unusable(response);
           }
@@ -365,7 +354,6 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
           return readLineReading(response.output);
         },
         review,
-        secondReading,
         keepAfter: (error) => {
           if (signal?.aborted === true) return false;
           // The loop goes on without this call, so its bill joins the step's here.
@@ -400,9 +388,11 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
           measurePageFit(artifact, context.writingPolicy?.preferences?.pageTarget),
         ),
       ];
+      const replies = pointReplies(request, findings, answers);
       return {
         ...responseExecution({ ...last, ...(billed ?? {}) }, artifact),
         ...(outputFindings.length === 0 ? {} : { outputFindings }),
+        ...(replies.length === 0 ? {} : { pointReplies: replies }),
         ...(currentArtifact === null ? {} : { revisionMode: "full" as const }),
       };
     } catch (error) {

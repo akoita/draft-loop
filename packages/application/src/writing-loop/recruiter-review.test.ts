@@ -68,6 +68,7 @@ const point = (extra: JsonObject): JsonObject => ({
   makeRoom: "",
   addsWeakness: false,
   blocking: false,
+  earlier: "",
   ...extra,
 });
 const found = (...points: JsonObject[]) =>
@@ -165,7 +166,11 @@ describe("the recruiter's review as the run's critic", () => {
     wouldCall: "maybe",
     why: "One line proves it.",
   };
-  const review = async (output: JsonObject, first: () => JsonObject = () => kept, round = 1) => {
+  const review = async (
+    output: JsonObject,
+    first: () => JsonObject = () => kept,
+    earlier?: CriticRequest["earlierReviews"],
+  ) => {
     const requests: ModelRequest<JsonObject>[] = [];
     const deps = {
       promptContext: context,
@@ -198,7 +203,8 @@ describe("the recruiter's review as the run's critic", () => {
     const execution = await critic.execute({
       executionId: "execution",
       runId: "run",
-      round,
+      round: earlier === undefined ? 1 : 2,
+      ...(earlier === undefined ? {} : { earlierReviews: earlier }),
       context,
       artifact,
       deterministicFindings: [],
@@ -244,20 +250,82 @@ describe("the recruiter's review as the run's critic", () => {
     });
   });
 
-  it("blocks on the best proof missing in the first round, and later only on a wrong fact", async () => {
-    const output = {
-      points: [
-        point({ blocking: true }),
-        point({ kind: "wrong-fact", line: "L2", proof: "piloted by two analysts", source: "E2" }),
-      ],
+  it("says send or not yet, by what is left blocking", async () => {
+    const verdictOf = async (...points: JsonObject[]) =>
+      (await review({ points, verdict: "not-yet", coverageJudgements: [] })).execution.output
+        .verdict;
+    expect(await verdictOf()).toBe("send");
+    expect(await verdictOf(point({ blocking: false }))).toBe("send");
+    expect(await verdictOf(point({ blocking: true }))).toBe("not-yet");
+    // A reviewer who would send the CV leaves advice; a contradicted fact still stops it.
+    const send = await review({
+      points: [point({ blocking: true })],
+      verdict: "send",
       coverageJudgements: [],
-    };
-    const severities = async (round: number) =>
-      (await review(output, undefined, round)).execution.output.findings.map(
-        ({ severity }) => severity,
-      );
-    expect(await severities(1)).toEqual(["error", "error"]);
-    expect(await severities(2)).toEqual(["warning", "error"]);
+    });
+    expect(send.execution.output).toMatchObject({
+      verdict: "send",
+      findings: [{ severity: "warning" }],
+    });
+  });
+
+  it("reads its earlier points with the answers, and holds the CV back only for those or a change", async () => {
+    const before = cv([texts[0] ?? "", "Wrote a pricing service.", texts[2] ?? "", "A lost line."]);
+    const made = { round: 1, blocking: true };
+    const earlier = {
+      artifact: before,
+      points: [
+        {
+          ...made,
+          problem: "Say who used it.",
+          line: "Wrote a pricing service.",
+          reply: { point: "Say who used it.", from: "writer", done: false, reason: "Unknown." },
+        },
+        {
+          ...made,
+          problem: "Cut the parser.",
+          reply: { point: "Cut the parser.", from: "candidate", done: false, reason: "I like it." },
+        },
+      ],
+    } as const;
+    const blocking = (extra: JsonObject) => point({ kind: "weak-line", blocking: true, ...extra });
+    const { requests, execution } = await review(
+      {
+        points: [
+          blocking({ line: "L3", earlier: "P1" }),
+          blocking({ line: "L3", earlier: "P2" }),
+          blocking({ line: "L2" }),
+          blocking({ line: "L3" }),
+          blocking({ kind: "missing-proof" }),
+        ],
+        verdict: "not-yet",
+        coverageJudgements: [],
+      },
+      undefined,
+      earlier,
+    );
+    expect(requests[1]?.input).toMatchObject({
+      lines: [{ id: "L1" }, { id: "L2", changed: true }, { id: "L3" }],
+      earlierReviews: {
+        points: [
+          {
+            id: "P1",
+            round: 1,
+            line: "Wrote a pricing service.",
+            reply: { from: "writer", done: false, reason: "Unknown." },
+          },
+          { id: "P2", reply: { from: "candidate" } },
+        ],
+        removed: ["Wrote a pricing service.", "A lost line."],
+      },
+    });
+    // Still open; closed by the candidate and dropped; reworded line; a new wish; a proof removed.
+    expect(execution.output.findings.map(({ severity }) => severity)).toEqual([
+      "error",
+      "error",
+      "warning",
+      "error",
+    ]);
   });
 
   it("weighs a requirement the revision gave up itself", async () => {

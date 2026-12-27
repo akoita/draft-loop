@@ -154,8 +154,15 @@ export function recruiterReview(
             action: "State it under its role.",
             proof: text,
           }));
+  const known = records((call.input.earlierReviews as BenchRecord | undefined)?.points);
   return {
-    points: [...rejected, ...missing].slice(0, maximumPoints),
+    points: [...rejected, ...missing].slice(0, maximumPoints).map((entry) => ({
+      ...entry,
+      earlier: String(
+        known.find(({ problem }) => String(problem).startsWith(String(entry.problem)))?.id ?? "",
+      ),
+    })),
+    verdict: rejected.length + missing.length === 0 ? "send" : "not-yet",
     coverageJudgements: read.coverageJudgements,
   };
 }

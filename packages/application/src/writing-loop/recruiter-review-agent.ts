@@ -1,5 +1,5 @@
 import type { ModelSelection } from "@draft-loop/domain";
-import type { CriticAgent, CriticRequest, Critique } from "@draft-loop/orchestrator";
+import type { CriticAgent, CriticRequest } from "@draft-loop/orchestrator";
 import type { BilledUsage, JsonObject, ModelRequest } from "@draft-loop/providers";
 import type { DraftArtifact } from "@draft-loop/schemas";
 
@@ -30,6 +30,7 @@ import { type FirstReading, readAsStranger } from "./first-reading.js";
 import { printedPages } from "./printed-pages.js";
 import {
   type ReviewedLine,
+  type ReviewMemory,
   recruiterReviewJsonSchema,
   recruiterReviewOutputName,
   recruiterReviewPrompt,
@@ -105,7 +106,41 @@ export interface RecruiterReviewInput
   readonly firstReading?: FirstReading | undefined;
   readonly candidateDirection?: CriticRequest["candidateDirection"];
   readonly coverageJudgementRequests?: CriticRequest["coverageJudgementRequests"];
+  readonly earlierReviews?: CriticRequest["earlierReviews"];
   readonly signal?: AbortSignal | undefined;
+}
+
+/** The earlier reviews as the reviewer reads them, and what its next points are held to. */
+function reviewMemory(
+  { points, artifact }: NonNullable<CriticRequest["earlierReviews"]>,
+  lines: readonly ReviewedLine[],
+) {
+  const before = new Set(reviewedLines(artifact).map(({ text }) => text));
+  const now = new Set(lines.map(({ text }) => text));
+  const removed = [...before].filter((text) => !now.has(text));
+  const named = points.map((point, index) => ({ id: `P${index + 1}`, ...point }));
+  const memory: ReviewMemory = {
+    points: new Map(
+      named.map(({ id, reply }) => [
+        id,
+        { closedByCandidate: reply?.from === "candidate" && !reply.done },
+      ]),
+    ),
+    changed: new Set(lines.filter(({ text }) => !before.has(text)).map(({ id }) => id)),
+    removedLines: removed.length > 0,
+  };
+  return {
+    memory,
+    input: {
+      points: named.map(({ reply, ...point }) => ({
+        ...point,
+        ...(reply === undefined
+          ? {}
+          : { reply: { from: reply.from, done: reply.done, reason: reply.reason } }),
+      })),
+      removed,
+    },
+  };
 }
 
 /** The review's one call, and how to read its points. */
@@ -134,6 +169,8 @@ export function recruiterReviewCall(input: RecruiterReviewInput) {
       ? "coverageJudgements is empty."
       : `${coverageJudgementInstructions} The blocks are the CV's lines: cite their ids.`;
   const model = context.modelConfiguration.critic;
+  const earlier =
+    input.earlierReviews === undefined ? undefined : reviewMemory(input.earlierReviews, lines);
   const call: ModelRequest<JsonObject> = {
     contextSnapshotId: context.id,
     model,
@@ -156,7 +193,14 @@ export function recruiterReviewCall(input: RecruiterReviewInput) {
       ),
       ...toJson({
         printedPages: input.pages,
-        lines: lines.map(({ id, section, type, text }) => ({ id, section, type, text })),
+        lines: lines.map(({ id, section, type, text }) => ({
+          id,
+          section,
+          type,
+          text,
+          ...(earlier?.memory.changed.has(id) === true ? { changed: true } : {}),
+        })),
+        ...(earlier === undefined ? {} : { earlierReviews: earlier.input }),
         ...(input.firstReading === undefined ? {} : { firstReading: input.firstReading }),
         ...(candidateDirection === undefined
           ? {}
@@ -189,23 +233,9 @@ export function recruiterReviewCall(input: RecruiterReviewInput) {
   return {
     call,
     instructionsVersion: judgement.instructionsVersion,
-    findingsOf: (output: unknown) => reviewFindings(output, lines, passages),
+    findingsOf: (output: unknown) => reviewFindings(output, lines, passages, earlier?.memory),
   };
 }
-
-/**
- * The findings a review leaves in its round. The first one sends the draft back for its best proof.
- * Past it the CV has answered a review, and a fresh reader always finds one more thing to show, so
- * only a contradicted fact still blocks: the rest is advice the person can take or leave (#4252).
- */
-const roundSeverities = (findings: Critique["findings"], round: number): Critique["findings"] =>
-  round === 1
-    ? findings
-    : findings.map((finding) =>
-        finding.severity === "error" && finding.category !== "factuality"
-          ? { ...finding, severity: "warning" as const }
-          : finding,
-      );
 
 export function createRecruiterReviewAgent(deps: ProviderCriticAgentDependencies): CriticAgent {
   const { context } = deps;
@@ -256,19 +286,22 @@ export function createRecruiterReviewAgent(deps: ProviderCriticAgentDependencies
       preferredEvidence: await deps.mapEvidence?.(),
       candidateDirection: request.candidateDirection,
       coverageJudgementRequests: request.coverageJudgementRequests,
+      earlierReviews: request.earlierReviews,
       signal: request.signal,
     });
     const response = await adapter.execute(call).catch((error: unknown) => {
       throw withEarlierBill(error, earlier);
     });
     try {
-      const findings = roundSeverities(findingsOf(response.output), round);
+      const findings = findingsOf(response.output);
       const verdicts =
         instructionsVersion === undefined ? {} : withBlockIds(response.output, lines);
       const critique = withResolvableFindingTargets(
         {
           ...parseCritique(toJson({ findings: [], ...verdicts }), instructionsVersion),
           findings,
+          // What blocks decides, so the verdict and the findings never disagree.
+          verdict: findings.some(({ severity }) => severity === "error") ? "not-yet" : "send",
         },
         artifact,
         context,

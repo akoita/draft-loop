@@ -33,6 +33,9 @@ Add a [writing loop](../architecture/writing-loop.md) behind
 5. A first reading sees only the job and the printed CV. One review then reads the
    CV as a recruiter, with all the evidence, and gives at most eight points, in
    place of the critique and its omission checks.
+6. The two models discuss: the writer answers each point, the reviewer reads the
+   answers and says whether it would send the CV. The rounds end when it would, or
+   at the round limit, with what is left for the person to decide.
 
 The author–critic loop of ADR 0003 stays around it.
 
