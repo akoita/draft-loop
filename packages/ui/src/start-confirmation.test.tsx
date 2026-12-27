@@ -1,14 +1,13 @@
-import type { ReactNode } from "react";
 import { createRef } from "react";
 import { renderToStaticMarkup as renderPlain } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { ApplicationRunRowView } from "./application-run-list.js";
-import { DisplayPreferenceProvider } from "./display-preference.js";
 import { HostPanelsContext } from "./host-panels.js";
 import { localWriterWarning } from "./local-writer-warning.js";
 import { createFixtureReviewState, type ReviewScreenState } from "./model.js";
 import type { ProviderRoutesView } from "./provider-routes.js";
 import { ReviewWorkspace } from "./review.js";
+import { renderToStaticMarkup } from "./shared.test-support.js";
 import {
   apiKeyRouteLabel,
   chosenRawJobDescriptionValue,
@@ -21,15 +20,6 @@ import {
   startConfirmationSummary,
   startModelPreset,
 } from "./start-confirmation.js";
-
-/** The detailed dialog, as Show everything shows it; the simple path has its own tests below. */
-function renderToStaticMarkup(node: ReactNode): string {
-  return renderPlain(
-    <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
-      {node}
-    </DisplayPreferenceProvider>,
-  );
-}
 
 const sessions: ProviderRoutesView = {
   anthropic: "user-session",

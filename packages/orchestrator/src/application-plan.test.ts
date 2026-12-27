@@ -12,9 +12,9 @@ import {
   InMemoryRunStore,
 } from "./index.js";
 import { createMemoryRunTracer } from "./run-tracing.js";
+import { checksum } from "./shared.test-support.js";
 
 const timestamp = "2026-10-15T10:00:00.000Z";
-const checksum = "a".repeat(64);
 const excerpt = "Clear technical communication.";
 
 const context = createContextSnapshot({

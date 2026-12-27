@@ -29,11 +29,11 @@ import {
   type RunSnapshot,
   type RunStore,
 } from "./index.js";
+import { checksum } from "./shared.test-support.js";
 
 const sourceCreatedAt = "2026-08-12T10:00:00.000Z";
 const reportCreatedAt = "2026-08-12T10:01:00.000Z";
 const engineNow = "2026-08-12T10:07:00.000Z";
-const checksum = "a".repeat(64);
 
 function context(): ContextSnapshot {
   return createContextSnapshot({

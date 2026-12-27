@@ -1,13 +1,8 @@
-import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
+import { ApiRequestError } from "@draft-loop/client-core/api-client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { unusedClient } from "./shared.test-support.js";
 import { RefusalNotice, shownByItsScreen } from "./shared-screens.js";
-
-const unusedClient: ApiClient = {
-  call: async () => {
-    throw new Error("not called while rendering");
-  },
-};
 
 const notice = (refusal: ApiRequestError) =>
   renderToStaticMarkup(

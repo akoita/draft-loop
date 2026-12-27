@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { buildApi } from "./app.js";
+import { scriptedService } from "./shared.test-support.js";
 
 const ownerToken = "owner-token-for-tests-0123456789abcdef";
 const authorization = `Bearer ${ownerToken}`;
@@ -107,17 +108,6 @@ function pdf(text: string): Uint8Array {
   return encode(
     `%PDF-1.4\n1 0 obj\n<< /Length 64 >>\nstream\nBT\n/F1 10 Tf\n(${text}) Tj\nET\nendstream\nendobj\n%%EOF`,
   );
-}
-
-/** Only the methods a test scripts exist; calling any other one fails the test. */
-function scriptedService(methods: Partial<ApplicationService>): ApplicationService {
-  return new Proxy(methods, {
-    get: (target, name) =>
-      (target as Record<string | symbol, unknown>)[name] ??
-      (() => {
-        throw new Error(`unexpected service call: ${String(name)}`);
-      }),
-  }) as ApplicationService;
 }
 
 let app: FastifyInstance;

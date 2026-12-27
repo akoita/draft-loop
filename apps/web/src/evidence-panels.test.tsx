@@ -1,4 +1,4 @@
-import type { ApiClient, ApiSchemas } from "@draft-loop/client-core/api-client";
+import type { ApiSchemas } from "@draft-loop/client-core/api-client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ConsentPanel } from "./consent.js";
@@ -7,13 +7,8 @@ import { FileChecksPanel, type FileGroup } from "./evidence-panels.js";
 import { ScreeningNote } from "./screening.js";
 import { ReleaseAccess } from "./screening-access.js";
 import { type ScreeningStatus, sourceStatus } from "./screening-model.js";
+import { unusedClient } from "./shared.test-support.js";
 import { syntheticConsents } from "./test-fixtures.js";
-
-const unusedClient: ApiClient = {
-  call: async () => {
-    throw new Error("not called while rendering");
-  },
-};
 
 const source = (id: string, displayName: string): ApiSchemas["KnowledgeSource"] => ({
   id,

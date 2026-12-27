@@ -5,13 +5,7 @@ import type {
 import { candidateKnowledgeLexicalHitSchema } from "@draft-loop/schemas";
 import { describe, expect, it } from "vitest";
 import { selectCandidateIndependentProjectEvidence } from "./candidate-independent-project-evidence.js";
-
-const provenance = {
-  storeId: "store-a",
-  knowledgeBaseId: "knowledge-a",
-  sourceId: "source-a",
-  versionId: "version-a",
-};
+import { provenance } from "./shared.test-support.js";
 
 function source(
   text: string,

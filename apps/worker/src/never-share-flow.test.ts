@@ -34,6 +34,7 @@ import { scriptedGateway } from "./gateway-test-support.js";
 import { injectFetch, runtimeRole, runtimeUrl, tenantKeyBlobs } from "./hosted-test-support.js";
 import { readModelGatewayConfig, workerProviderOptions } from "./model-routes.js";
 import { createRunJobHandler, type RunJobOutcome } from "./run-job-handler.js";
+import { gatewayEnv } from "./shared.test-support.js";
 
 /** Set by the CI `Server storage` job and by developers with a local server; skipped otherwise. */
 const connectionString = process.env.DRAFT_LOOP_TEST_POSTGRES_URL;
@@ -56,12 +57,6 @@ const career = [
   neverShareText,
   "",
 ].join("\n");
-const gatewayEnv = {
-  DRAFT_LOOP_VERTEX_PROJECT_ID: "synthetic-project",
-  DRAFT_LOOP_VERTEX_LOCATION: "eu",
-  DRAFT_LOOP_VERTEX_PRICE_FACTOR: "1.1",
-  DRAFT_LOOP_OPENAI_KEY_SECRET: "projects/synthetic/secrets/openai-key/versions/1",
-};
 
 describe.runIf(connectionString !== undefined)("never-share material on Postgres", () => {
   const url = connectionString ?? "";

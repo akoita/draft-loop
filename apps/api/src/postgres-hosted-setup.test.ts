@@ -15,21 +15,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { buildApi } from "./app.js";
 import { composeHostedApplication } from "./hosted-application.js";
+import { runtimeRole, runtimeUrl } from "./shared.test-support.js";
 
 /** Set by the CI `Server storage` job and by developers with a local server; skipped otherwise. */
 const connectionString = process.env.DRAFT_LOOP_TEST_POSTGRES_URL;
-
-const runtimeRole = "draft_loop_test_app";
 const ownerToken = "owner-token-for-tests-0123456789abcdef";
 const career =
   "# Experience\n\n## Platform Engineer, Example Ledger (2020-2024)\n\nBuilt TypeScript services with deterministic testing.\n";
-
-function runtimeUrl(url: string): string {
-  const parsed = new URL(url);
-  parsed.username = runtimeRole;
-  parsed.password = runtimeRole;
-  return parsed.toString();
-}
 
 describe.runIf(connectionString !== undefined)("hosted setup through the API", () => {
   const url = connectionString ?? "";

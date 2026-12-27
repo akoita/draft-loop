@@ -19,6 +19,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { buildApi } from "./app.js";
 import { registerReviewStateRoutes } from "./review-state-routes.js";
+import { scriptedService } from "./shared.test-support.js";
 
 const ownerToken = "owner-token-for-tests-0123456789abcdef";
 const authorization = `Bearer ${ownerToken}`;
@@ -166,17 +167,6 @@ const review = {
   approvalCheck: null,
   candidateDirection: null,
 } as unknown as RunReview;
-
-/** Only the methods a test scripts exist; calling any other one fails the test. */
-function scriptedService(methods: Partial<ApplicationService>): ApplicationService {
-  return new Proxy(methods, {
-    get: (target, name) =>
-      (target as Record<string | symbol, unknown>)[name] ??
-      (() => {
-        throw new Error(`unexpected service call: ${String(name)}`);
-      }),
-  }) as ApplicationService;
-}
 
 /** One knowledge base holding two sources of a fictional candidate's career. */
 const knowledgeIntake = {

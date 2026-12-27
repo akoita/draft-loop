@@ -9,13 +9,8 @@ import {
   type CanonicalProfileExtractionExecutor,
   executeCanonicalProfileExtractionWithFallback,
 } from "./canonical-profile-extraction-fallback.js";
+import { dataPolicy } from "./shared.test-support.js";
 
-const dataPolicy = {
-  allowTransmission: true,
-  allowedCompanies: ["anthropic"],
-  sensitiveData: true,
-  sensitiveDataAcknowledged: true,
-} as const;
 const controls = {
   model: {
     company: "anthropic",

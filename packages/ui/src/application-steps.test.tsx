@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { renderToStaticMarkup as renderPlain } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { ApplicationStepsView, focusCurrentStep } from "./application-steps.js";
@@ -9,9 +8,9 @@ import {
   applicationStepStatusText,
   jobStepOffersExtraction,
 } from "./application-steps-model.js";
-import { DisplayPreferenceProvider } from "./display-preference.js";
 import { createFixtureReviewState } from "./model.js";
 import { ReviewWorkspace } from "./review.js";
+import { renderToStaticMarkup } from "./shared.test-support.js";
 import {
   approvedPageRequirementsDetail,
   candidateProfilePendingBlockerMessage,
@@ -20,15 +19,6 @@ import {
   type StartChecklistInput,
   startChecklist,
 } from "./start-checklist-model.js";
-
-/** The screen as Show everything shows it; the simple path's own tests render it plainly. */
-function renderToStaticMarkup(node: ReactNode): string {
-  return renderPlain(
-    <DisplayPreferenceProvider value={{ preference: { mode: "everything", guideHidden: false } }}>
-      {node}
-    </DisplayPreferenceProvider>,
-  );
-}
 
 const allDone: StartChecklistInput = {
   setup: {

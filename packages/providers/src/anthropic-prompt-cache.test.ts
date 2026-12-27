@@ -1,4 +1,3 @@
-import type { ModelSelection } from "@draft-loop/domain";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -12,15 +11,9 @@ import {
   type ModelRequest,
   type PromptCacheLayout,
 } from "./index.js";
+import { model } from "./shared.test-support.js";
 
 type Params = Parameters<AnthropicClient["messages"]["create"]>[0];
-
-const model: ModelSelection = {
-  company: "anthropic",
-  modelId: "claude-test-exact",
-  role: "author",
-  promptTemplateVersion: "author-v1",
-};
 
 const input = {
   context: { role: "Platform engineer" },

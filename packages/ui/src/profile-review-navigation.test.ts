@@ -9,14 +9,7 @@ import {
   profileIssueGroupStartsOpen,
   projectProfileFactCategories,
 } from "./profile-review-navigation.js";
-
-const provenance = {
-  storeId: "store-1",
-  knowledgeBaseId: "ckb-1",
-  sourceId: "source-1",
-  versionId: "version-1",
-  kind: "candidate-provided" as const,
-};
+import { provenance } from "./shared.test-support.js";
 
 function fact(
   id: string,

@@ -11,6 +11,7 @@ import {
   careerInterviewTopicContext,
   createModelCareerInterviewer,
 } from "./career-interviewer-model.js";
+import { dataPolicy } from "./shared.test-support.js";
 
 // An invented record.
 const facts: CareerInterviewFact[] = [
@@ -30,12 +31,6 @@ const model: ModelSelection = {
   role: "author",
   promptTemplateVersion: careerInterviewPromptVersion,
 };
-const dataPolicy = {
-  allowTransmission: true,
-  allowedCompanies: ["anthropic"],
-  sensitiveData: true,
-  sensitiveDataAcknowledged: true,
-} as const;
 
 function executor(outputs: readonly JsonValue[]) {
   const requests: ModelRequest<JsonValue>[] = [];

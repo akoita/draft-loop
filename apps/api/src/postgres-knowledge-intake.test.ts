@@ -13,21 +13,13 @@ import {
   type PostgresStorage,
 } from "@draft-loop/storage-postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { runtimeRole, runtimeUrl } from "./shared.test-support.js";
 
 /** Set by the CI `Server storage` job and by developers with a local server; skipped otherwise. */
 const connectionString = process.env.DRAFT_LOOP_TEST_POSTGRES_URL;
-
-const runtimeRole = "draft_loop_test_app";
 const career = new TextEncoder().encode(
   "# Experience\n\n## Platform Engineer, Example Ledger (2020-2024)\n\nBuilt TypeScript services.\n",
 );
-
-function runtimeUrl(url: string): string {
-  const parsed = new URL(url);
-  parsed.username = runtimeRole;
-  parsed.password = runtimeRole;
-  return parsed.toString();
-}
 
 describe.runIf(connectionString !== undefined)("hosted knowledge intake on Postgres", () => {
   const url = connectionString ?? "";

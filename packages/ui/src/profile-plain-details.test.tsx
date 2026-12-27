@@ -12,15 +12,9 @@ import { PlainProfileDetails } from "./profile-plain-details.js";
 import { ProfilePointList } from "./profile-points.js";
 import { omittedCategory } from "./profile-presentation.js";
 import { projectProfileFinish } from "./profile-review-finish.js";
+import { provenance } from "./shared.test-support.js";
 
 const noop = () => undefined;
-const provenance = {
-  storeId: "store-1",
-  knowledgeBaseId: "ckb-1",
-  sourceId: "source-1",
-  versionId: "version-1",
-  kind: "candidate-provided" as const,
-};
 const statement: CanonicalCandidateProfileFactResult = {
   id: "fact-statement",
   category: "achievement",

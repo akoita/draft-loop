@@ -24,15 +24,9 @@ import {
 } from "./profile.js";
 import { projectCanonicalCandidateProfileOutcome } from "./profile-outcome.js";
 import { ProfileRebuildCard } from "./profile-rebuild-card.js";
+import { provenance } from "./shared.test-support.js";
 
 const capturedAt = "2026-08-28T10:00:00.000Z";
-const provenance = {
-  storeId: "store-1",
-  knowledgeBaseId: "ckb-1",
-  sourceId: "source-1",
-  versionId: "version-1",
-  kind: "candidate-provided" as const,
-};
 
 /** Renders with Show everything on, where the review keeps statuses and provenance. */
 function renderEverything(node: ReactNode): string {

@@ -5,13 +5,7 @@ import {
 import { describe, expect, it } from "vitest";
 
 import { selectCandidateRoleContributionBlocks } from "./candidate-role-contribution-blocks.js";
-
-const provenance = {
-  storeId: "store-a",
-  knowledgeBaseId: "knowledge-a",
-  sourceId: "source-a",
-  versionId: "version-a",
-};
+import { provenance } from "./shared.test-support.js";
 
 function chunk(
   chunkId: string,

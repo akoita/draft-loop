@@ -9,6 +9,7 @@ import {
   fallbackCreditBeta,
   type ModelRequest,
 } from "./index.js";
+import { schema } from "./shared.test-support.js";
 
 const model: ModelSelection = {
   company: "anthropic",
@@ -16,13 +17,6 @@ const model: ModelSelection = {
   role: "author",
   promptTemplateVersion: "author-v1",
 };
-
-const schema = {
-  type: "object",
-  properties: { answer: { type: "string" } },
-  required: ["answer"],
-  additionalProperties: false,
-} as const;
 
 function request(overrides: Partial<ModelRequest> = {}): ModelRequest {
   return {

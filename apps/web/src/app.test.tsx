@@ -1,4 +1,4 @@
-import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
+import { ApiRequestError } from "@draft-loop/client-core/api-client";
 import type { OidcSession } from "@draft-loop/client-core/oidc-session";
 import { ScreensI18nProvider } from "@draft-loop/ui/i18n";
 import type { ReactNode } from "react";
@@ -8,13 +8,8 @@ import { App, ownerClient, Shell } from "./app.js";
 import { BetaSignUpView } from "./beta-sign-up.js";
 import { OidcApp, OidcSignIn, type ScreenNavigation } from "./oidc-sign-in.js";
 import { createTokenStore } from "./session.js";
+import { unusedClient } from "./shared.test-support.js";
 import { ServiceUnreachable, SignIn } from "./sign-in.js";
-
-const unusedClient: ApiClient = {
-  call: async () => {
-    throw new Error("not called while rendering");
-  },
-};
 
 describe("the owner client", () => {
   it("keeps the socket the live interview opens and ends the session on a refused token", async () => {

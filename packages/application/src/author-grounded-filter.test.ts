@@ -1,4 +1,3 @@
-import type { ScoredEvidenceChunk } from "@draft-loop/domain";
 import { type AuthorArtifactProposal, authorArtifactProposalSchema } from "@draft-loop/schemas";
 import { describe, expect, it } from "vitest";
 
@@ -9,20 +8,7 @@ import {
   ungroundedAuthorContentFindings,
 } from "./author-grounded-filter.js";
 import { completeCvProposalIssues } from "./complete-cv.js";
-
-function chunk(id: string, text: string, rank = 0): ScoredEvidenceChunk {
-  return {
-    id,
-    workspaceId: "workspace-1",
-    sourceId: "source-1",
-    ordinal: rank,
-    lineStart: rank + 1,
-    lineEnd: rank + 1,
-    checksum: "a".repeat(64),
-    text,
-    rank,
-  };
-}
+import { chunk } from "./shared.test-support.js";
 
 const evidence = [
   chunk("summary", "Backend engineer building TypeScript services since 2019.", 0),

@@ -1,7 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-
 import { type ContextSnapshot, createContextSnapshot, createWorkspace } from "@draft-loop/domain";
 import { buildIndependentReadinessReport } from "@draft-loop/evaluations";
 import type { DraftArtifact } from "@draft-loop/schemas";
@@ -35,9 +31,9 @@ import {
   reservedRunId,
   resolveSnapshotPayload,
 } from "./index.js";
+import { checksum } from "./shared.test-support.js";
 
 const timestamp = "2026-08-12T10:00:00.000Z";
-const checksum = "a".repeat(64);
 const writingPolicyTermRuleId = `writing-policy-${"a".repeat(24)}`;
 const writingPolicyCharacterRuleId = `writing-policy-${"b".repeat(24)}`;
 

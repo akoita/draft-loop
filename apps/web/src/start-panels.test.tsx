@@ -1,21 +1,15 @@
-import type { ApiClient } from "@draft-loop/client-core/api-client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { type ConsentState, ConsentView } from "./consent.js";
 import { type Consents, transmissionBlockedReason } from "./consent-model.js";
 import { RunEstimatePanel } from "./credits.js";
+import { unusedClient } from "./shared.test-support.js";
 import { HeaderCredits } from "./start-panels.js";
 import {
   syntheticConsents,
   syntheticEstimate,
   syntheticTransmissionGrant,
 } from "./test-fixtures.js";
-
-const unusedClient: ApiClient = {
-  call: async () => {
-    throw new Error("not called while rendering");
-  },
-};
 
 const noConsent: Consents = {
   current: { "material-storage": null, "provider-transmission": null },

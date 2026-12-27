@@ -14,22 +14,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApi } from "./app.js";
 import { hostedOperatorFor } from "./hosted-application.js";
 import { cloudLoggingOptions } from "./logging.js";
+import { runtimeRole, runtimeUrl } from "./shared.test-support.js";
 import type { TenantApplication } from "./tenant-context.js";
 
 /** Set by the CI `Server storage` job and by developers with a local server; skipped otherwise. */
 const connectionString = process.env.DRAFT_LOOP_TEST_POSTGRES_URL;
-
-const runtimeRole = "draft_loop_test_app";
 const ownerToken = "owner-token-for-tests-0123456789abcdef";
 const north = "org-plans-north";
 const south = "org-plans-south";
-
-function runtimeUrl(url: string): string {
-  const parsed = new URL(url);
-  parsed.username = runtimeRole;
-  parsed.password = runtimeRole;
-  return parsed.toString();
-}
 
 describe.runIf(connectionString !== undefined)(
   "the operator's plans and credits on Postgres",

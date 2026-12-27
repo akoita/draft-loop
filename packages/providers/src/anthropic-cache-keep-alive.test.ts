@@ -8,15 +8,9 @@ import {
   type ModelResponse,
   type PromptCacheLayout,
 } from "./index.js";
+import { model } from "./shared.test-support.js";
 
 type Params = Parameters<AnthropicClient["messages"]["create"]>[0];
-
-const model: ModelSelection = {
-  company: "anthropic",
-  modelId: "claude-test-exact",
-  role: "author",
-  promptTemplateVersion: "author-v1",
-};
 
 const promptCache: PromptCacheLayout = {
   systemPrompt: "Write the CV.",
