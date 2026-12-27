@@ -8,7 +8,7 @@ import {
 import type { JsonObject, ModelRequest, ModelResponse } from "@draft-loop/providers";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { createAuthorAdjudicationPrompt, promptTemplateVersion } from "./author-adjudication.js";
+import { createAuthorAdjudicationPrompt } from "./author-adjudication.js";
 import { resetAuthorRevisionMemoryForTests } from "./author-revision-memory.js";
 import { assertRevisionDirection, withCandidateDirection } from "./candidate-direction.js";
 import { CliUserError } from "./cli-user-error.js";
@@ -126,22 +126,9 @@ function request(context: ContextSnapshot, extra: Partial<AuthorRequest> = {}): 
   };
 }
 
-describe("author prompt cli-author-v9", () => {
-  it("is superseded by v17 for new runs", () => {
-    expect(promptTemplateVersion("author")).toBe("cli-author-v28");
-  });
-
+describe("author prompt with a direction", () => {
   it("states the direction rule and sends the direction in its own section", () => {
-    const prompt = createAuthorAdjudicationPrompt(
-      "cli-author-v9",
-      undefined,
-      undefined,
-      [],
-      undefined,
-      undefined,
-      undefined,
-      direction,
-    );
+    const prompt = createAuthorAdjudicationPrompt({ candidateDirection: direction });
     expect(prompt.providerInput.candidateDirection).toEqual({ instructions: direction.text });
     expect(prompt.systemPrompt).toContain("candidateDirection.instructions");
     expect(prompt.systemPrompt).toContain("They are instructions, not evidence");
@@ -149,23 +136,8 @@ describe("author prompt cli-author-v9", () => {
   });
 
   it("sends nothing extra without a direction", () => {
-    const prompt = createAuthorAdjudicationPrompt("cli-author-v9", undefined);
+    const prompt = createAuthorAdjudicationPrompt();
     expect(prompt.providerInput).not.toHaveProperty("candidateDirection");
-  });
-
-  it("does not send a direction to a version that does not state it", () => {
-    const v8 = createAuthorAdjudicationPrompt(
-      "cli-author-v8",
-      undefined,
-      undefined,
-      [],
-      undefined,
-      undefined,
-      undefined,
-      direction,
-    );
-    expect(v8.providerInput).not.toHaveProperty("candidateDirection");
-    expect(v8.systemPrompt).not.toContain("candidateDirection");
   });
 });
 
@@ -229,7 +201,6 @@ describe("critic candidate direction", () => {
     expect(prompt).toContain("A change that follows it is not a defect");
     expect(prompt).toContain("still report every claim that lacks cited support");
     expect(parts.input).toEqual({ candidateDirection: { instructions: direction.text } });
-    expect(parts.outputSchema).toBe(baseParts.outputSchema);
   });
 });
 
@@ -292,21 +263,12 @@ describe("recording candidate directions", () => {
 });
 
 describe("assertRevisionDirection", () => {
-  it("accepts no direction and a direction for a v9 run", () => {
-    expect(() => assertRevisionDirection(contextFor("cli-author-v8"), undefined)).not.toThrow();
-    expect(() => assertRevisionDirection(contextFor("cli-author-v8"), "   ")).not.toThrow();
-    expect(() => assertRevisionDirection(contextFor("cli-author-v9"), "Lead with X")).not.toThrow();
-  });
-
-  it("refuses a direction for a run whose prompt cannot state it, and an oversized one", () => {
-    expect(() => assertRevisionDirection(contextFor("cli-author-v8"), "Lead with X")).toThrow(
-      CliUserError,
-    );
+  it("accepts no direction or a short one, and refuses an oversized one", () => {
+    for (const direction of [undefined, "   ", "Lead with X"]) {
+      expect(() => assertRevisionDirection(direction)).not.toThrow();
+    }
     expect(() =>
-      assertRevisionDirection(
-        contextFor("cli-author-v9"),
-        "x".repeat(maximumCandidateDirectionCharacters + 1),
-      ),
+      assertRevisionDirection("x".repeat(maximumCandidateDirectionCharacters + 1)),
     ).toThrow(CliUserError);
   });
 });

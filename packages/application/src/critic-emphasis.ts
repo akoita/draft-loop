@@ -1,6 +1,5 @@
 /**
- * The strategic emphasis review that `cli-critic-v5` adds (and later versions keep): does the CV make the strongest case
- * for this job? The critic compares the job's central themes with what the draft leads with,
+ * The strategic emphasis review : does the CV make the strongest case for this job? The critic compares the job's central themes with what the draft leads with,
  * expands and compresses, and names one concrete move per finding.
  */
 
@@ -36,8 +35,7 @@ export const emphasisThemeSourceInstructions =
 export const emphasisPlanThemeSourceInstructions = `Take the job's central themes from input.applicationPlan.themes, the reviewed application plan, in its rank order, instead of deriving them yourself. A theme with gap set to true has no approved evidence: report it as ${emphasisThemeGapCode} and never ask for a move on it. For a supported theme, evidenceChunkIds are the retrievedEvidence IDs the plan says prove it. Compare applicationPlan.leads (the summary angle and core areas) and applicationPlan.cuts with what the draft leads with, expands and compresses. The plan is guidance, not evidence.`;
 
 /**
- * The critic prompt with the plan as the theme source. A prompt without the emphasis review does
- * not contain the sentence and is returned as it is.
+ * The critic prompt with the plan as the theme source.
  */
 export function withPlanThemeSource(prompt: string): string {
   return prompt.replace(emphasisThemeSourceInstructions, emphasisPlanThemeSourceInstructions);

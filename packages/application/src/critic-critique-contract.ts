@@ -18,7 +18,6 @@ import {
 import { CliUserError } from "./cli-user-error.js";
 import {
   coverageJudgementInstructionsVersion,
-  criticReportsFindingTargets,
   maximumCritiqueFindings,
   maximumCritiqueMessageCharacters,
   withCoverageJudgementInstructions,
@@ -38,7 +37,14 @@ export interface CriticCritique extends Critique {
   readonly coverageJudgementInstructionsVersion?: string;
 }
 
-export const critiqueOutputSchema: JsonObject = {
+const findingTargetFields = ["claimId", "sectionId", "requirementId"] as const;
+
+/**
+ * Every property is required and objects are closed so providers' strict structured-output modes
+ * accept the schema. A finding's target is an empty string when it has none (#2232), and the parser
+ * drops an unknown id. A critique asked for no coverage judgement returns an empty list.
+ */
+export const critiqueOutputSchemaWithCoverageJudgements: JsonObject = {
   type: "object",
   additionalProperties: false,
   properties: {
@@ -56,56 +62,22 @@ export const critiqueOutputSchema: JsonObject = {
           },
           severity: { type: "string", enum: ["error", "warning"] },
           message: { type: "string" },
+          claimId: { type: "string" },
+          sectionId: { type: "string" },
+          requirementId: { type: "string" },
         },
-        required: ["id", "code", "category", "severity", "message"],
+        required: [
+          "id",
+          "code",
+          "category",
+          "severity",
+          "message",
+          "claimId",
+          "sectionId",
+          "requirementId",
+        ],
       },
     },
-  },
-  required: ["findings"],
-};
-
-/**
- * The critique schema whose findings carry their target (#2232). Every target field is required
- * and an empty string means "none", so providers' strict modes accept the schema without nullable
- * types; the parser drops an empty or unknown id.
- */
-const findingTargetFields = ["claimId", "sectionId", "requirementId"] as const;
-
-export const targetedCritiqueOutputSchema: JsonObject = withFindingTargets(critiqueOutputSchema);
-
-function withFindingTargets(schema: JsonObject): JsonObject {
-  const properties = schema.properties as JsonObject;
-  const findings = properties.findings as JsonObject;
-  const items = findings.items as JsonObject;
-  return {
-    ...schema,
-    properties: {
-      ...properties,
-      findings: {
-        ...findings,
-        items: {
-          ...items,
-          properties: {
-            ...(items.properties as JsonObject),
-            claimId: { type: "string" },
-            sectionId: { type: "string" },
-            requirementId: { type: "string" },
-          },
-          required: [...(items.required as readonly string[]), ...findingTargetFields],
-        },
-      },
-    },
-  };
-}
-
-/**
- * The critique schema plus `coverageJudgements`. Every property is required and objects are
- * closed so providers' strict structured-output modes accept it; an empty array is allowed.
- */
-export const critiqueOutputSchemaWithCoverageJudgements: JsonObject = {
-  ...critiqueOutputSchema,
-  properties: {
-    ...(critiqueOutputSchema.properties as JsonObject),
     coverageJudgements: {
       type: "array",
       maxItems: maximumCoverageJudgementRequests,
@@ -128,18 +100,6 @@ export const critiqueOutputSchemaWithCoverageJudgements: JsonObject = {
   },
   required: ["findings", "coverageJudgements"],
 };
-
-/** The targeted critique schema plus `coverageJudgements`, for a version that reports targets. */
-export const targetedCritiqueOutputSchemaWithCoverageJudgements: JsonObject = withFindingTargets(
-  critiqueOutputSchemaWithCoverageJudgements,
-);
-
-/** The `draft_critique` output schema a critic prompt version asks for. */
-export function critiqueOutputSchemaFor(templateVersion: string): JsonObject {
-  return criticReportsFindingTargets(templateVersion)
-    ? targetedCritiqueOutputSchemaWithCoverageJudgements
-    : critiqueOutputSchemaWithCoverageJudgements;
-}
 
 /**
  * Keep only the finding targets the reviewed artifact and the job actually have. A target the
@@ -351,7 +311,7 @@ const requiredBodyFields = ["code", "category", "severity", "message"] as const;
 
 /** What coverage-judgement requests add to a critic call; none leaves every part untouched. */
 export interface CriticCoverageJudgementParts {
-  /** Applies the fixed instruction block to the version-pinned prompt, or returns it as is. */
+  /** Applies the fixed instruction block to the prompt, or returns it as is. */
   readonly systemPrompt: (prompt: string) => string;
   /** Extra input properties; empty when nothing is requested. */
   readonly input: {
@@ -359,7 +319,6 @@ export interface CriticCoverageJudgementParts {
     readonly candidateDirection?: JsonValue;
     readonly applicationPlan?: JsonValue;
   };
-  readonly outputSchema: JsonObject;
   /** Set only when the instruction block was sent. */
   readonly instructionsVersion?: string;
 }
@@ -367,7 +326,6 @@ export interface CriticCoverageJudgementParts {
 const noCoverageJudgementParts: CriticCoverageJudgementParts = Object.freeze({
   systemPrompt: (prompt: string) => prompt,
   input: Object.freeze({}),
-  outputSchema: critiqueOutputSchema,
 });
 
 /**
@@ -405,7 +363,7 @@ export function coverageJudgementPromptRequests(
   return resolved.slice(0, maximumCoverageJudgementRequests);
 }
 
-/** Without usable requests the critic prompt, input, and schema stay exactly as before. */
+/** Without usable requests the critic prompt and input stay exactly as before. */
 export function criticCoverageJudgementParts(
   requests: readonly CoverageJudgementRequest[] | undefined,
   context: Pick<ContextSnapshot, "requirements">,
@@ -418,7 +376,6 @@ export function criticCoverageJudgementParts(
   return {
     systemPrompt: withCoverageJudgementInstructions,
     input: { coverageJudgementRequests: promptRequests },
-    outputSchema: critiqueOutputSchemaWithCoverageJudgements,
     instructionsVersion: coverageJudgementInstructionsVersion,
   };
 }

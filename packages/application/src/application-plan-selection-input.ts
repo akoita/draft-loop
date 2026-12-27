@@ -5,7 +5,7 @@ import type { CvSelection } from "@draft-loop/schemas/cv-selection";
 /*
  * The run's CV selection as the plan reads it (#3792). The plan step ran the selection but planned
  * without it, while the writer got the selection as a separate list: a plan could cut a theme
- * whose example the writer was then told to include. From `cli-author-v28` the plan calls read a
+ * whose example the writer was then told to include. The plan calls read a
  * bounded projection: per requirement the preferred example and its substitutes, the entries cut
  * on purpose, and the requirements no citable entry answers.
  *
@@ -52,7 +52,7 @@ export const maximumPlanSelectionCuts = 12;
 export const maximumPlanSelectionEvidenceIds = 3;
 export const maximumPlanSelectionFactLength = 160;
 
-/** Added to the plan calls' instructions from `cli-author-v28`, when the run has a selection. */
+/** Added to the plan calls' instructions when the run has a selection. */
 export const planSelectionInstructions =
   " When selectionPlan is present, it is the candidate's accomplishments already chosen for this job, read against the requirements. selectionPlan.requirements gives, for a context.requirements[].id, the preferred example and up to two alternatives, each with its role, its tier (must-include or should-include), a short fact and the retrievedEvidence IDs that state it. selectionPlan.cuts lists accomplishments left out on purpose, and selectionPlan.gaps lists the requirement ids no citable accomplishment answers. Prefer the preferred examples' evidence in the themes of their requirements, keep the theme of a requirement that has a must-include example, never list under cuts something that holds a preferred or must-include example, and treat a requirement in selectionPlan.gaps as unproven unless retrievedEvidence itself proves it. selectionPlan is a choice, not evidence: a fact in it proves nothing, cite only retrievedEvidence IDs, and a candidate direction takes precedence over it.";
 

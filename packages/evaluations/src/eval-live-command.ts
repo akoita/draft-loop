@@ -31,9 +31,9 @@ import {
  *
  *   pnpm eval:live --out ~/draft-loop-eval/v21 --label track-a-after --total-cap-usd 1 --record
  *
- * Pin the previous prompt versions for a before run with DRAFT_LOOP_EVAL_AUTHOR_PROMPT_VERSION
- * and DRAFT_LOOP_EVAL_CRITIC_PROMPT_VERSION. The writer needs ANTHROPIC_API_KEY, the critic and
- * the judge OPENAI_API_KEY. --fixture runs the offline agents and skips the judge, for free.
+ * For a before run on earlier prompts, run it from the commit before the prompt change. The writer
+ * needs ANTHROPIC_API_KEY, the critic and the judge OPENAI_API_KEY. --fixture runs the offline
+ * agents and skips the judge, for free.
  */
 
 const { values } = parseArgs({

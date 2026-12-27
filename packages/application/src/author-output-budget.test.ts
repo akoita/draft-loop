@@ -26,7 +26,7 @@ it("classifies Claude's structured-output cap exhaustion and accepts the next se
   const maxOutputTokens = 32_768;
   const claimText = "Built local-first TypeScript tools.";
   const evidenceId = "resume-evidence";
-  const authorPrompt = createAuthorAdjudicationPrompt(promptTemplateVersion("author"), undefined);
+  const authorPrompt = createAuthorAdjudicationPrompt();
   const model: ModelSelection = {
     company: "anthropic",
     modelId: "claude-exact",

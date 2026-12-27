@@ -13,7 +13,7 @@ import type {
 import { type DraftArtifact, draftArtifactSchema } from "@draft-loop/schemas";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { authorRevisionInstructions } from "./author-adjudication.js";
+import { authorRevisionInstructions } from "./author-prompt-text.js";
 import { resetAuthorRevisionMemoryForTests } from "./author-revision-memory.js";
 import { createTestApplicationDriver, openTestHistory } from "./embedded-test-support.js";
 import { authorEvidenceReferenceTableInstructions } from "./provider-artifact-input.js";
@@ -40,7 +40,7 @@ const context = {
   evidenceManifest: [{ id: "source", path: "/private/resume.md", checksum: "a".repeat(64) }],
   requirements: [{ id: "requirement", text: "TypeScript tools" }],
   outputConstraints: { requiredSections: [] },
-  modelConfiguration: { author: { promptTemplateVersion: "cli-author-v3" } },
+  modelConfiguration: { author: { promptTemplateVersion: "cli-author-v28" } },
 } as unknown as ContextSnapshot;
 
 const retryFeedback = {
@@ -181,10 +181,6 @@ function request(
 describe("provider author agent requirement coverage", () => {
   beforeEach(() => resetAuthorRevisionMemoryForTests());
 
-  const v8Context = {
-    ...context,
-    modelConfiguration: { author: { promptTemplateVersion: "cli-author-v8" } },
-  } as unknown as ContextSnapshot;
   const requirementCoverage: NonNullable<AuthorRequest["requirementCoverage"]> = [
     {
       requirementId: "requirement",
@@ -195,7 +191,7 @@ describe("provider author agent requirement coverage", () => {
   ];
 
   it("sends the critic's verdicts with the artifact's own block ids when given", async () => {
-    const { author, requests } = agent([proposal(acceptedText)], v8Context);
+    const { author, requests } = agent([{ edits: [] }, proposal(acceptedText)]);
     await author.execute({
       ...request("run-coverage", { currentArtifact: previousArtifact() }),
       round: 2,
@@ -212,7 +208,7 @@ describe("provider author agent requirement coverage", () => {
   });
 
   it("sends no requirementCoverage when none is given", async () => {
-    const { author, requests } = agent([proposal(acceptedText), proposal(acceptedText)], v8Context);
+    const { author, requests } = agent([proposal(acceptedText), proposal(acceptedText)]);
     await author.execute(request("run-no-coverage"));
     await author.execute({ ...request("run-empty-coverage"), requirementCoverage: [] });
 
@@ -223,11 +219,7 @@ describe("provider author agent requirement coverage", () => {
 describe("provider author agent repeated facts", () => {
   beforeEach(() => resetAuthorRevisionMemoryForTests());
 
-  it("sends a v15 revision the repeated-fact findings with the guidance to act on them", async () => {
-    const v15Context = {
-      ...context,
-      modelConfiguration: { author: { promptTemplateVersion: "cli-author-v15" } },
-    } as unknown as ContextSnapshot;
+  it("sends a revision the repeated-fact findings with the guidance to act on them", async () => {
     const repeated = {
       code: "repeated-fact",
       category: "quality",
@@ -237,8 +229,8 @@ describe("provider author agent repeated facts", () => {
       claimId: "claim-previous",
       sectionId: "section-previous",
     } as const;
-    // The patch the v15 revision tries first is refused, so the full revision follows.
-    const { author, requests } = agent([{ edits: [] }, proposal(acceptedText)], v15Context);
+    // The patch the revision tries first is refused, so the full revision follows.
+    const { author, requests } = agent([{ edits: [] }, proposal(acceptedText)]);
     await author.execute({
       ...request("run-repeated", { currentArtifact: previousArtifact() }),
       round: 2,
@@ -256,11 +248,7 @@ describe("provider author agent repeated facts", () => {
 describe("provider author agent placeholder header", () => {
   beforeEach(() => resetAuthorRevisionMemoryForTests());
 
-  it("sends v16 and accepts a header of placeholders when the evidence names no one", async () => {
-    const v16Context = {
-      ...context,
-      modelConfiguration: { author: { promptTemplateVersion: "cli-author-v16" } },
-    } as unknown as ContextSnapshot;
+  it("accepts a header of placeholders when the evidence names no one", async () => {
     const withHeader = {
       sections: [
         {
@@ -273,10 +261,9 @@ describe("provider author agent placeholder header", () => {
         ...((proposal(acceptedText).sections as JsonObject[]) ?? []),
       ],
     } as JsonObject;
-    const { author, requests } = agent([withHeader], v16Context);
+    const { author } = agent([withHeader]);
     const { output: artifact } = await author.execute(request("run-placeholder-header"));
 
-    expect(requests[0]?.systemPrompt).toContain("[Your name], [Email], [Phone] and [City]");
     expect(artifact.sections[0]).toMatchObject({ kind: "header" });
     expect(artifact.sections[0]?.blocks[0]?.text).toContain("[Your name]");
   });
@@ -286,7 +273,11 @@ describe("provider author agent revision", () => {
   beforeEach(() => resetAuthorRevisionMemoryForTests());
 
   it("puts the members that stay fixed across rounds ahead of per-call members", async () => {
-    const { author, requests } = agent([proposal(acceptedText), proposal(acceptedText)]);
+    const { author, requests } = agent([
+      proposal(acceptedText),
+      { edits: [] },
+      proposal(acceptedText),
+    ]);
     await author.execute(request("run-cache"));
     await author.execute({
       ...request("run-cache", { currentArtifact: previousArtifact() }),
@@ -331,7 +322,7 @@ describe("provider author agent revision", () => {
   });
 
   it("sends a prior artifact with its reference table and resolution instruction", async () => {
-    const { author, requests } = agent([proposal(acceptedText)]);
+    const { author, requests } = agent([{ edits: [] }, proposal(acceptedText)]);
     await author.execute(request("run-reference-table", { currentArtifact: previousArtifact() }));
 
     const requestSent = requests[0];
@@ -549,7 +540,7 @@ describe("provider author agent grounded blocks", () => {
           evidence: [{ sourcePath: "career-profile/source/source", excerpt: "TypeScript tools" }],
         },
       ] as never;
-    const { author, requests } = agent([twoBlockProposal()], context, {
+    const { author, requests } = agent([{ edits: [] }, twoBlockProposal()], context, {
       fillMissingSelection: true,
       selectionFills,
       selectionMustInclude: selectionFills,
@@ -569,13 +560,13 @@ describe("provider author agent grounded blocks", () => {
       "selection-entry-missing",
     );
 
-    const { author: again, requests: seen } = agent([twoBlockProposal()], context, {
+    const { author: again, requests: seen } = agent([{ edits: [] }, twoBlockProposal()], context, {
       fillMissingSelection: true,
       selectionFills,
     });
     const kept = await again.execute(request("run-2", { currentArtifact: withLine }));
     expect(JSON.stringify(kept.output.sections)).toContain(added);
-    expect(requests).toHaveLength(1);
+    expect(requests).toHaveLength(2);
     expect(JSON.stringify(seen[0]?.input)).not.toContain(added);
   });
 

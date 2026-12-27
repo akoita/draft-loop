@@ -290,11 +290,10 @@ A `run.cv-selection` event keeps the selection, or says why there is none:
 no pinned profile, no requirements, no ledger, a ledger of an older profile
 version that could not follow to the pinned one, or a failure. The step never fails the run. A database read or write
 of the step that fails is tried again three times, without a second grading
-call (#3810). The writer receives the kept entries from `cli-author-v23`
+call (#3810). The writer receives the kept entries
 (#3570). A run resumed after a restart reads its recorded selection back
-(#3786), and selects again when that record cannot be read or used. From
-`cli-author-v28` the plan calls read it too, as a bounded `selectionPlan`
-input (#3792):
+(#3786), and selects again when that record cannot be read or used. The plan
+calls read it too, as a bounded `selectionPlan` input (#3792):
 
 - **Per requirement:** the preferred example and up to two alternatives, each
   with its role, tier, a short fact and the retrieved evidence ids that state
@@ -335,9 +334,6 @@ The critic's emphasis review takes its central themes from the plan
 (`emphasisPlanThemeSourceInstructions`) and reports a plan gap as
 `emphasis-theme-gap`. The plan is recorded as a `run.application-plan` event
 and shown in **Run details** as "Application plan".
-
-Runs on author templates before `cli-author-v11` do not plan and resume
-unchanged.
 
 ## Evidence the author receives
 
@@ -563,8 +559,10 @@ summary, experience, projects, skills, education, certifications and languages.
 It includes each section that retrieved evidence supports, and its section and
 entry order is kept through the artifact and every exporter.
 
-New runs use author template `cli-author-v28`. A resumed run keeps the exact
-prompt and output ceiling it started with.
+There is one author prompt, `packages/application/src/author-prompt-text.ts`,
+and one critic prompt, `critic-adjudication.ts`. A run records the prompt version
+it started with (`promptTemplateVersion`), and a run resumed after a prompt change
+continues on the current text (#4323). Earlier texts are in git history.
 
 ### Writing for the job
 
@@ -581,47 +579,41 @@ context, never candidate facts. The author:
   while keeping every role, its title, employer and dates, and the chronology;
 - sizes each role and project by how much the job values its evidence, up to
   six bullets, and gives each project inside a grouping role, such as
-  independent work, its own line and bullets, written once (`cli-author-v18`);
+  independent work, its own line and bullets, written once;
 - writes the summary as full sentences and keeps caveats such as "staging" or
-  "not in production" out of a role's context line (`cli-author-v19`);
+  "not in production" out of a role's context line;
 - writes an approved project card as one Projects line with cited bullets,
   with the card's link only when the card is public, and uses the card's
-  counts exactly (`cli-author-v20`);
+  counts exactly;
 - writes registrations, licences and trade cards in a **Registrations and
   licences** section and voluntary work in a **Volunteering** section, takes
   its examples from several fields, and keeps acronyms as the evidence writes
-  them (`cli-author-v21`, #3090);
+  them (#3090);
 - names only employers, known companies, technologies and qualifications in
   the summary and Core areas, describes the candidate's own projects there in
   plain words, and names a project only in Experience or Projects
-  (`cli-author-v22`, #3160);
+  (#3160);
 - when the run has a CV selection, includes every must-include entry in its
   role and should-include entries as room allows, written from and cited to
   the evidence that states them; the selection says what to include, never
-  what is true (`cli-author-v23`, #3570);
+  what is true (#3570);
 - in a revision, answers every accepted blocking finding: an accomplishment a
   finding says the CV left out is stated in the next version when the evidence
   supports it, the patch is sized by those findings, and the summary, headline
   and core areas carry no status caveat that undercuts the work
-  (`cli-author-v24`, #3704);
+  (#3704);
 - states each length and layout limit once, says the grounding rules come
   first once, and states its real output room instead of asking to stay
-  "comfortably below the cap" (`cli-author-v25`, #3732);
+  "comfortably below the cap" (#3732);
 - in a revision, reads `draftLength`, the draft's word count against the 1,700
   words a two-page CV holds: above that room the revision ends shorter than it
   started, cutting the blocks least relevant to the job and never a finding's
   answer; and states a limited scope in positive words, such as "on staging",
-  with no clause about what is not built or not live (`cli-author-v26`, #3764);
+  with no clause about what is not built or not live (#3764);
 - in a request that only shortens, reads `pageFit`, the lines a revised CV
   runs past its page target and each block's lines, and deletes or shortens
-  the blocks least relevant to the job; every other request keeps version 26's
-  prompt (`cli-author-v27`, #3772);
-- plans from the run's CV selection when there is one; drafting and revision
-  keep version 27's prompt (`cli-author-v28`, #3792);
-- never repeats a caveat from the evidence that undercuts the work, such as
-  invented or sample data, a fixture or a feature kept disabled, in any line
-  (`cli-author-v29`, #3927); new runs no longer use it, because its first
-  review replaced a caveat with an overstatement (#3933);
+  the blocks least relevant to the job (#3772);
+- plans from the run's CV selection when there is one (#3792);
 - lists the skills and certifications the job asks for first.
 
 A writing policy's section order or emphasis overrides this guidance.
@@ -635,8 +627,7 @@ sentence asks for the language's conventions, keeps names as the sources write
 them, and asks for faithful translation of facts from other languages. The
 cover letter, interview questions and career interviewer add the same
 sentence (`packages/application/src/document-language-instruction.ts`).
-English prompts are unchanged, so English runs keep their prompt versions and
-cached prefixes.
+English prompts are unchanged, so English runs keep their cached prefixes.
 
 The deterministic writing checks follow the draft's language. Third-person
 narration and bullets left on a connector are checked in English and French;
@@ -693,8 +684,8 @@ other with Modern, so the layout matches the length the author wrote to.
 
 ### Header and placeholders
 
-The header copies the name and contact details the cited evidence states. From
-`cli-author-v22` (#3296), a top-level heading that names a person is the
+The header copies the name and contact details the cited evidence states
+(#3296). A top-level heading that names a person is the
 candidate's name, and a contact field the evidence lacks is left out when
 other details exist.
 
@@ -839,7 +830,7 @@ id, and it sits under the source version its quote cites. The counts in
 
 ### Output ceiling
 
-`cli-author-v17` and later state and send a 32,768-token ceiling for the structured
+The author states and sends a 32,768-token ceiling for the structured
 proposal, including repeated claim text and JSON overhead. It is a ceiling, not
 a target, so it allows more output and possibly higher cost, but it changes no
 reasoning effort, model choice, critique, grounding or approval.
@@ -1332,11 +1323,11 @@ the author makes is still bound by the grounding rules.
 
 The omission check finds supported accomplishments that the CV leaves out or
 reduces to a bare mention (`critic-omission-check.ts`, instructions
-`omission-check-v2`, or `omission-check-v3` from `cli-critic-v13`).
+`omission-check-v3`).
 
 - **What it reads:** every retrieved chunk, in slices of at most 32, one guarded
   call per slice, with the CV's text (sections in order, bullets marked), every
-  supported theme and the plan's cuts. From `cli-critic-v13`, a run with a CV
+  supported theme and the plan's cuts. A run with a CV
   selection also sends up to 40 usable ledger entries the draft does not carry,
   including those the selection cut, as theme-less `ledger:<id>` chunks opening
   with their role; an omission from one names that entry (#3583).
@@ -1350,10 +1341,10 @@ reduces to a bare mention (`critic-omission-check.ts`, instructions
   line holds at least 80% of the quote's significant words and every number in
   it. A line that denies it, one under another role and a skills list do not
   count, and a quote of fewer than five such words is always kept.
-- **Their order:** on `cli-critic-v13`, the most job-relevant first (#3768):
+- **Their order:** the most job-relevant first (#3768):
   an accomplishment from a chunk a theme cites, then the theme's best
   requirement priority, then each slice's first answer before any slice's
-  second, then retrieval rank. Earlier versions keep retrieval rank order.
+  second, then retrieval rank.
 - **What blocks:** the first three of a round's list are errors and the others
   are warnings (#3756). A long evidence base always holds more supported
   accomplishments than a CV has room for, so a longer blocking list never
@@ -1379,26 +1370,6 @@ critique. The cost guard reserves each call's worst cost while it is in flight,
 and a call that does not fit waits for the others to bill. When one call fails,
 no new one starts, those in flight finish, and the error carries what they
 billed. A run with no candidate chunks skips the check.
-
-### Critic prompt versions
-
-New runs use `cli-critic-v13`. A resumed run keeps the prompt and omission check
-it started with.
-
-| Version | What it added                                                                                       | Issue |
-| ------- | --------------------------------------------------------------------------------------------------- | ----- |
-| v1, v2  | Claim review                                                                                        |       |
-| v3      | Dated employment gaps in the claim review                                                           |       |
-| v4      | Editorial review                                                                                    |       |
-| v5      | Job emphasis review                                                                                 |       |
-| v6      | Compact evidence table                                                                              | #1986 |
-| v7      | Omission review inside the critique                                                                 | #2026 |
-| v8      | Omission review focused on theme-cited chunks                                                       | #2031 |
-| v9      | Omission check as its own call, over theme-cited chunks                                             | #2039 |
-| v10     | Check over every retrieved chunk; every omission blocks                                             | #2046 |
-| v11     | Each finding names its claim, section or requirement in its own fields, so a revision can target it | #2232 |
-| v12     | A role-neutral example in the employment-gap rule                                                   | #3090 |
-| v13     | The omission check also reads the ledger entries the draft does not carry; three omissions block    | #3583 |
 
 ### Fallback critic
 
@@ -1536,7 +1507,7 @@ most of what it should hold (#3417). Any of these triggers it:
 - **Finding ids.** An adjudicated revision's edits may name only accepted
   findings. An automatic round has no adjudication, so its edits' finding ids
   are ignored and recorded as empty instead of rejecting the edit (#2855).
-  From `cli-author-v19`, the author treats every finding of an automatic
+  The author treats every finding of an automatic
   round as accepted, quality warnings included (#2908).
 - **Reading an edit.** The request's schema cannot say which members go with
   which operation, so an edit is read by its operation (#4072): a member that
@@ -1572,7 +1543,7 @@ most of what it should hold (#3417). Any of these triggers it:
   - _Version:_ the round's revision is one version above the draft the round
     started from, whatever number of requests made it, so the run's history
     can follow the chain of drafts (#3953).
-- **Page fit.** From `cli-author-v27` the revised draft is measured as its
+- **Page fit.** The revised draft is measured as its
   default export lays it out: Modern for a two-page or unset target, Compact
   for one page (#3772). The page count is the rendered PDF's, and it includes
   the role lines, sections and must-include lines the app will add (#4004).

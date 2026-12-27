@@ -5,13 +5,10 @@ import type { JsonObject, ModelRequest, ModelResponse } from "@draft-loop/provid
 import { authorRevisionPatchSchema, type DraftArtifact } from "@draft-loop/schemas";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import {
-  authorPromptSupportsTargetedRevision,
-  createAuthorAdjudicationPrompt,
-} from "./author-adjudication.js";
+import { createAuthorAdjudicationPrompt } from "./author-adjudication.js";
 import { buildAuthorArtifact } from "./author-output.js";
-import { pageFitInstructions } from "./author-page-fit-prompts.js";
-import { draftLengthInstructions, twoPageRoomWords } from "./author-revision-length-prompts.js";
+import { authorGuidance, pageFitInstructions } from "./author-prompt-text.js";
+import { twoPageRoomWords } from "./author-revision-length.js";
 import { resetAuthorRevisionMemoryForTests } from "./author-revision-memory.js";
 import { applyAuthorRevisionPatch } from "./author-revision-patch.js";
 import { createProviderAuthorAgent } from "./provider-author-agent.js";
@@ -278,9 +275,9 @@ function contextFor(version: string): ContextSnapshot {
 /** An author agent over a fake adapter answering with the queued model-facing outputs. */
 type QueuedOutput = JsonObject | ((request: ModelRequest<JsonObject>) => JsonObject);
 
-function agent(outputs: QueuedOutput[], version = "cli-author-v10") {
+function agent(outputs: QueuedOutput[]) {
   const requests: ModelRequest<JsonObject>[] = [];
-  const agentContext = contextFor(version);
+  const agentContext = contextFor("cli-author-v9");
   const author = createProviderAuthorAgent({
     context: agentContext,
     promptContext: agentContext,
@@ -729,7 +726,7 @@ describe("provider author agent targeted revisions", () => {
     ]);
   });
 
-  it("asks for the full proposal for a first draft, a retry and a run on an older prompt version", async () => {
+  it("asks for the full proposal for a first draft and a retry", async () => {
     const previous = currentArtifact();
     const first = agent([fullProposal()]);
     const firstExecution = await first.author.execute(request(null));
@@ -749,61 +746,10 @@ describe("provider author agent targeted revisions", () => {
     expect(retry.requests).toHaveLength(1);
     expect(retry.requests[0]?.outputName).toBe("author_artifact_proposal");
     expect(retryExecution.revisionMode).toBe("full");
-
-    const older = agent([fullProposal()], "cli-author-v9");
-    const olderExecution = await older.author.execute(request(previous));
-    expect(older.requests).toHaveLength(1);
-    expect(older.requests[0]?.outputName).toBe("author_artifact_proposal");
-    expect(older.requests[0]?.systemPrompt).not.toContain("targeted revision");
-    expect(olderExecution.revisionMode).toBe("full");
   });
 });
 
-describe("author prompt cli-author-v10", () => {
-  it("adds the patch instructions only to a patch request of a version that states them", () => {
-    const full = createAuthorAdjudicationPrompt("cli-author-v10", undefined);
-    const patch = createAuthorAdjudicationPrompt(
-      "cli-author-v10",
-      undefined,
-      undefined,
-      [],
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      "patch",
-    );
-    expect(patch.systemPrompt.startsWith(full.systemPrompt)).toBe(true);
-    expect(patch.systemPrompt).toContain("This request is a targeted revision");
-    expect(full.systemPrompt).not.toContain("targeted revision");
-    // A first draft and a full revision on v10 read exactly like v9.
-    expect(full.systemPrompt).toBe(
-      createAuthorAdjudicationPrompt("cli-author-v9", undefined).systemPrompt,
-    );
-
-    const olderPatch = createAuthorAdjudicationPrompt(
-      "cli-author-v9",
-      undefined,
-      undefined,
-      [],
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      "patch",
-    );
-    expect(olderPatch.systemPrompt).not.toContain("targeted revision");
-  });
-
-  it("is stated only from v10 on", () => {
-    expect(authorPromptSupportsTargetedRevision("cli-author-v10")).toBe(true);
-    for (const version of ["cli-author-v1", "cli-author-v8", "cli-author-v9"]) {
-      expect(authorPromptSupportsTargetedRevision(version)).toBe(false);
-    }
-  });
-});
-
-describe("author prompt cli-author-v26 in a revision request", () => {
+describe("the draft length in a revision request", () => {
   beforeEach(() => resetAuthorRevisionMemoryForTests());
 
   const emptyPatch = () => ({ edits: [] }) as unknown as JsonObject;
@@ -812,30 +758,24 @@ describe("author prompt cli-author-v26 in a revision request", () => {
 
   it("tells a patch request how long the draft is against its two-page room", async () => {
     const previous = currentArtifact();
-    const { author, requests } = agent([emptyPatch(), fullProposal()], "cli-author-v26");
+    const { author, requests } = agent([emptyPatch(), fullProposal()]);
 
     await author.execute(request(previous));
 
     expect(requests[0]?.outputName).toBe("author_revision_patch");
     // Three blocks of six words each.
     expect(draftLengthOf(requests[0])).toEqual({ words: 18, room: twoPageRoomWords });
-    expect(requests[0]?.systemPrompt).toContain(draftLengthInstructions);
+    expect(requests[0]?.systemPrompt).toContain(authorGuidance.draftLength);
   });
 
-  it("sends no length for a first draft or on an earlier version", async () => {
-    const first = agent([fullProposal()], "cli-author-v26");
+  it("sends no length for a first draft", async () => {
+    const first = agent([fullProposal()]);
     await first.author.execute(request(null));
     expect(draftLengthOf(first.requests[0])).toBeUndefined();
-
-    const earlier = agent([emptyPatch(), fullProposal()], "cli-author-v25");
-    await earlier.author.execute(request(currentArtifact()));
-    expect(earlier.requests[0]?.outputName).toBe("author_revision_patch");
-    expect(draftLengthOf(earlier.requests[0])).toBeUndefined();
-    expect(earlier.requests[0]?.systemPrompt).not.toContain("draftLength");
   });
 });
 
-describe("author prompt cli-author-v27 in a revision that runs past its page target", () => {
+describe("a revision that runs past its page target", () => {
   beforeEach(() => resetAuthorRevisionMemoryForTests());
 
   // Eighty two-line bullets run to three pages of the Modern layout; fifty fit on two.
@@ -884,7 +824,7 @@ describe("author prompt cli-author-v27 in a revision that runs past its page tar
     // The shortening request names blocks of the draft the first patch made, as the model reads it.
     const cut = (sent: ModelRequest<JsonObject>) =>
       deleteBlocks((sent.input as { currentArtifact: DraftArtifact }).currentArtifact, 40, 30);
-    const { author, requests } = agent([deleteBlocks(previous, 0, 1), cut], "cli-author-v27");
+    const { author, requests } = agent([deleteBlocks(previous, 0, 1), cut]);
 
     const execution = await author.execute(longRequest(previous));
 
@@ -912,10 +852,10 @@ describe("author prompt cli-author-v27 in a revision that runs past its page tar
 
   it("warns when the CV still runs past its target after the shortening requests", async () => {
     const previous = longArtifact();
-    const { author, requests } = agent(
-      [deleteBlocks(previous, 0, 1), { edits: [] } as unknown as JsonObject],
-      "cli-author-v27",
-    );
+    const { author, requests } = agent([
+      deleteBlocks(previous, 0, 1),
+      { edits: [] } as unknown as JsonObject,
+    ]);
 
     const execution = await author.execute(longRequest(previous));
 
@@ -926,25 +866,13 @@ describe("author prompt cli-author-v27 in a revision that runs past its page tar
   });
 
   it("warns about a first draft past its target without another request", async () => {
-    const { author, requests } = agent(
-      [{ sections: longSections((index) => `E${index + 1}`) } as unknown as JsonObject],
-      "cli-author-v27",
-    );
+    const { author, requests } = agent([
+      { sections: longSections((index) => `E${index + 1}`) } as unknown as JsonObject,
+    ]);
 
     const execution = await author.execute(longRequest(null));
 
     expect(requests).toHaveLength(1);
     expect(pageTargetFinding(execution)).toMatchObject({ severity: "warning" });
-  });
-
-  it("measures nothing on an earlier version", async () => {
-    const previous = longArtifact();
-    const { author, requests } = agent([deleteBlocks(previous, 0, 1)], "cli-author-v26");
-
-    const execution = await author.execute(longRequest(previous));
-
-    expect(requests).toHaveLength(1);
-    expect(pageTargetFinding(execution)).toBeUndefined();
-    expect(execution.appliedEdits).toHaveLength(1);
   });
 });

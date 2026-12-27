@@ -1274,24 +1274,21 @@ export function ReviewWorkspace({
   });
   const revisionDirection =
     revisionDirectionDraft.key === revisionDirectionKey ? revisionDirectionDraft.text : "";
-  // A run whose recorded author prompt predates directions cannot take them.
-  const directionsUnavailable = state.runInputs?.authorDirections === false;
   // The footer quotes the directions sent while the round they steer runs.
   const [sentDirection, setSentDirection] = useState<SentRevisionDirection | null>(null);
   const runPanelRef = useRef<HTMLElement>(null);
   const revealRunPanelRequested = useRef(false);
   // Every way to request a revision sends the typed directions, then clears them.
   const requestRevision = useCallback((): void => {
-    const direction = directionsUnavailable ? "" : revisionDirection;
-    setSentDirection(sentRevisionDirection(state, direction));
+    setSentDirection(sentRevisionDirection(state, revisionDirection));
     revealRunPanelRequested.current = true;
     sendRevisionRequest(
-      direction,
+      revisionDirection,
       onAction,
       () => setRevisionDirectionDraft({ key: revisionDirectionKey, text: "" }),
       extraRound !== null,
     );
-  }, [extraRound, directionsUnavailable, onAction, revisionDirection, revisionDirectionKey, state]);
+  }, [extraRound, onAction, revisionDirection, revisionDirectionKey, state]);
   const sidePanel = useSidePanelWidth();
   const { setCollapsed: setSidePanelCollapsed } = sidePanel;
   const showRunPanel = useCallback((): void => {
@@ -3369,7 +3366,6 @@ export function ReviewWorkspace({
         onRequest: requestRevision,
         extraRound,
         direction: revisionDirection,
-        directionsUnavailable,
         unavailableReason: lastingRevisionBlock,
         onDirectionChange: (text) => setRevisionDirectionDraft({ key: revisionDirectionKey, text }),
       }}

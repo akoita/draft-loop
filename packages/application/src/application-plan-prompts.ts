@@ -4,10 +4,6 @@
  * is guidance, never evidence: it names approved evidence ids and moves, and invents nothing.
  */
 
-/** Added to the author prompt from `cli-author-v11`, which drafts from the reviewed plan. */
-export const applicationPlanAuthorInstructions =
-  " When applicationPlan is present, it is the reviewed application plan for this CV: the job's central themes in rank order, the retrievedEvidence IDs that best prove each, what the CV leads with, and what to drop or compress. Follow it: open the summary with applicationPlan.leads.summaryAngle, build the Core areas section from applicationPlan.leads.coreAreas, lead the experience with the accomplishments of the cited evidence for the highest-ranked themes, and drop or compress what applicationPlan.cuts names. The plan is guidance, not evidence: never add a fact, date, employer, title, metric, credential, or technology because the plan mentions it, keep every substantive claim cited to retrievedEvidence[].id values, and keep every grounding rule above. A theme with gap set to true has no supporting evidence: do not claim it, imply it, or stretch other evidence to cover it. A plan move that retrievedEvidence cannot support is left out. Do not quote or mention the plan in the CV text. A candidate direction, when present, takes precedence over the plan.";
-
 const planOutputRules =
   "Return one compact JSON object matching the requested schema, without Markdown fences or commentary. Keep every text field short and user-visible: a concise decision, not reasoning.";
 

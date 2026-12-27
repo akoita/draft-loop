@@ -66,10 +66,7 @@ import {
   reviewInProgress,
   uncritiquedStatus,
 } from "./review-run-status.js";
-import {
-  maximumRevisionDirectionLength,
-  revisionDirectionsUnavailableNote,
-} from "./revision-direction.js";
+import { maximumRevisionDirectionLength } from "./revision-direction.js";
 import type { SendVerdict } from "./send-verdict.js";
 import { redakloopDecides, takesSimplePath } from "./simple-path.js";
 import { CONSENSUS_READY_REASON, plainStopReason } from "./stop-reason.js";
@@ -390,8 +387,6 @@ export interface ReviewFooterProps {
     /** The candidate's directions for the author, typed beside the button; sent with the request. */
     readonly direction: string;
     readonly onDirectionChange: (direction: string) => void;
-    /** The run's author prompt cannot take directions: the field is disabled with a note. */
-    readonly directionsUnavailable?: boolean;
     /**
      * Why this run cannot take another revision for now, e.g. because the draft is approved. The
      * directions field is then left out and the reason shown beside the disabled button; null
@@ -663,7 +658,7 @@ export function ReviewFooter({
                       rows={2}
                       maxLength={maximumRevisionDirectionLength}
                       value={revision.direction}
-                      disabled={revision.disabled || revision.directionsUnavailable === true}
+                      disabled={revision.disabled}
                       placeholder={t`e.g. lead with tokenisation; drop certification dates`}
                       onChange={(event) => revision.onDirectionChange(event.target.value)}
                     />
@@ -676,13 +671,11 @@ export function ReviewFooter({
                   <span className="revision-direction-note">
                     {revision.unavailableReason != null
                       ? revision.unavailableReason
-                      : revision.directionsUnavailable === true
-                        ? revisionDirectionsUnavailableNote
-                        : t`Steers selection and framing for the next round. It is not evidence: the author still uses only your approved sources.${
-                            revision.direction.length === 0
-                              ? ""
-                              : ` ${revision.direction.length}/${maximumRevisionDirectionLength}`
-                          }`}
+                      : t`Steers selection and framing for the next round. It is not evidence: the author still uses only your approved sources.${
+                          revision.direction.length === 0
+                            ? ""
+                            : ` ${revision.direction.length}/${maximumRevisionDirectionLength}`
+                        }`}
                   </span>
                   <button
                     className="button button-quiet"

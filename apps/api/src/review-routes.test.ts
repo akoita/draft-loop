@@ -463,7 +463,6 @@ describe("approve and stop", () => {
         readRunInputs: vi.fn(async () => ({
           brief: null,
           profile: { profileId: "profile-1", version: 2 },
-          authorDirections: true,
         })),
         getCanonicalCandidateProfile: vi.fn(async () => ({
           workspaceId: "workspace-1",

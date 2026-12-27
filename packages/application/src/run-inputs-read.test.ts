@@ -96,39 +96,16 @@ describe("run inputs reader", () => {
     const bound = {
       brief: { briefId: "target-role", version: 3 },
       profile: { profileId: "profile-1", version: 2 },
-      authorDirections: true,
     };
     await expect(service.readRunInputs?.({ root, runId: "run-bound" })).resolves.toEqual(bound);
     await expect(readRunInputs({ root, runId: "run-brief-only" })).resolves.toEqual({
       brief: { briefId: "target-role", version: 5 },
       profile: null,
-      authorDirections: true,
     });
     // Without a run id, the workspace's latest run is read: the one started without a brief.
     await expect(readRunInputs({ root })).resolves.toEqual({
       brief: null,
       profile: null,
-      authorDirections: true,
-    });
-  });
-
-  it("says whether the run's recorded author prompt can take directions", async () => {
-    const root = await workspace();
-    const raw = await createApplicationService(createTestApplicationDriver()).start(
-      { root },
-      { write: () => undefined },
-    );
-    await bindCopy(root, raw.runId, "run-v8", { authorPromptVersion: "cli-author-v8" });
-    await bindCopy(root, raw.runId, "run-v9", { authorPromptVersion: "cli-author-v9" });
-    await bindCopy(root, raw.runId, "run-unknown", { authorPromptVersion: "cli-author-v99" });
-    await expect(readRunInputs({ root, runId: "run-v8" })).resolves.toMatchObject({
-      authorDirections: false,
-    });
-    await expect(readRunInputs({ root, runId: "run-v9" })).resolves.toMatchObject({
-      authorDirections: true,
-    });
-    await expect(readRunInputs({ root, runId: "run-unknown" })).resolves.toMatchObject({
-      authorDirections: false,
     });
   });
 
@@ -139,12 +116,10 @@ describe("run inputs reader", () => {
     await expect(readRunInputs({ root, runId: raw.runId })).resolves.toEqual({
       brief: null,
       profile: null,
-      authorDirections: true,
     });
     await expect(readRunInputs({ root })).resolves.toEqual({
       brief: null,
       profile: null,
-      authorDirections: true,
     });
   });
 

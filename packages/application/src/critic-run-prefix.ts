@@ -4,9 +4,8 @@ import type { JsonObject } from "@draft-loop/providers";
 import { applicationPlanReviewJsonSchema } from "@draft-loop/schemas/application-plan";
 
 import { candidateDirectionCriticInstructions } from "./candidate-direction.js";
-import * as criticPrompt from "./critic-adjudication.js";
-import { reviewsEmphasis } from "./critic-application-plan.js";
-import { critiqueOutputSchemaFor } from "./critic-critique-contract.js";
+import { coverageJudgementInstructions, criticSystemPrompt } from "./critic-adjudication.js";
+import { critiqueOutputSchemaWithCoverageJudgements } from "./critic-critique-contract.js";
 import { withCriticLanguageReview } from "./critic-document-language.js";
 import { withPlanThemeSource } from "./critic-emphasis.js";
 import { modelFacingRunEvidence } from "./model-facing-evidence.js";
@@ -37,14 +36,12 @@ export function criticRunPrefix(
   /** The map's candidates per requirement when the critic use is on (#2983); stable per run. */
   preferred?: PreferredRequirementEvidence,
 ) {
-  const version = context.modelConfiguration.critic.promptTemplateVersion;
-  const basePrompt = criticPrompt.create(version);
   const evidence = modelFacingRunEvidence(
     retrievedEvidence,
     createRequirementAchievementPlan(context.requirements, retrievedEvidence, preferred),
   );
   return {
-    systemPrompt: plans && reviewsEmphasis(version) ? withPlanThemeSource(basePrompt) : basePrompt,
+    systemPrompt: plans ? withPlanThemeSource(criticSystemPrompt) : criticSystemPrompt,
     input: {
       context: promptContext,
       retrievedEvidence: evidence.retrievedEvidence,
@@ -65,7 +62,7 @@ export function criticCallInstructions(
 ): string {
   return withCriticLanguageReview(
     [
-      judgesCoverage ? criticPrompt.coverageJudgementInstructions : "",
+      judgesCoverage ? coverageJudgementInstructions : "",
       candidateDirection === undefined ? "" : candidateDirectionCriticInstructions,
     ]
       .filter((part) => part !== "")
@@ -79,11 +76,9 @@ export function criticCallInstructions(
  * set, so a provider whose prompt cache keys on the output format can give them one format and
  * keep the run prefix cached across the plan review and the critiques.
  */
-export function criticRunOutputSchemas(
-  templateVersion: string,
-): Readonly<Record<string, JsonObject>> {
+export function criticRunOutputSchemas(): Readonly<Record<string, JsonObject>> {
   return {
     application_plan_review: applicationPlanReviewJsonSchema as JsonObject,
-    draft_critique: critiqueOutputSchemaFor(templateVersion),
+    draft_critique: critiqueOutputSchemaWithCoverageJudgements,
   };
 }

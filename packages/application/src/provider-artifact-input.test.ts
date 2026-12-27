@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   compactEvidenceReferenceTableInstructions,
-  evidenceReferenceTableInstructions,
   minimumCompactedExcerptCharacters,
   modelFacingArtifactWithCompactEvidenceTable,
   modelFacingArtifactWithEvidenceTable,
@@ -102,7 +101,7 @@ describe("provider artifact evidence reference table", () => {
     const pathProjected = modelFacingArtifact(artifact, context);
     const projected = modelFacingArtifactWithEvidenceTable(artifact, context);
     const wholeRequest = JSON.stringify({
-      systemPrompt: evidenceReferenceTableInstructions,
+      systemPrompt: compactEvidenceReferenceTableInstructions,
       input: {
         executionId: "execution-fictional",
         runId: "run-fictional",
