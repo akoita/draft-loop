@@ -127,7 +127,7 @@ export function recruiterReview(
     sections: [{ blocks: lines.map(({ id, text }) => ({ id, text, claimIds: [id] })) }],
   };
   const read = critique(value, job, { ...call, input: { ...call.input, artifact } }, behaviour);
-  const point = { source: "", makeRoom: "", blocking: true };
+  const point = { source: "", makeRoom: "", addsWeakness: false, blocking: true };
   const rejected = read.findings.map(({ claimId, message }) => ({
     ...point,
     kind: "weak-line",
