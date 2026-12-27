@@ -7,6 +7,7 @@ import { restoreMissingContact } from "../author-contact-restore.js";
 import { measurePageFit } from "../author-page-fit.js";
 import { missingRoleFindings } from "../author-role-presence.js";
 import type { RoleFrame } from "../role-frame.js";
+import type { CvDraft } from "./line-format.js";
 
 /*
  * What is wrong with the CV as a whole after a turn (#4188): pages, a missing job, missing contact
@@ -52,6 +53,17 @@ export function missingContactNote(
   return found.restored && details !== undefined
     ? `The header lacks contact details the candidate gave: ${details}.`
     : undefined;
+}
+
+/** The lines a revision took out of the reviewed CV, so the writer weighs each against what stayed. */
+export function removedLinesNote(before: CvDraft | undefined, after: CvDraft): string | undefined {
+  const kept = new Set(after.slots.map(({ id }) => id));
+  const removed = (before?.slots ?? []).flatMap(({ id, line }) =>
+    line === undefined || kept.has(id) ? [] : [`${id}: "${line.text}"`],
+  );
+  return removed.length === 0
+    ? undefined
+    : `This revision took out lines of the reviewed CV. Put back, under its id, any that proves more for this job than a line that stayed, and take out the weaker one instead; a line a finding or the candidate asked to remove stays out. ${removed.join(" ")}`;
 }
 
 export function draftNotes({ artifact, context, frame, nameOf }: DraftNotesInput): string[] {

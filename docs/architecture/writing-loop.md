@@ -68,6 +68,9 @@ person decided on the findings, only the accepted ones are sent. A line that
 cites text the run did not retrieve, such as the person's own edit, keeps its
 source.
 
+The first time a revision takes lines out, a note lists them once. The writer
+puts back any line that proves more for the job than one that stayed.
+
 ## Cost
 
 Every writer call sends the same prefix: the brief, the run's context and the
