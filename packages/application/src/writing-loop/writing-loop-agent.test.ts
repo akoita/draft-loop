@@ -229,6 +229,23 @@ describe("the writing loop as the run's author", () => {
     expect(revisionMode).toBe("full");
   });
 
+  it("asks a revision once to weigh the lines it took out", async () => {
+    const first = await agent([
+      edits([line("a", "Migration de facturation.", ["E1"]), line("b", "Service Kotlin.", ["E2"])]),
+    ]).author.execute(request());
+    const { author, requests } = agent([
+      { sections: [], lines: [], remove: ["L1"] },
+      edits([line("L2", "Service de tarification en Kotlin.", ["E2"])], []),
+    ]);
+    await author.execute(
+      request({ executionId: "execution-2", round: 2, currentArtifact: first.output }),
+    );
+    const notes = requests
+      .filter(({ outputName }) => outputName === "cv_edits")
+      .map(({ input }) => JSON.stringify(input.notes).includes('L1: \\"Migration de facturation.'));
+    expect(notes).toEqual([false, true, false]);
+  });
+
   it("fails with its bill when the first answer cannot be used", async () => {
     const { author } = agent([{ sections: "none" }]);
     await expect(author.execute(request())).rejects.toMatchObject({
