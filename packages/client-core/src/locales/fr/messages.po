@@ -580,6 +580,10 @@ msgstr "{0} : cette exécution a utilisé ses {maximumRounds} tours."
 msgid "{accepted, plural, one {# accepted blocking finding needs a revision} other {# accepted blocking findings need a revision}}"
 msgstr "{accepted, plural, one {# constat bloquant accepté attend une révision} other {# constats bloquants acceptés attendent une révision}}"
 
+#: apps/web/src/certifications-model.ts
+msgid "{added, plural, one {# certification added to your profile.} other {# certifications added to your profile.}}"
+msgstr "{added, plural, one {# certification ajoutée à votre profil.} other {# certifications ajoutées à votre profil.}}"
+
 #: apps/web/src/repository-facts-model.ts
 msgid "{added, plural, one {# fact added to your profile} other {# facts added to your profile}}"
 msgstr "{added, plural, one {# fait ajouté à votre profil} other {# faits ajoutés à votre profil}}"
@@ -641,6 +645,10 @@ msgstr "{chunks, plural, one {Aucune correspondance lexicale ; # extrait de repl
 #: packages/ui/src/run-evidence-mode-display.ts
 msgid "{chunks} from {sources}"
 msgstr "{chunks} issus de {sources}"
+
+#: apps/web/src/certifications-model.ts
+msgid "{completed, plural, one {# already in your profile gained its missing dates.} other {# already in your profile gained their missing dates.}}"
+msgstr "{completed, plural, one {# déjà dans votre profil a reçu ses dates manquantes.} other {# déjà dans votre profil ont reçu leurs dates manquantes.}}"
 
 #: packages/ui/src/settings-summaries.tsx
 msgid "{connected, plural, one {# agent connected} other {# agents connected}}"
@@ -1148,6 +1156,10 @@ msgstr "{shown} sur {total} affichées"
 msgid "{shown}, and the model you chose."
 msgstr "{shown}, et le modèle que vous avez choisi."
 
+#: apps/web/src/certifications-model.ts
+msgid "{skipped, plural, one {# line without a name was skipped.} other {# lines without a name were skipped.}}"
+msgstr "{skipped, plural, one {# ligne sans nom a été ignorée.} other {# lignes sans nom ont été ignorées.}}"
+
 #: packages/ui/src/profile-derivation-estimate.tsx
 msgid "{sources} ({characters} characters)"
 msgstr "{sources} ({characters} caractères)"
@@ -1171,6 +1183,10 @@ msgstr "Niveau {tierLabel} · {profiles} · {roleStatus}"
 #: apps/web/src/evidence-advanced.tsx
 msgid "{total, plural, one {# private-section rule} other {# private-section rules}}"
 msgstr "{total, plural, one {# règle de section privée} other {# règles de sections privées}}"
+
+#: apps/web/src/certifications-model.ts
+msgid "{unchanged, plural, one {# was already known, with nothing to add.} other {# were already known, with nothing to add.}}"
+msgstr "{unchanged, plural, one {# était déjà connue, sans rien à ajouter.} other {# étaient déjà connues, sans rien à ajouter.}}"
 
 #: packages/ui/src/finding-decision-state.tsx
 msgid "{undecidedBlocking, plural, one {Decide the other blocking finding, then request a revision. This one stays here and blocks approval until a revision fixes it.} other {Decide the # other blocking findings, then request a revision. This one stays here and blocks approval until a revision fixes it.}}"
@@ -1267,6 +1283,10 @@ msgstr "1 mise à jour suggérée de votre profil vous attend."
 #: packages/ui/src/run-stage-track.tsx
 msgid "A"
 msgstr "R"
+
+#: apps/web/src/certifications.tsx
+msgid "A badge downloaded as JSON or PNG, or Certifications.csv from LinkedIn. The files are read without AI, and the issuer is not asked to confirm them."
+msgstr "Un badge téléchargé en JSON ou PNG, ou le fichier Certifications.csv de LinkedIn. Les fichiers sont lus sans IA, et l’émetteur n’est pas interrogé pour les confirmer."
 
 #: apps/web/src/records-model.ts
 msgid "A candidate has that name already. Choose them in the list."
@@ -1420,6 +1440,10 @@ msgstr "Un paragraphe compte au plus {maximumOwnLetterParagraphCharacters} carac
 #: apps/web/src/interview-guide.tsx
 msgid "A pay range is given only from a dated source research finds; otherwise the guide says what to check."
 msgstr "Une fourchette de salaire n’est donnée qu’à partir d’une source datée trouvée par la recherche ; sinon le guide indique quoi vérifier."
+
+#: apps/web/src/certifications-model.ts
+msgid "A PDF cannot be read here. Add it to your documents above instead."
+msgstr "Un PDF ne peut pas être lu ici. Ajoutez-le plutôt à vos documents ci-dessus."
 
 #: packages/ui/src/new-application-form.tsx
 msgid "A PDF, DOCX, Markdown or plain text file. Only its text is kept, as if pasted."
@@ -1795,6 +1819,10 @@ msgstr "Ajouter à la politique"
 msgid "Add URL to legacy evidence"
 msgstr "Ajouter l’URL aux éléments hérités"
 
+#: apps/web/src/certifications.tsx
+msgid "Add your badge files, or the certifications list from your LinkedIn data. Redakloop adds each certification to your profile with its dates and source."
+msgstr "Ajoutez vos fichiers de badge, ou la liste de certifications de vos données LinkedIn. Redakloop ajoute chaque certification à votre profil, avec ses dates et sa source."
+
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Add your career documents"
 msgstr "Ajoutez vos documents de parcours"
@@ -1987,6 +2015,15 @@ msgstr "Presque fini : regardez votre boîte de réception. Nous vous avons envo
 #: packages/ui/src/career-evidence.ts
 msgid "Already in {displayName}."
 msgstr "Déjà dans {displayName}."
+
+#: apps/web/src/certifications-model.ts
+msgid "Already in your profile, which gained the dates from the file"
+msgstr "Déjà dans votre profil, qui a reçu les dates du fichier"
+
+#. placeholder {0}: profileText ?? ""
+#: apps/web/src/certifications-model.ts
+msgid "Already in your profile: {0}"
+msgstr "Déjà dans votre profil : {0}"
 
 #: apps/web/src/landing.tsx
 msgid "Already invited?"
@@ -2360,6 +2397,10 @@ msgstr "Assistant"
 msgid "At most 10 repositories can be on. Turn one off first."
 msgstr "10 dépôts au plus peuvent être activés. Désactivez-en un d’abord."
 
+#: apps/web/src/certifications-model.ts
+msgid "At most 500 certifications can be kept."
+msgstr "500 certifications au plus peuvent être conservées."
+
 #: apps/web/src/http-bridge.ts
 #: packages/ui/src/new-application-model.ts
 msgid "Attach a PDF, DOCX, Markdown or plain text file."
@@ -2523,6 +2564,10 @@ msgstr "Revenir à la relecture"
 msgid "Back to writing"
 msgstr "Revenir à l’écrit"
 
+#: apps/web/src/certifications.tsx
+msgid "Badge files or LinkedIn list"
+msgstr "Fichiers de badge ou liste LinkedIn"
+
 #: packages/ui/src/start-confirmation.tsx
 msgid "Balanced"
 msgstr "Équilibré"
@@ -2621,6 +2666,10 @@ msgstr "Notifications du navigateur en arrière-plan"
 #: packages/ui/src/profile-status.ts
 msgid "Build the profile from my career evidence with local fixtures. Nothing is sent to a provider."
 msgstr "Construire le profil à partir de mes éléments de parcours avec des données locales. Rien n’est envoyé à un fournisseur."
+
+#: apps/web/src/certifications-model.ts
+msgid "Build your career profile first, then import your certifications."
+msgstr "Créez d’abord votre profil professionnel, puis importez vos certifications."
 
 #: apps/web/src/repository-facts-model.ts
 msgid "Build your career profile first, then read it"
@@ -2790,6 +2839,7 @@ msgstr "Étude de cas"
 msgid "central themes"
 msgstr "thèmes centraux"
 
+#: apps/web/src/certifications.tsx
 #: packages/ui/src/profile-presentation.ts
 msgid "Certifications"
 msgstr "Certifications"
@@ -3485,6 +3535,10 @@ msgstr "Impossible de charger ce profil enregistré. Choisissez-le de nouveau ou
 #: apps/web/src/operator-funnel.tsx
 msgid "Counts only, from existing records: no organisation is named or shown alone, and no candidate material is read. Weeks run Monday to Sunday, UTC."
 msgstr "Des comptes seulement, tirés des données existantes : aucune organisation n’est nommée ni montrée seule, et aucun contenu de candidat n’est lu. Les semaines vont du lundi au dimanche, en UTC."
+
+#: apps/web/src/certifications.tsx
+msgid "Course"
+msgstr "Formation"
 
 #: apps/web/src/application-material-model.ts
 msgid "Cover letter"
@@ -4596,6 +4650,14 @@ msgstr "Les enregistrements d’exécutions existants restent inchangés. Les no
 msgid "Expand all"
 msgstr "Tout déplier"
 
+#: apps/web/src/certifications.tsx
+msgid "Expired"
+msgstr "Expirée"
+
+#: apps/web/src/certifications-model.ts
+msgid "expired {until}"
+msgstr "expirée : {until}"
+
 #: packages/ui/src/review-footer.tsx
 msgid "Export"
 msgstr "Exporter"
@@ -5556,6 +5618,10 @@ msgstr "Correspondance du titre"
 msgid "How to choose models"
 msgstr "Comment choisir les modèles"
 
+#: apps/web/src/certifications.tsx
+msgid "How to get your LinkedIn list"
+msgstr "Comment obtenir votre liste LinkedIn"
+
 #: packages/ui/src/first-run-question.tsx
 msgid "How would you like to start?"
 msgstr "Comment voulez-vous commencer ?"
@@ -5851,6 +5917,10 @@ msgstr "est marqué contre"
 #: apps/web/src/private-sections.tsx
 msgid "is under"
 msgstr "est sous"
+
+#: apps/web/src/certifications-model.ts
+msgid "issued {issued}"
+msgstr "obtention : {issued}"
 
 #: packages/ui/src/profile.tsx
 msgid "Issues by severity and status"
@@ -7704,6 +7774,10 @@ msgstr "non notée"
 msgid "Not in your documents"
 msgstr "Absent de vos documents"
 
+#: apps/web/src/certifications-model.ts
+msgid "Not in your profile"
+msgstr "Absente de votre profil"
+
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "Not in your profile now"
 msgstr "Absent de votre profil actuellement"
@@ -8002,6 +8076,10 @@ msgstr "Activé"
 #: apps/web/src/review-share.tsx
 msgid "On {0}"
 msgstr "Le {0}"
+
+#: apps/web/src/certifications.tsx
+msgid "On LinkedIn, open Settings, then Data privacy, then Get a copy of your data. When your archive is ready, download the ZIP, open it and choose Certifications.csv here."
+msgstr "Sur LinkedIn, ouvrez Préférences, puis Confidentialité des données, puis Obtenir une copie de vos données. Quand votre archive est prête, téléchargez le ZIP, ouvrez-le et choisissez Certifications.csv ici."
 
 #: apps/web/src/interview-guide-model.ts
 msgid "On site"
@@ -12148,6 +12226,10 @@ msgstr "La ligne du CV dit maintenant cela. Modifiez-la sur place si besoin, pui
 msgid "The CV, cover letter and interview questions of new runs use this language."
 msgstr "Le CV, la lettre de motivation et les questions d’entretien des nouvelles exécutions utilisent cette langue."
 
+#: apps/web/src/certifications-model.ts
+msgid "The dates from the file are not in your profile"
+msgstr "Les dates du fichier ne sont pas dans votre profil"
+
 #: packages/ui/src/bridge.ts
 msgid "The desktop command input is invalid."
 msgstr "La commande de bureau est invalide."
@@ -12231,6 +12313,10 @@ msgstr "Le fichier se télécharge quand il est prêt."
 #: packages/ui/src/new-application-model.ts
 msgid "The file is larger than 10 MB."
 msgstr "Le fichier dépasse 10 Mo."
+
+#: apps/web/src/certifications-model.ts
+msgid "The file lists no certification."
+msgstr "Le fichier ne contient aucune certification."
 
 #: packages/ui/src/review.tsx
 msgid "The final CV checks fail only on findings you set aside. Approving records your decisions as the override."
@@ -12836,6 +12922,10 @@ msgstr "L’exécution est encore en cours d’enregistrement ; réessayez dans 
 msgid "The run's progress is in the side panel while it runs."
 msgstr "La progression de l’exécution s’affiche dans le panneau latéral pendant qu’elle tourne."
 
+#: apps/web/src/certifications-model.ts
+msgid "The safety check held this file's text back, so nothing was added."
+msgstr "Le contrôle de sécurité a retenu le texte de ce fichier : rien n’a été ajouté."
+
 #: packages/ui/src/profile-ledger-questions.tsx
 msgid "The same work is listed more than once with a different part for you. Accept the suggestion or say which is true: a CV states your part from this."
 msgstr "Le même travail figure plusieurs fois avec un rôle différent pour vous. Acceptez la suggestion ou indiquez ce qui est vrai : un CV énonce votre rôle à partir de là."
@@ -13109,6 +13199,14 @@ msgstr "Cette candidature utilise sa propre paire de modèles"
 msgid "This application's job description could not be read. Its file may have been moved or emptied."
 msgstr "L’offre d’emploi de cette candidature n’a pas pu être lue. Son fichier a peut-être été déplacé ou vidé."
 
+#: apps/web/src/certifications-model.ts
+msgid "This badge file only holds a web address, not the certification's name. Use your LinkedIn list instead."
+msgstr "Ce fichier de badge ne contient qu’une adresse web, pas le nom de la certification. Utilisez plutôt votre liste LinkedIn."
+
+#: apps/web/src/certifications-model.ts
+msgid "This badge says its issuer withdrew it, so it was not added."
+msgstr "Ce badge indique que son émetteur l’a retiré : il n’a pas été ajouté."
+
 #: packages/ui/src/career-interview-panel.tsx
 msgid "This becomes your first career evidence. You can add documents later."
 msgstr "Ceci devient votre premier élément de parcours. Vous pourrez ajouter des documents plus tard."
@@ -13194,6 +13292,14 @@ msgstr "Cette ébauche dépasserait le plafond de coût du serveur pour une requ
 msgid "This earlier run can only be approved and exported. Open the latest run to revise it."
 msgstr "Cette exécution antérieure peut seulement être approuvée et exportée. Ouvrez la dernière exécution pour la réviser."
 
+#: apps/web/src/certifications-model.ts
+msgid "This file holds more than 300 certifications."
+msgstr "Ce fichier contient plus de 300 certifications."
+
+#: apps/web/src/certifications-model.ts
+msgid "This file is larger than 5 MB."
+msgstr "Ce fichier dépasse 5 Mo."
+
 #: apps/web/src/interview-guide-model.ts
 msgid "This guide would pass the server's cost cap. Try the essential depth or the economy model."
 msgstr "Ce guide dépasserait le plafond de coût du serveur. Essayez le niveau essentiel ou le modèle économique."
@@ -13234,6 +13340,10 @@ msgstr "Ceci est une version de test gratuite : elle peut s'arrêter à tout mom
 msgid "This is a problem on Redakloop's side, and there is nothing for you to fix."
 msgstr "Le problème vient de Redakloop, et vous n’avez rien à corriger."
 
+#: apps/web/src/certifications-model.ts
+msgid "This is a ZIP. Open it on your computer and choose the file Certifications.csv inside."
+msgstr "C’est un ZIP. Ouvrez-le sur votre ordinateur et choisissez le fichier Certifications.csv qu’il contient."
+
 #: packages/ui/src/earlier-run.ts
 msgid "This is an earlier run. Open the latest run to change it."
 msgstr "Ceci est une exécution antérieure. Ouvrez la dernière exécution pour la modifier."
@@ -13241,6 +13351,10 @@ msgstr "Ceci est une exécution antérieure. Ouvrez la dernière exécution pour
 #: packages/ui/src/profile-review-finish.ts
 msgid "This is an older version. Open the latest one to finish the review."
 msgstr "C’est une ancienne version. Ouvrez la plus récente pour terminer la relecture."
+
+#: apps/web/src/certifications-model.ts
+msgid "This is not a badge file or a LinkedIn certifications list."
+msgstr "Ce n’est ni un fichier de badge ni une liste de certifications LinkedIn."
 
 #: apps/web/src/http-bridge.ts
 msgid "This is not available on the hosted service yet."
@@ -13310,6 +13424,10 @@ msgstr "Cette paire n’a pas pu être vérifiée. {0} L’espace de travail peu
 #: apps/web/src/application-material-model.ts
 msgid "This paragraph opens like an earlier one: vary the start."
 msgstr "Ce paragraphe commence comme un précédent : variez le début."
+
+#: apps/web/src/certifications-model.ts
+msgid "This picture holds no badge data. Download the badge itself from the site that issued it."
+msgstr "Cette image ne contient aucune donnée de badge. Téléchargez le badge lui-même depuis le site qui l’a émis."
 
 #: packages/ui/src/model-profile-budget.tsx
 msgid "This profile does not have supported public pricing metadata for the displayed estimate scope."
@@ -14040,6 +14158,10 @@ msgstr "Ébauche de cette exécution antérieure utilisée."
 msgid "v"
 msgstr "v"
 
+#: apps/web/src/certifications-model.ts
+msgid "valid until {until}"
+msgstr "fin de validité : {until}"
+
 #: packages/ui/src/model-profile-details.tsx
 msgid "Validation and availability"
 msgstr "Validation et disponibilité"
@@ -14550,6 +14672,7 @@ msgstr "Un travail non livré doit dire en une ligne comment il a été vérifi�
 msgid "Working on your profile…"
 msgstr "Travail sur votre profil…"
 
+#: apps/web/src/certifications.tsx
 #: apps/web/src/review-share.tsx
 #: packages/ui/src/profile-status-view.tsx
 msgid "Working…"
@@ -14987,6 +15110,10 @@ msgstr "Votre parcours ne contient ni employeur ni date, cette lettre n'en cite 
 msgid "Your career record holds no employer, so this letter names none. Add your CV in Career evidence, or rebuild your profile if the CV is already there, then draft again."
 msgstr "Votre parcours ne contient aucun employeur, cette lettre n'en cite donc aucun. Ajoutez votre CV dans Éléments de parcours, ou reconstruisez votre profil si le CV s'y trouve déjà, puis rédigez à nouveau."
 
+#: apps/web/src/certifications.tsx
+msgid "Your certifications could not be read. {problem}"
+msgstr "Vos certifications n’ont pas pu être lues. {problem}"
+
 #: packages/ui/src/profile-plain-details.tsx
 msgid "Your changes are not saved yet."
 msgstr "Vos modifications ne sont pas encore enregistrées."
@@ -15226,6 +15353,15 @@ msgstr "Les exécutions du jour de votre offre sont utilisées. Réessayez plus 
 #: packages/ui/src/application-steps-model.ts
 msgid "Your profile"
 msgstr "Votre profil"
+
+#. placeholder {0}: profileText ?? ""
+#: apps/web/src/certifications-model.ts
+msgid "Your profile gives another year, so nothing was changed: {0}"
+msgstr "Votre profil indique une autre année, rien n’a donc été modifié : {0}"
+
+#: apps/web/src/certifications-model.ts
+msgid "Your profile no longer names it. Import the file again to add it."
+msgstr "Votre profil ne la mentionne plus. Importez de nouveau le fichier pour l’ajouter."
 
 #: apps/web/src/repository-facts.tsx
 msgid "Your profile says: {profile}"

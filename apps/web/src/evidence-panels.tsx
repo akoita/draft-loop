@@ -4,6 +4,7 @@ import { countedNouns } from "@draft-loop/ui/counted-nouns";
 import { t } from "@lingui/core/macro";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { CareerInterviewSection } from "./career-interview.js";
+import { CertificationsSection } from "./certifications.js";
 import { ConsentStep } from "./consent.js";
 import {
   downloadOffered,
@@ -295,7 +296,7 @@ function DownloadFileButton({
 }
 
 /**
- * The panels below the knowledge panel over one reading: file checks, the code repositories Redakloop reads, then the optional ones, most
+ * The panels below the knowledge panel over one reading: file checks, the code repositories Redakloop reads, the imported certifications, then the optional ones, most
  * used first: the career interview, then the work journal where the server serves it. Private
  * sections sit in the card's Advanced options (`evidence-advanced.tsx`).
  */
@@ -313,6 +314,7 @@ export function EvidenceSections({
     <>
       <EvidenceFileChecks client={client} revision={revision} groups={groups} problem={problem} />
       <RepositoryFactsSection client={client} revision={revision} onChanged={onChanged} />
+      <CertificationsSection client={client} revision={revision} onChanged={onChanged} />
       <div className="evidence-optional">
         <h2>{t`More ways to add evidence`}</h2>
         <p>{t`Optional. You can use these at any time.`}</p>

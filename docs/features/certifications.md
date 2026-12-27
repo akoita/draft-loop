@@ -8,8 +8,8 @@ Redakloop reads a digital badge or a LinkedIn certifications list and adds each
 certification to the career profile, with its dates and source. This page is for
 an operator switching the feature on and for a developer changing it.
 
-**Status.** Importing, taking out and the expiry mark work over the API. The
-screen is not built yet. The feature is off unless the API sets
+**Status.** Importing, taking out and the expiry mark work on the Career
+evidence page, in English and French. The feature is off unless the API sets
 `DRAFT_LOOP_CERTIFICATIONS=on`.
 
 ## How it works
@@ -64,17 +64,18 @@ month counts until its end. A file without an end date never expires.
 ## How to test it
 
 ```sh
-pnpm vitest run packages/ingestion/src/certification-file.test.ts packages/application/src/career-certifications.test.ts apps/api/src/career-certification-routes.test.ts
+pnpm vitest run packages/ingestion/src/certification-file.test.ts packages/application/src/career-certifications.test.ts apps/api/src/career-certification-routes.test.ts apps/web/src/certifications.test.tsx
 ```
 
 The tests use fictional certifications, call no model and reach no network.
 
 ## Surfaces
 
-All use `/v1/workspaces/{id}/career-certifications`.
+The API routes are at `/v1/workspaces/{id}/career-certifications`.
 
 | Kind | Surface | What it does |
 | ---- | ------- | ------------ |
+| Web | Career evidence, "Certifications" | Takes one or more files, says what each import did, and lists the certifications with a switch to take each one out |
 | API | `GET` | Lists the imported certifications and whether each has expired |
 | API | `POST` | Imports one file, sent as the request body |
 | API | `PUT` | Takes one out of the profile, or puts it back |

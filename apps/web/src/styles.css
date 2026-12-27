@@ -3523,6 +3523,7 @@ dialog.review-share .review-share-close {
 }
 
 .repository-facts summary {
+  font-size: var(--text-sm);
   cursor: pointer;
 }
 
@@ -3537,4 +3538,21 @@ dialog.review-share .review-share-close {
 .repository-add input {
   flex: 1 1 16rem;
   min-width: 0;
+}
+
+/* The certifications imported from the person's own files (#4230). They share the rows above. */
+.certification-import {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-3) 0;
+  font-size: var(--text-sm);
+}
+
+.certification-import input {
+  max-width: 100%;
+}
+
+.certification-result {
+  margin: var(--space-2) 0;
+  overflow-wrap: anywhere;
 }

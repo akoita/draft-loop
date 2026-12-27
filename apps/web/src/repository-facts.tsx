@@ -24,6 +24,7 @@ import {
   repositoryStatusText,
   splitRepositories,
 } from "./repository-facts-model.js";
+import { SettingSwitch } from "./setting-switch.js";
 
 const route = "/v1/workspaces/{workspaceId}/career-repositories";
 /** How often the page looks again while a repository is being read. */
@@ -39,33 +40,6 @@ export interface RepositoryFactsPanelProps {
   readonly onSearch: () => void;
   readonly onRead: (name: string) => void;
   readonly onRemoveFacts: (name: string) => void;
-}
-
-function Switch({
-  labelledBy,
-  describedBy,
-  on,
-  disabled,
-  onChange,
-}: {
-  readonly labelledBy: string;
-  readonly describedBy?: string;
-  readonly on: boolean;
-  readonly disabled: boolean;
-  readonly onChange: (on: boolean) => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      className="review-share-switch"
-      aria-checked={on}
-      aria-labelledby={labelledBy}
-      aria-describedby={describedBy}
-      disabled={disabled}
-      onClick={() => onChange(!on)}
-    />
-  );
 }
 
 function RepositoryRow({
@@ -100,7 +74,7 @@ function RepositoryRow({
           </p>
           {newWork === undefined ? null : <p>{newWork}</p>}
         </div>
-        <Switch
+        <SettingSwitch
           labelledBy={`${id}-name`}
           describedBy={`${id}-status`}
           on={entry.enabled}
@@ -214,7 +188,7 @@ export function RepositoryFactsPanel(props: RepositoryFactsPanelProps) {
               : null}
           </p>
         </div>
-        <Switch
+        <SettingSwitch
           labelledBy={`${id}-main`}
           describedBy={`${id}-effect`}
           on={view.enabled}
