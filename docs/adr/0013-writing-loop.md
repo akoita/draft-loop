@@ -30,6 +30,8 @@ Add a [writing loop](../architecture/writing-loop.md) behind
 3. Code settles only figures, dates and addresses. A reader from the critic's
    company settles meaning.
 4. A line still refused at the end is left out and shown to the person.
+5. One review reads the printed CV as a recruiter and gives at most five points,
+   in place of the critique and its omission checks.
 
 The author–critic loop of ADR 0003 stays around it.
 
@@ -44,6 +46,8 @@ The author–critic loop of ADR 0003 stays around it.
 
 ## Consequences
 
+- The review no longer lists every omission, so it can miss one the old checks
+  named. It buys a short list a writer can act on.
 - The person reads one voice, and each refused line comes with its reason.
 - A wrong refusal costs a turn instead of a damaged line.
 - Truth of meaning rests on a model's reading, so its accuracy must be measured

@@ -1095,11 +1095,10 @@
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 2,
-        "draft_critique": 1,
         "job_reading": 1,
         "line_reading": 1,
-        "omission_check": 1,
-        "opportunity_extraction": 1
+        "opportunity_extraction": 1,
+        "recruiter_review": 1
       }
     },
     "thin-draft": {
@@ -1112,14 +1111,14 @@
         "full"
       ],
       "blocking": {
-        "coverage-omitted-accomplishment": 3,
         "missing-required-section": 2,
+        "recruiter-missing-proof": 1,
         "uncovered-requirement": 1
       },
       "warnings": {
-        "coverage-omitted-accomplishment": 3,
         "dense-bullet-series": 5,
         "missing-cv-header": 1,
+        "recruiter-missing-proof": 4,
         "uncovered-requirement": 3
       },
       "accomplishments": "13/19",
@@ -1149,11 +1148,10 @@
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
-        "draft_critique": 2,
         "job_reading": 1,
         "line_reading": 1,
-        "omission_check": 2,
-        "opportunity_extraction": 1
+        "opportunity_extraction": 1,
+        "recruiter_review": 2
       }
     },
     "roles-left-out": {
@@ -1166,13 +1164,13 @@
         "full"
       ],
       "blocking": {
-        "coverage-omitted-accomplishment": 3,
-        "experience-role-missing": 3
+        "experience-role-missing": 3,
+        "recruiter-missing-proof": 1
       },
       "warnings": {
-        "coverage-omitted-accomplishment": 1,
         "dense-bullet-series": 3,
         "missing-cv-header": 1,
+        "recruiter-missing-proof": 3,
         "uncovered-requirement": 1
       },
       "accomplishments": "12/19",
@@ -1205,11 +1203,10 @@
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
-        "draft_critique": 2,
         "job_reading": 1,
         "line_reading": 1,
-        "omission_check": 2,
-        "opportunity_extraction": 1
+        "opportunity_extraction": 1,
+        "recruiter_review": 2
       }
     },
     "projects-left-out": {
@@ -1222,7 +1219,7 @@
         "full"
       ],
       "blocking": {
-        "coverage-omitted-accomplishment": 1
+        "recruiter-missing-proof": 1
       },
       "warnings": {
         "dense-bullet-series": 5,
@@ -1254,11 +1251,10 @@
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
-        "draft_critique": 2,
         "job_reading": 1,
         "line_reading": 1,
-        "omission_check": 2,
-        "opportunity_extraction": 1
+        "opportunity_extraction": 1,
+        "recruiter_review": 2
       }
     },
     "summary-emptied": {
@@ -1299,11 +1295,10 @@
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 4,
-        "draft_critique": 2,
         "job_reading": 1,
         "line_reading": 1,
-        "omission_check": 2,
-        "opportunity_extraction": 1
+        "opportunity_extraction": 1,
+        "recruiter_review": 2
       }
     },
     "overstated-figure": {
@@ -1343,11 +1338,10 @@
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
-        "draft_critique": 1,
         "job_reading": 1,
         "line_reading": 1,
-        "omission_check": 1,
-        "opportunity_extraction": 1
+        "opportunity_extraction": 1,
+        "recruiter_review": 1
       }
     },
     "app-line-rejected": {
@@ -1395,11 +1389,10 @@
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
-        "draft_critique": 2,
         "job_reading": 1,
         "line_reading": 1,
-        "omission_check": 2,
-        "opportunity_extraction": 1
+        "opportunity_extraction": 1,
+        "recruiter_review": 2
       }
     },
     "critic-changes-mind": {
@@ -1447,11 +1440,10 @@
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
-        "draft_critique": 2,
         "job_reading": 1,
         "line_reading": 1,
-        "omission_check": 2,
-        "opportunity_extraction": 1
+        "opportunity_extraction": 1,
+        "recruiter_review": 2
       }
     },
     "second-round-worse": {
@@ -1464,7 +1456,7 @@
         "full"
       ],
       "blocking": {
-        "unsupported-claim": 1
+        "recruiter-weak-line": 1
       },
       "warnings": {
         "dense-bullet-series": 6,
@@ -1493,11 +1485,10 @@
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
-        "draft_critique": 2,
         "job_reading": 1,
         "line_reading": 1,
-        "omission_check": 2,
-        "opportunity_extraction": 1
+        "opportunity_extraction": 1,
+        "recruiter_review": 2
       }
     },
     "mostly-gaps": {
@@ -1539,11 +1530,10 @@
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
-        "draft_critique": 2,
         "job_reading": 1,
         "line_reading": 1,
-        "omission_check": 2,
-        "opportunity_extraction": 1
+        "opportunity_extraction": 1,
+        "recruiter_review": 2
       }
     },
     "dates-below-heading": {
@@ -1581,11 +1571,10 @@
         "application_plan_review": 1,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 2,
-        "draft_critique": 1,
         "job_reading": 1,
         "line_reading": 1,
-        "omission_check": 2,
-        "opportunity_extraction": 1
+        "opportunity_extraction": 1,
+        "recruiter_review": 1
       }
     }
   }
