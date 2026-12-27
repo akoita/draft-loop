@@ -120,6 +120,7 @@ import {
   type PointReply,
   type ReviewVerdict,
   reviewAgreement,
+  rubricAfterVerdict,
 } from "./review-agreement.js";
 import { revisionBudgetReason, revisionTimeReason } from "./revision-budget.js";
 import { refusalFor, revisionRefusalText, runBudgetReason } from "./revision-refusal.js";
@@ -1264,7 +1265,7 @@ function validateCritique(value: Critique): readonly ValidationIssue[] {
   return issues;
 }
 
-function readinessContext(context: ContextSnapshot) {
+function readinessContext(context: ContextSnapshot, verdict: Critique["verdict"]) {
   return {
     requirements: [...context.requirements],
     ...(context.scoredRequirementIds === undefined
@@ -1274,7 +1275,7 @@ function readinessContext(context: ContextSnapshot) {
       ...context.outputConstraints,
       requiredSections: [...context.outputConstraints.requiredSections],
     },
-    readinessRubric: context.readinessRubric,
+    readinessRubric: rubricAfterVerdict(context.readinessRubric, verdict),
   };
 }
 
@@ -1908,13 +1909,19 @@ export function createOrchestrationEngine(
     // The artifact only changes when the round advances, so the latest critic
     // execution of the current round reviewed exactly this artifact, or the parent
     // of the version the candidate's review edits make at approval (#1899).
-    const coverageAssessments = currentCritiques.at(-1)?.coverageJudgement?.assessments;
+    const latestCritique = currentCritiques.at(-1);
+    const coverageAssessments = latestCritique?.coverageJudgement?.assessments;
+    const verdict =
+      latestCritique !== undefined && executionOutputIsCritique(latestCritique)
+        ? latestCritique.output?.verdict
+        : undefined;
     const latestRevisionTrace = snapshot.adjudicationRuntime?.trace ?? undefined;
     return buildApplicationReadinessStoppingDecision({
       artifact,
       context,
       critiqueFindings: currentCritiqueFindings,
       ...(coverageAssessments === undefined ? {} : { coverageAssessments }),
+      ...(verdict === undefined ? {} : { verdict }),
       round: roundsUsed(snapshot),
       budget: snapshot.budget,
       priorScoreHistory: snapshot.scoreHistory,
@@ -2673,7 +2680,7 @@ export function createOrchestrationEngine(
     const decisions = (await options.store.listFindingDecisions?.(snapshot.runId)) ?? [];
     const evaluation = evaluateReadiness(
       snapshot.artifact as DraftArtifact,
-      readinessContext(context),
+      readinessContext(context, execution.output.verdict),
       {
         round: snapshot.round,
         priorScoreHistory: snapshot.scoreHistory,
@@ -2705,8 +2712,19 @@ export function createOrchestrationEngine(
         execution.output.findings,
       ),
     );
-    const agreement = reviewAgreement(execution.output.verdict, snapshot, reviewFindings);
-    const agreed = agreement?.outcome === "agreed";
+    const agreement = reviewAgreement(
+      execution.output.verdict,
+      snapshot,
+      reviewFindings,
+      execution.output.findings,
+    );
+    // Advice costs nothing to take while a round is left, so the writer answers it once.
+    const answersAdvice =
+      options.autopilot === true &&
+      agreement?.outcome !== "open" &&
+      agreement?.adviceUnread === true &&
+      snapshot.round < snapshot.budget.maxRounds;
+    const agreed = agreement?.outcome === "agreed" && !answersAdvice;
     const settledEvaluation = agreed
       ? { ...consensus.evaluation, stopReason: "consensus-ready" as const }
       : consensus.evaluation;
@@ -2727,15 +2745,19 @@ export function createOrchestrationEngine(
       { ...updated, passedOver: null, state: "awaiting-approval", currentStep: null },
       checkedVersion,
     );
-    if (evaluation.ready || (agreement !== undefined && agreement.outcome !== "open"))
+    if (
+      !answersAdvice &&
+      (evaluation.ready || (agreement !== undefined && agreement.outcome !== "open"))
+    )
       return transitionToAwaitingApproval(
         ended,
         settledEvaluation.stopReason,
         now,
         keptVersionDetails(ended),
       );
-    const autopilot =
-      options.autopilot === true && evaluation.shouldStop
+    const autopilot = answersAdvice
+      ? "continue"
+      : options.autopilot === true && evaluation.shouldStop
         ? autopilotDecision({
             stopReason: evaluation.stopReason,
             round: snapshot.round,

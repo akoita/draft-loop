@@ -1,4 +1,4 @@
-import type { DraftArtifact } from "@draft-loop/schemas";
+import type { DraftArtifact, ReadinessRubric } from "@draft-loop/schemas";
 
 import type { Critique, ExecutionRecord } from "./index.js";
 
@@ -110,6 +110,8 @@ export interface ReviewAgreement {
   readonly outcome: "agreed" | "gaps-only" | "open";
   /** No word of the CV changed since the last review, so another round would repeat it. */
   readonly unchanged: boolean;
+  /** The first review would send the CV and still gives advice, which the writer has not read. */
+  readonly adviceUnread: boolean;
 }
 
 /** What a review's verdict means for the rounds, or undefined when the critic gives none. */
@@ -117,6 +119,8 @@ export function reviewAgreement(
   verdict: Critique["verdict"],
   snapshot: History & { readonly artifact: DraftArtifact | null },
   findings: readonly { readonly code: string; readonly severity: string }[],
+  /** The points of this review alone, blocking or not. */
+  points: readonly unknown[] = [],
 ): ReviewAgreement | undefined {
   if (verdict === undefined) return undefined;
   const blockers = findings.filter(({ severity }) => severity === "error");
@@ -132,5 +136,18 @@ export function reviewAgreement(
       before !== undefined &&
       snapshot.artifact !== null &&
       wordsOf(before) === wordsOf(snapshot.artifact),
+    adviceUnread: verdict === "send" && before === undefined && points.length > 0,
   };
+}
+
+/**
+ * The scores a CV has to reach. A critic that would send the CV weighed the whole job, so the
+ * share of requirements the CV covers no longer decides: a posting lists more than one person has
+ * done, and a gap the critic reports still blocks as a finding (#4260).
+ */
+export function rubricAfterVerdict(
+  rubric: ReadinessRubric,
+  verdict: Critique["verdict"],
+): ReadinessRubric {
+  return verdict === "send" ? { ...rubric, relevance: 0 } : rubric;
 }

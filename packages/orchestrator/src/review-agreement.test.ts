@@ -10,50 +10,52 @@ import {
   InMemoryRunStore,
   type PointReply,
 } from "./index.js";
-import { reviewAgreement } from "./review-agreement.js";
+import { reviewAgreement, rubricAfterVerdict } from "./review-agreement.js";
 
 const checksum = "a".repeat(64);
 const now = "2026-08-12T10:00:00.000Z";
 const text = "TypeScript experience and clear technical communication.";
 
-const context = createContextSnapshot({
-  id: "context-1",
-  workspaceId: "workspace-1",
-  createdAt: "2026-08-12T09:00:00.000Z",
-  jobDescription: "Build reliable local-first software.",
-  requirements: [{ id: "requirement-1", text: "TypeScript experience", priority: "critical" }],
-  candidateInstructions: "Use concise language.",
-  language: "en",
-  outputConstraints: { format: "markdown", maxWords: 800, requiredSections: ["Summary"] },
-  truthfulnessPolicy: "Do not add unsupported claims.",
-  readinessRubric: {
-    relevance: 0.8,
-    evidence: 0.8,
-    accuracy: 0.8,
-    differentiation: 0.8,
-    clarity: 0.8,
-    format: 0.8,
-    credibility: 0.8,
-  },
-  evidenceManifest: [
-    { id: "source-1", path: "/local/resume.md", mediaType: "text/markdown", checksum },
-  ],
-  modelConfiguration: {
-    author: {
-      company: "anthropic",
-      modelId: "author-test",
-      role: "author",
-      promptTemplateVersion: "author-v1",
+const contextWith = (priority: "critical" | "medium") =>
+  createContextSnapshot({
+    id: "context-1",
+    workspaceId: "workspace-1",
+    createdAt: "2026-08-12T09:00:00.000Z",
+    jobDescription: "Build reliable local-first software.",
+    requirements: [{ id: "requirement-1", text: "TypeScript experience", priority }],
+    candidateInstructions: "Use concise language.",
+    language: "en",
+    outputConstraints: { format: "markdown", maxWords: 800, requiredSections: ["Summary"] },
+    truthfulnessPolicy: "Do not add unsupported claims.",
+    readinessRubric: {
+      relevance: 0.8,
+      evidence: 0.8,
+      accuracy: 0.8,
+      differentiation: 0.8,
+      clarity: 0.8,
+      format: 0.8,
+      credibility: 0.8,
     },
-    critic: {
-      company: "openai",
-      modelId: "critic-test",
-      role: "critic",
-      promptTemplateVersion: "critic-v1",
+    evidenceManifest: [
+      { id: "source-1", path: "/local/resume.md", mediaType: "text/markdown", checksum },
+    ],
+    modelConfiguration: {
+      author: {
+        company: "anthropic",
+        modelId: "author-test",
+        role: "author",
+        promptTemplateVersion: "author-v1",
+      },
+      critic: {
+        company: "openai",
+        modelId: "critic-test",
+        role: "critic",
+        promptTemplateVersion: "critic-v1",
+      },
+      requireProviderDiversity: true,
     },
-    requireProviderDiversity: true,
-  },
-});
+  });
+const context = contextWith("critical");
 
 /** The next draft as an author writes it: one version above the draft it revises. */
 function draft(id: string, parent: DraftArtifact | null, words: string): DraftArtifact {
@@ -124,8 +126,10 @@ async function discussion(
     readonly words?: (round: number) => string;
     readonly reply?: PointReply;
     readonly verdicts?: boolean;
+    readonly priority?: "medium";
   } = {},
 ) {
+  const context = contextWith(options.priority ?? "critical");
   const seen: CriticRequest[] = [];
   const engine = createOrchestrationEngine({
     author: {
@@ -187,6 +191,29 @@ describe("reviews that lead to an agreement", () => {
     });
   });
 
+  it("lets the writer answer the advice of a first review that would send the CV", async () => {
+    const advice = [{ ...blocking("Say who used it."), severity: "warning" as const }];
+    const { result, seen } = await discussion([advice, advice, advice]);
+    expect(seen).toHaveLength(2);
+    expect(result).toMatchObject({
+      state: "awaiting-approval",
+      round: 2,
+      artifact: { id: "draft-2" },
+      latestEvaluation: { stopReason: "consensus-ready" },
+    });
+
+    const limited = await discussion([advice], { maxRounds: 1 });
+    expect(limited.result).toMatchObject({ round: 1, artifact: { id: "draft-1" } });
+  });
+
+  it("keeps the version the critic would send when the answer to its advice spoils it", async () => {
+    const advice = [{ ...blocking("Say who used it."), severity: "warning" as const }];
+    const { result } = await discussion([advice, [blocking("This line is wrong now.")]], {
+      maxRounds: 2,
+    });
+    expect(result).toMatchObject({ state: "awaiting-approval", artifact: { id: "draft-1" } });
+  });
+
   it("stops at the round limit with the open points left for the person", async () => {
     const open = [blocking("Say who used it.")];
     const { result, seen } = await discussion([open, open, open], { maxRounds: 3 });
@@ -202,14 +229,28 @@ describe("reviews that lead to an agreement", () => {
     expect(result).toMatchObject({ state: "awaiting-approval", round: 2 });
   });
 
-  it("does not ask for another round for a score the critic does not mind", async () => {
+  it("lets the person approve a CV the critic would send, whatever share of the job it covers", async () => {
     // The requirement is not matched word for word, which a round without a verdict answers.
-    const { result, seen } = await discussion([[]], { words: () => "Clear communication." });
+    const { result, seen } = await discussion([[]], {
+      words: () => "Clear communication.",
+      priority: "medium",
+    });
     expect(seen).toHaveLength(1);
     expect(result).toMatchObject({
       state: "awaiting-approval",
-      latestEvaluation: { ready: false, stopReason: "consensus-ready" },
+      latestEvaluation: { ready: true, stopReason: "consensus-ready" },
+      readinessDecision: { applicationReady: true, blockers: [] },
     });
+  });
+
+  it("keeps the share of the job a CV covers as a check until the critic would send it", () => {
+    const { readinessRubric } = context;
+    expect(rubricAfterVerdict(readinessRubric, "send")).toEqual({
+      ...readinessRubric,
+      relevance: 0,
+    });
+    expect(rubricAfterVerdict(readinessRubric, "not-yet")).toBe(readinessRubric);
+    expect(rubricAfterVerdict(readinessRubric, undefined)).toBe(readinessRubric);
   });
 
   it("asks for no rewrite of a gap no evidence can fill", () => {

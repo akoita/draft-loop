@@ -139,6 +139,10 @@ was about, the writer's answer to it, and the lines changed or removed since.
    blocks. Anything else new is advice, because a fresh look always finds one more
    thing to show.
 4. **A point the person turned down is closed**, except a contradicted fact.
+5. **Advice is answered once.** When the first review would already send the CV and
+   still gives advice, Autopilot has the writer answer it in one more round. If that
+   round leaves the CV with a blocking point, the version the reviewer would send is
+   kept.
 
 | The rounds end when                                       | Stop reason                                  | What the person gets                         |
 | --------------------------------------------------------- | -------------------------------------------- | -------------------------------------------- |
@@ -146,6 +150,11 @@ was about, the writer's answer to it, and the lines changed or removed since.
 | Only requirements the evidence does not cover are left    | `blocked-findings`                           | The CV, and the gaps to accept               |
 | A round changed no word and the reviewer still would wait | `persisting-findings` or `blocked-findings`  | The CV, and the points the two disagree on   |
 | The run's round limit is reached                          | The same                                     | The version with the fewest blocking points  |
+
+The share of the job's requirements the CV covers no longer holds back a CV the
+reviewer would send: a posting lists more than one person has done, and the reviewer
+weighed the whole job. A gap it reports on a critical requirement still blocks, and so
+does every other check.
 
 A conflict or a point that comes back does not pause the run on Autopilot, since
 the two may still settle it. These rules apply to any critic that gives a verdict;
