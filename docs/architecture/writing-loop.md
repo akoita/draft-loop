@@ -124,6 +124,10 @@ have shown. It then gives at most eight points, the most decisive first:
 - **A passage that corrects another one** holds over it, then the more recent one. The
   writer and the reviewer see every passage, so both apply it. The fact reader sees
   only the passages a line cites.
+- **Small things a reader checks** are asked of both models: a contact line that
+  fits where the job is done, every certification and badge of the evidence, and
+  plain words in place of a literal translation. A technology shown only in a small
+  piece of work is named at its real size.
 - **Coverage verdicts** come in the same answer, in the usual format.
 
 The review is the only critic call that weighs the whole career against the job, so
