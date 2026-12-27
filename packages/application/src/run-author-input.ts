@@ -269,9 +269,5 @@ export function createRecordedAuthorAgent(
     authorModel: identity.modelId,
     userError: (message) => new CliUserError(message),
   });
-  return withExpiredCertificationCheck(
-    author,
-    expiredCertifications,
-    context.outputConstraints.requiredSections ?? [],
-  );
+  return withExpiredCertificationCheck(author, expiredCertifications);
 }

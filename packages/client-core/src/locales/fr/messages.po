@@ -6098,10 +6098,6 @@ msgstr "Garder pour plus tard"
 msgid "Keep it"
 msgstr "Le garder"
 
-#: apps/web/src/certifications.tsx
-msgid "Keep it in new CVs"
-msgstr "La garder dans les nouveaux CV"
-
 #: apps/web/src/landing.tsx
 msgid "Keep my email address to invite me to the Redakloop beta. It is deleted once I am invited, or after six months."
 msgstr "Conserver mon adresse e-mail pour m'inviter à la bêta de Redakloop. Elle est supprimée dès que je suis invité, ou au bout de six mois."
@@ -7081,12 +7077,8 @@ msgid "New applications, imports and archiving are available again once the curr
 msgstr "Les nouvelles candidatures, les imports et l’archivage redeviennent disponibles une fois l’opération en cours terminée."
 
 #: apps/web/src/certifications.tsx
-msgid "New CVs leave it out, because it has expired."
-msgstr "Les nouveaux CV l’omettent, car elle a expiré."
-
-#: apps/web/src/certifications.tsx
-msgid "New CVs may name it and say when it expired."
-msgstr "Les nouveaux CV peuvent la citer en indiquant quand elle a expiré."
+msgid "New CVs still mention it, and say that it has expired."
+msgstr "Les nouveaux CV la mentionnent toujours, en précisant qu’elle a expiré."
 
 #: packages/ui/src/home-folders.tsx
 msgid "New folder"

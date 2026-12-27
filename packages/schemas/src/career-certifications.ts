@@ -40,8 +40,6 @@ export const careerCertificationSchema = z.strictObject({
   factIds: z.array(z.string().max(120)).max(5),
   /** The person took it out: importing it again does not put it back. */
   takenOut: z.boolean().optional(),
-  /** The person keeps it in new CVs after it expired, with its dates. */
-  keepExpired: z.boolean().optional(),
 });
 export type CareerCertification = z.infer<typeof careerCertificationSchema>;
 
