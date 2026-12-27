@@ -10,8 +10,6 @@ import type {
 import { maximumCoverLetterCheckCharacters } from "./cover-letter-check-contract.js";
 import { formatNumber } from "./locale-format.js";
 
-export type { CheckCoverLetter } from "./cover-letter-check-capabilities.js";
-export { createCoverLetterCheckCapability } from "./cover-letter-check-capabilities.js";
 export type { CoverLetterCheckView } from "./cover-letter-check-contract.js";
 
 /**
@@ -249,7 +247,7 @@ function CoverLetterCheckFindings({ check }: { readonly check: CoverLetterCheckV
 export interface CoverLetterCheckPanelProps {
   /** The letter as the candidate has written it so far. */
   readonly text: string;
-  /** The host's check for this application, such as a bound `CheckCoverLetter`. */
+  /** The host's check for this application, bound to its workspace and id. */
   readonly check: (text: string) => Promise<CoverLetterCheckView>;
 }
 

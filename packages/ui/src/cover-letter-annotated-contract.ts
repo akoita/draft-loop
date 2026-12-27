@@ -22,12 +22,3 @@ export interface AnnotatedDraftView {
   readonly model: string;
   readonly paragraphs: readonly AnnotatedDraftParagraphView[];
 }
-
-/** The newest drafted letter, or null before one exists. */
-export interface AnnotatedDraftLoadResult {
-  readonly draft: AnnotatedDraftView | null;
-}
-
-export interface AnnotatedDraftPrepareResult {
-  readonly draft: AnnotatedDraftView;
-}

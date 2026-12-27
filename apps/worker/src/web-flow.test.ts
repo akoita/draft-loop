@@ -16,8 +16,6 @@ import {
   migratePostgresStorage,
   openPostgresStorage,
 } from "@draft-loop/storage-postgres";
-import { createCapabilityPort } from "@draft-loop/ui/bridge";
-import { createBridgeReviewPort } from "@draft-loop/ui/native";
 import { workspaceSetupPresets } from "@draft-loop/ui/workspace-setup-model";
 import {
   type ApiClient,
@@ -27,7 +25,7 @@ import {
   consentSummary,
   createApiClient,
   createBriefBody,
-  createHttpBridge,
+  createHostPort,
   grantRequest,
   isGranted,
   latestRunId,
@@ -253,14 +251,10 @@ describe.runIf(connectionString !== undefined)("web screen flow on Postgres", ()
       // The shared review screen: the draft with its evidence, then one revision round, each
       // action through the port the screens dispatch on.
       const downloads: { bytes: Blob; fileName: string }[] = [];
-      const screens = createBridgeReviewPort(
-        createCapabilityPort(
-          createHttpBridge({
-            client,
-            download: (bytes, fileName) => downloads.push({ bytes, fileName }),
-          }),
-        ),
-      );
+      const screens = createHostPort({
+        client,
+        download: (bytes, fileName) => downloads.push({ bytes, fileName }),
+      });
       // Opened from the home's application list, as the screens open it.
       if (application === undefined) throw new Error("The default application is listed.");
       screens.selectApplication?.(application.id);

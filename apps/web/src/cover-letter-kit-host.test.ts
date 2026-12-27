@@ -1,8 +1,8 @@
 import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
-import { createCapabilityPort } from "@draft-loop/ui/bridge";
 import { describe, expect, it } from "vitest";
 import type { ApplicationMaterialDraft } from "./application-material-model.js";
-import { createHttpBridge } from "./http-bridge.js";
+import { createCoverLetterKit } from "./cover-letter-kit-host.js";
+import { createHostCall } from "./host-call.js";
 
 // Invented content only.
 const kitDraft: ApplicationMaterialDraft = {
@@ -68,10 +68,10 @@ function harness(answer: (operation: string, input: unknown) => unknown) {
       return answer(operation, input) as never;
     },
   };
-  const port = createCapabilityPort(
-    createHttpBridge({ client, download: (_bytes, name) => downloads.push(name) }),
-  );
-  return { calls, downloads, port };
+  const kit = createCoverLetterKit(client, createHostCall({}), (_bytes, name) => {
+    downloads.push(name);
+  });
+  return { calls, downloads, kit };
 }
 
 const scope = { workspaceId: "owner", applicationId: "app_fixture0001" };
@@ -79,7 +79,7 @@ const base = "/v1/workspaces/{workspaceId}/applications/{applicationId}";
 
 describe("the writing kit over HTTP", () => {
   it("loads the newest kit and the newest letter the person wrote, not a model's", async () => {
-    const { calls, port } = harness((_operation, input) => {
+    const { calls, kit } = harness((_operation, input) => {
       const kind = (input as { query: { kind: string } }).query.kind;
       return {
         drafts:
@@ -88,57 +88,44 @@ describe("the writing kit over HTTP", () => {
             : [modelLetter, ownLetter("amd_fixtureown01", ["Dear team,", "My words."])],
       };
     });
-    for (const command of [
-      "cover-letter-kit.load",
-      "cover-letter-kit.prepare",
-      "cover-letter-kit.save-letter",
-      "cover-letter-kit.download-letter",
-    ] as const) {
-      expect(port.hasCapability(command)).toBe(true);
-    }
-    const result = await port.execute({ type: "cover-letter-kit.load", input: scope });
+    const result = await kit.load(scope);
     expect(calls.map((call) => call.input)).toEqual([
       { path: scope, query: { kind: "cover-letter-kit" } },
       { path: scope, query: { kind: "cover-letter" } },
     ]);
     expect(result).toMatchObject({
-      ok: true,
-      value: {
-        kit: {
-          id: "amd_fixturekit01",
-          model: "claude-haiku-4-5",
-          requirements: [{ requirementId: "r1", facts: [{ factId: "f1" }] }],
-          employerFacts: [{ findingId: "e1", publishedOn: "2026-10-02" }],
-          avoid: ["passionate about"],
-        },
-        letter: { id: "amd_fixtureown01", paragraphs: ["Dear team,", "My words."] },
+      kit: {
+        id: "amd_fixturekit01",
+        model: "claude-haiku-4-5",
+        requirements: [{ requirementId: "r1", facts: [{ factId: "f1" }] }],
+        employerFacts: [{ findingId: "e1", publishedOn: "2026-10-02" }],
+        avoid: ["passionate about"],
       },
+      letter: { id: "amd_fixtureown01", paragraphs: ["Dear team,", "My words."] },
     });
   });
 
   it("loads nothing on a server that keeps no drafts", async () => {
-    const { port } = harness(() => {
+    const { kit } = harness(() => {
       throw new ApiRequestError(404, "not_found", "No drafts here.");
     });
-    expect(await port.execute({ type: "cover-letter-kit.load", input: scope })).toEqual({
-      ok: true,
-      value: { kit: null, letter: null },
-    });
+    expect(await kit.load(scope)).toEqual({ kit: null, letter: null });
   });
 
   it("prepares a kit and saves the person's letter as a version based on it", async () => {
-    const { calls, port } = harness((operation) =>
+    const { calls, kit } = harness((operation) =>
       operation.endsWith("/cover-letter-kit")
         ? kitDraft
         : ownLetter("amd_fixtureown02", ["Dear team,", "Mine."]),
     );
-    const prepared = await port.execute({ type: "cover-letter-kit.prepare", input: scope });
-    expect(prepared).toMatchObject({ ok: true, value: { kit: { id: "amd_fixturekit01" } } });
-    const saved = await port.execute({
-      type: "cover-letter-kit.save-letter",
-      input: { ...scope, basedOn: "amd_fixturekit01", paragraphs: ["Dear team,", "Mine."] },
+    const prepared = await kit.prepare(scope);
+    expect(prepared).toMatchObject({ id: "amd_fixturekit01" });
+    const saved = await kit.saveLetter({
+      ...scope,
+      basedOn: "amd_fixturekit01",
+      paragraphs: ["Dear team,", "Mine."],
     });
-    expect(saved).toMatchObject({ ok: true, value: { letter: { id: "amd_fixtureown02" } } });
+    expect(saved).toMatchObject({ id: "amd_fixtureown02" });
     expect(calls).toEqual([
       { operation: `POST ${base}/cover-letter-kit`, input: { path: scope } },
       {
@@ -163,7 +150,7 @@ describe("the writing kit over HTTP", () => {
         },
       ],
     };
-    const { calls, port } = harness((operation) =>
+    const { calls, kit } = harness((operation) =>
       operation.startsWith("GET")
         ? { drafts: [ownLetter("amd_fixtureown01", ["Mine."]), cited] }
         : cited,
@@ -175,20 +162,13 @@ describe("the writing kit over HTTP", () => {
         employerFacts: [{ findingId: "e1", text: "Opened an office" }],
       },
     ];
-    expect(await port.execute({ type: "cover-letter-kit.load-draft", input: scope })).toEqual({
-      ok: true,
-      value: {
-        draft: {
-          id: "amd_fixturemodel",
-          createdAt: "2026-11-21T10:00:00.000Z",
-          model: "claude-haiku-4-5",
-          paragraphs,
-        },
-      },
+    expect(await kit.draft?.load(scope)).toEqual({
+      id: "amd_fixturemodel",
+      createdAt: "2026-11-21T10:00:00.000Z",
+      model: "claude-haiku-4-5",
+      paragraphs,
     });
-    expect(
-      await port.execute({ type: "cover-letter-kit.prepare-draft", input: scope }),
-    ).toMatchObject({ ok: true, value: { draft: { id: "amd_fixturemodel", paragraphs } } });
+    expect(await kit.draft?.prepare(scope)).toMatchObject({ id: "amd_fixturemodel", paragraphs });
     expect(calls.at(-1)).toEqual({
       operation: `POST ${base}/material`,
       input: { path: scope, body: { kind: "cover-letter", drafted_for: "annotated-draft" } },
@@ -201,12 +181,13 @@ describe("the writing kit over HTTP", () => {
       asked.push(question ?? "");
       return false;
     };
-    const { calls, downloads, port } = harness(() => new Blob(["%PDF"]));
-    const result = await port.execute({
-      type: "cover-letter-kit.download-letter",
-      input: { ...scope, letterId: "amd_fixtureown01", format: "pdf", template: "classic" },
+    const { calls, downloads, kit } = harness(() => new Blob(["%PDF"]));
+    await kit.downloadLetter({
+      ...scope,
+      letterId: "amd_fixtureown01",
+      format: "pdf",
+      template: "classic",
     });
-    expect(result).toEqual({ ok: true, value: { letterId: "amd_fixtureown01" } });
     expect(calls).toEqual([
       {
         operation: `GET ${base}/material/{materialId}/document`,
@@ -221,11 +202,9 @@ describe("the writing kit over HTTP", () => {
   });
 
   it("words a refusal for the person", async () => {
-    const { port } = harness(() => {
+    const { kit } = harness(() => {
       throw new ApiRequestError(409, "no_requirements", "The brief lists no requirement.");
     });
-    const result = await port.execute({ type: "cover-letter-kit.prepare", input: scope });
-    expect(result).toMatchObject({ ok: false });
-    expect(result.ok ? "" : result.error.message).toContain("Extract the requirements first");
+    await expect(kit.prepare(scope)).rejects.toThrow("Extract the requirements first");
   });
 });

@@ -563,10 +563,10 @@ The Cover letter tab asks **How much help do you want?** (#3279):
 | Full draft      | The drafting controls above, with the one-time risk choice and the AI-draft confirm |
 
 The kit screen is shared: `packages/ui/src/cover-letter-kit-screen.tsx`,
-reached through the capability port's `cover-letter-kit.*` commands, which
-`apps/web/src/cover-letter-kit-bridge.ts` answers over the API. A host
-without those commands shows the full draft only, and one without the two
-`*-draft` commands leaves out the annotated choice.
+which calls the `coverLetterKit` functions that
+`apps/web/src/cover-letter-kit-host.ts` builds over the API. A host
+without them shows the full draft only, and one without `draft` leaves out
+the annotated choice.
 
 ```mermaid
 flowchart LR

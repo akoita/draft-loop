@@ -1,8 +1,7 @@
-import type { ApiClient } from "@draft-loop/client-core/api-client";
-import { createCapabilityPort } from "@draft-loop/ui/bridge";
 import { describe, expect, it } from "vitest";
-import { webCoverLetterCheck } from "./cover-letter-check-bridge.js";
-import { createHttpBridge } from "./http-bridge.js";
+
+import { webCoverLetterCheck } from "./cover-letter-check-host.js";
+import { hostOver } from "./host-test-support.js";
 
 // An invented letter and answer.
 const workspaceId = "owner";
@@ -49,40 +48,15 @@ const view = {
   wording: [{ code: "word_count", paragraph: null, sentence: null, match: "7" }],
 };
 
-function client(calls: unknown[]): ApiClient {
-  return {
-    call: async (operation, input) => {
-      calls.push({ operation, input });
-      return answer as never;
-    },
-  };
-}
-
 describe("Check my letter over HTTP", () => {
   it("sends the letter once and answers in the shared screens' shape", async () => {
-    const calls: unknown[] = [];
-    const port = createCapabilityPort(createHttpBridge({ client: client(calls) }));
-    expect(port.hasCapability("application.check-cover-letter")).toBe(true);
-
-    const result = await port.execute({
-      type: "application.check-cover-letter",
-      input: { workspaceId, applicationId, text },
+    const { client, calls } = hostOver({
+      "POST /v1/workspaces/{workspaceId}/applications/{applicationId}/cover-letter-check": () =>
+        answer,
     });
-
-    expect(result).toEqual({ ok: true, value: { workspaceId, applicationId, check: view } });
-    expect(calls).toEqual([
-      {
-        operation:
-          "POST /v1/workspaces/{workspaceId}/applications/{applicationId}/cover-letter-check",
-        input: { path: { workspaceId, applicationId }, body: { text } },
-      },
+    expect(await webCoverLetterCheck(client, workspaceId, applicationId)(text)).toEqual(view);
+    expect(calls.map(({ input }) => input)).toEqual([
+      { path: { workspaceId, applicationId }, body: { text } },
     ]);
-  });
-
-  it("binds the check to one application for a web screen", async () => {
-    const calls: unknown[] = [];
-    expect(await webCoverLetterCheck(client(calls), workspaceId, applicationId)(text)).toEqual(
-      view,
-    );
   });
 });

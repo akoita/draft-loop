@@ -4,10 +4,8 @@ import { describe, expect, it } from "vitest";
 import type {
   CanonicalCandidateProfileFactResult,
   CanonicalCandidateProfileRecordResult,
-  CapabilityPort,
 } from "./bridge.js";
 import { DisplayPreferenceProvider } from "./display-preference.js";
-import { createFactUsageCapabilities } from "./fact-usage-capabilities.js";
 import { ProfileDetails } from "./profile.js";
 import type { ProfileFactUsageControls } from "./profile-fact-usage.js";
 
@@ -86,31 +84,5 @@ describe("usage level on the career profile", () => {
     expect(html).toContain("Like section (Interview only)");
     expect(html).toContain('aria-label="Usage for Skill section"');
     expect(html).toContain("profile-usage-never-say");
-  });
-
-  it("offers usage capabilities only when the host serves both commands", async () => {
-    const executed: unknown[] = [];
-    const port = (capabilities: readonly string[]): CapabilityPort =>
-      ({
-        capabilities,
-        hasCapability: (name: string) => capabilities.includes(name),
-        execute: async (command: unknown) => {
-          executed.push(command);
-          return { ok: true, value: { workspaceId: "w", usage: { sections: {}, facts: {} } } };
-        },
-      }) as unknown as CapabilityPort;
-    const unwrap = <Value,>(result: { ok: boolean; value?: Value }) => result.value as Value;
-    expect(createFactUsageCapabilities(port(["fact-usage.get"]), unwrap as never)).toBeUndefined();
-    const capabilities = createFactUsageCapabilities(
-      port(["fact-usage.get", "fact-usage.set"]),
-      unwrap as never,
-    );
-    await capabilities?.setFactUsage("w", { kind: "section", category: "skill", level: null });
-    expect(executed).toEqual([
-      {
-        type: "fact-usage.set",
-        input: { workspaceId: "w", change: { kind: "section", category: "skill", level: null } },
-      },
-    ]);
   });
 });

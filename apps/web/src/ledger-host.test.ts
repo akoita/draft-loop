@@ -1,7 +1,8 @@
-import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
-import { createCapabilityPort } from "@draft-loop/ui/bridge";
+import { ApiRequestError } from "@draft-loop/client-core/api-client";
 import { describe, expect, it } from "vitest";
-import { createHttpBridge } from "./http-bridge.js";
+
+import { hostOver } from "./host-test-support.js";
+import { createLedger } from "./ledger-host.js";
 
 const workspaceId = "owner";
 const profileId = "profile-1";
@@ -39,94 +40,78 @@ const stored = {
   patterns: [],
 };
 
-function portOver(handlers: Readonly<Record<string, () => unknown>>) {
-  const calls: string[] = [];
-  const bodies: unknown[] = [];
-  const client: ApiClient = {
-    call: async (operation, input) => {
-      calls.push(operation);
-      bodies.push((input as { readonly body?: unknown } | undefined)?.body);
-      const handler = handlers[operation];
-      if (handler === undefined) throw new Error(`unexpected call: ${operation}`);
-      return (await handler()) as never;
-    },
-  } as ApiClient;
-  return { port: createCapabilityPort(createHttpBridge({ client })), calls, bodies };
+function ledgerOver(handlers: Parameters<typeof hostOver>[0]) {
+  const { client, call, calls } = hostOver(handlers);
+  return { ledger: createLedger(client, call), calls };
 }
 
 describe("the accomplishment ledger over HTTP", () => {
   it("reads the ledger with only what the screen shows", async () => {
-    const { port } = portOver({
+    const { ledger } = ledgerOver({
       "GET /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger": () => ({
         ledger: stored,
         stale: false,
         reviewedVersion: 3,
       }),
     });
-    const result = await port.execute({ type: "ledger.get", input: { workspaceId, profileId } });
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    const entry = result.value.view?.ledger?.entries[0];
+    const result = await ledger.getLedger(workspaceId, profileId);
+    const entry = result.view?.ledger?.entries[0];
     expect(entry?.action).toEqual({ value: "Rebuilt billing", quote: "rebuilt billing" });
     expect(entry?.outcome).toEqual({ value: "Faster invoices" });
     expect(entry?.scale).toBeUndefined();
-    expect(JSON.stringify(result.value)).not.toContain("source-1");
-    expect(result.value.view?.ledger?.profileVersion).toBe(3);
+    expect(JSON.stringify(result)).not.toContain("source-1");
+    expect(result.view?.ledger?.profileVersion).toBe(3);
   });
 
   it("marks the entries the service says another one repeats (#4058)", async () => {
     const [first] = stored.entries;
-    const { port } = portOver({
+    const { ledger } = ledgerOver({
       "GET /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger": () => ({
         ledger: { ...stored, entries: [first, { ...first, id: "e2" }] },
         repeatedEntryIds: ["e2"],
         stale: false,
       }),
     });
-    const result = await port.execute({ type: "ledger.get", input: { workspaceId, profileId } });
-    expect(result.ok && result.value.view?.ledger?.entries.map((e) => e.repeated)).toEqual([
-      undefined,
-      true,
-    ]);
+    const result = await ledger.getLedger(workspaceId, profileId);
+    expect(result.view?.ledger?.entries.map((e) => e.repeated)).toEqual([undefined, true]);
   });
 
   it("answers an empty view when the profile has neither ledger nor build", async () => {
-    const { port } = portOver({
+    const { ledger } = ledgerOver({
       "GET /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger": () => {
         throw new ApiRequestError(404, "not_found", "No ledger of this profile.");
       },
     });
-    const result = await port.execute({ type: "ledger.get", input: { workspaceId, profileId } });
-    expect(result.ok && result.value.view).toBe(null);
+    const result = await ledger.getLedger(workspaceId, profileId);
+    expect(result.view).toBe(null);
   });
 
   it("asks for an extension of the list when the screen says so (#3710)", async () => {
-    const { port, bodies } = portOver({
+    const { ledger, calls } = ledgerOver({
       "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger": () => ({
         stale: false,
         reviewedVersion: 3,
         build: { status: "pending" },
       }),
     });
-    await port.execute({ type: "ledger.build", input: { workspaceId, profileId } });
-    await port.execute({
-      type: "ledger.build",
-      input: { workspaceId, profileId, extend: true },
-    });
-    expect(bodies).toEqual([{}, { extend: true }]);
+    await ledger.buildLedger(workspaceId, profileId);
+    await ledger.extendLedger(workspaceId, profileId);
+    expect(calls.map(({ input }) => input["body"])).toEqual([{}, { extend: true }]);
   });
 
   it("queues a build and shows it pending", async () => {
-    const { port, calls } = portOver({
+    const { ledger, calls } = ledgerOver({
       "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger": () => ({
         stale: false,
         reviewedVersion: 3,
         build: { status: "pending" },
       }),
     });
-    const result = await port.execute({ type: "ledger.build", input: { workspaceId, profileId } });
-    expect(calls).toEqual(["POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger"]);
-    expect(result.ok && result.value.view?.build).toEqual({ status: "pending" });
+    const result = await ledger.buildLedger(workspaceId, profileId);
+    expect(calls.map(({ operation }) => operation)).toEqual([
+      "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger",
+    ]);
+    expect(result.view?.build).toEqual({ status: "pending" });
   });
 
   it("saves corrections and shows the candidate's words", async () => {
@@ -142,31 +127,25 @@ describe("the accomplishment ledger over HTTP", () => {
         },
       ],
     };
-    const { port, calls } = portOver({
+    const { ledger, calls } = ledgerOver({
       "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/corrections": () => ({
         ledger: correctedLedger,
         stale: false,
         reviewedVersion: 3,
       }),
     });
-    const result = await port.execute({
-      type: "ledger.correct",
-      input: {
-        workspaceId,
-        profileId,
-        baseVersion: 1,
-        corrections: [{ kind: "usage", entryId: "e1", usage: "never-say" }],
-      },
-    });
-    expect(calls).toEqual([
+    const result = await ledger.correctLedger?.(workspaceId, profileId, 1, [
+      { kind: "usage", entryId: "e1", usage: "never-say" },
+    ]);
+    expect(calls.map(({ operation }) => operation)).toEqual([
       "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/corrections",
     ]);
-    const entry = result.ok ? result.value.view?.ledger?.entries[0] : undefined;
+    const entry = result?.view?.ledger?.entries[0];
     expect(entry?.outcome).toEqual({ value: "Same day", stated: true });
     expect(entry?.review).toEqual({ wrong: false, usage: "never-say" });
   });
   it("checks the list for contradictions with one call and keeps only what the screen shows", async () => {
-    const { port, calls, bodies } = portOver({
+    const { ledger, calls } = ledgerOver({
       "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/contradictions": () => ({
         ledgerVersion: 1,
         checkedEntries: 2,
@@ -176,25 +155,15 @@ describe("the accomplishment ledger over HTTP", () => {
         costUsd: 0.01,
       }),
     });
-    expect(port.hasCapability("ledger.contradictions")).toBe(true);
-    const result = await port.execute({
-      type: "ledger.contradictions",
-      input: { workspaceId, profileId },
-    });
-    await port.execute({
-      type: "ledger.contradictions",
-      input: { workspaceId, profileId, asked: [["e1", "e2"]] },
-    });
-    expect(calls.slice(0, 2)).toEqual([
-      "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/contradictions",
-      "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger/contradictions",
+    const result = await ledger.checkContradictions?.(workspaceId, profileId);
+    await ledger.checkContradictions?.(workspaceId, profileId, [["e1", "e2"]]);
+    await ledger.checkContradictions?.(workspaceId, profileId, [], "e1");
+    expect(calls.map(({ input }) => input["body"])).toEqual([
+      {},
+      { asked: [["e1", "e2"]] },
+      { focus: "e1" },
     ]);
-    await port.execute({
-      type: "ledger.contradictions",
-      input: { workspaceId, profileId, focus: "e1" },
-    });
-    expect(bodies).toEqual([{}, { asked: [["e1", "e2"]] }, { focus: "e1" }]);
-    expect(result.ok ? result.value : undefined).toEqual({
+    expect(result).toEqual({
       workspaceId,
       profileId,
       ledgerVersion: 1,

@@ -48,11 +48,6 @@ export type LedgerCorrectionInput =
       readonly usage: LedgerUsageLevel | null;
     };
 
-export interface LedgerCorrectInput extends LedgerInput {
-  readonly baseVersion: number;
-  readonly corrections: readonly LedgerCorrectionInput[];
-}
-
 export interface LedgerEntryView {
   readonly id: string;
   readonly subjectId: string;
@@ -96,22 +91,6 @@ export interface LedgerScreenView {
   readonly stale: boolean;
   readonly reviewedVersion?: number | undefined;
   readonly build?: LedgerBuildView | undefined;
-}
-
-export interface LedgerInput {
-  readonly workspaceId: string;
-  readonly profileId: string;
-  /** On a build: look for accomplishments the existing list misses, keeping its entries. */
-  readonly extend?: true;
-}
-
-/** A contradiction check: the groups of entry ids already asked about are not returned again. */
-export interface LedgerContradictionsInput {
-  readonly workspaceId: string;
-  readonly profileId: string;
-  readonly asked?: readonly (readonly string[])[] | undefined;
-  /** An entry id: only groups that hold this entry are looked for. */
-  readonly focus?: string | undefined;
 }
 
 /** The most already-asked groups one check sends: the newest ones. */

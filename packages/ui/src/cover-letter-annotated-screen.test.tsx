@@ -1,14 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { createCapabilityPort, type NativeBridge } from "./bridge.js";
-import { bridgeCapabilities } from "./bridge-capabilities.js";
 import type { AnnotatedDraftView } from "./cover-letter-annotated-contract.js";
 import {
   CoverLetterAnnotatedPanel,
   type CoverLetterAnnotatedPanelProps,
 } from "./cover-letter-annotated-screen.js";
-import { createCoverLetterKitCapabilities } from "./cover-letter-kit-capabilities.js";
 import { fixtureKit } from "./cover-letter-kit-fixture.test-support.js";
 
 // Invented content only.
@@ -128,29 +125,5 @@ describe("the annotated draft screen", () => {
       checkPanel: <aside data-slot="check">Check</aside>,
     });
     expect(html.indexOf('data-slot="check"')).toBeGreaterThan(html.indexOf("Download PDF"));
-  });
-});
-
-describe("the annotated draft commands", () => {
-  const unwrap = <Value,>(result: { ok: boolean; value?: Value }) => result.value as Value;
-  const bridge = (capabilities: readonly string[]): NativeBridge => ({
-    capabilities: capabilities as NativeBridge["capabilities"],
-    invoke: async () => ({ ok: true, value: {} }) as never,
-  });
-
-  it("are offered with the kit's only when the host serves them", () => {
-    const all = createCoverLetterKitCapabilities(
-      createCapabilityPort(bridge(bridgeCapabilities)),
-      unwrap as never,
-    );
-    expect(all?.draft).toBeDefined();
-    const kitOnly = createCoverLetterKitCapabilities(
-      createCapabilityPort(
-        bridge(bridgeCapabilities.filter((command) => !command.endsWith("-draft"))),
-      ),
-      unwrap as never,
-    );
-    expect(kitOnly).toBeDefined();
-    expect(kitOnly?.draft).toBeUndefined();
   });
 });

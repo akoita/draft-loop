@@ -36,12 +36,6 @@ export interface WorkspaceActivityEvent {
   readonly createdAt: string;
 }
 
-export interface WorkspaceActivityReadInput {
-  readonly workspaceId: string;
-  /** The cursor from the previous read; null to start from now. */
-  readonly after: number | null;
-}
-
 export interface WorkspaceActivityReadResult {
   readonly events: readonly WorkspaceActivityEvent[];
   readonly cursor: number;

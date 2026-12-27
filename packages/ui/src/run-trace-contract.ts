@@ -20,11 +20,6 @@ export interface RunTraceSpanView {
   readonly attributes: RunSpanAttributes;
 }
 
-export interface RunTraceInput {
-  readonly workspaceId: string;
-  readonly runId: string;
-}
-
 export interface RunTraceResult {
   readonly workspaceId: string;
   readonly runId: string;

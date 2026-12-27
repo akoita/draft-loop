@@ -4,11 +4,6 @@
  * finding's own words cross the bridge, never the draft or an evidence excerpt.
  */
 
-export interface TakenOutInput {
-  readonly workspaceId: string;
-  readonly runId: string;
-}
-
 export interface TakenOutClaim {
   /** The round whose review last raised it. */
   readonly round: number;

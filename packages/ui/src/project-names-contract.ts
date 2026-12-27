@@ -3,11 +3,6 @@
  * does not name. The names it finds arrive as suggested updates, so the answer only counts them.
  */
 
-export interface ProjectNamesInput {
-  readonly workspaceId: string;
-  readonly profileId: string;
-}
-
 export interface ProjectNamesResult {
   /** Projects with no name in the profile version that was read. */
   readonly unnamedProjects: number;
@@ -15,14 +10,6 @@ export interface ProjectNamesResult {
   readonly suggested: number;
   /** Names found that were suggested before, pending or decided. */
   readonly alreadySuggested: number;
-}
-
-/** The name a person types for one project their documents do not name (#3992). */
-export interface ProjectNameAnswerInput {
-  readonly workspaceId: string;
-  readonly profileId: string;
-  readonly subjectId: string;
-  readonly name: string;
 }
 
 export interface ProjectNameAnswerResult {

@@ -7,14 +7,3 @@
 /** `zip` is the run for analysis: the report, every draft version and the changes between them. */
 export const findingsReportFormats = ["markdown", "csv", "json", "zip"] as const;
 export type FindingsReportFormat = (typeof findingsReportFormats)[number];
-
-export interface FindingsReportDownloadInput {
-  readonly workspaceId: string;
-  readonly runId: string;
-  readonly format: FindingsReportFormat;
-}
-
-export interface FindingsReportDownloadResult {
-  readonly runId: string;
-  readonly format: FindingsReportFormat;
-}

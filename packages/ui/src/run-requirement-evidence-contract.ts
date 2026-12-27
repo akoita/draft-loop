@@ -39,15 +39,3 @@ export interface RunRequirementEvidenceView {
   readonly grading?: "graded" | "failed";
   readonly requirements: readonly RequirementEvidenceRequirementView[];
 }
-
-export interface RunRequirementEvidenceInput {
-  readonly workspaceId: string;
-  readonly runId: string;
-}
-
-export interface RunRequirementEvidenceResult {
-  readonly workspaceId: string;
-  readonly runId: string;
-  /** Null when the run recorded no map, as a run without requirements does. */
-  readonly evidence: RunRequirementEvidenceView | null;
-}

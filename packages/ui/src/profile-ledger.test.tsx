@@ -1,8 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { createLedgerCapabilities } from "./accomplishment-ledger-capabilities.js";
 import type { LedgerEntryView, LedgerScreenView } from "./accomplishment-ledger-contract.js";
-import type { CanonicalCandidateProfileFactResult, CapabilityPort } from "./bridge.js";
+import type { CanonicalCandidateProfileFactResult } from "./bridge.js";
 import {
   ledgerEntryCorrections,
   ledgerPendingReadDelayMs,
@@ -244,20 +243,6 @@ describe("the accomplishment ledger on the career profile", () => {
     expect(ledgerBuildMessage({ stale: false, build: { status: "done", outcome: "built" } })).toBe(
       undefined,
     );
-  });
-});
-
-describe("the ledger bridge contract", () => {
-  it("offers capabilities only when the host has both commands", () => {
-    const port = (commands: readonly string[]) =>
-      ({
-        hasCapability: (command: string) => commands.includes(command),
-      }) as unknown as CapabilityPort;
-    const unwrap = <Value,>(result: { ok: true; value: Value }) => result.value;
-    expect(createLedgerCapabilities(port(["ledger.get"]), unwrap as never)).toBe(undefined);
-    expect(
-      createLedgerCapabilities(port(["ledger.get", "ledger.build"]), unwrap as never),
-    ).toBeDefined();
   });
 });
 

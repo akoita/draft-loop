@@ -39,7 +39,7 @@ import {
   careerProfileSourceNotice,
   recordGapsNotice,
 } from "./application-material-model.js";
-import { webCoverLetterCheck } from "./cover-letter-check-bridge.js";
+import { webCoverLetterCheck } from "./cover-letter-check-host.js";
 import {
   CoverLetterModelLabel,
   CoverLetterRiskChoice,

@@ -12,7 +12,6 @@ import { newestApplicationRunId } from "@draft-loop/ui/application-run-order";
 import type {
   BridgeCapability,
   BridgeCommand,
-  BridgeErrorCode,
   BridgeResult,
   NativeBridge,
   OpportunityCreateSource,
@@ -23,42 +22,8 @@ import {
   projectOpportunityRecord,
 } from "@draft-loop/ui/opportunity-projection";
 import { t } from "@lingui/core/macro";
-import {
-  createActivityFeedAnswers,
-  hostedActivityFeedCapabilities,
-  isActivityFeedCommand,
-} from "./activity-feed-bridge.js";
-import {
-  createApplicationFolderAnswers,
-  hostedApplicationFolderCapabilities,
-  isApplicationFolderCommand,
-} from "./application-folder-bridge.js";
 import { Refusal, refuse } from "./bridge-refusal.js";
-import {
-  createCoverLetterCheckAnswers,
-  hostedCoverLetterCheckCapabilities,
-  isCoverLetterCheckCommand,
-} from "./cover-letter-check-bridge.js";
-import {
-  createCoverLetterKitAnswers,
-  hostedCoverLetterKitCapabilities,
-  isCoverLetterKitCommand,
-} from "./cover-letter-kit-bridge.js";
-import {
-  createFactSuggestionAnswers,
-  hostedFactSuggestionCapabilities,
-  isFactSuggestionCommand,
-} from "./fact-suggestions-bridge.js";
-import {
-  createFactUsageAnswers,
-  hostedFactUsageCapabilities,
-  isFactUsageCommand,
-} from "./fact-usage-bridge.js";
-import {
-  createFindingsReportAnswers,
-  hostedFindingsReportCapabilities,
-  isFindingsReportCommand,
-} from "./findings-report-bridge.js";
+import { apiErrorCode, type HostCallListeners } from "./host-call.js";
 import { existingJobPageApplication } from "./job-page-duplicate.js";
 import {
   createKnowledgeAnswers,
@@ -66,23 +31,12 @@ import {
   isKnowledgeCommand,
   type PickFile,
 } from "./knowledge-bridge.js";
-import { createLedgerAnswers, hostedLedgerCapabilities, isLedgerCommand } from "./ledger-bridge.js";
 import {
   createProfileAnswers,
   hostedProfileCapabilities,
   isProfileCommand,
 } from "./profile-bridge.js";
 import { createReviewActions, type DownloadFile } from "./review-actions.js";
-import {
-  createRunRequirementEvidenceAnswers,
-  hostedRunRequirementEvidenceCapabilities,
-  isRunRequirementEvidenceCommand,
-} from "./run-requirement-evidence-bridge.js";
-import {
-  createRunTraceAnswers,
-  hostedRunTraceCapabilities,
-  isRunTraceCommand,
-} from "./run-trace-bridge.js";
 import { saveFile } from "./save-file.js";
 import { sourceMediaType } from "./sources-model.js";
 import { ownerWorkspaceId, ownerWorkspaceName } from "./workspace-model.js";
@@ -106,12 +60,6 @@ export const hostedBridgeCapabilities = [
   "application.set-models",
   "application.set-language",
   "application.choose-run",
-  "application.move",
-  ...hostedCoverLetterCheckCapabilities,
-  ...hostedApplicationFolderCapabilities,
-  ...hostedFactUsageCapabilities,
-  ...hostedFactSuggestionCapabilities,
-  ...hostedLedgerCapabilities,
   ...hostedKnowledgeCapabilities,
   "opportunity.create",
   "opportunity.get",
@@ -125,11 +73,6 @@ export const hostedBridgeCapabilities = [
   "run.pause",
   "run.resume",
   "run.stop",
-  ...hostedRunTraceCapabilities,
-  ...hostedFindingsReportCapabilities,
-  ...hostedActivityFeedCapabilities,
-  ...hostedRunRequirementEvidenceCapabilities,
-  ...hostedCoverLetterKitCapabilities,
   "review.load",
   "review.dispatch",
   "models.list",
@@ -137,15 +80,8 @@ export const hostedBridgeCapabilities = [
   "models.profile-support",
 ] as const satisfies readonly BridgeCapability[];
 
-export interface HttpBridgeOptions {
+export interface HttpBridgeOptions extends HostCallListeners {
   readonly client: ApiClient;
-  /**
-   * Hears every refusal the API answers, with its own code, so the shell can show its plan,
-   * consent and screening panels; the screens only get the port's code and the API's message.
-   */
-  readonly onRefusal?: (error: ApiRequestError, command: string) => void;
-  /** Hears each command that succeeds, so the shell can drop a refusal a retry has resolved. */
-  readonly onSucceeded?: (command: string) => void;
   /** A fresh key for each run start, so a retried request never begins a second run. */
   readonly idempotencyKey?: () => string;
   /**
@@ -175,12 +111,6 @@ const hostedCompany = (company: string): "anthropic" | "openai" | "local" =>
   company === "anthropic" || company === "openai" || company === "local"
     ? company
     : refuse(t`This service runs Anthropic, OpenAI and its own local models only.`);
-
-function errorCode(status: number): BridgeErrorCode {
-  if (status === 404) return "not-found";
-  if (status === 401 || status === 403) return "permission-denied";
-  return "operation-failed";
-}
 
 type Application = ApiSchemas["Application"];
 
@@ -269,17 +199,7 @@ export function createHttpBridge(options: HttpBridgeOptions): NativeBridge {
   const idempotencyKey = options.idempotencyKey ?? (() => globalThis.crypto.randomUUID());
   const answerKnowledge = createKnowledgeAnswers(client, options.pickFile);
   const answerProfile = createProfileAnswers(client);
-  const answerFolder = createApplicationFolderAnswers(client);
-  const answerFactUsage = createFactUsageAnswers(client);
-  const answerCoverLetterCheck = createCoverLetterCheckAnswers(client);
-  const answerFactSuggestions = createFactSuggestionAnswers(client);
-  const answerLedger = createLedgerAnswers(client);
-  const answerRunTrace = createRunTraceAnswers(client);
-  const answerFindingsReport = createFindingsReportAnswers(client, options.download ?? saveFile);
-  const answerActivityFeed = createActivityFeedAnswers(client);
-  const answerRequirementEvidence = createRunRequirementEvidenceAnswers(client);
   const reviewAction = createReviewActions(client, idempotencyKey, options.download ?? saveFile);
-  const answerCoverLetterKit = createCoverLetterKitAnswers(client, options.download ?? saveFile);
 
   /** The run as the server projects it, with the workspace named in words, never by its id. */
   const reviewState = async (
@@ -328,16 +248,6 @@ export function createHttpBridge(options: HttpBridgeOptions): NativeBridge {
   async function answer(command: BridgeCommand): Promise<unknown> {
     if (isKnowledgeCommand(command)) return answerKnowledge(command);
     if (isProfileCommand(command)) return answerProfile(command);
-    if (isApplicationFolderCommand(command)) return answerFolder(command);
-    if (isFactUsageCommand(command)) return answerFactUsage(command);
-    if (isCoverLetterCheckCommand(command)) return answerCoverLetterCheck(command);
-    if (isFactSuggestionCommand(command)) return answerFactSuggestions(command);
-    if (isLedgerCommand(command)) return answerLedger(command);
-    if (isRunTraceCommand(command)) return answerRunTrace(command);
-    if (isFindingsReportCommand(command)) return answerFindingsReport(command);
-    if (isActivityFeedCommand(command)) return answerActivityFeed(command);
-    if (isRunRequirementEvidenceCommand(command)) return answerRequirementEvidence(command);
-    if (isCoverLetterKitCommand(command)) return answerCoverLetterKit(command);
     switch (command.type) {
       case "application.list": {
         const { workspaceId } = command.input;
@@ -441,8 +351,7 @@ export function createHttpBridge(options: HttpBridgeOptions): NativeBridge {
         return record(workspaceId, created);
       }
       case "application.archive":
-      case "application.rename":
-      case "application.move": {
+      case "application.rename": {
         const { workspaceId, applicationId } = command.input;
         const updated = await client.call(
           "PATCH /v1/workspaces/{workspaceId}/applications/{applicationId}",
@@ -451,9 +360,7 @@ export function createHttpBridge(options: HttpBridgeOptions): NativeBridge {
             body:
               command.type === "application.archive"
                 ? { archived: command.input.archived }
-                : command.type === "application.move"
-                  ? { folderId: command.input.folderId }
-                  : { name: command.input.name },
+                : { name: command.input.name },
           },
         );
         return record(workspaceId, updated);
@@ -831,7 +738,7 @@ export function createHttpBridge(options: HttpBridgeOptions): NativeBridge {
         }
         if (error instanceof ApiRequestError) {
           options.onRefusal?.(error, command.type);
-          return { ok: false, error: { code: errorCode(error.status), message: error.message } };
+          return { ok: false, error: { code: apiErrorCode(error.status), message: error.message } };
         }
         return { ok: false, error: { code: "operation-failed", message: describeError(error) } };
       }
