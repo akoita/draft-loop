@@ -37,6 +37,14 @@ export function splitHeadline(text: string): readonly HeaderLine[] {
   ];
 }
 
+/** The candidate's name as the header opens on it, or undefined when it opens on something else. */
+export function candidateName(artifact: Pick<DraftArtifact, "sections">): string | undefined {
+  const headline = artifact.sections.find(({ kind }) => kind === "header")?.blocks[0]?.text ?? "";
+  const name = (headline.split("|")[0] ?? "").trim();
+  const words = name.split(/\s+/u).filter((word) => word !== "").length;
+  return words < 2 || words > maximumNameWords || /[\d@:/,]/u.test(name) ? undefined : name;
+}
+
 /**
  * The drawn lines of a header section: its first block is the headline, split from its contact
  * details when it carries them, and every later block is a contact line.

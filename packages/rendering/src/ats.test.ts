@@ -129,6 +129,17 @@ describe("ATS Compatibility & Cross-Format Document Export", () => {
     expect(rawPdf).toContain("/Title");
     expect(rawPdf).toContain("/Author (Redakloop)");
     expect(rawPdf).toContain("/Creator (Redakloop CV Engine)");
+    const [first, ...others] = sampleArtifact.sections;
+    if (first === undefined) throw new Error("The sample has no section.");
+    const header = {
+      ...first,
+      kind: "header" as const,
+      blocks: first.blocks.map((block) => ({ ...block, text: "Nadia Example | Sample City" })),
+    };
+    const named = renderArtifact({ ...sampleArtifact, sections: [header, ...others] }, "docx", {
+      allowUnbackedClaims: true,
+    });
+    expect(new TextDecoder("latin1").decode(named.content)).toContain("Nadia Example - CV");
 
     // ATS extraction validation
     const atsReport = validateAtsExtractability(rendered, sampleArtifact);

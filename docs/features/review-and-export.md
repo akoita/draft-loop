@@ -133,6 +133,7 @@ with you here.
    the CV does not show.
    A `modern` PDF keeps each job whole on one page when that adds no page and
    leaves no large gap, and gives up to half a point of text size for it.
+   The document title a file viewer shows is the candidate's name followed by "CV".
    Every DOCX and PDF says in its metadata that it was generated with AI:
    keyword `AI-generated`, plus a one-line statement in the DOCX description
    and the PDF subject. The page content is unchanged.
