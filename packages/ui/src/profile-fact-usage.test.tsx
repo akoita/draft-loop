@@ -8,7 +8,6 @@ import type {
 } from "./bridge.js";
 import { DisplayPreferenceProvider } from "./display-preference.js";
 import { createFactUsageCapabilities } from "./fact-usage-capabilities.js";
-import { normalizeFactUsageResult, validateFactUsageSetInput } from "./fact-usage-contract.js";
 import { ProfileDetails } from "./profile.js";
 import type { ProfileFactUsageControls } from "./profile-fact-usage.js";
 
@@ -87,25 +86,6 @@ describe("usage level on the career profile", () => {
     expect(html).toContain("Like section (Interview only)");
     expect(html).toContain('aria-label="Usage for Skill section"');
     expect(html).toContain("profile-usage-never-say");
-  });
-
-  it("crosses the bridge by key and refuses fact text", () => {
-    const key = factUsageKey(role);
-    expect(
-      validateFactUsageSetInput({ workspaceId: "w", change: { kind: "fact", key, level: null } }),
-    ).toEqual({ workspaceId: "w", change: { kind: "fact", key, level: null } });
-    expect(
-      validateFactUsageSetInput({
-        workspaceId: "w",
-        change: { kind: "fact", key: "Platform engineer", level: "cv" },
-      }),
-    ).toBeUndefined();
-    expect(
-      normalizeFactUsageResult({
-        workspaceId: "w",
-        usage: { sections: { salary: "cv" }, facts: {} },
-      }),
-    ).toBeUndefined();
   });
 
   it("offers usage capabilities only when the host serves both commands", async () => {

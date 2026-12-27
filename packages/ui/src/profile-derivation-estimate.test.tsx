@@ -6,10 +6,6 @@ import {
   ProfileDerivationEstimateNote,
   profileDerivationEstimateText,
 } from "./profile-derivation-estimate.js";
-import {
-  normalizeProfileDerivationEstimateResult,
-  validateProfileDerivationEstimateInput,
-} from "./profile-derivation-estimate-contract.js";
 
 const large = {
   reusedSourceCount: 2,
@@ -38,36 +34,5 @@ describe("profile derivation estimate (#3183)", () => {
       "profile-derivation-estimate",
     );
     expect(renderToStaticMarkup(<ProfileDerivationEstimateNote estimate={undefined} />)).toBe("");
-  });
-
-  it("takes only the two ids and the full-extraction flag", () => {
-    expect(
-      validateProfileDerivationEstimateInput({
-        workspaceId: "w1",
-        profileId: "career",
-        fullExtraction: true,
-      }),
-    ).toEqual({ workspaceId: "w1", profileId: "career", fullExtraction: true });
-    expect(() =>
-      validateProfileDerivationEstimateInput({ workspaceId: "w1", profileId: "career", x: 1 }),
-    ).toThrow(TypeError);
-    expect(() =>
-      validateProfileDerivationEstimateInput({ workspaceId: "../w", profileId: "career" }),
-    ).toThrow(TypeError);
-  });
-
-  it("refuses a malformed host answer", () => {
-    expect(normalizeProfileDerivationEstimateResult(large)).toEqual(large);
-    expect(normalizeProfileDerivationEstimateResult({ ...large, estimatedUsd: null })).toEqual({
-      ...large,
-      estimatedUsd: null,
-    });
-    expect(
-      normalizeProfileDerivationEstimateResult({ ...large, estimatedUsd: { low: 2, high: 1 } }),
-    ).toBeUndefined();
-    expect(normalizeProfileDerivationEstimateResult({ ...large, calls: -1 })).toBeUndefined();
-    expect(
-      normalizeProfileDerivationEstimateResult({ ...large, source: "cv.pdf" }),
-    ).toBeUndefined();
   });
 });

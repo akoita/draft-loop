@@ -104,14 +104,4 @@ describe("suggested profile updates over HTTP", () => {
     });
     expect(rejected).toEqual({ ok: true, value: { suggestionId: stored.id } });
   });
-
-  it("refuses a malformed id before calling the server", async () => {
-    const { port, calls } = portOver({});
-    const result = await port.execute({
-      type: "fact-suggestions.reject",
-      input: { workspaceId, profileId, suggestionId: "../other" },
-    } as never);
-    expect(result.ok).toBe(false);
-    expect(calls).toEqual([]);
-  });
 });

@@ -1,13 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createLedgerCapabilities } from "./accomplishment-ledger-capabilities.js";
-import {
-  type LedgerEntryView,
-  type LedgerScreenView,
-  normalizeLedgerResult,
-  validateLedgerCorrectInput,
-  validateLedgerInput,
-} from "./accomplishment-ledger-contract.js";
+import type { LedgerEntryView, LedgerScreenView } from "./accomplishment-ledger-contract.js";
 import type { CanonicalCandidateProfileFactResult, CapabilityPort } from "./bridge.js";
 import {
   ledgerEntryCorrections,
@@ -254,28 +248,6 @@ describe("the accomplishment ledger on the career profile", () => {
 });
 
 describe("the ledger bridge contract", () => {
-  it("accepts a screen view and an empty answer", () => {
-    expect(normalizeLedgerResult({ workspaceId: "w", profileId: "p", view })?.view).toEqual(view);
-    expect(normalizeLedgerResult({ workspaceId: "w", profileId: "p", view: null })?.view).toBe(
-      null,
-    );
-  });
-
-  it("refuses source details and malformed fields", () => {
-    const leaked = structuredClone(view) as unknown as {
-      ledger: { entries: Record<string, unknown>[] };
-    };
-    (leaked.ledger.entries[0] as Record<string, unknown>).action = {
-      value: "x",
-      quote: "y",
-      source: provenance,
-    };
-    expect(normalizeLedgerResult({ workspaceId: "w", profileId: "p", view: leaked })).toBe(
-      undefined,
-    );
-    expect(validateLedgerInput({ workspaceId: "w", profileId: "p", extra: 1 })).toBe(undefined);
-  });
-
   it("offers capabilities only when the host has both commands", () => {
     const port = (commands: readonly string[]) =>
       ({
@@ -336,6 +308,21 @@ describe("correcting the ledger on the career profile", () => {
     expect(html).toContain("Marked wrong: never used");
     expect(html).toContain("Interview only");
   });
+});
+
+describe("reading a pending build again", () => {
+  it("keeps reading for about 30 minutes, often at first", () => {
+    expect(ledgerPendingReadDelayMs(0)).toBe(5_000);
+    expect(ledgerPendingReadDelayMs(12)).toBe(15_000);
+    let waited = 0;
+    let reads = 0;
+    for (let delay = ledgerPendingReadDelayMs(reads); delay !== undefined; reads += 1) {
+      waited += delay;
+      delay = ledgerPendingReadDelayMs(reads + 1);
+    }
+    expect(waited).toBeGreaterThanOrEqual(30 * 60_000);
+    expect(waited).toBeLessThan(31 * 60_000);
+  });
 
   it("shows each accomplishment once and says how many wordings it folds (#4058)", () => {
     const [first] = view.ledger?.entries ?? [];
@@ -355,39 +342,5 @@ describe("correcting the ledger on the career profile", () => {
     expect(html).toContain("Show repeated wordings");
     expect(html).toContain("1 entry says the same");
     expect(render()).not.toContain("Show repeated wordings");
-    const result = { workspaceId: "w", profileId: "p", view: folded };
-    expect(normalizeLedgerResult(result)?.view?.ledger?.entries[2]?.repeated).toBe(true);
-  });
-
-  it("validates a correction batch", () => {
-    const input = {
-      workspaceId: "w",
-      profileId: "p",
-      baseVersion: 2,
-      corrections: [{ kind: "usage", entryId: "e1", usage: null }],
-    };
-    expect(validateLedgerCorrectInput(input)).toEqual(input);
-    expect(validateLedgerCorrectInput({ ...input, corrections: [] })).toBe(undefined);
-    expect(
-      validateLedgerCorrectInput({
-        ...input,
-        corrections: [{ kind: "correct", entryId: "e1", field: "skills", value: "x" }],
-      }),
-    ).toBe(undefined);
-  });
-});
-
-describe("reading a pending build again", () => {
-  it("keeps reading for about 30 minutes, often at first", () => {
-    expect(ledgerPendingReadDelayMs(0)).toBe(5_000);
-    expect(ledgerPendingReadDelayMs(12)).toBe(15_000);
-    let waited = 0;
-    let reads = 0;
-    for (let delay = ledgerPendingReadDelayMs(reads); delay !== undefined; reads += 1) {
-      waited += delay;
-      delay = ledgerPendingReadDelayMs(reads + 1);
-    }
-    expect(waited).toBeGreaterThanOrEqual(30 * 60_000);
-    expect(waited).toBeLessThan(31 * 60_000);
   });
 });

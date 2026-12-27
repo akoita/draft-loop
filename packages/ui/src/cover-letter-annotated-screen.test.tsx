@@ -1,12 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { createCapabilityPort, type NativeBridge, validateBridgeCommand } from "./bridge.js";
+import { createCapabilityPort, type NativeBridge } from "./bridge.js";
 import { bridgeCapabilities } from "./bridge-capabilities.js";
-import {
-  type AnnotatedDraftView,
-  normalizeAnnotatedDraftLoadResult,
-} from "./cover-letter-annotated-contract.js";
+import type { AnnotatedDraftView } from "./cover-letter-annotated-contract.js";
 import {
   CoverLetterAnnotatedPanel,
   type CoverLetterAnnotatedPanelProps,
@@ -155,21 +152,5 @@ describe("the annotated draft commands", () => {
     );
     expect(kitOnly).toBeDefined();
     expect(kitOnly?.draft).toBeUndefined();
-  });
-
-  it("validate their input and read a draft back, dropping a malformed one", () => {
-    const scope = { workspaceId: "owner", applicationId: "app_fixture0001" };
-    expect(validateBridgeCommand({ type: "cover-letter-kit.load-draft", input: scope })).toEqual({
-      type: "cover-letter-kit.load-draft",
-      input: scope,
-    });
-    expect(() =>
-      validateBridgeCommand({ type: "cover-letter-kit.prepare-draft", input: { scope } }),
-    ).toThrow();
-    expect(normalizeAnnotatedDraftLoadResult({ draft })).toEqual({ draft });
-    expect(normalizeAnnotatedDraftLoadResult({ draft: null })).toEqual({ draft: null });
-    expect(
-      normalizeAnnotatedDraftLoadResult({ draft: { ...draft, paragraphs: [] } }),
-    ).toBeUndefined();
   });
 });

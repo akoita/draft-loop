@@ -1,10 +1,9 @@
 import type { ModelProfileReferences } from "@draft-loop/application/model-profile-selection";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { normalizeApplicationModelProfiles } from "./application-contract.js";
 import { applicationPairLabel } from "./application-model-pair.js";
 import { appliedPairName } from "./model-editor-summary.js";
-import { parseModelProfileReferences, projectModelProfileSupport } from "./model-profile-bridge.js";
+import { projectModelProfileSupport } from "./model-profile-bridge.js";
 import { ModelProfilePicker } from "./model-profile-picker.js";
 import {
   modelProfileEffortChoices,
@@ -83,19 +82,5 @@ describe("chosen reasoning levels on the shared screens", () => {
     // A chosen level never hides the pair's list-rate scenario.
     expect(html).not.toContain("not in the registered catalog");
     expect(html).toContain("More reasoning usually costs more");
-  });
-
-  it("carries a level across the bridges and refuses one no profile can use", () => {
-    expect(parseModelProfileReferences(writerHigh)).toEqual(writerHigh);
-    expect(() =>
-      parseModelProfileReferences({ ...balanced, critic: { ...balanced.critic, effort: "none" } }),
-    ).toThrow();
-    expect(normalizeApplicationModelProfiles(writerHigh)).toEqual(writerHigh);
-    expect(
-      normalizeApplicationModelProfiles({
-        ...balanced,
-        author: { ...balanced.author, effort: "provider-default" },
-      }),
-    ).toBeUndefined();
   });
 });

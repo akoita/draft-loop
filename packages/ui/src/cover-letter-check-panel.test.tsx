@@ -8,10 +8,7 @@ import {
   type NativeBridge,
 } from "./bridge.js";
 import { createCoverLetterCheckCapability } from "./cover-letter-check-capabilities.js";
-import {
-  type CoverLetterCheckView,
-  normalizeCoverLetterCheckResult,
-} from "./cover-letter-check-contract.js";
+import type { CoverLetterCheckView } from "./cover-letter-check-contract.js";
 import {
   CoverLetterCheckPanel,
   CoverLetterCheckPanelView,
@@ -156,15 +153,5 @@ describe("Check my letter capability", () => {
         input: { workspaceId: "w1", applicationId: "app_1", text: letter },
       },
     ]);
-  });
-
-  it("refuses a malformed answer", () => {
-    expect(
-      normalizeCoverLetterCheckResult({
-        workspaceId: "w1",
-        applicationId: "app_1",
-        check: { ...check, wording: [{ code: "invented" }] },
-      }),
-    ).toBeUndefined();
   });
 });

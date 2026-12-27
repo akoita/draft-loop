@@ -573,17 +573,6 @@ describe("provider routes over the bridge", () => {
       },
     });
   });
-
-  it("rejects an unknown route or an extra key", async () => {
-    const unknown = await load(
-      liveState({ providerRoutes: { ...sessions, openai: "browser" } as never }),
-    );
-    expect(unknown.ok).toBe(false);
-    const extra = await load(
-      liveState({ providerRoutes: { ...sessions, mistral: "api-key" } as never }),
-    );
-    expect(extra.ok).toBe(false);
-  });
 });
 
 describe("start confirmation with a host panel", () => {

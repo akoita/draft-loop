@@ -165,7 +165,7 @@ describe("the shared screens' commands over HTTP", () => {
     expect(port.hasCapability(retired)).toBe(false);
     const result = await port.execute({ type: retired, input: {} } as BridgeCommand);
 
-    expect(result).toMatchObject({ ok: false, error: { code: "invalid-command" } });
+    expect(result).toMatchObject({ ok: false, error: { code: "capability-unavailable" } });
     expect(calls).toEqual([]);
   });
 

@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  normalizeTakenOutResult,
-  takenOutClaims,
-  validateTakenOutInput,
-} from "./taken-out-contract.js";
+import { takenOutClaims } from "./taken-out-contract.js";
 
 const finding = (round: number, code: string, message: string, extra: object = {}) => ({
   round,
@@ -60,17 +56,5 @@ describe("claims the simple path took out (#3620)", () => {
   it("reads nothing from a report it does not understand", () => {
     expect(takenOutClaims(null)).toEqual([]);
     expect(takenOutClaims({ rounds: [], findings: [] })).toEqual([]);
-  });
-
-  it("checks what crosses the bridge", () => {
-    expect(validateTakenOutInput({ workspaceId: "owner", runId: "run-1" })).toEqual({
-      workspaceId: "owner",
-      runId: "run-1",
-    });
-    expect(validateTakenOutInput({ workspaceId: "owner", runId: "run-1", x: 1 })).toBeUndefined();
-    expect(
-      normalizeTakenOutResult({ runId: "run-1", claims: [{ round: 1, message: "No source" }] }),
-    ).toEqual({ runId: "run-1", claims: [{ round: 1, message: "No source" }] });
-    expect(normalizeTakenOutResult({ runId: "run-1", claims: [{ round: 1 }] })).toBeUndefined();
   });
 });

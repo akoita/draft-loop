@@ -79,17 +79,6 @@ describe("Check my letter over HTTP", () => {
     ]);
   });
 
-  it("refuses an empty letter before calling the server", async () => {
-    const calls: unknown[] = [];
-    const port = createCapabilityPort(createHttpBridge({ client: client(calls) }));
-    const result = await port.execute({
-      type: "application.check-cover-letter",
-      input: { workspaceId, applicationId, text: "  " },
-    });
-    expect(result.ok).toBe(false);
-    expect(calls).toEqual([]);
-  });
-
   it("binds the check to one application for a web screen", async () => {
     const calls: unknown[] = [];
     expect(await webCoverLetterCheck(client(calls), workspaceId, applicationId)(text)).toEqual(

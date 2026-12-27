@@ -7,9 +7,6 @@ import type { ReviewAction } from "./model.js";
  * The host marks a review state with this when the loaded run is not the application's latest.
  * The review then shows the run read-only, and the host refuses changes to it, so read-only is
  * enforced rather than only hidden.
- *
- * The runtime key list is bound to the interface, so adding a field to one without the other is
- * a compile error rather than a validator that silently rejects real payloads.
  */
 export interface EarlierRunView {
   /** The application's latest run, which takes every change. */
@@ -19,37 +16,6 @@ export interface EarlierRunView {
    * approved and exported, with the finding decisions approval needs, but not revised.
    */
   readonly chosen?: boolean;
-}
-
-function exactKeys<Shape extends object>() {
-  return <const Keys extends readonly (keyof Shape & string)[]>(
-    keys: Keys & {
-      readonly [Key in Exclude<keyof Shape, Keys[number]>]: "add this key to the runtime key list";
-    },
-  ): Keys => keys;
-}
-
-export const earlierRunKeys = exactKeys<EarlierRunView>()(["latestRunId", "chosen"]);
-
-const maximumRunIdLength = 200;
-
-/** The view with only its known fields, or `undefined` when the value does not have its shape. */
-export function normalizeEarlierRun(value: unknown): EarlierRunView | undefined {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
-  const raw = value as Record<string, unknown>;
-  if (!Object.keys(raw).every((key) => (earlierRunKeys as readonly string[]).includes(key))) {
-    return undefined;
-  }
-  const latestRunId = raw.latestRunId;
-  if (
-    typeof latestRunId !== "string" ||
-    latestRunId.length === 0 ||
-    latestRunId.length > maximumRunIdLength
-  ) {
-    return undefined;
-  }
-  if (raw.chosen !== undefined && typeof raw.chosen !== "boolean") return undefined;
-  return raw.chosen === true ? { latestRunId, chosen: true } : { latestRunId };
 }
 
 /** Why an earlier run refuses a change; the host and the review say the same thing. */

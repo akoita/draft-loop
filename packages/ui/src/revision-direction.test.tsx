@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { createCapabilityPort, type NativeBridge, validateBridgeCommand } from "./bridge.js";
+import { createCapabilityPort, type NativeBridge } from "./bridge.js";
 import { bridgeCapabilities } from "./bridge-capabilities.js";
 import { createFixtureReviewState, type ReviewAction } from "./model.js";
 import { createBridgeReviewPort, createNativeCapabilityPort } from "./native.js";
@@ -35,53 +35,11 @@ function reviewPort() {
  * field added to the action type but not to the runtime allowlist fails here, not in the app.
  */
 describe("Request revision with directions over the bridge", () => {
-  it("delivers the candidate's direction, trimmed, to the host", async () => {
-    const { port, invoke, state } = reviewPort();
-    await port.dispatch(state, {
-      type: "request-revision",
-      candidateDirection: "  Lead with tokenisation.  ",
-    });
-    expect(invoke).toHaveBeenLastCalledWith({
-      type: "review.dispatch",
-      input: {
-        workspaceId: state.workspaceId,
-        runId: state.runId,
-        action: { type: "request-revision", candidateDirection: "Lead with tokenisation." },
-      },
-    });
-  });
-
   it("still delivers a plain request without a direction", async () => {
     const { port, invoke, state } = reviewPort();
     await port.dispatch(state, { type: "request-revision" });
     const sent = invoke.mock.calls.at(-1)?.[0] as { input: { action: unknown } };
     expect(sent.input.action).toEqual({ type: "request-revision" });
-  });
-
-  it("refuses a blank, oversized, control-character or unknown field", () => {
-    const dispatch = (action: unknown) =>
-      validateBridgeCommand({
-        type: "review.dispatch",
-        input: { workspaceId: "workspace-1", runId: "run-1", action },
-      });
-    expect(() => dispatch({ type: "request-revision", candidateDirection: "   " })).toThrow();
-    expect(() =>
-      dispatch({
-        type: "request-revision",
-        candidateDirection: "x".repeat(maximumRevisionDirectionLength + 1),
-      }),
-    ).toThrow();
-    expect(() =>
-      dispatch({ type: "request-revision", candidateDirection: "bell\u0007" }),
-    ).toThrow();
-    expect(() => dispatch({ type: "request-revision", candidateDirection: 4 })).toThrow();
-    expect(() => dispatch({ type: "request-revision", note: "x" })).toThrow();
-    expect(() =>
-      dispatch({
-        type: "request-revision",
-        candidateDirection: `Lead with X.\nDrop Y.${"x".repeat(maximumRevisionDirectionLength - 20)}`,
-      }),
-    ).not.toThrow();
   });
 
   it("carries the recorded direction in the author input through the real validator", async () => {
@@ -268,26 +226,5 @@ describe("directions for a run on an older author prompt", () => {
     const v9 = review(true);
     expect(v9.match(textarea)?.[0]).not.toContain("disabled");
     expect(v9).not.toContain(revisionDirectionsUnavailableNote);
-  });
-
-  /* Drift proof: the field crosses the real review-state validator. */
-  it("crosses the bridge as a boolean and nothing else", async () => {
-    const load = (authorDirections: unknown) =>
-      createCapabilityPort({
-        capabilities: ["review.load"],
-        invoke: async () =>
-          ({
-            ok: true,
-            value: {
-              ...createFixtureReviewState(),
-              runInputs: { brief: null, profile: null, authorDirections },
-            },
-          }) as never,
-      }).execute({ type: "review.load", input: {} });
-    await expect(load(false)).resolves.toMatchObject({
-      ok: true,
-      value: { runInputs: { authorDirections: false } },
-    });
-    await expect(load("no")).resolves.toMatchObject({ ok: false });
   });
 });

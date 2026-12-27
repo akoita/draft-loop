@@ -121,16 +121,6 @@ function timestamp(value: unknown): string {
   return value;
 }
 
-export function parseReviewedCanonicalCandidateProfileCatalogInput(
-  value: unknown,
-): ReviewedCanonicalCandidateProfileCatalogInput {
-  const input = exactObject(value, ["workspaceId", "includeDrafts"]);
-  const workspaceId = workspaceIdentifier(input.workspaceId);
-  if (!("includeDrafts" in input)) return { workspaceId };
-  if (input.includeDrafts !== true) return invalid();
-  return { workspaceId, includeDrafts: true };
-}
-
 function parseSavedProfileSummaries(
   value: unknown,
 ): readonly SavedCanonicalCandidateProfileSummary[] {

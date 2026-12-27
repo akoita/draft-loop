@@ -752,7 +752,7 @@ export function createHttpBridge(options: HttpBridgeOptions): NativeBridge {
         return { workspaceId, version: saved.version, checksum: saved.checksum };
       }
       case "review.load": {
-        // The server projects the review as the desktop host does; the port validates each field.
+        // The server projects the review state the screens show.
         const { applicationId, runId } = command.input;
         return reviewState(command.input.workspaceId ?? options.workspaceId ?? ownerWorkspaceId, {
           ...(applicationId === undefined ? {} : { applicationId }),

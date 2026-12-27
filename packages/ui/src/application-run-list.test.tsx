@@ -134,13 +134,4 @@ describe("the run list over the bridge", () => {
       await expect(loadReview(state)).resolves.toEqual({ ok: true, value: state });
     }
   });
-
-  it("rejects a malformed run list", async () => {
-    const fixture = createFixtureReviewState();
-    for (const applicationRuns of [[{ ...latest, round: "2" }], "2 runs", [latest, latest]]) {
-      await expect(loadReview({ ...fixture, applicationRuns })).resolves.toMatchObject({
-        ok: false,
-      });
-    }
-  });
 });

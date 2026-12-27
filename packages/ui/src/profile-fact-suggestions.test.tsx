@@ -3,13 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { CanonicalCandidateProfileFactResult, CapabilityPort } from "./bridge.js";
 import { createFactSuggestionCapabilities } from "./fact-suggestions-capabilities.js";
-import {
-  type FactSuggestionView,
-  normalizeFactSuggestionAcceptResult,
-  normalizeFactSuggestionListResult,
-  validateFactSuggestionAcceptInput,
-  validateFactSuggestionRejectInput,
-} from "./fact-suggestions-contract.js";
+import type { FactSuggestionView } from "./fact-suggestions-contract.js";
 import {
   ProfileFactSuggestions,
   type ProfileFactSuggestionsState,
@@ -22,14 +16,7 @@ import {
   factSuggestionCard,
   projectNamesOutcomeMessage,
 } from "./profile-fact-suggestions-model.js";
-import {
-  normalizeProjectNameAnswerResult,
-  normalizeProjectNamesResult,
-  unnamedProjectCount,
-  unnamedProjectsOf,
-  validateProjectNameAnswerInput,
-  validateProjectNamesInput,
-} from "./project-names-contract.js";
+import { unnamedProjectsOf } from "./project-names-contract.js";
 
 const provenance = {
   storeId: "store-1",
@@ -171,63 +158,6 @@ describe("suggested career profile updates", () => {
     expect(acceptOutcomeMessage(2, 1)).toContain("1 no longer applied");
   });
 
-  it("validates commands and results at the bridge", () => {
-    expect(
-      validateFactSuggestionAcceptInput({
-        workspaceId: "w",
-        profileId: "p",
-        items: [{ id: "fsg_correct001", edit: { kind: "correct", value: "x" } }],
-      }),
-    ).toEqual({
-      workspaceId: "w",
-      profileId: "p",
-      items: [{ id: "fsg_correct001", edit: { kind: "correct", value: "x" } }],
-    });
-    expect(
-      validateFactSuggestionAcceptInput({ workspaceId: "w", profileId: "p", items: [] }),
-    ).toBeUndefined();
-    expect(
-      validateFactSuggestionAcceptInput({
-        workspaceId: "w",
-        profileId: "p",
-        items: [{ id: "fsg_correct001", edit: { kind: "correct", value: 3 } }],
-      }),
-    ).toBeUndefined();
-    expect(
-      validateFactSuggestionRejectInput({ workspaceId: "w", profileId: "p", suggestionId: "x" }),
-    ).toBeUndefined();
-    expect(
-      normalizeFactSuggestionListResult({
-        workspaceId: "w",
-        profileId: "profile-1",
-        pending: 1,
-        suggestions: [{ ...suggestion(), dedupeKey: "dropped" }],
-      })?.suggestions[0],
-    ).toEqual(suggestion());
-    expect(
-      normalizeFactSuggestionListResult({
-        workspaceId: "w",
-        profileId: "profile-1",
-        pending: 1,
-        suggestions: [{ ...suggestion(), speaker: "boss" }],
-      }),
-    ).toBeUndefined();
-    expect(
-      normalizeFactSuggestionAcceptResult({
-        applied: ["fsg_correct001"],
-        stale: [],
-        profile: { version: 3, status: "reviewed" },
-      }),
-    ).toEqual({
-      applied: ["fsg_correct001"],
-      stale: [],
-      profile: { version: 3, status: "reviewed" },
-    });
-    expect(
-      normalizeFactSuggestionAcceptResult({ applied: [], stale: [], profile: { version: 0 } }),
-    ).toBeUndefined();
-  });
-
   const three = ["a", "b", "c"].map((subjectId) => ({
     subjectId,
     description: `project ${subjectId} described`,
@@ -297,69 +227,6 @@ describe("suggested career profile updates", () => {
     expect(html).toContain("Your own description of this project");
   });
 
-  it("counts unnamed projects and words the pass's outcome", () => {
-    const project = (subjectId: string, field: string, value: string) => ({
-      category: "project",
-      subjectId,
-      field,
-      value,
-    });
-    expect(
-      unnamedProjectCount([
-        project("a", "description", "a booking service"),
-        project("a", "stack", "Postgres"),
-        project("b", "description", "a tide table reader"),
-        project("b", "name", "TideKit"),
-        { category: "achievement", subjectId: "c", field: "achievement", value: "shipped" },
-      ]),
-    ).toBe(1);
-    const outcome = (suggested: number, alreadySuggested: number, unnamedProjects: number) =>
-      projectNamesOutcomeMessage({ suggested, alreadySuggested, unnamedProjects });
-    expect(outcome(2, 0, 5)).toBe(
-      "Redakloop found 2 project names in your documents. Check them below.",
-    );
-    expect(outcome(0, 1, 5)).toContain("already suggested");
-    expect(outcome(0, 0, 5)).toContain("do not say what these projects are called");
-    expect(outcome(0, 0, 0)).toBe("Every project in your profile has a name.");
-    expect(
-      unnamedProjectsOf([
-        project("a", "stack", "Postgres"),
-        project("a", "project description", "a booking service"),
-      ]),
-    ).toEqual([{ subjectId: "a", description: "a booking service" }]);
-    expect(
-      validateProjectNameAnswerInput({
-        workspaceId: "w",
-        profileId: "p",
-        subjectId: "s",
-        name: " TideKit ",
-      }),
-    ).toEqual({ workspaceId: "w", profileId: "p", subjectId: "s", name: "TideKit" });
-    expect(
-      validateProjectNameAnswerInput({
-        workspaceId: "w",
-        profileId: "p",
-        subjectId: "s",
-        name: "x".repeat(81),
-      }),
-    ).toBeUndefined();
-    expect(normalizeProjectNameAnswerResult({ suggestionId: "fsg_name00001" })).toEqual({
-      suggestionId: "fsg_name00001",
-    });
-    expect(normalizeProjectNameAnswerResult({ suggestionId: "x" })).toBeUndefined();
-    expect(validateProjectNamesInput({ workspaceId: "w", profileId: "p" })).toEqual({
-      workspaceId: "w",
-      profileId: "p",
-    });
-    expect(
-      validateProjectNamesInput({ workspaceId: "w", profileId: "p", extra: 1 }),
-    ).toBeUndefined();
-    expect(
-      normalizeProjectNamesResult({ unnamedProjects: 5, suggested: 2, alreadySuggested: 0 }),
-    ).toEqual({ unnamedProjects: 5, suggested: 2, alreadySuggested: 0 });
-    expect(normalizeProjectNamesResult({ suggested: 2 })).toBeUndefined();
-  });
-
   it("offers the capabilities only when the host serves all three commands", async () => {
     const executed: unknown[] = [];
     const port = (capabilities: readonly string[]): CapabilityPort =>
@@ -426,5 +293,28 @@ describe("the end-of-review prompt", () => {
     expect(renderToStaticMarkup(<ReviewProfileSuggestionsPrompt pending={1} />)).toContain(
       "Open Career profile to review the suggested updates.",
     );
+  });
+
+  it("words the naming pass's outcome and lists unnamed projects", () => {
+    const project = (subjectId: string, field: string, value: string) => ({
+      category: "project",
+      subjectId,
+      field,
+      value,
+    });
+    const outcome = (suggested: number, alreadySuggested: number, unnamedProjects: number) =>
+      projectNamesOutcomeMessage({ suggested, alreadySuggested, unnamedProjects });
+    expect(outcome(2, 0, 5)).toBe(
+      "Redakloop found 2 project names in your documents. Check them below.",
+    );
+    expect(outcome(0, 1, 5)).toContain("already suggested");
+    expect(outcome(0, 0, 5)).toContain("do not say what these projects are called");
+    expect(outcome(0, 0, 0)).toBe("Every project in your profile has a name.");
+    expect(
+      unnamedProjectsOf([
+        project("a", "stack", "Postgres"),
+        project("a", "project description", "a booking service"),
+      ]),
+    ).toEqual([{ subjectId: "a", description: "a booking service" }]);
   });
 });

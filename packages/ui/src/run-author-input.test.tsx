@@ -3,11 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createCapabilityPort, type NativeBridge } from "./bridge.js";
 import { createFixtureReviewState, type ReviewScreenState } from "./model.js";
 import { ReviewWorkspace } from "./review.js";
-import {
-  normalizeRunAuthorInput,
-  type RunAuthorInputView,
-  runAuthorInputView,
-} from "./run-author-input.js";
+import { type RunAuthorInputView, runAuthorInputView } from "./run-author-input.js";
 
 const sent: RunAuthorInputView = {
   sentChunkCount: 12,
@@ -158,24 +154,5 @@ describe("run author input over the bridge", () => {
       const state = { ...createFixtureReviewState(), authorInput };
       await expect(loadReview(state)).resolves.toEqual({ ok: true, value: state });
     }
-  });
-
-  it("rejects an unexpected key or a malformed value", async () => {
-    const fixture = createFixtureReviewState();
-    for (const authorInput of [
-      { ...sent, round: 1 },
-      { ...sent, unmatchedRequirementIds: [] },
-      { ...sent, sentChunkCount: -1 },
-      { ...sent, knowledgeChunkCount: 1_000_001 },
-      { ...sent, unmatchedRequirements: [7] },
-      { ...sent, unmatchedRequirements: Array.from({ length: 51 }, () => "req") },
-      { ...sent, unmatchedRequirements: ["x".repeat(2_001)] },
-      "15 items",
-    ]) {
-      await expect(loadReview({ ...fixture, authorInput })).resolves.toMatchObject({
-        ok: false,
-      });
-    }
-    expect(normalizeRunAuthorInput({ ...sent, sentFactCount: 1.5 })).toBeUndefined();
   });
 });

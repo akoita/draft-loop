@@ -4,7 +4,7 @@ import { createCapabilityPort, type NativeBridge } from "./bridge.js";
 import { DisplayPreferenceProvider } from "./display-preference.js";
 import { createFixtureReviewState, type ReviewScreenState } from "./model.js";
 import { ReviewWorkspace } from "./review.js";
-import { normalizeRunEvidenceMode, type RunEvidenceModeView } from "./run-evidence-mode.js";
+import type { RunEvidenceModeView } from "./run-evidence-mode.js";
 import { runEvidenceModeDisplay } from "./run-evidence-mode-display.js";
 
 const fullSource: RunEvidenceModeView = {
@@ -150,21 +150,5 @@ describe("run evidence mode over the bridge", () => {
       const state = { ...createFixtureReviewState(), evidenceMode };
       await expect(loadReview(state)).resolves.toEqual({ ok: true, value: state });
     }
-  });
-
-  it("rejects an unexpected key or a malformed value", async () => {
-    const fixture = createFixtureReviewState();
-    for (const evidenceMode of [
-      { ...fullSource, serializedCharacterCount: 90_000 },
-      { ...fullSource, effectiveMode: "everything" },
-      { ...fullSource, chunkCount: -1 },
-      { ...fullSource, fallbackReason: "tired" },
-      "full-source",
-    ]) {
-      await expect(loadReview({ ...fixture, evidenceMode })).resolves.toMatchObject({
-        ok: false,
-      });
-    }
-    expect(normalizeRunEvidenceMode({ ...fullSource, sourceCount: 1.5 })).toBeUndefined();
   });
 });

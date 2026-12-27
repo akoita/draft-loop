@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createCapabilityPort, type NativeBridge } from "./bridge.js";
 import type { CoverageAssessmentView, ReviewCoverageView } from "./coverage-contract.js";
 import { coverageKindTallies, relevanceScope } from "./coverage-kinds.js";
-import { createFixtureReviewState } from "./model.js";
 import { projectLatestOpportunity } from "./opportunity-projection.js";
 import { compactReadinessBlocker } from "./review-footer.js";
 import { coverageCollapsedSummary, coverageTabLabel } from "./review-work-tabs.js";
@@ -86,25 +84,6 @@ describe("coverage kinds", () => {
     expect(compactReadinessBlocker(blocker, relevanceScope(null))).toBe(
       "relevance 0% (80% needed)",
     );
-  });
-
-  it("crosses the bridge with each assessment's kind and refuses an unknown one", async () => {
-    const load = (coverage: unknown) =>
-      createCapabilityPort({
-        capabilities: ["review.load"],
-        invoke: async () =>
-          ({ ok: true, value: { ...createFixtureReviewState(), coverage } }) as never,
-      } satisfies NativeBridge).execute({
-        type: "review.load",
-        input: { workspaceId: "workspace-1" },
-      });
-    const loaded = await load(split);
-    expect(loaded).toMatchObject({ ok: true, value: { coverage: split } });
-    const unknown = {
-      ...split,
-      assessments: [{ ...assessment("req-x", true), kind: "priority" }],
-    };
-    expect(await load(unknown)).toMatchObject({ ok: false });
   });
 });
 

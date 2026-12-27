@@ -1,7 +1,5 @@
-import { isChoosableModelProfileEffort } from "@draft-loop/application/model-profile-catalog";
 import {
   listModelProfileRouteSupport,
-  type ModelProfileReferences,
   type ModelProfileRouteSupport,
   type RunProviderAuthModeConfiguration,
 } from "@draft-loop/application/model-profile-selection";
@@ -19,7 +17,7 @@ export interface ModelProfileSupportResult {
   readonly presetIds?: readonly string[];
 }
 
-/** Fixed bridge-boundary failure that safeBridgeError maps to invalid-input. */
+/** Refuses a malformed model profile answer. */
 export class ModelProfileBridgeValidationError extends Error {
   readonly code = "invalid-input" as const;
 
@@ -77,23 +75,6 @@ function safeVersion(value: unknown): number {
 function mode(value: unknown): RunProviderAuthModeConfiguration["anthropic"] {
   if (value !== authModes[0] && value !== authModes[1]) return invalidInput();
   return value;
-}
-
-export function parseModelProfileReferences(value: unknown): ModelProfileReferences {
-  const refs = exactRecord(value, ["author", "critic"]);
-  const parseReference = (reference: unknown) => {
-    const fields = exactRecord(reference, ["id", "version", "effort"]);
-    const exact = { id: identifier(fields.id), version: safeVersion(fields.version) };
-    if (fields.effort === undefined) return exact;
-    if (!isChoosableModelProfileEffort(fields.effort)) return invalidInput();
-    return { ...exact, effort: fields.effort };
-  };
-  return { author: parseReference(refs.author), critic: parseReference(refs.critic) };
-}
-
-export function parseModelProfileSupportInput(value: unknown): ModelProfileSupportInput {
-  const input = exactRecord(value, ["workspaceId"]);
-  return { workspaceId: identifier(input.workspaceId) };
 }
 
 export function projectModelProfileSupport(

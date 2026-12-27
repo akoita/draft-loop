@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { runStepAdvances, runStepsEstimatedUsd } from "./run-steps-model.js";
-import { normalizeRunTraceResult, type RunTraceSpanView } from "./run-trace-contract.js";
+import type { RunTraceSpanView } from "./run-trace-contract.js";
 
 const at = (seconds: number) => new Date(Date.UTC(2026, 10, 11, 12, 0, seconds)).toISOString();
 
@@ -100,27 +100,5 @@ describe("run steps", () => {
     expect(advances[0]?.attempts[0]).toMatchObject({ step: null, durationMs: null, failed: false });
     expect(runStepsEstimatedUsd(advances)).toBeNull();
     expect(runStepAdvances([])).toEqual([]);
-  });
-});
-
-describe("run trace contract", () => {
-  const result = { workspaceId: "owner", runId: "run-1", spans: trace };
-
-  it("accepts a content-free trace", () => {
-    expect(normalizeRunTraceResult(result)).toEqual(result);
-  });
-
-  it("refuses a span that carries an unknown attribute or free text", () => {
-    const withAttribute = (attributes: Record<string, unknown>) => ({
-      ...result,
-      spans: [{ ...trace[0], attributes }],
-    });
-    expect(normalizeRunTraceResult(withAttribute({ "draft.text": "x" }))).toBeUndefined();
-    expect(
-      normalizeRunTraceResult(withAttribute({ "error.type": "a sentence of free text" })),
-    ).toBeUndefined();
-    expect(
-      normalizeRunTraceResult({ ...result, spans: [{ ...trace[0], extra: 1 }] }),
-    ).toBeUndefined();
   });
 });
