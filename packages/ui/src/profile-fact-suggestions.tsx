@@ -32,9 +32,9 @@ export interface ProfileFactSuggestionsState {
   readonly busy: boolean;
   readonly accept: (items: readonly FactSuggestionAcceptItem[]) => void;
   readonly reject: (suggestionId: string) => void;
-  /** Starts the pass that suggests project names; undefined on a host without it. */
+  /** Starts the pass that suggests project names. */
   readonly nameProjects: (() => void) | undefined;
-  /** Saves the name the person types for one project; undefined on a host without it. */
+  /** Saves the name the person types for one project. */
   readonly nameProject: ((subjectId: string, name: string) => void) | undefined;
 }
 

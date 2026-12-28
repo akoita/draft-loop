@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { onlyCapabilities } from "./host-capabilities.test-support.js";
 
 import {
   defaultReviewedProfile,
@@ -159,23 +160,20 @@ describe("reviewed profiles", () => {
     expect(result).toMatchObject({ status: "ready", choices: [{ profileId: "candidate" }] });
   });
 
-  it("reports no reviewed profile, an unsupported host and a failure separately", async () => {
+  it("reports no reviewed profile and a failure separately", async () => {
     await expect(
       loadReviewedProfileChoices(
-        { listReviewedCanonicalCandidateProfiles: async () => catalog([]) },
+        onlyCapabilities({ listReviewedCanonicalCandidateProfiles: async () => catalog([]) }),
         workspaceId,
       ),
     ).resolves.toEqual({ status: "ready", choices: [] });
-    await expect(loadReviewedProfileChoices({}, workspaceId)).resolves.toEqual({
-      status: "unsupported",
-    });
     await expect(
       loadReviewedProfileChoices(
-        {
+        onlyCapabilities({
           listReviewedCanonicalCandidateProfiles: async () => {
             throw new Error("down");
           },
-        },
+        }),
         workspaceId,
       ),
     ).resolves.toEqual({ status: "failed" });

@@ -19,7 +19,7 @@ export function CareerPageTabs({
   onOpen = {},
 }: {
   readonly current: CareerPage;
-  readonly onOpen?: Partial<Readonly<Record<CareerFlowStep, () => void>>>;
+  readonly onOpen: Partial<Readonly<Record<CareerFlowStep, () => void>>>;
 }) {
   const shown = tabs().filter(({ page }) => page === current || onOpen[page] !== undefined);
   if (shown.length < 2) return null;

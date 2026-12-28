@@ -7,13 +7,13 @@ import type {
   CanonicalCandidateProfileRecordResult,
 } from "./bridge.js";
 import { DisplayPreferenceProvider } from "./display-preference.js";
+import { onlyCapabilities } from "./host-capabilities.test-support.js";
 import {
   candidateProfileApprovalAfterIdChange,
   candidateProfileSelectionForRecord,
   canEditCanonicalCandidateProfile,
   groupCanonicalCandidateProfileFacts,
   groupCanonicalCandidateProfileIssues,
-  hasCanonicalCandidateProfileCapabilities,
   ProfileDetails,
   ProfileGenerationAction,
   ProfileOutcomeFeedback,
@@ -426,7 +426,7 @@ describe("desktop canonical candidate profile", () => {
     });
   });
 
-  it("keeps progress and cancel optional and offers no Cancel while idle", () => {
+  it("offers no Cancel while idle", () => {
     const base = {
       deriveCanonicalCandidateProfile: vi.fn(async () => record()),
       getCanonicalCandidateProfile: vi.fn(async () => record()),
@@ -443,12 +443,10 @@ describe("desktop canonical candidate profile", () => {
       getCanonicalCandidateProfileProgress: vi.fn(async () => ({ active: false })),
       cancelCanonicalCandidateProfileGeneration: vi.fn(async () => ({ cancelled: false })),
     };
-    expect(hasCanonicalCandidateProfileCapabilities(base)).toBe(true);
-    expect(hasCanonicalCandidateProfileCapabilities(withGenerationControls)).toBe(true);
     const html = renderToStaticMarkup(
       <ProfileWorkspace
         workspaceId="workspace-1"
-        capabilities={withGenerationControls}
+        capabilities={onlyCapabilities(withGenerationControls)}
         selectedProfile={null}
         onSelectionChange={() => undefined}
       />,
@@ -716,7 +714,7 @@ describe("desktop canonical candidate profile", () => {
     });
   });
 
-  it("renders an accessible, path-free approval gate only for complete capabilities", () => {
+  it("renders an accessible, path-free approval gate", () => {
     const capabilities = {
       deriveCanonicalCandidateProfile: vi.fn(async () => record()),
       getCanonicalCandidateProfile: vi.fn(async () => record()),
@@ -728,11 +726,10 @@ describe("desktop canonical candidate profile", () => {
       editCanonicalCandidateProfile: vi.fn(async () => record()),
       reviewCanonicalCandidateProfile: vi.fn(async () => record("reviewed")),
     };
-    expect(hasCanonicalCandidateProfileCapabilities(capabilities)).toBe(true);
     const html = renderToStaticMarkup(
       <ProfileWorkspace
         workspaceId="workspace-1"
-        capabilities={capabilities}
+        capabilities={onlyCapabilities(capabilities)}
         selectedProfile={null}
         onSelectionChange={() => undefined}
       />,
@@ -752,16 +749,6 @@ describe("desktop canonical candidate profile", () => {
     expect(html).not.toContain("candidateKnowledgeSelection");
     expect(html).not.toContain("storeRoot");
     expect(html).not.toContain("/private");
-    expect(
-      renderToStaticMarkup(
-        <ProfileWorkspace
-          workspaceId="workspace-1"
-          capabilities={{ getCanonicalCandidateProfile: capabilities.getCanonicalCandidateProfile }}
-          selectedProfile={null}
-          onSelectionChange={() => undefined}
-        />,
-      ),
-    ).toBe("");
   });
 
   it("shows the optional reviewed-profile picker without changing the legacy profile gate", () => {
@@ -783,7 +770,7 @@ describe("desktop canonical candidate profile", () => {
     const markup = renderToStaticMarkup(
       <ProfileWorkspace
         workspaceId="workspace-1"
-        capabilities={capabilities}
+        capabilities={onlyCapabilities(capabilities)}
         selectedProfile={null}
         onSelectionChange={() => undefined}
       />,

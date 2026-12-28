@@ -54,7 +54,7 @@ export interface AdvancedOptionProps {
   /** One sentence on what the option does. */
   readonly effect: string;
   /** The option's current state, such as "Off" or the name in use. */
-  readonly state?: string | null;
+  readonly state: string | null;
   /** The option's one control, usually a button. */
   readonly children: ReactNode;
 }

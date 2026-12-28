@@ -317,7 +317,6 @@ interface ReviewWorkspaceProps {
   /** Replaces the plain workspace heading, e.g. with one that can be renamed. */
   readonly workspaceTitle?: ReactNode;
   /** Optional workspace navigation shown in the workspace header. */
-  readonly workspaceNavigationAction?: ReactNode;
   /** Opens Home, where workspace-level setup (provider authentication) lives. */
   readonly onOpenHome?: () => void;
   /** Opens the Settings page, where provider sign-in is. */
@@ -991,7 +990,6 @@ export function ReviewWorkspace({
   startCandidateProfile,
   startModelProfiles,
   applyModelPreset,
-  workspaceNavigationAction,
   applicationNaming,
   workspaceTitle,
   onOpenHome,
@@ -3117,7 +3115,6 @@ export function ReviewWorkspace({
             <PageToolbar navigation={pageNavigation}>
               {/* With Home, the menu holds Settings. */}
               {plainSetup && onOpenHome !== undefined ? null : modelSettingsAction}
-              {workspaceNavigationAction}
             </PageToolbar>
             <header className="spine">
               <div className="spine-identity">
@@ -3460,7 +3457,6 @@ export function ReviewWorkspace({
           <PageToolbar navigation={pageNavigation}>
             {/* With Home, the menu holds Settings. */}
             {onOpenHome === undefined ? modelSettingsAction : null}
-            {workspaceNavigationAction}
           </PageToolbar>
           <header className="spine">
             <div className="spine-identity">

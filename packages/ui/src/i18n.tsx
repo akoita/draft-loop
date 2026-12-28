@@ -80,7 +80,7 @@ export function ScreensI18nProvider({
   onChoose,
   children,
 }: {
-  readonly locale?: ScreenLocale;
+  readonly locale: ScreenLocale;
   readonly onChoose?: (language: ScreenLanguage) => void;
   readonly children: ReactNode;
 }) {

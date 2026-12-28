@@ -36,9 +36,6 @@ export function createWorkspaceSettings(
             t`Local models run on this service's own endpoint; leave the address empty.`,
           );
         }
-        if (selection.authorLineage !== undefined || selection.criticLineage !== undefined) {
-          return refuse(t`The hosted service derives each model's lineage itself.`);
-        }
         const { independenceOverrideRationale } = selection;
         return client.call("PATCH /v1/workspaces/{workspaceId}/models", {
           path: { workspaceId },

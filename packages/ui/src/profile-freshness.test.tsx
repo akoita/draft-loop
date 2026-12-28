@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { ProfileFreshnessResult } from "./bridge.js";
 import { HomeView, ProfileFreshnessNote } from "./home.js";
 import type { HomeProfileStatus } from "./home-model.js";
+import { onlyCapabilities } from "./host-capabilities.test-support.js";
 import type { HostProfileCapabilities } from "./native.js";
 import {
   loadProfileFreshness,
@@ -76,7 +77,6 @@ describe("profile freshness wording", () => {
       { kind: "none" },
       { kind: "draft", version: 4 },
       { kind: "loading" },
-      { kind: "unsupported" },
       { kind: "unavailable" },
       { kind: "failed", version: 1 },
     ] as const) {
@@ -92,7 +92,7 @@ describe("profile freshness wording", () => {
 describe("profile freshness loading", () => {
   const capabilities = (
     read: HostProfileCapabilities["getCandidateProfileFreshness"],
-  ): HostProfileCapabilities => (read === undefined ? {} : { getCandidateProfileFreshness: read });
+  ): HostProfileCapabilities => onlyCapabilities({ getCandidateProfileFreshness: read });
 
   it("passes the workspace and profile ids to the host", async () => {
     const calls: string[][] = [];
@@ -110,10 +110,7 @@ describe("profile freshness loading", () => {
     expect(calls).toEqual([["workspace-1", "profile-1"]]);
   });
 
-  it("answers nothing when the host lacks the command or fails", async () => {
-    await expect(
-      loadProfileFreshness(capabilities(undefined), "workspace-1", "profile-1"),
-    ).resolves.toBeUndefined();
+  it("answers nothing when the host fails", async () => {
     await expect(
       loadProfileFreshness(
         capabilities(async () => {

@@ -42,14 +42,14 @@ export function ReviewEndBoxView({
   readonly disabled: boolean;
   readonly onAction: () => void;
   /** For an ended review: start a new one. Null where no new review can start here. */
-  readonly newReview?: ReviewEndNewReview | null;
+  readonly newReview: ReviewEndNewReview | null;
   /** For the checks box: what still fails, in the checks' own words, folded under Details. */
-  readonly checkReasons?: readonly string[];
+  readonly checkReasons: readonly string[];
   /**
    * The host's record of Leave it as it is (#3687), so every screen agrees; null keeps the choice
    * on this page only.
    */
-  readonly setAside?: {
+  readonly setAside: {
     readonly value: boolean;
     readonly onChange: (aside: boolean) => void;
   } | null;

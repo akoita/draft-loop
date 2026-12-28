@@ -50,12 +50,6 @@ function profileState(
         tone: "neutral",
         text: t`Reading your reviewed career profiles…`,
       };
-    case "unsupported":
-      return {
-        chip: t`Unavailable`,
-        tone: "neutral",
-        text: t`This version of Redakloop cannot manage a career profile.`,
-      };
     case "failed":
       return {
         chip: t`Unavailable`,
@@ -142,7 +136,7 @@ export function ApplicationProfileChoice({
         <button
           className={`button ${state.tone === "attention" ? "button-primary" : "button-quiet"}`}
           type="button"
-          disabled={disabled || reviewed.status === "unsupported"}
+          disabled={disabled}
           onClick={onManageProfile}
         >
           {state.tone === "attention" ? t`Open Career profile` : t`Update in Career profile`}
@@ -168,7 +162,7 @@ export function ApplicationProfileChoice({
         <button
           className="button button-outline"
           type="button"
-          disabled={disabled || reviewed.status === "unsupported"}
+          disabled={disabled}
           onClick={onManageProfile}
         >{t`Update in Career profile`}</button>
       </div>
@@ -179,7 +173,7 @@ export function ApplicationProfileChoice({
 export interface WorkspaceSettingsLinksProps {
   readonly evidence: CareerEvidenceStatus;
   readonly legacyEvidenceSourceCount: number;
-  readonly applicationPair?: ApplicationModelProfilesView | null;
+  readonly applicationPair: ApplicationModelProfilesView | null;
   readonly writingPolicyStatus: WritingPolicySummaryStatus;
   readonly disabled: boolean;
   readonly onManageEvidence: () => void;

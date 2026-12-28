@@ -69,11 +69,7 @@ export function gettingStartedSteps(inputs: GettingStartedInputs): readonly Gett
   const approved = exported || stage === "export";
   const steps: GettingStartedStep[] = [
     { key: "career", done: hasCareerEvidence(inputs), application: null },
-  ];
-  if (inputs.profile.kind !== "unsupported") {
-    steps.push({ key: "profile", done: inputs.profile.kind === "reviewed", application: null });
-  }
-  steps.push(
+    { key: "profile", done: inputs.profile.kind === "reviewed", application: null },
     { key: "job", done: applications.length > 0, application: null },
     {
       key: "review",
@@ -82,7 +78,7 @@ export function gettingStartedSteps(inputs: GettingStartedInputs): readonly Gett
       stage,
     },
     { key: "download", done: exported, application: followed },
-  );
+  ];
   return steps;
 }
 

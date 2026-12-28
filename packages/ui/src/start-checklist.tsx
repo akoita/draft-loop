@@ -11,13 +11,13 @@ export interface StartChecklistViewProps {
   readonly id: string;
   readonly conditions: readonly StartCondition[];
   /** The last error the host returned, such as a refused start; shown above the conditions. */
-  readonly errorMessage?: string | null;
+  readonly errorMessage: string | null;
   /** An earlier, read-only run offers no fixing actions. */
-  readonly readOnly?: boolean;
-  readonly isActionDisabled?: (id: StartActionId) => boolean;
+  readonly readOnly: boolean;
+  readonly isActionDisabled: (id: StartActionId) => boolean;
   readonly onAction: (id: StartActionId) => void;
   /** Lists only what still needs the person, and shows nothing once the review can start. */
-  readonly unmetOnly?: boolean;
+  readonly unmetOnly: boolean;
 }
 
 function statusText(condition: StartCondition): string {
@@ -84,7 +84,7 @@ export function StartChecklistView({
                 <button
                   className="button button-outline start-check-action"
                   type="button"
-                  disabled={isActionDisabled?.(action.id) ?? false}
+                  disabled={isActionDisabled(action.id)}
                   onClick={() => onAction(action.id)}
                 >
                   {action.label}

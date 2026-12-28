@@ -21,7 +21,6 @@ import {
   sharedLineageBlocksCreation,
   type WorkspaceSetupDraft,
   WorkspaceSetupForm,
-  workspaceSetupBlocker,
 } from "./app.js";
 import type { ModelCompany } from "./bridge.js";
 import { DisplayPreferenceProvider } from "./display-preference.js";
@@ -1350,7 +1349,6 @@ describe("desktop workspace setup", () => {
     preview: IndependencePreviewState,
     discovery: Readonly<Record<ModelCompany, ModelDiscoveryState>> = idleDiscovery,
     modelFilters: Readonly<Record<ModelSide, ModelFilterState>> = noFilters(draft),
-    editMode = false,
   ) =>
     renderToStaticMarkup(
       <WorkspaceSetupForm
@@ -1360,14 +1358,11 @@ describe("desktop workspace setup", () => {
         typingOwnModel={{ author: false, critic: false }}
         modelFilters={modelFilters}
         busy={false}
-        editMode={editMode}
         onDraftChange={() => undefined}
         onModelFilterChange={() => undefined}
         onTypeOwnModel={() => undefined}
-        onCreate={() => undefined}
-        {...(editMode ? { onSave: () => undefined, onCancel: () => undefined } : {})}
-        onCreateDemo={() => undefined}
-        onOpen={() => undefined}
+        onSave={() => undefined}
+        onCancel={() => undefined}
       />,
     );
 
@@ -1392,7 +1387,7 @@ describe("desktop workspace setup", () => {
     expect(renderForm(named, { status: "idle" })).not.toContain("Local models have not passed");
   });
 
-  it("offers a company and a model for each side, and keeps the demo path", () => {
+  it("offers a company and a model for each side", () => {
     const html = renderForm(initialWorkspaceSetupDraft, { status: "idle" });
 
     expect(html).toContain("Author model");
@@ -1404,11 +1399,7 @@ describe("desktop workspace setup", () => {
     for (const company of ["anthropic", "openai", "local"]) {
       expect(html).toContain(`value="${company}"`);
     }
-    expect(html).toContain("Create workspace");
-    expect(html).toContain("Try demo workspace");
-    expect(html).toContain("Open workspace");
-    expect(html).toContain("Maximum review rounds");
-    expect(html).toContain('aria-label="Maximum review rounds"');
+    expect(html).toContain("Save models");
     // Nothing is claimed about a pairing that has not been named yet.
     expect(html).toContain(
       "Name an author model and a critic model, and this will say whether the pairing counts as independent.",
@@ -1570,6 +1561,8 @@ describe("desktop workspace setup", () => {
           currentFilters = { ...currentFilters, [side]: filter };
         },
         onTypeOwnModel: () => undefined,
+        onSave: () => undefined,
+        onCancel: () => undefined,
       });
     const criticFields = () => {
       const fields = findElement(
@@ -1607,7 +1600,6 @@ describe("desktop workspace setup", () => {
     expect(filteredCritic(chosen, "")).toContain(
       '<option value="gpt-5-preview-7" selected="">gpt-5-preview-7</option>',
     );
-    expect(workspaceSetupBlocker(chosen, { status: "idle" })).toBeNull();
   });
 
   it("falls back to a typed model id and says why discovery failed", () => {
@@ -1618,7 +1610,7 @@ describe("desktop workspace setup", () => {
 
     expect(modelInputMode("anthropic", failed, false, false)).toBe("text");
     expect(modelDiscoveryNote("anthropic", failed, false)).toBe(
-      "Models could not be listed. No API key is configured for this provider. Add one before listing its models. Type the model id instead; this does not stop the workspace being created.",
+      "Models could not be listed. No API key is configured for this provider. Add one before listing its models. Type the model id instead; a model list is optional for saving settings.",
     );
     expect(
       modelInputMode(
@@ -1632,7 +1624,7 @@ describe("desktop workspace setup", () => {
 
     const html = renderForm(named, { status: "idle" }, { ...idleDiscovery, anthropic: failed });
     expect(html).toContain("No API key is configured for this provider.");
-    expect(html).toContain("this does not stop the workspace being created");
+    expect(html).toContain("a model list is optional for saving settings");
     // A discovery failure never disables creation.
     expect(html).not.toContain('type="submit" disabled=""');
   });
@@ -1649,13 +1641,7 @@ describe("desktop workspace setup", () => {
       criticModel: "custom-critic-model",
     };
     const setup = renderForm(draftWithArbitraryIds, { status: "idle" }, unavailable);
-    const edit = renderForm(
-      draftWithArbitraryIds,
-      { status: "idle" },
-      unavailable,
-      undefined,
-      true,
-    );
+    const edit = renderForm(draftWithArbitraryIds, { status: "idle" }, unavailable);
     const wrongRole = renderForm(
       { ...draftWithArbitraryIds, authorCompany: "openai" },
       { status: "idle" },
@@ -1780,7 +1766,7 @@ describe("desktop workspace setup", () => {
     expect(modelInputMode("local", listed, false, false)).toBe("list");
     expect(modelInputMode("local", listed, true, false)).toBe("text");
     expect(modelDiscoveryNote("local", listed, true)).toContain(
-      "Model discovery can only ask the default local server until this workspace exists",
+      "Model discovery uses the default local server, not this workspace address.",
     );
   });
 
@@ -1803,9 +1789,6 @@ describe("desktop workspace setup", () => {
     const shared = ready("anthropic:claude-sonnet-4-5", "anthropic:claude-sonnet-4-5", false);
 
     expect(sharedLineageBlocksCreation(shared, "")).toBe(true);
-    expect(workspaceSetupBlocker(named, shared)).toBe(
-      "Record why one lineage on both sides is acceptable before creating the workspace.",
-    );
     const blocked = renderForm(named, shared);
     expect(blocked).toContain("trust-badge-shared");
     expect(blocked).not.toContain("trust-badge-independent");
@@ -1822,7 +1805,6 @@ describe("desktop workspace setup", () => {
       independenceOverrideRationale: rationale,
     };
     expect(sharedLineageBlocksCreation(shared, rationale)).toBe(false);
-    expect(workspaceSetupBlocker(overridden, shared)).toBeNull();
     const proceeds = renderForm(overridden, shared);
     expect(proceeds).toContain(
       "Author and critic would share one lineage, so this critique would not be independent; the workspace will record your rationale.",
@@ -1867,60 +1849,20 @@ describe("desktop workspace setup", () => {
     expect(html).not.toContain('type="submit" disabled=""');
   });
 
-  it("requires a name and both models before creating anything", () => {
-    expect(workspaceSetupBlocker({ ...named, name: "  " }, { status: "idle" })).toBe(
-      "Name the workspace before creating it.",
-    );
-    // The form starts on the balanced pair, so it can be created as-is.
-    expect(workspaceSetupBlocker(initialWorkspaceSetupDraft, { status: "idle" })).toBeNull();
+  it("starts on the balanced pair", () => {
     expect(initialWorkspaceSetupDraft).toMatchObject({
       authorCompany: "anthropic",
       authorModel: "claude-sonnet-5-5",
       criticCompany: "openai",
       criticModel: "gpt-6.1-terra",
     });
-    expect(
-      workspaceSetupBlocker(
-        { ...initialWorkspaceSetupDraft, authorModel: "", criticModel: "" },
-        { status: "idle" },
-      ),
-    ).toBe("Name an author model and a critic model before creating the workspace.");
-    expect(workspaceSetupBlocker(named, { status: "idle" })).toBeNull();
-    expect(workspaceSetupBlocker({ ...named, maxRounds: 0 }, { status: "idle" })).toBe(
-      "Choose a maximum round count between 1 and 20.",
-    );
   });
 
-  it("keeps edit mode focused on model settings", () => {
-    const html = renderForm(named, { status: "idle" }, idleDiscovery, noFilters(named), true);
+  it("offers Save and Cancel", () => {
+    const html = renderForm(named, { status: "idle" }, idleDiscovery, noFilters(named));
 
     expect(html).toContain("Save models");
     expect(html).toContain("Cancel");
-    expect(html).not.toContain("Workspace name");
-    expect(html).not.toContain("Maximum review rounds");
-    expect(html).not.toContain("Try demo workspace");
-    expect(html).not.toContain("Open workspace");
-  });
-
-  it("requires a rationale for a shared pair in edit mode, independent of setup-only fields", () => {
-    const invalidSetupFields = { ...named, name: "", maxRounds: 0 };
-    const shared = ready("same-lineage", "same-lineage", false);
-    const blocked = renderForm(
-      invalidSetupFields,
-      shared,
-      idleDiscovery,
-      noFilters(invalidSetupFields),
-      true,
-    );
-    const overridden = {
-      ...invalidSetupFields,
-      independenceOverrideRationale: "Same team owns both deployments.",
-    };
-    const allowed = renderForm(overridden, shared, idleDiscovery, noFilters(overridden), true);
-
-    expect(blocked).toContain("Record why one lineage on both sides is acceptable");
-    expect(blocked).toMatch(/type="submit"[^>]*disabled=""/u);
-    expect(allowed).not.toMatch(/type="submit"[^>]*disabled=""/u);
   });
 
   it("explains and repairs an empty round opened past the configured limit", () => {

@@ -37,7 +37,7 @@ export interface ProfileStatusInput {
   /** The loaded version, when one is loaded. */
   readonly version: number | null;
   /** Freshness of the loaded reviewed version; ignored for every other status. */
-  readonly freshness?: ProfileFreshnessResult | undefined;
+  readonly freshness: ProfileFreshnessResult | undefined;
 }
 
 function openIssueCount(issues: readonly CanonicalCandidateProfileIssueResult[]): number {

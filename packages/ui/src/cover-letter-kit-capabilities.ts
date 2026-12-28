@@ -1,5 +1,5 @@
 /**
- * What the cover letter writing kit screen can do (#3279). A host without them gets no kit screen.
+ * What the cover letter writing kit screen can do (#3279).
  */
 import type { AnnotatedDraftView } from "./cover-letter-annotated-contract.js";
 import type {
@@ -20,8 +20,8 @@ export interface CoverLetterKitCapabilities {
   readonly saveLetter: (input: OwnCoverLetterSaveInput) => Promise<OwnCoverLetterView>;
   /** Saves the person's letter as a Word or PDF file, with no confirm step. */
   readonly downloadLetter: (input: OwnCoverLetterDownloadInput) => Promise<void>;
-  /** The annotated draft's model letter (#3281); absent on a host without it. */
-  readonly draft?: AnnotatedDraftCapabilities;
+  /** The annotated draft's model letter (#3281). */
+  readonly draft: AnnotatedDraftCapabilities;
 }
 
 export interface AnnotatedDraftCapabilities {

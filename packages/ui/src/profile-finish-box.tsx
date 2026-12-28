@@ -22,7 +22,7 @@ export function ProfileFinishBox({
   /** Saves edits without finishing; offered only while the draft has unsaved changes. */
   readonly onSaveForLater?: (() => void) | undefined;
   /** Scrolls to the points; offered only while some are unanswered. */
-  readonly onShowPoints?: (() => void) | undefined;
+  readonly onShowPoints: (() => void) | undefined;
 }) {
   if (finish.kind === "reviewed") return null;
   return (

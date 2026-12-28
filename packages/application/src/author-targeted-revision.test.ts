@@ -5,7 +5,6 @@ import type { JsonObject, ModelRequest, ModelResponse } from "@draft-loop/provid
 import { authorRevisionPatchSchema, type DraftArtifact } from "@draft-loop/schemas";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { createAuthorAdjudicationPrompt } from "./author-adjudication.js";
 import { buildAuthorArtifact } from "./author-output.js";
 import { authorGuidance, pageFitInstructions } from "./author-prompt-text.js";
 import { twoPageRoomWords } from "./author-revision-length.js";

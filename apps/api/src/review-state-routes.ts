@@ -350,7 +350,6 @@ export function registerReviewStateRoutes(
       reviewedOpportunity: reviewedOpportunity ?? undefined,
       // A hosted run starts only from a reviewed brief, never from the raw job text.
       reviewedBriefRequired: true,
-      pendingWritingPolicyOverride: undefined,
       missingJobStep:
         source?.kind === "approved-url"
           ? "Extract and review requirements from this application's job posting before starting."

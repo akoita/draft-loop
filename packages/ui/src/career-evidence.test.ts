@@ -7,6 +7,7 @@ import {
   careerEvidenceReady,
   loadCareerEvidenceStatus,
 } from "./career-evidence.js";
+import { onlyCapabilities } from "./host-capabilities.test-support.js";
 
 const store = {
   storeId: "store-1",
@@ -45,11 +46,11 @@ function capabilities(
   current: KnowledgeCurrentResult,
   extra: Partial<CareerEvidenceCapabilities> = {},
 ): CareerEvidenceCapabilities {
-  return {
+  return onlyCapabilities<CareerEvidenceCapabilities>({
     getCurrentCandidateKnowledge: async () => current,
     getCandidateKnowledgeReadiness: async () => readiness(),
     ...extra,
-  };
+  });
 }
 
 const selected: KnowledgeCurrentResult = { store, selectedKnowledgeBaseIds: ["base-1"] };
@@ -133,9 +134,6 @@ describe("career evidence status", () => {
         name,
       ),
     ).resolves.toEqual({ kind: "unavailable" });
-    await expect(loadCareerEvidenceStatus({}, "workspace-1", name)).resolves.toEqual({
-      kind: "unsupported",
-    });
   });
 });
 
@@ -165,7 +163,10 @@ describe("adding career evidence", () => {
       return true;
     });
     const outcome = await addCareerEvidence({
-      capabilities: { importCandidateKnowledgeFile, getCandidateKnowledgeReadiness },
+      capabilities: onlyCapabilities({
+        importCandidateKnowledgeFile,
+        getCandidateKnowledgeReadiness,
+      }),
       workspaceId: "workspace-1",
       target,
       displayName: "Engineering",
@@ -184,10 +185,10 @@ describe("adding career evidence", () => {
 
   const addFile = (result: Record<string, unknown>) =>
     addCareerEvidence({
-      capabilities: {
+      capabilities: onlyCapabilities({
         importCandidateKnowledgeFile: async () => ({ ...fileResult, ...result }),
         getCandidateKnowledgeReadiness: async () => readiness({ sourceCount: 1, readyCount: 1 }),
-      },
+      }),
       workspaceId: "workspace-1",
       target,
       displayName: "Career evidence",
@@ -228,10 +229,10 @@ describe("adding career evidence", () => {
       outcome: "added" as const,
     }));
     const outcome = await addCareerEvidence({
-      capabilities: {
+      capabilities: onlyCapabilities({
         importCandidateKnowledgeText,
         getCandidateKnowledgeReadiness: async () => readiness({ sourceCount: 4, readyCount: 4 }),
-      },
+      }),
       workspaceId: "workspace-1",
       target,
       displayName: "Engineering",
@@ -253,10 +254,10 @@ describe("adding career evidence", () => {
     const onChanged = vi.fn(async () => true);
     await expect(
       addCareerEvidence({
-        capabilities: {
+        capabilities: onlyCapabilities({
           importCandidateKnowledgeFile: async () => ({ ...fileResult, knowledgeBaseId: "base-2" }),
           getCandidateKnowledgeReadiness: async () => readiness(),
-        },
+        }),
         workspaceId: "workspace-1",
         target,
         displayName: "Engineering",
@@ -271,14 +272,14 @@ describe("adding career evidence", () => {
   it("lets a dismissed picker propagate and ignores a stale workspace", async () => {
     await expect(
       addCareerEvidence({
-        capabilities: {
+        capabilities: onlyCapabilities({
           importCandidateKnowledgeFile: async () => {
             throw Object.assign(new Error("Candidate knowledge file import was cancelled."), {
               code: "permission-denied",
             });
           },
           getCandidateKnowledgeReadiness: async () => readiness(),
-        },
+        }),
         workspaceId: "workspace-1",
         target,
         displayName: "Engineering",
@@ -290,10 +291,10 @@ describe("adding career evidence", () => {
     const onChanged = vi.fn(async () => true);
     await expect(
       addCareerEvidence({
-        capabilities: {
+        capabilities: onlyCapabilities({
           importCandidateKnowledgeFile: async () => fileResult,
           getCandidateKnowledgeReadiness: async () => readiness(),
-        },
+        }),
         workspaceId: "workspace-1",
         target,
         displayName: "Engineering",
@@ -307,12 +308,12 @@ describe("adding career evidence", () => {
 
   it("keeps the import when readiness or the refresh is unavailable", async () => {
     const outcome = await addCareerEvidence({
-      capabilities: {
+      capabilities: onlyCapabilities({
         importCandidateKnowledgeFile: async () => fileResult,
         getCandidateKnowledgeReadiness: async () => {
           throw new Error("unavailable");
         },
-      },
+      }),
       workspaceId: "workspace-1",
       target,
       displayName: "Engineering",

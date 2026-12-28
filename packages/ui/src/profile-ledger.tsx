@@ -159,7 +159,7 @@ export function ProfileLedger({
   const baseVersion = shown?.view?.ledger?.version;
   const correct = useCallback(
     (corrections: readonly LedgerCorrectionInput[]) => {
-      if (correctLedger === undefined || baseVersion === undefined || corrections.length === 0) {
+      if (baseVersion === undefined || corrections.length === 0) {
         return;
       }
       setBusy(true);
@@ -182,7 +182,6 @@ export function ProfileLedger({
   const [check, setCheck] = useState<LedgerCheck | null>(null);
   const [checking, setChecking] = useState(false);
   const checkList = useCallback(() => {
-    if (checkContradictions === undefined) return;
     setChecking(true);
     setProblem(undefined);
     const checkScope = scope;
@@ -208,7 +207,6 @@ export function ProfileLedger({
   const [checkingEntry, setCheckingEntry] = useState<string | undefined>();
   const checkEntry = useCallback(
     (entryId: string) => {
-      if (checkContradictions === undefined) return;
       setCheckingEntry(entryId);
       setProblem(undefined);
       const checkScope = scope;
@@ -238,18 +236,14 @@ export function ProfileLedger({
       problem={problem}
       onBuild={build}
       onExtend={extend}
-      {...(correctLedger === undefined ? {} : { onCorrect: correct })}
-      {...(checkContradictions === undefined
-        ? {}
-        : {
-            onCheck: checkList,
-            checking,
-            contradictions: check?.scope === scope ? check.contradictions : undefined,
-            exhausted: check?.scope === scope && check.exhausted,
-            onCheckEntry: checkEntry,
-            checkingEntry,
-            entryChecks: entryChecks?.scope === scope ? entryChecks.byEntry : undefined,
-          })}
+      onCorrect={correct}
+      onCheck={checkList}
+      checking={checking}
+      contradictions={check?.scope === scope ? check.contradictions : undefined}
+      exhausted={check?.scope === scope && check.exhausted}
+      onCheckEntry={checkEntry}
+      checkingEntry={checkingEntry}
+      entryChecks={entryChecks?.scope === scope ? entryChecks.byEntry : undefined}
     />
   );
 }

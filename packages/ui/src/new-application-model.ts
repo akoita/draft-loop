@@ -191,7 +191,6 @@ export function reviewedProfileLabel(choice: ReviewedProfileChoice): string {
 
 export type ReviewedProfilesState =
   | { readonly status: "loading" }
-  | { readonly status: "unsupported" }
   | { readonly status: "failed" }
   | { readonly status: "ready"; readonly choices: readonly ReviewedProfileChoice[] };
 
@@ -211,34 +210,32 @@ export async function loadReviewedProfileChoices(
   workspaceId: string,
 ): Promise<ReviewedProfilesState> {
   const listCatalog = capabilities.listReviewedCanonicalCandidateProfiles;
-  if (listCatalog === undefined) return { status: "unsupported" };
+
   try {
     const catalog = await listCatalog(workspaceId);
     const listVersions = capabilities.listCanonicalCandidateProfileVersions;
     const choices: ReviewedProfileChoice[] = [];
     for (const entry of catalog.profiles) {
       const known = new Map<number, ReviewedProfileChoice>([[entry.version, entry]]);
-      if (listVersions !== undefined) {
-        try {
-          const history = await listVersions(entry.profileId);
-          for (const record of history.versions) {
-            // Only a version the catalog would offer: reviewed, with facts and no open issue.
-            if (
-              record.status === "reviewed" &&
-              record.reviewedAt !== null &&
-              record.facts.length > 0 &&
-              record.issues.every((issue) => issue.status !== "open")
-            ) {
-              known.set(record.version, {
-                profileId: entry.profileId,
-                version: record.version,
-                reviewedAt: record.reviewedAt,
-              });
-            }
+      try {
+        const history = await listVersions(entry.profileId);
+        for (const record of history.versions) {
+          // Only a version the catalog would offer: reviewed, with facts and no open issue.
+          if (
+            record.status === "reviewed" &&
+            record.reviewedAt !== null &&
+            record.facts.length > 0 &&
+            record.issues.every((issue) => issue.status !== "open")
+          ) {
+            known.set(record.version, {
+              profileId: entry.profileId,
+              version: record.version,
+              reviewedAt: record.reviewedAt,
+            });
           }
-        } catch {
-          // The catalog's own version stays selectable.
         }
+      } catch {
+        // The catalog's own version stays selectable.
       }
       choices.push(...known.values());
     }

@@ -21,7 +21,10 @@ function CollectElements({
   readonly props: ApplicationSetupSummaryViewProps;
   readonly onElements: (profile: ReactNode, settings: ReactNode) => void;
 }) {
-  onElements(ApplicationProfileChoice(props), WorkspaceSettingsLinks(props));
+  onElements(
+    ApplicationProfileChoice(props),
+    WorkspaceSettingsLinks({ ...props, applicationPair: props.applicationPair ?? null }),
+  );
   return null;
 }
 

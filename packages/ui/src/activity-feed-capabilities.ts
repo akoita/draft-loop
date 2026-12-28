@@ -1,5 +1,5 @@
 /**
- * Reading the workspace activity feed (#3560). A host without it shows no activity notices.
+ * Reading the workspace activity feed (#3560).
  */
 import type { ReadWorkspaceActivity } from "./activity-notices.js";
 

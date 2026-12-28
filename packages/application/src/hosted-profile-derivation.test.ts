@@ -2,7 +2,6 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { BlobStoragePort } from "@draft-loop/storage";
-import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { canonicalCandidateProfileDerivationApprovalErrorMessage } from "./candidate-profile-derivation.js";

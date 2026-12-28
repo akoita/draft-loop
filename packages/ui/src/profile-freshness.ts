@@ -87,7 +87,7 @@ export async function loadProfileFreshness(
   profileId: string,
 ): Promise<ProfileFreshnessResult | undefined> {
   const read = capabilities.getCandidateProfileFreshness;
-  if (read === undefined) return undefined;
+
   try {
     return await read(workspaceId, profileId);
   } catch {

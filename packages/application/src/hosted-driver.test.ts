@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { RunTransitionError } from "@draft-loop/orchestrator";
 import type { BlobStoragePort } from "@draft-loop/storage";
-import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createTestKnowledge,

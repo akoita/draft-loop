@@ -12,7 +12,7 @@ export interface CareerPanelStep {
   /** One short line under the title, such as how many documents there are. */
   readonly summary: string;
   /** What waits for the person or runs now; nothing when all is well. */
-  readonly children?: ReactNode;
+  readonly children: ReactNode;
   readonly action: ReactNode;
 }
 

@@ -5,7 +5,6 @@ import {
 } from "@draft-loop/application";
 import type {
   OpportunityBriefSelection,
-  PendingWritingPolicyOverride,
   WorkspaceReadiness,
   WritingPolicyVersionMetadata,
 } from "@draft-loop/ui/model";
@@ -36,7 +35,6 @@ export interface WorkspaceReadinessFacts {
    * description alone does not make the requirements ready (#2813).
    */
   readonly reviewedBriefRequired?: boolean;
-  readonly pendingWritingPolicyOverride: PendingWritingPolicyOverride | undefined;
   /** The step to show while the job is missing, in the host's words for its kind of job. */
   readonly missingJobStep: string;
 }
@@ -97,7 +95,6 @@ export function workspaceReadinessFrom(facts: WorkspaceReadinessFacts): Workspac
     writingPolicyStatus,
     writingPolicy: facts.writingPolicy ?? null,
     writingPolicyHistory: [...facts.writingPolicyHistory],
-    pendingWritingPolicyOverride: facts.pendingWritingPolicyOverride ?? null,
     reviewedOpportunity: facts.reviewedOpportunity ?? null,
     jobRequirementProblem: rawJobRequirementProblem ?? null,
     retrievalStatus: retrieval.status,

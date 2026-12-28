@@ -46,7 +46,6 @@ export function applicationView(applicationId: string, name: string): WorkspaceV
 export type HomeProfileStatus =
   | { readonly kind: "loading" }
   /** The host offers no profile workflow (browser or fixture). */
-  | { readonly kind: "unsupported" }
   | { readonly kind: "unavailable" }
   | { readonly kind: "none" }
   | { readonly kind: "draft"; readonly version: number }
@@ -68,13 +67,6 @@ export function profileStatusPresentation(status: HomeProfileStatus): HomeStatus
         chip: t`Checking`,
         tone: "neutral",
         description: t`Reading the saved career profile…`,
-        action: t`Open profile`,
-      };
-    case "unsupported":
-      return {
-        chip: t`Unavailable`,
-        tone: "neutral",
-        description: t`This version of Redakloop cannot manage a career profile.`,
         action: t`Open profile`,
       };
     case "unavailable":
@@ -156,7 +148,7 @@ export async function readHomeProfile(
   workspaceId: string,
 ): Promise<HomeProfileReading> {
   const listSummaries = capabilities.listCanonicalCandidateProfileSummaries;
-  if (listSummaries === undefined) return { status: { kind: "unsupported" } };
+
   try {
     const newest = (await listSummaries(workspaceId))[0];
     if (newest === undefined) return { status: { kind: "none" } };
@@ -165,7 +157,7 @@ export async function readHomeProfile(
       return { status: { kind: "reviewed", version: newest.latestVersion }, profileId };
     }
     const read = capabilities.getCanonicalCandidateProfile;
-    if (read !== undefined) {
+    {
       const record = await read(newest.profileId, newest.latestVersion);
       const outcome = projectCanonicalCandidateProfileOutcome(
         record,
@@ -230,8 +222,7 @@ export function evidencePresentation(
         action: empty ? t`Add career evidence` : t`Add or manage documents`,
       };
     }
-    case "none":
-    case "unsupported": {
+    case "none": {
       if (legacySourceCount > 0) {
         return {
           chip: t`Ready`,

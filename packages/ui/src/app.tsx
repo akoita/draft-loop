@@ -100,7 +100,7 @@ import {
   pageLabel,
   renameApplicationPage,
 } from "./page-navigation.js";
-import { hasCanonicalCandidateProfileCapabilities, ProfileWorkspace } from "./profile.js";
+import { ProfileWorkspace } from "./profile.js";
 import type { ProfileGenerationActivity } from "./profile-generation-progress.js";
 import { LedgerNearContext } from "./profile-ledger-near.js";
 import { serverHeldProviderSignIn } from "./provider-sign-in-readiness.js";
@@ -179,18 +179,15 @@ const independencePreviewDebounceMs = 250;
 
 /** The workspace-setup form's fields, as a person leaves them. */
 export interface WorkspaceSetupDraft {
-  readonly name: string;
   readonly authorCompany: ModelCompany;
   readonly authorModel: string;
   readonly criticCompany: ModelCompany;
   readonly criticModel: string;
   readonly localEndpoint: string;
   readonly independenceOverrideRationale: string;
-  readonly maxRounds: number;
 }
 
 export const initialWorkspaceSetupDraft: WorkspaceSetupDraft = Object.freeze({
-  name: "draft-loop-workspace",
   // The Balanced pair: a default is never a testing-only model (#4117).
   authorCompany: "anthropic",
   authorModel: "claude-sonnet-5-5",
@@ -198,7 +195,6 @@ export const initialWorkspaceSetupDraft: WorkspaceSetupDraft = Object.freeze({
   criticModel: "gpt-6.1-terra",
   localEndpoint: "",
   independenceOverrideRationale: "",
-  maxRounds: 3,
 });
 
 /** What `models.list` has said about one company so far. */
@@ -312,13 +308,9 @@ export function modelDiscoveryNote(
   company: ModelCompany,
   discovery: ModelDiscoveryState,
   localEndpointNamed: boolean,
-  editMode = false,
 ): string {
   if (company === "local" && localEndpointNamed) {
-    if (editMode) {
-      return t`Model discovery uses the default local server, not this workspace address. Type the model id served at the local address below.`;
-    }
-    return t`Model discovery can only ask the default local server until this workspace exists, and you named a different address. Type the model id your server serves.`;
+    return t`Model discovery uses the default local server, not this workspace address. Type the model id served at the local address below.`;
   }
   switch (discovery.status) {
     case "idle":
@@ -326,10 +318,10 @@ export function modelDiscoveryNote(
     case "loading":
       return t`Asking ${modelCompanyLabels()[company]} which models are available…`;
     case "unavailable":
-      return t`Models could not be listed. ${discovery.reason} Type the model id instead; ${editMode ? "a model list is optional for saving settings." : "this does not stop the workspace being created."}`;
+      return t`Models could not be listed. ${discovery.reason} Type the model id instead; ${"a model list is optional for saving settings."}`;
     case "ready":
       if (discovery.models.length === 0) {
-        return t`${modelCompanyLabels()[company]} listed no models. Type the model id instead; ${editMode ? "a model list is optional for saving settings." : "this does not stop the workspace being created."}`;
+        return t`${modelCompanyLabels()[company]} listed no models. Type the model id instead; ${"a model list is optional for saving settings."}`;
       }
       {
         const listed = countedNouns.model(discovery.models.length);
@@ -501,7 +493,7 @@ export function independencePreviewSummary(
   }
 }
 
-/** Whether a shared lineage is holding creation back for want of a rationale. */
+/** Whether a shared lineage is holding the save back for want of a rationale. */
 export function sharedLineageBlocksCreation(
   preview: IndependencePreviewState,
   independenceOverrideRationale: string,
@@ -513,24 +505,6 @@ export function sharedLineageBlocksCreation(
   );
 }
 
-/** Why the create button is not available, or null when it is. */
-export function workspaceSetupBlocker(
-  draft: WorkspaceSetupDraft,
-  preview: IndependencePreviewState,
-): string | null {
-  if (draft.name.trim() === "") return t`Name the workspace before creating it.`;
-  if (!Number.isInteger(draft.maxRounds) || draft.maxRounds < 1 || draft.maxRounds > 20) {
-    return t`Choose a maximum round count between 1 and 20.`;
-  }
-  if (draft.authorModel.trim() === "" || draft.criticModel.trim() === "") {
-    return t`Name an author model and a critic model before creating the workspace.`;
-  }
-  if (sharedLineageBlocksCreation(preview, draft.independenceOverrideRationale)) {
-    return t`Record why one lineage on both sides is acceptable before creating the workspace.`;
-  }
-  return null;
-}
-
 interface ModelSideFieldsProps {
   readonly side: ModelSide;
   readonly company: ModelCompany;
@@ -540,7 +514,6 @@ interface ModelSideFieldsProps {
   readonly typingOwnModel: boolean;
   readonly filter: string;
   readonly disabled: boolean;
-  readonly editMode?: boolean;
   readonly onCompanyChange: (company: ModelCompany) => void;
   readonly onModelChange: (model: string) => void;
   readonly onFilterChange: (filter: string) => void;
@@ -556,7 +529,6 @@ function ModelSideFields({
   typingOwnModel,
   filter,
   disabled,
-  editMode = false,
   onCompanyChange,
   onModelChange,
   onFilterChange,
@@ -564,7 +536,7 @@ function ModelSideFields({
 }: ModelSideFieldsProps) {
   const label = modelSideLabels()[side];
   const mode = modelInputMode(company, discovery, localEndpointNamed, typingOwnModel);
-  const note = modelDiscoveryNote(company, discovery, localEndpointNamed, editMode);
+  const note = modelDiscoveryNote(company, discovery, localEndpointNamed);
   const fallbackSuggestions = hasFallbackModelSuggestions(
     company,
     discovery.status,
@@ -683,16 +655,12 @@ interface WorkspaceSetupFormProps {
   readonly typingOwnModel: Readonly<Record<ModelSide, boolean>>;
   readonly modelFilters: Readonly<Record<ModelSide, ModelFilterState>>;
   readonly busy: boolean;
-  readonly editMode?: boolean;
   readonly errorMessage?: string | null;
   readonly onDraftChange: (draft: WorkspaceSetupDraft) => void;
   readonly onModelFilterChange: (side: ModelSide, filter: ModelFilterState) => void;
   readonly onTypeOwnModel: (side: ModelSide) => void;
-  readonly onCreate?: (() => void) | undefined;
-  readonly onSave?: (() => void) | undefined;
-  readonly onCancel?: (() => void) | undefined;
-  readonly onCreateDemo?: (() => void) | undefined;
-  readonly onOpen?: (() => void) | undefined;
+  readonly onSave: () => void;
+  readonly onCancel: () => void;
 }
 
 /**
@@ -709,23 +677,17 @@ export function WorkspaceSetupForm({
   typingOwnModel,
   modelFilters,
   busy,
-  editMode = false,
   errorMessage = null,
   onDraftChange,
   onModelFilterChange,
   onTypeOwnModel,
-  onCreate,
   onSave,
   onCancel,
-  onCreateDemo,
-  onOpen,
 }: WorkspaceSetupFormProps) {
   const localEndpointNamed = draft.localEndpoint.trim() !== "";
   const summary = independencePreviewSummary(preview, draft.independenceOverrideRationale);
   const blocked = sharedLineageBlocksCreation(preview, draft.independenceOverrideRationale);
-  const blocker = editMode
-    ? workspaceModelSettingsBlocker(draft, preview)
-    : workspaceSetupBlocker(draft, preview);
+  const blocker = workspaceModelSettingsBlocker(draft, preview);
   const showSuggestionNotice = (side: ModelSide) => {
     const company = side === "author" ? draft.authorCompany : draft.criticCompany;
     const discoveryState = discovery[company];
@@ -742,43 +704,10 @@ export function WorkspaceSetupForm({
       onSubmit={(event) => {
         event.preventDefault();
         if (blocker !== null || busy) return;
-        if (editMode) onSave?.();
-        else onCreate?.();
+        onSave();
       }}
     >
-      {editMode ? null : (
-        <>
-          <label className="setup-field">
-            <span>{t`Workspace name`}</span>
-            <input
-              type="text"
-              value={draft.name}
-              disabled={busy}
-              aria-label={t`Workspace name`}
-              onChange={(event) => onDraftChange({ ...draft, name: event.target.value })}
-            />
-          </label>
-          <label className="setup-field setup-round-limit">
-            <span>{t`Maximum review rounds`}</span>
-            <input
-              type="number"
-              min={1}
-              max={20}
-              step={1}
-              value={draft.maxRounds}
-              disabled={busy}
-              aria-label={t`Maximum review rounds`}
-              onChange={(event) =>
-                onDraftChange({
-                  ...draft,
-                  maxRounds: event.target.value === "" ? 0 : Number(event.target.value),
-                })
-              }
-            />
-            <span className="setup-note">{t`The author and critic stop after this many rounds and return the last fully reviewed draft to you. More rounds can improve convergence but use more time and provider budget.`}</span>
-          </label>
-        </>
-      )}
+      {null}
       {errorMessage === null ? null : (
         <p className="setup-blocker" role="alert">
           {errorMessage}
@@ -797,7 +726,6 @@ export function WorkspaceSetupForm({
           typingOwnModel={typingOwnModel.author}
           filter={modelFilterText(modelFilters.author, draft.authorCompany)}
           disabled={busy}
-          editMode={editMode}
           onCompanyChange={(authorCompany) => {
             onModelFilterChange("author", { company: authorCompany, text: "" });
             onDraftChange({ ...draft, authorCompany, authorModel: "" });
@@ -817,7 +745,6 @@ export function WorkspaceSetupForm({
           typingOwnModel={typingOwnModel.critic}
           filter={modelFilterText(modelFilters.critic, draft.criticCompany)}
           disabled={busy}
-          editMode={editMode}
           onCompanyChange={(criticCompany) => {
             onModelFilterChange("critic", { company: criticCompany, text: "" });
             onDraftChange({ ...draft, criticCompany, criticModel: "" });
@@ -874,38 +801,17 @@ export function WorkspaceSetupForm({
       ) : null}
       {blocker === null ? null : <p className="setup-note setup-blocker">{blocker}</p>}
       <div className="approval-actions">
-        <button
-          className="button button-primary"
-          type="submit"
-          disabled={
-            busy || blocker !== null || (editMode ? onSave === undefined : onCreate === undefined)
-          }
-        >
-          {editMode ? t`Save models` : t`Create workspace`}
+        <button className="button button-primary" type="submit" disabled={busy || blocker !== null}>
+          {t`Save models`}
         </button>
-        {editMode ? (
+        {
           <button
             className="button button-quiet"
             type="button"
-            disabled={busy || onCancel === undefined}
-            onClick={() => onCancel?.()}
+            disabled={busy}
+            onClick={() => onCancel()}
           >{t`Cancel`}</button>
-        ) : (
-          <>
-            <button
-              className="button button-quiet"
-              type="button"
-              disabled={busy || onCreateDemo === undefined}
-              onClick={() => onCreateDemo?.()}
-            >{t`Try demo workspace`}</button>
-            <button
-              className="button button-quiet"
-              type="button"
-              disabled={busy || onOpen === undefined}
-              onClick={() => onOpen?.()}
-            >{t`Open workspace`}</button>
-          </>
-        )}
+        }
       </div>
     </form>
   );
@@ -1046,38 +952,38 @@ export function App({
     state?.providerFailure?.automaticRetry === true ? "running" : state?.execution.status;
   const activeWorkspaceId = state?.workspaceId ?? null;
   const runTraceCapabilities = activePort.runTrace;
-  /** Reads a run's trace for Run details; undefined on a host that records none. */
+  /** Reads a run's trace for Run details. */
   const loadRunTrace = useMemo(
     () =>
-      runTraceCapabilities === undefined || activeWorkspaceId === null
+      activeWorkspaceId === null
         ? undefined
         : (runId: string) => runTraceCapabilities.getRunTrace(activeWorkspaceId, runId),
     [runTraceCapabilities, activeWorkspaceId],
   );
   const findingsReportCapabilities = activePort.findingsReport;
-  /** Saves a run's findings report as a file; undefined on a host without it (#3423). */
+  /** Saves a run's findings report as a file (#3423). */
   const downloadFindingsReport = useMemo(
     () =>
-      findingsReportCapabilities === undefined || activeWorkspaceId === null
+      activeWorkspaceId === null
         ? undefined
         : (runId: string, format: FindingsReportFormat) =>
             findingsReportCapabilities.download(activeWorkspaceId, runId, format),
     [findingsReportCapabilities, activeWorkspaceId],
   );
-  const takenOutCapability = findingsReportCapabilities?.takenOut;
-  /** Reads what the simple path took out of a run's CV (#3620); undefined on a host without it. */
+  const takenOutCapability = findingsReportCapabilities.takenOut;
+  /** Reads what the simple path took out of a run's CV (#3620). */
   const loadTakenOut = useMemo(
     () =>
-      takenOutCapability === undefined || activeWorkspaceId === null
+      activeWorkspaceId === null
         ? undefined
         : (runId: string) => takenOutCapability(activeWorkspaceId, runId),
     [takenOutCapability, activeWorkspaceId],
   );
   const requirementEvidenceCapabilities = activePort.runRequirementEvidence;
-  /** Reads a run's requirement evidence for Run details; undefined on a host without it. */
+  /** Reads a run's requirement evidence for Run details. */
   const loadRunRequirementEvidence = useMemo(
     () =>
-      requirementEvidenceCapabilities === undefined || activeWorkspaceId === null
+      activeWorkspaceId === null
         ? undefined
         : (runId: string) =>
             requirementEvidenceCapabilities.getRunRequirementEvidence(activeWorkspaceId, runId),
@@ -1183,7 +1089,7 @@ export function App({
     previousWorkspaceIdRef.current = activeWorkspaceId;
   }, [activeWorkspaceId]);
   useEffect(() => {
-    if (activeWorkspaceId === null || activePort.configureModels === undefined) {
+    if (activeWorkspaceId === null) {
       setModelProfileSupport({ status: "idle" });
       return;
     }
@@ -1191,10 +1097,7 @@ export function App({
     const generation = workspaceGeneration;
     const requestedEpoch = modelProfileSupportEpoch;
     const getSupport = activePort.getModelProfileSupport;
-    if (getSupport === undefined) {
-      setModelProfileSupport({ status: "idle" });
-      return;
-    }
+
     let current = true;
     setModelProfileSupport({ status: "loading", workspaceId, generation });
     void getSupport(workspaceId)
@@ -1235,12 +1138,9 @@ export function App({
       setAppliedModelProfiles(null);
     }
   }, [activeWorkspaceId, appliedModelProfiles, workspaceGeneration]);
-  const profileCapabilities = hasCanonicalCandidateProfileCapabilities(activePort)
-    ? activePort
-    : null;
   // Read once the review has findings to correct from, then kept for the visit (#3869).
   const reviewAccomplishments = useReviewAccomplishments(
-    profileCapabilities,
+    activePort,
     state?.workspaceId,
     state !== null && state.artifact.sections.length > 0,
   );
@@ -1255,9 +1155,7 @@ export function App({
       ? appliedModelProfiles
       : null;
   const candidateProfileStartReason = candidateProfileStartDisabledReason(
-    profileCapabilities !== null &&
-      state !== null &&
-      (state.state === "collecting" || state.state === "stopped"),
+    state !== null && (state.state === "collecting" || state.state === "stopped"),
     selectedCandidateProfile,
     knowledgePending,
     profilePendingForActiveWorkspace,
@@ -1429,58 +1327,52 @@ export function App({
 
   const openRunPort = activePort.openRun;
   /** Opens an earlier run of the application read-only, or the latest run again with `null`. */
-  const onOpenRun =
-    openRunPort === undefined
-      ? undefined
-      : (runId: string | null) => {
-          if (state === null) return;
-          const workspaceId = state.workspaceId;
-          const generation = workspaceGeneration;
-          if (!isCurrentWorkspaceContext(workspaceId, generation)) return;
-          setImportError(null);
-          void openRunPort(runId)
-            .then((loaded) => {
-              if (
-                isCurrentWorkspaceContext(workspaceId, generation) &&
-                loaded.workspaceId === workspaceId
-              ) {
-                setState(loaded);
-              }
-            })
-            .catch((reason: unknown) => {
-              if (enterWorkspaceRecovery(workspaceId, generation, reason)) return;
-              if (!isCurrentWorkspaceContext(workspaceId, generation)) return;
-              setImportError(messageOf(reason, t`The run could not be opened.`));
-            });
-        };
+  const onOpenRun = (runId: string | null) => {
+    if (state === null) return;
+    const workspaceId = state.workspaceId;
+    const generation = workspaceGeneration;
+    if (!isCurrentWorkspaceContext(workspaceId, generation)) return;
+    setImportError(null);
+    void openRunPort(runId)
+      .then((loaded) => {
+        if (
+          isCurrentWorkspaceContext(workspaceId, generation) &&
+          loaded.workspaceId === workspaceId
+        ) {
+          setState(loaded);
+        }
+      })
+      .catch((reason: unknown) => {
+        if (enterWorkspaceRecovery(workspaceId, generation, reason)) return;
+        if (!isCurrentWorkspaceContext(workspaceId, generation)) return;
+        setImportError(messageOf(reason, t`The run could not be opened.`));
+      });
+  };
 
   const chooseRunPort = activePort.chooseRun;
   /**
    * Uses a run's draft for the application's approval and export, then opens that run. A failure
    * rejects, so the comparison's confirm can say why.
    */
-  const onChooseRun =
-    chooseRunPort === undefined
-      ? undefined
-      : async (runId: string, reason: string | null): Promise<void> => {
-          if (state === null) return;
-          const workspaceId = state.workspaceId;
-          const generation = workspaceGeneration;
-          if (!isCurrentWorkspaceContext(workspaceId, generation)) return;
-          setImportError(null);
-          try {
-            const loaded = await chooseRunPort(workspaceId, runId, reason);
-            if (
-              isCurrentWorkspaceContext(workspaceId, generation) &&
-              loaded.workspaceId === workspaceId
-            ) {
-              setState(loaded);
-            }
-          } catch (reason: unknown) {
-            if (enterWorkspaceRecovery(workspaceId, generation, reason)) return;
-            throw new Error(messageOf(reason, t`The run could not be chosen.`));
-          }
-        };
+  const onChooseRun = async (runId: string, reason: string | null): Promise<void> => {
+    if (state === null) return;
+    const workspaceId = state.workspaceId;
+    const generation = workspaceGeneration;
+    if (!isCurrentWorkspaceContext(workspaceId, generation)) return;
+    setImportError(null);
+    try {
+      const loaded = await chooseRunPort(workspaceId, runId, reason);
+      if (
+        isCurrentWorkspaceContext(workspaceId, generation) &&
+        loaded.workspaceId === workspaceId
+      ) {
+        setState(loaded);
+      }
+    } catch (reason: unknown) {
+      if (enterWorkspaceRecovery(workspaceId, generation, reason)) return;
+      throw new Error(messageOf(reason, t`The run could not be chosen.`));
+    }
+  };
 
   const onKnowledgePendingChange = (workspaceId: string, generation: number, pending: boolean) => {
     if (!isCurrentWorkspaceContext(workspaceId, generation)) return;
@@ -1636,7 +1528,7 @@ export function App({
       setNavigation(move);
       return;
     }
-    activePort.selectApplication?.(applicationId, openRunId);
+    activePort.selectApplication(applicationId, openRunId);
     setLoadedApplicationId(null);
     setNavigation(move);
     void activePort
@@ -1698,7 +1590,7 @@ export function App({
   const showEverything = useShowEverything();
   const hostSettings = useHostSettings();
   useWorkspaceActivity(
-    activePort.activityFeed?.read,
+    activePort.activityFeed.read,
     activeWorkspaceId,
     (events) => {
       const added = noticesForActivity(events, {
@@ -1740,7 +1632,7 @@ export function App({
       return;
     }
     const list = activePort.listApplications;
-    if (state === null || list === undefined) return;
+    if (state === null) return;
     void list(state.workspaceId)
       .then((applications) => {
         const found = applications.find((application) => application.id === applicationId);
@@ -1772,16 +1664,13 @@ export function App({
 
   const renameApplicationPort = activePort.renameApplication;
   /** Renames an application from its page; rejects with the message to show. */
-  const renameApplication =
-    renameApplicationPort === undefined
-      ? undefined
-      : async (applicationId: string, name: string): Promise<void> => {
-          if (state === null) return;
-          const workspaceId = state.workspaceId;
-          const generation = workspaceGeneration;
-          const renamed = await renameApplicationPort(workspaceId, applicationId, name);
-          if (isCurrentWorkspaceContext(workspaceId, generation)) onApplicationRenamed(renamed);
-        };
+  const renameApplication = async (applicationId: string, name: string): Promise<void> => {
+    if (state === null) return;
+    const workspaceId = state.workspaceId;
+    const generation = workspaceGeneration;
+    const renamed = await renameApplicationPort(workspaceId, applicationId, name);
+    if (isCurrentWorkspaceContext(workspaceId, generation)) onApplicationRenamed(renamed);
+  };
 
   /** Returns to the previous page; an application no longer loaded is loaded again. */
   const goBackPage = () => {
@@ -1805,7 +1694,7 @@ export function App({
     pair: ApplicationModelProfilesView | null,
   ): Promise<void> => {
     const setModels = activePort.setApplicationModels;
-    if (state === null || setModels === undefined) return;
+    if (state === null) return;
     const workspaceId = state.workspaceId;
     const generation = workspaceGeneration;
     const updated = await setModels(workspaceId, applicationId, pair);
@@ -1830,7 +1719,7 @@ export function App({
     language: string | null,
   ): Promise<void> => {
     const setLanguage = activePort.setApplicationLanguage;
-    if (state === null || setLanguage === undefined) return;
+    if (state === null) return;
     const workspaceId = state.workspaceId;
     const generation = workspaceGeneration;
     const updated = await setLanguage(workspaceId, applicationId, language);
@@ -1861,7 +1750,7 @@ export function App({
   };
 
   const openModelSettings = () => {
-    if (state === null || activePort.configureModels === undefined || modelSettingsDisabled) return;
+    if (state === null || modelSettingsDisabled) return;
     try {
       prepareModelEditorDraft(
         workspaceScopedState(state, loadedApplicationPair, selectedModelProfiles?.refs ?? null),
@@ -1874,7 +1763,7 @@ export function App({
   };
 
   const saveModelSettings = async () => {
-    if (state === null || activePort.configureModels === undefined || modelSettingsDisabled) return;
+    if (state === null || modelSettingsDisabled) return;
     const blocker = workspaceModelSettingsBlocker(draft, preview);
     const selection = workspaceModelSettingsInput(draft, preview);
     if (blocker !== null || selection === null) {
@@ -1930,7 +1819,6 @@ export function App({
       loadedApplicationId !== null &&
       pair !== null &&
       pair !== undefined &&
-      activePort.setApplicationModels !== undefined &&
       applicationSummaries[loadedApplicationId]?.isDefault === false
     ) {
       await setLoadedApplicationModels(loadedApplicationId, pair);
@@ -1940,12 +1828,7 @@ export function App({
   };
 
   const applyModelProfiles = async (references: ModelProfileReferences): Promise<boolean> => {
-    if (
-      state === null ||
-      activePort.configureModels === undefined ||
-      activePort.getModelProfileSupport === undefined ||
-      modelSettingsDisabled
-    ) {
+    if (state === null || modelSettingsDisabled) {
       return false;
     }
     const workspaceId = state.workspaceId;
@@ -2021,16 +1904,7 @@ export function App({
       if (company === "local" && localEndpointNamed) continue;
       if (requestedCompanies.current.has(company)) continue;
       requestedCompanies.current.add(company);
-      if (listModels === undefined) {
-        setDiscovery((current) => ({
-          ...current,
-          [company]: {
-            status: "unavailable",
-            reason: t`This host does not offer model discovery.`,
-          },
-        }));
-        continue;
-      }
+
       setDiscovery((current) => ({ ...current, [company]: { status: "loading" } }));
       void listModels(company)
         .then((result) => {
@@ -2074,13 +1948,7 @@ export function App({
       setPreview({ status: "idle" });
       return;
     }
-    if (previewIndependence === undefined) {
-      setPreview({
-        status: "unavailable",
-        reason: t`This host cannot check the current model pairing.`,
-      });
-      return;
-    }
+
     let active = true;
     setPreview({ status: "loading" });
     const timer = window.setTimeout(() => {
@@ -2200,9 +2068,7 @@ export function App({
             >{t`Custom`}</button>
           </div>
         </fieldset>
-        {modelEditorMode === "profiles" &&
-        activePort.configureModels !== undefined &&
-        activePort.getModelProfileSupport !== undefined ? (
+        {modelEditorMode === "profiles" ? (
           <ModelProfilePicker
             key={`${state.workspaceId}:${workspaceGeneration}`}
             workspaceId={state.workspaceId}
@@ -2240,7 +2106,6 @@ export function App({
             typingOwnModel={typingOwnModel}
             modelFilters={modelFilters}
             busy={modelSettingsDisabled}
-            editMode
             errorMessage={modelSettingsError}
             onDraftChange={setDraft}
             onModelFilterChange={(side, filter) =>
@@ -2270,55 +2135,47 @@ export function App({
     <WorkspaceTitle key={state.workspaceId} name={state.workspaceName ?? state.workspaceId} />
   );
 
-  const modelSettingsButtonNamed = (label: string) =>
-    activePort.configureModels === undefined ? undefined : (
-      <button
-        className="button button-toolbar"
-        type="button"
-        disabled={modelSettingsDisabled}
-        {...(modelSettingsDisabled ? { title: modelSettingsDisabledReason } : {})}
-        onClick={openModelSettings}
-      >
-        <ModelsIcon />
-        {label}
-      </button>
-    );
+  const modelSettingsButtonNamed = (label: string) => (
+    <button
+      className="button button-toolbar"
+      type="button"
+      disabled={modelSettingsDisabled}
+      {...(modelSettingsDisabled ? { title: modelSettingsDisabledReason } : {})}
+      onClick={openModelSettings}
+    >
+      <ModelsIcon />
+      {label}
+    </button>
+  );
 
   const modelSettingsButton = modelSettingsButtonNamed(t`Settings`);
 
-  const writingPolicyNode =
-    activePort.readWritingPolicy === undefined ||
-    activePort.saveWritingPolicy === undefined ? undefined : (
-      <WritingPolicyEditAction
-        key={`${state.workspaceId}:${workspaceGeneration}`}
-        workspaceId={state.workspaceId}
-        disabled={busy || pendingReviewAction !== null || state.execution.status === "running"}
-        readPolicy={activePort.readWritingPolicy}
-        history={state.setup.writingPolicyHistory ?? []}
-        savePolicy={async (workspaceId, content) => {
-          const generation = workspaceGeneration;
-          try {
-            const loaded = await activePort.saveWritingPolicy?.(workspaceId, content);
-            if (
-              loaded !== undefined &&
-              isCurrentWorkspaceContext(workspaceId, generation) &&
-              loaded.workspaceId === workspaceId
-            ) {
-              setState(loaded);
-            }
-          } catch (reason: unknown) {
-            // A lost workspace sends the person to recovery; anything else is the
-            // application's own message about the policy, shown inside the editor.
-            if (enterWorkspaceRecovery(workspaceId, generation, reason)) return;
-            throw reason;
+  const writingPolicyNode = (
+    <WritingPolicyEditAction
+      key={`${state.workspaceId}:${workspaceGeneration}`}
+      workspaceId={state.workspaceId}
+      disabled={busy || pendingReviewAction !== null || state.execution.status === "running"}
+      readPolicy={activePort.readWritingPolicy}
+      history={state.setup.writingPolicyHistory ?? []}
+      savePolicy={async (workspaceId, content) => {
+        const generation = workspaceGeneration;
+        try {
+          const loaded = await activePort.saveWritingPolicy(workspaceId, content);
+          if (
+            isCurrentWorkspaceContext(workspaceId, generation) &&
+            loaded.workspaceId === workspaceId
+          ) {
+            setState(loaded);
           }
-        }}
-      />
-    );
-
-  // The menu holds the host's actions; a host without Home has no menu, so its header keeps them.
-  const workspaceNavigationNode =
-    activePort.listApplications === undefined ? hostActions : undefined;
+        } catch (reason: unknown) {
+          // A lost workspace sends the person to recovery; anything else is the
+          // application's own message about the policy, shown inside the editor.
+          if (enterWorkspaceRecovery(workspaceId, generation, reason)) return;
+          throw reason;
+        }
+      }}
+    />
+  );
 
   const knowledgePanel = (
     <KnowledgeWorkspace
@@ -2327,7 +2184,6 @@ export function App({
       capabilities={activePort}
       revision={knowledgeRevision}
       storeFormRequest={storeFormRequest}
-      embedded
       disabled={
         busy ||
         profilePendingForActiveWorkspace ||
@@ -2343,53 +2199,40 @@ export function App({
     />
   );
 
-  const profilePanel =
-    profileCapabilities === null ? null : (
-      <fieldset
-        disabled={
-          knowledgePending ||
-          busy ||
-          pendingReviewAction !== null ||
-          state.execution.status === "running"
-        }
-        className="profile-knowledge-lock"
-      >
-        <LedgerNearContext.Provider value={ledgerNear}>
-          <ProfileWorkspace
-            key={`${state.workspaceId}:${profileResetEpoch}`}
-            workspaceId={state.workspaceId}
-            capabilities={profileCapabilities}
-            selectedProfile={selectedCandidateProfile}
-            onSelectionChange={onCandidateProfileSelectionChange}
-            onPendingChange={profilePendingChange}
-            onGenerationChange={profileGenerationChange}
-            evidence={activePort}
-            providerCompany={state.providerTransmissionPreflight.author.company}
-            fixtureMode={state.setup.fixtureMode}
-          />
-        </LedgerNearContext.Provider>
-      </fieldset>
-    );
-
-  const homeAvailable = activePort.listApplications !== undefined;
+  const profilePanel = (
+    <fieldset
+      disabled={
+        knowledgePending ||
+        busy ||
+        pendingReviewAction !== null ||
+        state.execution.status === "running"
+      }
+      className="profile-knowledge-lock"
+    >
+      <LedgerNearContext.Provider value={ledgerNear}>
+        <ProfileWorkspace
+          key={`${state.workspaceId}:${profileResetEpoch}`}
+          workspaceId={state.workspaceId}
+          capabilities={activePort}
+          selectedProfile={selectedCandidateProfile}
+          onSelectionChange={onCandidateProfileSelectionChange}
+          onPendingChange={profilePendingChange}
+          onGenerationChange={profileGenerationChange}
+          evidence={activePort}
+          providerCompany={state.providerTransmissionPreflight.author.company}
+          fixtureMode={state.setup.fixtureMode}
+        />
+      </LedgerNearContext.Provider>
+    </fieldset>
+  );
 
   const jobRequirementsBinding: JobRequirementsExtractionBinding = {
     workspaceId: state.workspaceId,
-    ...(activePort.createOpportunity === undefined
-      ? {}
-      : { createOpportunity: activePort.createOpportunity }),
-    ...(activePort.getOpportunity === undefined
-      ? {}
-      : { getOpportunity: activePort.getOpportunity }),
-    ...(activePort.getLatestOpportunity === undefined
-      ? {}
-      : { getLatestOpportunity: activePort.getLatestOpportunity }),
-    ...(activePort.editOpportunity === undefined
-      ? {}
-      : { editOpportunity: activePort.editOpportunity }),
-    ...(activePort.reviewOpportunity === undefined
-      ? {}
-      : { reviewOpportunity: activePort.reviewOpportunity }),
+    createOpportunity: activePort.createOpportunity,
+    getOpportunity: activePort.getOpportunity,
+    getLatestOpportunity: activePort.getLatestOpportunity,
+    editOpportunity: activePort.editOpportunity,
+    reviewOpportunity: activePort.reviewOpportunity,
     // An application created from an approved job page fetches it when requirements are extracted.
     ...(loadedApplicationId !== null &&
     applicationSummaries[loadedApplicationId]?.jobSourceKind === "approved-url"
@@ -2428,7 +2271,7 @@ export function App({
     application: Extract<WorkspaceView, { kind: "application" }>,
   ): ReactNode => {
     const summary = applicationSummaries[application.applicationId];
-    if (renameApplication === undefined || summary === undefined) return undefined;
+    if (summary === undefined) return undefined;
     if (!needsApplicationName(summary)) return undefined;
     return (
       <ApplicationNameNudge
@@ -2446,11 +2289,9 @@ export function App({
     <ReviewWorkspace
       state={state}
       onAction={onAction}
-      {...(onOpenRun === undefined ? {} : { onOpenRun })}
-      {...(onChooseRun === undefined ? {} : { onChooseRun })}
-      {...(activePort.loadRunForComparison === undefined
-        ? {}
-        : { onLoadRunForComparison: activePort.loadRunForComparison })}
+      onOpenRun={onOpenRun}
+      onChooseRun={onChooseRun}
+      onLoadRunForComparison={activePort.loadRunForComparison}
       onBulkFindingDecision={onBulkFindingDecision}
       onMarkKnownGaps={(findingIds) =>
         onBulkFindingDecision(findingIds, "overridden", KNOWN_GAP_RATIONALE())
@@ -2467,11 +2308,7 @@ export function App({
             <ApplicationTitle
               key={application.applicationId}
               name={application.name}
-              onRename={
-                renameApplication === undefined
-                  ? undefined
-                  : (name) => renameApplication(application.applicationId, name)
-              }
+              onRename={(name) => renameApplication(application.applicationId, name)}
               editRequest={applicationNameEditRequest}
             />
           </div>
@@ -2480,13 +2317,10 @@ export function App({
       {...(application === null
         ? {}
         : {
-            applicationNaming:
-              renameApplication === undefined
-                ? undefined
-                : {
-                    name: application.name,
-                    onRename: (name) => renameApplication(application.applicationId, name),
-                  },
+            applicationNaming: {
+              name: application.name,
+              onRename: (name) => renameApplication(application.applicationId, name),
+            },
             headerNotice: applicationNameNudge(application),
             afterReview: (
               <HostApplicationPanel
@@ -2496,8 +2330,7 @@ export function App({
             ),
             startApplicationId: application.applicationId,
             applicationName: application.name,
-            ...(activePort.setApplicationModels === undefined ||
-            applicationSummaries[application.applicationId]?.isDefault !== false
+            ...(applicationSummaries[application.applicationId]?.isDefault !== false
               ? {}
               : {
                   modelPairChoice: (disabled: boolean) => (
@@ -2521,8 +2354,7 @@ export function App({
                     />
                   ),
                 }),
-            ...(activePort.setApplicationLanguage === undefined ||
-            applicationSummaries[application.applicationId]?.isDefault !== false
+            ...(applicationSummaries[application.applicationId]?.isDefault !== false
               ? {}
               : {
                   documentLanguageChoice: (disabled: boolean) => (
@@ -2543,28 +2375,17 @@ export function App({
               </div>
             ),
           })}
-      {...(modelSettingsButton === undefined ? {} : { modelSettingsAction: modelSettingsButton })}
+      modelSettingsAction={modelSettingsButton}
       startCandidateProfile={selectedCandidateProfile}
       {...(runModelProfiles === null ? {} : { startModelProfiles: runModelProfiles.refs })}
-      {...(modelSettingsButton === undefined || activePort.getModelProfileSupport === undefined
-        ? {}
-        : { applyModelPreset: applyModelPresetById })}
-      workspaceNavigationAction={workspaceNavigationNode}
+      applyModelPreset={applyModelPresetById}
       jobRequirements={jobRequirementsBinding}
-      {...(activePort.getApplicationJob === undefined
-        ? {}
-        : { onReadJob: activePort.getApplicationJob })}
-      {...(activePort.saveApplicationJobCopy === undefined
-        ? {}
-        : { onSaveJobCopy: activePort.saveApplicationJobCopy })}
-      {...(activePort.replaceApplicationJob === undefined
-        ? {}
-        : {
-            onReplaceJob: async (job: NewApplicationJob) => {
-              await activePort.replaceApplicationJob?.(job);
-              reloadOpenReview();
-            },
-          })}
+      onReadJob={activePort.getApplicationJob}
+      onSaveJobCopy={activePort.saveApplicationJobCopy}
+      onReplaceJob={async (job: NewApplicationJob) => {
+        await activePort.replaceApplicationJob(job);
+        reloadOpenReview();
+      }}
       {...(loadRunTrace === undefined ? {} : { onLoadRunTrace: loadRunTrace })}
       {...(downloadFindingsReport === undefined
         ? {}
@@ -2573,19 +2394,18 @@ export function App({
       {...(loadRunRequirementEvidence === undefined
         ? {}
         : { onLoadRunRequirementEvidence: loadRunRequirementEvidence })}
-      {...(homeAvailable ? { onOpenHome: goHome, onOpenSettings: openSettingsScreen } : {})}
-      {...(profileCapabilities === null
+      onOpenHome={goHome}
+      onOpenSettings={openSettingsScreen}
+      {...((false as const)
         ? {}
         : {
             onOpenProfile: openProfileScreen,
-            ...(profileCapabilities.ledger === undefined
-              ? {}
-              : { onOpenAccomplishments: openAccomplishmentsNear }),
+            onOpenAccomplishments: openAccomplishmentsNear,
             accomplishments: reviewAccomplishments,
           })}
       // The server holds the provider keys (#2866).
       providerSignInReadiness={serverHeldProviderSignIn()}
-      {...(homeAvailable && (state.state === "collecting" || state.state === "stopped")
+      {...(state.state === "collecting" || state.state === "stopped"
         ? {
             setupSummary: (
               <ApplicationSetupSummary
@@ -2616,7 +2436,7 @@ export function App({
   })();
   const flowStepHandlers: Partial<Record<CareerFlowStep, () => void>> = {
     evidence: openEvidenceScreen,
-    ...(profileCapabilities === null ? {} : { profile: openProfileScreen }),
+    profile: openProfileScreen,
     applications: openApplicationsScreen,
   };
   const reviewRunning = state.execution.status === "running";
@@ -2628,8 +2448,6 @@ export function App({
     loadedApplicationPair,
     selectedModelProfiles?.refs ?? null,
   );
-
-  if (!homeAvailable) return modelEditorScreen ?? reviewWorkspace(null);
 
   // Every page opened since the workspace opened stays mounted, hidden while another is shown, so
   // returning to it finds it as it was left. The shown page comes first in the document.
@@ -2692,14 +2510,9 @@ export function App({
                       >
                         {modelSettingsButtonNamed(t`Change models`)}
                       </SettingsRow>
-                      {writingPolicyNode === undefined ? null : (
-                        <SettingsRow
-                          title={t`Writing policy`}
-                          detail={t`The rules your CVs follow.`}
-                        >
-                          {writingPolicyNode}
-                        </SettingsRow>
-                      )}
+                      <SettingsRow title={t`Writing policy`} detail={t`The rules your CVs follow.`}>
+                        {writingPolicyNode}
+                      </SettingsRow>
                     </>
                   ),
                 },
@@ -2862,7 +2675,7 @@ export function App({
             onOpen={{
               home: goHome,
               evidence: openEvidenceScreen,
-              ...(profileCapabilities === null ? {} : { profile: openProfileScreen }),
+              profile: openProfileScreen,
               applications: openApplicationsScreen,
               settings: openSettingsScreen,
             }}

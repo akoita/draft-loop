@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { CareerEvidenceStatus } from "./career-evidence.js";
 import {
-  CareerEvidenceCard,
   CareerEvidenceCardView,
   type CareerEvidenceCardViewProps,
   focusKnowledgeStore,
@@ -75,9 +74,6 @@ describe("Career evidence setup card", () => {
     const html = render({ kind: "none" }, { knowledgeBase: section });
     expect(html).toMatch(/<details class="advanced-options"><summary>Advanced options<\/summary>/);
     expect(html).toMatch(/<section[^>]*>Knowledge base<\/section><\/div><\/details><\/article>$/);
-    expect(render({ kind: "unsupported" }, { knowledgeBase: section })).not.toContain(
-      "Advanced options",
-    );
     expect(render(selected)).not.toContain("Advanced options");
   });
 
@@ -96,7 +92,7 @@ describe("Career evidence setup card", () => {
 
   it("adds the page's and the host's advanced choices, and their note, to the same fold", () => {
     const html = render(
-      { kind: "unsupported" },
+      { kind: "none" },
       { advancedExtra: <section>Private sections</section>, advancedExtraNote: "2 rules" },
     );
     expect(html).toContain('<span class="advanced-options-note"> · 2 rules</span>');
@@ -216,29 +212,11 @@ describe("Career evidence setup card", () => {
     expect(html).not.toContain("Add documents");
   });
 
-  it("says what a workspace without a knowledge base has, and takes no source, in a host without knowledge selection", () => {
-    const html = render(
-      { kind: "unsupported" },
-      { setup: { ...setup, evidenceSourceCount: 1, retrievalStatus: "matched" } },
-    );
-    expect(html).toContain("1 source ready");
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Add documents</);
-    expect(html).not.toContain("No knowledge base selected");
-  });
-
   it("disables the add actions while loading or busy", () => {
     expect(render({ kind: "loading" })).toContain("Checking your documents…");
     const busy = render(selected, { disabled: true });
     expect(busy.match(/disabled=""/gu)?.length).toBe(1);
     expect(render(selected)).not.toContain('disabled=""');
-  });
-
-  it("renders the legacy card without a knowledge binding", () => {
-    const html = renderToStaticMarkup(
-      <CareerEvidenceCard setup={{ ...setup, evidenceSourceCount: 1 }} />,
-    );
-    expect(html).toContain("<h2>Add documents</h2>");
-    expect(html).toContain("1 source ready");
   });
 
   it("explains the legacy retrieval status", () => {

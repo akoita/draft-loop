@@ -94,12 +94,6 @@ describe("Home dashboard", () => {
     expect(html).toContain("Add or manage documents");
   });
 
-  it("disables the Career profile step's action when the host has no profile workflow", () => {
-    const html = render({ profile: { kind: "unsupported" } });
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Open profile<\/button>/u);
-    expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*>Add or manage documents<\/button>/u);
-  });
-
   it("shows the empty evidence state with an add action", () => {
     const html = render({ evidence: { kind: "none" } });
     expect(html).toContain("No career evidence yet");

@@ -20,9 +20,10 @@ flowchart LR
 1. **Contract.** Put the types the screen shows in
    `packages/ui/src/<feature>-contract.ts`.
 2. **Capabilities.** Name what the screen can do as an interface of typed
-   functions in `<feature>-capabilities.ts`, and add it as an optional member
-   of `HostSetupPort` in `native.ts`. A host without it shows no controls;
-   `application-folder-capabilities.ts` is the model.
+   functions in `<feature>-capabilities.ts`, and add it as a required member
+   of `HostSetupPort` in `native.ts`. The web app is the only host, so a screen
+   never checks whether a capability exists; `application-folder-capabilities.ts`
+   is the model.
 3. **Screen.** Write the component and a separate `<feature>-model.ts` for
    logic you can test without rendering. Give it one primary action for the
    current step, and check there what a person types. The API route checks
@@ -146,7 +147,8 @@ and [Languages](../reference/languages.md).
 
 - Model logic: `packages/ui/src/<feature>-model.test.ts`.
 - Rendering: `<feature>.test.tsx` with `renderToStaticMarkup` from
-  `react-dom/server`, including a host without the capability.
+  `react-dom/server`. Pass only the capabilities the test uses with
+  `onlyCapabilities` from `host-capabilities.test-support.ts`.
 - Web host: `apps/web/src/<feature>-host.test.ts` checks each request's
   method, path and body.
 

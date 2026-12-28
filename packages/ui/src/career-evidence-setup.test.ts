@@ -6,6 +6,7 @@ import type {
 } from "./bridge.js";
 import type { CareerEvidenceCapabilities } from "./career-evidence.js";
 import { addFirstCareerEvidence } from "./career-evidence-setup.js";
+import { onlyCapabilities } from "./host-capabilities.test-support.js";
 
 const target = { storeId: "store-1", knowledgeBaseId: "base-1" };
 const ensured = { ...target, displayName: "Career evidence", created: true };
@@ -29,7 +30,7 @@ function capabilities(
   overrides: Partial<CareerEvidenceCapabilities> = {},
   calls: string[] = [],
 ): CareerEvidenceCapabilities {
-  return {
+  return onlyCapabilities<CareerEvidenceCapabilities>({
     getCurrentCandidateKnowledge: async () =>
       ({ store: null, selectedKnowledgeBaseIds: [] }) satisfies KnowledgeCurrentResult,
     getCandidateKnowledgeReadiness: async () => readiness,
@@ -46,7 +47,7 @@ function capabilities(
       return fileResult;
     },
     ...overrides,
-  };
+  });
 }
 
 const context = {

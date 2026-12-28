@@ -101,25 +101,6 @@ const profileIdPattern = /^[A-Za-z0-9][A-Za-z0-9._-]*$/u;
 const generationProgressPollMs = 1000;
 const maximumProfileIdLength = maximumCanonicalCandidateProfileIdLength;
 
-export type CanonicalCandidateProfileCapabilities = Required<
-  Omit<
-    HostProfileCapabilities,
-    | "listReviewedCanonicalCandidateProfiles"
-    | "listCanonicalCandidateProfileSummaries"
-    | "getCanonicalCandidateProfileProgress"
-    | "cancelCanonicalCandidateProfileGeneration"
-    | "getTransmissionGrant"
-  >
-> &
-  Pick<
-    HostProfileCapabilities,
-    | "listReviewedCanonicalCandidateProfiles"
-    | "listCanonicalCandidateProfileSummaries"
-    | "getCanonicalCandidateProfileProgress"
-    | "cancelCanonicalCandidateProfileGeneration"
-    | "getTransmissionGrant"
-  >;
-
 export interface ProfileWorkspaceProps {
   readonly workspaceId: string;
   readonly capabilities: HostProfileCapabilities;
@@ -137,19 +118,6 @@ export interface ProfileWorkspaceProps {
   readonly providerCompany?: string;
   /** A demo workspace builds the profile from local fixtures; the approval says nothing is sent. */
   readonly fixtureMode?: boolean;
-}
-
-/** The packaged host exposes the profile panel only when the whole API is present. */
-export function hasCanonicalCandidateProfileCapabilities(
-  capabilities: HostProfileCapabilities,
-): capabilities is CanonicalCandidateProfileCapabilities {
-  return (
-    capabilities.deriveCanonicalCandidateProfile !== undefined &&
-    capabilities.getCanonicalCandidateProfile !== undefined &&
-    capabilities.listCanonicalCandidateProfileVersions !== undefined &&
-    capabilities.editCanonicalCandidateProfile !== undefined &&
-    capabilities.reviewCanonicalCandidateProfile !== undefined
-  );
 }
 
 /** Profile identifiers are opaque, bounded tokens, never local paths or URLs. */
@@ -772,9 +740,7 @@ export function ProfileWorkspace({
     readonly ReviewedCanonicalCandidateProfileSummary[]
   >([]);
   const [catalogWorkspaceId, setCatalogWorkspaceId] = useState<string | null>(null);
-  const [catalogLoading, setCatalogLoading] = useState(
-    capabilities.listReviewedCanonicalCandidateProfiles !== undefined,
-  );
+  const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [catalogChoice, setCatalogChoice] = useState("");
   const [catalogEpoch, setCatalogEpoch] = useState(0);
@@ -803,7 +769,6 @@ export function ProfileWorkspace({
   onSelectionChangeRef.current = onSelectionChange;
   catalogEpochRef.current = catalogEpoch;
 
-  const available = hasCanonicalCandidateProfileCapabilities(capabilities);
   const normalizedProfileId = profileId.trim();
   const latestVersion = latestVersionOf(history, record);
   const editable = canEditCanonicalCandidateProfile(record, latestVersion);
@@ -838,8 +803,7 @@ export function ProfileWorkspace({
     selectedProfile.version === record.version;
   // A first profile needs no name: it gets the default once no saved profile can be loaded.
   const defaultNameAllowed =
-    capabilities.listCanonicalCandidateProfileSummaries === undefined ||
-    (savedSummariesWorkspaceId === workspaceId && savedSummaries.length === 0);
+    savedSummariesWorkspaceId === workspaceId && savedSummaries.length === 0;
   const generationProfileId =
     normalizedProfileId === "" && defaultNameAllowed
       ? defaultCareerProfileName
@@ -899,7 +863,7 @@ export function ProfileWorkspace({
 
   useEffect(() => {
     const listCatalog = capabilities.listReviewedCanonicalCandidateProfiles;
-    if (!available || listCatalog === undefined || workspaceId.trim() === "") {
+    if (workspaceId.trim() === "") {
       setCatalogProfiles([]);
       setCatalogWorkspaceId(null);
       setCatalogLoading(false);
@@ -945,11 +909,11 @@ export function ProfileWorkspace({
     return () => {
       active = false;
     };
-  }, [available, workspaceId, capabilities.listReviewedCanonicalCandidateProfiles, catalogEpoch]);
+  }, [workspaceId, capabilities.listReviewedCanonicalCandidateProfiles, catalogEpoch]);
 
   const listSummaries = capabilities.listCanonicalCandidateProfileSummaries;
   useEffect(() => {
-    if (!available || listSummaries === undefined || workspaceId.trim() === "") return;
+    if (workspaceId.trim() === "") return;
     const request = ++summariesRequestRef.current;
     const epoch = catalogEpoch;
     let active = true;
@@ -966,7 +930,7 @@ export function ProfileWorkspace({
     return () => {
       active = false;
     };
-  }, [available, workspaceId, listSummaries, catalogEpoch]);
+  }, [workspaceId, listSummaries, catalogEpoch]);
 
   useEffect(() => {
     if (savedSummariesWorkspaceId !== workspaceId || autoloadedWorkspaceRef.current === workspaceId)
@@ -1002,8 +966,6 @@ export function ProfileWorkspace({
     capabilities.getTransmissionGrant,
     rebuildForPerson,
   );
-
-  if (!available) return null;
 
   // A hidden page runs no effects, so busy changes are reported as they happen: a generation that
   // ends while the person is on another page frees the workspace at once.
@@ -1064,9 +1026,7 @@ export function ProfileWorkspace({
   };
 
   const refreshCatalog = (): void => {
-    if (capabilities.listReviewedCanonicalCandidateProfiles !== undefined) {
-      setCatalogEpoch((epoch) => epoch + 1);
-    }
+    setCatalogEpoch((epoch) => epoch + 1);
   };
 
   const selectReviewedProfile = async (choice: string): Promise<void> => {
@@ -1247,23 +1207,20 @@ export function ProfileWorkspace({
     const getProgress = capabilities.getCanonicalCandidateProfileProgress;
     let polling = true;
     let shownProgress: ProfileGenerationProgressState | undefined;
-    const timer =
-      getProgress === undefined
-        ? undefined
-        : setInterval(() => {
-            void getProgress(generatingProfileId)
-              .then((progress) => {
-                if (!polling || !progress.active) return;
-                const next = nextProfileGenerationProgress(shownProgress, progress);
-                if (next === shownProgress) return;
-                shownProgress = next;
-                setGenerationProgress(next);
-                report(next === undefined ? { startedAt } : { startedAt, progress: next });
-              })
-              .catch(() => {
-                // Progress is advisory; a missed poll never fails the generation itself.
-              });
-          }, generationProgressPollMs);
+    const timer = setInterval(() => {
+      void getProgress(generatingProfileId)
+        .then((progress) => {
+          if (!polling || !progress.active) return;
+          const next = nextProfileGenerationProgress(shownProgress, progress);
+          if (next === shownProgress) return;
+          shownProgress = next;
+          setGenerationProgress(next);
+          report(next === undefined ? { startedAt } : { startedAt, progress: next });
+        })
+        .catch(() => {
+          // Progress is advisory; a missed poll never fails the generation itself.
+        });
+    }, generationProgressPollMs);
     void withBusy(async () => {
       try {
         const derived = await capabilities.deriveCanonicalCandidateProfile({
@@ -1285,7 +1242,7 @@ export function ProfileWorkspace({
         return refreshed;
       } finally {
         polling = false;
-        if (timer !== undefined) clearInterval(timer);
+        clearInterval(timer);
         setGenerationStartedAt(null);
         setGenerationProgress(undefined);
         setCancelRequested(false);
@@ -1298,7 +1255,7 @@ export function ProfileWorkspace({
 
   const cancelGeneration = (): void => {
     const cancel = capabilities.cancelCanonicalCandidateProfileGeneration;
-    if (cancel === undefined || cancelRequested) return;
+    if (cancelRequested) return;
     setCancelRequested(true);
     void cancel(generatingProfileIdRef.current).catch(() => {
       // The generation keeps running; let the candidate try again.
@@ -1477,8 +1434,7 @@ export function ProfileWorkspace({
           />
         )}
       </div>
-      {generationStartedAt === null ||
-      capabilities.cancelCanonicalCandidateProfileGeneration === undefined ? null : (
+      {generationStartedAt === null ? null : (
         <ProfileGenerationCancel cancelling={cancelRequested} onCancel={cancelGeneration} />
       )}
       {errorMessage === null ? null : (
@@ -1605,7 +1561,7 @@ export function ProfileWorkspace({
               onChoose={loadSavedProfile}
             />
           )}
-          {capabilities.listReviewedCanonicalCandidateProfiles === undefined ? null : (
+          {
             <div className="profile-catalog-picker">
               <label htmlFor="reviewed-profile-catalog">{t`Existing reviewed profiles`}</label>
               <div className="profile-catalog-controls">
@@ -1666,7 +1622,7 @@ export function ProfileWorkspace({
                 <p className="profile-empty">{t`No reviewed profiles are available in this workspace.`}</p>
               ) : null}
             </div>
-          )}
+          }
           <ProfileVersionHistory
             history={history}
             version={record?.version ?? null}

@@ -14,7 +14,6 @@ import {
   lexicalIndexInspection,
   lexicalIndexRecordFromRow,
   lexicalRetrievalResult,
-  lexicalScopeEquals,
   prepareLexicalIndexRebuild,
   prepareRetrievalTrace,
   requireSingleCandidateKnowledgeLexicalScope,
@@ -32,7 +31,6 @@ import {
   phraseInstanceCount,
   rankLexicalChunks,
 } from "@draft-loop/storage/lexical-ranking";
-import { now } from "@draft-loop/storage/versioned-records";
 import type { SqlExecutor, SqlRow, SqlSession } from "./sql-client.js";
 
 /** Serializes writes to one knowledge base's index; the key is per store and knowledge base. */

@@ -45,7 +45,6 @@ interface ModelProfilePickerProps {
   readonly support: ModelProfileSupportState;
   readonly disabled: boolean;
   readonly onApply: (references: ModelProfileReferences) => Promise<boolean>;
-  readonly onUseWorkspaceModels?: () => void;
   readonly onCancel?: () => void;
   readonly onRetrySupport: () => void;
   readonly isContextCurrent: (workspaceId: string, generation: number) => boolean;
@@ -119,7 +118,6 @@ export function ModelProfilePicker({
   support,
   disabled,
   onApply,
-  onUseWorkspaceModels,
   onCancel,
   onRetrySupport,
   isContextCurrent,
@@ -223,14 +221,7 @@ export function ModelProfilePicker({
           <h2>{t`Model profiles for new runs`}</h2>
           <p>{t`Choose which models write and review your next runs. Changing this does not affect runs already in progress. Sending candidate material still asks for your approval each time.`}</p>
         </div>
-        {onUseWorkspaceModels === undefined ? null : (
-          <button
-            className="button button-quiet"
-            type="button"
-            disabled={disabled || saving || applied === null}
-            onClick={onUseWorkspaceModels}
-          >{t`Use workspace models`}</button>
-        )}
+        {null}
       </div>
       {signInFixed ? null : (
         <details className="model-profile-picker-notice">

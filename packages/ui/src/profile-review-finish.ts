@@ -134,14 +134,11 @@ export interface ProfileFinishSteps {
     profileId: string,
     version: number,
   ) => Promise<CanonicalCandidateProfileRecordResult>;
-  /** Starts the accomplishment list; absent on a host without one. */
-  readonly listAccomplishments?: ((profileId: string) => Promise<unknown>) | undefined;
 }
 
 /**
- * Runs the one-click finish: save the draft when it changed, mark the saved version reviewed,
- * then start the accomplishment list. A list that does not start leaves the review done; the
- * list section offers the build again. Resolves to the reviewed version.
+ * Runs the one-click finish: save the draft when it changed, then mark the saved version reviewed.
+ * Resolves to the reviewed version.
  */
 export async function finishProfileReview(
   {
@@ -168,8 +165,6 @@ export async function finishProfileReview(
     version = saved.version;
   }
   const reviewed = await steps.review(record.profileId, version);
-  if (steps.listAccomplishments !== undefined) {
-    await steps.listAccomplishments(record.profileId).catch(() => undefined);
-  }
+
   return reviewed;
 }

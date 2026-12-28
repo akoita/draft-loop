@@ -11,6 +11,7 @@ import {
 import { CareerPageTabs } from "./career-page-tabs.js";
 import { CareerEvidencePage, CareerProfilePage } from "./career-pages.js";
 import { HomeView } from "./home.js";
+import { onlyCapabilities } from "./host-capabilities.test-support.js";
 import { HostPanelsContext } from "./host-panels.js";
 import { activateScreenLocale } from "./i18n.js";
 import { KnowledgeWorkspace } from "./knowledge.js";
@@ -24,7 +25,7 @@ const noop = () => undefined;
 const knowledge = (
   <KnowledgeWorkspace
     workspaceId="workspace-1"
-    capabilities={{}}
+    capabilities={onlyCapabilities({})}
     disabled={false}
     onPendingChange={noop}
     onSelectionSaved={async () => true}
@@ -33,13 +34,13 @@ const knowledge = (
 const workflow = (
   <ProfileWorkspace
     workspaceId="workspace-1"
-    capabilities={{
+    capabilities={onlyCapabilities({
       deriveCanonicalCandidateProfile: vi.fn(),
       getCanonicalCandidateProfile: vi.fn(),
       listCanonicalCandidateProfileVersions: vi.fn(),
       editCanonicalCandidateProfile: vi.fn(),
       reviewCanonicalCandidateProfile: vi.fn(),
-    }}
+    })}
     selectedProfile={null}
     onSelectionChange={noop}
   />
@@ -69,7 +70,7 @@ describe("Career evidence page", () => {
   it("holds the knowledge panel and no profile workflow", () => {
     const html = evidencePage();
     expect(html).toContain('id="candidate-knowledge-heading"');
-    expect(html).toContain("Knowledge-store selection is unavailable");
+    expect(html).toContain("Where your evidence is kept.");
     expect(html).not.toContain("canonical-profile-title");
     expect(html).not.toContain("Configured model pair");
   });
@@ -97,7 +98,21 @@ describe("Career evidence page", () => {
     const page = renderToStaticMarkup(
       <CareerEvidencePage
         {...frame}
-        card={<CareerEvidenceCard setup={state.setup} />}
+        card={
+          <CareerEvidenceCard
+            setup={state.setup}
+            knowledge={{
+              workspaceId: "workspace-1",
+              capabilities: onlyCapabilities({}),
+              revision: 0,
+              disabled: false,
+              onRequestStoreForm: noop,
+              onPendingChange: noop,
+              onChanged: async () => true,
+            }}
+            knowledgeBase={null}
+          />
+        }
         knowledge={knowledge}
       />,
     );

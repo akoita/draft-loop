@@ -11,7 +11,17 @@ import {
 import { HelpDialog } from "./help-panel.js";
 import { ScreensI18nProvider } from "./i18n.js";
 
-const words = { fallbackText: "Sections match:", noMatchText: "Nothing matches." };
+const words = {
+  fallbackText: "Sections match:",
+  noMatchText: "Nothing matches.",
+  sectionsText: "These may help:",
+  limitText: {
+    member_rate: "Wait a minute.",
+    member_limit: "Back tomorrow.",
+    cost_cap: "Resting today.",
+    question_too_long: "Shorter, please.",
+  },
+};
 
 const support: HelpSupport = {
   start: async () => ({ conversationId: "sup_0123456789", assistantAvailable: true }),
@@ -64,30 +74,20 @@ describe("the Help panel's Ask conversation (#2883)", () => {
   });
 
   it("says which limit stopped the assistant, and offers no person for it", () => {
-    const limitWords = {
-      ...words,
-      sectionsText: "These may help:",
-      limitText: {
-        member_rate: "Wait a minute.",
-        member_limit: "Back tomorrow.",
-        cost_cap: "Resting today.",
-        question_too_long: "Shorter, please.",
-      },
-    };
     const sections = [{ id: "credits", title: "Plans and credits" }];
     const rate = assistantTurn(
       { mode: "guide_search", outcome: null, reason: "member_rate", text: null, sections },
-      limitWords,
+      words,
     );
     expect(rate).toMatchObject({ text: "Wait a minute. These may help:", fallback: true });
     const capped = assistantTurn(
       { mode: "guide_search", outcome: null, reason: "cost_cap", text: null, sections: [] },
-      limitWords,
+      words,
     );
     expect(capped).toMatchObject({ text: "Resting today.", needsPerson: false });
     const failed = assistantTurn(
       { mode: "guide_search", outcome: null, reason: "model_failed", text: null, sections },
-      limitWords,
+      words,
     );
     expect(failed).toMatchObject({ text: "Sections match:" });
   });

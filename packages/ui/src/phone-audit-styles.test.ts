@@ -46,9 +46,7 @@ describe("tap targets at phone width", () => {
   });
 
   it("grows text-like actions without moving the layout", () => {
-    expect(phoneBlock()).toMatch(
-      /\.link-action,\s*\.career-flow-link \{\s*padding-block: 12px;\s*margin-block: -12px;/u,
-    );
+    expect(phoneBlock()).toMatch(/\.link-action \{\s*padding-block: 12px;\s*margin-block: -12px;/u);
     expect(phoneBlock()).toMatch(/summary \{\s*padding-block: 12px;/u);
   });
 

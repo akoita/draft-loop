@@ -1,5 +1,5 @@
 /**
- * What Home can do with folders. A host without them gets no folder controls.
+ * What Home can do with folders.
  */
 import type { ApplicationSummaryView } from "./application-contract.js";
 import type {

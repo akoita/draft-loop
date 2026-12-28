@@ -15,7 +15,6 @@ import type {
 import type { ApiInput, ApiSchemas } from "@draft-loop/client-core/api-client";
 import type {
   OpportunityBriefSelection,
-  PendingWritingPolicyOverride,
   RunWritingPolicyProjection,
   WritingPolicyIdentity,
   WritingPolicyLineage,
@@ -63,7 +62,6 @@ export type { TransmissionGrantResult } from "./transmission-grant-contract.js";
 // depend on renderer contracts do not need to import the model module.
 export type {
   OpportunityBriefSelection,
-  PendingWritingPolicyOverride,
   RunWritingPolicyProjection,
   WritingPolicyIdentity,
   WritingPolicyLineage,
@@ -112,10 +110,6 @@ export interface WorkspaceConfigureModelsInput {
   readonly authorModel: string;
   readonly criticCompany: ModelCompany;
   readonly criticModel: string;
-  /** The weights the author descends from; the domain derives one when absent. */
-  readonly authorLineage?: string;
-  /** The weights the critic descends from, on the same terms. */
-  readonly criticLineage?: string;
   /** Loopback base URL of the model server used when a company is `local`. */
   readonly localEndpoint?: string;
   /** Why one lineage on both sides is acceptable for this pairing. */
@@ -153,11 +147,6 @@ export interface WritingPolicyReadResult {
 export interface ModelCandidate {
   readonly company: string;
   readonly modelId: string;
-  /**
-   * The operator's own claim about the weights. Present only when they made
-   * one; absent lets the derivation speak.
-   */
-  readonly lineage?: string;
 }
 
 export interface KnowledgeBaseSummary {

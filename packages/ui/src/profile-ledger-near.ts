@@ -28,7 +28,7 @@ const otherJobFactor = 0.6;
 /** Where the line stands in the CV: narrows the match to the accomplishments of its job. */
 export interface LedgerLinePlace {
   /** The header of the job the line is under, such as "Employer | Title | dates". */
-  readonly jobHeader?: string | undefined;
+  readonly jobHeader: string | undefined;
   readonly facts: readonly CanonicalCandidateProfileFactResult[];
 }
 

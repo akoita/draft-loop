@@ -44,7 +44,7 @@ describe("review screen at phone width", () => {
       "grid-template-columns: minmax(0, 1fr);",
     );
     expect(rule(".application-list")).toContain("minmax(min(340px, 100%), 1fr)");
-    expect(rule(".home-card-head,\n.home-section-head")).toContain("flex-wrap: wrap;");
+    expect(rule(".home-section-head")).toContain("flex-wrap: wrap;");
   });
 
   it("keeps the application screen's toolbar and steps inside a phone's column (#2947)", () => {

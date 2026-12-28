@@ -179,7 +179,7 @@ export function RunSwitcher({
   initialMenu = "runs",
 }: {
   readonly runs: readonly ApplicationRunRowView[] | null | undefined;
-  readonly viewedRunId?: string | undefined;
+  readonly viewedRunId: string | undefined;
   readonly onOpenRun?: ((runId: string | null) => void) | undefined;
   /** Compares the chosen run with the shown run. */
   readonly onCompareRun?: ((runId: string) => void) | undefined;
