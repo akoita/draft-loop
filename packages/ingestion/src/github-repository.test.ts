@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   createGithubReader,
+  decisionText,
   isPackageFile,
   isRepositoryDocument,
   linkedDocuments,
@@ -159,6 +160,33 @@ describe("reading a public GitHub repository (#4200)", () => {
       "docs/features/f.md",
     ]);
     expect(labels.at(-1)).toBe("docs/operations/deploy.md");
+  });
+
+  it("reads the first and the newest design decisions, cut to what was decided", async () => {
+    const decisions = Array.from({ length: 12 }, (_, index) => `docs/adr/0${index + 10}-choice.md`);
+    const paths = ["README.md", "docs/adr/README.md", ...decisions];
+    const raw = `https://raw.githubusercontent.com/ada-example/tidemark/${commit}`;
+    const { api } = site();
+    const { reader } = site({
+      ...Object.fromEntries(
+        paths.map((path) => [
+          `${raw}/${path}`,
+          `# Use Postgres\n\nStatus: Accepted\n\n## Context\n\nSlow.\n\n## Decision\n\nCache in Postgres.\n\n## Consequences\n\nMore disk.`,
+        ]),
+      ),
+      [`${api}/git/trees/${commit}?recursive=1`]: {
+        tree: paths.map((path) => ({ type: "blob", path })),
+      },
+    });
+    const { documents } = await reader.read("ada-example/tidemark");
+    const read = documents.filter(({ kind }) => kind === "decision");
+    expect(read.map(({ label }) => label)).toEqual([
+      ...decisions.slice(0, 2),
+      ...decisions.slice(-6),
+    ]);
+    expect(read[0]?.text).toBe("# Use Postgres\n\n## Decision\n\nCache in Postgres.\n");
+    expect(decisionText("# Old way\n\n- **Status:** Superseded by 12\n\n## Decision")).toBe("");
+    expect(decisionText("# Short\n\nWe cache.")).toContain("We cache.");
   });
 
   it("finds the repository's own pages behind a page's links", () => {

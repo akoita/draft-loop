@@ -5383,9 +5383,17 @@ msgstr "Niveau de détail"
 msgid "How do you want to start?"
 msgstr "Comment voulez-vous commencer ?"
 
+#: apps/web/src/repository-facts-model.ts
+msgid "How it is built"
+msgstr "Comment il est construit"
+
 #: packages/ui/src/agent-setup.tsx
 msgid "How it works"
 msgstr "Comment ça marche"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "How its quality is checked"
+msgstr "Comment sa qualité est vérifiée"
 
 #: packages/ui/src/cover-letter-help.tsx
 msgid "How much help do you want?"
@@ -6401,6 +6409,10 @@ msgstr "En attendant, ces sections du guide peuvent vous aider :"
 #: packages/ui/src/profile-ledger-model.ts
 msgid "Measured outcome"
 msgstr "Résultat mesuré"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "Measured results"
+msgstr "Résultats mesurés"
 
 #: packages/ui/src/model-profile-presentation.ts
 #: packages/ui/src/opportunity-brief-review-model.ts
@@ -9106,6 +9118,10 @@ msgstr "Redakloop a relevé ces points dans ce qui a été dit. Rien ne change v
 #: packages/ui/src/preference-suggestions-panel.tsx
 msgid "Redakloop noticed these patterns in your review choices. You decide: accepting one adds it to your writing policy for new runs."
 msgstr "Redakloop a repéré ces habitudes dans vos choix de relecture. Vous décidez : en accepter une l’ajoute à votre politique de rédaction pour les nouvelles exécutions."
+
+#: apps/web/src/repository-facts.tsx
+msgid "Redakloop now picks better facts. Read it again to replace these."
+msgstr "Redakloop choisit maintenant mieux les faits. Relisez ce dépôt pour remplacer ceux-ci."
 
 #: packages/ui/src/start-confirmation.tsx
 msgid "Redakloop picked the settings. Nothing is sent and no credit is used until you start."
@@ -13805,6 +13821,14 @@ msgstr "Ce qui est retiré"
 msgid "What is sent"
 msgstr "Ce qui est envoyé"
 
+#: apps/web/src/repository-facts-model.ts
+msgid "What it does"
+msgstr "Ce qu’il fait"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "What it is"
+msgstr "Ce que c’est"
+
 #: packages/ui/src/run-details.tsx
 msgid "What leads"
 msgstr "Ce qui vient en tête"
@@ -13870,6 +13894,7 @@ msgstr "Ce que nous joignons"
 msgid "What you allowed when it signed in"
 msgstr "Ce que vous avez autorisé à sa connexion"
 
+#: apps/web/src/repository-facts-model.ts
 #: packages/ui/src/profile-ledger.tsx
 msgid "What you did"
 msgstr "Ce que vous avez fait"

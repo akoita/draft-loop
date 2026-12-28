@@ -3503,6 +3503,10 @@ dialog.review-share .review-share-close {
   overflow-wrap: anywhere;
 }
 
+.repository-fact-group {
+  margin-top: var(--space-3);
+}
+
 .repository-actions,
 .repository-confirm,
 .repository-add {

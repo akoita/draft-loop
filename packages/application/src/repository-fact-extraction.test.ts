@@ -6,6 +6,7 @@ import {
   countedRepositoryFacts,
   extractRepositoryFacts,
   repositoryFactsModel,
+  statedProjectStatus,
 } from "./repository-fact-extraction.js";
 
 const readme: RepositoryDocument = {
@@ -149,6 +150,24 @@ describe("the facts kept from a repository (#4201)", () => {
     expect(found.refused).toEqual({ "not-in-quote": 1 });
   });
 
+  it("drops what no CV would mention and marks what could stand alone", () => {
+    expect(check(fact({ worth: "minor" })).refused).toEqual({ minor: 1 });
+    expect(check(fact({ worth: "strong" })).facts[0]?.worth).toBe("strong");
+    expect(check(fact({ worth: "useful" })).facts[0]).not.toHaveProperty("worth");
+  });
+
+  it("states the whole project's status once, from its README", () => {
+    const say = (text: string, label = "README.md") =>
+      statedProjectStatus([{ ...readme, label, text }]);
+    expect(say("> **Alpha software.** Tested.")).toMatchObject({
+      statement: "Is at the alpha stage",
+      quote: "Alpha software",
+    });
+    expect(say("![x](badge/status-beta-f59e0b)")?.statement).toBe("Is at the beta stage");
+    expect(say("Sorts names in alpha order.")).toBeUndefined();
+    expect(say("Alpha software", "docs/old.md")).toBeUndefined();
+  });
+
   it("falls back to the repository's name when the documents never write the answered one", () => {
     const found = checkedRepositoryFacts({ projectName: "Tide Titan", facts: [] }, documents, "tm");
     expect(found.projectName).toBe("tm");
@@ -204,7 +223,10 @@ describe("the facts kept from a repository (#4201)", () => {
     expect(inputs[1]?.known).toEqual(["Known already", found.facts[0]?.statement]);
     expect(found).toMatchObject({ projectName: "Tidemark", refused: { "quote-not-found": 1 } });
     inputs.length = 0;
-    expect((await read(new CallCostBudgetError(1, 0))).facts).toHaveLength(1);
+    expect(await read(new CallCostBudgetError(1, 0))).toMatchObject({
+      partial: true,
+      facts: [{ kind: "feature" }, { statement: "Is at the alpha stage" }],
+    });
     inputs.length = 0;
     await expect(read(new Error("Provider down"))).rejects.toThrow("Provider down");
   });
@@ -233,7 +255,7 @@ describe("the facts kept from a repository (#4201)", () => {
       );
     expect((await run([])).facts).toEqual([]);
     expect(requests).toHaveLength(0);
-    expect((await run([readme])).facts).toHaveLength(1);
+    expect((await run([readme])).facts).toHaveLength(2);
     expect(requests).toMatchObject([
       { input: { known: ["Known already"], documents: [{ id: "d1" }] }, maxOutputTokens: 12_000 },
     ]);

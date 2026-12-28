@@ -991,7 +991,11 @@ export interface ApiSchemas {
         })[];
       };
       readonly newWorkAt?: string;
-      readonly facts: readonly (string)[];
+      readonly facts: readonly ({
+        readonly text: string;
+        readonly field: string;
+      })[];
+      readonly betterReading: boolean;
     })[];
     readonly maximumEnabled: number;
     readonly searchedAt: string | null;

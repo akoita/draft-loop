@@ -27,6 +27,12 @@ import { CliUserError } from "./cli-user-error.js";
 
 const settingName = "career-repositories.json";
 
+/** A fact a repository's reads added, with the profile field that says what it is about. */
+export interface CareerRepositoryFact {
+  readonly text: string;
+  readonly field: string;
+}
+
 /** The career evidence a search reads, as text on this server only. */
 export interface CareerRepositoryEvidence {
   /** The profile's contact lines and approved links, which name the person's own accounts. */
@@ -34,7 +40,7 @@ export interface CareerRepositoryEvidence {
   /** Everything else: other facts, their quotes and the text sources. */
   readonly texts: readonly string[];
   /** The profile's facts by usage key, which say what a repository's reads added. */
-  readonly facts?: ReadonlyMap<string, string>;
+  readonly facts?: ReadonlyMap<string, CareerRepositoryFact>;
 }
 
 export type CareerRepositoriesErrorCode =
@@ -161,7 +167,7 @@ const unasked = ({ requestedAt: _, reading: __, ...entry }: CareerRepository): C
 /** A list as a screen shows it: each repository with the facts of its reads the profile holds. */
 export interface CareerRepositoriesView {
   readonly settings: CareerRepositoriesSettings;
-  readonly facts: ReadonlyMap<string, readonly string[]>;
+  readonly facts: ReadonlyMap<string, readonly CareerRepositoryFact[]>;
 }
 
 export interface CareerRepositoriesService {

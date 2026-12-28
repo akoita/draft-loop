@@ -16,6 +16,7 @@ import {
   type CareerRepositories,
   type CareerRepository,
   factsChanged,
+  groupedFacts,
   newWorkText,
   type ReadStanding,
   readDetailText,
@@ -80,6 +81,9 @@ function RepositoryRow({
             {repositoryStatusText(entry, view.enabled, (at) => formatDate(at) ?? at, standing)}
           </p>
           {newWork === undefined ? null : <p>{newWork}</p>}
+          {entry.betterReading && view.enabled && entry.enabled && !waiting && facts.length > 0 ? (
+            <p>{t`Redakloop now picks better facts. Read it again to replace these.`}</p>
+          ) : null}
         </div>
         <SettingSwitch
           labelledBy={`${id}-name`}
@@ -106,11 +110,16 @@ function RepositoryRow({
       {facts.length === 0 ? null : (
         <details>
           <summary>{t`Show the ${count} from this repository`}</summary>
-          <ul>
-            {facts.map((fact) => (
-              <li key={fact}>{fact}</li>
-            ))}
-          </ul>
+          {groupedFacts(facts).map((group) => (
+            <div key={group.title} className="repository-fact-group">
+              <strong>{group.title}</strong>
+              <ul>
+                {group.facts.map((fact) => (
+                  <li key={fact}>{fact}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
           {detail === undefined ? null : <p className="muted">{detail}</p>}
         </details>
       )}

@@ -10,6 +10,7 @@ import {
   careerRepositoryMonthlyCapUsd,
   careerRepositoryNameSchema,
   careerRepositoryReadCapUsd,
+  careerRepositoryReadingVersion,
   careerRepositorySchema,
   careerRepositoryUpdateDays,
   maximumEnabledCareerRepositories,
@@ -50,8 +51,26 @@ const nameBody = z.strictObject({ name: careerRepositoryNameSchema });
 
 /** What a repository's reads added, in place of the keys that find it again. */
 const repositoryView = careerRepositorySchema
-  .omit({ factKeys: true, readCommit: true, readAt: true })
-  .extend({ facts: z.array(z.string()).describe("The facts its reads added to the profile.") });
+  .omit({ factKeys: true, readCommit: true, readAt: true, readingVersion: true })
+  .extend({
+    facts: z
+      .array(
+        z.object({
+          text: z.string(),
+          field: z
+            .string()
+            .describe(
+              "What it is about: name, description, contribution, result, architecture, technology, feature or practice.",
+            ),
+        }),
+      )
+      .describe("The facts its reads added to the profile."),
+    betterReading: z
+      .boolean()
+      .describe(
+        "Whether its facts come from an earlier way of reading. The next read then reads everything again and replaces them.",
+      ),
+  });
 
 const viewSchema = z
   .object({
@@ -78,9 +97,10 @@ const listView = ({ settings, facts }: CareerRepositoriesView, watched: boolean)
   enabled: settings.enabled,
   logins: settings.logins,
   repositories: settings.repositories.map(
-    ({ factKeys: _, readCommit: __, readAt: ___, ...entry }) => ({
+    ({ factKeys: _, readCommit, readAt: __, readingVersion, ...entry }) => ({
       ...entry,
       facts: [...(facts.get(entry.name) ?? [])],
+      betterReading: readCommit !== undefined && readingVersion !== careerRepositoryReadingVersion,
     }),
   ),
   maximumEnabled: maximumEnabledCareerRepositories,
