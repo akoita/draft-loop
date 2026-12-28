@@ -4,22 +4,23 @@ import { promisify } from "node:util";
 
 import type { WorkJournalNoteListItem } from "@draft-loop/schemas/work-journal";
 
+import type { ListWorkResult } from "./client.js";
 import type { JournalHookMode } from "./hook.js";
 
 /**
  * The Claude Code SessionStart hook (#3310). When a session opens in a git repository, it counts
  * the changes merged on the default branch since the newest work journal note for that project,
  * and tells the agent to offer `/redakloop:log-work` when some are missing. That catches work
- * merged elsewhere: in a cloud session, on GitHub or from another agent. It records nothing and
- * never fails the session.
+ * merged elsewhere: in a cloud session, on GitHub or from another agent. A repository Redakloop
+ * reads itself needs no such catch-up (#4341). It records nothing and never fails the session.
  */
 
 /** What the hook needs from the machine and the server, so tests can stand in for both. */
 export interface SessionStartDependencies {
   /** Runs git in `cwd` and returns its trimmed standard output; throws when git fails. */
   readonly git: (cwd: string, args: readonly string[]) => Promise<string>;
-  /** The notes the server holds for one project, newest first or in any order. */
-  readonly listWork: (project: string) => Promise<readonly WorkJournalNoteListItem[]>;
+  /** The notes the server holds for one project, in any order, and the repositories it reads. */
+  readonly listWork: (project: string) => Promise<ListWorkResult>;
   readonly now?: () => Date;
 }
 
@@ -63,6 +64,18 @@ async function defaultBranch(
     if (found) return branch;
   }
   return undefined;
+}
+
+/** Whether a git remote address is this `owner/name` on GitHub. */
+function isRemoteOf(remote: string, repository: string): boolean {
+  const address = remote
+    .trim()
+    .toLowerCase()
+    .replace(/\/$/u, "")
+    .replace(/\.git$/u, "");
+  return ["/", ":"].some((mark) =>
+    address.endsWith(`github.com${mark}${repository.toLowerCase()}`),
+  );
 }
 
 /** The day to count merges from: the newest note's day for this project, within the bounds. */
@@ -119,9 +132,14 @@ export async function runSessionStartHook(
   if (branch === undefined) return "";
   const project = basename(top);
   // No token, intake off or an unreachable server: the session starts as if no hook were there.
-  const notes = await dependencies.listWork(project).catch(() => undefined);
-  if (notes === undefined) return "";
-  const since = catchUpSince(project, notes, dependencies.now?.() ?? new Date());
+  const work = await dependencies.listWork(project).catch(() => undefined);
+  if (work === undefined) return "";
+  if (work.repositories_read.length > 0) {
+    // Another person's repository can have the same name, so the remote decides.
+    const remote = await dependencies.git(top, ["remote", "get-url", "origin"]).catch(() => "");
+    if (work.repositories_read.some((name) => isRemoteOf(remote, name))) return "";
+  }
+  const since = catchUpSince(project, work.notes, dependencies.now?.() ?? new Date());
   const counted = await dependencies
     .git(top, ["rev-list", "--count", "--first-parent", `--since=${since}`, branch])
     .catch(() => "0");

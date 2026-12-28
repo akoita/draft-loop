@@ -100,6 +100,12 @@ const listResultSchema = z
   .object({
     notes: z.array(workJournalNoteListItemSchema).optional(),
     full: z.array(workJournalStoredNoteSchema).optional(),
+    repositories_read: z
+      .array(z.string())
+      .optional()
+      .describe(
+        "With project: the public repositories of that name Redakloop reads for career facts, so an agent does not repeat their merged changes.",
+      ),
   })
   .meta({ id: "WorkJournalNoteList" });
 
@@ -313,7 +319,13 @@ export function registerWorkJournalRoutes(
       const { fields, agent_token_id: agentTokenId, ...rest } = request.query;
       const listOptions = { ...rest, ...(agentTokenId === undefined ? {} : { agentTokenId }) };
       if (fields === "summary") return { full: await journal.listFull(workspaceId, listOptions) };
-      return { notes: await journal.list(workspaceId, listOptions) };
+      const notes = await journal.list(workspaceId, listOptions);
+      if (rest.project === undefined || profile === undefined) return { notes };
+      // The list stands without the hint: an unreadable setting never fails it.
+      const read = await profile
+        .repositoriesRead(workspaceRoot(workspaceId), rest.project)
+        .catch(() => []);
+      return { notes, repositories_read: [...read] };
     },
   );
 

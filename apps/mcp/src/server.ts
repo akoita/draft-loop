@@ -37,7 +37,7 @@ export const serverVersion = "0.2.0";
 export const serverInstructions = [
   "Redakloop keeps the candidate's career evidence; record_work files a note about notable work the candidate did with you, which waits for their review and never becomes a CV claim by itself.",
   "Call it when such work is resolved or understood, with or without a pull request: shipped, a fix verified, a root cause confirmed, a setup working end to end or a decision written down; never for routine chores or open work, and never with secrets, internal host or resource names, customer data or anything the candidate asked you to keep private.",
-  "Read draftloop://work-journal/guide when unsure, and use list_work to avoid recording the same work twice.",
+  "Read draftloop://work-journal/guide when unsure, and call list_work with the project first: it shows what is recorded and which repositories Redakloop already reads for merged work.",
   "list_applications, get_application and get_run_status show the candidate's job applications and where their CV runs stand, each application with its next_step as Redakloop's screens name it; get_job_text reads the job description one keeps; get_cv, list_materials and get_material read the CV the candidate exported and the cover letters, interview preparation guides and interview questions they saved; get_requirement_evidence shows which of their sources support each requirement of a run; add_job adds an application from a job description the candidate pasted; estimate_run prices a CV run and start_cv_run starts one, draft_cover_letter and draft_interview_prep write and save a draft, get_cover_letter_kit prepares the material for the candidate to write their own letter, and check_cover_letter checks the letter they wrote without rewriting it, each within the token's monthly spend cap and only when the candidate asked.",
   "add_project files a project card about one code repository you read on the candidate's machine, counted from git and shown to the candidate first; it never takes code (draftloop://projects/guide).",
   "get_profile reads the candidate's reviewed career profile with fact ids, without the facts they marked never to say; suggest_profile_update files one change with the words behind it, which waits for the candidate's decision, and list_profile_suggestions shows what you filed and how it stands; get_accomplishment_ledger reads every accomplishment the reviewed profile supports, each field quoted from the candidate's evidence or marked as an inference.",
@@ -51,19 +51,18 @@ export const serverInstructions = [
   "A refusal that names a missing scope means the candidate must create a token with it under Agents in Redakloop's Settings.",
 ].join(" ");
 
-export const recordWorkDescription = `File a note about notable work the candidate did with you, for their career evidence. The note waits in Redakloop's Work journal until the candidate approves, edits or discards it.
+export const recordWorkDescription = `File a note about notable work the candidate did with you, for their career evidence. It waits in Redakloop's Work journal until the candidate approves, edits or discards it.
 
-Record when the work is resolved or understood, with or without a pull request: a feature, integration or migration merged or released (outcome shipped); a fix applied and verified (fixed); a root cause found and confirmed (diagnosed); a setup made to work end to end, such as sign-in, a connector or a deployment (configured); a design decision written down (decided); a measured improvement, with how it was measured.
-Record only when all four hold: 1. it is a skill a job asks for (performance, scaling or load balancing, identity and auth, data, security, infrastructure, integrations, incidents, architecture); 2. it is closed with proof, given in verified_by unless it shipped; 3. the candidate framed the problem, chose between options or did hands-on steps, not only said "go"; 4. list_work shows no note on the topic. If any fails, record nothing and say nothing.
-One note per topic: set dedupe_key to topic:<repository or project>/<short-slug>, and use amends to grow a pending note when later work on the topic closes. Do not fold unrelated small changes into a bigger note.
-Write the summary as career evidence a hiring manager reads: the problem in one sentence, what was done in plain words, and the outcome or scale. Library and internal names go in technologies, not the summary.
-Never record: typo fixes, formatting, dependency bumps, refactors without an outcome, work still open or abandoned, or work the candidate did not take part in.
-Never include: keys, tokens, passwords, connection strings, customer or personal data, text from private documents, host names, IP addresses, cloud project, bucket or account names, log lines, or an employer's confidential incident details; describe the system's shape and scale instead. Work without a pull request defaults to visibility private unless the repository is public. Links are stored and never fetched; a private project's repository is withheld from model providers.
-candidate_role says what the candidate did: designed, implemented, directed or reviewed. Do not overstate it.
-Use amends with a note id to correct a pending note, and dry_run to check a note without storing it.`;
+Record work once resolved or understood, by outcome: shipped (merged or released), fixed (applied and verified), diagnosed (root cause confirmed), configured (a setup working end to end) or decided (a design decision written down).
+Record only when all four hold: 1. a skill a job asks for (performance, scaling, identity, data, security, infrastructure, integrations, incidents, architecture); 2. closed with proof, in verified_by unless shipped; 3. the candidate framed the problem, chose between options or did hands-on steps, not only said "go"; 4. list_work, called with the project, shows no note on the topic. If any fails, record nothing and say nothing.
+When list_work names the repository under repositories_read, Redakloop reads its merged changes itself: for merged work, record only what they cannot show, such as the candidate's reasons, own part or a measured result.
+Never include keys, tokens, passwords, connection strings, customer or personal data, private document text, host names, IP addresses, cloud resource or account names, log lines, or an employer's confidential incident details; describe the system's shape and scale instead.
+Never record chores, dependency bumps, refactors without an outcome, open or abandoned work, or work the candidate only watched.
+Summary: the problem, what the candidate decided or did in plain words, and the outcome or scale; not a log of your steps. Library names go in technologies.
+One note per topic: dedupe_key is topic:<repository or project>/<short-slug>; amends with a note id grows or corrects a pending note; dry_run only checks one. Do not overstate candidate_role. Visibility is private unless the repository is public.`;
 
 export const listWorkDescription =
-  "List the work journal notes already recorded, by title, dates, technologies and status, so you can avoid recording the same work twice or amend a pending note. It never returns summaries, links or metrics.";
+  "List the work journal notes already recorded, by title, dates, technologies and status, so you can avoid recording the same work twice or amend a pending note. With project, repositories_read names the repositories of that name whose merged changes Redakloop reads itself. It never returns summaries, links or metrics.";
 
 export const guideText = `# Redakloop work journal: what to record
 
@@ -77,6 +76,18 @@ Record only when all four hold. Otherwise record nothing and say nothing.
 2. **Closed with proof:** shipped, or a fix verified, a cause confirmed, a setup working end to end, or a decision written down. Say how in verified_by.
 3. **The candidate's own part:** they framed the problem, chose between hypotheses or options, or did hands-on steps. Not only "go".
 4. **Not recorded yet:** call list_work first. Amend a pending note on the same topic instead of filing a second one.
+
+## When Redakloop reads the repository
+
+list_work with the project answers repositories_read: the repositories whose merged changes Redakloop reads by itself. Their features, stack and dates reach the profile without a note.
+
+| The work | What to record |
+| --- | --- |
+| Merged in a repository listed there | Only what the repository cannot show: why the candidate chose this way, what they ruled out, their own part, a measured result. Nothing to add: no note |
+| Merged in any other repository | A note, by the four tests |
+| Private, or resolved without a merge | A note, by the four tests |
+
+Use the repository's name as the project, so the note joins the same project in the profile.
 
 ## Outcomes
 
@@ -101,10 +112,11 @@ A refusal coded outcome_not_accepted means the candidate accepts only shipped wo
 
 ## Write the summary as evidence
 
-Say the problem, what was done in plain words, and the outcome or scale. Library and internal names go in technologies, not the summary.
+Say the problem, what the candidate decided or did about it in plain words, and the outcome or scale. Write from the candidate's side, never as a log of the agent's steps, files or pull requests. Library and internal names go in technologies, not the summary.
 
 - Good: "Candidates waited for a support agent to change plans. Added self-serve plan changes with prorated card charges; plan-change tickets fell by about half in the first month."
 - Good: "An API behind a load balancer dropped about 1% of requests at peak. Traced it to an idle timeout shorter than the upstream keep-alive and confirmed it under load."
+- Good, in a repository Redakloop reads: "Chose to keep search in the main database instead of adding a search service, after comparing cost and upkeep; designed the ranking and reviewed the change." The repository already shows that search was added.
 - Bad: "Wired the BillingService to the Stripe SDK via a new PlanChangeHandler and added a pg-boss job for proration." It names parts, not the problem or the result.
 
 ## One note per topic
@@ -122,7 +134,7 @@ Record one note per feature, integration, migration or investigated problem. Set
 Keys, tokens, passwords, connection strings, customer data, personal data or private document text. Host names, IP addresses, cloud project, bucket, instance or account names, log lines and an employer's confidential incident details: describe the system's shape and scale instead ("a Postgres-backed API at about 300 requests per second"). Links are stored, never fetched. Work without a pull request defaults to visibility private; for a private project its repository and links stay out of model input.
 `;
 
-export const logNotableWorkPrompt = `Look at what this session merged, released, fixed, diagnosed, set up or decided. If any of it passes the four tests of draftloop://work-journal/guide, call list_work for the project first, then record_work once per topic that is not already recorded, with its outcome, verified_by unless it shipped, and a summary that says the problem, what was done and the result. Ask the candidate when their role or the project's visibility is unclear. If nothing is notable, record nothing and say so.`;
+export const logNotableWorkPrompt = `Look at what this session merged, released, fixed, diagnosed, set up or decided. If any of it passes the four tests of draftloop://work-journal/guide, call list_work for the project first, then record_work once per topic that is not already recorded, with its outcome, verified_by unless it shipped, and a summary that says the problem, what the candidate decided or did, and the result. For merged work in a repository listed under repositories_read, record only what the repository cannot show. Ask the candidate when their role or the project's visibility is unclear. If nothing is notable, record nothing and say so.`;
 
 /**
  * What the agent is told when a call fails: the code, one sentence, and whether trying again later
@@ -175,7 +187,10 @@ const listInputSchema = z.object({
   limit: z.number().int().min(1).max(50).optional(),
 });
 
-const listOutputSchema = z.object({ notes: z.array(workJournalNoteListItemSchema) });
+const listOutputSchema = z.object({
+  notes: z.array(workJournalNoteListItemSchema),
+  repositories_read: z.array(z.string()),
+});
 
 export function createWorkJournalMcpServer(
   api: WorkJournalApi,
@@ -246,10 +261,11 @@ export function createWorkJournalMcpServer(
     },
     async (query) => {
       try {
-        const notes = [...(await api.list(query))];
+        const { notes, repositories_read } = await api.list(query);
+        const structured = { notes: [...notes], repositories_read: [...repositories_read] };
         return {
-          structuredContent: { notes },
-          content: [{ type: "text", text: JSON.stringify({ notes }) }],
+          structuredContent: structured,
+          content: [{ type: "text", text: JSON.stringify(structured) }],
         };
       } catch (error) {
         return failure(error);

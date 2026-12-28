@@ -141,11 +141,11 @@ describe("adding an approved note to the profile", () => {
       save: vi.fn(async (_input: unknown) => record),
       carryForward: vi.fn(async () => undefined),
     };
-    const { add } = createWorkJournalProfile({
+    const { add, repositoriesRead } = createWorkJournalProfile({
       settings,
       profile: () => profile as unknown as RepositoryProfilePorts,
     });
-    return { add, files, profile, settings };
+    return { add, files, profile, repositoriesRead, settings };
   }
 
   it("saves one version that stays reviewed and takes the list along", async () => {
@@ -162,7 +162,7 @@ describe("adding an approved note to the profile", () => {
   });
 
   it("counts a repository as read only while it is on and was read", async () => {
-    const { add, profile, settings } = harness();
+    const { add, profile, repositoriesRead, settings } = harness();
     const entry = { name: "fernhill/reader", origin: "account", yours: true, enabled: true };
     const save = (readCommit?: string) =>
       writeCareerRepositories(settings, "root", {
@@ -172,8 +172,13 @@ describe("adding an approved note to the profile", () => {
         repositories: [{ ...entry, ...(readCommit === undefined ? {} : { readCommit }) }],
       } as never);
     await save();
+    expect(await repositoriesRead("root", "Reader")).toEqual([]);
     expect(await add("root", { note, tier: "normal", source })).toMatchObject({ added: 5 });
     await save("abc123");
+    for (const project of ["Reader", "fernhill/reader"]) {
+      expect(await repositoriesRead("root", project)).toEqual(["fernhill/reader"]);
+    }
+    expect(await repositoriesRead("root", "Another project")).toEqual([]);
     expect(await add("root", { note, tier: "normal", source })).toMatchObject({ added: 3 });
     expect(profile.save).toHaveBeenCalledTimes(2);
   });

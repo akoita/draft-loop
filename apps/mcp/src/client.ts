@@ -98,9 +98,15 @@ export interface ListWorkQuery {
   readonly limit?: number | undefined;
 }
 
+export interface ListWorkResult {
+  readonly notes: readonly WorkJournalNoteListItem[];
+  /** With a project: the repositories of that name Redakloop reads itself, as `owner/name`. */
+  readonly repositories_read: readonly string[];
+}
+
 export interface WorkJournalApi {
   record(note: unknown, idempotencyKey?: string): Promise<RecordWorkResult>;
-  list(query: ListWorkQuery): Promise<readonly WorkJournalNoteListItem[]>;
+  list(query: ListWorkQuery): Promise<ListWorkResult>;
 }
 
 interface ErrorBody {
@@ -188,8 +194,9 @@ export function createWorkJournalApi(config: WorkJournalApiConfig): WorkJournalA
       const suffix = parameters.size === 0 ? "" : `?${parameters.toString()}`;
       const body = (await call(`/notes${suffix}`, { method: "GET" })) as {
         readonly notes?: readonly WorkJournalNoteListItem[];
+        readonly repositories_read?: readonly string[];
       };
-      return body.notes ?? [];
+      return { notes: body.notes ?? [], repositories_read: body.repositories_read ?? [] };
     },
   };
 }

@@ -33,7 +33,7 @@ export const stopHookAdvice =
 
 /** What the agent reads when the hook hands the work back to it; it continues the turn once. */
 export const stopHookRecordReason =
-  "This turn merged work but did not check the Redakloop work journal. Call list_work for this project, then call record_work once for each user-visible feature, integration, migration or measured improvement that is not recorded yet, following draftloop://work-journal/guide. If nothing merged is notable, record nothing and say so in one line. The notes wait for the candidate's review.";
+  "This turn merged work but did not check the Redakloop work journal. Call list_work for this project, then call record_work once for each user-visible feature, integration, migration or measured improvement that is not recorded yet, following draftloop://work-journal/guide. If list_work names this repository under repositories_read, Redakloop reads its merged changes itself: record only what they cannot show, such as the candidate's reasons, own part or a measured result. If nothing merged is notable, record nothing and say so in one line. The notes wait for the candidate's review.";
 
 /** A pull request merged from the shell, or a push straight to the default branch. */
 const mergeCommand =

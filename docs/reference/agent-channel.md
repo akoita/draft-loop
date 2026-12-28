@@ -279,6 +279,13 @@ rule travels with the server, in the tool description, the
 - **Resolved or understood, with or without a pull request.** A note
   passes four tests: a skill a job asks for, closed with proof, the
   candidate's own part, and not recorded yet.
+- **The repository leads for merged work.** `list_work` with a project answers
+  `repositories_read`, the public repositories of that name Redakloop reads for
+  [career facts](../features/repository-facts.md). For those, a note about
+  merged work holds only what the repository cannot show: the candidate's
+  reasons, own part or a measured result. Work that is private, or resolved
+  without a merge, is noted as usual. The session-start hook offers no catch-up
+  there.
 - **Outcome caps the claim.** `outcome` is `shipped` (the default), `fixed`,
   `diagnosed`, `configured` or `decided`. Every outcome but `shipped` needs
   `verified_by`, one sentence on how it was checked, or the server refuses
@@ -291,8 +298,9 @@ rule travels with the server, in the tool description, the
 - **One note per topic.** `dedupe_key` is `topic:<repository>/<short-slug>`,
   and later work on the topic amends the pending note. A small unrelated
   change gets its own note or none, never a place in a bigger one.
-- **Summaries read as evidence:** the problem, what was done in plain words,
-  and the outcome or scale. Library names go in `technologies`.
+- **Summaries read as evidence:** the problem, what the candidate decided or
+  did in plain words, and the outcome or scale, never a log of the agent's
+  steps. Library names go in `technologies`.
 - **Never record** typo fixes, formatting, dependency bumps, refactors without
   an outcome, open or abandoned work, or work the candidate did not take part
   in.

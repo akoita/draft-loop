@@ -9,11 +9,11 @@ Use this when the candidate says "journal this", "log this session" or similar, 
 
 1. Name the topics this session worked on, and for each one what it came to: shipped, a fix verified, a root cause confirmed, a setup working end to end, a decision written down, or still open.
 2. Keep a topic only if all four tests of `draftloop://work-journal/guide` hold: a skill a job asks for; closed with proof; the candidate framed the problem, chose between options or did hands-on steps; and not recorded yet. Drop open or abandoned work and routine chores.
-3. Call `list_work` for the project. A pending note on the same topic is amended with `amends`, not filed again.
+3. Call `list_work` for the project. A pending note on the same topic is amended with `amends`, not filed again. If the answer names this repository under `repositories_read`, Redakloop reads its merged changes itself: for merged work, record only what they cannot show, such as the candidate's reasons, own part or a measured result.
 4. Call `record_work` once per remaining topic:
    - `outcome`: `shipped`, `fixed`, `diagnosed`, `configured` or `decided`, and `verified_by` in one sentence unless it shipped.
    - `dedupe_key`: `topic:<repository or project>/<short-slug>`.
-   - The summary as career evidence: the problem, what was done in plain words, and the result or scale.
+   - The summary as career evidence: the problem, what the candidate decided or did in plain words, and the result or scale.
    - `visibility`: `private` unless the repository is public. Ask the candidate when their role is unclear.
 5. Say in one line per note what you recorded; the notes wait for the candidate's review in Redakloop. If nothing passes, say so in one line.
 
