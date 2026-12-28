@@ -53,6 +53,36 @@ export interface HelpGuide {
   readonly sections: readonly HelpSection[];
 }
 
+/**
+ * The feature pages in `docs/features/` each section explains. `pnpm lint:docs` fails when an
+ * available or partial feature page is in none of them, so a new capability gets its help text.
+ */
+export const helpSectionFeatures: Readonly<Record<HelpSectionId, readonly string[]>> = {
+  evidence: [
+    "career-evidence-sources.md",
+    "career-profile.md",
+    "certifications.md",
+    "repository-facts.md",
+  ],
+  job: ["job-applications.md"],
+  draft: [],
+  review: ["review-and-export.md"],
+  prepare: [],
+  display: ["help.md"],
+  agents: [],
+  "assistant-apps": [],
+  credits: ["plans-and-credits.md"],
+  privacy: ["organisations-and-consent.md", "sensitivity-and-screening.md"],
+  problems: ["feedback.md"],
+  "connect-agent": [],
+  "agent-permissions": [],
+  "agent-notices": [],
+  "how-it-works": [],
+  "private-sections": [],
+  "data-download": [],
+  "self-hosted": [],
+};
+
 /** The languages the guide is written in. */
 export const helpGuideLanguages = ["en", "fr"] as const;
 export type HelpGuideLanguage = (typeof helpGuideLanguages)[number];

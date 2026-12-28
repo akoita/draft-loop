@@ -5,6 +5,7 @@ export {
   type HelpSectionId,
   helpGuide,
   helpGuideLanguages,
+  helpSectionFeatures,
   helpSectionIds,
 } from "./guide.js";
 export { guideMarkdown, sectionMarkdown } from "./markdown.js";
