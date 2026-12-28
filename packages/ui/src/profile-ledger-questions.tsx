@@ -42,22 +42,17 @@ export function LedgerPartQuestions({
   facts = [],
   busy,
   onCorrect,
-  different,
-  onDifferent,
 }: {
   readonly entries: readonly LedgerEntryView[];
-  readonly facts?: readonly CanonicalCandidateProfileFactResult[] | undefined;
+  readonly facts: readonly CanonicalCandidateProfileFactResult[] | undefined;
   readonly busy: boolean;
   readonly onCorrect: (corrections: readonly LedgerCorrectionInput[]) => void;
-  /** Questions set aside as different work; read from this device when absent. */
-  readonly different?: ReadonlySet<string> | undefined;
-  readonly onDifferent?: ((keys: ReadonlySet<string>) => void) | undefined;
 }) {
   const id = useId();
-  const [remembered, setRemembered] = useState<ReadonlySet<string>>(() =>
+  /** Questions set aside as different work, remembered on this device. */
+  const [setAside, setSetAside] = useState<ReadonlySet<string>>(() =>
     readLedgerDifferentWork(browserPreferenceStorage()),
   );
-  const setAside = different ?? remembered;
   const conflicts = ledgerPartConflicts(entries).filter(
     (conflict) => !setAside.has(ledgerConflictKey(conflict)),
   );
@@ -68,9 +63,8 @@ export function LedgerPartQuestions({
   const settled = batch.settled;
   const markDifferent = (conflict: LedgerPartConflict) => {
     const next = new Set([...setAside, ledgerConflictKey(conflict)]);
-    setRemembered(next);
+    setSetAside(next);
     writeLedgerDifferentWork(browserPreferenceStorage(), next);
-    onDifferent?.(next);
   };
   return (
     <section className="profile-ledger-questions" aria-labelledby={`${id}-heading`}>

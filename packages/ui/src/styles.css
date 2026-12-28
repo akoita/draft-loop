@@ -474,12 +474,6 @@ kbd::after {
   flex: none;
 }
 
-.button-credentials {
-  min-height: 30px;
-  border-radius: var(--radius-pill);
-  padding: 0 var(--space-3);
-}
-
 input[type="text"],
 input[type="search"],
 input[type="url"],
@@ -949,10 +943,6 @@ input[type="text"].workspace-title-input {
   font-weight: 650;
   letter-spacing: -0.005em;
   line-height: 1.2;
-}
-
-.home-header-identity input[type="text"].workspace-title-input {
-  font-size: 1.5rem;
 }
 
 /* The spine has a fixed height, so a validation message floats under the field
@@ -5490,16 +5480,6 @@ input[type="text"].workspace-title-input {
    Candidate knowledge store and configured model pair
    ========================================================================= */
 
-.knowledge-panel {
-  display: grid;
-  gap: var(--space-4);
-  margin-top: var(--space-5);
-}
-
-.knowledge-panel h2 {
-  margin: 0;
-}
-
 /* Advanced options: the one fold a card keeps its technical choices behind. */
 .advanced-options {
   margin-top: var(--space-3);
@@ -5637,10 +5617,6 @@ input[type="text"].workspace-title-input {
 
 .knowledge-section h3 {
   margin: 0;
-}
-
-.knowledge-panel .eyebrow {
-  margin-bottom: var(--space-1);
 }
 
 .knowledge-copy,
@@ -5972,14 +5948,6 @@ input[type="text"].workspace-title-input {
 .profile-panel h4,
 .profile-panel h5 {
   margin: 0;
-}
-
-.profile-copy {
-  max-width: 76ch;
-  margin: 0;
-  color: var(--text-3);
-  font-size: var(--text-xs);
-  line-height: 1.55;
 }
 
 /* The page leads with the status in words, then the one primary action. */
@@ -8418,29 +8386,6 @@ input[type="text"].workspace-title-input {
   gap: var(--space-5);
 }
 
-.home-header-identity {
-  display: grid;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.home-header-identity .workspace-title h1 {
-  min-width: 0;
-  overflow: hidden;
-  font-size: 1.5rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.home-header-actions {
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-2);
-}
-
 /* The header's theme control is icon-only, so it is square at the toolbar buttons' height. */
 .header-theme-toggle {
   width: 32px;
@@ -8560,21 +8505,6 @@ input[type="text"].workspace-title-input {
   margin-top: 0;
 }
 
-/* The step number on the career page tabs. */
-.career-step-number {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 50%;
-  color: var(--teal-ink);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  background: var(--teal);
-}
-
 /* Home keeps the original cards and settings; only the vertical rhythm is a step tighter so the
    page fits a 1440x960 window. */
 .main-column:has(> .home-header) {
@@ -8589,7 +8519,6 @@ input[type="text"].workspace-title-input {
   padding: var(--space-3) var(--space-4) var(--space-4);
 }
 
-.home-card-head,
 .home-section-head {
   display: flex;
   flex-wrap: wrap;
@@ -8607,14 +8536,6 @@ input[type="text"].workspace-title-input {
 
 .home-action-success {
   color: var(--text-1);
-}
-
-.home-card-headline {
-  margin: 0;
-  color: var(--text-1);
-  font-size: var(--text-base);
-  font-weight: 600;
-  overflow-wrap: anywhere;
 }
 
 .home-card-copy {
@@ -8635,34 +8556,6 @@ input[type="text"].workspace-title-input {
   list-style: none;
   color: var(--text-3);
   font-size: var(--text-xs);
-}
-
-.career-flow-step[aria-current="step"] {
-  color: var(--text-1);
-  font-weight: 650;
-}
-
-.career-flow-arrow {
-  margin-right: var(--space-2);
-  color: var(--text-4);
-}
-
-/* A step that opens its page: a quiet link within the strip. */
-.career-flow-link {
-  padding: 0;
-  border: 0;
-  color: var(--text-2);
-  font: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--border-strong);
-  text-underline-offset: 3px;
-  background: none;
-  cursor: pointer;
-}
-
-.career-flow-link:hover {
-  color: var(--text-1);
-  text-decoration-color: currentColor;
 }
 
 /* A career page's pointer to the other page's job. */
@@ -8737,12 +8630,6 @@ input[type="text"].workspace-title-input {
   font-size: var(--text-sm);
   line-height: 1.5;
   overflow-wrap: anywhere;
-}
-
-.home-card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
 }
 
 .home-chip {
@@ -9339,13 +9226,6 @@ input[type="text"].application-card-name-input {
   justify-self: stretch;
 }
 
-.home-settings-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-2);
-}
-
 .home-profile-screen {
   display: grid;
   gap: var(--space-4);
@@ -9664,14 +9544,6 @@ input[type="text"].application-card-name-input {
 
 .setup-advanced {
   margin-top: var(--space-4);
-}
-
-.start-raw-choice {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  color: var(--text-2);
-  font-size: var(--text-sm);
 }
 
 .preflight-summary {
@@ -10042,8 +9914,7 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   font-weight: 600;
 }
 
-.workspace-setup-preset,
-.workspace-setup-toggle {
+.workspace-setup-preset {
   display: flex;
   gap: 0.6rem;
   align-items: flex-start;
@@ -10269,21 +10140,6 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   border-left: 3px solid var(--amber);
   background: var(--amber-wash);
   padding: 0.4rem 0.6rem;
-}
-
-.agent-setup-tokens {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: 0.4rem;
-}
-
-.agent-setup-tokens li {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-  justify-content: space-between;
 }
 
 /* Connected agents in Settings > Agents (#2785): one table, stacked when narrow. */
@@ -11933,23 +11789,9 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   gap: var(--space-2);
 }
 
-.display-setting-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
 .display-setting h3,
 .display-setting .subtle {
   margin: 0;
-}
-
-.display-choice-option-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
 }
 
 .display-choice {
@@ -11986,11 +11828,6 @@ body:has(.workspace-activity) .review-column > .claims-panel {
 .display-choice-option span {
   color: var(--text-2);
   font-size: var(--text-sm);
-}
-
-.display-choice-option .display-choice-option-title {
-  color: var(--text-1);
-  font-size: inherit;
 }
 
 .display-choice-option .meta-chip {
@@ -12033,10 +11870,6 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   grid-template-columns: 9rem minmax(0, 1fr);
   align-items: center;
   gap: var(--space-2) var(--space-3);
-}
-
-.display-setting.settings-row .display-setting-where {
-  grid-column: 2;
 }
 
 .home-settings .display-setting h3,
@@ -12171,10 +12004,6 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   .display-setting.settings-row,
   .screen-language {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .display-setting.settings-row .display-setting-where {
-    grid-column: 1;
   }
 
   .display-setting-segments {
@@ -15575,8 +15404,7 @@ body:has(.app-tab-bar) .unsaved-bar {
     padding-block: 12px;
   }
 
-  .link-action,
-  .career-flow-link {
+  .link-action {
     padding-block: 12px;
     margin-block: -12px;
   }

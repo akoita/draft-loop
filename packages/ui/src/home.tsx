@@ -219,7 +219,7 @@ export interface ApplicationCardActions {
   readonly onRename?: (name: string) => Promise<void>;
   /** True while an action on this card, or anything else in the workspace, is running. */
   readonly busy?: boolean;
-  /** Move to entries for the card's "⋯" menu; absent on a host without folders. */
+  /** Move to entries for the card's "⋯" menu. */
   readonly moveTargets?: readonly { readonly label: string; readonly onMove: () => void }[];
 }
 
@@ -233,7 +233,7 @@ export function ApplicationCard({
   readonly application: ApplicationSummaryView;
   readonly now: Date;
   readonly onOpen: (application: ApplicationSummaryView) => void;
-  readonly actions?: ApplicationCardActions;
+  readonly actions: ApplicationCardActions;
   /** True while this application's review is running; the card says so in place of its status. */
   readonly running?: boolean;
 }) {
@@ -728,7 +728,7 @@ export interface HomeViewProps {
   readonly initialApplicationQuery?: ApplicationListQuery;
   /** Cards or List; the toolbar switches it once there are more than six applications. */
   readonly initialApplicationView?: ApplicationListView;
-  /** Folders and what Home can do with them; absent on a host without folders. */
+  /** Folders and what Home can do with them. */
   readonly folders?: HomeFolderActions;
   /** Grouping and folded sections to start with instead of this device's; for tests. */
   readonly initialFolderPreferences?: FolderPreferences;
@@ -843,12 +843,7 @@ export function HomeView({
                   presentation: profilePresentation,
                   summary: profilePresentation.description,
                   action: (
-                    <button
-                      className="link-action"
-                      type="button"
-                      disabled={profile.kind === "unsupported"}
-                      onClick={onManageProfile}
-                    >
+                    <button className="link-action" type="button" onClick={onManageProfile}>
                       {profilePresentation.action}
                     </button>
                   ),
@@ -976,29 +971,29 @@ function SectionColumn({
 
 export interface HomeScreenProps {
   readonly workspaceId: string;
-  readonly section?: HomeSection;
+  readonly section: HomeSection;
   readonly workspaceTitle: ReactNode;
   readonly profileCapabilities: HostProfileCapabilities;
   readonly evidenceCapabilities: CareerEvidenceCapabilities;
   /** Bumped when the knowledge selection or contents change, so the summary reads again. */
   readonly evidenceRevision: number;
   /** Bumped when an agent or the service changed the workspace, so the list is read again. */
-  readonly activityRevision?: number;
+  readonly activityRevision: number;
   readonly legacyEvidenceSourceCount: number;
   readonly applicationCapabilities: HostApplicationCapabilities;
   readonly errorMessage: string | null;
   /** Disables the actions that change applications; navigation stays available. */
   readonly disabled: boolean;
-  readonly disabledReason?: string | null;
-  readonly profileGeneration?: ProfileGenerationActivity | null;
-  readonly runningApplicationId?: string | null;
-  readonly settings?: ReactNode;
+  readonly disabledReason: string | null;
+  readonly profileGeneration: ProfileGenerationActivity | null;
+  readonly runningApplicationId: string | null;
+  readonly settings: ReactNode;
   /** Opens an application the New application form created; the form needs the host's create. */
-  readonly onApplicationCreated?: (application: ApplicationSummaryView) => void;
+  readonly onApplicationCreated: (application: ApplicationSummaryView) => void;
   readonly onOpenApplication: (application: ApplicationSummaryView) => void;
   readonly onOpenApplications: () => void;
   /** Told after a card renamed an application, so the window's pages use the new name. */
-  readonly onApplicationRenamed?: (application: ApplicationSummaryView) => void;
+  readonly onApplicationRenamed: (application: ApplicationSummaryView) => void;
   readonly onManageProfile: () => void;
   readonly onManageEvidence: () => void;
 }
@@ -1081,31 +1076,25 @@ export function HomeScreen({
         if (run === actionRun.current) setBusyApplicationId(null);
       });
   };
-  const onArchiveApplication =
-    archiveApplication === undefined
-      ? undefined
-      : (application: ApplicationSummaryView, archived: boolean) =>
-          runApplicationAction(application, archived ? "archive" : "restore", () =>
-            archiveApplication(workspaceId, application.id, archived),
-          );
+  const onArchiveApplication = (application: ApplicationSummaryView, archived: boolean) =>
+    runApplicationAction(application, archived ? "archive" : "restore", () =>
+      archiveApplication(workspaceId, application.id, archived),
+    );
   // The card shows a failed rename in its own field, so it leaves the list's notice alone.
-  const onRenameApplication =
-    renameApplication === undefined
-      ? undefined
-      : async (application: ApplicationSummaryView, name: string) => {
-          const renamed = await renameApplication(workspaceId, application.id, name);
-          setApplications((current) =>
-            current.status === "ready"
-              ? {
-                  status: "ready",
-                  applications: current.applications.map((item) =>
-                    item.id === renamed.id ? renamed : item,
-                  ),
-                }
-              : current,
-          );
-          onApplicationRenamed?.(renamed);
-        };
+  const onRenameApplication = async (application: ApplicationSummaryView, name: string) => {
+    const renamed = await renameApplication(workspaceId, application.id, name);
+    setApplications((current) =>
+      current.status === "ready"
+        ? {
+            status: "ready",
+            applications: current.applications.map((item) =>
+              item.id === renamed.id ? renamed : item,
+            ),
+          }
+        : current,
+    );
+    onApplicationRenamed(renamed);
+  };
 
   // Read again when a generation ends, so a Home left open shows the profile it saved.
   const generating = profileGeneration !== null;
@@ -1161,10 +1150,6 @@ export function HomeScreen({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `applicationsRevision` re-reads the list after an import, archive or delete, and `activityRevision` after an agent's or the service's change.
   useEffect(() => {
-    if (listApplications === undefined) {
-      setApplications({ status: "unavailable" });
-      return;
-    }
     // A Home returned to keeps showing its list while it is read again.
     let active = true;
     listApplications(workspaceId)
@@ -1182,10 +1167,6 @@ export function HomeScreen({
   // Folders are read with the list, so a move, create or delete shows in both at once.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `applicationsRevision` re-reads the folders after any change.
   useEffect(() => {
-    if (folderCapabilities === undefined) {
-      setFolders(undefined);
-      return;
-    }
     let active = true;
     folderCapabilities
       .listFolders(workspaceId)
@@ -1202,7 +1183,7 @@ export function HomeScreen({
   }, [workspaceId, folderCapabilities, applicationsRevision]);
 
   const folderActions: HomeFolderActions | undefined =
-    folderCapabilities === undefined || folders === undefined
+    folders === undefined
       ? undefined
       : {
           folders,
@@ -1249,7 +1230,6 @@ export function HomeScreen({
         };
 
   const freshnessLine = profileFreshnessPresentation(profile, freshness);
-  const canCreate = createApplication !== undefined && onApplicationCreated !== undefined;
   const homeView = (
     <HomeView
       section={section}
@@ -1279,9 +1259,9 @@ export function HomeScreen({
             ),
           })}
       {...(settings === undefined ? {} : { settings })}
-      {...(canCreate ? { onNewApplication: () => setCreatingApplication(true) } : {})}
-      {...(onArchiveApplication === undefined ? {} : { onArchiveApplication })}
-      {...(onRenameApplication === undefined ? {} : { onRenameApplication })}
+      onNewApplication={() => setCreatingApplication(true)}
+      onArchiveApplication={onArchiveApplication}
+      onRenameApplication={onRenameApplication}
       busyApplicationId={busyApplicationId}
       applicationNotice={applicationNotice}
       {...(folderActions === undefined ? {} : { folders: folderActions })}
@@ -1291,7 +1271,7 @@ export function HomeScreen({
       onManageEvidence={onManageEvidence}
     />
   );
-  if (!creatingApplication || !canCreate) return homeView;
+  if (!creatingApplication) return homeView;
   return (
     <>
       {homeView}
@@ -1299,18 +1279,18 @@ export function HomeScreen({
         createApplication={async (name, job, folderId, language) => {
           let created = await createApplication(workspaceId, name, job);
           // The application exists either way; a failed language change leaves the workspace's.
-          if (language !== undefined && setApplicationLanguage !== undefined) {
+          if (language !== undefined) {
             created = await setApplicationLanguage(workspaceId, created.id, language).catch(
               () => created,
             );
           }
-          if (folderId === undefined || folderCapabilities === undefined) return created;
+          if (folderId === undefined) return created;
           // A failed move leaves it in no folder.
           return folderCapabilities
             .moveApplication(workspaceId, created.id, folderId)
             .catch(() => created);
         }}
-        languageChoice={setApplicationLanguage !== undefined}
+        languageChoice={true}
         {...(folders === undefined ? {} : { folders })}
         onCreated={(application) => {
           // Home lists the new application when the person comes back to it.

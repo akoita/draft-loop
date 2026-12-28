@@ -83,11 +83,8 @@ export function isNewStoreFormRequest(handled: number, requested: number): boole
   return requested !== handled;
 }
 
+/** Shown inside the Career evidence card, whose add actions sit just above. */
 export const autoCreateHint = () =>
-  t`Add career evidence from the Career evidence card above to create your knowledge base.`;
-
-/** The same hint inside the Career evidence card, whose add actions sit just above. */
-export const embeddedAutoCreateHint = () =>
   t`Your knowledge base is created when you add your first evidence above.`;
 
 /**

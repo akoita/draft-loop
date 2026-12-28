@@ -70,7 +70,7 @@ export function nextProfileDropState(
 }
 
 export function carriesFiles(event: DragEvent): boolean {
-  return Array.from(event.dataTransfer?.types ?? []).includes("Files");
+  return Array.from(event.dataTransfer.types).includes("Files");
 }
 
 /**

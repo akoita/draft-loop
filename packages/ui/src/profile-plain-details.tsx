@@ -42,7 +42,7 @@ export interface ProfileDetailsProps {
   readonly busy: boolean;
   /** The version records a failed generation whose cause is shown in the outcome callout. */
   readonly failureRecorded?: boolean;
-  /** Usage level controls (#2259); absent on a host without them. */
+  /** Usage level controls (#2259). */
   readonly usage?: ProfileFactUsageControls | undefined;
   readonly onFactValueChange: (factId: string, value: string) => void;
   readonly onRemoveFact: (factId: string) => void;

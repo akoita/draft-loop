@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { CanonicalCandidateProfileRecordResult } from "./bridge.js";
+import { onlyCapabilities } from "./host-capabilities.test-support.js";
 import { ProfileWorkspace } from "./profile.js";
 import { projectCanonicalCandidateProfileOutcome } from "./profile-outcome.js";
 import type { ProfileStatus } from "./profile-status.js";
@@ -186,7 +187,7 @@ describe("career profile page layout", () => {
   const html = renderToStaticMarkup(
     <ProfileWorkspace
       workspaceId="workspace-1"
-      capabilities={capabilities}
+      capabilities={onlyCapabilities(capabilities)}
       selectedProfile={null}
       onSelectionChange={() => undefined}
       providerCompany="anthropic"

@@ -96,13 +96,12 @@ export function applicationStage(application: ApplicationSummaryView): Applicati
 }
 
 /**
- * The one step the person takes next, in the order of the first journey. A host without a
- * profile workflow never asks for the profile.
+ * The one step the person takes next, in the order of the first journey.
  */
 export function nextStep(inputs: NextStepInputs): NextStep {
   const application = followedApplication(followedApplications(inputs.applications));
   if (!hasCareerEvidence(inputs)) return { stage: "career", application };
-  if (inputs.profile.kind !== "unsupported" && inputs.profile.kind !== "reviewed") {
+  if (inputs.profile.kind !== "reviewed") {
     return { stage: "profile", application };
   }
   if (application === null) return { stage: "job", application };

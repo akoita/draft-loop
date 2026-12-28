@@ -1,7 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { createFixtureReviewState, type ReviewAction } from "./model.js";
-import { ReviewWorkspace } from "./review.js";
+import { type ReviewAction } from "./model.js";
 import { ReviewFooter, type ReviewFooterProps } from "./review-footer.js";
 import {
   maximumRevisionDirectionLength,

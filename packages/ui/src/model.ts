@@ -53,12 +53,6 @@ export interface OpportunityBriefSelection {
   readonly version: number;
 }
 
-export interface PendingWritingPolicyOverride {
-  readonly checksum: string;
-  readonly version: string;
-  readonly opportunityBrief: OpportunityBriefSelection;
-}
-
 export interface RunWritingPolicyProjection {
   readonly effective: WritingPolicyVersionMetadata;
   readonly lineage: WritingPolicyLineage;
@@ -281,8 +275,6 @@ export interface WorkspaceReadiness {
   readonly writingPolicy: WritingPolicyVersionMetadata | null;
   /** Ordered oldest-to-newest immutable policy identities. */
   readonly writingPolicyHistory?: readonly WritingPolicyVersionMetadata[];
-  /** Pending local override, only while its reviewed binding remains valid. */
-  readonly pendingWritingPolicyOverride?: PendingWritingPolicyOverride | null;
   /** Current reviewed opportunity selection, if one exists. */
   readonly reviewedOpportunity?: OpportunityBriefSelection | null;
   /**

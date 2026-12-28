@@ -10,7 +10,7 @@ export interface InlineRenameOptions {
   /** Shown when `onRename` rejects without a message of its own. */
   readonly failureMessage: string;
   /** Resolves once the name is stored; omit when the host cannot rename. */
-  readonly onRename?: ((name: string) => Promise<void>) | undefined;
+  readonly onRename: ((name: string) => Promise<void>) | undefined;
   /** The field that takes focus when editing starts. */
   readonly inputId: string;
   /** The control focus returns to after Enter or Escape. */

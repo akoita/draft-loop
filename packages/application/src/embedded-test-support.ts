@@ -6,7 +6,6 @@ import { createCandidateKnowledgeSource } from "@draft-loop/domain";
 import { ingestFile, supportedMediaTypes } from "@draft-loop/ingestion";
 import type { BlobStoragePort, WorkspaceHistoryStorage } from "@draft-loop/storage";
 import { createFilesystemBlobStorage } from "@draft-loop/storage/blobs";
-import type { CandidateKnowledgeRunStore } from "@draft-loop/storage/run-knowledge-store";
 import {
   hostedWorkspaceHistory,
   openPostgresCandidateKnowledgeStore,

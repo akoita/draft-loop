@@ -161,20 +161,17 @@ describe("finishProfileReview", () => {
         calls.push(`review@${version}`);
         return { ...saved, version, status: "reviewed" as const };
       }),
-      listAccomplishments: vi.fn(async () => {
-        calls.push("list");
-      }),
     };
   }
 
-  it("saves the kept points, reviews the saved version, then lists accomplishments", async () => {
+  it("saves the kept points, then reviews the saved version", async () => {
     const saved = record("draft", [issue("a", "open")]);
     const fake = steps(saved);
     const reviewed = await finishProfileReview(
       { record: saved, draftFacts: saved.facts, draftIssues: saved.issues, keepOpenPoints: true },
       fake,
     );
-    expect(fake.calls).toEqual(["edit@1", "review@2", "list"]);
+    expect(fake.calls).toEqual(["edit@1", "review@2"]);
     expect(fake.edit.mock.calls[0]?.[0]).toMatchObject({
       patch: { issues: [{ id: "a", status: "acknowledged" }] },
     });
@@ -188,18 +185,6 @@ describe("finishProfileReview", () => {
       { record: saved, draftFacts: saved.facts, draftIssues: saved.issues, keepOpenPoints: true },
       fake,
     );
-    expect(fake.calls).toEqual(["review@1", "list"]);
-  });
-
-  it("keeps the review done when the list does not start", async () => {
-    const saved = record("draft", []);
-    const fake = steps(saved);
-    fake.listAccomplishments.mockRejectedValueOnce(new Error("limit reached"));
-    await expect(
-      finishProfileReview(
-        { record: saved, draftFacts: saved.facts, draftIssues: saved.issues, keepOpenPoints: true },
-        fake,
-      ),
-    ).resolves.toMatchObject({ status: "reviewed" });
+    expect(fake.calls).toEqual(["review@1"]);
   });
 });

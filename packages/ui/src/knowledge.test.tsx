@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { KnowledgeStoreResult } from "./bridge.js";
+import { onlyCapabilities } from "./host-capabilities.test-support.js";
 import {
   activeKnowledgeBases,
   KnowledgeBaseList,
@@ -12,7 +13,7 @@ import {
   savedKnowledgeUnavailableMessage,
   selectCandidateKnowledgeBaseAndRefresh,
 } from "./knowledge.js";
-import { autoCreateHint, embeddedAutoCreateHint } from "./knowledge-current.js";
+import { autoCreateHint } from "./knowledge-current.js";
 
 const store: KnowledgeStoreResult = {
   storeId: "store-1",
@@ -55,7 +56,7 @@ describe("candidate knowledge workspace", () => {
     const html = renderToStaticMarkup(
       <KnowledgeWorkspace
         workspaceId="workspace-1"
-        capabilities={{
+        capabilities={onlyCapabilities({
           ...workspaceCapabilities,
           ensureDefaultCandidateKnowledgeBase: async () => ({
             storeId: "store-1",
@@ -63,7 +64,7 @@ describe("candidate knowledge workspace", () => {
             displayName: "Career evidence",
             created: true,
           }),
-        }}
+        })}
         disabled={false}
         revision={3}
         onPendingChange={noop}
@@ -75,13 +76,12 @@ describe("candidate knowledge workspace", () => {
     expect(html).not.toContain("Open knowledge store");
   });
 
-  it("renders as the Knowledge base section of the Career evidence card when embedded", () => {
+  it("renders as the Knowledge base section of the Career evidence card", () => {
     const html = renderToStaticMarkup(
       <KnowledgeWorkspace
         workspaceId="workspace-1"
-        capabilities={workspaceCapabilities}
+        capabilities={onlyCapabilities(workspaceCapabilities)}
         disabled={false}
-        embedded
         onPendingChange={noop}
         onSelectionSaved={async () => true}
       />,
@@ -93,23 +93,7 @@ describe("candidate knowledge workspace", () => {
     expect(html).not.toContain("Manage career evidence");
     expect(html).not.toContain("eyebrow");
     expect(html).toContain("Where your evidence is kept.");
-    expect(html).toContain(embeddedAutoCreateHint());
-    expect(html).not.toContain(autoCreateHint());
-  });
-
-  it("renders nothing embedded when the host lacks the knowledge capabilities", () => {
-    expect(
-      renderToStaticMarkup(
-        <KnowledgeWorkspace
-          workspaceId="workspace-1"
-          capabilities={{}}
-          disabled={false}
-          embedded
-          onPendingChange={noop}
-          onSelectionSaved={async () => true}
-        />,
-      ),
-    ).toBe("");
+    expect(html).toContain(autoCreateHint());
   });
 
   it("lets the person name a new base", () => {
@@ -125,16 +109,17 @@ describe("candidate knowledge workspace", () => {
           workspaceId="workspace-1"
           capabilities={capabilities}
           disabled={false}
-          embedded
           onPendingChange={noop}
           onSelectionSaved={async () => true}
         />,
       );
 
-    const hosted = render({
-      selectCandidateKnowledgeBase: workspaceCapabilities.selectCandidateKnowledgeBase,
-      ensureDefaultCandidateKnowledgeBase,
-    });
+    const hosted = render(
+      onlyCapabilities({
+        selectCandidateKnowledgeBase: workspaceCapabilities.selectCandidateKnowledgeBase,
+        ensureDefaultCandidateKnowledgeBase,
+      }),
+    );
     expect(hosted).toContain("New knowledge base name");
     expect(hosted).toContain('id="candidate-knowledge-name"');
     expect(hosted).toMatch(/class="button button-primary"[^>]*>Create knowledge base</);
@@ -252,21 +237,6 @@ describe("candidate knowledge workspace", () => {
     expect(safeKnowledgeBaseDisplayName("/home/candidate/profile.md")).toBe("Knowledge base");
     expect(safeKnowledgeBaseDisplayName("D:\\candidate\\profile.md")).toBe("Knowledge base");
     expect(safeKnowledgeBaseDisplayName("Engineering")).toBe("Engineering");
-  });
-
-  it("explains when the host does not provide the complete capability set", () => {
-    const html = renderToStaticMarkup(
-      <KnowledgeWorkspace
-        workspaceId="workspace-1"
-        capabilities={{}}
-        disabled={false}
-        onPendingChange={() => undefined}
-        onSelectionSaved={async () => true}
-      />,
-    );
-
-    expect(html).toContain("Knowledge-store selection is unavailable");
-    expect(html).toContain("Career evidence");
   });
 
   it("accepts only the exact one-base result before refreshing the same workspace", async () => {

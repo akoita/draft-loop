@@ -78,7 +78,7 @@ export function useReviewAccomplishments(
 
   useEffect(() => {
     if (!available || !wanted || held || over) return;
-    if (ledger === undefined || listProfiles === undefined || workspaceId === undefined) return;
+
     let current = true;
     void (async () => {
       try {

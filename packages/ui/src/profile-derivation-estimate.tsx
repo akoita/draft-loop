@@ -62,7 +62,7 @@ export function useProfileDerivationEstimate(
   }>();
   const key = JSON.stringify([profileId, fullExtraction, refreshKey]);
   useEffect(() => {
-    if (estimate === undefined || profileId === null) return;
+    if (profileId === null) return;
     let current = true;
     void estimate({ profileId, ...(fullExtraction ? { fullExtraction: true } : {}) })
       .then((answer) => {

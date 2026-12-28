@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   type ApplicationRunInput,
-  type ApplicationRunRowView,
   meanReadinessScore,
   orderApplicationRuns,
 } from "./application-run-list.js";
@@ -17,15 +16,6 @@ function run(runId: string, startedAt: string, extra: Partial<ApplicationRunInpu
     ...extra,
   } satisfies ApplicationRunInput;
 }
-
-const latest: ApplicationRunRowView = {
-  ...run("run-b", "2026-10-14T09:30:00.000Z", { round: 2, score: 0.72 }),
-  latest: true,
-};
-const earlier: ApplicationRunRowView = {
-  ...run("run-a", "2026-10-13T08:00:00.000Z", { state: "stopped" }),
-  latest: false,
-};
 
 describe("ordering an application's runs", () => {
   it("lists the newest start first and marks exactly one row latest", () => {

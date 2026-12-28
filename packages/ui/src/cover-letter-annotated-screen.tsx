@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 import type { AnnotatedDraftView } from "./cover-letter-annotated-contract.js";
 import {
   type AnnotatedOrder,
@@ -328,8 +328,7 @@ export interface CoverLetterAnnotatedScreenProps {
   readonly capabilities: CoverLetterKitCapabilities;
   /** The drafted letter's commands. */
   readonly draft: AnnotatedDraftCapabilities;
-  readonly checkPanel?: CoverLetterCheckSlot;
-  readonly describeProblem?: (error: unknown) => string;
+  readonly checkPanel: CoverLetterCheckSlot;
 }
 
 function browserStorage(): Pick<Storage, "getItem" | "setItem"> | undefined {
@@ -347,8 +346,6 @@ function messageOf(error: unknown): string {
 /** The annotated draft with its state: it reads the newest draft, kit and letter, then saves. */
 export function CoverLetterAnnotatedScreen(props: CoverLetterAnnotatedScreenProps) {
   const { workspaceId, applicationId, capabilities, draft: drafts } = props;
-  const describeRef = useRef(props.describeProblem ?? messageOf);
-  describeRef.current = props.describeProblem ?? messageOf;
   const [draft, setDraft] = useState<AnnotatedDraftView | undefined>(undefined);
   const [kit, setKit] = useState<CoverLetterKitView | undefined>(undefined);
   const [letter, setLetter] = useState<OwnCoverLetterView | undefined>(undefined);
@@ -379,7 +376,7 @@ export function CoverLetterAnnotatedScreen(props: CoverLetterAnnotatedScreenProp
       },
       (error: unknown) => {
         if (!current) return;
-        setProblem(describeRef.current(error));
+        setProblem(messageOf(error));
         setLoaded(true);
       },
     );
@@ -397,7 +394,7 @@ export function CoverLetterAnnotatedScreen(props: CoverLetterAnnotatedScreenProp
     try {
       await work();
     } catch (error) {
-      setProblem(describeRef.current(error));
+      setProblem(messageOf(error));
     } finally {
       setWorking(undefined);
     }
@@ -474,7 +471,7 @@ export function CoverLetterAnnotatedScreen(props: CoverLetterAnnotatedScreenProp
           });
         })
       }
-      checkPanel={props.checkPanel?.({
+      checkPanel={props.checkPanel({
         workspaceId,
         applicationId,
         text,

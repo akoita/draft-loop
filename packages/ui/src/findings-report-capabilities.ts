@@ -1,5 +1,5 @@
 /**
- * Downloading a run's findings report (#3423). A host without it shows no Download report menu.
+ * Downloading a run's findings report (#3423).
  */
 import type { FindingsReportFormat } from "./findings-report-contract.js";
 import type { TakenOutResult } from "./taken-out-contract.js";
@@ -11,6 +11,6 @@ export interface FindingsReportCapabilities {
     runId: string,
     format: FindingsReportFormat,
   ) => Promise<void>;
-  /** Reads what the simple path took out of the CV (#3620); absent on a host without it. */
-  readonly takenOut?: (workspaceId: string, runId: string) => Promise<TakenOutResult>;
+  /** Reads what the simple path took out of the CV (#3620). */
+  readonly takenOut: (workspaceId: string, runId: string) => Promise<TakenOutResult>;
 }

@@ -56,7 +56,6 @@ describe("career profile status", () => {
     });
     expect(profileStatusPresentation({ kind: "loading" }).chip).toBe("Checking");
     expect(profileStatusPresentation({ kind: "unavailable" }).tone).toBe("error");
-    expect(profileStatusPresentation({ kind: "unsupported" }).chip).toBe("Unavailable");
   });
 });
 
@@ -92,7 +91,6 @@ describe("career evidence presentation", () => {
       empty: true,
       headline: "No career evidence yet",
     });
-    expect(evidencePresentation({ kind: "unsupported" }, 0).empty).toBe(true);
   });
 
   it("counts legacy workspace files when no base is selected", () => {

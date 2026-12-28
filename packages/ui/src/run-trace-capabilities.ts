@@ -1,5 +1,5 @@
 /**
- * Reading a run's trace. A host without it gets no Steps section in Run details.
+ * Reading a run's trace.
  */
 import type { RunTraceSpanView } from "./run-trace-contract.js";
 

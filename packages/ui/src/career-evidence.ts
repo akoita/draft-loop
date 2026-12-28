@@ -9,7 +9,6 @@ export type CareerEvidenceCapabilities = HostKnowledgeCapabilities;
 export type CareerEvidenceStatus =
   | { readonly kind: "loading" }
   /** The host cannot report a knowledge selection (browser or fixture): legacy evidence only. */
-  | { readonly kind: "unsupported" }
   | { readonly kind: "none" }
   /** A base is selected but its saved store could not be opened or read. */
   | { readonly kind: "unavailable" }
@@ -22,13 +21,6 @@ export type CareerEvidenceStatus =
       readonly blockedCount: number;
     };
 
-export function supportsCareerEvidence(capabilities: CareerEvidenceCapabilities): boolean {
-  return (
-    capabilities.getCurrentCandidateKnowledge !== undefined &&
-    capabilities.getCandidateKnowledgeReadiness !== undefined
-  );
-}
-
 /** Reads the workspace's selected knowledge base and its readiness through the host port. */
 export async function loadCareerEvidenceStatus(
   capabilities: CareerEvidenceCapabilities,
@@ -37,7 +29,7 @@ export async function loadCareerEvidenceStatus(
 ): Promise<CareerEvidenceStatus> {
   const readCurrent = capabilities.getCurrentCandidateKnowledge;
   const readReadiness = capabilities.getCandidateKnowledgeReadiness;
-  if (readCurrent === undefined || readReadiness === undefined) return { kind: "unsupported" };
+
   try {
     const current = await readCurrent(workspaceId);
     if (current.store === null) {
@@ -139,13 +131,11 @@ export async function addCareerEvidence(input: {
   const importFile = capabilities.importCandidateKnowledgeFile;
   const importText = capabilities.importCandidateKnowledgeText;
   const readReadiness = capabilities.getCandidateKnowledgeReadiness;
-  if (readReadiness === undefined) throw new Error(t`Career evidence intake is unavailable`);
+
   let result: KnowledgeFileImportResult;
   if (input.source.kind === "file") {
-    if (importFile === undefined) throw new Error(t`Career evidence intake is unavailable`);
     result = await importFile(target.storeId, target.knowledgeBaseId);
   } else {
-    if (importText === undefined) throw new Error(t`Career evidence intake is unavailable`);
     const { title, text } = input.source;
     result = await importText(target.storeId, target.knowledgeBaseId, { title, text });
   }

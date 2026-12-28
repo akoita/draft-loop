@@ -9,7 +9,6 @@ import { profileApprovalText } from "./profile-status.js";
 
 export function ProfileRebuildCard({
   label = t`Rebuild…`,
-  intro = t`Only if your career evidence changed. Makes a new draft for you to review.`,
   busy,
   generating = false,
   disabled = false,
@@ -23,7 +22,6 @@ export function ProfileRebuildCard({
   defaultOpen = false,
 }: {
   readonly label?: string;
-  readonly intro?: string;
   readonly busy: boolean;
   readonly generating?: boolean;
   /** The profile name is not valid, so nothing can be sent. */
@@ -52,7 +50,7 @@ export function ProfileRebuildCard({
         >
           {generating ? t`Generating…` : label}
         </button>
-        <p className="field-hint">{intro}</p>
+        <p className="field-hint">{t`Only if your career evidence changed. Makes a new draft for you to review.`}</p>
       </div>
     );
   }

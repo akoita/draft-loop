@@ -1,6 +1,5 @@
 /**
- * What the profile can do with suggested updates (#3069). A host without them gets no Suggested
- * updates box.
+ * What the profile can do with suggested updates (#3069).
  */
 import type {
   FactSuggestionAcceptItem,
@@ -24,13 +23,13 @@ export interface FactSuggestionCapabilities {
     profileId: string,
     suggestionId: string,
   ) => Promise<void>;
-  /** One pass that suggests a name for each unnamed project; absent on a host without it. */
-  readonly suggestProjectNames?: (
+  /** One pass that suggests a name for each unnamed project. */
+  readonly suggestProjectNames: (
     workspaceId: string,
     profileId: string,
   ) => Promise<ProjectNamesResult>;
-  /** Files the name the person types for one unnamed project; absent on a host without it. */
-  readonly answerProjectName?: (
+  /** Files the name the person types for one unnamed project. */
+  readonly answerProjectName: (
     workspaceId: string,
     profileId: string,
     subjectId: string,

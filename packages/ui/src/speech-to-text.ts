@@ -16,7 +16,7 @@ export interface SpeechTranscribeOptions {
   /** The language spoken; undefined lets the model detect it. */
   readonly language?: SpeechLanguage | undefined;
   /** How much of the model has downloaded, from 0 to 1, the first time only. */
-  readonly onProgress?: ((fraction: number) => void) | undefined;
+  readonly onProgress: ((fraction: number) => void) | undefined;
 }
 
 /** Turns one recording into text. It never sends audio anywhere. */

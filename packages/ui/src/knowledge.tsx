@@ -5,7 +5,6 @@ import { knowledgeBaseDisplayName } from "./career-evidence.js";
 import { isKnowledgeOperationCancelled } from "./knowledge-cancel.js";
 import {
   autoCreateHint,
-  embeddedAutoCreateHint,
   isNewStoreFormRequest,
   reloadedKnowledgeAction,
   reloadStillValid,
@@ -24,19 +23,6 @@ export interface KnowledgeWorkspaceProps {
   readonly storeFormRequest?: number;
   readonly onPendingChange: (workspaceId: string, pending: boolean) => void;
   readonly onSelectionSaved: (workspaceId: string) => Promise<boolean>;
-  /**
-   * Renders as the Knowledge base section inside the Career evidence card, which owns adding
-   * evidence: the section only chooses the base.
-   */
-  readonly embedded?: boolean;
-}
-
-/** Whether the section can choose a base for the workspace. */
-export function hasKnowledgeSelection(
-  capabilities: HostKnowledgeCapabilities,
-): capabilities is HostKnowledgeCapabilities &
-  Required<Pick<HostKnowledgeCapabilities, "selectCandidateKnowledgeBase">> {
-  return capabilities.selectCandidateKnowledgeBase !== undefined;
 }
 
 export function activeKnowledgeBases(
@@ -93,7 +79,7 @@ export interface KnowledgeBaseListProps {
   readonly knowledgeBases: readonly KnowledgeBaseSummary[];
   readonly disabled: boolean;
   /** Bases of this store the workspace already uses; marked "In use". */
-  readonly selectedKnowledgeBaseIds?: readonly string[];
+  readonly selectedKnowledgeBaseIds: readonly string[];
   readonly onSelect: (storeId: string, knowledgeBaseId: string) => void;
   /**
    * Adds a first document to a base the workspace does not use yet, then switches to it. A base
@@ -149,7 +135,7 @@ export function KnowledgeBaseList({
   );
 }
 
-/** The active base the workspace uses in this store, if any; the embedded section folds to it. */
+/** The active base the workspace uses in this store, if any; the section folds to it. */
 export function knowledgeBaseInUse(
   store: KnowledgeStoreResult | null,
   selection: { readonly storeId: string; readonly ids: readonly string[] } | null,
@@ -161,7 +147,7 @@ export function knowledgeBaseInUse(
 }
 
 /**
- * The embedded section folded to one line: the base in use, and Change, which opens the list and
+ * The section folded to one line: the base in use, and Change, which opens the list and
  * the new-base form for the few who want a second base.
  */
 export function KnowledgeInUseSummary({
@@ -221,9 +207,7 @@ export function KnowledgeWorkspace({
   storeFormRequest = 0,
   onPendingChange,
   onSelectionSaved,
-  embedded = false,
 }: KnowledgeWorkspaceProps) {
-  const supported = hasKnowledgeSelection(capabilities);
   const [store, setStore] = useState<KnowledgeStoreResult | null>(null);
   const [baseName, setBaseName] = useState("");
   const [pending, setPending] = useState(false);
@@ -235,12 +219,11 @@ export function KnowledgeWorkspace({
   const [loadingSaved, setLoadingSaved] = useState(false);
   const [savedUnavailable, setSavedUnavailable] = useState(false);
   const [baseFormToggled, setBaseFormToggled] = useState(false);
-  // An embedded section with a base in use folds to one line until the person asks to change it.
+  // A section with a base in use folds to one line until the person asks to change it.
   const [changeOpen, setChangeOpen] = useState(false);
   const loadCurrent = capabilities.getCurrentCandidateKnowledge;
   const loadCurrentRef = useRef(loadCurrent);
   loadCurrentRef.current = loadCurrent;
-  const hasLoadCurrent = loadCurrent !== undefined;
   // Set once the user opens, creates or selects, so a late saved-store response
   // cannot overwrite what they just did.
   const userTouched = useRef(false);
@@ -268,7 +251,7 @@ export function KnowledgeWorkspace({
   useEffect(() => {
     userTouched.current = false;
     const load = loadCurrentRef.current;
-    if (!hasLoadCurrent || load === undefined) return;
+
     const generation = operationGeneration.current;
     const isCurrent = () => operationGeneration.current === generation && !userTouched.current;
     setStore(null);
@@ -294,7 +277,7 @@ export function KnowledgeWorkspace({
         if (isCurrent()) setSavedUnavailable(true);
       },
     );
-  }, [workspaceId, hasLoadCurrent]);
+  }, [workspaceId]);
 
   // Follows knowledge changed elsewhere (card 02 creating, selecting or adding to a base) without
   // remounting. It never starts over an operation of this panel, and a response is dropped when
@@ -303,7 +286,7 @@ export function KnowledgeWorkspace({
     if (handledRevision.current === revision) return;
     handledRevision.current = revision;
     const load = loadCurrentRef.current;
-    if (!hasLoadCurrent || load === undefined || pendingLatch.current) return;
+    if (pendingLatch.current) return;
     const generation = operationGeneration.current;
     const startedSequence = ++reloadSequence.current;
     const stillValid = () =>
@@ -336,7 +319,7 @@ export function KnowledgeWorkspace({
       },
       () => undefined,
     );
-  }, [revision, workspaceId, hasLoadCurrent]);
+  }, [revision, workspaceId]);
 
   useEffect(() => {
     if (!isNewStoreFormRequest(handledStoreFormRequest.current, storeFormRequest)) return;
@@ -356,7 +339,7 @@ export function KnowledgeWorkspace({
   }, [storeFormRequest, baseFormToggled, store]);
 
   const perform = async (operation: (generation: number) => Promise<void>) => {
-    if (pendingLatch.current || disabled || !supported) return;
+    if (pendingLatch.current || disabled) return;
     pendingLatch.current = true;
     reloadSequence.current += 1;
     setPending(true);
@@ -380,7 +363,6 @@ export function KnowledgeWorkspace({
   const ensureNamedBase = capabilities.ensureDefaultCandidateKnowledgeBase;
 
   const createKnowledgeBase = () => {
-    if (ensureNamedBase === undefined) return;
     const trimmedName = baseName.trim();
     if (trimmedName === "") {
       setMessage(t`Enter a name for the knowledge base.`);
@@ -390,10 +372,10 @@ export function KnowledgeWorkspace({
     const load = capabilities.getCurrentCandidateKnowledge;
     void perform(async (generation) => {
       const made = await ensureNamedBase(expectedWorkspaceId, trimmedName);
-      const current = load === undefined ? null : await load(expectedWorkspaceId);
+      const current = await load(expectedWorkspaceId);
       if (operationGeneration.current !== generation) return;
       userTouched.current = true;
-      if (current?.store != null) {
+      if (current.store != null) {
         setStore(current.store);
         setSelection({ storeId: current.store.storeId, ids: current.selectedKnowledgeBaseIds });
         setSavedUnavailable(false);
@@ -409,7 +391,7 @@ export function KnowledgeWorkspace({
   /** Puts a first document in a base this workspace does not use yet, then selects the base. */
   const addDocumentAndSelect = (storeId: string, knowledgeBaseId: string) => {
     const importFile = capabilities.importCandidateKnowledgeFile;
-    if (!supported || importFile === undefined) return;
+
     const expectedWorkspaceId = workspaceId;
     void perform(async (generation) => {
       const imported = await importFile(storeId, knowledgeBaseId);
@@ -435,7 +417,6 @@ export function KnowledgeWorkspace({
   };
 
   const selectKnowledgeBase = (storeId: string, knowledgeBaseId: string) => {
-    if (!supported) return;
     const expectedWorkspaceId = workspaceId;
     void perform(async (generation) => {
       const refreshed = await selectCandidateKnowledgeBaseAndRefresh({
@@ -455,16 +436,6 @@ export function KnowledgeWorkspace({
       }
     });
   };
-
-  if (!supported) {
-    if (embedded) return null;
-    return (
-      <section className="panel" aria-labelledby="candidate-knowledge-heading">
-        <h2 id="candidate-knowledge-heading" tabIndex={-1}>{t`Career evidence`}</h2>
-        <p>{t`Knowledge-store selection is unavailable here.`}</p>
-      </section>
-    );
-  }
 
   const knowledgeBases = store === null ? [] : activeKnowledgeBases(store);
   const controlsDisabled = disabled || pending;
@@ -496,22 +467,12 @@ export function KnowledgeWorkspace({
     </div>
   );
   const baseFormOpen = knowledgeBases.length === 0 || baseFormToggled;
-  const inUseBase = embedded ? knowledgeBaseInUse(store, selection) : undefined;
+  const inUseBase = knowledgeBaseInUse(store, selection);
   const folded = inUseBase !== undefined && !changeOpen;
 
   return (
-    <section
-      className={embedded ? "knowledge-section" : "panel knowledge-panel"}
-      aria-labelledby="candidate-knowledge-heading"
-    >
-      {embedded ? (
-        <h3 id="candidate-knowledge-heading" tabIndex={-1}>{t`Knowledge base`}</h3>
-      ) : (
-        <div>
-          <p className="eyebrow">{t`Career evidence`}</p>
-          <h2 id="candidate-knowledge-heading" tabIndex={-1}>{t`Manage career evidence`}</h2>
-        </div>
-      )}
+    <section className={"knowledge-section"} aria-labelledby="candidate-knowledge-heading">
+      {<h3 id="candidate-knowledge-heading" tabIndex={-1}>{t`Knowledge base`}</h3>}
       {inUseBase === undefined ? null : (
         <KnowledgeInUseSummary
           displayName={knowledgeBaseDisplayName(inUseBase.displayName)}
@@ -531,14 +492,10 @@ export function KnowledgeWorkspace({
       {folded ? null : (
         <div className="knowledge-change" id="candidate-knowledge-change">
           <p className="knowledge-copy">
-            {embedded
-              ? t`Where your evidence is kept. Most people need only one; choosing a different base replaces the one this workspace uses.`
-              : t`Reusable career evidence, kept separate from application material. Choosing a base replaces this workspace’s current knowledge selection.`}
+            {t`Where your evidence is kept. Most people need only one; choosing a different base replaces the one this workspace uses.`}
           </p>
           {showAutoCreateHint({ hasStore: store !== null, savedUnavailable }) ? (
-            <p className="knowledge-hint">
-              {embedded ? embeddedAutoCreateHint() : autoCreateHint()}
-            </p>
+            <p className="knowledge-hint">{autoCreateHint()}</p>
           ) : null}
           {store === null ? null : (
             <KnowledgeBaseList
@@ -549,14 +506,10 @@ export function KnowledgeWorkspace({
                 selection !== null && selection.storeId === store.storeId ? selection.ids : []
               }
               onSelect={selectKnowledgeBase}
-              onAddDocument={
-                capabilities.importCandidateKnowledgeFile === undefined
-                  ? undefined
-                  : addDocumentAndSelect
-              }
+              onAddDocument={addDocumentAndSelect}
             />
           )}
-          {ensureNamedBase === undefined ? null : knowledgeBases.length === 0 ? (
+          {knowledgeBases.length === 0 ? (
             baseForm
           ) : (
             <div className="knowledge-store-disclosure">

@@ -1,5 +1,5 @@
 import { plural, t } from "@lingui/core/macro";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 
 import type { CoverLetterKitCapabilities } from "./cover-letter-kit-capabilities.js";
 import type { CoverLetterKitView, OwnCoverLetterView } from "./cover-letter-kit-contract.js";
@@ -291,9 +291,7 @@ export interface CoverLetterKitScreenProps {
   readonly applicationId: string;
   readonly capabilities: CoverLetterKitCapabilities;
   /** The slot under the editor for the "Check my letter" panel (#3280). */
-  readonly checkPanel?: CoverLetterCheckSlot;
-  /** Turns a refusal into the sentence the screen shows; the error's message when left out. */
-  readonly describeProblem?: (error: unknown) => string;
+  readonly checkPanel: CoverLetterCheckSlot;
 }
 
 function messageOf(error: unknown): string {
@@ -303,10 +301,6 @@ function messageOf(error: unknown): string {
 /** The kit screen with its state: it reads the newest kit and letter, then saves new versions. */
 export function CoverLetterKitScreen(props: CoverLetterKitScreenProps) {
   const { workspaceId, applicationId, capabilities } = props;
-  // Kept in a ref, so a host passing a new function each render does not read the kit again.
-  const describeRef = useRef(props.describeProblem ?? messageOf);
-  describeRef.current = props.describeProblem ?? messageOf;
-  const describe = (error: unknown) => describeRef.current(error);
   const [kit, setKit] = useState<CoverLetterKitView | undefined>(undefined);
   const [letter, setLetter] = useState<OwnCoverLetterView | undefined>(undefined);
   const [text, setText] = useState("");
@@ -328,7 +322,7 @@ export function CoverLetterKitScreen(props: CoverLetterKitScreenProps) {
       },
       (error: unknown) => {
         if (!current) return;
-        setProblem(describeRef.current(error));
+        setProblem(messageOf(error));
         setLoaded(true);
       },
     );
@@ -346,7 +340,7 @@ export function CoverLetterKitScreen(props: CoverLetterKitScreenProps) {
     try {
       await work();
     } catch (error) {
-      setProblem(describe(error));
+      setProblem(messageOf(error));
     } finally {
       setWorking(undefined);
     }
@@ -404,7 +398,7 @@ export function CoverLetterKitScreen(props: CoverLetterKitScreenProps) {
           });
         })
       }
-      checkPanel={props.checkPanel?.({
+      checkPanel={props.checkPanel({
         workspaceId,
         applicationId,
         text,

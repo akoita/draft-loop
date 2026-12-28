@@ -83,13 +83,6 @@ describe("the Getting started steps", () => {
     expect(withApps([application({ status: "approved", exportCount: 1 })]).download).toBe(true);
   });
 
-  it("skip the profile step on a host without a profile workflow", () => {
-    const keys = gettingStartedSteps({ ...empty, profile: { kind: "unsupported" } }).map(
-      (step) => step.key,
-    );
-    expect(keys).toEqual(["career", "job", "review", "download"]);
-  });
-
   it("follow the application worked on last, not an older finished one", () => {
     const finished = application({
       id: "g2i",

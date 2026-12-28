@@ -1,6 +1,5 @@
 /**
- * Reading a run's requirement evidence. A host without it gets no "Evidence for each requirement"
- * section in Run details.
+ * Reading a run's requirement evidence.
  */
 import type { RunRequirementEvidenceView } from "./run-requirement-evidence-contract.js";
 

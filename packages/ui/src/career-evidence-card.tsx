@@ -13,7 +13,6 @@ import {
   careerEvidenceSourcesText,
   defaultCareerEvidenceName,
   loadCareerEvidenceStatus,
-  supportsCareerEvidence,
 } from "./career-evidence.js";
 import { defaultKnowledgeStoreDestinationLabel } from "./career-evidence-contract.js";
 import { addFirstCareerEvidence } from "./career-evidence-setup.js";
@@ -38,7 +37,7 @@ export interface CareerEvidenceBinding {
   readonly disabled: boolean;
   readonly onChanged: (workspaceId: string) => Promise<boolean>;
   /** Asks the Knowledge base section to open its new-base form and focus it. */
-  readonly onRequestStoreForm?: () => void;
+  readonly onRequestStoreForm: () => void;
   readonly onPendingChange: (workspaceId: string, pending: boolean) => void;
 }
 
@@ -80,7 +79,7 @@ export function legacyRetrievalText(
 
 /** Whether adds go to a knowledge base: the one in use, or the one the first add makes. */
 function isInKnowledgeBase(status: CareerEvidenceStatus): boolean {
-  return status.kind !== "unsupported" && status.kind !== "unavailable";
+  return status.kind !== "unavailable";
 }
 
 export interface CareerEvidenceCardViewProps {
@@ -170,8 +169,7 @@ export function CareerEvidenceCardView({
   const startChoice = conversationOffered && status.kind === "none" && legacyCount === 0;
   // Nothing added yet and the host makes the base itself: the card is the person's first step.
   const firstDocument = status.kind === "none" && legacyCount === 0;
-  const hasKnowledgeBase =
-    knowledgeBase !== null && knowledgeBase !== undefined && status.kind !== "unsupported";
+  const hasKnowledgeBase = knowledgeBase !== null && knowledgeBase !== undefined;
   const hasExtra = advancedExtra !== null && advancedExtra !== undefined;
   const showAdvanced = hasKnowledgeBase || hasExtra;
   const advancedNeeded = status.kind === "unavailable";
@@ -373,13 +371,11 @@ function addedTogether(
 
 export interface CareerEvidenceCardProps {
   readonly setup: CareerEvidenceCardViewProps["setup"];
-  readonly knowledge?: CareerEvidenceBinding | undefined;
+  readonly knowledge: CareerEvidenceBinding;
   /** The Knowledge base section shown at the bottom of the card. */
-  readonly knowledgeBase?: ReactNode;
+  readonly knowledgeBase: ReactNode;
   /** Opens Career profile, the next step once a document is ready. */
   readonly onOpenProfile?: (() => void) | undefined;
-  /** The page's own advanced panel, such as how the documents are searched. */
-  readonly advanced?: ReactNode;
 }
 
 function failureText(reason: unknown): string {
@@ -394,18 +390,14 @@ export function CareerEvidenceCard({
   knowledge,
   knowledgeBase,
   onOpenProfile,
-  advanced = null,
 }: CareerEvidenceCardProps) {
   const hostAdvanced = useHostEvidenceAdvanced();
   const [hostNote, setHostNote] = useState<string | null>(null);
-  const capabilities = knowledge?.capabilities;
-  const supported = capabilities !== undefined && supportsCareerEvidence(capabilities);
+  const capabilities = knowledge.capabilities;
   const conversationOffered = useCareerConversationOffered();
-  const workspaceId = knowledge?.workspaceId;
-  const revision = knowledge?.revision;
-  const [status, setStatus] = useState<CareerEvidenceStatus>(
-    supported ? { kind: "loading" } : { kind: "unsupported" },
-  );
+  const workspaceId = knowledge.workspaceId;
+  const revision = knowledge.revision;
+  const [status, setStatus] = useState<CareerEvidenceStatus>({ kind: "loading" });
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -434,13 +426,9 @@ export function CareerEvidenceCard({
     [],
   );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` re-reads the base after the knowledge changes, and `supported` re-reads when the host gains the capability; the capabilities themselves go through a ref so a new object never refetches.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` re-reads the base after the knowledge changes; the capabilities go through a ref so a new object never refetches.
   useEffect(() => {
     const current = capabilitiesRef.current;
-    if (current === undefined || workspaceId === undefined || !supportsCareerEvidence(current)) {
-      setStatus({ kind: "unsupported" });
-      return;
-    }
     const token = ++loadGeneration.current;
     if (loadedWorkspace.current !== workspaceId) {
       // A different workspace: drop its predecessor's status, message and in-flight add.
@@ -458,7 +446,7 @@ export function CareerEvidenceCard({
     return () => {
       loadGeneration.current += 1;
     };
-  }, [workspaceId, revision, supported]);
+  }, [workspaceId, revision]);
 
   // The Knowledge base section sits in Advanced options, so it is unfolded before it takes focus.
   useEffect(() => {
@@ -472,7 +460,7 @@ export function CareerEvidenceCard({
   const runOperation = (
     work: (isCurrent: () => boolean) => Promise<string | null>,
   ): Promise<boolean> => {
-    if (knowledge === undefined || pendingLatch.current || knowledge.disabled) {
+    if (pendingLatch.current || knowledge.disabled) {
       return Promise.resolve(false);
     }
     const operationWorkspaceId = knowledge.workspaceId;
@@ -533,14 +521,13 @@ export function CareerEvidenceCard({
   };
 
   const addToKnowledgeBase = (source: CareerEvidenceSource): Promise<boolean> => {
-    if (knowledge === undefined) return Promise.resolve(false);
     if (status.kind !== "none" && status.kind !== "selected") return Promise.resolve(false);
     return runOperation((isCurrent) => addOne(knowledge, source, isCurrent));
   };
 
   /** Adds the dropped files one after another; one that fails does not stop the others. */
   const addDroppedFiles = (files: readonly File[]) => {
-    if (knowledge === undefined || offerDroppedFile === undefined || files.length === 0) return;
+    if (offerDroppedFile === undefined || files.length === 0) return;
     if (status.kind !== "none" && status.kind !== "selected") return;
     void runOperation(async (isCurrent) => {
       const reasons: string[] = [];
@@ -582,27 +569,20 @@ export function CareerEvidenceCard({
       status={status}
       setup={setup}
       pending={pending}
-      disabled={knowledge?.disabled ?? false}
+      disabled={knowledge.disabled}
       message={message}
       error={error}
       conversationOffered={conversationOffered}
       advancedOpen={advancedOpen}
       onAdvancedToggle={setAdvancedOpen}
-      advancedExtra={
-        advanced === null && hostAdvanced === undefined ? null : (
-          <>
-            {advanced}
-            {hostAdvanced?.({ revision: revision ?? 0, setNote: setHostNote })}
-          </>
-        )
-      }
+      advancedExtra={hostAdvanced?.({ revision: revision, setNote: setHostNote }) ?? null}
       advancedExtraNote={hostNote}
       onChooseKnowledgeBase={() => {
         setAdvancedOpen(true);
-        knowledge?.onRequestStoreForm?.();
+        knowledge.onRequestStoreForm();
         setChooseRequest((current) => current + 1);
       }}
-      {...(inKnowledgeBase && capabilities?.importCandidateKnowledgeText !== undefined
+      {...(inKnowledgeBase
         ? {
             onAddText: ({ title, text }: { readonly title: string; readonly text: string }) =>
               addToKnowledgeBase({

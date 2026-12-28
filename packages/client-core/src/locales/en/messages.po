@@ -455,7 +455,7 @@ msgid "{0} left to acknowledge or resolve."
 msgstr "{0} left to acknowledge or resolve."
 
 #. placeholder {0}: modelCompanyLabels()[company]
-#. placeholder {1}: editMode ? "a model list is optional for saving settings." : "this does not stop the workspace being created."
+#. placeholder {1}: "a model list is optional for saving settings."
 #: packages/ui/src/app.tsx
 msgid "{0} listed no models. Type the model id instead; {1}"
 msgstr "{0} listed no models. Type the model id instead; {1}"
@@ -1705,10 +1705,6 @@ msgstr "Add candidate"
 msgid "Add career evidence"
 msgstr "Add career evidence"
 
-#: packages/ui/src/knowledge-current.ts
-msgid "Add career evidence from the Career evidence card above to create your knowledge base."
-msgstr "Add career evidence from the Career evidence card above to create your knowledge base."
-
 #: packages/ui/src/career-conversation-start.tsx
 #: packages/ui/src/career-evidence-card.tsx
 msgid "Add documents"
@@ -2709,7 +2705,6 @@ msgstr "Career"
 #: packages/ui/src/career-evidence.ts
 #: packages/ui/src/career-pages.tsx
 #: packages/ui/src/home.tsx
-#: packages/ui/src/knowledge.tsx
 #: packages/ui/src/page-navigation.ts
 msgid "Career evidence"
 msgstr "Career evidence"
@@ -2718,10 +2713,6 @@ msgstr "Career evidence"
 #: packages/ui/src/profile-freshness.ts
 msgid "Career evidence changed: {0}"
 msgstr "Career evidence changed: {0}"
-
-#: packages/ui/src/career-evidence.ts
-msgid "Career evidence intake is unavailable"
-msgstr "Career evidence intake is unavailable"
 
 #: packages/ui/src/application-setup-summary.tsx
 msgid "Career evidence:"
@@ -2910,10 +2901,6 @@ msgstr "Checksum"
 #: packages/ui/src/app.tsx
 msgid "Choose “Other model…” to type one that is not listed."
 msgstr "Choose “Other model…” to type one that is not listed."
-
-#: packages/ui/src/app.tsx
-msgid "Choose a maximum round count between 1 and 20."
-msgstr "Choose a maximum round count between 1 and 20."
 
 #: packages/ui/src/model-preset-cards.tsx
 msgid "Choose a model pair"
@@ -3491,10 +3478,6 @@ msgstr "Create my account"
 msgid "Create or choose a knowledge base"
 msgstr "Create or choose a knowledge base"
 
-#: packages/ui/src/app.tsx
-msgid "Create workspace"
-msgstr "Create workspace"
-
 #: apps/web/src/beta-sign-up.tsx
 msgid "Create your Redakloop account"
 msgstr "Create your Redakloop account"
@@ -3510,10 +3493,6 @@ msgstr "Created {when}"
 #: packages/ui/src/knowledge.tsx
 msgid "Created knowledge base “{shown}”."
 msgstr "Created knowledge base “{shown}”."
-
-#: packages/ui/src/career-evidence-setup.ts
-msgid "Creating a knowledge base is unavailable"
-msgstr "Creating a knowledge base is unavailable"
 
 #: apps/web/src/beta-sign-up.tsx
 msgid "Creating your account"
@@ -4368,10 +4347,6 @@ msgstr "Enter a name for the knowledge base."
 #: packages/ui/src/application-name-model.ts
 msgid "Enter a name of 1 to 120 characters."
 msgstr "Enter a name of 1 to 120 characters."
-
-#: packages/ui/src/workspace-name.ts
-msgid "Enter a name of 1 to 80 characters without slashes or control characters."
-msgstr "Enter a name of 1 to 80 characters without slashes or control characters."
 
 #: packages/ui/src/profile-outcome.ts
 msgid "Enter a profile name and load a saved version to see its status."
@@ -5954,10 +5929,6 @@ msgstr "Knowledge base selected for this workspace."
 msgid "Knowledge base: {0}"
 msgstr "Knowledge base: {0}"
 
-#: packages/ui/src/knowledge.tsx
-msgid "Knowledge-store selection is unavailable here."
-msgstr "Knowledge-store selection is unavailable here."
-
 #: packages/ui/src/known-gaps.ts
 msgid "Known gap: the approved evidence does not support this requirement"
 msgstr "Known gap: the approved evidence does not support this requirement"
@@ -6309,10 +6280,6 @@ msgstr "Makes one model call over your whole list."
 msgid "Manage"
 msgstr "Manage"
 
-#: packages/ui/src/knowledge.tsx
-msgid "Manage career evidence"
-msgstr "Manage career evidence"
-
 #: apps/web/src/interview-guide-model.ts
 msgid "Managing people"
 msgstr "Managing people"
@@ -6379,10 +6346,6 @@ msgstr "Max"
 #: packages/ui/src/review.tsx
 msgid "Maximum of {maximumRounds} rounds reached. Create a workspace with a higher limit to continue."
 msgstr "Maximum of {maximumRounds} rounds reached. Create a workspace with a higher limit to continue."
-
-#: packages/ui/src/app.tsx
-msgid "Maximum review rounds"
-msgstr "Maximum review rounds"
 
 #: packages/ui/src/review.tsx
 msgid "Maximum run budget"
@@ -6504,10 +6467,6 @@ msgid "Model calls are paused for maintenance. Try again later."
 msgstr "Model calls are paused for maintenance. Try again later."
 
 #: packages/ui/src/app.tsx
-msgid "Model discovery can only ask the default local server until this workspace exists, and you named a different address. Type the model id your server serves."
-msgstr "Model discovery can only ask the default local server until this workspace exists, and you named a different address. Type the model id your server serves."
-
-#: packages/ui/src/app.tsx
 msgid "Model discovery uses the default local server, not this workspace address. Type the model id served at the local address below."
 msgstr "Model discovery uses the default local server, not this workspace address. Type the model id served at the local address below."
 
@@ -6545,7 +6504,7 @@ msgid "Models"
 msgstr "Models"
 
 #. placeholder {0}: discovery.reason
-#. placeholder {1}: editMode ? "a model list is optional for saving settings." : "this does not stop the workspace being created."
+#. placeholder {1}: "a model list is optional for saving settings."
 #: packages/ui/src/app.tsx
 msgid "Models could not be listed. {0} Type the model id instead; {1}"
 msgstr "Models could not be listed. {0} Type the model id instead; {1}"
@@ -6670,10 +6629,6 @@ msgstr "Name (A to Z)"
 msgid "Name (optional)"
 msgstr "Name (optional)"
 
-#: packages/ui/src/app.tsx
-msgid "Name an author model and a critic model before creating the workspace."
-msgstr "Name an author model and a critic model before creating the workspace."
-
 #: packages/ui/src/workspace-model-settings.ts
 msgid "Name an author model and a critic model before saving model settings."
 msgstr "Name an author model and a critic model before saving model settings."
@@ -6713,10 +6668,6 @@ msgstr "Name the headings, from the top level down."
 #: packages/ui/src/new-application-form.tsx
 msgid "Name the role and give its job posting. The application then opens on its three steps, starting with extracting and reviewing the requirements."
 msgstr "Name the role and give its job posting. The application then opens on its three steps, starting with extracting and reviewing the requirements."
-
-#: packages/ui/src/app.tsx
-msgid "Name the workspace before creating it."
-msgstr "Name the workspace before creating it."
 
 #: packages/ui/src/profile-fact-suggestions.tsx
 msgid "Name them yourself"
@@ -8007,10 +7958,6 @@ msgid "Open the previous version beside the draft"
 msgstr "Open the previous version beside the draft"
 
 #: packages/ui/src/app.tsx
-msgid "Open workspace"
-msgstr "Open workspace"
-
-#: packages/ui/src/app.tsx
 msgid "Opening"
 msgstr "Opening"
 
@@ -9040,10 +8987,6 @@ msgstr "Record this before the first run."
 msgid "Record this before the first upload."
 msgstr "Record this before the first upload."
 
-#: packages/ui/src/app.tsx
-msgid "Record why one lineage on both sides is acceptable before creating the workspace."
-msgstr "Record why one lineage on both sides is acceptable before creating the workspace."
-
 #: packages/ui/src/workspace-model-settings.ts
 msgid "Record why one lineage on both sides is acceptable before saving model settings."
 msgstr "Record why one lineage on both sides is acceptable before saving model settings."
@@ -9324,7 +9267,6 @@ msgstr "Removed from your profile"
 #: packages/ui/src/application-name.tsx
 #: packages/ui/src/home-folders.tsx
 #: packages/ui/src/home.tsx
-#: packages/ui/src/workspace-title.tsx
 msgid "Rename"
 msgstr "Rename"
 
@@ -9349,10 +9291,6 @@ msgstr "Rename the file to 200 characters or fewer."
 #: apps/web/src/sources-model.ts
 msgid "Rename the file without slashes or control characters."
 msgstr "Rename the file without slashes or control characters."
-
-#: packages/ui/src/workspace-title.tsx
-msgid "Rename workspace {name}"
-msgstr "Rename workspace {name}"
 
 #: apps/web/src/operator.tsx
 msgid "Reopen"
@@ -9724,10 +9662,6 @@ msgstr "Return to reviewed Round {0}"
 #: packages/ui/src/review.tsx
 msgid "Return to the last fully reviewed round before requesting another revision."
 msgstr "Return to the last fully reviewed round before requesting another revision."
-
-#: packages/ui/src/knowledge.tsx
-msgid "Reusable career evidence, kept separate from application material. Choosing a base replaces this workspace’s current knowledge selection."
-msgstr "Reusable career evidence, kept separate from application material. Choosing a base replaces this workspace’s current knowledge selection."
 
 #: packages/ui/src/application-steps-model.ts
 #: packages/ui/src/profile-fact-suggestions.tsx
@@ -11588,10 +11522,6 @@ msgstr "The artifact has not been approved."
 msgid "The assistant is resting until tomorrow."
 msgstr "The assistant is resting until tomorrow."
 
-#: packages/ui/src/app.tsx
-msgid "The author and critic stop after this many rounds and return the last fully reviewed draft to you. More rounds can improve convergence but use more time and provider budget."
-msgstr "The author and critic stop after this many rounds and return the last fully reviewed draft to you. More rounds can improve convergence but use more time and provider budget."
-
 #. placeholder {0}: state.round
 #: packages/ui/src/review-run-status.ts
 msgid "The author is revising version {version} for round {0}."
@@ -11912,10 +11842,6 @@ msgstr "The folder could not be renamed. Try again."
 #: apps/web/src/interview-guide-model.ts
 msgid "the hiring process"
 msgstr "the hiring process"
-
-#: apps/web/src/workspace-settings-host.ts
-msgid "The hosted service derives each model's lineage itself."
-msgstr "The hosted service derives each model's lineage itself."
 
 #: apps/web/src/workspace-model.ts
 msgid "The hosted service runs Anthropic and OpenAI models only."
@@ -12544,10 +12470,6 @@ msgstr "The waitlist could not be reached. Try again in a few minutes."
 msgid "The work journal could not be read. {0}"
 msgstr "The work journal could not be read. {0}"
 
-#: packages/ui/src/workspace-title.tsx
-msgid "The workspace could not be renamed."
-msgstr "The workspace could not be renamed."
-
 #: apps/web/src/applications-host.ts
 msgid "The workspace has no default application."
 msgstr "The workspace has no default application."
@@ -12764,14 +12686,6 @@ msgstr "This file is larger than 5 MB."
 #: apps/web/src/interview-guide-model.ts
 msgid "This guide would pass the server's cost cap. Try the essential depth or the economy model."
 msgstr "This guide would pass the server's cost cap. Try the essential depth or the economy model."
-
-#: packages/ui/src/app.tsx
-msgid "This host cannot check the current model pairing."
-msgstr "This host cannot check the current model pairing."
-
-#: packages/ui/src/app.tsx
-msgid "This host does not offer model discovery."
-msgstr "This host does not offer model discovery."
 
 #: packages/ui/src/review.tsx
 msgid "This host has no Settings to open provider sign-in from."
@@ -13094,11 +13008,6 @@ msgstr "This topic is no longer being discussed. Reload to see where it stands."
 msgid "This version has no facts. Check your career evidence, then try again."
 msgstr "This version has no facts. Check your career evidence, then try again."
 
-#: packages/ui/src/application-setup-summary.tsx
-#: packages/ui/src/home-model.ts
-msgid "This version of Redakloop cannot manage a career profile."
-msgstr "This version of Redakloop cannot manage a career profile."
-
 #: packages/ui/src/profile-plain-details.tsx
 #: packages/ui/src/profile.tsx
 msgid "This version records a failed generation; its cause is shown above."
@@ -13250,10 +13159,6 @@ msgstr "trust and policy summary"
 #: packages/ui/src/writing-policy-editor.tsx
 msgid "Try again"
 msgstr "Try again"
-
-#: packages/ui/src/app.tsx
-msgid "Try demo workspace"
-msgstr "Try demo workspace"
 
 #: packages/ui/src/workspace-setup.tsx
 msgid "Turn demo mode off"
@@ -13537,10 +13442,6 @@ msgstr "Use this wording in the CV line"
 #: apps/web/src/records-model.ts
 msgid "Use up to {recordNameMaxLength} characters."
 msgstr "Use up to {recordNameMaxLength} characters."
-
-#: packages/ui/src/model-profile-picker.tsx
-msgid "Use workspace models"
-msgstr "Use workspace models"
 
 #: packages/ui/src/profile-status-view.tsx
 msgid "Used for applications"
@@ -14121,11 +14022,6 @@ msgstr "Workspace location"
 #: packages/ui/src/app.tsx
 msgid "workspace model selection"
 msgstr "workspace model selection"
-
-#: packages/ui/src/app.tsx
-#: packages/ui/src/workspace-title.tsx
-msgid "Workspace name"
-msgstr "Workspace name"
 
 #: packages/ui/src/run-details.tsx
 msgid "Workspace policy"

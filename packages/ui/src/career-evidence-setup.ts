@@ -1,4 +1,3 @@
-import { t } from "@lingui/core/macro";
 import {
   addCareerEvidence,
   type CareerEvidenceAddOutcome,
@@ -9,9 +8,7 @@ import {
 function requireAutomatic(capabilities: CareerEvidenceCapabilities) {
   const ensure = capabilities.ensureDefaultCandidateKnowledgeBase;
   const select = capabilities.selectCandidateKnowledgeBase;
-  if (ensure === undefined || select === undefined) {
-    throw new Error(t`Creating a knowledge base is unavailable`);
-  }
+
   return { ensure, select };
 }
 

@@ -1,5 +1,5 @@
 /**
- * What the profile can do with usage levels. A host without them gets no usage controls.
+ * What the profile can do with usage levels.
  */
 import type { FactUsageChangeView, FactUsageView } from "./fact-usage-contract.js";
 

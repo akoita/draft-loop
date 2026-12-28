@@ -1,11 +1,6 @@
 import { createHash } from "node:crypto";
-import { auditFromRow } from "./audit-event-reads.js";
-import type { AuditEvent, AuditEventInput } from "./ports/history.js";
-import {
-  StorageConflictError,
-  StorageSecurityError,
-  StorageValidationError,
-} from "./storage-errors.js";
+import type { AuditEvent } from "./ports/history.js";
+import { StorageSecurityError } from "./storage-errors.js";
 
 /**
  * Canonical payload hashing and the append-only, checksum-chained audit insert. Kept apart from the

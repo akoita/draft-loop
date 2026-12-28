@@ -90,16 +90,16 @@ export function assistantTurn(
   words: {
     readonly fallbackText: string;
     readonly noMatchText: string;
-    readonly limitText?: Readonly<Record<HelpLimitReason, string>>;
+    readonly limitText: Readonly<Record<HelpLimitReason, string>>;
     /** Follows a limit's sentence when guide sections match. */
-    readonly sectionsText?: string;
+    readonly sectionsText: string;
   },
 ): HelpTurn {
   const sources = reply.sections.map(({ id, title }) => ({ id, title }));
   if (reply.mode === "guide_search" || reply.text === null) {
     const reason = reply.reason ?? null;
     const limited =
-      reason !== null && words.limitText !== undefined && reason in words.limitText
+      reason !== null && reason in words.limitText
         ? words.limitText[reason as HelpLimitReason]
         : undefined;
     return {
@@ -109,7 +109,7 @@ export function assistantTurn(
           ? sources.length === 0
             ? words.noMatchText
             : words.fallbackText
-          : sources.length === 0 || words.sectionsText === undefined
+          : sources.length === 0
             ? limited
             : `${limited} ${words.sectionsText}`,
       sources,

@@ -107,7 +107,7 @@ export function ApplicationsToolbar({
 export interface ApplicationRowActions {
   readonly onArchive?: () => void;
   readonly busy?: boolean;
-  /** Move to entries for the "⋯" menu; absent on a host without folders. */
+  /** Move to entries for the "⋯" menu. */
   readonly moveTargets?: readonly { readonly label: string; readonly onMove: () => void }[];
 }
 
