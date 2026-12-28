@@ -13,7 +13,7 @@ export type CareerCertifications = ApiSchemas["CareerCertifications"];
 export type CareerCertification = CareerCertifications["certifications"][number];
 export type ImportCounts = ApiSchemas["CareerCertificationsImport"]["imported"];
 
-export const certificationFileTypes = ".json,.png,.csv,.jws,.jwt,.txt";
+export const certificationFileTypes = ".pdf,.json,.png,.jpg,.jpeg,.webp,.csv,.jws,.jwt,.txt";
 
 /** Whether the server has no such feature, so the page shows nothing about it. */
 export function certificationsOff(error: unknown): boolean {
@@ -32,8 +32,6 @@ export function certificationsProblem(error: unknown): string {
         return t`At most 500 certifications can be kept.`;
       case "source_held_back":
         return t`The safety check held this file's text back, so nothing was added.`;
-      case "file_pdf":
-        return t`A PDF certificate holds no badge data. Download the badge as an image (PNG) instead, for example from its page on Credly.`;
       case "file_image_without_badge":
         return t`This picture holds no badge data. Download the badge itself from the site that issued it.`;
       case "file_badge_details_elsewhere":
@@ -49,6 +47,30 @@ export function certificationsProblem(error: unknown): string {
     }
   }
   return describeError(error);
+}
+
+/** Whether an error is about the file itself, and not about the account or the connection. */
+export function isRefusedFile(error: unknown, code?: string): boolean {
+  return (
+    error instanceof ApiRequestError &&
+    (code === undefined ? error.code.startsWith("file_") : error.code === code)
+  );
+}
+
+export function leftOutText(files: number): string {
+  return plural(files, {
+    one: "# other file does not look like a certificate and was left out.",
+    other: "# other files do not look like certificates and were left out.",
+  });
+}
+
+/** One sentence for all the files the browser could not open, naming the first ones. */
+export function unopenedText(paths: readonly string[]): string {
+  const names = paths.slice(0, 3).join(", ") + (paths.length > 3 ? "…" : "");
+  return plural(paths.length, {
+    one: `# file could not be opened: ${names}. If it is kept in the cloud, open it once on your computer, then try again.`,
+    other: `# files could not be opened: ${names}. If they are kept in the cloud, make them available on your computer, then try again.`,
+  });
 }
 
 /** Whether an import or a removal changed what the profile holds between two answers. */
