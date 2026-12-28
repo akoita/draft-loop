@@ -223,6 +223,41 @@ describe("application steps view", () => {
   });
 });
 
+describe("a wait that is Redakloop's on the simple path", () => {
+  const render = (input: StartChecklistInput, readingJob: boolean) =>
+    renderPlain(
+      <ApplicationStepsView
+        steps={applicationStepStates(startChecklist(input))}
+        readingJob={readingJob}
+        content={{ job: null, profile: null, review: null }}
+      />,
+    );
+  const noJobNoProfile = {
+    ...noJob,
+    candidateProfile: null,
+    startDisabledReason: candidateProfileStartBlockerMessage(),
+  };
+  const waiting = "Ready as soon as we&#x27;ve read the job";
+  const yours = "Finish the steps above first.";
+
+  it("says the CV is ready once the job is read, and asks nothing", () => {
+    const html = render(noJob, true);
+    expect(html).toContain(waiting);
+    expect(html).not.toContain(yours);
+  });
+
+  it("still asks for the profile while the job is being read", () => {
+    const html = render(noJobNoProfile, true);
+    expect(html.slice(html.indexOf('id="application-step-review"'))).toContain(yours);
+  });
+
+  it("asks for the job when nothing is reading it", () => {
+    const html = render(noJob, false);
+    expect(html).toContain(yours);
+    expect(html).not.toContain(waiting);
+  });
+});
+
 describe("opening at the current step", () => {
   it("scrolls the current step into view and focuses its heading", () => {
     const heading = { focus: vi.fn() };

@@ -3,12 +3,14 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { OpportunityLatestResult } from "./bridge.js";
 import { countedNouns } from "./counted-nouns.js";
 import { useShowEverything } from "./display-preference.js";
+import { JobReadingProgress } from "./job-reading.js";
 import type { JobRequirementsExtractionBinding } from "./job-requirements-extraction.js";
 import {
   extractionPending,
   isEmptyDraftBrief,
   latestBriefNote,
   latestBriefTitle,
+  pendingExtractionTitle,
   type ReviewedRequirementsSelection,
   rawJobDescriptionLabel,
   reviewedRequirementsLabel,
@@ -102,6 +104,15 @@ export interface LatestRequirementsBriefViewProps {
 /** Setup card 01: the workspace's latest brief, so a draft can be resumed after a restart. */
 export function LatestRequirementsBriefView({ latest, action }: LatestRequirementsBriefViewProps) {
   const plain = !useShowEverything();
+  if (extractionPending(latest)) {
+    return (
+      <div className="job-extraction" data-testid="latest-requirements-brief">
+        <JobReadingProgress title={pendingExtractionTitle()}>
+          {latestBriefNote(latest)}
+        </JobReadingProgress>
+      </div>
+    );
+  }
   if (plain && latest.status === "reviewed" && !isEmptyDraftBrief(latest)) {
     return (
       <div className="job-extraction" data-testid="latest-requirements-brief">

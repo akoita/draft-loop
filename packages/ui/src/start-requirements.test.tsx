@@ -108,7 +108,8 @@ describe("setup card 01 latest brief", () => {
     );
 
     expect(latestBriefNote(pending)).toBe(pendingExtractionNote());
-    expect(html).toContain("Reading this job");
+    expect(html).toContain("Reading this job&#x27;s requirements…");
+    expect(html).toContain('class="job-reading" role="status"');
     expect(html).not.toContain("No requirements were found");
     expect(html).not.toContain("Review requirements");
     // Nothing to extract again or review until the extracted version arrives.

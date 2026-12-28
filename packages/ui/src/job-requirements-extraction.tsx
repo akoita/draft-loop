@@ -9,6 +9,7 @@ import {
   opportunityExtractionCancelledMessage,
 } from "./bridge.js";
 import { countedNouns } from "./counted-nouns.js";
+import { JobReadingProgress } from "./job-reading.js";
 import { useOpenJobReplacement } from "./job-replacement.js";
 import { modelDisplayName, providerDisplayName } from "./model-profile-presentation.js";
 import { OpportunityBriefReviewAction } from "./opportunity-brief-review.js";
@@ -18,6 +19,7 @@ import {
   noRequirementsFoundNote,
   noRequirementsFoundTitle,
   pendingExtractionNote,
+  pendingExtractionTitle,
 } from "./start-requirements-model.js";
 
 /** The host connection that lets setup card 01 extract requirements from the workspace's job text. */
@@ -264,12 +266,16 @@ export function JobRequirementsExtractionView({
       // A job page is read first, so the step names that wait rather than the model's (#1836).
       const readingPage = jobFromUrl && !fixtureMode && phase.background !== true;
       return (
-        <div className="job-extraction" role="status">
-          <div className="profile-generation-progress-row">
-            <span className="profile-generation-spinner" aria-hidden="true" />
-            <strong>{readingPage ? t`Reading the job page…` : t`Extracting requirements…`}</strong>
-          </div>
-          <p className="setup-note">
+        <div className="job-extraction">
+          <JobReadingProgress
+            title={
+              phase.background === true
+                ? pendingExtractionTitle()
+                : readingPage
+                  ? t`Reading the job page…`
+                  : t`Extracting requirements…`
+            }
+          >
             {fixtureMode
               ? t`Splitting the job text with local fixtures. Nothing is sent to a provider.`
               : phase.background === true
@@ -277,7 +283,7 @@ export function JobRequirementsExtractionView({
                 : readingPage
                   ? t`Redakloop is fetching the job page you approved. Its text then goes to ${providerName} (${modelName}) to split into requirements.`
                   : t`Waiting for ${providerName} (${modelName}). This can take a minute.`}
-          </p>
+          </JobReadingProgress>
         </div>
       );
     }

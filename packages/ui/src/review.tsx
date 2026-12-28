@@ -90,6 +90,7 @@ import {
   useHasApplicationPanel,
 } from "./host-panels.js";
 import { JobDescriptionPanel } from "./job-description-panel.js";
+import { useJobReading } from "./job-reading.js";
 import {
   briefOperationsOf,
   JobRequirementsExtraction,
@@ -1031,10 +1032,12 @@ export function ReviewWorkspace({
     state.workspaceId,
     `${state.setup.reviewedOpportunity?.briefId ?? ""}:${state.setup.reviewedOpportunity?.version ?? 0}`,
   );
-  const requirementsBinding =
+  const { binding: requirementsBinding, reading: readingJob } = useJobReading(
     jobRequirements === undefined
       ? undefined
-      : withLatestBriefRefresh(jobRequirements, refreshLatestBrief);
+      : withLatestBriefRefresh(jobRequirements, refreshLatestBrief),
+    latestBrief,
+  );
   const briefOperations =
     requirementsBinding === undefined ? undefined : briefOperationsOf(requirementsBinding);
   // Replace the job description opens a dialog filled with the current one, so a slip loses
@@ -3142,6 +3145,7 @@ export function ReviewWorkspace({
               )}
               <ApplicationStepsView
                 steps={applicationStepStates(startConditions)}
+                readingJob={readingJob}
                 {...(applicationName === undefined ? {} : { applicationName })}
                 content={{
                   job: (

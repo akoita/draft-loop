@@ -136,6 +136,21 @@ export function applicationStepStatusText(status: ApplicationStepStatus): string
   }
 }
 
+/**
+ * What a blocked step waits for on the simple path. While Redakloop reads the job and nothing
+ * else above the step is open, the wait is Redakloop's and asks nothing of the person.
+ */
+export function plainBlockedStepText(
+  steps: readonly ApplicationStepState[],
+  number: ApplicationStepState["number"],
+  readingJob: boolean,
+): string {
+  const open = steps.filter((step) => step.number < number && step.status.kind !== "done");
+  return readingJob && open.every((step) => step.id === "job")
+    ? t`Ready as soon as we've read the job`
+    : t`Finish the steps above first.`;
+}
+
 /** The job step's opening note for its source and whether the job description is ready. */
 export function applicationJobStepNote(source: ApplicationJobSource, ready: boolean): string {
   if (source === "approved-page") {

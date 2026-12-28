@@ -8,6 +8,7 @@ import {
   applicationJobStepNote,
   applicationStepIds,
   applicationStepStatusText,
+  plainBlockedStepText,
   plainStepTitles,
 } from "./application-steps-model.js";
 import { useShowEverything } from "./display-preference.js";
@@ -19,6 +20,8 @@ export interface ApplicationStepsViewProps {
   readonly content: Readonly<Record<ApplicationStepId, ReactNode>>;
   /** The application's name, shown on the current step so a long page still says which one. */
   readonly applicationName?: string;
+  /** Redakloop is reading the job now, so the steps after it wait for Redakloop. */
+  readonly readingJob?: boolean;
 }
 
 /**
@@ -55,6 +58,7 @@ export function ApplicationStepsView({
   steps,
   content,
   applicationName,
+  readingJob = false,
 }: ApplicationStepsViewProps) {
   const listRef = useRef<HTMLOListElement | null>(null);
   // The whole simple page fits a screen, so opening it scrolls nowhere.
@@ -91,7 +95,7 @@ export function ApplicationStepsView({
                 }
               >
                 {plain && step.status.kind === "blocked"
-                  ? t`Finish the steps above first.`
+                  ? plainBlockedStepText(steps, step.number, readingJob)
                   : applicationStepStatusText(step.status)}
               </p>
               {current && !plain && applicationName !== undefined ? (
