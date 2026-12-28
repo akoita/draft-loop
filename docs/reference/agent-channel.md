@@ -787,8 +787,9 @@ draft-loop work-journal import-workprint
   The token is never printed or stored.
 - **Mapping:** the same as `workprint share`: role `directed`, visibility
   `unknown`, category `other`, the unit's outcome, `verified_by` from its first
-  checking proof, and `dedupe_key` `workprint:<unit id>`. A unit already pushed
-  or pulled answers `duplicate`.
+  checking proof, a pull request given as a full https address as a link, and
+  `dedupe_key` `workprint:<unit id>`. A unit already pushed or pulled
+  answers `duplicate`.
 - **Skipped units:** only kept or edited units with a clean redaction scan map.
   A unit the journal would refuse (short title or summary, no skill, no proof
   for unshipped work) is skipped with what to fix in Workprint's review.

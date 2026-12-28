@@ -38,6 +38,18 @@ describe("workJournalNoteFromWorkprintUnit", () => {
     });
   });
 
+  it("links the pull requests the proof names by address, once each", () => {
+    const url = "https://github.com/example-person/fernhill-bookings/pull/7";
+    const result = map({
+      outcome: "shipped",
+      proof: [url, `${url} `, "#8", "http://git.example.test/pull/9"].map((ref) => ({
+        type: "pull_request",
+        ref,
+      })),
+    });
+    expect(result).toMatchObject({ ok: true, note: { links: [{ kind: "pull-request", url }] } });
+  });
+
   it("refuses a unit with session references or a path for a project", () => {
     expect(
       workprintUnitSchema.safeParse({ ...base, sources: [{ agent: "a", session_id: "s" }] })
