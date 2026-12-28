@@ -8,11 +8,8 @@ import type { CareerInterviewLiveVoice } from "@draft-loop/ui/career-interview-l
 import type {
   CareerInterviewAction,
   CareerInterviewConflictView,
+  CareerInterviewProblem,
   CareerInterviewSessionView,
-} from "@draft-loop/ui/career-interview-model";
-import {
-  type CareerInterviewProblem,
-  careerInterviewRefusal,
 } from "@draft-loop/ui/career-interview-model";
 import { CareerInterviewPanel } from "@draft-loop/ui/career-interview-panel";
 import { useScreenLocale } from "@draft-loop/ui/i18n";
@@ -68,13 +65,6 @@ export async function currentInterview(
   } catch {
     return undefined;
   }
-}
-
-/** What to tell the candidate when a career interview call is refused. */
-export function careerInterviewProblem(error: unknown): string {
-  return error instanceof ApiRequestError
-    ? careerInterviewRefusal(error.code, error.message)
-    : describeError(error);
 }
 
 /** A refused call for the panel: its code, so a missing permission can be granted in place. */

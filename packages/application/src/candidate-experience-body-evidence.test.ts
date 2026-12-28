@@ -11,10 +11,7 @@ import {
 } from "@draft-loop/schemas";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as experienceBodyEvidence from "./candidate-experience-body-evidence.js";
-import {
-  combineCandidateExperienceBodyEvidence,
-  composeCandidateExperienceBodyEvidence,
-} from "./candidate-experience-body-evidence.js";
+import { composeCandidateExperienceBodyEvidence } from "./candidate-experience-body-evidence.js";
 import { candidateKnowledgeChronologyProviderByteLimit } from "./candidate-knowledge-chronology.js";
 import { candidateKnowledgeRuntimeRetrieval } from "./candidate-knowledge-retrieval.js";
 import { createTestKnowledge } from "./embedded-test-support.js";
@@ -70,7 +67,7 @@ describe("candidate experience body evidence", () => {
       sourceChunk("body-b", 7, "Built asynchronous ingestion and replay.", 13),
     ];
     const original = hit(heading);
-    const combined = combineCandidateExperienceBodyEvidence([original], chunks)[0];
+    const combined = composeCandidateExperienceBodyEvidence([original], chunks).chronologyHits[0];
     if (combined === undefined) throw new Error("Expected a combined role record.");
 
     expect(combined.text).toContain("Maintained the inherited scheduling service.");
@@ -83,16 +80,16 @@ describe("candidate experience body evidence", () => {
     expect(combined.lineStart).toBe(1);
     expect(combined.lineEnd).toBe(6);
     expect(combined.metadata.provenance).toEqual(provenance);
-    expect(combineCandidateExperienceBodyEvidence([original], chunks)[0]?.chunkId).toBe(
-      combined.chunkId,
-    );
+    expect(
+      composeCandidateExperienceBodyEvidence([original], chunks).chronologyHits[0]?.chunkId,
+    ).toBe(combined.chunkId);
   });
 
   it("does not cross provenance or accept a mismatched pinned heading", () => {
     const heading = sourceChunk("role-a", 0, "## Juniper — Engineer — January 2020 to present", 1);
     const otherSource = { ...provenance, sourceId: "source-b" };
     const otherVersion = { ...provenance, versionId: "version-b" };
-    const composed = combineCandidateExperienceBodyEvidence(
+    const composed = composeCandidateExperienceBodyEvidence(
       [hit(heading)],
       [
         heading,
@@ -106,14 +103,15 @@ describe("candidate experience body evidence", () => {
           otherVersion,
         ),
       ],
-    );
+    ).chronologyHits;
     expect(composed[0]?.text).toBe(heading.text);
     expect(composed[0]?.chunkId).toBe(heading.chunkId);
-    expect(() =>
-      combineCandidateExperienceBodyEvidence(
-        [hit(heading)],
-        [sourceChunk("role-a", 0, "Altered source text", 1)],
-      ),
+    expect(
+      () =>
+        composeCandidateExperienceBodyEvidence(
+          [hit(heading)],
+          [sourceChunk("role-a", 0, "Altered source text", 1)],
+        ).chronologyHits,
     ).toThrow("Chronology heading did not match its pinned source chunk.");
   });
 
@@ -142,11 +140,11 @@ describe("candidate experience body evidence", () => {
       16,
     );
     const original = hit(heading);
-    const result = combineCandidateExperienceBodyEvidence(
+    const result = composeCandidateExperienceBodyEvidence(
       [original],
       [heading, project, nextRole, nextRoleBody],
       "Java asynchronous event replay",
-    )[0];
+    ).chronologyHits[0];
 
     expect(result?.text).toContain("## Independent Work — January 2021 to present");
     expect(result?.text).toContain("**AsterMap**, a Java event catalogue.");
@@ -163,10 +161,10 @@ describe("candidate experience body evidence", () => {
     const heading = sourceChunk("role-a", 0, "## Juniper — Engineer — January 2020 to present", 1);
     const longBody = sourceChunk("body-a", 1, "A".repeat(3_990), 3);
     const laterBody = sourceChunk("body-b", 2, "Later supported detail.", 5);
-    const result = combineCandidateExperienceBodyEvidence(
+    const result = composeCandidateExperienceBodyEvidence(
       [hit(heading)],
       [heading, longBody, laterBody],
-    );
+    ).chronologyHits;
 
     expect(result[0]?.text).toBe(heading.text);
     expect(result[0]?.text).not.toContain("Later supported detail.");
@@ -183,11 +181,11 @@ describe("candidate experience body evidence", () => {
     const text = `${prefix}${"x".repeat(3_990 - prefix.length - suffix.length)}${suffix}`;
     const source = sourceChunk("combined-role-source", 0, text, 1, text.split("\n").length);
     const original = hit(source);
-    const result = combineCandidateExperienceBodyEvidence(
+    const result = composeCandidateExperienceBodyEvidence(
       [original],
       [source],
       "scheduling reliability inherited",
-    );
+    ).chronologyHits;
 
     expect(text).toHaveLength(3_990);
     expect(result[0]?.text).toBe(`${headingText}\n\n${accomplishment}`);
@@ -214,18 +212,14 @@ describe("candidate experience body evidence", () => {
     const original = hit(chunk);
     const query = "Java concurrent event processing distributed platform";
     const instructions = "Prioritize LedgerKit / SignalDeck.";
-    const result = combineCandidateExperienceBodyEvidence(
+    const result = composeCandidateExperienceBodyEvidence([original], [chunk], query, instructions)
+      .chronologyHits[0];
+    const repeated = composeCandidateExperienceBodyEvidence(
       [original],
       [chunk],
       query,
       instructions,
-    )[0];
-    const repeated = combineCandidateExperienceBodyEvidence(
-      [original],
-      [chunk],
-      query,
-      instructions,
-    )[0];
+    ).chronologyHits[0];
 
     if (result === undefined) throw new Error("Expected an independent project role record.");
     expect(result.text.startsWith("## Independent Work — January 2022 to present")).toBe(true);
@@ -257,11 +251,11 @@ describe("candidate experience body evidence", () => {
     ].join("\n");
     const chunk = sourceChunk("independent-no-overlap", 0, text, 1, text.split("\n").length);
     const original = hit(chunk);
-    const result = combineCandidateExperienceBodyEvidence(
+    const result = composeCandidateExperienceBodyEvidence(
       [original],
       [chunk],
       "Java concurrent cloud platform",
-    )[0];
+    ).chronologyHits[0];
 
     expect(result?.text).toBe(headingText);
     expect(result?.chunkId).not.toBe(original.chunkId);
@@ -515,11 +509,12 @@ describe("candidate experience body evidence", () => {
         })),
       })),
     } satisfies CandidateKnowledgeSelectionSnapshot;
-    const mismatchedLoader = experienceBodyEvidence.createPinnedCandidateKnowledgeSourceChunkLoader(
-      [{ storeRoot, knowledgeBaseId: "experience-body-ckb" }],
-      wrongVersionSnapshot,
-    );
-    await expect(mismatchedLoader([rawJuniperHeading])).rejects.toThrow(
+    const mismatchedLoader =
+      experienceBodyEvidence.createPinnedCandidateKnowledgeSourceReferenceChunkLoader(
+        [{ storeRoot, knowledgeBaseId: "experience-body-ckb" }],
+        wrongVersionSnapshot,
+      );
+    await expect(mismatchedLoader([rawJuniperHeading.metadata.provenance])).rejects.toThrow(
       "Pinned candidate knowledge evidence could not be verified.",
     );
 

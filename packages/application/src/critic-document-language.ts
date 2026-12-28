@@ -1,9 +1,6 @@
 import { documentLanguageLabel } from "@draft-loop/domain/document-language";
 import { documentLanguageInstruction } from "./document-language-instruction.js";
 
-/** The critic finding codes of a document written in another language than English (#2319). */
-export const criticLanguageFindingCodes = ["language", "translation-fidelity"] as const;
-
 /**
  * The language review a critic call adds for a document language other than English. It follows
  * the run's cached prefix as a call instruction, so English runs and their prompt versions are

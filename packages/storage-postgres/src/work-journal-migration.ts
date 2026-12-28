@@ -94,9 +94,6 @@ const tenantErasure = withErasureSteps(
   ],
 );
 
-/** The erasure definitions this migration writes, for the next migration that adds a table. */
-export const workJournalErasure = { recordErasure, tenantErasure };
-
 export const workJournalMigration: PostgresMigration = {
   version: 23,
   name: "work journal notes",

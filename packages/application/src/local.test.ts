@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { defaultAntiFormulaicTerms } from "@draft-loop/domain";
 import {
   type AnthropicClient,
-  createLocalModelAdapter,
+  LocalModelAdapter,
   maximumUserSessionTimeoutMs,
   type UserSessionProcessRunner,
 } from "@draft-loop/providers";
@@ -1748,7 +1748,7 @@ describe("local application driver", () => {
     // The desktop preflight names this address before a request is made, so a
     // change to the adapter default must not leave that promise stale.
     const calls: string[] = [];
-    const adapter = createLocalModelAdapter(
+    const adapter = new LocalModelAdapter(
       {
         fetch: (async (url: string) => {
           calls.push(url);

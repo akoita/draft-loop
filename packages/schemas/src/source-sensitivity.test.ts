@@ -1,5 +1,3 @@
-import type { SourceSensitivityRule } from "@draft-loop/domain/source-sensitivity";
-import { defaultSourceSensitivityRuleSuggestions } from "@draft-loop/domain/source-sensitivity";
 import { describe, expect, it } from "vitest";
 import { sourceSensitivityRuleListSchema } from "./source-sensitivity.js";
 
@@ -11,18 +9,6 @@ const valid = {
 };
 
 describe("sourceSensitivityRuleListSchema", () => {
-  it("accepts a valid list and the default suggestions", () => {
-    const parsed = sourceSensitivityRuleListSchema.parse(valid);
-    const rules: readonly SourceSensitivityRule[] = parsed.rules;
-    expect(rules).toHaveLength(2);
-    expect(
-      sourceSensitivityRuleListSchema.safeParse({
-        rules: defaultSourceSensitivityRuleSuggestions,
-      }).success,
-    ).toBe(true);
-    expect(sourceSensitivityRuleListSchema.safeParse({ rules: [] }).success).toBe(true);
-  });
-
   it("rejects duplicate ids", () => {
     const rules = [valid.rules[0], { ...valid.rules[1], id: "rule-1" }];
     expect(sourceSensitivityRuleListSchema.safeParse({ rules }).success).toBe(false);

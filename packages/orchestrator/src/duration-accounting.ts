@@ -117,15 +117,6 @@ function requireInspection(
   return inspected;
 }
 
-/** Return current active milliseconds, preserving the legacy wall-time fallback. */
-export function currentActiveDurationMs(
-  accounting: unknown,
-  startedAt: string,
-  now: string,
-): number {
-  return requireInspection(accounting, startedAt, now).activeDurationMs;
-}
-
 /**
  * Settle accounting when leaving active work. Legacy snapshots are migrated by
  * preserving their conservative wall-clock elapsed amount at this transition.

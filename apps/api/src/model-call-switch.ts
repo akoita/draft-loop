@@ -1,9 +1,7 @@
 import {
   ModelCallSwitchConfigError,
-  parseModelCallSwitchState,
   readModelCallSwitchReader,
   type SecretModelCallSwitchOptions,
-  secretModelCallSwitchReader,
 } from "@draft-loop/model-gateway";
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply } from "fastify";
 
@@ -22,20 +20,6 @@ import { modelCallPathOf, refusesPausedInRoute } from "./model-call-registry.js"
 export type ModelCallSwitch = () => Promise<boolean>;
 
 export const modelCallsRunning: ModelCallSwitch = async () => false;
-
-/** Parses the stored text. Text that is not a valid object throws. */
-export function parseModelCallSwitch(text: string | undefined): boolean {
-  return parseModelCallSwitchState(text).paused;
-}
-
-/**
- * Reads the switch from Secret Manager. A failed or invalid read keeps calls running: the switch
- * is for the operator to stop spending, and an unreadable secret must not take the service down.
- */
-export function secretModelCallSwitch(options: SecretModelCallSwitchOptions): ModelCallSwitch {
-  const read = secretModelCallSwitchReader(options);
-  return async () => (await read()).paused;
-}
 
 /**
  * The deployment's switch: `DRAFT_LOOP_MODEL_CALLS_SECRET` names a Secret Manager version, and

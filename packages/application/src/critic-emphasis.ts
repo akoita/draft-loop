@@ -12,13 +12,6 @@ export const emphasisOrderCode = "emphasis-order";
 /** A central theme the approved evidence does not support: a gap to tell the candidate, not a move. */
 export const emphasisThemeGapCode = "emphasis-theme-gap";
 
-export const emphasisFindingCodes = [
-  emphasisThemeBuriedCode,
-  emphasisPaddingCode,
-  emphasisOrderCode,
-  emphasisThemeGapCode,
-] as const;
-
 const emphasisCodePrefix = "emphasis-";
 
 /**

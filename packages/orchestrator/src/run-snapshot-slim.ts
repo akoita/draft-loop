@@ -180,17 +180,6 @@ export function isSlimSnapshotPayload(payload: unknown): boolean {
   return isRecord(payload) && payload.snapshotShape === slimSnapshotShape;
 }
 
-/** The artifact key a stored row payload depends on, in either shape; `undefined` when none. */
-export function snapshotPayloadArtifactId(payload: unknown): string | undefined {
-  if (!isRecord(payload)) return undefined;
-  if (isSlimSnapshotPayload(payload)) {
-    const ref = payload.artifactRef;
-    return isRecord(ref) && typeof ref.artifactId === "string" ? ref.artifactId : undefined;
-  }
-  const artifact = payload.artifact;
-  return isRecord(artifact) && typeof artifact.id === "string" ? artifact.id : undefined;
-}
-
 /**
  * Turns a stored row payload into the run snapshot it describes. Legacy full payloads pass
  * through unchanged. Slim payloads are rebuilt from the execution and artifact keys, each looked

@@ -480,6 +480,3 @@ export function buildArtifactAsWritten(
     ]);
   }
 }
-
-/** Alias emphasizing that the function is the proposal normalization boundary. */
-export const normalizeAuthorArtifactProposal = buildAuthorArtifact;

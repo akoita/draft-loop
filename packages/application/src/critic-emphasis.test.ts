@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { maximumCritiqueFindings } from "./critic-adjudication.js";
 import { parseCritique } from "./critic-critique-contract.js";
 import {
-  emphasisFindingCodes,
   emphasisOrderCode,
   emphasisPaddingCode,
   emphasisReviewInstructions,
@@ -24,6 +23,13 @@ function emphasisFinding(overrides: Record<string, unknown>): JsonObject {
     ...overrides,
   } as JsonObject;
 }
+
+const emphasisFindingCodes = [
+  emphasisThemeBuriedCode,
+  emphasisPaddingCode,
+  emphasisOrderCode,
+  emphasisThemeGapCode,
+];
 
 describe("emphasis review", () => {
   it("states the codes, the moves, the severity rule and the unsupported-theme rule", () => {

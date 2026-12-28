@@ -1331,13 +1331,6 @@ export class LocalModelAdapter<
     }, this.retry);
   }
 }
-
-export function createLocalModelAdapter<
-  Input extends JsonValue = JsonValue,
-  Output extends JsonValue = JsonValue,
->(client: LocalClient = {}, options: ProviderAdapterOptions): LocalModelAdapter<Input, Output> {
-  return new LocalModelAdapter<Input, Output>(client, options);
-}
 export { addBilledUsage } from "./billed-usage.js";
 export * from "./deepinfra-glm.js";
 export * from "./google-gemini.js";

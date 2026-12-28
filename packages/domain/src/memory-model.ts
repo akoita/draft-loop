@@ -90,5 +90,3 @@ export const memoryKinds = [
     owningModule: "packages/storage-postgres/src/run-history.ts",
   },
 ] as const satisfies readonly MemoryKind[];
-
-export type MemoryKindId = (typeof memoryKinds)[number]["id"];

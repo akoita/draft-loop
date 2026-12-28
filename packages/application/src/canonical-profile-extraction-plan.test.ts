@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  planCanonicalProfileExtractionBoundedTextWindows,
-  planCanonicalProfileExtractionCalls,
-} from "./canonical-profile-extraction-plan.js";
+import { planCanonicalProfileExtractionCalls } from "./canonical-profile-extraction-plan.js";
+import { planCanonicalProfileExtractionSizeWindows } from "./canonical-profile-extraction-size-windows.js";
 
 function source(id: string, textLength: number) {
   return { id, text: "x".repeat(textLength) };
@@ -147,15 +145,17 @@ describe("canonical profile extraction proactive plan", () => {
   it("preserves newline boundaries, emoji pairs, and exact original offsets", () => {
     const line = `${"x".repeat(6_997)}😀\n`;
     const newlineText = line.repeat(12);
-    const newlineWindows = planCanonicalProfileExtractionBoundedTextWindows(newlineText);
+    const newlineWindows = planCanonicalProfileExtractionSizeWindows(newlineText, 8_192);
 
     expect(newlineWindows).toHaveLength(12);
     expectCompleteWindows(newlineText, newlineWindows ?? []);
     expect(newlineWindows?.slice(0, -1).every((window) => window.text.endsWith("\n"))).toBe(true);
 
     const surrogateBoundaryText = `${"x".repeat(8_191)}😀${"y".repeat(8_192)}`;
-    const surrogateWindows =
-      planCanonicalProfileExtractionBoundedTextWindows(surrogateBoundaryText);
+    const surrogateWindows = planCanonicalProfileExtractionSizeWindows(
+      surrogateBoundaryText,
+      8_192,
+    );
     expect(surrogateWindows?.[0]?.end).toBe(8_191);
     expectCompleteWindows(surrogateBoundaryText, surrogateWindows ?? []);
   });

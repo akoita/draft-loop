@@ -159,20 +159,6 @@ export function createPinnedCandidateKnowledgeSourceReferenceChunkLoader(
   };
 }
 
-/** Compatibility hit-loader retained for existing retrieval callers. */
-export function createPinnedCandidateKnowledgeSourceChunkLoader(
-  bindings: readonly CandidateKnowledgeStoreBinding[],
-  snapshot: CandidateKnowledgeSelectionSnapshot,
-): (
-  hits: readonly CandidateKnowledgeLexicalHit[],
-) => Promise<readonly CandidateKnowledgeLexicalChunkInput[]> {
-  const loadReferences = createPinnedCandidateKnowledgeSourceReferenceChunkLoader(
-    bindings,
-    snapshot,
-  );
-  return (hits) => loadReferences(hits.map((hit) => hit.metadata.provenance));
-}
-
 /** Compose bounded role records and complete requested projects that overflow those records. */
 export function composeCandidateExperienceBodyEvidence(
   chronologyHits: readonly CandidateKnowledgeLexicalHit[],
@@ -424,19 +410,4 @@ export function composeCandidateExperienceBodyEvidence(
     chronologyHits: Object.freeze(composedChronologyHits),
     requestedProjectOverflowHits: Object.freeze(packedOverflowHits),
   });
-}
-
-/** Replace selected dated headings with deterministic bounded source role records. */
-export function combineCandidateExperienceBodyEvidence(
-  chronologyHits: readonly CandidateKnowledgeLexicalHit[],
-  sourceChunks: readonly CandidateKnowledgeLexicalChunkInput[],
-  jobQuery = "",
-  candidateInstructions = "",
-): readonly CandidateKnowledgeLexicalHit[] {
-  return composeCandidateExperienceBodyEvidence(
-    chronologyHits,
-    sourceChunks,
-    jobQuery,
-    candidateInstructions,
-  ).chronologyHits;
 }

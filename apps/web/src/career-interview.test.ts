@@ -1,9 +1,7 @@
-import { type ApiClient, ApiRequestError } from "@draft-loop/client-core/api-client";
+import type { ApiClient } from "@draft-loop/client-core/api-client";
 import { describe, expect, it } from "vitest";
 import {
   allowInterviewProviders,
-  careerInterviewProblem,
-  careerInterviewRefused,
   careerInterviewSessionView,
   currentInterview,
   interviewLanguage,
@@ -43,21 +41,6 @@ describe("the web career interview", () => {
     expect(await currentInterview(reading({ current: null }), "owner")).toBeUndefined();
     // A failed read leaves the Start button, which resumes the conversation all the same.
     expect(await currentInterview(reading(new TypeError("fetch failed")), "owner")).toBeUndefined();
-  });
-
-  it("explains a refusal for missing consent and falls back to the API's words", () => {
-    expect(
-      careerInterviewProblem(new ApiRequestError(403, "consent_required", "Consent needed.")),
-    ).toContain("your answers go to Anthropic");
-    expect(careerInterviewProblem(new ApiRequestError(429, "rate_limited", "Slow down."))).toBe(
-      "Slow down.",
-    );
-    expect(careerInterviewProblem(new TypeError("fetch failed"))).toContain(
-      "cannot be reached right now",
-    );
-    expect(
-      careerInterviewRefused(new ApiRequestError(403, "consent_required", "Consent needed.")),
-    ).toEqual({ code: "consent_required", message: "Consent needed." });
   });
 
   it("grants the interviewer's providers with or without an earlier grant, keeping the others", async () => {

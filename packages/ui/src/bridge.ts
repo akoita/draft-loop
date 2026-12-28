@@ -392,8 +392,6 @@ export interface CanonicalCandidateProfileEditInput {
 
 export type CanonicalCandidateProfileFactResult = CareerProfileView["facts"][number];
 export type CanonicalCandidateProfileIssueResult = CareerProfileView["issues"][number];
-export type CanonicalCandidateProfileProvenanceReferenceResult =
-  CanonicalCandidateProfileIssueResult["sourceRefs"][number];
 
 /** A saved career profile version as the screens hold it: the API's profile, named by its ids. */
 export interface CanonicalCandidateProfileRecordResult

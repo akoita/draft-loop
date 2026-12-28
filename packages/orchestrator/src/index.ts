@@ -3628,7 +3628,6 @@ export {
   slimSnapshotPayload,
   slimSnapshotShape,
   slimSnapshotWritesDefault,
-  snapshotPayloadArtifactId,
 } from "./run-snapshot-slim.js";
 export * from "./run-transition-error.js";
 export { hasUnpricedMeteredCall } from "./unpriced-cost.js";
