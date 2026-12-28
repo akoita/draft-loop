@@ -8,6 +8,9 @@ import {
   factsChanged,
   newWorkText,
   readDetailText,
+  readStandings,
+  readStandingText,
+  readsLeftText,
   readsWaiting,
   repositoryFactsOff,
   repositoryFactsProblem,
@@ -90,7 +93,8 @@ describe("the repositories on the Career evidence page (#4202)", () => {
   it("offers no read while reading is off or one runs, and still the undo", () => {
     expect(render({ ...list(added), enabled: false })).not.toContain("Read now");
     expect(render({ ...list(added), enabled: false })).toContain("Remove its facts");
-    expect(render(list({ ...added, requestedAt: "now" }))).not.toContain("Read now");
+    const requestedAt = new Date().toISOString();
+    expect(render(list({ ...added, requestedAt }))).not.toContain("Read now");
   });
 
   it("folds the repositories that are off, and says what to do without an account", () => {
@@ -111,7 +115,6 @@ describe("the repositories on the Career evidence page (#4202)", () => {
     expect(text(repository(), false)).toBe("Will be read once reading is on");
     expect(text(repository())).toBe("Not read yet");
     expect(text(repository({ enabled: false }))).toBe("Not read");
-    expect(text(repository({ requestedAt: "now" }))).toContain("Reading");
     expect(text(added)).toBe("2 facts added to your profile · 2 May");
     expect(text({ ...added, facts: [] })).toContain("none of its facts are in your profile now");
     expect(
@@ -119,6 +122,41 @@ describe("the repositories on the Career evidence page (#4202)", () => {
     ).toContain("OpenAI");
     expect(readDetailText(added)).toContain("1 passage was left out");
     expect(readDetailText(repository())).toBeUndefined();
+  });
+
+  it("shows the one read under way at work, and the others waiting their turn (#4337)", () => {
+    const now = new Date("2026-05-02T10:01:00Z");
+    const asked = (name: string, extra: Partial<CareerRepository> = {}) =>
+      repository({ name, requestedAt: "2026-05-02T10:00:00Z", ...extra });
+    const reading = { at: "2026-05-02T10:00:30Z", step: "finding", part: 2, parts: 3 } as const;
+    const waiting = [asked("a/two"), asked("a/three")];
+    const view = list(added, asked("a/one", { reading }), ...waiting);
+    const say = (from: CareerRepositories, at = now) =>
+      [...readStandings(from, at).values()].map(readStandingText);
+    expect(say(view)).toEqual([
+      "Looking for facts in its pages, part 2 of 3…",
+      "Waiting its turn, 1 repository before it",
+      "Waiting its turn, 2 repositories before it",
+    ]);
+    expect(readsLeftText(readStandings(view, now))).toContain("3 repositories left to read");
+    expect(say(list(...waiting))[0]).toBe("Starts in a moment");
+    expect(say({ ...view, enabled: false })).toEqual([]);
+    expect(readsLeftText(new Map())).toBeUndefined();
+    const step = (next: "fetching" | "saving") =>
+      say(list(asked("a/one", { reading: { at: reading.at, step: next } })))[0];
+    expect(step("fetching")).toContain("GitHub");
+    expect(step("saving")).toContain("your profile");
+    // A worker that died says nothing more: the person can ask again.
+    expect(say(view, new Date("2026-05-02T11:00:00Z"))).toEqual(
+      Array(3).fill("Taking longer than usual. You can ask for it again"),
+    );
+
+    const at = new Date().toISOString();
+    const live = asked("a/one", { requestedAt: at, reading: { ...reading, at } });
+    const html = render(list(live, asked("a/two", { requestedAt: at })));
+    expect(html.match(/profile-generation-spinner/gu)).toHaveLength(1);
+    expect(html).not.toContain("Read now");
+    expect(render(list(asked("a/one")))).toContain("Read now");
   });
 
   it("looks again only while a read waits, and tells the page when facts changed", () => {

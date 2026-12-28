@@ -155,7 +155,8 @@ function withFirstReads(
 }
 
 /** A repository that is off waits for no read. */
-const unasked = ({ requestedAt: _, ...entry }: CareerRepository): CareerRepository => entry;
+const unasked = ({ requestedAt: _, reading: __, ...entry }: CareerRepository): CareerRepository =>
+  entry;
 
 /** A list as a screen shows it: each repository with the facts of its reads the profile holds. */
 export interface CareerRepositoriesView {
@@ -222,7 +223,7 @@ export function createCareerRepositories(
       return writeCareerRepositories(settings, root, {
         ...current,
         repositories: current.repositories.map((entry) =>
-          entry === held ? { ...held, requestedAt: now().toISOString() } : entry,
+          entry === held ? { ...unasked(held), requestedAt: now().toISOString() } : entry,
         ),
       });
     },

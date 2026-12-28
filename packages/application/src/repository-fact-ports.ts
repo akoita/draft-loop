@@ -44,7 +44,7 @@ export function repositoryFactExtractor(options: {
     local.providerAuthModeConfiguration ?? resolveProviderAuthModes(local.providerAuthMode);
   return {
     failedCostUsd: failedCallCostUsd,
-    extract: async (material, known, capUsd) => {
+    extract: async (material, known, capUsd, onPart) => {
       const model = repositoryFactsModel();
       let costUsd = 0;
       const executor = guardCallCost(
@@ -80,6 +80,7 @@ export function repositoryFactExtractor(options: {
           model,
           dataPolicy: providerDataPolicy(model.company, options.allowProviderData, authModes),
           contextId: `repository-facts-${material.repository.commit.slice(0, 12)}`,
+          onPart,
         },
         material,
         known,

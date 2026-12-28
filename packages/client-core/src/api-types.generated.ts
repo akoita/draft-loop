@@ -971,6 +971,12 @@ export interface ApiSchemas {
       readonly description?: string;
       readonly pushedAt?: string;
       readonly requestedAt?: string;
+      readonly reading?: {
+        readonly at: string;
+        readonly step: "fetching" | "finding" | "saving";
+        readonly part?: number;
+        readonly parts?: number;
+      };
       readonly lastRead?: {
         readonly at: string;
         readonly outcome: "added" | "nothing-new" | "unchanged" | "no-profile" | "no-contribution" | "fork" | "not-found" | "github-busy" | "github-unavailable" | "month-limit" | "too-large" | "consent-required" | "paused" | "failed";

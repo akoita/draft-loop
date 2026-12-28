@@ -387,6 +387,11 @@ msgstr "{0, plural, one {The review is done. # requirement of the job has no evi
 msgid "{0, plural, one {This review costs # credit. The price won't go up, and you get the credit back if no draft comes out. Usually done within 35 minutes.} other {This review costs # credits. The price won't go up, and you get the credits back if no draft comes out. Usually done within 35 minutes.}}"
 msgstr "{0, plural, one {This review costs # credit. The price won't go up, and you get the credit back if no draft comes out. Usually done within 35 minutes.} other {This review costs # credits. The price won't go up, and you get the credits back if no draft comes out. Usually done within 35 minutes.}}"
 
+#. placeholder {0}: standing.before
+#: apps/web/src/repository-facts-model.ts
+msgid "{0, plural, one {Waiting its turn, # repository before it} other {Waiting its turn, # repositories before it}}"
+msgstr "{0, plural, one {Waiting its turn, # repository before it} other {Waiting its turn, # repositories before it}}"
+
 #. placeholder {0}: input.decidedBlocking
 #: packages/ui/src/approval-readiness-next-step.ts
 msgid "{0, plural, one {Your decision on # blocking finding is recorded, but the draft has not changed, so these checks still fail.} other {Your decisions on # blocking findings are recorded, but the draft has not changed, so these checks still fail.}}"
@@ -958,6 +963,10 @@ msgstr "{label} not recorded for either run, so it cannot be compared"
 #: packages/ui/src/profile-ledger-questions.tsx
 msgid "{later} more after these."
 msgstr "{later} more after these."
+
+#: apps/web/src/repository-facts-model.ts
+msgid "{left, plural, one {# repository left to read. This page updates by itself, and you can leave it.} other {# repositories left to read, one after the other, about a minute or two each. This page updates by itself, and you can leave it.}}"
+msgstr "{left, plural, one {# repository left to read. This page updates by itself, and you can leave it.} other {# repositories left to read, one after the other, about a minute or two each. This page updates by itself, and you can leave it.}}"
 
 #: apps/web/src/feedback.tsx
 msgid "{left} characters left"
@@ -1804,6 +1813,10 @@ msgstr "Added to {displayName}."
 #: packages/ui/src/review-accomplishments.tsx
 msgid "Added to the draft as your own line. Edit or remove it there, then decide the finding."
 msgstr "Added to the draft as your own line. Edit or remove it there, then decide the finding."
+
+#: apps/web/src/repository-facts-model.ts
+msgid "Adding its facts to your profile…"
+msgstr "Adding its facts to your profile…"
 
 #: apps/web/src/application-material.tsx
 msgid "Address it to"
@@ -5108,6 +5121,10 @@ msgstr "Generic phrases"
 msgid "Get ready to write"
 msgstr "Get ready to write"
 
+#: apps/web/src/repository-facts-model.ts
+msgid "Getting its pages from GitHub…"
+msgstr "Getting its pages from GitHub…"
+
 #: packages/ui/src/getting-started.tsx
 msgid "Getting started"
 msgstr "Getting started"
@@ -6234,6 +6251,14 @@ msgstr "Look for more questions"
 #: packages/ui/src/help-ask.tsx
 msgid "Looking for an answer…"
 msgstr "Looking for an answer…"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "Looking for facts in its pages, part {part} of {parts}…"
+msgstr "Looking for facts in its pages, part {part} of {parts}…"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "Looking for facts in its pages…"
+msgstr "Looking for facts in its pages…"
 
 #: packages/ui/src/profile-ledger.tsx
 msgid "Looking for more accomplishments did not start. Try again."
@@ -8868,10 +8893,6 @@ msgstr "Reading your reviewed career profiles…"
 msgid "Reading…"
 msgstr "Reading…"
 
-#: apps/web/src/repository-facts-model.ts
-msgid "Reading… this takes a few minutes"
-msgstr "Reading… this takes a few minutes"
-
 #: packages/ui/src/profile-rebuild-card.tsx
 msgid "Reads every file again. Slower, and uses more model calls."
 msgstr "Reads every file again. Slower, and uses more model calls."
@@ -11035,6 +11056,10 @@ msgstr "Starting review… Elapsed"
 msgid "Starting…"
 msgstr "Starting…"
 
+#: apps/web/src/repository-facts-model.ts
+msgid "Starts in a moment"
+msgstr "Starts in a moment"
+
 #: packages/ui/src/profile-ledger-model.ts
 msgid "Stated outcome"
 msgstr "Stated outcome"
@@ -11317,6 +11342,10 @@ msgstr "Take them out"
 #: packages/ui/src/simple-path-taken-out.tsx
 msgid "Taken out of your CV"
 msgstr "Taken out of your CV"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "Taking longer than usual. You can ask for it again"
+msgstr "Taking longer than usual. You can ask for it again"
 
 #: packages/ui/src/career-interview-panel.tsx
 msgid "Talk about this"

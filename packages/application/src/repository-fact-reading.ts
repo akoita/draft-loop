@@ -12,6 +12,7 @@ import { CallCostBudgetError } from "@draft-loop/orchestrator";
 import {
   type CareerRepositoriesSettings,
   type CareerRepository,
+  type CareerRepositoryProgress,
   type CareerRepositoryRead,
   type CareerRepositoryReadOutcome,
   careerRepositoryMonthlyCapUsd,
@@ -89,6 +90,7 @@ export interface RepositoryReadDependencies {
     material: RepositoryMaterial,
     known: readonly string[],
     capUsd: number,
+    onPart?: (part: number, parts: number) => Promise<void>,
   ) => Promise<CheckedRepositoryFacts & { readonly costUsd: number }>;
   readonly failedCostUsd: (error: unknown) => number;
   /** A reason not to call a model now, such as a pause or a missing consent. */
@@ -173,6 +175,13 @@ export async function readRepositoryIntoProfile(
       ),
     });
   };
+  /** Says where the read is, unless the person turned the repository off meanwhile. */
+  const progress = (step: Omit<CareerRepositoryProgress, "at">) =>
+    record((held) =>
+      held.requestedAt === undefined
+        ? held
+        : { ...held, reading: { at: now().toISOString(), ...step } },
+    );
   const finish = async (
     outcome: CareerRepositoryReadOutcome,
     detail: Omit<CareerRepositoryRead, "at" | "outcome"> = {},
@@ -181,7 +190,7 @@ export async function readRepositoryIntoProfile(
   ) => {
     const lastRead: CareerRepositoryRead = { at: now().toISOString(), outcome, ...detail };
     const complete = outcome === "added" || outcome === "nothing-new";
-    await record(({ requestedAt: _, newWorkAt, ...held }) => ({
+    await record(({ requestedAt: _, reading: __, newWorkAt, ...held }) => ({
       ...held,
       lastRead,
       // New work stays announced until a read has taken it in.
@@ -219,6 +228,7 @@ export async function readRepositoryIntoProfile(
   try {
     const refusal = await dependencies.refusal?.();
     if (refusal !== undefined) return await ended(refusal);
+    await progress({ step: "fetching" });
     const before = await profile.latest();
     const knowledgeBaseId = before === undefined ? undefined : citedKnowledgeBase(before);
     if (before === undefined || knowledgeBaseId === undefined) return await ended("no-profile");
@@ -259,6 +269,7 @@ export async function readRepositoryIntoProfile(
         material,
         (entry.factKeys ?? []).flatMap((key) => held.get(key) ?? []),
         Math.min(careerRepositoryReadCapUsd, remaining),
+        (part, parts) => progress({ step: "finding", part, parts }),
       );
       found = answer;
       await spend(answer.costUsd);
@@ -311,6 +322,7 @@ export async function readRepositoryIntoProfile(
       await finish("nothing-new", detail({ ...plan, facts: [] }));
       return { outcome: "nothing-new", added: 0, costUsd, refused: found.refused };
     }
+    await progress({ step: "saving" });
     const statement = await dependencies.publish(
       knowledgeBaseId,
       renderRepositoryFacts({
