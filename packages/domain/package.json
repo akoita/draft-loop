@@ -51,6 +51,10 @@
       "types": "./src/line-concepts.ts",
       "import": "./src/line-concepts.ts"
     },
+    "./fact-origin": {
+      "types": "./src/fact-origin.ts",
+      "import": "./src/fact-origin.ts"
+    },
     "./fact-usage": {
       "types": "./src/fact-usage.ts",
       "import": "./src/fact-usage.ts"

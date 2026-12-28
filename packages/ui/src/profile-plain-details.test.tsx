@@ -69,6 +69,13 @@ function render(overrides: Partial<Parameters<typeof PlainProfileDetails>[0]> = 
 }
 
 describe("the plain Career profile list", () => {
+  it("says which facts a repository or an approved note added", () => {
+    const from = (id: string) => render({ draftFacts: [{ ...statement, id }] });
+    expect(from("fact-repository-ab12")).toContain("From your code repository");
+    expect(from("fact-note-ab12")).toContain("From a note you approved");
+    expect(from("fact-statement")).not.toContain("fact-row-meta");
+  });
+
   it("reads each fact as text with one Edit, under headings in the reader's words", () => {
     const html = render();
     expect(html).toContain("<h3>Achievements</h3>");

@@ -736,8 +736,8 @@ A reviewed profile stays reviewed.
 
 - **Work that did not ship** keeps its limit in the fact, such as
   "diagnosed, not shipped".
-- **A result with another figure** than the profile's is left out. The approved
-  note still holds it.
+- **A result with another figure** than the profile's is left out. The Work
+  journal shows both after the approval, and the approved note still holds it.
 - **Sensitivity.** A `never-share` note adds nothing, nor does a `sensitive` one
   unless the workspace allows sensitive material. A private or unknown project's
   name is never added.

@@ -10008,6 +10008,19 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   gap: 1rem;
 }
 
+.work-journal-approved {
+  display: grid;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+}
+
+.work-journal-approved :is(p, ul) {
+  margin: 0;
+}
+
 .work-journal-note h3 {
   margin: 0 0 0.25rem;
 }

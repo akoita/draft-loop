@@ -123,6 +123,11 @@ A repository that was read is the main source for its shipped work: an approved
 work journal note about it adds only
 [the person's part and results](../reference/agent-channel.md#what-an-approved-note-adds-to-the-profile).
 
+The career profile marks each fact a repository or an approved note added. After
+an approval, the Work journal says how many facts it added and shows any figure
+that differs from the profile; nothing is replaced. The mark lasts until the
+whole profile is built again.
+
 Removing a repository's facts takes them all out in one new version. A fact
 the person removed, here or in the profile, never comes back from a read.
 

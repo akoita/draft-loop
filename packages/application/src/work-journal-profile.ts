@@ -6,6 +6,7 @@ import {
   maximumCanonicalCandidateProfileProvenanceQuoteLength,
   maximumCanonicalCandidateProfileValueLength,
 } from "@draft-loop/domain";
+import { factIdFrom } from "@draft-loop/domain/fact-origin";
 import { factUsageKey, fnv1a64, normalizedFactText } from "@draft-loop/domain/fact-usage";
 import type { SourceSensitivityTier } from "@draft-loop/domain/source-sensitivity";
 import {
@@ -23,6 +24,7 @@ import type { RepositoryProfilePorts } from "./repository-fact-reading.js";
 import {
   type ProfileFactText,
   projectSubject,
+  type RepositoryFactDisagreement,
   repositorySubjectId,
 } from "./repository-fact-source.js";
 import { excludedSensitivityTiersForWorkspace } from "./sensitive-knowledge-consent.js";
@@ -47,7 +49,7 @@ export interface WorkJournalFactPlan {
   readonly subjectId: string;
   readonly facts: readonly PlannedWorkJournalFact[];
   /** Results the profile states with another figure: never added. */
-  readonly disagreements: number;
+  readonly disagreements: readonly RepositoryFactDisagreement[];
 }
 
 const collapsed = (text: string) => text.replace(/\s+/gu, " ").trim();
@@ -96,7 +98,7 @@ export function planWorkJournalFacts(input: {
   const beside = profile.filter((fact) => fact.subjectId === subjectId).map(({ value }) => value);
   const everywhere = new Set(profile.map(({ value }) => normalizedFactText(value)));
   const facts: PlannedWorkJournalFact[] = [];
-  let disagreements = 0;
+  const disagreements: RepositoryFactDisagreement[] = [];
   const add = (field: PlannedWorkJournalFact["field"], text: string, quote: string) => {
     const value = collapsed(text).slice(0, maximumCanonicalCandidateProfileValueLength);
     // A technology counts again for each project; anything else is said once.
@@ -134,8 +136,9 @@ export function planWorkJournalFacts(input: {
     }
   }
   for (const metric of content.metrics) {
-    if (beside.some((held) => disagreeingStatements(held, metric.description))) {
-      disagreements += 1;
+    const other = beside.find((held) => disagreeingStatements(held, metric.description));
+    if (other !== undefined) {
+      disagreements.push({ found: metric.description, profile: other });
       continue;
     }
     add("result", metric.description, workJournalMetricBullet(metric));
@@ -155,7 +158,10 @@ function profileFact(
   } as unknown as CanonicalCandidateProfileFactProvenanceReference;
   return {
     // The subject keeps one technology apart in two projects.
-    id: `fact-note-${fnv1a64(`${subjectId} ${factUsageKey({ category: "project", field, value })}`)}`,
+    id: factIdFrom(
+      "note",
+      fnv1a64(`${subjectId} ${factUsageKey({ category: "project", field, value })}`),
+    ),
     category: "project",
     subjectId,
     field,
@@ -165,9 +171,13 @@ function profileFact(
 }
 
 export type WorkJournalProfileOutcome =
-  | { readonly status: "added"; readonly added: number; readonly disagreements: number }
+  | {
+      readonly status: "added";
+      readonly added: number;
+      readonly disagreements: WorkJournalFactPlan["disagreements"];
+    }
   /** The profile already says it, or only a differing figure was left. */
-  | { readonly status: "nothing-new"; readonly disagreements: number }
+  | { readonly status: "nothing-new"; readonly disagreements: WorkJournalFactPlan["disagreements"] }
   | { readonly status: "no-profile" }
   /** The person's sensitivity choice keeps the note out of the profile. */
   | { readonly status: "withheld" };

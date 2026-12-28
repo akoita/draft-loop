@@ -4,7 +4,10 @@ import type {
   HostedSensitivityRules,
 } from "@draft-loop/application";
 import type { WorkJournalService } from "@draft-loop/application/work-journal";
-import type { WorkJournalProfile } from "@draft-loop/application/work-journal-profile";
+import type {
+  WorkJournalProfile,
+  WorkJournalProfileOutcome,
+} from "@draft-loop/application/work-journal-profile";
 import { createWorkJournalPublisher } from "@draft-loop/application/work-journal-source";
 import {
   workJournalApprovalSchema,
@@ -109,6 +112,27 @@ const listResultSchema = z
   })
   .meta({ id: "WorkJournalNoteList" });
 
+/** An approved note as stored, and what it changed in the career profile. */
+const reviewResultSchema = workJournalStoredNoteSchema
+  .extend({
+    profile: z
+      .strictObject({
+        status: z
+          .enum(["added", "nothing-new", "no-profile", "withheld"])
+          .describe(
+            "added: its facts joined the profile. nothing-new: the profile already said them. no-profile: there is no profile yet. withheld: its sensitivity keeps it out.",
+          ),
+        added: z.number().int().nonnegative().optional().describe("Facts it added."),
+        disagreements: z
+          .array(z.strictObject({ found: z.string(), profile: z.string() }))
+          .optional()
+          .describe("What the note says differently from the profile; nothing was replaced."),
+      })
+      .optional()
+      .describe("After approve only; absent when the profile could not be saved."),
+  })
+  .meta({ id: "WorkJournalReviewResult" });
+
 const reviewBody = z
   .discriminatedUnion("action", [
     z.strictObject({
@@ -162,6 +186,12 @@ const intakeView = (
   agent_tokens: agentTokens,
 });
 
+const profileView = (outcome: WorkJournalProfileOutcome) => ({
+  status: outcome.status,
+  ...("added" in outcome ? { added: outcome.added } : {}),
+  ...("disagreements" in outcome ? { disagreements: [...outcome.disagreements] } : {}),
+});
+
 const errors = {
   400: apiErrorSchema,
   403: apiErrorSchema,
@@ -184,7 +214,10 @@ export function registerWorkJournalRoutes(
   const app = parent.withTypeProvider<ZodTypeProvider>();
   const { service, workspaceRoot, journal, idempotency, knowledge, profile, screening, signIn } =
     options;
-  const publisherFor = (request: FastifyRequest) =>
+  const publisherFor = (
+    request: FastifyRequest,
+    onProfile: (outcome: WorkJournalProfileOutcome) => void,
+  ) =>
     knowledge === undefined
       ? undefined
       : createWorkJournalPublisher({
@@ -229,8 +262,17 @@ export function registerWorkJournalRoutes(
                         versionId: added.latestVersion.id,
                       },
                     });
+                    onProfile(outcome);
                     request.log.info(
-                      { workspaceId, noteId: note.id, ...outcome },
+                      {
+                        workspaceId,
+                        noteId: note.id,
+                        status: outcome.status,
+                        ...("added" in outcome ? { added: outcome.added } : {}),
+                        ...("disagreements" in outcome
+                          ? { disagreements: outcome.disagreements.length }
+                          : {}),
+                      },
                       "work journal note added to the career profile",
                     );
                   } catch (error) {
@@ -351,10 +393,10 @@ export function registerWorkJournalRoutes(
       schema: {
         summary: "Approve, edit, merge or discard a pending note",
         description:
-          "approve writes the note into the knowledge base as a work-journal source with the tier confirmed (sensitive by default unless the project is public) and adds its facts to the newest career profile when that tier allows it; a note held by screening (note_quarantined) cannot be approved. edit replaces the content and screens it again. merge folds this note into another pending note. discard keeps only the note's key once 30 days pass.",
+          "approve writes the note into the knowledge base as a work-journal source with the tier confirmed (sensitive by default unless the project is public) and adds its facts to the newest career profile when that tier allows it, which the answer's profile reports; a note held by screening (note_quarantined) cannot be approved. edit replaces the content and screens it again. merge folds this note into another pending note. discard keeps only the note's key once 30 days pass.",
         params: noteParams,
         body: reviewBody,
-        response: { 200: workJournalStoredNoteSchema, ...errors },
+        response: { 200: reviewResultSchema, ...errors },
       },
     },
     async (request) => {
@@ -364,7 +406,10 @@ export function registerWorkJournalRoutes(
         await signIn.requireOwnedBase(request, workspaceId, request.body.knowledge_base_id);
         await signIn.requireStorageConsent(workspaceId);
       }
-      const publish = publisherFor(request);
+      let outcome: WorkJournalProfileOutcome | undefined;
+      const publish = publisherFor(request, (saved) => {
+        outcome = saved;
+      });
       const note = await journal.review(
         workspaceId,
         noteId,
@@ -375,7 +420,7 @@ export function registerWorkJournalRoutes(
         { workspaceId, noteId, action: request.body.action, status: note.status },
         "work journal note reviewed",
       );
-      return note;
+      return outcome === undefined ? note : { ...note, profile: profileView(outcome) };
     },
   );
 

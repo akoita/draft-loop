@@ -192,6 +192,24 @@ describe("work journal publishing", () => {
     await expect(options?.addToProfile?.(input, added)).resolves.toBeUndefined();
   });
 
+  it("answers an approval with what the note changed in the profile", async () => {
+    const { server, journal, profile } = build({ knowledge: true });
+    const disagreements = [{ found: "Errors fell to 1%", profile: "Errors fell to 5%" }];
+    profile.add.mockResolvedValueOnce({ status: "added", added: 2, disagreements } as never);
+    vi.mocked(journal.review).mockImplementationOnce(async () => {
+      const [options] = publisher.options as WorkJournalPublisherOptions[];
+      await options?.addToProfile?.(
+        { workspaceId: "workspace-1", note: storedNote, tier: "normal" } as never,
+        { source: { id: "source-1" }, latestVersion: { id: "version-1" } } as never,
+      );
+      return storedNote as never;
+    });
+    expect((await approve(server)).json()).toMatchObject({
+      profile: { status: "added", added: 2, disagreements },
+    });
+    expect((await approve(server)).json()).not.toHaveProperty("profile");
+  });
+
   it("names the repositories Redakloop reads for the project an agent lists", async () => {
     const { server, profile } = build();
     const named = await server.inject(`${notes}?project=Fernhill`);

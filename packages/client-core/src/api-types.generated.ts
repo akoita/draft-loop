@@ -2678,6 +2678,87 @@ export interface ApiSchemas {
   } | {
     readonly action: "discard";
   };
+  "WorkJournalReviewResult": {
+    readonly id: string;
+    readonly tenant_id: string;
+    readonly workspace_id: string;
+    readonly status: "pending" | "approved" | "merged" | "discarded";
+    readonly content: {
+      readonly title: string;
+      readonly summary: string;
+      readonly period: {
+        readonly start: string;
+        readonly end?: string;
+      };
+      readonly project: {
+        readonly name: string;
+        readonly visibility: "public" | "private" | "unknown";
+        readonly repository?: string;
+      };
+      readonly technologies: readonly (string)[];
+      readonly category: "feature" | "integration" | "payments" | "infrastructure" | "data" | "security" | "performance" | "migration" | "release" | "incident" | "design" | "other";
+      readonly candidate_role: readonly ("designed" | "implemented" | "directed" | "reviewed")[];
+      readonly links: readonly ({
+        readonly kind: "pull-request" | "commit" | "issue" | "release" | "document" | "repository" | "website";
+        readonly url: string;
+      })[];
+      readonly metrics: readonly ({
+        readonly description: string;
+        readonly how_measured?: string;
+      })[];
+      readonly outcome?: "shipped" | "fixed" | "diagnosed" | "configured" | "decided";
+      readonly verified_by?: string;
+    };
+    readonly dedupe_key: string;
+    readonly possible_duplicate_of: readonly (string)[];
+    readonly merged_into?: string;
+    readonly project_card?: {
+      readonly purpose: string;
+      readonly role: "sole-author" | "lead" | "contributor";
+      readonly contribution: {
+        readonly own_commits: number;
+        readonly total_commits: number;
+        readonly first_commit: string;
+        readonly last_commit: string;
+        readonly merged_pull_requests?: number;
+        readonly other_contributors: number;
+      };
+      readonly scale: {
+        readonly releases?: number;
+        readonly stars?: number;
+        readonly continuous_integration?: boolean;
+        readonly automated_tests?: boolean;
+      };
+      readonly highlights: readonly ({
+        readonly text: string;
+        readonly source: string;
+      })[];
+    };
+    readonly approval?: {
+      readonly knowledge_base_id: string;
+      readonly tier: "normal" | "sensitive" | "never-share";
+      readonly source_id?: string;
+      readonly approved_at: string;
+    };
+    readonly screening: {
+      readonly verdict: "clear" | "flagged" | "unscreened";
+      readonly signals: readonly ("exfiltration-link" | "hidden-text" | "instruction-override" | "role-change" | "screener-unavailable")[];
+      readonly screened_at: string;
+    };
+    readonly edit_count: number;
+    readonly agent_token_id?: string;
+    readonly amended_by_agent_token_ids?: readonly (string)[];
+    readonly created_at: string;
+    readonly updated_at: string;
+    readonly profile?: {
+      readonly status: "added" | "nothing-new" | "no-profile" | "withheld";
+      readonly added?: number;
+      readonly disagreements?: readonly ({
+        readonly found: string;
+        readonly profile: string;
+      })[];
+    };
+  };
   "Workspace": {
     readonly id: string;
     readonly language: string;
@@ -4236,79 +4317,7 @@ export interface ApiOperations {
       readonly noteId: string;
     };
     readonly body: ApiSchemas["WorkJournalReviewInput"];
-    readonly response: {
-      readonly id: string;
-      readonly tenant_id: string;
-      readonly workspace_id: string;
-      readonly status: "pending" | "approved" | "merged" | "discarded";
-      readonly content: {
-        readonly title: string;
-        readonly summary: string;
-        readonly period: {
-          readonly start: string;
-          readonly end?: string;
-        };
-        readonly project: {
-          readonly name: string;
-          readonly visibility: "public" | "private" | "unknown";
-          readonly repository?: string;
-        };
-        readonly technologies: readonly (string)[];
-        readonly category: "feature" | "integration" | "payments" | "infrastructure" | "data" | "security" | "performance" | "migration" | "release" | "incident" | "design" | "other";
-        readonly candidate_role: readonly ("designed" | "implemented" | "directed" | "reviewed")[];
-        readonly links: readonly ({
-          readonly kind: "pull-request" | "commit" | "issue" | "release" | "document" | "repository" | "website";
-          readonly url: string;
-        })[];
-        readonly metrics: readonly ({
-          readonly description: string;
-          readonly how_measured?: string;
-        })[];
-        readonly outcome?: "shipped" | "fixed" | "diagnosed" | "configured" | "decided";
-        readonly verified_by?: string;
-      };
-      readonly dedupe_key: string;
-      readonly possible_duplicate_of: readonly (string)[];
-      readonly merged_into?: string;
-      readonly project_card?: {
-        readonly purpose: string;
-        readonly role: "sole-author" | "lead" | "contributor";
-        readonly contribution: {
-          readonly own_commits: number;
-          readonly total_commits: number;
-          readonly first_commit: string;
-          readonly last_commit: string;
-          readonly merged_pull_requests?: number;
-          readonly other_contributors: number;
-        };
-        readonly scale: {
-          readonly releases?: number;
-          readonly stars?: number;
-          readonly continuous_integration?: boolean;
-          readonly automated_tests?: boolean;
-        };
-        readonly highlights: readonly ({
-          readonly text: string;
-          readonly source: string;
-        })[];
-      };
-      readonly approval?: {
-        readonly knowledge_base_id: string;
-        readonly tier: "normal" | "sensitive" | "never-share";
-        readonly source_id?: string;
-        readonly approved_at: string;
-      };
-      readonly screening: {
-        readonly verdict: "clear" | "flagged" | "unscreened";
-        readonly signals: readonly ("exfiltration-link" | "hidden-text" | "instruction-override" | "role-change" | "screener-unavailable")[];
-        readonly screened_at: string;
-      };
-      readonly edit_count: number;
-      readonly agent_token_id?: string;
-      readonly amended_by_agent_token_ids?: readonly (string)[];
-      readonly created_at: string;
-      readonly updated_at: string;
-    };
+    readonly response: ApiSchemas["WorkJournalReviewResult"];
   };
   "GET /v1/workspaces/{workspaceId}/work-journal/intake": {
     readonly path: {
