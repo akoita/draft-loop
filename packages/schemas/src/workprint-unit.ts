@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   type WorkJournalNoteInput,
   workJournalLimits,
+  workJournalLinkSchema,
   workJournalNoteInputSchema,
 } from "./work-journal.js";
 
@@ -114,6 +115,17 @@ function verifiedBy(unit: WorkprintUnit): string | undefined {
   return undefined;
 }
 
+/** The pull requests the proof names by full https address, once each, as the note's links. */
+function pullRequestLinks(unit: WorkprintUnit): readonly { kind: "pull-request"; url: string }[] {
+  const links = new Map<string, { kind: "pull-request"; url: string }>();
+  for (const { type, ref } of unit.proof) {
+    const link = { kind: "pull-request", url: ref.trim() } as const;
+    if (type !== "pull_request" || !workJournalLinkSchema.safeParse(link).success) continue;
+    links.set(link.url.toLowerCase(), link);
+  }
+  return [...links.values()].slice(0, workJournalLimits.linksMax);
+}
+
 export type WorkprintNoteResult =
   | { readonly ok: true; readonly note: WorkJournalNoteInput }
   | { readonly ok: false; readonly reason: string };
@@ -121,8 +133,8 @@ export type WorkprintNoteResult =
 /**
  * Maps a unit to a pending work journal note, as `workprint share` does (Workprint ADR 0007):
  * role `directed`, visibility `unknown`, category `other`, the outcome, `verified_by` from the
- * first checking proof, and `dedupe_key` `workprint:<unit id>`. Only a kept or edited unit with a
- * clean redaction scan maps; otherwise the reason says what to fix in Workprint's review.
+ * first checking proof, its pull request addresses as links, and `dedupe_key`
+ * `workprint:<unit id>`. Only a kept or edited unit with a clean redaction scan maps; otherwise the reason says what to fix in Workprint's review.
  */
 export function workJournalNoteFromWorkprintUnit(unit: WorkprintUnit): WorkprintNoteResult {
   if (unit.review.state !== "kept" && unit.review.state !== "edited") {
@@ -148,6 +160,7 @@ export function workJournalNoteFromWorkprintUnit(unit: WorkprintUnit): Workprint
   );
   const start = day(unit.started_at);
   const end = day(unit.ended_at);
+  const links = pullRequestLinks(unit);
   const proof = unit.outcome === "shipped" ? undefined : verifiedBy(unit);
   const candidate = {
     title: unit.title.trim(),
@@ -155,6 +168,7 @@ export function workJournalNoteFromWorkprintUnit(unit: WorkprintUnit): Workprint
     period: end === start ? { start } : { start, end },
     project: { name: unit.project.name, visibility: "unknown" },
     technologies,
+    ...(links.length === 0 ? {} : { links }),
     category: "other",
     candidate_role: ["directed"],
     outcome: unit.outcome,
