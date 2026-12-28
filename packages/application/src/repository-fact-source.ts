@@ -1,6 +1,7 @@
 import type { CanonicalCandidateProfileFact } from "@draft-loop/domain";
 import { factUsageKey, fnv1a64, normalizedFactText } from "@draft-loop/domain/fact-usage";
 import {
+  commitDatesLabel,
   disagreeingStatements,
   type RepositoryFact,
   type RepositoryFactKind,
@@ -145,9 +146,9 @@ export function planRepositoryFacts(input: {
     const value = repositoryFactValue(fact);
     if (everywhere.has(normalizedFactText(value))) continue;
     if (beside.some((held) => sameStatement(held, value))) continue;
-    // Counts grow between two reads; only what the project states can disagree with the profile.
+    // The period grows between two reads; only what the project states can disagree with the profile.
     const other =
-      fact.source.label === "commit counts from GitHub"
+      fact.source.label === commitDatesLabel
         ? undefined
         : beside.find((held) => disagreeingStatements(held, value));
     if (other !== undefined) {

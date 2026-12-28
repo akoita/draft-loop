@@ -255,6 +255,11 @@ msgstr "{0, plural, one {# téléchargée} other {# téléchargées}}"
 msgid "{0, plural, one {# draft being written} other {# drafts being written}}"
 msgstr "{0, plural, one {# brouillon en cours d’écriture} other {# brouillons en cours d’écriture}}"
 
+#. placeholder {0}: facts.length
+#: apps/web/src/repository-facts-model.ts
+msgid "{0, plural, one {# fact in your profile} other {# facts in your profile}}"
+msgstr "{0, plural, one {# fait dans votre profil} other {# faits dans votre profil}}"
+
 #. placeholder {0}: profile.added ?? 0
 #: packages/ui/src/work-journal-model.ts
 msgid "{0, plural, one {# fact was added to your career profile.} other {# facts were added to your career profile.}}"
@@ -894,6 +899,10 @@ msgstr "{extracted}{reused} : {calls}, environ {low}."
 #: packages/ui/src/profile-derivation-estimate.tsx
 msgid "{extracted}{reused}: {calls}; the cost is unknown for this model."
 msgstr "{extracted}{reused} : {calls} ; le coût est inconnu pour ce modèle."
+
+#: apps/web/src/repository-facts-model.ts
+msgid "{facts, plural, one {Reading is finished. # fact from your repositories is in your career profile, and new applications can use it.} other {Reading is finished. # facts from your repositories are in your career profile, and new applications can use them.}}"
+msgstr "{facts, plural, one {La lecture est terminée. # fait tiré de vos dépôts est dans votre profil professionnel, et les nouvelles candidatures peuvent l’utiliser.} other {La lecture est terminée. # faits tirés de vos dépôts sont dans votre profil professionnel, et les nouvelles candidatures peuvent les utiliser.}}"
 
 #: apps/web/src/sources-model.ts
 msgid "{fileName} is larger than this service accepts."
@@ -2827,6 +2836,10 @@ msgstr "Session ChatGPT"
 msgid "Check every line against your documents"
 msgstr "Vérifier chaque ligne avec vos documents"
 
+#: apps/web/src/repository-facts.tsx
+msgid "Check for new work"
+msgstr "Chercher du nouveau"
+
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "Check my letter"
 msgstr "Vérifier ma lettre"
@@ -2872,6 +2885,10 @@ msgstr "Vérifiez ce que nous avons trouvé"
 #: packages/ui/src/profile-plain-details.tsx
 msgid "Checked"
 msgstr "Vérifiés"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "checked {at}"
+msgstr "vérifié le {at}"
 
 #: packages/ui/src/start-checklist.tsx
 msgid "Checked when the review starts"
@@ -6746,6 +6763,10 @@ msgstr "Les nommer vous-même"
 msgid "Name this application"
 msgstr "Nommez cette candidature"
 
+#: apps/web/src/repository-facts-model.ts
+msgid "Needs a new read"
+msgstr "À relire"
+
 #: packages/ui/src/review.tsx
 msgid "Needs action"
 msgstr "Action requise"
@@ -8747,6 +8768,10 @@ msgid "Raw job description, chosen under Advanced (coverage scoring is less reli
 msgstr "Description de poste brute, choisie dans Avancé (la notation de la couverture est moins fiable)"
 
 #: apps/web/src/repository-facts-model.ts
+msgid "Read"
+msgstr "Lu"
+
+#: apps/web/src/repository-facts-model.ts
 msgid "Read {documents} and {pulls}."
 msgstr "Lecture de {documents} et {pulls}."
 
@@ -8765,10 +8790,6 @@ msgstr "Lire uniquement les modifications"
 #: packages/ui/src/agent-setup-model.ts
 msgid "Read CVs and drafts"
 msgstr "Lire les CV et les brouillons"
-
-#: packages/ui/src/screen-hint.tsx
-msgid "Read each fact and confirm or fix it. Your CVs use only the facts you keep."
-msgstr "Lisez chaque fait, puis confirmez-le ou corrigez-le. Vos CV n’utilisent que les faits que vous gardez."
 
 #: packages/ui/src/start-confirmation.tsx
 msgid "Read from the job text (no requirements brief)"
@@ -8868,6 +8889,10 @@ msgstr "Les lecteurs voient toujours la version {0}."
 #: packages/ui/src/career-evidence.ts
 msgid "Readiness could not be checked."
 msgstr "L’état de préparation n’a pas pu être vérifié."
+
+#: apps/web/src/repository-facts-model.ts
+msgid "Reading"
+msgstr "Lecture en cours"
 
 #: packages/ui/src/home-model.ts
 msgid "Reading career evidence…"
@@ -10425,6 +10450,10 @@ msgstr "Voir exactement ce qui est envoyé"
 msgid "See the accomplishments this finding names"
 msgstr "Voir les réalisations que ce constat désigne"
 
+#: apps/web/src/repository-facts.tsx
+msgid "See them in your career profile"
+msgstr "Les voir dans votre profil professionnel"
+
 #: packages/ui/src/agent-setup-model.ts
 msgid "See your job applications and how their runs stand"
 msgstr "Voir vos candidatures et l’état de leurs exécutions"
@@ -11857,8 +11886,8 @@ msgid "The facts and notes to write from. You write the letter."
 msgstr "Les faits et les notes pour écrire. Vous écrivez la lettre."
 
 #: packages/ui/src/career-flow.tsx
-msgid "The facts Redakloop found in your documents. Check them once, and every application reuses them."
-msgstr "Les faits que Redakloop a trouvés dans vos documents. Vérifiez-les une fois, et chaque candidature les réutilise."
+msgid "The facts Redakloop found in your career evidence. Correct the wrong ones, and every application reuses the rest."
+msgstr "Les faits que Redakloop a trouvés dans vos éléments de parcours. Corrigez ceux qui sont faux, et chaque candidature réutilise les autres."
 
 #: packages/ui/src/run-details.tsx
 msgid "The fallback critic comes from the author's company, so this review is not cross-company."
@@ -13742,6 +13771,10 @@ msgstr "Attendez la fin de l’opération en cours sur l’espace de travail ava
 msgid "Wait for the reviewed requirements"
 msgstr "Attendre les exigences relues"
 
+#: apps/web/src/repository-facts-model.ts
+msgid "Waiting"
+msgstr "En attente"
+
 #: packages/ui/src/job-requirements-extraction.tsx
 msgid "Waiting for {providerName} ({modelName}). This can take a minute."
 msgstr "En attente de {providerName} ({modelName}). Cela peut prendre une minute."
@@ -14553,6 +14586,10 @@ msgstr "Votre CV est prêt à envoyer"
 #: packages/ui/src/career-flow.tsx
 msgid "Your CVs and other documents. Redakloop builds your profile from them and quotes them in every CV."
 msgstr "Vos CV et autres documents. Redakloop en tire votre profil et les cite dans chaque CV."
+
+#: packages/ui/src/screen-hint.tsx
+msgid "Your CVs use the facts below. Correct or remove any that are wrong. You do not need to confirm each one."
+msgstr "Vos CV utilisent les faits ci-dessous. Corrigez ou retirez ceux qui sont faux. Inutile de les confirmer un par un."
 
 #: apps/web/src/account-page.tsx
 #: apps/web/src/account-settings.tsx

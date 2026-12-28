@@ -121,6 +121,41 @@ export function readsLeftText(standings: ReadonlyMap<string, ReadStanding>): str
   });
 }
 
+/** Whether a read has taken in all there is: nothing newer was seen, and no better reading waits. */
+export function upToDate({ lastRead, betterReading, newWorkAt }: CareerRepository): boolean {
+  const outcome = lastRead?.outcome;
+  const finished = outcome === "added" || outcome === "unchanged" || outcome === "nothing-new";
+  return finished && !betterReading && newWorkAt === undefined;
+}
+
+/** The label beside a repository's name: whether it has been read, at a glance. */
+export function repositoryLabel(
+  entry: CareerRepository,
+  standing?: ReadStanding,
+): { readonly kind: "read" | "working" | "again" | "unread"; readonly text: string } {
+  if (standing?.kind === "reading") return { kind: "working", text: t`Reading` };
+  if (standing?.kind === "waiting") return { kind: "working", text: t`Waiting` };
+  if (standing === undefined && upToDate(entry)) return { kind: "read", text: t`Read` };
+  return entry.facts.length > 0
+    ? { kind: "again", text: t`Needs a new read` }
+    : { kind: "unread", text: t`Not read` };
+}
+
+/** What the finished reads left in the profile; nothing while a read is asked for. */
+export function readsDoneText(
+  { repositories }: Pick<CareerRepositories, "repositories">,
+  standings: ReadonlyMap<string, ReadStanding>,
+): string | undefined {
+  if (standings.size > 0) return undefined;
+  const facts = repositories.reduce((sum, entry) => sum + entry.facts.length, 0);
+  if (facts === 0) return undefined;
+  return plural(facts, {
+    one: "Reading is finished. # fact from your repositories is in your career profile, and new applications can use it.",
+    other:
+      "Reading is finished. # facts from your repositories are in your career profile, and new applications can use them.",
+  });
+}
+
 /** Which group of the list a profile field belongs to, by the titles' order below. */
 const groupOf: Readonly<Record<string, number>> = {
   name: 0,
@@ -219,18 +254,28 @@ export function newWorkText(
 
 /** One line on where a repository stands. */
 export function repositoryStatusText(
-  { enabled, lastRead, facts }: CareerRepository,
+  entry: CareerRepository,
   readingOn: boolean,
   day: (at: string) => string,
   standing?: ReadStanding,
 ): string {
+  const { enabled, lastRead, facts } = entry;
   if (standing !== undefined) return readStandingText(standing);
   if (lastRead !== undefined) {
     // The person took its facts out since: the read's count would say they are still there.
     if (lastRead.outcome === "added" && facts.length === 0) {
       return t`Read, and none of its facts are in your profile now`;
     }
-    return `${outcomeText(lastRead.outcome, lastRead.added ?? 0)} · ${day(lastRead.at)}`;
+    const at = day(lastRead.at);
+    // What the profile holds now matters more than what the last read added to it.
+    if (upToDate(entry) && facts.length > 0) {
+      const held = plural(facts.length, {
+        one: "# fact in your profile",
+        other: "# facts in your profile",
+      });
+      return `${held} · ${t`checked ${at}`}`;
+    }
+    return `${outcomeText(lastRead.outcome, lastRead.added ?? 0)} · ${at}`;
   }
   if (!enabled) return t`Not read`;
   return readingOn ? t`Not read yet` : t`Will be read once reading is on`;

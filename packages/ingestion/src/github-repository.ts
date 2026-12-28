@@ -71,12 +71,8 @@ export interface RepositoryDocument {
 export interface RepositoryContribution {
   readonly login: string;
   readonly commits?: number;
-  readonly totalCommits?: number;
-  readonly otherContributors?: number;
   readonly firstCommit?: string;
   readonly lastCommit?: string;
-  /** Of the person's newest commits, how many name an AI coding agent as co-author. */
-  readonly agentCoAuthored?: { readonly commits: number; readonly of: number };
 }
 
 /** An earlier read: only what came after it is read again. */
@@ -255,9 +251,6 @@ function packageText(path: string, content: string): string {
   return JSON.stringify(kept, null, 1).slice(0, maximumPackageCharacters);
 }
 
-const agentCoAuthor =
-  /co-authored-by:[^\n]*\b(?:claude|codex|copilot|cursor|gemini|devin|openai|anthropic)\b|generated with \[?(?:claude code|codex)/iu;
-
 /** Pull request text without attribution lines, checklists and comments. */
 function pullRequestText(title: string, body: string): string {
   const kept = body
@@ -396,21 +389,8 @@ export function createGithubReader(fetcher: UrlFetcher): GithubReader {
     return {
       login,
       commits,
-      totalCommits: contributors.reduce(
-        (total, entry) => total + (count(entry.contributions) ?? 0),
-        0,
-      ),
-      otherContributors: contributors.length - 1,
       ...(firstCommit === undefined ? {} : { firstCommit }),
       ...(lastCommit === undefined ? {} : { lastCommit }),
-      ...(newest.length === 0
-        ? {}
-        : {
-            agentCoAuthored: {
-              commits: newest.filter((commit) => agentCoAuthor.test(text(commit.message))).length,
-              of: newest.length,
-            },
-          }),
     };
   };
 

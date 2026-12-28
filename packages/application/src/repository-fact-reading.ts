@@ -32,7 +32,8 @@ import {
 import { readCareerRepositories, writeCareerRepositories } from "./career-repositories.js";
 import {
   type CheckedRepositoryFacts,
-  countedRepositoryFacts,
+  commitDatesLabel,
+  workPeriodFacts,
 } from "./repository-fact-extraction.js";
 import {
   type PlannedRepositoryFact,
@@ -45,7 +46,7 @@ import {
  * Reading one repository into the career profile, and taking its facts out again (#4201). A read
  * makes at most one model call, and none for a repository without a new commit. What it finds is
  * saved as one source and one new profile version that only adds facts: nothing the profile says
- * is changed, except the commit count an earlier read of the same repository added, which the new
+ * is changed, except the working period an earlier read of the same repository added, which the new
  * one replaces. A later read takes only what came after the one before, unless the reading itself
  * got better since: then it reads everything again and replaces the facts it added. The monthly
  * spend is saved right after the call, before anything else can fail.
@@ -123,15 +124,16 @@ export function citedKnowledgeBase(record: ProfileRecord): string | undefined {
   return [...counts].sort((left, right) => right[1] - left[1])[0]?.[0];
 }
 
-const countLabel = "commit counts from GitHub";
+/** How the first readings counted commits; such a line leaves the profile at the next read. */
 const commitCount = /^Made [\d,]+(?: of [\d,]+)? commits\b/u;
+const workPeriod = /^Worked on it (?:in|from) \p{L}+ \d{4}\b/u;
 
-/** The commit count an earlier read added, while the profile still holds it. */
-const heldCount = (record: ProfileRecord, keys: readonly string[] = []) =>
+/** The working period an earlier read added, while the profile still holds it. */
+const heldPeriod = (record: ProfileRecord, keys: readonly string[] = []) =>
   record.profile.facts.find(
     (fact) =>
       fact.category === "project" &&
-      commitCount.test(fact.value) &&
+      workPeriod.test(fact.value) &&
       keys.includes(factUsageKey(fact)),
   );
 
@@ -224,6 +226,33 @@ export async function readRepositoryIntoProfile(
     return { outcome, added: 0, costUsd };
   };
 
+  let countKeys: ReadonlySet<string> = new Set();
+  /** Takes out the commit count an older reading added, which costs nothing. */
+  const withoutCommitCount = async (latest: ProfileRecord): Promise<ProfileRecord> => {
+    const counts = latest.profile.facts.filter(
+      (fact) =>
+        fact.category === "project" &&
+        commitCount.test(fact.value) &&
+        entry.factKeys?.includes(factUsageKey(fact)),
+    );
+    if (counts.length === 0) return latest;
+    const saved = await profile.save({
+      profileId: latest.profile.id,
+      expectedVersion: latest.profile.version,
+      patch: patchWithoutFacts(latest.profile, new Set(counts.map(({ id }) => id))),
+      statements: [],
+      reviewed: latest.profile.status === "reviewed",
+    });
+    await profile.carryForward?.(latest, saved);
+    const keys = new Set(counts.map(factUsageKey));
+    countKeys = keys;
+    await record((held) => ({
+      ...held,
+      factKeys: (held.factKeys ?? []).filter((key) => !keys.has(key)),
+    }));
+    return saved;
+  };
+
   let costUsd = 0;
   const spend = async (usd: number) => {
     costUsd += usd;
@@ -238,7 +267,8 @@ export async function readRepositoryIntoProfile(
     const refusal = await dependencies.refusal?.();
     if (refusal !== undefined) return await ended(refusal);
     await progress({ step: "fetching" });
-    const before = await profile.latest();
+    const latest = await profile.latest();
+    const before = latest === undefined ? undefined : await withoutCommitCount(latest);
     const knowledgeBaseId = before === undefined ? undefined : citedKnowledgeBase(before);
     if (before === undefined || knowledgeBaseId === undefined) return await ended("no-profile");
     const head = await reader.head(entry.name);
@@ -262,7 +292,7 @@ export async function readRepositoryIntoProfile(
 
     // A fact that left the profile was removed or corrected by the person: it stays gone.
     const held = new Map(before.profile.facts.map((fact) => [factUsageKey(fact), fact.value]));
-    const gone = (entry.factKeys ?? []).filter((key) => !held.has(key));
+    const gone = (entry.factKeys ?? []).filter((key) => !held.has(key) && !countKeys.has(key));
     if (gone.length > 0) {
       await record(
         (repository) => ({
@@ -294,48 +324,47 @@ export async function readRepositoryIntoProfile(
     const checkedOn = now().toISOString().slice(0, 10);
     const facts = [
       ...found.facts,
-      ...countedRepositoryFacts(material.contribution, material.repository.url),
+      ...workPeriodFacts(material.contribution, material.repository.url),
       // In someone else's project, only the person's own part belongs in their profile.
     ].filter((fact) => entry.yours || fact.about === "person");
     const first = entry.readCommit === undefined;
     // A reading the cap cut short adds what it found, and never takes the place of a whole one.
     const wholly = !again || found.partial !== true;
     const replaces = again && wholly && found.facts.length > 0;
-    const counted = facts.some(({ source }) => source.label === countLabel);
+    const dated = facts.some(({ source }) => source.label === commitDatesLabel);
     /** The facts of earlier reads this one takes the place of; the project keeps its name. */
     const outdated = (latest: ProfileRecord): ReadonlySet<CanonicalCandidateProfileFact> => {
-      const count = counted ? heldCount(latest, entry.factKeys) : undefined;
+      const period = dated ? heldPeriod(latest, entry.factKeys) : undefined;
       return new Set([
-        ...(count === undefined ? [] : [count]),
+        ...(period === undefined ? [] : [period]),
         ...(replaces
           ? latest.profile.facts.filter(
               (fact) =>
                 fact.category === "project" &&
                 fact.field !== "name" &&
-                !commitCount.test(fact.value) &&
+                !workPeriod.test(fact.value) &&
                 entry.factKeys?.includes(factUsageKey(fact)),
             )
           : []),
       ]);
     };
     const planFor = (latest: ProfileRecord): RepositoryFactPlan => {
-      const count = heldCount(latest, entry.factKeys);
+      const keepsPeriod =
+        first || countKeys.size > 0 || heldPeriod(latest, entry.factKeys) !== undefined;
       const old = outdated(latest);
       const planned = planRepositoryFacts({
         repository: material.repository.name,
         // A later read may not see the page that names the project.
         projectName: knownName(latest, entry.factKeys) ?? found.projectName,
-        // A count the person removed or reworded stays as they left it.
-        facts: facts.filter(
-          ({ source }) => first || count !== undefined || source.label !== countLabel,
-        ),
+        // A period the person removed or reworded stays as they left it.
+        facts: facts.filter(({ source }) => keepsPeriod || source.label !== commitDatesLabel),
         profile: latest.profile.facts.filter((fact) => !old.has(fact)),
         removed,
         checkedOn,
       });
-      // A count that only grew is no news by itself: the profile stays at its version.
+      // A period that only grew is no news by itself: the profile stays at its version.
       const news = planned.facts.some(
-        ({ fact }) => fact !== undefined && (first || fact.source.label !== countLabel),
+        ({ fact }) => fact !== undefined && (first || fact.source.label !== commitDatesLabel),
       );
       return news ? planned : { ...planned, facts: [] };
     };

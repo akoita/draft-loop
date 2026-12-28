@@ -1,3 +1,4 @@
+import { factUsageKey } from "@draft-loop/domain/fact-usage";
 import { GithubReadError } from "@draft-loop/ingestion/github-repository";
 import { CallCostBudgetError } from "@draft-loop/orchestrator";
 import type { CareerRepositoriesSettings } from "@draft-loop/schemas/career-repositories";
@@ -182,20 +183,24 @@ describe("reading a repository into the career profile (#4201)", () => {
     ]);
   });
 
-  it("reads only what is new later, and replaces its own commit count along with news", async () => {
+  it("reads only what is new later, and replaces the working period along with news", async () => {
     const at = world();
-    const counted = (commits: number) => ({ commits, totalCommits: 90 });
-    at.state.contribution = counted(4);
+    const until = (month: number) => ({
+      commits: 4,
+      firstCommit: "2026-01-05",
+      lastCommit: `2026-0${month}-20`,
+    });
+    at.state.contribution = until(2);
     await at.read();
-    expect(at.values()).toContain("Made 4 of 90 commits");
+    expect(at.values()).toContain("Worked on it from January 2026 to February 2026");
     at.state.commit = "c2";
-    at.state.contribution = counted(6);
+    at.state.contribution = until(3);
     expect(await at.read()).toMatchObject({ outcome: "nothing-new" });
     expect(at.calls.read[1]).toMatchObject({ since: { commit: "c1", at: now.toISOString() } });
-    expect(at.values()).toContain("Made 4 of 90 commits");
+    expect(at.values()).toContain("Worked on it from January 2026 to February 2026");
 
     at.state.commit = "c3";
-    at.state.contribution = counted(9);
+    at.state.contribution = until(4);
     // A page read later need not name the project; the facts still join it.
     at.state.answer = {
       ...at.state.answer,
@@ -208,24 +213,51 @@ describe("reading a repository into the career profile (#4201)", () => {
       "Tidemark",
       "Serves offline tide tables to 40 harbours (alpha)",
       "Caches forecasts in Postgres",
-      "Made 9 of 90 commits",
+      "Worked on it from January 2026 to April 2026",
     ]);
     const saved = await at.saved();
     expect(saved.repositories[0]?.factKeys).toHaveLength(4);
 
-    // A count the person took out stays out, and is not mistaken for an old one.
-    at.edit(at.profile().facts.filter((held) => !/^Made/u.test((held as { value: string }).value)));
+    // A period the person took out stays out.
+    at.edit(
+      at.profile().facts.filter((held) => !/^Worked/u.test((held as { value: string }).value)),
+    );
     at.state.commit = "c4";
-    at.state.contribution = counted(12);
+    at.state.contribution = until(5);
     at.state.answer = { ...at.state.answer, facts: [fact("Warns sailors about storms")] };
     await at.read();
-    expect(at.values().filter((value) => value.startsWith("Made"))).toEqual([]);
+    expect(at.values().filter((value) => value.startsWith("Worked"))).toEqual([]);
     expect(at.values()).toContain("Warns sailors about storms");
+  });
+
+  it("takes out the commit count an older reading added, at no cost (#4356)", async () => {
+    const at = world();
+    await at.read();
+    const value = "Made 4 of 90 commits; 3 of the newest 4 name an AI coding agent as co-author";
+    const mine = "Made 12 commits to a friend's project";
+    const count = { category: "project", field: "contribution", id: "count", provenance: [] };
+    at.edit([...at.profile().facts, { ...count, value }, { ...count, id: "own", value: mine }]);
+    const saved = await at.saved();
+    const key = factUsageKey({ category: "project", field: "contribution", value });
+    await writeCareerRepositories(at.dependencies.settings, root, {
+      ...saved,
+      repositories: saved.repositories.map((entry) => ({
+        ...entry,
+        factKeys: [...(entry.factKeys ?? []), key],
+      })),
+    });
+    expect(await at.read()).toMatchObject({ outcome: "unchanged", costUsd: 0 });
+    expect(at.values()).not.toContain(value);
+    // What the person wrote is theirs.
+    expect(at.values()).toContain(mine);
+    const after = await at.saved();
+    expect(after.repositories[0]?.factKeys).not.toContain(key);
+    expect(after.removed ?? []).toEqual([]);
   });
 
   it("reads everything again once the reading got better, and replaces what it added", async () => {
     const at = world();
-    at.state.contribution = { commits: 4, totalCommits: 90 };
+    at.state.contribution = { commits: 4, firstCommit: "2026-04-02", lastCommit: "2026-04-20" };
     await at.read();
     const older = async () => {
       const saved = await at.saved();
@@ -252,7 +284,7 @@ describe("reading a repository into the career profile (#4201)", () => {
       "Tidemark",
       "Repairs tide gauges",
       "Warns sailors about storms",
-      "Made 4 of 90 commits",
+      "Worked on it in April 2026",
     ]);
     const saved = await at.saved();
     expect(saved.repositories[0]?.factKeys).toHaveLength(3);
@@ -305,9 +337,9 @@ describe("reading a repository into the career profile (#4201)", () => {
     const at = world({ entry: { yours: false } });
     expect(await at.read()).toMatchObject({ outcome: "no-contribution" });
     expect(at.calls.extract).toHaveLength(0);
-    at.state.contribution = { commits: 4, totalCommits: 90 };
+    at.state.contribution = { commits: 4, firstCommit: "2026-04-02", lastCommit: "2026-04-20" };
     expect(await at.read()).toMatchObject({ outcome: "added" });
-    expect(at.values().slice(1)).toEqual(["Tidemark", "Made 4 of 90 commits"]);
+    expect(at.values().slice(1)).toEqual(["Tidemark", "Worked on it in April 2026"]);
   });
 
   it("stops before a call on a pause, no profile, a switch off or the monthly cap", async () => {

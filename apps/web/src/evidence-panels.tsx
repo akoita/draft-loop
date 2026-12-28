@@ -306,6 +306,7 @@ export function EvidenceSections({
   workJournal,
   liveVoice,
   openSettings,
+  openProfile,
   onChanged,
 }: EvidenceSectionsProps) {
   const { groups, problem } = useSelectedBases(client, revision);
@@ -313,7 +314,12 @@ export function EvidenceSections({
   return (
     <>
       <EvidenceFileChecks client={client} revision={revision} groups={groups} problem={problem} />
-      <RepositoryFactsSection client={client} revision={revision} onChanged={onChanged} />
+      <RepositoryFactsSection
+        client={client}
+        revision={revision}
+        openProfile={openProfile}
+        onChanged={onChanged}
+      />
       <CertificationsSection client={client} revision={revision} onChanged={onChanged} />
       <div className="evidence-optional">
         <h2>{t`More ways to add evidence`}</h2>
@@ -349,6 +355,8 @@ export interface EvidenceSectionsProps {
   readonly liveVoice?: boolean;
   /** Opens Home, for the Work journal's link to Agents. */
   readonly openSettings?: (() => void) | undefined;
+  /** Opens the Career profile page, for the facts the code repositories added. */
+  readonly openProfile?: (() => void) | undefined;
   /** Tells the shared page a panel added evidence, so it reads the record again. */
   readonly onChanged?: (() => void) | undefined;
 }

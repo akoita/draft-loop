@@ -86,6 +86,8 @@ export interface EvidenceBeforeContext {
 export interface EvidenceAfterContext {
   readonly revision: number;
   readonly openSettings?: (() => void) | undefined;
+  /** Opens the Career profile page; absent where the host has no profile workflow. */
+  readonly openProfile?: (() => void) | undefined;
   /** Tells the screens the panel changed the knowledge selection or its files, to read again. */
   readonly onChanged?: (() => void) | undefined;
 }

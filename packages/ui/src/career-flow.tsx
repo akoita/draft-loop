@@ -11,7 +11,7 @@ export const careerEvidenceIntro = (): string =>
   t`Your CVs and other documents. Redakloop builds your profile from them and quotes them in every CV.`;
 
 export const careerProfileIntro = (): string =>
-  t`The facts Redakloop found in your documents. Check them once, and every application reuses them.`;
+  t`The facts Redakloop found in your career evidence. Correct the wrong ones, and every application reuses the rest.`;
 
 /** Shown on the Career evidence page while a profile generation reads the evidence. */
 export const careerEvidenceLockedDuringGeneration = (): string =>
