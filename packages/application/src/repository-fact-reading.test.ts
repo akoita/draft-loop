@@ -323,6 +323,40 @@ describe("reading a repository into the career profile (#4201)", () => {
     expect(read).toEqual([name]);
   });
 
+  it("says which step a read is at, and nothing once it ended or was turned off", async () => {
+    const at = world();
+    await at.saved();
+    const steps: unknown[] = [];
+    const { write } = at.dependencies.settings;
+    const watched = {
+      ...at.dependencies,
+      settings: {
+        ...at.dependencies.settings,
+        write: async (...input: Parameters<typeof write>) => {
+          const { reading } = JSON.parse(input[2]).repositories[0];
+          if (reading !== undefined) steps.push([reading.step, reading.part, reading.parts]);
+          return write(...input);
+        },
+      },
+      extract: async (...input: Parameters<RepositoryReadDependencies["extract"]>) => {
+        await input[3]?.(1, 2);
+        await input[3]?.(2, 2);
+        return at.dependencies.extract(...input);
+      },
+    };
+    await readRepositoryIntoProfile(watched, root, name);
+    const distinct = [...new Set(steps.map((step) => JSON.stringify(step)))];
+    expect(distinct).toEqual([
+      '["fetching",null,null]',
+      '["finding",1,2]',
+      '["finding",2,2]',
+      '["saving",null,null]',
+    ]);
+    const held = (await at.saved()).repositories[0];
+    expect(held).toMatchObject({ lastRead: { outcome: "added" } });
+    expect(held?.reading).toBeUndefined();
+  });
+
   it("reads into the profile that changed last, in its newest version", () => {
     const record = (id: string, version: number, updatedAt: string) =>
       ({ profile: { id, version, updatedAt } }) as never;

@@ -78,6 +78,19 @@ export type CareerRepositoryRead = z.infer<typeof careerRepositoryReadSchema>;
 /** Where the repository was found: named in the evidence, in the person's account, or typed. */
 export const careerRepositoryOriginSchema = z.enum(["evidence", "account", "person"]);
 
+/** Where the read under way is, for the page to show; one repository is read at a time. */
+export const careerRepositoryProgressSchema = z.strictObject({
+  at: z.string().describe("When this step began."),
+  step: z
+    .enum(["fetching", "finding", "saving"])
+    .describe(
+      "Asking GitHub for pages, looking for facts in them, or adding facts to the profile.",
+    ),
+  part: z.number().int().positive().optional().describe("Which part the model reads now."),
+  parts: z.number().int().positive().optional().describe("How many parts it reads."),
+});
+export type CareerRepositoryProgress = z.infer<typeof careerRepositoryProgressSchema>;
+
 export const careerRepositorySchema = z.strictObject({
   name: careerRepositoryNameSchema.describe("The repository as owner/name."),
   origin: careerRepositoryOriginSchema.describe(
@@ -89,6 +102,9 @@ export const careerRepositorySchema = z.strictObject({
   description: z.string().max(400).optional(),
   pushedAt: z.string().max(40).optional().describe("When it last received a commit."),
   requestedAt: z.string().optional().describe("When a read was asked for that has not ended yet."),
+  reading: careerRepositoryProgressSchema
+    .optional()
+    .describe("The step of the read under way; absent while a read asked for waits its turn."),
   lastRead: careerRepositoryReadSchema.optional(),
   /** The commit whose facts the profile holds, kept when a later read fails. */
   readCommit: z.string().max(64).optional(),

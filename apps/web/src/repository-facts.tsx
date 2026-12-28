@@ -17,7 +17,10 @@ import {
   type CareerRepository,
   factsChanged,
   newWorkText,
+  type ReadStanding,
   readDetailText,
+  readStandings,
+  readsLeftText,
   readsWaiting,
   repositoryFactsOff,
   repositoryFactsProblem,
@@ -44,16 +47,19 @@ export interface RepositoryFactsPanelProps {
 
 function RepositoryRow({
   entry,
+  standing,
   panel,
 }: {
   readonly entry: CareerRepository;
+  readonly standing: ReadStanding | undefined;
   readonly panel: RepositoryFactsPanelProps;
 }) {
   const id = useId();
   const [removing, setRemoving] = useState(false);
   const { view, busy, onChange, onRead, onRemoveFacts } = panel;
   const { name, facts, lastRead } = entry;
-  const waiting = view.enabled && entry.enabled && entry.requestedAt !== undefined;
+  const waiting = standing !== undefined && standing.kind !== "stuck";
+  const reading = standing?.kind === "reading";
   const detail = readDetailText(entry);
   const newWork = newWorkText(entry, view, (at) => formatDate(at) ?? at);
   const disagreements = lastRead?.disagreements ?? [];
@@ -69,8 +75,9 @@ function RepositoryRow({
           {entry.yours ? null : (
             <span className="evidence-file-tag">{t`Someone else's: only your part is kept`}</span>
           )}
-          <p id={`${id}-status`} className="muted">
-            {repositoryStatusText(entry, view.enabled, (at) => formatDate(at) ?? at)}
+          <p id={`${id}-status`} className={reading ? "repository-reading" : "muted"}>
+            {reading ? <span className="profile-generation-spinner" aria-hidden="true" /> : null}
+            {repositoryStatusText(entry, view.enabled, (at) => formatDate(at) ?? at, standing)}
           </p>
           {newWork === undefined ? null : <p>{newWork}</p>}
         </div>
@@ -163,10 +170,17 @@ export function RepositoryFactsPanel(props: RepositoryFactsPanelProps) {
   const id = useId();
   const [address, setAddress] = useState("");
   const { shown, others } = splitRepositories(view.repositories);
+  const standings = readStandings(view);
+  const left = readsLeftText(standings);
   const rows = (entries: readonly CareerRepository[]): ReactNode => (
     <ul className="repository-list">
       {entries.map((entry) => (
-        <RepositoryRow key={entry.name} entry={entry} panel={props} />
+        <RepositoryRow
+          key={entry.name}
+          entry={entry}
+          standing={standings.get(entry.name)}
+          panel={props}
+        />
       ))}
     </ul>
   );
@@ -205,6 +219,7 @@ export function RepositoryFactsPanel(props: RepositoryFactsPanelProps) {
         </p>
       )}
       <div aria-live="polite">
+        {left === undefined ? null : <p>{left}</p>}
         {shown.length === 0 ? (
           <p>{t`No repository is on yet. Your documents name none under your own GitHub account.`}</p>
         ) : (

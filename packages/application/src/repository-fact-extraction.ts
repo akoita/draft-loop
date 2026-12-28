@@ -358,6 +358,8 @@ export interface RepositoryFactExtractionOptions {
   readonly dataPolicy: DataExposurePolicy;
   readonly contextId: string;
   readonly signal?: AbortSignal;
+  /** Told before each call which part of the material it reads. */
+  readonly onPart?: ((part: number, parts: number) => Promise<void>) | undefined;
 }
 
 /** What each call reads: documentation with the package files first, then what was delivered. */
@@ -401,7 +403,9 @@ export async function extractRepositoryFacts(
   const refuse = (reason: RepositoryFactRefusal, count = 1) => {
     refused[reason] = (refused[reason] ?? 0) + count;
   };
-  for (const [index, part] of callParts(documents).entries()) {
+  const parts = callParts(documents);
+  for (const [index, part] of parts.entries()) {
+    await options.onPart?.(index + 1, parts.length);
     let response: Awaited<ReturnType<ApplicationMaterialModelExecutor["execute"]>>;
     try {
       response = await options.executor.execute({

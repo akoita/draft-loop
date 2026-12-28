@@ -53,6 +53,74 @@ export function readsWaiting({ enabled, repositories }: CareerRepositories): boo
   return enabled && repositories.some((entry) => entry.enabled && entry.requestedAt !== undefined);
 }
 
+/** Without a word from the worker for this long, a read is taken for stuck. */
+const stuckAfterMs = 15 * 60 * 1_000;
+
+/** Where a read asked for stands: under way, waiting behind others, or stuck; none without one. */
+export type ReadStanding =
+  | { readonly kind: "reading"; readonly reading: NonNullable<CareerRepository["reading"]> }
+  | { readonly kind: "waiting"; readonly before: number }
+  | { readonly kind: "stuck" };
+
+/** The standing of each read asked for, by name: the worker takes the list from the top. */
+export function readStandings(
+  { enabled, repositories }: Pick<CareerRepositories, "enabled" | "repositories">,
+  now: Date = new Date(),
+): ReadonlyMap<string, ReadStanding> {
+  const asked = enabled
+    ? repositories.filter((entry) => entry.enabled && entry.requestedAt !== undefined)
+    : [];
+  const recent = (at: string) => now.getTime() - Date.parse(at) < stuckAfterMs;
+  const live = asked.find(({ reading }) => reading !== undefined && recent(reading.at));
+  const standings = new Map<string, ReadStanding>();
+  let before = live === undefined ? 0 : 1;
+  for (const entry of asked) {
+    if (entry === live && entry.reading !== undefined) {
+      standings.set(entry.name, { kind: "reading", reading: entry.reading });
+    } else if (live === undefined && !recent(entry.reading?.at ?? entry.requestedAt ?? "")) {
+      standings.set(entry.name, { kind: "stuck" });
+    } else {
+      standings.set(entry.name, { kind: "waiting", before });
+      before += 1;
+    }
+  }
+  return standings;
+}
+
+export function readStandingText(standing: ReadStanding): string {
+  if (standing.kind === "stuck") return t`Taking longer than usual. You can ask for it again`;
+  if (standing.kind === "waiting") {
+    return standing.before === 0
+      ? t`Starts in a moment`
+      : plural(standing.before, {
+          one: "Waiting its turn, # repository before it",
+          other: "Waiting its turn, # repositories before it",
+        });
+  }
+  const { step, part, parts } = standing.reading;
+  switch (step) {
+    case "fetching":
+      return t`Getting its pages from GitHub…`;
+    case "saving":
+      return t`Adding its facts to your profile…`;
+    case "finding":
+      return part === undefined || parts === undefined || parts === 1
+        ? t`Looking for facts in its pages…`
+        : t`Looking for facts in its pages, part ${part} of ${parts}…`;
+  }
+}
+
+/** One line on the reads that are left, while any is under way or waits its turn. */
+export function readsLeftText(standings: ReadonlyMap<string, ReadStanding>): string | undefined {
+  const left = [...standings.values()].filter(({ kind }) => kind !== "stuck").length;
+  if (left === 0) return undefined;
+  return plural(left, {
+    one: "# repository left to read. This page updates by itself, and you can leave it.",
+    other:
+      "# repositories left to read, one after the other, about a minute or two each. This page updates by itself, and you can leave it.",
+  });
+}
+
 /** Whether a read or a removal changed what the profile holds between two answers. */
 export function factsChanged(before: CareerRepositories, after: CareerRepositories): boolean {
   const held = ({ repositories }: CareerRepositories) =>
@@ -121,12 +189,12 @@ export function newWorkText(
 
 /** One line on where a repository stands. */
 export function repositoryStatusText(
-  { enabled, requestedAt, lastRead, facts }: CareerRepository,
+  { enabled, lastRead, facts }: CareerRepository,
   readingOn: boolean,
   day: (at: string) => string,
+  standing?: ReadStanding,
 ): string {
-  if (enabled && readingOn && requestedAt !== undefined)
-    return t`Reading… this takes a few minutes`;
+  if (standing !== undefined) return readStandingText(standing);
   if (lastRead !== undefined) {
     // The person took its facts out since: the read's count would say they are still there.
     if (lastRead.outcome === "added" && facts.length === 0) {

@@ -83,6 +83,14 @@ flowchart TD
 - It leaves out any passage that looks like a secret or an instruction to a
   model, and counts it.
 
+### What the page shows meanwhile
+
+Repositories are read one after the other, usually in a minute or two each. The
+row being read shows a moving indicator and its step: asking GitHub, looking
+for facts in part 2 of 3, or adding them. The others say how many are before
+them. The page asks again every 5 seconds, and a person may leave it. After 15
+minutes without a new step the row says so and offers **Read now** again.
+
 ### Which facts are kept
 
 - **Exact words.** Each fact names a document and quotes it. Code refuses a
@@ -103,8 +111,8 @@ flowchart TD
 
 A read saves one Markdown source with one passage per fact, and one new
 profile version. It only adds facts, except that a later read which finds
-something new also replaces the commit count of the one before. The facts join the profile's own project when
-its name or address matches. A reviewed profile stays reviewed.
+something new also replaces the commit count of the one before. The facts join
+the profile's own project when its name or address matches. A reviewed profile stays reviewed.
 
 Removing a repository's facts takes them all out in one new version. A fact
 the person removed, here or in the profile, never comes back from a read.
