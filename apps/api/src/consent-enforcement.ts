@@ -29,6 +29,8 @@ const storageRoutes: ReadonlySet<string> = new Set([
 /** The upload that stores a candidate's material with the workspace's own record. */
 const workspaceStorageRoutes: ReadonlySet<string> = new Set([
   "POST /v1/workspaces/:workspaceId/career-certifications",
+  "POST /v1/workspaces/:workspaceId/career-certifications/entries",
+  "POST /v1/workspaces/:workspaceId/career-certifications/pdf",
 ]);
 
 /** The routes that queue work for a worker, which sends approved material to the providers. */

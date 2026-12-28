@@ -4,7 +4,10 @@ import {
   type CareerCertificationsService,
   type CareerCertificationView,
 } from "@draft-loop/application/career-certifications";
-import { maximumCertificationFileBytes } from "@draft-loop/ingestion/certification-file";
+import {
+  maximumCertificationFileBytes,
+  maximumCertificationsPerFile,
+} from "@draft-loop/ingestion/certification-file";
 import { careerCertificationSchema } from "@draft-loop/schemas/career-certifications";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
@@ -17,6 +20,11 @@ import { apiError, apiErrorSchema } from "./errors.js";
  * file is read here, without a model and without asking any address it holds.
  */
 export const careerCertificationsPath = "/v1/workspaces/:workspaceId/career-certifications";
+
+/** Takes certifications the person typed or checked (#4358). */
+export const careerCertificationEntriesPath = `${careerCertificationsPath}/entries`;
+/** Says what a certificate in PDF seems to state, without saving it (#4358). */
+export const careerCertificationPdfPath = `${careerCertificationsPath}/pdf`;
 
 export interface CareerCertificationRoutesOptions {
   readonly certifications: CareerCertificationsService;
@@ -50,6 +58,27 @@ const importSchema = z
   })
   .meta({ id: "CareerCertificationsImport" });
 
+const givenShape = careerCertificationSchema.pick({
+  kind: true,
+  name: true,
+  issuer: true,
+  issuedOn: true,
+  expiresOn: true,
+  url: true,
+  credentialId: true,
+});
+const pdfSchema = z
+  .object({
+    certificate: z
+      .enum(["yes", "unclear", "no"])
+      .describe(
+        "Whether the file looks like a certificate. unclear: its text cannot be read. no: slides, a guide or a score report.",
+      ),
+    guess: givenShape.partial().describe("What it seems to say. The person checks it first."),
+    fileDate: z.string().optional().describe("The day the file was made, not the certificate's."),
+  })
+  .meta({ id: "CertificatePdf" });
+
 const view = (entries: readonly CareerCertificationView[]) =>
   entries.map(({ factIds: _, takenOut: __, ...entry }) => ({
     ...entry,
@@ -60,14 +89,18 @@ const view = (entries: readonly CareerCertificationView[]) =>
 export class CareerCertificationsOffError extends Error {
   override readonly name = "CareerCertificationsOffError";
 }
+const offError = () =>
+  new CareerCertificationsOffError("Importing certifications is not available on this server.");
 const off = async (): Promise<never> => {
-  throw new CareerCertificationsOffError(
-    "Importing certifications is not available on this server.",
-  );
+  throw offError();
 };
 export const noCareerCertifications: CareerCertificationsService = {
   list: off,
   importFile: off,
+  readPdf: () => {
+    throw offError();
+  },
+  addGiven: off,
   include: off,
 };
 
@@ -148,6 +181,33 @@ export function registerCareerCertificationRoutes(
     },
   );
 
+  app.post(
+    careerCertificationEntriesPath,
+    {
+      schema: {
+        summary: "Add certifications the person typed or checked",
+        description:
+          "Adds each one to the newest career profile, through the same duplicate check as an import: one the profile already names gains the dates it lacks, and one the person had taken out comes back. A link is kept and never opened. 409 no_profile without a career profile; in sign-in mode, 409 storage_consent_required without the record's material storage consent. Only people may call it.",
+        params,
+        body: z.strictObject({
+          certifications: z.array(givenShape).min(1).max(maximumCertificationsPerFile),
+        }),
+        response: { 200: importSchema, ...errors },
+      },
+    },
+    async (request, reply) => {
+      try {
+        const { workspaceId } = request.params;
+        const root = workspaceRoot(workspaceId);
+        const imported = await certifications.addGiven(root, request.body.certifications);
+        request.log.info({ workspaceId, ...imported }, "certifications added by the person");
+        return { certifications: view(await certifications.list(root)), imported };
+      } catch (error) {
+        return refuse(reply, error);
+      }
+    },
+  );
+
   // The upload's own parser lives in a child context, so every other route keeps parsing JSON.
   void app.register(async (scope) => {
     const upload = scope.withTypeProvider<ZodTypeProvider>();
@@ -184,6 +244,33 @@ export function registerCareerCertificationRoutes(
           const imported = await certifications.importFile(root, new Uint8Array(request.body));
           request.log.info({ workspaceId, ...imported }, "certifications imported");
           return { certifications: view(await certifications.list(root)), imported };
+        } catch (error) {
+          return refuse(reply, error);
+        }
+      },
+    );
+    upload.post(
+      careerCertificationPdfPath,
+      {
+        bodyLimit,
+        schema: {
+          summary: "Read what a certificate in PDF seems to say",
+          description:
+            "Send the PDF itself as the request body. Answers whether it looks like a certificate and its likely name, issuer, dates and link, for the person to check and send to the entries route. Nothing is saved, no model is called and no address in the file is requested. Only people may call it.",
+          consumes: ["application/octet-stream"],
+          params,
+          body: z.unknown().meta({ type: "string", format: "binary" }),
+          response: { 200: pdfSchema, ...errors },
+        },
+      },
+      async (request, reply) => {
+        if (!Buffer.isBuffer(request.body)) {
+          return reply
+            .code(415)
+            .send(apiError("unsupported_media_type", "Send the file as the request body."));
+        }
+        try {
+          return certifications.readPdf(new Uint8Array(request.body));
         } catch (error) {
           return refuse(reply, error);
         }

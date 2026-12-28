@@ -97,6 +97,34 @@ describe("career certifications (#4229)", () => {
     expect(values()).toEqual(["Sailor", value]);
   });
 
+  it("adds what the person typed or checked, also one they had taken out", async () => {
+    const { service, published, values, only } = world();
+    const typed = {
+      kind: "course" as const,
+      name: "  Reading <the> Tides ",
+      issuer: "Example Campus",
+      issuedOn: "2024",
+      url: "https://campus.example/verify/1",
+    };
+    const nameless = { kind: "course" as const, name: " " };
+    expect(await service.addGiven(root, [typed, nameless])).toEqual({
+      added: 1,
+      completed: 0,
+      unchanged: 0,
+      skipped: 1,
+    });
+    const value = "Reading the Tides, Example Campus (issued 2024)";
+    expect(values()).toEqual(["Sailor", value]);
+    expect(published[0]).toContain("Entered or checked by the candidate, on 2026-05-02.");
+    expect(published[0]).toContain(`- ${value}. A course. Link: <https://campus.example/verify/1>`);
+    const entry = await only();
+    expect(entry).toMatchObject({ origin: "person", kind: "course" });
+    await service.include(root, entry?.id ?? "", false);
+    expect(await service.addGiven(root, [typed])).toMatchObject({ added: 1 });
+    expect(values()).toEqual(["Sailor", value]);
+    expect(await service.addGiven(root, [typed])).toMatchObject({ added: 0, unchanged: 1 });
+  });
+
   it("completes a certification the profile names, and undoes only that", async () => {
     const own = held("Example Cloud Certified Harbour Data Engineer");
     const { service, values, profile, only } = world([own]);

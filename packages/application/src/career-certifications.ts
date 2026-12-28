@@ -3,9 +3,11 @@ import type {
   CanonicalCandidateProfileFactProvenanceReference,
 } from "@draft-loop/domain";
 import { fnv1a64 } from "@draft-loop/domain/fact-usage";
+import { type CertificatePdf, readCertificatePdf } from "@draft-loop/ingestion/certificate-pdf";
 import {
   type CertificationFileProblem,
   type FoundCertification,
+  givenCertification,
   readCertificationFile,
 } from "@draft-loop/ingestion/certification-file";
 import {
@@ -79,7 +81,7 @@ const problems: Readonly<
 > = {
   pdf: [
     "file_pdf",
-    "A certificate in PDF holds no badge data. Download the badge as a PNG or JSON instead.",
+    "A certificate in PDF holds no badge data. Read it on its own route and check what it says.",
   ],
   "image-without-badge": ["file_image_without_badge", "This image holds no badge data."],
   "badge-details-elsewhere": [
@@ -110,6 +112,13 @@ export interface CertificationImportSummary {
 export interface CareerCertificationsService {
   readonly list: (root: string) => Promise<readonly CareerCertificationView[]>;
   readonly importFile: (root: string, bytes: Uint8Array) => Promise<CertificationImportSummary>;
+  /** What a certificate in PDF seems to say, for the person to check. Nothing is saved. */
+  readonly readPdf: (bytes: Uint8Array) => CertificatePdf;
+  /** Adds certifications the person typed or checked, also one they had taken out. */
+  readonly addGiven: (
+    root: string,
+    given: readonly FoundCertification[],
+  ) => Promise<CertificationImportSummary>;
   /** Takes one certification out of the profile, or puts it back. */
   readonly include: (root: string, id: string, included: boolean) => Promise<void>;
 }
@@ -165,7 +174,11 @@ export function certificationText(entry: FoundCertification): string {
   return dates.length === 0 ? named : `${named} (${dates.join(", ")})`;
 }
 
-const originText = { badge: "a badge file", linkedin: "a LinkedIn export" } as const;
+const originText = {
+  badge: "Read by Redakloop from a badge file the candidate uploaded",
+  linkedin: "Read by Redakloop from a LinkedIn export the candidate uploaded",
+  person: "Entered or checked by the candidate",
+} as const;
 
 function passage(entry: CareerCertification): string {
   const link = entry.url === undefined ? "" : ` Link: <${entry.url}>.`;
@@ -177,7 +190,7 @@ function source(entries: readonly CareerCertification[], on: string) {
   const origin = originText[entries[0]?.origin ?? "badge"];
   const markdown = [
     "# Certifications",
-    `Read by Redakloop on ${on} from ${origin} the candidate uploaded. The issuers were not asked to confirm them.`,
+    `${origin}, on ${on}. The issuers were not asked to confirm them.`,
     ...entries.map((entry) => `- ${passage(entry)}`),
   ].join("\n\n");
   return {
@@ -453,6 +466,69 @@ export function createCareerCertifications(
     return { certifications, held };
   };
 
+  /** Keeps every entry, and adds to the profile what it does not hold yet. */
+  const importAll = async (
+    root: string,
+    entries: readonly FoundCertification[],
+    origin: CareerCertification["origin"],
+    skipped: number,
+  ): Promise<CertificationImportSummary> => {
+    const { certifications } = await readCareerCertifications(settings, root);
+    const latest = await dependencies.profile(root).latest();
+    if (latest === undefined) throw noProfile();
+    const inProfile = new Map(
+      views(certifications, latest).map((entry) => [entry.id, entry.inProfile]),
+    );
+    const list = [...certifications];
+    const changed = new Set<string>();
+    const at = now().toISOString();
+    for (const found of entries) {
+      const entry = imported(found, origin, at);
+      const index = list.findIndex((held) => sameCertification(held, entry));
+      const held = list[index];
+      if (held === undefined) {
+        list.push(entry);
+        changed.add(entry.id);
+        continue;
+      }
+      const next = merged(held, entry);
+      // The line that named it left the profile since, or the person asks for it by name.
+      const gone =
+        (held.held === "listed" || origin === "person") && inProfile.get(held.id) === false;
+      if (details(next) === details(held) && !gone) continue;
+      list[index] = next;
+      // One the person took out keeps the newer dates, and stays out.
+      if (gone || changed.has(held.id) || inProfile.get(held.id) === true) changed.add(held.id);
+    }
+    if (list.length > maximumCareerCertifications) {
+      throw new CareerCertificationsError(
+        "too_many_certifications",
+        `At most ${maximumCareerCertifications} certifications can be kept.`,
+      );
+    }
+    const saved = new Map(
+      (
+        await add(
+          root,
+          list.filter(({ id }) => changed.has(id)),
+        )
+      ).map((entry) => [entry.id, entry]),
+    );
+    await write(
+      root,
+      list.map((entry) => saved.get(entry.id) ?? entry),
+    );
+    const outcomes = [...saved.values()].map(({ held }) => held);
+    const added = outcomes.filter((held) => held === "added").length;
+    const completed = outcomes.filter((held) => held === "completed").length;
+    return {
+      added,
+      completed,
+      unchanged: entries.length - added - completed,
+      skipped,
+    };
+  };
+
   return {
     list: async (root) =>
       views(
@@ -465,59 +541,14 @@ export function createCareerCertifications(
         const [code, message] = problems[read.problem];
         throw new CareerCertificationsError(code, message);
       }
-      const { certifications } = await readCareerCertifications(settings, root);
-      const latest = await dependencies.profile(root).latest();
-      if (latest === undefined) throw noProfile();
-      const inProfile = new Map(
-        views(certifications, latest).map((entry) => [entry.id, entry.inProfile]),
+      return importAll(root, read.certifications, read.origin, read.skipped);
+    },
+    readPdf: readCertificatePdf,
+    addGiven: (root, given) => {
+      const cleaned = given.flatMap(
+        (entry) => givenCertification({ ...entry, type: entry.kind }) ?? [],
       );
-      const list = [...certifications];
-      const changed = new Set<string>();
-      const at = now().toISOString();
-      for (const found of read.certifications) {
-        const entry = imported(found, read.origin, at);
-        const index = list.findIndex((held) => sameCertification(held, entry));
-        const held = list[index];
-        if (held === undefined) {
-          list.push(entry);
-          changed.add(entry.id);
-          continue;
-        }
-        const next = merged(held, entry);
-        // The line that named it left the profile since, so it can be added now.
-        const gone = held.held === "listed" && inProfile.get(held.id) === false;
-        if (details(next) === details(held) && !gone) continue;
-        list[index] = next;
-        // One the person took out keeps the newer dates, and stays out.
-        if (gone || changed.has(held.id) || inProfile.get(held.id) === true) changed.add(held.id);
-      }
-      if (list.length > maximumCareerCertifications) {
-        throw new CareerCertificationsError(
-          "too_many_certifications",
-          `At most ${maximumCareerCertifications} certifications can be kept.`,
-        );
-      }
-      const saved = new Map(
-        (
-          await add(
-            root,
-            list.filter(({ id }) => changed.has(id)),
-          )
-        ).map((entry) => [entry.id, entry]),
-      );
-      await write(
-        root,
-        list.map((entry) => saved.get(entry.id) ?? entry),
-      );
-      const outcomes = [...saved.values()].map(({ held }) => held);
-      const added = outcomes.filter((held) => held === "added").length;
-      const completed = outcomes.filter((held) => held === "completed").length;
-      return {
-        added,
-        completed,
-        unchanged: read.certifications.length - added - completed,
-        skipped: read.skipped,
-      };
+      return importAll(root, cleaned, "person", given.length - cleaned.length);
     },
     include: async (root, id, included) => {
       const { certifications, held } = await one(root, id);
