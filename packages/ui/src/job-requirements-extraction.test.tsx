@@ -325,6 +325,6 @@ describe("the job step while a job page is read (#1836)", () => {
 
   it("names the extraction once the page is read and extraction runs in the background", () => {
     const html = renderPage({ kind: "running", background: true });
-    expect(html).toContain("<strong>Extracting requirements…</strong>");
+    expect(html).toContain("<strong>Reading this job&#x27;s requirements…</strong>");
   });
 });

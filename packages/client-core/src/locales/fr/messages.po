@@ -4811,7 +4811,7 @@ msgstr "Terminez la connexion dans votre navigateur. Cette fenêtre s'ouvrira en
 msgid "Finish the review so applications can use this profile."
 msgstr "Terminez la relecture pour que vos candidatures utilisent ce profil."
 
-#: packages/ui/src/application-steps.tsx
+#: packages/ui/src/application-steps-model.ts
 msgid "Finish the steps above first."
 msgstr "Terminez d’abord les étapes ci-dessus."
 
@@ -8907,8 +8907,8 @@ msgid "Reading the work journal…"
 msgstr "Lecture du journal de travail…"
 
 #: packages/ui/src/start-requirements-model.ts
-msgid "Reading this job's requirements. This takes about a minute; the page updates when they are ready."
-msgstr "Lecture des exigences de cette offre. Cela prend environ une minute ; la page se met à jour quand elles sont prêtes."
+msgid "Reading this job's requirements…"
+msgstr "Lecture des exigences de cette offre…"
 
 #: apps/web/src/records.tsx
 msgid "Reading who can open it…"
@@ -8947,6 +8947,10 @@ msgstr "Relit tous les fichiers. Plus lent, et utilise plus d’appels au modèl
 #: packages/ui/src/profile-status.ts
 msgid "Ready"
 msgstr "Prêt"
+
+#: packages/ui/src/application-steps-model.ts
+msgid "Ready as soon as we've read the job"
+msgstr "Prêt dès que nous aurons lu l’offre"
 
 #: packages/ui/src/next-step-card.tsx
 msgid "Ready for your next job"
@@ -13068,6 +13072,10 @@ msgstr "Ce partage a pris fin. Fermez cette fenêtre et rouvrez-la pour partager
 #: packages/client-core/src/oidc-session.ts
 msgid "This sign-in was not started from this tab. Sign in again."
 msgstr "Cette connexion n’a pas été lancée depuis cet onglet. Reconnectez-vous."
+
+#: packages/ui/src/start-requirements-model.ts
+msgid "This takes about a minute; the page updates when they are ready."
+msgstr "Cela prend environ une minute ; la page se met à jour quand elles sont prêtes."
 
 #: apps/web/src/screening-model.ts
 msgid "This text was screened clear, so there is nothing to release."

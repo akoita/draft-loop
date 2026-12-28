@@ -125,8 +125,9 @@ export const noRequirementsFoundNote = () =>
   t`Nothing was found to review. Extract again, or paste the job text into the application instead.`;
 
 /** What the setup card says while the service extracts a just-saved brief, as the hosted worker does. */
+export const pendingExtractionTitle = () => t`Reading this job's requirements…`;
 export const pendingExtractionNote = () =>
-  t`Reading this job's requirements. This takes about a minute; the page updates when they are ready.`;
+  t`This takes about a minute; the page updates when they are ready.`;
 /** What it says when that extraction failed after its retries. */
 export const failedExtractionNote = () =>
   t`The requirements could not be extracted. Extract them again, or paste the job text into the application instead.`;

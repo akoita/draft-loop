@@ -49,6 +49,9 @@ web servers.
    step since only the job text is sent, and marks the draft reviewed when
    it holds requirements and no open problem. **View requirements** still
    opens the brief. Show everything keeps both steps manual.
+   While Redakloop reads the job, the job step shows a page being scanned. On
+   Simple and Guided display, **Write my CV** then says "Ready as soon as we've
+   read the job", unless your profile is also missing.
    Before a start, **Advanced options** in the review step holds the two
    rarely needed choices: starting from the raw job description while the
    brief is still a draft, and a writing policy override for this job only.
