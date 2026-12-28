@@ -271,18 +271,29 @@ function utf16Hex(hex: string): string {
   return result;
 }
 
+/** The text of each part between two words, in one pass however often the first one repeats. */
+function* partsBetween(text: string, begin: string, end: string): Generator<string> {
+  let from = text.indexOf(begin);
+  while (from >= 0) {
+    const to = text.indexOf(end, from + begin.length);
+    if (to < 0) return;
+    yield text.slice(from + begin.length, to);
+    from = text.indexOf(begin, to + end.length);
+  }
+}
+
 function parsePdfCMap(cmapText: string): PdfCMap {
   const map = new Map<number, string>();
   const codespace = /begincodespacerange\s*<([0-9a-fA-F]+)>/u.exec(cmapText)?.[1];
   const codeBytes = codespace === undefined ? undefined : codespace.length <= 2 ? 1 : 2;
-  for (const section of cmapText.matchAll(/beginbfchar([\s\S]*?)endbfchar/gu)) {
-    for (const entry of (section[1] ?? "").matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]*)>/gu)) {
+  for (const section of partsBetween(cmapText, "beginbfchar", "endbfchar")) {
+    for (const entry of section.matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]*)>/gu)) {
       map.set(Number.parseInt(entry[1] ?? "", 16), utf16Hex(entry[2] ?? ""));
     }
   }
-  for (const section of cmapText.matchAll(/beginbfrange([\s\S]*?)endbfrange/gu)) {
-    const ranges = (section[1] ?? "").matchAll(
-      /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*(?:<([0-9a-fA-F]+)>|\[([^\]]*)\])/gu,
+  for (const section of partsBetween(cmapText, "beginbfrange", "endbfrange")) {
+    const ranges = section.matchAll(
+      /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*(?:<([0-9a-fA-F]+)>|\[([^[\]]*)\])/gu,
     );
     for (const range of ranges) {
       const first = Number.parseInt(range[1] ?? "", 16);

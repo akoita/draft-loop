@@ -154,7 +154,7 @@ export function readCertificatePdf(bytes: Uint8Array): CertificatePdf {
     return { certificate: "unclear", guess: {}, ...dated };
   }
   const title = titleIn(raw);
-  const pages = Number(/\/Type\s*\/Pages\b[^>]*?\/Count\s+(\d+)/u.exec(raw)?.[1] ?? 1);
+  const pages = Number(/\/Type\s*\/Pages\b[^>]{0,600}?\/Count\s+(\d+)/u.exec(raw)?.[1] ?? 1);
   if (text.length > longestCertificate || pages > 2 || failedWords.test(text)) {
     return { certificate: "no", guess: {}, ...dated };
   }
