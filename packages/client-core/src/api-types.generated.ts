@@ -2624,6 +2624,7 @@ export interface ApiSchemas {
       readonly created_at: string;
       readonly updated_at: string;
     })[];
+    readonly repositories_read?: readonly (string)[];
   };
   "WorkJournalRecordResult": {
     readonly note_id?: string;

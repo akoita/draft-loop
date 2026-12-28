@@ -66,7 +66,10 @@ function build(options: { readonly knowledge?: boolean; readonly screening?: boo
   const idempotency: IdempotencyStore = { once: vi.fn(async (_s, _k, _r, produce) => produce()) };
   const evidenceKinds = { appendCandidateKnowledgeSourceEvidenceKindOverride: vi.fn() };
   const screenUpload = vi.fn(async () => undefined);
-  const profile = { add: vi.fn(async () => ({ status: "no-profile" as const })) };
+  const profile = {
+    add: vi.fn(async () => ({ status: "no-profile" as const })),
+    repositoriesRead: vi.fn(async () => ["example-person/fernhill"]),
+  };
   const server = Fastify();
   server.setValidatorCompiler(validatorCompiler);
   server.setSerializerCompiler(() => (data) => JSON.stringify(data));
@@ -187,6 +190,18 @@ describe("work journal publishing", () => {
 
     profile.add.mockRejectedValueOnce(new Error("Placeholder failure."));
     await expect(options?.addToProfile?.(input, added)).resolves.toBeUndefined();
+  });
+
+  it("names the repositories Redakloop reads for the project an agent lists", async () => {
+    const { server, profile } = build();
+    const named = await server.inject(`${notes}?project=Fernhill`);
+    expect(named.json()).toMatchObject({ repositories_read: ["example-person/fernhill"] });
+    expect(profile.repositoriesRead).toHaveBeenCalledWith("root/workspace-1", "Fernhill");
+    expect((await server.inject(notes)).json()).not.toHaveProperty("repositories_read");
+    profile.repositoriesRead.mockRejectedValueOnce(new Error("Placeholder failure."));
+    const unreadable = await server.inject(`${notes}?project=Fernhill`);
+    expect(unreadable.statusCode).toBe(200);
+    expect(unreadable.json()).toMatchObject({ repositories_read: [] });
   });
 
   it("records a note without an idempotency key straight through the journal", async () => {

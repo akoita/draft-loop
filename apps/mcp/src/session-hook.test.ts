@@ -25,8 +25,17 @@ function note(project: string, createdAt: string): WorkJournalNoteListItem {
   } as WorkJournalNoteListItem;
 }
 
+const work = (notes: readonly WorkJournalNoteListItem[], repositories_read: string[] = []) => ({
+  notes,
+  repositories_read,
+});
+
 /** A git that answers like a repository at /repo with origin/main and `count` merges. */
-function fakeGit(count: string, remoteHead = "origin/main"): SessionStartDependencies["git"] {
+function fakeGit(
+  count: string,
+  remoteHead = "origin/main",
+  origin = "",
+): SessionStartDependencies["git"] {
   return async (_cwd, args) => {
     const command = args.join(" ");
     if (command === "rev-parse --show-toplevel") return "/home/me/draft-loop";
@@ -36,6 +45,7 @@ function fakeGit(count: string, remoteHead = "origin/main"): SessionStartDepende
     }
     if (command === "rev-parse --verify --quiet main") return "abc";
     if (command.startsWith("rev-list --count")) return count;
+    if (command === "remote get-url origin") return origin;
     throw new Error(`unexpected git ${command}`);
   };
 }
@@ -68,7 +78,7 @@ describe("catchUpSince", () => {
 
 describe("runSessionStartHook", () => {
   it("tells the agent how many merges are missing and the command to offer", async () => {
-    const listWork = vi.fn(async () => [note("draft-loop", "2026-11-18T09:00:00Z")]);
+    const listWork = vi.fn(async () => work([note("draft-loop", "2026-11-18T09:00:00Z")]));
     const output = await runSessionStartHook(input({}), "record", {
       git: fakeGit("4\n"),
       listWork,
@@ -90,7 +100,7 @@ describe("runSessionStartHook", () => {
   it("falls back to a local main without origin/HEAD, and shows the person a line in advise mode", async () => {
     const output = await runSessionStartHook(input({}), "advise", {
       git: fakeGit("1", ""),
-      listWork: async () => [],
+      listWork: async () => work([]),
       now: () => now,
     });
     expect(JSON.parse(output)).toEqual({ systemMessage: catchUpAdvice(1, "main", "2026-11-08") });
@@ -113,10 +123,24 @@ describe("runSessionStartHook", () => {
   ] as const)("prints nothing for %s", async (_name, hookInput, mode, git) => {
     const output = await runSessionStartHook(hookInput, mode, {
       git,
-      listWork: async () => [],
+      listWork: async () => work([]),
       now: () => now,
     });
     expect(output).toBe("");
+  });
+
+  it.each([
+    ["git@github.com:Example-Person/draft-loop.git", ""],
+    ["https://github.com/example-person/draft-loop", ""],
+    ["https://github.com/someone-else/draft-loop.git", "4 changes were merged"],
+  ])("offers no catch-up only for the repository Redakloop reads: %s", async (origin, expected) => {
+    const output = await runSessionStartHook(input({}), "record", {
+      git: fakeGit("4", "origin/main", origin),
+      listWork: async () => work([], ["example-person/draft-loop"]),
+      now: () => now,
+    });
+    if (expected === "") expect(output).toBe("");
+    else expect(output).toContain(expected);
   });
 
   it("prints nothing when the server refuses or cannot be reached", async () => {

@@ -213,6 +213,7 @@ function tenantIdempotency(shared: IdempotencyStore, tenantId: string): Idempote
 }
 
 const noWorkJournalProfile: WorkJournalProfile = {
+  repositoriesRead: async () => [],
   add: async () => ({ status: "no-profile" }),
 };
 

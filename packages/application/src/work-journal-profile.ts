@@ -178,6 +178,8 @@ export interface WorkJournalProfileDependencies {
 }
 
 export interface WorkJournalProfile {
+  /** The repositories Redakloop reads under this project name, as `owner/name` (#4341). */
+  readonly repositoriesRead: (root: string, project: string) => Promise<readonly string[]>;
   readonly add: (
     root: string,
     input: {
@@ -188,11 +190,27 @@ export interface WorkJournalProfile {
   ) => Promise<WorkJournalProfileOutcome>;
 }
 
+const comparableName = (name: string) => name.toLowerCase().replace(/[^\p{L}\p{N}/]+/gu, "");
+
+/** A repository is read once its switch and the main one are on and a first read finished. */
+async function repositoriesReadIn(settings: WorkspaceSettingsPort, root: string) {
+  const { enabled, repositories } = await readCareerRepositories(settings, root);
+  return repositories
+    .filter((entry) => enabled && entry.enabled && entry.readCommit !== undefined)
+    .map(({ name }) => name);
+}
+
 export function createWorkJournalProfile({
   settings,
   profile: profileOf,
 }: WorkJournalProfileDependencies): WorkJournalProfile {
   return {
+    repositoriesRead: async (root, project) => {
+      const asked = comparableName(project);
+      return (await repositoriesReadIn(settings, root)).filter((name) =>
+        [name, name.slice(name.indexOf("/") + 1)].some((known) => comparableName(known) === asked),
+      );
+    },
     add: async (root, { note, tier, source }) => {
       const excluded = await withWorkspaceSettings(settings, () =>
         excludedSensitivityTiersForWorkspace(root),
@@ -200,10 +218,7 @@ export function createWorkJournalProfile({
       // The profile reaches a model, so it holds only what a reading of the note could send there.
       if (excluded.has(tier)) return { status: "withheld" };
       const profile = profileOf(root);
-      const repositories = await readCareerRepositories(settings, root);
-      const readRepositories = repositories.repositories
-        .filter((entry) => repositories.enabled && entry.enabled && entry.readCommit !== undefined)
-        .map(({ name }) => name);
+      const readRepositories = await repositoriesReadIn(settings, root);
       for (let attempt = 1; ; attempt += 1) {
         const latest = await profile.latest();
         if (latest === undefined) return { status: "no-profile" };

@@ -94,11 +94,14 @@ describe("createWorkJournalApi", () => {
 
   it("lists with only the filters that are set, and an encoded workspace", async () => {
     const notes = [{ note_id: "n1", title: "Fixture note", status: "pending" }];
-    const client = api(() => new Response(JSON.stringify({ notes })));
-
-    expect(await client.list({ project: "fixture", status: "pending", since: undefined })).toEqual(
-      notes,
+    const client = api(
+      () => new Response(JSON.stringify({ notes, repositories_read: ["example-person/fixture"] })),
     );
+
+    expect(await client.list({ project: "fixture", status: "pending", since: undefined })).toEqual({
+      notes,
+      repositories_read: ["example-person/fixture"],
+    });
     await client.list({});
     expect(requests).toEqual([
       "http://127.0.0.1:8080/v1/workspaces/team%20space/work-journal/notes?project=fixture&status=pending",
@@ -107,7 +110,10 @@ describe("createWorkJournalApi", () => {
   });
 
   it("reads a list body without notes as empty", async () => {
-    expect(await api(() => new Response("{}")).list({ limit: 1 })).toEqual([]);
+    expect(await api(() => new Response("{}")).list({ limit: 1 })).toEqual({
+      notes: [],
+      repositories_read: [],
+    });
   });
 
   it("names the HTTP status when a refusal has no readable body", async () => {

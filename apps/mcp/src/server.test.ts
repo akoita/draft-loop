@@ -11,7 +11,12 @@ import {
   type ListWorkQuery,
   type WorkJournalApi,
 } from "./client.js";
-import { createWorkJournalMcpServer, guideText, serverInstructions } from "./server.js";
+import {
+  createWorkJournalMcpServer,
+  guideText,
+  logNotableWorkPrompt,
+  serverInstructions,
+} from "./server.js";
 
 // Fictional project and links only.
 const note = {
@@ -55,7 +60,7 @@ function scriptedApi() {
     },
     list: async (query) => {
       calls.list.push(query);
-      return [listed];
+      return { notes: [listed], repositories_read: ["example-person/fernhill-bookings"] };
     },
   };
   return { api, calls };
@@ -88,6 +93,10 @@ describe("Redakloop MCP server", () => {
 
     const guide = await client.readResource({ uri: "draftloop://work-journal/guide" });
     expect(guide.contents[0]).toMatchObject({ mimeType: "text/markdown", text: guideText });
+    // Every place that states the rule says what to leave to a repository Redakloop reads.
+    for (const text of [record?.description, guideText, logNotableWorkPrompt]) {
+      expect(text).toContain("repositories_read");
+    }
     const prompt = await client.getPrompt({ name: "log-notable-work" });
     expect(JSON.stringify(prompt.messages)).toContain("list_work");
     await client.close();
@@ -132,6 +141,9 @@ describe("Redakloop MCP server", () => {
       arguments: { project: "Fernhill bookings", limit: 5 },
     });
     expect(calls.list).toEqual([{ project: "Fernhill bookings", limit: 5 }]);
+    expect(answer.structuredContent).toMatchObject({
+      repositories_read: ["example-person/fernhill-bookings"],
+    });
     const text = JSON.stringify(answer);
     expect(text).toContain("wjn_fixture_0001");
     expect(text).not.toContain("hosted checkout");
