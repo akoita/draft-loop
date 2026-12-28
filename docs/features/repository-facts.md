@@ -114,6 +114,10 @@ profile version. It only adds facts, except that a later read which finds
 something new also replaces the commit count of the one before. The facts join
 the profile's own project when its name or address matches. A reviewed profile stays reviewed.
 
+A repository that was read is the main source for its shipped work: an approved
+work journal note about it adds only
+[the person's part and results](../reference/agent-channel.md#what-an-approved-note-adds-to-the-profile).
+
 Removing a repository's facts takes them all out in one new version. A fact
 the person removed, here or in the profile, never comes back from a read.
 

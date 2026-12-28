@@ -10,6 +10,7 @@ import type { CareerCertificationsService } from "@draft-loop/application/career
 import type { FactUsageService } from "@draft-loop/application/fact-usage";
 import type { PreferenceSuggestions } from "@draft-loop/application/preference-suggestions";
 import type { WorkJournalService } from "@draft-loop/application/work-journal";
+import type { WorkJournalProfile } from "@draft-loop/application/work-journal-profile";
 import type { WritingSamplesService } from "@draft-loop/application/writing-samples";
 import type { UrlFetcher } from "@draft-loop/ingestion";
 import type { AgentConnectionCapStore } from "@draft-loop/storage/agent-connection-caps";
@@ -243,6 +244,8 @@ export interface ApiOptions {
      * consent, and the switch keeps when it changed (#2783).
      */
     readonly workJournal?: WorkJournalService;
+    /** Adds approved work journal notes to the career profile. */
+    readonly workJournalProfile?: WorkJournalProfile;
     /** The tenant's evidence-kind overrides; approving a note needs them with the intake. */
     readonly sourceEvidenceKinds?: SourceEvidenceKinds;
     /** The guided career interview (#1030); without it those routes are not served. */
@@ -983,6 +986,9 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
         service: application.service,
         workspaceRoot: application.workspaceRoot,
         journal: application.workJournal,
+        ...(application.workJournalProfile === undefined
+          ? {}
+          : { profile: application.workJournalProfile }),
         idempotency,
         agentTokens: agentTokensOf !== undefined,
         ...(journalSignIn === undefined ? {} : { signIn: journalSignIn }),

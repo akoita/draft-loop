@@ -4,6 +4,7 @@ import type {
   HostedSensitivityRules,
 } from "@draft-loop/application";
 import type { WorkJournalService } from "@draft-loop/application/work-journal";
+import type { WorkJournalProfile } from "@draft-loop/application/work-journal-profile";
 import { createWorkJournalPublisher } from "@draft-loop/application/work-journal-source";
 import {
   workJournalApprovalSchema,
@@ -36,6 +37,8 @@ export interface WorkJournalRoutesOptions {
     readonly rules: HostedSensitivityRules;
     readonly evidenceKinds: SourceEvidenceKinds;
   };
+  /** Adds an approved note's facts to the career profile (#4340). */
+  readonly profile?: WorkJournalProfile;
   /** Screens the approved note's source like an upload. */
   readonly screening?: Pick<ContentScreeningHooks, "screenUpload">;
   /** Whether this server issues agent tokens, which the screen's setup steps need (#2427). */
@@ -173,7 +176,8 @@ export function registerWorkJournalRoutes(
   options: WorkJournalRoutesOptions,
 ): void {
   const app = parent.withTypeProvider<ZodTypeProvider>();
-  const { service, workspaceRoot, journal, idempotency, knowledge, screening, signIn } = options;
+  const { service, workspaceRoot, journal, idempotency, knowledge, profile, screening, signIn } =
+    options;
   const publisherFor = (request: FastifyRequest) =>
     knowledge === undefined
       ? undefined
@@ -191,7 +195,7 @@ export function registerWorkJournalRoutes(
             ? {}
             : {
                 screen: async (added, bytes) => {
-                  await screening.screenUpload(request, {
+                  const outcome = await screening.screenUpload(request, {
                     knowledgeBaseId: added.source.knowledgeBaseId,
                     sourceId: added.source.id,
                     sourceVersionId: added.latestVersion.id,
@@ -199,6 +203,40 @@ export function registerWorkJournalRoutes(
                     mediaType: added.latestVersion.mediaType,
                     bytes,
                   });
+                  return outcome === undefined || outcome.verdict === "clear";
+                },
+              }),
+          ...(profile === undefined
+            ? {}
+            : {
+                addToProfile: async ({ workspaceId, note, tier }, added) => {
+                  // The note is approved evidence by now: a profile that could not be saved is
+                  // read again later, never a failed approval.
+                  try {
+                    const outcome = await profile.add(workspaceRoot(workspaceId), {
+                      note,
+                      tier,
+                      source: {
+                        storeId: (await knowledge.intake.ensureStore()).id,
+                        knowledgeBaseId: added.source.knowledgeBaseId,
+                        sourceId: added.source.id,
+                        versionId: added.latestVersion.id,
+                      },
+                    });
+                    request.log.info(
+                      { workspaceId, noteId: note.id, ...outcome },
+                      "work journal note added to the career profile",
+                    );
+                  } catch (error) {
+                    request.log.warn(
+                      {
+                        workspaceId,
+                        noteId: note.id,
+                        errorName: error instanceof Error ? error.name : "unknown",
+                      },
+                      "work journal note not added to the career profile",
+                    );
+                  }
                 },
               }),
         });
@@ -301,7 +339,7 @@ export function registerWorkJournalRoutes(
       schema: {
         summary: "Approve, edit, merge or discard a pending note",
         description:
-          "approve writes the note into the knowledge base as a work-journal source with the tier confirmed (sensitive by default unless the project is public); a note held by screening (note_quarantined) cannot be approved. edit replaces the content and screens it again. merge folds this note into another pending note. discard keeps only the note's key once 30 days pass.",
+          "approve writes the note into the knowledge base as a work-journal source with the tier confirmed (sensitive by default unless the project is public) and adds its facts to the newest career profile when that tier allows it; a note held by screening (note_quarantined) cannot be approved. edit replaces the content and screens it again. merge folds this note into another pending note. discard keeps only the note's key once 30 days pass.",
         params: noteParams,
         body: reviewBody,
         response: { 200: workJournalStoredNoteSchema, ...errors },

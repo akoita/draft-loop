@@ -1,6 +1,7 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { WorkJournalStoredNote } from "@draft-loop/schemas/work-journal";
 import type { BlobStoragePort } from "@draft-loop/storage";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -20,6 +21,8 @@ import {
   readRepositoryIntoProfile,
   removeRepositoryFacts,
 } from "./repository-fact-reading.js";
+import { createWorkJournalProfile } from "./work-journal-profile.js";
+import { renderWorkJournalMarkdown } from "./work-journal-source.js";
 import type { WorkspaceSettingName, WorkspaceSettingsPort } from "./workspace-settings.js";
 
 const silent = { write: () => undefined };
@@ -256,6 +259,43 @@ describe("saving accepted profile changes", () => {
     await expect(save({ ...statement, sourceId: "elsewhere" })).rejects.toMatchObject({
       name: "SemanticValidationError",
     });
+  });
+
+  it("takes an approved work note's facts in at once, and stays reviewed (#4340)", async () => {
+    const { service, addSource, version } = await reviewedProfile();
+    const note = {
+      id: "wjn_fixture_0001",
+      content: {
+        title: "Offline mode for the reader",
+        summary: "Designed offline reading with a local queue, to keep readers working on trains.",
+        period: { start: "2026-10" },
+        project: { name: "Fernhill Reader", visibility: "public" },
+        technologies: ["SQLite"],
+        category: "feature",
+        candidate_role: ["designed"],
+        links: [],
+        metrics: [],
+      },
+    } as unknown as WorkJournalStoredNote;
+    const source = await addSource("note.md", renderWorkJournalMarkdown(note));
+    const journal = createWorkJournalProfile({
+      settings: memorySettings(),
+      profile: (root) => repositoryProfilePorts({ service, root }),
+    });
+
+    await expect(journal.add(workspace, { note, tier: "normal", source })).resolves.toMatchObject({
+      status: "added",
+      added: 3,
+    });
+
+    const latest = currentCareerProfile(
+      await service.listCanonicalCandidateProfileVersions({ root: workspace, profileId }),
+    );
+    expect(latest?.profile).toMatchObject({ status: "reviewed", version: version + 2 });
+    expect(latest?.profile.facts.map(({ value }) => value)).toContain("Fernhill Reader");
+    expect(
+      await service.getCandidateProfileFreshness?.({ root: workspace, profileId }),
+    ).toMatchObject({ state: "up-to-date" });
   });
 
   it("takes a repository read's facts in and out again, and stays reviewed (#4201)", async () => {

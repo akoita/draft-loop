@@ -6,6 +6,7 @@ import {
 } from "@draft-loop/application";
 import type { PreferenceSuggestions } from "@draft-loop/application/preference-suggestions";
 import { WorkJournalError, type WorkJournalService } from "@draft-loop/application/work-journal";
+import type { WorkJournalProfile } from "@draft-loop/application/work-journal-profile";
 import type { UrlFetcher } from "@draft-loop/ingestion";
 import type { AgentConnectionCapStore } from "@draft-loop/storage/agent-connection-caps";
 import type { AgentTokenStore } from "@draft-loop/storage/agent-tokens";
@@ -46,6 +47,7 @@ export type TenantApplication = Required<
     | "profileDerivations"
     | "jobPageFetcher"
     | "workJournal"
+    | "workJournalProfile"
     | "sourceEvidenceKinds"
     | "careerInterview"
     | "applicationMaterialDrafts"
@@ -70,6 +72,7 @@ export type TenantApplication = Required<
     | "briefExtractions"
     | "profileDerivations"
     | "workJournal"
+    | "workJournalProfile"
     | "sourceEvidenceKinds"
     | "careerInterview"
     | "applicationMaterialDrafts"
@@ -209,6 +212,10 @@ function tenantIdempotency(shared: IdempotencyStore, tenantId: string): Idempote
   };
 }
 
+const noWorkJournalProfile: WorkJournalProfile = {
+  add: async () => ({ status: "no-profile" }),
+};
+
 const unavailable = async (): Promise<never> => {
   throw new WorkJournalError("approval_unavailable", "This server keeps no work journal.");
 };
@@ -305,6 +312,8 @@ export function registerTenantApplications(
     researchRuns: forwarding(() => current().researchRuns ?? noResearchRuns),
     // An application composed without a journal refuses every note as unavailable.
     workJournal: forwarding(() => current().workJournal ?? unavailableWorkJournal),
+    // An application composed without a profile to add to leaves an approved note as evidence.
+    workJournalProfile: forwarding(() => current().workJournalProfile ?? noWorkJournalProfile),
     sourceEvidenceKinds: forwarding(() => {
       const kinds = current().sourceEvidenceKinds;
       if (kinds === undefined) throw new TenantContextMissingError();
