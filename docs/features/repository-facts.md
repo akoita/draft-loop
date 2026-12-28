@@ -77,6 +77,9 @@ flowchart TD
 - After the README and the index pages, it reads the pages they link to, a few
   of each directory at a time. Pages on running or planning the project come
   last. A page nothing links to may not be read.
+- Of the design decisions a project records, it reads up to 8: the first two and
+  the newest. Each is cut to its title and what was decided, and one that is
+  proposed or superseded is left out.
 - The model reads this in parts of at most 56,000 characters, one call after
   the other, all under the read's one cost cap. Each call is told what the
   earlier ones found.
@@ -101,7 +104,9 @@ minutes without a new step the row says so and offers **Read now** again.
   did are separate facts. Only a pull request the person opened supports the
   second. Commit counts come from GitHub, with no model, and say how many
   commits name a coding agent.
-- **Status.** Alpha, beta, staging and prototype stay in the fact. Planned
+- **Worth.** The model marks each fact strong, useful or minor. Minor ones are
+  dropped, and the strongest 40 of a read are kept.
+- **Status.** The status its README gives the whole project is one fact. Alpha, beta, staging and prototype stay in the fact. Planned
   work is refused.
 - **Someone else's project.** Only the person's own part is kept.
 - **A contradiction.** A fact that gives another figure than the profile is
@@ -120,6 +125,18 @@ work journal note about it adds only
 
 Removing a repository's facts takes them all out in one new version. A fact
 the person removed, here or in the profile, never comes back from a read.
+
+The page groups the facts: what the project is, what the person did, measured
+results, how it is built, what it does and how its quality is checked.
+
+### When the reading itself gets better
+
+`careerRepositoryReadingVersion` is raised when a read finds clearly better
+facts. The page then says so on each repository read before. Its next read takes
+in everything again and replaces the facts Redakloop added, in one new profile
+version. What the person wrote, reworded or removed stays as they left it. A
+"never say" mark follows a fact's exact words, so a reworded fact needs a new
+one. A reading cut short by the cost cap replaces nothing.
 
 ## Limits on cost
 

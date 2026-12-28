@@ -22,6 +22,12 @@ export const careerRepositoryNameSchema = z
 export const careerRepositoryReadCapUsd = 0.25;
 export const careerRepositoryMonthlyCapUsd = 1;
 
+/**
+ * Raised when a read finds clearly better facts than before. A repository read with an earlier
+ * one is read again from the start on its next read, which replaces the facts it added.
+ */
+export const careerRepositoryReadingVersion = 2;
+
 /** How long after a repository was read its new work is read by itself. */
 export const careerRepositoryUpdateDays = 7;
 
@@ -108,6 +114,8 @@ export const careerRepositorySchema = z.strictObject({
   lastRead: careerRepositoryReadSchema.optional(),
   /** The commit whose facts the profile holds, kept when a later read fails. */
   readCommit: z.string().max(64).optional(),
+  /** The `careerRepositoryReadingVersion` its facts come from; absent for the first one. */
+  readingVersion: z.number().int().positive().optional(),
   /** When that commit was read; a later read asks only for what came after. */
   readAt: z.string().optional(),
   newWorkAt: z

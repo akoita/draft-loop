@@ -223,6 +223,43 @@ describe("reading a repository into the career profile (#4201)", () => {
     expect(at.values()).toContain("Warns sailors about storms");
   });
 
+  it("reads everything again once the reading got better, and replaces what it added", async () => {
+    const at = world();
+    at.state.contribution = { commits: 4, totalCommits: 90 };
+    await at.read();
+    const older = async () => {
+      const saved = await at.saved();
+      await writeCareerRepositories(at.dependencies.settings, root, {
+        ...saved,
+        repositories: saved.repositories.map(({ readingVersion: _, ...entry }) => entry),
+      });
+    };
+    await older();
+    // A sentence the person wrote stays, whatever the reading finds.
+    at.edit([...at.profile().facts, held("Repairs tide gauges", { id: "own" })]);
+    const better = { ...at.state.answer, facts: [fact("Chose Postgres to cache forecasts")] };
+    at.state.answer = { ...better, partial: true } as typeof better;
+    await at.read();
+    expect(at.values()).toContain("Serves offline tide tables to 40 harbours (alpha)");
+
+    at.state.answer = better;
+    at.state.answer.facts = [fact("Warns sailors about storms")];
+    expect(await at.read()).toMatchObject({ outcome: "added" });
+    expect(at.calls.extract.at(-1)?.known).toEqual([]);
+    expect(at.calls.read.at(-1)).not.toHaveProperty("since");
+    expect(at.values()).toEqual([
+      "Sailor since 2009",
+      "Tidemark",
+      "Repairs tide gauges",
+      "Warns sailors about storms",
+      "Made 4 of 90 commits",
+    ]);
+    const saved = await at.saved();
+    expect(saved.repositories[0]?.factKeys).toHaveLength(3);
+    expect(saved.removed ?? []).toEqual([]);
+    expect(await at.read()).toMatchObject({ outcome: "unchanged" });
+  });
+
   it("never brings back a fact the person removed, whoever removed it", async () => {
     const at = world();
     await at.read();

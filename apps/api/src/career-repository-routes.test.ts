@@ -65,7 +65,14 @@ describe("career repository routes (#4200)", () => {
       enabled: false,
       logins: ["ada-example"],
       repositories: [
-        { name: "ada-example/tidemark", origin: "evidence", yours: true, enabled: true, facts: [] },
+        {
+          name: "ada-example/tidemark",
+          origin: "evidence",
+          yours: true,
+          enabled: true,
+          facts: [],
+          betterReading: false,
+        },
       ],
       maximumEnabled: 10,
       searchedAt: null,

@@ -6,6 +6,7 @@ import {
   type CareerRepositories,
   type CareerRepository,
   factsChanged,
+  groupedFacts,
   newWorkText,
   readDetailText,
   readStandings,
@@ -24,6 +25,7 @@ const repository = (extra: Partial<CareerRepository> = {}): CareerRepository => 
   yours: true,
   enabled: true,
   facts: [],
+  betterReading: false,
   ...extra,
 });
 const list = (...repositories: CareerRepository[]): CareerRepositories => ({
@@ -48,7 +50,10 @@ const render = (view: CareerRepositories, problem?: string) =>
     />,
   );
 const added = repository({
-  facts: ["Tidemark", "Serves offline tide tables (alpha)"],
+  facts: [
+    { text: "Tidemark", field: "name" },
+    { text: "Serves offline tide tables (alpha)", field: "feature" },
+  ],
   lastRead: {
     at: "2026-05-02T10:00:00Z",
     outcome: "added",
@@ -72,6 +77,24 @@ describe("the repositories on the Career evidence page (#4202)", () => {
     expect(html).toContain("Read now");
     expect(html).toContain("Remove its facts");
     expect(html.match(/role="switch"[^>]*aria-checked="true"/gu)).toHaveLength(2);
+  });
+
+  it("groups the facts, the person's own part before what the project does", () => {
+    const fact = (text: string, field: string) => ({ text, field });
+    const facts = [
+      fact("Warns about storms", "feature"),
+      fact("Added the storm model", "contribution"),
+      fact("Something else", "unknown"),
+    ];
+    expect(groupedFacts(facts).map(({ title }) => title)).toEqual([
+      "What it is",
+      "What you did",
+      "What it does",
+    ]);
+    const older = { ...added, betterReading: true };
+    expect(render(list(older))).toContain("What it does");
+    expect(render(list(older))).toContain("Read it again to replace these");
+    expect(render(list(added))).not.toContain("Read it again");
   });
 
   it("says that new work is noticed, and when it will be read", () => {

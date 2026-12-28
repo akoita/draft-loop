@@ -121,6 +121,36 @@ export function readsLeftText(standings: ReadonlyMap<string, ReadStanding>): str
   });
 }
 
+/** Which group of the list a profile field belongs to, by the titles' order below. */
+const groupOf: Readonly<Record<string, number>> = {
+  name: 0,
+  description: 0,
+  contribution: 1,
+  result: 2,
+  architecture: 3,
+  technology: 3,
+  feature: 4,
+  practice: 5,
+};
+
+/** A repository's facts by what they say, the person's own part near the top. */
+export function groupedFacts(
+  facts: CareerRepository["facts"],
+): readonly { readonly title: string; readonly facts: readonly string[] }[] {
+  const titles = [
+    t`What it is`,
+    t`What you did`,
+    t`Measured results`,
+    t`How it is built`,
+    t`What it does`,
+    t`How its quality is checked`,
+  ];
+  return titles.flatMap((title, group) => {
+    const own = facts.filter(({ field }) => (groupOf[field] ?? 0) === group);
+    return own.length === 0 ? [] : [{ title, facts: own.map(({ text }) => text) }];
+  });
+}
+
 /** Whether a read or a removal changed what the profile holds between two answers. */
 export function factsChanged(before: CareerRepositories, after: CareerRepositories): boolean {
   const held = ({ repositories }: CareerRepositories) =>

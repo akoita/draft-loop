@@ -56,7 +56,7 @@ export interface GithubRepositorySummary {
 
 /** One text a fact may quote, with the public address that shows it. */
 export interface RepositoryDocument {
-  readonly kind: "document" | "package" | "release" | "pull-request";
+  readonly kind: "document" | "decision" | "package" | "release" | "pull-request";
   /** A path, `release v1.2.0` or `pull request #12`. */
   readonly label: string;
   readonly url: string;
@@ -144,6 +144,35 @@ export function isPackageFile(path: string): boolean {
 /** Pages on running, changing or planning a project, read after the ones on what it does. */
 const howToPage =
   /(?:^|\/)(?:operations|deployment|engineering|strategy|design|brand)\/|(?:^|\/)(?:roadmap|vision|strategy|getting-started|troubleshooting|configuration[\w-]*|testing|extending|releasing|delivery-plan|[\w-]*backlog)\.mdx?$/iu;
+
+/** A recorded design decision, by the folders projects keep them in. */
+const decisionPage =
+  /(?:^|\/)(?:adrs?|decisions|decision-records)\/(?!readme\.|index\.|template)[^/]+\.mdx?$/iu;
+const maximumDecisions = 8;
+const maximumDecisionCharacters = 1_800;
+
+/** The first decisions, which shaped the project, and the newest: their names are numbered or dated. */
+function chosenDecisions(paths: readonly string[]): string[] {
+  const sorted = paths.filter((path) => decisionPage.test(path)).sort();
+  return sorted.length <= maximumDecisions
+    ? sorted
+    : [...sorted.slice(0, 2), ...sorted.slice(2 - maximumDecisions)];
+}
+
+/** A decision's title and what was decided; empty for one that is not in force. */
+export function decisionText(content: string): string {
+  const head = content.slice(0, 800);
+  if (/\bstatus\b[^\n]{0,40}\b(?:proposed|draft|rejected|superseded|deprecated)\b/iu.test(head)) {
+    return "";
+  }
+  const lines = content.split("\n");
+  const title = lines.find((line) => line.startsWith("# ")) ?? "";
+  const start = lines.findIndex((line) => /^##\s+(?:the\s+)?decision/iu.test(line));
+  if (start < 0) return content.slice(0, maximumDecisionCharacters);
+  const length = lines.slice(start + 1).findIndex((line) => /^##\s/u.test(line));
+  const decided = lines.slice(start, length < 0 ? undefined : start + 1 + length).join("\n");
+  return `${title}\n\n${decided}`.slice(0, maximumDecisionCharacters);
+}
 
 const maximumLinkCharacters = 300;
 
@@ -526,7 +555,11 @@ export function createGithubReader(fetcher: UrlFetcher): GithubReader {
 
       let fetched = 0;
       /** Reads one page; undefined once no more fits. */
-      const page = async (path: string, limit: number): Promise<string | undefined> => {
+      const page = async (
+        path: string,
+        limit: number,
+        kind: "document" | "decision" = "document",
+      ): Promise<string | undefined> => {
         if (fetched >= maximumDocuments || used >= total - 1_000) {
           return undefined;
         }
@@ -535,7 +568,12 @@ export function createGithubReader(fetcher: UrlFetcher): GithubReader {
         fetched += 1;
         const room = Math.min(limit, total - used);
         add(
-          { kind: "document", label: path, url: shownAt(path), text: content.slice(0, room) },
+          {
+            kind,
+            label: path,
+            url: shownAt(path),
+            text: (kind === "decision" ? decisionText(content) : content).slice(0, room),
+          },
           total,
         );
         return content;
@@ -550,6 +588,10 @@ export function createGithubReader(fetcher: UrlFetcher): GithubReader {
       const own = [...new Set(linked)].filter((path) => offered.has(path));
       const rest = new Set([...inTurns(own), ...pages]);
       for (const path of entries) rest.delete(path);
+      for (const path of chosenDecisions(pages)) {
+        if ((await page(path, maximumDecisionCharacters, "decision")) === undefined) break;
+      }
+      for (const path of pages) if (decisionPage.test(path)) rest.delete(path);
       const chosen = [...rest];
       for (const path of [
         ...chosen.filter((candidate) => !howToPage.test(candidate)),

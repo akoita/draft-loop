@@ -49,7 +49,7 @@ describe("the evidence a repository search reads (#4200)", () => {
       contacts: ["github.com/new"],
       texts: ["quoted", "Tidemark", "my notes"],
     });
-    expect([...(found.facts?.values() ?? [])]).toEqual(["Tidemark"]);
+    expect([...(found.facts?.values() ?? [])]).toEqual([{ text: "Tidemark", field: "name" }]);
     expect(read).toEqual(["3", "1"]);
   });
 });

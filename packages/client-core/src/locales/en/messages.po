@@ -5389,9 +5389,17 @@ msgstr "How deep"
 msgid "How do you want to start?"
 msgstr "How do you want to start?"
 
+#: apps/web/src/repository-facts-model.ts
+msgid "How it is built"
+msgstr "How it is built"
+
 #: packages/ui/src/agent-setup.tsx
 msgid "How it works"
 msgstr "How it works"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "How its quality is checked"
+msgstr "How its quality is checked"
 
 #: packages/ui/src/cover-letter-help.tsx
 msgid "How much help do you want?"
@@ -6407,6 +6415,10 @@ msgstr "Meanwhile, these guide sections may help:"
 #: packages/ui/src/profile-ledger-model.ts
 msgid "Measured outcome"
 msgstr "Measured outcome"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "Measured results"
+msgstr "Measured results"
 
 #: packages/ui/src/model-profile-presentation.ts
 #: packages/ui/src/opportunity-brief-review-model.ts
@@ -9112,6 +9124,10 @@ msgstr "Redakloop noticed these from what was said. Nothing changes your profile
 #: packages/ui/src/preference-suggestions-panel.tsx
 msgid "Redakloop noticed these patterns in your review choices. You decide: accepting one adds it to your writing policy for new runs."
 msgstr "Redakloop noticed these patterns in your review choices. You decide: accepting one adds it to your writing policy for new runs."
+
+#: apps/web/src/repository-facts.tsx
+msgid "Redakloop now picks better facts. Read it again to replace these."
+msgstr "Redakloop now picks better facts. Read it again to replace these."
 
 #: packages/ui/src/start-confirmation.tsx
 msgid "Redakloop picked the settings. Nothing is sent and no credit is used until you start."
@@ -13811,6 +13827,14 @@ msgstr "What is cut"
 msgid "What is sent"
 msgstr "What is sent"
 
+#: apps/web/src/repository-facts-model.ts
+msgid "What it does"
+msgstr "What it does"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "What it is"
+msgstr "What it is"
+
 #: packages/ui/src/run-details.tsx
 msgid "What leads"
 msgstr "What leads"
@@ -13876,6 +13900,7 @@ msgstr "What we include"
 msgid "What you allowed when it signed in"
 msgstr "What you allowed when it signed in"
 
+#: apps/web/src/repository-facts-model.ts
 #: packages/ui/src/profile-ledger.tsx
 msgid "What you did"
 msgstr "What you did"

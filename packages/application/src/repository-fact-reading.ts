@@ -17,6 +17,7 @@ import {
   type CareerRepositoryReadOutcome,
   careerRepositoryMonthlyCapUsd,
   careerRepositoryReadCapUsd,
+  careerRepositoryReadingVersion,
 } from "@draft-loop/schemas/career-repositories";
 import type {
   CanonicalCandidateProfileVersionRecord,
@@ -44,7 +45,9 @@ import {
  * makes at most one model call, and none for a repository without a new commit. What it finds is
  * saved as one source and one new profile version that only adds facts: nothing the profile says
  * is changed, except the commit count an earlier read of the same repository added, which the new
- * one replaces. A later read takes only what came after the one before. The monthly spend is saved right after the call, before anything else can fail.
+ * one replaces. A later read takes only what came after the one before, unless the reading itself
+ * got better since: then it reads everything again and replaces the facts it added. The monthly
+ * spend is saved right after the call, before anything else can fail.
  */
 
 type ProfileRecord = CanonicalCandidateProfileVersionRecord;
@@ -186,7 +189,8 @@ export async function readRepositoryIntoProfile(
     outcome: CareerRepositoryReadOutcome,
     detail: Omit<CareerRepositoryRead, "at" | "outcome"> = {},
     added: readonly PlannedRepositoryFact[] = [],
-    replaced?: string,
+    replaced: ReadonlySet<string> = new Set(),
+    wholly = true,
   ) => {
     const lastRead: CareerRepositoryRead = { at: now().toISOString(), outcome, ...detail };
     const complete = outcome === "added" || outcome === "nothing-new";
@@ -196,14 +200,18 @@ export async function readRepositoryIntoProfile(
       // New work stays announced until a read has taken it in.
       ...(newWorkAt === undefined || complete || outcome === "unchanged" ? {} : { newWorkAt }),
       ...(complete && detail.commit !== undefined
-        ? { readCommit: detail.commit, readAt: startedAt }
+        ? {
+            readCommit: detail.commit,
+            readAt: startedAt,
+            ...(wholly ? { readingVersion: careerRepositoryReadingVersion } : {}),
+          }
         : {}),
       ...(added.length === 0
         ? {}
         : {
             factKeys: [
               ...new Set([
-                ...(held.factKeys ?? []).filter((key) => key !== replaced),
+                ...(held.factKeys ?? []).filter((key) => !replaced.has(key)),
                 ...added.map((fact) => fact.key),
               ]),
             ],
@@ -233,13 +241,15 @@ export async function readRepositoryIntoProfile(
     const knowledgeBaseId = before === undefined ? undefined : citedKnowledgeBase(before);
     if (before === undefined || knowledgeBaseId === undefined) return await ended("no-profile");
     const head = await reader.head(entry.name);
-    if (entry.readCommit === head.commit) return await ended("unchanged");
+    const again =
+      entry.readCommit !== undefined && entry.readingVersion !== careerRepositoryReadingVersion;
+    if (entry.readCommit === head.commit && !again) return await ended("unchanged");
     const remaining = careerRepositoryMonthlyCapUsd - spentIn(start, month);
     if (remaining <= 0) return await ended("month-limit");
     const login =
       start.logins.find((own) => same(own, entry.name.split("/")[0] ?? "")) ?? start.logins[0];
     const since =
-      entry.readCommit === undefined || entry.readAt === undefined
+      again || entry.readCommit === undefined || entry.readAt === undefined
         ? undefined
         : { commit: entry.readCommit, at: entry.readAt };
     const material = await reader.read(entry.name, {
@@ -267,7 +277,7 @@ export async function readRepositoryIntoProfile(
     try {
       const answer = await dependencies.extract(
         material,
-        (entry.factKeys ?? []).flatMap((key) => held.get(key) ?? []),
+        again ? [] : (entry.factKeys ?? []).flatMap((key) => held.get(key) ?? []),
         Math.min(careerRepositoryReadCapUsd, remaining),
         (part, parts) => progress({ step: "finding", part, parts }),
       );
@@ -287,8 +297,29 @@ export async function readRepositoryIntoProfile(
       // In someone else's project, only the person's own part belongs in their profile.
     ].filter((fact) => entry.yours || fact.about === "person");
     const first = entry.readCommit === undefined;
+    // A reading the cap cut short adds what it found, and never takes the place of a whole one.
+    const wholly = !again || found.partial !== true;
+    const replaces = again && wholly && found.facts.length > 0;
+    const counted = facts.some(({ source }) => source.label === countLabel);
+    /** The facts of earlier reads this one takes the place of; the project keeps its name. */
+    const outdated = (latest: ProfileRecord): ReadonlySet<CanonicalCandidateProfileFact> => {
+      const count = counted ? heldCount(latest, entry.factKeys) : undefined;
+      return new Set([
+        ...(count === undefined ? [] : [count]),
+        ...(replaces
+          ? latest.profile.facts.filter(
+              (fact) =>
+                fact.category === "project" &&
+                fact.field !== "name" &&
+                !commitCount.test(fact.value) &&
+                entry.factKeys?.includes(factUsageKey(fact)),
+            )
+          : []),
+      ]);
+    };
     const planFor = (latest: ProfileRecord): RepositoryFactPlan => {
       const count = heldCount(latest, entry.factKeys);
+      const old = outdated(latest);
       const planned = planRepositoryFacts({
         repository: material.repository.name,
         // A later read may not see the page that names the project.
@@ -297,7 +328,7 @@ export async function readRepositoryIntoProfile(
         facts: facts.filter(
           ({ source }) => first || count !== undefined || source.label !== countLabel,
         ),
-        profile: latest.profile.facts.filter((fact) => fact !== count),
+        profile: latest.profile.facts.filter((fact) => !old.has(fact)),
         removed,
         checkedOn,
       });
@@ -319,7 +350,7 @@ export async function readRepositoryIntoProfile(
     });
     const plan = planFor(before);
     if (!plan.facts.some(({ fact }) => fact !== undefined)) {
-      await finish("nothing-new", detail({ ...plan, facts: [] }));
+      await finish("nothing-new", detail({ ...plan, facts: [] }), [], new Set(), wholly);
       return { outcome: "nothing-new", added: 0, costUsd, refused: found.refused };
     }
     await progress({ step: "saving" });
@@ -334,20 +365,20 @@ export async function readRepositoryIntoProfile(
       }),
     );
     if (statement === undefined) throw new SourceHeldBackError("The read's source was held back.");
-    let replaced: string | undefined;
+    let replaced: ReadonlySet<string> = new Set();
     const save = async (latest: ProfileRecord): Promise<RepositoryFactPlan> => {
       const fresh = latest === before ? plan : planFor(latest);
       if (fresh.facts.length === 0) return fresh;
-      const grown = fresh.facts.some(({ fact }) => fact?.source.label === countLabel)
-        ? heldCount(latest, entry.factKeys)
-        : undefined;
-      replaced = grown === undefined ? undefined : factUsageKey(grown);
+      const old = outdated(latest);
+      replaced = new Set([...old].map(factUsageKey));
+      const kept = patchWithoutFacts(latest.profile, new Set([...old].map(({ id }) => id)));
       const saved = await profile.save({
         profileId: latest.profile.id,
         expectedVersion: latest.profile.version,
         patch: {
+          ...kept,
           facts: [
-            ...latest.profile.facts.filter((fact) => fact !== grown),
+            ...(kept.facts ?? []),
             ...fresh.facts.map((fact) => profileFact(fact, fresh.subjectId, statement)),
           ],
         },
@@ -367,7 +398,7 @@ export async function readRepositoryIntoProfile(
       return save(latest);
     });
     const outcome = saved.facts.length === 0 ? "nothing-new" : "added";
-    await finish(outcome, detail(saved), saved.facts, replaced);
+    await finish(outcome, detail(saved), saved.facts, replaced, wholly);
     return { outcome, added: saved.facts.length, costUsd, refused: found.refused };
   } catch (error) {
     if (error instanceof GithubReadError) {
