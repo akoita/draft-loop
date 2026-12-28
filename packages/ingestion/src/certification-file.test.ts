@@ -137,6 +137,37 @@ describe("certification files (#4228)", () => {
     });
   });
 
+  it("gives a Credly badge its public page, whatever form its address has", () => {
+    const id = "00000000-1111-2222-3333-444444444444";
+    const page = `https://www.credly.com/badges/${id}`;
+    const list = [
+      "Name,Url,Authority,Started On,Finished On,License Number",
+      `Tide Reader,https://www.youracclaim.com/badges/${id}/linked_in_profile,Example,,,`,
+      "Reef Reader,https://badges.example/b/7,Example,,,https://badges.example/b/7",
+    ].join("\n");
+    const read = readCertificationFile(bytes(list));
+    expect(read).toMatchObject({ certifications: [{ url: page }, { name: "Reef Reader" }] });
+    // A number that only repeats the address says nothing more.
+    expect(JSON.stringify(read)).not.toContain("credentialId");
+    const api = `https://www.credly.com/api/v1/obi/v3/open_badge_credentials/${id}`;
+    const badge = { id: api, credentialSubject: { achievement: { name: "Tide Reader" } } };
+    expect(readCertificationFile(bytes(JSON.stringify(badge)))).toMatchObject({
+      certifications: [{ url: page }],
+    });
+  });
+
+  it("takes a coded course or a lab platform's badge for a course", () => {
+    const list = [
+      "Name,Authority",
+      "LFW999: Tide Development,The Linux Foundation",
+      "Tide Agents,Google Cloud Skills Boost",
+      "Certified Tide Administrator,The Linux Foundation",
+    ].join("\n");
+    expect(readCertificationFile(bytes(list))).toMatchObject({
+      certifications: [{ kind: "course" }, { kind: "course" }, { kind: "certification" }],
+    });
+  });
+
   it("says why a file cannot be read", () => {
     const problem = (content: string | Uint8Array) =>
       readCertificationFile(typeof content === "string" ? bytes(content) : content);

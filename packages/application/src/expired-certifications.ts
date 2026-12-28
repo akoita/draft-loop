@@ -8,7 +8,7 @@ import {
 import type { WorkspaceSettingsPort } from "@draft-loop/storage";
 
 import { certificationText, readCareerCertifications } from "./career-certifications.js";
-import { sameWords, tellingWords } from "./certification-names.js";
+import { isNameOf, tellingWords } from "./certification-names.js";
 import { readFactUsage } from "./fact-usage.js";
 import { workspaceSettings } from "./workspace-settings.js";
 
@@ -157,9 +157,7 @@ function dated(
 }
 
 function datedText(text: string, certification: ExpiredCertification, language: string): string {
-  const { name, issuer } = certification;
-  const wanted = tellingWords(name, issuer);
-  const names = (other: string) => sameWords(tellingWords(other, issuer), wanted);
+  const names = (other: string) => isNameOf(other, certification);
   const part = partsOf(text).find((each) => names(each.text));
   if (part !== undefined) return dated(text, part.end, certification, language);
   // A name with a comma or a dash in it spans several parts.

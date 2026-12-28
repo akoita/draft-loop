@@ -39,8 +39,11 @@ flowchart TD
 - **No request is made.** An address in a file is kept, never opened. Badge
   platforms forbid automatic reading of their pages, so the person brings the
   file.
-- **An address under `/api/` is dropped,** because it answers a program with
-  raw data. A badge's certificate number is kept.
+- **An address leads to a page.** Credly's older addresses and the one in its
+  badge files become the badge's public page. Another address under `/api/` is
+  dropped, because it answers a program with raw data.
+- **A course stays a course:** a Linux Foundation course code or a Google Cloud
+  Skills Boost badge is not shown as a certification.
 - **Nothing is verified.** The saved source says that the issuer was not asked.
 - **Other files are refused with a reason:** a certificate in PDF holds no badge
   data (the badge's PNG does), a ZIP has to be opened first, and a picture holds no badge.
@@ -55,9 +58,16 @@ flowchart TD
 - **A renewal** replaces the dates of the earlier import.
 - **One the person took out** stays out when its file is imported again.
 
-A name matches when the same words remain without the issuer, the dates and
-words such as "certified". "Data Engineer" and "Data Engineer Associate" stay
-two certifications.
+A name matches when the same words remain without the issuer, the dates, the
+exam code and words such as "certified":
+
+- "CKA: Certified Kubernetes Administrator" and "Certified Kubernetes
+  Administrator, 2024" are one.
+- "Data Engineer" and "Data Engineer Associate" are two, and so are two
+  "Fundamentals" from different issuers.
+- "Agent Development Kit (ADK)" also matches "ADK".
+- "AI Infrastructure: Cloud GPUs" is found in a line that lists several parts
+  after "AI Infrastructure:".
 
 ### Expiry
 
