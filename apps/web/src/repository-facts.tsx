@@ -1,6 +1,6 @@
 import type { ApiClient, ApiInput } from "@draft-loop/client-core/api-client";
 import { countedNouns } from "@draft-loop/ui/counted-nouns";
-import { formatDate } from "@draft-loop/ui/locale-format";
+import { formatDate, formatDateTime } from "@draft-loop/ui/locale-format";
 import { t } from "@lingui/core/macro";
 import {
   type FormEvent,
@@ -21,12 +21,15 @@ import {
   type ReadStanding,
   readDetailText,
   readStandings,
+  readsDoneText,
   readsLeftText,
   readsWaiting,
   repositoryFactsOff,
   repositoryFactsProblem,
+  repositoryLabel,
   repositoryStatusText,
   splitRepositories,
+  upToDate,
 } from "./repository-facts-model.js";
 import { SettingSwitch } from "./setting-switch.js";
 
@@ -44,6 +47,8 @@ export interface RepositoryFactsPanelProps {
   readonly onSearch: () => void;
   readonly onRead: (name: string) => void;
   readonly onRemoveFacts: (name: string) => void;
+  /** Opens the Career profile page, where the facts are. */
+  readonly onOpenProfile?: (() => void) | undefined;
 }
 
 function RepositoryRow({
@@ -61,6 +66,7 @@ function RepositoryRow({
   const { name, facts, lastRead } = entry;
   const waiting = standing !== undefined && standing.kind !== "stuck";
   const reading = standing?.kind === "reading";
+  const label = repositoryLabel(entry, standing);
   const detail = readDetailText(entry);
   const newWork = newWorkText(entry, view, (at) => formatDate(at) ?? at);
   const disagreements = lastRead?.disagreements ?? [];
@@ -72,13 +78,14 @@ function RepositoryRow({
           <a id={`${id}-name`} href={`https://github.com/${name}`} target="_blank" rel="noreferrer">
             {name}
           </a>
+          <span className={`status-badge repository-label-${label.kind}`}>{label.text}</span>
           {entry.fork === true ? <span className="evidence-file-tag">{t`Fork`}</span> : null}
           {entry.yours ? null : (
             <span className="evidence-file-tag">{t`Someone else's: only your part is kept`}</span>
           )}
           <p id={`${id}-status`} className={reading ? "repository-reading" : "muted"}>
             {reading ? <span className="profile-generation-spinner" aria-hidden="true" /> : null}
-            {repositoryStatusText(entry, view.enabled, (at) => formatDate(at) ?? at, standing)}
+            {repositoryStatusText(entry, view.enabled, (at) => formatDateTime(at) ?? at, standing)}
           </p>
           {newWork === undefined ? null : <p>{newWork}</p>}
           {entry.betterReading && view.enabled && entry.enabled && !waiting && facts.length > 0 ? (
@@ -154,7 +161,8 @@ function RepositoryRow({
               disabled={busy}
               onClick={() => onRead(name)}
             >
-              {t`Read now`} <span className="sr-only">{name}</span>
+              {upToDate(entry) ? t`Check for new work` : t`Read now`}{" "}
+              <span className="sr-only">{name}</span>
             </button>
           ) : null}
           {facts.length === 0 ? null : (
@@ -175,12 +183,13 @@ function RepositoryRow({
 
 /** The main switch, each repository with what its reads added, and ways to find more. */
 export function RepositoryFactsPanel(props: RepositoryFactsPanelProps) {
-  const { view, busy, problem, onChange, onSearch } = props;
+  const { view, busy, problem, onChange, onSearch, onOpenProfile } = props;
   const id = useId();
   const [address, setAddress] = useState("");
   const { shown, others } = splitRepositories(view.repositories);
   const standings = readStandings(view);
   const left = readsLeftText(standings);
+  const done = readsDoneText(view, standings);
   const rows = (entries: readonly CareerRepository[]): ReactNode => (
     <ul className="repository-list">
       {entries.map((entry) => (
@@ -229,6 +238,16 @@ export function RepositoryFactsPanel(props: RepositoryFactsPanelProps) {
       )}
       <div aria-live="polite">
         {left === undefined ? null : <p>{left}</p>}
+        {done === undefined ? null : (
+          <p>
+            {done}{" "}
+            {onOpenProfile === undefined ? null : (
+              <button type="button" className="link-action" onClick={onOpenProfile}>
+                {t`See them in your career profile`}
+              </button>
+            )}
+          </p>
+        )}
         {shown.length === 0 ? (
           <p>{t`No repository is on yet. Your documents name none under your own GitHub account.`}</p>
         ) : (
@@ -279,6 +298,7 @@ export interface RepositoryFactsSectionProps {
   /** Changes when the page's evidence changes, which may name other repositories. */
   readonly revision: number;
   /** Tells the page that a read or a removal changed the profile. */
+  readonly openProfile?: (() => void) | undefined;
   readonly onChanged?: (() => void) | undefined;
 }
 
@@ -286,6 +306,7 @@ export interface RepositoryFactsSectionProps {
 export function RepositoryFactsSection({
   client,
   revision,
+  openProfile,
   onChanged,
 }: RepositoryFactsSectionProps) {
   const workspaceId = useRecordId();
@@ -356,6 +377,7 @@ export function RepositoryFactsSection({
       view={view}
       busy={busy}
       problem={problem}
+      onOpenProfile={openProfile}
       onChange={(body) => act(() => client.call(`PUT ${route}`, { path, body }))}
       onSearch={() => void act(() => client.call(`POST ${route}/search`, { path }))}
       onRead={(name) =>

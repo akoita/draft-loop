@@ -15,6 +15,7 @@ import {
   readsWaiting,
   repositoryFactsOff,
   repositoryFactsProblem,
+  repositoryLabel,
   repositoryStatusText,
   splitRepositories,
 } from "./repository-facts-model.js";
@@ -69,12 +70,12 @@ const text = (entry: CareerRepository, on = true) => repositoryStatusText(entry,
 describe("the repositories on the Career evidence page (#4202)", () => {
   it("shows what a read added, what disagrees and how to undo it", () => {
     const html = render(list(added));
-    expect(html).toContain("2 facts added to your profile");
+    expect(html).toContain("2 facts in your profile");
     expect(html).toContain("Show the 2 facts from this repository");
     expect(html).toContain("Serves offline tide tables (alpha)");
     expect(html).toContain("The repository says: Serves 40 harbours");
     expect(html).toContain("Read 3 documents and 1 merged pull request.");
-    expect(html).toContain("Read now");
+    expect(html).toContain("Check for new work");
     expect(html).toContain("Remove its facts");
     expect(html.match(/role="switch"[^>]*aria-checked="true"/gu)).toHaveLength(2);
   });
@@ -138,7 +139,11 @@ describe("the repositories on the Career evidence page (#4202)", () => {
     expect(text(repository(), false)).toBe("Will be read once reading is on");
     expect(text(repository())).toBe("Not read yet");
     expect(text(repository({ enabled: false }))).toBe("Not read");
-    expect(text(added)).toBe("2 facts added to your profile · 2 May");
+    expect(text(added)).toBe("2 facts in your profile · checked 2 May");
+    const lastRead = { at: "2026-05-02T10:00:00Z", outcome: "unchanged" } as const;
+    expect(text({ ...added, lastRead })).toContain("2 facts in your profile");
+    expect(text({ ...added, betterReading: true })).toBe("2 facts added to your profile · 2 May");
+    expect(text({ ...added, newWorkAt: "2026-05-03T10:00:00Z" })).not.toContain("checked");
     expect(text({ ...added, facts: [] })).toContain("none of its facts are in your profile now");
     expect(
       text(repository({ lastRead: { at: "2026-05-02T10:00:00Z", outcome: "consent-required" } })),
@@ -180,6 +185,51 @@ describe("the repositories on the Career evidence page (#4202)", () => {
     expect(html.match(/profile-generation-spinner/gu)).toHaveLength(1);
     expect(html).not.toContain("Read now");
     expect(render(list(asked("a/one")))).toContain("Read now");
+  });
+
+  it("labels each repository with whether it has been read (#4356)", () => {
+    const label = (entry: CareerRepository, standing?: Parameters<typeof repositoryLabel>[1]) =>
+      repositoryLabel(entry, standing).text;
+    const read = (outcome: NonNullable<CareerRepository["lastRead"]>["outcome"]) => ({
+      lastRead: { at: "2026-05-02T10:00:00Z", outcome },
+    });
+    expect(label(added)).toBe("Read");
+    expect(label(repository(read("nothing-new")))).toBe("Read");
+    expect(label({ ...added, betterReading: true })).toBe("Needs a new read");
+    expect(label({ ...added, newWorkAt: "2026-05-03T10:00:00Z" })).toBe("Needs a new read");
+    expect(label({ ...added, ...read("github-busy") })).toBe("Needs a new read");
+    expect(label(repository(read("github-busy")))).toBe("Not read");
+    expect(label(repository())).toBe("Not read");
+    expect(label(repository(), { kind: "waiting", before: 1 })).toBe("Waiting");
+    const reading = { at: "2026-05-02T10:00:00Z", step: "fetching" } as const;
+    expect(label(added, { kind: "reading", reading })).toBe("Reading");
+    expect(label(added, { kind: "stuck" })).toBe("Needs a new read");
+    expect(render(list(added))).toContain('repository-label-read">Read</span>');
+  });
+
+  it("says that the reads are finished and where their facts are (#4356)", () => {
+    const finished =
+      "Reading is finished. 2 facts from your repositories are in your career profile";
+    expect(render(list(added))).toContain(finished);
+    expect(render(list(added))).not.toContain("See them in your career profile");
+    expect(render(list(repository()))).not.toContain("Reading is finished");
+    const requestedAt = new Date().toISOString();
+    expect(render(list({ ...added, requestedAt }))).not.toContain("Reading is finished");
+    // A read that got stuck did not finish.
+    const stuck = { ...added, requestedAt: "2026-05-02T10:00:00Z" };
+    expect(render(list(stuck))).not.toContain("Reading is finished");
+    const linked = renderToStaticMarkup(
+      <RepositoryFactsPanel
+        view={list(added)}
+        busy={false}
+        onChange={async () => true}
+        onSearch={() => undefined}
+        onRead={() => undefined}
+        onRemoveFacts={() => undefined}
+        onOpenProfile={() => undefined}
+      />,
+    );
+    expect(linked).toContain("See them in your career profile");
   });
 
   it("looks again only while a read waits, and tells the page when facts changed", () => {

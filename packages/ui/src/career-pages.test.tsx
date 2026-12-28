@@ -194,7 +194,7 @@ describe("Career profile page", () => {
 describe("career flow", () => {
   it("says what each page holds", () => {
     expect(careerEvidenceIntro()).toContain("Your CVs and other documents");
-    expect(careerProfileIntro()).toContain("facts Redakloop found in your documents");
+    expect(careerProfileIntro()).toContain("facts Redakloop found in your career evidence");
   });
 });
 

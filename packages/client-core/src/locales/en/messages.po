@@ -261,6 +261,11 @@ msgstr "{0, plural, one {# downloaded} other {# downloaded}}"
 msgid "{0, plural, one {# draft being written} other {# drafts being written}}"
 msgstr "{0, plural, one {# draft being written} other {# drafts being written}}"
 
+#. placeholder {0}: facts.length
+#: apps/web/src/repository-facts-model.ts
+msgid "{0, plural, one {# fact in your profile} other {# facts in your profile}}"
+msgstr "{0, plural, one {# fact in your profile} other {# facts in your profile}}"
+
 #. placeholder {0}: profile.added ?? 0
 #: packages/ui/src/work-journal-model.ts
 msgid "{0, plural, one {# fact was added to your career profile.} other {# facts were added to your career profile.}}"
@@ -900,6 +905,10 @@ msgstr "{extracted}{reused}: {calls}, about {low}."
 #: packages/ui/src/profile-derivation-estimate.tsx
 msgid "{extracted}{reused}: {calls}; the cost is unknown for this model."
 msgstr "{extracted}{reused}: {calls}; the cost is unknown for this model."
+
+#: apps/web/src/repository-facts-model.ts
+msgid "{facts, plural, one {Reading is finished. # fact from your repositories is in your career profile, and new applications can use it.} other {Reading is finished. # facts from your repositories are in your career profile, and new applications can use them.}}"
+msgstr "{facts, plural, one {Reading is finished. # fact from your repositories is in your career profile, and new applications can use it.} other {Reading is finished. # facts from your repositories are in your career profile, and new applications can use them.}}"
 
 #: apps/web/src/sources-model.ts
 msgid "{fileName} is larger than this service accepts."
@@ -2833,6 +2842,10 @@ msgstr "ChatGPT session"
 msgid "Check every line against your documents"
 msgstr "Check every line against your documents"
 
+#: apps/web/src/repository-facts.tsx
+msgid "Check for new work"
+msgstr "Check for new work"
+
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "Check my letter"
 msgstr "Check my letter"
@@ -2878,6 +2891,10 @@ msgstr "Check what we found"
 #: packages/ui/src/profile-plain-details.tsx
 msgid "Checked"
 msgstr "Checked"
+
+#: apps/web/src/repository-facts-model.ts
+msgid "checked {at}"
+msgstr "checked {at}"
 
 #: packages/ui/src/start-checklist.tsx
 msgid "Checked when the review starts"
@@ -6752,6 +6769,10 @@ msgstr "Name them yourself"
 msgid "Name this application"
 msgstr "Name this application"
 
+#: apps/web/src/repository-facts-model.ts
+msgid "Needs a new read"
+msgstr "Needs a new read"
+
 #: packages/ui/src/review.tsx
 msgid "Needs action"
 msgstr "Needs action"
@@ -8753,6 +8774,10 @@ msgid "Raw job description, chosen under Advanced (coverage scoring is less reli
 msgstr "Raw job description, chosen under Advanced (coverage scoring is less reliable)"
 
 #: apps/web/src/repository-facts-model.ts
+msgid "Read"
+msgstr "Read"
+
+#: apps/web/src/repository-facts-model.ts
 msgid "Read {documents} and {pulls}."
 msgstr "Read {documents} and {pulls}."
 
@@ -8771,10 +8796,6 @@ msgstr "Read changes only"
 #: packages/ui/src/agent-setup-model.ts
 msgid "Read CVs and drafts"
 msgstr "Read CVs and drafts"
-
-#: packages/ui/src/screen-hint.tsx
-msgid "Read each fact and confirm or fix it. Your CVs use only the facts you keep."
-msgstr "Read each fact and confirm or fix it. Your CVs use only the facts you keep."
 
 #: packages/ui/src/start-confirmation.tsx
 msgid "Read from the job text (no requirements brief)"
@@ -8874,6 +8895,10 @@ msgstr "Readers still see version {0}."
 #: packages/ui/src/career-evidence.ts
 msgid "Readiness could not be checked."
 msgstr "Readiness could not be checked."
+
+#: apps/web/src/repository-facts-model.ts
+msgid "Reading"
+msgstr "Reading"
 
 #: packages/ui/src/home-model.ts
 msgid "Reading career evidence…"
@@ -10431,6 +10456,10 @@ msgstr "See exactly what is sent"
 msgid "See the accomplishments this finding names"
 msgstr "See the accomplishments this finding names"
 
+#: apps/web/src/repository-facts.tsx
+msgid "See them in your career profile"
+msgstr "See them in your career profile"
+
 #: packages/ui/src/agent-setup-model.ts
 msgid "See your job applications and how their runs stand"
 msgstr "See your job applications and how their runs stand"
@@ -11863,8 +11892,8 @@ msgid "The facts and notes to write from. You write the letter."
 msgstr "The facts and notes to write from. You write the letter."
 
 #: packages/ui/src/career-flow.tsx
-msgid "The facts Redakloop found in your documents. Check them once, and every application reuses them."
-msgstr "The facts Redakloop found in your documents. Check them once, and every application reuses them."
+msgid "The facts Redakloop found in your career evidence. Correct the wrong ones, and every application reuses the rest."
+msgstr "The facts Redakloop found in your career evidence. Correct the wrong ones, and every application reuses the rest."
 
 #: packages/ui/src/run-details.tsx
 msgid "The fallback critic comes from the author's company, so this review is not cross-company."
@@ -13748,6 +13777,10 @@ msgstr "Wait for the current workspace operation to finish before changing model
 msgid "Wait for the reviewed requirements"
 msgstr "Wait for the reviewed requirements"
 
+#: apps/web/src/repository-facts-model.ts
+msgid "Waiting"
+msgstr "Waiting"
+
 #: packages/ui/src/job-requirements-extraction.tsx
 msgid "Waiting for {providerName} ({modelName}). This can take a minute."
 msgstr "Waiting for {providerName} ({modelName}). This can take a minute."
@@ -14559,6 +14592,10 @@ msgstr "Your CV is ready to send"
 #: packages/ui/src/career-flow.tsx
 msgid "Your CVs and other documents. Redakloop builds your profile from them and quotes them in every CV."
 msgstr "Your CVs and other documents. Redakloop builds your profile from them and quotes them in every CV."
+
+#: packages/ui/src/screen-hint.tsx
+msgid "Your CVs use the facts below. Correct or remove any that are wrong. You do not need to confirm each one."
+msgstr "Your CVs use the facts below. Correct or remove any that are wrong. You do not need to confirm each one."
 
 #: apps/web/src/account-page.tsx
 #: apps/web/src/account-settings.tsx

@@ -19,7 +19,7 @@ function hintText(screen: HintedScreen): string {
     case "evidence":
       return t`Add your CV or other documents here. When they are in, go to Career profile.`;
     case "profile":
-      return t`Read each fact and confirm or fix it. Your CVs use only the facts you keep.`;
+      return t`Your CVs use the facts below. Correct or remove any that are wrong. You do not need to confirm each one.`;
     case "new-application":
       return t`Paste the job description or its link, then select Create application.`;
     case "review":

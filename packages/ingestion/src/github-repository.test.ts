@@ -120,16 +120,13 @@ describe("reading a public GitHub repository (#4200)", () => {
     });
   });
 
-  it("counts the person's commits, dates and those written with a coding agent", async () => {
+  it("counts the person's commits and dates them", async () => {
     const material = await site().reader.read("ada-example/tidemark", { login: "ada-example" });
     expect(material.contribution).toEqual({
       login: "ada-example",
       commits: 3,
-      totalCommits: 4,
-      otherContributors: 1,
       firstCommit: "2026-01-05",
       lastCommit: "2026-04-09",
-      agentCoAuthored: { commits: 1, of: 3 },
     });
   });
 

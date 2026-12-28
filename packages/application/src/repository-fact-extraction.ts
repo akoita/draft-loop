@@ -360,29 +360,27 @@ export function statedProjectStatus(
   };
 }
 
-const grouped = (value: number) => value.toLocaleString("en-US");
+/** Where the dates of the person's own commits come from: no page, and no model. */
+export const commitDatesLabel = "commit dates from GitHub";
 
-/** What GitHub counts for the person, as facts; no model writes these. */
-export function countedRepositoryFacts(
+/**
+ * When the person worked on the project, from their first and last commit. How many commits they
+ * made is left out: it says nothing about the work, and a CV must not lead with it (#4356).
+ */
+export function workPeriodFacts(
   contribution: RepositoryContribution | undefined,
   repositoryUrl: string,
 ): RepositoryFact[] {
-  if (contribution?.commits === undefined) return [];
-  const { commits, totalCommits, firstCommit, lastCommit, agentCoAuthored } = contribution;
-  const total =
-    totalCommits === undefined || totalCommits < commits ? "" : ` of ${grouped(totalCommits)}`;
-  const period =
-    firstCommit === undefined || lastCommit === undefined
-      ? ""
-      : firstCommit === lastCommit
-        ? ` on ${lastCommit}`
-        : ` between ${firstCommit} and ${lastCommit}`;
-  // Said in the same sentence, so the count is never read as code written by hand alone.
-  const agent =
-    agentCoAuthored === undefined || agentCoAuthored.commits === 0
-      ? ""
-      : `; ${agentCoAuthored.commits} of the newest ${agentCoAuthored.of} name an AI coding agent as co-author`;
-  const statement = `Made ${grouped(commits)}${total} commits${period}${agent}`;
+  if (contribution?.firstCommit === undefined || contribution.lastCommit === undefined) return [];
+  const month = (day: string) =>
+    new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+  const from = month(contribution.firstCommit);
+  const to = month(contribution.lastCommit);
+  const statement = from === to ? `Worked on it in ${from}` : `Worked on it from ${from} to ${to}`;
   return [
     {
       about: "person",
@@ -390,7 +388,7 @@ export function countedRepositoryFacts(
       statement,
       status: "unstated",
       quote: statement,
-      source: { label: "commit counts from GitHub", url: `${repositoryUrl}/commits` },
+      source: { label: commitDatesLabel, url: `${repositoryUrl}/commits` },
     },
   ];
 }

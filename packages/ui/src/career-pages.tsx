@@ -142,6 +142,7 @@ export function CareerEvidencePage({
       <HostEvidenceAfter
         revision={revision}
         openSettings={onOpenSettings}
+        openProfile={frame.onOpenStep.profile}
         onChanged={onEvidenceChanged}
       />
       {hostStepDone ? hostStep : null}

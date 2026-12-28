@@ -3493,6 +3493,16 @@ dialog.review-share .review-share-close {
   display: inline-block;
 }
 
+.repository-facts .repository-label-read {
+  border-color: var(--teal);
+  color: var(--teal-bright);
+}
+
+.repository-facts .repository-label-again {
+  border-color: var(--amber);
+  color: var(--text);
+}
+
 .repository-row ul {
   margin: var(--space-1) 0 0;
   padding-left: var(--space-4);

@@ -71,7 +71,7 @@ flowchart TD
 ### What a read takes
 
 - The README, documentation, package files, the newest releases, merged pull
-  requests, and the person's counted commits and dates.
+  requests, and the dates of the person's first and last commit.
 - It never requests source code, sends no credential and stops at 160,000
   characters.
 - After the README and the index pages, it reads the pages they link to, a few
@@ -94,6 +94,20 @@ for facts in part 2 of 3, or adding them. The others say how many are before
 them. The page asks again every 5 seconds, and a person may leave it. After 15
 minutes without a new step the row says so and offers **Read now** again.
 
+Once no read is left, the page says that reading is finished, how many facts are
+in the career profile, and links to it. The facts are already there, so nothing
+needs confirming.
+
+| Label            | What it means                                                       |
+| ---------------- | ------------------------------------------------------------------- |
+| Read             | Everything there is has been read                                   |
+| Reading, Waiting | A read is under way, or comes after the others                      |
+| Needs a new read | It has facts, but new work, a better reading or a failed read waits |
+| Not read         | No read has finished; the line below says why                       |
+
+A repository marked Read offers **Check for new work**, which costs nothing when
+it has no new commit.
+
 ### Which facts are kept
 
 - **Exact words.** Each fact names a document and quotes it. Code refuses a
@@ -102,8 +116,9 @@ minutes without a new step the row says so and offers **Read now** again.
   goes beyond the quote in similar words can still pass.
 - **The project and the person.** What the project does and what the person
   did are separate facts. Only a pull request the person opened supports the
-  second. Commit counts come from GitHub, with no model, and say how many
-  commits name a coding agent.
+  second. When the person worked on it comes from their first and last commit,
+  with no model. How many commits they made is not kept: it says nothing about
+  the work.
 - **Worth.** The model marks each fact strong, useful or minor. Minor ones are
   dropped, and the strongest 40 of a read are kept.
 - **Status.** The status its README gives the whole project is one fact. Alpha, beta, staging and prototype stay in the fact. Planned
@@ -116,7 +131,7 @@ minutes without a new step the row says so and offers **Read now** again.
 
 A read saves one Markdown source with one passage per fact, and one new
 profile version. It only adds facts, except that a later read which finds
-something new also replaces the commit count of the one before. The facts join
+something new also replaces the working period of the one before. The facts join
 the profile's own project when its name or address matches. A reviewed profile stays reviewed.
 
 A repository that was read is the main source for its shipped work: an approved

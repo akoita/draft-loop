@@ -3,10 +3,10 @@ import { CallCostBudgetError } from "@draft-loop/orchestrator";
 import { describe, expect, it } from "vitest";
 import {
   checkedRepositoryFacts,
-  countedRepositoryFacts,
   extractRepositoryFacts,
   repositoryFactsModel,
   statedProjectStatus,
+  workPeriodFacts,
 } from "./repository-fact-extraction.js";
 
 const readme: RepositoryDocument = {
@@ -174,22 +174,16 @@ describe("the facts kept from a repository (#4201)", () => {
     expect(checkedRepositoryFacts(null, documents, "tm").facts).toEqual([]);
   });
 
-  it("counts commits and says when a coding agent co-wrote them", () => {
-    const url = "https://github.com/ada-example/tidemark";
-    const [counted] = countedRepositoryFacts(
-      {
-        commits: 1200,
-        totalCommits: 1250,
-        firstCommit: "2026-01-02",
-        lastCommit: "2026-05-01",
-        agentCoAuthored: { commits: 90, of: 100 },
-      } as never,
-      url,
-    );
-    expect(counted?.statement).toBe(
-      "Made 1,200 of 1,250 commits between 2026-01-02 and 2026-05-01; 90 of the newest 100 name an AI coding agent as co-author",
-    );
-    expect(countedRepositoryFacts(undefined, url)).toEqual([]);
+  it("says when the person worked on it, and never how many commits they made (#4356)", () => {
+    const say = (firstCommit?: string, lastCommit?: string) =>
+      workPeriodFacts(
+        { login: "ada-example", commits: 1200, firstCommit, lastCommit } as never,
+        "https://github.com/ada-example/tidemark",
+      ).map(({ statement }) => statement);
+    expect(say("2026-01-02", "2026-05-01")).toEqual(["Worked on it from January 2026 to May 2026"]);
+    expect(say("2026-05-01", "2026-05-31")).toEqual(["Worked on it in May 2026"]);
+    expect(say()).toEqual([]);
+    expect(workPeriodFacts(undefined, "")).toEqual([]);
   });
 
   it("reads large material in parts, tells each call what is known, and stops at the cap", async () => {
