@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   activateDurationAccounting,
   createDurationAccounting,
-  currentActiveDurationMs,
   inspectDurationAccounting,
   retakeDurationAccounting,
   settleDurationAccounting,
@@ -21,28 +20,31 @@ describe("duration accounting", () => {
       activeDurationMs: 0,
       activeSince: startedAt,
     });
-    expect(currentActiveDurationMs(createDurationAccounting(startedAt), startedAt, at250)).toBe(
-      250,
-    );
+    expect(
+      settleDurationAccounting(createDurationAccounting(startedAt), startedAt, at250)
+        .activeDurationMs,
+    ).toBe(250);
   });
 
   it("settles active time and excludes a subsequent human-wait interval", () => {
     const settled = settleDurationAccounting(createDurationAccounting(startedAt), startedAt, at250);
     expect(settled).toEqual({ activeDurationMs: 250, activeSince: null });
-    expect(currentActiveDurationMs(settled, startedAt, at1000)).toBe(250);
+    expect(settleDurationAccounting(settled, startedAt, at1000).activeDurationMs).toBe(250);
   });
 
   it("resumes from a settled segment without resetting accumulated time", () => {
     const settled = { activeDurationMs: 250, activeSince: null };
     const resumed = activateDurationAccounting(settled, startedAt, at1000);
     expect(resumed).toEqual({ activeDurationMs: 250, activeSince: at1000 });
-    expect(currentActiveDurationMs(resumed, startedAt, at1000)).toBe(250);
-    expect(currentActiveDurationMs(resumed, startedAt, "2026-08-12T10:00:01.100Z")).toBe(350);
+    expect(settleDurationAccounting(resumed, startedAt, at1000).activeDurationMs).toBe(250);
+    expect(
+      settleDurationAccounting(resumed, startedAt, "2026-08-12T10:00:01.100Z").activeDurationMs,
+    ).toBe(350);
   });
 
   it("clamps clock regressions rather than subtracting active time", () => {
     const accounting = { activeDurationMs: 250, activeSince: at1000 };
-    expect(currentActiveDurationMs(accounting, startedAt, at250)).toBe(250);
+    expect(settleDurationAccounting(accounting, startedAt, at250).activeDurationMs).toBe(250);
     expect(settleDurationAccounting(accounting, startedAt, at250)).toEqual({
       activeDurationMs: 250,
       activeSince: null,
@@ -71,7 +73,6 @@ describe("duration accounting", () => {
       valid: false,
       legacy: false,
     });
-    expect(() => currentActiveDurationMs(malformed, startedAt, at250)).toThrow(/invalid/i);
     expect(() => settleDurationAccounting(malformed, startedAt, at250)).toThrow(/invalid/i);
     expect(() => activateDurationAccounting(malformed, startedAt, at250)).toThrow(/invalid/i);
   });

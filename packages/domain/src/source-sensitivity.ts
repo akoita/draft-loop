@@ -193,21 +193,3 @@ function suggestion(
     match: Object.freeze({ kind: "heading-contains" as const, text }),
   });
 }
-
-/**
- * Rules offered to the user for confirmation. They are suggestions only and
- * must never be applied without explicit confirmation.
- */
-export const defaultSourceSensitivityRuleSuggestions: readonly Readonly<SourceSensitivityRule>[] =
-  Object.freeze([
-    suggestion("suggest-compensation", "never-share", "compensation"),
-    suggestion("suggest-salary", "never-share", "salary"),
-    suggestion("suggest-interview-only", "never-share", "interview only"),
-    suggestion("suggest-interview-material", "never-share", "interview material"),
-    suggestion("suggest-confidential", "never-share", "confidential"),
-    suggestion("suggest-private", "never-share", "private"),
-    suggestion("suggest-never-goes-on", "never-share", "never goes on"),
-    suggestion("suggest-contact", "sensitive", "contact"),
-    suggestion("suggest-address", "sensitive", "address"),
-    suggestion("suggest-phone", "sensitive", "phone"),
-  ]);

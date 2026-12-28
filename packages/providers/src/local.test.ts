@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
-  createLocalModelAdapter,
   type DataExposurePolicy,
+  LocalModelAdapter,
   type ModelRequest,
   type ModelSelection,
   ProviderAdapterError,
@@ -46,7 +46,7 @@ describe("LocalModelAdapter for Offline Inference", () => {
       }),
     });
 
-    const adapter = createLocalModelAdapter(
+    const adapter = new LocalModelAdapter(
       {
         endpoint: "http://127.0.0.1:11434/v1",
         fetch: mockFetch as unknown as typeof fetch,
@@ -96,7 +96,7 @@ describe("LocalModelAdapter for Offline Inference", () => {
 
   it("enforces data exposure policy before reaching the local server", async () => {
     const mockFetch = vi.fn();
-    const adapter = createLocalModelAdapter(
+    const adapter = new LocalModelAdapter(
       { fetch: mockFetch as unknown as typeof fetch },
       { configuredModel: sampleModel },
     );
@@ -130,7 +130,7 @@ describe("LocalModelAdapter for Offline Inference", () => {
       statusText: "Service Unavailable",
     });
 
-    const adapter = createLocalModelAdapter(
+    const adapter = new LocalModelAdapter(
       { fetch: mockFetch as unknown as typeof fetch },
       {
         configuredModel: sampleModel,

@@ -1,13 +1,14 @@
 import { applicationModelProfilesSchema } from "@draft-loop/schemas/application";
 import { describe, expect, it } from "vitest";
 import type { ModelProfileReferences } from "./index.js";
-import {
-  type RunProviderAuthModeConfiguration,
-  resolveModelProfilePair,
-} from "./model-profile-selection.js";
-import { RunModelProfileError } from "./run-model-profiles.js";
+import type { RunProviderAuthModeConfiguration } from "./model-profile-selection.js";
+import { defaultModelProfileRegistry } from "./model-profiles.js";
+import { RunModelProfileError, resolveRunModelProfiles } from "./run-model-profiles.js";
 
 const apiKeyModes: RunProviderAuthModeConfiguration = { anthropic: "api-key", openai: "api-key" };
+
+const resolvePair = (references: unknown, authModes: RunProviderAuthModeConfiguration) =>
+  resolveRunModelProfiles(references, defaultModelProfileRegistry, authModes);
 
 const writerHigh: ModelProfileReferences = {
   author: { id: "standard-anthropic-author", version: 1, effort: "high" },
@@ -17,14 +18,14 @@ const writerHigh: ModelProfileReferences = {
 describe("chosen reasoning levels", () => {
   describe("pair resolution", () => {
     it("uses a chosen level and keeps the other role's own level", () => {
-      const pair = resolveModelProfilePair(writerHigh, apiKeyModes);
+      const pair = resolvePair(writerHigh, apiKeyModes);
       expect(pair.author).toMatchObject({ id: "standard-anthropic-author", version: 1 });
       expect(pair.author.runtime.effort).toBe("high");
       expect(pair.critic.runtime.effort).toBe("low");
     });
 
     it("can lower a level as well as raise it", () => {
-      const pair = resolveModelProfilePair(
+      const pair = resolvePair(
         {
           author: { id: "standard-anthropic-author", version: 1, effort: "low" },
           critic: { id: "standard-openai-critic", version: 2, effort: "max" },
@@ -40,7 +41,7 @@ describe("chosen reasoning levels", () => {
       ["a non-string level", 3],
     ])("refuses %s", (_label, effort) => {
       expect(() =>
-        resolveModelProfilePair(
+        resolvePair(
           { ...writerHigh, author: { id: "standard-anthropic-author", version: 1, effort } },
           apiKeyModes,
         ),
@@ -49,7 +50,7 @@ describe("chosen reasoning levels", () => {
 
     it("refuses a level a historical profile version does not allow", () => {
       expect(() =>
-        resolveModelProfilePair(
+        resolvePair(
           {
             author: { id: "standard-anthropic-author", version: 1 },
             critic: { id: "standard-openai-critic", version: 1, effort: "high" },

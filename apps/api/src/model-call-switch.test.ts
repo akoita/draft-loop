@@ -1,15 +1,17 @@
 import type { ApplicationService } from "@draft-loop/application";
-import type { AnthropicRouteBuilder } from "@draft-loop/model-gateway";
+import {
+  type AnthropicRouteBuilder,
+  parseModelCallSwitchState,
+  secretModelCallSwitchReader,
+} from "@draft-loop/model-gateway";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { buildApi } from "./app.js";
 import {
   modelCallsRunning,
-  parseModelCallSwitch,
   pausableBriefExtraction,
   readModelCallSwitch,
-  secretModelCallSwitch,
 } from "./model-call-switch.js";
 import { readSupportSettings } from "./support-config.js";
 
@@ -133,16 +135,16 @@ describe("brief extraction while paused", () => {
 
 describe("reading the switch", () => {
   it("parses the stored value", () => {
-    expect(parseModelCallSwitch(undefined)).toBe(false);
-    expect(parseModelCallSwitch("{}")).toBe(false);
-    expect(parseModelCallSwitch('{"modelCalls":"on"}')).toBe(false);
-    expect(parseModelCallSwitch('{"modelCalls":"paused"}')).toBe(true);
-    expect(() => parseModelCallSwitch('{"modelCalls":"off"}')).toThrow();
+    expect(parseModelCallSwitchState(undefined).paused).toBe(false);
+    expect(parseModelCallSwitchState("{}").paused).toBe(false);
+    expect(parseModelCallSwitchState('{"modelCalls":"on"}').paused).toBe(false);
+    expect(parseModelCallSwitchState('{"modelCalls":"paused"}').paused).toBe(true);
+    expect(() => parseModelCallSwitchState('{"modelCalls":"off"}').paused).toThrow();
   });
 
   it("keeps calls running when the secret cannot be read", async () => {
     const onReadError = vi.fn();
-    const paused = secretModelCallSwitch({
+    const read = secretModelCallSwitchReader({
       secret: "projects/p/secrets/s/versions/latest",
       client: {
         accessSecretVersion: async () => {
@@ -151,7 +153,7 @@ describe("reading the switch", () => {
       } as never,
       onReadError,
     });
-    expect(await paused()).toBe(false);
+    expect((await read()).paused).toBe(false);
     expect(onReadError).toHaveBeenCalled();
   });
 

@@ -51,11 +51,6 @@ function meteredRoute(request: MeteredRequest) {
   return route !== undefined && (route.counts?.(request.body) ?? true) ? route : undefined;
 }
 
-/** Whether a request is one model call outside a run. */
-export function isMeteredModelCall(request: MeteredRequest) {
-  return meteredRoute(request) !== undefined;
-}
-
 function secondsToNextUtcDay(now: Date): number {
   const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
   return Math.max(1, Math.ceil((next - now.getTime()) / 1000));

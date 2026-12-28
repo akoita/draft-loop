@@ -2,11 +2,11 @@ import type { JsonObject, ModelRequest } from "@draft-loop/providers";
 import { describe, expect, it } from "vitest";
 
 import { buildBoundedCallRequest } from "./canonical-profile-extraction-bounded-calls.js";
+import { planCanonicalProfileExtractionCalls } from "./canonical-profile-extraction-plan.js";
 import {
-  planCanonicalProfileExtractionBoundedTextWindows,
-  planCanonicalProfileExtractionCalls,
-} from "./canonical-profile-extraction-plan.js";
-import { canonicalProfileExtractionWindowCharacters } from "./canonical-profile-extraction-size-windows.js";
+  canonicalProfileExtractionWindowCharacters,
+  planCanonicalProfileExtractionSizeWindows,
+} from "./canonical-profile-extraction-size-windows.js";
 import { planCanonicalProfileExtractionStructureWindows } from "./canonical-profile-extraction-structure.js";
 
 type Window = {
@@ -157,7 +157,7 @@ describe("canonical profile extraction structure windows", () => {
 
   it("keeps the unstructured plan exactly as it was for text without headings", () => {
     const text = "Synthetic career line without any heading.\n".repeat(1_000);
-    const windows = planCanonicalProfileExtractionBoundedTextWindows(text);
+    const windows = planCanonicalProfileExtractionSizeWindows(text, 8_192);
     expect(windows).not.toBeNull();
     expectContiguous(text, windows ?? [], 8_192);
     expect(windows?.every((window) => !("headingPath" in window))).toBe(true);

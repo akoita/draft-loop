@@ -3,19 +3,21 @@ import { describe, expect, it } from "vitest";
 import {
   listModelProfileRouteSupport,
   type RunProviderAuthModeConfiguration,
-  resolveModelProfilePair,
 } from "./model-profile-selection.js";
 import { defaultModelProfileRegistry } from "./model-profiles.js";
-import { RunModelProfileError } from "./run-model-profiles.js";
+import { RunModelProfileError, resolveRunModelProfiles } from "./run-model-profiles.js";
 
 const apiKeyModes: RunProviderAuthModeConfiguration = {
   anthropic: "api-key",
   openai: "api-key",
 };
 
+const resolvePair = (references: unknown, authModes: RunProviderAuthModeConfiguration) =>
+  resolveRunModelProfiles(references, defaultModelProfileRegistry, authModes);
+
 describe("application model profile selection", () => {
   it("resolves the exact registered profiles for their requested roles", () => {
-    const result = resolveModelProfilePair(
+    const result = resolvePair(
       {
         author: { id: "standard-anthropic-author", version: 1 },
         critic: { id: "standard-openai-critic", version: 2 },
@@ -53,7 +55,7 @@ describe("application model profile selection", () => {
       critic: { id: "legacy-openai-critic", version: Number.MAX_SAFE_INTEGER + 1 },
     },
   ])("rejects malformed or role-incompatible references: %j", (references) => {
-    expect(() => resolveModelProfilePair(references, apiKeyModes)).toThrow(RunModelProfileError);
+    expect(() => resolvePair(references, apiKeyModes)).toThrow(RunModelProfileError);
   });
 
   it("reports every default registry entry using configured route constraints", () => {

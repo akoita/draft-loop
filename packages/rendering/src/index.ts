@@ -1021,7 +1021,6 @@ export {
   frenchTypography,
   type LanguageConventions,
   typesetArtifact,
-  typesetText,
 } from "./language-conventions.js";
 export {
   profileFromTemplate,

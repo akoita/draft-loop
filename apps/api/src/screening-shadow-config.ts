@@ -8,7 +8,6 @@ import { ApiConfigError } from "./config.js";
  * processes in the US, so it never receives candidate material, whatever the consent.
  */
 export const screeningShadowModes = ["off", "jev"] as const;
-export type ScreeningShadowMode = (typeof screeningShadowModes)[number];
 
 export type ScreeningShadowConfig =
   | { readonly mode: "off" }

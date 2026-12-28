@@ -23,21 +23,6 @@ export interface CanonicalProfileExtractionPlannedCall {
 }
 
 /**
- * Split text into contiguous, non-empty windows bounded by the window size. Text with Markdown
- * headings is cut at heading boundaries; other text is cut by size alone.
- */
-export function planCanonicalProfileExtractionBoundedTextWindows(
-  text: string,
-  maxOutputTokens?: number,
-): readonly CanonicalProfileExtractionTextWindow[] | null {
-  const windowCharacters = canonicalProfileExtractionWindowCharacters(maxOutputTokens);
-  return (
-    planCanonicalProfileExtractionStructureWindows(text, windowCharacters) ??
-    planCanonicalProfileExtractionSizeWindows(text, windowCharacters)
-  );
-}
-
-/**
  * Plan bounded source-focused calls for a large prepared corpus. Lengths use
  * JavaScript string units, and windows retain offsets into each full source. The window size
  * follows the extraction output-token budget and is 8,192 units when the budget is unknown.

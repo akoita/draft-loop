@@ -24,7 +24,6 @@ import { withDocumentLanguage } from "./document-language-instruction.js";
 
 /** The interview's default and economy models; the host maps them to a route. */
 export const careerInterviewDefaultModelId = "claude-sonnet-5-5";
-export const careerInterviewEconomyModelId = "claude-haiku-5-5";
 export const careerInterviewPromptVersion = "career-interview-v2";
 
 /**

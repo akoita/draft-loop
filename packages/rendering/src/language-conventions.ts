@@ -33,10 +33,6 @@ export function frenchTypography(text: string): string {
   return text.replace(/ +(?=[:;!?»])/gu, noBreakSpace).replace(/(?<=«) +/gu, noBreakSpace);
 }
 
-export function typesetText(text: string, language: string | undefined): string {
-  return conventionsFor(language).typography === "french" ? frenchTypography(text) : text;
-}
-
 /** The artifact with its visible text typeset for its language; English is returned as is. */
 export function typesetArtifact(artifact: DraftArtifact): DraftArtifact {
   if (conventionsFor(artifact.language).typography === "plain") return artifact;

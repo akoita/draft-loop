@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   classifySourceSections,
-  defaultSourceSensitivityRuleSuggestions,
   normalizeHeadingText,
   partitionMarkdownSections,
   type SourceSensitivityRule,
@@ -195,28 +194,6 @@ describe("classifySourceSections", () => {
     expect(tiers).toEqual({
       "Rémunération Prévue": "never-share",
       "Rémunération Prévue > ÉTÉ": "never-share",
-    });
-  });
-});
-
-describe("defaultSourceSensitivityRuleSuggestions", () => {
-  it("has unique stable ids, frozen entries, and expected tiers", () => {
-    const ids = defaultSourceSensitivityRuleSuggestions.map((r) => r.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(Object.isFrozen(defaultSourceSensitivityRuleSuggestions)).toBe(true);
-    expect(Object.isFrozen(defaultSourceSensitivityRuleSuggestions[0])).toBe(true);
-    const tierOf = (id: string) =>
-      defaultSourceSensitivityRuleSuggestions.find((r) => r.id === id)?.tier;
-    expect(tierOf("suggest-salary")).toBe("never-share");
-    expect(tierOf("suggest-contact")).toBe("sensitive");
-  });
-
-  it("classifies a synthetic source through the suggestions", () => {
-    const tiers = tiersByPath(sample, defaultSourceSensitivityRuleSuggestions);
-    expect(tiers).toMatchObject({
-      "Projects > Compensation Notes": "never-share",
-      Contact: "sensitive",
-      "Projects > Alpha Service": "normal",
     });
   });
 });
