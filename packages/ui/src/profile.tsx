@@ -67,6 +67,7 @@ import {
 } from "./profile-outcome.js";
 import { PlainProfileDetails, type ProfileDetailsProps } from "./profile-plain-details.js";
 import {
+  factOriginLabel,
   humanizeProfileCategory,
   humanizeProfileFieldLabel,
   profileIssueCodeLabel,
@@ -301,7 +302,7 @@ function ProfileFact({
           }
         />
         <span className="profile-fact-sources meta-chip">
-          {sourceCountLabel(fact.provenance.length)}
+          {factOriginLabel(fact.id) ?? sourceCountLabel(fact.provenance.length)}
         </span>
         {usage === undefined ? null : (
           <FactUsageSelect

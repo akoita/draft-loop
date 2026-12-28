@@ -10,6 +10,7 @@ import {
   workJournalPanelId,
 } from "@draft-loop/ui/shared-link";
 import type {
+  WorkJournalApproved,
   WorkJournalReviewAction,
   WorkJournalReviewNote,
 } from "@draft-loop/ui/work-journal-model";
@@ -30,6 +31,8 @@ export interface WorkJournalSectionProps {
   readonly bases: readonly ApiSchemas["KnowledgeBase"][] | undefined;
   /** Opens Home, where Settings hold Agents; the link is absent without it. */
   readonly openSettings?: (() => void) | undefined;
+  /** Tells the page that an approval changed the profile. */
+  readonly onChanged?: (() => void) | undefined;
 }
 
 /** What to tell the candidate when a work journal call is refused. */
@@ -39,11 +42,17 @@ export function workJournalProblem(error: unknown): string {
     : describeError(error);
 }
 
-export function WorkJournalSection({ client, bases, openSettings }: WorkJournalSectionProps) {
+export function WorkJournalSection({
+  client,
+  bases,
+  openSettings,
+  onChanged,
+}: WorkJournalSectionProps) {
   const workspaceId = useRecordId();
   const [intake, setIntake] = useState<boolean | undefined>(undefined);
   const [notes, setNotes] = useState<readonly WorkJournalReviewNote[] | undefined>(undefined);
   const [problem, setProblem] = useState<string | undefined>(undefined);
+  const [approved, setApproved] = useState<WorkJournalApproved | undefined>(undefined);
   const [agentNames, setAgentNames] = useState<ReadonlyMap<string, string> | undefined>(undefined);
 
   const reload = useCallback(async () => {
@@ -98,6 +107,7 @@ export function WorkJournalSection({ client, bases, openSettings }: WorkJournalS
       notes={notes}
       problem={problem}
       agentNames={agentNames}
+      approved={approved}
       knowledgeBases={(bases ?? []).map((base) => ({ id: base.id, name: base.displayName }))}
       onOpenSettings={
         openSettings === undefined
@@ -109,13 +119,19 @@ export function WorkJournalSection({ client, bases, openSettings }: WorkJournalS
       }
       onReview={async (noteId, action: WorkJournalReviewAction) => {
         try {
-          await client.call(
+          const reviewed = await client.call(
             "POST /v1/workspaces/{workspaceId}/work-journal/notes/{noteId}/review",
             {
               path: { workspaceId, noteId },
               body: action as ApiSchemas["WorkJournalReviewInput"],
             },
           );
+          setApproved(
+            action.action === "approve"
+              ? { title: reviewed.content.title, profile: reviewed.profile }
+              : undefined,
+          );
+          if (reviewed.profile?.status === "added") onChanged?.();
           await reload();
           return undefined;
         } catch (error) {

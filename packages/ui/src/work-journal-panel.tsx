@@ -5,12 +5,14 @@ import { ProjectCardFacts } from "./project-card-facts.js";
 import { workJournalPanelId } from "./shared-link.js";
 import {
   type WorkJournalAgentNames,
+  type WorkJournalApproved,
   type WorkJournalEditDraft,
   type WorkJournalReviewAction,
   type WorkJournalReviewItem,
   type WorkJournalReviewNote,
   type WorkJournalRole,
   type WorkJournalTier,
+  workJournalApprovedText,
   workJournalEditDraft,
   workJournalEditedContent,
   workJournalOutcome,
@@ -47,6 +49,8 @@ export interface WorkJournalPanelProps {
     noteId: string,
     action: WorkJournalReviewAction,
   ) => Promise<string | undefined>;
+  /** The note approved last on this page, and what it changed in the career profile. */
+  readonly approved?: WorkJournalApproved | undefined;
   /** Opens Agents in Settings, where the switch is (#2625); no link without it. */
   readonly onOpenSettings?: (() => void) | undefined;
   /** Agent token names by id, so a note says which agent filed it; ids show without it. */
@@ -59,6 +63,7 @@ export function WorkJournalPanel({
   problem,
   knowledgeBases,
   onReview,
+  approved,
   onOpenSettings,
   agentNames,
 }: WorkJournalPanelProps) {
@@ -88,6 +93,9 @@ export function WorkJournalPanel({
           {problem}
         </p>
       )}
+      <div aria-live="polite">
+        {approved === undefined ? null : <ApprovedNote approved={approved} />}
+      </div>
       {items === undefined ? (
         problem === undefined ? (
           <p role="status">{t`Reading the work journal…`}</p>
@@ -109,6 +117,34 @@ export function WorkJournalPanel({
         </ul>
       )}
     </section>
+  );
+}
+
+/** What an approval did, with the figures it left alone because the profile says another one. */
+function ApprovedNote({ approved }: { readonly approved: WorkJournalApproved }) {
+  const { title, profile } = approved;
+  const disagreements = profile?.disagreements ?? [];
+  return (
+    <div className="work-journal-approved">
+      <p>
+        <strong>{t`Approved: ${title}`}</strong> {workJournalApprovedText(profile)}
+      </p>
+      {disagreements.length === 0 ? null : (
+        <>
+          <strong>{t`Different from your profile. Nothing was changed.`}</strong>
+          <ul>
+            {disagreements.map(({ found, profile: held }) => (
+              <li key={found}>
+                {t`The note says: ${found}`}
+                <br />
+                {t`Your profile says: ${held}`}
+              </li>
+            ))}
+          </ul>
+          <p className="muted">{t`If the note is right, correct the fact in your career profile.`}</p>
+        </>
+      )}
+    </div>
   );
 }
 

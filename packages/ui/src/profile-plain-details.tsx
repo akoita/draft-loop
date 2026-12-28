@@ -23,6 +23,7 @@ import {
 } from "./profile-fact-usage.js";
 import { ProfilePointList } from "./profile-points.js";
 import {
+  factOriginLabel,
   humanizeProfileFieldLabel,
   omittedCategory,
   profileCategoryHeading,
@@ -116,15 +117,17 @@ function PlainFact({
   // "Statement" names every free sentence, so it says nothing beside one.
   const shownLabel = fact.field.toLowerCase() === "statement" ? null : label;
   const sources = fact.provenance.length;
+  const origin = factOriginLabel(fact.id);
   return (
     <li className="fact-row">
       <div className="fact-row-text">
         <p className="fact-row-value" id={`${id}-text`}>
           {value}
         </p>
-        {shownLabel === null && sources < 2 && level === "cv" ? null : (
+        {shownLabel === null && origin === undefined && sources < 2 && level === "cv" ? null : (
           <p className="fact-row-meta">
             {shownLabel === null ? null : <span>{shownLabel}</span>}
+            {origin === undefined ? null : <span>{origin}</span>}
             {sources < 2 ? null : <span>{sourceCountLabel(sources)}</span>}
             {level === "cv" ? null : (
               <span className={`fact-row-usage fact-row-usage-${level}`}>

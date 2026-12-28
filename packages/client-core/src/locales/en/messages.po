@@ -261,6 +261,11 @@ msgstr "{0, plural, one {# downloaded} other {# downloaded}}"
 msgid "{0, plural, one {# draft being written} other {# drafts being written}}"
 msgstr "{0, plural, one {# draft being written} other {# drafts being written}}"
 
+#. placeholder {0}: profile.added ?? 0
+#: packages/ui/src/work-journal-model.ts
+msgid "{0, plural, one {# fact was added to your career profile.} other {# facts were added to your career profile.}}"
+msgstr "{0, plural, one {# fact was added to your career profile.} other {# facts were added to your career profile.}}"
+
 #. placeholder {0}: content.links.length
 #: packages/ui/src/work-journal-panel.tsx
 msgid "{0, plural, one {# link} other {# links}}"
@@ -2269,6 +2274,10 @@ msgstr "Approved past the final CV checks with a recorded reason · ready to exp
 msgid "approved, not downloaded"
 msgstr "approved, not downloaded"
 
+#: packages/ui/src/work-journal-panel.tsx
+msgid "Approved: {title}"
+msgstr "Approved: {title}"
+
 #. placeholder {0}: compactReadinessBlockers( readiness.blockers, relevanceScope(state.coverage), ).join("; ")
 #: packages/ui/src/review-footer.tsx
 msgid "Approving checks your edits again · before them: {0}{noRevision}"
@@ -3864,6 +3873,7 @@ msgid "Different {noun}: {0} vs {1}"
 msgstr "Different {noun}: {0} vs {1}"
 
 #: apps/web/src/repository-facts.tsx
+#: packages/ui/src/work-journal-panel.tsx
 msgid "Different from your profile. Nothing was changed."
 msgstr "Different from your profile. Nothing was changed."
 
@@ -4943,6 +4953,10 @@ msgstr "Free"
 msgid "from {0}"
 msgstr "from {0}"
 
+#: packages/ui/src/profile-presentation.ts
+msgid "From a note you approved"
+msgstr "From a note you approved"
+
 #: apps/web/src/evidence-panels.tsx
 msgid "From career interview"
 msgstr "From career interview"
@@ -4991,6 +5005,10 @@ msgstr "From your career profile, closest to this line"
 #: packages/ui/src/review-accomplishments.tsx
 msgid "From your career profile, closest to what the draft leaves out"
 msgstr "From your career profile, closest to what the draft leaves out"
+
+#: packages/ui/src/profile-presentation.ts
+msgid "From your code repository"
+msgstr "From your code repository"
 
 #: apps/web/src/landing.tsx
 msgid "From your document"
@@ -5493,6 +5511,10 @@ msgstr "If one is true, add a document that shows it in Career evidence, then wr
 msgid "If the email was sent to another address, sign in with that account and your link is tried again."
 msgstr "If the email was sent to another address, sign in with that account and your link is tried again."
 
+#: packages/ui/src/work-journal-panel.tsx
+msgid "If the note is right, correct the fact in your career profile."
+msgstr "If the note is right, correct the fact in your career profile."
+
 #: apps/web/src/interview-guide-model.ts
 msgid "If you read one thing"
 msgstr "If you read one thing"
@@ -5684,6 +5706,10 @@ msgstr "Issues by severity and status"
 msgid "Issues checked"
 msgstr "Issues checked"
 
+#: packages/ui/src/work-journal-model.ts
+msgid "It added nothing to your career profile."
+msgstr "It added nothing to your career profile."
+
 #: apps/web/src/repository-facts.tsx
 msgid "It checks them for new work once a day and reads what is new at most once a week."
 msgstr "It checks them for new work once a day and reads what is new at most once a week."
@@ -5699,6 +5725,14 @@ msgstr "It is empty."
 #: packages/ui/src/finding-decision-state.tsx
 msgid "It is fixed if you request a revision. It does not block approval."
 msgstr "It is fixed if you request a revision. It does not block approval."
+
+#: packages/ui/src/work-journal-model.ts
+msgid "It is kept as evidence, but its sensitivity keeps it out of your career profile."
+msgstr "It is kept as evidence, but its sensitivity keeps it out of your career profile."
+
+#: packages/ui/src/work-journal-model.ts
+msgid "It is now part of your career evidence."
+msgstr "It is now part of your career evidence."
 
 #: packages/ui/src/cover-letter-check-panel.tsx
 msgid "It joins facts from different roles."
@@ -5745,6 +5779,10 @@ msgstr "Its {held} applications move to No folder."
 #: packages/client-core/src/home-folder-model.ts
 msgid "Its 1 application moves to No folder."
 msgstr "Its 1 application moves to No folder."
+
+#: packages/ui/src/work-journal-model.ts
+msgid "Its facts join your career profile when you build it."
+msgstr "Its facts join your career profile when you build it."
 
 #: packages/ui/src/review-work-tabs.tsx
 msgid "Job"
@@ -12134,6 +12172,10 @@ msgstr "the next revision fixes it; warnings never block approval"
 msgid "The note already waiting stays for review."
 msgstr "The note already waiting stays for review."
 
+#: packages/ui/src/work-journal-panel.tsx
+msgid "The note says: {found}"
+msgstr "The note says: {found}"
+
 #: packages/ui/src/work-journal-intake.tsx
 msgid "The notes already waiting stay for review."
 msgstr "The notes already waiting stay for review."
@@ -14726,6 +14768,10 @@ msgstr "Your profile gives another year, so nothing was changed: {0}"
 #: apps/web/src/certifications-model.ts
 msgid "Your profile no longer names it. Import the file again to add it."
 msgstr "Your profile no longer names it. Import the file again to add it."
+
+#: packages/ui/src/work-journal-panel.tsx
+msgid "Your profile says: {held}"
+msgstr "Your profile says: {held}"
 
 #: apps/web/src/repository-facts.tsx
 msgid "Your profile says: {profile}"

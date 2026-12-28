@@ -1,4 +1,4 @@
-import { t } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
 
 import type { ProjectCardView } from "./project-card-facts.js";
 /**
@@ -237,4 +237,36 @@ const refusals = (): Readonly<Record<string, string>> => ({
 /** What to tell the candidate when the API refuses a review, from its content-free code. */
 export function workJournalRefusal(code: string, message: string): string {
   return refusals()[code] ?? message;
+}
+
+/** A note the person approved, and what the server says it changed in the career profile. */
+export interface WorkJournalApproved {
+  readonly title: string;
+  readonly profile?:
+    | {
+        readonly status: "added" | "nothing-new" | "no-profile" | "withheld";
+        readonly added?: number | undefined;
+        readonly disagreements?:
+          | readonly { readonly found: string; readonly profile: string }[]
+          | undefined;
+      }
+    | undefined;
+}
+
+export function workJournalApprovedText(profile: WorkJournalApproved["profile"]): string {
+  switch (profile?.status) {
+    case "added":
+      return plural(profile.added ?? 0, {
+        one: "# fact was added to your career profile.",
+        other: "# facts were added to your career profile.",
+      });
+    case "nothing-new":
+      return t`It added nothing to your career profile.`;
+    case "no-profile":
+      return t`Its facts join your career profile when you build it.`;
+    case "withheld":
+      return t`It is kept as evidence, but its sensitivity keeps it out of your career profile.`;
+    case undefined:
+      return t`It is now part of your career evidence.`;
+  }
 }

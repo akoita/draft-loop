@@ -326,7 +326,12 @@ export function EvidenceSections({
         liveVoice={liveVoice === true}
       />
       {workJournal === true ? (
-        <WorkJournalSection client={client} bases={bases} openSettings={openSettings} />
+        <WorkJournalSection
+          client={client}
+          bases={bases}
+          openSettings={openSettings}
+          onChanged={onChanged}
+        />
       ) : null}
     </>
   );

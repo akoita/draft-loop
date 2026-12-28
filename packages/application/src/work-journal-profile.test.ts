@@ -103,7 +103,9 @@ describe("the facts of an approved note", () => {
         held("technology", "Uses SQLite, TypeScript"),
       ],
     });
-    expect(plan.disagreements).toBe(1);
+    expect(plan.disagreements).toEqual([
+      { found: content.metrics[0]?.description, profile: "Sync errors fell to 5% of sessions" },
+    ]);
     expect(fields(plan)).toEqual([contribution]);
   });
 
@@ -153,7 +155,7 @@ describe("adding an approved note to the profile", () => {
     await expect(add("root", { note, tier: "normal", source })).resolves.toEqual({
       status: "added",
       added: 5,
-      disagreements: 0,
+      disagreements: [],
     });
     expect(profile.save).toHaveBeenCalledWith(
       expect.objectContaining({ expectedVersion: 3, reviewed: true, statements: [source] }),
@@ -222,7 +224,7 @@ describe("adding an approved note to the profile", () => {
     const full = harness(plan.facts.map(({ field, value }) => held(field, value, plan.subjectId)));
     expect(await full.add("root", { note, tier: "normal", source })).toEqual({
       status: "nothing-new",
-      disagreements: 0,
+      disagreements: [],
     });
   });
 });

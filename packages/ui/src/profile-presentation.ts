@@ -1,3 +1,4 @@
+import { factOrigin } from "@draft-loop/domain/fact-origin";
 import { t } from "@lingui/core/macro";
 /** Pure display helpers that turn canonical profile keys into readable review text. */
 import { countedNouns } from "./counted-nouns.js";
@@ -81,6 +82,18 @@ export function profileIssueCodeLabel(code: string): string {
 
 export function sourceCountLabel(count: number): string {
   return countedNouns.source(count);
+}
+
+/** What added a fact by itself, in words; undefined for a fact from documents or the person. */
+export function factOriginLabel(factId: string): string | undefined {
+  switch (factOrigin(factId)) {
+    case "repository":
+      return t`From your code repository`;
+    case "note":
+      return t`From a note you approved`;
+    case undefined:
+      return undefined;
+  }
 }
 
 /** Shorten a value for inline display, appending an ellipsis when it is cut. */

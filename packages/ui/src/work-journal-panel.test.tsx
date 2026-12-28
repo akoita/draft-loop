@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import {
+  type WorkJournalApproved,
   type WorkJournalReviewNote,
   workJournalEditDraft,
   workJournalEditedContent,
@@ -43,6 +44,35 @@ const props: WorkJournalPanelProps = {
   knowledgeBases: [{ id: "kb-1", name: "Career evidence" }],
   onReview: async () => undefined,
 };
+
+describe("the note approved last", () => {
+  const shown = (profile: WorkJournalApproved["profile"]) =>
+    renderToStaticMarkup(
+      <WorkJournalPanel {...props} approved={{ title: "Fernhill sync", profile }} />,
+    );
+
+  it("says what it added, and shows a differing figure beside the profile's", () => {
+    const html = shown({
+      status: "added",
+      added: 2,
+      disagreements: [{ found: "Errors fell to 1%", profile: "Errors fell to 5%" }],
+    });
+    expect(html).toContain("Approved: Fernhill sync");
+    expect(html).toContain("2 facts were added to your career profile.");
+    expect(html).toContain("The note says: Errors fell to 1%");
+    expect(html).toContain("Your profile says: Errors fell to 5%");
+    expect(shown({ status: "added", added: 1 })).not.toContain("Different from your profile");
+  });
+
+  it.each([
+    [{ status: "nothing-new" }, "It added nothing"],
+    [{ status: "no-profile" }, "when you build it"],
+    [{ status: "withheld" }, "its sensitivity keeps it out"],
+    [undefined, "now part of your career evidence"],
+  ] as const)("explains %o", (profile, text) => {
+    expect(shown(profile)).toContain(text);
+  });
+});
 
 describe("work journal view model", () => {
   it("lists pending notes newest first with their pending duplicates", () => {

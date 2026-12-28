@@ -2,6 +2,7 @@ import type {
   CanonicalCandidateProfileFact,
   CanonicalCandidateProfileFactProvenanceReference,
 } from "@draft-loop/domain";
+import { factIdFrom } from "@draft-loop/domain/fact-origin";
 import { factUsageKey } from "@draft-loop/domain/fact-usage";
 import {
   GithubReadError,
@@ -426,7 +427,7 @@ function profileFact(
     quote: passage,
   } as unknown as CanonicalCandidateProfileFactProvenanceReference;
   return {
-    id: `fact-repository-${key.slice(-16)}`,
+    id: factIdFrom("repository", key.slice(-16)),
     category: "project",
     subjectId,
     field,
