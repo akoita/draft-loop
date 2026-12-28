@@ -79,7 +79,6 @@ function CertificationFields({
           id={`${id}-url`}
           type="url"
           autoComplete="off"
-          placeholder="https://"
           pattern="https://.*"
           title={t`An address that starts with https://`}
           maxLength={500}
