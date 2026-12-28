@@ -4,8 +4,9 @@ status: partial
 
 # Certifications from your files
 
-Redakloop reads a digital badge or a LinkedIn certifications list and adds each
-certification to the career profile, with its dates and source. This page is for
+Redakloop reads digital badges, certificates in PDF or a LinkedIn certifications
+list, one by one or a whole folder, and adds each certification to the career
+profile with its dates and source. This page is for
 an operator switching the feature on and for a developer changing it.
 
 **Status.** Importing, taking out and the expiry mark work on the Career
@@ -17,7 +18,13 @@ ones with their dates. The feature is off unless the API sets
 
 ```mermaid
 flowchart TD
-  file["Badge file or<br/>LinkedIn list"] --> read["Read by code"]
+  folder["Folder or files"] --> file["Badge file or<br/>LinkedIn list"]
+  folder --> pdf["Certificate in PDF<br/>or picture"]
+  folder -->|slides, notes| out["Counted and left out"]
+  pdf --> check["The person checks<br/>the details"]
+  hand["Typed by hand"] --> known
+  check --> known
+  file --> read["Read by code"]
   read -->|cannot be read| why["Says why"]
   read --> known{"Named in<br/>the profile?"}
   known -->|no| fact["New fact with<br/>issuer and dates"]
@@ -66,6 +73,24 @@ A PDF names nothing, so code only guesses its name, issuer, dates and link. The
 - **An unclear date is left out:** `04/05/2025`, or two dates without an expiry.
 - **The source says** that the candidate entered or checked these entries.
 
+### A whole folder
+
+The screen reads up to 300 files of a chosen folder and its subfolders, one
+after the other. Badges and LinkedIn lists are imported at once. Certificates in
+PDF and pictures go to one list, where the person corrects them and adds the
+ticked ones together.
+
+- **Missing details come from the path.** With one folder for each issuer,
+  `Example Campus/Knots/certificate-1784763543.pdf` gives "Knots" from "Example
+  Campus". Paths are read in the browser and never sent.
+- **Ids and the person's name are dropped** from a file's name. A name shared by
+  files of several folders counts as the person's.
+- **Copies share one line,** the most complete one.
+- **Some start unticked:** a picture, an unreadable PDF, a likely copy, and a
+  name the list already holds.
+- **Other files are counted,** not reported one by one. A file the browser cannot
+  open, such as one kept only in the cloud, is named.
+
 ### How certifications enter the profile
 
 - **A new one** becomes one fact, such as "Data Engineer, Example Cloud (issued
@@ -112,7 +137,7 @@ to judge. Code compares every draft and revision with the expired ones:
 ## How to test it
 
 ```sh
-pnpm vitest run packages/ingestion/src/certification-file.test.ts packages/ingestion/src/certificate-pdf.test.ts packages/application/src/career-certifications.test.ts packages/application/src/expired-certifications.test.ts apps/api/src/career-certification-routes.test.ts apps/web/src/certifications.test.tsx
+pnpm vitest run packages/ingestion/src/certification-file.test.ts packages/ingestion/src/certificate-pdf.test.ts packages/application/src/career-certifications.test.ts packages/application/src/expired-certifications.test.ts apps/api/src/career-certification-routes.test.ts apps/web/src/certifications.test.tsx apps/web/src/certification-review.test.tsx
 ```
 
 The tests use fictional certifications, call no model and reach no network.
@@ -123,7 +148,7 @@ The API routes are at `/v1/workspaces/{id}/career-certifications`.
 
 | Kind | Surface | What it does |
 | ---- | ------- | ------------ |
-| Web | Career evidence, "Certifications" | Takes one or more files, says what each import did, and lists the certifications with a switch to take each one out |
+| Web | Career evidence, "Certifications" | Takes files, a folder or one typed by hand with its link, says what was added, and lists the certifications with a switch to take each one out |
 | API | `GET` | Lists the imported certifications and whether each has expired |
 | API | `POST` | Imports one file, sent as the request body |
 | API | `POST …/pdf` | Says what a certificate in PDF seems to state; saves nothing |

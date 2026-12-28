@@ -1,6 +1,18 @@
 import type { ApiClient } from "@draft-loop/client-core/api-client";
 import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { CertificationForm, CertificationReview } from "./certification-review.js";
+import {
+  type CertificationDraft,
+  draftFrom,
+  entryOf,
+  fileRole,
+  maximumFileBytes,
+  maximumFolderFiles,
+  pathOf,
+  reviewOf,
+  sharedWords,
+} from "./certification-review-model.js";
 import {
   addCounts,
   type CareerCertification,
@@ -12,7 +24,10 @@ import {
   certificationsOff,
   certificationsProblem,
   importText,
+  isRefusedFile,
+  leftOutText,
   noCounts,
+  unopenedText,
 } from "./certifications-model.js";
 import { useRecordId } from "./record-context.js";
 import { SettingSwitch } from "./setting-switch.js";
@@ -25,7 +40,14 @@ export interface CertificationsPanelProps {
   /** What the last import did. */
   readonly result?: string | undefined;
   readonly problems: readonly string[];
-  readonly onImport: (files: readonly File[]) => void;
+  /** How far a reading is, while it runs. */
+  readonly progress?: { readonly done: number; readonly of: number } | undefined;
+  /** What the last files seem to be, until the person adds them or cancels. */
+  readonly drafts?: readonly CertificationDraft[];
+  readonly onImport: (files: readonly File[], folder: boolean) => void;
+  readonly onDrafts?: (drafts: readonly CertificationDraft[]) => void;
+  readonly onAddDrafts?: () => void;
+  readonly onAddOne?: (draft: CertificationDraft) => Promise<boolean>;
   readonly onInclude: (id: string, included: boolean) => void;
 }
 
@@ -83,35 +105,47 @@ export function CertificationsPanel({
   busy,
   result,
   problems,
+  progress,
+  drafts = [],
   onImport,
+  onDrafts = () => undefined,
+  onAddDrafts = () => undefined,
+  onAddOne = async () => false,
   onInclude,
 }: CertificationsPanelProps) {
   const id = useId();
   const { certifications } = view;
+  const chooser = (folder: boolean) => (
+    <input
+      id={`${id}-${folder ? "folder" : "files"}`}
+      type="file"
+      multiple
+      {...(folder ? { webkitdirectory: "" } : { accept: certificationFileTypes })}
+      disabled={busy}
+      aria-describedby={`${id}-help`}
+      onChange={(event) => {
+        const files = [...(event.target.files ?? [])];
+        // Cleared, so choosing the same files again imports them again.
+        event.target.value = "";
+        if (files.length > 0) onImport(files, folder);
+      }}
+    />
+  );
+  const done = progress?.done ?? 0;
+  const total = progress?.of ?? 0;
   return (
     <section className="panel host-panel repository-facts" aria-labelledby={`${id}-heading`}>
       <h2 id={`${id}-heading`}>{t`Certifications`}</h2>
       <p>
-        {t`Add your badge files, or the certifications list from your LinkedIn data. Redakloop adds each certification to your profile with its dates and source.`}
+        {t`Add your certificates and badges, or the certifications list from your LinkedIn data. Redakloop adds each certification to your profile with its dates and source.`}
       </p>
       <div className="certification-import">
-        <label htmlFor={`${id}-files`}>{t`Badge files or LinkedIn list`}</label>
-        <input
-          id={`${id}-files`}
-          type="file"
-          multiple
-          accept={certificationFileTypes}
-          disabled={busy}
-          aria-describedby={`${id}-help`}
-          onChange={(event) => {
-            const files = [...(event.target.files ?? [])];
-            // Cleared, so choosing the same file again imports it again.
-            event.target.value = "";
-            if (files.length > 0) onImport(files);
-          }}
-        />
+        <label htmlFor={`${id}-folder`}>{t`A folder, with its subfolders`}</label>
+        {chooser(true)}
+        <label htmlFor={`${id}-files`}>{t`Or one or more files`}</label>
+        {chooser(false)}
         <p id={`${id}-help`} className="muted">
-          {t`A badge downloaded as JSON or PNG, or Certifications.csv from LinkedIn. The files are read without AI, and the issuer is not asked to confirm them.`}
+          {t`Certificates in PDF, badges in PNG or JSON, or Certifications.csv from LinkedIn. You check what a PDF says before it is added; a badge or a LinkedIn list is added at once. The files are read without AI, and the issuer is not asked to confirm them.`}
         </p>
       </div>
       <details>
@@ -120,8 +154,9 @@ export function CertificationsPanel({
           {t`On LinkedIn, open Settings, then Data privacy, then Get a copy of your data. When your archive is ready, download the ZIP, open it and choose Certifications.csv here.`}
         </p>
       </details>
+      <CertificationForm busy={busy} onAdd={onAddOne} />
       <div aria-live="polite" className="certification-result">
-        {busy ? <p>{t`Working…`}</p> : null}
+        {busy ? <p>{total === 0 ? t`Working…` : t`Reading file ${done} of ${total}…`}</p> : null}
         {result === undefined || busy ? null : <p>{result}</p>}
       </div>
       {problems.length === 0 ? null : (
@@ -130,6 +165,15 @@ export function CertificationsPanel({
             <p key={problem}>{problem}</p>
           ))}
         </div>
+      )}
+      {drafts.length === 0 ? null : (
+        <CertificationReview
+          drafts={drafts}
+          busy={busy}
+          onChange={onDrafts}
+          onAdd={onAddDrafts}
+          onCancel={() => onDrafts([])}
+        />
       )}
       {certifications.length === 0 ? null : (
         <ul className="repository-list">
@@ -157,6 +201,8 @@ export function CertificationsSection({ client, revision, onChanged }: Certifica
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<string | undefined>(undefined);
   const [problems, setProblems] = useState<readonly string[]>([]);
+  const [progress, setProgress] = useState<CertificationsPanelProps["progress"]>(undefined);
+  const [drafts, setDrafts] = useState<readonly CertificationDraft[]>([]);
   const latest = useRef<CareerCertifications | undefined>(undefined);
 
   const take = useCallback((next: CareerCertifications) => {
@@ -196,29 +242,107 @@ export function CertificationsSection({ client, revision, onChanged }: Certifica
     }
   };
 
-  /** One file after the other: each import saves its own profile version. */
-  const importFiles = (files: readonly File[]) =>
+  /**
+   * One file after the other: each import saves its own profile version. In a folder, a file that
+   * is no certificate is counted; chosen by itself, it is answered with a reason.
+   */
+  const importFiles = (files: readonly File[], folder: boolean) =>
     act(async () => {
-      let counts = noCounts;
-      let read = 0;
+      const usable = files.filter((file) => !folder || fileRole(pathOf(file)) !== undefined);
+      const read = usable.slice(0, maximumFolderFiles);
+      const shared = sharedWords(read.map(pathOf));
+      const found: CertificationDraft[] = [];
       const refused: string[] = [];
-      for (const file of files) {
+      const unopened: string[] = [];
+      let counts = noCounts;
+      let imports = 0;
+      let leftOut = files.length - usable.length;
+      setDrafts([]);
+      for (const [index, file] of read.entries()) {
+        setProgress({ done: index + 1, of: read.length });
+        const path = pathOf(file);
+        const role = fileRole(path);
+        const refuse = (reason: string) => refused.push(`${path}: ${reason}`);
+        if (file.size > maximumFileBytes) {
+          if (folder) leftOut += 1;
+          else refuse(t`This file is larger than 5 MB.`);
+          continue;
+        }
+        // Read whole first: a file kept only in the cloud can fail here, and only that file.
+        const content = await file.arrayBuffer().catch(() => undefined);
+        if (content === undefined) {
+          unopened.push(path);
+          continue;
+        }
+        const upload = {
+          path: { workspaceId },
+          body: new Blob([content]),
+          contentType: "application/octet-stream" as const,
+        };
         try {
-          const { imported, certifications } = await client.call(`POST ${route}`, {
-            path: { workspaceId },
-            body: file,
-            contentType: "application/octet-stream",
-          });
-          counts = addCounts(counts, imported);
-          read += 1;
-          take({ certifications });
+          if (role === "picture") {
+            found.push(draftFrom(path, undefined, shared));
+          } else if (role === "pdf") {
+            const answer = await client.call(`POST ${route}/pdf`, upload);
+            if (answer.certificate !== "no" || !folder) found.push(draftFrom(path, answer, shared));
+            else leftOut += 1;
+          } else {
+            const { imported, certifications } = await client.call(`POST ${route}`, upload);
+            counts = addCounts(counts, imported);
+            imports += 1;
+            take({ certifications });
+          }
         } catch (error) {
-          refused.push(`${file.name}: ${certificationsProblem(error)}`);
+          // A picture of a certificate still has a name to start from.
+          if (isRefusedFile(error, "file_image_without_badge")) {
+            found.push(draftFrom(path, undefined, shared));
+          } else if (folder && isRefusedFile(error)) {
+            leftOut += 1;
+          } else {
+            refuse(certificationsProblem(error));
+            // Every other file would meet the same refusal.
+            if (!isRefusedFile(error)) break;
+          }
         }
       }
-      if (read > 0) setResult(importText(counts));
-      setProblems(refused);
+      setProgress(undefined);
+      setDrafts(reviewOf(found, latest.current?.certifications ?? []));
+      const tooMany = usable.length - read.length;
+      setResult(
+        [
+          ...(imports > 0 ? [importText(counts)] : []),
+          ...(folder && found.length === 0 && imports === 0
+            ? [t`No certificate was found in this folder.`]
+            : []),
+          ...(leftOut > 0 ? [leftOutText(leftOut)] : []),
+          ...(tooMany > 0
+            ? [
+                t`Only the first ${maximumFolderFiles} files were read. Choose a smaller folder for the others.`,
+              ]
+            : []),
+        ].join(" ") || undefined,
+      );
+      setProblems(unopened.length > 0 ? [...refused, unopenedText(unopened)] : refused);
     });
+
+  /** Adds what the person typed or checked, and answers whether it worked. */
+  const addDrafts = async (chosen: readonly CertificationDraft[]): Promise<boolean> => {
+    let added = false;
+    await act(async () => {
+      try {
+        const { imported, certifications } = await client.call(`POST ${route}/entries`, {
+          path: { workspaceId },
+          body: { certifications: chosen.map(entryOf) },
+        });
+        take({ certifications });
+        setResult(importText(imported));
+        added = true;
+      } catch (error) {
+        setProblems([certificationsProblem(error)]);
+      }
+    });
+    return added;
+  };
 
   const include = (id: string, included: boolean) =>
     act(async () => {
@@ -243,7 +367,16 @@ export function CertificationsSection({ client, revision, onChanged }: Certifica
       busy={busy}
       result={result}
       problems={problems}
-      onImport={(files) => void importFiles(files)}
+      progress={progress}
+      drafts={drafts}
+      onImport={(files, folder) => void importFiles(files, folder)}
+      onDrafts={setDrafts}
+      onAddDrafts={() =>
+        void addDrafts(drafts.filter(({ chosen }) => chosen)).then((added) => {
+          if (added) setDrafts([]);
+        })
+      }
+      onAddOne={(draft) => addDrafts([draft])}
       onInclude={(id, included) => void include(id, included)}
     />
   );

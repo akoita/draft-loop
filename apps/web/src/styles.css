@@ -3576,3 +3576,61 @@ dialog.review-share .review-share-close {
   margin: var(--space-2) 0;
   overflow-wrap: anywhere;
 }
+
+/* Certificates to check, and one typed by hand (#4359). */
+.certification-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.certification-review .repository-row .muted {
+  overflow-wrap: anywhere;
+}
+
+.certification-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  font-size: var(--text-sm);
+}
+
+.certification-field {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.certification-field input,
+.certification-field select {
+  width: 100%;
+  min-width: 0;
+}
+
+.certification-field input:user-invalid {
+  border-color: var(--red);
+}
+
+.certification-field-wide {
+  grid-column: 1 / -1;
+}
+
+.certification-file-date {
+  justify-self: start;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.certification-edit {
+  margin-left: var(--space-2);
+  color: var(--teal-bright);
+  text-decoration: underline;
+}
+
+.certification-review .repository-list,
+.certification-review .repository-row {
+  grid-template-columns: minmax(0, 1fr);
+}

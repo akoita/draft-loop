@@ -12,7 +12,9 @@ import {
   certificationsOff,
   certificationsProblem,
   importText,
+  leftOutText,
   noCounts,
+  unopenedText,
 } from "./certifications-model.js";
 
 const certification = (extra: Partial<CareerCertification> = {}): CareerCertification => ({
@@ -87,8 +89,9 @@ describe("the certifications part of the Career evidence page", () => {
       "2 certifications added to your profile. 1 already in your profile gained its missing dates. 1 was already known, with nothing to add. 1 line without a name was skipped.",
     );
     expect(importText(noCounts)).toBe("The file lists no certification.");
+    expect(leftOutText(1)).toContain("1 other file does not");
+    expect(unopenedText(["a", "b", "c", "d"])).toContain("4 files could not be opened: a, b, c….");
     const refusal = (code: string, status = 422) => new ApiRequestError(status, code, "English");
-    expect(certificationsProblem(refusal("file_pdf"))).toContain("PNG");
     expect(certificationsProblem(refusal("file_archive"))).toContain("Certifications.csv");
     expect(certificationsProblem(refusal("payload_too_large", 413))).toContain("5 MB");
     expect(certificationsProblem(refusal("storage_consent_required", 409))).toContain("permission");
