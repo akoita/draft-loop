@@ -693,7 +693,8 @@ summary, screening result and the agent that filed it, by its token's name.
 Its links are folded behind a count. Approve is preselected. The candidate can:
 
 - **Approve** it into a knowledge base. It becomes a Markdown source of the
-  `work-journal` evidence kind, so runs can cite it like any other source.
+  `work-journal` evidence kind, so runs can cite it like any other source. Its
+  facts also [join the career profile](#what-an-approved-note-adds-to-the-profile).
 - **Edit** any field first. The edit is checked and screened again.
 - **Merge** it with a likely duplicate shown beside it. Links and technologies
   are combined, the period is widened and one summary is kept.
@@ -713,6 +714,31 @@ two more checks:
   `storage_consent_required`.
 - **Same record.** A note is approved only into a knowledge base the same
   record owns; another base answers `404` `knowledge_base_not_found`.
+
+### What an approved note adds to the profile
+
+On approval, the note's facts enter the newest career profile, with no model
+call. They join the project with the same name or GitHub address, or start one.
+A reviewed profile stays reviewed.
+
+| Work                                                 | What the note adds                             |
+| ---------------------------------------------------- | ---------------------------------------------- |
+| Shipped, in a [repository that is read][repo-facts]  | The person's part with the summary, and results |
+| Anything else                                        | The same, and the technologies                 |
+
+- **Work that did not ship** keeps its limit in the fact, such as
+  "diagnosed, not shipped".
+- **A result with another figure** than the profile's is left out. The approved
+  note still holds it.
+- **Sensitivity.** A `never-share` note adds nothing, nor does a `sensitive` one
+  unless the workspace allows sensitive material. A private or unknown project's
+  name is never added.
+- **When nothing is added**, because there is no profile yet or it could not be
+  saved, the note is still approved evidence. The next reading of the documents
+  takes it in.
+- **Project cards** add no facts; they stay sources.
+
+[repo-facts]: ../features/repository-facts.md
 
 ## Work from Workprint
 

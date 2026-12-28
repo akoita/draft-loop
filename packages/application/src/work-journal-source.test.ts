@@ -111,6 +111,8 @@ describe("work journal source", () => {
     const rules: { id: string }[] = [];
     const kinds: string[] = [];
     const screened: string[] = [];
+    const profiled: string[] = [];
+    let clear = true;
     const sources = new Map<string, AddedHostedKnowledgeSource>();
     const publish = createWorkJournalPublisher({
       rules: {
@@ -146,6 +148,10 @@ describe("work journal source", () => {
       },
       screen: async (added) => {
         screened.push(added.source.id);
+        return clear;
+      },
+      addToProfile: async (_input, added) => {
+        profiled.push(added.source.id);
       },
     });
     const input = {
@@ -164,6 +170,11 @@ describe("work journal source", () => {
       "wj-wjn_fixture_0001-links",
     ]);
     expect(kinds).toEqual(["source-1:work-journal"]);
-    expect(screened).toEqual(["source-1"]);
+    expect(screened).toEqual(["source-1", "source-1"]);
+    expect(profiled).toEqual(["source-1", "source-1"]);
+
+    clear = false;
+    await publish(input);
+    expect(profiled).toHaveLength(2);
   });
 });

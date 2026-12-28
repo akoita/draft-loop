@@ -70,7 +70,7 @@ export interface RepositoryFactPlan {
   readonly disagreements: readonly RepositoryFactDisagreement[];
 }
 
-type ProfileFact = Pick<
+export type ProfileFactText = Pick<
   CanonicalCandidateProfileFact,
   "category" | "subjectId" | "field" | "value"
 > & { readonly provenance: readonly { readonly quote?: string }[] };
@@ -78,20 +78,25 @@ type ProfileFact = Pick<
 const namingField = /\b(?:name|title)\b/iu;
 const bare = (text: string) => normalizedFactText(text).replace(/[^\p{L}\p{N}]/gu, "");
 
-/** The profile's project this repository is, by its name or its address; undefined when none is. */
-function projectSubject(
-  profile: readonly ProfileFact[],
-  repository: string,
+/** The subject a repository's facts are filed under when the profile has no project for it yet. */
+export const repositorySubjectId = (repository: string) =>
+  `project-repository-${fnv1a64(repository.toLowerCase())}`;
+
+/** The profile's project, by its name or its repository's address; undefined when none is. */
+export function projectSubject(
+  profile: readonly ProfileFactText[],
+  repository: string | undefined,
   projectName: string,
 ): string | undefined {
   const projects = profile.filter(
     (fact) => fact.category === "project" && fact.subjectId !== undefined,
   );
-  const wanted = new Set([bare(projectName), bare(repository.split("/")[1] ?? repository)]);
+  const wanted = new Set([bare(projectName), bare(repository?.split("/")[1] ?? projectName)]);
   const named = projects.find(
     (fact) => namingField.test(fact.field) && wanted.has(bare(fact.value)),
   );
   if (named !== undefined) return named.subjectId;
+  if (repository === undefined) return undefined;
   const address = `github.com/${repository.toLowerCase()}`;
   const linked = projects.find((fact) =>
     [fact.value, ...fact.provenance.map(({ quote }) => quote ?? "")].some((text) => {
@@ -107,13 +112,13 @@ export function planRepositoryFacts(input: {
   readonly repository: string;
   readonly projectName: string;
   readonly facts: readonly RepositoryFact[];
-  readonly profile: readonly ProfileFact[];
+  readonly profile: readonly ProfileFactText[];
   readonly removed: ReadonlySet<string>;
   readonly checkedOn: string;
 }): RepositoryFactPlan {
   const { repository, projectName, profile, removed, checkedOn } = input;
   const existing = projectSubject(profile, repository, projectName);
-  const subjectId = existing ?? `project-repository-${fnv1a64(repository.toLowerCase())}`;
+  const subjectId = existing ?? repositorySubjectId(repository);
   const beside = profile.filter((fact) => fact.subjectId === subjectId).map(({ value }) => value);
   const everywhere = new Set(profile.map(({ value }) => normalizedFactText(value)));
   const planned: PlannedRepositoryFact[] = [];

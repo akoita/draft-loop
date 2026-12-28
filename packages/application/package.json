@@ -91,6 +91,10 @@
       "types": "./src/agent-profile-suggestions.ts",
       "import": "./src/agent-profile-suggestions.ts"
     },
+    "./work-journal-profile": {
+      "types": "./src/work-journal-profile.ts",
+      "import": "./src/work-journal-profile.ts"
+    },
     "./work-journal-source": {
       "types": "./src/work-journal-source.ts",
       "import": "./src/work-journal-source.ts"

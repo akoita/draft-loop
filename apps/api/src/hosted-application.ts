@@ -21,6 +21,7 @@ import {
 } from "@draft-loop/application/repository-fact-ports";
 import { removeRepositoryFacts } from "@draft-loop/application/repository-fact-reading";
 import { createWorkJournalService } from "@draft-loop/application/work-journal";
+import { createWorkJournalProfile } from "@draft-loop/application/work-journal-profile";
 import { createWritingSamplesService } from "@draft-loop/application/writing-samples";
 import { createRuleContentScreener } from "@draft-loop/ingestion/content-screening-rules";
 import type { GithubReader } from "@draft-loop/ingestion/github-repository";
@@ -147,6 +148,11 @@ export function composeHostedApplication(
     recordArchives: openPostgresRecordArchives({ storage, tenantId, blobs }),
     readableExports: openPostgresReadableExports({ storage, tenantId, blobs }),
     workJournal: createWorkJournalService({ store: storage.workJournalNotes, tenantId }),
+    workJournalProfile: createWorkJournalProfile({
+      settings,
+      profile: (root) =>
+        repositoryProfilePorts({ service, root, ledgers: storage.accomplishmentLedgers }),
+    }),
     preferenceSuggestions: createPreferenceSuggestions({
       storage: ports.storage,
       settings,

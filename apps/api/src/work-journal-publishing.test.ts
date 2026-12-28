@@ -66,6 +66,7 @@ function build(options: { readonly knowledge?: boolean; readonly screening?: boo
   const idempotency: IdempotencyStore = { once: vi.fn(async (_s, _k, _r, produce) => produce()) };
   const evidenceKinds = { appendCandidateKnowledgeSourceEvidenceKindOverride: vi.fn() };
   const screenUpload = vi.fn(async () => undefined);
+  const profile = { add: vi.fn(async () => ({ status: "no-profile" as const })) };
   const server = Fastify();
   server.setValidatorCompiler(validatorCompiler);
   server.setSerializerCompiler(() => (data) => JSON.stringify(data));
@@ -74,10 +75,13 @@ function build(options: { readonly knowledge?: boolean; readonly screening?: boo
     workspaceRoot: (workspaceId) => `root/${workspaceId}`,
     journal,
     idempotency,
+    profile,
     ...(options.knowledge === true
       ? {
           knowledge: {
-            intake: {} as HostedKnowledgeIntake,
+            intake: {
+              ensureStore: async () => ({ id: "store-1" }),
+            } as unknown as HostedKnowledgeIntake,
             rules: {} as HostedSensitivityRules,
             evidenceKinds: evidenceKinds as never,
           },
@@ -86,7 +90,7 @@ function build(options: { readonly knowledge?: boolean; readonly screening?: boo
     ...(options.screening === true ? { screening: { screenUpload } } : {}),
   });
   app = server;
-  return { server, journal, idempotency, evidenceKinds, screenUpload };
+  return { server, journal, idempotency, evidenceKinds, screenUpload, profile };
 }
 
 const approve = (server: FastifyInstance) =>
@@ -156,6 +160,33 @@ describe("work journal publishing", () => {
       mediaType: "text/markdown",
       bytes,
     });
+  });
+
+  it("adds an approved note to the career profile, and never fails when it cannot", async () => {
+    const { server, profile } = build({ knowledge: true });
+
+    await approve(server);
+    const [options] = publisher.options as WorkJournalPublisherOptions[];
+    const input = { workspaceId: "workspace-1", note: storedNote, tier: "normal" } as never;
+    const added = {
+      source: { id: "source-1", knowledgeBaseId: "base-1" },
+      latestVersion: { id: "version-1" },
+    } as never;
+    await options?.addToProfile?.(input, added);
+
+    expect(profile.add).toHaveBeenCalledWith("root/workspace-1", {
+      note: storedNote,
+      tier: "normal",
+      source: {
+        storeId: "store-1",
+        knowledgeBaseId: "base-1",
+        sourceId: "source-1",
+        versionId: "version-1",
+      },
+    });
+
+    profile.add.mockRejectedValueOnce(new Error("Placeholder failure."));
+    await expect(options?.addToProfile?.(input, added)).resolves.toBeUndefined();
   });
 
   it("records a note without an idempotency key straight through the journal", async () => {
