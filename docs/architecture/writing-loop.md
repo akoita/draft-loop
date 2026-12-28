@@ -131,7 +131,8 @@ have shown. It then gives at most eight points, the most decisive first:
 - **Small things a reader checks** are asked of both models: a contact line that
   fits where the job is done, every certification and badge of the evidence, and
   plain words in place of a literal translation. A technology shown only in a small
-  piece of work is named at its real size.
+  piece of work is named at its real size. A job done from an office where the
+  candidate already lives gets no offer of remote work.
 - **Coverage verdicts** come in the same answer, in the usual format.
 
 The review is the only critic call that weighs the whole career against the job, so

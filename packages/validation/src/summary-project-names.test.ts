@@ -134,4 +134,11 @@ describe("internal project names in the summary (#3160)", () => {
     findSummaryProjectNames(heavy);
     expect(performance.now() - started).toBeLessThan(1_000);
   });
+
+  it("accepts a figure the evidence sets in bold", () => {
+    const draft = artifact("Ran a nightly batch of about 40,000 parcels.", "Parcel logistics");
+    const claim = { ...claims[0], evidence: [{ excerpt: "Every evening, **40,000 parcels**." }] };
+    const withFigure = { ...draft, claims: [claim] } as unknown as Artifact;
+    expect(findSummaryProjectNames(withFigure)).toEqual([]);
+  });
 });

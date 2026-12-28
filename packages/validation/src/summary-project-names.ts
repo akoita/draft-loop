@@ -55,9 +55,13 @@ function headingTexts(excerpt: string): string[] {
 const datePattern =
   /\b(?:\d{4}|present|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/iu;
 
+/** A figure and what it counts, such as `500,000 deals`: a fact in bold, not a name. */
+const quantityPattern = /^[\d.,]+[%+]?(?:\s+[\p{Ll}\d.,-]+)*$/u;
+
 /** A title worth matching: one to five words, starting with a capital letter or digit. */
 function asTitle(value: string): string | undefined {
   const title = value.replace(/[`_]/gu, "").trim();
+  if (quantityPattern.test(title)) return undefined;
   const words = title.split(/\s+/u);
   if (title.length < 3 || words.length > 5 || !/^[\p{Lu}\p{N}]/u.test(title)) return undefined;
   return title;
