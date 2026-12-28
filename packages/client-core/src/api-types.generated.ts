@@ -712,7 +712,7 @@ export interface ApiSchemas {
       readonly expiresOn?: string;
       readonly url?: string;
       readonly credentialId?: string;
-      readonly origin: "badge" | "linkedin";
+      readonly origin: "badge" | "linkedin" | "person";
       readonly importedAt: string;
       readonly held: "added" | "completed" | "listed";
       readonly profileText?: string;
@@ -731,7 +731,7 @@ export interface ApiSchemas {
       readonly expiresOn?: string;
       readonly url?: string;
       readonly credentialId?: string;
-      readonly origin: "badge" | "linkedin";
+      readonly origin: "badge" | "linkedin" | "person";
       readonly importedAt: string;
       readonly held: "added" | "completed" | "listed";
       readonly profileText?: string;
@@ -1033,6 +1033,19 @@ export interface ApiSchemas {
       readonly id: string;
       readonly version: number;
     };
+  };
+  "CertificatePdf": {
+    readonly certificate: "yes" | "unclear" | "no";
+    readonly guess: {
+      readonly kind?: "certification" | "course";
+      readonly name?: string;
+      readonly issuer?: string;
+      readonly issuedOn?: string;
+      readonly expiresOn?: string;
+      readonly url?: string;
+      readonly credentialId?: string;
+    };
+    readonly fileDate?: string;
   };
   "ConsentEntry": {
     readonly id: string;
@@ -3147,6 +3160,23 @@ export interface ApiOperations {
     readonly contentType: "application/octet-stream";
     readonly response: ApiSchemas["CareerCertificationsImport"];
   };
+  "POST /v1/workspaces/{workspaceId}/career-certifications/entries": {
+    readonly path: {
+      readonly workspaceId: string;
+    };
+    readonly body: {
+      readonly certifications: readonly ({
+        readonly kind: "certification" | "course";
+        readonly name: string;
+        readonly issuer?: string;
+        readonly issuedOn?: string;
+        readonly expiresOn?: string;
+        readonly url?: string;
+        readonly credentialId?: string;
+      })[];
+    };
+    readonly response: ApiSchemas["CareerCertificationsImport"];
+  };
   "GET /v1/workspaces/{workspaceId}/profiles/{profileId}/suggestions": {
     readonly path: {
       readonly workspaceId: string;
@@ -5028,6 +5058,14 @@ export interface ApiOperations {
   };
   "GET /speech-models/manifest.json": {
     readonly response: ApiSchemas["SpeechModelManifest"];
+  };
+  "POST /v1/workspaces/{workspaceId}/career-certifications/pdf": {
+    readonly path: {
+      readonly workspaceId: string;
+    };
+    readonly body: Blob;
+    readonly contentType: "application/octet-stream";
+    readonly response: ApiSchemas["CertificatePdf"];
   };
   "POST /v1/workspaces/{workspaceId}/applications/from-file": {
     readonly path: {

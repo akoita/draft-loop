@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * The certifications a person imported from a badge file or a LinkedIn list (#4229), kept as the
+ * The certifications a person imported from their files or added by hand (#4229), kept as the
  * `career-certifications.json` workspace setting.
  */
 
@@ -25,7 +25,8 @@ export const careerCertificationSchema = z.strictObject({
     .max(2_000)
     .optional(),
   credentialId: z.string().max(120).optional(),
-  origin: z.enum(["badge", "linkedin"]),
+  /** `person` when they typed it, or checked what a certificate in PDF seems to say (#4358). */
+  origin: z.enum(["badge", "linkedin", "person"]),
   importedAt: z.string(),
   /**
    * How the profile holds it: `added` as a new fact, `completed` when the import only gave dates

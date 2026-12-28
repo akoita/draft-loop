@@ -290,6 +290,8 @@ export const humanOnlyRoutes: readonly string[] = [
   "POST /v1/workspaces/:workspaceId/career-repositories/facts-removal",
   // What their own files say about their certifications is theirs to add and take out (#4229).
   "POST /v1/workspaces/:workspaceId/career-certifications",
+  "POST /v1/workspaces/:workspaceId/career-certifications/entries",
+  "POST /v1/workspaces/:workspaceId/career-certifications/pdf",
   // The candidate's own pass to name their projects: it spends their model calls.
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/project-names",
   "POST /v1/workspaces/:workspaceId/profiles/:profileId/project-names/answers",

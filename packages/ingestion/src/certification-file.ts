@@ -161,11 +161,12 @@ function kindOf(
   return courseWords.test(name) ? "course" : "certification";
 }
 
-function certification(input: {
+/** One certification from loose values, cleaned; nothing without a name. */
+export function givenCertification(input: {
   readonly name: unknown;
   readonly issuer?: unknown;
-  readonly issued?: unknown;
-  readonly expires?: unknown;
+  readonly issuedOn?: unknown;
+  readonly expiresOn?: unknown;
   readonly url?: unknown;
   readonly credentialId?: unknown;
   readonly type?: string | undefined;
@@ -173,8 +174,8 @@ function certification(input: {
   const name = text(input.name);
   if (name === undefined) return undefined;
   const issuer = text(input.issuer);
-  const issuedOn = certificationDate(input.issued);
-  const expiresOn = certificationDate(input.expires);
+  const issuedOn = certificationDate(input.issuedOn);
+  const expiresOn = certificationDate(input.expiresOn);
   const url = badgePage(address(input.url));
   // Some platforms fill the number with the address, or with a piece of it.
   const number = text(input.credentialId, 120);
@@ -213,11 +214,11 @@ function badge(value: unknown): FoundCertification | CertificationFileProblem {
   if (isRecord(subject)) {
     const achievement = first(subject.achievement);
     const held = isRecord(achievement) ? achievement : {};
-    const found = certification({
+    const found = givenCertification({
       name: held.name ?? value.name,
       issuer: nameOf(value.issuer) ?? nameOf(held.creator),
-      issued: value.validFrom ?? value.issuanceDate ?? value.awardedDate,
-      expires: value.validUntil ?? value.expirationDate,
+      issuedOn: value.validFrom ?? value.issuanceDate ?? value.awardedDate,
+      expiresOn: value.validUntil ?? value.expirationDate,
       url: page(value.id),
       credentialId: numberIn(value.evidence),
       type: text(held.achievementType),
@@ -230,11 +231,11 @@ function badge(value: unknown): FoundCertification | CertificationFileProblem {
   if (typeof value.badge === "string") return "badge-details-elsewhere";
   const verify = isRecord(value.verify) ? value.verify.url : undefined;
   return (
-    certification({
+    givenCertification({
       name: nameOf(value.badge),
       issuer: nameOf(isRecord(value.badge) ? value.badge.issuer : undefined),
-      issued: value.issuedOn,
-      expires: value.expires,
+      issuedOn: value.issuedOn,
+      expiresOn: value.expires,
       url: [value.evidence, value.id, verify].find((entry) => page(entry) !== undefined),
     }) ?? "unreadable"
   );
@@ -342,11 +343,11 @@ function linkedinList(content: string): CertificationFileResult {
     index === undefined ? undefined : row[index];
   const certifications = entries.flatMap(
     (row) =>
-      certification({
+      givenCertification({
         name: cell(row, at.name),
         issuer: cell(row, at.issuer),
-        issued: cell(row, at.issued),
-        expires: cell(row, at.expires),
+        issuedOn: cell(row, at.issued),
+        expiresOn: cell(row, at.expires),
         url: cell(row, at.url),
         credentialId: cell(row, at.credentialId),
       }) ?? [],

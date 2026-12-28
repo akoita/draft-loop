@@ -45,8 +45,26 @@ flowchart TD
 - **A course stays a course:** a Linux Foundation course code or a Google Cloud
   Skills Boost badge is not shown as a certification.
 - **Nothing is verified.** The saved source says that the issuer was not asked.
-- **Other files are refused with a reason:** a certificate in PDF holds no badge
-  data (the badge's PNG does), a ZIP has to be opened first, and a picture holds no badge.
+- **Other files are refused with a reason:** a ZIP has to be opened first, and a
+  picture holds no badge.
+
+### Certificates in PDF, and typed ones
+
+A PDF names nothing, so code only guesses its name, issuer, dates and link. The
+`pdf` route answers that guess and saves nothing. The person checks it, and the
+`entries` route adds it. That route also takes a certification typed by hand.
+
+| The file | Answer |
+| --- | --- |
+| Certificate wording, at most 1,600 characters and 2 pages | `yes`, with what it seems to say |
+| Next to no text, because the page is a picture | `yes`, with at most the file's title and the day it was made |
+| Encrypted or damaged | `unclear` |
+| Slides, guides, terms, long score reports, a failed exam | `no` |
+
+- **The day the file was made** is given apart: some platforms make the file
+  again at each download, so it may not be the day of the certificate.
+- **An unclear date is left out:** `04/05/2025`, or two dates without an expiry.
+- **The source says** that the candidate entered or checked these entries.
 
 ### How certifications enter the profile
 
@@ -56,7 +74,8 @@ flowchart TD
 - **One named in a line with others** is left as it is.
 - **Another year in the profile** is shown, and nothing changes.
 - **A renewal** replaces the dates of the earlier import.
-- **One the person took out** stays out when its file is imported again.
+- **One the person took out** stays out when its file is imported again. Adding
+  it by hand puts it back.
 
 A name matches when the same words remain without the issuer, the dates, the
 exam code and words such as "certified":
@@ -93,7 +112,7 @@ to judge. Code compares every draft and revision with the expired ones:
 ## How to test it
 
 ```sh
-pnpm vitest run packages/ingestion/src/certification-file.test.ts packages/application/src/career-certifications.test.ts packages/application/src/expired-certifications.test.ts apps/api/src/career-certification-routes.test.ts apps/web/src/certifications.test.tsx
+pnpm vitest run packages/ingestion/src/certification-file.test.ts packages/ingestion/src/certificate-pdf.test.ts packages/application/src/career-certifications.test.ts packages/application/src/expired-certifications.test.ts apps/api/src/career-certification-routes.test.ts apps/web/src/certifications.test.tsx
 ```
 
 The tests use fictional certifications, call no model and reach no network.
@@ -107,6 +126,8 @@ The API routes are at `/v1/workspaces/{id}/career-certifications`.
 | Web | Career evidence, "Certifications" | Takes one or more files, says what each import did, and lists the certifications with a switch to take each one out |
 | API | `GET` | Lists the imported certifications and whether each has expired |
 | API | `POST` | Imports one file, sent as the request body |
+| API | `POST …/pdf` | Says what a certificate in PDF seems to state; saves nothing |
+| API | `POST …/entries` | Adds up to 300 certifications the person typed or checked |
 | API | `PUT` | Takes one out of the profile, or puts it back |
 
 Agent tokens cannot call these routes. In sign-in mode an import needs the

@@ -30,10 +30,10 @@ async function build(careerCertifications: CareerCertificationsService): Promise
   });
 }
 
-const upload = (payload: string) =>
+const upload = (payload: string, to = url) =>
   app.inject({
     method: "POST",
-    url,
+    url: to,
     headers: { ...headers, "content-type": "application/octet-stream" },
     payload: Buffer.from(payload),
   });
@@ -66,6 +66,13 @@ describe("career certification routes (#4229)", () => {
         inProfile = true;
         return { added: 1, completed: 0, unchanged: 0, skipped: 0 };
       },
+      readPdf: () => ({ certificate: "yes", guess: { name: "Tides" }, fileDate: "2026-05-01" }),
+      addGiven: async (_root, given) => ({
+        added: given.length,
+        completed: 0,
+        unchanged: 0,
+        skipped: 0,
+      }),
       include: async (_root, wanted, included) => {
         if (wanted !== id) {
           throw new CareerCertificationsError("certification_not_found", "No such certification.");
@@ -83,6 +90,23 @@ describe("career certification routes (#4229)", () => {
     const refused = await upload("other");
     expect(refused.statusCode).toBe(422);
     expect(refused.json().error.code).toBe("file_unreadable");
+    const read = await upload("%PDF-", `${url}/pdf`);
+    expect(read.json()).toEqual({
+      certificate: "yes",
+      guess: { name: "Tides" },
+      fileDate: "2026-05-01",
+    });
+    const give = (entry: object) =>
+      app.inject({
+        method: "POST",
+        url: `${url}/entries`,
+        headers,
+        payload: { certifications: [entry] },
+      });
+    const given = { kind: "course", name: "Tides", url: "https://campus.example/1" };
+    expect((await give(given)).json()).toMatchObject({ imported: { added: 1 } });
+    expect((await give({ ...given, url: "javascript:alert(1)" })).statusCode).toBe(400);
+    expect((await give({ ...given, issuedOn: "last year" })).statusCode).toBe(400);
     const put = (payload: object) => app.inject({ method: "PUT", url, headers, payload });
     expect((await put({ id, included: false })).json()).toMatchObject({
       certifications: [{ inProfile: false }],
@@ -94,7 +118,11 @@ describe("career certification routes (#4229)", () => {
 
   it("answers that the feature is off", async () => {
     await build(noCareerCertifications);
-    for (const response of [await app.inject({ method: "GET", url, headers }), await upload("x")]) {
+    for (const response of [
+      await app.inject({ method: "GET", url, headers }),
+      await upload("x"),
+      await upload("x", `${url}/pdf`),
+    ]) {
       expect(response.statusCode).toBe(404);
       expect(response.json().error.code).toBe("certifications_off");
     }

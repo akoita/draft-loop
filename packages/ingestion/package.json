@@ -23,6 +23,7 @@
       "types": "./src/pull-request-list.ts",
       "import": "./src/pull-request-list.ts"
     },
+    "./certificate-pdf": "./src/certificate-pdf.ts",
     "./certification-file": {
       "types": "./src/certification-file.ts",
       "import": "./src/certification-file.ts"
