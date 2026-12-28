@@ -24,7 +24,13 @@ import {
   type CanonicalCandidateProfilePatch,
   canonicalCandidateProfileVersionStaleErrorMessage,
 } from "./candidate-profile-persistence.js";
-import { sameWords, tellingWords } from "./certification-names.js";
+import {
+  certificationKey,
+  isNameOf,
+  type NamedCertification,
+  namedAmong,
+  sameCertification,
+} from "./certification-names.js";
 import { CliUserError } from "./cli-user-error.js";
 import {
   citedKnowledgeBase,
@@ -115,33 +121,18 @@ export interface CareerCertificationsDependencies {
   readonly now?: () => Date;
 }
 
-const sameCertification = (
-  one: Pick<FoundCertification, "name" | "issuer">,
-  other: Pick<FoundCertification, "name" | "issuer">,
-) => {
-  const issuer = `${one.issuer ?? ""} ${other.issuer ?? ""}`;
-  return sameWords(tellingWords(one.name, issuer), tellingWords(other.name, issuer));
-};
-
 /** The profile fact that names a certification, and whether it names nothing else. */
 function namedBy(
   facts: readonly ProfileFact[],
-  { name, issuer }: Pick<FoundCertification, "name" | "issuer">,
+  certification: NamedCertification,
 ): { readonly fact: ProfileFact; readonly alone: boolean } | undefined {
-  const wanted = tellingWords(name, issuer);
   let among: ProfileFact | undefined;
   for (const fact of facts) {
     if (fact.category !== "certification" && fact.category !== "education") continue;
-    if (sameWords(tellingWords(fact.value, issuer), wanted)) {
+    if (isNameOf(fact.value, certification)) {
       return { fact, alone: fact.category === "certification" };
     }
-    const parts = fact.value.split(/[;:,()•\n]|\s[-–—]\s/u);
-    if (
-      among === undefined &&
-      parts.some((part) => sameWords(tellingWords(part, issuer), wanted))
-    ) {
-      among = fact;
-    }
+    if (among === undefined && namedAmong(fact.value, certification)) among = fact;
   }
   return among === undefined ? undefined : { fact: among, alone: false };
 }
@@ -277,7 +268,7 @@ const imported = (
   origin: CareerCertification["origin"],
   importedAt: string,
 ): CareerCertification => ({
-  id: `certification-${fnv1a64([...tellingWords(found.name, found.issuer)].sort().join(" ") || found.name)}`,
+  id: `certification-${fnv1a64(certificationKey(found) || found.name)}`,
   ...found,
   origin,
   importedAt,

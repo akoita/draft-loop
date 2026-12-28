@@ -75,6 +75,18 @@ function address(value: unknown): string | undefined {
   }
 }
 
+/**
+ * The public page of a Credly badge. LinkedIn keeps addresses under Credly's former name and a
+ * badge file gives the one for programs; all three hold the same badge id.
+ */
+function badgePage(url: string | undefined): string | undefined {
+  const id =
+    /^https:\/\/(?:www\.)?(?:credly|youracclaim)\.com\/(?:badges|api\/v1\/obi\/v3\/open_badge_credentials)\/([\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})(?:[/?#]|$)/u.exec(
+      url ?? "",
+    )?.[1];
+  return id === undefined ? url : `https://www.credly.com/badges/${id}`;
+}
+
 const months = [
   ["jan"],
   ["feb", "fev"],
@@ -129,10 +141,20 @@ const courseWords =
   /\b(?:course|training|fundamentals|foundations|introduction|intro|bootcamp|workshop|essentials|completion|skill badge|learning path|specialization|formation|cours|initiation)\b/iu;
 const certificationWords = /\b(?:certified|certification|certifie|licen[cs]e|chartered)\b/iu;
 
+/** A Linux Foundation course code, or a platform whose badges are for courses and labs. */
+const courseCode = /^LF[A-Z]\d{3}\b/u;
+const courseIssuer = /\bskills boost\b/iu;
+
 /** A short course is kept apart from a certification, so it does not crowd it out of a CV. */
-function kindOf(name: string, expires: boolean, stated?: string): CertificationKind {
+function kindOf(
+  name: string,
+  issuer: string | undefined,
+  expires: boolean,
+  stated?: string,
+): CertificationKind {
   if (stated !== undefined && /course|assignment|microcredential/iu.test(stated)) return "course";
   if (stated !== undefined && /certification|license/iu.test(stated)) return "certification";
+  if (courseCode.test(name) || courseIssuer.test(issuer ?? "")) return "course";
   if (expires || certificationWords.test(name.normalize("NFD").replace(/\p{M}/gu, ""))) {
     return "certification";
   }
@@ -153,10 +175,12 @@ function certification(input: {
   const issuer = text(input.issuer);
   const issuedOn = certificationDate(input.issued);
   const expiresOn = certificationDate(input.expires);
-  const url = address(input.url);
-  const credentialId = text(input.credentialId, 120);
+  const url = badgePage(address(input.url));
+  // Some platforms fill the number with the address, or with a piece of it.
+  const number = text(input.credentialId, 120);
+  const credentialId = number?.includes("/") === true ? undefined : number;
   return {
-    kind: kindOf(name, expiresOn !== undefined, input.type),
+    kind: kindOf(name, issuer, expiresOn !== undefined, input.type),
     name,
     ...(issuer === undefined ? {} : { issuer }),
     ...(issuedOn === undefined ? {} : { issuedOn }),
@@ -168,7 +192,7 @@ function certification(input: {
 
 /** The address of a page about the badge: one under `/api/` answers a program, not a reader. */
 function page(value: unknown): string | undefined {
-  const found = address(value);
+  const found = badgePage(address(value));
   return found === undefined || /\/api\//u.test(new URL(found).pathname) ? undefined : found;
 }
 
