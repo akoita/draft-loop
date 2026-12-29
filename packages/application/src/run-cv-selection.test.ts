@@ -211,6 +211,25 @@ describe("run CV selection", () => {
       status: "selected",
       selection: { ledger: { id: "ledger-1", version: 2 }, items: [{ entryId: "a1" }] },
     });
+
+    // A file replaced since: the list may rest on words the run no longer has.
+    const read = pinned?.profile.candidateKnowledgeSelection;
+    const candidateKnowledgeSelection = {
+      ...read,
+      entries: read?.entries.map((entry) => ({
+        ...entry,
+        sources: entry.sources.map((file) => ({ ...file, versionId: "cv-v2" })),
+      })),
+    };
+    await runCvSelectionHook(
+      {
+        ...deps,
+        storage,
+        context: { ...pinnedContext, candidateKnowledgeSelection } as unknown as typeof context,
+      },
+      true,
+    )?.select("run-2", supports);
+    expect(events[1]?.payload).toMatchObject({ status: "none", reason: "stale-ledger" });
   });
 
   it("records a failure without failing the run", async () => {

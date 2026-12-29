@@ -7,7 +7,6 @@ import { createCanonicalCandidateProfilePersistenceService } from "../candidate-
 import { CliUserError } from "../cli-user-error.js";
 import type { CandidateProfileSelection, OpportunityBriefSelection } from "../index.js";
 import {
-  assertCanonicalCandidateProfileSelectionCurrent,
   prepareInputs,
   readWorkspace,
   resolveRunWritingPolicy,
@@ -15,6 +14,7 @@ import {
 } from "../local.js";
 import { createOpportunityPersistenceService } from "../opportunity-persistence.js";
 import { openRunCandidateRetrieval } from "../run-evidence-retrieval.js";
+import { assertProfileFitsRun } from "../run-profile-binding.js";
 import { runSensitivityExclusions } from "../run-sensitivity-exclusions.js";
 import { storageFactory } from "../storage-factory.js";
 import { resolveRunApplication } from "../workspace-applications.js";
@@ -89,8 +89,6 @@ export async function readCvWritingMaterial(
     if (command.candidateProfile !== undefined && profile === undefined) {
       throw new CliUserError("The selected candidate profile version was not found.");
     }
-    // A run may start without an outdated profile; here that would hand over held-back facts.
-    if (profile !== undefined) await assertCanonicalCandidateProfileSelectionCurrent(root, profile);
     const context = await prepareInputs(
       root,
       application.withJob(config),
@@ -111,6 +109,7 @@ export async function readCvWritingMaterial(
             checksum: profile.checksum,
           },
     );
+    assertProfileFitsRun(profile, context.candidateKnowledgeSelection);
     const retrieval = await openRunCandidateRetrieval(
       // Only what a read needs: without the audit trail the usage levels in force now apply.
       {

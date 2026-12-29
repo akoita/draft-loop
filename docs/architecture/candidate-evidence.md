@@ -309,13 +309,18 @@ optimistic. A reviewed version is created only after the review blockers pass.
 
 **Binding to a run.** A new run may select one exact reviewed version.
 
-- **Checked.** The driver verifies its checksum, and requires its CKB selection
-  to match the workspace's current ready selection. It then records the ID,
-  version and checksum.
+- **Checked.** The driver verifies its checksum, and requires the knowledge
+  bases it was read from to still be selected (`run-profile-binding.ts`). It
+  then records the ID, version and checksum.
+- **Behind the documents.** Files added, replaced or removed since the review do
+  not refuse the profile. The run reads the documents as they are, uses a fact
+  only while the file version it cites is among them, and skips the
+  accomplishment selection. The run estimate counts what changed, so the start
+  dialog and `estimate_run` can say so.
 - **Fixed.** Resume accepts no replacement, so later edits cannot change an
   existing run.
 - **Lifecycle changes** keep profile and run history. The same selection check
-  blocks a stale draft from review, and an unavailable profile from new runs.
+  blocks a stale draft from review.
 
 **Fact-first evidence.** A run with a pinned profile retrieves evidence facts
 first (`run-profile-fact-retrieval.ts`, `profile-fact-evidence.ts`).

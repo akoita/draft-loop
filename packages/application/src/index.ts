@@ -47,6 +47,7 @@ import type { CanonicalCandidateProfileDerivationEstimate } from "./candidate-pr
 import type {
   CandidateProfileFreshness,
   CandidateProfileFreshnessCommand,
+  RunStartProfileState,
 } from "./candidate-profile-freshness.js";
 import type { CanonicalCandidateProfilePatch } from "./candidate-profile-persistence.js";
 import type { CanonicalProfileExtractionProgressListener } from "./canonical-profile-extraction-progress.js";
@@ -601,6 +602,10 @@ export interface ApplicationDriver {
   readonly getCandidateProfileFreshness?: (
     command: CandidateProfileFreshnessCommand,
   ) => Promise<CandidateProfileFreshness>;
+  /** The profile a run started now uses by default, and what changed since it was read. */
+  readonly getRunStartProfileState?: (command: {
+    readonly root: string;
+  }) => Promise<RunStartProfileState | undefined>;
   readonly editCanonicalCandidateProfile: (
     command: EditCanonicalCandidateProfileCommand,
   ) => Promise<CanonicalCandidateProfileVersionRecord>;
@@ -896,6 +901,8 @@ export function createApplicationService(driver: ApplicationDriver): Application
         ...command,
         root: requireRoot(command.root),
       }),
+    getRunStartProfileState: async (command) =>
+      driver.getRunStartProfileState?.({ root: requireRoot(command.root) }),
     editCanonicalCandidateProfile: async (command) =>
       driver.editCanonicalCandidateProfile({ ...command, root: requireRoot(command.root) }),
     reviewCanonicalCandidateProfile: async (command) =>

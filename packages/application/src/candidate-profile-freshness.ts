@@ -1,9 +1,11 @@
 import type { CandidateKnowledgeSelectionSnapshot } from "@draft-loop/domain";
 import type { CanonicalCandidateProfileVersionRecord } from "@draft-loop/storage";
 
+import { latestReviewedProfile } from "./agent-profile-suggestions.js";
 import { sourceRevisionSignature } from "./candidate-profile-incremental.js";
 import { createKnowledgeSelectionSnapshot } from "./knowledge-base.js";
 import { selectionSnapshotsMatch } from "./knowledge-selection-match.js";
+import { profileFitsSelection } from "./run-profile-binding.js";
 
 /**
  * Whether the candidate's career profile is current with their career evidence (ADR 0010).
@@ -138,6 +140,28 @@ export interface CandidateProfileFreshnessDependencies {
   readonly readSelection: (root: string) => Promise<CandidateProfileFreshnessSelection | undefined>;
 }
 
+/** The career evidence as it is now, or undefined when it cannot be read. */
+async function currentSelection(
+  root: string,
+  readSelection: CandidateProfileFreshnessDependencies["readSelection"],
+): Promise<CandidateKnowledgeSelectionSnapshot | undefined> {
+  try {
+    const binding = await readSelection(root);
+    if (binding === undefined || binding.entries.length === 0) return undefined;
+    return await createKnowledgeSelectionSnapshot({
+      selections: binding.entries.map(({ storeRoot, knowledgeBaseId }) => ({
+        storeRoot,
+        knowledgeBaseId,
+      })),
+      ...(binding.entries.length > 1 && binding.combinationApproved === true
+        ? { combinationApproved: true }
+        : {}),
+    });
+  } catch {
+    return undefined;
+  }
+}
+
 /** Reads the saved versions and the current selection, then decides. Never reads source text. */
 export async function readCandidateProfileFreshness(
   command: CandidateProfileFreshnessCommand,
@@ -145,24 +169,38 @@ export async function readCandidateProfileFreshness(
 ): Promise<CandidateProfileFreshness> {
   const versions = await dependencies.listVersions(command);
   if (versions.length === 0) return { state: "not-generated" };
-  let current: CandidateKnowledgeSelectionSnapshot | undefined;
-  try {
-    const binding = await dependencies.readSelection(command.root);
-    if (binding !== undefined && binding.entries.length > 0) {
-      current = await createKnowledgeSelectionSnapshot({
-        selections: binding.entries.map(({ storeRoot, knowledgeBaseId }) => ({
-          storeRoot,
-          knowledgeBaseId,
-        })),
-        ...(binding.entries.length > 1 && binding.combinationApproved === true
-          ? { combinationApproved: true }
-          : {}),
-      });
-    }
-  } catch {
-    current = undefined;
-  }
+  const current = await currentSelection(command.root, dependencies.readSelection);
   return computeCandidateProfileFreshness({ versions, current });
+}
+
+/** The profile a run started now uses when it names none, and how it stands to the documents. */
+export interface RunStartProfileState extends CandidateProfileSourceChanges {
+  readonly profileId: string;
+  readonly version: number;
+  /** False when it was read from a knowledge base that is no longer selected. */
+  readonly used: boolean;
+}
+
+/** Undefined when no version is reviewed or the comparison cannot be made. */
+export async function readRunStartProfileState(
+  root: string,
+  dependencies: {
+    readonly listVersions: () => Promise<readonly CanonicalCandidateProfileVersionRecord[]>;
+    readonly readSelection: CandidateProfileFreshnessDependencies["readSelection"];
+  },
+): Promise<RunStartProfileState | undefined> {
+  const versions = await dependencies.listVersions();
+  const profile = latestReviewedProfile(versions.map((record) => record.profile));
+  const selection = profile?.candidateKnowledgeSelection;
+  if (profile === undefined || selection === undefined) return undefined;
+  const current = await currentSelection(root, dependencies.readSelection);
+  if (current === undefined) return undefined;
+  return {
+    profileId: profile.id,
+    version: profile.version,
+    used: profileFitsSelection(selection, current),
+    ...countCandidateProfileSourceChanges(selection, current),
+  };
 }
 
 interface FreshnessDriver {
@@ -172,7 +210,7 @@ interface FreshnessDriver {
   }) => Promise<readonly CanonicalCandidateProfileVersionRecord[]>;
 }
 
-/** Adds `getCandidateProfileFreshness` to a driver that can list profile versions. */
+/** Adds the freshness reads to a driver that can list profile versions. */
 export function withCandidateProfileFreshness<Driver extends FreshnessDriver>(
   driver: Driver,
   dependencies: {
@@ -184,14 +222,23 @@ export function withCandidateProfileFreshness<Driver extends FreshnessDriver>(
   readonly getCandidateProfileFreshness: (
     command: CandidateProfileFreshnessCommand,
   ) => Promise<CandidateProfileFreshness>;
+  readonly getRunStartProfileState: (command: {
+    readonly root: string;
+  }) => Promise<RunStartProfileState | undefined>;
 } {
+  const readSelection = async (root: string) =>
+    (await dependencies.readWorkspace(root)).candidateKnowledgeSelection;
   return {
     ...driver,
     getCandidateProfileFreshness: async (command) =>
       readCandidateProfileFreshness(command, {
         listVersions: (listing) => driver.listCanonicalCandidateProfileVersions(listing),
-        readSelection: async (root) =>
-          (await dependencies.readWorkspace(root)).candidateKnowledgeSelection,
+        readSelection,
+      }),
+    getRunStartProfileState: ({ root }) =>
+      readRunStartProfileState(root, {
+        listVersions: () => driver.listCanonicalCandidateProfileVersions({ root }),
+        readSelection,
       }),
   };
 }

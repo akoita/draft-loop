@@ -334,6 +334,44 @@ describe("runs with a pinned reviewed profile", () => {
     },
   );
 
+  it("keep the profile when documents were added since its review", async () => {
+    const { root, driver, reviewed, authorInputs } = await profileWorkspace();
+    try {
+      const newer = join(root, "newer.md");
+      await writeFile(newer, "Mentored two engineers on deterministic testing.\n", "utf8");
+      const ids = ["newer-source", "newer-version"];
+      await createTestKnowledge({
+        generateId: () => ids.shift() ?? "unexpected-id",
+      }).importKnowledgeSourceFile({
+        storeRoot: join(root, "candidate-store"),
+        knowledgeBaseId: "profile-ckb",
+        sourcePath: newer,
+      });
+      expect(await driver.getRunStartProfileState?.({ root })).toEqual({
+        profileId: "profile-1",
+        version: reviewed.profile.version,
+        used: true,
+        newSourceCount: 1,
+        changedSourceCount: 0,
+        removedSourceCount: 0,
+      });
+
+      await driver.start(
+        {
+          root,
+          allowProviderData: true,
+          candidateProfile: { profileId: "profile-1", version: reviewed.profile.version },
+        },
+        silent,
+      );
+      // The profile's facts still lead, and the new document is read too.
+      expect(factItems(authorInputs[0])).toHaveLength(1);
+      expect(JSON.stringify(authorInputs[0])).toContain("Mentored two engineers");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it.each(["retrieval", "full-source"] as const)(
     "keep a held-back fact from the author when the documents changed since the profile (%s)",
     async (mode) => {

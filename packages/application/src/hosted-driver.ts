@@ -53,6 +53,7 @@ export const hostedDriverMethods = [
   "getCanonicalCandidateProfile",
   "listCanonicalCandidateProfileVersions",
   "getCandidateProfileFreshness",
+  "getRunStartProfileState",
   "estimateCanonicalCandidateProfileDerivation",
   "buildAccomplishmentLedger",
   "editCanonicalCandidateProfile",

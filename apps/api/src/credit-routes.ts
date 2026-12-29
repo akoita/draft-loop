@@ -221,6 +221,22 @@ const runEstimateSchema = z
       .describe(
         "What the run will probably need, from the evidence it would send in full; absent when that is not known. It changes no price and refuses nothing.",
       ),
+    careerProfile: z
+      .object({
+        version: z.number().int(),
+        used: z
+          .boolean()
+          .describe(
+            "False when it was read from a knowledge base that is no longer selected; the run then uses no profile.",
+          ),
+        newSourceCount: z.number().int(),
+        changedSourceCount: z.number().int(),
+        removedSourceCount: z.number().int(),
+      })
+      .optional()
+      .describe(
+        "The newest reviewed career profile, which a start that names none uses, with what changed in the career evidence since it was read; absent when none is reviewed. It refuses nothing.",
+      ),
     balance: z
       .object({
         unlimited: z.boolean(),
@@ -340,7 +356,7 @@ export function registerMemberCreditsRoute(
 export interface RunEstimateRoutesOptions {
   readonly service: Pick<
     ApplicationService,
-    "readWorkspace" | "getApplication" | "previewEvidenceMode"
+    "readWorkspace" | "getApplication" | "previewEvidenceMode" | "getRunStartProfileState"
   >;
   readonly workspaceRoot: (workspaceId: string) => string;
   /** Sign-in mode only: adds the plan and balance fields for a member. */
@@ -393,17 +409,21 @@ export function registerRunEstimateRoute(
         criticModelId: pricing.criticModelId,
         rounds: workspace.maxRounds,
       });
-      const forecast = await startForecast(
-        service,
-        { root, workspace, modelProfiles: pricing.modelProfiles },
-        request.log,
-      );
+      const [forecast, careerProfile] = await Promise.all([
+        startForecast(
+          service,
+          { root, workspace, modelProfiles: pricing.modelProfiles },
+          request.log,
+        ),
+        careerProfileView(service, root, request.log),
+      ]);
       const metered = request.caller?.kind === "member" && entitlementsFor !== undefined;
       const view = {
         ...(forecast === undefined
           ? {}
           : { forecast: metered ? { revisionLikely: forecast.revisionLikely } : forecast }),
         ...(recall === undefined ? {} : { writerRecall: writerRecallView(recall) }),
+        ...(careerProfile === undefined ? {} : { careerProfile }),
         credits: estimate.credits,
         estimateVersion: estimate.version,
         basis: estimate.basis,
@@ -475,6 +495,23 @@ async function startForecast(
     return await Promise.race([forecast, late]);
   } finally {
     clearTimeout(timer);
+  }
+}
+
+/** The profile a start uses by default; a failed read leaves it out, since the price stands alone. */
+async function careerProfileView(
+  service: RunEstimateRoutesOptions["service"],
+  root: string,
+  log: FastifyBaseLogger,
+) {
+  try {
+    const state = await service.getRunStartProfileState?.({ root });
+    if (state === undefined) return undefined;
+    const { profileId: _profileId, ...view } = state;
+    return view;
+  } catch (error) {
+    log.warn({ err: { type: (error as Error).name } }, "run start profile could not be read");
+    return undefined;
   }
 }
 

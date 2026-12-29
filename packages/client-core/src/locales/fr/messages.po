@@ -14721,6 +14721,10 @@ msgstr "Votre profil professionnel est en cours de génération à partir de ces
 msgid "Your career profile is being generated. You can keep using Redakloop meanwhile; open the profile to follow the progress or cancel."
 msgstr "Votre profil professionnel est en cours de génération. Vous pouvez continuer à utiliser Redakloop ; ouvrez le profil pour suivre la progression ou annuler."
 
+#: apps/web/src/credits-model.ts
+msgid "Your career profile was built from other documents than the ones selected now, so this review will not use it. Update it on the Career profile page first."
+msgstr "Votre profil de carrière a été établi à partir d’autres documents que ceux sélectionnés maintenant : cette relecture ne l’utilisera donc pas. Mettez-le d’abord à jour sur la page Profil de carrière."
+
 #: apps/web/src/application-material-model.ts
 msgid "Your career record holds no dates, so this letter gives none. Add your CV in Career evidence, or rebuild your profile if the CV is already there, then draft again."
 msgstr "Votre parcours ne contient aucune date, cette lettre n'en donne donc aucune. Ajoutez votre CV dans Éléments de parcours, ou reconstruisez votre profil si le CV s'y trouve déjà, puis rédigez à nouveau."
@@ -14808,6 +14812,10 @@ msgstr "Vos documents sont enregistrés. Redakloop les lit et liste les faits tr
 #: packages/ui/src/profile-outcome.ts
 msgid "Your documents changed after this profile was built. Open More options below and choose Rebuild, then finish the review."
 msgstr "Vos documents ont changé depuis la création de ce profil. Ouvrez Plus d’options ci-dessous et choisissez Reconstruire, puis terminez la relecture."
+
+#: apps/web/src/credits-model.ts
+msgid "Your documents changed since you reviewed your career profile. This review reads them as they are now, but the profile does not have their new facts yet. You can update it first on the Career profile page."
+msgstr "Vos documents ont changé depuis que vous avez validé votre profil de carrière. Cette relecture les lit tels qu’ils sont maintenant, mais le profil ne contient pas encore leurs nouveaux faits. Vous pouvez d’abord le mettre à jour sur la page Profil de carrière."
 
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "Your documents do not say what these projects are called. Nothing changed."

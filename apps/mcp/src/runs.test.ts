@@ -103,6 +103,29 @@ describe("run tools", () => {
     );
   });
 
+  it("say before a run that the career profile is behind the documents", async () => {
+    const note = async (careerProfile?: object) => {
+      const { config } = scripted({
+        [`GET ${base}/runs/estimate`]: json({ ...estimate, careerProfile }),
+      });
+      const client = await connect(config);
+      const priced = await client.callTool({ name: "estimate_run", arguments: {} });
+      return (priced.structuredContent as { career_profile_note: string | null })
+        .career_profile_note;
+    };
+    const profile = {
+      version: 4,
+      used: true,
+      newSourceCount: 0,
+      changedSourceCount: 0,
+      removedSourceCount: 0,
+    };
+    expect(await note()).toBeNull();
+    expect(await note(profile)).toBeNull();
+    expect(await note({ ...profile, newSourceCount: 2 })).toContain("2 new, 0 updated, 0 removed");
+    expect(await note({ ...profile, used: false })).toContain("will not use it");
+  });
+
   it("price a run with what remains of the token's monthly cap", async () => {
     const { config, requests } = scripted({
       [`GET ${base}/runs/estimate?applicationId=app_fixture_0001`]: json(estimate),
@@ -117,6 +140,7 @@ describe("run tools", () => {
       max_rounds: 3,
       author_tier: "standard",
       critic_tier: "standard",
+      career_profile_note: null,
       spend: {
         monthly_cap_usd: 5,
         spent_this_month_usd: 4,

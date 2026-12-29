@@ -220,9 +220,21 @@ export function estimateNotes(estimate: RunEstimate, clock: ClockOptions = {}): 
       t`With this much evidence, this review will probably write one draft and check it, with no room for a revision. Choose less expensive models or select less evidence to leave room for one.`,
     );
   }
+  const profileNote = careerProfileNote(estimate.careerProfile);
+  if (profileNote !== undefined) notes.push(profileNote);
   // A recorded result about the chosen writer; it refuses nothing (#3388).
   if (estimate.writerRecall !== undefined) notes.push(writerRecallSentence(estimate.writerRecall));
   return notes;
+}
+
+/** Said when the documents changed since the profile was reviewed; the run starts all the same. */
+function careerProfileNote(profile: RunEstimate["careerProfile"]): string | undefined {
+  if (profile === undefined) return undefined;
+  if (!profile.used)
+    return t`Your career profile was built from other documents than the ones selected now, so this review will not use it. Update it on the Career profile page first.`;
+  const { newSourceCount, changedSourceCount, removedSourceCount } = profile;
+  if (newSourceCount + changedSourceCount + removedSourceCount === 0) return undefined;
+  return t`Your documents changed since you reviewed your career profile. This review reads them as they are now, but the profile does not have their new facts yet. You can update it first on the Career profile page.`;
 }
 
 function tierNotInPlan(role: string | undefined, tier: string | undefined): string {

@@ -43,7 +43,7 @@ export function runEngineTail(
           readonly port: RetrievalPort;
           readonly selectionContext?: Pick<
             ContextSnapshot,
-            "id" | "requirements" | "candidateProfileReference"
+            "id" | "requirements" | "candidateProfileReference" | "candidateKnowledgeSelection"
           >;
         })
     | undefined,
