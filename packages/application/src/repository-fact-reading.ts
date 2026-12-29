@@ -41,6 +41,7 @@ import {
   type RepositoryFactPlan,
   renderRepositoryFacts,
 } from "./repository-fact-source.js";
+import { updatedRepositoryFacts } from "./repository-fact-updates.js";
 
 /**
  * Reading one repository into the career profile, and taking its facts out again (#4201). A read
@@ -348,20 +349,43 @@ export async function readRepositoryIntoProfile(
           : []),
       ]);
     };
-    const planFor = (latest: ProfileRecord): RepositoryFactPlan => {
+    /** What to add to the profile, and the earlier facts it takes the place of. */
+    const planFor = (
+      latest: ProfileRecord,
+    ): RepositoryFactPlan & { readonly old: ReadonlySet<CanonicalCandidateProfileFact> } => {
       const keepsPeriod =
         first || countKeys.size > 0 || heldPeriod(latest, entry.factKeys) !== undefined;
-      const old = outdated(latest);
-      const planned = planRepositoryFacts({
-        repository: material.repository.name,
-        // A later read may not see the page that names the project.
-        projectName: knownName(latest, entry.factKeys) ?? found.projectName,
-        // A period the person removed or reworded stays as they left it.
-        facts: facts.filter(({ source }) => keepsPeriod || source.label !== commitDatesLabel),
-        profile: latest.profile.facts.filter((fact) => !old.has(fact)),
-        removed,
-        checkedOn,
+      const replacing = outdated(latest);
+      const updated = updatedRepositoryFacts(
+        found.facts,
+        latest.profile.facts.filter(
+          (fact) =>
+            fact.category === "project" &&
+            !replacing.has(fact) &&
+            !workPeriod.test(fact.value) &&
+            entry.factKeys?.includes(factUsageKey(fact)),
+        ),
+      );
+      const planWithout = (old: ReadonlySet<CanonicalCandidateProfileFact>) => ({
+        ...planRepositoryFacts({
+          repository: material.repository.name,
+          // A later read may not see the page that names the project.
+          projectName: knownName(latest, entry.factKeys) ?? found.projectName,
+          // A period the person removed or reworded stays as they left it.
+          facts: facts.filter(({ source }) => keepsPeriod || source.label !== commitDatesLabel),
+          profile: latest.profile.facts.filter((fact) => !old.has(fact)),
+          removed,
+          checkedOn,
+        }),
+        old,
       });
+      let planned = planWithout(new Set([...replacing, ...updated.keys()]));
+      // An earlier fact goes only when the one that updates it comes in.
+      const taken = new Set(planned.facts.map(({ fact }) => fact));
+      const lost = [...updated].filter(([, next]) => !taken.has(next)).map(([held]) => held);
+      if (lost.length > 0) {
+        planned = planWithout(new Set([...planned.old].filter((held) => !lost.includes(held))));
+      }
       // A period that only grew is no news by itself: the profile stays at its version.
       const news = planned.facts.some(
         ({ fact }) => fact !== undefined && (first || fact.source.label !== commitDatesLabel),
@@ -396,10 +420,10 @@ export async function readRepositoryIntoProfile(
     );
     if (statement === undefined) throw new SourceHeldBackError("The read's source was held back.");
     let replaced: ReadonlySet<string> = new Set();
-    const save = async (latest: ProfileRecord): Promise<RepositoryFactPlan> => {
+    const save = async (latest: ProfileRecord) => {
       const fresh = latest === before ? plan : planFor(latest);
       if (fresh.facts.length === 0) return fresh;
-      const old = outdated(latest);
+      const { old } = fresh;
       replaced = new Set([...old].map(factUsageKey));
       const kept = patchWithoutFacts(latest.profile, new Set([...old].map(({ id }) => id)));
       const saved = await profile.save({

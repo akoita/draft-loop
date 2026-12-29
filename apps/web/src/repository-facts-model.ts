@@ -128,6 +128,32 @@ export function upToDate({ lastRead, betterReading, newWorkAt }: CareerRepositor
   return finished && !betterReading && newWorkAt === undefined;
 }
 
+/** Whether another read would end the same way: a fork the person did not add, or nothing there. */
+export function readCannotHelp({ lastRead, origin }: CareerRepository): boolean {
+  return lastRead?.outcome === "fork" && origin !== "person";
+}
+
+/** The repositories one press reads: on, not asked for yet, and with something to take in. */
+export function repositoriesToRead(
+  view: CareerRepositories,
+  standings: ReadonlyMap<string, ReadStanding>,
+): readonly string[] {
+  if (!view.enabled) return [];
+  const lost = new Set(["not-found", "no-contribution"]);
+  return view.repositories
+    .filter((entry) => {
+      const standing = standings.get(entry.name);
+      return (
+        entry.enabled &&
+        (standing === undefined || standing.kind === "stuck") &&
+        (standing !== undefined || !upToDate(entry)) &&
+        !readCannotHelp(entry) &&
+        !lost.has(entry.lastRead?.outcome ?? "")
+      );
+    })
+    .map(({ name }) => name);
+}
+
 /** The label beside a repository's name: whether it has been read, at a glance. */
 export function repositoryLabel(
   entry: CareerRepository,

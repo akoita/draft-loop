@@ -230,6 +230,72 @@ describe("reading a repository into the career profile (#4201)", () => {
     expect(at.values()).toContain("Warns sailors about storms");
   });
 
+  it("lets a changed fact take the place of the one an earlier read added (#4396)", async () => {
+    const at = world({
+      facts: [
+        held("Tidemark", { id: "n", field: "name", subjectId: "project-1" }),
+        held("Syncs with 12 partner ports", { id: "own", subjectId: "project-1" }),
+      ],
+    });
+    const answer = async (commit: string, ...facts: RepositoryFact[]) => {
+      at.state.commit = commit;
+      at.state.answer = { ...at.state.answer, facts };
+      await at.read();
+    };
+    const forty = "Serves offline tide tables to 40 harbours (alpha)";
+    const person = (value: string) => fact(value, { about: "person", kind: "contribution" });
+    await answer(
+      "c1",
+      tables,
+      fact("Is at the alpha stage"),
+      fact("Caches tide forecasts in Postgres"),
+      person("Cut loading time by 20 percent"),
+    );
+    await answer(
+      "c2",
+      fact("Serves offline tide tables to 40 harbours", { status: "live" }),
+      fact("Is at the beta stage"),
+      fact("Stores tide forecasts in Redis", { replaces: "Caches tide forecasts in Postgres" }),
+      // Names a fact that has nothing to do with it.
+      fact("Warns sailors about storms", { replaces: forty }),
+      // The person's own facts: another figure is shown, and more work corrects nothing.
+      fact("Syncs with 15 partner ports", { replaces: "Syncs with 12 partner ports" }),
+      person("Cut loading time by 35 percent"),
+    );
+    expect(at.values()).toEqual([
+      "Tidemark",
+      "Syncs with 12 partner ports",
+      "Cut loading time by 20 percent",
+      "Serves offline tide tables to 40 harbours (live)",
+      "Is at the beta stage",
+      "Stores tide forecasts in Redis",
+      "Warns sailors about storms",
+    ]);
+    const read = (await at.saved()).repositories[0];
+    expect(read?.factKeys).toHaveLength(5);
+    expect(read?.lastRead?.disagreements).toHaveLength(2);
+
+    await answer("c3", fact("Serves offline tide tables to 60 harbours", { status: "live" }));
+    expect(at.values().filter((value) => value.includes("harbours"))).toEqual([
+      "Serves offline tide tables to 60 harbours (live)",
+    ]);
+
+    // One the person took out does not come back, and what it would update stays.
+    at.edit(at.profile().facts.filter((entry) => !JSON.stringify(entry).includes("Redis")));
+    await answer(
+      "c4",
+      fact("Warns pilots about storms", { replaces: "Warns sailors about storms" }),
+    );
+    at.edit(at.profile().facts.filter((entry) => !JSON.stringify(entry).includes("pilots")));
+    await answer("c5", fact("Is at the prototype stage"));
+    await answer(
+      "c6",
+      fact("Warns pilots about storms", { replaces: "Is at the prototype stage" }),
+    );
+    expect(at.values()).toContain("Is at the prototype stage");
+    expect(at.values().join()).not.toMatch(/Redis|pilots|sailors/u);
+  });
+
   it("takes out the commit count an older reading added, at no cost (#4356)", async () => {
     const at = world();
     await at.read();

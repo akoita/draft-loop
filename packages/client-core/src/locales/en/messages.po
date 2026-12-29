@@ -7965,6 +7965,10 @@ msgstr "On site"
 msgid "One"
 msgstr "One"
 
+#: apps/web/src/repository-facts.tsx
+msgid "One after the other: {toReadNames}."
+msgstr "One after the other: {toReadNames}."
+
 #: packages/ui/src/review-end-box.ts
 msgid "One last check before you approve"
 msgstr "One last check before you approve"
@@ -8898,6 +8902,11 @@ msgstr "Read {documents} and {pulls}."
 #: packages/ui/src/agent-setup-model.ts
 msgid "Read a CV run's review: the draft waiting for your approval, its findings and what blocks approval"
 msgstr "Read a CV run's review: the draft waiting for your approval, its findings and what blocks approval"
+
+#. placeholder {0}: toRead.length
+#: apps/web/src/repository-facts.tsx
+msgid "Read all {0} that need it"
+msgstr "Read all {0} that need it"
 
 #: packages/ui/src/agent-setup-model.ts
 msgid "Read applications"
@@ -13035,6 +13044,7 @@ msgid "This live conversation reached its time limit. Start it again to go on."
 msgstr "This live conversation reached its time limit. Start it again to go on."
 
 #: apps/web/src/repository-facts-model.ts
+#: apps/web/src/repository-facts.tsx
 msgid "This month's reading limit is reached. It starts again next month"
 msgstr "This month's reading limit is reached. It starts again next month"
 

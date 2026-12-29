@@ -119,7 +119,7 @@ describe("the repositories Redakloop may read (#4200)", () => {
     const waiting = (settings: {
       repositories: readonly { name: string; requestedAt?: string | undefined }[];
     }) => settings.repositories.filter((entry) => entry.requestedAt).map((entry) => entry.name);
-    await expect(service.requestRead(root, name)).rejects.toMatchObject({ code: "reading_off" });
+    await expect(service.requestReads(root, [name])).rejects.toMatchObject({ code: "reading_off" });
     expect(waiting(await service.change(root, { kind: "switch", enabled: true }))).toEqual([
       name,
       "ada-example/forked",
@@ -127,8 +127,17 @@ describe("the repositories Redakloop may read (#4200)", () => {
     expect(
       waiting(await service.change(root, { kind: "repository", name, enabled: false })),
     ).toEqual(["ada-example/forked"]);
-    await expect(service.requestRead(root, name)).rejects.toMatchObject({ code: "reading_off" });
-    await expect(service.requestRead(root, "a/unknown")).rejects.toMatchObject({
+    // One that is off refuses the whole request.
+    await expect(service.requestReads(root, ["ada-example/forked", name])).rejects.toMatchObject({
+      code: "reading_off",
+    });
+    await service.change(root, { kind: "repository", name, enabled: true });
+    expect(
+      waiting(await service.requestReads(root, [name.toUpperCase(), "ada-example/forked"])),
+    ).toEqual([name, "ada-example/forked"]);
+    await service.change(root, { kind: "repository", name, enabled: false });
+    await expect(service.requestReads(root, [name])).rejects.toMatchObject({ code: "reading_off" });
+    await expect(service.requestReads(root, ["a/unknown"])).rejects.toMatchObject({
       code: "repository_not_found",
     });
     expect(waiting(await service.change(root, { kind: "switch", enabled: false }))).toEqual([]);

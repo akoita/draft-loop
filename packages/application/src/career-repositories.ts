@@ -173,8 +173,11 @@ export interface CareerRepositoriesView {
 export interface CareerRepositoriesService {
   /** The saved list with the facts each repository added. */
   readonly describe: (root: string) => Promise<CareerRepositoriesView>;
-  /** Asks for a read of one repository that is on; the worker makes it. */
-  readonly requestRead: (root: string, name: string) => Promise<CareerRepositoriesSettings>;
+  /** Asks for a read of each named repository, all of them on; the worker makes them in turn. */
+  readonly requestReads: (
+    root: string,
+    names: readonly string[],
+  ) => Promise<CareerRepositoriesSettings>;
   /** The saved switches with the repositories the evidence names now; asks GitHub nothing. */
   readonly view: (root: string) => Promise<CareerRepositoriesSettings>;
   /** Lists the person's public repositories on GitHub and saves what was found. */
@@ -214,22 +217,23 @@ export function createCareerRepositories(
         ),
       };
     },
-    requestRead: async (root, name) => {
+    requestReads: async (root, names) => {
       const current = await view(root);
-      const held = current.repositories.find((entry) => key(entry.name) === key(name));
-      if (held === undefined) {
+      const wanted = new Set(names.map(key));
+      const asked = current.repositories.filter((entry) => wanted.has(key(entry.name)));
+      if (asked.length < wanted.size) {
         throw new CareerRepositoriesError(
           "repository_not_found",
           "No such repository in the list.",
         );
       }
-      if (!current.enabled || !held.enabled) {
+      if (!current.enabled || asked.some((entry) => !entry.enabled)) {
         throw new CareerRepositoriesError("reading_off", "Turn reading on for it first.");
       }
       return writeCareerRepositories(settings, root, {
         ...current,
         repositories: current.repositories.map((entry) =>
-          entry === held ? { ...unasked(held), requestedAt: now().toISOString() } : entry,
+          asked.includes(entry) ? { ...unasked(entry), requestedAt: now().toISOString() } : entry,
         ),
       });
     },
