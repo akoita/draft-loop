@@ -275,35 +275,67 @@ async function readRows(
   return (await executor.query(text, parameters)).map(archivedRow);
 }
 
+export interface RecordRowsRequest {
+  readonly historyId: string;
+  readonly workspaceReference: string;
+  readonly workspaceId: string;
+  readonly knowledgeScope: RecordArchiveKnowledgeScope;
+}
+
+/** The knowledge bases a request's scope holds: the record's own, or every base of the tenant. */
+async function scopedKnowledgeBaseIds(
+  executor: SqlExecutor,
+  scope: RecordRowsRequest,
+  owners: readonly SqlRow[],
+): Promise<string[]> {
+  return scope.knowledgeScope === "tenant"
+    ? (
+        await executor.query(`SELECT id FROM candidate_knowledge_bases ORDER BY id COLLATE "C"`)
+      ).map((row) => String(row.id))
+    : owners.map((row) => String(row.knowledge_base_id));
+}
+
 /**
- * Reads one record's rows of every archive table from one snapshot, so the files agree with each
- * other. The tenant session confines every read to its tenant.
+ * The only tables a readable export is built from. Run history, such as saved run states, context
+ * snapshots and traces, is most of a large account's rows and is never in the export, so it is
+ * never read into memory.
+ */
+export const readableExportTables = [
+  "workspaces",
+  "consent_events",
+  "canonical_candidate_profile_versions",
+  "applications",
+  "application_run_bindings",
+  "exports",
+  "candidate_knowledge_sources",
+  "candidate_knowledge_source_versions",
+  "candidate_knowledge_managed_source_versions",
+  "work_journal_notes",
+  "fact_suggestions",
+  "application_material_drafts",
+] as const satisfies readonly RecordArchiveTable[];
+
+/** Every version holds the whole profile, and the export shows the latest alone. */
+const latestProfileVersions = `SELECT DISTINCT ON (profile_id) * FROM canonical_candidate_profile_versions
+  WHERE workspace_id = $1 ORDER BY profile_id, version DESC`;
+
+/**
+ * Reads one record's rows from one snapshot, so the files agree with each other: every archive
+ * table for the record archive, or only what a readable export shows. The tenant session confines
+ * every read to its tenant.
  */
 export function createRecordArchiveRows(client: SqlSession) {
   return {
-    readRecordArchiveRows: (scope: {
-      readonly historyId: string;
-      readonly workspaceReference: string;
-      readonly workspaceId: string;
-      readonly knowledgeScope: RecordArchiveKnowledgeScope;
-    }): Promise<RecordArchiveRows> =>
+    readRecordArchiveRows: (scope: RecordRowsRequest): Promise<RecordArchiveRows> =>
       client.transaction(
         async (executor) => {
           const base: RecordScope = { ...scope, runIds: [], knowledgeBaseIds: [] };
           const runs = await readRows(executor, "runs", base);
           const owners = await readRows(executor, "knowledge_base_owners", base);
-          const knowledgeBaseIds =
-            scope.knowledgeScope === "tenant"
-              ? (
-                  await executor.query(
-                    `SELECT id FROM candidate_knowledge_bases ORDER BY id COLLATE "C"`,
-                  )
-                ).map((row) => String(row.id))
-              : owners.map((row) => String(row.knowledge_base_id));
           const full: RecordScope = {
             ...base,
             runIds: runs.map((row) => String(row.id)),
-            knowledgeBaseIds,
+            knowledgeBaseIds: await scopedKnowledgeBaseIds(executor, scope, owners),
           };
           const rows = new Map<RecordArchiveTable, readonly SqlRow[]>();
           for (const table of recordArchiveTables) {
@@ -313,6 +345,27 @@ export function createRecordArchiveRows(client: SqlSession) {
                 : table === "knowledge_base_owners"
                   ? owners
                   : await readRows(executor, table, full);
+            if (tableRows.length > 0) rows.set(table, tableRows);
+          }
+          return rows;
+        },
+        { readOnlySnapshot: true },
+      ),
+    readReadableExportRows: (scope: RecordRowsRequest): Promise<RecordArchiveRows> =>
+      client.transaction(
+        async (executor) => {
+          const base: RecordScope = { ...scope, runIds: [], knowledgeBaseIds: [] };
+          const owners = await readRows(executor, "knowledge_base_owners", base);
+          const full: RecordScope = {
+            ...base,
+            knowledgeBaseIds: await scopedKnowledgeBaseIds(executor, scope, owners),
+          };
+          const rows = new Map<RecordArchiveTable, readonly SqlRow[]>();
+          for (const table of readableExportTables) {
+            const tableRows =
+              table === "canonical_candidate_profile_versions"
+                ? (await executor.query(latestProfileVersions, [scope.historyId])).map(archivedRow)
+                : await readRows(executor, table, full);
             if (tableRows.length > 0) rows.set(table, tableRows);
           }
           return rows;
@@ -459,6 +512,42 @@ export async function readChecked(object: ArchiveObject): Promise<Uint8Array> {
   return content;
 }
 
+/** Stored files read at once: enough to hide each read's round trips, few enough to hold in memory. */
+const objectReadConcurrency = 4;
+
+/** Checks that every object exists with its recorded bytes, a few at a time, or fails closed. */
+export async function requireObjects(objects: readonly ArchiveObject[]): Promise<void> {
+  const waiting = [...objects];
+  const check = async (): Promise<void> => {
+    for (let object = waiting.shift(); object !== undefined; object = waiting.shift()) {
+      if (!(await object.blobs.exists(object.reference))) {
+        waiting.length = 0;
+        throw integrityFailure();
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: objectReadConcurrency }, check));
+}
+
+/** Loads items in order, a few ahead of the one being consumed. */
+export async function* readAhead<Item, Result>(
+  items: readonly Item[],
+  load: (item: Item) => Promise<Result>,
+): AsyncGenerator<Result> {
+  const loading: Promise<Result>[] = [];
+  let next = 0;
+  while (next < items.length || loading.length > 0) {
+    while (next < items.length && loading.length < objectReadConcurrency) {
+      const result = load(items[next] as Item);
+      // A failure is thrown when its turn comes; until then it must not count as unhandled.
+      result.catch(() => undefined);
+      loading.push(result);
+      next += 1;
+    }
+    yield await (loading.shift() as Promise<Result>);
+  }
+}
+
 export interface PostgresRecordArchivesOptions {
   /** One tenant's storage, borrowed. */
   readonly storage: PostgresTenantStorage;
@@ -508,9 +597,9 @@ export function openPostgresRecordArchives(options: PostgresRecordArchivesOption
         });
       }
       const objects = referencedObjects(rows, blobs, exportBlobs, workspaceReference);
+      await requireObjects([...objects.values()]);
       const objectsByPath = new Map<string, ArchiveObject>();
       for (const [checksum, object] of objects) {
-        if (!(await object.blobs.exists(object.reference))) throw integrityFailure();
         const path = recordArchiveObjectPath(checksum);
         objectsByPath.set(path, object);
         entries.push({
@@ -533,16 +622,13 @@ export function openPostgresRecordArchives(options: PostgresRecordArchivesOption
         manifestSha256: sha256(manifestContent),
         files: async function* (): AsyncGenerator<RecordArchiveFile> {
           yield { path: recordArchiveManifestPath, content: manifestContent };
-          for (const entry of manifest.entries) {
+          yield* readAhead(manifest.entries, async (entry) => {
             const table = tableFiles.get(entry.path);
-            if (table !== undefined) {
-              yield { path: entry.path, content: table };
-              continue;
-            }
+            if (table !== undefined) return { path: entry.path, content: table };
             const object = objectsByPath.get(entry.path);
             if (object === undefined) throw integrityFailure();
-            yield { path: entry.path, content: await readChecked(object) };
-          }
+            return { path: entry.path, content: await readChecked(object) };
+          });
         },
       };
     },
