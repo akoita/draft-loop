@@ -21,6 +21,12 @@ const sourceFileParams = z.strictObject({
   sourceId: identifierSchema,
 });
 
+const sourceFileQuery = z.strictObject({
+  versionId: identifierSchema
+    .optional()
+    .describe("An earlier version of the file, from the source's previousVersions."),
+});
+
 const withheld = apiError(
   "material_quarantined",
   "This file is quarantined by injection screening. An owner or admin can download or release it.",
@@ -36,7 +42,7 @@ export function attachmentDisposition(name: string): string {
 }
 
 /**
- * The download of a knowledge source's latest stored file. Base access is the knowledge routes'
+ * The download of a knowledge source's stored file, the latest version unless one is named. Base access is the knowledge routes'
  * (a base the caller does not reach answers 404 before this handler). A quarantined file is sent
  * only to owners, admins and the owner token, so they can inspect it before releasing it.
  */
@@ -53,8 +59,9 @@ export function registerKnowledgeSourceFileRoutes(
       schema: {
         summary: "Download a knowledge source's stored file",
         description:
-          "Answers the source's latest stored file as an attachment under its own name, with its media type and its SHA-256 in X-Content-SHA256. A pull request list answers the Markdown it was stored as. The bytes are checked against the recorded checksum first: a file that is missing or no longer matches answers 409 source_file_unavailable and is never sent. A file quarantined by injection screening and not released answers 409 material_quarantined, except to owners, admins and the owner token.",
+          "Answers the source's stored file as an attachment under its own name, the latest version unless versionId names an earlier one, with its media type and its SHA-256 in X-Content-SHA256. A pull request list answers the Markdown it was stored as. The bytes are checked against the recorded checksum first: a file that is missing or no longer matches answers 409 source_file_unavailable and is never sent. A file quarantined by injection screening and not released answers 409 material_quarantined, except to owners, admins and the owner token.",
         params: sourceFileParams,
+        querystring: sourceFileQuery,
         response: {
           200: z.any().describe("The file's bytes, in its media type."),
           400: apiErrorSchema,
@@ -65,12 +72,12 @@ export function registerKnowledgeSourceFileRoutes(
     },
     async (request, reply) => {
       const { knowledgeBaseId, sourceId } = request.params;
-      const file = await intake.readSourceFile(knowledgeBaseId, sourceId);
+      const file = await intake.readSourceFile(knowledgeBaseId, sourceId, request.query.versionId);
       const subject = {
         kind: "knowledge-source-version",
         knowledgeBaseId,
         sourceId,
-        sourceVersionId: file.latestVersion.id,
+        sourceVersionId: file.version.id,
       } as const;
       if (screening !== undefined && (await screening.withholdsDownload(request, subject))) {
         return reply.code(409).send(withheld);
@@ -82,10 +89,10 @@ export function registerKnowledgeSourceFileRoutes(
       );
       return reply
         .code(200)
-        .header("content-type", file.latestVersion.mediaType)
+        .header("content-type", file.version.mediaType)
         .header("content-disposition", attachmentDisposition(file.source.displayName))
         .header("x-content-type-options", "nosniff")
-        .header("x-content-sha256", file.latestVersion.checksum)
+        .header("x-content-sha256", file.version.checksum)
         .header("cache-control", "private, no-store")
         .send(Buffer.from(file.bytes));
     },

@@ -75,13 +75,17 @@ export function createKnowledge(
     created,
   });
 
-  /** Uploads one source file to the base and says whether it was new or already there. */
+  /**
+   * Uploads one source file to the base and says whether it was new, a newer version of the file
+   * with that name, or already there.
+   */
   const upload = async (
     storeId: string,
     knowledgeBaseId: string,
     name: string,
     body: Blob,
     contentType: EvidenceMediaType,
+    replaceSameName: boolean,
   ) => {
     const sources = () =>
       client.call("GET /v1/knowledge-bases/{knowledgeBaseId}/sources", {
@@ -92,23 +96,27 @@ export function createKnowledge(
       const before = (await sources()).sources;
       const added = await client.call("POST /v1/knowledge-bases/{knowledgeBaseId}/sources", {
         path: { knowledgeBaseId },
-        query: { name },
+        query: { name, ...(replaceSameName ? { replaceSameName: "true" as const } : {}) },
         body,
         contentType,
       });
       const created = !before.some(
         ({ id, versionId }) => id === added.id && versionId === added.versionId,
       );
+      const newVersion = created && before.some(({ id }) => id === added.id);
       return {
         storeId,
         knowledgeBaseId,
         sourceId: added.id,
         kind: "file" as const,
         versionId: added.versionId,
-        // Each hosted source holds one file, so it is always the first version.
-        version: 1,
+        version: 1 + (added.previousVersions?.length ?? 0),
         created,
-        outcome: created ? ("added" as const) : ("already-present" as const),
+        outcome: newVersion
+          ? ("new-version" as const)
+          : created
+            ? ("added" as const)
+            : ("already-present" as const),
       };
     } catch (error) {
       if (error instanceof ApiRequestError && (error.status === 413 || error.status === 415)) {
@@ -163,14 +171,15 @@ export function createKnowledge(
         const contentType = evidenceMediaType(file.name);
         const problem = sourceFileProblem(file);
         if (problem !== undefined || contentType === undefined) return refuse(problem ?? file.name);
-        return upload(storeId, knowledgeBaseId, file.name, file, contentType);
+        return upload(storeId, knowledgeBaseId, file.name, file, contentType, true);
       }),
-    // Pasted text goes up as a plain-text file, so the server screens and stores it the same.
+    // Pasted text goes up as a plain-text file, so the server screens and stores it the same. Two
+    // pastes may share a title without being the same text, so one never replaces another.
     importCandidateKnowledgeText: (storeId, knowledgeBaseId, { title, text }) =>
       call("knowledge.import-text", async () => {
         inStore(storeId);
         const name = `${title}${pastedSourceSuffix}`;
-        return upload(storeId, knowledgeBaseId, name, new Blob([text]), "text/plain");
+        return upload(storeId, knowledgeBaseId, name, new Blob([text]), "text/plain", false);
       }),
     ensureDefaultCandidateKnowledgeBase: (workspaceId, displayName) =>
       call("knowledge.ensure-default", async () => {

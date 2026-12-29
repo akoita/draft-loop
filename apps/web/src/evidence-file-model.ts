@@ -44,12 +44,14 @@ export function downloadOffered(status: ScreeningStatus | undefined, canRelease:
   return canRelease || status?.quarantined !== true;
 }
 
-/** Reads the file's stored bytes for the person to save. */
+/** Reads the file's stored bytes for the person to save, or those of a version it replaced. */
 export async function downloadSourceFile(
   client: ApiClient,
   source: Pick<KnowledgeSource, "knowledgeBaseId" | "id">,
+  versionId?: string,
 ): Promise<Blob> {
   return client.call("GET /v1/knowledge-bases/{knowledgeBaseId}/sources/{sourceId}/file", {
     path: { knowledgeBaseId: source.knowledgeBaseId, sourceId: source.id },
+    ...(versionId === undefined ? {} : { query: { versionId } }),
   });
 }

@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ConsentPanel } from "./consent.js";
 import type { Consents } from "./consent-model.js";
-import { FileChecksPanel, type FileGroup } from "./evidence-panels.js";
+import { EarlierVersions, FileChecksPanel, type FileGroup } from "./evidence-panels.js";
 import { ScreeningNote } from "./screening.js";
 import { ReleaseAccess } from "./screening-access.js";
 import { type ScreeningStatus, sourceStatus } from "./screening-model.js";
@@ -145,6 +145,23 @@ describe("file checks on the Career evidence page", () => {
     expect(html).toMatch(/Created 23 Oct 2026, \d\d:\d\d · 2 KB/u);
     expect(html.match(/From career interview/gu)).toHaveLength(1);
     expect(html).toContain("Download sample-career-facts.md");
+  });
+
+  it("folds the versions a newer file replaced, each with its download", () => {
+    const current = source("s1", "sample-career-facts.md");
+    const render = (item: typeof current) =>
+      renderToStaticMarkup(<EarlierVersions client={unusedClient} source={item} />);
+
+    expect(render(current)).toBe("");
+    const html = render({
+      ...current,
+      previousVersions: [
+        { versionId: "v1", sizeBytes: 1024, createdAt: "2026-10-20T00:00:00.000Z" },
+      ],
+    });
+    expect(html).toContain("Earlier versions (1)");
+    expect(html).toMatch(/Uploaded 20 Oct 2026, \d\d:\d\d · 1 KB/u);
+    expect(html).toContain("Download");
   });
 
   it("counts each group's files and makes its list a named, focusable scroll region", () => {

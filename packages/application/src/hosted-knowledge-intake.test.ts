@@ -75,6 +75,20 @@ function memoryRecords() {
       writes.push("source");
       return { source, version, created: true };
     },
+    appendCandidateKnowledgeSourceVersion: async (_knowledgeBaseId, sourceId, next) => {
+      const source = sources.find(({ id }) => id === sourceId);
+      const current = versions.filter((version) => version.sourceId === sourceId).at(-1);
+      if (source === undefined || current === undefined) throw new Error("no such source");
+      const version: CandidateKnowledgeSourceVersionRecord = {
+        ...next,
+        sourceId,
+        version: current.version + 1,
+        parentVersionId: current.id,
+      };
+      versions.push(version);
+      writes.push("version");
+      return { source, version, created: true };
+    },
     listCandidateKnowledgeSources: async (knowledgeBaseId) =>
       sources.filter((source) => source.knowledgeBaseId === knowledgeBaseId),
     listCandidateKnowledgeSourceVersions: async (_knowledgeBaseId, sourceId) =>
@@ -178,6 +192,52 @@ describe("hosted knowledge intake", () => {
     expect(await intake.listSources(base.id)).toEqual([
       { source: added.source, latestVersion: added.latestVersion },
     ]);
+  });
+
+  it("replaces a file of the same name when asked, and keeps the older one", async () => {
+    const { intake } = setup();
+    const base = await intake.createKnowledgeBase({ displayName: "Career" });
+    const add = (displayName: string, text: string, replaceSameName?: boolean) =>
+      intake.addFileSource({
+        knowledgeBaseId: base.id,
+        displayName,
+        mediaType: "text/markdown",
+        bytes: new TextEncoder().encode(text),
+        ...(replaceSameName === undefined ? {} : { replaceSameName }),
+      });
+
+    const older = await add("career.md", "Older facts", true);
+    const newer = await add("Career.md", "Newer facts", true);
+
+    expect(newer.source).toEqual(older.source);
+    expect(newer.latestVersion).toMatchObject({
+      version: 2,
+      parentVersionId: older.latestVersion.id,
+    });
+    expect(await intake.listSources(base.id)).toEqual([
+      {
+        source: older.source,
+        latestVersion: newer.latestVersion,
+        previousVersions: [older.latestVersion],
+      },
+    ]);
+    const text = async (versionId?: string) =>
+      new TextDecoder().decode(
+        (await intake.readSourceFile(base.id, older.source.id, versionId)).bytes,
+      );
+    expect(await text()).toBe("Newer facts");
+    expect(await text(older.latestVersion.id)).toBe("Older facts");
+    await expect(text("missing")).rejects.toMatchObject({ code: "source_not_found" });
+
+    // Adding the older file again puts it back as the latest version.
+    const restored = await add("career.md", "Older facts", true);
+    expect(restored).toMatchObject({ created: true, latestVersion: { version: 3 } });
+    expect(await text()).toBe("Older facts");
+
+    // Without the request, or under another name, a file stays its own source.
+    await add("career.md", "Another career file");
+    await add("other.md", "Other facts", true);
+    expect(await intake.listSources(base.id)).toHaveLength(3);
   });
 
   it("returns the existing source for the same bytes in the same base", async () => {
@@ -303,8 +363,8 @@ describe("reading a hosted knowledge source's file", () => {
     const file = await intake.readSourceFile(base.id, added.source.id);
 
     expect(file.source.displayName).toBe("facts.md");
-    expect(file.latestVersion.mediaType).toBe("text/markdown");
-    expect(file.latestVersion.createdAt).toBe(at);
+    expect(file.version.mediaType).toBe("text/markdown");
+    expect(file.version.createdAt).toBe(at);
     expect(new TextDecoder().decode(file.bytes)).toBe(new TextDecoder().decode(markdown));
   });
 

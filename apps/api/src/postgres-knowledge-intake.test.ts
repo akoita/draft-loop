@@ -94,5 +94,24 @@ describe.runIf(connectionString !== undefined)("hosted knowledge intake on Postg
     expect(readiness?.sources.map(({ sourceId, status }) => ({ sourceId, status }))).toEqual([
       { sourceId: added.source.id, status: "ready" },
     ]);
+
+    // A newer file of the same name replaces it, and the older bytes stay readable.
+    const newer = new TextEncoder().encode("# Experience\n\nBuilt Rust services.\n");
+    const replaced = await intake.addFileSource({
+      knowledgeBaseId: base.id,
+      displayName: "career.md",
+      mediaType: "text/markdown",
+      bytes: newer,
+      replaceSameName: true,
+    });
+    expect(await intake.listSources(base.id)).toMatchObject([
+      {
+        source: { id: added.source.id },
+        latestVersion: { id: replaced.latestVersion.id, version: 2 },
+        previousVersions: [{ id: added.latestVersion.id }],
+      },
+    ]);
+    const older = await intake.readSourceFile(base.id, added.source.id, added.latestVersion.id);
+    expect(new Uint8Array(older.bytes)).toEqual(new Uint8Array(career));
   });
 });

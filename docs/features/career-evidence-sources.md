@@ -17,11 +17,14 @@ On every server: self-hosted, hosted and the desktop client over it.
 1. Open **Career evidence** and choose **Add documents**, or drop files on the
    box. Several files go in at once, and a refused one says why. Redakloop takes PDF,
    DOCX, Markdown and text files, and pull request lists as JSON or CSV.
+   A file with the same name and type as one already there replaces it.
 2. Or choose **Paste text**, give an optional title and save. The text is
    stored as one more source, named `<title>.txt`.
 3. **Your documents** lists each source with the date it was added, its
    injection screening and a **Download** button. Each knowledge base shows
-   its file count, and a long list scrolls inside its own box.
+   its file count, and a long list scrolls inside its own box. **Earlier
+   versions** under a file holds what newer files replaced; see
+   [Replacing a file](#replacing-a-file).
 4. **Advanced options**, folded at the bottom of the card, holds what most
    people never need: correcting what each source is, choosing or creating a
    knowledge base and the private-section rules. The folded line names what
@@ -34,6 +37,18 @@ Every source is screened for hidden instructions before a run may use it; see
 [Sensitivity and screening](sensitivity-and-screening.md). Imported pull
 requests start `sensitive`, with one private-section rule per repository that
 you can lower to **Always allow**.
+
+## Replacing a file
+
+Add the newer file under the same name. New runs read only the newer one, and
+the career profile says it is behind until you rebuild and review it.
+
+- The older file stays stored, and past runs keep the version they read.
+- To go back, download it from **Earlier versions** and add it again.
+- Letter case does not matter. If several files share the name, the newest is
+  replaced and the others stay.
+- Pasted text never replaces anything, and neither does an API upload without
+  `replaceSameName=true`.
 
 ## Code project cards
 
@@ -85,10 +100,11 @@ CV must match the card's count exactly, or validation flags it.
 
 ## Limits
 
-- A download returns the latest version only. A pull request list returns the
+- **Download everything** holds the latest version of each file as a document.
+- A download of a pull request list returns the
   Markdown it was stored as, not the original JSON or CSV.
 - A member cannot download quarantined material; an owner or admin can.
-- Sources cannot be edited or deleted from the screen yet.
+- A source cannot be edited or deleted from the screen yet, only replaced.
 
 ## Related
 

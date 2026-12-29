@@ -373,7 +373,7 @@ async function rig(options: RigOptions = {}): Promise<Rig> {
       const view = sources.find((candidate) => candidate.source.id === sourceId);
       const bytes = sourceBytes.get(sourceId);
       if (view === undefined || bytes === undefined) throw new Error("no such source");
-      return { ...view, bytes };
+      return { source: view.source, version: view.latestVersion, bytes };
     },
   } as unknown as HostedKnowledgeIntake;
 

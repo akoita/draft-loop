@@ -4288,6 +4288,11 @@ msgstr "Earlier copy, saved on {earlierDate}"
 msgid "earlier run"
 msgstr "earlier run"
 
+#. placeholder {0}: versions.length
+#: apps/web/src/evidence-panels.tsx
+msgid "Earlier versions ({0})"
+msgstr "Earlier versions ({0})"
+
 #: packages/ui/src/profile-status-view.tsx
 msgid "Earlier versions cannot be edited."
 msgstr "Earlier versions cannot be edited."
@@ -6939,6 +6944,10 @@ msgstr "New applications, imports and archiving are available again once the cur
 #: apps/web/src/certifications.tsx
 msgid "New CVs still mention it, and say that it has expired."
 msgstr "New CVs still mention it, and say that it has expired."
+
+#: apps/web/src/evidence-panels.tsx
+msgid "New CVs use only the latest version. To go back, download an earlier version and add it again."
+msgstr "New CVs use only the latest version. To go back, download an earlier version and add it again."
 
 #: packages/ui/src/home-folders.tsx
 msgid "New folder"

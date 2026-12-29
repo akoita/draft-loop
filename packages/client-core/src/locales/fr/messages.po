@@ -4282,6 +4282,11 @@ msgstr "Copie précédente, enregistrée le {earlierDate}"
 msgid "earlier run"
 msgstr "exécution antérieure"
 
+#. placeholder {0}: versions.length
+#: apps/web/src/evidence-panels.tsx
+msgid "Earlier versions ({0})"
+msgstr "Versions précédentes ({0})"
+
 #: packages/ui/src/profile-status-view.tsx
 msgid "Earlier versions cannot be edited."
 msgstr "Les versions antérieures ne sont pas modifiables."
@@ -6933,6 +6938,10 @@ msgstr "Les nouvelles candidatures, les imports et l’archivage redeviennent di
 #: apps/web/src/certifications.tsx
 msgid "New CVs still mention it, and say that it has expired."
 msgstr "Les nouveaux CV la mentionnent toujours, en précisant qu’elle a expiré."
+
+#: apps/web/src/evidence-panels.tsx
+msgid "New CVs use only the latest version. To go back, download an earlier version and add it again."
+msgstr "Les nouveaux CV n’utilisent que la dernière version. Pour revenir en arrière, téléchargez une version précédente et ajoutez-la à nouveau."
 
 #: packages/ui/src/home-folders.tsx
 msgid "New folder"
