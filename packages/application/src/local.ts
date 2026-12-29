@@ -130,6 +130,7 @@ import {
 } from "./run-model-profiles.js";
 import { modelConfiguration } from "./run-model-selection.js";
 import { outputCoverageAssessments, outputEvents, outputSnapshot, printRun } from "./run-output.js";
+import { assertProfileFitsRun } from "./run-profile-binding.js";
 import { runSensitivityExclusions } from "./run-sensitivity-exclusions.js";
 import { storageFactory } from "./storage-factory.js";
 import { resolveRunApplication, withWorkspaceApplications } from "./workspace-applications.js";
@@ -1294,7 +1295,10 @@ async function createRun(
       throw new CliUserError("The selected candidate profile version is not reviewed.");
     }
     if (candidateProfileRecord !== undefined) {
-      await assertCanonicalCandidateProfileSelectionCurrent(root, candidateProfileRecord);
+      assertProfileFitsRun(
+        candidateProfileRecord,
+        await validateConfiguredKnowledgeSelection(config.candidateKnowledgeSelection),
+      );
     }
     const effectivePolicy = await resolveRunWritingPolicy(
       storage,
@@ -1325,19 +1329,7 @@ async function createRun(
       resolvedModelProfiles === undefined
         ? preparedContext
         : bindRunModelProfiles(preparedContext, resolvedModelProfiles);
-    if (candidateProfileRecord !== undefined) {
-      const profileSelection = candidateProfileRecord.profile.candidateKnowledgeSelection;
-      const contextSelection = context.candidateKnowledgeSelection;
-      if (
-        profileSelection === undefined ||
-        contextSelection === undefined ||
-        !selectionSnapshotsMatch(profileSelection, contextSelection)
-      ) {
-        throw new CliUserError(
-          "The selected candidate profile is not bound to the current candidate knowledge selection.",
-        );
-      }
-    }
+    assertProfileFitsRun(candidateProfileRecord, context.candidateKnowledgeSelection);
     await saveInputs(storage, config, context);
     const withheld = await runSensitivityExclusions(root, config, context);
     const candidateRetrieval = await openRunCandidateRetrieval(

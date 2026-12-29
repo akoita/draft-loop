@@ -28,6 +28,7 @@ import {
   restoreCvSelection,
 } from "./run-cv-selection-restore.js";
 import { retryTransient, type TransientRetryOptions } from "./run-cv-selection-retry.js";
+import { profileIsBehindRun } from "./run-profile-binding.js";
 import { loadPinnedProfile } from "./run-profile-fact-retrieval.js";
 import type { GradeCall } from "./run-requirement-evidence-grade.js";
 
@@ -90,7 +91,8 @@ export interface RunCvSelectionHookDependencies {
       readonly accomplishmentLedgers?: AccomplishmentLedgerStore;
     };
   readonly workspaceId: string;
-  readonly context: Pick<ContextSnapshot, "requirements" | "candidateProfileReference">;
+  readonly context: Pick<ContextSnapshot, "requirements" | "candidateProfileReference"> &
+    Partial<Pick<ContextSnapshot, "candidateKnowledgeSelection">>;
   readonly openEmbedder?: () => Promise<
     | { readonly embedder: TextEmbedder }
     | { readonly unavailableReason: RequirementEvidenceMapUnavailableReason }
@@ -162,6 +164,14 @@ async function selectForRun(
   if (requirements.length === 0) return none("no-requirements");
   const store = deps.storage.accomplishmentLedgers;
   if (store === undefined) return none("storage-unavailable");
+  // Its accomplishments may rest on a file the run no longer has.
+  const run = deps.context.candidateKnowledgeSelection;
+  if (run !== undefined) {
+    const pinned = await retried(() =>
+      loadPinnedProfile(deps.storage, deps.workspaceId, reference),
+    );
+    if (profileIsBehindRun(pinned.candidateKnowledgeSelection, run)) return none("stale-ledger");
+  }
   const ledger = await retried(async () => {
     const own = await store.forProfileVersion(
       deps.workspaceId,

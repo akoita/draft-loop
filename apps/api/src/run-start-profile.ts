@@ -13,7 +13,7 @@ export interface RunStartProfile {
   readonly version: number;
 }
 
-/** What `begin` refuses a profile with when it is not bound to the current knowledge selection. */
+/** What `begin` refuses a profile with when its knowledge base is no longer selected. */
 export const profileNotCurrentMessage =
   "The selected candidate profile is not bound to the current candidate knowledge selection.";
 
@@ -28,9 +28,9 @@ export async function defaultRunStartProfile(
 }
 
 /**
- * Begins the run with the default profile. A default that is no longer bound to the knowledge
- * selection is dropped and the run begins without a pin, as it did before: the caller chose no
- * profile, so the refusal would name a choice they never made.
+ * Begins the run with the default profile, also when the documents changed since its review. One
+ * read from a knowledge base that is no longer selected is dropped and the run begins without a
+ * pin: the caller chose no profile, so the refusal would name a choice they never made.
  */
 export async function beginWithDefaultProfile<Command extends object, Result>(
   command: Command,

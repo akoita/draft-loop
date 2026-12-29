@@ -218,7 +218,7 @@ const beginRunBody = z.strictObject({
     .strictObject({ profileId: identifierSchema, version: z.number().int().positive() })
     .optional()
     .describe(
-      "A reviewed career profile version bound to this run, as the shared screens choose it. It must be bound to the workspace's current knowledge selection. Without it the run uses the workspace's newest reviewed profile version, when there is one.",
+      "A reviewed career profile version bound to this run, as the shared screens choose it. The knowledge bases it was read from must still be selected; documents added, replaced or removed since do not matter. Without it the run uses the workspace's newest reviewed profile version, when there is one.",
     ),
 });
 

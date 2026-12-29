@@ -125,6 +125,26 @@ describe("run estimate", () => {
     expect(estimateNotes({ ...syntheticEstimate, maxRounds: 1, forecast })).toEqual([]);
   });
 
+  it("says when the career profile is behind the documents, and nothing when it is current", () => {
+    const careerProfile = {
+      version: 3,
+      used: true,
+      newSourceCount: 0,
+      changedSourceCount: 0,
+      removedSourceCount: 0,
+    };
+    expect(estimateNotes({ ...syntheticEstimate, careerProfile })).toEqual([]);
+    expect(
+      estimateNotes({
+        ...syntheticEstimate,
+        careerProfile: { ...careerProfile, changedSourceCount: 1 },
+      }),
+    ).toEqual([expect.stringContaining("Your documents changed since you reviewed")]);
+    expect(
+      estimateNotes({ ...syntheticEstimate, careerProfile: { ...careerProfile, used: false } }),
+    ).toEqual([expect.stringContaining("will not use it")]);
+  });
+
   it("notes the recorded evaluation of a writer below the recall bar (#3388)", () => {
     const [note, ...rest] = estimateNotes({
       ...syntheticEstimate,

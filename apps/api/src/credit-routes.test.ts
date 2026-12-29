@@ -89,6 +89,7 @@ const assignmentRead = vi.fn();
 const entitlementsRead = vi.fn();
 const balanceRead = vi.fn();
 const previewEvidence = vi.fn();
+let startProfile: unknown;
 let reservationsSince: ((since: string | Date) => Promise<number>) | undefined;
 
 beforeAll(async () => {
@@ -128,6 +129,7 @@ beforeEach(() => {
   previewEvidence.mockReset();
   balanceRead.mockImplementation(async () => scenario.balance);
   reservationsSince = undefined;
+  startProfile = undefined;
 });
 
 afterEach(async () => {
@@ -144,6 +146,7 @@ function fakeApplication(): TenantApplication {
       },
       getApplication: async () => scenario.application,
       previewEvidenceMode: previewEvidence,
+      getRunStartProfileState: async () => startProfile,
     } as unknown as ApplicationService,
     workspaceRoot: (workspaceId) => workspaceId,
     enqueueRun: async () => undefined,
@@ -402,6 +405,22 @@ describe("GET /v1/workspaces/:workspaceId/credits (#3407)", () => {
 });
 
 describe("GET /v1/workspaces/:workspaceId/runs/estimate", () => {
+  it("says how the career profile stands to the documents, without its id", async () => {
+    const path = "/v1/workspaces/r1/runs/estimate";
+    const server = await api();
+    expect((await get(server, path)).body).not.toHaveProperty("careerProfile");
+    const view = {
+      version: 4,
+      used: true,
+      newSourceCount: 1,
+      changedSourceCount: 0,
+      removedSourceCount: 0,
+    };
+    startProfile = { profileId: "career-profile", ...view };
+    expect((await get(server, path)).body).toMatchObject({ careerProfile: view });
+    expect(JSON.stringify((await get(server, path)).body)).not.toContain("career-profile");
+  });
+
   it("prices the workspace's settings and tells a member the plan and balance cover it", async () => {
     const server = await api();
 

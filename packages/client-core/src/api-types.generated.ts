@@ -2122,6 +2122,13 @@ export interface ApiSchemas {
       readonly lowUsd?: number;
       readonly highUsd?: number;
     };
+    readonly careerProfile?: {
+      readonly version: number;
+      readonly used: boolean;
+      readonly newSourceCount: number;
+      readonly changedSourceCount: number;
+      readonly removedSourceCount: number;
+    };
     readonly balance?: {
       readonly unlimited: boolean;
       readonly remaining: number | null;

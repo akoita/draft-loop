@@ -58,8 +58,11 @@ On every server: self-hosted, hosted and the desktop client over it.
 
 Cover letters and interview guides draw on the last reviewed version. A newer
 draft is used once you review it, and a new draft says when one waits. Before
-any version is reviewed, they use the newest draft and say so. CV runs pin a
-reviewed profile.
+any version is reviewed, they use the newest draft and say so.
+
+CV runs use the last reviewed version, also when your documents changed since.
+The run reads the documents as they are now, and the start dialog says that the
+profile does not have their new facts yet.
 
 Suggested updates wait for you to decide. Each one proposes adding,
 correcting, retiring, setting the usage of or confirming one fact, and quotes
@@ -210,8 +213,8 @@ sensitivity decides what may reach a model provider.
   their case and spacing. In another file a quote under four words is not
   looked for, and the same fact in other words is not recognised until the
   profile is rebuilt.
-- A run that uses no profile, because none is reviewed or it is behind the
-  documents, holds back the facts of the newest reviewed version, else of the
+- A run that uses no profile, because none is reviewed or its knowledge base is
+  no longer selected, holds back the facts of the newest reviewed version, else of the
   newest draft.
 - A CV run keeps the usage levels it started with; a level changed while it
   waits applies to the next run.

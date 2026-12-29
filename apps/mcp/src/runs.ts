@@ -34,6 +34,8 @@ export interface AgentRunEstimate {
   readonly writer_recall_note: string | null;
   /** Whether the cost limit probably leaves room for a revision; null when unknown. */
   readonly revision_likely: boolean | null;
+  /** Said when the career profile is behind the candidate's documents; null when it is not. */
+  readonly career_profile_note: string | null;
 }
 
 export interface AgentStartedRun {
@@ -63,6 +65,13 @@ interface EstimateBody {
   readonly authorTier: string;
   readonly criticTier: string;
   readonly forecast?: { readonly revisionLikely: boolean };
+  readonly careerProfile?: {
+    readonly version: number;
+    readonly used: boolean;
+    readonly newSourceCount: number;
+    readonly changedSourceCount: number;
+    readonly removedSourceCount: number;
+  };
   readonly writerRecall?: {
     readonly authorModelId: string;
     readonly criticModelId: string;
@@ -154,6 +163,17 @@ export function writerRecallNoteText(recall: EstimateBody["writerRecall"]): stri
   ].join(" ");
 }
 
+/** What the candidate should hear about their profile before the run; it blocks nothing. */
+function careerProfileNote(profile: EstimateBody["careerProfile"]): string | null {
+  if (profile === undefined) return null;
+  if (!profile.used)
+    return `Career profile version ${profile.version} was built from documents that are no longer selected, so the run will not use it.`;
+  const changed = profile.newSourceCount + profile.changedSourceCount + profile.removedSourceCount;
+  return changed === 0
+    ? null
+    : `The candidate's documents changed since career profile version ${profile.version} was reviewed (${profile.newSourceCount} new, ${profile.changedSourceCount} updated, ${profile.removedSourceCount} removed). The run reads the documents as they are now, but the profile lacks their new facts until the candidate updates and reviews it in Redakloop.`;
+}
+
 export function createRunsApi(call: WorkspaceApiCall): RunsApi {
   return {
     estimate: async (applicationId) => {
@@ -177,6 +197,7 @@ export function createRunsApi(call: WorkspaceApiCall): RunsApi {
         within_cap: spend !== undefined && spend.remainingUsd >= spend.runReservesUsd,
         writer_recall_note: writerRecallNoteText(body.writerRecall),
         revision_likely: body.forecast?.revisionLikely ?? null,
+        career_profile_note: careerProfileNote(body.careerProfile),
       };
     },
     start: async (applicationId, operationId, submittedCv) => {
@@ -227,7 +248,7 @@ export function createRunsApi(call: WorkspaceApiCall): RunsApi {
 }
 
 export const estimateRunDescription =
-  "Price a CV run on the workspace's current settings before starting one: the credits it costs (a fixed price that never rises, returned when no draft comes out), its round limit, revision_likely (false when its cost limit probably pays for one draft and its check but no revision: tell the candidate, who can choose less expensive models or less evidence; null when unknown), what remains of this agent token's monthly spend cap with what one run reserves against it, and writer_recall_note when the chosen writer scored below the recall bar in a recorded evaluation (tell the candidate; it blocks nothing). It starts nothing and costs nothing. Needs the runs:start scope.";
+  "Price a CV run on the workspace's current settings before starting one: the credits it costs (a fixed price that never rises, returned when no draft comes out), its round limit, revision_likely (false when its cost limit probably pays for one draft and its check but no revision: tell the candidate, who can choose less expensive models or less evidence; null when unknown), what remains of this agent token's monthly spend cap with what one run reserves against it, and writer_recall_note when the chosen writer scored below the recall bar in a recorded evaluation (tell the candidate; it blocks nothing), and career_profile_note when their career profile is behind their documents (tell the candidate before starting; it blocks nothing). It starts nothing and costs nothing. Needs the runs:start scope.";
 
 export const startCvRunDescription =
   "Start a CV run for one job application, on the job requirements the candidate reviewed, with the models they chose. It spends money: call estimate_run first, start a run only when the candidate asked for one, and never start the same run twice. It reserves the workspace's per-run cost limit against this token's monthly cap and is refused past it. The candidate approves the draft in Redakloop. Every start answers an operation_id: if a start's answer is lost, call again with the same application_id and that operation_id, which returns the run it started instead of starting another; a new run the candidate asks for takes no operation_id or a new one. Needs the runs:start scope.";
@@ -274,6 +295,7 @@ export function registerRunTools(server: McpServer, api: RunsApi, failure: Failu
         within_cap: z.boolean(),
         writer_recall_note: z.string().nullable(),
         revision_likely: z.boolean().nullable(),
+        career_profile_note: z.string().nullable(),
       }),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
