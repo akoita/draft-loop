@@ -720,6 +720,7 @@ export interface ApiSchemas {
       readonly inProfile: boolean;
       readonly expired: boolean;
     })[];
+    readonly preview?: true;
   };
   "CareerCertificationsImport": {
     readonly certifications: readonly ({
@@ -739,6 +740,7 @@ export interface ApiSchemas {
       readonly inProfile: boolean;
       readonly expired: boolean;
     })[];
+    readonly preview?: true;
     readonly imported: {
       readonly added: number;
       readonly completed: number;
@@ -1001,6 +1003,7 @@ export interface ApiSchemas {
     readonly searchedAt: string | null;
     readonly monthLimitReached: boolean;
     readonly watched: boolean;
+    readonly preview?: true;
   };
   "CatalogModel": {
     readonly id: string;

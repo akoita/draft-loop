@@ -10,6 +10,7 @@ import { createCareerCertifications } from "@draft-loop/application/career-certi
 import { createCareerRepositories } from "@draft-loop/application/career-repositories";
 import { careerRepositoryEvidence } from "@draft-loop/application/career-repository-evidence";
 import { createFactUsageService } from "@draft-loop/application/fact-usage";
+import { type FeatureReach, featureFor } from "@draft-loop/application/feature-previews";
 import {
   hostedKnowledgeLocation,
   hostedKnowledgeStoreId,
@@ -91,8 +92,10 @@ export interface HostedApplicationParts {
   readonly repositoryReader?: Pick<GithubReader, "listRepositories">;
   /** Whether the worker checks those repositories daily for new work (#4213). */
   readonly repositoryWatch?: boolean;
-  /** Whether people can import certifications from their own files (#4229). */
-  readonly certifications?: boolean;
+  /** Whether the tenant sees repository facts before everyone does. */
+  readonly repositoryPreview?: boolean;
+  /** Whether people can import certifications from their own files (#4229), or see it early. */
+  readonly certifications?: "on" | "preview";
   /** Queues the repository reads a workspace asked for (#4201). */
   readonly queueRepositoryReads?: (workspaceId: string) => Promise<void>;
 }
@@ -159,27 +162,32 @@ export function composeHostedApplication(
       service,
     }),
     factUsage: createFactUsageService(settings),
-    ...(parts.certifications === true
-      ? {
-          careerCertifications: createCareerCertifications({
-            settings,
-            profile: (root) =>
-              repositoryProfilePorts({ service, root, ledgers: storage.accomplishmentLedgers }),
-            publish: repositorySourcePublisher({
-              intake: knowledgeIntake,
-              setEvidenceKind: async (knowledgeBaseId, sourceId) => {
-                await storage.appendCandidateKnowledgeSourceEvidenceKindOverride(
-                  knowledgeBaseId,
-                  sourceId,
-                  { kind: "other", createdAt: new Date().toISOString() },
-                );
-              },
-              screener: createRuleContentScreener(),
-              ...(parts.screening?.mode === "off" ? {} : { screenings: storage.contentScreening }),
+    ...(parts.certifications === undefined
+      ? {}
+      : {
+          careerCertifications: {
+            ...createCareerCertifications({
+              settings,
+              profile: (root) =>
+                repositoryProfilePorts({ service, root, ledgers: storage.accomplishmentLedgers }),
+              publish: repositorySourcePublisher({
+                intake: knowledgeIntake,
+                setEvidenceKind: async (knowledgeBaseId, sourceId) => {
+                  await storage.appendCandidateKnowledgeSourceEvidenceKindOverride(
+                    knowledgeBaseId,
+                    sourceId,
+                    { kind: "other", createdAt: new Date().toISOString() },
+                  );
+                },
+                screener: createRuleContentScreener(),
+                ...(parts.screening?.mode === "off"
+                  ? {}
+                  : { screenings: storage.contentScreening }),
+              }),
             }),
-          }),
-        }
-      : {}),
+            ...(parts.certifications === "preview" ? { preview: true as const } : {}),
+          },
+        }),
     ...(parts.repositoryReader === undefined
       ? {}
       : {
@@ -191,6 +199,7 @@ export function composeHostedApplication(
               reader: parts.repositoryReader,
             }),
             watched: parts.repositoryWatch === true,
+            ...(parts.repositoryPreview === true ? { preview: true as const } : {}),
             queueReads: parts.queueRepositoryReads ?? (async () => undefined),
             removeFacts: (root, name) =>
               removeRepositoryFacts(
@@ -257,6 +266,36 @@ export function hostedEntitlementsFor(
   };
 }
 
+/** The deployment's features that may reach only some organisations. */
+export interface HostedFeatures {
+  readonly certifications?: FeatureReach;
+  readonly repositoryFacts?: FeatureReach;
+  readonly repositoryWatch?: boolean;
+  readonly repositoryReader?: HostedApplicationParts["repositoryReader"];
+}
+
+/** What one tenant gets of them; a feature that does not reach it is left out, so it answers off. */
+export function tenantFeatures(
+  features: HostedFeatures,
+  tenantId: string,
+): Pick<
+  HostedApplicationParts,
+  "certifications" | "repositoryReader" | "repositoryWatch" | "repositoryPreview"
+> {
+  const certifications = featureFor(features.certifications, tenantId);
+  const repositories = featureFor(features.repositoryFacts, tenantId);
+  return {
+    ...(certifications === "off" ? {} : { certifications }),
+    ...(repositories === "off" || features.repositoryReader === undefined
+      ? {}
+      : {
+          repositoryReader: features.repositoryReader,
+          repositoryWatch: features.repositoryWatch === true,
+          repositoryPreview: repositories === "preview",
+        }),
+  };
+}
+
 /**
  * Opens what every tenant's application shares: one Postgres pool, one run queue and one blob
  * backend, a Cloud Storage bucket or a self-hosted directory (ADR 0011, D3 and D15). Each tenant's
@@ -273,9 +312,7 @@ export async function openHostedTenants(
     onWakeError: () => undefined,
   },
   screening: ContentScreeningSetup = rulesScreeningSetup(),
-  repositoryReader?: HostedApplicationParts["repositoryReader"],
-  repositoryWatch?: boolean,
-  certifications?: boolean,
+  features: HostedFeatures = {},
 ): Promise<HostedTenants> {
   const tenancy = await openPostgresTenancy({
     connectionString: config.databaseUrl,
@@ -317,9 +354,7 @@ export async function openHostedTenants(
             blobs: blobs.storageFor(tenantId),
             tenantId,
             budgetCeiling,
-            ...(repositoryReader === undefined ? {} : { repositoryReader }),
-            ...(repositoryWatch === undefined ? {} : { repositoryWatch }),
-            ...(certifications === undefined ? {} : { certifications }),
+            ...tenantFeatures(features, tenantId),
             queueRepositoryReads: async (workspaceId) => {
               // Queued, then the worker woken as for a run; a wake failure only delays it.
               const queued = await queue.enqueueRepositoryReads({ tenantId, workspaceId });

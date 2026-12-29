@@ -279,6 +279,10 @@
       "types": "./src/career-repositories.ts",
       "import": "./src/career-repositories.ts"
     },
+    "./feature-previews": {
+      "types": "./src/feature-previews.ts",
+      "import": "./src/feature-previews.ts"
+    },
     "./career-certifications": {
       "types": "./src/career-certifications.ts",
       "import": "./src/career-certifications.ts"

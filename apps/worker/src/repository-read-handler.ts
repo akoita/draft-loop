@@ -30,6 +30,8 @@ export interface RepositoryReadHandlerOptions {
   readonly workspaceRoot: (job: RepositoryReadJob) => string;
   /** Whether the job's candidate record is erased or being erased, checked before anything else. */
   readonly recordErased?: (job: RepositoryReadJob) => Promise<boolean>;
+  /** Whether the feature reaches the job's organisation; every organisation when unset. */
+  readonly reaches?: (tenantId: string) => boolean;
   /** Ids, counts, cost and the outcome's word: never a repository's name or a fact. */
   readonly onRead?: (job: RepositoryReadJob, result: RepositoryReadResult) => void;
 }
@@ -39,6 +41,8 @@ export function createRepositoryReadHandler(
   options: RepositoryReadHandlerOptions,
 ): RepositoryReadJobHandler {
   return async (job) => {
+    // Queued before the organisation left the preview: nothing is read or paid for.
+    if (options.reaches?.(job.tenantId) === false) return;
     if (options.recordErased !== undefined && (await options.recordErased(job))) return;
     await readRequestedRepositories(
       options.dependenciesFor(job),

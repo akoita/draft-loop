@@ -7,7 +7,7 @@ describe("readApiConfig", () => {
   it("serves repository facts only when they are switched on (#4199)", () => {
     const read = (value: string) =>
       readApiConfig({ DRAFT_LOOP_API_OWNER_TOKEN: ownerToken, DRAFT_LOOP_REPOSITORY_FACTS: value });
-    expect(read("on").repositoryFacts).toBe(true);
+    expect(read("on").repositoryFacts).toEqual({ kind: "everyone" });
     expect(read("off").repositoryFacts).toBeUndefined();
     expect(() => read("yes")).toThrow("DRAFT_LOOP_REPOSITORY_FACTS");
     const watch = (facts: string, value: string) =>
@@ -25,9 +25,27 @@ describe("readApiConfig", () => {
   it("serves the certifications import only when it is switched on (#4229)", () => {
     const read = (value: string) =>
       readApiConfig({ DRAFT_LOOP_API_OWNER_TOKEN: ownerToken, DRAFT_LOOP_CERTIFICATIONS: value });
-    expect(read("on").certifications).toBe(true);
+    expect(read("on").certifications).toEqual({ kind: "everyone" });
     expect(read("off").certifications).toBeUndefined();
     expect(() => read("yes")).toThrow("DRAFT_LOOP_CERTIFICATIONS");
+  });
+
+  it("shows a feature early to the listed organisations only", () => {
+    const env = {
+      DRAFT_LOOP_API_OWNER_TOKEN: ownerToken,
+      DRAFT_LOOP_PREVIEW_FEATURES: "certifications,repository-facts",
+      DRAFT_LOOP_PREVIEW_ORGANISATIONS: "org-a",
+      DRAFT_LOOP_REPOSITORY_WATCH: "on",
+    };
+    const preview = { kind: "preview", organisations: ["org-a"] };
+    expect(readApiConfig(env)).toMatchObject({
+      certifications: preview,
+      repositoryFacts: preview,
+      repositoryWatch: true,
+    });
+    expect(() => readApiConfig({ ...env, DRAFT_LOOP_PREVIEW_ORGANISATIONS: "*" })).toThrow(
+      ApiConfigError,
+    );
   });
 
   it("reads Cloud Run's port and the owner token", () => {
