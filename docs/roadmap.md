@@ -81,6 +81,11 @@ The current curated choices use three tiers:
 | **Balanced** | Claude Sonnet 5.5 + GPT-6.1 Terra | Middle-cost configuration                    |
 | **Standard** | Claude Opus 5.5 + GPT-6.1 Sol     | Opt-in configuration for more demanding work |
 
+Claude Sonnet 5.6, Claude Opus 5.6 and GPT-6.2 Sol are custom choices at the
+prices of the versions before them. They replace a tier's default only after a
+measured comparison. The hosted service does not offer Claude Opus 5.6, because
+Anthropic keeps what is sent to it for 30 days.
+
 These are configuration choices, not validated CV-quality rankings. A planned
 [model pair benchmark](#later--model-pair-benchmark) will measure the pairs on
 the same cases and choose each tier's default from the result. Premium

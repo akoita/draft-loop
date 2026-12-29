@@ -264,6 +264,63 @@ const catalogMetadata: Readonly<Record<string, CatalogMetadata>> = {
     maxInputTokens: 1000000,
     reviewedAt: "2026-10-30",
   },
+  // Claude Sonnet 5.6 and Opus 5.6 keep the 5.5 rates. An author's prefix is cached for five
+  // minutes (1.25x the input rate to write), a critic's for an hour (2x).
+  "economy-anthropic-author@7": {
+    sources: [anthropicModelsOverview, anthropicPricing],
+    apiPricing: {
+      inputUsdPerMillion: 2,
+      outputUsdPerMillion: 10,
+      cacheReadUsdPerMillion: 0.1,
+      cacheWriteUsdPerMillion: 2.5,
+    },
+    maxInputTokens: 1000000,
+    reviewedAt: "2026-12-29",
+  },
+  "standard-anthropic-author@3": {
+    sources: [anthropicModelsOverview, anthropicPricing],
+    apiPricing: {
+      inputUsdPerMillion: 4,
+      outputUsdPerMillion: 20,
+      cacheReadUsdPerMillion: 0.2,
+      cacheWriteUsdPerMillion: 5,
+    },
+    maxInputTokens: 1000000,
+    reviewedAt: "2026-12-29",
+  },
+  "balanced-anthropic-critic@2": {
+    sources: [anthropicModelsOverview, anthropicPricing],
+    apiPricing: {
+      inputUsdPerMillion: 2,
+      outputUsdPerMillion: 10,
+      cacheReadUsdPerMillion: 0.1,
+      cacheWriteUsdPerMillion: 4,
+    },
+    maxInputTokens: 1000000,
+    reviewedAt: "2026-12-29",
+  },
+  "standard-anthropic-critic@2": {
+    sources: [anthropicModelsOverview, anthropicPricing],
+    apiPricing: {
+      inputUsdPerMillion: 4,
+      outputUsdPerMillion: 20,
+      cacheReadUsdPerMillion: 0.2,
+      cacheWriteUsdPerMillion: 8,
+    },
+    maxInputTokens: 1000000,
+    reviewedAt: "2026-12-29",
+  },
+  "standard-openai-critic@3": {
+    sources: [openAIModelPage("gpt-6.2-sol")],
+    apiPricing: {
+      inputUsdPerMillion: 2,
+      outputUsdPerMillion: 10,
+      cacheReadUsdPerMillion: 0.1,
+      cacheWriteUsdPerMillion: 2.5,
+    },
+    maxInputTokens: 272000,
+    reviewedAt: "2026-12-29",
+  },
   "dev-deepinfra-glm-author@1": {
     sources: [deepInfraGlmModelApi, deepInfraGlmOverview],
     apiPricing: { inputUsdPerMillion: 0.15, outputUsdPerMillion: 0.5 },
@@ -437,6 +494,11 @@ export function isTestingOnlyPreset({
 /** Profiles a person can pick for a custom pair although no preset uses them. */
 const customOnlyReferences = [
   { id: "standard-google-argon-author", version: 1, role: "author" as const },
+  { id: "economy-anthropic-author", version: 7, role: "author" as const },
+  { id: "standard-anthropic-author", version: 3, role: "author" as const },
+  { id: "balanced-anthropic-critic", version: 2, role: "critic" as const },
+  { id: "standard-anthropic-critic", version: 2, role: "critic" as const },
+  { id: "standard-openai-critic", version: 3, role: "critic" as const },
 ];
 
 export function listModelProfileCatalog(): ModelProfileCatalogEntry[] {

@@ -135,7 +135,13 @@ and account or provider availability is unchecked.
   ([#2704](https://github.com/akoita/draft-loop/issues/2704)).
   A different Claude model reviews each draft, so author and critic still
   differ.
-- **The active catalog** holds fifteen exact profile versions. Older versions
+- **Newer models without a preset.** Claude Sonnet 5.6
+  (`economy-anthropic-author@7`, `balanced-anthropic-critic@2`), Claude Opus 5.6
+  (`standard-anthropic-author@3`, `standard-anthropic-critic@2`) and GPT-6.2 Sol
+  (`standard-openai-critic@3`) are custom choices. Each keeps the settings and
+  the price of the version before it. A Redakloop server does not offer Claude
+  Opus 5.6, because Anthropic keeps what is sent to it for 30 days.
+- **The active catalog** holds twenty exact profile versions. Older versions
   stay resolvable so that saved runs resume, but they are not offered as
   choices.
 
@@ -290,7 +296,7 @@ Claude and OpenAI rates are in the model catalog, shown on the preset cards.
 
 - **Standard text API only.** Prices cover up to 200,000 input tokens by
   default.
-- **Claude Opus 5.5 and Sonnet 5.5** bill their whole 1,000,000-token window at
+- **Claude Opus and Sonnet 5.5 and 5.6** bill their whole 1,000,000-token window at
   standard rates, so their cap is 1,000,000.
 - **Claude Haiku 5.5** bills a prompt above 100,000 tokens at a higher rate.
   Redakloop applies that rate to every Haiku call, which gives an upper bound,
@@ -310,7 +316,8 @@ Claude and OpenAI rates are in the model catalog, shown on the preset cards.
 
 Each catalog entry shows its metadata review date, which is not a live probe.
 Sources: [Anthropic model overview], [Claude models overview],
-[Claude Sonnet 5.5 overview], [GPT-6.1 Sol], [GPT-6.1 Terra], [GPT-6 Luna],
+[Claude Sonnet 5.5 overview], [GPT-6.1 Sol], [GPT-6.2 Sol], [GPT-6.1 Terra],
+[GPT-6 Luna],
 the DeepInfra [GLM-5.3-Flash API page] and [model announcement],
 [Gemini API pricing], [Gemini models], the [Gemini 4 guide], the
 [Gemini Helium guide], the [Gemini Helium model card], the
@@ -322,6 +329,7 @@ the DeepInfra [GLM-5.3-Flash API page] and [model announcement],
 [Claude Sonnet 5.5 overview]: https://platform.claude.com/docs/en/models/sonnet-5-5/overview
 [Claude effort page]: https://platform.claude.com/docs/en/build-with-claude/effort
 [GPT-6.1 Sol]: https://developers.openai.com/api/docs/models/gpt-6.1-sol
+[GPT-6.2 Sol]: https://developers.openai.com/api/docs/models/gpt-6.2-sol
 [GPT-6.1 Terra]: https://developers.openai.com/api/docs/models/gpt-6.1-terra
 [GPT-6 Luna]: https://developers.openai.com/api/docs/models/gpt-6-luna
 [GLM-5.3-Flash API page]: https://deepinfra.com/zai-org/GLM-5.3-Flash/api
@@ -895,7 +903,7 @@ extracts every source again.
 
 | Route                                            | Output ceiling                                                    | Extraction reasoning                                                                                  |
 | ------------------------------------------------ | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Claude Haiku 5.5, Sonnet 5.5, Opus 5.5 (API key) | 32,768 tokens                                                     | Profile default                                                                                       |
+| Claude Haiku 5.5, Sonnet and Opus 5.5 and 5.6 (API key) | 32,768 tokens                                                     | Profile default                                                                                       |
 | GLM through DeepInfra                            | 32,768 tokens                                                     | `reasoning_effort: "none"` ([DeepInfra reasoning control](https://docs.deepinfra.com/chat/reasoning)) |
 | Gemini 3.8 Flash                                 | 32,768 tokens                                                     | `thinkingBudget: 0`                                                                                   |
 | Gemini 4                                         | 65,536 tokens, shared by thinking and the answer                  | `thinkingLevel: "LOW"`, because Gemini 4 thinking cannot be disabled here                             |

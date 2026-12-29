@@ -84,6 +84,26 @@ const effortMetadata: Readonly<Record<string, EffortMetadata>> = {
     levels: allLevels,
     source: openAIModelPage("gpt-6.1-sol"),
   },
+  "economy-anthropic-author@7": {
+    levels: allLevels,
+    source: claudeEffortPage,
+  },
+  "standard-anthropic-author@3": {
+    levels: allLevels,
+    source: claudeEffortPage,
+  },
+  "balanced-anthropic-critic@2": {
+    levels: allLevels,
+    source: claudeEffortPage,
+  },
+  "standard-anthropic-critic@2": {
+    levels: allLevels,
+    source: claudeEffortPage,
+  },
+  "standard-openai-critic@3": {
+    levels: allLevels,
+    source: openAIModelPage("gpt-6.2-sol"),
+  },
 };
 
 /** The levels a run may use with this profile; always includes the profile's own level. */

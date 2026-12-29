@@ -1378,6 +1378,7 @@ back to:
 | Author              | Fallback          | Fallback rates per million tokens      |
 | ------------------- | ----------------- | -------------------------------------- |
 | `claude-sonnet-5-5` | `claude-sonnet-5` | $2 input, $10 output, $0.20 cache read |
+| `claude-sonnet-5-6` | `claude-sonnet-5` | $2 input, $10 output, $0.20 cache read |
 
 No profile offers the fallback model, so no run can choose it. Its rates sit apart from
 the model profile catalog, in `packages/application/src/unprofiled-model-pricing.ts`.

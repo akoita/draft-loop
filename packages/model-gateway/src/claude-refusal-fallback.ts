@@ -3,10 +3,11 @@ import type { AnthropicRefusalFallback, ModelPricing } from "@draft-loop/provide
 
 /**
  * The model each Claude author may retry a refused call on (#3275). A call on a model not listed
- * here never falls back: Haiku 5.5 has no smaller model to fall back to, and Opus 5.5 none yet.
+ * here never falls back: Haiku 5.5 has no smaller model to fall back to, and the Opus models none yet.
  */
 export const claudeRefusalFallbackModels: Readonly<Record<string, string>> = Object.freeze({
   "claude-sonnet-5-5": "claude-sonnet-5",
+  "claude-sonnet-5-6": "claude-sonnet-5",
 });
 
 /** The model a refused call on `modelId` may retry on, or undefined when it has none. */

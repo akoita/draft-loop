@@ -399,6 +399,32 @@ describe("provider-neutral model adapters", () => {
     },
   );
 
+  it("sends the request again when Claude's output missed the schema", async () => {
+    const usage = { input_tokens: 11, output_tokens: 7 };
+    const create = vi
+      .fn()
+      .mockResolvedValueOnce({
+        content: [{ type: "text", text: '{"answer":' }],
+        stop_reason: "schema_enforcement_failed",
+        usage,
+      })
+      .mockResolvedValueOnce({
+        content: [{ type: "text", text: '{"answer":"yes"}' }],
+        stop_reason: "end_turn",
+        usage,
+      });
+    const adapter = new AnthropicAdapter({ messages: { create } } as unknown as AnthropicClient, {
+      configuredModel: model,
+      retry: { maxRetries: 1, baseDelayMs: 0, maxDelayMs: 0 },
+    });
+
+    const response = await adapter.execute(request());
+
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(response.output).toEqual({ answer: "yes" });
+    expect(response.usage.inputTokens).toBe(22);
+  });
+
   it("reports an unexpected Anthropic stop_reason safely", async () => {
     const response = {
       content: [{ type: "text", text: '{"answer":"not-used"}' }],
