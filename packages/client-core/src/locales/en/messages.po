@@ -8270,6 +8270,10 @@ msgstr "Organisations first signed in during the last 8 weeks, and how far each 
 msgid "Original workspace job"
 msgstr "Original workspace job"
 
+#: packages/ui/src/profile-ledger-model.ts
+msgid "Other"
+msgstr "Other"
+
 #: packages/ui/src/application-model-pair.tsx
 msgid "Other applications keep your default pair. A run records the pair it used, so changing it later does not change past reviews."
 msgstr "Other applications keep your default pair. A run records the pair it used, so changing it later does not change past reviews."
@@ -10138,11 +10142,6 @@ msgstr "Revoked {0}"
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Role"
 msgstr "Role"
-
-#. placeholder {0}: entry.subjectId
-#: packages/ui/src/profile-ledger-model.ts
-msgid "Role {0}"
-msgstr "Role {0}"
 
 #: packages/ui/src/profile-presentation.ts
 msgid "Roles"
@@ -13458,6 +13457,10 @@ msgstr "Topics you asked to cover"
 #: packages/ui/src/review.tsx
 msgid "Traceability"
 msgstr "Traceability"
+
+#: packages/ui/src/profile-ledger-model.ts
+msgid "Training and certificates"
+msgstr "Training and certificates"
 
 #: packages/ui/src/run-details.tsx
 msgid "Transmission approved"

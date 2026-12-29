@@ -1,10 +1,11 @@
 import type { AccomplishmentLedgerEntry } from "@draft-loop/schemas/accomplishment-ledger";
 
+import type { LedgerPlace } from "./accomplishment-ledger-places.js";
 import { numbersOf } from "./cv-selection-presence-qualifiers.js";
 import { statedWords } from "./stated-passages.js";
 
 /*
- * Entries of one subject that say again what another of its entries already says (#4026), found
+ * Entries of one job or project that say again what another of its entries already says (#4026), found
  * without a model. A follow-up call is told what is listed and still rewords it: the repeats fill
  * the list and take the places a job requirement gives its candidates.
  */
@@ -27,6 +28,7 @@ interface ComparedText {
 }
 
 interface ComparedEntry {
+  readonly wording: string;
   readonly action: ComparedText;
   readonly text: ComparedText;
 }
@@ -37,6 +39,7 @@ const comparedText = (text: string): ComparedText => ({
 });
 
 const compared = ({ action, text }: SaidEntry): ComparedEntry => ({
+  wording: statedWords(action).join(" "),
   action: comparedText(action),
   text: comparedText(text),
 });
@@ -70,31 +73,48 @@ type RepeatableEntry = Pick<AccomplishmentLedgerEntry, "subjectId" | "strength">
 
 const strengthRank = { "measured-outcome": 0, "stated-outcome": 1, "activity-only": 2 } as const;
 
+/** Whether two actions are worded the same, whatever their case and punctuation. */
+const sameWording = (left: ComparedEntry, right: ComparedEntry): boolean =>
+  left.wording === right.wording && left.action.words.size >= minimumComparedWords;
+
+/** Without the profile's facts, each subject is a job of its own. */
+const ownPlace = (subjectId: string): LedgerPlace => ({ key: subjectId, job: true });
+
 /**
- * The entries, in their order, without those a fuller entry of the same subject carries with a
- * result at least as well proved.
+ * The entries, in their order, without those a fuller entry of the same job or project carries
+ * with a result at least as well proved. `placeOf` tells which subjects are one job. With it, an
+ * entry under no job is also left out when another entry anywhere has the same wording: an entry
+ * of one job never gives way to another job's, since both may have done the same work.
  */
 export function withoutRepeatedEntries<Entry extends RepeatableEntry>(
   entries: readonly Entry[],
   textOf: (entry: Entry) => string,
+  placeOf: (subjectId: string) => LedgerPlace = ownPlace,
 ): readonly Entry[] {
-  const kept = new Map<string, { entry: Entry; said: ComparedEntry }[]>();
-  // The fullest first, so an entry is only left out for one that says as much.
-  const fullestFirst = entries
+  // Jobs first, then the fullest, so an entry is only left out for one that says as much.
+  const inOrder = entries
     .map((entry) => ({
       entry,
+      place: placeOf(entry.subjectId),
       said: compared({ action: entry.action.value, text: textOf(entry) }),
     }))
-    .sort((left, right) => right.said.text.words.size - left.said.text.words.size);
-  for (const item of fullestFirst) {
-    const inSubject = kept.get(item.entry.subjectId) ?? [];
-    const repeated = inSubject.some(
+    .sort(
+      (left, right) =>
+        Number(right.place.job) - Number(left.place.job) ||
+        right.said.text.words.size - left.said.text.words.size,
+    );
+  const kept: typeof inOrder = [];
+  for (const item of inOrder) {
+    const repeated = kept.some(
       (other) =>
         strengthRank[other.entry.strength] <= strengthRank[item.entry.strength] &&
-        carries(other.said.text, item.said),
+        ((other.place.key === item.place.key && carries(other.said.text, item.said)) ||
+          (!item.place.job &&
+            sameWording(other.said, item.said) &&
+            holds(other.said.text, item.said.text))),
     );
-    if (!repeated) kept.set(item.entry.subjectId, [...inSubject, item]);
+    if (!repeated) kept.push(item);
   }
-  const distinct = new Set([...kept.values()].flat().map(({ entry }) => entry));
+  const distinct = new Set(kept.map(({ entry }) => entry));
   return entries.filter((entry) => distinct.has(entry));
 }

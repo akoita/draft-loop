@@ -8264,6 +8264,10 @@ msgstr "Organisations connectées pour la première fois ces 8 dernières semain
 msgid "Original workspace job"
 msgstr "Offre d’origine de l’espace de travail"
 
+#: packages/ui/src/profile-ledger-model.ts
+msgid "Other"
+msgstr "Autres"
+
 #: packages/ui/src/application-model-pair.tsx
 msgid "Other applications keep your default pair. A run records the pair it used, so changing it later does not change past reviews."
 msgstr "Les autres candidatures gardent votre paire par défaut. Une exécution enregistre la paire utilisée : la changer plus tard ne modifie pas les relectures passées."
@@ -10132,11 +10136,6 @@ msgstr "Révoquée le {0}"
 #: packages/ui/src/opportunity-brief-review.tsx
 msgid "Role"
 msgstr "Poste"
-
-#. placeholder {0}: entry.subjectId
-#: packages/ui/src/profile-ledger-model.ts
-msgid "Role {0}"
-msgstr "Poste {0}"
 
 #: packages/ui/src/profile-presentation.ts
 msgid "Roles"
@@ -13452,6 +13451,10 @@ msgstr "Sujets que vous avez demandés"
 #: packages/ui/src/review.tsx
 msgid "Traceability"
 msgstr "Traçabilité"
+
+#: packages/ui/src/profile-ledger-model.ts
+msgid "Training and certificates"
+msgstr "Formations et certificats"
 
 #: packages/ui/src/run-details.tsx
 msgid "Transmission approved"

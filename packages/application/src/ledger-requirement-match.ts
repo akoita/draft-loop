@@ -6,6 +6,7 @@ import type {
 } from "@draft-loop/schemas/accomplishment-ledger";
 
 import { accomplishmentLedgerEntryUsable } from "./accomplishment-ledger-corrections.js";
+import { ledgerPlaces, type PlacingFact } from "./accomplishment-ledger-places.js";
 import { withoutRepeatedEntries } from "./accomplishment-ledger-repeats.js";
 import {
   buildRequirementEvidenceMap,
@@ -26,6 +27,8 @@ import { rerankRequirementEvidenceMap } from "./requirement-evidence-rerank.js";
 export interface MatchLedgerRequest {
   readonly requirements: readonly { readonly id: string; readonly text: string }[];
   readonly ledger: Pick<AccomplishmentLedger, "entries">;
+  /** The profile's facts, which tell the roles that are one job; absent, each stands alone. */
+  readonly facts?: readonly PlacingFact[];
   readonly embedder?: TextEmbedder;
   readonly unavailableReason?: RequirementEvidenceMapUnavailableReason;
   /** The opened cross-encoder; absent leaves the meaning order. */
@@ -74,16 +77,19 @@ function entryChunk(entry: AccomplishmentLedgerEntry, ordinal: number): ScoredEv
 /** The entries the CV may use, one per accomplishment (#4026), as retrieval and the check read them. */
 export function usableLedgerChunks(
   ledger: Pick<AccomplishmentLedger, "entries">,
+  facts: readonly PlacingFact[] = [],
 ): readonly ScoredEvidenceChunk[] {
-  return withoutRepeatedEntries(ledger.entries.filter(ledgerEntryUsableOnCv), ledgerEntryText).map(
-    entryChunk,
-  );
+  return withoutRepeatedEntries(
+    ledger.entries.filter(ledgerEntryUsableOnCv),
+    ledgerEntryText,
+    facts.length === 0 ? undefined : ledgerPlaces(facts),
+  ).map(entryChunk);
 }
 
 export async function matchRequirementsToLedger(
   request: MatchLedgerRequest,
 ): Promise<LedgerRequirementMatch> {
-  const eligible = usableLedgerChunks(request.ledger);
+  const eligible = usableLedgerChunks(request.ledger, request.facts);
   const map = await buildRequirementEvidenceMap({
     requirements: request.requirements,
     eligible,
