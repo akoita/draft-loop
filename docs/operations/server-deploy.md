@@ -76,15 +76,19 @@ the image is built from ([`scripts/server-image-key.mjs`](../../scripts/server-i
 ### Server release notes
 
 Each server tag that passed on staging gets a GitHub Release titled
-`Hosted service: <name> server-vX.Y.Z`. It is a pre-release and never marked
-Latest, so it never takes that place from a desktop release.
+`Hosted service server-vX.Y.Z: <main change>`. It is a pre-release and never
+marked Latest, so it never takes that place from a desktop release.
 
-- **Text:** name, summary, known limitations, roadmap stage, stage issue and
-  milestone come from [`server-release.json`](../../server-release.json) at the
-  tagged commit. Update it in the last pull request of each sprint.
-- **Generated parts:** `scripts/server-release.mjs` renders the notes in the
-  desktop releases' layout and links the public CI run. GitHub's What's Changed
-  follows, and a CycloneDX SBOM of the source is attached.
+- **What changed:** the pull requests merged since the previous server release,
+  taken from GitHub's generated notes. `scripts/server-release.mjs` groups them
+  by the type in their titles: `feat` is New, `fix` is Fixed, and `refactor`,
+  `docs`, `test` and similar are folded under Behind the scenes. `perf` and a
+  title without a type are Improved. Nobody writes this part, so give each pull
+  request a title that says what changed in plain words.
+- **Facts:** channel, roadmap stage, milestone and known limitations come from
+  [`server-release.json`](../../server-release.json) at the tagged commit.
+  Update it when one of them changes; it holds no text about a single release.
+- **Attached:** a link to the public CI run and a CycloneDX SBOM of the source.
 - **Public only:** the notes never link to the infrastructure repository or
   name a cloud identifier. `pnpm test:release` checks the file for them.
 

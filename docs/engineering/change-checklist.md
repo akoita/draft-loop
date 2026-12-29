@@ -56,7 +56,11 @@ and what you deferred, under the template's impact sections.
       [user guide](../features/help.md#keeping-it-current), in English and
       French.
 - [ ] Reference pages, architecture pages and the roadmap say what is true now.
-- [ ] A milestone's last PR updates `server-release.json`.
+- [ ] The PR title says what changed in plain words. It becomes a line of the
+      [server release notes](../operations/server-deploy.md#server-release-notes),
+      grouped by its `feat`, `fix` or other type.
+- [ ] `server-release.json` changes when a known limitation ends or appears, or
+      a milestone starts. It holds no text about one release.
 
 ## Checks
 
