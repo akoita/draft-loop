@@ -206,6 +206,13 @@ sensitivity decides what may reach a model provider.
 
 - A CV run withholds the whole source chunk a held-back fact was quoted from, so
   other text in that chunk is left out too.
+- The same words are withheld wherever they occur in the run's sources, whatever
+  their case and spacing. In another file a quote under four words is not
+  looked for, and the same fact in other words is not recognised until the
+  profile is rebuilt.
+- A run that uses no profile, because none is reviewed or it is behind the
+  documents, holds back the facts of the newest reviewed version, else of the
+  newest draft.
 - A CV run keeps the usage levels it started with; a level changed while it
   waits applies to the next run.
 - The derivation's usage, failed calls included, is kept with the job's

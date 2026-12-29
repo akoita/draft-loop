@@ -75,7 +75,7 @@ function sourceVersionReference(
   };
 }
 
-interface LocatedSource {
+export interface LocatedSource {
   readonly text: string;
   /** Character offset at which each line (index 0 is line 1) starts. */
   readonly lineOffsets: readonly number[];
@@ -88,7 +88,9 @@ interface LocatedSource {
  * (an overlong line is split into consecutive pieces on the same line), so lines no chunk covers
  * (blank or withheld) become empty and a quote spanning them is not found.
  */
-function locatedSource(chunks: readonly CandidateKnowledgeLexicalChunkInput[]): LocatedSource {
+export function locatedSource(
+  chunks: readonly CandidateKnowledgeLexicalChunkInput[],
+): LocatedSource {
   const ordered = [...chunks].sort((left, right) => left.ordinal - right.ordinal);
   const lines: string[] = [];
   const lineOrdinals: (number | undefined)[] = [];
@@ -114,7 +116,7 @@ function locatedSource(chunks: readonly CandidateKnowledgeLexicalChunkInput[]): 
   return { text: lines.join("\n"), lineOffsets, lineOrdinals };
 }
 
-function lineIndexAt(lineOffsets: readonly number[], offset: number): number {
+export function lineIndexAt(lineOffsets: readonly number[], offset: number): number {
   let low = 0;
   let high = lineOffsets.length - 1;
   while (low < high) {
