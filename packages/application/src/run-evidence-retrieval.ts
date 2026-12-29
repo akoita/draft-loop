@@ -1,9 +1,10 @@
-import type { ContextSnapshot } from "@draft-loop/domain";
+import type { CanonicalCandidateProfile, ContextSnapshot } from "@draft-loop/domain";
 import type {
   CandidateKnowledgeLexicalStoragePort,
   CanonicalCandidateProfileStoragePort,
 } from "@draft-loop/storage";
 import type { PassageVectorStore } from "@draft-loop/storage/passage-vectors";
+import { latestReviewedProfile } from "./agent-profile-suggestions.js";
 import { createPinnedCandidateKnowledgeSourceReferenceChunkLoader } from "./candidate-experience-body-evidence.js";
 import {
   type CandidateKnowledgeRuntimeConfig,
@@ -25,13 +26,45 @@ import {
 } from "./run-requirement-evidence-map.js";
 import { readWorkspaceEvidenceMode } from "./workspace-evidence-mode.js";
 
+type RunProfileStorage = Partial<
+  Pick<
+    CanonicalCandidateProfileStoragePort,
+    "getCanonicalCandidateProfile" | "listCanonicalCandidateProfileVersions"
+  >
+>;
+
 /**
- * The run's withheld-section filter, extended with the source text of the pinned profile's facts
- * the person holds back from a CV (#2304). Unchanged without a pinned selection or profile.
+ * The profile that says which facts a run holds back. A run that pins none still has one when the
+ * workspace does: the newest reviewed version, else the newest draft, as they were when the run
+ * started, so a resume holds back the same facts.
+ */
+async function heldBackFactsProfile(
+  storage: RunProfileStorage,
+  workspaceId: string,
+  context: ContextSnapshot,
+): Promise<CanonicalCandidateProfile | undefined> {
+  const reference = context.candidateProfileReference;
+  if (reference !== undefined) return loadPinnedProfile(storage, workspaceId, reference);
+  const saved = (await storage.listCanonicalCandidateProfileVersions?.(workspaceId)) ?? [];
+  const profiles = saved
+    .map(({ profile }) => profile)
+    .filter(({ updatedAt }) => updatedAt <= context.createdAt);
+  return (
+    latestReviewedProfile(profiles) ??
+    profiles.reduce<CanonicalCandidateProfile | undefined>(
+      (newest, profile) =>
+        newest === undefined || profile.updatedAt > newest.updatedAt ? profile : newest,
+      undefined,
+    )
+  );
+}
+
+/**
+ * The run's withheld-section filter, extended with the source text of the facts the person holds
+ * back from a CV (#2304). Unchanged without a pinned selection or any profile.
  */
 async function heldBackFactsWithheld(
-  storage: Partial<Pick<CanonicalCandidateProfileStoragePort, "getCanonicalCandidateProfile">> &
-    RunFactUsageStorage,
+  storage: RunProfileStorage & RunFactUsageStorage,
   root: string,
   config: CandidateKnowledgeRuntimeConfig,
   context: ContextSnapshot,
@@ -39,8 +72,9 @@ async function heldBackFactsWithheld(
 ): Promise<CandidateKnowledgeSensitivityExclusions | undefined> {
   const binding = config.candidateKnowledgeSelection;
   const selection = context.candidateKnowledgeSelection;
-  const reference = context.candidateProfileReference;
-  if (binding === undefined || selection === undefined || reference === undefined) return withheld;
+  if (binding === undefined || selection === undefined) return withheld;
+  const profile = await heldBackFactsProfile(storage, config.id, context);
+  if (profile === undefined) return withheld;
   return withFactUsageExclusions({
     usage: await runFactUsage({
       storage,
@@ -50,7 +84,10 @@ async function heldBackFactsWithheld(
     }),
     workspaceId: config.id,
     context,
-    profile: await loadPinnedProfile(storage, config.id, reference),
+    profile,
+    sources: selection.entries.flatMap(({ storeId, knowledgeBaseId, sources }) =>
+      sources.map(({ sourceId, versionId }) => ({ storeId, knowledgeBaseId, sourceId, versionId })),
+    ),
     withheld: withheld ?? createCandidateKnowledgeSensitivityExclusions(binding.entries, selection),
     loadSourceChunks: createPinnedCandidateKnowledgeSourceReferenceChunkLoader(
       binding.entries,
@@ -71,7 +108,7 @@ export const runWithoutEvidenceMessage =
  */
 export async function openRunCandidateRetrieval(
   storage: Pick<CandidateKnowledgeLexicalStoragePort, "appendCandidateKnowledgeRetrievalTrace"> &
-    Partial<Pick<CanonicalCandidateProfileStoragePort, "getCanonicalCandidateProfile">> &
+    RunProfileStorage &
     RunFactUsageStorage & { readonly passageVectors?: PassageVectorStore },
   root: string,
   config: CandidateKnowledgeRuntimeConfig,

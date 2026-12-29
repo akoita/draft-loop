@@ -4,8 +4,10 @@ import {
   factUsageAllows,
   resolveFactUsage,
 } from "@draft-loop/domain/fact-usage";
+import type { CandidateKnowledgeLexicalChunkInput } from "@draft-loop/schemas";
 
 import type { CandidateKnowledgeSensitivityExclusions } from "./candidate-knowledge-sensitivity-exclusion.js";
+import { heldBackPassages, type LineRange } from "./held-back-passages.js";
 import type { CandidateKnowledgeRetrievalResult } from "./knowledge-base.js";
 import {
   type ProfileFactEvidenceCandidatesRequest,
@@ -22,14 +24,12 @@ import {
  * remaining chunks, so the held-back fact, and any other fact quoted from the same chunk, is left
  * out with it. Withholding the whole chunk is deliberate: part of a chunk cannot be sent safely.
  *
+ * The run's other sources are searched for the same words (see held-back-passages): a file added or
+ * replaced since the profile was read may repeat them.
+ *
  * The usage levels are the run's own record (see run-fact-usage-snapshot). A
  * held-back fact whose quote is not found in a pinned source has no source text to withhold.
  */
-
-interface LineRange {
-  readonly first: number;
-  readonly last: number;
-}
 
 interface SourceVersionKeyParts {
   readonly storeId: string;
@@ -53,13 +53,21 @@ function referenceKey(reference: SourceVersionKeyParts): string {
   ]);
 }
 
+/** One file, whichever of its versions. */
+const sameLogicalSource = (left: SourceVersionKeyParts, right: SourceVersionKeyParts): boolean =>
+  left.storeId === right.storeId &&
+  left.knowledgeBaseId === right.knowledgeBaseId &&
+  left.sourceId === right.sourceId;
+
 export interface RunFactUsageExclusionsRequest {
   /** The usage levels the run works with: its own record, not the workspace's current setting. */
   readonly usage: FactUsageSettings;
   readonly workspaceId: string;
   readonly context: Pick<ContextSnapshot, "evidenceManifest">;
-  /** The run's pinned, verified reviewed profile. */
+  /** The run's pinned profile, or the one that says what is held back when it pins none. */
   readonly profile: Pick<CanonicalCandidateProfile, "id" | "version" | "facts">;
+  /** Every source version of the run, searched for the held-back facts' words. */
+  readonly sources: readonly SourceVersionKeyParts[];
   /** The run's withheld-section filter, which stays in force. */
   readonly withheld: CandidateKnowledgeSensitivityExclusions;
   /** Loads the chunks of exact pinned source versions, before any filter. */
@@ -99,12 +107,34 @@ export async function withFactUsageExclusions(
       withheld.filterChunks(await request.loadSourceChunks(references)),
   });
   const ranges = new Map<string, LineRange[]>();
-  for (const { item, provenance } of located) {
-    const key = referenceKey(provenance);
-    const range = { first: item.lineStart, last: item.lineEnd };
+  const withhold = (key: string, range: LineRange) => {
     const existing = ranges.get(key);
     if (existing === undefined) ranges.set(key, [range]);
     else existing.push(range);
+  };
+  for (const { item, provenance } of located) {
+    withhold(referenceKey(provenance), { first: item.lineStart, last: item.lineEnd });
+  }
+  const chunksBySource = new Map<string, CandidateKnowledgeLexicalChunkInput[]>();
+  if (request.sources.length > 0) {
+    for (const chunk of await withheld.filterChunks(
+      await request.loadSourceChunks(request.sources),
+    )) {
+      const key = referenceKey(chunk.metadata.provenance);
+      chunksBySource.set(key, [...(chunksBySource.get(key) ?? []), chunk]);
+    }
+  }
+  for (const [key, chunks] of chunksBySource) {
+    const source = chunks[0]?.metadata.provenance;
+    if (source === undefined) continue;
+    const quotes = heldBack.flatMap(({ provenance }) =>
+      provenance.flatMap((reference) =>
+        reference.quote === undefined
+          ? []
+          : [{ text: reference.quote, sameSource: sameLogicalSource(reference, source) }],
+      ),
+    );
+    for (const range of heldBackPassages(chunks, quotes)) withhold(key, range);
   }
   if (ranges.size === 0) return withheld;
 
