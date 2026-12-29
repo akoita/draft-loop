@@ -51,7 +51,7 @@ export function revisionRefusal(snapshot: LimitSnapshot, now: string): RevisionR
   if (roundsUsed(snapshot) >= snapshot.budget.maxRounds) return "rounds";
   const reason = runBudgetReason(snapshot, now);
   if (reason !== undefined) return refusalFor(reason);
-  if (revisionBudgetReason(snapshot) !== undefined) return "cost";
+  if (revisionBudgetReason(snapshot, now) !== undefined) return "cost";
   return revisionTimeReason(snapshot, now) === undefined ? null : "time";
 }
 

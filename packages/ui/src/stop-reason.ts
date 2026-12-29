@@ -23,6 +23,8 @@ export const ROUND_LIMIT_REASON = () =>
   t`Stopped: the round limit was reached — raise it for a new run`;
 export const BUDGET_REASON = () =>
   t`Stopped: the run reached its cost or time limit — raise it for a new run`;
+export const NO_BUDGET_FOR_CORRECTION_REASON = () =>
+  t`Stopped: what was left of the cost or time limit did not cover a correction and its check`;
 export const CANCELLED_REASON = () => t`Stopped: you stopped the run`;
 export const AUTOPILOT_CONFLICT_REASON = () =>
   t`Paused: autopilot found a conflict only you can settle — a disputed claim or a factuality finding`;
@@ -42,11 +44,14 @@ const decisionReasons = (): Readonly<Record<ApprovalReadinessStopReason, string 
  * evaluation's finding-based pauses win; then the recorded decision; a run recorded before the
  * decision carried its reason falls back to the evaluation's limit reasons. With `revisionLeft`
  * false, a persisting pause says no revision is left instead of promising another round (#3552).
+ * With `outOfBudget`, a run whose next correction its cost or time limit refused says so instead of
+ * blaming scores that had one round to move.
  */
 export function plainStopReason(
   stopReason: string,
   readiness: Pick<ApprovalReadiness, "stopReason"> | null = null,
   revisionLeft = true,
+  outOfBudget = false,
 ): string | null {
   switch (stopReason) {
     case "consensus-ready":
@@ -55,6 +60,10 @@ export function plainStopReason(
       return revisionLeft ? PERSISTING_FINDINGS_REASON() : PERSISTING_FINDINGS_NO_REVISION_REASON();
     default:
       break;
+  }
+  const recorded = readiness?.stopReason ?? stopReason;
+  if (outOfBudget && (recorded === "stable-convergence" || recorded === "blocked-findings")) {
+    return NO_BUDGET_FOR_CORRECTION_REASON();
   }
   if (readiness?.stopReason !== undefined) return decisionReasons()[readiness.stopReason];
   switch (stopReason) {

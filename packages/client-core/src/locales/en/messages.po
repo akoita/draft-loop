@@ -11405,6 +11405,10 @@ msgid "Stopped: the scores stopped improving between rounds — a revision would
 msgstr "Stopped: the scores stopped improving between rounds — a revision would not help"
 
 #: packages/ui/src/stop-reason.ts
+msgid "Stopped: what was left of the cost or time limit did not cover a correction and its check"
+msgstr "Stopped: what was left of the cost or time limit did not cover a correction and its check"
+
+#: packages/ui/src/stop-reason.ts
 msgid "Stopped: you stopped the run"
 msgstr "Stopped: you stopped the run"
 

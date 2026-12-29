@@ -58,6 +58,27 @@ describe("a revision only when its critique fits the budget (#3683)", () => {
     expect(revisionBudgetReason({ ...snapshot, executionHistory: [] })).toBeUndefined();
   });
 
+  it("prices a revision that reads the evidence from the cache lower than one that pays for it again", () => {
+    const at = (step: string, estimatedUsd: number, completedAt: string) =>
+      ({ runId: "run-1", round: 1, step, status: "completed", estimatedUsd, completedAt }) as never;
+    // The Pigment test run of 2026-12-29: $1.695 left, and the correction was refused.
+    const snapshot = {
+      runId: "run-1",
+      budget: { maxRounds: 2, maxCostUsd: 4 },
+      totalCostUsd: 2.305,
+      executionHistory: [
+        at("author", 1.825, "2026-12-29T12:40:00.000Z"),
+        at("critic", 0.48, "2026-12-29T12:41:37.000Z"),
+      ],
+    };
+    expect(revisionRoundUsd(snapshot, "2026-12-29T12:41:40.000Z")).toBeCloseTo(1.088, 3);
+    expect(revisionBudgetReason(snapshot, "2026-12-29T12:41:40.000Z")).toBeUndefined();
+    expect(revisionRoundUsd(snapshot, "2026-12-29T12:50:00.000Z")).toBeCloseTo(1.697, 3);
+    expect(revisionBudgetReason(snapshot, "2026-12-29T12:50:00.000Z")).toContain(
+      "could cost about $1.70 and $1.69 remains",
+    );
+  });
+
   it("goes by a later round that cost more", () => {
     const executionHistory = [
       record(1, "author", 0.3),

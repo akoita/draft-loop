@@ -41,5 +41,17 @@ export function callCostBudgetReason(error: unknown): string | undefined {
   return error instanceof CallCostBudgetError ? error.message : undefined;
 }
 
-/** What a rewrite costs next to writing the first draft: most of the text and evidence stand. */
+/**
+ * What a rewrite costs next to writing the first draft when the provider's prompt cache has
+ * expired, so the career evidence is paid for again.
+ */
 export const rewriteShare = 2 / 3;
+
+/**
+ * The same share when the rewrite follows the draft at once and reads the evidence from the cache.
+ * Measured at 0.15 on a full career source; a third leaves room for a longer rewrite.
+ */
+export const cachedRewriteShare = 1 / 3;
+
+/** How long after a writing call its cached evidence is surely still there: caches live five minutes. */
+export const writerCacheMs = 4 * 60_000;

@@ -7,6 +7,7 @@ import {
   BUDGET_REASON,
   CANCELLED_REASON,
   CONSENSUS_READY_REASON,
+  NO_BUDGET_FOR_CORRECTION_REASON,
   PERSISTING_FINDINGS_NO_REVISION_REASON,
   PERSISTING_FINDINGS_REASON,
   plainStopReason,
@@ -59,6 +60,17 @@ describe("plainStopReason (#1110)", () => {
     );
     expect(plainStopReason("stable-convergence", { stopReason: "autopilot-conflict" })).toBe(
       AUTOPILOT_CONFLICT_REASON(),
+    );
+  });
+
+  it("names the budget when it, not the scores, refused the correction", () => {
+    const stable = { stopReason: "stable-convergence" as const };
+    expect(plainStopReason("blocked-findings", stable, true, true)).toBe(
+      NO_BUDGET_FOR_CORRECTION_REASON(),
+    );
+    expect(plainStopReason("blocked-findings", stable, true, false)).toBe(STABLE_SCORES_REASON());
+    expect(plainStopReason("ready", { stopReason: "application-ready" }, true, true)).toBe(
+      APPLICATION_READY_REASON(),
     );
   });
 

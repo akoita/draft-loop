@@ -1,5 +1,4 @@
 import type { RunSpanAttributes } from "@draft-loop/domain/run-span";
-import { rewriteShare } from "@draft-loop/orchestrator";
 import type { JsonObject, ModelRequest } from "@draft-loop/providers";
 import { catalogModelPricing, type PricedModel } from "./provider-model-pricing.js";
 
@@ -127,14 +126,23 @@ export function forecastForRounds(
 }
 
 /**
+ * What a revision that follows the draft at once needs next to the whole first round: a third of
+ * the writing and a critique like the first one (`revision-budget.ts`).
+ */
+const revisionShareOfFirstRound = 1 / 2;
+
+/**
  * Whether a run's cost limit probably leaves room for a revision. The engine starts one only when
- * what is left covers a rewrite, a share of what the first draft cost (`revision-budget.ts`).
+ * what is left covers it.
  */
 export function revisionProbablyFits(
   forecast: RunCostForecast,
   maxCostUsd: number | undefined,
 ): boolean {
-  return maxCostUsd === undefined || forecast.firstDraftUsd * (1 + rewriteShare) <= maxCostUsd;
+  return (
+    maxCostUsd === undefined ||
+    forecast.firstDraftUsd * (1 + revisionShareOfFirstRound) <= maxCostUsd
+  );
 }
 
 /** The phase name of the span that carries a run's forecast. */
