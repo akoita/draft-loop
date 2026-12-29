@@ -201,7 +201,7 @@ describe("incremental canonical profile derivation", () => {
     expect(second.profile.issues).toEqual(first.profile.issues);
   });
 
-  it("extracts everything when the identity differs or the earlier version has none", async () => {
+  it("extracts everything when the earlier version or this route has no identity", async () => {
     await importSource("a", "Engineer|TypeScript");
     await derive({ identity: undefined });
 
@@ -211,14 +211,29 @@ describe("incremental canonical profile derivation", () => {
     expect(afterUnknown).toMatchObject({ reusedSourceCount: 0, extractedSourceCount: 1 });
 
     calls = [];
-    const afterOtherModel = await derive({ identity: { ...identity, modelId: "other-model" } });
-    expect(calls.flat()).toEqual(["Engineer|TypeScript"]);
-    expect(afterOtherModel).toMatchObject({ reusedSourceCount: 0, extractedSourceCount: 1 });
-    expect(afterOtherModel.profile.extraction?.modelId).toBe("other-model");
-
-    calls = [];
     await derive({ identity: undefined });
     expect(calls.flat()).toEqual(["Engineer|TypeScript"]);
+  });
+
+  it("reads only the new file after the extraction model or prompt changed", async () => {
+    await importSource("a", "Engineer|TypeScript");
+    const first = await derive();
+
+    await importSource("b", "Analyst|SQL");
+    calls = [];
+    const otherRoute = { ...identity, modelId: "other-model", promptTemplateVersion: "other-v2" };
+    const second = await derive({ identity: otherRoute });
+
+    expect(calls).toEqual([["Analyst|SQL"]]);
+    expect(second).toMatchObject({ reusedSourceCount: 1, extractedSourceCount: 1 });
+    for (const fact of first.profile.facts) {
+      expect(second.profile.facts).toContainEqual(fact);
+    }
+    expect(second.profile.extraction?.modelId).toBe("other-model");
+
+    calls = [];
+    await derive({ identity: otherRoute, fullExtraction: true });
+    expect(calls.flat().sort()).toEqual(["Analyst|SQL", "Engineer|TypeScript"]);
   });
 
   it("forces every source through extraction on request", async () => {
