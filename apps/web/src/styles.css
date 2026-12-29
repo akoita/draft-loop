@@ -3476,6 +3476,22 @@ dialog.review-share .review-share-close {
   padding-top: var(--space-3);
 }
 
+/* A grid row that a page break splits keeps its old height, so what follows would print over it. */
+@media print {
+  .repository-list,
+  .repository-row {
+    display: block;
+  }
+
+  .repository-row {
+    margin-top: var(--space-3);
+  }
+
+  .repository-row > * + * {
+    margin-top: var(--space-2);
+  }
+}
+
 .repository-row a {
   margin-right: var(--space-2);
   color: var(--teal-bright);
