@@ -523,6 +523,13 @@ export function openPostgresReadableExports(
   });
 
   return {
+    sizes: (request) =>
+      storage.readRecordSizes({
+        historyId: request.historyId,
+        workspaceReference: hostedWorkspaceReference(tenantId, request.workspaceId),
+        workspaceId: request.workspaceId,
+        knowledgeScope: request.knowledgeScope,
+      }),
     prepare: async (request: RecordArchiveRequest): Promise<ReadableRecordExport> => {
       const workspaceReference = hostedWorkspaceReference(tenantId, request.workspaceId);
       const rows = await storage.readReadableExportRows({

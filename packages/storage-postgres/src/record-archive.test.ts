@@ -774,6 +774,19 @@ describe.runIf(connectionString !== undefined)("Postgres record archives", () =>
       }
     });
 
+    it("measures every table that holds the record, as counts and bytes alone", async () => {
+      const sizes = await readable().sizes?.(request);
+      const { manifest } = await archives().prepare(request);
+      const tables = manifest.entries.flatMap((entry) =>
+        entry.kind === "table" ? [entry.table] : [],
+      );
+      expect(Object.keys(sizes ?? {}).sort()).toEqual([...tables].sort());
+      for (const size of Object.values(sizes ?? {})) {
+        expect(size.rows).toBeGreaterThan(0);
+        expect(size.bytes).toBeGreaterThan(0);
+      }
+    });
+
     it("reads only the tables it shows, and only each profile's latest version", async () => {
       const storage = tenancy.forTenant("org-north");
       const rows = await storage.readReadableExportRows({

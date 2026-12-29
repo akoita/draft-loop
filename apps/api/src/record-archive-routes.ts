@@ -139,6 +139,13 @@ export function registerRecordArchiveRoutes(
         },
         "readable export downloaded",
       );
+      try {
+        const sizes = await readableExports.sizes?.({ workspaceId, historyId, knowledgeScope });
+        // Table names, row counts and bytes only, to decide what is worth keeping per account.
+        if (sizes !== undefined) request.log.info({ workspaceId, sizes }, "record sizes measured");
+      } catch (error) {
+        request.log.warn({ err: error, workspaceId }, "record sizes not measured");
+      }
       return reply
         .code(200)
         .header("content-type", "application/zip")

@@ -49,6 +49,10 @@ career profile. Run history, which is most of a large account's rows, is never
 loaded. Files are read four at a time and written to the zip in order, so
 memory use does not grow with the number of files.
 
+Each download also logs `record sizes measured`: the rows and stored bytes the
+record takes in each table, and no content. Use it to decide what is worth
+keeping. A measure that fails is logged and never stops the download.
+
 ## Checks
 
 Each document's bytes are checked against the checksum and size stored for it,

@@ -161,6 +161,26 @@ describe("readable export route (#3036)", () => {
     expect(logLines.join("\n")).not.toContain("alder-quill");
   });
 
+  it("logs the record's sizes, and still serves the copy when they cannot be read", async () => {
+    const sizes = { runs: { rows: 3, bytes: 2048 } };
+    const measured = await routeServer(fixedArchives().archives, {
+      ...readable,
+      sizes: async () => sizes,
+    });
+    expect((await download(measured, "owner", exportUrl)).statusCode).toBe(200);
+    expect(logLines.map((line) => JSON.parse(line)).find((entry) => entry.sizes)?.sizes).toEqual(
+      sizes,
+    );
+    await measured.close();
+    const failing = await routeServer(fixedArchives().archives, {
+      ...readable,
+      sizes: async () => {
+        throw new Error("no answer");
+      },
+    });
+    expect((await download(failing, "owner", exportUrl)).statusCode).toBe(200);
+  });
+
   it("is not served without readable exports", async () => {
     const server = await routeServer(fixedArchives().archives);
     expect((await download(server, "owner", exportUrl)).statusCode).toBe(404);
