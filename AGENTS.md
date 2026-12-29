@@ -62,6 +62,7 @@ repeats a pattern that none covers.
 | [Add a shared screen](docs/engineering/shared-screen.md)  | Add or change a screen the web and desktop share |
 | [Change the database schema](docs/engineering/database-schema.md) | Add a Postgres migration |
 | [Add a model-calling feature](docs/engineering/model-call.md) | Call a metered model from a new feature |
+| [Preview a feature](docs/engineering/feature-preview.md) | Show a new feature to some organisations first |
 
 For browser UI work in `packages/ui` or `apps/web` (components, overlays,
 layout, animation, forms, media controls, performance, accessibility), read

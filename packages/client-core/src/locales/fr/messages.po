@@ -8637,6 +8637,11 @@ msgstr "Vérifier ma lettre envoie ce texte une fois au modèle d'Anthropic pour
 msgid "Preview"
 msgstr "Aperçu"
 
+#: apps/web/src/preview-tag.tsx
+msgctxt "label of a feature few accounts see yet"
+msgid "Preview"
+msgstr "Avant-première"
+
 #: apps/web/src/review-share.tsx
 msgid "Preview as a reader"
 msgstr "Voir comme un lecteur"
@@ -14619,6 +14624,10 @@ msgstr "Votre compte et tout ce qui était conservé pour lui ont été supprim�
 #: apps/web/src/beta-sign-up.tsx
 msgid "Your account could not be created. Try again."
 msgstr "Votre compte n’a pas pu être créé. Réessayez."
+
+#: apps/web/src/preview-tag.tsx
+msgid "Your account sees this before everyone else."
+msgstr "Votre compte voit ceci avant tout le monde."
 
 #: apps/web/src/records.tsx
 msgid "Your account stays and you are still signed in. Start again, or sign out."

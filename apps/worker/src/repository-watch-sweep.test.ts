@@ -57,6 +57,14 @@ describe("the daily check for new work (#4213)", () => {
     expect(docs.has("org-b/erased")).toBe(false);
   });
 
+  it("asks GitHub nothing for organisations the feature does not reach", async () => {
+    const { ports, queued, docs } = world(async () => ({ commit: "c2", pushedAt: "" }));
+    const reaches = (tenantId: string) => tenantId === "org-a";
+    expect((await sweepRepositoryWatch({ ...ports, reaches }, now)).workspaces).toBe(1);
+    expect(queued).toEqual(["org-a/one"]);
+    expect([...docs.keys()]).toEqual(["org-a/one"]);
+  });
+
   it("queues nothing without a new commit", async () => {
     const { ports, queued } = world(async () => ({ commit: "c1", pushedAt: "" }));
     expect((await sweepRepositoryWatch(ports, now)).workspaces).toBe(3);

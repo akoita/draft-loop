@@ -206,7 +206,19 @@ describe("repository reads (#4201)", () => {
   it("are off by default and go through the page fetcher when one is named", () => {
     expect(readWorkerConfig(env).repositoryFacts).toBeUndefined();
     const on = { ...env, DRAFT_LOOP_REPOSITORY_FACTS: "on" };
-    expect(readWorkerConfig(on).repositoryFacts).toBe(true);
+    expect(readWorkerConfig(on).repositoryFacts).toEqual({ kind: "everyone" });
+    const previewed = {
+      ...env,
+      DRAFT_LOOP_PREVIEW_FEATURES: "repository-facts",
+      DRAFT_LOOP_PREVIEW_ORGANISATIONS: "org-a",
+    };
+    expect(readWorkerConfig(previewed).repositoryFacts).toEqual({
+      kind: "preview",
+      organisations: ["org-a"],
+    });
+    expect(() => readWorkerConfig({ ...previewed, DRAFT_LOOP_PREVIEW_ORGANISATIONS: "*" })).toThrow(
+      WorkerConfigError,
+    );
     expect(
       readWorkerConfig({ ...on, DRAFT_LOOP_PAGE_FETCHER_URL: "https://fetcher.example.test" }),
     ).toMatchObject({ pageFetcherUrl: "https://fetcher.example.test" });

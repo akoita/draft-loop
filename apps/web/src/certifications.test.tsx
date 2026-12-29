@@ -57,6 +57,20 @@ describe("the certifications part of the Career evidence page", () => {
     expect(render([certification({ inProfile: false })])).toContain('aria-checked="false"');
   });
 
+  it("says so while other accounts do not see it", () => {
+    expect(render([])).not.toContain("before everyone else");
+    const html = renderToStaticMarkup(
+      <CertificationsPanel
+        view={{ certifications: [], preview: true }}
+        busy={false}
+        problems={[]}
+        onImport={() => undefined}
+        onInclude={() => undefined}
+      />,
+    );
+    expect(html).toContain("Your account sees this before everyone else.");
+  });
+
   it("offers no switch where the import added nothing", () => {
     const listed = certification({ held: "listed", profileText: "AWS, Harbour Data Engineer" });
     expect(render([listed])).not.toContain('role="switch"');

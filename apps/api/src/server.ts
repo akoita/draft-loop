@@ -100,9 +100,16 @@ const hosted = await openHostedTenants(
       ),
   },
   screening,
-  config.repositoryFacts ? createGithubReader(publicPageFetcher) : undefined,
-  config.repositoryWatch,
-  config.certifications,
+  {
+    ...(config.certifications === undefined ? {} : { certifications: config.certifications }),
+    ...(config.repositoryFacts === undefined
+      ? {}
+      : {
+          repositoryFacts: config.repositoryFacts,
+          repositoryReader: createGithubReader(publicPageFetcher),
+          repositoryWatch: config.repositoryWatch === true,
+        }),
+  },
 );
 // Sign-in resolves each member's organisation, the tenant their requests act in, from the directory.
 const directory =

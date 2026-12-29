@@ -14,6 +14,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 
 import { apiError, apiErrorSchema } from "./errors.js";
+import { previewSchema } from "./preview-schema.js";
 
 /**
  * The certifications a person imports from their own badge files or LinkedIn list (#4229). The
@@ -27,9 +28,12 @@ export const careerCertificationEntriesPath = `${careerCertificationsPath}/entri
 export const careerCertificationPdfPath = `${careerCertificationsPath}/pdf`;
 
 export interface CareerCertificationRoutesOptions {
-  readonly certifications: CareerCertificationsService;
+  readonly certifications: PreviewableCertifications;
   readonly workspaceRoot: (workspaceId: string) => string;
 }
+
+/** The service, and whether only listed organisations see the feature for now. */
+export type PreviewableCertifications = CareerCertificationsService & { readonly preview?: true };
 
 const params = z.strictObject({ workspaceId: z.string().min(1) });
 
@@ -44,11 +48,12 @@ const entrySchema = careerCertificationSchema.omit({ factIds: true, takenOut: tr
   expired: z.boolean().describe("Whether its last valid day has passed."),
 });
 const viewSchema = z
-  .object({ certifications: z.array(entrySchema) })
+  .object({ certifications: z.array(entrySchema), preview: previewSchema })
   .meta({ id: "CareerCertifications" });
 const importSchema = z
   .object({
     certifications: z.array(entrySchema),
+    preview: previewSchema,
     imported: z.object({
       added: z.number().int(),
       completed: z.number().int().describe("Already in the profile, and given dates it lacked."),
@@ -133,6 +138,10 @@ export function registerCareerCertificationRoutes(
   { certifications, workspaceRoot }: CareerCertificationRoutesOptions,
 ): void {
   const app = parent.withTypeProvider<ZodTypeProvider>();
+  const answer = async (root: string) => ({
+    certifications: view(await certifications.list(root)),
+    ...(certifications.preview === true ? { preview: true as const } : {}),
+  });
 
   app.get(
     careerCertificationsPath,
@@ -148,7 +157,7 @@ export function registerCareerCertificationRoutes(
     async (request, reply) => {
       try {
         const root = workspaceRoot(request.params.workspaceId);
-        return { certifications: view(await certifications.list(root)) };
+        return await answer(root);
       } catch (error) {
         return refuse(reply, error);
       }
@@ -174,7 +183,7 @@ export function registerCareerCertificationRoutes(
       try {
         const root = workspaceRoot(request.params.workspaceId);
         await certifications.include(root, request.body.id, request.body.included);
-        return { certifications: view(await certifications.list(root)) };
+        return await answer(root);
       } catch (error) {
         return refuse(reply, error);
       }
@@ -201,7 +210,7 @@ export function registerCareerCertificationRoutes(
         const root = workspaceRoot(workspaceId);
         const imported = await certifications.addGiven(root, request.body.certifications);
         request.log.info({ workspaceId, ...imported }, "certifications added by the person");
-        return { certifications: view(await certifications.list(root)), imported };
+        return { ...(await answer(root)), imported };
       } catch (error) {
         return refuse(reply, error);
       }
@@ -243,7 +252,7 @@ export function registerCareerCertificationRoutes(
           const root = workspaceRoot(workspaceId);
           const imported = await certifications.importFile(root, new Uint8Array(request.body));
           request.log.info({ workspaceId, ...imported }, "certifications imported");
-          return { certifications: view(await certifications.list(root)), imported };
+          return { ...(await answer(root)), imported };
         } catch (error) {
           return refuse(reply, error);
         }

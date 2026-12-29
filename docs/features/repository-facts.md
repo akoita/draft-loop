@@ -12,7 +12,9 @@ is for an operator switching the feature on and for a developer changing it.
 off unless the API and the worker both set
 `DRAFT_LOOP_REPOSITORY_FACTS=on`. Noticing new work by itself also needs
 `DRAFT_LOOP_REPOSITORY_WATCH=on` on both. A first reading with a real model
-found most, not all, of the facts looked for.
+found most, not all, of the facts looked for. An operator can show the feature
+to some organisations first
+([feature previews](../engineering/feature-preview.md)).
 
 ## How it works
 

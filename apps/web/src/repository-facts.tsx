@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { PreviewTag } from "./preview-tag.js";
 import { useRecordId } from "./record-context.js";
 import {
   type CareerRepositories,
@@ -210,6 +211,7 @@ export function RepositoryFactsPanel(props: RepositoryFactsPanelProps) {
   return (
     <section className="panel host-panel repository-facts" aria-labelledby={`${id}-heading`}>
       <h2 id={`${id}-heading`}>{t`Facts from your code repositories`}</h2>
+      <PreviewTag preview={view.preview} />
       <div className="repository-main">
         <div>
           <strong id={`${id}-main`}>{t`Read my public GitHub repositories`}</strong>

@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import process from "node:process";
 import { createFactUsageService } from "@draft-loop/application/fact-usage";
+import { featureFor } from "@draft-loop/application/feature-previews";
 import { materialReviewPorts } from "@draft-loop/application/material-review-ports";
 import { repositoryFactsModel } from "@draft-loop/application/repository-fact-extraction";
 import { researchFindingsPorts, researchScreen } from "@draft-loop/application/research-ports";
@@ -156,6 +157,8 @@ const approvalEmail =
         mail,
       });
 
+const repositoryFactsReach = (tenantId: string) =>
+  featureFor(config.repositoryFacts, tenantId) !== "off";
 // Public repositories are read through the page fetcher when the deployment names one.
 const repositoryReader = createGithubReader(
   config.pageFetcherUrl === undefined
@@ -317,6 +320,7 @@ const worker = await startWorker({
     ? {}
     : {
         repositories: {
+          reaches: repositoryFactsReach,
           dependenciesFor: hostedRepositoryReads({
             tenancy,
             blobsFor: blobs.storageFor,
@@ -425,6 +429,7 @@ if (config.repositoryWatch !== undefined) {
   startRepositoryWatch(
     {
       ...config.repositoryWatch,
+      reaches: repositoryFactsReach,
       databaseUrl: config.databaseUrl,
       databaseSchema: config.databaseSchema,
       queue: { connectionString: config.databaseUrl, schema: config.queueSchema },

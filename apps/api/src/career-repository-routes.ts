@@ -20,6 +20,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 
 import { apiError, apiErrorSchema } from "./errors.js";
+import { previewSchema } from "./preview-schema.js";
 
 /**
  * The code repositories a person lets Redakloop read for career facts (#4200). No route here
@@ -39,6 +40,8 @@ export interface CareerRepositories extends CareerRepositoriesService {
   readonly removeFacts: (root: string, name: string) => Promise<number>;
   /** Whether the worker checks the repositories daily for new work (#4213). */
   readonly watched?: boolean;
+  /** Set while only listed organisations see the feature. */
+  readonly preview?: true;
 }
 
 export interface CareerRepositoryRoutesOptions {
@@ -90,6 +93,7 @@ const viewSchema = z
       .describe(
         `Whether new work is noticed by itself: a daily check, and a read once the last one is ${careerRepositoryUpdateDays} days old.`,
       ),
+    preview: previewSchema,
   })
   .meta({ id: "CareerRepositories" });
 
@@ -169,7 +173,10 @@ export function registerCareerRepositoryRoutes(
 ): void {
   const app = parent.withTypeProvider<ZodTypeProvider>();
   const { repositories, workspaceRoot } = options;
-  const view = (list: CareerRepositoriesView) => listView(list, repositories.watched === true);
+  const view = (list: CareerRepositoriesView) => ({
+    ...listView(list, repositories.watched === true),
+    ...(repositories.preview === true ? { preview: true as const } : {}),
+  });
 
   /** Wakes the worker when a repository waits to be read. */
   const queueAsked = async (workspaceId: string, settings: CareerRepositoriesSettings) => {

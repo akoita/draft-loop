@@ -8643,6 +8643,11 @@ msgstr "Pressing Check my letter sends this text once to Anthropic's model to co
 msgid "Preview"
 msgstr "Preview"
 
+#: apps/web/src/preview-tag.tsx
+msgctxt "label of a feature few accounts see yet"
+msgid "Preview"
+msgstr "Preview"
+
 #: apps/web/src/review-share.tsx
 msgid "Preview as a reader"
 msgstr "Preview as a reader"
@@ -14625,6 +14630,10 @@ msgstr "Your account and everything stored for it were deleted. Thank you for tr
 #: apps/web/src/beta-sign-up.tsx
 msgid "Your account could not be created. Try again."
 msgstr "Your account could not be created. Try again."
+
+#: apps/web/src/preview-tag.tsx
+msgid "Your account sees this before everyone else."
+msgstr "Your account sees this before everyone else."
 
 #: apps/web/src/records.tsx
 msgid "Your account stays and you are still signed in. Start again, or sign out."

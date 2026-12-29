@@ -29,6 +29,7 @@ import {
   noCounts,
   unopenedText,
 } from "./certifications-model.js";
+import { PreviewTag } from "./preview-tag.js";
 import { useRecordId } from "./record-context.js";
 import { SettingSwitch } from "./setting-switch.js";
 
@@ -136,6 +137,7 @@ export function CertificationsPanel({
   return (
     <section className="panel host-panel repository-facts" aria-labelledby={`${id}-heading`}>
       <h2 id={`${id}-heading`}>{t`Certifications`}</h2>
+      <PreviewTag preview={view.preview} />
       <p>
         {t`Add your certificates and badges, or the certifications list from your LinkedIn data. Redakloop adds each certification to your profile with its dates and source.`}
       </p>
