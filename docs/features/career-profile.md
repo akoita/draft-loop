@@ -95,8 +95,11 @@ never-say, and its suggestions wait in the same box. Only you decide
 On the hosted service, the **Accomplishments** section lists what your
 reviewed profile's evidence supports, role by role, newest first: what you did,
 your part, its scale, its outcome and why it mattered. Facts about one job with
-the same years (employer, client, title) share one group, and a project is
-named by its short name. Your part shows only when it says more than an
+the same years (employer, client, title) share one group, named by the job's
+stated title. A project is named by its short name, else by its repository. A
+link or a contact detail never names a group. Certificates and studies share
+one group near the end, and work that nothing names comes last under **Other**.
+Your part shows only when it says more than an
 inferred "Contributed". A quoted value shows your
 evidence's words; an inferred one is labelled. **List my accomplishments**
 queues a build, which makes one model call per role or project.
@@ -120,8 +123,10 @@ to interviews or never; each save keeps the earlier version. A list of eight or
 more has a search box that filters it by word, project or employer.
 
 The list shows each accomplishment once. An entry that says the same as a
-fuller one of the same role or project is folded, as a review leaves it out;
-**Show repeated wordings** brings them back. An entry you corrected or marked
+fuller one of the same job or project is folded, as a review leaves it out;
+**Show repeated wordings** brings them back. A job that several documents tell
+is one job here. An exact copy outside any job, such as under the title at the
+top of a CV, is folded too. Two jobs never fold each other's work. An entry you corrected or marked
 always shows. If you mark the fuller entry wrong, its other wording counts on
 its own again and appears in the list: mark it too when it is also wrong.
 

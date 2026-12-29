@@ -60,7 +60,7 @@ export interface LedgerEntryView {
   readonly skills: readonly LedgerFieldView[];
   readonly strength: LedgerStrength;
   readonly review?: LedgerReviewView | undefined;
-  /** True when a fuller entry of the same role or project says the same (#4058). */
+  /** True when a fuller entry of the same job or project says the same (#4058). */
   readonly repeated?: true | undefined;
 }
 

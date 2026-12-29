@@ -42,7 +42,7 @@ export async function computeCvSelection(
   request: ComputeCvSelectionRequest,
 ): Promise<ComputedCvSelection> {
   const requirements = request.requirements.map(({ id, text }) => ({ id, text }));
-  const usable = usableLedgerChunks(request.ledger);
+  const usable = usableLedgerChunks(request.ledger, request.facts);
   const check = await checkEntriesAgainstJob({
     entries: usable,
     requirements,
@@ -57,6 +57,7 @@ export async function computeCvSelection(
       : await matchRequirementsToLedger({
           requirements,
           ledger: request.ledger,
+          facts: request.facts,
           ...(request.embedder === undefined ? {} : { embedder: request.embedder }),
           ...(request.unavailableReason === undefined
             ? {}

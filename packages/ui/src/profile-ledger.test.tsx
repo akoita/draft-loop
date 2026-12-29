@@ -83,7 +83,7 @@ function render(overrides: Partial<Parameters<typeof ProfileLedgerView>[0]> = {}
 describe("the accomplishment ledger on the career profile", () => {
   it("groups entries by role, named from the profile facts", () => {
     const groups = ledgerRoleGroups(view.ledger?.entries ?? [], facts);
-    expect(groups.map((group) => group.title)).toEqual(["Platform lead · Acme", "Role s-other"]);
+    expect(groups.map((group) => group.title)).toEqual(["Platform lead · Acme", "Other"]);
   });
 
   it("merges one job told several ways, runs newest first and names projects briefly", () => {

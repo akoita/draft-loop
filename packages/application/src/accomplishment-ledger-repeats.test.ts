@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ledgerPlaces } from "./accomplishment-ledger-places.js";
 import { repeatsListedEntry, withoutRepeatedEntries } from "./accomplishment-ledger-repeats.js";
 
 // Fictional accomplishments only.
@@ -41,5 +42,42 @@ describe("entries that say again what is listed (#4026)", () => {
       "short",
       "full",
     ]);
+  });
+
+  it("compares the documents that tell one job, and folds copies outside any job", () => {
+    const of = (subjectId: string, category: string, value: string) => ({
+      subjectId,
+      category,
+      value,
+    });
+    const placeOf = ledgerPlaces([
+      of("cv", "role", "Engineer"),
+      of("cv", "date", "Jun 2022 to Jun 2024"),
+      of("notes", "employer", "Acme"),
+      of("notes", "date", "June 2022 to June 2024"),
+      of("later", "employer", "Umbra"),
+      of("later", "date", "Jul 2024 to present"),
+      of("headline", "role", "Senior Engineer"),
+      of("project", "project", "Billing"),
+    ]);
+    const entry = (subjectId: string, text: string) => ({
+      id: subjectId,
+      subjectId,
+      action: { value: text },
+      strength: "activity-only" as const,
+    });
+    const kept = (entries: readonly ReturnType<typeof entry>[]) =>
+      withoutRepeatedEntries(entries, ({ action }) => action.value, placeOf).map(({ id }) => id);
+
+    const short = "Moved the billing pipeline to event sourcing";
+    // One job told by two documents; a rewording is enough.
+    expect(kept([entry("notes", short), entry("cv", listed)])).toEqual(["cv"]);
+    // The copy under a real job stays, whatever comes first.
+    expect(
+      kept([entry("headline", listed), entry("project", listed), entry("cv", listed)]),
+    ).toEqual(["cv"]);
+    // Two jobs may have done the same work, and a rewording elsewhere may be other work.
+    expect(kept([entry("cv", listed), entry("later", listed)])).toEqual(["cv", "later"]);
+    expect(kept([entry("cv", listed), entry("project", short)])).toEqual(["cv", "project"]);
   });
 });

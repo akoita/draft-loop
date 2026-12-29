@@ -3,7 +3,7 @@ import type { LedgerEntryView } from "./accomplishment-ledger-contract.js";
 
 /*
  * The list shows each accomplishment once (#4058): an entry that says what a fuller entry of the
- * same role or project already says is folded, as a run leaves it out, and one button shows it.
+ * same job or project already says is folded, as a run leaves it out, and one button shows it.
  */
 
 /** The entries that do not say again what another one says, in their order. */

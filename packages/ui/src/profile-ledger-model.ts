@@ -41,10 +41,17 @@ export function plainLedgerText(text: string): string {
 
 const projectNameLimit = 80;
 
-/** A project's short name: its first clause, without emphasis marks. */
+const linkPattern = /(?:https?:\/\/|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\/\S+/giu;
+
+/** How a description opens before it says what the project is: "It is the billing system of…". */
+const openingPattern = /^(?:it|this|that)\s+(?:is|was)\s+(?:(?:a|an|the)\s+)?(\p{L})/iu;
+
+/** A project's short name: its first clause, without emphasis marks or links. */
 function projectName(value: string): string {
-  const plain = plainLedgerText(value);
-  const clause = plain.split(/[,.;:(]|\s[—–-]\s/u)[0]?.trim() ?? plain;
+  const plain = plainLedgerText(value.replace(linkPattern, " "))
+    .replace(/`/gu, "")
+    .replace(openingPattern, (_, first: string) => first.toLocaleUpperCase());
+  const clause = plain.split(/[,;:(]|\.(?=\s|$)|\s[—–-]\s/u)[0]?.trim() ?? plain;
   const name = clause === "" ? plain : clause;
   return name.length <= projectNameLimit
     ? name
@@ -58,23 +65,18 @@ interface SubjectFacts {
   readonly dates: readonly string[];
 }
 
-/** Narrative words that mark a fact as a sentence about the person, not a heading. */
+/** Words that mark a fact as a sentence about the person or the work, not a heading. */
 const sentencePattern =
-  /\b(he|she|his|her|they|their|became|remained|until|took|also|joined|left|was|were|has|have|had)\b/iu;
+  /\b(he|she|his|her|they|their|it|became|remained|until|took|also|joined|left|is|are|was|were|has|have|had)\b/iu;
 const headingLimit = 60;
 const dateLimit = 30;
 
 /** A value fit for a heading: short, and not a sentence about the person. */
 const headingLike = (value: string, limit: number) =>
-  value.length <= limit && !sentencePattern.test(value) && !/\.$/u.test(value);
+  value !== "" && value.length <= limit && !sentencePattern.test(value) && !/\.$/u.test(value);
 
-/** The first value fit for a heading, else the shortest one. */
-function headingValue(values: readonly string[]): string | undefined {
-  return (
-    values.find((value) => headingLike(value, headingLimit)) ??
-    [...values].sort((left, right) => left.length - right.length)[0]
-  );
-}
+const shortest = (values: readonly string[]): string | undefined =>
+  [...values].sort((left, right) => left.length - right.length)[0];
 
 /** Dates fit for a heading: a stated range first, else up to two single dates. */
 function headingDates(values: readonly string[]): readonly string[] {
@@ -83,18 +85,47 @@ function headingDates(values: readonly string[]): readonly string[] {
   return range === undefined ? clean.slice(0, 2) : [range];
 }
 
+/** The repository a link names, such as `orbit` in github.com/someone/orbit/pull/12. */
+const repositoryOf = (link: string): string | undefined =>
+  /(?:github|gitlab)\.com\/[\w.-]+\/([\w.-]+)/iu.exec(link)?.[1]?.replace(/\.git$/iu, "");
+
+/**
+ * A project's name: the one its evidence states, else the start of a description that reads as a
+ * name, else its repository, else the start of a description that at least is no sentence.
+ */
+function projectHeading(facts: readonly CanonicalCandidateProfileFactResult[]): string | undefined {
+  const projects = facts.filter(({ category }) => category === "project");
+  const stated = projects.filter(({ field }) => /\b(name|title)\b/iu.test(field));
+  const described = [...stated, ...projects].map(({ value }) => projectName(value));
+  const repository = facts
+    .filter(({ category }) => category === "approved-link")
+    .flatMap(({ value }) => repositoryOf(value) ?? [])[0];
+  return (
+    described.find((value) => headingLike(value, headingLimit)) ??
+    repository ??
+    described.find((value) => value !== "" && !sentencePattern.test(value))
+  );
+}
+
 function subjectFacts(
   subjectId: string,
   facts: readonly CanonicalCandidateProfileFactResult[],
 ): SubjectFacts {
+  const own = facts.filter((fact) => fact.subjectId === subjectId);
   const of = (category: string) =>
-    facts
-      .filter((fact) => fact.subjectId === subjectId && fact.category === category)
+    own
+      .filter((fact) => fact.category === category)
       .map((fact) => plainLedgerText(fact.value))
       .filter((value) => value !== "");
-  const role = headingValue(of("role"));
-  const employer = headingValue(of("employer"));
-  const [project] = of("project");
+  const roles = of("role");
+  const employers = of("employer");
+  const employer =
+    employers.find((value) => headingLike(value, headingLimit)) ?? shortest(employers);
+  // A sentence about the role names a job only when nothing else does.
+  const role =
+    roles.find((value) => headingLike(value, headingLimit)) ??
+    (employer === undefined ? shortest(roles) : undefined);
+  const project = projectHeading(own);
   return {
     ...(role === undefined ? {} : { role }),
     ...(employer === undefined ? {} : { employer }),
@@ -117,30 +148,63 @@ export function ledgerYearSpan(
   return { start: Math.min(...years), end: open ? 9999 : Math.max(...years) };
 }
 
+/** Facts that say how to reach a person or where to look: never what a piece of work is. */
+const unnamingCategories: ReadonlySet<string> = new Set([
+  "contact",
+  "identity",
+  "approved-link",
+  "language",
+  "skill",
+  "date",
+  "employment-detail",
+]);
+const trainingCategories: ReadonlySet<string> = new Set(["certification", "education"]);
+
+type SharedHeading = "training" | "other";
+const sharedHeadings = (): Readonly<Record<SharedHeading, string>> => ({
+  training: t`Training and certificates`,
+  other: t`Other`,
+});
+
 /**
- * The role's name from its subject's facts: title, employer and dates, or the project's short
- * name; the cited facts, cleaned and shortened, when the subject names neither.
+ * A role's name: title, employer and dates, or the project's short name; else the cited facts,
+ * cleaned and shortened. Work none of them names has the heading it shares with others like it.
  */
+function subjectHeading(
+  entry: LedgerEntryView,
+  subject: SubjectFacts,
+  facts: readonly CanonicalCandidateProfileFactResult[],
+): { readonly title: string } | { readonly shared: SharedHeading } {
+  const dates = subject.dates.length === 0 ? undefined : subject.dates.join(" to ");
+  if (subject.role !== undefined || subject.employer !== undefined) {
+    return {
+      title: [subject.role, subject.employer, dates]
+        .filter((part) => part !== undefined)
+        .join(" · "),
+    };
+  }
+  if (subject.project !== undefined) {
+    return { title: [subject.project, dates].filter((part) => part !== undefined).join(" · ") };
+  }
+  const cited = facts.filter(({ id }) => entry.roleFactIds.includes(id));
+  const placing = [...cited, ...facts.filter((fact) => fact.subjectId === entry.subjectId)];
+  if (placing.some(({ category }) => trainingCategories.has(category))) {
+    return { shared: "training" };
+  }
+  const names = cited
+    .filter(({ category }) => !unnamingCategories.has(category))
+    .map(({ value }) => projectName(value))
+    .filter((value) => headingLike(value, headingLimit));
+  const distinct = [...new Set(names)];
+  return distinct.length === 0 ? { shared: "other" } : { title: distinct.slice(0, 3).join(" · ") };
+}
+
 export function ledgerRoleTitle(
   entry: LedgerEntryView,
   facts: readonly CanonicalCandidateProfileFactResult[],
 ): string {
-  const subject = subjectFacts(entry.subjectId, facts);
-  const dates = subject.dates.length === 0 ? undefined : subject.dates.join(" to ");
-  if (subject.role !== undefined || subject.employer !== undefined) {
-    return [subject.role, subject.employer, dates].filter((part) => part !== undefined).join(" · ");
-  }
-  if (subject.project !== undefined) {
-    return [projectName(subject.project), dates].filter((part) => part !== undefined).join(" · ");
-  }
-  const byId = new Map(facts.map((fact) => [fact.id, fact.value]));
-  const values = entry.roleFactIds
-    .map((id) => byId.get(id))
-    .filter((value): value is string => value !== undefined && value.trim() !== "")
-    .map(projectName);
-  const fit = [...new Set(values.filter((value) => headingLike(value, headingLimit)))];
-  const name = fit.length > 0 ? fit.slice(0, 3).join(" · ") : headingValue(values);
-  return name === undefined ? t`Role ${entry.subjectId}` : name;
+  const heading = subjectHeading(entry, subjectFacts(entry.subjectId, facts), facts);
+  return "title" in heading ? heading.title : sharedHeadings()[heading.shared];
 }
 
 /** How much a title says: a title with role, employer and dates names its group best. */
@@ -152,7 +216,7 @@ const titleWeight = (subject: SubjectFacts) =>
 /**
  * Entries grouped by role (#3660). Employment subjects with the same first and last years are
  * one job told several ways (employer, client, title), so they share a group. Groups run newest
- * first; undated ones follow in the ledger's order.
+ * first; undated ones follow in the ledger's order, then training and what nothing names.
  */
 export function ledgerRoleGroups(
   entries: readonly LedgerEntryView[],
@@ -164,6 +228,7 @@ export function ledgerRoleGroups(
     weight: number;
     span: { readonly start: number; readonly end: number } | undefined;
     order: number;
+    shared: SharedHeading | undefined;
     entries: LedgerEntryView[];
   }
   const groups = new Map<string, Group>();
@@ -171,10 +236,14 @@ export function ledgerRoleGroups(
     const subject = subjectFacts(entry.subjectId, facts);
     const span = ledgerYearSpan(subject.dates);
     const employment = subject.role !== undefined || subject.employer !== undefined;
+    const heading = subjectHeading(entry, subject, facts);
+    const shared = "shared" in heading ? heading.shared : undefined;
     const key =
       employment && span !== undefined
         ? `years:${span.start}-${span.end}`
-        : `subject:${entry.subjectId}`;
+        : shared === undefined
+          ? `subject:${entry.subjectId}`
+          : `shared:${shared}`;
     const group = groups.get(key);
     const weight = titleWeight(subject);
     if (group === undefined) {
@@ -182,8 +251,9 @@ export function ledgerRoleGroups(
         subjectId: entry.subjectId,
         title: ledgerRoleTitle(entry, facts),
         weight,
-        span,
+        span: shared === undefined ? span : undefined,
         order: groups.size,
+        shared,
         entries: [entry],
       });
       continue;
@@ -195,8 +265,11 @@ export function ledgerRoleGroups(
       group.weight = weight;
     }
   }
+  const last = (group: Group) =>
+    group.shared === undefined ? 0 : group.shared === "training" ? 1 : 2;
   return [...groups.values()]
     .sort((left, right) => {
+      if (last(left) !== last(right)) return last(left) - last(right);
       if (left.span === undefined || right.span === undefined) {
         if (left.span !== right.span) return left.span === undefined ? 1 : -1;
         return left.order - right.order;
