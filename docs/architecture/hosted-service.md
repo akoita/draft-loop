@@ -221,10 +221,9 @@ person's choices only.
   (#3520), one job per version with one retry. The worker checks erasure, the
   author company's consent and the model call switch before any call, ends as
   `superseded` when a newer version was reviewed, and as `kept` when the
-  version already has its ledger. `POST .../profiles/:profileId/ledger` queues
-  it, and `GET` reads the ledger and the build's state. A job with `extend`
-  set (the route's `{"extend": true}`) keeps the version's ledger and adds
-  what follow-up calls find, as a version that corrects it.
+  version already has its ledger. No route queues it any more: the API lists
+  the accomplishments from the reviewed facts with no model call
+  ([ledger contract](candidate-evidence.md#accomplishment-ledger-contract)).
 - **Repository reads.** Career facts from the public repositories a person
   turned on (#4201, off unless `DRAFT_LOOP_REPOSITORY_FACTS=on`). The job
   carries the tenant and workspace only; which repositories wait is in the

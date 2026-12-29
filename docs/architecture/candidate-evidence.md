@@ -343,17 +343,17 @@ run without a profile.
 An **accomplishment ledger** lists every accomplishment one reviewed profile
 version supports, so later steps choose from all of them, not from what a
 retrieval happened to return. The contract is
-`packages/schemas/src/accomplishment-ledger.ts`. `POST`/`GET
-/v1/workspaces/{id}/profiles/{profileId}/ledger` queue a worker build and
-read it on the hosted service, and the Career profile screen shows it.
+`packages/schemas/src/accomplishment-ledger.ts`. `GET
+/v1/workspaces/{id}/profiles/{profileId}/ledger` reads it on the hosted
+service, and the Career profile screen shows it.
 
-**Build** (`ApplicationService.buildAccomplishmentLedger`,
-`accomplishment-ledger-build.ts`) takes the profile's newest reviewed
-version and sends only the source versions its facts cite, read through the
-same selection and sensitivity filtering as profile derivation. A version that
-already has a ledger gets it back with no model call. It needs the person's
-provider-data approval, and only a history that keeps ledgers (the hosted
-service's) can build one.
+**From the facts** (`accomplishment-ledger-from-facts.ts`) lists a reviewed
+version's work with no model call. An achievement, or a project's contribution or
+result, becomes one entry of its job or project unless an entry there already
+holds half its words. Up to three of a project's features or descriptions stand
+in only when nothing else is listed for it. The entry quotes the fact's passage
+when that passage holds each of its numbers, claims no part beyond an inferred
+"contributed", and states no outcome of its own.
 
 **Storage** (`packages/storage/src/accomplishment-ledgers.ts`) keeps each
 ledger version once, keyed by ledger id and version, with one built version
@@ -364,14 +364,13 @@ is rewritten. Erasing a record or an organisation removes its ledgers, and the
 record archive includes them.
 
 **Following the profile** (`accomplishment-ledger-follow.ts`) brings the newest
-ledger to a newer reviewed version with no model call: when the person reviews
-it, when a run pins it, and before a build. A version that shares fact ids was
-edited, and the ledger is carried unless a fact an entry rests on changed. A
-version that shares none was read again, and `accomplishment-ledger-move.ts`
-matches each role or project by the source passages both readings quote. An
-entry without a subject, source or basis there is left out, and a ledger that
-would lose more than half its entries stays stale. A build after a move only
-asks for what the moved ledger misses.
+ledger to a newer reviewed version: when the person reviews it or accepts a
+suggestion, when a repository read saves facts, when the ledger is read, and
+when a run's selection pins it. `accomplishment-ledger-move.ts` keeps a role or
+project whose id stands and matches the others by the source passages both
+readings quote. An entry without a subject, source or basis there is left out,
+and so is one that states a corrected or removed fact, unless the candidate
+corrected or marked it. The facts no entry carries are then added.
 
 **Corrections** (`accomplishment-ledger-corrections.ts`) save the next version
 of the same profile version, naming its `parentVersion`. A corrected field
@@ -381,7 +380,8 @@ record. Reads return the newest version, and agents never see an entry marked
 wrong or never-say. The Career profile screen saves them through
 `POST .../ledger/corrections`, naming the version they correct.
 
-**Derivation** (`accomplishment-ledger-derivation.ts`) makes a first model
+**Derivation** (`accomplishment-ledger-derivation.ts`) is the earlier way to
+build a ledger; no route queues it, and only `pnpm eval:ledger` runs it. It makes a first model
 call per subject, metered as `ledger-derivation`. A subject whose call lists
 three entries or more is asked again, up to three calls, each shown what is
 already listed: a role that holds several projects gets a short first answer

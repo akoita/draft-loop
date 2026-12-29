@@ -34,7 +34,6 @@ flowchart LR
   critic --> outcome[Outcome]
   outcome --> compare[Compare with the baseline]
   script[Scripted model answers] -.-> profile
-  script -.-> ledger
   script -.-> plan
   script -.-> writer
   script -.-> critic

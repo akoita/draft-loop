@@ -367,7 +367,7 @@ stands.
 service only): every accomplishment with its role, part, scale, outcome and
 consequence, each field quoted from evidence or marked as an inference. An
 entry that names, quotes or reads from a never-say fact is left out and
-counted; `stale` says a newer profile version was reviewed since.
+counted. The list follows each review, so `stale` is false.
 
 The server refuses with a content-free code: `fact_not_found`,
 `target_required`, `target_not_allowed`, `secret_like_content`,

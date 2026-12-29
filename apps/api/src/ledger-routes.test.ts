@@ -3,10 +3,9 @@ import { createMemoryAccomplishmentLedgerStore } from "@draft-loop/storage/accom
 import { fixtureAccomplishmentLedger } from "@draft-loop/storage/accomplishment-ledgers-conformance";
 import { createMemoryFactSuggestionStore } from "@draft-loop/storage/fact-suggestions";
 import type { FastifyInstance } from "fastify";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { buildApi } from "./app.js";
-import type { AccomplishmentLedgers } from "./ledger-routes.js";
 
 const ownerToken = "owner-token-for-tests-0123456789abcdef";
 const authorization = `Bearer ${ownerToken}`;
@@ -34,13 +33,17 @@ const version = (number: number, status: "draft" | "reviewed") => ({
   },
 });
 
+const workFact = (id: string, category: string, value: string) => ({
+  id,
+  category,
+  subjectId: "employment-1",
+  field: category,
+  value,
+  provenance: [],
+});
+
 async function api(versions: ReturnType<typeof version>[]) {
   const store = createMemoryAccomplishmentLedgerStore();
-  const ledgers = {
-    store,
-    queue: vi.fn<AccomplishmentLedgers["queue"]>(async () => true),
-    state: vi.fn<AccomplishmentLedgers["state"]>(async () => ({ status: "pending" as const })),
-  };
   const service = {
     listCanonicalCandidateProfileVersions: async () => versions,
     reviewCanonicalCandidateProfile: async () => {
@@ -61,7 +64,7 @@ async function api(versions: ReturnType<typeof version>[]) {
       enqueueRun: async () => undefined,
       budgetCeiling: { maxRounds: 5, maxCostUsd: 3, maxDurationMs: 1_800_000 },
       monthUsage: async () => [],
-      accomplishmentLedgers: ledgers,
+      accomplishmentLedgers: { store },
       factSuggestions: createMemoryFactSuggestionStore(),
     },
   });
@@ -75,36 +78,29 @@ async function api(versions: ReturnType<typeof version>[]) {
     });
     return { status: response.statusCode, body: response.json() };
   };
-  return { call, ledgers, store };
+  return { call, store };
 }
 
 describe("accomplishment ledger routes", () => {
-  it("queues a build of the newest reviewed version", async () => {
-    const { call, ledgers } = await api([version(2, "reviewed"), version(3, "draft")]);
-    const response = await call("POST");
+  it("lists the reviewed facts that state work, with no build asked for", async () => {
+    const reviewed = version(5, "reviewed");
+    (reviewed.profile.facts as unknown[]).push(
+      workFact("fact-role", "role", "Engineer"),
+      workFact("fact-labels", "achievement", "Moved the parcel labels to a printing queue"),
+    );
+    const { call, store } = await api([reviewed]);
+    const first = await call("GET");
 
-    expect(response).toEqual({
-      status: 202,
-      body: { stale: false, reviewedVersion: 2, build: { status: "pending" } },
-    });
-    expect(ledgers.queue).toHaveBeenCalledWith({
-      workspaceId: "owner",
-      profileId: "profile-1",
-      profileVersion: 2,
-    });
-  });
-
-  it("answers with the version's ledger and queues nothing when it exists", async () => {
-    const { call, ledgers, store } = await api([version(5, "reviewed")]);
-    const ledger = fixtureAccomplishmentLedger(2, 5);
-    await store.insert(storeId, ledger);
-    const response = await call("POST");
-
-    expect(response).toEqual({
-      status: 200,
-      body: { ledger, stale: false, reviewedVersion: 5 },
-    });
-    expect(ledgers.queue).not.toHaveBeenCalled();
+    expect(first.status).toBe(200);
+    expect(first.body).toMatchObject({ stale: false, reviewedVersion: 5 });
+    expect(first.body.ledger.entries).toMatchObject([
+      { id: "fact-fact-labels", action: { value: "Moved the parcel labels to a printing queue" } },
+    ]);
+    // Read again, the stored list answers and no version is added.
+    expect(await call("GET")).toEqual(first);
+    expect((await store.newestForProfile(storeId, "profile-1"))?.version).toBe(1);
+    // Nothing asks for a build any more.
+    expect((await call("POST")).status).toBe(404);
   });
 
   it("names the entries another one repeats, in the read and after a correction (#4058)", async () => {
@@ -136,63 +132,10 @@ describe("accomplishment ledger routes", () => {
     expect(corrected.body.repeatedEntryIds).toBeUndefined();
   });
 
-  it("queues an extension of the version's ledger when asked (#3710)", async () => {
-    const { call, store, ledgers } = await api([version(3, "reviewed")]);
-    const existing = fixtureAccomplishmentLedger(1, 3);
-    await store.insert(storeId, existing);
-    const response = await call("POST", path, { extend: true });
-
-    expect(response.status).toBe(202);
-    expect(response.body).toMatchObject({
-      ledger: { version: 1 },
-      stale: false,
-      build: { status: "pending" },
-    });
-    expect(ledgers.queue).toHaveBeenCalledWith({
-      workspaceId: "owner",
-      profileId: "profile-1",
-      profileVersion: 3,
-      extend: true,
-    });
-  });
-
-  it("refuses a build before any version is reviewed", async () => {
-    const { call, ledgers } = await api([version(1, "draft")]);
-    const response = await call("POST");
-
-    expect(response.status).toBe(409);
-    expect(response.body.error.code).toBe("profile_not_reviewed");
-    expect(ledgers.queue).not.toHaveBeenCalled();
-  });
-
-  it("reads the stored ledger as stale after a newer review, with the new build's state", async () => {
-    const { call, store, ledgers } = await api([version(3, "reviewed"), version(6, "reviewed")]);
-    const ledger = fixtureAccomplishmentLedger(1, 3);
-    await store.insert(storeId, ledger);
-    const response = await call("GET");
-
-    expect(response).toEqual({
-      status: 200,
-      body: { ledger, stale: true, reviewedVersion: 6, build: { status: "pending" } },
-    });
-    expect(ledgers.state).toHaveBeenCalledWith({
-      workspaceId: "owner",
-      profileId: "profile-1",
-      profileVersion: 6,
-    });
-  });
-
-  it("brings the list to a profile version the person reviews, with no build (#4062)", async () => {
+  it("brings the list to a profile version the person reviews (#4062)", async () => {
     const versions = [version(5, "reviewed"), version(6, "draft")];
-    const { call, ledgers, store } = await api(versions);
-    const fact = {
-      id: "fact-role",
-      category: "role",
-      subjectId: "employment-1",
-      field: "role",
-      value: "Engineer",
-      provenance: [],
-    };
+    const { call, store } = await api(versions);
+    const fact = workFact("fact-role", "role", "Engineer");
     for (const { profile } of versions) (profile.facts as unknown[]).push(fact);
     await store.insert(storeId, fixtureAccomplishmentLedger(1, 5));
     const review = "/v1/workspaces/owner/profiles/profile-1/review";
@@ -204,26 +147,27 @@ describe("accomplishment ledger routes", () => {
       reviewedVersion: 7,
       ledger: { version: 2, parentVersion: 1, profile: { version: 7 } },
     });
-    expect(ledgers.queue).not.toHaveBeenCalled();
   });
 
-  it("answers 404 with neither a ledger nor a build", async () => {
-    const { call, ledgers } = await api([version(1, "reviewed")]);
-    ledgers.state.mockResolvedValue(undefined);
+  it("answers 404 when nothing states work", async () => {
+    const { call } = await api([version(1, "reviewed")]);
 
     expect((await call("GET")).status).toBe(404);
   });
 
-  it("gives an agent the newest ledger of the reviewed profile, marked stale after a newer review", async () => {
-    const { call, store } = await api([version(3, "reviewed"), version(6, "reviewed")]);
+  it("gives an agent the same up-to-date list", async () => {
+    const reviewed = version(6, "reviewed");
+    const { call } = await api([reviewed]);
     const agentPath = "/v1/workspaces/owner/agent-profile/ledger";
     expect((await call("GET", agentPath)).body.error.code).toBe("no_ledger");
 
-    const ledger = fixtureAccomplishmentLedger(1, 3);
-    await store.insert(storeId, ledger);
+    (reviewed.profile.facts as unknown[]).push(
+      workFact("fact-labels", "achievement", "Moved the parcel labels to a printing queue"),
+    );
+    const { ledger } = (await call("GET")).body;
     expect(await call("GET", agentPath)).toEqual({
       status: 200,
-      body: { ledger, stale: true, withheld: 0 },
+      body: { ledger, stale: false, withheld: 0 },
     });
   });
 

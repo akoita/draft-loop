@@ -154,7 +154,6 @@ async function review(root: string, request: BenchReviewRequest): Promise<BenchR
     expectedVersion: version,
     reviewedAt: createdAt,
   });
-  await driver.buildAccomplishmentLedger?.({ root, profileId, allowProviderData: true });
 
   const briefId = "bench-brief";
   const drafted = await driver.createOpportunity({

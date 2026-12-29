@@ -1,5 +1,5 @@
 import type { ApplicationService, HostedKnowledgeIntake } from "@draft-loop/application";
-import { carriedAccomplishmentLedger } from "@draft-loop/application/accomplishment-ledger-carry";
+import { followedAccomplishmentLedger } from "@draft-loop/application/accomplishment-ledger-follow";
 import {
   type AcceptedProfileChanges,
   type CandidateStatementReference,
@@ -46,7 +46,10 @@ export interface FactSuggestionRoutesOptions {
   readonly intake?: Pick<HostedKnowledgeIntake, "addFileSource" | "ensureStore" | "listSources">;
   readonly factUsage?: FactUsageService;
   /** The accomplishment lists, which follow the profile to the version an acceptance saves. */
-  readonly ledgers?: Pick<AccomplishmentLedgerStore, "forProfileVersion" | "insert">;
+  readonly ledgers?: Pick<
+    AccomplishmentLedgerStore,
+    "forProfileVersion" | "newestForProfile" | "insert"
+  >;
   readonly screening?: Pick<ContentScreeningHooks, "screenUpload">;
 }
 
@@ -204,13 +207,16 @@ export function registerFactSuggestionRoutes(
         // The change is saved: a list that cannot follow is outdated, never a failed acceptance.
         try {
           const storeId = (await service.readWorkspace(root)).id;
-          const { id, version } = before.profile;
-          const ledger = await ledgers.forProfileVersion(storeId, id, version);
-          const carried =
-            ledger === undefined
-              ? undefined
-              : carriedAccomplishmentLedger(ledger, before, after, new Date().toISOString());
-          if (carried !== undefined) await ledgers.insert(storeId, carried);
+          await followedAccomplishmentLedger(
+            {
+              workspaceId: storeId,
+              store: ledgers,
+              version: async (_id, version) =>
+                version === before.profile.version ? before : undefined,
+              now: () => new Date().toISOString(),
+            },
+            after,
+          );
         } catch {
           request.log.warn({ workspaceId }, "accomplishment list not carried forward");
         }

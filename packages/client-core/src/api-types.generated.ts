@@ -172,14 +172,6 @@ export interface ApiSchemas {
     readonly repeatedEntryIds?: readonly (string)[];
     readonly stale: boolean;
     readonly reviewedVersion?: number;
-    readonly build?: {
-      readonly status: "pending";
-    } | {
-      readonly status: "done";
-      readonly outcome: string;
-    } | {
-      readonly status: "failed";
-    };
   };
   "AgentConnectionCap": {
     readonly client_id: string;
@@ -3714,16 +3706,6 @@ export interface ApiOperations {
       readonly profileId: string;
     };
     readonly response: ApiSchemas["CareerProfileCancel"];
-  };
-  "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger": {
-    readonly path: {
-      readonly workspaceId: string;
-      readonly profileId: string;
-    };
-    readonly body: {
-      readonly extend?: boolean;
-    } | null;
-    readonly response: ApiSchemas["AccomplishmentLedgerView"];
   };
   "GET /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger": {
     readonly path: {

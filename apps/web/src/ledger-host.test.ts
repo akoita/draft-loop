@@ -76,7 +76,7 @@ describe("the accomplishment ledger over HTTP", () => {
     expect(result.view?.ledger?.entries.map((e) => e.repeated)).toEqual([undefined, true]);
   });
 
-  it("answers an empty view when the profile has neither ledger nor build", async () => {
+  it("answers an empty view when the profile has no ledger", async () => {
     const { ledger } = ledgerOver({
       "GET /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger": () => {
         throw new ApiRequestError(404, "not_found", "No ledger of this profile.");
@@ -84,34 +84,6 @@ describe("the accomplishment ledger over HTTP", () => {
     });
     const result = await ledger.getLedger(workspaceId, profileId);
     expect(result.view).toBe(null);
-  });
-
-  it("asks for an extension of the list when the screen says so (#3710)", async () => {
-    const { ledger, calls } = ledgerOver({
-      "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger": () => ({
-        stale: false,
-        reviewedVersion: 3,
-        build: { status: "pending" },
-      }),
-    });
-    await ledger.buildLedger(workspaceId, profileId);
-    await ledger.extendLedger(workspaceId, profileId);
-    expect(calls.map(({ input }) => input["body"])).toEqual([{}, { extend: true }]);
-  });
-
-  it("queues a build and shows it pending", async () => {
-    const { ledger, calls } = ledgerOver({
-      "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger": () => ({
-        stale: false,
-        reviewedVersion: 3,
-        build: { status: "pending" },
-      }),
-    });
-    const result = await ledger.buildLedger(workspaceId, profileId);
-    expect(calls.map(({ operation }) => operation)).toEqual([
-      "POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger",
-    ]);
-    expect(result.view?.build).toEqual({ status: "pending" });
   });
 
   it("saves corrections and shows the candidate's words", async () => {

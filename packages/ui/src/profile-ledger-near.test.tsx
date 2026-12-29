@@ -161,7 +161,6 @@ describe("the accomplishments behind a line (#3859)", () => {
           reviewed={true}
           busy={false}
           problem={undefined}
-          onBuild={() => undefined}
         />
       </LedgerNearContext.Provider>,
     );

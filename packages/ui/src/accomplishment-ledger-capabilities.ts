@@ -7,10 +7,6 @@ import type { LedgerContradictionsResult } from "./ledger-contradictions-contrac
 
 export interface LedgerCapabilities {
   readonly getLedger: (workspaceId: string, profileId: string) => Promise<LedgerResult>;
-  /** Queues a build of the newest reviewed profile version; counts as one model call. */
-  readonly buildLedger: (workspaceId: string, profileId: string) => Promise<LedgerResult>;
-  /** Queues a search for accomplishments the existing list misses; its entries stay. */
-  readonly extendLedger: (workspaceId: string, profileId: string) => Promise<LedgerResult>;
   /** Saves the candidate's corrections as the next version. */
   readonly correctLedger: (
     workspaceId: string,

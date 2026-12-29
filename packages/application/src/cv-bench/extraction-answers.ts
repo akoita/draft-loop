@@ -1,4 +1,4 @@
-import type { BenchAccomplishment, BenchCase, BenchJob } from "./case.js";
+import type { BenchCase, BenchJob } from "./case.js";
 import { benchSubjects, roleEvidence } from "./case.js";
 import { records } from "./json-input.js";
 import type { BenchCall, BenchRecord } from "./model-calls.js";
@@ -100,54 +100,6 @@ function profile(value: BenchCase, call: BenchCall) {
   return { schemaVersion: 1, facts, issues: [] };
 }
 
-/** The accomplishment list for the one subject a call asks about. */
-function ledger(value: BenchCase, call: BenchCall) {
-  const { subjectNumber } = call.input;
-  const facts = records(call.input.facts).filter((fact) => fact.subjectNumber === subjectNumber);
-  const stated = new Set(facts.map((fact) => fact.value));
-  const placing = facts
-    .filter(({ category }) => ["role", "employer", "date"].includes(String(category)))
-    .map(({ number }) => number);
-  const subject = benchSubjects(value).find(({ accomplishments }) =>
-    accomplishments.some(({ text }) => stated.has(text)),
-  );
-  if (call.input.alreadyListed !== undefined || subject === undefined) {
-    return { entries: [], patterns: [], noEntriesReason: "all-already-listed" };
-  }
-  const sourceNumber = (excerpt: string) =>
-    records(call.input.sources).find(({ text }) => String(text).includes(excerpt))?.number ?? 0;
-  const entry = (item: BenchAccomplishment) => ({
-    subjectNumber,
-    roleFactNumbers: placing,
-    strength: item.strength,
-    fields: [
-      {
-        name: "action",
-        basis: "quoted",
-        value: item.text,
-        excerpt: item.text,
-        sourceNumber: sourceNumber(item.text),
-        entryNumbers: [],
-        factNumbers: [],
-      },
-      {
-        name: "part",
-        basis: "inferred",
-        value: "contributed",
-        excerpt: "",
-        sourceNumber: 0,
-        entryNumbers: [],
-        factNumbers: facts.filter((fact) => fact.value === item.text).map(({ number }) => number),
-      },
-    ],
-  });
-  return {
-    entries: subject.accomplishments.map(entry),
-    patterns: [],
-    noEntriesReason: "has-entries",
-  };
-}
-
 /** Which requirements an accomplishment meets, by the case's own statement. */
 function supportsIn(value: BenchCase, job: BenchJob) {
   const accomplishments = benchSubjects(value).flatMap((subject) => subject.accomplishments);
@@ -202,8 +154,6 @@ export function extractionAnswer(value: BenchCase, job: BenchJob, call: BenchCal
       return { jobReading: null };
     case "canonical_candidate_profile_extraction":
       return profile(value, call);
-    case "accomplishment_ledger":
-      return ledger(value, call);
     case "accomplishment_job_check":
       return jobCheck(value, job, call);
     case "requirement_evidence_grade":

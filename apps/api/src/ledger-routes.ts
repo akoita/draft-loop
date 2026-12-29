@@ -4,7 +4,6 @@ import {
   applyAccomplishmentLedgerCorrections,
 } from "@draft-loop/application/accomplishment-ledger-corrections";
 import { repeatedLedgerEntryIds } from "@draft-loop/application/ledger-repeated-entries";
-import type { LedgerBuildState } from "@draft-loop/run-queue";
 import {
   type AccomplishmentLedger,
   accomplishmentLedgerCorrectionsSchema,
@@ -20,23 +19,11 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 
 import { apiError, apiErrorSchema } from "./errors.js";
+import { reviewedProfileLedger } from "./reviewed-profile-ledger.js";
 
-/** One reviewed profile version of one workspace, as the API addresses a ledger build. */
-export interface LedgerBuildAddress {
-  readonly workspaceId: string;
-  readonly profileId: string;
-  readonly profileVersion: number;
-  /** Extend the version's existing ledger: only follow-up calls, entries kept (#3710). */
-  readonly extend?: boolean;
-}
-
-/** The tenant's ledgers and the worker's builds of them (#3522). */
+/** The tenant's ledgers (#3522). */
 export interface AccomplishmentLedgers {
   readonly store: AccomplishmentLedgerStore;
-  /** Queues a build; false when one for the same profile version already waits or runs. */
-  readonly queue: (address: LedgerBuildAddress) => Promise<boolean>;
-  /** Where the version's newest build stands; undefined when none was queued. */
-  readonly state: (address: LedgerBuildAddress) => Promise<LedgerBuildState | undefined>;
 }
 
 /** The application's ledgers, read when a request needs them: a tenant's exist only inside its request. */
@@ -64,16 +51,6 @@ const identifierSchema = z
   .regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u, "must be a safe identifier");
 const params = z.strictObject({ workspaceId: identifierSchema, profileId: identifierSchema });
 
-const buildSchema = z
-  .union([
-    z.strictObject({ status: z.literal("pending") }),
-    z.strictObject({ status: z.literal("done"), outcome: z.string() }),
-    z.strictObject({ status: z.literal("failed") }),
-  ])
-  .describe(
-    "Where the build of the newest reviewed version stands. done carries the worker's outcome word: built, kept, superseded, not-reviewed, paused, consent-required, record-erased or unavailable.",
-  );
-
 const ledgerViewSchema = z
   .strictObject({
     ledger: accomplishmentLedgerSchema
@@ -94,9 +71,8 @@ const ledgerViewSchema = z
       .positive()
       .optional()
       .describe("The profile's newest reviewed version; absent when none is reviewed."),
-    build: buildSchema.optional(),
   })
-  .describe("A career profile's accomplishment ledger and where its build stands.")
+  .describe("A career profile's accomplishment ledger.")
   .meta({ id: "AccomplishmentLedgerView" });
 
 /** The ledger as the view carries it, with the entries another one repeats (#4058). */
@@ -109,30 +85,23 @@ function shownLedger(
   return { ledger, ...(repeatedEntryIds.length === 0 ? {} : { repeatedEntryIds }) };
 }
 
-const buildBody = z
-  .strictObject({
-    extend: z
-      .boolean()
-      .optional()
-      .describe(
-        "true asks again for accomplishments a version's existing ledger misses; its entries stay.",
-      ),
-  })
-  .nullish();
-
 const errorResponses = { 400: apiErrorSchema, 404: apiErrorSchema, 422: apiErrorSchema };
 const path = "/v1/workspaces/:workspaceId/profiles/:profileId/ledger";
 
 /**
- * The accomplishment ledger through the API (#3522): a build of the profile's newest reviewed
- * version queued on the worker, and the stored ledger with whether it is stale. The model call
- * gate counts a build request against the plan's model calls per day, and the model call switch
- * refuses it while paused, before this handler runs.
+ * The accomplishment ledger through the API (#3522), built from the profile's reviewed facts with
+ * no model call: a read brings it up to date, so nobody asks for a build.
  */
 export function registerLedgerRoutes(parent: FastifyInstance, options: LedgerRoutesOptions): void {
   const app = parent.withTypeProvider<ZodTypeProvider>();
   const { service, workspaceRoot, ledgers } = options;
   const now = options.now ?? (() => new Date());
+  const upToDate = reviewedProfileLedger({
+    service,
+    workspaceRoot,
+    ledgers: () => ledgers.store,
+    now,
+  });
 
   const reviewed = async (workspaceId: string, profileId: string) =>
     newestReviewedProfile(
@@ -147,94 +116,28 @@ export function registerLedgerRoutes(parent: FastifyInstance, options: LedgerRou
   const storeId = async (workspaceId: string) =>
     (await service.readWorkspace(workspaceRoot(workspaceId))).id;
 
-  app.post(
-    path,
-    {
-      schema: {
-        summary: "Build the accomplishment ledger of a career profile",
-        description:
-          "Queues a build of the profile's newest reviewed version for a worker: one model call per profile subject, from the cited evidence with withheld sections left out. A version that already has its ledger answers 200 with it and queues nothing, unless extend is true: then a build is queued that keeps the ledger's entries, asks the subjects with no entry and, while the ledger is under half full, the subjects with three entries or more for what they miss, and stores what it finds as a version that corrects it. Counts as one model call outside a run. 409 profile_not_reviewed when no version is reviewed.",
-        params,
-        body: buildBody,
-        response: {
-          200: ledgerViewSchema,
-          202: ledgerViewSchema,
-          409: apiErrorSchema,
-          ...errorResponses,
-        },
-      },
-    },
-    async (request, reply) => {
-      const { workspaceId, profileId } = request.params;
-      const record = await reviewed(workspaceId, profileId);
-      if (record === undefined) {
-        return reply
-          .code(409)
-          .send(apiError("profile_not_reviewed", "Review this career profile first."));
-      }
-      const profileVersion = record.profile.version;
-      const id = await storeId(workspaceId);
-      const existing = await ledgers.store.forProfileVersion(id, profileId, profileVersion);
-      const extend = request.body?.extend === true;
-      if (existing !== undefined && !extend) {
-        return reply.code(200).send({
-          ...shownLedger(existing, record.profile.facts),
-          stale: false,
-          reviewedVersion: profileVersion,
-        });
-      }
-      if (existing !== undefined) {
-        await ledgers.queue({ workspaceId, profileId, profileVersion, extend: true });
-        return reply.code(202).send({
-          ...shownLedger(existing, record.profile.facts),
-          stale: false,
-          reviewedVersion: profileVersion,
-          build: { status: "pending" as const },
-        });
-      }
-      await ledgers.queue({ workspaceId, profileId, profileVersion });
-      const previous = await ledgers.store.newestForProfile(id, profileId);
-      return reply.code(202).send({
-        ...shownLedger(previous, record.profile.facts),
-        stale: previous !== undefined,
-        reviewedVersion: profileVersion,
-        build: { status: "pending" as const },
-      });
-    },
-  );
-
   app.get(
     path,
     {
       schema: {
         summary: "Read a career profile's accomplishment ledger",
         description:
-          "The newest stored ledger, whether the profile was reviewed again since, and where the build of its newest reviewed version stands. 404 when there is neither a ledger nor a build.",
+          "The accomplishments of the profile's newest reviewed version, one per fact that states work, with what an earlier list holds and the candidate's corrections. The read brings the ledger up to date with no model call. 404 when no version is reviewed or it states no work.",
         params,
         response: { 200: ledgerViewSchema, ...errorResponses },
       },
     },
     async (request, reply) => {
       const { workspaceId, profileId } = request.params;
-      // The profile first: an unknown workspace answers 404 before the store is read.
       const record = await reviewed(workspaceId, profileId);
-      const ledger = await ledgers.store.newestForProfile(await storeId(workspaceId), profileId);
-      const reviewedVersion = record?.profile.version;
-      const build =
-        reviewedVersion === undefined
-          ? undefined
-          : await ledgers.state({ workspaceId, profileId, profileVersion: reviewedVersion });
-      if (ledger === undefined && build === undefined) {
+      const ledger = record === undefined ? undefined : await upToDate(workspaceId, record);
+      if (record === undefined || ledger === undefined) {
         return reply.code(404).send(apiError("not_found", "No ledger of this profile."));
       }
       return {
-        ...shownLedger(ledger, record?.profile.facts),
-        stale:
-          ledger !== undefined &&
-          reviewedVersion !== undefined &&
-          accomplishmentLedgerIsStale(ledger, reviewedVersion),
-        ...(reviewedVersion === undefined ? {} : { reviewedVersion }),
-        ...(build === undefined ? {} : { build }),
+        ...shownLedger(ledger, record.profile.facts),
+        stale: accomplishmentLedgerIsStale(ledger, record.profile.version),
+        reviewedVersion: record.profile.version,
       };
     },
   );

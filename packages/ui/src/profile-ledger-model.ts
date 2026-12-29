@@ -287,38 +287,3 @@ export function ledgerRoleGroups(
 export function ledgerPartWorthShowing(part: LedgerEntryView["part"]): boolean {
   return part.value !== "contributed" || part.quote !== undefined || part.stated === true;
 }
-
-/** Where the build of the newest reviewed version stands, as one line; undefined when settled. */
-export function ledgerBuildMessage(view: LedgerScreenView): string | undefined {
-  const build = view.build;
-  if (build === undefined) return undefined;
-  switch (build.status) {
-    case "pending":
-      return t`Listing your accomplishments. This can take several minutes on a large profile; you can leave this page and come back.`;
-    case "failed":
-      return t`The list could not be built. Try again.`;
-    case "done":
-      switch (build.outcome) {
-        case "built":
-        case "kept":
-          return undefined;
-        case "superseded":
-          return t`Your profile was reviewed again while the list was being built. List them again.`;
-        case "paused":
-          return t`Model calls are paused for maintenance. Try again later.`;
-        case "over-limit":
-          return t`This list costs more than one build may spend, so it was stopped. Nothing was saved.`;
-        case "consent-required":
-          return t`Allow sending your evidence to the model provider first.`;
-        case "not-reviewed":
-          return t`Review this profile first.`;
-        default:
-          return t`The list could not be built. Try again.`;
-      }
-  }
-}
-
-/** True while a build waits or runs, so the screen reads again shortly. */
-export function ledgerBuildPending(view: LedgerScreenView | null | undefined): boolean {
-  return view?.build?.status === "pending";
-}

@@ -75,10 +75,6 @@
       "types": "./src/work-journal.ts",
       "import": "./src/work-journal.ts"
     },
-    "./accomplishment-ledger-carry": {
-      "types": "./src/accomplishment-ledger-carry.ts",
-      "import": "./src/accomplishment-ledger-carry.ts"
-    },
     "./accomplishment-ledger-follow": {
       "types": "./src/accomplishment-ledger-follow.ts",
       "import": "./src/accomplishment-ledger-follow.ts"

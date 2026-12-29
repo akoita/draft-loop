@@ -791,6 +791,8 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
               ledgers: {
                 forProfileVersion: (...address) =>
                   ledgersOf(application).store.forProfileVersion(...address),
+                newestForProfile: (...address) =>
+                  ledgersOf(application).store.newestForProfile(...address),
                 insert: (...record) => ledgersOf(application).store.insert(...record),
               },
             }),
@@ -804,11 +806,11 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
         ...(application.accomplishmentLedgers === undefined
           ? {}
           : {
-              // Read per request: a tenant's store exists only inside its request.
-              ledgers: {
-                newestForProfile: (workspaceId: string, profileId: string) =>
-                  ledgersOf(application).store.newestForProfile(workspaceId, profileId),
-              },
+              ledger: reviewedProfileLedger({
+                service: application.service,
+                workspaceRoot: application.workspaceRoot,
+                ledgers: () => ledgersOf(application).store,
+              }),
             }),
       });
     }
@@ -871,11 +873,13 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
       ...(application.accomplishmentLedgers === undefined
         ? {}
         : {
-            onReviewed: reviewedProfileLedger({
-              service: application.service,
-              workspaceRoot: application.workspaceRoot,
-              ledgers: () => ledgersOf(application),
-            }),
+            onReviewed: async (...reviewed) => {
+              await reviewedProfileLedger({
+                service: application.service,
+                workspaceRoot: application.workspaceRoot,
+                ledgers: () => ledgersOf(application).store,
+              })(...reviewed);
+            },
           }),
     });
     if (application.accomplishmentLedgers !== undefined) {
