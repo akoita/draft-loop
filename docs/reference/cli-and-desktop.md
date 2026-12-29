@@ -891,9 +891,10 @@ unchanged sources from the latest version. It then recomputes duplicates,
 conflicts and omissions over the merged facts. A source's facts are reused only
 when all of these hold:
 
-- **Same route.** The latest version records the same provider, model, prompt
-  and extraction profile. Older versions without a recorded route are
-  extracted in full.
+- **Recorded route.** The latest version records the model and prompt that
+  extracted it. They may differ from today's: a new model or prompt reads new
+  files, and only **All files again** reads the unchanged ones with it. Older
+  versions without a recorded route are extracted in full.
 - **Same source and filter.** The source version is unchanged, no earlier error
   cites it, and its knowledge base was filtered the same way. That means the
   same sensitivity rules version, checksum and excluded tiers.
