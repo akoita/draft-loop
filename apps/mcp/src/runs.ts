@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { AssistantCv } from "@draft-loop/schemas/assistant-cv";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
@@ -48,7 +49,12 @@ export interface AgentStartedRun {
 
 export interface RunsApi {
   estimate(applicationId?: string): Promise<AgentRunEstimate>;
-  start(applicationId: string, operationId?: string): Promise<AgentStartedRun>;
+  /** With `submittedCv`, the run reviews that CV once and writes none (#4385). */
+  start(
+    applicationId: string,
+    operationId?: string,
+    submittedCv?: { readonly material_id: string; readonly cv: AssistantCv },
+  ): Promise<AgentStartedRun>;
 }
 
 interface EstimateBody {
@@ -89,7 +95,7 @@ interface ApplicationBody {
 
 const idPattern = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,191}$/u;
 
-function pathId(id: string): string {
+export function pathId(id: string): string {
   if (!idPattern.test(id)) {
     throw new WorkJournalApiError("invalid_id", "That is not a Redakloop application id.", [
       "application_id",
@@ -173,7 +179,7 @@ export function createRunsApi(call: WorkspaceApiCall): RunsApi {
         revision_likely: body.forecast?.revisionLikely ?? null,
       };
     },
-    start: async (applicationId, operationId) => {
+    start: async (applicationId, operationId, submittedCv) => {
       if (operationId !== undefined && !operationIdPattern.test(operationId)) {
         throw new WorkJournalApiError(
           "invalid_operation_id",
@@ -201,6 +207,7 @@ export function createRunsApi(call: WorkspaceApiCall): RunsApi {
         body: JSON.stringify({
           applicationId: application.id,
           opportunityBrief: { briefId: brief.briefId, version: brief.latestVersion },
+          ...(submittedCv === undefined ? {} : { submittedCv }),
         }),
       }).catch(replayFinal)) as { readonly runId: string; readonly state: string };
       return {
@@ -211,7 +218,9 @@ export function createRunsApi(call: WorkspaceApiCall): RunsApi {
         brief_id: brief.briefId,
         brief_version: brief.latestVersion,
         next_step:
-          "The run drafts and critiques the CV on its own; follow it with get_run_status. The candidate approves the draft and decides findings in Redakloop.",
+          submittedCv === undefined
+            ? "The run drafts and critiques the CV on its own; follow it with get_run_status. The candidate approves the draft and decides findings in Redakloop."
+            : "The run reviews the CV once and rewrites nothing; follow it with get_run_status. The candidate reads, approves and exports it in Redakloop.",
       };
     },
   };

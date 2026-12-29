@@ -1,8 +1,8 @@
 import { homedir } from "node:os";
 import { text } from "node:stream/consumers";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-
 import { defaultAgentTokenPath, saveTokenFromInput } from "./agent-token.js";
+import { assistantCvOffered } from "./assistant-cv.js";
 import { defaultCheckpointPath, fileCheckpointState, journalScope } from "./checkpoint.js";
 import { configFromEnvironment, createWorkJournalApi } from "./client.js";
 import { journalHookMode, runStopHook } from "./hook.js";
@@ -70,6 +70,7 @@ if (command === "init") {
   const config = configFromEnvironment();
   const server = createDraftLoopMcpServer(config, {
     operator: mayBeOperatorToken(await config.token()),
+    assistantCv: assistantCvOffered(process.env),
   });
   await server.connect(new StdioServerTransport());
 } else {

@@ -1,5 +1,6 @@
 import process from "node:process";
 import { readRunBudgetCeiling } from "@draft-loop/application";
+import { assistantCvEnabled } from "@draft-loop/application/assistant-cv/setting";
 import { createPinnedUrlFetcher } from "@draft-loop/ingestion";
 import { createGithubReader } from "@draft-loop/ingestion/github-repository";
 import { hostedJobPageFetcher } from "@draft-loop/ingestion/hosted-page-fetcher";
@@ -244,6 +245,7 @@ const app = await buildApi({
     ? {}
     : { payments: payments.checkout, paymentEvents: payments.events }),
   coverLetterWriter,
+  assistantCv: assistantCvEnabled(),
 });
 
 // Cloud Run sends SIGTERM before stopping an instance; finish in-flight requests, then exit.

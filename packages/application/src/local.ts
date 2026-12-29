@@ -399,7 +399,7 @@ function selectionDriftFailure(): CliUserError {
  * checks both pinned identities and lifecycle readiness without exposing any
  * of that local metadata to an adapter or error surface.
  */
-async function assertCanonicalCandidateProfileSelectionCurrent(
+export async function assertCanonicalCandidateProfileSelectionCurrent(
   root: string,
   profile: CanonicalCandidateProfileVersionRecord,
 ): Promise<void> {
@@ -786,7 +786,7 @@ interface ResolvedWorkspaceWritingPolicy {
  * explicit new version: the prior context snapshot remains untouched while
  * the workspace configuration advances to the newly imported checksum.
  */
-async function resolveWorkspaceWritingPolicy(
+export async function resolveWorkspaceWritingPolicy(
   root: string,
   config: WorkspaceConfig,
   storage: WorkspaceHistoryStorage,
@@ -970,7 +970,7 @@ export async function reconfigureWorkspaceModels(
   return next;
 }
 
-async function prepareInputs(
+export async function prepareInputs(
   root: string,
   config: WorkspaceConfig,
   opportunityRecord?: OpportunityBriefVersionRecord,
@@ -1181,7 +1181,7 @@ function engine(
 }
 const openStorage = (root: string) => storageFactory().open(root);
 
-async function resolveRunWritingPolicy(
+export async function resolveRunWritingPolicy(
   storage: WorkspaceHistoryStorage,
   workspaceId: string,
   baseRecord: WritingPolicyVersionRecord | undefined,
@@ -1450,7 +1450,7 @@ export async function resumeRun(
     return await map.beside(options.tracer, async () => {
       const snapshot = await runEngine.resume(
         runId,
-        engineResumeOptions(options, context, budget(config)),
+        await engineResumeOptions(options, context, budget(config), { storage, runId }),
       );
       await saveRunHistory(() => saveTypedHistory(storage, config, snapshot), io);
       return printRun(runEngine, snapshot, io);

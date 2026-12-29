@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { RunTransitionError } from "@draft-loop/orchestrator";
 import type { BlobStoragePort } from "@draft-loop/storage";
 import { afterEach, describe, expect, it } from "vitest";
+import { readSubmittedCv } from "./assistant-cv/submitted-cv.js";
 import {
   createTestKnowledge,
   openTestHistory,
@@ -35,6 +36,12 @@ function memorySettings(): WorkspaceSettingsPort {
     remove: async (reference, name) => documents.delete(key(reference, name)),
   };
 }
+
+/** The one history the last test service wrote to. */
+const openedHistory = async () => {
+  const directory = join(scratch.at(-1) as string, "history");
+  return { storage: await scratchHistory(directory).open(workspace) };
+};
 
 const sha256 = (content: Uint8Array) => createHash("sha256").update(content).digest("hex");
 
@@ -289,6 +296,51 @@ describe("hosted application driver", () => {
     expect(versions?.map((version) => version.checksum)).toEqual([active?.checksum]);
     expect(recorded?.effective.checksum).toBe(active?.checksum);
     await expect(access("/tenants")).rejects.toThrow();
+  }, 120_000);
+
+  it("hands over a CV's material and keeps a submitted CV with its run (#4385)", async () => {
+    const { service, begun, created } = await begunRun();
+    const [application] = await service.listApplications({ root: workspace });
+    const brief = application?.briefs[0];
+    const opportunityBrief = { briefId: created.brief.id, version: brief?.latestVersion ?? 0 };
+    const read = () =>
+      service.readCvWritingMaterial?.({
+        root: workspace,
+        applicationId: "default",
+        opportunityBrief,
+      });
+
+    const material = await read();
+
+    expect(material?.context.jobDescription).toContain("Platform Engineer");
+    expect(material?.evidence.map(({ text }) => text).join(" ")).toContain("TypeScript services");
+    expect((await read())?.id).toBe(material?.id);
+
+    const line = material?.evidence.find(({ text }) => text.includes("TypeScript services"));
+    const submittedCv = {
+      sections: [
+        {
+          title: "Experience",
+          kind: "experience" as const,
+          lines: [
+            {
+              type: "bullet" as const,
+              text: "Built TypeScript services.",
+              sources: [line?.id ?? ""],
+            },
+          ],
+        },
+      ],
+    };
+    const run = await service.begin({ root: workspace, opportunityBrief, submittedCv }, silent);
+    const { storage } = await openedHistory();
+
+    const kept = (runId: string) =>
+      readSubmittedCv({ storage, workspaceId: run.workspaceId, runId });
+    expect((await kept(run.runId))?.lines).toMatchObject([
+      { id: "L1", section: "S1", sources: [line?.id] },
+    ]);
+    expect(await kept(begun.runId)).toBeUndefined();
   }, 120_000);
 
   it("changes the workspace's models for the next runs, beside a recorded run", async () => {

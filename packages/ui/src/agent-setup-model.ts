@@ -49,6 +49,9 @@ export type AgentScope =
   | "review:read"
   | "review:decide";
 
+/** A scope a token may hold and the form does not offer: still a prototype (#4385). */
+export type UnofferedAgentScope = "cv:write";
+
 export const agentScopes: readonly AgentScope[] = [
   "journal",
   "applications:read",
@@ -97,7 +100,7 @@ export function agentScopeLabel(scope: AgentScope): string {
 }
 
 /** A short name for a scope, for the token list. */
-export function agentScopeName(scope: AgentScope): string {
+export function agentScopeName(scope: AgentScope | UnofferedAgentScope): string {
   switch (scope) {
     case "journal":
       return t`Work journal`;
@@ -117,6 +120,9 @@ export function agentScopeName(scope: AgentScope): string {
       return t`Read reviews`;
     case "review:decide":
       return t`Decide findings`;
+    // Shown as the API names it until the form offers it.
+    case "cv:write":
+      return scope;
   }
 }
 
@@ -135,7 +141,7 @@ export function parseAgentMonthlyCap(text: string): number | undefined {
 export interface AgentTokenView {
   readonly id: string;
   readonly label: string;
-  readonly scopes: readonly AgentScope[];
+  readonly scopes: readonly (AgentScope | UnofferedAgentScope)[];
   readonly created_at: string;
   readonly expires_at: string;
   readonly active: boolean;

@@ -8,7 +8,7 @@ import { missingToolScope, toolScopes } from "./tool-scopes.js";
 async function everyTool() {
   const server = createDraftLoopMcpServer(
     { baseUrl: "http://api.example.test", workspaceId: "ws-1", token: async () => "t" },
-    { operator: true },
+    { operator: true, assistantCv: true },
   );
   const [serverSide, clientSide] = InMemoryTransport.createLinkedPair();
   await server.connect(serverSide);

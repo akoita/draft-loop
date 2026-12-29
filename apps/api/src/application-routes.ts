@@ -8,11 +8,16 @@ import {
 import { choosableModelProfileEfforts } from "@draft-loop/application/model-profile-catalog";
 import type { UrlFetcher } from "@draft-loop/ingestion";
 import { applicationIdSchema } from "@draft-loop/schemas/application";
+import type { AssistantCv } from "@draft-loop/schemas/assistant-cv";
 import { opportunityDraftPatchSchema } from "@draft-loop/schemas/opportunity-draft-patch";
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
-
+import {
+  answerAssistantCvRefusal,
+  submittedCvForRun,
+  writtenCvSchema,
+} from "./assistant-cv-routes.js";
 import {
   type BriefExtractions,
   isFailedReading,
@@ -66,6 +71,8 @@ export interface ApplicationRoutesOptions {
   readonly briefExtractions?: BriefExtractions;
   /** Sign-in mode's daily limit on automatic job-ad reading; absent, nothing is counted. */
   readonly briefExtractionAllowance?: BriefExtractionAllowance;
+  /** Lets a run start with a CV the candidate's assistant wrote (#4385); off when unset. */
+  readonly assistantCv?: boolean;
   /** Replaces the pinned job page fetcher, for tests; it must keep the same address checks. */
   readonly jobPageFetcher?: UrlFetcher;
 }
@@ -212,6 +219,15 @@ const beginRunBody = z.strictObject({
     .optional()
     .describe(
       "A reviewed career profile version bound to this run, as the shared screens choose it. It must be bound to the workspace's current knowledge selection. Without it the run uses the workspace's newest reviewed profile version, when there is one.",
+    ),
+});
+
+/** With `DRAFT_LOOP_ASSISTANT_CV=on`, a run may start with a CV the candidate's assistant wrote. */
+const beginRunWithCvBody = beginRunBody.extend({
+  submittedCv: writtenCvSchema
+    .optional()
+    .describe(
+      "A CV the candidate's assistant wrote from the application's material: the run reviews it once and writes none. Needs applicationId and opportunityBrief; lines the check refuses stop the start.",
     ),
 });
 
@@ -471,7 +487,7 @@ export function registerApplicationRoutes(
           "Persists the run and its context without calling a provider, then queues it for a worker. A retry with the same Idempotency-Key returns the same run and queues it again if it is not already waiting. In sign-in mode the candidate record needs a current provider transmission consent naming every provider the workspace's models use (409 transmission_consent_required). A run on a brief whose job source, or on a knowledge source the workspace selects, is quarantined by injection screening and not released answers 409 material_quarantined and lists the stored results to release. With screening on, a run on material that has no stored screening result, such as a brief saved while screening was off or whose result failed to save, answers 409 material_unscreened and lists the brief sources and knowledge source versions to screen by ids only; save the brief again or upload the file again to screen it. In sign-in mode the organisation's plan then has to allow the run: 403 plan_required without a plan, 422 model_tier_unknown when a model's tier cannot be determined, 403 model_tier_not_in_plan (with role and tier) for a tier the plan lacks, 429 run_cap_reached (with cap and limit) at the plan's concurrent or daily run cap, and 402 credits_insufficient (with estimate and remaining) when the balance does not cover the run's estimate, and 503 spend_pool_exhausted when the deployment's monthly spend pool cannot hold the run's cost limit. The estimate is reserved before the run is saved; a retry with the same Idempotency-Key reserves nothing more, and a run that cannot be saved gives its credits back.",
         params: workspaceParams,
         headers: idempotencyHeaders,
-        body: beginRunBody,
+        body: options.assistantCv === true ? beginRunWithCvBody : beginRunBody,
         response: {
           201: runViewSchema,
           402: apiErrorSchema,
@@ -499,6 +515,21 @@ export function registerApplicationRoutes(
         workspace,
         opportunityBrief: request.body.opportunityBrief,
       });
+      const written = (request.body as z.infer<typeof beginRunWithCvBody>).submittedCv;
+      let submittedCv: AssistantCv | undefined;
+      if (written !== undefined) {
+        try {
+          submittedCv = await submittedCvForRun(
+            { service, workspaceRoot },
+            workspaceId,
+            request.body.applicationId ?? "default",
+            written,
+            request.body.opportunityBrief,
+          );
+        } catch (error) {
+          return answerAssistantCvRefusal(error, reply);
+        }
+      }
       const command = {
         root: workspaceRoot(workspaceId),
         ...(request.body.applicationId === undefined
@@ -518,6 +549,7 @@ export function registerApplicationRoutes(
         ...(request.body.candidateProfile === undefined
           ? {}
           : { candidateProfile: { ...request.body.candidateProfile } }),
+        ...(submittedCv === undefined ? {} : { submittedCv }),
       };
       // A start that names no profile runs on the newest reviewed one (#3814).
       const defaultProfile =

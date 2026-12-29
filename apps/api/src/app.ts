@@ -51,6 +51,7 @@ import {
   registerApplicationMaterialRoutes,
 } from "./application-material-routes.js";
 import { registerApplicationRoutes } from "./application-routes.js";
+import { registerAssistantCvRoutes } from "./assistant-cv-routes.js";
 import { registerAuthConfigRoutes } from "./auth-config-routes.js";
 import { type BetaSignUpOptions, registerBetaSignUpRoutes } from "./beta-sign-up-routes.js";
 import {
@@ -370,6 +371,8 @@ export interface ApiOptions {
   readonly paymentEvents?: PaymentEventsPort;
   /** How cover letters are written (#2586); cited paragraphs when unset. */
   readonly coverLetterWriter?: CoverLetterWriter;
+  /** Lets the candidate's assistant read a CV's material and send the CV (#4385); off when unset. */
+  readonly assistantCv?: boolean;
 }
 
 /** Request bodies above this are refused before parsing; job posts and briefs fit well inside. */
@@ -825,12 +828,20 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
       ...(agentSpend === undefined ? {} : { agentSpend }),
       ...(auth.mode === "oidc" && entitlementsFor !== undefined ? { entitlementsFor } : {}),
     });
+    if (options.assistantCv === true) {
+      registerAssistantCvRoutes(app, {
+        service: application.service,
+        workspaceRoot: application.workspaceRoot,
+        ...(screening === undefined ? {} : { screening }),
+      });
+    }
     registerApplicationRoutes(app, {
       service: application.service,
       workspaceRoot: application.workspaceRoot,
       idempotency,
       enqueueRun: application.enqueueRun,
       budgetCeiling: application.budgetCeiling,
+      assistantCv: options.assistantCv === true,
       ...(screening === undefined ? {} : { screening }),
       ...(entitlementGate === undefined ? {} : { entitlementGate }),
       ...(application.briefExtractions === undefined

@@ -5,6 +5,7 @@ import type { JWTVerifyGetKey } from "jose";
 
 import { isAgentToken } from "./agent-token.js";
 import { createApplicationsApi } from "./applications.js";
+import { assistantCvOffered, createAssistantCvApi } from "./assistant-cv.js";
 import {
   createWorkJournalApi,
   createWorkspaceApiCall,
@@ -90,6 +91,8 @@ export interface RemoteMcpOptions {
   /** The workspace the tools act in; with `oauth`, the signed-in person's own instead. */
   readonly workspaceId: string;
   readonly oauth?: RemoteOAuthOptions;
+  /** Offers the tools of a CV the candidate's assistant writes (#4385); off when unset. */
+  readonly assistantCv?: boolean;
   readonly fetch?: typeof fetch;
   /** The issuer's signing keys; discovered from `oauth.issuer` when unset. Tests pass their own. */
   readonly tokenKeys?: JWTVerifyGetKey;
@@ -120,6 +123,7 @@ export function remoteOptionsFromEnvironment(
     baseUrl: environment.DRAFT_LOOP_SERVER_URL ?? defaultServerUrl,
     workspaceId: environment.DRAFT_LOOP_SERVER_WORKSPACE ?? defaultServerWorkspace,
     ...(resource === undefined || issuer === undefined ? {} : { oauth: { resource, issuer } }),
+    assistantCv: assistantCvOffered(environment),
     port,
     // This computer only unless the operator binds it behind a TLS proxy on purpose.
     host: environment.DRAFT_LOOP_MCP_HOST ?? "127.0.0.1",
@@ -137,18 +141,19 @@ export function mayBeOperatorToken(token: string | undefined): boolean {
 /**
  * Every tool, calling the API with one configuration. The operator's feedback tools (#2877) are
  * offered only when `operator` says the credential may be the operator's; the API still refuses
- * any other credential.
+ * any other credential. `assistantCv` offers the two tools of a CV the assistant writes (#4385).
  */
 export function createDraftLoopMcpServer(
   config: WorkJournalApiConfig,
-  options: { readonly operator?: boolean } = {},
+  options: { readonly operator?: boolean; readonly assistantCv?: boolean } = {},
 ): McpServer {
   const call = createWorkspaceApiCall(config);
+  const runs = createRunsApi(call);
   const server = createWorkJournalMcpServer(
     createWorkJournalApi(config),
     createApplicationsApi(call),
     createDraftsApi(call),
-    createRunsApi(call),
+    runs,
     createMaterialApi(call),
     createFeedbackApi(call),
     createHelpApi(call),
@@ -160,6 +165,7 @@ export function createDraftLoopMcpServer(
     createCreditsApi(call),
     createReviewDecisionsApi(call),
     createRunActionsApi(call),
+    options.assistantCv === true ? createAssistantCvApi(call, runs) : undefined,
   );
   registerRunCard(server, config.baseUrl);
   return server;
@@ -435,7 +441,10 @@ export function createRemoteMcpHandler(
         token: async () => token,
         ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
       },
-      { operator: oauth === undefined && mayBeOperatorToken(token) },
+      {
+        operator: oauth === undefined && mayBeOperatorToken(token),
+        assistantCv: options.assistantCv === true,
+      },
     );
     // No session id generator: each request is its own exchange.
     const transport = new StreamableHTTPServerTransport({

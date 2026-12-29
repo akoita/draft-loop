@@ -29,6 +29,7 @@ const agentScopeNames: Readonly<Record<AgentTokenScope, string>> = {
   "profile:suggest": "Read the profile and suggest updates",
   "review:read": "Read reviews",
   "review:decide": "Decide findings",
+  "cv:write": "Write CVs from your evidence",
 };
 
 /** Keys are `METHOD /route/:param`, as Fastify names a route. */
@@ -133,6 +134,10 @@ export const agentRoutes: Readonly<Record<string, AgentRouteRule>> = {
     scope: "runs:start",
     charge: "draft",
   },
+  // The career passages a CV is written from, and the check of that CV (#4385): their own scope,
+  // because the passages leave for the assistant's account. Served only where it is turned on.
+  [`GET ${workspace}/applications/:applicationId/cv-material`]: { scope: "cv:write" },
+  [`POST ${workspace}/applications/:applicationId/cv-check`]: { scope: "cv:write" },
   // Pasted job text only: approving a job page fetch stays with the person (D17).
   [`POST ${workspace}/applications`]: {
     scope: "jobs:write",

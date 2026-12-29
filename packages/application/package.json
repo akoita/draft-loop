@@ -7,6 +7,18 @@
       "types": "./src/index.ts",
       "import": "./src/index.ts"
     },
+    "./assistant-cv/cv-draft-check": {
+      "types": "./src/assistant-cv/cv-draft-check.ts",
+      "import": "./src/assistant-cv/cv-draft-check.ts"
+    },
+    "./assistant-cv/cv-material-pages": {
+      "types": "./src/assistant-cv/cv-material-pages.ts",
+      "import": "./src/assistant-cv/cv-material-pages.ts"
+    },
+    "./assistant-cv/setting": {
+      "types": "./src/assistant-cv/setting.ts",
+      "import": "./src/assistant-cv/setting.ts"
+    },
     "./critic-fallback": {
       "types": "./src/critic-fallback.ts",
       "import": "./src/critic-fallback.ts"

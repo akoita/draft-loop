@@ -202,6 +202,46 @@ async function profileWorkspace() {
   return { root, driver, reviewed, authorInputs };
 }
 
+/** The job's requirements as the person reviewed them. */
+async function reviewedBrief(
+  root: string,
+  driver: Awaited<ReturnType<typeof profileWorkspace>>["driver"],
+) {
+  const { brief } = await driver.createOpportunity({
+    root,
+    sources: [
+      {
+        id: "posting",
+        kind: "pasted-content",
+        classification: "job-posting",
+        content: "Build TypeScript local-first tools with deterministic testing.",
+      },
+    ],
+  });
+  const edited = await driver.editOpportunity({
+    root,
+    briefId: brief.id,
+    expectedVersion: brief.version,
+    patch: {
+      role: { value: "Tools engineer", sourceIds: ["posting"] },
+      requirements: [
+        {
+          id: "testing",
+          text: "Deterministic testing",
+          priority: "critical",
+          sourceIds: ["posting"],
+        },
+      ],
+    },
+  });
+  const reviewed = await driver.reviewOpportunity({
+    root,
+    briefId: brief.id,
+    expectedVersion: edited.brief.version,
+  });
+  return reviewed.brief;
+}
+
 /** The author sees short evidence aliases, so a fact item is told apart by its fact-plus-quote text. */
 function factItems(input: AuthorInput | undefined): readonly ScoredEvidenceChunk[] {
   return (input?.retrievedEvidence ?? []).filter(({ text }) => text === factText);
@@ -293,6 +333,84 @@ describe("runs with a pinned reviewed profile", () => {
       }
     },
   );
+
+  it("keep a held-back fact out of the material the candidate's assistant writes from (#4385)", async () => {
+    const { root, driver, reviewed } = await profileWorkspace();
+    try {
+      await writeWorkspaceEvidenceMode(root, "full-source");
+      const brief = await reviewedBrief(root, driver);
+      const read = async () => {
+        const material = await driver.readCvWritingMaterial?.({
+          root,
+          applicationId: "default",
+          opportunityBrief: { briefId: brief.id, version: brief.version },
+          candidateProfile: { profileId: "profile-1", version: reviewed.profile.version },
+        });
+        if (material === undefined) throw new Error("The driver hands over no material.");
+        return material;
+      };
+      const before = await read();
+      expect(JSON.stringify(before)).toContain(evidenceLine);
+
+      await changeFactUsage(root, { kind: "section", category: "skill", level: "never-say" });
+      const after = await read();
+      expect(JSON.stringify(after)).not.toContain(evidenceLine);
+      expect(JSON.stringify(after)).toContain("Maintained deterministic testing suites");
+      expect(after.id).not.toBe(before.id);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("review a CV the candidate's assistant wrote, and write none (#4385)", async () => {
+    const { root, driver, authorInputs } = await profileWorkspace();
+    try {
+      await writeWorkspaceEvidenceMode(root, "full-source");
+      const brief = await reviewedBrief(root, driver);
+      const opportunityBrief = { briefId: brief.id, version: brief.version };
+      const material = await driver.readCvWritingMaterial?.({
+        root,
+        applicationId: "default",
+        opportunityBrief,
+      });
+      const source = material?.evidence.find(({ text }) => text.includes("Maintained"))?.id ?? "";
+      const text = "Maintained deterministic testing suites for local-first tools.";
+      const begun = await driver.begin(
+        {
+          root,
+          allowProviderData: false,
+          opportunityBrief,
+          submittedCv: {
+            sections: [
+              {
+                title: "Experience",
+                kind: "experience",
+                lines: [{ type: "bullet", text, sources: [source] }],
+              },
+            ],
+          },
+        },
+        silent,
+      );
+      const run = await driver.resume(
+        { root, runId: begun.runId, allowProviderData: true },
+        silent,
+      );
+
+      expect(authorInputs).toEqual([]);
+      expect(run.state).toBe("awaiting-approval");
+      expect(run.round).toBe(1);
+      const storage = openTestHistory(root);
+      try {
+        const artifact = await storage.getArtifactVersion(run.artifact?.id ?? "");
+        expect(JSON.stringify(artifact)).toContain(text);
+      } finally {
+        await storage.close();
+      }
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
 
   it("keep the usage levels a run started with when a level changes while it waits", async () => {
     const { root, driver, reviewed, authorInputs } = await profileWorkspace();

@@ -8,7 +8,7 @@ import {
   ProviderAdapterError,
 } from "@draft-loop/providers";
 import type { ValidationIssue } from "@draft-loop/validation";
-
+import { submittedCvExecution } from "../assistant-cv/submitted-cv-execution.js";
 import { createAuthorEvidenceAliases } from "../author-evidence-aliases.js";
 import { measurePageFit, pageTargetFindings } from "../author-page-fit.js";
 import { missingRoleFindings } from "../author-role-presence.js";
@@ -21,13 +21,7 @@ import { billedUsageOf, responseExecution, withEarlierBill } from "../response-e
 import { reportCallEvidence } from "../run-call-evidence.js";
 import { criticOutputBudget } from "../run-model-profiles.js";
 import { type DraftEvidence, draftEvidence } from "./draft-artifact.js";
-import {
-  draftNotes,
-  freeRoomNote,
-  missingContactNote,
-  printSizeNote,
-  removedLinesNote,
-} from "./draft-notes.js";
+import { missingContactNote, wholeCvNotes } from "./draft-notes.js";
 import { loopEvidenceInput } from "./evidence-input.js";
 import type { LineReason } from "./line-check.js";
 import {
@@ -35,6 +29,7 @@ import {
   type PointAnswer,
   readWriterEdits,
   shownSections,
+  type WriterEdits,
   writerEditsJsonSchema,
 } from "./line-format.js";
 import {
@@ -90,6 +85,11 @@ export interface WritingLoopAuthorDependencies
     modelId: string,
     role: "author" | "critic",
   ) => Promise<{ readonly execute: Execute }>;
+  /**
+   * The CV the candidate's own assistant wrote (#4385), its sources by the run's passage ids. It
+   * takes the place of the writer's turns on the first draft: no writer is called.
+   */
+  readonly submitted?: WriterEdits;
 }
 
 const quoted = (reasons: readonly LineReason[]) => reasons.map(({ message }) => message).join(" ");
@@ -275,28 +275,39 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
     const outputSchema = writerEditsJsonSchema();
     const writerResponses: ModelResponse<JsonObject>[] = [];
 
+    const submitted =
+      currentArtifact !== null || deps.submitted === undefined
+        ? undefined
+        : {
+            ...deps.submitted,
+            lines: deps.submitted.lines.map((line) => ({
+              ...line,
+              sources: line.sources.map((id) => aliases.toModel([id])[0] as string),
+            })),
+          };
     const findings = roundFindings(request, evidence.names);
     const answers = new Map<string, PointAnswer>();
 
     const pageTarget = context.writingPolicy?.preferences?.pageTarget;
     const review = (draft: CvDraft): readonly string[] => {
-      if (shownSections(draft).length === 0) return ["The CV has no line yet."];
-      const { artifact, names } = evidence.build(draft);
-      return [
-        ...draftNotes({ artifact, context, frame, nameOf: (id) => names.get(id) }),
-        printSizeNote(artifact, pageTarget),
-        freeRoomNote(artifact, pageTarget),
-        removedLinesNote(evidence.draft, draft),
-      ].filter((note) => note !== undefined);
+      return shownSections(draft).length === 0
+        ? ["The CV has no line yet."]
+        : wholeCvNotes({ evidence, draft, context, frame });
     };
 
     try {
       const result = await runWritingLoop({
         evidence: evidence.passages,
-        maxTurns: evidence.draft === undefined ? maximumWritingTurns : maximumRevisionTurns,
+        maxTurns:
+          submitted !== undefined
+            ? 1
+            : evidence.draft === undefined
+              ? maximumWritingTurns
+              : maximumRevisionTurns,
         ...(evidence.draft === undefined ? {} : { draft: evidence.draft }),
         citeFound: foundCitationsEnabled(),
         write: async ({ turn, turnsLeft, draft, notes }) => {
+          if (submitted !== undefined) return submitted;
           const response = await send({
             ...common,
             model: writerModel,
@@ -359,9 +370,13 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
         },
       });
       const last = writerResponses.at(-1);
-      if (last === undefined) throw new Error("The writing loop ended without a writer turn.");
+      if (last === undefined && submitted === undefined) {
+        throw new Error("The writing loop ended without a writer turn.");
+      }
       if (shownSections(result.draft).length === 0) {
-        throw unusable(last);
+        throw last === undefined
+          ? deps.userError("No line of the submitted CV can stand: none states its passages.")
+          : unusable(last);
       }
 
       const { artifact } = evidence.build(result.draft);
@@ -385,7 +400,9 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
       ];
       const replies = pointReplies(request, findings, answers);
       return {
-        ...responseExecution({ ...last, ...(billed ?? {}) }, artifact),
+        ...(last === undefined
+          ? submittedCvExecution(artifact, billed)
+          : responseExecution({ ...last, ...(billed ?? {}) }, artifact)),
         ...(outputFindings.length === 0 ? {} : { outputFindings }),
         ...(replies.length === 0 ? {} : { pointReplies: replies }),
         ...(currentArtifact === null ? {} : { revisionMode: "full" as const }),
