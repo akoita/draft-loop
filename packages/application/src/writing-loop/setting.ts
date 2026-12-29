@@ -6,3 +6,15 @@ export function writingLoopEnabled(
 ): boolean {
   return env[writingLoopSetting]?.trim().toLowerCase() === "on";
 }
+
+export const sharedEvidenceSetting = "DRAFT_LOOP_SHARED_EVIDENCE";
+
+/**
+ * Whether the writing loop sends the career evidence first and in its short form, so a person's
+ * next CV can read it from the provider's cache; off by default.
+ */
+export function sharedEvidenceEnabled(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return env[sharedEvidenceSetting]?.trim().toLowerCase() === "on";
+}

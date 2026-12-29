@@ -54,6 +54,40 @@ describe("OpenAI prompt layout", () => {
     });
   });
 
+  it("ends the part other runs share at its own breakpoint, and keys the cache on it", () => {
+    const layoutOf = (contextSnapshotId: string, evidence: string, job: string) =>
+      openAIPromptLayout(
+        {
+          contextSnapshotId,
+          systemPrompt: "Run. Call.",
+          input: { evidence: [evidence], context: { job }, round: 1 },
+          promptCache: {
+            systemPrompt: "Run.",
+            callInstructions: "Call.",
+            stableInputMembers: 2,
+            sharedInputMembers: 1,
+          },
+        },
+        serialize,
+      );
+    const first = layoutOf("run-1", "a", "baker");
+    const breakpoint = { prompt_cache_breakpoint: { mode: "explicit" } };
+    expect(first.input).toEqual([
+      {
+        role: "user",
+        content: [
+          { type: "input_text", text: serialize({ evidence: ["a"] }), ...breakpoint },
+          { type: "input_text", text: serialize({ context: { job: "baker" } }), ...breakpoint },
+          { type: "input_text", text: "Call." },
+          { type: "input_text", text: serialize({ round: 1 }) },
+        ],
+      },
+    ]);
+    expect(first.prompt_cache_key).toMatch(/^[0-9a-f]{64}$/u);
+    expect(layoutOf("run-2", "a", "nurse").prompt_cache_key).toBe(first.prompt_cache_key);
+    expect(layoutOf("run-1", "b", "baker").prompt_cache_key).not.toBe(first.prompt_cache_key);
+  });
+
   it("leaves out empty call instructions and falls back when the layout does not fit", () => {
     const cached = openAIPromptLayout(
       {

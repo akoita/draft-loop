@@ -28,6 +28,7 @@ import {
   printSizeNote,
   removedLinesNote,
 } from "./draft-notes.js";
+import { loopEvidenceInput } from "./evidence-input.js";
 import type { LineReason } from "./line-check.js";
 import {
   type CvDraft,
@@ -43,12 +44,7 @@ import {
   lineReaderPrompt,
   readLineReading,
 } from "./line-reader.js";
-import {
-  writerOutputName,
-  writerRunPrefix,
-  writerStableInputMembers,
-  writerTurnInstructions,
-} from "./writer-brief.js";
+import { writerBrief, writerOutputName, writerTurnInstructions } from "./writer-brief.js";
 import {
   maximumRevisionTurns,
   maximumWritingTurns,
@@ -262,7 +258,13 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
     };
 
     const preferred = await deps.preferredEvidence?.();
-    const prefix = writerRunPrefix(context, deps.promptContext, retrievedEvidence, preferred);
+    const prefix = loopEvidenceInput(
+      writerBrief,
+      context,
+      deps.promptContext,
+      retrievedEvidence,
+      preferred,
+    );
     const stableInput = aliases.toModel(toJson(prefix.input));
     const callInstructions = withDocumentLanguage(writerTurnInstructions, context.language);
     const common = {
@@ -300,7 +302,7 @@ export function createWritingLoopAuthorAgent(deps: WritingLoopAuthorDependencies
             promptCache: {
               systemPrompt: prefix.systemPrompt,
               callInstructions,
-              stableInputMembers: writerStableInputMembers,
+              ...prefix.cache,
               outputSchemas: { [writerOutputName]: outputSchema },
               lifetime: authorPromptCacheLifetime,
             },

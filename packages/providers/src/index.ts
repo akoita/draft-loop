@@ -94,6 +94,12 @@ export interface PromptCacheLayout {
   /** How many leading members of the object `input` every call of the run repeats. */
   readonly stableInputMembers: number;
   /**
+   * How many of those members are also the same in the person's other runs, such as their career
+   * evidence. They come first and get a cache breakpoint of their own, so a run started soon after
+   * another reads them instead of paying to write them again. Unset when only this run repeats them.
+   */
+  readonly sharedInputMembers?: number;
+  /**
    * Every output the calls sharing this prefix ask for, by output name. A provider whose prompt
    * cache keys on the output format sends them all as one format, so those calls keep sharing
    * the cached prefix while each still returns its own output.

@@ -4,7 +4,7 @@ import {
   type BenchSubject,
   benchSubjects,
 } from "./case.js";
-import { records } from "./json-input.js";
+import { records, sentPassages } from "./json-input.js";
 import type { BenchCall, BenchRecord } from "./model-calls.js";
 
 /*
@@ -34,7 +34,7 @@ export interface BenchDraftSection {
 
 /** The run's id for the passage that states `text`, preferring one that holds little else. */
 function citing(call: BenchCall, text: string): string[] {
-  const holding = records(call.input.retrievedEvidence)
+  const holding = sentPassages(call.input.retrievedEvidence)
     .filter((chunk) => String(chunk.text).includes(text))
     .sort((left, right) => String(left.text).length - String(right.text).length);
   return holding.slice(0, 1).map(({ id }) => String(id));

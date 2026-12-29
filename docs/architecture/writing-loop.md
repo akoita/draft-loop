@@ -208,13 +208,46 @@ Each round adds a revision and two calls to the reviewer's model. Every review s
 the same prefix, so a later one can read the passages from the provider's cache. Most
 runs should end before the limit; the run's cost limit holds whatever the round.
 
+### Reuse between a person's runs
+
+`DRAFT_LOOP_SHARED_EVIDENCE=on` changes how the writer and the reviewer receive the
+passages, not which ones. It is off by default: no paid comparison has judged the
+CVs it gives.
+
+| Part of the prompt | Off                                                            | On                                                                 |
+| ------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Order              | The job, the passages, the suggestions                         | The passages, the job, the suggestions                             |
+| Each passage       | A record with its id, source, line numbers and text            | Its text under its id, grouped by source                           |
+| Cache breakpoints  | One, after the suggestions                                     | One after the passages, one after the suggestions                  |
+| OpenAI cache key   | The run's context snapshot                                     | A hash of the instructions and the passages                        |
+
+```mermaid
+flowchart LR
+  subgraph shared["Same for the person's next job"]
+    brief[Brief] --> passages[All passages]
+  end
+  subgraph run["Same for every turn of the run"]
+    job[Job and rules] --> plan[Suggestions]
+  end
+  passages --> job
+  plan --> turn[This turn's lines and notes]
+```
+
+A second run on unchanged evidence reads the passages from the cache only while the
+cache lives: five minutes for a Claude writer, the provider's lifetime for the reviewer.
+Any change to the evidence or to the brief writes them again. So does a run that
+retrieves passages for its job instead of sending every one. Nothing about the job may
+move before the passages: a test runs two jobs through the pipeline and compares what
+they send.
+
 ## Where the code is
 
 Everything is in `packages/application/src/writing-loop/`:
 
 | File                        | What it holds                                                   |
 | --------------------------- | --------------------------------------------------------------- |
-| `writer-brief.ts`           | The writer's brief, its turn instructions and the cached prefix |
+| `writer-brief.ts`           | The writer's brief and its turn instructions                    |
+| `evidence-input.ts`         | The passages and the job, as both models receive them           |
 | `line-format.ts`            | The edits a writer sends and the CV under way                   |
 | `line-check.ts`             | The checks code settles, and the questions it passes on         |
 | `passage-headings.ts`       | The headings each passage stands under in its source            |

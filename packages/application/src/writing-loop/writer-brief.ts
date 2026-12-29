@@ -1,11 +1,3 @@
-import type { ContextSnapshot, ScoredEvidenceChunk } from "@draft-loop/domain";
-
-import { modelFacingRunEvidence } from "../model-facing-evidence.js";
-import {
-  createRequirementAchievementPlan,
-  type PreferredRequirementEvidence,
-} from "../requirement-achievement-plan.js";
-
 /*
  * The writer's brief (#4187). It says what a good CV is and how to answer, and leaves every rule
  * code can check to the check, which answers with a reason. The person's own writing rules come
@@ -54,29 +46,5 @@ Each line is compared with its sources. A line that states something they do not
 
 export const writerTurnInstructions = `This is turn \`turn\` of the CV. sections and lines hold the CV as it stands. refused holds lines that did not enter it, with the reasons. notes holds what is wrong with the CV as a whole, such as its length in pages. findings holds what a reviewer found and candidateDirection what the candidate asks for: answer both. The reviewer reads your answers and the changed CV next, and the two of you work until you agree that this CV can be sent. So correct every wrong fact, settle every finding of severity error, and turn one down only for a reason a recruiter would accept, such as a passage that shows otherwise or a stronger proof that would lose its place. A finding of severity warning is advice: take it when it makes the CV stronger for this job, and leave the rest of the CV as it is. A finding about something missing earns its place only when it proves more for this job than the line that makes room for it, and never when it would have the CV state a failure or a limit. When a line has to give way, for a finding or for length, shorten first, and take out own-project detail and what is said twice before a line that proves employed work: a revision never loses proof nobody asked to remove. Keep the headline and the summary at least as pointed at the job as they were: a proof that enters them must not push out another one the job turns on, so shorten the words around both.
 On the first turn write the complete CV. On later turns settle every refused line and note, sending a corrected line under the id it was refused with; when the refused line was to replace one still in the CV, check that the older wording does not make the same claim, and correct it too, then read the CV from top to bottom as the recruiter will: does the first half page make the case, does each line earn its place, does any idea come twice? Send what you would change, or nothing at all when you would sign it. turnsLeft says how many turns remain after this one: there are few, so settle everything you can in each, and on the last send only corrections you are sure of, since a line refused then is left out.`;
-
-/** The members of the input every call of a run repeats: context, passages and the suggestions. */
-export const writerStableInputMembers = 3;
-
-/** What every writer call of a run sends first, so a provider's prompt cache serves it. */
-export function writerRunPrefix(
-  context: ContextSnapshot,
-  promptContext: ContextSnapshot,
-  retrievedEvidence: readonly ScoredEvidenceChunk[],
-  preferred?: PreferredRequirementEvidence,
-) {
-  const evidence = modelFacingRunEvidence(
-    retrievedEvidence,
-    createRequirementAchievementPlan(context.requirements, retrievedEvidence, preferred),
-  );
-  return {
-    systemPrompt: writerBrief,
-    input: {
-      context: promptContext,
-      retrievedEvidence: evidence.retrievedEvidence,
-      achievementPlan: evidence.achievementPlan,
-    },
-  };
-}
 
 export const writerOutputName = "cv_edits";
