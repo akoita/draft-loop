@@ -154,7 +154,8 @@ describe("canonical profile evidence kinds", () => {
     const changed = evidenceKindChangedSince(recorded);
     expect(changed({ reference: reference("a"), evidenceKind: "cv" })).toBe(false);
     expect(changed({ reference: reference("a"), evidenceKind: "transcript" })).toBe(true);
-    expect(changed({ reference: reference("c"), evidenceKind: "cv" })).toBe(true);
+    // Taken in with its own facts, so no extraction recorded a kind to differ from.
+    expect(changed({ reference: reference("c"), evidenceKind: "cv" })).toBe(false);
     expect(
       evidenceKindChangedSince(undefined)({ reference: reference("a"), evidenceKind: "cv" }),
     ).toBe(true);
