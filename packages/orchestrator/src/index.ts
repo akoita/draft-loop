@@ -2111,7 +2111,7 @@ export function createOrchestrationEngine(
     const reason = budgetReason(snapshot, now);
     if (step === "revision") {
       const shortfall =
-        reason ?? revisionBudgetReason(snapshot) ?? revisionTimeReason(snapshot, now);
+        reason ?? revisionBudgetReason(snapshot, now) ?? revisionTimeReason(snapshot, now);
       if (shortfall !== undefined && revisionNotStarted(snapshot)) {
         return keepCheckedVersion(snapshot, shortfall, now);
       }

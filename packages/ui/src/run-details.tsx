@@ -640,6 +640,7 @@ export function RunDetailsDrawer({
         state.evaluation.stopReason,
         state.approvalReadiness ?? null,
         state.round < state.providerTransmissionPreflight.budget.maxRounds,
+        state.revisionBlocked === "cost" || state.revisionBlocked === "time",
       );
 
   return (

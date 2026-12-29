@@ -1,4 +1,9 @@
-import { remainingCostUsd, rewriteShare } from "./call-cost-budget.js";
+import {
+  cachedRewriteShare,
+  remainingCostUsd,
+  rewriteShare,
+  writerCacheMs,
+} from "./call-cost-budget.js";
 import { inspectDurationAccounting } from "./duration-accounting.js";
 import type { RunSnapshot } from "./index.js";
 
@@ -23,21 +28,30 @@ export function costliestRoundUsd(snapshot: BudgetSnapshot): number | undefined 
  * What one revision and its critique probably cost (#4295): a share of what the first draft cost
  * to write, and a critique like the one it had, or more when a later round did cost more. The first
  * round itself is no measure, because it pays for planning, reading the evidence and every line.
+ * A revision that starts while the writer's evidence is still cached costs a smaller share, so
+ * `now` is when it would start; without it the evidence counts as paid for again.
  * Undefined before any priced round.
  */
-export function revisionRoundUsd(snapshot: BudgetSnapshot): number | undefined {
+export function revisionRoundUsd(snapshot: BudgetSnapshot, now?: string): number | undefined {
   const costs = new Map<number, { writing: number; critique: number }>();
+  let lastWriting = Number.NEGATIVE_INFINITY;
   for (const execution of snapshot.executionHistory) {
     if (execution.runId !== snapshot.runId || execution.status !== "completed") continue;
     if (execution.estimatedUsd === null) continue;
     const cost = costs.get(execution.round) ?? { writing: 0, critique: 0 };
-    cost[execution.step === "critic" ? "critique" : "writing"] += execution.estimatedUsd;
+    if (execution.step === "critic") {
+      cost.critique += execution.estimatedUsd;
+    } else {
+      cost.writing += execution.estimatedUsd;
+      lastWriting = Math.max(lastWriting, Date.parse(execution.completedAt) || 0);
+    }
     costs.set(execution.round, cost);
   }
   const [first, ...later] = [...costs.entries()].sort(([a], [b]) => a - b).map(([, cost]) => cost);
   if (first === undefined) return undefined;
+  const cached = now !== undefined && Date.parse(now) - lastWriting <= writerCacheMs;
   const expected = Math.max(
-    first.writing * rewriteShare + first.critique,
+    first.writing * (cached ? cachedRewriteShare : rewriteShare) + first.critique,
     ...later.map(({ writing, critique }) => writing + critique),
   );
   return expected > 0 ? expected : undefined;
@@ -48,9 +62,9 @@ export function revisionRoundUsd(snapshot: BudgetSnapshot): number | undefined {
  * and its critique. Starting anyway would leave a version no critique can check. Undefined when the
  * run has no cost limit or no priced round to go by.
  */
-export function revisionBudgetReason(snapshot: BudgetSnapshot): string | undefined {
+export function revisionBudgetReason(snapshot: BudgetSnapshot, now?: string): string | undefined {
   const remaining = remainingCostUsd(snapshot);
-  const round = revisionRoundUsd(snapshot);
+  const round = revisionRoundUsd(snapshot, now);
   if (remaining === undefined || round === undefined || remaining >= round) return undefined;
   return `maximum cost budget: a revision and its critique could cost about $${round.toFixed(2)} and $${Math.max(0, remaining).toFixed(2)} remains`;
 }
