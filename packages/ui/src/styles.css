@@ -10307,9 +10307,24 @@ body:has(.workspace-activity) .review-column > .claims-panel {
 
 /* The accomplishment ledger on the career profile (#3526): entries grouped by role. */
 .profile-ledger {
+  margin: 0;
+}
+
+.profile-ledger-body {
   display: grid;
   gap: var(--space-2);
-  margin: var(--space-3) 0;
+  padding-bottom: var(--space-3);
+}
+
+/* A role folds like the profile's other sections, set in under its section. */
+.profile-ledger-role > summary {
+  width: auto;
+}
+
+.profile-ledger-role > summary h4 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-base);
 }
 
 .profile-ledger h3,
@@ -10408,7 +10423,7 @@ body:has(.workspace-activity) .review-column > .claims-panel {
 
 .profile-ledger-roles {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .profile-ledger-search {
@@ -10486,11 +10501,6 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   gap: var(--space-2);
 }
 
-.profile-ledger-role {
-  display: grid;
-  gap: var(--space-2);
-}
-
 .profile-ledger-entries {
   list-style: none;
   margin: 0;
@@ -10509,6 +10519,69 @@ body:has(.workspace-activity) .review-column > .claims-panel {
 .profile-ledger-action {
   margin: 0 0 var(--space-2);
   font-weight: 600;
+}
+
+/* One accomplishment folded to its first line; opened, the line shows whole. */
+.profile-ledger-entry > details > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--space-2);
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.profile-ledger-entry > details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.profile-ledger-entry > details > .profile-ledger-quote {
+  margin-bottom: var(--space-2);
+}
+
+.profile-ledger-entry > details[open] > summary {
+  margin-bottom: var(--space-2);
+}
+
+.profile-ledger-entry > details[open] > summary > .fold-chevron {
+  transform: rotate(90deg);
+}
+
+.profile-ledger-entry .fold-chevron {
+  flex: none;
+  color: var(--text-3);
+}
+
+.profile-ledger-line {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-ledger-entry > details:not([open]) .profile-ledger-line {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.profile-ledger-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+@media (max-width: 640px) {
+  .profile-ledger-entry > details:not([open]) .profile-ledger-line {
+    -webkit-line-clamp: 2;
+  }
+
+  .profile-ledger-tags {
+    flex-basis: 100%;
+    padding-left: 24px;
+  }
 }
 
 .profile-ledger-entry dl {
@@ -10539,11 +10612,17 @@ body:has(.workspace-activity) .review-column > .claims-panel {
   content: ", ";
 }
 
+/* A quote stands on its own line, so no comma follows it. */
+.profile-ledger-skill:has(.profile-ledger-quote)::after {
+  content: none;
+}
+
 .profile-ledger-entry-wrong {
   opacity: 0.7;
 }
 
-.profile-ledger-entry-wrong .profile-ledger-action {
+.profile-ledger-entry-wrong p.profile-ledger-action,
+.profile-ledger-entry-wrong .profile-ledger-line {
   text-decoration: line-through;
 }
 
@@ -14374,7 +14453,8 @@ details.revision-request > summary {
 }
 
 /* A foldable section: its whole name line folds it, and the menu can bring it to the top. */
-.page-section {
+.page-section,
+.fact-group {
   scroll-margin-top: var(--space-4);
 }
 
@@ -14464,14 +14544,16 @@ details.revision-request > summary {
     outline-offset: -2px;
   }
 
-  .page-section {
+  .page-section,
+  .fact-group {
     scroll-margin-top: 72px;
   }
 }
 
 /* On a phone the window already keeps room at the top for a bar. */
 @media (max-width: 640px) {
-  .page-section {
+  .page-section,
+  .fact-group {
     scroll-margin-top: var(--space-2);
   }
 }
@@ -14863,14 +14945,7 @@ button.career-tab:hover {
   text-transform: none;
 }
 
-.profile-plain .profile-ledger h3 {
-  color: var(--text-1);
-  font-size: var(--text-lg);
-  letter-spacing: normal;
-  text-transform: none;
-}
-
-.profile-plain .profile-ledger > p {
+.profile-plain .profile-ledger-body > p {
   margin: 0;
   font-size: var(--text-sm);
 }

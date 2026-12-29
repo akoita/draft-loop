@@ -6,6 +6,8 @@ import { t } from "@lingui/core/macro";
  * labelled. The candidate corrects a value in their own words, marks an entry wrong or sets where
  * it may be used (#3531); each save is a new ledger version. Listing them asks the worker for a build,
  * which counts as one model call, so it starts only when the person presses the button.
+ *
+ * The section, each role and each accomplishment fold, so a list of hundreds reads as its roles.
  */
 
 import type { FactUsageLevel } from "@draft-loop/domain/fact-usage";
@@ -23,6 +25,7 @@ import {
 } from "./accomplishment-ledger-contract.js";
 import type { CanonicalCandidateProfileFactResult } from "./bridge.js";
 import type { LedgerContradictionView } from "./ledger-contradictions-contract.js";
+import { Chevron, usePageSectionLink } from "./page-sections.js";
 import { factUsageLevelLabels } from "./profile-fact-usage.js";
 import { LedgerContradictionCheck, LedgerEntryCheck } from "./profile-ledger-contradictions.js";
 import {
@@ -38,6 +41,7 @@ import { LedgerNearContext, ledgerEntriesNear } from "./profile-ledger-near.js";
 import { LedgerPartQuestions } from "./profile-ledger-questions.js";
 import { distinctLedgerEntries, LedgerRepeats } from "./profile-ledger-repeats.js";
 import { ledgerSearchMinimumEntries, searchLedgerGroups } from "./profile-ledger-search.js";
+import { useRememberedFold } from "./remembered-fold.js";
 
 /**
  * How long to wait before the next read while a build waits: every 5 seconds for the first
@@ -60,6 +64,9 @@ export interface ProfileLedgerProps {
   /** Read again after a review saves a new version. */
   readonly profileVersion: number;
 }
+
+/** The section's id: the menu goes to it, and its fold is remembered under it. */
+const ledgerSectionId = "profile-accomplishments";
 
 interface LedgerRead {
   readonly scope: string;
@@ -304,101 +311,122 @@ export function ProfileLedgerView({
   // More can be looked for on a current list that no build is working on.
   const offerExtend =
     onExtend !== undefined && read && reviewed && ledger !== undefined && !offerBuild;
+  const near = useContext(LedgerNearContext) !== null;
+  const [open, setOpen] = useRememberedFold(ledgerSectionId);
+  const title = t`Accomplishments`;
+  const count = ledger === undefined ? 0 : distinctLedgerEntries(ledger.entries).length;
+  usePageSectionLink({ id: ledgerSectionId, title, count });
   const buildLabel = ledger === undefined ? t`List my accomplishments` : t`Update the list`;
 
   return (
     <section className="profile-ledger" aria-labelledby={`${id}-heading`}>
-      <h3 id={`${id}-heading`}>{t`Accomplishments`}</h3>
-      <p className="muted">{t`What your evidence supports, role by role. A quoted value shows your evidence's own words; an inferred one is labelled.`}</p>
-      {problem === undefined ? null : (
-        <p className="problem" role="alert">
-          {problem}
-        </p>
-      )}
-      <p className="profile-ledger-status" role="status" aria-live="polite">
-        {pending && message !== undefined ? (
-          <span className="profile-generation-spinner" aria-hidden="true" />
-        ) : null}
-        {message ?? ""}
-      </p>
-      {read && !reviewed && ledger === undefined ? (
-        <p className="muted">{t`Review this profile to list its accomplishments.`}</p>
-      ) : null}
-      {ledger !== undefined && view?.stale === true ? (
-        <p className="muted">{t`Your profile was reviewed again after this list was made.`}</p>
-      ) : null}
-      {offerBuild ? (
-        <div className="profile-ledger-actions">
-          <button
-            className="button button-outline"
-            type="button"
-            disabled={pending || busy}
-            onClick={onBuild}
-          >
-            {buildLabel}
-          </button>
-          <span className="field-hint">{t`Makes one model call for each role or project.`}</span>
+      <details
+        id={ledgerSectionId}
+        className="fact-group"
+        // A review line that asked for its accomplishments opens the section they are in.
+        open={open || near}
+        onToggle={(event) => {
+          const next = event.currentTarget.open;
+          if (next !== (open || near)) setOpen(next);
+        }}
+      >
+        <summary>
+          <h3 id={`${id}-heading`}>{title}</h3>
+          {count === 0 ? null : <span className="plain-profile-count">{count}</span>}
+        </summary>
+        <div className="profile-ledger-body">
+          <p className="muted">{t`What your evidence supports, role by role. A quoted value shows your evidence's own words; an inferred one is labelled.`}</p>
+          {problem === undefined ? null : (
+            <p className="problem" role="alert">
+              {problem}
+            </p>
+          )}
+          <p className="profile-ledger-status" role="status" aria-live="polite">
+            {pending && message !== undefined ? (
+              <span className="profile-generation-spinner" aria-hidden="true" />
+            ) : null}
+            {message ?? ""}
+          </p>
+          {read && !reviewed && ledger === undefined ? (
+            <p className="muted">{t`Review this profile to list its accomplishments.`}</p>
+          ) : null}
+          {ledger !== undefined && view?.stale === true ? (
+            <p className="muted">{t`Your profile was reviewed again after this list was made.`}</p>
+          ) : null}
+          {offerBuild ? (
+            <div className="profile-ledger-actions">
+              <button
+                className="button button-outline"
+                type="button"
+                disabled={pending || busy}
+                onClick={onBuild}
+              >
+                {buildLabel}
+              </button>
+              <span className="field-hint">{t`Makes one model call for each role or project.`}</span>
+            </div>
+          ) : null}
+          {offerExtend ? (
+            <div className="profile-ledger-actions">
+              <button
+                className="button button-outline"
+                type="button"
+                disabled={busy}
+                onClick={onExtend}
+              >
+                {t`Look for more accomplishments`}
+              </button>
+              <span className="field-hint">{t`Asks first about the projects and roles with nothing listed yet, then about your longest lists while there is room. What is listed stays.`}</span>
+            </div>
+          ) : null}
+          {ledger === undefined || onCorrect === undefined ? null : (
+            <LedgerPartQuestions
+              entries={distinctLedgerEntries(ledger.entries)}
+              facts={facts}
+              busy={busy}
+              onCorrect={onCorrect}
+            />
+          )}
+          {ledger === undefined ||
+          onCorrect === undefined ||
+          onCheck === undefined ||
+          ledger.entries.length < 2 ? null : (
+            <LedgerContradictionCheck
+              entries={ledger.entries}
+              facts={facts}
+              busy={busy}
+              checking={checking === true}
+              contradictions={contradictions}
+              exhausted={exhausted === true}
+              onCheck={onCheck}
+              onCorrect={onCorrect}
+            />
+          )}
+          {ledger === undefined ? null : (
+            <LedgerRoles
+              entries={ledger.entries}
+              facts={facts}
+              busy={busy}
+              onCorrect={onCorrect}
+              onCheckEntry={onCheckEntry}
+              checkingEntry={checkingEntry}
+              entryChecks={entryChecks}
+            />
+          )}
+          {ledger === undefined || ledger.patterns.length === 0 ? null : (
+            <div className="profile-ledger-patterns">
+              <h4>{t`Across roles`}</h4>
+              <ul>
+                {ledger.patterns.map((pattern) => (
+                  <li key={pattern.id}>
+                    {pattern.text} <span className="profile-ledger-tag">{t`Inferred`}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
-      ) : null}
-      {offerExtend ? (
-        <div className="profile-ledger-actions">
-          <button
-            className="button button-outline"
-            type="button"
-            disabled={busy}
-            onClick={onExtend}
-          >
-            {t`Look for more accomplishments`}
-          </button>
-          <span className="field-hint">{t`Asks first about the projects and roles with nothing listed yet, then about your longest lists while there is room. What is listed stays.`}</span>
-        </div>
-      ) : null}
-      {ledger === undefined || onCorrect === undefined ? null : (
-        <LedgerPartQuestions
-          entries={distinctLedgerEntries(ledger.entries)}
-          facts={facts}
-          busy={busy}
-          onCorrect={onCorrect}
-        />
-      )}
-      {ledger === undefined ||
-      onCorrect === undefined ||
-      onCheck === undefined ||
-      ledger.entries.length < 2 ? null : (
-        <LedgerContradictionCheck
-          entries={ledger.entries}
-          facts={facts}
-          busy={busy}
-          checking={checking === true}
-          contradictions={contradictions}
-          exhausted={exhausted === true}
-          onCheck={onCheck}
-          onCorrect={onCorrect}
-        />
-      )}
-      {ledger === undefined ? null : (
-        <LedgerRoles
-          entries={ledger.entries}
-          facts={facts}
-          busy={busy}
-          onCorrect={onCorrect}
-          onCheckEntry={onCheckEntry}
-          checkingEntry={checkingEntry}
-          entryChecks={entryChecks}
-        />
-      )}
-      {ledger === undefined || ledger.patterns.length === 0 ? null : (
-        <div className="profile-ledger-patterns">
-          <h4>{t`Across roles`}</h4>
-          <ul>
-            {ledger.patterns.map((pattern) => (
-              <li key={pattern.id}>
-                {pattern.text} <span className="profile-ledger-tag">{t`Inferred`}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      </details>
     </section>
   );
 }
@@ -429,6 +457,8 @@ function LedgerRoles({
   const searchId = useId();
   const [query, setQuery] = useState("");
   const [withRepeats, setWithRepeats] = useState(false);
+  /** Roles the person folded or opened by hand; a search keeps its own. */
+  const [overrides, setOverrides] = useState<ReadonlyMap<string, boolean>>(() => new Map());
   const near = useContext(LedgerNearContext);
   const nearRef = useRef<HTMLDivElement>(null);
   const nearText = near?.text;
@@ -451,6 +481,9 @@ function LedgerRoles({
   );
   const shown = groups.reduce((total, group) => total + group.entries.length, 0);
   const total = listed.length;
+  // A short list and the few entries behind a review line are read whole; a search opens the
+  // roles that hold what it found.
+  const searching = searchable && query.trim() !== "";
   return (
     <div className="profile-ledger-roles">
       {near === null || nearIds === null ? null : (
@@ -499,8 +532,15 @@ function LedgerRoles({
         <p className="muted">{t`No accomplishment matches. Try fewer or other words.`}</p>
       ) : null}
       {groups.map((group) => (
-        <section key={group.subjectId} className="profile-ledger-role">
-          <h4>{group.title}</h4>
+        <LedgerRole
+          key={group.subjectId}
+          title={group.title}
+          count={group.entries.length}
+          open={overrides.get(`${searching}:${group.subjectId}`) ?? (searching || !searchable)}
+          onOpenChange={(next) =>
+            setOverrides((current) => new Map(current).set(`${searching}:${group.subjectId}`, next))
+          }
+        >
           <ul className="profile-ledger-entries">
             {group.entries.map((entry) => (
               <LedgerEntryItem
@@ -513,12 +553,45 @@ function LedgerRoles({
                 onCheckEntry={onCheckEntry}
                 checkingEntry={checkingEntry}
                 entryChecks={entryChecks}
+                startsOpen={!searchable}
               />
             ))}
           </ul>
-        </section>
+        </LedgerRole>
       ))}
     </div>
+  );
+}
+
+/** One role or project of the list: its name and how many accomplishments it holds fold them. */
+function LedgerRole({
+  title,
+  count,
+  open,
+  onOpenChange,
+  children,
+}: {
+  readonly title: string;
+  readonly count: number;
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+  readonly children: ReactNode;
+}) {
+  return (
+    <details
+      className="fact-group profile-ledger-role"
+      open={open}
+      onToggle={(event) => {
+        const next = event.currentTarget.open;
+        if (next !== open) onOpenChange(next);
+      }}
+    >
+      <summary>
+        <h4>{title}</h4>
+        <span className="plain-profile-count">{count}</span>
+      </summary>
+      {children}
+    </details>
   );
 }
 
@@ -533,6 +606,7 @@ export function LedgerEntryItem({
   checkingEntry,
   entryChecks,
   footer,
+  startsOpen,
 }: {
   readonly entry: LedgerEntryView;
   readonly entries: readonly LedgerEntryView[];
@@ -544,28 +618,25 @@ export function LedgerEntryItem({
   readonly entryChecks?: ProfileLedgerViewProps["entryChecks"];
   /** What a host adds under the entry, such as the review's own action on it. */
   readonly footer?: ReactNode;
+  /** Folds the entry to its first line, open or not at first; without it the entry is always whole. */
+  readonly startsOpen?: boolean;
 }) {
   const parts = ledgerPartLabels();
   const strengths = ledgerStrengthLabels();
   const usages = factUsageLevelLabels();
-  return (
-    <li
-      className={
-        entry.review?.wrong === true
-          ? "profile-ledger-entry profile-ledger-entry-wrong"
-          : "profile-ledger-entry"
-      }
-    >
-      <p className="profile-ledger-action">
-        <LedgerValue field={entry.action} />{" "}
-        <span className="profile-ledger-tag">{strengths[entry.strength]}</span>
-        {entry.review?.wrong === true ? (
-          <span className="profile-ledger-tag">{t`Marked wrong: never used`}</span>
-        ) : null}
-        {entry.review?.usage === undefined ? null : (
-          <span className="profile-ledger-tag">{usages[entry.review.usage]}</span>
-        )}
-      </p>
+  const tags = (
+    <>
+      <span className="profile-ledger-tag">{strengths[entry.strength]}</span>
+      {entry.review?.wrong === true ? (
+        <span className="profile-ledger-tag">{t`Marked wrong: never used`}</span>
+      ) : null}
+      {entry.review?.usage === undefined ? null : (
+        <span className="profile-ledger-tag">{usages[entry.review.usage]}</span>
+      )}
+    </>
+  );
+  const body = (
+    <>
       <dl>
         {ledgerPartWorthShowing(entry.part) ? (
           <>
@@ -637,23 +708,58 @@ export function LedgerEntryItem({
         />
       )}
       {footer}
+    </>
+  );
+  return (
+    <li
+      className={
+        entry.review?.wrong === true
+          ? "profile-ledger-entry profile-ledger-entry-wrong"
+          : "profile-ledger-entry"
+      }
+    >
+      {startsOpen === undefined ? (
+        <>
+          <p className="profile-ledger-action">
+            <LedgerValue field={entry.action} /> {tags}
+          </p>
+          {body}
+        </>
+      ) : (
+        <details open={startsOpen}>
+          <summary className="profile-ledger-action">
+            <Chevron />
+            <span className="profile-ledger-line">{plainLedgerText(entry.action.value)}</span>
+            <span className="profile-ledger-tags">
+              <LedgerValueMark field={entry.action} />
+              {tags}
+            </span>
+          </summary>
+          {entry.action.quote === undefined || entry.action.stated === true ? null : (
+            <q className="profile-ledger-quote">{plainLedgerText(entry.action.quote)}</q>
+          )}
+          {body}
+        </details>
+      )}
     </li>
   );
+}
+
+/** Says a value is the candidate's own words or an inference; a quoted one shows its quote. */
+function LedgerValueMark({ field }: { readonly field: LedgerFieldView }) {
+  if (field.stated === true) return <span className="profile-ledger-tag">{t`Your words`}</span>;
+  if (field.quote !== undefined) return null;
+  return <span className="profile-ledger-tag">{t`Inferred`}</span>;
 }
 
 function LedgerValue({ field }: { readonly field: LedgerFieldView }) {
   return (
     <span className="profile-ledger-value">
       {plainLedgerText(field.value)}
-      {field.stated === true ? (
+      {field.stated === true || field.quote === undefined ? (
         <>
           {" "}
-          <span className="profile-ledger-tag">{t`Your words`}</span>
-        </>
-      ) : field.quote === undefined ? (
-        <>
-          {" "}
-          <span className="profile-ledger-tag">{t`Inferred`}</span>
+          <LedgerValueMark field={field} />
         </>
       ) : (
         <q className="profile-ledger-quote">{plainLedgerText(field.quote)}</q>
