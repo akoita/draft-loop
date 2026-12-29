@@ -31,6 +31,7 @@ import { createRecordArchiveRows } from "./record-archive.js";
 import { createCandidateRecordErasure } from "./record-erasure.js";
 import { recordErasureGrants } from "./record-erasure-migration.js";
 import { createRecordNames } from "./record-names.js";
+import { createRecordSizes } from "./record-sizes.js";
 import { createResearchBriefStore } from "./research-briefs.js";
 import { createReviewShareStore } from "./review-shares.js";
 import { reviewShareGrants } from "./review-shares-migration.js";
@@ -155,6 +156,7 @@ function tenantStorage(client: SqlSession) {
     ...createLexicalIndex(client),
     ...createUsageReads(client),
     ...createRecordArchiveRows(client),
+    ...createRecordSizes(client),
     ...createSourceEvidenceKindOverrides(client),
     applications: createApplications(client),
     candidateRecords: createCandidateRecordAccess(client),

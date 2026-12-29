@@ -28,7 +28,7 @@ import type { PostgresTenantStorage } from "./postgres-storage.js";
 import type { SqlExecutor, SqlRow, SqlSession } from "./sql-client.js";
 
 /** What a row query is bound to: the record under its three ids, its runs and its bases. */
-interface RecordScope {
+export interface RecordScope {
   readonly historyId: string;
   readonly workspaceReference: string;
   readonly workspaceId: string;
@@ -252,6 +252,11 @@ const tableQueries: Readonly<
   ],
 };
 
+/** One table's query for a record, for readers that measure it rather than load it. */
+export function recordArchiveTableQuery(table: RecordArchiveTable, scope: RecordScope) {
+  return tableQueries[table](scope);
+}
+
 /** One record's rows of each table that has any, without the tenant column. */
 export type RecordArchiveRows = ReadonlyMap<RecordArchiveTable, readonly SqlRow[]>;
 
@@ -293,6 +298,23 @@ async function scopedKnowledgeBaseIds(
         await executor.query(`SELECT id FROM candidate_knowledge_bases ORDER BY id COLLATE "C"`)
       ).map((row) => String(row.id))
     : owners.map((row) => String(row.knowledge_base_id));
+}
+
+/** A record under every id its tables are keyed by, without loading any of its rows. */
+export async function recordScope(
+  executor: SqlExecutor,
+  request: RecordRowsRequest,
+): Promise<RecordScope> {
+  const runs = await executor.query("SELECT id FROM runs WHERE workspace_id = $1", [
+    request.historyId,
+  ]);
+  const base: RecordScope = { ...request, runIds: [], knowledgeBaseIds: [] };
+  const owners = await readRows(executor, "knowledge_base_owners", base);
+  return {
+    ...base,
+    runIds: runs.map((row) => String(row.id)),
+    knowledgeBaseIds: await scopedKnowledgeBaseIds(executor, request, owners),
+  };
 }
 
 /**

@@ -3,7 +3,7 @@
  * the files of record archive v1 (`@draft-loop/schemas/record-archive`). This module holds only
  * the port, its files and its errors; hosted storage implements it.
  */
-import type { RecordArchiveManifest } from "@draft-loop/schemas/record-archive";
+import type { RecordArchiveManifest, RecordArchiveTable } from "@draft-loop/schemas/record-archive";
 
 /** Which record to archive. */
 export interface RecordArchiveRequest {
@@ -75,7 +75,14 @@ export interface ReadableRecordExport {
   readonly files: () => AsyncIterable<RecordArchiveFile>;
 }
 
+/** How much a record stores in each table that has any of it: counts and bytes, never content. */
+export type RecordStorageSizes = Readonly<
+  Partial<Record<RecordArchiveTable, { readonly rows: number; readonly bytes: number }>>
+>;
+
 export interface ReadableRecordExports {
+  /** Measures the record without loading it, so its owner can decide what is worth keeping. */
+  readonly sizes?: (request: RecordArchiveRequest) => Promise<RecordStorageSizes>;
   /** Reads the record from one snapshot and checks every document it will copy. */
   readonly prepare: (request: RecordArchiveRequest) => Promise<ReadableRecordExport>;
 }
