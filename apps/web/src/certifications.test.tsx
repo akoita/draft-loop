@@ -50,6 +50,7 @@ const render = (
 describe("the certifications part of the Career evidence page", () => {
   it("takes files and shows each certification with a switch to take it out", () => {
     expect(render([])).toContain('type="file"');
+    expect(render([])).toContain("No certification has been added yet.");
     const html = render([certification({ url: "https://badges.example/1" })]);
     expect(html).toContain('href="https://badges.example/1"');
     expect(html).toContain("Example Cloud · issued Jul 2025 · valid until 3 Jul 2027");
