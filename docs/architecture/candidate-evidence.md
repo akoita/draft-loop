@@ -380,53 +380,12 @@ record. Reads return the newest version, and agents never see an entry marked
 wrong or never-say. The Career profile screen saves them through
 `POST .../ledger/corrections`, naming the version they correct.
 
-**Derivation** (`accomplishment-ledger-derivation.ts`) is the earlier way to
-build a ledger; no route queues it, and only `pnpm eval:ledger` runs it. It makes a first model
-call per subject, metered as `ledger-derivation`. A subject whose call lists
-three entries or more is asked again, up to three calls, each shown what is
-already listed: a role that holds several projects gets a short first answer
-from long sources (#3710). A follow-up call also names the subject's achievement
-and project facts no listed entry carries (#4023,
-`accomplishment-ledger-unlisted-facts.ts`); such a fact earns a short list one more call. An entry of a
-follow-up call that only rewords one of the subject's entries is left out
-(`accomplishment-ledger-repeats.ts`), and a CV run reads one entry per
-accomplishment from a list that already holds repeats (#4026). A project with no role or employer is labelled
-by its own description (achievements alone, by what their facts are about), and the prompt treats it as work the candidate carried
-out. An **extension** of an existing ledger keeps its entries and ids and is
-stored as a version that corrects it. It makes a first call for each subject
-that holds no entry, and follow-up calls for each subject with a fact no entry
-carries. Other subjects get follow-up calls only while the ledger is under half
-full. A full ledger (1,000 entries) is returned without a call. A call that lists nothing names why from a fixed set (no work in the sources, not the
-candidate's work, subject unclear, all already listed), and the worker's
-`ledger build finished` line counts empty subjects per reason, never which
-subject (#3734). Anthropic thinking is off: left
-on, the economy model spent its whole output budget thinking. Every call
-repeats the subjects, facts and sources, so they lead the input as a cached
-prefix: the first call writes it and later calls read it back (#3626).
-
-1. The app numbers the profile's subjects, placed facts and pinned sources
-   and sends them; the model answers with numbers, never ids. Each entry's
-   fields are one repeated shape, which keeps the provider's grammar small.
-2. A quoted field must quote its source and hold no number its quote lacks.
-3. A failed action or part becomes an inference over the entry's role facts.
-   A failed optional field with a number is dropped; without one it becomes
-   an inference only when it names what it reads from.
-4. Entries without a known subject and patterns over fewer than two kept
-   entries are dropped. The result passes `checkAccomplishmentLedger`.
-
-Patterns come from one subject's call, so a progression across roles is not
-found yet.
-
 | Part    | What it holds                                                                                                                                        |
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Profile | The profile id, version and checksum it was built from. A new profile version makes it stale.                                                        |
 | Entry   | Subject (one employment or project) and role facts, action, part (owned, led, contributed), scale, outcome, why it mattered, skills, proof strength. |
 | Field   | Quoted (the evidence's words and the exact source version) or inferred (the entries and facts it reads from).                                        |
 | Pattern | A through-line or a progression over at least two entries; always an inference.                                                                      |
-
-`checkAccomplishmentLedger` in `packages/application` refuses a ledger that
-cites a subject or fact the profile lacks, quotes words its source does not
-hold, or gives a quoted value a number its quote lacks.
 
 ### Retrieval from the knowledge base
 

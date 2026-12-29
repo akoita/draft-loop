@@ -10,10 +10,6 @@ import {
   createBriefExtractionHandler,
 } from "./brief-extraction-handler.js";
 import {
-  createLedgerBuildHandler,
-  type LedgerBuildHandlerOptions,
-} from "./ledger-build-handler.js";
-import {
   createMaterialReviewHandler,
   type MaterialReviewHandlerOptions,
 } from "./material-review-handler.js";
@@ -41,8 +37,6 @@ export interface WorkerOptions {
   readonly reviews?: MaterialReviewHandlerOptions;
   /** Research runs the candidate approved (#2560); unset, the worker takes none. */
   readonly research?: ResearchHandlerOptions;
-  /** Accomplishment ledgers to build (#3520); unset, the worker takes none. */
-  readonly ledgers?: LedgerBuildHandlerOptions;
   /** Public repositories to read for career facts (#4201); unset, the worker takes none. */
   readonly repositories?: RepositoryReadHandlerOptions;
 }
@@ -69,8 +63,6 @@ export async function startWorker(
     options.reviews === undefined ? undefined : createMaterialReviewHandler(options.reviews);
   const research =
     options.research === undefined ? undefined : createResearchHandler(options.research);
-  const buildLedger =
-    options.ledgers === undefined ? undefined : createLedgerBuildHandler(options.ledgers);
   const readRepositories =
     options.repositories === undefined
       ? undefined
@@ -101,9 +93,6 @@ export async function startWorker(
           }),
       ...(review === undefined ? {} : { materialReview: (job) => tracked(() => review(job)) }),
       ...(research === undefined ? {} : { research: (job) => tracked(() => research(job)) }),
-      ...(buildLedger === undefined
-        ? {}
-        : { ledgerBuild: (job) => tracked(() => withJobIds(job, () => buildLedger(job))) }),
       ...(readRepositories === undefined
         ? {}
         : { repositoryRead: (job) => tracked(() => readRepositories(job)) }),

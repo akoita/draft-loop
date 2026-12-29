@@ -2,12 +2,6 @@ import { PgBoss } from "pg-boss";
 
 import { type BriefExtractionJob, briefExtractionJobSchema } from "./brief-extraction-job.js";
 import {
-  type LedgerBuildJob,
-  type LedgerBuildJobOutcome,
-  ledgerBuildJobSchema,
-  ledgerBuildQueueName,
-} from "./ledger-build-queue.js";
-import {
   type MaterialReviewJob,
   type MaterialReviewJobOutcome,
   materialReviewJobSchema,
@@ -99,12 +93,6 @@ export type MaterialReviewJobHandler = (
  */
 export type ResearchJobHandler = (job: ResearchJob) => Promise<ResearchJobResult>;
 
-/**
- * Builds one claimed profile version's accomplishment ledger and says how it ended; the queue
- * keeps that as the job's output. A throw fails the attempt, and the queue retries it once.
- */
-export type LedgerBuildJobHandler = (job: LedgerBuildJob) => Promise<LedgerBuildJobOutcome>;
-
 /** Makes the reads a workspace asked for; each read records how it ended in the workspace. */
 export type RepositoryReadJobHandler = (job: RepositoryReadJob) => Promise<void>;
 
@@ -114,7 +102,6 @@ export interface RunWorkerHandlers {
   readonly profileDerivation?: ProfileDerivationJobHandler;
   readonly materialReview?: MaterialReviewJobHandler;
   readonly research?: ResearchJobHandler;
-  readonly ledgerBuild?: LedgerBuildJobHandler;
   readonly repositoryRead?: RepositoryReadJobHandler;
 }
 
@@ -176,25 +163,13 @@ export async function startRunWorker(
         }
       },
     );
-    const {
-      briefExtraction,
-      profileDerivation,
-      materialReview,
-      research,
-      ledgerBuild,
-      repositoryRead,
-    } = handlers;
+    const { briefExtraction, profileDerivation, materialReview, research, repositoryRead } =
+      handlers;
     if (repositoryRead !== undefined) {
       await boss.work<RepositoryReadJob>(repositoryReadQueueName, claim, async ([claimed]) => {
         if (claimed !== undefined) {
           await repositoryRead(repositoryReadJobSchema.parse(claimed.data));
         }
-      });
-    }
-    if (ledgerBuild !== undefined) {
-      await boss.work<LedgerBuildJob>(ledgerBuildQueueName, claim, async ([claimed]) => {
-        if (claimed === undefined) return undefined;
-        return { outcome: await ledgerBuild(ledgerBuildJobSchema.parse(claimed.data)) };
       });
     }
     if (research !== undefined) {

@@ -217,13 +217,6 @@ person's choices only.
   author's company are skipped without a call, and one failed attempt is
   retried once. Saving a cover letter queues it, and
   `GET .../material/:materialId/review` reads its state.
-- **Ledger build.** The accomplishment ledger of one reviewed profile version
-  (#3520), one job per version with one retry. The worker checks erasure, the
-  author company's consent and the model call switch before any call, ends as
-  `superseded` when a newer version was reviewed, and as `kept` when the
-  version already has its ledger. No route queues it any more: the API lists
-  the accomplishments from the reviewed facts with no model call
-  ([ledger contract](candidate-evidence.md#accomplishment-ledger-contract)).
 - **Repository reads.** Career facts from the public repositories a person
   turned on (#4201, off unless `DRAFT_LOOP_REPOSITORY_FACTS=on`). The job
   carries the tenant and workspace only; which repositories wait is in the

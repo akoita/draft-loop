@@ -8,7 +8,6 @@ import {
 } from "@draft-loop/schemas/accomplishment-ledger";
 import type { CanonicalCandidateProfileVersionRecord } from "@draft-loop/storage";
 
-import { ledgerNumbers } from "./accomplishment-ledger-check.js";
 import { movedAccomplishmentLedger, placingFacts } from "./accomplishment-ledger-move.js";
 import { ledgerPlaces } from "./accomplishment-ledger-places.js";
 import { unlistedFactCheck } from "./accomplishment-ledger-unlisted-facts.js";
@@ -56,16 +55,22 @@ const statesDeed = (fact: Fact): boolean =>
 /** The most descriptions that stand in for a project no fact states a deed of. */
 const maximumDescriptions = 3;
 
+/** Numbers in a text, with thousands separators and decimal commas made uniform. */
+const numbersIn = (text: string): readonly string[] =>
+  (text.match(/\d+(?:[.,]\d+)*/gu) ?? []).map((value) =>
+    value.replace(/[.,](?=\d{3}\b)/gu, "").replace(",", "."),
+  );
+
 const clip = (text: string) => text.trim().slice(0, maximumAccomplishmentLedgerTextLength);
 
 function entryOf(fact: Fact, subjectId: string, facts: readonly Fact[]): AccomplishmentLedgerEntry {
   const readsFrom = { entryIds: [], factIds: [fact.id as string] };
   const value = clip(fact.value);
-  const numbers = ledgerNumbers(value);
+  const numbers = numbersIn(value);
   // A quote stands behind the words only when it holds each of their numbers.
   const quoted = fact.provenance.find(({ quote }) => {
     if (quote === undefined || quote.length > maximumAccomplishmentLedgerTextLength) return false;
-    const held = new Set(ledgerNumbers(quote));
+    const held = new Set(numbersIn(quote));
     return numbers.every((number) => held.has(number));
   });
   const action = (): AccomplishmentLedgerEntry["action"] => {

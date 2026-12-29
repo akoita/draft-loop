@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { isUnlistedFact } from "./accomplishment-ledger-unlisted-facts.js";
+import { type ListedFactInput, unlistedFactCheck } from "./accomplishment-ledger-unlisted-facts.js";
+
+const isUnlistedFact = (fact: ListedFactInput, entries: readonly string[]) =>
+  unlistedFactCheck(entries).isUnlisted(fact);
 
 // Fictional facts only.
 const review = {

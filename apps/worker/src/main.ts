@@ -25,7 +25,6 @@ import { readWorkerConfig } from "./config.js";
 import { readDraftContinuation, tenantDraftContinuation } from "./draft-continuation.js";
 import { embeddingModelReadiness } from "./embedding-model.js";
 import { failedCallLines } from "./failed-call-logging.js";
-import { ledgerBuildSpendCapUsd } from "./ledger-build-handler.js";
 import { withLocalModels } from "./local-models-config.js";
 import {
   errorFields,
@@ -297,23 +296,6 @@ const worker = await startWorker({
     // Ids, flags and the outcome's fixed words only: no candidate material.
     onOutcome: (job, outcome) =>
       console.info(logLine("INFO", "profile derivation finished", { ...job, ...outcome })),
-  },
-  // A reviewed profile version's accomplishment ledger is built here once queued (#3520).
-  ledgers: {
-    serviceFor: (job) => serviceFor(job.tenantId),
-    workspaceRoot,
-    allowProviderData: config.allowProviderData,
-    // The ledger calls only the author's model, like a profile derivation.
-    ...(authorConsentFor === undefined ? {} : { consentFor: authorConsentFor }),
-    recordErased,
-    modelCallsPaused: modelCallsPaused(process.env),
-    // One build stops before its next call once it spent this much (#3626); 0 refuses builds.
-    spendCapUsd: ledgerBuildSpendCapUsd(process.env),
-    onPlan: (job, plan) =>
-      console.info(logLine("INFO", "ledger build planned", { ...job, ...plan })),
-    // Ids, counts and the outcome's word only: no candidate material.
-    onOutcome: (job, outcome, detail) =>
-      console.info(logLine("INFO", "ledger build finished", { ...job, outcome, ...detail })),
   },
   // The public repositories a person lets Redakloop read for career facts (#4201).
   ...(config.repositoryFacts === undefined

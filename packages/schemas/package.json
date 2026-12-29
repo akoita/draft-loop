@@ -139,10 +139,6 @@
       "types": "./src/accomplishment-ledger.ts",
       "import": "./src/accomplishment-ledger.ts"
     },
-    "./accomplishment-ledger-extraction": {
-      "types": "./src/accomplishment-ledger-extraction.ts",
-      "import": "./src/accomplishment-ledger-extraction.ts"
-    },
     "./workprint-unit": {
       "types": "./src/workprint-unit.ts",
       "import": "./src/workprint-unit.ts"

@@ -1,14 +1,23 @@
 import { describe, expect, it } from "vitest";
 
 import { ledgerPlaces } from "./accomplishment-ledger-places.js";
-import { repeatsListedEntry, withoutRepeatedEntries } from "./accomplishment-ledger-repeats.js";
+import { withoutRepeatedEntries } from "./accomplishment-ledger-repeats.js";
 
 // Fictional accomplishments only.
 const listed =
   "Moved the monthly billing pipeline to event sourcing with replay tests on 40 invoices";
 
-const repeats = (action: string, outcome = "") =>
-  repeatsListedEntry({ action, text: `${action} ${outcome}` }, [listed]);
+const repeats = (action: string, outcome = "") => {
+  const entry = (id: string, value: string, text: string) => ({
+    id,
+    subjectId: "s1",
+    action: { value },
+    strength: "activity-only" as const,
+    text,
+  });
+  const entries = [entry("listed", listed, listed), entry("new", action, `${action} ${outcome}`)];
+  return !withoutRepeatedEntries(entries, ({ text }) => text).some(({ id }) => id === "new");
+};
 
 describe("entries that say again what is listed (#4026)", () => {
   it("finds a rewording and keeps what adds words or a number", () => {
