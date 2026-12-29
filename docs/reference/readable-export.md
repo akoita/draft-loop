@@ -42,6 +42,13 @@ never holds:
 - discarded or merged journal notes;
 - another record's data, or another organisation's.
 
+## What it reads
+
+The export reads only the tables it shows, and only the latest version of each
+career profile. Run history, which is most of a large account's rows, is never
+loaded. Files are read four at a time and written to the zip in order, so
+memory use does not grow with the number of files.
+
 ## Checks
 
 Each document's bytes are checked against the checksum and size stored for it,

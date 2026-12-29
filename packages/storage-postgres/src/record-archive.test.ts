@@ -12,7 +12,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hostedWorkspaceReference } from "./hosted-application-ports.js";
 import type { PostgresTenancy } from "./postgres-storage.js";
 import { openPostgresReadableExports } from "./readable-export.js";
-import { openPostgresRecordArchives } from "./record-archive.js";
+import {
+  openPostgresRecordArchives,
+  readAhead,
+  readableExportTables,
+  requireObjects,
+} from "./record-archive.js";
 import type { SqlExecutor } from "./sql-client.js";
 import { createTestSchema, type TestSchema } from "./test-schema.js";
 
@@ -769,6 +774,24 @@ describe.runIf(connectionString !== undefined)("Postgres record archives", () =>
       }
     });
 
+    it("reads only the tables it shows, and only each profile's latest version", async () => {
+      const storage = tenancy.forTenant("org-north");
+      const rows = await storage.readReadableExportRows({
+        ...request,
+        workspaceReference: hostedWorkspaceReference("org-north", first.workspaceId),
+      });
+      expect(
+        [...rows.keys()].filter((table) => !readableExportTables.includes(table as never)),
+      ).toEqual([]);
+      for (const table of ["run_state_entries", "run_snapshots", "context_snapshots"] as const) {
+        expect(rows.has(table)).toBe(false);
+      }
+      // The test above added a second version of the same profile.
+      expect(
+        rows.get("canonical_candidate_profile_versions")?.map((row) => Number(row.version)),
+      ).toEqual([2]);
+    });
+
     it("fails closed on a document that is missing or changed", async () => {
       const integrity = expect.objectContaining({ code: "object_integrity" });
       const sourceLocation = `knowledge/version-${first.knowledgeBaseId}`;
@@ -782,5 +805,47 @@ describe.runIf(connectionString !== undefined)("Postgres record archives", () =>
       await expect(collect(prepared.files())).rejects.toEqual(integrity);
       north.objects.set(sourceLocation, original);
     });
+  });
+});
+
+describe("reading stored files", () => {
+  const later = () => new Promise((resolve) => setTimeout(resolve, 1));
+
+  it("reads a few ahead, in order, and throws a failure when its turn comes", async () => {
+    let running = 0;
+    let most = 0;
+    const load = async (item: number) => {
+      running += 1;
+      most = Math.max(most, running);
+      await later();
+      running -= 1;
+      if (item === 9) throw new Error("changed");
+      return item;
+    };
+    const read: number[] = [];
+    await expect(
+      (async () => {
+        for await (const item of readAhead([1, 2, 3, 4, 5, 6, 9, 10], load)) read.push(item);
+      })(),
+    ).rejects.toThrow("changed");
+    expect(read).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(most).toBe(4);
+  });
+
+  it("checks every object and stops at one that is missing", async () => {
+    const checked: string[] = [];
+    const objects = ["a", "b", "c", "d", "e", "f"].map((location) => ({
+      blobs: {
+        exists: async (reference: BlobReference) => {
+          checked.push(reference.location);
+          await later();
+          return reference.location !== "b";
+        },
+      } as unknown as BlobStoragePort,
+      reference: { location, checksum: "", sizeBytes: 0 },
+    }));
+    await expect(requireObjects(objects)).rejects.toMatchObject({ code: "object_integrity" });
+    await requireObjects(objects.filter((object) => object.reference.location !== "b"));
+    expect(new Set(checked)).toEqual(new Set(["a", "b", "c", "d", "e", "f"]));
   });
 });

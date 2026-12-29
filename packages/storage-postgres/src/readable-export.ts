@@ -18,9 +18,10 @@ import { hostedWorkspaceReference, workspaceReferenceBlobs } from "./hosted-appl
 import type { PostgresTenantStorage } from "./postgres-storage.js";
 import {
   type ArchiveObject,
-  integrityFailure,
   type RecordArchiveRows,
+  readAhead,
   readChecked,
+  requireObjects,
 } from "./record-archive.js";
 import type { SqlRow } from "./sql-client.js";
 
@@ -524,7 +525,7 @@ export function openPostgresReadableExports(
   return {
     prepare: async (request: RecordArchiveRequest): Promise<ReadableRecordExport> => {
       const workspaceReference = hostedWorkspaceReference(tenantId, request.workspaceId);
-      const rows = await storage.readRecordArchiveRows({
+      const rows = await storage.readReadableExportRows({
         historyId: request.historyId,
         workspaceReference,
         workspaceId: request.workspaceId,
@@ -559,11 +560,7 @@ export function openPostgresReadableExports(
       if (suggestions.length > 0) {
         planned.push(jsonFile("profile-suggestions.json", suggestions));
       }
-      for (const file of planned) {
-        if ("object" in file && !(await file.object.blobs.exists(file.object.reference))) {
-          throw integrityFailure();
-        }
-      }
+      await requireObjects(planned.flatMap((file) => ("object" in file ? [file.object] : [])));
       const files: PlannedFile[] = [
         {
           path: "README.md",
@@ -578,12 +575,10 @@ export function openPostgresReadableExports(
         createdAt,
         fileCount: files.length,
         files: async function* (): AsyncGenerator<RecordArchiveFile> {
-          for (const file of files) {
-            yield {
-              path: file.path,
-              content: "text" in file ? encoder.encode(file.text) : await readChecked(file.object),
-            };
-          }
+          yield* readAhead(files, async (file) => ({
+            path: file.path,
+            content: "text" in file ? encoder.encode(file.text) : await readChecked(file.object),
+          }));
         },
       };
     },

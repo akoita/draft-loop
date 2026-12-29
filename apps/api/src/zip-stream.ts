@@ -1,5 +1,8 @@
 import { Readable } from "node:stream";
-import { crc32, deflateRawSync } from "node:zlib";
+import { promisify } from "node:util";
+import { crc32, deflateRaw } from "node:zlib";
+
+const deflate = promisify(deflateRaw);
 
 /** One file to write into the zip. */
 export interface ZipFile {
@@ -57,7 +60,8 @@ export function zipStream(files: AsyncIterable<ZipFile>, modifiedAt: Date): Read
         file.content.byteOffset,
         file.content.byteLength,
       );
-      const compressed = deflateRawSync(raw);
+      // Off the event loop, so a large file does not hold up every other request.
+      const compressed = await deflate(raw);
       const method = compressed.byteLength < raw.byteLength ? deflated : stored;
       const data = method === deflated ? compressed : raw;
       const crc = crc32(raw);
