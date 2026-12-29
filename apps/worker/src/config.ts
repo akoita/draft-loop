@@ -5,6 +5,11 @@ import {
   readDeploymentAuthMode,
   readRunBudgetCeiling,
 } from "@draft-loop/application";
+import {
+  FeaturePreviewsConfigError,
+  type FeatureReach,
+  readFeatureReach,
+} from "@draft-loop/application/feature-previews";
 import { parseRuntimeRoleMembers, readPoolSize } from "@draft-loop/storage-postgres";
 
 import { type BlobBackendConfig, readBlobBackend } from "./blob-backend.js";
@@ -50,8 +55,8 @@ export interface WorkerConfig {
   readonly modelRoutes?: WorkerModelRoutes;
   /** The separate page fetcher public repositories are read through; the worker itself when unset. */
   readonly pageFetcherUrl?: string;
-  /** Whether queued repository reads are taken (#4201); off by default. */
-  readonly repositoryFacts?: true;
+  /** Whose queued repository reads are taken (#4201); nobody's when unset. */
+  readonly repositoryFacts?: FeatureReach;
   /** Whether those repositories are checked daily for new work (#4213); off by default. */
   readonly repositoryWatch?: { readonly ownerTenantId?: string };
   /** The deployment's endpoint for `local` models; without it a local model's call is refused. */
@@ -184,6 +189,16 @@ export function readWorkerConfig(env: NodeJS.ProcessEnv): WorkerConfig {
   };
 }
 
+/** Whom repository facts reach, refused with the worker's own error. */
+function repositoryReach(env: NodeJS.ProcessEnv, on: boolean): FeatureReach {
+  try {
+    return readFeatureReach(env, "repository-facts", on);
+  } catch (error) {
+    if (error instanceof FeaturePreviewsConfigError) throw new WorkerConfigError(error.message);
+    throw error;
+  }
+}
+
 /** `DRAFT_LOOP_REPOSITORY_FACTS` and the page fetcher repositories are read through (#4201). */
 function repositoryFactSettings(
   env: NodeJS.ProcessEnv,
@@ -196,7 +211,8 @@ function repositoryFactSettings(
   if (!["", "on", "off"].includes(watch)) {
     throw new WorkerConfigError("DRAFT_LOOP_REPOSITORY_WATCH must be on or off.");
   }
-  if (value !== "on") return {};
+  const reach = repositoryReach(env, value === "on");
+  if (reach.kind === "off") return {};
   const ownerTenantId = env.DRAFT_LOOP_TENANT_ID ?? "";
   const pageFetcherUrl = env.DRAFT_LOOP_PAGE_FETCHER_URL ?? "";
   if (pageFetcherUrl !== "" && !/^https?:\/\/[^/?#@\s]+\/?$/u.test(pageFetcherUrl)) {
@@ -205,7 +221,7 @@ function repositoryFactSettings(
     );
   }
   return {
-    repositoryFacts: true,
+    repositoryFacts: reach,
     ...(watch === "on" ? { repositoryWatch: ownerTenantId === "" ? {} : { ownerTenantId } } : {}),
     ...(pageFetcherUrl === "" ? {} : { pageFetcherUrl }),
   };

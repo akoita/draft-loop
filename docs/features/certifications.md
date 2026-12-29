@@ -12,7 +12,8 @@ an operator switching the feature on and for a developer changing it.
 **Status.** Importing, taking out and the expiry mark work on the Career
 evidence page, in English and French. A CV mentions expired
 ones with their dates. The feature is off unless the API sets
-`DRAFT_LOOP_CERTIFICATIONS=on`.
+`DRAFT_LOOP_CERTIFICATIONS=on`, or shows it to some organisations first
+([feature previews](../engineering/feature-preview.md)).
 
 ## How it works
 

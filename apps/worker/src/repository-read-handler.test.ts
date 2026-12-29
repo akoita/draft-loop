@@ -59,6 +59,21 @@ describe("repository read jobs (#4201)", () => {
     expect(ports.settings.read).not.toHaveBeenCalled();
   });
 
+  it("does nothing for an organisation the feature does not reach", async () => {
+    const ports = dependencies();
+    const onRead = vi.fn();
+    const handle = createRepositoryReadHandler({
+      dependenciesFor: () => ports,
+      workspaceRoot: () => "/w",
+      reaches: (tenantId) => tenantId === "tenant-2",
+      onRead,
+    });
+    await handle(job);
+    expect(ports.settings.read).not.toHaveBeenCalled();
+    await handle({ ...job, tenantId: "tenant-2" });
+    expect(onRead).toHaveBeenCalledOnce();
+  });
+
   it("calls no model without provider data, while paused or without consent", async () => {
     const refusal = (extra: Partial<HostedRepositoryReadsOptions>) =>
       hostedRepositoryReads({

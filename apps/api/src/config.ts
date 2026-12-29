@@ -4,6 +4,12 @@ import {
   DeploymentAuthModeConfigError,
   readDeploymentAuthMode,
 } from "@draft-loop/application";
+import {
+  FeaturePreviewsConfigError,
+  type FeatureReach,
+  type PreviewFeature,
+  readFeatureReach,
+} from "@draft-loop/application/feature-previews";
 import { readPoolSize, readSpendPoolLimitUsd } from "@draft-loop/storage-postgres";
 import { type BlobBackendConfig, readBlobBackend } from "./blob-backend.js";
 import { isProviderUrl, type OidcSettings } from "./oidc-sign-in.js";
@@ -27,10 +33,10 @@ export interface ApiConfig {
   readonly speechModelRoot?: string;
   /** The separate page fetcher job pages are fetched through; the API fetches them itself when unset. */
   readonly pageFetcherUrl?: string;
-  /** Whether people can let Redakloop read their public code repositories (#4199); off by default. */
-  readonly repositoryFacts?: true;
-  /** Whether people can import certifications from a badge file or a list (#4227); off by default. */
-  readonly certifications?: true;
+  /** Who can let Redakloop read their public code repositories (#4199); nobody when unset. */
+  readonly repositoryFacts?: FeatureReach;
+  /** Who can import certifications from a badge file or a list (#4227); nobody when unset. */
+  readonly certifications?: FeatureReach;
   /** Whether the worker checks those repositories daily for new work (#4213), which the page says. */
   readonly repositoryWatch?: true;
   /** Requests and refused credentials per source address and minute (#2145). */
@@ -89,10 +95,12 @@ export function readApiConfig(env: NodeJS.ProcessEnv): ApiConfig {
   if (!["", "on", "off"].includes(certifications)) {
     throw new ApiConfigError("DRAFT_LOOP_CERTIFICATIONS must be on or off.");
   }
+  const certificationsReach = featureReach(env, "certifications", certifications === "on");
+  const repositoryReach = featureReach(env, "repository-facts", repositoryFacts === "on");
   return {
-    ...(certifications === "on" ? { certifications: true as const } : {}),
-    ...(repositoryFacts === "on" ? { repositoryFacts: true as const } : {}),
-    ...(repositoryFacts === "on" && repositoryWatch === "on"
+    ...(certificationsReach.kind === "off" ? {} : { certifications: certificationsReach }),
+    ...(repositoryReach.kind === "off" ? {} : { repositoryFacts: repositoryReach }),
+    ...(repositoryReach.kind !== "off" && repositoryWatch === "on"
       ? { repositoryWatch: true as const }
       : {}),
     host: env.DRAFT_LOOP_API_HOST ?? "0.0.0.0",
@@ -116,6 +124,16 @@ export function readApiConfig(env: NodeJS.ProcessEnv): ApiConfig {
     ...(speechModelRoot === "" ? {} : { speechModelRoot }),
     ...(pageFetcherUrl === "" ? {} : { pageFetcherUrl }),
   };
+}
+
+/** Whom a feature reaches, refused with the API's own error. */
+function featureReach(env: NodeJS.ProcessEnv, feature: PreviewFeature, on: boolean): FeatureReach {
+  try {
+    return readFeatureReach(env, feature, on);
+  } catch (error) {
+    if (error instanceof FeaturePreviewsConfigError) throw new ApiConfigError(error.message);
+    throw error;
+  }
 }
 
 /** A positive whole number of requests per minute, or the default when unset. */

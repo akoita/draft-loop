@@ -29,6 +29,8 @@ export interface RepositoryWatchPorts
   extends Pick<RepositoryWatchDirectory, "organisationsActiveSince" | "workspacesDue"> {
   /** The one tenant of an owner deployment, which records no activity. */
   readonly ownerTenantId?: string;
+  /** Whether the feature reaches an organisation; every organisation when unset. */
+  readonly reaches?: (tenantId: string) => boolean;
   readonly settingsFor: (job: RepositoryReadJob) => WorkspaceSettingsPort;
   readonly workspaceRoot: (job: RepositoryReadJob) => string;
   readonly recordErased: (job: RepositoryReadJob) => Promise<boolean>;
@@ -53,6 +55,7 @@ export async function sweepRepositoryWatch(
   ]);
   let workspaces = 0;
   for (const tenantId of organisations) {
+    if (ports.reaches?.(tenantId) === false) continue;
     for (const workspaceId of await ports.workspacesDue(tenantId, day)) {
       const job = { tenantId, workspaceId };
       try {
@@ -80,7 +83,7 @@ export async function sweepRepositoryWatch(
 export interface RepositoryWatchWiring
   extends Pick<
     RepositoryWatchPorts,
-    "ownerTenantId" | "settingsFor" | "workspaceRoot" | "recordErased" | "reader"
+    "ownerTenantId" | "reaches" | "settingsFor" | "workspaceRoot" | "recordErased" | "reader"
   > {
   readonly databaseUrl: string;
   readonly databaseSchema: string;

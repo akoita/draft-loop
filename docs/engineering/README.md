@@ -13,6 +13,7 @@ explains why the boundaries are where they are.
 | [Add a shared screen](shared-screen.md)      | Add or change a screen in `packages/ui` that the web and desktop share |
 | [Change the database schema](database-schema.md) | Add a Postgres migration that the previous release can still run against |
 | [Add a model-calling feature](model-call.md) | Add a feature that calls a metered model, with its limit, cost cap and kill switch |
+| [Preview a feature](feature-preview.md)      | Show a new feature to some organisations before everyone             |
 
 Write a new guide when a pull request repeats a pattern that no guide covers.
 Keep it under about 150 lines, link the architecture page instead of restating
