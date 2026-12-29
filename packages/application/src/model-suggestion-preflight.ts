@@ -134,12 +134,14 @@ const optInProfileIds = new Set([
 
 /** Opt-in models: the preflight cohort stays the economy and standard presets. */
 function isOptInProfile(profile: ModelProfile): boolean {
+  // Claude Opus 5.6 and GPT-6.2 Sol are custom choices beside the standard cohort's own versions.
+  if (profile.id === "standard-anthropic-author" || profile.id === "standard-openai-critic") {
+    return profile.version === 3;
+  }
   if (!optInProfileIds.has(profile.id)) return false;
-  // Sonnet 5.5 is the opt-in writer at versions 1, 3 and 6; versions 2, 4 and 5 are the economy
+  // Sonnet is the opt-in writer at versions 1, 3, 6 and 7; versions 2, 4 and 5 are the economy
   // cohort's Haiku.
-  return profile.id === "economy-anthropic-author"
-    ? profile.version === 1 || profile.version === 3 || profile.version === 6
-    : profile.version === 1;
+  return profile.id === "economy-anthropic-author" ? [1, 3, 6, 7].includes(profile.version) : true;
 }
 
 function presetRequiredReferences(presets: readonly ModelProfilePreset[]): Set<string> {

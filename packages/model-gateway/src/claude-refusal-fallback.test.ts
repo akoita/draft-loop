@@ -40,6 +40,7 @@ describe("the deployment's refusal fallback model", () => {
   it("accepts an author's allowed Haiku or Sonnet fallback with known rates", () => {
     expect(checkClaudeRefusalFallbackModel("claude-sonnet-5", pricing)).toBe(pricing);
     expect(claudeRefusalFallbackModel("claude-sonnet-5-5")).toBe("claude-sonnet-5");
+    expect(claudeRefusalFallbackModel("claude-sonnet-5-6")).toBe("claude-sonnet-5");
     expect(claudeRefusalFallbackModel("claude-haiku-5-5")).toBeUndefined();
     expect(claudeRefusalFallbackModel("constructor")).toBeUndefined();
   });

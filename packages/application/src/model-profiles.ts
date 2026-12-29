@@ -401,4 +401,77 @@ export const defaultModelProfileRegistry = createModelProfileRegistry([
   },
   createMistralAuthorProfile(mistral5FlashModelId),
   createMistralAuthorProfile(mistral5NanoModelId),
+  // Claude Sonnet 5.6, Claude Opus 5.6 and GPT-6.2 Sol, each with the settings of the profile it
+  // could replace, so a comparison changes only the model. No preset uses them until one is
+  // measured; a person picks them in a custom pair.
+  {
+    id: "economy-anthropic-author",
+    version: 7,
+    provider: "anthropic",
+    modelId: "claude-sonnet-5-6",
+    tier: "economy",
+    roles: ["author"],
+    runtime: {
+      effort: "high",
+      maxOutputTokens: 64000,
+      thinking: { mode: "provider-default" },
+    },
+    knownLimits: { maxOutputTokens: 128000, contextWindowTokens: 1000000 },
+  },
+  {
+    id: "standard-anthropic-author",
+    version: 3,
+    provider: "anthropic",
+    modelId: "claude-opus-5-6",
+    tier: "standard",
+    roles: ["author"],
+    runtime: {
+      effort: "medium",
+      maxOutputTokens: 64000,
+      thinking: { mode: "provider-default" },
+    },
+    knownLimits: { maxOutputTokens: 128000, contextWindowTokens: 1000000 },
+  },
+  {
+    id: "balanced-anthropic-critic",
+    version: 2,
+    provider: "anthropic",
+    modelId: "claude-sonnet-5-6",
+    tier: "standard",
+    roles: ["critic"],
+    runtime: {
+      effort: "low",
+      maxOutputTokens: 32768,
+      thinking: { mode: "provider-default" },
+    },
+    knownLimits: { maxOutputTokens: 128000, contextWindowTokens: 1000000 },
+  },
+  {
+    id: "standard-anthropic-critic",
+    version: 2,
+    provider: "anthropic",
+    modelId: "claude-opus-5-6",
+    tier: "standard",
+    roles: ["critic"],
+    runtime: {
+      effort: "low",
+      maxOutputTokens: 32768,
+      thinking: { mode: "provider-default" },
+    },
+    knownLimits: { maxOutputTokens: 128000, contextWindowTokens: 1000000 },
+  },
+  {
+    id: "standard-openai-critic",
+    version: 3,
+    provider: "openai",
+    modelId: "gpt-6.2-sol",
+    tier: "standard",
+    roles: ["critic"],
+    runtime: {
+      effort: "low",
+      maxOutputTokens: 16384,
+      thinking: { mode: "provider-default" },
+    },
+    knownLimits: { maxOutputTokens: 128000, contextWindowTokens: 1050000 },
+  },
 ]);

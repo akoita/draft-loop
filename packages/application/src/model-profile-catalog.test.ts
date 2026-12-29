@@ -31,6 +31,11 @@ describe("model profile catalog", () => {
       "dev-mistral-author@2",
       "dev-mistral-nano-author@1",
       "standard-google-argon-author@1",
+      "economy-anthropic-author@7",
+      "standard-anthropic-author@3",
+      "balanced-anthropic-critic@2",
+      "standard-anthropic-critic@2",
+      "standard-openai-critic@3",
     ]);
     const inputCaps: Record<string, number> = {
       "balanced-google-author@2": 1000000,
@@ -44,6 +49,11 @@ describe("model profile catalog", () => {
       "balanced-openai-critic@1": 272000,
       "balanced-anthropic-critic@1": 1000000,
       "standard-anthropic-critic@1": 1000000,
+      "economy-anthropic-author@7": 1000000,
+      "standard-anthropic-author@3": 1000000,
+      "balanced-anthropic-critic@2": 1000000,
+      "standard-anthropic-critic@2": 1000000,
+      "standard-openai-critic@3": 272000,
     };
     for (const entry of catalog) {
       expect(entry).toMatchObject({
@@ -73,6 +83,11 @@ describe("model profile catalog", () => {
         "balanced-openai-critic@1": "2026-10-28",
         "balanced-anthropic-critic@1": "2026-11-01",
         "standard-anthropic-critic@1": "2026-10-30",
+        "economy-anthropic-author@7": "2026-12-29",
+        "standard-anthropic-author@3": "2026-12-29",
+        "balanced-anthropic-critic@2": "2026-12-29",
+        "standard-anthropic-critic@2": "2026-12-29",
+        "standard-openai-critic@3": "2026-12-29",
       };
       expect(entry.reviewedAt).toBe(
         reviewDates[`${entry.profile.id}@${entry.profile.version}`] ?? "2026-09-30",
@@ -102,6 +117,11 @@ describe("model profile catalog", () => {
       "dev-mistral-author@2": [0.21, 0.6],
       "dev-mistral-nano-author@1": [0.105, 0.3],
       "standard-google-argon-author@1": [4, 20],
+      "economy-anthropic-author@7": [2, 10],
+      "standard-anthropic-author@3": [4, 20],
+      "balanced-anthropic-critic@2": [2, 10],
+      "standard-anthropic-critic@2": [4, 20],
+      "standard-openai-critic@3": [2, 10],
     });
     expect(
       Object.fromEntries(
@@ -206,7 +226,7 @@ describe("model profile catalog", () => {
     catalog.pop();
 
     const next = listModelProfileCatalog();
-    expect(next).toHaveLength(15);
+    expect(next).toHaveLength(20);
     expect(next[0]).toMatchObject({
       profile: {
         id: "economy-anthropic-author",
@@ -345,6 +365,28 @@ describe("model profile catalog", () => {
     expect(() => getModelProfilePreset("premium")).toThrowError(
       new ModelProfileCatalogError("unknown-preset"),
     );
+  });
+
+  it("offers the newest Claude and Sol models as choices at the rates of the ones before them", () => {
+    const catalog = listModelProfileCatalog();
+    const entryFor = (id: string, version: number) =>
+      catalog.find(({ profile }) => profile.id === id && profile.version === version);
+    for (const [id, version, before, modelId] of [
+      ["economy-anthropic-author", 7, 6, "claude-sonnet-5-6"],
+      ["standard-anthropic-author", 3, 2, "claude-opus-5-6"],
+      ["balanced-anthropic-critic", 2, 1, "claude-sonnet-5-6"],
+      ["standard-anthropic-critic", 2, 1, "claude-opus-5-6"],
+      ["standard-openai-critic", 3, 2, "gpt-6.2-sol"],
+    ] as const) {
+      const entry = entryFor(id, version);
+      const previous = entryFor(id, before);
+      expect(entry?.profile).toEqual({ ...previous?.profile, version, modelId });
+      expect(entry?.apiPricing).toEqual(previous?.apiPricing);
+      // No preset uses a model before it is measured.
+      for (const preset of listModelProfilePresets()) {
+        expect([preset.author, preset.critic]).not.toContainEqual({ id, version });
+      }
+    }
   });
 
   it("rejects unknown preset ids with fixed, non-echoing errors", () => {

@@ -80,7 +80,7 @@ describe("model profile registry", () => {
 
   it("keeps historical versions and appends the current exact profile versions", () => {
     const profiles = defaultModelProfileRegistry.list();
-    expect(profiles).toHaveLength(28);
+    expect(profiles).toHaveLength(33);
     expect(profiles.slice(2, 7)).toEqual([
       {
         id: "standard-anthropic-author",
@@ -258,7 +258,7 @@ describe("model profile registry", () => {
       },
       knownLimits: { maxOutputTokens: 65536, contextWindowTokens: 1000000 },
     });
-    expect(profiles.slice(-2)).toEqual([
+    expect(profiles.slice(-7, -5)).toEqual([
       {
         ...profiles[14],
         version: 2,

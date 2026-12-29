@@ -14,6 +14,7 @@ import {
   type ClaudeRefusalFallbackSetting,
   claudeRefusalFallbackFor,
 } from "./claude-refusal-fallback.js";
+import { refuseRetainedModel } from "./retained-models.js";
 import { createRoutedAdapter, type RouteAdapter } from "./routed-adapter.js";
 import type { CredentialResolver } from "./secret-credentials.js";
 import {
@@ -44,7 +45,8 @@ export function createOpenAiClient(apiKey: string, endpoint: OpenAiEndpoint): Op
 
 /**
  * A direct Claude API client, for the opt-in fallback route and the self-hosted `direct` routes.
- * Retries stay with the adapter; `fetch` replaces the transport, for tests.
+ * Retries stay with the adapter; `fetch` replaces the transport, for tests. A model whose provider
+ * keeps the content is refused before any call.
  */
 export function createAnthropicApiClient(
   apiKey: string,
@@ -56,6 +58,7 @@ export function createAnthropicApiClient(
       maxRetries: 0,
       ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
     }),
+    refuseRetainedModel,
   );
 }
 

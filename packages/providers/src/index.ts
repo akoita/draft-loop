@@ -826,7 +826,8 @@ function anthropicStopReasonError(
     stopReason === "max_tokens" ||
     stopReason === "refusal" ||
     stopReason === "pause_turn" ||
-    stopReason === "model_context_window_exceeded"
+    stopReason === "model_context_window_exceeded" ||
+    stopReason === "schema_enforcement_failed"
       ? stopReason
       : "unexpected_stop_reason";
   return new ProviderAdapterError(
@@ -836,7 +837,8 @@ function anthropicStopReasonError(
       ? "Claude declined the request."
       : "The provider did not complete the structured response.",
     {
-      retryable: false,
+      // Only output that missed the schema can succeed when the same request is sent again.
+      retryable: stopReason === "schema_enforcement_failed",
       diagnostics: [{ code, path: "stop_reason" }, ...extraDiagnostics],
     },
   );

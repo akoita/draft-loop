@@ -77,6 +77,14 @@ describe("hosted model catalog", () => {
     }
   });
 
+  it("offers Claude Sonnet 5.6 and GPT-6.2 Sol, and not Claude Opus 5.6, whose provider keeps content", async () => {
+    const models = (await readCatalog()).models.map(({ model }) => model);
+
+    expect(models).toContain("claude-sonnet-5-6");
+    expect(models).toContain("gpt-6.2-sol");
+    expect(models).not.toContain("claude-opus-5-6");
+  });
+
   it("offers the served presets, each with a different model reviewing", async () => {
     const catalog = await readCatalog();
     const served = new Map(catalog.models.map((model) => [`${model.id}@${model.version}`, model]));

@@ -3128,6 +3128,10 @@ msgstr "Claude Haiku 5.5"
 msgid "Claude Opus 5.5"
 msgstr "Claude Opus 5.5"
 
+#: packages/ui/src/model-profile-presentation.ts
+msgid "Claude Opus 5.6"
+msgstr "Claude Opus 5.6"
+
 #: packages/ui/src/start-confirmation.tsx
 msgid "Claude session"
 msgstr "session Claude"
@@ -3139,6 +3143,10 @@ msgstr "Claude Sonnet 4.5"
 #: packages/ui/src/model-profile-presentation.ts
 msgid "Claude Sonnet 5.5"
 msgstr "Claude Sonnet 5.5"
+
+#: packages/ui/src/model-profile-presentation.ts
+msgid "Claude Sonnet 5.6"
+msgstr "Claude Sonnet 5.6"
 
 #: packages/ui/src/home.tsx
 msgid "Clear search and filter"
@@ -5342,6 +5350,10 @@ msgstr "GPT-6.1 Sol"
 #: packages/ui/src/model-profile-presentation.ts
 msgid "GPT-6.1 Terra"
 msgstr "GPT-6.1 Terra"
+
+#: packages/ui/src/model-profile-presentation.ts
+msgid "GPT-6.2 Sol"
+msgstr "GPT-6.2 Sol"
 
 #: packages/ui/src/run-requirement-evidence.tsx
 msgid "Grading was attempted but failed, so no source was left out."

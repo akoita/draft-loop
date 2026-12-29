@@ -44,6 +44,8 @@ type InvalidRequestFactory = () => Error;
  */
 const alwaysThinkingAnthropicModels: ReadonlySet<string> = new Set([
   "claude-opus-5-5",
+  "claude-opus-5-6",
+  "claude-sonnet-5-6",
   "claude-fable-5",
   "claude-fable-5-1",
   "claude-fable-5-2",

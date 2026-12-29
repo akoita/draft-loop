@@ -591,6 +591,10 @@ of them through a revision round
   selectable as a custom pair, where the screens warn about them. The Economy
   preset, which uses both, is listed only with `DRAFT_LOOP_TESTING_MODELS=on` on
   the API. No default pair ever uses them.
+- **Models the provider keeps content for.** Anthropic keeps what is sent to
+  Claude Opus 5.6 for 30 days. The consent screen says providers keep nothing,
+  so the catalog leaves the model out and every Claude route refuses it before
+  sending (`packages/model-gateway/src/retained-models.ts`).
 - **Autopilot** is on for a new hosted workspace unless the request turns it
   off. A run then revises through the critic's blocking findings up to its
   round limit.
