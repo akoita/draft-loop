@@ -118,6 +118,8 @@ export async function readCvWritingMaterial(
           throw new Error("Reading a CV's material records no retrieval trace.");
         },
         getCanonicalCandidateProfile: (...args) => storage.getCanonicalCandidateProfile(...args),
+        listCanonicalCandidateProfileVersions: (...args) =>
+          storage.listCanonicalCandidateProfileVersions(...args),
       },
       root,
       config,

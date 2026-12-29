@@ -123,19 +123,6 @@ function knowledgeBasesFilteredDifferently(
   };
 }
 
-function sameIdentity(
-  left: CanonicalCandidateProfileExtractionIdentity,
-  right: CanonicalCandidateProfileExtractionIdentity,
-): boolean {
-  return (
-    left.company === right.company &&
-    left.modelId === right.modelId &&
-    left.promptTemplateVersion === right.promptTemplateVersion &&
-    left.extractionProfile?.id === right.extractionProfile?.id &&
-    left.extractionProfile?.version === right.extractionProfile?.version
-  );
-}
-
 function candidateSourceKey(
   storeId: string,
   knowledgeBaseId: string,
@@ -262,7 +249,9 @@ function planBySection(
 /**
  * Decide which sources keep their facts from the latest profile version.
  *
- * Reuse needs a recorded extraction identity equal to the current route. A source is unchanged when
+ * Reuse needs a recorded extraction identity. It may name another model or prompt version: a new
+ * route reads new files, and only `fullExtraction` reads the unchanged ones again, so a model
+ * change never makes a one-file update pay for every file. A source is unchanged when
  * its exact version (store, knowledge base, source, version, kind) and recorded revision match the
  * earlier selection, it can be extracted now, and its knowledge base was filtered the same way: the
  * latest version recorded the same sensitivity rules (version and checksum) for it, or none on
@@ -270,7 +259,7 @@ function planBySection(
  * sensitivity only vouches for knowledge bases that have no rules now. A source whose evidence kind
  * differs from the kind recorded for its version is extracted again under the new guidance. A fact is kept only when
  * every cited source is unchanged; sources cited by a dropped fact, or by an earlier extraction
- * error, are extracted again so the merged facts match a full extraction.
+ * error, are extracted again so the merged facts hold together.
  */
 export function planIncrementalCanonicalProfileExtraction(
   input: PlanIncrementalCanonicalProfileInput,
@@ -280,8 +269,7 @@ export function planIncrementalCanonicalProfileExtraction(
     input.fullExtraction ||
     latest === undefined ||
     identity === undefined ||
-    latest.profile.extraction === undefined ||
-    !sameIdentity(latest.profile.extraction, identity)
+    latest.profile.extraction === undefined
   ) {
     return fullPlan(input.materials);
   }

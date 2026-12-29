@@ -102,6 +102,12 @@ describe("the facts kept from a repository (#4201)", () => {
     expect(found.refused).toEqual({ repeated: 1 });
   });
 
+  it("passes on which known fact a new one updates", () => {
+    const [plain, updating] = [fact({ replaces: " " }), fact({ replaces: "Serves 35  harbours" })];
+    expect(check(plain).facts[0]).not.toHaveProperty("replaces");
+    expect(check(updating).facts[0]?.replaces).toBe("Serves 35 harbours");
+  });
+
   it("takes the person's part only from a pull request they opened", () => {
     const own = {
       about: "person",

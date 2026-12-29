@@ -92,6 +92,11 @@ describe("career repository routes (#4200)", () => {
     expect((await post("reads", "ada-example/tidemark")).statusCode).toBe(200);
     expect(queued).toHaveLength(2);
     expect((await post("reads", "a/none")).statusCode).toBe(404);
+    const reads = (names: string[]) =>
+      app.inject({ method: "POST", url: `${url}/reads`, headers, payload: { names } });
+    expect((await reads(["ada-example/tidemark"])).statusCode).toBe(200);
+    expect(queued).toHaveLength(3);
+    expect((await reads([])).statusCode).toBe(400);
     expect((await post("facts-removal", "ada-example/tidemark")).statusCode).toBe(200);
     expect((await put({ kind: "repository", name: "a/none", enabled: true })).statusCode).toBe(404);
     expect((await put({ kind: "add", address: "not an address" })).statusCode).toBe(422);

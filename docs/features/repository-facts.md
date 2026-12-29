@@ -96,7 +96,7 @@ for facts in part 2 of 3, or adding them. The others say how many are before
 them. The page asks again every 5 seconds, and a person may leave it. After 15
 minutes without a new step the row says so and offers **Read now** again.
 
-Once no read is left, the page says that reading is finished, how many facts are
+Once no read is left or needed, the page says that reading is finished, how many facts are
 in the career profile, and links to it. The facts are already there, so nothing
 needs confirming.
 
@@ -106,6 +106,11 @@ needs confirming.
 | Reading, Waiting | A read is under way, or comes after the others                      |
 | Needs a new read | It has facts, but new work, a better reading or a failed read waits |
 | Not read         | No read has finished; the line below says why                       |
+
+**Read all that need it** asks for every repository that is on and marked Needs a
+new read or Not read, and names them. It leaves out forks and repositories that
+GitHub does not show or that hold no commit by the person. The limits below
+apply to each read.
 
 A repository marked Read offers **Check for new work**, which costs nothing when
 it has no new commit.
@@ -126,15 +131,20 @@ it has no new commit.
 - **Status.** The status its README gives the whole project is one fact. Alpha, beta, staging and prototype stay in the fact. Planned
   work is refused.
 - **Someone else's project.** Only the person's own part is kept.
-- **A contradiction.** A fact that gives another figure than the profile is
-  shown with the read and never added.
+- **A contradiction.** A fact that gives another figure than one the person or
+  another source put in the profile is shown with the read and never added.
 
 ### How facts enter the profile
 
 A read saves one Markdown source with one passage per fact, and one new
-profile version. It only adds facts, except that a later read which finds
-something new also replaces the working period of the one before. The facts join
-the profile's own project when its name or address matches. A reviewed profile stays reviewed.
+profile version. The facts join the profile's own project when its name or
+address matches. A reviewed profile stays reviewed.
+
+**When something changed,** the new fact takes the place of the one an earlier
+read of the same repository added: another status, another figure, or a fact the
+model names as out of date. Along with news, the working period is replaced too.
+Facts from other sources, and those the person wrote or reworded, are never
+replaced.
 
 A repository that was read is the main source for its shipped work: an approved
 work journal note about it adds only
@@ -193,7 +203,7 @@ All paths start with `/v1/workspaces/{id}/career-repositories`.
 | API  | `GET`                  | The list, the switches, each last read and its facts      |
 | API  | `PUT`                  | Turns the feature or one repository on or off, or adds one |
 | API  | `POST /search`         | Lists the account's public repositories on GitHub         |
-| API  | `POST /reads`          | Reads one repository now                                  |
+| API  | `POST /reads`          | Reads one repository now, or several in turn              |
 | API  | `POST /facts-removal`  | Takes one repository's facts out of the profile           |
 
 Agent tokens cannot call these routes: what may be read is the person's

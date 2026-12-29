@@ -334,6 +334,44 @@ describe("runs with a pinned reviewed profile", () => {
     },
   );
 
+  it.each(["retrieval", "full-source"] as const)(
+    "keep a held-back fact from the author when the documents changed since the profile (%s)",
+    async (mode) => {
+      const { root, driver, authorInputs } = await profileWorkspace();
+      try {
+        await writeWorkspaceEvidenceMode(root, mode);
+        await changeFactUsage(root, { kind: "section", category: "skill", level: "never-say" });
+        // A newer file repeats the held-back words on two lines, and no fact cites it yet.
+        const newer = join(root, "newer.md");
+        await writeFile(
+          newer,
+          "Ada Lovelace\n\nBuilt local-first  TypeScript tools with\ndeterministic testing.\n\nMentored two engineers on testing.\n",
+          "utf8",
+        );
+        const ids = ["newer-source", "newer-version"];
+        await createTestKnowledge({
+          generateId: () => ids.shift() ?? "unexpected-id",
+        }).importKnowledgeSourceFile({
+          storeRoot: join(root, "candidate-store"),
+          knowledgeBaseId: "profile-ckb",
+          sourcePath: newer,
+        });
+
+        // Started without a profile, and resumed.
+        const begun = await driver.begin({ root, allowProviderData: false }, silent);
+        await driver.resume({ root, runId: begun.runId, allowProviderData: true }, silent);
+
+        const sent = JSON.stringify(authorInputs);
+        expect(authorInputs.length).toBeGreaterThan(0);
+        expect(sent).not.toMatch(/built local-first/iu);
+        expect(sent).toContain("Maintained deterministic testing suites");
+        expect(sent).toContain("Mentored two engineers");
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    },
+  );
+
   it("keep a held-back fact out of the material the candidate's assistant writes from (#4385)", async () => {
     const { root, driver, reviewed } = await profileWorkspace();
     try {

@@ -13,6 +13,7 @@ import {
   readStandingText,
   readsLeftText,
   readsWaiting,
+  repositoriesToRead,
   repositoryFactsOff,
   repositoryFactsProblem,
   repositoryLabel,
@@ -205,6 +206,36 @@ describe("the repositories on the Career evidence page (#4202)", () => {
     expect(label(added, { kind: "reading", reading })).toBe("Reading");
     expect(label(added, { kind: "stuck" })).toBe("Needs a new read");
     expect(render(list(added))).toContain('repository-label-read">Read</span>');
+  });
+
+  it("offers one press for every repository that needs a read (#4392)", () => {
+    const at = "2026-05-02T10:00:00Z";
+    const asked = new Date().toISOString();
+    const ended = (outcome: NonNullable<CareerRepository["lastRead"]>["outcome"]) => ({
+      lastRead: { at, outcome },
+    });
+    const view = list(
+      added,
+      { ...added, name: "a/older", betterReading: true },
+      { ...added, name: "a/news", newWorkAt: at },
+      repository({ name: "a/unread" }),
+      repository({ name: "a/off", enabled: false }),
+      repository({ name: "a/asked", requestedAt: asked }),
+      repository({ name: "a/fork", ...ended("fork") }),
+      repository({ name: "a/gone", ...ended("not-found") }),
+    );
+    const names = (from: CareerRepositories) => repositoriesToRead(from, readStandings(from));
+    expect(names(view)).toEqual(["a/older", "a/news", "a/unread"]);
+    expect(names({ ...view, enabled: false })).toEqual([]);
+    expect(render(view)).toContain("Read all 3 that need it");
+    expect(render(view)).not.toContain("Reading is finished");
+    expect(render(view)).toContain("One after the other: older, news and unread.");
+    expect(render({ ...view, monthLimitReached: true })).not.toContain("Read all");
+    expect(render(list(added, repository({ name: "a/unread" })))).not.toContain("Read all");
+    // Its own button would do nothing either, unless the person added the fork.
+    const fork = repository(ended("fork"));
+    expect(render(list(fork))).not.toContain("Read now");
+    expect(render(list({ ...fork, origin: "person" }))).toContain("Read now");
   });
 
   it("says that the reads are finished and where their facts are (#4356)", () => {
