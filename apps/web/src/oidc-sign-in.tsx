@@ -11,6 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AccountScreenLanguage } from "./account-screen-language.js";
 import { Shell } from "./app.js";
 import { BetaSignUp } from "./beta-sign-up.js";
+import { forgetDrafts } from "./certification-drafts.js";
 import { EntryCard } from "./entry-page.js";
 import { Landing } from "./landing.js";
 import { forgetMember, isReturningMember, rememberMember } from "./returning-member.js";
@@ -349,7 +350,10 @@ export function OidcApp({
       <Shell
         mode="sign-in"
         client={client.api}
-        onSignOut={() => client.end(undefined, true)}
+        onSignOut={() => {
+          forgetDrafts();
+          client.end(undefined, true);
+        }}
         {...(signInSecurity === undefined ? {} : { signInSecurity })}
         // An operator's second step counts for a limited time; this asks for it again. The API
         // takes no operator call from the desktop app, which offers none.
@@ -362,6 +366,7 @@ export function OidcApp({
         // The provider deleted the account and its sessions: leave without its sign-out page.
         onAccountDeleted={(notice) => {
           forgetMember();
+          forgetDrafts();
           client.end(notice, false);
         }}
       />

@@ -163,12 +163,15 @@ function DraftDetails({
 /** What the chosen files seem to be, to correct and add together. */
 export function CertificationReview({
   drafts,
+  restored = false,
   busy,
   onChange,
   onAdd,
   onCancel,
 }: {
   readonly drafts: readonly CertificationDraft[];
+  /** The list was found on an earlier visit. */
+  readonly restored?: boolean;
   readonly busy: boolean;
   readonly onChange: (drafts: readonly CertificationDraft[]) => void;
   readonly onAdd: () => void;
@@ -189,7 +192,12 @@ export function CertificationReview({
     >
       <h3 id={`${id}-heading`}>{t`Check what was found`}</h3>
       <p>
-        {t`Redakloop read these details from the certificates and from the names of their files and folders. Correct them, and untick what you do not want. Nothing is added yet.`}
+        {t`Redakloop read these details from the certificates and from the names of their files and folders. Correct them, and untick what you do not want.`}
+      </p>
+      <p>
+        {restored
+          ? t`This list waits from your last visit, with your corrections. It stays in this browser until you add it, cancel or sign out.`
+          : t`The list stays in this browser until you add it, cancel or sign out.`}
       </p>
       <ul className="repository-list">
         {drafts.map((draft, index) => (
@@ -222,8 +230,9 @@ export function CertificationReview({
           </li>
         ))}
       </ul>
-      <div className="actions">
-        <button type="submit" className="button" disabled={busy || chosen === 0}>
+      <div className="actions certification-review-actions">
+        <p>{t`Not in your profile yet.`}</p>
+        <button type="submit" className="button button-primary" disabled={busy || chosen === 0}>
           {t`Add ${chosen} to my profile`}
         </button>
         <button type="button" className="button button-outline" disabled={busy} onClick={onCancel}>
