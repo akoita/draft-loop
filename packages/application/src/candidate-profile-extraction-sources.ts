@@ -25,7 +25,12 @@ export function canonicalCandidateProfileSourceContentKey(
 }
 
 /** Exact inputs extracted under different evidence kinds get different guidance, so stay apart. */
-function providerInputKey(source: CanonicalCandidateProfileExtractionSource): string {
+export function canonicalCandidateProfileProviderInputKey(
+  source: Pick<
+    CanonicalCandidateProfileExtractionSource,
+    "mediaType" | "checksum" | "text" | "evidenceKind"
+  >,
+): string {
   return JSON.stringify([canonicalCandidateProfileSourceContentKey(source), source.evidenceKind]);
 }
 
@@ -38,7 +43,7 @@ export function prepareCanonicalCandidateProfileExtractionSources(
   const groups: SourceGroup[] = [];
 
   for (const source of sources) {
-    const key = providerInputKey(source);
+    const key = canonicalCandidateProfileProviderInputKey(source);
     const contentGroups = groupsByContent.get(key) ?? [];
     let group = contentGroups.at(-1);
     if (

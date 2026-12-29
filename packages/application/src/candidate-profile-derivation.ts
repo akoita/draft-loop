@@ -27,13 +27,12 @@ import {
 import {
   type CanonicalCandidateProfileDerivationEstimate,
   type CanonicalProfileExtractionBudget,
-  estimateCanonicalProfileExtraction,
+  estimateCanonicalProfileExtractionBatches,
 } from "./candidate-profile-derivation-estimate.js";
 import {
   type CanonicalCandidateProfileExtractionMaterial,
   type CanonicalCandidateProfileExtractionPort,
   maximumCanonicalCandidateProfileExtractionSourceCharacters,
-  processCanonicalCandidateProfileExtraction,
   reconcileCanonicalCandidateProfileFacts,
 } from "./candidate-profile-extraction.js";
 import {
@@ -48,15 +47,16 @@ import {
   effectiveCandidateEvidenceKind,
   recordedCanonicalProfileEvidenceKinds,
 } from "./canonical-profile-evidence-kinds.js";
+import {
+  canonicalProfileTooMuchEvidenceMessage,
+  extractCanonicalProfileBatches,
+  planCanonicalProfileExtractionBatches,
+} from "./canonical-profile-extraction-batches.js";
 import type { CanonicalProfileExtractionProgressListener } from "./canonical-profile-extraction-progress.js";
 import {
   type CanonicalProfileSensitivityRulesApplied,
   filterSourceTextForCanonicalProfile,
 } from "./canonical-profile-sensitivity-filter.js";
-import {
-  canonicalProfileUnboundableSourceMessage,
-  partitionCanonicalProfileUnboundableSources,
-} from "./canonical-profile-unboundable-sources.js";
 import {
   type CandidateKnowledgeStoreService,
   type CreateKnowledgeSelectionSnapshotSelection,
@@ -585,27 +585,27 @@ export function createCanonicalCandidateProfileDerivationService(
     try {
       const { selectionCommand, snapshot, materialization, sensitivity, plan, createdAt } =
         await prepare(command);
-      // Only the sources sent now can be too large to window (#2729): an unchanged large source
-      // keeps its facts and is not sent, so other sources joining the selection cannot drop it.
-      const { boundable, unboundable } = partitionCanonicalProfileUnboundableSources(
-        plan.materials,
+      const extractions = await extractCanonicalProfileBatches(
+        dependencies.extractor,
+        planCanonicalProfileExtractionBatches(plan.materials),
+        {
+          operationId: operationId(command.profileId, snapshot),
+          allowProviderData: true,
+          maxOutputTokens: dependencies.extractionBudget?.maxOutputTokens,
+          ...(command.signal === undefined ? {} : { signal: command.signal }),
+          ...(command.onProgress === undefined ? {} : { onProgress: command.onProgress }),
+        },
       );
-      const unboundableReferences = unboundable.map((material) => material.reference);
-      const unboundableKeys = new Set(unboundableReferences.map(referenceKey));
-      const extraction =
-        boundable.length === 0
-          ? { facts: [], issues: [] }
-          : await processCanonicalCandidateProfileExtraction(dependencies.extractor, {
-              operationId: operationId(command.profileId, snapshot),
-              sources: boundable,
-              allowProviderData: true,
-              ...(command.signal === undefined ? {} : { signal: command.signal }),
-              ...(command.onProgress === undefined ? {} : { onProgress: command.onProgress }),
-            });
-      const freshlyExtracted = plan.withoutContextFacts?.(extraction) ?? extraction;
+      const freshlyExtracted = extractions.map(
+        (extraction) => plan.withoutContextFacts?.(extraction) ?? extraction,
+      );
       let capacityLimit: CandidateProfileCapacityLimit | undefined;
-      let extracted = freshlyExtracted;
-      if (plan.reusedSourceCount > 0 || plan.reusedFacts.length > 0) {
+      let extracted = freshlyExtracted[0] ?? { facts: [], issues: [] };
+      if (
+        plan.reusedSourceCount > 0 ||
+        plan.reusedFacts.length > 0 ||
+        freshlyExtracted.length > 1
+      ) {
         try {
           extracted = reconcileCanonicalCandidateProfileFacts({
             reusedFacts: plan.reusedFacts,
@@ -626,15 +626,6 @@ export function createCanonicalCandidateProfileDerivationService(
                 "source-too-large",
                 sourceTooLargeMessage,
                 materialization.oversizedReferences,
-              ),
-            ]),
-        ...(unboundableReferences.length === 0
-          ? []
-          : [
-              materializationIssue(
-                "source-too-large",
-                canonicalProfileUnboundableSourceMessage,
-                unboundableReferences,
               ),
             ]),
         ...(materialization.fullyExcludedReferences.length === 0
@@ -706,12 +697,7 @@ export function createCanonicalCandidateProfileDerivationService(
               extraction: {
                 ...dependencies.extractionIdentity,
                 sensitivity,
-                // A source left out as too large was not extracted, so no kind vouches for it.
-                evidenceKinds: recordedCanonicalProfileEvidenceKinds(
-                  materialization.materials.filter(
-                    (material) => !unboundableKeys.has(referenceKey(material.reference)),
-                  ),
-                ),
+                evidenceKinds: recordedCanonicalProfileEvidenceKinds(materialization.materials),
               },
             }),
         facts: extracted.facts,
@@ -738,7 +724,8 @@ export function createCanonicalCandidateProfileDerivationService(
       }
       if (
         error instanceof Error &&
-        error.message === canonicalCandidateProfileSelectionStaleErrorMessage
+        (error.message === canonicalCandidateProfileSelectionStaleErrorMessage ||
+          error.message === canonicalProfileTooMuchEvidenceMessage)
       ) {
         throw error;
       }
@@ -771,9 +758,8 @@ export function createCanonicalCandidateProfileDerivationService(
       }
       throw new Error(canonicalCandidateProfileDerivationErrorMessage, { cause: error });
     }
-    const { boundable } = partitionCanonicalProfileUnboundableSources(plan.materials);
-    return estimateCanonicalProfileExtraction({
-      sources: boundable.map((material) => ({ id: material.id, text: material.text })),
+    return estimateCanonicalProfileExtractionBatches({
+      batches: planCanonicalProfileExtractionBatches(plan.materials),
       reusedSourceCount: plan.reusedSourceCount,
       ...(dependencies.extractionBudget === undefined
         ? {}

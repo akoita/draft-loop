@@ -282,7 +282,10 @@ optimistic. A reviewed version is created only after the review blockers pass.
    normalized text, media types, checksums and opaque source IDs, through a
    strict extraction port. The adapter uses the workspace's author model over an
    API key, a user session or a local transport. Its system prompt treats the
-   text as untrusted.
+   text as untrusted. One operation has a cap on its calls and characters. A
+   larger set is read in up to three operations, so no file is left out
+   (`canonical-profile-extraction-batches.ts`). Beyond that the derivation is
+   refused before any call.
 4. **Ask again.** After each call, the application finds the sentences of its
    text that no fact quotes, without a model
    (`canonical-profile-extraction-uncovered.ts`). When they hold 120 characters

@@ -55,7 +55,35 @@ function usd(pricing: ModelPricing, inputTokens: number, outputTokens: number): 
   );
 }
 
-/** The estimate for the sources a derivation would send now. */
+/** The estimate for every operation a derivation would run now, added up. */
+export function estimateCanonicalProfileExtractionBatches(
+  input: Omit<EstimateCanonicalProfileExtractionInput, "sources"> & {
+    readonly batches: readonly EstimateCanonicalProfileExtractionInput["sources"][];
+  },
+): CanonicalCandidateProfileDerivationEstimate {
+  const { batches, ...rest } = input;
+  const [first, ...others] = (batches.length === 0 ? [[]] : batches).map((sources) =>
+    estimateCanonicalProfileExtraction({ ...rest, sources }),
+  );
+  return others.reduce(
+    (total, next) => ({
+      reusedSourceCount: total.reusedSourceCount,
+      extractedSourceCount: total.extractedSourceCount + next.extractedSourceCount,
+      extractedCharacters: total.extractedCharacters + next.extractedCharacters,
+      calls: total.calls + next.calls,
+      estimatedUsd:
+        total.estimatedUsd === null || next.estimatedUsd === null
+          ? null
+          : {
+              low: roundUsd(total.estimatedUsd.low + next.estimatedUsd.low),
+              high: roundUsd(total.estimatedUsd.high + next.estimatedUsd.high),
+            },
+    }),
+    first as CanonicalCandidateProfileDerivationEstimate,
+  );
+}
+
+/** The estimate for the sources one operation would send now. */
 export function estimateCanonicalProfileExtraction(
   input: EstimateCanonicalProfileExtractionInput,
 ): CanonicalCandidateProfileDerivationEstimate {
