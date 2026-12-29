@@ -14,7 +14,11 @@ import type {
 } from "@draft-loop/schemas";
 import type { CanonicalCandidateProfileVersionRecord } from "@draft-loop/storage";
 
-import type { CanonicalCandidateProfileExtractionMaterial } from "./candidate-profile-extraction.js";
+import type {
+  CanonicalCandidateProfileExtractionMaterial,
+  CanonicalCandidateProfileExtractionResult,
+} from "./candidate-profile-extraction.js";
+import { type PreviousSourceText, planSectionReuse } from "./candidate-profile-section-reuse.js";
 import { evidenceKindChangedSince } from "./canonical-profile-evidence-kinds.js";
 import { referenceKey } from "./canonical-profile-fact-keys.js";
 import {
@@ -31,6 +35,10 @@ export interface IncrementalCanonicalProfilePlan {
   /** Selected source versions whose earlier facts are reused instead of extracted again. */
   readonly reusedSourceCount: number;
   readonly extractedSourceCount: number;
+  /** Set when a changed source is read by section; applied to the fresh extraction. */
+  readonly withoutContextFacts?: (
+    extracted: CanonicalCandidateProfileExtractionResult,
+  ) => CanonicalCandidateProfileExtractionResult;
 }
 
 export interface PlanIncrementalCanonicalProfileInput {
@@ -41,6 +49,8 @@ export interface PlanIncrementalCanonicalProfileInput {
   readonly materials: readonly CanonicalCandidateProfileExtractionMaterial[];
   /** The sensitivity filtering of this run; see {@link currentSensitivityIdentity}. */
   readonly sensitivity: CanonicalCandidateProfileSensitivityIdentity;
+  /** Earlier text of changed sources, by current reference key; given only for section reuse. */
+  readonly previousTexts?: ReadonlyMap<string, PreviousSourceText>;
 }
 
 /**
@@ -182,6 +192,74 @@ function referenceKeys(references: readonly CanonicalCandidateProfileProvenanceR
 }
 
 /**
+ * The plan when a changed source can be read by its changed sections only (#4379), or undefined
+ * when it is read whole. A source whose earlier extraction failed is never compared by section.
+ */
+function planBySection(
+  input: PlanIncrementalCanonicalProfileInput,
+  latest: CanonicalCandidateProfileVersionRecord["profile"],
+  rules: {
+    readonly unchanged: ReadonlySet<string>;
+    readonly comparable: (
+      material: CanonicalCandidateProfileExtractionMaterial,
+      previous: PreviousSourceText,
+    ) => boolean;
+  },
+): IncrementalCanonicalProfilePlan | undefined {
+  const failed = new Set(
+    latest.issues
+      .filter((issue) => issue.code === "omission" && issue.severity === "error")
+      .flatMap((issue) => referenceKeys(issue.sourceRefs)),
+  );
+  const previous = new Map<string, PreviousSourceText>();
+  for (const material of input.materials) {
+    const key = referenceKey(material.reference);
+    const earlier = input.previousTexts?.get(key);
+    if (
+      earlier !== undefined &&
+      !failed.has(referenceKey(earlier.reference)) &&
+      rules.comparable(material, earlier)
+    ) {
+      previous.set(key, earlier);
+    }
+  }
+  if (previous.size === 0) return undefined;
+  const plan = planSectionReuse({
+    facts: latest.facts.map((fact) => ({ ...fact, provenance: [...fact.provenance] })),
+    materials: input.materials,
+    unchanged: rules.unchanged,
+    previous,
+  });
+  if (plan === undefined) return undefined;
+
+  const reusedFactIds = new Set(plan.reusedFacts.map((fact) => fact.id));
+  const carriedIssues = latest.issues.flatMap((issue) => {
+    if (
+      issue.code !== "omission" ||
+      issue.severity !== "warning" ||
+      issue.factIds.length + issue.sourceRefs.length === 0 ||
+      !issue.factIds.every((id) => reusedFactIds.has(id))
+    ) {
+      return [];
+    }
+    const sourceRefs = issue.sourceRefs.flatMap((reference) => {
+      const current = plan.currentReference(reference);
+      return current === undefined ? [] : [{ ...current }];
+    });
+    if (sourceRefs.length !== issue.sourceRefs.length) return [];
+    return [{ ...issue, factIds: [...issue.factIds], sourceRefs }];
+  });
+  return {
+    materials: plan.materials,
+    reusedFacts: plan.reusedFacts,
+    carriedIssues,
+    reusedSourceCount: input.materials.length - plan.materials.length,
+    extractedSourceCount: plan.materials.length,
+    withoutContextFacts: plan.withoutContextFacts,
+  };
+}
+
+/**
  * Decide which sources keep their facts from the latest profile version.
  *
  * Reuse needs a recorded extraction identity equal to the current route. A source is unchanged when
@@ -239,6 +317,16 @@ export function planIncrementalCanonicalProfileExtraction(
       for (const key of referenceKeys(issue.sourceRefs)) unchanged.delete(key);
     }
   }
+  const bySection = planBySection(input, latest.profile, {
+    unchanged,
+    comparable: (material, previous) =>
+      !kindChanged({ ...material, reference: previous.reference }) &&
+      !filteredDifferently(
+        knowledgeBaseKey(material.reference.storeId, material.reference.knowledgeBaseId),
+      ),
+  });
+  if (bySection !== undefined) return bySection;
+
   // Dropping a fact that cites a changed source also loses what its other sources contributed.
   let dropped = true;
   while (dropped) {
