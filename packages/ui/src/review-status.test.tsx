@@ -38,6 +38,33 @@ describe("the review's status", () => {
   });
 });
 
+describe("a review with nothing left to decide", () => {
+  const waiting: ReviewScreenState = {
+    ...fixture,
+    state: "awaiting-approval",
+    approval: "pending",
+    reviewComplete: true,
+  };
+
+  it("asks for the approval and for no decision", () => {
+    const html = render({ ...waiting, findings: [] }, "standard");
+    expect(html).toContain("Your CV is ready to send");
+    expect(html).toContain("Ready to approve");
+    expect(html).toContain("Your turn: read your CV, then approve");
+    expect(html).not.toContain("Needs your OK");
+  });
+
+  it("still asks for an OK while a blocking point is open", () => {
+    const point = { ...fixture.findings[0], severity: "error", decision: "pending" };
+    const html = render(
+      { ...waiting, findings: [point] as ReviewScreenState["findings"] },
+      "standard",
+    );
+    expect(html).toContain("Needs your OK");
+    expect(html).not.toContain("Ready to approve");
+  });
+});
+
 describe("the queue filters worth showing", () => {
   const counts: Record<string, number> = { "needs-action": 1, blocking: 0, resolved: 2 };
   const shown = (everything: boolean, decisions: ("pending" | "accepted")[]) =>

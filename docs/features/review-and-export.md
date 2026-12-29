@@ -76,7 +76,8 @@ with you here.
    On Simple and Guided display, one **What now** box replaces the
    validation banner once the review is done. It names the one next step:
    points to check, **Approve with a reason** for a failing final check, or
-   **Your CV is ready to send**. **Look at it** opens the first blocking point
+   **Your CV is ready to send**; the header's chip then reads **Ready to
+   approve**. **Look at it** opens the first blocking point
    and moves to it. A requirement gap the critic confirmed never
    blocks there: the box lists it as one to prepare for, the findings queue
    leaves it out, and approving records it as a known gap in the run history.

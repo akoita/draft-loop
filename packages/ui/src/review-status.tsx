@@ -13,10 +13,14 @@ export interface ReviewStatus {
   readonly tone: HomeTone;
 }
 
-/** The run's state in plain words, with the tone its chip takes. */
-export function reviewStatus(state: ReviewRunState): ReviewStatus {
+/**
+ * The run's state in plain words, with the tone its chip takes. `ready` is true when the What now
+ * box says nothing in the CV needs a decision, so the chip does not ask for one.
+ */
+export function reviewStatus(state: ReviewRunState, ready = false): ReviewStatus {
   switch (state) {
     case "awaiting-approval":
+      if (ready) return { label: t`Ready to approve`, tone: "ready" };
       return { label: t`Needs your OK`, tone: "attention" };
     case "approved":
       return { label: applicationStatusLabel("approved"), tone: "ready" };
@@ -38,8 +42,14 @@ export function reviewStatus(state: ReviewRunState): ReviewStatus {
   }
 }
 
-export function ReviewStatusChip({ state }: { readonly state: ReviewRunState }) {
-  const { label, tone } = reviewStatus(state);
+export function ReviewStatusChip({
+  state,
+  ready,
+}: {
+  readonly state: ReviewRunState;
+  readonly ready: boolean;
+}) {
+  const { label, tone } = reviewStatus(state, ready);
   return <Chip tone={tone}>{label}</Chip>;
 }
 
