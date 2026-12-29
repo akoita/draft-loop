@@ -18,7 +18,9 @@ import {
   canonicalCandidateProfileSelectionStaleErrorMessage,
   createCanonicalCandidateProfileDerivationService,
 } from "./candidate-profile-derivation.js";
+import { userFixableProfileDerivationMessage } from "./candidate-profile-derivation-messages.js";
 import { createCanonicalCandidateProfilePersistenceService } from "./candidate-profile-persistence.js";
+import { canonicalProfileTooMuchEvidenceMessage } from "./canonical-profile-extraction-batches.js";
 import { createTestKnowledge, openTestHistory } from "./embedded-test-support.js";
 
 const createdAt = "2026-08-28T08:00:00.000Z";
@@ -519,25 +521,62 @@ describe("canonical candidate profile derivation", () => {
     expect(request.sources).toHaveLength(5);
   });
 
-  it("records a size issue for sources above 128 KiB that no window plan fits", async () => {
-    // Five 200,000-character sources need more calls than the plan's cap allows.
-    const large = (index: number) => ({
-      sourceId: `source-large-${index}`,
-      content: largeMarkdown(),
-    });
+  const large = (index: number) => ({
+    sourceId: `source-large-${index}`,
+    content: `# Career ${index}\n\n${largeMarkdown()}`,
+  });
+  const sentSources = (extract: { readonly mock: { readonly calls: readonly unknown[][] } }) =>
+    extract.mock.calls.map(([request]) =>
+      (request as { sources: { id: string; text: string }[] }).sources.map(
+        ({ text }) => /^# (?:Career|Notes) \d/u.exec(text)?.[0],
+      ),
+    );
+
+  it("reads every large source in several operations when one cannot hold them all", async () => {
+    // Five 200,000-character sources need more calls and characters than one operation allows.
     const { saved, extract } = await deriveFromSources(
       [large(1), large(2), large(3), large(4), large(5), small(1)],
       { schemaVersion: 1, facts: [], issues: [] },
     );
 
-    const tooLarge = saved.profile.issues.filter((issue) =>
-      issue.message.includes("too large to extract in bounded windows"),
-    );
-    expect(tooLarge).toHaveLength(1);
-    expect(tooLarge[0]?.sourceRefs).toHaveLength(5);
-    const request = extract.mock.calls[0]?.[0] as { sources: { text: string }[] };
-    expect(request.sources).toHaveLength(1);
-    expect(request.sources.every((entry) => entry.text.length < 128 * 1_024)).toBe(true);
+    const sent = sentSources(extract);
+    expect(sent).toHaveLength(3);
+    expect(sent.flat().sort()).toEqual([
+      "# Career 1",
+      "# Career 2",
+      "# Career 3",
+      "# Career 4",
+      "# Career 5",
+      "# Notes 1",
+    ]);
+    expect(saved.extractedSourceCount).toBe(6);
+    expect(saved.profile.issues.filter((issue) => issue.severity === "error")).toEqual([]);
+  });
+
+  it("keeps an operation's sources marked for another read when only that one fails", async () => {
+    let calls = 0;
+    const { saved } = await deriveFromSources([large(1), large(2), large(3)], () => {
+      calls += 1;
+      if (calls === 2) throw new Error("provider unavailable");
+      return { schemaVersion: 1, facts: [], issues: [] };
+    });
+
+    const failed = saved.profile.issues.filter((issue) => issue.severity === "error");
+    expect(calls).toBe(2);
+    expect(failed.flatMap((issue) => issue.sourceRefs.map(({ sourceId }) => sourceId))).toEqual([
+      "source-large-3",
+    ]);
+  });
+
+  it("refuses more evidence than one update may read, before any call", async () => {
+    await expect(
+      deriveFromSources([1, 2, 3, 4, 5, 6, 7].map(large), () => {
+        throw new Error("no call expected");
+      }),
+    ).rejects.toThrow(canonicalProfileTooMuchEvidenceMessage);
+    expect(
+      userFixableProfileDerivationMessage(new Error(canonicalProfileTooMuchEvidenceMessage)),
+    ).toBe(canonicalProfileTooMuchEvidenceMessage);
   });
 
   it("keeps an unchanged large source out of the request when other sources join it (#2729)", async () => {
@@ -695,7 +734,9 @@ async function deriveFromSources(
     ),
     close: vi.fn(async () => undefined),
   } as unknown as CandidateKnowledgeRunStore;
-  const extract = vi.fn(async (_request: unknown) => extractOutput);
+  const extract = vi.fn(async (_request: unknown) =>
+    typeof extractOutput === "function" ? extractOutput() : extractOutput,
+  );
   const saveCanonicalCandidateProfile = vi.fn(async (workspaceId, profile) => ({
     workspaceId,
     profile,

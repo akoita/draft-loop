@@ -531,23 +531,26 @@ export interface ReconcileCanonicalCandidateProfileFactsInput {
   readonly reusedFacts: readonly CanonicalCandidateProfileFact[];
   /** Earlier-version issues that still hold, kept as they are. */
   readonly carriedIssues: readonly CanonicalCandidateProfileIssue[];
-  /** Facts and issues from extracting only the new or changed sources. */
-  readonly extracted: CanonicalCandidateProfileExtractionResult;
+  /** Facts and issues from extracting the new or changed sources, one per operation. */
+  readonly extracted:
+    | CanonicalCandidateProfileExtractionResult
+    | readonly CanonicalCandidateProfileExtractionResult[];
 }
 
 /**
  * Merge reused facts with newly extracted ones and recompute duplicate, conflict, and omission
- * issues over the merged set. Issues the new extraction derived from its own facts alone are
+ * issues over the merged set. Issues an extraction derived from its own facts alone are
  * discarded; model-proposed and failure issues are kept with fact references following merges.
  */
 export function reconcileCanonicalCandidateProfileFacts(
   input: ReconcileCanonicalCandidateProfileFactsInput,
 ): CanonicalCandidateProfileExtractionResult {
+  const extracted = [input.extracted].flat();
   const derivedFromNewFactsOnly = new Set(
-    detectedIssues(input.extracted.facts).map((issue) => issue.id),
+    extracted.flatMap(({ facts }) => detectedIssues(facts).map((issue) => issue.id)),
   );
   const { facts, aliasOf } = mergeIdenticalProfileFacts(
-    [...input.reusedFacts, ...input.extracted.facts],
+    [...input.reusedFacts, ...extracted.flatMap(({ facts }) => facts)],
     maximumCanonicalCandidateProfileProvenanceCount,
   );
   if (facts.length > maximumCanonicalCandidateProfileFactCount) {
@@ -555,7 +558,8 @@ export function reconcileCanonicalCandidateProfileFacts(
       { code: "profile_too_many_facts", count: 1 },
     ]);
   }
-  const carriedExtractionIssues = input.extracted.issues
+  const carriedExtractionIssues = extracted
+    .flatMap(({ issues }) => issues)
     .filter((issue) => !derivedFromNewFactsOnly.has(issue.id))
     .flatMap((issue) => {
       const factIds = [...new Set(issue.factIds.map((id) => aliasOf.get(id) ?? id))];

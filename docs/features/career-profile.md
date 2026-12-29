@@ -229,6 +229,10 @@ sensitivity decides what may reach a model provider.
 - Accepting and rejecting suggestions are people-only routes; an agent token
   lists only the suggestions it filed. Every decision is recorded with the
   candidate role; coach decisions come with coach accounts.
+- One update reads up to about 1.5 million characters. A larger one is refused
+  with the reason, sends nothing and leaves the profile unchanged. If reading
+  part of the files fails, an issue names them and the next update reads them
+  again.
 - One derivation runs per profile at a time; a second answers
   `409 derivation_running`.
 - The accomplishment ledger lists every accomplishment the newest reviewed
