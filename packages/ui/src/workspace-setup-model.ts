@@ -1,4 +1,7 @@
-import { isTestingOnlyPreset } from "@draft-loop/application/model-profile-catalog";
+import {
+  isContentRetainedPreset,
+  isTestingOnlyPreset,
+} from "@draft-loop/application/model-profile-catalog";
 import {
   documentLanguageChoiceLabel,
   documentLanguages,
@@ -42,12 +45,12 @@ export const defaultWorkspaceSetupPresetId = "balanced";
 
 /**
  * The presets a new workspace can start from, with their models. Testing-only presets stay out
- * everywhere (#4117), and
- * so do the presets with another company's author, which need a key a first run does not ask for.
+ * everywhere (#4117), and so do those on a model whose provider keeps the content, and
+ * the presets with another company's author, which need a key a first run does not ask for.
  */
 export function workspaceSetupPresets(): readonly WorkspaceSetupPreset[] {
   return modelProfilePresets.flatMap((preset) => {
-    if (isTestingOnlyPreset(preset)) return [];
+    if (isTestingOnlyPreset(preset) || isContentRetainedPreset(preset)) return [];
     const side = (reference: { readonly id: string; readonly version: number }) =>
       modelProfileCatalog.find(
         ({ profile }) => profile.id === reference.id && profile.version === reference.version,

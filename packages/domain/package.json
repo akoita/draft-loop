@@ -11,6 +11,10 @@
       "types": "./src/model-profile.ts",
       "import": "./src/model-profile.ts"
     },
+    "./content-retained-models": {
+      "types": "./src/content-retained-models.ts",
+      "import": "./src/content-retained-models.ts"
+    },
     "./client-error-report": {
       "types": "./src/client-error-report.ts",
       "import": "./src/client-error-report.ts"

@@ -14,6 +14,7 @@ import {
   type ModelGatewayConfig,
   type ModelRouteDependencies,
   readModelGatewayConfig,
+  readWorkerRetainedModels,
   workerProviderOptions,
 } from "./model-routes.js";
 
@@ -26,6 +27,8 @@ export interface DirectRoutesConfig {
   readonly secretsDirectory: string;
   /** `global` unless the operator's OpenAI project has EU data residency. */
   readonly openAiEndpoint: OpenAiEndpoint;
+  /** Whether runs may use models whose provider keeps the content. */
+  readonly retainedModels: boolean;
 }
 
 /** Which routes the worker's provider calls take; none means fixtures only. */
@@ -60,7 +63,7 @@ function readDirectRoutes(env: NodeJS.ProcessEnv): DirectRoutesConfig {
   if (openAiEndpoint !== "eu" && openAiEndpoint !== "global") {
     throw new WorkerConfigError("DRAFT_LOOP_OPENAI_ENDPOINT must be eu or global.");
   }
-  return { secretsDirectory, openAiEndpoint };
+  return { secretsDirectory, openAiEndpoint, retainedModels: readWorkerRetainedModels(env) };
 }
 
 /**
@@ -99,7 +102,10 @@ export function directProviderOptions(
     resolveCredential: createFileCredentialResolver({ directory: config.secretsDirectory }),
     providerClientFactories: {
       // No `anthropicRoute`: the application's API-key route runs, with its prompt cache.
-      anthropic: dependencies.anthropicApiClient ?? ((apiKey) => createAnthropicApiClient(apiKey)),
+      anthropic:
+        dependencies.anthropicApiClient ??
+        ((apiKey) =>
+          createAnthropicApiClient(apiKey, { allowRetainedModels: config.retainedModels })),
       ...(refusalFallback === undefined
         ? {}
         : {

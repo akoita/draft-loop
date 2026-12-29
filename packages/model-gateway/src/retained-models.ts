@@ -1,20 +1,23 @@
+import { isContentRetainedModel } from "@draft-loop/domain/content-retained-models";
 import { ProviderAdapterError } from "@draft-loop/providers";
 
 /**
- * Claude models Anthropic serves only with 30-day retention of prompts and answers, on the Claude
- * API and on cloud platforms alike. Redakloop tells people that its model providers do not keep
- * their material (ADR 0011, D5), so no route of the service calls one of these models.
+ * Redakloop tells people that its model providers do not keep their material (ADR 0011, D5), so no
+ * route calls a model whose provider does, unless the deployment allows it.
+ *
+ * Reads `DRAFT_LOOP_RETAINED_MODELS`: `on` lets the deployment offer and call these models. Unset or
+ * `off`, it does neither. Any other value is an error, so a typing mistake never turns it on.
  */
-const retainedClaudeModelIds: ReadonlySet<string> = new Set(["claude-opus-5-6"]);
-
-/** Whether the provider keeps what is sent to this Claude model. */
-export function isRetainedClaudeModel(modelId: string): boolean {
-  return retainedClaudeModelIds.has(modelId);
+export function readRetainedModels(env: NodeJS.ProcessEnv): boolean {
+  const value = (env.DRAFT_LOOP_RETAINED_MODELS ?? "").trim();
+  if (value === "" || value === "off") return false;
+  if (value === "on") return true;
+  throw new RangeError("DRAFT_LOOP_RETAINED_MODELS must be on or off.");
 }
 
 /** Refuses a call on a retained model before anything is sent. */
 export function refuseRetainedModel(modelId: string): void {
-  if (!isRetainedClaudeModel(modelId)) return;
+  if (!isContentRetainedModel(modelId)) return;
   throw new ProviderAdapterError(
     "anthropic",
     "invalid-request",

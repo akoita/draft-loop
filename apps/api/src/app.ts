@@ -354,6 +354,8 @@ export interface ApiOptions {
   readonly localModels?: readonly string[];
   /** Offers the presets on testing-only models, for a test environment (#4117); off when unset. */
   readonly testingModels?: boolean;
+  /** Offers models whose provider keeps the content, for a test environment; off when unset. */
+  readonly retainedModels?: boolean;
   /** Speech for the live career interview (#2361); unset, the live route is not served. */
   readonly liveSpeech?: LiveInterviewSpeech;
   /** Each member's live voice use shared by every instance; without it, instance memory. */
@@ -873,6 +875,7 @@ export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
     registerModelCatalogRoutes(app, {
       ...(options.localModels === undefined ? {} : { localModels: options.localModels }),
       ...(options.testingModels === undefined ? {} : { testingModels: options.testingModels }),
+      ...(options.retainedModels === undefined ? {} : { retainedModels: options.retainedModels }),
     });
     registerApplicationLifecycleRoutes(app, {
       service: application.service,

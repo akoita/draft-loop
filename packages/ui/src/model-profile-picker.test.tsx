@@ -99,9 +99,9 @@ describe("desktop model profile picker rendering", () => {
     expect(cards).toContain(">Development — Mistral 5 Nano (preview)</span>");
     expect(cards).toContain(">Custom pair</span>");
     expect(cards).toContain("Claude Haiku 5.5 writes · GPT-6 Luna reviews");
-    expect(cards).toContain("Claude Sonnet 5.5 writes · GPT-6.1 Terra reviews");
+    expect(cards).toContain("Claude Sonnet 5.6 writes · GPT-6.1 Terra reviews");
     expect(cards).toContain("Writer $2 / $10 · Reviewer $1 / $5");
-    expect(cards).toContain("Claude Opus 5.5 writes · GPT-6.1 Sol reviews");
+    expect(cards).toContain("Claude Opus 5.5 writes · GPT-6.2 Sol reviews");
     expect(cards).toContain("GLM-5.3 Flash writes · GPT-6 Luna reviews");
     expect(cards).toContain("Gemini 3.8 Flash writes · GPT-6 Luna reviews");
     expect(cards).toContain("Mistral 5 Nano (preview) writes · GPT-6 Luna reviews");
@@ -153,7 +153,7 @@ describe("desktop model profile picker rendering", () => {
     expect(html).toContain("economy-openai-critic@1");
     const mixed: ModelProfileReferences = {
       author: economy.author,
-      critic: { id: "standard-openai-critic", version: 2 },
+      critic: { id: "standard-openai-critic", version: 3 },
     };
     const mixedHtml = renderPicker(supportState(true), mixed);
     expect(mixedHtml).toMatch(/checked="" value="custom"/);
@@ -243,10 +243,10 @@ describe("testing-only models on the live service (#4117)", () => {
   });
 
   it("names one testing model alone, and says nothing for a pair made for real CVs", () => {
-    expect(testingModelWarning("claude-sonnet-5-5", "gpt-6-luna")).toMatch(
+    expect(testingModelWarning("claude-sonnet-5-6", "gpt-6-luna")).toMatch(
       /^GPT-6 Luna is for testing only\./u,
     );
-    expect(testingModelWarning("claude-sonnet-5-5", "gpt-6.1-terra")).toBeNull();
+    expect(testingModelWarning("claude-sonnet-5-6", "gpt-6.1-terra")).toBeNull();
   });
 
   it("hides the testing presets until the host has answered", () => {

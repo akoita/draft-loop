@@ -5355,6 +5355,10 @@ msgstr "GPT-6.1 Terra"
 msgid "GPT-6.2 Sol"
 msgstr "GPT-6.2 Sol"
 
+#: packages/ui/src/model-profile-presentation.ts
+msgid "GPT-6.3 Astra"
+msgstr "GPT-6.3 Astra"
+
 #: packages/ui/src/run-requirement-evidence.tsx
 msgid "Grading was attempted but failed, so no source was left out."
 msgstr "La notation a échoué, donc aucune source n’a été écartée."

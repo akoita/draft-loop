@@ -2,6 +2,7 @@ import type { AgentRole } from "@draft-loop/domain";
 import { describe, expect, it } from "vitest";
 import {
   getModelProfilePreset,
+  isContentRetainedPreset,
   listModelProfileCatalog,
   listModelProfilePresets,
   ModelProfileCatalogError,
@@ -18,12 +19,15 @@ describe("model profile catalog", () => {
     expect(catalog.map(({ profile }) => `${profile.id}@${profile.version}`)).toEqual([
       "economy-anthropic-author@5",
       "economy-openai-critic@1",
-      "economy-anthropic-author@6",
+      "economy-anthropic-author@7",
       "balanced-openai-critic@1",
       "standard-anthropic-author@2",
-      "standard-openai-critic@2",
+      "standard-openai-critic@3",
+      "standard-anthropic-author@3",
+      "premium-openai-critic@2",
       "standard-anthropic-critic@1",
-      "balanced-anthropic-critic@1",
+      "balanced-anthropic-critic@2",
+      "standard-anthropic-critic@2",
       "balanced-google-author@2",
       "standard-google-author@1",
       "dev-deepinfra-glm-author@1",
@@ -31,11 +35,9 @@ describe("model profile catalog", () => {
       "dev-mistral-author@2",
       "dev-mistral-nano-author@1",
       "standard-google-argon-author@1",
-      "economy-anthropic-author@7",
-      "standard-anthropic-author@3",
-      "balanced-anthropic-critic@2",
-      "standard-anthropic-critic@2",
-      "standard-openai-critic@3",
+      "economy-anthropic-author@6",
+      "balanced-anthropic-critic@1",
+      "standard-openai-critic@2",
     ]);
     const inputCaps: Record<string, number> = {
       "balanced-google-author@2": 1000000,
@@ -54,6 +56,7 @@ describe("model profile catalog", () => {
       "balanced-anthropic-critic@2": 1000000,
       "standard-anthropic-critic@2": 1000000,
       "standard-openai-critic@3": 272000,
+      "premium-openai-critic@2": 272000,
     };
     for (const entry of catalog) {
       expect(entry).toMatchObject({
@@ -88,6 +91,7 @@ describe("model profile catalog", () => {
         "balanced-anthropic-critic@2": "2026-12-29",
         "standard-anthropic-critic@2": "2026-12-29",
         "standard-openai-critic@3": "2026-12-29",
+        "premium-openai-critic@2": "2026-12-29",
       };
       expect(entry.reviewedAt).toBe(
         reviewDates[`${entry.profile.id}@${entry.profile.version}`] ?? "2026-09-30",
@@ -122,6 +126,7 @@ describe("model profile catalog", () => {
       "balanced-anthropic-critic@2": [2, 10],
       "standard-anthropic-critic@2": [4, 20],
       "standard-openai-critic@3": [2, 10],
+      "premium-openai-critic@2": [8, 40],
     });
     expect(
       Object.fromEntries(
@@ -139,6 +144,7 @@ describe("model profile catalog", () => {
       "economy-openai-critic@1": [0.01, 0.125],
       "standard-openai-critic@2": [0.1, 2.5],
       "balanced-openai-critic@1": [0.05, 1.25],
+      "premium-openai-critic@2": [0.4, 10],
     });
     expect(byId.get("economy-anthropic-author@5")?.sources).toEqual([
       "https://platform.claude.com/docs/en/about-claude/models/overview",
@@ -226,7 +232,7 @@ describe("model profile catalog", () => {
     catalog.pop();
 
     const next = listModelProfileCatalog();
-    expect(next).toHaveLength(20);
+    expect(next).toHaveLength(21);
     expect(next[0]).toMatchObject({
       profile: {
         id: "economy-anthropic-author",
@@ -262,7 +268,7 @@ describe("model profile catalog", () => {
         id: "balanced",
         label: "Balanced — unvalidated",
         tier: "standard",
-        author: { id: "economy-anthropic-author", version: 6 },
+        author: { id: "economy-anthropic-author", version: 7 },
         critic: { id: "balanced-openai-critic", version: 1 },
       },
       {
@@ -270,13 +276,28 @@ describe("model profile catalog", () => {
         label: "Standard — unvalidated",
         tier: "standard",
         author: { id: "standard-anthropic-author", version: 2 },
-        critic: { id: "standard-openai-critic", version: 2 },
+        critic: { id: "standard-openai-critic", version: 3 },
+      },
+      {
+        id: "standard-opus-5-6",
+        label: "Standard — unvalidated",
+        tier: "standard",
+        author: { id: "standard-anthropic-author", version: 3 },
+        critic: { id: "standard-openai-critic", version: 3 },
+        replaces: "standard",
+      },
+      {
+        id: "high-standard",
+        label: "High standard — unvalidated",
+        tier: "premium",
+        author: { id: "standard-anthropic-author", version: 3 },
+        critic: { id: "premium-openai-critic", version: 2 },
       },
       {
         id: "balanced-anthropic",
         label: "Balanced, Anthropic only — unvalidated",
         tier: "standard",
-        author: { id: "economy-anthropic-author", version: 6 },
+        author: { id: "economy-anthropic-author", version: 7 },
         critic: { id: "standard-anthropic-critic", version: 1 },
       },
       {
@@ -284,7 +305,23 @@ describe("model profile catalog", () => {
         label: "Standard, Anthropic only — unvalidated",
         tier: "standard",
         author: { id: "standard-anthropic-author", version: 2 },
-        critic: { id: "balanced-anthropic-critic", version: 1 },
+        critic: { id: "balanced-anthropic-critic", version: 2 },
+      },
+      {
+        id: "balanced-anthropic-opus-5-6",
+        label: "Balanced, Anthropic only — unvalidated",
+        tier: "standard",
+        author: { id: "economy-anthropic-author", version: 7 },
+        critic: { id: "standard-anthropic-critic", version: 2 },
+        replaces: "balanced-anthropic",
+      },
+      {
+        id: "standard-anthropic-opus-5-6",
+        label: "Standard, Anthropic only — unvalidated",
+        tier: "standard",
+        author: { id: "standard-anthropic-author", version: 3 },
+        critic: { id: "balanced-anthropic-critic", version: 2 },
+        replaces: "standard-anthropic",
       },
       {
         id: "balanced-google",
@@ -298,7 +335,7 @@ describe("model profile catalog", () => {
         label: "Standard, Google writer — unvalidated",
         tier: "standard",
         author: { id: "standard-google-author", version: 1 },
-        critic: { id: "standard-openai-critic", version: 2 },
+        critic: { id: "standard-openai-critic", version: 3 },
       },
       {
         id: "development-glm",
@@ -359,9 +396,9 @@ describe("model profile catalog", () => {
     expect(
       listModelProfileCatalog().some(({ profile }) => profile.id === "legacy-anthropic-author"),
     ).toBe(false);
-    expect(
-      listModelProfileCatalog().some(({ profile }) => profile.id === "premium-openai-critic"),
-    ).toBe(false);
+    expect(listModelProfileCatalog().some(({ profile }) => profile.modelId === "gpt-6-astra")).toBe(
+      false,
+    );
     expect(() => getModelProfilePreset("premium")).toThrowError(
       new ModelProfileCatalogError("unknown-preset"),
     );
@@ -382,10 +419,20 @@ describe("model profile catalog", () => {
       const previous = entryFor(id, before);
       expect(entry?.profile).toEqual({ ...previous?.profile, version, modelId });
       expect(entry?.apiPricing).toEqual(previous?.apiPricing);
-      // No preset uses a model before it is measured.
-      for (const preset of listModelProfilePresets()) {
-        expect([preset.author, preset.critic]).not.toContainEqual({ id, version });
-      }
+    }
+  });
+
+  it("keeps a preset without Claude Opus 5.6 behind each one that replaces it", () => {
+    const presets = listModelProfilePresets();
+    const byId = new Map(presets.map((preset) => [preset.id, preset]));
+    const replacing = presets.filter(({ replaces }) => replaces !== undefined);
+
+    expect(replacing).toHaveLength(3);
+    for (const preset of replacing) {
+      const replaced = byId.get(preset.replaces ?? preset.id);
+      expect(replaced?.label).toBe(preset.label);
+      expect(isContentRetainedPreset(preset)).toBe(true);
+      expect(replaced === undefined || isContentRetainedPreset(replaced)).toBe(false);
     }
   });
 

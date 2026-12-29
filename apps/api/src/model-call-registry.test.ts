@@ -37,6 +37,7 @@ const nonCallingGatewayNames = new Set([
   "OpenAiEndpoint",
   "parseModelCallSwitchState",
   "readModelCallSwitchReader",
+  "readRetainedModels",
   "SecretModelCallSwitchOptions",
   "secretModelCallSwitchReader",
   "SecretVersionReader",

@@ -7,6 +7,7 @@ import {
   type ModelProfilePreset,
   type ModelProfilePresetId,
 } from "@draft-loop/application/model-profile-catalog";
+import { isContentRetainedModel } from "@draft-loop/domain/content-retained-models";
 import { isVertexClaudeModel } from "@draft-loop/model-gateway";
 
 /**
@@ -17,10 +18,17 @@ export const hostedDefaultPresetId: ModelProfilePresetId = "balanced";
 
 /**
  * Whether the model gateway routes a profile: Claude only through its Vertex AI allowlist, and
- * OpenAI through its EU endpoint. Other companies and local models are desktop-only.
+ * OpenAI through its EU endpoint. Other companies and local models are desktop-only. A Claude model
+ * whose provider keeps the content is served only where the deployment allows it.
  */
-export function servedByGateway(profile: ModelProfileCatalogEntry["profile"]): boolean {
-  if (profile.provider === "anthropic") return isVertexClaudeModel(profile.modelId);
+export function servedByGateway(
+  profile: ModelProfileCatalogEntry["profile"],
+  retainedModels = false,
+): boolean {
+  if (profile.provider === "anthropic") {
+    if (isContentRetainedModel(profile.modelId)) return retainedModels;
+    return isVertexClaudeModel(profile.modelId);
+  }
   return profile.provider === "openai";
 }
 
@@ -33,17 +41,25 @@ export interface HostedModelCatalog {
 /**
  * The catalog's profiles the gateway serves, and the presets whose author and critic both are. A
  * preset on a testing-only model is left out unless the deployment offers them (#4117); its models
- * stay listed for a custom pair.
+ * stay listed for a custom pair. Where a preset's newer form is served, the one it replaces is left
+ * out, so each name is offered once.
  */
-export function hostedModelCatalog(testingModels = false): HostedModelCatalog {
-  const models = listModelProfileCatalog().filter((entry) => servedByGateway(entry.profile));
+export function hostedModelCatalog(
+  testingModels = false,
+  retainedModels = false,
+): HostedModelCatalog {
+  const models = listModelProfileCatalog().filter((entry) =>
+    servedByGateway(entry.profile, retainedModels),
+  );
   const served = new Set(models.map(({ profile }) => `${profile.id}@${profile.version}`));
-  const presets = listModelProfilePresets().filter(
+  const servedPresets = listModelProfilePresets().filter(
     ({ author, critic }) =>
       served.has(`${author.id}@${author.version}`) &&
       served.has(`${critic.id}@${critic.version}`) &&
       (testingModels || !isTestingOnlyPreset({ author, critic })),
   );
+  const replaced = new Set(servedPresets.map(({ replaces }) => replaces));
+  const presets = servedPresets.filter(({ id }) => !replaced.has(id));
   return { models, presets, defaultPresetId: hostedDefaultPresetId };
 }
 

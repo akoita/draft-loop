@@ -38,15 +38,15 @@ the web's. To run it from a clone:
 pnpm --filter @draft-loop/desktop-client start
 ```
 
-| Topic                       | Behaviour                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Servers                     | The first launch shows a picker with redakloop.com and this computer. After that it opens the last server when `GET /v1/health` and `/v1/auth/config` answer; otherwise the picker says why. The picker adds a server by address (`https` only, except for this computer), and opens or removes one. The **Server** menu switches servers. The client never starts a server.                                                                                                                                                    |
+| Topic                       | Behaviour                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Servers                     | The first launch shows a picker with redakloop.com and this computer. After that it opens the last server when `GET /v1/health` and `/v1/auth/config` answer; otherwise the picker says why. The picker adds a server by address (`https` only, except for this computer), and opens or removes one. The **Server** menu switches servers. The client never starts a server.                                                                                                                                                                                                                                                           |
 | What stays on this computer | The server list, the window size, and each server's browser storage in its own partition. Removing a server clears that partition. In owner-token mode the token is remembered per server, encrypted by the system keychain, and forgotten on sign-out. It is handed only to a server that proves it holds the same token, checked again before every page load and reload; otherwise you sign in again. In sign-in mode the session is kept the same way for an `https` server, so the client stays signed in between launches until the provider ends the session or you sign out. On Linux without a keyring nothing is remembered. |
-| Sign-in                     | In sign-in mode **Sign in** opens the system browser, where your saved passwords, passkeys, Google and Claude work, and the browser hands the sign-in back ([how](#desktop-sign-in)). A server that names no desktop client signs in inside the window, where passkeys and Google do not work. |
-| Isolation                   | The window stays on its server and, in sign-in mode, on its identity provider. Other web links open in the system browser, and every other scheme is refused. The page gets no device permissions and no Node. It can write text to the clipboard, for its Copy buttons, but cannot read it.                                                                                                                                                                                                                                             |
-| Shared reviews              | Copy the link to a [shared review](../features/review-and-export.md#share-a-review-read-only), then choose **Server > Open the shared link you copied** (Ctrl+Shift+O, or Cmd+Shift+O on a Mac) to read it in the window. It opens only on a server in your list. A link selected in another app opens in the browser. |
-| Exports                     | Saved through the system Save dialog.                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| New versions                | At launch the packaged client asks GitHub for a newer `v*` tag. It offers the releases page once per version and never downloads anything. `DRAFT_LOOP_DESKTOP_RELEASE_CHECK=off` turns the check off, and **Help > Check for a new version** runs it on demand.                                                                                                                                                                               |
+| Sign-in                     | In sign-in mode **Sign in** opens the system browser, where your saved passwords, passkeys, Google and Claude work, and the browser hands the sign-in back ([how](#desktop-sign-in)). A server that names no desktop client signs in inside the window, where passkeys and Google do not work.                                                                                                                                                                                                                                                                                                                                         |
+| Isolation                   | The window stays on its server and, in sign-in mode, on its identity provider. Other web links open in the system browser, and every other scheme is refused. The page gets no device permissions and no Node. It can write text to the clipboard, for its Copy buttons, but cannot read it.                                                                                                                                                                                                                                                                                                                                           |
+| Shared reviews              | Copy the link to a [shared review](../features/review-and-export.md#share-a-review-read-only), then choose **Server > Open the shared link you copied** (Ctrl+Shift+O, or Cmd+Shift+O on a Mac) to read it in the window. It opens only on a server in your list. A link selected in another app opens in the browser.                                                                                                                                                                                                                                                                                                                 |
+| Exports                     | Saved through the system Save dialog.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| New versions                | At launch the packaged client asks GitHub for a newer `v*` tag. It offers the releases page once per version and never downloads anything. `DRAFT_LOOP_DESKTOP_RELEASE_CHECK=off` turns the check off, and **Help > Check for a new version** runs it on demand.                                                                                                                                                                                                                                                                                                                                                                       |
 
 ### Desktop sign-in
 
@@ -88,9 +88,9 @@ Every command runs as `pnpm --filter @draft-loop/cli start <command> ...`. The
 CLI holds no workspace and calls no model: it talks to a self-hosted server, or
 reads a local git repository.
 
-| Command | What it does | Section |
-| --- | --- | --- |
-| `work-journal` | Review the notes agents filed on your server, with the owner token | [Agent channel](agent-channel.md) |
+| Command             | What it does                                                             | Section                                                     |
+| ------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| `work-journal`      | Review the notes agents filed on your server, with the owner token       | [Agent channel](agent-channel.md)                           |
 | `evidence add-repo` | Print a project card's counted fields for a local git repository as JSON | [Agent channel](agent-channel.md#code-projects-as-evidence) |
 
 To write a CV from files in a terminal, use the
@@ -108,40 +108,45 @@ profiles under **Custom**. The CV test runner takes a preset with `--preset`.
 Every preset is an unvalidated opt-in pair: catalog quality is unvalidated,
 and account or provider availability is unchecked.
 
-| Preset                     | Author                                         | Critic                                                        | Keys needed                |
-| -------------------------- | ---------------------------------------------- | ------------------------------------------------------------- | -------------------------- |
-| `economy`                  | Claude Haiku 5.5                               | GPT-6 Luna                                                    | Anthropic, OpenAI          |
-| `balanced`                 | Claude Sonnet 5.5                              | GPT-6.1 Terra                                                 | Anthropic, OpenAI          |
-| `standard`                 | Claude Opus 5.5                                | GPT-6.1 Sol                                                   | Anthropic, OpenAI          |
-| `balanced-anthropic`       | Claude Sonnet 5.5                              | Claude Opus 5.5 (`standard-anthropic-critic@1`), low effort   | Anthropic                  |
-| `standard-anthropic`       | Claude Opus 5.5                                | Claude Sonnet 5.5 (`balanced-anthropic-critic@1`), low effort | Anthropic                  |
-| `balanced-google`          | Gemini Helium                                  | GPT-6.1 Terra                                                 | Gemini (paid tier), OpenAI |
-| `standard-google`          | Gemini 4 Carbon                                | GPT-6.1 Sol                                                   | Gemini (paid tier), OpenAI |
-| `development-glm`          | Z.ai `zai-org/GLM-5.3-Flash` through DeepInfra | GPT-6 Luna                                                    | DeepInfra, OpenAI          |
-| `development-gemini`       | Gemini 3.8 Flash                               | GPT-6 Luna                                                    | Gemini (paid tier), OpenAI |
-| `development-mistral`      | Mistral 5 Flash (public preview)               | GPT-6 Luna                                                    | Mistral, OpenAI            |
-| `development-mistral-nano` | Mistral 5 Nano (public preview)                | GPT-6 Luna                                                    | Mistral, OpenAI            |
+| Preset                        | Author                                         | Critic                        | Keys needed                |
+| ----------------------------- | ---------------------------------------------- | ----------------------------- | -------------------------- |
+| `economy`                     | Claude Haiku 5.5                               | GPT-6 Luna                    | Anthropic, OpenAI          |
+| `balanced`                    | Claude Sonnet 5.6                              | GPT-6.1 Terra                 | Anthropic, OpenAI          |
+| `standard`                    | Claude Opus 5.5                                | GPT-6.2 Sol                   | Anthropic, OpenAI          |
+| `standard-opus-5-6`           | Claude Opus 5.6                                | GPT-6.2 Sol                   | Anthropic, OpenAI          |
+| `high-standard`               | Claude Opus 5.6                                | GPT-6.3 Astra                 | Anthropic, OpenAI          |
+| `balanced-anthropic`          | Claude Sonnet 5.6                              | Claude Opus 5.5, low effort   | Anthropic                  |
+| `standard-anthropic`          | Claude Opus 5.5                                | Claude Sonnet 5.6, low effort | Anthropic                  |
+| `balanced-anthropic-opus-5-6` | Claude Sonnet 5.6                              | Claude Opus 5.6, low effort   | Anthropic                  |
+| `standard-anthropic-opus-5-6` | Claude Opus 5.6                                | Claude Sonnet 5.6, low effort | Anthropic                  |
+| `balanced-google`             | Gemini Helium                                  | GPT-6.1 Terra                 | Gemini (paid tier), OpenAI |
+| `standard-google`             | Gemini 4 Carbon                                | GPT-6.2 Sol                   | Gemini (paid tier), OpenAI |
+| `development-glm`             | Z.ai `zai-org/GLM-5.3-Flash` through DeepInfra | GPT-6 Luna                    | DeepInfra, OpenAI          |
+| `development-gemini`          | Gemini 3.8 Flash                               | GPT-6 Luna                    | Gemini (paid tier), OpenAI |
+| `development-mistral`         | Mistral 5 Flash (public preview)               | GPT-6 Luna                    | Mistral, OpenAI            |
+| `development-mistral-nano`    | Mistral 5 Nano (public preview)                | GPT-6 Luna                    | Mistral, OpenAI            |
 
 - **Economy and the development presets** are for testing: their models leave too
   much out of a CV you would send. A Redakloop server hides them unless its
   operator turns them on.
 - **Balanced** sits between economy and standard on cost.
-  Its writer, and the `balanced-anthropic` writer, is `economy-anthropic-author@6`:
-  Claude Sonnet 5.5 at high reasoning with a 64,000-token output budget. A pair
-  saved on version 1 or 3 starts its new runs on version 6.
+  Its writer, and the `balanced-anthropic` writer, is `economy-anthropic-author@7`:
+  Claude Sonnet 5.6 at high reasoning with a 64,000-token output budget. A pair
+  saved on version 1 or 3 starts its new runs on version 6, Claude Sonnet 5.5.
 - **The two Anthropic-only pairs** suit a deployment without an OpenAI budget.
 - **The two Google writer pairs** run in the CV test runner with
   your own Gemini key. A Redakloop server does not route Gemini yet
   ([#2704](https://github.com/akoita/draft-loop/issues/2704)).
   A different Claude model reviews each draft, so author and critic still
   differ.
-- **Newer models without a preset.** Claude Sonnet 5.6
-  (`economy-anthropic-author@7`, `balanced-anthropic-critic@2`), Claude Opus 5.6
-  (`standard-anthropic-author@3`, `standard-anthropic-critic@2`) and GPT-6.2 Sol
-  (`standard-openai-critic@3`) are custom choices. Each keeps the settings and
-  the price of the version before it. A Redakloop server does not offer Claude
-  Opus 5.6, because Anthropic keeps what is sent to it for 30 days.
-- **The active catalog** holds twenty exact profile versions. Older versions
+- **The Claude Opus 5.6 presets** (`standard-opus-5-6`, `high-standard` and the
+  two `-anthropic-opus-5-6` ones) send material to a model Anthropic keeps
+  content for during 30 days. A Redakloop server offers them, under the plain
+  names, only with `DRAFT_LOOP_RETAINED_MODELS=on`. Without it, the presets with
+  Claude Opus 5.5 stay.
+- **The models before these** (Claude Sonnet 5.5 and GPT-6.1 Sol) stay available
+  under **Custom**. A pair saved with them keeps running on them.
+- **The active catalog** holds twenty-one exact profile versions. Older versions
   stay resolvable so that saved runs resume, but they are not offered as
   choices.
 
@@ -161,11 +166,11 @@ and account or provider availability is unchecked.
 Three authors are opt-in, and their quality is unvalidated. All use
 `GEMINI_API_KEY` from a paid-tier Gemini API project.
 
-| Author            | Select it with                                                                   | Thinking level              |
-| ----------------- | -------------------------------------------------------------------------------- | --------------------------- |
-| Gemini Helium     | Preset `balanced-google`, or profile `balanced-google-author@2` | `high`, the model default   |
-| Gemini 4 Carbon   | Preset `standard-google`, or profile `standard-google-author@1` | `medium`, the model default |
-| Gemini 4 Argon    | Profile `standard-google-argon-author@1` with an exact critic profile   | `medium`, the model default |
+| Author          | Select it with                                                        | Thinking level              |
+| --------------- | --------------------------------------------------------------------- | --------------------------- |
+| Gemini Helium   | Preset `balanced-google`, or profile `balanced-google-author@2`       | `high`, the model default   |
+| Gemini 4 Carbon | Preset `standard-google`, or profile `standard-google-author@1`       | `medium`, the model default |
+| Gemini 4 Argon  | Profile `standard-google-argon-author@1` with an exact critic profile | `medium`, the model default |
 
 Argon has no preset: it costs the same as Carbon and more than Helium. Each
 profile keeps one fixed thinking level. Helium replaced Gemini 4 Hydrogen;
@@ -175,12 +180,12 @@ profile keeps one fixed thinking level. Helium replaced Gemini 4 Hydrogen;
 
 The four development authors are opt-in, and their quality is unvalidated.
 
-| Author           | Select it with                                                                                              | Notes                                                                                                                                                                                                                                                                                            |
-| ---------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Gemini 3.8 Flash | Preset `development-gemini`, or profile `dev-google-gemini-author@2` | The key must come from a paid-tier Gemini API project, because free-tier terms let Google use submitted content. Profile `@1` (Gemini 3.7 Flash) stays accepted so old runs resume.                                                                                                              |
-| Mistral 5 Flash  | Preset `development-mistral`, or profile `dev-mistral-author@2`       | Sends material to `https://api.mistral.ai/v1/chat/completions` with its own `MISTRAL_API_KEY`. The profile uses `high` reasoning, the model default, with a 32,768-token answer budget. Profile `@1` (Mistral Large 4) stays accepted so old runs resume; their new calls have no cost estimate. |
-| Mistral 5 Nano   | Preset `development-mistral-nano`, or profile `dev-mistral-nano-author@1`   | The smaller, cheaper model, with the same key, endpoint and settings as Flash.                                                                                                                                                                                                                   |
-| GLM-5.3-Flash    | Preset `development-glm`                                                                            | Through DeepInfra with `DEEPINFRA_API_KEY`. The normal author profile uses `low` reasoning.                                                                                                                                                                                                      |
+| Author           | Select it with                                                            | Notes                                                                                                                                                                                                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Gemini 3.8 Flash | Preset `development-gemini`, or profile `dev-google-gemini-author@2`      | The key must come from a paid-tier Gemini API project, because free-tier terms let Google use submitted content. Profile `@1` (Gemini 3.7 Flash) stays accepted so old runs resume.                                                                                                              |
+| Mistral 5 Flash  | Preset `development-mistral`, or profile `dev-mistral-author@2`           | Sends material to `https://api.mistral.ai/v1/chat/completions` with its own `MISTRAL_API_KEY`. The profile uses `high` reasoning, the model default, with a 32,768-token answer budget. Profile `@1` (Mistral Large 4) stays accepted so old runs resume; their new calls have no cost estimate. |
+| Mistral 5 Nano   | Preset `development-mistral-nano`, or profile `dev-mistral-nano-author@1` | The smaller, cheaper model, with the same key, endpoint and settings as Flash.                                                                                                                                                                                                                   |
+| GLM-5.3-Flash    | Preset `development-glm`                                                  | Through DeepInfra with `DEEPINFRA_API_KEY`. The normal author profile uses `low` reasoning.                                                                                                                                                                                                      |
 
 Pair a development author named by profile with an exact critic profile, such as
 `economy-openai-critic@1`. Model discovery for Gemini and Mistral is manual,
@@ -238,7 +243,7 @@ preset does not add its provider to release checks.
 
 | Part                          | What it shows                                                                                                                                                                                                               |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Summary line                  | What new runs use now, for example "Now: Standard — Claude Opus 5.5 writes · GPT-6.1 Sol reviews". Exact ids, versions and runtime controls sit under a collapsed **Details**.                                              |
+| Summary line                  | What new runs use now, for example "Now: Standard — Claude Opus 5.5 writes · GPT-6.2 Sol reviews". Exact ids, versions and runtime controls sit under a collapsed **Details**.                                              |
 | Preset cards                  | Up to three columns. Each names the writer → reviewer pair, the providers and the public per-million-token prices on one line. Badges read **Unvalidated**, **Development** or **Not available with your current sign-in**. |
 | Custom pair                   | A card of the same size that reveals exact author and critic profile selects.                                                                                                                                               |
 | Writer and Reviewer reasoning | The levels each profile allows, with its own level marked as the default. Choosing another preset or profile resets the level. A changed level is added to the preset's name, as in "Balanced · writer high".               |
@@ -316,7 +321,7 @@ Claude and OpenAI rates are in the model catalog, shown on the preset cards.
 
 Each catalog entry shows its metadata review date, which is not a live probe.
 Sources: [Anthropic model overview], [Claude models overview],
-[Claude Sonnet 5.5 overview], [GPT-6.1 Sol], [GPT-6.2 Sol], [GPT-6.1 Terra],
+[Claude Sonnet 5.5 overview], [GPT-6.1 Sol], [GPT-6.2 Sol], [GPT-6.3 Astra], [GPT-6.1 Terra],
 [GPT-6 Luna],
 the DeepInfra [GLM-5.3-Flash API page] and [model announcement],
 [Gemini API pricing], [Gemini models], the [Gemini 4 guide], the
@@ -328,6 +333,7 @@ the DeepInfra [GLM-5.3-Flash API page] and [model announcement],
 [Claude models overview]: https://platform.claude.com/docs/en/about-claude/models/overview
 [Claude Sonnet 5.5 overview]: https://platform.claude.com/docs/en/models/sonnet-5-5/overview
 [Claude effort page]: https://platform.claude.com/docs/en/build-with-claude/effort
+[GPT-6.3 Astra]: https://developers.openai.com/api/docs/models/gpt-6.3-astra
 [GPT-6.1 Sol]: https://developers.openai.com/api/docs/models/gpt-6.1-sol
 [GPT-6.2 Sol]: https://developers.openai.com/api/docs/models/gpt-6.2-sol
 [GPT-6.1 Terra]: https://developers.openai.com/api/docs/models/gpt-6.1-terra
@@ -416,8 +422,8 @@ to its earlier status if that review stops without an approval.
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Name       | Trimmed, 1 to 120 characters.                                                                                                                                                                                                   |
 | URL source | The application service also accepts an approved URL as a job source. A URL application starts a run only with a reviewed brief.                                                                                                |
-| Runs       | A run reads its application's job and belongs to it. A run with no application belongs to the default one.                                                                                |
-| Briefs     | Each application keeps its own latest and reviewed brief, and editing or reviewing another application's brief is refused.                                             |
+| Runs       | A run reads its application's job and belongs to it. A run with no application belongs to the default one.                                                                                                                      |
+| Briefs     | Each application keeps its own latest and reviewed brief, and editing or reviewing another application's brief is refused.                                                                                                      |
 | Model pair | A created application can hold its own pair from two different companies. Its new runs use and record that pair, even when a start names the workspace's applied profiles. Switching to it asks for transmission consent again. |
 
 **The default application.** An existing workspace reads as one application
@@ -474,7 +480,7 @@ With more than six applications, Home shows a toolbar above the list:
 | Control      | What it does                                                                               |
 | ------------ | ------------------------------------------------------------------------------------------ |
 | Search       | Keeps applications whose name holds every word typed, ignoring case and accents            |
-| Status chips | All, Needs you, Not started, Drafting, In review, Approved or Exported, with counts  |
+| Status chips | All, Needs you, Not started, Drafting, In review, Approved or Exported, with counts        |
 | Sort         | Last activity (the default), Name (A to Z), Date created or Status                         |
 | View         | Cards, or List with one row per application and a "⋯" menu for Archive, Restore and Delete |
 
@@ -817,12 +823,12 @@ flowchart LR
   P -- reused by --> A["Applications"]
 ```
 
-| Where                | What it shows                                                                                     |
-| -------------------- | ------------------------------------------------------------------------------------------------- |
-| Home                 | A "Your career" panel: step 1 **Add or manage documents**, an arrow, step 2 **Review facts**      |
-| Both career pages    | A switch between **Evidence** and **Profile** at the top                                          |
+| Where                | What it shows                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------ |
+| Home                 | A "Your career" panel: step 1 **Add or manage documents**, an arrow, step 2 **Review facts**     |
+| Both career pages    | A switch between **Evidence** and **Profile** at the top                                         |
 | Career profile page  | While a file is dragged over it, a line leads to Career evidence; a file dropped here is refused |
-| With Show everything | Each page also has a line that points to the other one's job                                       |
+| With Show everything | Each page also has a line that points to the other one's job                                     |
 
 A host without a profile workflow shows no Career profile page or switch.
 
@@ -896,19 +902,19 @@ when all of these hold:
 
 A fact is kept only when every source it cites is unchanged. When nothing
 changed, derivation calls no provider and still saves a new version. The result
-reports `reusedSourceCount` and `extractedSourceCount`.  **All files again** under **Rebuild…**
+reports `reusedSourceCount` and `extractedSourceCount`. **All files again** under **Rebuild…**
 extracts every source again.
 
 ### Output ceilings and reasoning
 
-| Route                                            | Output ceiling                                                    | Extraction reasoning                                                                                  |
-| ------------------------------------------------ | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Route                                                   | Output ceiling                                                    | Extraction reasoning                                                                                  |
+| ------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | Claude Haiku 5.5, Sonnet and Opus 5.5 and 5.6 (API key) | 32,768 tokens                                                     | Profile default                                                                                       |
-| GLM through DeepInfra                            | 32,768 tokens                                                     | `reasoning_effort: "none"` ([DeepInfra reasoning control](https://docs.deepinfra.com/chat/reasoning)) |
-| Gemini 3.8 Flash                                 | 32,768 tokens                                                     | `thinkingBudget: 0`                                                                                   |
-| Gemini 4                                         | 65,536 tokens, shared by thinking and the answer                  | `thinkingLevel: "LOW"`, because Gemini 4 thinking cannot be disabled here                             |
-| Mistral 5 Flash and Nano                         | 32,768-token answer budget, sent as a 128,000-token request limit | `reasoningEffort: "low"`, because these models cannot disable reasoning                               |
-| User-session, local and other routes             | 8,192 tokens                                                      | Route default                                                                                         |
+| GLM through DeepInfra                                   | 32,768 tokens                                                     | `reasoning_effort: "none"` ([DeepInfra reasoning control](https://docs.deepinfra.com/chat/reasoning)) |
+| Gemini 3.8 Flash                                        | 32,768 tokens                                                     | `thinkingBudget: 0`                                                                                   |
+| Gemini 4                                                | 65,536 tokens, shared by thinking and the answer                  | `thinkingLevel: "LOW"`, because Gemini 4 thinking cannot be disabled here                             |
+| Mistral 5 Flash and Nano                                | 32,768-token answer budget, sent as a 128,000-token request limit | `reasoningEffort: "low"`, because these models cannot disable reasoning                               |
+| User-session, local and other routes                    | 8,192 tokens                                                      | Route default                                                                                         |
 
 Extraction uses a detached profile with these settings, and review runs keep the
 author's own settings. Mistral counts hidden reasoning against the request
@@ -1195,10 +1201,10 @@ Every file is checked against its pinned SHA-256 checksum before use. Outside a
 server, the evaluation commands look for models in one per-user folder. Set
 `DRAFT_LOOP_EMBEDDING_MODEL_ROOT` to use another.
 
-| System  | Folder                                                                   |
-| ------- | ------------------------------------------------------------------------ |
-| Windows | `%LOCALAPPDATA%\DraftLoop\models`                                        |
-| macOS   | `~/Library/Application Support/DraftLoop/models`                         |
+| System  | Folder                                                                    |
+| ------- | ------------------------------------------------------------------------- |
+| Windows | `%LOCALAPPDATA%\DraftLoop\models`                                         |
+| macOS   | `~/Library/Application Support/DraftLoop/models`                          |
 | Linux   | `$XDG_DATA_HOME/draft-loop/models`, or `~/.local/share/draft-loop/models` |
 
 The runtime supports Linux x64 and arm64, Windows x64 and arm64, and macOS on

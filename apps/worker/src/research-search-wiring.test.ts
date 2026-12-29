@@ -8,7 +8,7 @@ import type { WorkerModelRoutes } from "./route-config.js";
 
 const direct: WorkerModelRoutes = {
   kind: "direct",
-  direct: { secretsDirectory: "/run/secrets", openAiEndpoint: "global" },
+  direct: { secretsDirectory: "/run/secrets", openAiEndpoint: "global", retainedModels: false },
 };
 const vertexGateway = {
   vertexProjectId: "example-project",

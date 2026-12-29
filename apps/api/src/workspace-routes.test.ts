@@ -27,7 +27,7 @@ const descriptor = {
   maxRounds: 2,
   maxCostUsd: 1.5,
   maxDurationMs: 600_000,
-  author: { company: "anthropic", model: "claude-sonnet-5-5" },
+  author: { company: "anthropic", model: "claude-sonnet-5-6" },
   critic: { company: "openai", model: "gpt-6-luna" },
   fixtureMode: false,
 } as WorkspaceDescriptor;
@@ -82,7 +82,7 @@ describe("workspace setup", () => {
 
     const response = await create({
       language: "fr",
-      author: { company: "anthropic", model: "claude-sonnet-5-5" },
+      author: { company: "anthropic", model: "claude-sonnet-5-6" },
       critic: { company: "openai", model: "gpt-6-luna" },
       maxRounds: 2,
       maxCostUsd: 1.5,
@@ -97,7 +97,7 @@ describe("workspace setup", () => {
       sources: "sources",
       language: "fr",
       authorCompany: "anthropic",
-      authorModel: "claude-sonnet-5-5",
+      authorModel: "claude-sonnet-5-6",
       criticCompany: "openai",
       criticModel: "gpt-6-luna",
       maxRounds: 2,
@@ -114,7 +114,7 @@ describe("workspace setup", () => {
       maxRounds: 2,
       maxCostUsd: 1.5,
       maxDurationMs: 600_000,
-      author: { company: "anthropic", model: "claude-sonnet-5-5" },
+      author: { company: "anthropic", model: "claude-sonnet-5-6" },
       critic: { company: "openai", model: "gpt-6-luna" },
       fixtureMode: false,
       autopilot: false,
@@ -136,7 +136,7 @@ describe("workspace setup", () => {
       sources: "sources",
       maxRounds: 2,
       authorCompany: "anthropic",
-      authorModel: "claude-sonnet-5-5",
+      authorModel: "claude-sonnet-5-6",
       criticCompany: "openai",
       criticModel: "gpt-6.1-terra",
       autopilot: true,
@@ -256,7 +256,7 @@ describe("workspace setup", () => {
 
     expect(initialize.mock.calls[0]?.[0]).toMatchObject({
       authorCompany: "anthropic",
-      authorModel: "claude-sonnet-5-5",
+      authorModel: "claude-sonnet-5-6",
       criticCompany: "openai",
       criticModel: "gpt-6-luna",
     });
@@ -435,7 +435,7 @@ describe("workspace models", () => {
     });
   const pair = {
     author: { company: "openai", model: "gpt-6.1-sol" },
-    critic: { company: "anthropic", model: "claude-sonnet-5-5" },
+    critic: { company: "anthropic", model: "claude-sonnet-5-6" },
   };
 
   it("changes the pair for the next runs, with the reason for one lineage when given", async () => {
@@ -456,7 +456,7 @@ describe("workspace models", () => {
         authorCompany: "openai",
         authorModel: "gpt-6.1-sol",
         criticCompany: "anthropic",
-        criticModel: "claude-sonnet-5-5",
+        criticModel: "claude-sonnet-5-6",
         independenceOverrideRationale: "Checked by hand.",
       },
       expect.anything(),

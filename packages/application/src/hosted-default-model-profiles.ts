@@ -1,5 +1,5 @@
 import type { ModelProfileReferences, StartRunCommand } from "./index.js";
-import { listModelProfilePresets } from "./model-profile-catalog.js";
+import { formerPresetPairs, listModelProfilePresets } from "./model-profile-catalog.js";
 import { defaultModelProfileRegistry, type ModelProfileRegistry } from "./model-profiles.js";
 import {
   type ConfiguredModelPair,
@@ -10,7 +10,7 @@ import {
  * The profile pair a hosted run uses when nothing names one: the first preset, Economy first,
  * whose author and critic are the workspace's own models. For a custom pair that no preset holds,
  * such as a Sonnet writer with a Luna reviewer, each side takes the profile the first preset with
- * that model gives it (#4117). Undefined when a model is in no preset.
+ * that model gives it (#4117). Undefined when a model is in no preset, present or former.
  *
  * A hosted workspace keeps only its model ids, so a run that named no profiles reached the
  * provider without one: no thinking effort and the adapter's 4,096-token default output budget,
@@ -20,7 +20,7 @@ export function presetProfileReferencesFor(
   configured: ConfiguredModelPair,
   registry: ModelProfileRegistry = defaultModelProfileRegistry,
 ): ModelProfileReferences | undefined {
-  const presets = listModelProfilePresets();
+  const presets = [...listModelProfilePresets(), ...formerPresetPairs];
   const fits = (references: ModelProfileReferences) =>
     describeModelProfileSelectionMismatch(configured, references, registry) === undefined;
   const preset = presets.find(fits);

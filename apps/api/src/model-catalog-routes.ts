@@ -81,6 +81,8 @@ export function registerModelCatalogRoutes(
     readonly localModels?: readonly string[];
     /** Whether presets on testing-only models are offered; off unless set (#4117). */
     readonly testingModels?: boolean;
+    /** Whether models whose provider keeps the content are listed; off unless set. */
+    readonly retainedModels?: boolean;
   } = {},
 ): void {
   const app = parent.withTypeProvider<ZodTypeProvider>();
@@ -94,7 +96,7 @@ export function registerModelCatalogRoutes(
       },
     },
     async () => {
-      const catalog = hostedModelCatalog(options.testingModels);
+      const catalog = hostedModelCatalog(options.testingModels, options.retainedModels);
       return {
         models: catalog.models.flatMap(({ profile, qualityStatus, apiPricing, effortLevels }) => {
           const company: string = profile.provider;
