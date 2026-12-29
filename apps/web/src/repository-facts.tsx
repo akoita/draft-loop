@@ -1,6 +1,6 @@
 import type { ApiClient, ApiInput } from "@draft-loop/client-core/api-client";
 import { countedNouns } from "@draft-loop/ui/counted-nouns";
-import { formatDate, formatDateTime } from "@draft-loop/ui/locale-format";
+import { formatDate, formatDateTime, formatList } from "@draft-loop/ui/locale-format";
 import { t } from "@lingui/core/macro";
 import {
   type FormEvent,
@@ -19,11 +19,13 @@ import {
   groupedFacts,
   newWorkText,
   type ReadStanding,
+  readCannotHelp,
   readDetailText,
   readStandings,
   readsDoneText,
   readsLeftText,
   readsWaiting,
+  repositoriesToRead,
   repositoryFactsOff,
   repositoryFactsProblem,
   repositoryLabel,
@@ -45,7 +47,8 @@ export interface RepositoryFactsPanelProps {
   readonly problem?: string | undefined;
   readonly onChange: (change: RepositoryChange) => Promise<boolean>;
   readonly onSearch: () => void;
-  readonly onRead: (name: string) => void;
+  /** Asks for a read of each named repository, one after the other. */
+  readonly onRead: (names: readonly string[]) => void;
   readonly onRemoveFacts: (name: string) => void;
   /** Opens the Career profile page, where the facts are. */
   readonly onOpenProfile?: (() => void) | undefined;
@@ -154,12 +157,12 @@ function RepositoryRow({
         </div>
       ) : (
         <div className="repository-actions">
-          {view.enabled && entry.enabled && !waiting ? (
+          {view.enabled && entry.enabled && !waiting && !readCannotHelp(entry) ? (
             <button
               type="button"
               className="button button-outline"
               disabled={busy}
-              onClick={() => onRead(name)}
+              onClick={() => onRead([name])}
             >
               {upToDate(entry) ? t`Check for new work` : t`Read now`}{" "}
               <span className="sr-only">{name}</span>
@@ -189,7 +192,9 @@ export function RepositoryFactsPanel(props: RepositoryFactsPanelProps) {
   const { shown, others } = splitRepositories(view.repositories);
   const standings = readStandings(view);
   const left = readsLeftText(standings);
-  const done = readsDoneText(view, standings);
+  const toRead = repositoriesToRead(view, standings);
+  const done = toRead.length === 0 ? readsDoneText(view, standings) : undefined;
+  const toReadNames = formatList(toRead.map((name) => name.split("/")[1] ?? name));
   const rows = (entries: readonly CareerRepository[]): ReactNode => (
     <ul className="repository-list">
       {entries.map((entry) => (
@@ -235,6 +240,24 @@ export function RepositoryFactsPanel(props: RepositoryFactsPanelProps) {
         <p className="problem" role="alert">
           {problem}
         </p>
+      )}
+      {toRead.length < 2 ? null : view.monthLimitReached ? (
+        <p>{t`This month's reading limit is reached. It starts again next month`}</p>
+      ) : (
+        <div className="repository-read-all">
+          <button
+            type="button"
+            className="button button-primary"
+            disabled={busy}
+            aria-describedby={`${id}-to-read`}
+            onClick={() => props.onRead(toRead)}
+          >
+            {t`Read all ${toRead.length} that need it`}
+          </button>
+          <p id={`${id}-to-read`} className="muted">
+            {t`One after the other: ${toReadNames}.`}
+          </p>
+        </div>
       )}
       <div aria-live="polite">
         {left === undefined ? null : <p>{left}</p>}
@@ -380,8 +403,8 @@ export function RepositoryFactsSection({
       onOpenProfile={openProfile}
       onChange={(body) => act(() => client.call(`PUT ${route}`, { path, body }))}
       onSearch={() => void act(() => client.call(`POST ${route}/search`, { path }))}
-      onRead={(name) =>
-        void act(() => client.call(`POST ${route}/reads`, { path, body: { name } }))
+      onRead={(names) =>
+        void act(() => client.call(`POST ${route}/reads`, { path, body: { names: [...names] } }))
       }
       onRemoveFacts={(name) =>
         void act(() => client.call(`POST ${route}/facts-removal`, { path, body: { name } }))

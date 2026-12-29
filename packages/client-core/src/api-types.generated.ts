@@ -3095,6 +3095,8 @@ export interface ApiOperations {
     };
     readonly body: {
       readonly name: string;
+    } | {
+      readonly names: readonly (string)[];
     };
     readonly response: ApiSchemas["CareerRepositories"];
   };

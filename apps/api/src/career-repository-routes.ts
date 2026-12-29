@@ -48,6 +48,16 @@ export interface CareerRepositoryRoutesOptions {
 
 const params = z.strictObject({ workspaceId: z.string().min(1) });
 const nameBody = z.strictObject({ name: careerRepositoryNameSchema });
+const readsBody = z.union([
+  nameBody,
+  z.strictObject({
+    names: z
+      .array(careerRepositoryNameSchema)
+      .min(1)
+      .max(maximumEnabledCareerRepositories)
+      .describe("Several repositories, read one after the other."),
+  }),
+]);
 
 /** What a repository's reads added, in place of the keys that find it again. */
 const repositoryView = careerRepositorySchema
@@ -122,7 +132,7 @@ const off = async (): Promise<never> => {
 export const noCareerRepositories: CareerRepositories = {
   view: off,
   describe: off,
-  requestRead: off,
+  requestReads: off,
   queueReads: off,
   removeFacts: off,
   search: off,
@@ -182,18 +192,19 @@ export function registerCareerRepositoryRoutes(
     careerRepositoryReadsPath,
     {
       schema: {
-        summary: "Read a code repository for career facts now",
-        description: `Queues one read of a repository that is on. The worker reads its documentation, package files, releases and merged pull requests, never source code, and makes a few model calls, together capped at US$${careerRepositoryReadCapUsd} a read and US$${careerRepositoryMonthlyCapUsd} a workspace each month. A repository without a new commit costs nothing, and a later read takes only what is new. The facts enter the newest career profile by themselves; lastRead says how the read ended. 409 reading_off while the main switch or the repository is off. Only people may call it.`,
+        summary: "Read code repositories for career facts now",
+        description: `Queues one read of a repository that is on, or of each one in names. The worker reads its documentation, package files, releases and merged pull requests, never source code, and makes a few model calls, together capped at US$${careerRepositoryReadCapUsd} a read and US$${careerRepositoryMonthlyCapUsd} a workspace each month. A repository without a new commit costs nothing, and a later read takes only what is new. The facts enter the newest career profile by themselves; lastRead says how the read ended. 409 reading_off while the main switch or one of the repositories is off, and nothing is queued then. Only people may call it.`,
         params,
-        body: nameBody,
+        body: readsBody,
         response: { 200: viewSchema, ...errors },
       },
     },
     async (request, reply) => {
       const { workspaceId } = request.params;
       const root = workspaceRoot(workspaceId);
+      const names = "names" in request.body ? request.body.names : [request.body.name];
       try {
-        await queueAsked(workspaceId, await repositories.requestRead(root, request.body.name));
+        await queueAsked(workspaceId, await repositories.requestReads(root, names));
         return view(await repositories.describe(root));
       } catch (error) {
         return refuse(reply, error);

@@ -94,7 +94,7 @@ for facts in part 2 of 3, or adding them. The others say how many are before
 them. The page asks again every 5 seconds, and a person may leave it. After 15
 minutes without a new step the row says so and offers **Read now** again.
 
-Once no read is left, the page says that reading is finished, how many facts are
+Once no read is left or needed, the page says that reading is finished, how many facts are
 in the career profile, and links to it. The facts are already there, so nothing
 needs confirming.
 
@@ -104,6 +104,11 @@ needs confirming.
 | Reading, Waiting | A read is under way, or comes after the others                      |
 | Needs a new read | It has facts, but new work, a better reading or a failed read waits |
 | Not read         | No read has finished; the line below says why                       |
+
+**Read all that need it** asks for every repository that is on and marked Needs a
+new read or Not read, and names them. It leaves out forks and repositories that
+GitHub does not show or that hold no commit by the person. The limits below
+apply to each read.
 
 A repository marked Read offers **Check for new work**, which costs nothing when
 it has no new commit.
@@ -191,7 +196,7 @@ All paths start with `/v1/workspaces/{id}/career-repositories`.
 | API  | `GET`                  | The list, the switches, each last read and its facts      |
 | API  | `PUT`                  | Turns the feature or one repository on or off, or adds one |
 | API  | `POST /search`         | Lists the account's public repositories on GitHub         |
-| API  | `POST /reads`          | Reads one repository now                                  |
+| API  | `POST /reads`          | Reads one repository now, or several in turn              |
 | API  | `POST /facts-removal`  | Takes one repository's facts out of the profile           |
 
 Agent tokens cannot call these routes: what may be read is the person's
