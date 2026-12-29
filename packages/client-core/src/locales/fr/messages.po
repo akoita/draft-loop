@@ -7173,6 +7173,10 @@ msgstr "Aucun élément de parcours pour l’instant. Votre CV suffit pour comme
 msgid "No certificate was found in this folder."
 msgstr "Aucun certificat n’a été trouvé dans ce dossier."
 
+#: apps/web/src/certifications.tsx
+msgid "No certification has been added yet."
+msgstr "Aucune certification n’a encore été ajoutée."
+
 #: apps/web/src/repository-facts-model.ts
 msgid "No change since the last read"
 msgstr "Aucun changement depuis la dernière lecture"
@@ -7643,6 +7647,10 @@ msgstr "Absente de votre profil"
 #: packages/ui/src/profile-fact-suggestions-model.ts
 msgid "Not in your profile now"
 msgstr "Absent de votre profil actuellement"
+
+#: apps/web/src/certification-review.tsx
+msgid "Not in your profile yet."
+msgstr "Pas encore dans votre profil."
 
 #: packages/ui/src/run-details.tsx
 msgid "not independent"
@@ -9318,8 +9326,8 @@ msgid "Redakloop picked the settings. Nothing is sent and no credit is used unti
 msgstr "Redakloop a choisi les réglages. Rien n’est envoyé et aucun crédit n’est utilisé avant que vous lanciez."
 
 #: apps/web/src/certification-review.tsx
-msgid "Redakloop read these details from the certificates and from the names of their files and folders. Correct them, and untick what you do not want. Nothing is added yet."
-msgstr "Redakloop a lu ces informations dans les certificats et dans les noms de leurs fichiers et dossiers. Corrigez-les, et décochez ce que vous ne voulez pas. Rien n’est encore ajouté."
+msgid "Redakloop read these details from the certificates and from the names of their files and folders. Correct them, and untick what you do not want."
+msgstr "Redakloop a lu ces informations dans les certificats et dans les noms de leurs fichiers et dossiers. Corrigez-les, et décochez ce que vous ne voulez pas."
 
 #: apps/web/src/repository-facts.tsx
 msgid "Redakloop reads the repositories turned on below and adds the career facts it finds to your profile, each with its source. You can take them out again."
@@ -12286,6 +12294,10 @@ msgstr "Le lien, par exemple une page Credly, est gardé avec la certification. 
 msgid "The list could not be built. Try again."
 msgstr "La liste n'a pas pu être construite. Réessayez."
 
+#: apps/web/src/certification-review.tsx
+msgid "The list stays in this browser until you add it, cancel or sign out."
+msgstr "La liste reste dans ce navigateur jusqu’à ce que vous l’ajoutiez, l’annuliez ou vous déconnectiez."
+
 #: packages/ui/src/career-interview-live.tsx
 msgid "The live conversation ended."
 msgstr "La conversation en direct est terminée."
@@ -13016,6 +13028,10 @@ msgstr "Cette lettre est écrite par une IA."
 #: packages/ui/src/profile-ledger-model.ts
 msgid "This list costs more than one build may spend, so it was stopped. Nothing was saved."
 msgstr "Cette liste coûte plus qu’une construction ne peut dépenser, elle a donc été arrêtée. Rien n’a été enregistré."
+
+#: apps/web/src/certification-review.tsx
+msgid "This list waits from your last visit, with your corrections. It stays in this browser until you add it, cancel or sign out."
+msgstr "Cette liste vous attend depuis votre dernière visite, avec vos corrections. Elle reste dans ce navigateur jusqu’à ce que vous l’ajoutiez, l’annuliez ou vous déconnectiez."
 
 #: packages/ui/src/career-interview-live.tsx
 msgid "This live conversation reached its time limit. Start it again to go on."

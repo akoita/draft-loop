@@ -240,6 +240,21 @@ export function reviewOf(
   return review.sort((one, other) => Number(other.chosen) - Number(one.chosen));
 }
 
+/** What new files gave, after a list that still waits; a file read again keeps its corrections. */
+export function joinedDrafts(
+  waiting: readonly CertificationDraft[],
+  found: readonly CertificationDraft[],
+  held: readonly Pick<CareerCertification, "name">[],
+): readonly CertificationDraft[] {
+  if (found.length === 0) return waiting;
+  const keys = new Set(waiting.map(({ key }) => key));
+  const names = new Set(waiting.map(({ name }) => plain(name)));
+  const added = found.filter(
+    ({ key, name }) => !keys.has(key) && (name === "" || !names.has(plain(name))),
+  );
+  return [...waiting, ...reviewOf(added, held)];
+}
+
 export const emptyDraft: CertificationDraft = {
   key: "typed",
   chosen: true,
