@@ -92,6 +92,8 @@ function movedSubjects(
   }
   return new Map(
     [...votes].flatMap(([subjectId, counted]) => {
+      // An edited profile, and most new readings, still name the subject the same.
+      if (places.has(subjectId)) return [[subjectId, subjectId] as const];
       const employer = employerOf(before, subjectId);
       // The new reading may split one job: the part that names the same employer comes first.
       const weight = ([candidate, count]: readonly [string, number]) =>
@@ -103,7 +105,7 @@ function movedSubjects(
 }
 
 /** The facts that place an entry in the new reading: its role, employer and dates, or a name. */
-function placingFacts(subjectId: string, facts: readonly Fact[]): readonly string[] {
+export function placingFacts(subjectId: string, facts: readonly Fact[]): readonly string[] {
   const own = facts.filter((fact) => fact.subjectId === subjectId);
   const placing = own.filter(({ category }) => placingCategories.has(category));
   const project = own.filter(({ category }) => category === "project");
@@ -114,8 +116,8 @@ function placingFacts(subjectId: string, facts: readonly Fact[]): readonly strin
 }
 
 /**
- * The list on the profile's new reading, or undefined when fewer than half of its entries find
- * their place: the documents then changed too much, and the list has to be built again.
+ * The list on another version of the profile, or undefined when none of its entries finds its
+ * place there.
  */
 export function movedAccomplishmentLedger(
   ledger: AccomplishmentLedger,
@@ -143,7 +145,14 @@ export function movedAccomplishmentLedger(
     ]),
   );
   const subjects = movedSubjects(old, matches, after.profile.facts);
-  const sources = new Set(now.flatMap(({ quotes }) => quotes.map(({ source }) => source)));
+  const cited = (facts: readonly ReadFact[]) =>
+    new Set(facts.flatMap(({ quotes }) => quotes.map(({ source }) => source)));
+  const sources = cited(now);
+  // An edited profile keeps its facts' ids: a source it never cited did not leave it.
+  const ids = new Set(before.profile.facts.map(({ id }) => id));
+  const edited = after.profile.facts.some(({ id }) => ids.has(id));
+  const citedBefore = cited(old);
+  const stands = (source: string) => sources.has(source) || (edited && !citedBefore.has(source));
   const factIds = (ids: readonly string[]) => [
     ...new Set(
       ids.flatMap((id) => {
@@ -164,7 +173,7 @@ export function movedAccomplishmentLedger(
       field: Field,
     ): Field | null => {
       if (field.basis === "stated") return field;
-      if (field.basis === "quoted") return sources.has(sourceKey(field.source)) ? field : null;
+      if (field.basis === "quoted") return stands(sourceKey(field.source)) ? field : null;
       const readsFrom = {
         entryIds: field.readsFrom.entryIds.filter((id) => known.has(id)),
         factIds: factIds(field.readsFrom.factIds),
@@ -204,7 +213,7 @@ export function movedAccomplishmentLedger(
     if (entries.length === known.size) break;
     known = new Set(entries.map(({ id }) => id));
   }
-  if (entries.length === 0 || entries.length * 2 < ledger.entries.length) return undefined;
+  if (entries.length === 0) return undefined;
   return {
     ...ledger,
     version: ledger.version + 1,

@@ -4,8 +4,8 @@ import { t } from "@lingui/core/macro";
  * reviewed profile, grouped by role. Each accomplishment shows the candidate's part, its scale,
  * its outcome and why it mattered; a quoted value shows the evidence's words, an inferred one is
  * labelled. The candidate corrects a value in their own words, marks an entry wrong or sets where
- * it may be used (#3531); each save is a new ledger version. Listing them asks the worker for a build,
- * which counts as one model call, so it starts only when the person presses the button.
+ * it may be used (#3531); each save is a new ledger version. The
+ * server lists them from the reviewed facts with no model call, so nothing here asks for a build.
  *
  * The section, each role and each accomplishment fold, so a list of hundreds reads as its roles.
  */
@@ -29,8 +29,6 @@ import { Chevron, usePageSectionLink } from "./page-sections.js";
 import { factUsageLevelLabels } from "./profile-fact-usage.js";
 import { LedgerContradictionCheck, LedgerEntryCheck } from "./profile-ledger-contradictions.js";
 import {
-  ledgerBuildMessage,
-  ledgerBuildPending,
   ledgerPartLabels,
   ledgerPartWorthShowing,
   ledgerRoleGroups,
@@ -42,17 +40,6 @@ import { LedgerPartQuestions } from "./profile-ledger-questions.js";
 import { distinctLedgerEntries, LedgerRepeats } from "./profile-ledger-repeats.js";
 import { ledgerSearchMinimumEntries, searchLedgerGroups } from "./profile-ledger-search.js";
 import { useRememberedFold } from "./remembered-fold.js";
-
-/**
- * How long to wait before the next read while a build waits: every 5 seconds for the first
- * minute, then every 15 seconds, for about 30 minutes in all (a large profile's build takes
- * several minutes). Undefined once the section stops reading by itself.
- */
-export function ledgerPendingReadDelayMs(reads: number): number | undefined {
-  if (reads < 12) return 5_000;
-  if (reads < 12 + 116) return 15_000;
-  return undefined;
-}
 
 export interface ProfileLedgerProps {
   readonly capabilities: LedgerCapabilities;
@@ -102,7 +89,7 @@ export function ProfileLedger({
   const [reads, setReads] = useState(0);
 
   useEffect(() => {
-    // `reads` is the poll tick: each new value reads again.
+    // Each new value of `reads` reads again.
     if (reads < 0) return;
     let current = true;
     const readScope = `${workspaceId}/${profileId}@${profileVersion}`;
@@ -121,47 +108,6 @@ export function ProfileLedger({
 
   const shown = read !== null && read.scope === scope ? read : null;
   const view = shown?.view;
-  const pending = ledgerBuildPending(view);
-
-  useEffect(() => {
-    const delay = ledgerPendingReadDelayMs(reads);
-    if (!pending || delay === undefined) return;
-    const timer = setTimeout(() => setReads((count) => count + 1), delay);
-    return () => clearTimeout(timer);
-  }, [pending, reads]);
-
-  const build = useCallback(() => {
-    setBusy(true);
-    setProblem(undefined);
-    const buildScope = scope;
-    capabilities
-      .buildLedger(workspaceId, profileId)
-      .then(
-        (result) => {
-          setRead({ scope: buildScope, view: result.view });
-          setReads(0);
-        },
-        () => setProblem(t`Listing your accomplishments did not start. Try again.`),
-      )
-      .finally(() => setBusy(false));
-  }, [capabilities, workspaceId, profileId, scope]);
-
-  const extend = useCallback(() => {
-    setBusy(true);
-    setProblem(undefined);
-    const buildScope = scope;
-    capabilities
-      .extendLedger(workspaceId, profileId)
-      .then(
-        (result) => {
-          setRead({ scope: buildScope, view: result.view });
-          setReads(0);
-        },
-        () => setProblem(t`Looking for more accomplishments did not start. Try again.`),
-      )
-      .finally(() => setBusy(false));
-  }, [capabilities, workspaceId, profileId, scope]);
-
   const correctLedger = capabilities.correctLedger;
   const baseVersion = shown?.view?.ledger?.version;
   const correct = useCallback(
@@ -241,8 +187,6 @@ export function ProfileLedger({
       reviewed={reviewed}
       busy={busy}
       problem={problem}
-      onBuild={build}
-      onExtend={extend}
       onCorrect={correct}
       onCheck={checkList}
       checking={checking}
@@ -256,15 +200,12 @@ export function ProfileLedger({
 }
 
 export interface ProfileLedgerViewProps {
-  /** Undefined until read; null when the profile has neither a ledger nor a build. */
+  /** Undefined until read; null when the profile has no ledger. */
   readonly view: LedgerScreenView | null | undefined;
   readonly facts: readonly CanonicalCandidateProfileFactResult[];
   readonly reviewed: boolean;
   readonly busy: boolean;
   readonly problem: string | undefined;
-  readonly onBuild: () => void;
-  /** Looks for accomplishments the list misses; absent where the host cannot. */
-  readonly onExtend?: (() => void) | undefined;
   /** Saves corrections; absent where the host cannot, and the entries are then read only. */
   readonly onCorrect?: ((corrections: readonly LedgerCorrectionInput[]) => void) | undefined;
   /** Checks the list for contradictions with one model call; absent where the host cannot. */
@@ -289,8 +230,6 @@ export function ProfileLedgerView({
   reviewed,
   busy,
   problem,
-  onBuild,
-  onExtend,
   onCorrect,
   onCheck,
   checking,
@@ -302,21 +241,12 @@ export function ProfileLedgerView({
 }: ProfileLedgerViewProps) {
   const id = useId();
   const read = view !== undefined;
-  const pending = ledgerBuildPending(view);
   const ledger = view?.ledger;
-  const message = view === null || view === undefined ? undefined : ledgerBuildMessage(view);
-  // A build is offered for a reviewed profile with no list, a stale list or a failed build.
-  const offerBuild =
-    read && reviewed && (ledger === undefined || view?.stale === true || pending || failed(view));
-  // More can be looked for on a current list that no build is working on.
-  const offerExtend =
-    onExtend !== undefined && read && reviewed && ledger !== undefined && !offerBuild;
   const near = useContext(LedgerNearContext) !== null;
   const [open, setOpen] = useRememberedFold(ledgerSectionId);
   const title = t`Accomplishments`;
   const count = ledger === undefined ? 0 : distinctLedgerEntries(ledger.entries).length;
   usePageSectionLink({ id: ledgerSectionId, title, count });
-  const buildLabel = ledger === undefined ? t`List my accomplishments` : t`Update the list`;
 
   return (
     <section className="profile-ledger" aria-labelledby={`${id}-heading`}>
@@ -341,43 +271,11 @@ export function ProfileLedgerView({
               {problem}
             </p>
           )}
-          <p className="profile-ledger-status" role="status" aria-live="polite">
-            {pending && message !== undefined ? (
-              <span className="profile-generation-spinner" aria-hidden="true" />
-            ) : null}
-            {message ?? ""}
-          </p>
           {read && !reviewed && ledger === undefined ? (
             <p className="muted">{t`Review this profile to list its accomplishments.`}</p>
           ) : null}
-          {ledger !== undefined && view?.stale === true ? (
-            <p className="muted">{t`Your profile was reviewed again after this list was made.`}</p>
-          ) : null}
-          {offerBuild ? (
-            <div className="profile-ledger-actions">
-              <button
-                className="button button-outline"
-                type="button"
-                disabled={pending || busy}
-                onClick={onBuild}
-              >
-                {buildLabel}
-              </button>
-              <span className="field-hint">{t`Makes one model call for each role or project.`}</span>
-            </div>
-          ) : null}
-          {offerExtend ? (
-            <div className="profile-ledger-actions">
-              <button
-                className="button button-outline"
-                type="button"
-                disabled={busy}
-                onClick={onExtend}
-              >
-                {t`Look for more accomplishments`}
-              </button>
-              <span className="field-hint">{t`Asks first about the projects and roles with nothing listed yet, then about your longest lists while there is room. What is listed stays.`}</span>
-            </div>
+          {read && reviewed && ledger === undefined ? (
+            <p className="muted">{t`Your evidence names no accomplishments yet.`}</p>
           ) : null}
           {ledger === undefined || onCorrect === undefined ? null : (
             <LedgerPartQuestions
@@ -429,12 +327,6 @@ export function ProfileLedgerView({
       </details>
     </section>
   );
-}
-
-function failed(view: LedgerScreenView | null | undefined): boolean {
-  const build = view?.build;
-  if (build === undefined || build.status === "pending") return false;
-  return build.status === "failed" || (build.outcome !== "built" && build.outcome !== "kept");
 }
 
 function LedgerRoles({
@@ -499,7 +391,7 @@ function LedgerRoles({
           <p className="field-hint">
             {nearIds.size === 0
               ? t`Search the whole list for a word of it instead.`
-              : t`Correct the one that is not accurate, or mark it as wrong. A new review then writes from the corrected list.`}
+              : t`Correct the one that is not accurate, or mark it as wrong. To keep it out of your next CV, also correct the fact it comes from in this profile.`}
           </p>
           <button className="button button-quiet" type="button" onClick={near.clear}>
             {t`Show all ${total} accomplishments`}
@@ -626,7 +518,9 @@ export function LedgerEntryItem({
   const usages = factUsageLevelLabels();
   const tags = (
     <>
-      <span className="profile-ledger-tag">{strengths[entry.strength]}</span>
+      {entry.strength === "activity-only" ? null : (
+        <span className="profile-ledger-tag">{strengths[entry.strength]}</span>
+      )}
       {entry.review?.wrong === true ? (
         <span className="profile-ledger-tag">{t`Marked wrong: never used`}</span>
       ) : null}

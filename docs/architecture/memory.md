@@ -76,9 +76,8 @@ What each kind holds:
   candidate-statement source with the quotes and saves one profile version
   citing it, without a model call; a reviewed profile stays reviewed. The
   version's evidence selection takes in that source
-  (`accepted-profile-changes.ts`), and the accomplishment list is carried to it
-  unless the change touches a fact an entry rests on
-  (`accomplishment-ledger-carry.ts`). A
+  (`accepted-profile-changes.ts`), and the accomplishment list is brought to it
+  from its facts (`accomplishment-ledger-follow.ts`). A
   suggestion whose fact changed first becomes stale. The Career profile page
   offers them. An approval edit that changes a number, date or name is
   matched to the fact it contradicts by a word diff, with no model call

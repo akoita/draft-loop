@@ -1,6 +1,6 @@
 /**
- * Bridge contract for the accomplishment ledger on the career profile (#3526): read the newest
- * ledger of a profile and queue a build of its newest reviewed version. Only what the screen
+ * Bridge contract for the accomplishment ledger on the career profile (#3526): read the
+ * ledger of a profile's newest reviewed version and correct it. Only what the screen
  * shows crosses: each field's value and, when quoted, the evidence's words; source versions and
  * inference bases stay on the server. Hosts without a ledger leave these capabilities out.
  */
@@ -71,13 +71,8 @@ export interface LedgerPatternView {
   readonly entryIds: readonly string[];
 }
 
-export type LedgerBuildView =
-  | { readonly status: "pending" }
-  | { readonly status: "done"; readonly outcome: string }
-  | { readonly status: "failed" };
-
 export interface LedgerScreenView {
-  /** The stored ledger; absent while the first build waits or after it failed. */
+  /** The stored ledger; absent when the profile states no work. */
   readonly ledger?:
     | {
         readonly version: number;
@@ -90,7 +85,6 @@ export interface LedgerScreenView {
   /** True when the profile was reviewed again after the ledger was built. */
   readonly stale: boolean;
   readonly reviewedVersion?: number | undefined;
-  readonly build?: LedgerBuildView | undefined;
 }
 
 /** The most already-asked groups one check sends: the newest ones. */
@@ -99,6 +93,6 @@ export const maximumAskedLedgerGroups = 200;
 export interface LedgerResult {
   readonly workspaceId: string;
   readonly profileId: string;
-  /** Null when the profile has neither a ledger nor a build. */
+  /** Null when the profile has no ledger. */
   readonly view: LedgerScreenView | null;
 }

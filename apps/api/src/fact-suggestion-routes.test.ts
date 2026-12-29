@@ -39,6 +39,14 @@ function profileRecord(version: number, value: string, status = "reviewed") {
           value,
           provenance: [reference],
         },
+        {
+          id: "fact-role",
+          category: "role",
+          subjectId: "employment-1",
+          field: "role",
+          value: "Engineer",
+          provenance: [reference],
+        },
       ],
       issues: [],
     },
@@ -97,11 +105,7 @@ async function build(
       monthUsage: async () => [],
       knowledgeIntake: intake,
       factSuggestions: store,
-      accomplishmentLedgers: {
-        store: ledgers,
-        queue: async () => true,
-        state: async () => undefined,
-      },
+      accomplishmentLedgers: { store: ledgers },
     },
   });
   return { added, cited, latest: () => latest };

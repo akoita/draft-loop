@@ -13,16 +13,14 @@ import { factSuggestionLimits, factSuggestionStatuses } from "@draft-loop/domain
 import { emptyFactUsageSettings } from "@draft-loop/domain/fact-usage";
 import { accomplishmentLedgerSchema } from "@draft-loop/schemas/accomplishment-ledger";
 import { factSuggestionChangeSchema } from "@draft-loop/schemas/fact-suggestion";
-import {
-  type AccomplishmentLedgerStore,
-  accomplishmentLedgerIsStale,
-} from "@draft-loop/storage/accomplishment-ledgers";
+import { accomplishmentLedgerIsStale } from "@draft-loop/storage/accomplishment-ledgers";
 import type { FactSuggestionStore } from "@draft-loop/storage/fact-suggestions";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 
 import { apiError, apiErrorSchema } from "./errors.js";
+import type { reviewedProfileLedger } from "./reviewed-profile-ledger.js";
 
 /**
  * The career profile over the agent channel (#3072): an agent reads the reviewed profile and
@@ -34,8 +32,8 @@ export interface AgentProfileRoutesOptions {
   readonly workspaceRoot: (workspaceId: string) => string;
   readonly store: FactSuggestionStore;
   readonly factUsage?: FactUsageService;
-  /** The tenant's accomplishment ledgers (#3508); without them the ledger route is not served. */
-  readonly ledgers?: Pick<AccomplishmentLedgerStore, "newestForProfile">;
+  /** The accomplishment ledger of a reviewed version (#3508); without it the route is not served. */
+  readonly ledger?: ReturnType<typeof reviewedProfileLedger>;
 }
 
 const params = z.strictObject({
@@ -142,14 +140,15 @@ export function registerAgentProfileRoutes(
   options: AgentProfileRoutesOptions,
 ): void {
   const app = parent.withTypeProvider<ZodTypeProvider>();
-  const { service, workspaceRoot, store, factUsage, ledgers } = options;
+  const { service, workspaceRoot, store, factUsage, ledger: ledgerOf } = options;
 
   const reviewed = async (workspaceId: string) => {
     const root = workspaceRoot(workspaceId);
     const versions = await service.listCanonicalCandidateProfileVersions({ root });
     const profile = latestReviewedProfile(versions.map((record) => record.profile));
     const usage = (await factUsage?.read(root)) ?? emptyFactUsageSettings;
-    return { profile, usage };
+    const record = versions.find((version) => version.profile === profile);
+    return { profile, record, usage };
   };
 
   app.get(
@@ -252,37 +251,33 @@ export function registerAgentProfileRoutes(
     }),
   );
 
-  if (ledgers !== undefined) {
+  if (ledgerOf !== undefined) {
     app.get(
       "/v1/workspaces/:workspaceId/agent-profile/ledger",
       {
         schema: {
           summary: "Read the accomplishment ledger as an agent sees it",
           description:
-            "What the MCP tool get_accomplishment_ledger reads: the newest ledger of the reviewed profile, every accomplishment with quoted or inferred fields, without entries that touch a never-say fact. stale is true when a newer profile version was reviewed. 404 no_reviewed_profile or no_ledger.",
+            "What the MCP tool get_accomplishment_ledger reads: the ledger of the newest reviewed profile, every accomplishment with quoted or inferred fields, without entries that touch a never-say fact. stale is always false: the ledger follows each review. 404 no_reviewed_profile or no_ledger.",
           params,
           response: { 200: ledgerViewSchema, ...errors },
         },
       },
       async (request, reply) => {
         const { workspaceId } = request.params;
-        const { profile, usage } = await reviewed(workspaceId);
-        if (profile === undefined) {
+        const { profile, record, usage } = await reviewed(workspaceId);
+        if (profile === undefined || record === undefined) {
           return reply
             .code(404)
             .send(
               apiError("no_reviewed_profile", "The candidate has no reviewed career profile yet."),
             );
         }
-        // Ledgers are keyed by the workspace's own id, not the name in the path.
-        const { id } = await service.readWorkspace(workspaceRoot(workspaceId));
-        const ledger = await ledgers.newestForProfile(id, profile.id);
+        const ledger = await ledgerOf(workspaceId, record);
         if (ledger === undefined) {
           return reply
             .code(404)
-            .send(
-              apiError("no_ledger", "The candidate's profile has no accomplishment ledger yet."),
-            );
+            .send(apiError("no_ledger", "The candidate's profile states no accomplishments yet."));
         }
         const view = agentLedgerView(ledger, profile, usage);
         return { ...view, stale: accomplishmentLedgerIsStale(ledger, profile.version) };

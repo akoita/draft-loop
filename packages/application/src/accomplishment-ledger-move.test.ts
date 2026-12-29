@@ -139,7 +139,7 @@ describe("movedAccomplishmentLedger", () => {
     expect(move(split)?.entries[0]?.subjectId).toBe("job-9");
   });
 
-  it("is built again when the documents changed", () => {
+  it("finds no place for the entries when the documents changed", () => {
     const rewritten = reading.map((item) => ({
       ...item,
       value: `${item.value} again`,
@@ -170,11 +170,16 @@ describe("followedAccomplishmentLedger", () => {
     expect(await followedAccomplishmentLedger(ports, after)).toEqual(followed);
   });
 
-  it("leaves the list behind when the person corrected a fact it rests on", async () => {
+  it("restates only the fact the person corrected, and keeps their own corrections", async () => {
     const corrected = before.profile.facts.map((item) =>
-      item.id === "old-billing" ? { ...item, value: "Moved invoicing" } : item,
+      item.id === "old-billing" ? { ...item, value: "Moved invoicing to a nightly batch" } : item,
     );
-    expect((await follow(record(4, corrected as never))).followed).toBeUndefined();
+    const { followed } = await follow(record(4, corrected as never));
+
+    // a2 read from the corrected fact and a4 only from a2; a1 holds the person's own words.
+    expect(followed?.entries.map(({ id }) => id)).toEqual(["a1", "a3", "fact-old-billing"]);
+    expect(followed?.entries[0]?.outcome).toEqual(ledger.entries[0]?.outcome);
+    expect(followed?.entries[2]?.action.value).toBe("Moved invoicing to a nightly batch");
   });
 
   it("brings nothing to a draft or to an earlier version", async () => {

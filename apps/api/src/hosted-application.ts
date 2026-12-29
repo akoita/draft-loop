@@ -81,8 +81,6 @@ export interface HostedApplicationParts {
   readonly materialReviews?: MaterialReviews;
   /** The worker's research runs; nothing is researched without it. */
   readonly researchRuns?: ResearchRuns;
-  /** The worker's accomplishment ledger builds (#3522); the ledger routes are not served without it. */
-  readonly ledgerBuilds?: Omit<AccomplishmentLedgers, "store">;
   /** Where a knowledge source version's bytes go in `blobs`. */
   readonly knowledgeLocation: (versionId: string) => string;
   readonly maxSourceBytes?: number;
@@ -131,9 +129,7 @@ export function composeHostedApplication(
       : { profileDerivations: parts.profileDerivations }),
     ...(parts.materialReviews === undefined ? {} : { materialReviews: parts.materialReviews }),
     ...(parts.researchRuns === undefined ? {} : { researchRuns: parts.researchRuns }),
-    ...(parts.ledgerBuilds === undefined
-      ? {}
-      : { accomplishmentLedgers: { ...parts.ledgerBuilds, store: storage.accomplishmentLedgers } }),
+    accomplishmentLedgers: { store: storage.accomplishmentLedgers },
     budgetCeiling,
     monthUsage: storage.monthUsage,
     idempotency: createPostgresIdempotencyStore({ keys: storage.idempotencyKeys }),
@@ -411,15 +407,6 @@ export async function openHostedTenants(
                 return queued ? "queued" : "waiting";
               },
               state: (address) => queue.researchState({ tenantId, ...address }),
-            },
-            ledgerBuilds: {
-              // Queued, then the worker woken as for a run; a wake failure only delays it.
-              queue: async (address) => {
-                const queued = await queue.enqueueLedgerBuild({ tenantId, ...address });
-                if (queued) await worker.wake().catch(worker.onWakeError);
-                return queued;
-              },
-              state: (address) => queue.ledgerBuildState({ tenantId, ...address }),
             },
             knowledgeLocation: (versionId) => hostedKnowledgeLocation(tenantId, versionId),
             screening,

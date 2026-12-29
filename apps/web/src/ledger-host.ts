@@ -85,23 +85,11 @@ export function screenLedgerView(view: ApiView) {
         }),
     stale: view.stale,
     ...(view.reviewedVersion === undefined ? {} : { reviewedVersion: view.reviewedVersion }),
-    ...(view.build === undefined ? {} : { build: view.build }),
   };
 }
 
 /** The accomplishment ledger (#3526) over `/profiles/{profileId}/ledger`. */
 export function createLedger(client: ApiClient, call: HostCall): LedgerCapabilities {
-  const build = (workspaceId: string, profileId: string, body: { readonly extend?: true }) =>
-    call("ledger.build", async () => ({
-      workspaceId,
-      profileId,
-      view: screenLedgerView(
-        await client.call("POST /v1/workspaces/{workspaceId}/profiles/{profileId}/ledger", {
-          path: { workspaceId, profileId },
-          body,
-        }),
-      ),
-    }));
   return {
     getLedger: (workspaceId, profileId) =>
       call("ledger.get", async () => {
@@ -112,15 +100,13 @@ export function createLedger(client: ApiClient, call: HostCall): LedgerCapabilit
           );
           return { workspaceId, profileId, view: screenLedgerView(view) };
         } catch (error) {
-          // No ledger and no build yet: the screen offers to list them.
+          // No reviewed version, or one that states no work.
           if (error instanceof ApiRequestError && error.status === 404) {
             return { workspaceId, profileId, view: null };
           }
           throw error;
         }
       }),
-    buildLedger: (workspaceId, profileId) => build(workspaceId, profileId, {}),
-    extendLedger: (workspaceId, profileId) => build(workspaceId, profileId, { extend: true }),
     correctLedger: (workspaceId, profileId, baseVersion, corrections) =>
       call("ledger.correct", async () => ({
         workspaceId,

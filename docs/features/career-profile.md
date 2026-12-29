@@ -76,9 +76,8 @@ edit the value and accept, or reject each one. With two or more waiting,
 **Accept all as suggested** accepts up to 50 at once. The box waits while the page
 has unsaved edits, because accepting saves a new version.
 
-Your list of accomplishments follows the profile to that version, so there is
-nothing to build again. The exception is a change that corrects or retires a
-fact about a role or project in the list: the list is then marked outdated.
+Your list of accomplishments follows the profile to that version by itself: a
+new fact joins it, and one you corrected or retired is restated or leaves it.
 
 When projects in your profile have no name, the box says how many and offers
 **Name my projects**. Redakloop reads your own descriptions of those projects
@@ -101,25 +100,23 @@ link or a contact detail never names a group. Certificates and studies share
 one group near the end, and work that nothing names comes last under **Other**.
 Your part shows only when it says more than an
 inferred "Contributed". A quoted value shows your
-evidence's words; an inferred one is labelled. **List my accomplishments**
-queues a build, which makes one model call per role or project.
+evidence's words; an inferred one is labelled.
 
-Reading your documents again keeps this list. Once you review the new profile,
-each accomplishment moves to its role or project there, with your corrections
-and no model call. One whose project or document is gone is left out. When
-fewer than half would find their place, the list is marked outdated and
-**Update the list** builds it again.
+The list comes from your reviewed facts with no model call, so it costs nothing
+and there is nothing to build. Each fact that states work is one accomplishment
+under its job or project, unless the list already says it. An accomplishment
+taken straight from a fact shows its words and quote, not a separate outcome.
 
-A role whose first answer lists
-three accomplishments or more is asked again, up to three calls, because a role
-that holds several projects gets a short first answer. A repeated question names the
-achievements of your profile that no listed accomplishment covers. **Look for more
-accomplishments** works on a list you already have: it first asks the projects
-and roles with nothing listed yet, then those where a stated achievement is not
-listed, then the long lists again while the list is under half full. What is listed stays, and what it finds is added, up
-to 1,000 accomplishments. Each accomplishment can be
-corrected in your own words, marked wrong (it is then never used), or limited
-to interviews or never; each save keeps the earlier version.
+The list brings itself up to date each time you review the profile or open it.
+Accomplishments listed before stay, with your corrections, and move to their job
+or project when your documents are read again. One whose project, document or
+fact is gone is left out, unless you corrected or marked it and its job is
+still there. The list holds up to 1,000 accomplishments.
+
+Each accomplishment can be corrected in your own words, marked wrong, or limited
+to interviews or never; each save keeps the earlier version. A review writes
+from your facts and evidence, not from this list. To change what your next CV
+says, correct the fact in the profile too.
 
 The section folds from its name, like the facts above it, and this device
 remembers it. A list of eight or more also starts with every role folded beside
@@ -164,15 +161,6 @@ no entry matches, search the list from the same panel. **Leave the review and
 open the whole list in Career profile** opens this page narrowed to the same
 entries; a finding about a left-out accomplishment does not offer it.
 
-Only roles, employers, projects and stated achievements get a call; certificates,
-courses and languages do not. Before its first call a build is priced high from
-its size: one priced above its cap ($2 by default,
-`DRAFT_LOOP_LEDGER_BUILD_CAP_USD`; `0` turns builds off) is refused with no
-call, and a running build stops before its next call once it has spent its cap
-or model calls are paused. A stopped build saves nothing and is not retried.
-The worker logs each build's size and price as `ledger build planned`, also
-while calls are paused.
-
 Usage is separate from sensitivity: usage decides where a fact may appear,
 sensitivity decides what may reach a model provider.
 
@@ -208,7 +196,7 @@ sensitivity decides what may reach a model provider.
 | API    | `POST .../profiles/{profileId}/project-names` (hosted only)                |
 | API    | `POST .../profiles/{profileId}/project-names/answers` (hosted only)        |
 | API    | `GET .../agent-profile`, `GET`/`POST .../agent-profile/suggestions`        |
-| API    | `POST`/`GET .../profiles/{profileId}/ledger` (hosted only)                 |
+| API    | `GET .../profiles/{profileId}/ledger` (hosted only)                        |
 | API    | `POST .../profiles/{profileId}/ledger/corrections` (hosted only)           |
 | API    | `POST .../profiles/{profileId}/ledger/contradictions` (hosted only)        |
 | API    | `GET .../agent-profile/ledger` (hosted only)                               |
@@ -245,17 +233,11 @@ sensitivity decides what may reach a model provider.
   again.
 - One derivation runs per profile at a time; a second answers
   `409 derivation_running`.
-- The accomplishment ledger lists every accomplishment the newest reviewed
-  version supports, each field quoted from evidence or marked as an
-  inference. Only the hosted service keeps it. `POST .../ledger` queues a
-  build, one model call per profile subject, counted as one model call
-  outside a run; a version that has its ledger answers with it, unless the
-  body says `{"extend": true}`, which queues follow-up calls that add what
-  the ledger misses and keep its entries. `GET`
-  reads it, says whether a newer review made it stale, and where the build
-  stands. Agents read it with `get_accomplishment_ledger`, without entries
-  that touch a never-say fact. The web screen shows it under
-  Accomplishments, grouped by role, with a button that queues a build.
+- The accomplishment ledger lists the work the newest reviewed version states,
+  each field quoted from evidence or marked as an inference. Only the hosted
+  service keeps it. `GET` brings it up to date with no model call and answers
+  404 when no version is reviewed or it states no work. Agents read it with
+  `get_accomplishment_ledger`, without entries that touch a never-say fact.
   `repeatedEntryIds` names the entries a run leaves out because another one
   says the same.
 - `POST .../ledger/contradictions` checks the newest ledger for the same work

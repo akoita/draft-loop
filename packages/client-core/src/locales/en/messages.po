@@ -2002,10 +2002,6 @@ msgstr "Allow pull requests from {0}"
 msgid "Allow Redakloop to fetch this page to continue. Nothing is fetched until you extract requirements."
 msgstr "Allow Redakloop to fetch this page to continue. Nothing is fetched until you extract requirements."
 
-#: packages/ui/src/profile-ledger-model.ts
-msgid "Allow sending your evidence to the model provider first."
-msgstr "Allow sending your evidence to the model provider first."
-
 #: apps/web/src/private-sections.tsx
 msgid "Allow this repository"
 msgstr "Allow this repository"
@@ -2388,10 +2384,6 @@ msgstr "Asked in a job post: {title}"
 #: packages/ui/src/app.tsx
 msgid "Asking {0} which models are available…"
 msgstr "Asking {0} which models are available…"
-
-#: packages/ui/src/profile-ledger.tsx
-msgid "Asks first about the projects and roles with nothing listed yet, then about your longest lists while there is room. What is listed stays."
-msgstr "Asks first about the projects and roles with nothing listed yet, then about your longest lists while there is room. What is listed stays."
 
 #: packages/ui/src/coverage-panel.tsx
 msgid "Assessed by"
@@ -3472,13 +3464,13 @@ msgstr "core areas"
 msgid "Correct a fact"
 msgstr "Correct a fact"
 
-#: packages/ui/src/profile-ledger.tsx
-msgid "Correct the one that is not accurate, or mark it as wrong. A new review then writes from the corrected list."
-msgstr "Correct the one that is not accurate, or mark it as wrong. A new review then writes from the corrected list."
-
 #: packages/ui/src/review-accomplishments.tsx
 msgid "Correct the one that is not accurate, or mark it as wrong. It is saved to your career profile; a new review writes from the corrected list."
 msgstr "Correct the one that is not accurate, or mark it as wrong. It is saved to your career profile; a new review writes from the corrected list."
+
+#: packages/ui/src/profile-ledger.tsx
+msgid "Correct the one that is not accurate, or mark it as wrong. To keep it out of your next CV, also correct the fact it comes from in this profile."
+msgstr "Correct the one that is not accurate, or mark it as wrong. To keep it out of your next CV, also correct the fact it comes from in this profile."
 
 #: packages/ui/src/profile-ledger.tsx
 msgid "Correct this accomplishment"
@@ -6282,21 +6274,9 @@ msgstr "Links and technologies are combined and the period widened."
 msgid "List"
 msgstr "List"
 
-#: packages/ui/src/profile-ledger.tsx
-msgid "List my accomplishments"
-msgstr "List my accomplishments"
-
 #: packages/ui/src/career-interview-live.tsx
 msgid "Listening"
 msgstr "Listening"
-
-#: packages/ui/src/profile-ledger.tsx
-msgid "Listing your accomplishments did not start. Try again."
-msgstr "Listing your accomplishments did not start. Try again."
-
-#: packages/ui/src/profile-ledger-model.ts
-msgid "Listing your accomplishments. This can take several minutes on a large profile; you can leave this page and come back."
-msgstr "Listing your accomplishments. This can take several minutes on a large profile; you can leave this page and come back."
 
 #: packages/ui/src/career-interview-live.tsx
 msgid "Live conversation"
@@ -6390,10 +6370,6 @@ msgstr "Long or pasted job pages can be split into reviewable requirements with 
 msgid "Look at the issues"
 msgstr "Look at the issues"
 
-#: packages/ui/src/profile-ledger.tsx
-msgid "Look for more accomplishments"
-msgstr "Look for more accomplishments"
-
 #: packages/ui/src/profile-ledger-contradictions.tsx
 msgid "Look for more questions"
 msgstr "Look for more questions"
@@ -6409,10 +6385,6 @@ msgstr "Looking for facts in its pages, part {part} of {parts}…"
 #: apps/web/src/repository-facts-model.ts
 msgid "Looking for facts in its pages…"
 msgstr "Looking for facts in its pages…"
-
-#: packages/ui/src/profile-ledger.tsx
-msgid "Looking for more accomplishments did not start. Try again."
-msgstr "Looking for more accomplishments did not start. Try again."
 
 #: packages/ui/src/profile-ledger-contradictions.tsx
 msgid "Looking for the same work told differently."
@@ -6442,10 +6414,6 @@ msgstr "Main menu"
 #: apps/web/src/service-notice-model.ts
 msgid "Maintenance is taking longer than planned. Changes are still paused and come back on their own; reading and downloading stay available."
 msgstr "Maintenance is taking longer than planned. Changes are still paused and come back on their own; reading and downloading stay available."
-
-#: packages/ui/src/profile-ledger.tsx
-msgid "Makes one model call for each role or project."
-msgstr "Makes one model call for each role or project."
 
 #: packages/ui/src/profile-ledger-contradictions.tsx
 msgid "Makes one model call over your whole list."
@@ -6640,10 +6608,6 @@ msgstr "Model"
 #: apps/web/src/application-material.tsx
 msgid "Model (optional)"
 msgstr "Model (optional)"
-
-#: packages/ui/src/profile-ledger-model.ts
-msgid "Model calls are paused for maintenance. Try again later."
-msgstr "Model calls are paused for maintenance. Try again later."
 
 #: packages/ui/src/app.tsx
 msgid "Model discovery uses the default local server, not this workspace address. Type the model id served at the local address below."
@@ -10016,10 +9980,6 @@ msgstr "Review the job requirements first."
 msgid "Review this application's requirements first."
 msgstr "Review this application's requirements first."
 
-#: packages/ui/src/profile-ledger-model.ts
-msgid "Review this profile first."
-msgstr "Review this profile first."
-
 #: packages/ui/src/profile-ledger.tsx
 msgid "Review this profile to list its accomplishments."
 msgstr "Review this profile to list its accomplishments."
@@ -12335,10 +12295,6 @@ msgstr "The link may have ended, or it was shared with another account. Check th
 msgid "The link, for example a Credly page, is kept with the certification. Redakloop does not open it."
 msgstr "The link, for example a Credly page, is kept with the certification. Redakloop does not open it."
 
-#: packages/ui/src/profile-ledger-model.ts
-msgid "The list could not be built. Try again."
-msgstr "The list could not be built. Try again."
-
 #: apps/web/src/certification-review.tsx
 msgid "The list stays in this browser until you add it, cancel or sign out."
 msgstr "The list stays in this browser until you add it, cancel or sign out."
@@ -13070,10 +13026,6 @@ msgstr "This letter is still the AI draft. Sent as it is, it can be spotted and 
 msgid "This letter is written by AI."
 msgstr "This letter is written by AI."
 
-#: packages/ui/src/profile-ledger-model.ts
-msgid "This list costs more than one build may spend, so it was stopped. Nothing was saved."
-msgstr "This list costs more than one build may spend, so it was stopped. Nothing was saved."
-
 #: apps/web/src/certification-review.tsx
 msgid "This list waits from your last visit, with your corrections. It stays in this browser until you add it, cancel or sign out."
 msgstr "This list waits from your last visit, with your corrections. It stays in this browser until you add it, cancel or sign out."
@@ -13641,10 +13593,6 @@ msgstr "Update profile"
 #: packages/ui/src/profile.tsx
 msgid "Update profile…"
 msgstr "Update profile…"
-
-#: packages/ui/src/profile-ledger.tsx
-msgid "Update the list"
-msgstr "Update the list"
 
 #: packages/ui/src/profile-status.ts
 msgid "Update the profile from my career evidence with local fixtures. Nothing is sent to a provider."
@@ -15045,14 +14993,6 @@ msgstr "Your profile says: {held}"
 #: apps/web/src/repository-facts.tsx
 msgid "Your profile says: {profile}"
 msgstr "Your profile says: {profile}"
-
-#: packages/ui/src/profile-ledger.tsx
-msgid "Your profile was reviewed again after this list was made."
-msgstr "Your profile was reviewed again after this list was made."
-
-#: packages/ui/src/profile-ledger-model.ts
-msgid "Your profile was reviewed again while the list was being built. List them again."
-msgstr "Your profile was reviewed again while the list was being built. List them again."
 
 #: packages/ui/src/help-ask.tsx
 msgid "Your question"

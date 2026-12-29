@@ -2,13 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { LedgerEntryView, LedgerScreenView } from "./accomplishment-ledger-contract.js";
 import type { CanonicalCandidateProfileFactResult } from "./bridge.js";
+import { ledgerEntryCorrections, ProfileLedgerView } from "./profile-ledger.js";
 import {
-  ledgerEntryCorrections,
-  ledgerPendingReadDelayMs,
-  ProfileLedgerView,
-} from "./profile-ledger.js";
-import {
-  ledgerBuildMessage,
   ledgerPartWorthShowing,
   ledgerRoleGroups,
   plainLedgerText,
@@ -74,7 +69,6 @@ function render(overrides: Partial<Parameters<typeof ProfileLedgerView>[0]> = {}
       reviewed={true}
       busy={false}
       problem={undefined}
-      onBuild={() => undefined}
       {...overrides}
     />,
   );
@@ -150,7 +144,6 @@ describe("the accomplishment ledger on the career profile", () => {
       /Invoices out in minutes, not days <span class="profile-ledger-tag">Inferred/u,
     );
     expect(html).toContain("Owns reliability");
-    expect(html).not.toContain("List my accomplishments");
   });
 
   it("offers a search on a long list only (#3837)", () => {
@@ -227,45 +220,17 @@ describe("the accomplishment ledger on the career profile", () => {
     expect(render({ onCorrect: () => undefined })).not.toContain("point to settle");
   });
 
-  it("offers a build when there is no list, and only for a reviewed profile", () => {
-    expect(render({ view: null })).toContain("List my accomplishments");
+  it("says when there is nothing to list, and asks for a review first", () => {
+    expect(render({ view: null })).toContain("Your evidence names no accomplishments yet.");
     const unreviewed = render({ view: null, reviewed: false });
-    expect(unreviewed).not.toContain("List my accomplishments");
     expect(unreviewed).toContain("Review this profile to list its accomplishments.");
   });
 
-  it("offers to look for more on a current list, where the host can (#3710)", () => {
-    const html = render({ view, onExtend: () => undefined });
-    expect(html).toContain("Look for more accomplishments");
-    expect(html).toContain("What is listed stays.");
-    expect(render({ view })).not.toContain("Look for more accomplishments");
-    const stale = render({ view: { ...view, stale: true }, onExtend: () => undefined });
-    expect(stale).not.toContain("Look for more accomplishments");
-  });
-
-  it("offers an update when the list is stale", () => {
+  it("offers no build and no model call: the list follows the reviewed facts", () => {
     const html = render({ view: { ...view, stale: true } });
-    expect(html).toContain("Update the list");
-    expect(html).toContain("reviewed again after this list was made");
-  });
-
-  it("says a build is running and disables the button", () => {
-    const html = render({
-      view: { stale: false, reviewedVersion: 3, build: { status: "pending" } },
-    });
-    expect(html).toContain("Listing your accomplishments.");
-    expect(html).toContain("you can leave this page");
-    expect(html).toContain('class="profile-generation-spinner"');
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>List my accomplishments/u);
-  });
-
-  it("names why a build stopped", () => {
-    expect(
-      ledgerBuildMessage({ stale: false, build: { status: "done", outcome: "paused" } }),
-    ).toMatch(/paused/u);
-    expect(ledgerBuildMessage({ stale: false, build: { status: "done", outcome: "built" } })).toBe(
-      undefined,
-    );
+    expect(html).not.toMatch(/List my accomplishments|Update the list|Look for more|model call/u);
+    // An entry with nothing measured says nothing about it.
+    expect(html).not.toContain("No stated outcome");
   });
 });
 
@@ -318,20 +283,7 @@ describe("correcting the ledger on the career profile", () => {
   });
 });
 
-describe("reading a pending build again", () => {
-  it("keeps reading for about 30 minutes, often at first", () => {
-    expect(ledgerPendingReadDelayMs(0)).toBe(5_000);
-    expect(ledgerPendingReadDelayMs(12)).toBe(15_000);
-    let waited = 0;
-    let reads = 0;
-    for (let delay = ledgerPendingReadDelayMs(reads); delay !== undefined; reads += 1) {
-      waited += delay;
-      delay = ledgerPendingReadDelayMs(reads + 1);
-    }
-    expect(waited).toBeGreaterThanOrEqual(30 * 60_000);
-    expect(waited).toBeLessThan(31 * 60_000);
-  });
-
+describe("repeated wordings", () => {
   it("shows each accomplishment once and says how many wordings it folds (#4058)", () => {
     const [first] = view.ledger?.entries ?? [];
     if (view.ledger === undefined || first === undefined) throw new Error("no entries");

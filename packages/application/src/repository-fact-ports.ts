@@ -2,7 +2,7 @@ import type { ModelSelection } from "@draft-loop/domain";
 import type { AccomplishmentLedgerStore } from "@draft-loop/storage/accomplishment-ledgers";
 import type { ContentScreeningStore } from "@draft-loop/storage/content-screening";
 
-import { carriedAccomplishmentLedger } from "./accomplishment-ledger-carry.js";
+import { followedAccomplishmentLedger } from "./accomplishment-ledger-follow.js";
 import type { ApplicationMaterialModelExecutor } from "./application-material-model.js";
 import { failedCallCostUsd, guardCallCost } from "./call-cost-guard.js";
 import { type ContentScreener, screenWith } from "./content-screening.js";
@@ -106,7 +106,10 @@ export function repositoryProfilePorts(options: {
     "listCanonicalCandidateProfileVersions" | "saveAcceptedProfileChanges" | "readWorkspace"
   >;
   readonly root: string;
-  readonly ledgers?: Pick<AccomplishmentLedgerStore, "forProfileVersion" | "insert">;
+  readonly ledgers?: Pick<
+    AccomplishmentLedgerStore,
+    "forProfileVersion" | "newestForProfile" | "insert"
+  >;
   readonly now?: () => Date;
 }): RepositoryProfilePorts {
   const { service, root, ledgers } = options;
@@ -125,15 +128,18 @@ export function repositoryProfilePorts(options: {
       // The facts are saved: a list that cannot follow is outdated, never a failed read.
       try {
         const storeId = (await service.readWorkspace(root)).id;
-        const { id, version } = before.profile;
-        const ledger = await ledgers.forProfileVersion(storeId, id, version);
-        const carried =
-          ledger === undefined
-            ? undefined
-            : carriedAccomplishmentLedger(ledger, before, after, now().toISOString());
-        if (carried !== undefined) await ledgers.insert(storeId, carried);
+        await followedAccomplishmentLedger(
+          {
+            workspaceId: storeId,
+            store: ledgers,
+            version: async (_id, version) =>
+              version === before.profile.version ? before : undefined,
+            now: () => now().toISOString(),
+          },
+          after,
+        );
       } catch {
-        // The accomplishment list is built again when it is next asked for.
+        // The accomplishment list is brought up to date when it is next read.
       }
     },
   };

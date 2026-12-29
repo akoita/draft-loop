@@ -34,7 +34,6 @@ describe("the offline CV bench", () => {
       const steps = [...new Set(result.calls.map(({ outputName }) => outputName))];
       expect(steps).toEqual([
         "canonical_candidate_profile_extraction",
-        "accomplishment_ledger",
         "opportunity_extraction",
         "job_reading",
         "accomplishment_job_check",

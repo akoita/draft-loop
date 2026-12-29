@@ -34,7 +34,6 @@
       "words": 338,
       "calls": {
         "accomplishment_job_check": 2,
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 1,
@@ -81,7 +80,6 @@
       "words": 336,
       "calls": {
         "accomplishment_job_check": 2,
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 1,
@@ -128,7 +126,6 @@
       "words": 338,
       "calls": {
         "accomplishment_job_check": 2,
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 1,
@@ -176,7 +173,6 @@
       "words": 337,
       "calls": {
         "accomplishment_job_check": 2,
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 1,
@@ -225,7 +221,6 @@
       "words": 338,
       "calls": {
         "accomplishment_job_check": 2,
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 3,
@@ -272,7 +267,6 @@
       "words": 338,
       "calls": {
         "accomplishment_job_check": 2,
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 1,
@@ -306,7 +300,7 @@
       "rolesOutOfOrder": 0,
       "misplaced": [],
       "missed": [
-        "eval-suite",
+        "judge-check",
         "harness-sandbox",
         "budget-app"
       ],
@@ -319,10 +313,9 @@
         "Education",
         "Skills"
       ],
-      "words": 320,
+      "words": 322,
       "calls": {
         "accomplishment_job_check": 2,
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 1,
@@ -370,7 +363,6 @@
       "words": 336,
       "calls": {
         "accomplishment_job_check": 2,
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 1,
@@ -405,8 +397,8 @@
       "misplaced": [],
       "missed": [
         "tool-runtime",
-        "judge-check",
         "expert-workshops",
+        "retrieval",
         "access-filter",
         "agent-harness",
         "harness-sandbox",
@@ -420,10 +412,9 @@
         "Languages",
         "Skills"
       ],
-      "words": 268,
+      "words": 270,
       "calls": {
         "accomplishment_job_check": 2,
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 1,
@@ -469,7 +460,6 @@
       "words": 338,
       "calls": {
         "accomplishment_job_check": 2,
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 1,
@@ -518,7 +508,6 @@
       "words": 338,
       "calls": {
         "accomplishment_job_check": 2,
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 2,
@@ -562,7 +551,6 @@
       ],
       "words": 361,
       "calls": {
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 1,
@@ -616,7 +604,6 @@
       ],
       "words": 251,
       "calls": {
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 2,
@@ -671,7 +658,6 @@
       ],
       "words": 248,
       "calls": {
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 1,
@@ -720,7 +706,6 @@
       ],
       "words": 323,
       "calls": {
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 1,
@@ -766,7 +751,6 @@
       ],
       "words": 361,
       "calls": {
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 3,
@@ -810,7 +794,6 @@
       ],
       "words": 344,
       "calls": {
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 1,
@@ -862,7 +845,6 @@
       ],
       "words": 251,
       "calls": {
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 2,
@@ -914,7 +896,6 @@
       ],
       "words": 251,
       "calls": {
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 2,
@@ -959,7 +940,6 @@
       ],
       "words": 361,
       "calls": {
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 1,
@@ -1001,7 +981,6 @@
       ],
       "words": 361,
       "calls": {
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 1,
@@ -1046,7 +1025,6 @@
       ],
       "words": 361,
       "calls": {
-        "accomplishment_ledger": 11,
         "application_plan": 1,
         "application_plan_review": 1,
         "author_artifact_proposal": 2,
@@ -1090,7 +1068,6 @@
       ],
       "words": 361,
       "calls": {
-        "accomplishment_ledger": 11,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 2,
         "first_reading": 1,
@@ -1142,7 +1119,6 @@
       ],
       "words": 251,
       "calls": {
-        "accomplishment_ledger": 11,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
         "first_reading": 2,
@@ -1196,7 +1172,6 @@
       ],
       "words": 248,
       "calls": {
-        "accomplishment_ledger": 11,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
         "first_reading": 2,
@@ -1243,7 +1218,6 @@
       ],
       "words": 323,
       "calls": {
-        "accomplishment_ledger": 11,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
         "first_reading": 2,
@@ -1286,7 +1260,6 @@
       ],
       "words": 340,
       "calls": {
-        "accomplishment_ledger": 11,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 4,
         "first_reading": 2,
@@ -1328,7 +1301,6 @@
       ],
       "words": 344,
       "calls": {
-        "accomplishment_ledger": 11,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
         "first_reading": 1,
@@ -1378,7 +1350,6 @@
       ],
       "words": 251,
       "calls": {
-        "accomplishment_ledger": 11,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
         "first_reading": 2,
@@ -1428,7 +1399,6 @@
       ],
       "words": 251,
       "calls": {
-        "accomplishment_ledger": 11,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
         "first_reading": 2,
@@ -1472,7 +1442,6 @@
       ],
       "words": 361,
       "calls": {
-        "accomplishment_ledger": 11,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 3,
         "first_reading": 2,
@@ -1514,7 +1483,6 @@
       ],
       "words": 361,
       "calls": {
-        "accomplishment_ledger": 11,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 2,
         "first_reading": 1,
@@ -1554,7 +1522,6 @@
       ],
       "words": 361,
       "calls": {
-        "accomplishment_ledger": 11,
         "canonical_candidate_profile_extraction": 1,
         "cv_edits": 2,
         "first_reading": 1,

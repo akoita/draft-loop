@@ -222,8 +222,6 @@ choice.
 - The source of a read stays in the career evidence after its facts are
   removed. Building the whole profile again reads it, so delete the source too
   when its facts must not return.
-- An accomplishment list that already exists does not gain the new facts until
-  it is extended or built again.
 
 ## Related
 
