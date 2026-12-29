@@ -3466,14 +3466,14 @@ export function ReviewWorkspace({
             <div className="spine-identity">
               {workspaceTitle ?? <h1 title={workspaceLabel}>{workspaceLabel}</h1>}
               <div className="spine-identity-meta">
-                <ReviewStatusChip state={state.state} />
+                <ReviewStatusChip state={state.state} ready={endBox?.kind === "ready"} />
                 <span className="meta-chip">
                   {t`Round`} {state.round}
                 </span>
               </div>
             </div>
             <div className="spine-loop">
-              <RunStageTrack state={state} />
+              <RunStageTrack state={state} ready={endBox?.kind === "ready"} />
             </div>
             <div className="spine-meta">
               <RunSwitcher

@@ -9091,6 +9091,10 @@ msgstr "Prêt dès que nous aurons lu l’offre"
 msgid "Ready for your next job"
 msgstr "Prêt pour votre prochaine offre"
 
+#: packages/ui/src/review-status.tsx
+msgid "Ready to approve"
+msgstr "Prêt à approuver"
+
 #: packages/ui/src/set-aside-override.ts
 msgid "Ready to approve: approving checks your edits again"
 msgstr "Prêt à approuver : l’approbation revérifie vos modifications"
@@ -15032,6 +15036,10 @@ msgstr "À vous"
 #: packages/ui/src/activity-notices-model.ts
 msgid "Your turn: open it to see what to do next."
 msgstr "À vous : ouvrez-le pour voir la suite."
+
+#: packages/ui/src/run-stage-track.tsx
+msgid "Your turn: read your CV, then approve"
+msgstr "À vous : relisez votre CV, puis approuvez"
 
 #: packages/ui/src/run-stage-track.tsx
 msgid "Your turn: review the findings, then approve"

@@ -24,7 +24,10 @@ import {
  */
 export function RunStageTrack({
   state,
+  ready = false,
 }: {
+  /** True when no finding waits for the person, so the sentence asks only for the approval. */
+  readonly ready?: boolean;
   readonly state: Pick<
     ReviewScreenState,
     | "state"
@@ -43,7 +46,7 @@ export function RunStageTrack({
     models: recordedRunModels(state),
     maxRounds: state.providerTransmissionPreflight.budget.maxRounds,
   });
-  const now = nowSentence(track);
+  const now = nowSentence(track, ready);
   const folded = track.rounds.slice(0, track.foldedRounds);
   const open = track.rounds.slice(track.foldedRounds);
   return (
@@ -335,14 +338,16 @@ function stepLabel(kind: StageKind): string {
 }
 
 /** One sentence on what happens now, naming the actor and its model. */
-export function nowSentence(track: StageTrack): string {
+export function nowSentence(track: StageTrack, ready = false): string {
   const now = track.now;
   const round = track.round;
   switch (now.kind) {
     case "collecting":
       return t`Waiting for the first draft`;
     case "deciding":
-      return t`Your turn: review the findings, then approve`;
+      return ready
+        ? t`Your turn: read your CV, then approve`
+        : t`Your turn: review the findings, then approve`;
     case "ended":
       return t`The review stopped before approval`;
     case "approved":
