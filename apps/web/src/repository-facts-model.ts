@@ -167,6 +167,16 @@ export function repositoryLabel(
     : { kind: "unread", text: t`Not read` };
 }
 
+/** The repositories in their order, those read and up to date last, so a short list hides those. */
+export function unfinishedFirst(
+  entries: readonly CareerRepository[],
+  standings: ReadonlyMap<string, ReadStanding>,
+): readonly CareerRepository[] {
+  const read = (entry: CareerRepository) =>
+    repositoryLabel(entry, standings.get(entry.name)).kind === "read";
+  return [...entries.filter((entry) => !read(entry)), ...entries.filter(read)];
+}
+
 /** What the finished reads left in the profile; nothing while a read is asked for. */
 export function readsDoneText(
   { repositories }: Pick<CareerRepositories, "repositories">,

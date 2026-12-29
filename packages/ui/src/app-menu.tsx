@@ -2,9 +2,19 @@ import { t } from "@lingui/core/macro";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { type AppMenuPage, type AppMenuTab, menuPageFor, menuTabFor } from "./app-menu-model.js";
+import type { ApplicationSummaryView } from "./application-contract.js";
 import { BrandMark } from "./brand-mark.js";
 import type { WorkspaceView } from "./home-model.js";
+import type { MenuApplications } from "./menu-applications.js";
+import {
+  Chevron,
+  type PageSectionLink,
+  showPageSection,
+  showPageTop,
+  usePageSections,
+} from "./page-sections.js";
 import { usePhoneLayout } from "./phone-layout.js";
+import { useRememberedFold } from "./remembered-fold.js";
 
 /** What each entry opens; an entry without a handler is left out. */
 export type AppMenuActions = Readonly<Partial<Record<AppMenuPage, () => void>>>;
@@ -12,6 +22,9 @@ export type AppMenuActions = Readonly<Partial<Record<AppMenuPage, () => void>>>;
 export interface AppMenuProps {
   readonly view: WorkspaceView;
   readonly onOpen: AppMenuActions;
+  /** The applications listed under Applications, in the column only. */
+  readonly applications?: MenuApplications;
+  readonly onOpenApplication?: (application: ApplicationSummaryView) => void;
   /** The host's own entries at the foot of the menu, such as credits, Help and the account. */
   readonly hostActions?: ReactNode;
 }
@@ -49,6 +62,8 @@ const pageLabels = (): Readonly<Record<AppMenuPage, string>> => ({
   settings: t`Settings`,
 });
 
+const noApplications: MenuApplications = { shown: [], total: 0 };
+
 const menuPages: readonly AppMenuPage[] = [
   "home",
   "evidence",
@@ -65,9 +80,127 @@ export function AppMenu(props: AppMenuProps) {
   return usePhoneLayout() ? <AppTabBar {...props} /> : <AppSideMenu {...props} />;
 }
 
-export function AppSideMenu({ view, onOpen, hostActions }: AppMenuProps) {
+/** One entry of the menu with the short list under it, which its arrow folds. */
+function MenuBranch({
+  page,
+  label,
+  current,
+  onOpen,
+  listLabel,
+  children,
+}: {
+  readonly page: AppMenuPage;
+  readonly label: string;
+  /** "true" while the shown page is one below this entry, such as an open application. */
+  readonly current: "page" | "true" | undefined;
+  readonly onOpen: () => void;
+  /** Names the list for the arrow, such as "Recent applications"; absent without a list. */
+  readonly listLabel?: string;
+  readonly children?: ReactNode;
+}) {
+  const id = useId();
+  const [open, setOpen] = useRememberedFold(`menu-${page}`);
+  return (
+    <li>
+      <div className="app-menu-row">
+        <button
+          className="app-menu-item"
+          type="button"
+          title={label}
+          aria-current={current}
+          onClick={onOpen}
+        >
+          <MenuIcon name={page} />
+          <span className="app-menu-label">{label}</span>
+        </button>
+        {listLabel === undefined ? null : (
+          <button
+            className="app-menu-fold"
+            type="button"
+            aria-label={listLabel}
+            aria-expanded={open}
+            aria-controls={id}
+            onClick={() => setOpen(!open)}
+          >
+            <Chevron />
+          </button>
+        )}
+      </div>
+      {listLabel === undefined ? null : (
+        <ul id={id} className="app-menu-sub" hidden={!open}>
+          {children}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+/** The sections of the shown page, one link each. */
+function sectionLinks(sections: readonly PageSectionLink[]): ReactNode {
+  return sections.map(({ id, title, count }) => (
+    <li key={id}>
+      <button className="app-menu-sub-item" type="button" onClick={() => showPageSection(id)}>
+        <span className="app-menu-sub-name">{title}</span>
+        {count === undefined || count === 0 ? null : (
+          <span className="page-section-count">{count}</span>
+        )}
+      </button>
+    </li>
+  ));
+}
+
+export function AppSideMenu({
+  view,
+  onOpen,
+  applications = noApplications,
+  onOpenApplication,
+  hostActions,
+}: AppMenuProps) {
   const current = menuPageFor(view);
   const labels = pageLabels();
+  const sections = usePageSections();
+  const applicationLinks = (
+    <>
+      {applications.shown.map((application) => (
+        <li key={application.id}>
+          <button
+            className="app-menu-sub-item"
+            type="button"
+            title={application.name}
+            aria-current={
+              view.kind === "application" && view.applicationId === application.id
+                ? "page"
+                : undefined
+            }
+            onClick={() => onOpenApplication?.(application)}
+          >
+            <span className="app-menu-sub-name">{application.name}</span>
+          </button>
+        </li>
+      ))}
+      {applications.total <= applications.shown.length ? null : (
+        <li>
+          <button
+            className="app-menu-sub-item app-menu-sub-all"
+            type="button"
+            onClick={onOpen.applications}
+          >
+            {t`All ${applications.total} applications`}
+          </button>
+        </li>
+      )}
+    </>
+  );
+  const branches: Readonly<
+    Partial<Record<AppMenuPage, { readonly listLabel: string; readonly children: ReactNode }>>
+  > = {
+    ...(current === "evidence" && sections.length > 0
+      ? { evidence: { listLabel: t`Sections of this page`, children: sectionLinks(sections) } }
+      : {}),
+    ...(applications.shown.length > 0 && onOpenApplication !== undefined
+      ? { applications: { listLabel: t`Recent applications`, children: applicationLinks } }
+      : {}),
+  };
   return (
     // An open application needs the width for its draft, so there the menu keeps to its icons
     // on a laptop-sized window.
@@ -81,18 +214,19 @@ export function AppSideMenu({ view, onOpen, hostActions }: AppMenuProps) {
           {menuPages.map((page) => {
             const open = onOpen[page];
             return open === undefined ? null : (
-              <li key={page}>
-                <button
-                  className="app-menu-item"
-                  type="button"
-                  title={labels[page]}
-                  aria-current={page === current ? "page" : undefined}
-                  onClick={open}
-                >
-                  <MenuIcon name={page} />
-                  <span className="app-menu-label">{labels[page]}</span>
-                </button>
-              </li>
+              <MenuBranch
+                key={page}
+                page={page}
+                label={labels[page]}
+                current={
+                  page !== current ? undefined : view.kind === "application" ? "true" : "page"
+                }
+                onOpen={() => {
+                  open();
+                  if (page === view.kind) showPageTop();
+                }}
+                {...branches[page]}
+              />
             );
           })}
         </ul>

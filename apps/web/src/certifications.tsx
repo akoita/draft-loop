@@ -1,4 +1,6 @@
 import type { ApiClient } from "@draft-loop/client-core/api-client";
+import { PageSection } from "@draft-loop/ui/page-sections";
+import { useShortList } from "@draft-loop/ui/short-list";
 import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { keepDrafts, keptDrafts } from "./certification-drafts.js";
@@ -120,6 +122,7 @@ export function CertificationsPanel({
 }: CertificationsPanelProps) {
   const id = useId();
   const { certifications } = view;
+  const { shown, toggle } = useShortList(certifications);
   const chooser = (folder: boolean) => (
     <input
       id={`${id}-${folder ? "folder" : "files"}`}
@@ -139,8 +142,12 @@ export function CertificationsPanel({
   const done = progress?.done ?? 0;
   const total = progress?.of ?? 0;
   return (
-    <section className="panel host-panel repository-facts" aria-labelledby={`${id}-heading`}>
-      <h2 id={`${id}-heading`}>{t`Certifications`}</h2>
+    <PageSection
+      id="evidence-certifications"
+      title={t`Certifications`}
+      count={certifications.length}
+      className="repository-facts"
+    >
       <PreviewTag preview={view.preview} />
       <p>
         {t`Add your certificates and badges, or the certifications list from your LinkedIn data. Redakloop adds each certification to your profile with its dates and source.`}
@@ -186,12 +193,13 @@ export function CertificationsPanel({
         <p className="muted">{t`No certification has been added yet.`}</p>
       ) : (
         <ul className="repository-list">
-          {certifications.map((entry) => (
+          {shown.map((entry) => (
             <CertificationRow key={entry.id} entry={entry} busy={busy} onInclude={onInclude} />
           ))}
         </ul>
       )}
-    </section>
+      {toggle}
+    </PageSection>
   );
 }
 

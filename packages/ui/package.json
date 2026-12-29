@@ -159,6 +159,14 @@
     "./theme": {
       "types": "./src/theme.tsx",
       "import": "./src/theme.tsx"
+    },
+    "./page-sections": {
+      "types": "./src/page-sections.tsx",
+      "import": "./src/page-sections.tsx"
+    },
+    "./short-list": {
+      "types": "./src/short-list.tsx",
+      "import": "./src/short-list.tsx"
     }
   },
   "files": [

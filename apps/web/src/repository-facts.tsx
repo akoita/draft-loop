@@ -1,6 +1,8 @@
 import type { ApiClient, ApiInput } from "@draft-loop/client-core/api-client";
 import { countedNouns } from "@draft-loop/ui/counted-nouns";
 import { formatDate, formatDateTime, formatList } from "@draft-loop/ui/locale-format";
+import { PageSection } from "@draft-loop/ui/page-sections";
+import { useShortList } from "@draft-loop/ui/short-list";
 import { t } from "@lingui/core/macro";
 import {
   type FormEvent,
@@ -32,6 +34,7 @@ import {
   repositoryLabel,
   repositoryStatusText,
   splitRepositories,
+  unfinishedFirst,
   upToDate,
 } from "./repository-facts-model.js";
 import { SettingSwitch } from "./setting-switch.js";
@@ -185,6 +188,34 @@ function RepositoryRow({
   );
 }
 
+/** The repositories one under the other, the first ones until the person asks for all. */
+function RepositoryRows({
+  entries,
+  standings,
+  panel,
+}: {
+  readonly entries: readonly CareerRepository[];
+  readonly standings: ReadonlyMap<string, ReadStanding>;
+  readonly panel: RepositoryFactsPanelProps;
+}) {
+  const { shown, toggle } = useShortList(entries);
+  return (
+    <>
+      <ul className="repository-list">
+        {shown.map((entry) => (
+          <RepositoryRow
+            key={entry.name}
+            entry={entry}
+            standing={standings.get(entry.name)}
+            panel={panel}
+          />
+        ))}
+      </ul>
+      {toggle}
+    </>
+  );
+}
+
 /** The main switch, each repository with what its reads added, and ways to find more. */
 export function RepositoryFactsPanel(props: RepositoryFactsPanelProps) {
   const { view, busy, problem, onChange, onSearch, onOpenProfile } = props;
@@ -197,16 +228,7 @@ export function RepositoryFactsPanel(props: RepositoryFactsPanelProps) {
   const done = toRead.length === 0 ? readsDoneText(view, standings) : undefined;
   const toReadNames = formatList(toRead.map((name) => name.split("/")[1] ?? name));
   const rows = (entries: readonly CareerRepository[]): ReactNode => (
-    <ul className="repository-list">
-      {entries.map((entry) => (
-        <RepositoryRow
-          key={entry.name}
-          entry={entry}
-          standing={standings.get(entry.name)}
-          panel={props}
-        />
-      ))}
-    </ul>
+    <RepositoryRows entries={entries} standings={standings} panel={props} />
   );
   const add = async (event: FormEvent) => {
     event.preventDefault();
@@ -214,8 +236,12 @@ export function RepositoryFactsPanel(props: RepositoryFactsPanelProps) {
     if (await onChange({ kind: "add", address: address.trim() })) setAddress("");
   };
   return (
-    <section className="panel host-panel repository-facts" aria-labelledby={`${id}-heading`}>
-      <h2 id={`${id}-heading`}>{t`Facts from your code repositories`}</h2>
+    <PageSection
+      id="evidence-repositories"
+      title={t`Code repositories`}
+      count={shown.length}
+      className="repository-facts"
+    >
       <PreviewTag preview={view.preview} />
       <div className="repository-main">
         <div>
@@ -276,7 +302,7 @@ export function RepositoryFactsPanel(props: RepositoryFactsPanelProps) {
         {shown.length === 0 ? (
           <p>{t`No repository is on yet. Your documents name none under your own GitHub account.`}</p>
         ) : (
-          rows(shown)
+          rows(unfinishedFirst(shown, standings))
         )}
       </div>
       <details className="repository-more">
@@ -314,7 +340,7 @@ export function RepositoryFactsPanel(props: RepositoryFactsPanelProps) {
           </button>
         )}
       </details>
-    </section>
+    </PageSection>
   );
 }
 

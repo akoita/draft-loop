@@ -11,7 +11,9 @@ import {
 import { AppMenu } from "./app-menu.js";
 import { pageOutOfSight, sendBrowserNotices, useBrowserNotices } from "./browser-notices.js";
 import type { FindingsReportFormat } from "./findings-report-contract.js";
+import { useMenuApplications } from "./menu-applications.js";
 import { modelDisplayName } from "./model-profile-presentation.js";
+import { PageSectionsProvider } from "./page-sections.js";
 import { SettingsPage, SettingsRow } from "./settings-page.js";
 import { ThemeSetting } from "./theme-setting.js";
 import { WorkspaceModelSummary } from "./workspace-model-summary.js";
@@ -1566,6 +1568,12 @@ export function App({
   // review reloaded when its run changes or its application gets a new run.
   const [activityNotices, setActivityNotices] = useState<readonly ActivityNotice[]>([]);
   const [activityRevision, setActivityRevision] = useState(0);
+  const menuApplications = useMenuApplications({
+    workspaceId: activeWorkspaceId,
+    view,
+    revision: activityRevision,
+    listApplications: activePort.listApplications,
+  });
   const openRunId = state?.runId ?? null;
   const reloadOpenReview = () => {
     if (state === null) return;
@@ -2475,6 +2483,7 @@ export function App({
           onApplicationCreated={openApplication}
           onOpenApplication={openApplication}
           onOpenApplications={openApplicationsScreen}
+          onApplicationsRead={menuApplications.onRead}
           onApplicationRenamed={onApplicationRenamed}
           onManageProfile={openProfileScreen}
           onManageEvidence={openEvidenceScreen}
@@ -2656,7 +2665,7 @@ export function App({
     !showEverything && activity?.kind === "review-run" && openActivity === undefined;
 
   return (
-    <>
+    <PageSectionsProvider>
       {activity === null || modelEditorScreen !== null || activityOnPage ? null : (
         <WorkspaceActivityBar
           activity={activity}
@@ -2679,6 +2688,8 @@ export function App({
               applications: openApplicationsScreen,
               settings: openSettingsScreen,
             }}
+            applications={menuApplications.applications}
+            onOpenApplication={openApplication}
             hostActions={hostActions}
           />
         )}
@@ -2696,6 +2707,6 @@ export function App({
             ))}
         </div>
       </div>
-    </>
+    </PageSectionsProvider>
   );
 }

@@ -1,6 +1,8 @@
 import { type ApiClient, type ApiSchemas, describeError } from "@draft-loop/client-core/api-client";
 import { knowledgeBaseDisplayName } from "@draft-loop/ui/career-evidence";
 import { countedNouns } from "@draft-loop/ui/counted-nouns";
+import { PageSection } from "@draft-loop/ui/page-sections";
+import { useShortList } from "@draft-loop/ui/short-list";
 import { t } from "@lingui/core/macro";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { CareerInterviewSection } from "./career-interview.js";
@@ -10,6 +12,7 @@ import {
   downloadOffered,
   downloadSourceFile,
   fileAddedLine,
+  filesInOrder,
   isInterviewSource,
   isPastedSource,
 } from "./evidence-file-model.js";
@@ -67,10 +70,73 @@ export interface FileChecksPanelProps {
   readonly screeningProblem?: string | undefined;
   /** What to show beside a file, such as its injection screening status. */
   readonly details: (source: KnowledgeSource) => ReactNode;
+  /** Whether a file waits for someone, such as a quarantined one; those come first. */
+  readonly needsCare?: ((source: KnowledgeSource) => boolean) | undefined;
   /** What the person can do with a file, such as download it. */
-  readonly actions?: (source: KnowledgeSource) => ReactNode;
+  readonly actions?: ((source: KnowledgeSource) => ReactNode) | undefined;
   /** What to show under a file, such as the versions it replaced. */
-  readonly below?: (source: KnowledgeSource) => ReactNode;
+  readonly below?: ((source: KnowledgeSource) => ReactNode) | undefined;
+}
+
+/** One knowledge base's files, newest first; the first ones until the person asks for all. */
+function FileGroupList({
+  base,
+  sources,
+  only,
+  needsCare,
+  details,
+  actions,
+  below,
+}: Pick<FileChecksPanelProps, "needsCare" | "details" | "actions" | "below"> &
+  FileGroup & {
+    /** The only base shown, which needs no name of its own. */
+    readonly only: boolean;
+  }) {
+  const { shown, toggle } = useShortList(filesInOrder(sources, needsCare));
+  return (
+    <div>
+      {/* One base needs no name of its own: the heading above says whose files these are. */}
+      <h3 id={`file-group-${base.id}`} className={only ? "sr-only" : undefined}>
+        {knowledgeBaseDisplayName(base.displayName)}
+        <span className="evidence-file-count">
+          {" · "}
+          {countedNouns.file(sources.length)}
+        </span>
+      </h3>
+      {/* A long list scrolls inside its own box so the sections below stay near (#2635). */}
+      <ul
+        className="sources evidence-files"
+        aria-labelledby={`file-group-${base.id}`}
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll region needs focus to scroll by keyboard.
+        tabIndex={0}
+      >
+        {shown.map((source) => {
+          const added = fileAddedLine(source);
+          return (
+            <li key={source.id}>
+              <div className="evidence-file-name">
+                <span>{source.displayName}</span>
+                {isInterviewSource(source) ? (
+                  <span className="evidence-file-tag">{t`From career interview`}</span>
+                ) : isPastedSource(source) ? (
+                  <span className="evidence-file-tag">{t`Pasted text`}</span>
+                ) : null}
+              </div>
+              <div className="evidence-file-checks">
+                {details(source)} {actions?.(source)}
+              </div>
+              <div className="muted evidence-file-meta">
+                {added === undefined ? null : `${added} · `}
+                {formatBytes(source.sizeBytes)}
+              </div>
+              {below?.(source)}
+            </li>
+          );
+        })}
+      </ul>
+      {toggle}
+    </div>
+  );
 }
 
 /** The files in the selected knowledge bases, each with when it was added and its screening status. */
@@ -78,14 +144,19 @@ export function FileChecksPanel({
   groups,
   problem,
   screeningProblem,
+  needsCare,
   details,
   actions,
   below,
 }: FileChecksPanelProps) {
   const files = groups?.flatMap((group) => group.sources) ?? [];
   return (
-    <section className="panel host-panel evidence-documents" aria-labelledby="file-checks-heading">
-      <h2 id="file-checks-heading">{t`Your documents`}</h2>
+    <PageSection
+      id="evidence-documents"
+      title={t`Your documents`}
+      count={files.length}
+      className="evidence-documents"
+    >
       <p className="muted">{t`Each file is checked for hidden instructions before runs use it. Quarantined files wait until an owner or admin releases them.`}</p>
       {problem === undefined ? null : (
         <p className="problem" role="alert">
@@ -102,54 +173,20 @@ export function FileChecksPanel({
       ) : (
         groups.map(({ base, sources }) =>
           sources.length === 0 ? null : (
-            <div key={base.id}>
-              {/* One base needs no name of its own: the heading above says whose files these are. */}
-              <h3
-                id={`file-group-${base.id}`}
-                className={groups.length === 1 ? "sr-only" : undefined}
-              >
-                {knowledgeBaseDisplayName(base.displayName)}
-                <span className="evidence-file-count">
-                  {" · "}
-                  {countedNouns.file(sources.length)}
-                </span>
-              </h3>
-              {/* A long list scrolls inside its own box so the sections below stay near (#2635). */}
-              <ul
-                className="sources evidence-files"
-                aria-labelledby={`file-group-${base.id}`}
-                // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll region needs focus to scroll by keyboard.
-                tabIndex={0}
-              >
-                {sources.map((source) => {
-                  const added = fileAddedLine(source);
-                  return (
-                    <li key={source.id}>
-                      <div className="evidence-file-name">
-                        <span>{source.displayName}</span>
-                        {isInterviewSource(source) ? (
-                          <span className="evidence-file-tag">{t`From career interview`}</span>
-                        ) : isPastedSource(source) ? (
-                          <span className="evidence-file-tag">{t`Pasted text`}</span>
-                        ) : null}
-                      </div>
-                      <div className="evidence-file-checks">
-                        {details(source)} {actions?.(source)}
-                      </div>
-                      <div className="muted evidence-file-meta">
-                        {added === undefined ? null : `${added} · `}
-                        {formatBytes(source.sizeBytes)}
-                      </div>
-                      {below?.(source)}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+            <FileGroupList
+              key={base.id}
+              base={base}
+              sources={sources}
+              only={groups.length === 1}
+              needsCare={needsCare}
+              details={details}
+              actions={actions}
+              below={below}
+            />
           ),
         )
       )}
-    </section>
+    </PageSection>
   );
 }
 
@@ -257,6 +294,10 @@ export function EvidenceFileChecks({ client, revision, groups, problem }: Eviden
       groups={groups}
       problem={problem}
       screeningProblem={screening.problem}
+      needsCare={(source) =>
+        screening.statuses !== undefined &&
+        sourceStatus(screening.statuses, source)?.quarantined === true
+      }
       details={details}
       actions={actions}
       below={(source) => <EarlierVersions client={client} source={source} />}

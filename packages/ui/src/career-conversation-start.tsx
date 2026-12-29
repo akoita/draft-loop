@@ -7,6 +7,7 @@ import {
   takeCareerConversationRequest,
 } from "./career-conversation-model.js";
 import { HostPanelsContext } from "./host-panels.js";
+import { unfoldPageSection } from "./page-sections.js";
 
 /** True when the host shows the career interview on the Career evidence page. */
 export function useCareerConversationOffered(): boolean {
@@ -87,6 +88,7 @@ export function useCareerConversationRequest(
       startRef.current();
       // After the click that asked has shown the page, when Home asked from another page.
       setTimeout(() => {
+        unfoldPageSection(panel.current);
         panel.current?.scrollIntoView?.({ block: "start" });
         panel.current?.focus?.({ preventScroll: true });
       }, 0);

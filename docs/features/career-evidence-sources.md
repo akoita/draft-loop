@@ -21,8 +21,8 @@ On every server: self-hosted, hosted and the desktop client over it.
 2. Or choose **Paste text**, give an optional title and save. The text is
    stored as one more source, named `<title>.txt`.
 3. **Your documents** lists each source with the date it was added, its
-   injection screening and a **Download** button. Each knowledge base shows
-   its file count, and a long list scrolls inside its own box. **Earlier
+   injection screening and a **Download** button, quarantined files first,
+   then the newest. **Earlier
    versions** under a file holds what newer files replaced; see
    [Replacing a file](#replacing-a-file).
 4. **Advanced options**, folded at the bottom of the card, holds what most
@@ -37,6 +37,22 @@ Every source is screened for hidden instructions before a run may use it; see
 [Sensitivity and screening](sensitivity-and-screening.md). Imported pull
 requests start `sensitive`, with one private-section rule per repository that
 you can lower to **Always allow**.
+
+## Find your way on a long page
+
+Your documents, Code repositories, Certifications, Career interview and Work
+journal are sections you can fold.
+
+- **Fold.** Press a section's name. Its count stays visible, and this browser
+  remembers what you folded.
+- **Short lists.** A long list shows its first five rows, or three notes in the
+  Work journal. **Show all** opens the rest.
+- **Jump.** The menu lists the page's sections under **Career evidence**, and
+  one press opens a section and goes to it. On a phone or a small window the
+  same links stay at the top of the page.
+
+Only sections your server offers to your account are listed. An empty one stays,
+since it is where you add the first item.
 
 ## Replacing a file
 

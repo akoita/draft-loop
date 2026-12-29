@@ -193,7 +193,7 @@ The tests use fictional repositories, call no model and reach no network.
 
 ## Surfaces
 
-On the web, **Career evidence** shows **Facts from your code repositories**
+On the web, **Career evidence** shows **Code repositories**
 below the documents. A server without the feature shows nothing there.
 
 All paths start with `/v1/workspaces/{id}/career-repositories`.

@@ -1,6 +1,5 @@
 import { t } from "@lingui/core/macro";
 import { useEffect, useId, useRef, useState } from "react";
-
 import { careerConversationRequestStarts } from "./career-conversation-model.js";
 import { useCareerConversationRequest } from "./career-conversation-start.js";
 import {
@@ -25,6 +24,7 @@ import {
 } from "./career-interview-model.js";
 import { useShowEverything } from "./display-preference.js";
 import { knowledgeBaseChoice } from "./knowledge-base-choice.js";
+import { PageSection } from "./page-sections.js";
 import { SpeechButton } from "./speech-button.js";
 import { appendTranscript, type SpeechInput } from "./speech-to-text.js";
 
@@ -125,13 +125,12 @@ export function CareerInterviewPanel({
   const progress = session === undefined ? undefined : careerInterviewProgress(session);
 
   return (
-    <section
+    <PageSection
       ref={section}
-      tabIndex={-1}
-      className="panel host-panel career-interview"
-      aria-labelledby={`${id}-heading`}
+      id="career-interview"
+      title={t`Career interview`}
+      className="career-interview"
     >
-      <h2 id={`${id}-heading`}>{t`Career interview`}</h2>
       <p className="hint">{t`Talk through parts of your career your record does not tell yet. You confirm every summary before it becomes evidence, and you can stop at any time.`}</p>
       {problem === undefined ? null : <p role="alert">{problem}</p>}
       {session === undefined || session.status === "closed" ? (
@@ -230,7 +229,7 @@ export function CareerInterviewPanel({
           </div>
         </div>
       )}
-    </section>
+    </PageSection>
   );
 }
 

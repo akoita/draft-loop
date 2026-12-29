@@ -1,4 +1,5 @@
 import type { ApiClient } from "@draft-loop/client-core/api-client";
+import { showPageSection } from "@draft-loop/ui/page-sections";
 import { workJournalFragment, workJournalPanelId } from "@draft-loop/ui/shared-link";
 import { pendingNoteCountLimit, WorkJournalPending } from "@draft-loop/ui/work-journal-pending";
 import { useEffect, useState } from "react";
@@ -42,9 +43,7 @@ export function HomeWorkJournal({ client, openEvidence }: HomeWorkJournalProps) 
         // The fragment makes the panel scroll into view once it reads its notes (#2149).
         window.history.replaceState(null, "", workJournalFragment);
         openEvidence();
-        window.requestAnimationFrame(() =>
-          document.getElementById(workJournalPanelId)?.scrollIntoView?.({ block: "start" }),
-        );
+        window.requestAnimationFrame(() => showPageSection(workJournalPanelId));
       }}
     />
   );

@@ -4,6 +4,7 @@ import {
   type ApiSchemas,
   describeError,
 } from "@draft-loop/client-core/api-client";
+import { showPageSection } from "@draft-loop/ui/page-sections";
 import {
   codingAgentsFragment,
   workJournalFragment,
@@ -98,7 +99,7 @@ export function WorkJournalSection({
     if (notes === undefined || scrolled.current) return;
     scrolled.current = true;
     if (window.location.hash !== workJournalFragment) return;
-    document.getElementById(workJournalPanelId)?.scrollIntoView?.({ block: "start" });
+    showPageSection(workJournalPanelId);
   }, [notes]);
 
   return (

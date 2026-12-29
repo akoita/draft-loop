@@ -1,8 +1,10 @@
 import { plural, t } from "@lingui/core/macro";
 import { useId, useState } from "react";
 import { knowledgeBaseChoice } from "./knowledge-base-choice.js";
+import { PageSection } from "./page-sections.js";
 import { ProjectCardFacts } from "./project-card-facts.js";
 import { workJournalPanelId } from "./shared-link.js";
+import { useShortList } from "./short-list.js";
 import {
   type WorkJournalAgentNames,
   type WorkJournalApproved,
@@ -67,16 +69,17 @@ export function WorkJournalPanel({
   onOpenSettings,
   agentNames,
 }: WorkJournalPanelProps) {
-  const id = useId();
   const items = notes === undefined ? undefined : workJournalReviewItems(notes);
+  // A note takes much of the screen, so fewer show than in the other lists.
+  const { shown, toggle } = useShortList(items ?? [], 3);
 
   return (
-    <section
+    <PageSection
       id={workJournalPanelId}
-      className="panel host-panel work-journal"
-      aria-labelledby={`${id}-heading`}
+      title={t`Work journal`}
+      count={items?.length}
+      className="work-journal"
     >
-      <h2 id={`${id}-heading`}>{t`Work journal`}</h2>
       <p className="muted">{t`Agents can record notable work you shipped. Each note waits here; only the notes you approve become career evidence.`}</p>
       {intake === undefined ? null : (
         <p className="muted work-journal-intake-status">
@@ -104,7 +107,7 @@ export function WorkJournalPanel({
         <p className="muted">{t`No notes wait for review.`}</p>
       ) : (
         <ul className="work-journal-notes">
-          {items.map((item) => (
+          {shown.map((item) => (
             <li key={item.note.id}>
               <WorkJournalReviewCard
                 item={item}
@@ -116,7 +119,8 @@ export function WorkJournalPanel({
           ))}
         </ul>
       )}
-    </section>
+      {toggle}
+    </PageSection>
   );
 }
 

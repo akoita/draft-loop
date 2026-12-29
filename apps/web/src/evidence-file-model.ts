@@ -24,6 +24,18 @@ export function isPastedSource(source: Pick<KnowledgeSource, "displayName">): bo
   return source.displayName.endsWith(pastedSourceSuffix);
 }
 
+/** The files newest first, after those that wait for someone, so a short list hides neither. */
+export function filesInOrder(
+  sources: readonly KnowledgeSource[],
+  needsCare: (source: KnowledgeSource) => boolean = () => false,
+): readonly KnowledgeSource[] {
+  return [...sources].sort(
+    (left, right) =>
+      Number(needsCare(right)) - Number(needsCare(left)) ||
+      Date.parse(right.createdAt) - Date.parse(left.createdAt),
+  );
+}
+
 /** When the file was added, such as `Uploaded 3 Nov 2026, 14:12`, in the viewer's time zone. */
 export function fileAddedLine(
   source: Pick<KnowledgeSource, "displayName" | "createdAt">,
