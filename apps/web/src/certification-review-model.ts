@@ -94,6 +94,26 @@ export function sharedWords(paths: readonly string[]): readonly string[] {
 const edgeWord =
   "(?:certificat(?:e|ion)?|completion|dipl[oô]me?a?|badge|attestation|signed|sign[ée]|copy|copie|scan)";
 
+/** Whether two words are the same but for accents and one letter, as in a name typed by hand. */
+function nearly(one: string, other: string): boolean {
+  const [a, b] = [plain(one), plain(other)].sort((x, y) => x.length - y.length);
+  if (a === undefined || b === undefined || a.length < 4 || b.length - a.length > 1) return a === b;
+  let at = 0;
+  while (at < a.length && a[at] === b[at]) at += 1;
+  return a.slice(a.length === b.length ? at + 1 : at) === b.slice(at + 1);
+}
+
+/** Drops a person's name where the file name starts or ends with it, also misspelled. */
+function withoutPerson(name: string, person: string): string {
+  const wanted = person.split(" ");
+  const words = name.split(" ");
+  const same = (part: readonly string[]) =>
+    part.length === wanted.length && part.every((word, index) => nearly(word, wanted[index] ?? ""));
+  if (words.length <= wanted.length) return name;
+  if (same(words.slice(0, wanted.length))) return words.slice(wanted.length).join(" ");
+  return same(words.slice(-wanted.length)) ? words.slice(0, -wanted.length).join(" ") : name;
+}
+
 /** A name from the file's own name, without ids, the person's name and the platform's. */
 function nameFromStem(stem: string, issuer: string, shared: readonly string[]): string {
   let name = stem
@@ -104,6 +124,7 @@ function nameFromStem(stem: string, issuer: string, shared: readonly string[]): 
   if (!name.includes(" ")) name = name.replace(/-/gu, " ");
   for (const words of shared) {
     name = name.replace(new RegExp(`(?<!\\p{L})${escaped(words)}(?!\\p{L})`, "giu"), " ");
+    name = withoutPerson(name.replace(/\s+/gu, " ").trim(), words);
   }
   if (issuer !== "") name = name.replace(new RegExp(`^\\s*${escaped(issuer)}\\b`, "iu"), " ");
   // A long number, or letters and digits mixed as in an id.

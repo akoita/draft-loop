@@ -104,6 +104,8 @@ function DraftDetails({
   const { fileDate, issuer, issuedOn, expiresOn } = draft;
   // Kept as it was at first, so typing a missing name does not fold the fields.
   const [nameless] = useState(draft.name === "");
+  const [issuerless] = useState(issuer === "");
+  const id = useId();
   const madeOn = fileDate === undefined ? "" : certificationDate(fileDate);
   // A date the person is still typing is shown as it stands.
   const shown = (date: string) =>
@@ -129,6 +131,21 @@ function DraftDetails({
         </summary>
         <CertificationFields draft={draft} disabled={busy} onChange={onChange} />
       </details>
+      {/* Asked for at once: many certificates name their issuer only in a logo. */}
+      {issuerless && !nameless ? (
+        <div className="certification-field certification-issuer">
+          <label htmlFor={`${id}-asked`}>{t`Who issued it?`}</label>
+          <input
+            id={`${id}-asked`}
+            type="text"
+            autoComplete="off"
+            maxLength={200}
+            disabled={busy}
+            value={issuer}
+            onChange={(event) => onChange({ issuer: event.target.value })}
+          />
+        </div>
+      ) : null}
       {fileDate === undefined || issuedOn !== "" ? null : (
         <button
           type="button"

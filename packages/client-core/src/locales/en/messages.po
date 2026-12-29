@@ -14163,6 +14163,10 @@ msgstr "Who can open it"
 msgid "Who can open this candidate's file"
 msgstr "Who can open this candidate's file"
 
+#: apps/web/src/certification-review.tsx
+msgid "Who issued it?"
+msgstr "Who issued it?"
+
 #: packages/ui/src/career-interview-panel.tsx
 msgid "Who may read it"
 msgstr "Who may read it"

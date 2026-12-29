@@ -84,7 +84,9 @@ ticked ones together.
   `Example Campus/Knots/certificate-1784763543.pdf` gives "Knots" from "Example
   Campus". Paths are read in the browser and never sent.
 - **Ids and the person's name are dropped** from a file's name. A name shared by
-  files of several folders counts as the person's.
+  files of several folders counts as the person's, also with one letter wrong.
+- **A missing issuer is asked for** on its line, since many certificates name it
+  only in a logo.
 - **Copies share one line,** the most complete one.
 - **Some start unticked:** a picture, an unreadable PDF, a likely copy, and a
   name the list already holds.
